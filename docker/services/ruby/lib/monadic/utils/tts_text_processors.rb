@@ -26,7 +26,7 @@ module Monadic
       module_function
 
       # Canonical family for a provider string. Voice Chat apps and WS handlers
-      # emit varied values (e.g., "grok", "openai-tts-4o", "elevenlabs-v3"); this
+      # emit varied values (e.g., "grok", "openai-audio", "elevenlabs-v3"); this
       # collapses them into a single key that the registries look up against.
       def family_for(provider)
         key = provider.to_s.downcase
@@ -44,14 +44,9 @@ module Monadic
         return "elevenlabs" if key.start_with?("elevenlabs") || key.start_with?("eleven_")
         return "gemini"     if key.start_with?("gemini")
         return "mistral"    if key.start_with?("mistral") || key.include?("voxtral")
-        # gpt-4o-mini-tts (selected as "openai-tts-4o" in the dropdown) is the
-        # only OpenAI TTS model that accepts an `instructions` parameter. The
-        # other OpenAI TTS variants (tts-1, tts-1-hd) read the instructions
-        # field as nothing, so they must NOT share this family identifier.
-        # Branch before the generic `openai` fallback so Expressive Speech
-        # instruction mode only activates for the right model.
-        return "openai-instruction" if key == "openai-tts-4o"
-        return "openai"     if key.start_with?("openai") || key.start_with?("tts-")
+        # OpenAI's speech takes a style of speaking (instruction family), for
+        # a saved value of an earlier choice too.
+        return "openai-instruction" if key.start_with?("openai") || key.start_with?("gpt-audio")
         key
       end
 
@@ -305,7 +300,7 @@ module Monadic
         result = result.gsub(ELEVENLABS_INLINE_STRICT_RE, "") unless fam == "elevenlabs-v3"
         result = result.gsub(GEMINI_INLINE_STRICT_RE, "") unless fam == "gemini"
         # Cross-family cleanup for the instruction-mode sentinel: if the
-        # user previously had an instruction-capable family (openai-tts-4o
+        # user previously had an instruction-capable family (openai-audio
         # or gemini-*) selected and is now on another family, strip any
         # residual `<<TTS:...>>` from stored messages so it does not
         # surface in the transcript. Both families' own sanitizers already

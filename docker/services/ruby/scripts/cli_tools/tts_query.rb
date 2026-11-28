@@ -12,6 +12,10 @@ require_relative "../../lib/monadic/utils/secret_references"
 require "net/http"
 require "monadic/utils/tts_audio"
 require "monadic/utils/tts_provider"
+require "monadic/utils/speech_parts"
+require "monadic/utils/openai_audio_speech"
+require "open3"
+require "tmpdir"
 
 # Configure SSL to avoid CRL check errors
 begin
@@ -65,8 +69,11 @@ def configure_net_http_ssl(http)
   http.verify_mode = OpenSSL::SSL::VERIFY_PEER
 end
 
+# The voices of the model OpenAI's choice sends (model_spec.js).
 def list_openai_voices
-  %w(alloy ash ballad coral echo fable onyx nova sage shimmer).map do |voice|
+  model = resolve_tts_model("openai")
+  voices = defined?(Monadic::Utils::ModelSpec) && model ? Array(Monadic::Utils::ModelSpec.get_model_property(model, "tts_voices")) : []
+  voices.map do |voice|
     {
       "name" => voice.capitalize,
       "voice_id" => voice
@@ -299,35 +306,9 @@ def tts_api_request(text,
     target_uri = "https://generativelanguage.googleapis.com/v1beta/models/#{model_name}:generateContent"
   when "openai"
     api_key = tts_api_key("openai")
+    return { type: "error", content: "ERROR: OPENAI_API_KEY is not set." } if api_key.nil?
 
-    if api_key.nil?
-      return { type: "error", content: "ERROR: OPENAI_API_KEY is not set." }
-    end
-
-    headers = {
-      "Content-Type": "application/json",
-      Authorization: "Bearer #{api_key}"
-    }
-
-    model = resolve_tts_model(provider)
-
-    body = {
-      input: text,
-      model: model,
-      voice: voice,
-      response_format: response_format
-    }
-    
-    # Only add speed if it's not 1.0
-    if speed.to_f != 1.0
-      body[:speed] = speed.to_f
-    end
-
-    unless language == "auto"
-      body["language"] = language
-    end
-
-    target_uri = "#{API_ENDPOINT}/audio/speech"
+    return openai_file_speech(text, api_key: api_key, voice: voice, speed: speed, style: instructions)
   else
     # Never sent to another provider in its place.
     return { type: "error", content: "ERROR: Unsupported TTS provider: #{provider}" }
@@ -395,6 +376,90 @@ def tts_api_request(text,
   response
 end
 
+# OpenAI's speech of text for a file: its parts read by the audio model and
+# checked (Monadic::Utils::OpenAIAudioSpeech), their MP3 joined, the speed
+# applied with ffmpeg. { audio_data:, skipped: } or an error. Nothing of the
+# text or of the provider's answer is printed.
+def openai_file_speech(text, api_key:, voice:, speed:, style:, post: nil)
+  speech = Monadic::Utils::OpenAIAudioSpeech
+  parts = Monadic::Utils::SpeechParts.split(text).select { |part| speech.speakable?(part) }
+  return { type: "error", content: "ERROR: There is nothing to read in the text." } if parts.empty?
+
+  voices = list_openai_voices.map { |entry| entry["voice_id"] }
+  unless voices.include?(voice.to_s)
+    voice = (defined?(Monadic::Utils::ModelSpec) && Monadic::Utils::ModelSpec.get_model_property(speech::MODEL, "tts_default_voice")) || "coral"
+  end
+  post ||= lambda do |body|
+    res = HTTP.headers("Content-Type" => "application/json", "Authorization" => "Bearer #{api_key}")
+              .timeout(connect: OPEN_TIMEOUT, write: WRITE_TIMEOUT, read: READ_TIMEOUT)
+              .post(speech::ENDPOINT, json: body)
+    [res.status.code, res.body.to_s]
+  end
+  audio = +""
+  audio.force_encoding(Encoding::BINARY)
+  skipped = 0
+  parts.each do |part|
+    result = speech.speak(part, voice: voice, format: "mp3", style: style.to_s.empty? ? nil : style, post: post)
+    if result[:audio]
+      audio << result[:audio]
+    elsif speech::RETRIED.include?(result[:reason])
+      skipped += 1
+    else
+      return { type: "error", content: "ERROR: OpenAI speech failed (#{result[:reason]})." }
+    end
+  end
+  return { type: "error", content: "ERROR: OpenAI did not read the text as written." } if audio.empty?
+
+  audio = at_speed(audio, speed)
+  return { type: "error", content: "ERROR: The speed could not be applied to the audio." } unless audio
+
+  { audio_data: audio, skipped: skipped }
+end
+
+# The filters of ffmpeg's atempo for speed (0.25 to 4): each within 0.5 to
+# 2, their product the speed. [] for 1.
+def atempo_filters(speed)
+  rest = speed.to_f.clamp(0.25, 4.0)
+  return [] if (rest - 1.0).abs < 0.001
+
+  filters = []
+  while rest > 2.0
+    filters << 2.0
+    rest /= 2.0
+  end
+  while rest < 0.5
+    filters << 0.5
+    rest /= 0.5
+  end
+  filters << rest.round(4)
+end
+
+# mp3 at speed (ffmpeg, the pitch kept), the same bytes at speed 1, or nil
+# when ffmpeg fails.
+def at_speed(mp3, speed)
+  filters = atempo_filters(speed)
+  return mp3 if filters.empty?
+
+  Dir.mktmpdir("tts-speed") do |dir|
+    input = File.join(dir, "in.mp3")
+    output = File.join(dir, "out.mp3")
+    File.binwrite(input, mp3)
+    chain = filters.map { |factor| "atempo=#{factor}" }.join(",")
+    # The bitrate the speech came at (OpenAI's MP3 is about 64 to 80 kbps),
+    # not ffmpeg's lower default.
+    _out, _err, status = Open3.capture3("ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", input,
+                                        "-filter:a", chain, "-b:a", "96k", output)
+    status.success? && File.exist?(output) ? File.binread(output) : nil
+  end
+end
+
+# The value of an option --name=value (the rest of the argument after the
+# first "=", so a value may hold "="), or nil.
+def option_value(name)
+  prefix = "--#{name}="
+  ARGV.find { |arg| arg.start_with?(prefix) }&.delete_prefix(prefix)
+end
+
 # Usage:
 
 # To list providers and voices:
@@ -434,12 +499,13 @@ text = Monadic::Utils::SharedPathGuard.read_file!(textpath, &:read).force_encodi
 
 # Parse command line options with default values
 
-provider = ARGV.find { |arg| arg.start_with?("--provider=") }&.split("=")&.last || "openai"
-speed = ARGV.find { |arg| arg.start_with?("--speed=") }&.split("=")&.last || "1.0"
-voice = ARGV.find { |arg| arg.start_with?("--voice=") }&.split("=")&.last || "alloy"
+provider = option_value("provider") || "openai"
+speed = option_value("speed") || "1.0"
+voice = option_value("voice") || "alloy"
 # If language is not specified, "auto" is used by default
-
-language = ARGV.find { |arg| arg.start_with?("--language=") }&.split("=")&.last || "auto"
+language = option_value("language") || "auto"
+# How to speak (a style), for the providers that take one.
+instructions = option_value("instructions") || ""
 
 response_format = "mp3"
 
@@ -458,7 +524,8 @@ begin
                            response_format: response_format,
                            speed: speed,
                            voice: voice,
-                           language: language)
+                           language: language,
+                           instructions: instructions)
 
   # Handle API error response (check both symbol and string keys for compatibility)
 
@@ -490,11 +557,8 @@ begin
   file_path = File.join(save_path, filename)
 
   # Save the audio file
-  audio_content = if (Monadic::Utils::TtsProvider.gemini?(provider)) && response.is_a?(Hash)
-    response[:audio_data]
-  else
-    response
-  end
+  audio_content = response.is_a?(Hash) ? response[:audio_data] : response
+  skipped = response.is_a?(Hash) ? response[:skipped].to_i : 0
 
   Monadic::Utils::SharedPathGuard.write_file!(file_path, audio_content)
 
@@ -504,6 +568,8 @@ begin
   else
     puts "Text-to-speech audio MP3 saved to #{filename}"
   end
+  # Parts of the text that were not read as written are left out of it.
+  puts "#{skipped} part(s) of the text were left out: they were not read as written." if skipped.positive?
 rescue StandardError => e
   puts "An error occurred: #{e.message}"
   puts e.backtrace.join("\n")

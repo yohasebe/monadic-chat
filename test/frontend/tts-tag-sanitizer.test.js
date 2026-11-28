@@ -40,12 +40,11 @@ describe('TtsTagSanitizer', () => {
     });
 
     it('maps OpenAI / Gemini / Mistral / Voxtral variants to their families', () => {
-      // openai-tts-4o is the only OpenAI TTS model accepting `instructions`
-      // — it lives in its own instruction-meta family.
-      expect(window.TtsTagSanitizer.familyFor('openai-tts-4o')).toBe('openai-instruction');
-      expect(window.TtsTagSanitizer.familyFor('openai-tts')).toBe('openai');
-      expect(window.TtsTagSanitizer.familyFor('openai-tts-hd')).toBe('openai');
-      expect(window.TtsTagSanitizer.familyFor('tts-1-hd')).toBe('openai');
+      // OpenAI's speech takes a style (instruction-meta family), for values
+      // saved by earlier versions too.
+      ['openai-audio', 'openai', 'openai-tts-4o', 'openai-tts', 'openai-tts-hd', 'gpt-audio-1.5'].forEach((p) => {
+        expect(window.TtsTagSanitizer.familyFor(p)).toBe('openai-instruction');
+      });
       expect(window.TtsTagSanitizer.familyFor('gemini-flash')).toBe('gemini');
       expect(window.TtsTagSanitizer.familyFor('mistral')).toBe('mistral');
       expect(window.TtsTagSanitizer.familyFor('voxtral-mini-tts-2603')).toBe('mistral');
@@ -174,11 +173,8 @@ describe('TtsTagSanitizer', () => {
   describe('sanitizeForDisplay (other providers)', () => {
     it('is the identity function when no sanitizer is registered', () => {
       const input = '<whisper>kept</whisper> [laugh]';
-      // openai-tts-4o now has its own (instruction-mode) sanitizer that
-      // strips the <<TTS:...>> sentinel. Without a sentinel in the input,
-      // it also behaves as identity.
-      expect(window.TtsTagSanitizer.sanitizeForDisplay(input, 'openai-tts')).toBe(input);
       expect(window.TtsTagSanitizer.sanitizeForDisplay(input, 'mistral')).toBe(input);
+      expect(window.TtsTagSanitizer.sanitizeForDisplay(input, 'webspeech')).toBe(input);
     });
 
     it('strips the <<TTS:...>> sentinel for openai-tts-4o (instruction mode)', () => {
@@ -218,10 +214,8 @@ describe('TtsTagSanitizer', () => {
     });
 
     it('is not tag-aware when provider is a non-audio-tag provider', () => {
-      // Use openai-tts (plain, no instruction support) — openai-tts-4o is
-      // now tag-aware because it has a sanitizer for the instruction-mode
-      // sentinel.
-      window.params = { tts_provider: 'openai-tts' };
+      // Mistral's speech has no tags and takes no style.
+      window.params = { tts_provider: 'mistral' };
       expect(window.TtsTagSanitizer.tagAware()).toBe(false);
     });
 

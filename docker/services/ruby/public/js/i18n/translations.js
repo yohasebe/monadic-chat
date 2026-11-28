@@ -677,7 +677,7 @@ const webUITranslations = {
         textTooLong: "(Text too long for complete audio output)",
         skipped: "Audio output skipped",
         privacyWithheld: "Audio output skipped",
-        privacyWithheldDetail: "(It would have carried a word marked to be masked)",
+        privacyWithheldDetail: "(It would have carried a word marked to be masked)", notAsWritten: "{{count}} part(s) of the text were left out of the audio", notAsWrittenDetail: "(They were not read as written)",
         textExceedsLimit: "(Text exceeds audio output limit)",
         manualPlay: "Playing {{total}} sentences",
         useStopButton: "(Use Stop button to cancel)"
@@ -1366,7 +1366,7 @@ const webUITranslations = {
         textTooLong: "（テキストが長いため一部のみ再生）",
         skipped: "音声出力をスキップしました",
         privacyWithheld: "音声出力を省略しました",
-        privacyWithheldDetail: "（伏せる印を付けた語が含まれるため）",
+        privacyWithheldDetail: "（伏せる印を付けた語が含まれるため）", notAsWritten: "文の {{count}} か所を読み上げから外しました", notAsWrittenDetail: "（書かれたとおりに読まれなかったため）",
         textExceedsLimit: "（テキストが長すぎます）",
         manualPlay: "{{total}} 文を再生します",
         useStopButton: "（停止ボタンでキャンセル可）"
@@ -2057,7 +2057,7 @@ const webUITranslations = {
         textTooLong: "（文本过长，仅播放部分内容）",
         skipped: "已跳过音频输出",
         privacyWithheld: "已跳过音频输出",
-        privacyWithheldDetail: "（其中含有标记为遮盖的词语）",
+        privacyWithheldDetail: "（其中含有标记为遮盖的词语）", notAsWritten: "已从语音中省略 {{count}} 处文字", notAsWrittenDetail: "（未按原文朗读）",
         textExceedsLimit: "（文本超出音频输出限制）",
         manualPlay: "正在播放 {{total}} 句",
         useStopButton: "（点击停止按钮取消）"
@@ -2746,7 +2746,7 @@ const webUITranslations = {
         textTooLong: "(텍스트가 너무 길어 일부만 재생)",
         skipped: "음성 출력 건너뜀",
         privacyWithheld: "음성 출력을 건너뛰었습니다",
-        privacyWithheldDetail: "(가리도록 표시한 단어가 포함되어 있습니다)",
+        privacyWithheldDetail: "(가리도록 표시한 단어가 포함되어 있습니다)", notAsWritten: "글의 {{count}}곳을 음성에서 뺐습니다", notAsWrittenDetail: "(쓰인 대로 읽히지 않았습니다)",
         textExceedsLimit: "(텍스트가 음성 출력 제한을 초과)",
         manualPlay: "{{total}} 문장 재생 중",
         useStopButton: "(정지 버튼으로 취소)"
@@ -3435,7 +3435,7 @@ const webUITranslations = {
         textTooLong: "(Texto demasiado largo para salida de audio completa)",
         skipped: "Salida de audio omitida",
         privacyWithheld: "Salida de audio omitida",
-        privacyWithheldDetail: "(Contendría una palabra marcada para ocultar)",
+        privacyWithheldDetail: "(Contendría una palabra marcada para ocultar)", notAsWritten: "Se omitieron {{count}} parte(s) del texto en el audio", notAsWrittenDetail: "(No se leyeron tal como están escritas)",
         textExceedsLimit: "(El texto excede el límite de salida de audio)",
         manualPlay: "Reproduciendo {{total}} oraciones",
         useStopButton: "(Usa el botón Detener para cancelar)"
@@ -4119,7 +4119,7 @@ const webUITranslations = {
         textTooLong: "(Texte trop long pour une sortie audio complète)",
         skipped: "Sortie audio ignorée",
         privacyWithheld: "Sortie audio ignorée",
-        privacyWithheldDetail: "(Elle contiendrait un mot marqué à masquer)",
+        privacyWithheldDetail: "(Elle contiendrait un mot marqué à masquer)", notAsWritten: "{{count}} partie(s) du texte ont été omises de l’audio", notAsWrittenDetail: "(Elles n’ont pas été lues telles qu’écrites)",
         textExceedsLimit: "(Le texte dépasse la limite de sortie audio)",
         manualPlay: "Lecture de {{total}} phrases",
         useStopButton: "(Utilisez le bouton Arrêter pour annuler)"
@@ -4808,7 +4808,7 @@ const webUITranslations = {
         textTooLong: "(Text zu lang für vollständige Audioausgabe)",
         skipped: "Audioausgabe übersprungen",
         privacyWithheld: "Audioausgabe übersprungen",
-        privacyWithheldDetail: "(Sie enthielte ein zum Maskieren markiertes Wort)",
+        privacyWithheldDetail: "(Sie enthielte ein zum Maskieren markiertes Wort)", notAsWritten: "{{count}} Teil(e) des Textes wurden im Audio ausgelassen", notAsWrittenDetail: "(Sie wurden nicht wie geschrieben gelesen)",
         textExceedsLimit: "(Text überschreitet Audioausgabelimit)",
         manualPlay: "{{total}} Sätze werden abgespielt",
         useStopButton: "(Stopp-Taste zum Abbrechen)"

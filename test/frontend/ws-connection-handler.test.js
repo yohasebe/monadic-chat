@@ -22,9 +22,7 @@ beforeEach(() => {
   // Create DOM elements
   createDOMElement('input', 'api-token');
   createDOMElement('input', 'ai-user-initial-prompt');
-  createDOMElement('option', 'openai-tts-4o');
-  createDOMElement('option', 'openai-tts');
-  createDOMElement('option', 'openai-tts-hd');
+  createDOMElement('option', 'openai-audio');
   createDOMElement('option', 'openai-stt-transcribe');
   createDOMElement('option', 'openai-stt-4o-diarize');
   createDOMElement('option', 'openai-stt-realtime-whisper');
@@ -46,7 +44,7 @@ beforeEach(() => {
   ttsOpt.selected = true;
   ttsProvider.appendChild(ttsOpt);
   const ttsOpt2 = document.createElement('option');
-  ttsOpt2.value = 'openai-tts-4o';
+  ttsOpt2.value = 'openai-audio';
   ttsProvider.appendChild(ttsOpt2);
 
   createDOMElement('button', 'start');
@@ -92,15 +90,11 @@ describe('ws-connection-handler', () => {
     });
 
     it('enables OpenAI TTS options', () => {
-      document.getElementById('openai-tts-4o').disabled = true;
-      document.getElementById('openai-tts').disabled = true;
-      document.getElementById('openai-tts-hd').disabled = true;
+      document.getElementById('openai-audio').disabled = true;
 
       handlers.handleTokenVerified({ token: 'sk-test', ai_user_initial_prompt: '' });
 
-      expect(document.getElementById('openai-tts-4o').disabled).toBe(false);
-      expect(document.getElementById('openai-tts').disabled).toBe(false);
-      expect(document.getElementById('openai-tts-hd').disabled).toBe(false);
+      expect(document.getElementById('openai-audio').disabled).toBe(false);
     });
 
     it('enables OpenAI STT models', () => {
@@ -122,7 +116,7 @@ describe('ws-connection-handler', () => {
     it('switches TTS from webspeech to openai', () => {
       handlers.handleTokenVerified({ token: 'sk-test', ai_user_initial_prompt: '' });
 
-      expect(document.getElementById('tts-provider').value).toBe('openai-tts-4o');
+      expect(document.getElementById('tts-provider').value).toBe('openai-audio');
     });
 
     it('calls updateAvailableProviders', () => {
@@ -147,8 +141,7 @@ describe('ws-connection-handler', () => {
     it('disables OpenAI TTS options', () => {
       handlers.handleOpenAIAPIError({});
 
-      expect(document.getElementById('openai-tts-4o').disabled).toBe(true);
-      expect(document.getElementById('openai-tts').disabled).toBe(true);
+      expect(document.getElementById('openai-audio').disabled).toBe(true);
     });
 
     it('disables OpenAI STT models', () => {
@@ -178,7 +171,7 @@ describe('ws-connection-handler', () => {
     it('disables OpenAI TTS and STT', () => {
       handlers.handleTokenNotVerified({});
 
-      expect(document.getElementById('openai-tts-4o').disabled).toBe(true);
+      expect(document.getElementById('openai-audio').disabled).toBe(true);
       expect(document.getElementById('openai-stt-transcribe').disabled).toBe(true);
     });
 

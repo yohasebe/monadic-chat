@@ -113,8 +113,8 @@ describe('providerDefaults', () => {
       expect(providerDefaults.openai.video).toBeUndefined();
     });
 
-    it('openai tts default is gpt-4o-mini-tts-2025-12-15', () => {
-      expect(providerDefaults.openai.tts[0]).toBe('gpt-4o-mini-tts-2025-12-15');
+    it('openai tts default is gpt-audio-1.5', () => {
+      expect(providerDefaults.openai.tts[0]).toBe('gpt-audio-1.5');
     });
 
     it('gemini image default is gemini-nano-banana-2.1', () => {

@@ -92,7 +92,7 @@ function setCookieValues() {
       }
     } else if (property === "tts-provider") {
       if (el) {
-        el.value = "openai-tts-4o";
+        el.value = "openai-audio";
         $dispatch(el, "change");
       }
     }

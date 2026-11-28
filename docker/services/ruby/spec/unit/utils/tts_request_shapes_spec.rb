@@ -22,9 +22,20 @@ RSpec.describe "TTS request shapes", :no_api do
     allow(chain).to receive(:timeout).and_return(chain)
     allow(chain).to receive(:post) do |url, json:|
       sent << [url, json]
-      double(status: double(success?: true), body: "ID3audio")
+      # OpenAI's audio model reads back the text after the label.
+      body = if url.end_with?("/chat/completions")
+               read = json["messages"].last["content"].delete_prefix("Text to read:\n")
+               JSON.generate(choices: [{ finish_reason: "stop",
+                                         message: { audio: { data: Base64.strict_encode64("ID3audio"), transcript: read } } }])
+             else
+               "ID3audio"
+             end
+      double(status: double(success?: true, code: 200), body: body)
     end
   end
+
+  # The text an OpenAI request asks to be read.
+  def read_text(body) = body["messages"].last["content"].delete_prefix("Text to read:\n")
 
   def speak(provider, previous_text: nil)
     host.tts_api_request("Hello.", provider: provider, voice: "v1", response_format: "mp3", previous_text: previous_text)
@@ -33,17 +44,17 @@ RSpec.describe "TTS request shapes", :no_api do
 
   it "leaves pictographs out of the text sent, keeping the words" do
     host.tts_api_request("Great! \u{1F60A} What do you like \u{1F44D}\u{1F3FD} to do?\u{2764}\u{FE0F}",
-                         provider: "openai-tts-4o", voice: "v1", response_format: "mp3")
-    expect(sent.last[1]["input"]).to eq("Great! What do you like to do?")
+                         provider: "openai-audio", voice: "alloy", response_format: "mp3")
+    expect(read_text(sent.last[1])).to eq("Great! What do you like to do?")
   end
 
   it "keeps digits, the number sign and line breaks" do
-    host.tts_api_request("Room #12, 3 pm.\nSee you.", provider: "openai-tts-4o", voice: "v1", response_format: "mp3")
-    expect(sent.last[1]["input"]).to eq("Room #12, 3 pm.\nSee you.")
+    host.tts_api_request("Room #12, 3 pm.\nSee you.", provider: "openai-audio", voice: "alloy", response_format: "mp3")
+    expect(read_text(sent.last[1])).to eq("Room #12, 3 pm.\nSee you.")
   end
 
   it "sends nothing for a text of pictographs only" do
-    expect(host.tts_api_request("\u{1F60A}\u{1F1EF}\u{1F1F5}", provider: "openai-tts-4o", voice: "v1",
+    expect(host.tts_api_request("\u{1F60A}\u{1F1EF}\u{1F1F5}", provider: "openai-audio", voice: "alloy",
                                                                response_format: "mp3")).to be_nil
     expect(sent).to be_empty
   end
@@ -72,13 +83,26 @@ RSpec.describe "TTS request shapes", :no_api do
     end
   end
 
-  it "sends each OpenAI value its own model, and the saved value 'openai' the 4o model" do
-    { "openai-tts-4o" => "gpt-4o-mini-tts-2025-12-15", "openai-tts-hd" => "tts-1-hd", "openai-tts" => "tts-1",
-      "openai" => "gpt-4o-mini-tts-2025-12-15" }.each do |label, model|
-      url, body = speak(label)
-      expect(url).to end_with("/audio/speech"), label
-      expect(body["model"] || body[:model]).to eq(model), label
+  it "sends OpenAI's audio model the text after the label, for the choice and for values saved before" do
+    %w[openai-audio openai openai-tts-4o openai-tts-hd openai-tts].each do |label|
+      result = host.tts_api_request("Hello.", provider: label, voice: "marin", response_format: "mp3")
+      url, body = sent.last
+      expect(url).to eq("https://api.openai.com/v1/chat/completions"), label
+      expect(body).to include("model" => "gpt-audio-1.5", "audio" => { "voice" => "marin", "format" => "mp3" }), label
+      expect(read_text(body)).to eq("Hello."), label
+      expect(result).to eq("type" => "audio", "content" => Base64.strict_encode64("ID3audio")), label
     end
+  end
+
+  it "reads a long text in parts and joins their audio, with a voice the model has" do
+    text = Array.new(30) { |i| "Sentence #{i} is here and it says a few words more." }.join(" ")
+    result = host.tts_api_request(text, provider: "openai-audio", voice: "v1", response_format: "mp3")
+    parts = sent.map { |_, body| read_text(body) }
+    expect(parts.size).to be > 1
+    expect(parts).to all(satisfy { |part| part.length <= 500 })
+    expect(parts.join(" ")).to eq(text)
+    expect(sent.map { |_, body| body.dig("audio", "voice") }.uniq).to eq(["coral"])
+    expect(Base64.strict_decode64(result["content"])).to eq("ID3audio" * parts.size)
   end
 
   it "refuses a value it does not know instead of sending it elsewhere" do

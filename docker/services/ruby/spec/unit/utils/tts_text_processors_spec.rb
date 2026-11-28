@@ -21,11 +21,9 @@ RSpec.describe Monadic::Utils::TtsTextProcessors do
       end
     end
 
-    it 'maps plain OpenAI TTS variants to the openai family' do
-      # gpt-4o-mini-tts (dropdown value "openai-tts-4o") is handled
-      # separately — see the next example.
-      %w[openai-tts openai-tts-hd tts-1 tts-1-hd].each do |p|
-        expect(described_class.family_for(p)).to eq('openai')
+    it 'maps every OpenAI value, values saved before included, to the instruction family' do
+      %w[openai openai-audio openai-tts openai-tts-hd gpt-audio-1.5].each do |p|
+        expect(described_class.family_for(p)).to eq('openai-instruction'), p
       end
     end
 
@@ -340,10 +338,10 @@ RSpec.describe Monadic::Utils::TtsTextProcessors do
     end
 
     it 'is the identity function for providers without a registered sanitizer' do
-      # openai-tts-4o has its own sanitizer now (strips <<TTS:...>>), so
-      # it is no longer identity — see the instruction-mode specs below.
+      # OpenAI's speech has its own sanitizer (strips <<TTS:...>>), so it is
+      # not the identity — see the instruction-mode specs below.
       input = '<whisper>kept as-is</whisper>'
-      expect(described_class.sanitize_for_display('openai-tts', input)).to eq(input)
+      expect(described_class.sanitize_for_display('webspeech', input)).to eq(input)
       expect(described_class.sanitize_for_display('mistral', input)).to eq(input)
     end
 
@@ -398,9 +396,8 @@ RSpec.describe Monadic::Utils::TtsTextProcessors do
     end
 
     it 'reports false for providers without one' do
-      # openai-tts-4o now has its own display sanitizer for the
+      # OpenAI's speech has its own display sanitizer for the
       # instruction-mode sentinel — see separate spec below.
-      expect(described_class.tag_aware?('openai-tts')).to be false
       expect(described_class.tag_aware?('mistral')).to be false
       expect(described_class.tag_aware?('webspeech')).to be false
     end

@@ -332,7 +332,7 @@ function populateWebSpeechVoices() {
     $hide(webspeechOption);
     // If webspeech was selected, switch to a REAL enabled provider option.
     // (Setting a value with no matching <option> — the old "openai", which is
-    // not one of the option values like "openai-tts-4o" — leaves the select
+    // not one of the option values like "openai-audio" — leaves the select
     // with selectedIndex -1, i.e. blank/nothing selected.)
     if (ttsProviderSelect && ttsProviderSelect.value === "webspeech") {
       var firstEnabled = Array.from(ttsProviderSelect.options).find(function(o) {

@@ -572,7 +572,7 @@ module WebSocketHelper
           # Forward fragment to frontend for display. Full-text TTS is
           # synthesized once the stream completes (post-completion mode).
           #
-          # Instruction-mode (openai-tts-4o, non-Monadic): intercept the
+          # Instruction-mode (openai-audio, non-Monadic): intercept the
           # leading `<<TTS:...>>` sentinel so it never flashes in the UI.
           # See the state machine set up before the streaming loop.
           if sentinel_state == :scanning

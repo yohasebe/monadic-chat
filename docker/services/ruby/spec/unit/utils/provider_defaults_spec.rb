@@ -134,7 +134,7 @@ RSpec.describe Monadic::Utils::ModelSpec, 'provider defaults' do
     end
 
     it '.default_tts_model returns the tts default' do
-      expect(described_class.default_tts_model("openai")).to eq("gpt-4o-mini-tts-2025-12-15")
+      expect(described_class.default_tts_model("openai")).to eq("gpt-audio-1.5")
     end
 
     it '.default_image_model returns nil when category does not exist' do

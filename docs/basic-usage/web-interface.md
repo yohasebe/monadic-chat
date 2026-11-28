@@ -231,8 +231,10 @@ Select your preferred speech-to-text model. Available options include OpenAI, Ge
 **Text-to-Speech Provider**<br />
 Select the provider for speech synthesis (OpenAI, ElevenLabs, Gemini, Mistral, Grok TTS, or Web Speech API).
 
+OpenAI reads the text with its audio model, in parts: a long reply starts playing while the rest is made. Each part is checked against what the model says it read. A part that is not read as written is asked for once more, and then left out; a notice says how many parts were left out. The model is billed for its audio output.
+
 **Expressive Speech**<br />
-When Auto speech is on and the selected TTS provider supports Expressive Speech (OpenAI's TTS model with instructions, xAI Grok, ElevenLabs v3 and v4, Gemini TTS), an **Expressive Speech** badge appears beneath the provider dropdown. The speech then carries tone, pauses, laughter and the like that suit the reply; the chat shows the reply as written. Hover the badge for a description.
+When Auto speech is on and the selected TTS provider supports Expressive Speech (OpenAI, xAI Grok, ElevenLabs v3 and v4, Gemini TTS), an **Expressive Speech** badge appears beneath the provider dropdown. The speech then carries tone, pauses, laughter and the like that suit the reply; the chat shows the reply as written. Hover the badge for a description.
 
 With Gemini TTS, the speech can include words such as "Oh," or laughter that are not in the text. For language-learning material or other uses that need the text read as written, turn Auto speech off or choose a provider without Expressive Speech.
 
@@ -240,7 +242,7 @@ With Gemini TTS, the speech can include words such as "Oh," or laughter that are
 Select the voice for speech synthesis. Available voices depend on the selected provider.
 
 **TTS Speed**<br />
-Adjust the playback speed of synthesized speech (0.7 to 1.2).
+Adjust the playback speed of synthesized speech (0.7 to 1.2). With OpenAI, the speed is applied as the audio plays, and to an audio file when it is made.
 
 ## History Tab :id=chat-history-panel
 

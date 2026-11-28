@@ -52,7 +52,7 @@
   // fixed OpenAI set only where the table is not loaded.
   function idsOf(provider) {
     const choices = table();
-    if (!root || !root.ttsChoices) return provider === "openai" ? ["openai-tts-4o", "openai-tts", "openai-tts-hd"] : [];
+    if (!root || !root.ttsChoices) return provider === "openai" ? ["openai-audio"] : [];
     return Object.keys(choices).filter(function (id) {
       const entry = choices[id];
       return entry && !entry.alias && entry.provider === provider;

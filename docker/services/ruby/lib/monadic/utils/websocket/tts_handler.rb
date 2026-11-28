@@ -249,14 +249,13 @@ module WebSocketHelper
   # (stop_tts_threads). The page applies the speed (playback_rate).
   private def start_openai_speech(text:, provider:, voice:, speed:, ws_session_id:, instructions:, reply_speech:, chat_changed:)
     speech = Monadic::Utils::OpenAIAudioSpeech
-    # The style goes out with every part: a word the chat hides in it holds
-    # the speech back, as one in the text does.
+    # The style goes out with every part: a word the chat hides in it, also
+    # one split by spaces, line breaks or invisible marks, holds the speech
+    # back, as one in the text does.
     if instructions.to_s.strip != "" && respond_to?(:session) && session
-      begin
-        Monadic::Utils::Privacy::Outbound.check_no_marked_words!(session, instructions.to_s)
-      rescue Monadic::Utils::Privacy::Outbound::Refused
-        return send_tts_withheld(ws_session_id, reply_speech)
-      end
+      outbound = Monadic::Utils::Privacy::Outbound
+      words = outbound.terms_of(session)
+      return send_tts_withheld(ws_session_id, reply_speech) if !words.empty? && outbound.leaks_word?(instructions.to_s, words)
     end
     parts = Monadic::Utils::SpeechParts.split(tts_text_as_sent(text, provider), first: Monadic::Utils::SpeechParts::FIRST)
                                        .select { |part| speech.speakable?(part) }
@@ -305,7 +304,7 @@ module WebSocketHelper
           frame = { "type" => "audio", "content" => Base64.strict_encode64(result[:audio]), "mime_type" => "audio/mpeg",
                     "sequence_id" => "tts_#{play}_#{index}", "is_segment" => false,
                     "parts_pending" => index < parts.size - 1 }
-          frame["playback_rate"] = rate unless rate == 1.0
+          frame["playback_rate"] = rate if (rate - 1.0).abs >= 0.01
           WebSocketHelper.send_audio_to_session(speech_frame(frame, reply_speech).to_json, ws_session_id) if ws_session_id
           WebSocketHelper.broadcast_to_all(speech_frame(frame, reply_speech).to_json) unless ws_session_id
           progress = { "type" => "tts_progress", "segment_index" => index, "total_segments" => parts.size,

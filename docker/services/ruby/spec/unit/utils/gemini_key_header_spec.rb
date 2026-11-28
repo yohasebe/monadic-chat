@@ -91,16 +91,12 @@ RSpec.describe 'Gemini request transport invariants' do
     expect_header_auth
   end
 
-  [:normal, :sentence, :cli].each do |route|
+  [:normal, :cli].each do |route|
     it "authenticates #{route} TTS in headers" do
       options = { provider: 'gemini-flash-lite', voice: 'kore', response_format: 'wav', speed: 1.0, language: 'auto' }
       %w[OPEN_TIMEOUT READ_TIMEOUT WRITE_TIMEOUT].each { |name| stub_const("InteractionUtils::#{name}", 1) }
       if route == :normal
         tts.tts_api_request('Hello', **options)
-      elsif route == :sentence
-        allow(Thread).to receive(:new).and_yield
-        allow(tts).to receive(:Async).and_yield
-        tts.tts_api_request_async('Hello', **options) { |_result| }
       else
         path = File.expand_path('../../../scripts/cli_tools/tts_query.rb', __dir__)
         script = Object.new

@@ -107,11 +107,9 @@
     if (key.indexOf("elevenlabs") === 0 || key.indexOf("eleven_") === 0) return "elevenlabs";
     if (key.indexOf("gemini") === 0)                                   return "gemini";
     if (key.indexOf("mistral") === 0 || key.indexOf("voxtral") !== -1) return "mistral";
-    // gpt-4o-mini-tts (dropdown value "openai-tts-4o") is the only OpenAI TTS
-    // model with the out-of-band `instructions` parameter. Other variants
-    // (tts-1, tts-1-hd) must stay in the generic `openai` family.
-    if (key === "openai-tts-4o")                                       return "openai-instruction";
-    if (key.indexOf("openai") === 0 || key.indexOf("tts-") === 0)      return "openai";
+    // OpenAI's speech takes a style of speaking (instruction family), for a
+    // saved value of an earlier choice too.
+    if (key.indexOf("openai") === 0 || key.indexOf("gpt-audio") === 0) return "openai-instruction";
     return key;
   }
 
@@ -198,7 +196,7 @@
       result = result.replace(GEMINI_INLINE_STRICT_RE, "");
     }
     // Cross-family cleanup for the instruction-mode sentinel: strip any
-    // residual `<<TTS:...>>` left over from a previous openai-tts-4o or
+    // residual `<<TTS:...>>` left over from a previous openai-audio or
     // gemini session so it does not surface in the transcript.
     // openai-instruction and gemini handle the strip in their own
     // sanitizer; every other family needs the cross-family sweep.

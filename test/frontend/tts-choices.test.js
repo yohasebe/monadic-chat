@@ -62,7 +62,7 @@ describe('TTS choices', () => {
     expect(TtsProvider.restoreSaved(select, 'elevenlabs', 'elevenlabs')).toBe(true);
     expect(select.value).toBe('elevenlabs-flash');
     expect(window.$dispatch).toHaveBeenCalledTimes(1);
-    expect(TtsProvider.idsOf('openai').sort()).toEqual(['openai-tts', 'openai-tts-4o', 'openai-tts-hd']);
+    expect(TtsProvider.idsOf('openai')).toEqual(['openai-audio']);
     delete window.$dispatch;
     delete window.modelSpec;
     document.body.innerHTML = '';

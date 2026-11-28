@@ -366,11 +366,10 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
       end
 
       it 'excludes the addendum when TTS provider has no expressive-speech support' do
-        # "openai-tts" (plain gpt-3.5-turbo-based TTS, tts-1) has no marker
-        # vocabulary and no instructions parameter — Expressive Speech is
-        # not applicable to it.
+        # Mistral's speech has no marker vocabulary and takes no style —
+        # Expressive Speech is not applicable to it.
         session = {
-          parameters: { "auto_speech" => true, "tts_provider" => "openai-tts" }
+          parameters: { "auto_speech" => true, "tts_provider" => "mistral" }
         }
 
         result = described_class.build_injections(session: session, options: {})
@@ -416,10 +415,10 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
       end
 
       it 'includes plain_voice_enforcement when auto_speech is on but TTS is non-marker and non-instruction' do
-        # Use a plain-TTS provider (tts-1 / openai-tts / webspeech etc.) —
-        # neither marker-aware nor instruction-aware.
+        # Use a plain-TTS provider (Mistral, Web Speech etc.) — neither
+        # marker-aware nor instruction-aware.
         session = {
-          parameters: { "auto_speech" => true, "tts_provider" => "openai-tts" }
+          parameters: { "auto_speech" => true, "tts_provider" => "mistral" }
         }
         result = described_class.build_injections(session: session, options: {})
         names = result.map { |r| r[:name] }

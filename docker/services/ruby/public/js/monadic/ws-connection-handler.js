@@ -64,7 +64,7 @@ function handleTokenVerified(data) {
     // Set OpenAI TTS as default when it becomes available
     const ttsProviderEl = $id("tts-provider");
     if (ttsProviderEl && ttsProviderEl.value === "webspeech") {
-      ttsProviderEl.value = "openai-tts-4o";
+      ttsProviderEl.value = "openai-audio";
       $dispatch(ttsProviderEl, "change");
     }
 

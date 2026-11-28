@@ -43,7 +43,10 @@
   }
 
   // ── addToAudioQueue ────────────────────────────────────────────────
-  function addToAudioQueue(audioData, sequenceId, mimeType) {
+  // options.playbackRate: the speed to play it at (a speech whose provider
+  // has no speed of its own), with the pitch kept.
+  function addToAudioQueue(audioData, sequenceId, mimeType, options) {
+    const playbackRate = options && Number(options.playbackRate) > 0 ? Number(options.playbackRate) : null;
     if (!audioData || (audioData.length !== undefined && audioData.length === 0)) {
       console.warn('[AudioQueue] Ignoring empty audio data, sequenceId:', sequenceId);
       return;
@@ -57,7 +60,8 @@
         sequenceId: sequenceId,
         sequenceNum: sequenceNum,
         timestamp: Date.now(),
-        mimeType: mimeType
+        mimeType: mimeType,
+        playbackRate: playbackRate
       };
       try { processSequentialAudio(); } catch (e) {
         console.error('[AudioQueue] Error in processSequentialAudio:', e);
@@ -68,7 +72,8 @@
         sequenceId: sequenceId,
         sequenceNum: null,
         timestamp: Date.now(),
-        mimeType: mimeType
+        mimeType: mimeType,
+        playbackRate: playbackRate
       });
       if (!isProcessingAudioQueue) {
         try { processGlobalAudioQueue(); } catch (e) {
@@ -162,6 +167,12 @@
         processSequentialAudio();
         return;
       }
+      // More parts of this speech are on their way: it is still playing
+      // (the Stop button and the spinner stay).
+      if (window._ttsPartsPending) {
+        isProcessingAudioQueue = false;
+        return;
+      }
 
       isProcessingAudioQueue = false;
       currentAudioSequenceId = null;
@@ -191,7 +202,7 @@
     currentAudioSequenceId = audioItem.sequenceId;
 
     if (window.isIOS || window.basicAudioMode) {
-      playAudioForIOSFromQueue(audioItem.data);
+      playAudioForIOSFromQueue(audioItem.data, audioItem.playbackRate);
     } else {
       playAudioFromQueue(audioItem);
     }
@@ -269,6 +280,7 @@
       };
 
       segmentAudio.src = audioUrl;
+      applyPlaybackRate(segmentAudio, audioItem.playbackRate);
       segmentAudio.play().then(function() {
         if (typeof window.setTtsPlaybackStarted === 'function') {
           window.setTtsPlaybackStarted(true);
@@ -300,8 +312,18 @@
     }
   }
 
+  // The speed of an audio element: rate (the pitch kept), else 1, so that
+  // a reused element does not keep another speech's speed.
+  function applyPlaybackRate(el, rate) {
+    if (!el) return;
+    el.preservesPitch = true;
+    el.playbackRate = rate || 1;
+  }
+
   // ── iOS queue playback ─────────────────────────────────────────────
-  function playAudioForIOSFromQueue(audioData) {
+  let iosPlaybackRate = null;
+  function playAudioForIOSFromQueue(audioData, playbackRate) {
+    iosPlaybackRate = playbackRate || null;
     try {
       const pb = window.WsAudioPlayback || {};
       const buf = pb.getIosAudioBuffer ? pb.getIosAudioBuffer() : [];
@@ -356,6 +378,7 @@
       };
 
       iosEl.src = blobUrl;
+      applyPlaybackRate(iosEl, iosPlaybackRate);
       iosEl.play().then(function() {
         console.log("[AudioQueue] iOS playback started successfully");
         if (typeof window.setTtsPlaybackStarted === 'function') {
@@ -382,6 +405,7 @@
     globalAudioQueue.length = 0;
     isProcessingAudioQueue = false;
     currentAudioSequenceId = null;
+    window._ttsPartsPending = false;
 
     nextExpectedSequence = 1;
     pendingAudioSegments = {};

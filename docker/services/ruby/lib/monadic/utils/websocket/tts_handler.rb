@@ -160,10 +160,13 @@ module WebSocketHelper
       return
     end
 
-    # The chat this speech belongs to: audio that comes back after a Reset or
-    # app switch is not sent into the chat the page is now in.
-    chat_at_start = respond_to?(:session) && session ? session[Monadic::Workspace::Chats::SESSION_KEY] : nil
-    chat_changed = -> { respond_to?(:session) && session && session[Monadic::Workspace::Chats::SESSION_KEY] != chat_at_start }
+    chat_changed = speech_chat_changed
+
+    if Monadic::Utils::TtsProvider.provider_of(provider) == "openai"
+      return start_openai_speech(text: text, provider: provider, voice: voice, speed: speed,
+                                 ws_session_id: ws_session_id, instructions: instructions,
+                                 reply_speech: reply_speech, chat_changed: chat_changed)
+    end
 
     # Start TTS thread for API-based providers
     @tts_thread = Thread.new do
@@ -222,6 +225,118 @@ module WebSocketHelper
       unless chat_changed.call
         complete_message = speech_frame({ "type" => "tts_complete", "total_segments" => 1 }, reply_speech).to_json
         send_or_broadcast(complete_message, ws_session_id)
+      end
+    end
+  end
+
+  # Whether the chat changed since now: audio that comes back after a Reset
+  # or app switch is not sent into the chat the page is now in.
+  private def speech_chat_changed
+    chat_at_start = respond_to?(:session) && session ? session[Monadic::Workspace::Chats::SESSION_KEY] : nil
+    -> { respond_to?(:session) && session && session[Monadic::Workspace::Chats::SESSION_KEY] != chat_at_start }
+  end
+
+  # Parts of OpenAI's speech made at once.
+  OPENAI_SPEECH_WORKERS = 2
+
+  # OpenAI's speech of text, part by part (SpeechParts): up to
+  # OPENAI_SPEECH_WORKERS parts are read at once, and each part's audio is
+  # sent as soon as it and every part before it are decided, in the order of
+  # the text, so that the first part plays while the rest are made. A part
+  # read otherwise twice is left out and counted (one notice, no text); a
+  # word the chat hides, a refused key or a failed service ends the speech.
+  # The workers are the thread's tts_futures, stopped with it
+  # (stop_tts_threads). The page applies the speed (playback_rate).
+  private def start_openai_speech(text:, provider:, voice:, speed:, ws_session_id:, instructions:, reply_speech:, chat_changed:)
+    speech = Monadic::Utils::OpenAIAudioSpeech
+    # The style goes out with every part: a word the chat hides in it, also
+    # one split by spaces, line breaks or invisible marks, holds the speech
+    # back, as one in the text does.
+    if instructions.to_s.strip != "" && respond_to?(:session) && session
+      outbound = Monadic::Utils::Privacy::Outbound
+      words = outbound.terms_of(session)
+      return send_tts_withheld(ws_session_id, reply_speech) if !words.empty? && outbound.leaks_word?(instructions.to_s, words)
+    end
+    parts = Monadic::Utils::SpeechParts.split(tts_text_as_sent(text, provider), first: Monadic::Utils::SpeechParts::FIRST)
+                                       .select { |part| speech.speakable?(part) }
+    voice = openai_voice(provider, voice)
+    post = openai_speech_post(settings.api_key)
+    rate = speed.to_f.positive? ? speed.to_f.clamp(0.25, 4.0) : 1.0
+    play = SecureRandom.hex(6)
+
+    @tts_thread = Thread.new do
+      Thread.current[:type] = :tts_playback
+      done = false
+      skipped = 0
+      results = {}
+      lock = Mutex.new
+      decided = ConditionVariable.new
+      todo = Queue.new
+      parts.each_index { |index| todo << index }
+      todo.close
+      Thread.current[:tts_futures] = Array.new([OPENAI_SPEECH_WORKERS, parts.size].min) do
+        Thread.new do
+          while (index = todo.pop)
+            result = begin
+              speech.speak(parts[index], voice: voice, format: "mp3", style: instructions, post: post)
+            rescue Monadic::Utils::Privacy::Outbound::Refused
+              { withheld: true }
+            rescue StandardError
+              # Every part is decided, so the speech never waits for one.
+              { reason: "unreachable" }
+            end
+            lock.synchronize do
+              results[index] = result
+              decided.broadcast
+            end
+          end
+        end
+      end
+
+      parts.each_index do |index|
+        result = lock.synchronize do
+          decided.wait(lock) until results.key?(index)
+          results[index]
+        end
+        break if chat_changed.call
+
+        if result[:audio]
+          frame = { "type" => "audio", "content" => Base64.strict_encode64(result[:audio]), "mime_type" => "audio/mpeg",
+                    "sequence_id" => "tts_#{play}_#{index}", "is_segment" => false,
+                    "parts_pending" => index < parts.size - 1 }
+          frame["playback_rate"] = rate if (rate - 1.0).abs >= 0.01
+          WebSocketHelper.send_audio_to_session(speech_frame(frame, reply_speech).to_json, ws_session_id) if ws_session_id
+          WebSocketHelper.broadcast_to_all(speech_frame(frame, reply_speech).to_json) unless ws_session_id
+          progress = { "type" => "tts_progress", "segment_index" => index, "total_segments" => parts.size,
+                       "progress" => ((index + 1) * 100 / parts.size) }
+          send_or_broadcast(speech_frame(progress, reply_speech).to_json, ws_session_id)
+        elsif result[:withheld]
+          send_tts_withheld(ws_session_id, reply_speech)
+          break
+        elsif speech::RETRIED.include?(result[:reason])
+          skipped += 1
+        else
+          Monadic::Utils::ExtraLogger.log { "[TTS] OpenAI speech stopped: #{result[:reason]}" }
+          send_error("OpenAI speech failed (#{result[:reason]}).", ws_session_id, speech_frame({}, reply_speech))
+          break
+        end
+      end
+      done = true
+    rescue StandardError => e
+      Monadic::Utils::ExtraLogger.log { "[TTS] OpenAI speech failed: #{e.class}" }
+      send_error("OpenAI speech failed.", ws_session_id, speech_frame({}, reply_speech))
+      done = true
+    ensure
+      Array(Thread.current[:tts_futures]).each { |worker| worker.kill if worker.alive? }
+      # A speech stopped (Stop, Reset) says nothing more; one that ended
+      # says what was left out, and that it is complete.
+      if done && !chat_changed.call
+        if skipped.positive?
+          notice = { "type" => "tts_notice", "content" => { "notice_type" => "not_as_written", "count" => skipped } }
+          send_or_broadcast(speech_frame(notice, reply_speech).to_json, ws_session_id)
+        end
+        complete = { "type" => "tts_complete", "total_segments" => parts.size }
+        send_or_broadcast(speech_frame(complete, reply_speech).to_json, ws_session_id)
       end
     end
   end
@@ -405,6 +520,14 @@ module WebSocketHelper
     speed = obj["speed"]
     response_format = obj["response_format"]
     language = obj["conversation_language"] || "auto"
+
+    # OpenAI's speech goes part by part, as a card's Play does (one speech
+    # at a time).
+    if Monadic::Utils::TtsProvider.provider_of(provider) == "openai"
+      stop_tts_threads("TTS")
+      return start_openai_speech(text: text, provider: provider, voice: voice, speed: speed, ws_session_id: ws_session_id,
+                                 instructions: nil, reply_speech: nil, chat_changed: speech_chat_changed)
+    end
 
     # Special handling for Web Speech API
     if provider == "webspeech" || provider == "web-speech"

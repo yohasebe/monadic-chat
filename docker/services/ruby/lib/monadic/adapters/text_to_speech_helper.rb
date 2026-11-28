@@ -27,8 +27,6 @@ module MonadicHelper
       end
     end
 
-    text = text.gsub(/"/, '\"')
-
     save_path = out_dir
 
     # Unique per call: Time.now.to_i has 1-second resolution, so concurrent

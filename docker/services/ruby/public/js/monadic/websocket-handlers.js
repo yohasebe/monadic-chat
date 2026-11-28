@@ -495,9 +495,11 @@ function handleAudioMessage(data, processAudio) {
           processAudio(audioData);
         }
       } else {
-        // Normal audio processing
+        // Normal audio processing. A speech sent part by part (OpenAI) says
+        // whether more parts come, and the speed to play them at.
+        if (typeof data.parts_pending === 'boolean') window._ttsPartsPending = data.parts_pending;
         if (typeof addToAudioQueue === 'function') {
-          addToAudioQueue(audioData, sequenceId, data.mime_type);
+          addToAudioQueue(audioData, sequenceId, data.mime_type, { playbackRate: data.playback_rate });
         } else if (typeof processAudio === 'function') {
           // Fallback to direct processing
           processAudio(audioData);

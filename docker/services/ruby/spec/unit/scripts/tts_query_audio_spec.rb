@@ -60,11 +60,6 @@ RSpec.describe "Gemini TTS audio decoding" do
     case route
     when :normal
       host.tts_api_request("Hello", **options)
-    when :sentence
-      result = nil
-      host.tts_api_request_async("Hello", **options, sequence_id: 7) { |value| result = value }
-      expect(result["sequence_id"]).to eq(7)
-      result
     when :cli
       allow(script).to receive(:resolve_tts_model).and_return(model)
       script.tts_api_request("Hello", **options).transform_keys(&:to_s)
@@ -76,7 +71,7 @@ RSpec.describe "Gemini TTS audio decoding" do
     result["audio_data"] || Base64.strict_decode64(result.fetch("content"))
   end
 
-  [:normal, :sentence, :cli].each do |route|
+  [:normal, :cli].each do |route|
     context route.to_s do
       ["audio/l16; rate=32000; channels=1", "audio/L16;codec=pcm;rate=32000", "audio/wav"].each do |mime|
         it "wraps raw PCM even with MIME #{mime}" do
@@ -132,7 +127,7 @@ RSpec.describe "Gemini TTS audio decoding" do
     end
   end
 
-  [:normal, :sentence, :cli].each do |route|
+  [:normal, :cli].each do |route|
     it "routes Flash-Lite audio through #{route} using its actual resolver" do
       allow(host).to receive(:resolve_tts_model).and_call_original
       respond_with(wav, "audio/wav")
@@ -140,10 +135,6 @@ RSpec.describe "Gemini TTS audio decoding" do
       result = case route
                when :normal
                  host.tts_api_request("Hello", **options, instructions: "warm [and] amused")
-               when :sentence
-                 value = nil
-                 host.tts_api_request_async("Hello", **options) { |audio| value = audio }
-                 value
                when :cli
                  script.tts_api_request("Hello", **options).transform_keys(&:to_s)
                end

@@ -8,6 +8,8 @@ require 'net/http'
 require_relative 'extra_logger'
 require_relative 'tts_text_processors'
 require_relative 'tts_audio'
+require_relative 'speech_parts'
+require_relative 'openai_audio_speech'
 require_relative 'privacy/outbound'
 
 module InteractionUtils
@@ -60,42 +62,11 @@ module InteractionUtils
 
     case Monadic::Utils::TtsProvider.provider_of(provider)
     when "openai"
-      api_key = settings.api_key
-      headers = {
-        "Content-Type" => "application/json",
-        "Authorization" => "Bearer #{api_key}"
-      }
-
-      model = resolve_tts_model(provider)
-
-      body = {
-        "input" => text_converted,
-        "model" => model,
-        "voice" => voice,
-        "response_format" => response_format
-      }
-
-      # Only include speed parameter if explicitly set by user
-      # Omitting speed allows OpenAI to use optimal processing without speed conversion
-      if speed && speed.to_f != 1.0
-        body["speed"] = speed.to_f
+      begin
+        return openai_speech(text_converted, provider: provider, voice: voice, format: response_format, style: instructions)
+      rescue Monadic::Utils::Privacy::Outbound::Refused
+        return TTS_WITHHELD.dup
       end
-
-      # NOTE: `language` is intentionally NOT forwarded to OpenAI's
-      # /v1/audio/speech endpoint. The current API reference (May 2026)
-      # does not list a `language` parameter on this endpoint — only
-      # `model`, `input`, `voice`, `instructions`, `response_format`, and
-      # `speed`. Sending an undocumented field is at best ignored and at
-      # worst could affect how the model interprets the structured
-      # `instructions` block (e.g., reading it back as part of the
-      # transcript). Multilingual handling is already covered implicitly
-      # by `input` text plus `instructions` style notes.
-
-      if instructions
-        body["instructions"] = instructions
-      end
-
-      target_uri = "#{API_ENDPOINT}/audio/speech"
     when "elevenlabs"
       api_key = CONFIG["ELEVENLABS_API_KEY"]
       headers = {
@@ -388,483 +359,61 @@ module InteractionUtils
     end
   end
 
-  # Async TTS API request using http.rb gem with thread-based processing
-  # @param text [String] Text to convert to speech
-  # @param provider [String] TTS provider (OpenAI, ElevenLabs, Gemini)
-  # @param voice [String] Voice ID
-  # @param speed [Float] Speech speed
-  # @param response_format [String] Audio format
-  # @param language [String] Language code
-  # @param previous_text [String] Previous text for context (optional)
-  # @param sequence_id [Integer] Sequence ID for ordering (optional)
-  # @param block [Proc] Callback to receive result hash
-  def tts_api_request_async(text, provider:, voice:, speed:, response_format:, language:, previous_text: nil, sequence_id: nil, &block)
-    return unless block_given?
-    return if text.nil? || text.empty?
+  # OpenAI's speech of text (as sent): its parts (SpeechParts) read one
+  # after another by the audio model and checked (OpenAIAudioSpeech), their
+  # audio joined. A part read otherwise twice is left out and counted
+  # ("skipped"); a refused key, a limit or a failed service ends it with
+  # its reason. Nothing of the text or of the provider's answer is logged.
+  OPENAI_JOINABLE = %w[mp3 aac].freeze
 
-    # Apply TTS dictionary if configured
-    text_converted = tts_text_as_sent(text, provider)
-    return if text_converted.strip.empty?
+  def openai_speech(text, provider:, voice:, format:, style: nil, post: nil)
+    speech = Monadic::Utils::OpenAIAudioSpeech
+    parts = Monadic::Utils::SpeechParts.split(text).select { |part| speech.speakable?(part) }
+    return nil if parts.empty?
 
-    Monadic::Utils::ExtraLogger.log { "[DEBUG] tts_api_request_async: START - provider=#{provider}, text_length=#{text_converted.length}, sequence_id=#{sequence_id}" }
-
-    # Currently supports OpenAI TTS only
-    case Monadic::Utils::TtsProvider.provider_of(provider)
-    when "openai"
-      api_key = settings.api_key
-      model = resolve_tts_model(provider)
-
-      body = {
-        "input" => text_converted,
-        "model" => model,
-        "voice" => voice,
-        "response_format" => response_format
-      }
-
-      # Only include speed parameter if explicitly set
-      if speed && speed.to_f != 1.0
-        body["speed"] = speed.to_f
+    format = format.to_s
+    format = "mp3" unless OPENAI_JOINABLE.include?(format) || parts.size == 1
+    voice = openai_voice(provider, voice)
+    post ||= openai_speech_post(settings.api_key)
+    audio = +""
+    audio.force_encoding(Encoding::BINARY)
+    skipped = 0
+    parts.each do |part|
+      result = speech.speak(part, voice: voice, format: format, style: style, post: post)
+      if result[:audio]
+        audio << result[:audio]
+      elsif speech::RETRIED.include?(result[:reason])
+        skipped += 1
+      else
+        Monadic::Utils::ExtraLogger.log { "[TTS] OpenAI speech stopped: #{result[:reason]}" }
+        return { "type" => "error", "content" => "ERROR: OpenAI speech failed (#{result[:reason]})" }
       end
-
-      # Include language parameter unless set to "auto"
-      # When language is "auto", omit the parameter to let OpenAI auto-detect
-      # When language is explicitly set (e.g., "ja", "en"), include it in the request
-      unless language == "auto"
-        body["language"] = language
-      end
-
-      target_uri = "#{API_ENDPOINT}/audio/speech"
-
-      require 'http'
-
-      Thread.new do
-        begin
-          response = HTTP
-            .timeout(connect: 5, read: 15)
-            .headers(
-              "Content-Type" => "application/json",
-              "Authorization" => "Bearer #{api_key}"
-            )
-            .post(target_uri, json: body)
-
-          if response.status.success?
-            # Success - encode audio and call block
-            audio_content = Base64.strict_encode64(response.body.to_s)
-            result = {
-              "type" => "audio",
-              "content" => audio_content
-            }
-            result["sequence_id"] = sequence_id if sequence_id
-
-            Monadic::Utils::ExtraLogger.log { "[DEBUG] tts_api_request_async: SUCCESS (http.rb) - audio_size=#{response.body.to_s.length}, sequence_id=#{sequence_id}" }
-
-            # Call result block in Async context
-            Async do
-              block.call(result)
-            end
-          else
-            # HTTP error
-            error_result = {
-              "type" => "error",
-              "content" => "ERROR: OpenAI TTS API error: #{response.status}"
-            }
-            error_result["sequence_id"] = sequence_id if sequence_id
-
-            Monadic::Utils::ExtraLogger.log { "[ERROR] tts_api_request_async: HTTP error (http.rb) - status=#{response.status}, sequence_id=#{sequence_id}" }
-
-            Async do
-            block.call(error_result)
-          end
-          end
-        rescue => e
-          # Connection or other error
-          error_result = {
-            "type" => "error",
-            "content" => "ERROR: TTS connection failed: #{e.message}"
-          }
-          error_result = TTS_WITHHELD.dup if e.is_a?(Monadic::Utils::Privacy::Outbound::Refused)
-          error_result["sequence_id"] = sequence_id if sequence_id
-
-          Monadic::Utils::ExtraLogger.log { "[ERROR] tts_api_request_async: Connection error (http.rb) - #{e.message}, sequence_id=#{sequence_id}" }
-
-          Async do
-            block.call(error_result)
-          end
-        end
-      end
-
-    when "elevenlabs"
-      api_key = CONFIG["ELEVENLABS_API_KEY"]
-      if api_key.nil?
-        error_result = {
-          "type" => "error",
-          "content" => "ERROR: ELEVENLABS_API_KEY is not set."
-        }
-        error_result["sequence_id"] = sequence_id if sequence_id
-        Async do
-            block.call(error_result)
-          end
-        return
-      end
-
-      model = resolve_tts_model(provider)
-
-      body = {
-        "text" => text_converted,
-        "model_id" => model
-      }
-
-      val_speed = speed ? speed.to_f : 1.0
-      if speed
-        body["voice_settings"] = {
-          "stability" => 0.5,
-          "similarity_boost" => 0.75,
-          "speed" => val_speed
-        }
-      end
-
-      # Eleven v3 refuses previous_text with a 400.
-      if previous_text.to_s != "" && Monadic::Utils::ModelSpec.get_model_property(model, "tts_previous_text") != false
-        body["previous_text"] = previous_text
-      end
-
-      unless language == "auto"
-        body["language_code"] = language
-      end
-
-      # Same endpoint selection as the sync path (elevenlabs_tts_uri).
-      output_format = "mp3_44100_128"
-      target_uri = elevenlabs_tts_uri(model, voice, output_format)
-
-      require 'http'
-
-      Thread.new do
-        begin
-          response = HTTP
-            .timeout(connect: 5, read: 15)
-            .headers(
-              "Content-Type" => "application/json",
-              "xi-api-key" => api_key
-            )
-            .post(target_uri, json: body)
-
-          if response.status.success?
-            # Success - encode audio and call block
-            audio_content = Base64.strict_encode64(response.body.to_s)
-            result = {
-              "type" => "audio",
-              "content" => audio_content
-            }
-            result["sequence_id"] = sequence_id if sequence_id
-
-            Monadic::Utils::ExtraLogger.log { "[DEBUG] tts_api_request_async: SUCCESS (ElevenLabs/http.rb) - audio_size=#{response.body.to_s.length}, sequence_id=#{sequence_id}" }
-
-            # Call result block in Async context
-            Async do
-              block.call(result)
-            end
-          else
-            # HTTP error
-            error_result = {
-              "type" => "error",
-              "content" => "ERROR: ElevenLabs TTS API error: #{response.status}"
-            }
-            error_result["sequence_id"] = sequence_id if sequence_id
-
-            Monadic::Utils::ExtraLogger.log { "[ERROR] tts_api_request_async: ElevenLabs HTTP error (http.rb) - status=#{response.status}, sequence_id=#{sequence_id}" }
-
-            Async do
-            block.call(error_result)
-          end
-          end
-        rescue => e
-          # Connection or other error
-          error_result = {
-            "type" => "error",
-            "content" => "ERROR: ElevenLabs TTS connection failed: #{e.message}"
-          }
-          error_result = TTS_WITHHELD.dup if e.is_a?(Monadic::Utils::Privacy::Outbound::Refused)
-          error_result["sequence_id"] = sequence_id if sequence_id
-
-          Monadic::Utils::ExtraLogger.log { "[ERROR] tts_api_request_async: ElevenLabs connection error (http.rb) - #{e.message}, sequence_id=#{sequence_id}" }
-
-          Async do
-            block.call(error_result)
-          end
-        end
-      end
-
-    when "gemini"
-      api_key = CONFIG["GEMINI_API_KEY"]
-      if api_key.nil?
-        error_result = {
-          "type" => "error",
-          "content" => "ERROR: GEMINI_API_KEY is not set."
-        }
-        error_result["sequence_id"] = sequence_id if sequence_id
-        Async do
-            block.call(error_result)
-          end
-        return
-      end
-
-      # Note: Voice-specific style instructions removed to let each voice's natural characteristics come through
-      prompt_text = text_converted
-
-      body = {
-        "contents" => [{
-          "parts" => [{
-            "text" => prompt_text
-          }]
-        }],
-        "generationConfig" => {
-          "response_modalities" => ["AUDIO"],
-          "speech_config" => {
-            "voice_config" => {
-              "prebuilt_voice_config" => {
-                "voice_name" => voice.to_s.downcase
-              }
-            }
-          }
-        }
-      }
-
-      # The model comes from ttsChoices (model_spec.js)
-      model_name = resolve_tts_model(provider)
-
-      body = Monadic::Utils::GeminiRequest.without_storage(body)
-      target_uri = "https://generativelanguage.googleapis.com/v1beta/models/#{model_name}:generateContent"
-
-      require 'http'
-
-      Thread.new do
-        begin
-          response = HTTP
-            .timeout(connect: 5, read: 15)
-            .headers("Content-Type" => "application/json", "x-goog-api-key" => api_key)
-            .post(target_uri, json: body)
-
-          if response.status.success?
-            begin
-              gemini_response = JSON.parse(response.body.to_s)
-
-              # Debug logging for Gemini TTS response
-              Monadic::Utils::ExtraLogger.log { "[DEBUG] tts_api_request_async: Gemini response keys: #{gemini_response.keys.inspect}" }
-              if gemini_response["error"]
-                Monadic::Utils::ExtraLogger.log { "[DEBUG] tts_api_request_async: Gemini TTS API error: #{gemini_response['error'].inspect}" }
-              end
-
-              # Check for API error response
-              if gemini_response["error"]
-                error_msg = gemini_response["error"]["message"] || gemini_response["error"].to_s
-                error_result = {
-                  "type" => "error",
-                  "content" => "Gemini TTS API Error: #{error_msg}"
-                }
-                error_result["sequence_id"] = sequence_id if sequence_id
-                Async do
-                  block.call(error_result)
-                end
-                next
-              end
-
-              # Extract audio data from Gemini response and normalize audio to WAV
-              if gemini_response["candidates"] &&
-                 gemini_response["candidates"][0] &&
-                 gemini_response["candidates"][0]["content"] &&
-                 gemini_response["candidates"][0]["content"]["parts"] &&
-                 gemini_response["candidates"][0]["content"]["parts"][0] &&
-                 gemini_response["candidates"][0]["content"]["parts"][0]["inlineData"]
-
-                pcm_base64 = gemini_response["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
-                original_mime_type = gemini_response["candidates"][0]["content"]["parts"][0]["inlineData"]["mimeType"]
-
-                audio_data = Base64.decode64(pcm_base64)
-                wav_data = Monadic::Utils::TtsAudio.to_wav(audio_data, mime_type: original_mime_type)
-
-                # Re-encode to base64
-                wav_base64 = Base64.strict_encode64(wav_data)
-
-                result = {
-                  "type" => "audio",
-                  "content" => wav_base64,
-                  "mime_type" => "audio/wav"
-                }
-                result["sequence_id"] = sequence_id if sequence_id
-
-                Monadic::Utils::ExtraLogger.log { "[DEBUG] tts_api_request_async: SUCCESS (Gemini/http.rb) - audio_size=#{audio_data.length}, wav_size=#{wav_data.length}, sequence_id=#{sequence_id}" }
-
-                # Return to Async reactor context
-                Async do
-            block.call(result)
-          end
-              else
-                error_result = {
-                  "type" => "error",
-                  "content" => "ERROR: Invalid response format from Gemini TTS API. The API may be experiencing issues."
-                }
-                error_result["sequence_id"] = sequence_id if sequence_id
-
-                Monadic::Utils::ExtraLogger.log { "[ERROR] tts_api_request_async: Invalid Gemini response format (no inlineData), sequence_id=#{sequence_id}\n[DEBUG] Response structure: #{gemini_response.to_json[0..500]}" }
-
-                Async do
-            block.call(error_result)
-          end
-              end
-            rescue JSON::ParserError, Monadic::Utils::TtsAudio::InvalidWav => e
-              error_result = {
-                "type" => "error",
-                "content" => "ERROR: Failed to parse Gemini response: #{e.message}"
-              }
-              error_result["sequence_id"] = sequence_id if sequence_id
-
-              Monadic::Utils::ExtraLogger.log { "[ERROR] tts_api_request_async: Gemini response parse error (http.rb) - #{e.message}, sequence_id=#{sequence_id}" }
-
-              Async do
-            block.call(error_result)
-          end
-            end
-          else
-            # HTTP error
-            error_result = {
-              "type" => "error",
-              "content" => "ERROR: Gemini TTS API error: #{response.status}"
-            }
-            error_result["sequence_id"] = sequence_id if sequence_id
-
-            Monadic::Utils::ExtraLogger.log { "[ERROR] tts_api_request_async: Gemini HTTP error (http.rb) - status=#{response.status}, sequence_id=#{sequence_id}" }
-
-            Async do
-            block.call(error_result)
-          end
-          end
-        rescue => e
-          # Connection or other error
-          error_result = {
-            "type" => "error",
-            "content" => "ERROR: Gemini TTS connection failed: #{e.message}"
-          }
-          error_result = TTS_WITHHELD.dup if e.is_a?(Monadic::Utils::Privacy::Outbound::Refused)
-          error_result["sequence_id"] = sequence_id if sequence_id
-
-          Monadic::Utils::ExtraLogger.log { "[ERROR] tts_api_request_async: Gemini connection error (http.rb) - #{e.message}, sequence_id=#{sequence_id}" }
-
-          Async do
-            block.call(error_result)
-          end
-        end
-      end
-
-    when "xai"
-      # Grok dedicated TTS REST API (non-streaming). Mirrors the synchronous
-      # path in tts_api_request; provided here so the streaming/async helper
-      # can be used uniformly by callers.
-      api_key = CONFIG["XAI_API_KEY"]
-      if api_key.nil?
-        error_result = {
-          "type" => "error",
-          "content" => "ERROR: XAI_API_KEY is not set."
-        }
-        error_result["sequence_id"] = sequence_id if sequence_id
-        Async do
-          block.call(error_result)
-        end
-        return
-      end
-
-      model_name = resolve_tts_model(provider)
-      body = {
-        "text" => text_converted,
-        "voice_id" => voice.to_s.downcase,
-        "language" => (language == "auto" ? "auto" : language),
-        "output_format" => {
-          "codec" => "mp3",
-          "sample_rate" => 24000,
-          "bit_rate" => 128000
-        }
-      }
-      body["model"] = model_name if model_name && !model_name.empty?
-
-      target_uri = "https://api.x.ai/v1/tts"
-      require 'http'
-
-      Thread.new do
-        begin
-          response = HTTP
-            .timeout(connect: 5, read: 30)
-            .headers(
-              "Content-Type" => "application/json",
-              "Authorization" => "Bearer #{api_key}"
-            )
-            .post(target_uri, json: body)
-
-          if response.status.success?
-            audio_bytes = response.body.to_s
-            if audio_bytes.empty?
-              error_result = { "type" => "error", "content" => "ERROR: Empty audio response from Grok TTS" }
-              error_result["sequence_id"] = sequence_id if sequence_id
-              Async { block.call(error_result) }
-              next
-            end
-
-            encoded = Base64.strict_encode64(audio_bytes)
-            result = {
-              "type" => "audio",
-              "content" => encoded,
-              "mime_type" => "audio/mpeg"
-            }
-            result["sequence_id"] = sequence_id if sequence_id
-
-            Monadic::Utils::ExtraLogger.log { "[DEBUG] tts_api_request_async: SUCCESS (Grok) - audio_size=#{audio_bytes.length}, sequence_id=#{sequence_id}" }
-
-            Async { block.call(result) }
-          else
-            error_result = {
-              "type" => "error",
-              "content" => "ERROR: Grok TTS API error: #{response.status} - #{response.body.to_s[0..500]}"
-            }
-            error_result["sequence_id"] = sequence_id if sequence_id
-            Monadic::Utils::ExtraLogger.log { "[ERROR] tts_api_request_async: Grok HTTP error - status=#{response.status}, sequence_id=#{sequence_id}" }
-            Async { block.call(error_result) }
-          end
-        rescue => e
-          error_result = {
-            "type" => "error",
-            "content" => "ERROR: Grok TTS connection failed: #{e.message}"
-          }
-          error_result = TTS_WITHHELD.dup if e.is_a?(Monadic::Utils::Privacy::Outbound::Refused)
-          error_result["sequence_id"] = sequence_id if sequence_id
-          Monadic::Utils::ExtraLogger.log { "[ERROR] tts_api_request_async: Grok connection error - #{e.message}, sequence_id=#{sequence_id}" }
-          Async { block.call(error_result) }
-        end
-      end
-
-    when "webspeech"
-      # Web Speech API doesn't need HTTP request
-      result = {
-        "type" => "web_speech",
-        "content" => text_converted
-      }
-      result["sequence_id"] = sequence_id if sequence_id
-
-      # Call block asynchronously using Async
-      Async do
-            block.call(result)
-          end
-
-    else
-      # Unsupported provider
-      error_result = {
-        "type" => "error",
-        "content" => "ERROR: Provider '#{provider}' not supported in realtime mode. Use post-completion mode instead."
-      }
-      error_result["sequence_id"] = sequence_id if sequence_id
-
-      Monadic::Utils::ExtraLogger.log { "[ERROR] tts_api_request_async: Unsupported provider - #{provider}" }
-
-      Async do
-            block.call(error_result)
-          end
+    end
+    Monadic::Utils::ExtraLogger.log { "[TTS] OpenAI speech: #{parts.size} parts, #{skipped} not read as written" }
+    if audio.empty?
+      return { "type" => "error", "content" => "ERROR: OpenAI speech did not read the text as written" }
+    end
+
+    out = { "type" => "audio", "content" => Base64.strict_encode64(audio) }
+    out["skipped"] = skipped if skipped.positive?
+    out
+  end
+
+  # voice when the model has it, else the model's default voice.
+  def openai_voice(provider, voice)
+    model = resolve_tts_model(provider) || Monadic::Utils::OpenAIAudioSpeech::MODEL
+    voices = Array(Monadic::Utils::ModelSpec.get_model_property(model, "tts_voices"))
+    return voice.to_s if voices.empty? || voices.include?(voice.to_s)
+
+    Monadic::Utils::ModelSpec.get_model_property(model, "tts_default_voice") || voices.first
+  end
+
+  def openai_speech_post(api_key)
+    lambda do |body|
+      res = HTTP.headers("Content-Type" => "application/json", "Authorization" => "Bearer #{api_key}")
+                .timeout(connect: OPEN_TIMEOUT, write: WRITE_TIMEOUT, read: Monadic::Utils::OpenAIAudioSpeech::TIMEOUT)
+                .post(Monadic::Utils::OpenAIAudioSpeech::ENDPOINT, json: body)
+      [res.status.code, res.body.to_s]
     end
   end
 

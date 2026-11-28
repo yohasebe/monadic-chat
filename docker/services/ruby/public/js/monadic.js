@@ -3154,22 +3154,18 @@ document.addEventListener("DOMContentLoaded", function () {
                                "mistral-voices", "grok-voices", "webspeech-voices"];
   const TTS_DEFAULT_PANEL_ID = "openai-voices";
 
-  // Show/hide the gpt-4o-mini-tts-only voices (ballad / verse / marin / cedar)
-  // inside the OpenAI voice dropdown. tts-1 and tts-1-hd do NOT accept those
-  // voices, so we hide them when the user picks those models. When the
-  // currently selected voice is one of the 4o-only ones and the user
-  // switches to a non-4o provider, we fall back to the model's default voice.
+  // Show/hide the voices only OpenAI's speech model takes (ballad / verse /
+  // marin / cedar, marked data-tts-4o-only) inside the OpenAI voice
+  // dropdown: shown while OpenAI speaks, hidden for any other choice, with a
+  // fallback when one of them was selected.
   //
-  // On selecting openai-tts-4o, the voice default is `coral` rather than
-  // `alloy`. gpt-4o-mini-tts responds to the Expressive Speech directive
-  // block with noticeably more dynamic range on coral / ballad than on alloy
-  // / verse — we confirmed this in A/B testing. The per-4o preference is
-  // persisted separately so users who pick alloy on the plain TTS models
-  // still get coral on 4o (and vice versa).
+  // On selecting OpenAI, the voice is the one kept for it (the
+  // tts-voice-openai-4o cookie, a name kept so a saved voice carries over),
+  // else the model's default voice.
   function applyOpenAIVoiceGating(ttsProvider) {
     const select = $id("tts-voice");
     if (!select) return;
-    const is4o = (ttsProvider === "openai-tts-4o");
+    const is4o = (ttsProvider === "openai-audio");
     let fallbackNeeded = false;
     Array.from(select.options).forEach(opt => {
       if (opt.getAttribute("data-tts-4o-only") === "true") {
@@ -3250,9 +3246,9 @@ document.addEventListener("DOMContentLoaded", function () {
   $on($id("tts-voice"), "change", function() {
     params["tts_voice"] = ($id("tts-voice") || {}).value;
     setCookie("tts-voice", params["tts_voice"], 30);
-    // Persist separately when on the 4o model so the per-model preference
-    // survives round-trips through other OpenAI TTS models.
-    if (params["tts_provider"] === "openai-tts-4o") {
+    // Kept apart for OpenAI's speech, so the voice chosen for it survives
+    // round-trips through other providers.
+    if (params["tts_provider"] === "openai-audio") {
       setCookie("tts-voice-openai-4o", params["tts_voice"], 30);
     }
     if (typeof window.WorkflowViewer !== 'undefined' && window.WorkflowViewer.refresh) {

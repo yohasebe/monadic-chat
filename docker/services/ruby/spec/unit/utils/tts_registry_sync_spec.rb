@@ -80,7 +80,7 @@ RSpec.describe 'TTS marker registry Ruby/JS sync' do
       eleven_v3 eleven_flash_v2_5 eleven_multilingual_v2
       gemini gemini-flash gemini-pro
       mistral voxtral-mini-tts-2603
-      openai openai-tts-4o tts-1 tts-1-hd
+      openai openai-audio openai-tts-4o gpt-audio-1.5
       webspeech
     ].freeze
 
@@ -96,8 +96,8 @@ RSpec.describe 'TTS marker registry Ruby/JS sync' do
         'eleven_flash_v2_5' => 'elevenlabs', 'eleven_multilingual_v2' => 'elevenlabs',
         'gemini' => 'gemini', 'gemini-flash' => 'gemini', 'gemini-pro' => 'gemini',
         'mistral' => 'mistral', 'voxtral-mini-tts-2603' => 'mistral',
-        'openai' => 'openai', 'openai-tts-4o' => 'openai-instruction',
-        'tts-1' => 'openai', 'tts-1-hd' => 'openai',
+        'openai' => 'openai-instruction', 'openai-audio' => 'openai-instruction',
+        'openai-tts-4o' => 'openai-instruction', 'gpt-audio-1.5' => 'openai-instruction',
         'webspeech' => 'webspeech'
       }
       PROVIDERS_TO_CHECK.each do |p|

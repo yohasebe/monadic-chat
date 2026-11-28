@@ -1593,35 +1593,19 @@ const modelSpec = {
   // `tts_voices` is the list the UI uses when it gates the voice dropdown by
   // the active TTS model.
   // -------------------------------------------------------------------------
-  "gpt-4o-mini-tts-2025-12-15": {
+  // OpenAI speech: the audio model of Chat Completions, asked to read a text
+  // as written (Monadic::Utils::OpenAIAudioSpeech). The style of speaking
+  // goes in its system message (instruction family). It has no speed: the
+  // speed is applied in playback, or to a file with ffmpeg.
+  "gpt-audio-1.5": {
     "tts_capability": true,
     "tts_family": "openai-instruction",
     "tts_voices": ["alloy", "ash", "ballad", "coral", "echo", "fable",
                    "onyx", "nova", "sage", "shimmer", "verse", "marin", "cedar"],
     "tts_default_voice": "coral",
-    "tts_audio_formats": ["mp3", "opus", "aac", "flac", "wav", "pcm"],
-    "tts_streaming": true,
-    "sunset_date": "2027-01-06"
-  },
-  "tts-1-hd": {
-    "tts_capability": true,
-    "tts_family": "openai",
-    "tts_voices": ["alloy", "ash", "coral", "echo", "fable", "onyx",
-                   "nova", "sage", "shimmer"],
-    "tts_default_voice": "alloy",
-    "tts_audio_formats": ["mp3", "opus", "aac", "flac", "wav", "pcm"],
-    "tts_streaming": true,
-    "sunset_date": "2027-01-06"
-  },
-  "tts-1": {
-    "tts_capability": true,
-    "tts_family": "openai",
-    "tts_voices": ["alloy", "ash", "coral", "echo", "fable", "onyx",
-                   "nova", "sage", "shimmer"],
-    "tts_default_voice": "alloy",
-    "tts_audio_formats": ["mp3", "opus", "aac", "flac", "wav", "pcm"],
-    "tts_streaming": true,
-    "sunset_date": "2027-01-06"
+    "tts_audio_formats": ["mp3", "opus", "aac", "flac", "wav", "pcm16"],
+    "tts_streaming": false,
+    "tts_speed": "playback"
   },
   "grok-tts": {
     "tts_capability": true,
@@ -1982,7 +1966,7 @@ const providerDefaults = {
     "audio_transcription": ["gpt-transcribe"],
     // First entry is the default. gpt-image-2 stops 2027-02-10.
     "image": ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gpt-image-2"],
-    "tts": ["gpt-4o-mini-tts-2025-12-15", "tts-1-hd", "tts-1"]
+    "tts": ["gpt-audio-1.5"]
   },
   "anthropic": {
     "chat": ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-haiku-4-5-20251001"],
@@ -2124,9 +2108,7 @@ const imageGenerationOptions = {
 // Read by Monadic::Utils::TtsProvider (Ruby) and tts-provider.js (browser).
 // -------------------------------------------------------------------------
 const ttsChoices = {
-  "openai-tts-4o": { "provider": "openai", "model": "gpt-4o-mini-tts-2025-12-15" },
-  "openai-tts-hd": { "provider": "openai", "model": "tts-1-hd" },
-  "openai-tts": { "provider": "openai", "model": "tts-1" },
+  "openai-audio": { "provider": "openai", "model": "gpt-audio-1.5" },
   "elevenlabs-v4": { "provider": "elevenlabs", "model": "eleven_v4" },
   "elevenlabs-v4-turbo": { "provider": "elevenlabs", "model": "eleven_v4_turbo" },
   "elevenlabs-v3": { "provider": "elevenlabs", "model": "eleven_v3" },
@@ -2138,12 +2120,15 @@ const ttsChoices = {
   "grok": { "provider": "xai", "model": "grok-tts" },
   "webspeech": { "provider": "webspeech", "model": null, "execution": "browser" },
   // Values saved by earlier versions
-  "openai": { "alias": "openai-tts-4o" },
+  "openai": { "alias": "openai-audio" },
   "elevenlabs": { "alias": "elevenlabs-flash" },
   "gemini": { "alias": "gemini-flash" },
   "web-speech": { "alias": "webspeech" },
   // Retired choices: a saved value moves to the successor with a notice
-  "gemini-pro": { "alias": "gemini-flash", "retired": true }
+  "gemini-pro": { "alias": "gemini-flash", "retired": true },
+  "openai-tts-4o": { "alias": "openai-audio", "retired": true },
+  "openai-tts-hd": { "alias": "openai-audio", "retired": true },
+  "openai-tts": { "alias": "openai-audio", "retired": true }
 };
 
 // Expose modelSpec globally for browser environment

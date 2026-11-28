@@ -92,11 +92,9 @@ RSpec.describe Monadic::Utils::TtsMarkerVocabulary do
     end
 
     it 'returns nil for unregistered providers' do
-      # openai-tts-4o is now the instruction-meta family (returns a
-      # different kind of addendum). The plain OpenAI TTS models and
-      # unknown providers still have no addendum.
-      expect(described_class.prompt_addendum_for('openai-tts')).to be_nil
-      expect(described_class.prompt_addendum_for('openai-tts-hd')).to be_nil
+      # OpenAI's speech is the instruction-meta family (a different kind of
+      # addendum). Plain speech and unknown providers have no addendum.
+      expect(described_class.prompt_addendum_for('mistral')).to be_nil
       expect(described_class.prompt_addendum_for(nil)).to be_nil
     end
 
@@ -197,9 +195,11 @@ RSpec.describe Monadic::Utils::TtsMarkerVocabulary do
       end
     end
 
-    it 'is false for OpenAI plain TTS (tts-1 / tts-1-hd)' do
-      expect(described_class.instruction_capable?('openai-tts')).to be false
-      expect(described_class.instruction_capable?('openai-tts-hd')).to be false
+    it 'is true for OpenAI, values saved before included, and false for plain speech' do
+      %w[openai-audio openai openai-tts openai-tts-hd].each do |p|
+        expect(described_class.instruction_capable?(p)).to be(true), p
+      end
+      expect(described_class.instruction_capable?('mistral')).to be false
     end
 
     it 'is false for tag-only families (xAI, ElevenLabs v3)' do

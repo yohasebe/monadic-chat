@@ -99,6 +99,15 @@ function handleTTSProgress(_data) {
  */
 function handleTTSComplete(_data) {
   var spinnerEl = $id("monadic-spinner");
+  // No more parts of this speech come: an empty queue now means it ended.
+  if (window._ttsPartsPending) {
+    window._ttsPartsPending = false;
+    var queue = window.WsAudioQueue;
+    if (queue && typeof queue.processGlobalAudioQueue === 'function' && !queue.getIsProcessingAudioQueue() &&
+        queue.getGlobalAudioQueue().length === 0) {
+      queue.processGlobalAudioQueue();
+    }
+  }
   if (!window.autoSpeechActive && !window.autoPlayAudio) {
     // Manual TTS: hide spinner immediately
     if (spinnerEl) {
@@ -134,6 +143,7 @@ function handleTTSNotice(data) {
  * @param {Object} _data - Message data (unused)
  */
 function handleTTSStopped(_data) {
+  window._ttsPartsPending = false;
   var spinnerEl = $id("monadic-spinner");
   $hide(spinnerEl);
 

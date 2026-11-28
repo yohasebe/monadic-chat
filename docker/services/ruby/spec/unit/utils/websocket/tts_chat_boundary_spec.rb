@@ -29,7 +29,7 @@ RSpec.describe "Speech across a chat change" do
   end
 
   def speak
-    host.start_single_tts_request(text: "hello", provider: "openai-tts-4o", voice: "alloy", speed: 1.0,
+    host.start_single_tts_request(text: "hello", provider: "elevenlabs-flash", voice: "alloy", speed: 1.0,
                                   response_format: "mp3", language: "en", ws_session_id: "tab-1")
     host.instance_variable_get(:@tts_thread)
   end

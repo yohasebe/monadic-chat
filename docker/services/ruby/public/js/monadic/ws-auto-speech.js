@@ -65,6 +65,14 @@
       details = typeof webUIi18n !== 'undefined'
         ? webUIi18n.t('ui.tts.privacyWithheldDetail')
         : '(It would have carried a word marked to be masked)';
+    } else if (content.notice_type === 'not_as_written') {
+      // Parts the speech model did not read as written were left out.
+      message = typeof webUIi18n !== 'undefined'
+        ? webUIi18n.t('ui.tts.notAsWritten').replace('{{count}}', content.count)
+        : content.count + ' part(s) of the text were left out of the audio';
+      details = typeof webUIi18n !== 'undefined'
+        ? webUIi18n.t('ui.tts.notAsWrittenDetail')
+        : '(They were not read as written)';
     } else if (content.notice_type === 'manual_play') {
       if (typeof webUIi18n !== 'undefined') {
         message = webUIi18n.t('ui.tts.manualPlay')

@@ -572,7 +572,7 @@ module WebSocketHelper
           # Forward fragment to frontend for display. Full-text TTS is
           # synthesized once the stream completes (post-completion mode).
           #
-          # Instruction-mode (openai-tts-4o, non-Monadic): intercept the
+          # Instruction-mode (openai-audio, non-Monadic): intercept the
           # leading `<<TTS:...>>` sentinel so it never flashes in the UI.
           # See the state machine set up before the streaming loop.
           if sentinel_state == :scanning
@@ -685,8 +685,8 @@ module WebSocketHelper
         Monadic::Utils::ExtraLogger.log { "[DEBUG] POST-COMPLETION TTS: Using #{tts_text_from_target ? 'tts_target extracted text' : 'buffer.join'}" }
 
         # Expressive Speech instruction-mode extraction: when the active TTS
-        # provider supports the out-of-band `instructions` parameter
-        # (OpenAI gpt-4o-mini-tts), peel the directive from the LLM output
+        # provider takes a speaking style apart from the text (OpenAI's
+        # audio model, Gemini), peel the directive from the LLM output
         # and pass it through to tts_api_request. The extractor is nil-safe
         # — when the LLM did not emit a directive (e.g., first-turn
         # conservative response) it returns [text, nil] and the TTS call

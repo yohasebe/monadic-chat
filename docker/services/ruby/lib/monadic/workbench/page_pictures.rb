@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'digest'
 require_relative '../shared_tools/browser_owner'
 require_relative '../workspace/chats'
 require_relative '../workspace/folders'
@@ -125,20 +126,23 @@ module Monadic
           return if pending.empty?
 
           spawn.call do
-            pending.each { |entry| take(chat, entry[:item_id], entry[:binding]) }
+            pending.each { |entry| take(chat, entry[:item_id], entry[:binding], turn_end: true) }
           ensure
             release(chat)
             Channel.changed(chat) if defined?(Channel) && Channel.respond_to?(:changed)
           end
         end
 
-        def take(chat, item_id, binding)
+        # turn_end: taken as a turn ended, so not kept again when it shows
+        # what the browser's last such picture showed.
+        def take(chat, item_id, binding, turn_end: false)
           board = Board.existing(chat) or return
           shot = binding && snapshot(binding)
           unless shot
             board.page_unpictured(item_id)
             return
           end
+          return if turn_end && board.page_repeats!(item_id, Digest::SHA256.hexdigest(shot[:png]))
 
           path = keep(chat, shot[:png])
           if path

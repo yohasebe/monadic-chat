@@ -95,11 +95,10 @@ module MonadicSharedTools
 
     # The chat the current work is done for and its epoch when the work
     # began: [chat, epoch], or [nil, nil] outside a chat. Both come from the
-    # chat scope EgressGuard sets on the connection when a chat starts,
-    # which the work's threads and fibers inherit.
+    # chat scope set on the connection when a chat starts (ChatScope), which
+    # the work's threads and fibers inherit.
     def current_work
-      key = Monadic::Utils::Privacy::EgressGuard::CHAT_KEY if defined?(Monadic::Utils::Privacy::EgressGuard)
-      scope = key && Fiber[key]
+      scope = Monadic::Workspace::ChatScope.current
       return [scope.chat_id, scope.epoch || epoch(scope.chat_id)] if scope&.chat_id
 
       [Thread.current[:session], Thread.current[:rack_session]].compact.each do |session|

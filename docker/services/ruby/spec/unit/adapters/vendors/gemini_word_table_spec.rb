@@ -104,12 +104,10 @@ RSpec.describe "A Gemini chat with a word table" do
       [chunk([{ "text" => text }], "STOP")]
     end
 
-    def posting(before_sending: nil, &answer)
+    def posting(&answer)
       chain = double("http")
       %i[timeout headers via].each { |m| allow(chain).to receive(m).and_return(chain) }
       allow(chain).to receive(:post) do |_uri, json:|
-        before_sending&.call
-        words.check_sending!
         sent << JSON.parse(JSON.generate(json))
         lines = yield
         body = Object.new.tap { |b| b.define_singleton_method(:each) { |&blk| lines.each { |l| blk.call(l.dup) } } }
@@ -196,18 +194,6 @@ RSpec.describe "A Gemini chat with a word table" do
     it "gives a tool that writes the placeholders as the model wrote them" do
       run_round("write_file_to_shared_folder", { "filepath" => "<<PERSON_1>>.txt", "content" => "About <<PERSON_1>>" })
       expect(tool_app.given).to eq([["<<PERSON_1>>.txt", "About <<PERSON_1>>", "write"]])
-    end
-
-    it "sends nothing when the table changes after the request was made" do
-      posting(before_sending: -> { table.confirm!("Eve", "PERSON") }) { answering("Hi") }
-      out = []
-      begin
-        chat.api_request("user", session) { |r| out << r }
-      rescue Monadic::Utils::Privacy::Outbound::Refused => e
-        out << e.message
-      end
-      expect(sent).to be_empty
-      expect(out.to_s).to include("changed while the request was being sent")
     end
   end
 end

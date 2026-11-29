@@ -107,7 +107,6 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
       chain = double("http")
       %i[timeout headers via].each { |m| allow(chain).to receive(m).and_return(chain) }
       allow(chain).to receive(:post) do |_uri, json:|
-        words.check_sending!
         sent << JSON.parse(JSON.generate(json))
         double("res", status: HTTP::Response::Status.new(200), body: chunks(replies.shift), code: 200, headers: {})
       end
@@ -129,27 +128,6 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
     it "gives a tool that writes the placeholders as the model wrote them" do
       run_round("write_file_to_shared_folder", { "filepath" => "<<PERSON_1>>.txt", "content" => "About <<PERSON_1>>" })
       expect(tool_app.given).to eq([["<<PERSON_1>>.txt", "About <<PERSON_1>>", "write"]])
-    end
-
-    it "sends nothing when the table changes after the request was made" do
-      chain = double("http")
-      %i[timeout headers via].each { |m| allow(chain).to receive(m).and_return(chain) }
-      allow(chain).to receive(:post) do |_uri, json:|
-        table.confirm!("Eve", "PERSON")
-        words.check_sending!
-        sent << json
-        double("res", status: HTTP::Response::Status.new(200), body: chunks([]), code: 200, headers: {})
-      end
-      allow(HTTP).to receive(:headers).and_return(chain)
-      allow(HTTP).to receive(:timeout).and_return(chain)
-      out = []
-      begin
-        chat.api_request("user", session) { |r| out << r }
-      rescue Monadic::Utils::Privacy::Outbound::Refused => e
-        out << e.message
-      end
-      expect(sent).to be_empty
-      expect(out.to_s).to include("changed while the request was being sent")
     end
   end
 

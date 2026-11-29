@@ -312,10 +312,9 @@ module Monadic
         raise Refused, 'stale' unless own?(folder, path)
 
         bytes = png_of(image)
-        texts = texts_of(board.file_read(item_id.to_s, sha256: version.to_s)[:bytes])
         base = File.basename(path).delete_suffix(EXTENSION)
         names = (1..IMAGE_NAMES).map { |k| File.join(folder, DIRNAME, k == 1 ? "#{base}.png" : "#{base}-#{k}.png") }
-        made = board.take_whiteboard_image(item_id.to_s, version: version.to_s, names: names, epoch: epoch, texts: texts) do |name|
+        made = board.take_whiteboard_image(item_id.to_s, version: version.to_s, names: names, epoch: epoch) do |name|
           Monadic::Utils::SharedPathGuard.write_file!(File.join(dir, File.basename(name)), bytes, mode: 'wb', replace: false,
                                                                                              strict: true)
           name
@@ -328,14 +327,6 @@ module Monadic
         raise Refused, e.message
       rescue Artifact::Changed, Artifact::NotAllowed
         raise Refused, 'stale'
-      end
-
-      # The texts written on a kept board (its bytes): each shape's text.
-      # :unknown when it cannot be read.
-      def texts_of(bytes)
-        Array(parse(bytes)['shapes']).filter_map { |shape| shape['text'] if shape.is_a?(Hash) && shape['text'].is_a?(String) }
-      rescue Refused
-        :unknown
       end
 
       # The bytes of a board's image as the page sent them (base64), when they

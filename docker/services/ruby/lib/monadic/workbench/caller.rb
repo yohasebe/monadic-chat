@@ -10,15 +10,15 @@ module Monadic
     # and its epoch when the reply began, and the request (the user's turn)
     # the reply answers. Made by the server where it runs a tool for a
     # chat's reply, from what the reply runs under (the chat scope a
-    # connection sets, Monadic::Utils::Privacy::EgressGuard, and the
-    # request's RequestContext), never from the tool's arguments.
+    # connection sets, Monadic::Workspace::ChatScope, and the request's
+    # RequestContext), never from the tool's arguments.
     #
     # A tool that takes a workbench: argument gets one; a model cannot give
     # it (an argument of that name is dropped). nil when the reply has no
     # such context: the tool then refuses rather than save elsewhere.
     Caller = Struct.new(:chat_id, :epoch, :request_id, :session, :tab, :generation, keyword_init: true) do
       def self.current(session)
-        scope = Fiber[Monadic::Utils::Privacy::EgressGuard::CHAT_KEY] if defined?(Monadic::Utils::Privacy::EgressGuard)
+        scope = Monadic::Workspace::ChatScope.current
         request = Monadic::Workspace::RequestContext.current
         return nil unless scope&.chat_id && scope.epoch && request && request.chat_id == scope.chat_id
         return nil unless session && session[Monadic::Workspace::Chats::SESSION_KEY] == scope.chat_id

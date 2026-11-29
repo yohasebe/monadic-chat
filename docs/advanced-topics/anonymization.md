@@ -19,7 +19,7 @@ A word is also found written otherwise: in other upper or lower case, in full-wi
 
 A change applies to what the chat sends from then on.
 
-!> **What is anonymized.** Only text the app sends for the chat. Images, screen contents, file contents, files and pages that code execution or the browser reads, your voice (voice input sends the recording as it is to the speech-to-text service), names not in the list, and what was sent before a word was hidden are not covered. The chat history, the logs and a **Restored** export keep the original words. Anonymization makes the provider see placeholders instead of the listed words; it does not make a conversation safe to share.
+!> **What is anonymized.** Only the text of the conversation the chat sends to AI models, and the words put back in their replies. The work screen (its items, their names and addresses, the images and text the AI looks at there), the browser, images, files and their contents, text read aloud, your voice (voice input sends the recording as it is to the speech-to-text service), the system prompt, names not in the list, and what was sent before a word was hidden are not covered. The chat history, the logs and a **Restored** export keep the original words. Anonymization makes the provider see placeholders instead of the listed words; it does not make a conversation safe to share.
 
 ## Where the Words Are Hidden
 
@@ -28,14 +28,11 @@ The words are hidden in what a chat sends:
 - the chat's own requests to its model, including earlier messages and tool results
 - second opinions, **Verify** and AI User suggestions
 - the results of the Library search, as they go to the model
-- text read aloud (a hidden word is read as its type and number, such as "PERSON 1")
 - the names of the files the chat has made, as the AI is told of them (the tools that read a file get the real name back)
 
 What the AI writes into a file, such as an app's [state notes](./monadic-mode.md#state-notes), keeps the placeholders. When the work screen draws such a Markdown file, it shows each placeholder as its word, underlined; the file itself is not changed, and **Show the source** in its menu shows it as it is.
 
-What the AI is told about the [work screen](../basic-usage/web-interface.md#work-screen), and the text it looks at there, are checked instead: when they hold a hidden word, they are not sent. An item whose name holds a hidden word (a file's name, a page's title or address) is told without its name, and the rest of the work screen is still told.
-
-Before a request leaves, it is checked once more; a request that still holds a hidden word in a part that is not replaced (such as the system prompt or a tool definition) is not sent, and an error says so. A system message that holds a hidden word is refused when you write it.
+What the AI is told about the [work screen](../basic-usage/web-interface.md#work-screen), what it looks at there, and text read aloud are sent as they are. A system message that holds a hidden word is refused when you write it.
 
 A chat whose list cannot be read (for example after the server was restarted) sends nothing until you open it again from the [chat history](../basic-usage/web-interface.md#chat-history-panel).
 

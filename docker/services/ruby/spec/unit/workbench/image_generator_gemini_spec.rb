@@ -58,9 +58,9 @@ RSpec.describe "the Gemini image tool on the workbench" do
   end
 
   def in_reply
-    key = Monadic::Utils::Privacy::EgressGuard::CHAT_KEY
+    key = Monadic::Workspace::ChatScope::KEY
     saved = Fiber[key]
-    Fiber[key] = Monadic::Utils::Privacy::EgressGuard::Scope.of(session)
+    Fiber[key] = Monadic::Workspace::ChatScope::Scope.of(session)
     Monadic::Workspace::RequestContext.with(request) { yield }
   ensure
     Fiber[key] = saved

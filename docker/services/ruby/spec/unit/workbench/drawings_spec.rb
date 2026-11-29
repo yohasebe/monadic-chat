@@ -6,7 +6,6 @@ require "zlib"
 require "tmpdir"
 require_relative "../../../lib/monadic/workbench/picture"
 require_relative "../../../lib/monadic/workbench/drawings"
-require_relative "../../../lib/monadic/utils/privacy/words"
 require_relative "../../../lib/monadic/workbench/look"
 require_relative "../../../lib/monadic/workbench/image_tool"
 require_relative "../../../lib/monadic/workbench/caller"
@@ -45,7 +44,6 @@ RSpec.describe Monadic::Workbench::Drawings do
 
   after do
     Monadic::Workspace::Ledger.clear_unsettled!
-    Monadic::Utils::Privacy::Words::LOCK.synchronize { Monadic::Utils::Privacy::Words::TABLES.clear }
   end
 
   def png(width = 300, height = 400)
@@ -70,9 +68,9 @@ RSpec.describe Monadic::Workbench::Drawings do
       "marks" => marks, "drawing" => { "shapes" => shapes } }
   end
 
-  def take(list, words: [])
+  def take(list)
     picture.accept_marked(list, chat_id: chat, request_id: Monadic::Workspace::Ids.generate(:request), tab: "tab-1",
-                                generation: 1, words: words)
+                                generation: 1)
   end
 
   def refused(reason)
@@ -91,33 +89,11 @@ RSpec.describe Monadic::Workbench::Drawings do
     expect(picture.clean(reference)).to eq(reference)
   end
 
-  it "refuses a drawing that is not one, or not on an image, and one whose text holds a hidden word" do
+  it "refuses a drawing that is not one, or not on an image" do
     item = photo
     expect { take([sent(item, [])]) }.to refused("bad_drawing")
     expect { take([sent(item, "not shapes")]) }.to refused("bad_drawing")
-    expect { take([sent(item, [stroke("t1", text: "plain")])], words: nil) }.to refused("hides_words")
-    session = { chat_id: chat, parameters: {} }
-    Monadic::Utils::Privacy::Words.start!(session).confirm_all!([["Zebulon Quartzfield", "PERSON"]])
-    Monadic::Utils::Privacy::Outbound.chat_session!(session)
-    words = Monadic::Utils::Privacy::Outbound.terms_of(session)
-    expect { take([sent(item, [stroke("t1", text: "call Zebulon Quartzfield")])], words: words) }.to refused("hides_words")
-    expect(take([sent(item, [stroke("t2", text: "the door")])], words: words).first.drawing.size).to eq(1)
-  end
-
-  it "sends no picture of an image whose earlier drawing holds a word hidden since, with or without a drawing of its own" do
-    item = photo
-    first = Monadic::Workspace::Ids.generate(:request)
-    board.begin_reply(first, marks: { pictures: take([sent(item, [stroke("t1", text: "Zebulon Quartzfield")])], words: []), erased: [] })
-    board.end_reply(first)
-    expect(board.snapshot[:items].first[:drawing][:shapes].map { |shape| shape["text"] }).to eq(["Zebulon Quartzfield"])
-    mark = { "id" => "m_earlier01", "rev" => 1, "mark" => { "shape" => "rect", "color" => "orange", "x" => 0.1, "y" => 0.1, "w" => 0.2, "h" => 0.2 },
-             "rect" => { "x" => 0.1, "y" => 0.1, "w" => 0.2, "h" => 0.2 } }
-    with_drawing = sent(item, [stroke("s9")], marks: [mark])
-    expect { take([with_drawing], words: ["Zebulon Quartzfield"]) }.to refused("hides_words")
-    marks_only = sent(item, [stroke("s8")]).except("drawing").merge("marks" => [mark.merge("id" => "m_earlier02")])
-    expect { take([marks_only], words: ["Zebulon Quartzfield"]) }.to refused("hides_words")
-    expect { take([marks_only], words: nil) }.to refused("hides_words")
-    expect(take([marks_only], words: ["someone else"]).size).to eq(1)
+    expect(take([sent(item, [stroke("t2", text: "the door")])]).first.drawing.size).to eq(1)
   end
 
   it "keeps what each message drew, lighter under the next, and takes off only what a deleted message added" do
@@ -197,13 +173,6 @@ RSpec.describe Monadic::Workbench::Drawings do
       expect(looked(item)[:drawn]).to be_nil
     end
 
-    it "does not look at an image whose drawing holds a hidden word" do
-      item, = drawn_on([stroke("t1", text: "Zebulon Quartzfield")])
-      Monadic::Utils::Privacy::Words.start!(session).confirm_all!([["Zebulon Quartzfield", "PERSON"]])
-      tab_answers(board.drawing_on(item["id"])[:digests])
-      expect { looked(item) }.to raise_error(Monadic::Workbench::Look::Refused) { |e| expect(e.reason).to eq("filtered") }
-    end
-
     it "edits an image the user drew on only with the reference the tab paints, and nothing else in its place" do
       item, = drawn_on([stroke("s1")])
       digests = board.drawing_on(item["id"])[:digests]
@@ -220,22 +189,6 @@ RSpec.describe Monadic::Workbench::Drawings do
       source = edit.call
       expect(source.inputs.map(&:role)).to eq(%w[original reference])
       expect(source.inputs.first.bytes).to eq(File.binread(File.join(@data, "photo.png")))
-    end
-
-    it "edits nothing of an image whose drawing holds a word hidden since" do
-      item, = drawn_on([stroke("t1", text: "Zebulon Quartzfield")])
-      Monadic::Utils::Privacy::Words.start!(session).confirm_all!([["Zebulon Quartzfield", "PERSON"]])
-      allow(Monadic::Workbench::Board).to receive(:existing).with(chat).and_return(board)
-      allow(board).to receive(:look_target).and_return(Monadic::Workbench::Board::Target.new(board.item(item["id"]), 1))
-      allow(board).to receive(:still_selected?).and_return(true)
-      allow(Monadic::Workbench::Look).to receive(:current?).and_return(true)
-      tab_answers(board.drawing_on(item["id"])[:digests])
-      expect do
-        Monadic::Workbench::ImageTool.edit_source(session: session, workbench: caller_for, images: nil, item: item["id"])
-      end.to raise_error(Monadic::Workbench::ImageTool::NoSource, /holds a word this chat hides/)
-      expect do
-        Monadic::Workbench::ImageTool.edit_source(session: session, workbench: caller_for, images: nil)
-      end.to raise_error(Monadic::Workbench::ImageTool::NoSource, /holds a word this chat hides/)
     end
 
     it "gives a turn's view the shapes it drew" do

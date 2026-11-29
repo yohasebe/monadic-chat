@@ -692,7 +692,7 @@ module MistralHelper
     Monadic::Utils::ExtraLogger.log { "Processing Mistral query (Call depth: #{call_depth})\n#{JSON.pretty_generate(workbench_loggable(body))}" }
 
     res = nil
-    Monadic::Utils::Privacy::Words.sending(hiding&.first, hiding&.last) do
+    begin
       begin
         offer_tools!(body, session, app, provider: "mistral", model: body["model"])
         res = post_with_workbench_looks(session, provider: "mistral", model: body["model"]) do

@@ -4,7 +4,6 @@ require 'spec_helper'
 require 'json'
 require 'monadic/library'
 require_relative '../../../../lib/monadic/utils/privacy/words'
-require_relative '../../../../lib/monadic/utils/privacy/egress_guard'
 require_relative '../../../../lib/monadic/utils/websocket'
 
 RSpec.describe Monadic::Utils::Privacy::Words do
@@ -83,54 +82,12 @@ RSpec.describe Monadic::Utils::Privacy::Words do
       expect { described_class.table(session) }.to raise_error(outbound::Refused, /not this chat's/)
     end
 
-    it "is what the checks read as the chat's words" do
+    it "is what is read as the chat's words" do
       session = new_chat
       expect(outbound.marked_terms?(session)).to be(false)
       described_class.start!(session).confirm!('Ada', 'PERSON')
       expect(outbound.marked_terms?(session)).to be(true)
-      expect { outbound.check_no_marked_words!(session, { 'text' => 'Ada' }) }.to raise_error(outbound::Refused)
       expect(outbound.terms_of(new_chat)).to eq([])
-    end
-  end
-
-  describe 'sending a request made with a snapshot' do
-    let(:guard) { Monadic::Utils::Privacy::EgressGuard }
-
-    it 'sends each attempt only while the table is still the snapshot\'s' do
-      session = new_chat
-      table = described_class.start!(session)
-      table.confirm!('Ada', 'PERSON')
-      snapshot = table.snapshot
-      attempts = []
-      described_class.sending(table, snapshot) do
-        attempts << :first
-        described_class.check_sending!
-        table.confirm!('Eve', 'PERSON')
-        expect { described_class.check_sending! }.to raise_error(outbound::Refused, /changed/)
-        expect { guard.check!('api.openai.com') }.to raise_error(outbound::Refused, /changed/)
-        # A host on this machine is not checked.
-        expect { guard.check!('localhost') }.not_to raise_error
-      end
-      expect(attempts).to eq([:first])
-      # Outside the block, nothing is checked.
-      expect { described_class.check_sending! }.not_to raise_error
-    end
-  end
-
-  describe 'sending without a table inside a send with one' do
-    it 'keeps the outer check, whether the inner block ends or raises' do
-      session = new_chat
-      table = described_class.start!(session)
-      described_class.sending(table, table.snapshot) do
-        described_class.sending(nil, nil) { :done }
-        begin
-          described_class.sending(nil, nil) { raise ArgumentError }
-        rescue ArgumentError
-          nil
-        end
-        table.confirm!('Eve', 'PERSON')
-        expect { described_class.check_sending! }.to raise_error(outbound::Refused)
-      end
     end
   end
 
@@ -372,15 +329,6 @@ RSpec.describe Monadic::Utils::Privacy::Words do
       host.send(:handle_ws_sample, nil, { 'content' => 'Be brief.', 'role' => 'system' }, session)
       expect(session[:messages]).to be_empty
       expect(errors.size).to eq(1)
-    end
-  end
-
-  describe 'the end of a chat whose table is not here' do
-    it 'keeps nothing for it, and does not stop the chat from ending' do
-      session = new_chat
-      described_class.start!(session)
-      described_class::LOCK.synchronize { described_class::TABLES.clear }
-      expect { Monadic::Utils::Privacy::EgressGuard.chat_ended(session) }.not_to raise_error
     end
   end
 end

@@ -77,16 +77,8 @@ module Monadic
         return { reason: 'mismatch' } unless faithful?(part, answer[:transcript])
 
         { audio: answer[:audio] }
-      rescue StandardError => e
-        # A refusal of the last check before sending (a word the chat hides)
-        # is the caller's to handle, never a failed connection to try again.
-        raise if refused?(e)
-
+      rescue StandardError
         { reason: 'unreachable' }
-      end
-
-      def refused?(error)
-        defined?(Monadic::Utils::Privacy::Outbound::Refused) && error.is_a?(Monadic::Utils::Privacy::Outbound::Refused)
       end
 
       def status_reason(status)

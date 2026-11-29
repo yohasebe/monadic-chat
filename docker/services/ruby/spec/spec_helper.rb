@@ -61,7 +61,7 @@ require 'fileutils'
 require_relative 'support/test_run_dir'
 require_relative '../lib/monadic/utils/environment'
 require_relative 'support/real_shared_folder_guard'
-require_relative '../lib/monadic/utils/privacy/egress_guard'
+require_relative '../lib/monadic/workspace/chats'
 Monadic::Utils::Environment.singleton_class.prepend(Module.new do
   def log_path
     File.join(Monadic::TestRunDir.current_run_dir, 'monadic_log').tap { |dir| FileUtils.mkdir_p(dir) }
@@ -216,7 +216,7 @@ RSpec.configure do |config|
   # chat's work, as it marks a connection's. Examples share one fiber, so
   # each starts with no chat's mark and the one there before is put back.
   config.around(:each) do |example|
-    key = Monadic::Utils::Privacy::EgressGuard::CHAT_KEY
+    key = Monadic::Workspace::ChatScope::KEY
     before = Fiber[key]
     Fiber[key] = nil
     example.run

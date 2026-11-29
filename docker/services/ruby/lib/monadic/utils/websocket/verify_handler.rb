@@ -75,8 +75,6 @@ module WebSocketHelper
         review_answer = texts.pop
         panel_messages = panel_messages.zip(texts).map { |m, text| m.merge("content" => text) }
       end
-      # Words the user marked: nothing is sent while one is still there.
-      Monadic::Utils::Privacy::Outbound.check_no_marked_words!(rack_session, { "messages" => panel_messages, "review" => review_answer })
     rescue StandardError => e
       return send_to_client(connection, verify_error(mid, "Not verified: nothing was sent (#{e.message})"))
     end
@@ -95,12 +93,10 @@ module WebSocketHelper
         # still fabricates, that surfaces as a panel outlier rather than being
         # masked. (Within-provider self-consistency keeps its own temperature
         # via the panel selector, since that mode needs sampling variety.)
-        result = words.sending(table, snapshot) do
-          Monadic::MCP::Conduit.call(
-            "monadic_confidence",
-            { "messages" => panel_messages, "review_answer" => review_answer }
-          )
-        end
+        result = Monadic::MCP::Conduit.call(
+          "monadic_confidence",
+          { "messages" => panel_messages, "review_answer" => review_answer }
+        )
         result = words.restore_all(snapshot, result) if snapshot
         send_or_broadcast(result.merge(type: "verify_confidence", mid: mid).to_json, ws_session_id)
         persist_verify_result(rack_session, mid, result)

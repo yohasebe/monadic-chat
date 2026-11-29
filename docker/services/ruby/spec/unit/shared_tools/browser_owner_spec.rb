@@ -325,12 +325,12 @@ RSpec.describe MonadicSharedTools::BrowserOwner do
     let(:stop_reply) { '{"success": true}' }
 
     # The work's chat and epoch, as a chat scope keeps them from when the
-    # chat started (EgressGuard).
+    # chat started (ChatScope).
     let(:session) { { chat_id: 'a' } }
 
     around do |example|
-      key = Monadic::Utils::Privacy::EgressGuard::CHAT_KEY
-      Fiber[key] = Monadic::Utils::Privacy::EgressGuard::Scope.of(session)
+      key = Monadic::Workspace::ChatScope::KEY
+      Fiber[key] = Monadic::Workspace::ChatScope::Scope.of(session)
       example.run
     ensure
       Fiber[key] = nil

@@ -1096,7 +1096,7 @@ module OpenAIHelper
                       end
 
     res = nil
-    Monadic::Utils::Privacy::Words.sending(hiding&.first, hiding&.last) do
+    begin
       MAX_RETRIES.times do
         if use_responses_api
           Monadic::Utils::ExtraLogger.log {

@@ -57,20 +57,6 @@ RSpec.describe "A second opinion in a chat with a word table" do
     expect(result[:comments]).to start_with("Ada Lovelace and Grace Hopper are right.")
   end
 
-  it "sends nothing once the words change while it is being sent" do
-    allow(agent).to receive(:get_provider_helper).and_return(evaluator(lambda {
-      table.confirm!("Grace Hopper", "PERSON")
-      words.check_sending!
-      comments("late")
-    }))
-    result = answering do
-      agent.second_opinion_agent(user_query: "Who was <<PERSON_1>>?", agent_response: "A mathematician.",
-                                 provider: "openai", session: session)
-    end
-    expect(result[:validity]).to eq("error")
-    expect(result[:comments]).to include("changed while the request was being sent")
-  end
-
   it "hides the words once for every provider asked, and puts each one's comments back" do
     stub_const("CONFIG", CONFIG.merge("OPENAI_API_KEY" => "test-not-sent", "ANTHROPIC_API_KEY" => "test-not-sent"))
     allow(agent).to receive(:get_provider_helper).and_return(evaluator(comments("<<PERSON_1>> is right.")))

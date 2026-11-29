@@ -431,7 +431,7 @@ RSpec.describe "Capability note in the request body" do
     queue = Queue.new
     Thread.current[:rack_session] = session
     # As when the page's connection opens: its work is the chat's.
-    Monadic::Utils::Privacy::EgressGuard.for_chat(session)
+    Monadic::Workspace::ChatScope.for_chat(session)
     # The tools the first message's reply calls, one request each, then
     # its answer.
     first_turn = (chain || [called_tool]).each_with_index.map do |name, at|
@@ -450,7 +450,7 @@ RSpec.describe "Capability note in the request body" do
     end
     [bodies, session, item]
   ensure
-    Monadic::Utils::Privacy::EgressGuard.for_chat(nil)
+    Monadic::Workspace::ChatScope.for_chat(nil)
     Thread.current[:rack_session] = nil
     Thread.current[:websocket_session_id] = nil
     Monadic::Workbench::Board.reset!

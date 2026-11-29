@@ -5,15 +5,10 @@ require 'stringio'
 require 'rack'
 require_relative '../../../lib/monadic/workspace'
 require_relative '../../../lib/monadic/workspace/chat_request_scope'
-require_relative '../../../lib/monadic/utils/privacy/egress_guard'
-require_relative '../../../lib/monadic/utils/privacy/words'
 
 # The chat a page's request is for, fixed from its tab before its body is
-# read: an unknown tab's upload is refused, and a request of a chat that
-# hides words runs as that chat's work.
+# read: an unknown tab's upload is refused.
 RSpec.describe Monadic::Workspace::ChatRequestScope do
-  let(:words) { Monadic::Utils::Privacy::Words }
-  let(:guard) { Monadic::Utils::Privacy::EgressGuard }
   let(:tabs) { {} }
   let(:states) { {} }
   let(:reached) { [] }
@@ -21,14 +16,6 @@ RSpec.describe Monadic::Workspace::ChatRequestScope do
   def chat
     { chat_id: Monadic::Workspace::Ids.generate(:chat), messages: [], parameters: {} }
   end
-
-  def hiding_chat(word)
-    session = chat
-    words.start!(session).confirm!(word, 'PERSON')
-    session
-  end
-
-  after { words::LOCK.synchronize { words::TABLES.clear } }
 
   # A body that fails the test when anything reads it.
   class UnreadBody
@@ -84,64 +71,6 @@ RSpec.describe Monadic::Workspace::ChatRequestScope do
     states['tab-away'] = { chat_id: chat[:chat_id], chat_state: {} }
     expect(post('/document', tab_id: 'tab-away', input: StringIO.new('file')).first).to eq(200)
     expect(reached).to eq(['/document'])
-  end
-
-  # The request is checked, as the chat's connection is, against the chat's
-  # words: the tab's live chat, or its saved state while the tab is away.
-  it "checks what a request sends out against the words of the tab's chat" do
-    seen = []
-    worker = scope_for(lambda do |_env|
-      seen << guard.words
-      [200, {}, ['ok']]
-    end)
-    session = hiding_chat('MARKEDWORD')
-    tabs['tab-live'] = session
-    states['tab-away'] = { chat_id: session[:chat_id], chat_state: { words::MARK_KEY => session[words::MARK_KEY] } }
-    tabs['tab-plain'] = chat
-    %w[tab-live tab-away tab-plain].each do |tab|
-      post('/load', tab_id: tab, input: StringIO.new('x'), to: worker)
-    end
-    expect(seen).to eq([['MARKEDWORD'], ['MARKEDWORD'], []])
-    expect(Fiber[guard::CHAT_KEY]).to be_nil
-  end
-
-  it "refuses a word of the chat sent from the route" do
-    worker = scope_for(lambda do |_env|
-      guard.check!('api.example.com', 'about MARKEDWORD')
-      [200, {}, ['ok']]
-    end)
-    tabs['tab-live'] = hiding_chat('MARKEDWORD')
-    expect { post('/load', tab_id: 'tab-live', input: StringIO.new('x'), to: worker) }
-      .to raise_error(Monadic::Utils::Privacy::Outbound::Refused)
-    expect(Fiber[guard::CHAT_KEY]).to be_nil
-  end
-
-  # The body is listed, streamed and closed after the route returned (the
-  # access log is written on close): that is the chat's work as well.
-  it "keeps the chat's scope while the body is listed, streamed and closed, and gives the earlier scope back" do
-    seen = []
-    egress = guard
-    inner = Class.new do
-      define_method(:each) do |&block|
-        seen << [:each, egress.words]
-        block.call('ok')
-      end
-      define_method(:call) { |_stream| seen << [:call, egress.words] }
-    end.new
-    body = Rack::BodyProxy.new(inner) { seen << [:close, egress.words] }
-    worker = scope_for(->(_env) { [200, {}, body] })
-    tabs['tab-live'] = hiding_chat('MARKEDWORD')
-    earlier = guard::Scope.of(chat)
-    Fiber[guard::CHAT_KEY] = earlier
-    _status, _headers, returned = post('/x', tab_id: 'tab-live', input: StringIO.new(''), to: worker, method: 'GET')
-    expect(Fiber[guard::CHAT_KEY]).to equal(earlier)
-    returned.each { |_part| nil }
-    returned.call(nil)
-    returned.close
-    expect(seen).to eq([[:each, ['MARKEDWORD']], [:call, ['MARKEDWORD']], [:close, ['MARKEDWORD']]])
-    expect(Fiber[guard::CHAT_KEY]).to equal(earlier)
-  ensure
-    Fiber[guard::CHAT_KEY] = nil
   end
 
   it 'is in front of everything that reads a body' do

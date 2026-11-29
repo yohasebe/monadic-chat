@@ -209,24 +209,12 @@ module WebSocketHelper
     return [] if model && !Monadic::Utils::ModelSpec.vision_capability?(model)
 
     connection = { tab: Thread.current[:websocket_session_id], generation: session[:_ws_generation] }
-    # The words the chat hides; when they cannot be read, no name is told
-    # and no image made of a whiteboard with texts goes.
-    words = begin
-      Monadic::Utils::Privacy::Outbound.chat_session!(session)
-      Monadic::Utils::Privacy::Outbound.terms_of(session)
-    rescue Monadic::Utils::Privacy::Outbound::Refused
-      nil
-    end
-    if marked
-      return Monadic::Workbench::Picture.accept_marked(marked, chat_id: chat_id, request_id: request_id, words: words,
-                                                               **connection)
-    end
+    return Monadic::Workbench::Picture.accept_marked(marked, chat_id: chat_id, request_id: request_id, **connection) if marked
     return [] unless single
 
     provider = Monadic::Workbench::Look::Availability.transport_of(app_settings["provider"] || app_settings[:provider])
     unmarked = Monadic::Workbench::Look::Availability.by_message?(provider: provider, model: model)
-    [Monadic::Workbench::Picture.accept(single, chat_id: chat_id, request_id: request_id, unmarked: unmarked, words: words,
-                                                **connection)]
+    [Monadic::Workbench::Picture.accept(single, chat_id: chat_id, request_id: request_id, unmarked: unmarked, **connection)]
   rescue Monadic::Workbench::Picture::Refused => e
     Monadic::Utils::ExtraLogger.log { "[Workbench] Pictures not taken: #{e.reason}" }
     []
@@ -665,21 +653,10 @@ module WebSocketHelper
         # This allows apps to specify a specific tool parameter for TTS instead of the full response
         text = tts_text_from_target || buffer.join
 
-        # A chat that hides its words with a word table reads each word and
-        # each "<<TYPE_N>>" placeholder as "TYPE N" (Words.spoken).
-        words = Monadic::Utils::Privacy::Words
-        begin
-          if words.marked?(session)
-            text = words.spoken(words.table(session), text)
-            # A word still there is not spoken; checked as the TTS service
-            # would receive it too (dictionary, provider markers).
-            Monadic::Utils::Privacy::Outbound.check_no_marked_words!(session, text)
-            Monadic::Utils::Privacy::Outbound.check_no_marked_words!(session, tts_text_as_sent(text, provider)) if respond_to?(:tts_text_as_sent, true)
-          end
-        rescue Monadic::Utils::Privacy::Outbound::Refused
-          text = ""
-          send_tts_withheld(ws_session_id, request_id)
-        end
+        # The reply is read as the chat shows it: the placeholders put back as
+        # the words they stand for.
+        table = Monadic::Utils::Privacy::Words.table(session)
+        text = table.restore(text) if table
 
         Monadic::Utils::ExtraLogger.log { "[DEBUG] POST-COMPLETION TTS: Using #{tts_text_from_target ? 'tts_target extracted text' : 'buffer.join'}" }
 

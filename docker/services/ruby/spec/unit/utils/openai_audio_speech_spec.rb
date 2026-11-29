@@ -105,11 +105,6 @@ RSpec.describe Monadic::Utils::OpenAIAudioSpeech do
         expect(sent.size).to eq(1)
         expect(result.to_s).not_to include("secret")
       end
-      refusal = Monadic::Utils::Privacy::Outbound::Refused.new("a word the chat hides")
-      post, sent = poster(refusal)
-      expect { described_class.speak("Hello.", voice: "alloy", format: "mp3", post: post) }
-        .to raise_error(Monadic::Utils::Privacy::Outbound::Refused)
-      expect(sent.size).to eq(1)
       post, sent = poster(IOError.new("connection reset by /private/path"))
       expect(described_class.speak("Hello.", voice: "alloy", format: "mp3", post: post)).to eq(reason: "unreachable")
       expect(sent.size).to eq(1)

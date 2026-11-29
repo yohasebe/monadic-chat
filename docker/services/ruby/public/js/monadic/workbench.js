@@ -617,7 +617,7 @@
     // sent (anything else is put away above).
     if (movable && place !== 'stash' && (item.fresh || item.kind === 'browser')) {
       if (entries.length > 0) entries.push('divider');
-      add(t('ui.workbench.remove', 'Remove from the work screen'), 'fa-xmark', () => act(item, 'remove'), { danger: true, disabled: busy });
+      add(t('ui.workbench.remove', 'Remove from the work screen'), 'fa-trash-can', () => act(item, 'remove'), { danger: true, disabled: busy });
     }
     return entries;
   }
@@ -739,14 +739,36 @@
     const tag = tagOf(item);
     if (tag) bar.appendChild(tag);
     bar.appendChild(movesOf(item));
+    const away = awayOf(item);
+    if (away) bar.querySelector(':scope > .workbench-section-moves').appendChild(away);
   }
 
-  // Who placed a desk item and when: in Now (this turn), or in Latest (the
+  // The × of an item on the desk: puts it away in one click (as the menu's
+  // Put away does), so the desk is cleared for the next work.
+  function awayOf(item) {
+    const place = placeOf(item);
+    if ((place !== 'current' && place !== 'latest') || !approvals[item.id]) return null;
+    const button = element('button', 'btn btn-sm btn-icon sfp-row-menu workbench-item-away');
+    button.type = 'button';
+    const text = t('ui.workbench.stash', 'Put away');
+    button.setAttribute('aria-label', `${text}: ${label(item)}`);
+    button.title = text;
+    button.disabled = locked();
+    button.appendChild(element('i', 'fa-solid fa-xmark'));
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const now = itemById(item.id) || item;
+      if (!locked()) act(now, 'stash');
+    });
+    return button;
+  }
+
+  // Who placed a desk item, in Now (this turn) or in Latest (the
   // turn before, the other side's or the user's own).
   function tagOf(item) {
     const place = placeOf(item);
     if (place !== 'current' && place !== 'latest') return null;
-    const by = place === 'latest' ? ((board && board.layers && board.layers.latest) || item.by) : item.by;
+    const by = item.by;
     // Who placed it; Now or Latest is told by its place and how light it is.
     const who = by === 'agent' ? t('ui.workbench.placeByAgent', 'AI') : t('ui.workbench.placeByUser', 'You');
     return element('span', `workbench-item-tag is-${place} is-by-${by === 'agent' ? 'agent' : 'user'}`, who);

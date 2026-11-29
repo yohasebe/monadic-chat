@@ -445,7 +445,7 @@ def work_screen(table, color, title):
     """The work screen: the desk (the item chosen, a drawn file, and another), each with its tag and menu, and the drawer."""
     figure = Figure(color, title)
     source = read('public', 'js', 'monadic', 'workbench.js')
-    for needed in ("t('ui.workbench.showSource'", "fa-solid fa-ellipsis", "workbench-item-tag", "'is-focus'"):
+    for needed in ("t('ui.workbench.showSource'", "fa-solid fa-ellipsis", "workbench-item-tag", "'is-focus'", "workbench-item-away"):
         if needed not in source:
             raise SystemExit('workbench.js no longer has %s' % needed)
     places = read('public', 'js', 'monadic', 'workbench-places.js')
@@ -468,13 +468,15 @@ def work_screen(table, color, title):
     def head(top, name, tag, mark):
         figure.text(x + 14, top + 18, name, TEXT, None, '600')
         tag_width = text_width(tag, 11) + 16
-        tx = x + width - 40 - tag_width
+        tx = x + width - 64 - tag_width
         figure.add('<rect x="%.1f" y="%d" width="%.1f" height="20" rx="10" fill="#ffffff" stroke="%s"/>' % (tx, top + 4, tag_width, line))
         figure.text(tx + tag_width / 2, top + 18, tag, 11, quiet, None, 'middle')
-        figure.icon('fa-solid', 'fa-ellipsis', x + width - 26, top + 7, 14, quiet)
+        figure.icon('fa-solid', 'fa-ellipsis', x + width - 50, top + 7, 14, quiet)
+        # The × that puts it away
+        figure.icon('fa-solid', 'fa-xmark', x + width - 24, top + 7, 14, quiet)
         if mark:
             figure.callout(tx + tag_width / 2, top - 8)
-            figure.callout(x + width - 20, top - 8)
+            figure.callout(x + width - 32, top - 8)
 
     # The item chosen: a file drawn, with its tag and its menu
     first = desk + 34

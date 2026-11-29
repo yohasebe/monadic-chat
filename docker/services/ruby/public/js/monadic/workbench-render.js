@@ -491,7 +491,11 @@
     img.alt = '';
     img.decoding = 'async';
     img.src = url;
-    box.replaceChildren(img);
+    // In a frame whose corner is dragged to show it smaller (workbench.js
+    // keeps the width chosen).
+    const frame = element('div', 'workbench-sizable');
+    frame.append(img);
+    box.replaceChildren(frame);
     return new Promise((resolve, reject) => {
       img.addEventListener('load', () => resolve(), { once: true });
       img.addEventListener('error', () => reject(shown(t('svgFailed', 'The image could not be drawn.'))), { once: true });

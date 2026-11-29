@@ -25,6 +25,26 @@ describe('WorkbenchRender', () => {
     R = require(js('js/monadic/workbench-render.js'));
   });
 
+  describe('a drawing', () => {
+    test('is shown in a frame whose corner is dragged to size it', async () => {
+      const made = URL.createObjectURL;
+      const gone = URL.revokeObjectURL;
+      URL.createObjectURL = () => 'blob:drawing';
+      URL.revokeObjectURL = () => {};
+      try {
+        const box = document.createElement('div');
+        const drawing = R.draw(box, 'svg', '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', { name: 'a.svg' });
+        const img = box.querySelector(':scope > .workbench-sizable > img.workbench-svg');
+        expect(img).not.toBeNull();
+        img.dispatchEvent(new Event('load'));
+        await drawing.done;
+      } finally {
+        URL.createObjectURL = made;
+        URL.revokeObjectURL = gone;
+      }
+    });
+  });
+
   describe('a table', () => {
     test('reads quotes, doubled quotes and line ends inside quotes', () => {
       const { rows, cut } = R.parseTable('a,"b,c","say ""hi"""\r\n1,"two\nlines",3\n', ',');

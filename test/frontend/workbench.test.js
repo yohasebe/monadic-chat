@@ -881,6 +881,15 @@ describe('Workbench', () => {
       }
     });
 
+    test('shows a video in a frame whose corner is dragged to size it', () => {
+      const clip = { id: 'i_s', kind: 'file', actor: 'user', name: 's.mp4', path: 's.mp4', preview: 'video',
+        sha256: 'e'.repeat(64), version: 'e'.repeat(64), status: 'ok' };
+      view([clip]);
+      const frame = document.querySelector('#workbench-view video').parentElement;
+      expect(frame.classList.contains('workbench-sizable')).toBe(true);
+      expect(document.querySelector('#workbench-view audio')).toBeNull();
+    });
+
     test('asks again for a medium that played and then failed (its address ran out)', () => {
       jest.useFakeTimers();
       try {

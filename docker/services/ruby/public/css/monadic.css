@@ -6238,7 +6238,8 @@ body.side-pane-resizing {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: var(--spacing-xs);
+    /* Apart as the side column's panels are. */
+    gap: var(--spacing-lg);
     min-height: 0;
   }
   #work-screen-pane > #work-screen-browser:not([hidden]) {
@@ -6386,15 +6387,39 @@ body.side-pane-resizing {
 .workbench-zoomable {
   cursor: zoom-in;
 }
-/* An image with the pointer: the mark is drawn over the image's frame. */
-.workbench-image-frame {
+/* An image (its marks drawn over its frame), a drawing or a video: its
+   lower right corner is dragged to show it smaller (marks are placed in
+   shares of the image, so they follow). */
+.workbench-image-frame,
+.workbench-sizable {
   position: relative;
-  /* Its corner is dragged to show the image smaller (the marks are placed
-     in shares of it, so they follow). */
+  width: fit-content;
   max-width: 100%;
   min-width: 6rem;
   overflow: hidden;
   resize: horizontal;
+}
+/* What it holds is shown whole, at most its own size and a screen's
+   height, until the corner is dragged; then it takes the frame's width. */
+.workbench-image-frame > .workbench-image,
+.workbench-sizable > img,
+.workbench-sizable > video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  height: auto;
+}
+.workbench-image-frame[style*="width"] > .workbench-image,
+.workbench-sizable[style*="width"] > img,
+.workbench-sizable[style*="width"] > video {
+  width: 100%;
+  max-height: none;
+}
+/* A drawing in its frame is not scrolled inside its box: the corner stays in reach. */
+.workbench-rendered:has(> .workbench-sizable) {
+  max-height: none;
+  overflow: visible;
 }
 /* Drawing on an image (workbench.js sketchOn): a clear whiteboard over it,
    taking the pointer only while Draw is on (under the pointer's marks). */

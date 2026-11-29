@@ -431,17 +431,21 @@ module Monadic
       # The page the chat's browser instance shows now, as a tool reported it
       # (Look::Browser's public form of its address and its title): kept on
       # its item, in memory as the item is, for the page items made of it.
-      # The browser was acted on in this turn (a topic of it). A page the
-      # user moved it to (no reply running) is told to the AI as a change.
-      def note_page(instance, url:, title:)
+      # The browser was acted on in this turn (a topic of it). page: the
+      # result told the page it shows (its address nil when it has none that
+      # can be shown). A page the user moved it to (by) is told to the AI as
+      # a change.
+      def note_page(instance, url:, title:, page: true, by: 'agent')
         change do |data|
           item = data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
           next unless item
 
-          moved = url && url != item.dig('browser', 'url')
-          item['browser'] = item['browser'].merge({ 'url' => url, 'title' => title }.compact)
           item['touched'] = true
-          record!(data, { 'kind' => 'page_opened', 'item_id' => item['id'] }, { actor: 'user' }) if moved && @reply.nil?
+          next unless page
+
+          moved = url != item.dig('browser', 'url')
+          item['browser'] = item['browser'].merge('url' => url, 'title' => title).compact
+          record!(data, { 'kind' => 'page_opened', 'item_id' => item['id'] }, { actor: 'user' }) if moved && url && by == 'user'
         end
         nil
       end

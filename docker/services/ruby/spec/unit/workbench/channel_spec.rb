@@ -207,8 +207,14 @@ RSpec.describe "the workbench over the main socket (channel, asset server)" do
     it "does not close another browser the chat opened meanwhile" do
       item = open_browser
       held[0] = 2
-      put_away(item, "op-00000010")
-      sleep 0.2
+      checked = Queue.new
+      main = Thread.current
+      allow(owner).to receive(:view) do |c|
+        checked << :done unless Thread.current == main
+        c == chat ? owner::View.new(chat, epoch, held.first, "s-1", "w-1") : nil
+      end
+      expect(put_away(item, "op-00000010")).to include("status" => "accepted", "state" => "removed")
+      expect(checked.pop(timeout: 2)).to eq(:done)
       expect(released).to be_empty
     end
   end

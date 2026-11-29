@@ -132,13 +132,25 @@ RSpec.describe Monadic::Workbench::PagePictures do
 
   it "tells the AI of a page the user moved the browser to, not of one a reply moved it to" do
     open_browser
-    touch!("https://example.com/user")
+    begin
+      Thread.current[:workbench_opener] = { tab: "tab-1", generation: 1 }
+      touch!("https://example.com/user")
+    ensure
+      Thread.current[:workbench_opener] = nil
+    end
     request = user_turn!
     touch!("https://example.com/reply")
     board.end_reply(request)
 
     opened = board.instance_variable_get(:@data)["events"].select { |e| e["kind"] == "page_opened" }
     expect(opened.size).to eq(1)
+  end
+
+  it "keeps no address of an earlier page once the page shows one that cannot be kept" do
+    browser = open_browser
+    touch!("https://example.com/a")
+    described_class.note(chat, { success: true, page_info: { url: "data:text/html,x", title: "Local" } })
+    expect(items.find { |item| item[:id] == browser["id"] }).not_to have_key(:url)
   end
 
   it "keeps no repeat of the last picture when the browser is put away while the turn's picture waits" do

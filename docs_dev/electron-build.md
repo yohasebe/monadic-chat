@@ -52,6 +52,10 @@ ls -la ~/Library/Caches/electron-builder/winCodeSign/winCodeSign-2.6.0/windows-1
 # Should show: arm64, ia32, x64 (all directories)
 ```
 
+## Menu Bar Icons
+
+The tray icons (`icons/<State>.png`, `<State>@2x.png` for Windows and Linux; `<State>Template.png`, `<State>Template@2x.png` for macOS, colored by the system) are drawn by `scripts/generate_tray_icons.py`, one per status `app/main.js` shows (`updateTrayImage`). Every state is the app's speech bubble: filled while running, outlined otherwise, with a mark of what is happening. Edit the script and run `python3 scripts/generate_tray_icons.py` from the repository root; do not edit the PNGs.
+
 ## Code Signing
 
 ### macOS

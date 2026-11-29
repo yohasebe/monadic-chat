@@ -1,3 +1,47 @@
+- [November, 2026] 1.0.0-beta.46
+  - Security
+    - Opening an address on the work screen stays off private networks
+    - The Ruby container uses Ruby 3.4.13, rack-protection 4.2.2 and Sinatra 4.2.2
+  - Changes you may notice
+    - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
+    - The work screen shows the desk of the present turn (`Now`, `Latest`) and a drawer of what was put away; a message's card shows the desk its turn left
+    - The Knowledge Base is called the Library; every app searches it, and a conversation is kept from the `Library` tab
+    - Web search and the Library are no longer switches in each chat; turn them off under `Sources the AI can use` in Settings (General)
+    - DeepSeek and Mistral chats search the web with their own search; `TAVILY_API_KEY` is used only by Cohere and Ollama chats and Live Conversation
+    - `Anonymize` hides words in the conversation's text only, also when they are written in another case or width or with other separators
+    - A chat that hides words has no speech, voice input, work screen, Library or chat history, and makes no files: **export it to keep it**
+    - `Anonymize` is offered in Chat, Second Opinion, Wikipedia and Monadic Help
+    - OpenAI text-to-speech uses OpenAI's audio model; chats set to the earlier OpenAI voices use it
+    - Chat keeps its notes for the AI in the chat's folder; apps whose notes are for you show them on the work screen
+    - Deleting a chat from the history also removes its work screen
+    - The menu switch at the top right is replaced by `Side by side`, `Left only` and `Right only`
+    - Formulas are drawn in every app, and the math switch is removed
+    - `Create Mask` is removed; draw on an image to show what to change
+    - The menu bar icon is the app's speech bubble: filled while Monadic Chat runs, outlined otherwise
+  - New
+    - A whiteboard on the work screen that you and the AI draw on
+    - Point at a part of a PDF page or an image, at lines of a text file, or at selected PDF text, and send it with your message
+    - Draw on an image on the work screen to point at a part or to guide an image edit
+    - The AI is told what changed on the work screen and can look at an item, bring it back or point at it
+    - Open a web page on the work screen; the browser stays in `Now` across turns and leaves a picture of its page each turn
+    - The work screen takes files from your computer, Word, Excel and PowerPoint documents, and video and audio up to 2 GB
+    - Claude, Gemini and OpenAI models are given a whole PDF on the work screen as it is
+    - The AI can use the work screen in Live Conversation
+    - A chat's export includes the images it sent from the work screen
+    - The Library's export includes its original files
+  - Fixed
+    - Grok apps send images with a message
+    - The Cohere vision model, which cannot use tools, is no longer offered
+    - Custom CA certificates set with `SSL_CERT_FILE` or `SSL_CERT_DIR` are used again
+    - Live Conversation plays each answer without a break between its parts
+    - Image Generator greets you in your language
+    - Music analysis reads m4a, AAC and WMA again, and reports an unknown tempo instead of 0 BPM
+  - For developers
+    - `${LAST_UPLOADED_IMAGE}` is removed: **delete `use :last_uploaded_image` from your MDSL**
+    - MCP: `monadic_search_kb`, `monadic_list_kb` and `monadic_import_kb` are `monadic_search_library`, `monadic_list_library` and `monadic_import_library`, and the `knowledge_base` argument is `library`
+    - MDSL: `anonymize true` offers `Anonymize` in an app that works with text alone
+    - An app's `state_notes` with `desk: true` shows its notes on the work screen
+
 - [November, 2026] 1.0.0-beta.45
   - Security
     - The browser tool does not read what is typed in password and other secret fields **(rebuild the Python container)**

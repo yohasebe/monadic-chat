@@ -4,6 +4,7 @@ require "spec_helper"
 require "base64"
 require "zlib"
 require "tmpdir"
+require_relative "../../support/board_on_image"
 require_relative "../../../lib/monadic/workbench/whiteboard"
 require_relative "../../../lib/monadic/workbench/image_tool"
 require_relative "../../../lib/monadic/workbench/caller"
@@ -15,6 +16,8 @@ require_relative "../../../lib/monadic/workbench/picture"
 # left it; a page paints the copy, the first image taken is kept beside the
 # board, and the copy's item becomes it. The open board stays in Now.
 RSpec.describe "a whiteboard made an image" do
+  include BoardOnImage
+
   around do |example|
     Dir.mktmpdir("workbench-whiteboard-image-spec") do |dir|
       @data = File.join(dir, "data")
@@ -66,7 +69,11 @@ RSpec.describe "a whiteboard made an image" do
 
   # The copy the turn left of a board drawn on in it.
   def left_now(background: nil)
-    item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch, background: background)
+    item = if background
+             board_on_image(chat, background, origin: origin, epoch: epoch)
+           else
+             whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
+           end
     whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), app_name: "ChatOpenAI",
                           origin: origin, epoch: epoch, data: { "version" => background ? 2 : 1,
                                                                 "shapes" => [{ "id" => "a", "type" => "rect", "x" => 1,

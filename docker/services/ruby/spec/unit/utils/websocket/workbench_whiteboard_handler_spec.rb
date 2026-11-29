@@ -72,21 +72,10 @@ RSpec.describe 'A new whiteboard from the page' do
 
   def kept(item_id) = JSON.parse(File.read(File.join(@data, board.item(item_id).dig('file', 'path'))))
 
-  it 'makes a whiteboard on the image the page names, at the version it showed, and selects it for the tab' do
-    image = photo
-    reply = ask('item_id' => image['id'], 'version' => image.dig('file', 'sha256'))
+  it 'makes a plain whiteboard and selects it for the tab, also when the page names an image' do
+    reply = ask('item_id' => photo['id'], 'version' => 'f' * 64)
     expect(reply).to include('status' => 'saved', 'request' => 7)
-    expect(kept(reply['item_id'])).to include('version' => 2, 'width' => 1200, 'height' => 1600)
+    expect(kept(reply['item_id'])).to include('version' => 1, 'width' => 1600, 'height' => 1000)
     expect(board.selected(tab: 'tab-wb', generation: 1)).to eq(reply['item_id'])
-  end
-
-  it 'makes none on a version the page did not show, and a plain one when it names no image' do
-    image = photo
-    reply = ask('item_id' => image['id'], 'version' => 'f' * 64)
-    expect(reply).to include('status' => 'refused')
-    expect(reply['reason']).to include('changed')
-    host.sent.clear
-    plain = ask({})
-    expect(kept(plain['item_id'])).to include('version' => 1, 'width' => 1600, 'height' => 1000)
   end
 end

@@ -8,10 +8,11 @@ require_relative '../utils/shared_path_guard'
 
 module Monadic
   module Workbench
-    # The picture under a whiteboard drawn on an image: a copy of the image
-    # as it was when the board was made, kept in the chat's whiteboards
-    # folder as assets/<sha256>.<ext> (one copy for the chat's boards on the
-    # same picture). A board keeps its record, never a path: the sha256,
+    # The picture under a whiteboard drawn on an image (boards made so are
+    # read and shown; new boards are plain): a copy of the image as it was
+    # when the board was made, kept in the chat's whiteboards folder as
+    # assets/<sha256>.<ext> (one copy for the chat's boards on the same
+    # picture). A board keeps its record, never a path: the sha256,
     # the kind, the size in pixels and the EXIF orientation. The copy does
     # not follow the image's file, nor leave with its item.
     module WhiteboardBackground
@@ -84,15 +85,6 @@ module Monadic
         width, height = height, width if record['orientation'] >= 5
         scale = long_side.to_f / [width, height].max
         [(width * scale).round.clamp(1, long_side), (height * scale).round.clamp(1, long_side)]
-      end
-
-      # Writes the copy of bytes (record: theirs) in the whiteboards folder
-      # dir (a real path), in place of what is at its name.
-      def keep!(dir, bytes, record)
-        assets = File.join(dir, DIRNAME)
-        Monadic::Utils::SharedPathGuard.mkdir_p!(assets, strict: true)
-        Monadic::Utils::SharedPathGuard.write_file!(File.join(assets, name_of(record)), bytes, mode: 'wb', replace: true,
-                                                                                                strict: true)
       end
 
       # The copy record names beside the whiteboard at board_path (relative

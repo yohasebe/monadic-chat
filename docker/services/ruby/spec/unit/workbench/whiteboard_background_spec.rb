@@ -10,11 +10,14 @@ require_relative "../../../lib/monadic/workbench/whiteboard_layout"
 require_relative "../../../lib/monadic/workbench/asset_server"
 require_relative "../../../lib/monadic/workbench/look"
 require "base64"
+require_relative "../../support/board_on_image"
 
-# A whiteboard drawn on an image: the image copied into the chat's
-# whiteboards folder when the board is made, the sheet taking its
+# A whiteboard drawn on an image (made so before boards were plain): the
+# image's copy in the chat's whiteboards folder, the sheet taking its
 # proportions, kept as it is by every save and every change by the AI.
 RSpec.describe Monadic::Workbench::WhiteboardBackground do
+  include BoardOnImage
+
   def png(width, height, salt = "", animated: false)
     bytes = "\x89PNG\r\n\x1A\n".b + [13].pack("N") + "IHDR".b + [width, height].pack("NN") + "\x08\x02\x00\x00\x00".b +
             "\x00".b * 4
@@ -73,9 +76,7 @@ RSpec.describe Monadic::Workbench::WhiteboardBackground do
     item
   end
 
-  def draw_on(item, version: item.dig("file", "sha256"))
-    whiteboard.create_on(chat, item_id: item["id"], version: version, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
-  end
+  def draw_on(item) = board_on_item(chat, item, origin: origin, epoch: epoch)
 
   def kept(item) = JSON.parse(File.read(File.join(@data, item.dig("file", "path"))))
 
@@ -130,72 +131,41 @@ RSpec.describe Monadic::Workbench::WhiteboardBackground do
     end
   end
 
-  describe "a whiteboard on an image" do
-    it "copies the image as it is into the chat's whiteboards folder and keeps its record, not its path" do
+  describe "the picture of an image item" do
+    it "is the image as the user saw it, recorded by its sha256, kind, size and turn, not its path" do
       bytes = png(300, 400, "photo")
       photo = opened("photos/a.png", bytes)
-      item = draw_on(photo)
-      expect(item.dig("file", "path")).to end_with("/whiteboards/whiteboard-1.wb.json")
-      sha256 = Digest::SHA256.hexdigest(bytes)
-      expect(kept(item)).to eq("version" => 2, "width" => 1200, "height" => 1600,
-                               "background" => { "sha256" => sha256, "content_type" => "image/png", "pixel_width" => 300,
-                                                 "pixel_height" => 400, "orientation" => 1 },
-                               "shapes" => [])
-      copy = File.join(File.dirname(File.join(@data, item.dig("file", "path"))), "assets", "#{sha256}.png")
-      expect(File.binread(copy)).to eq(bytes)
-      expect(File.read(File.join(@data, item.dig("file", "path")))).not_to include("photos/a.png")
+      read = described_class.bytes_of(board, photo["id"], photo.dig("file", "sha256"))
+      expect(read).to eq(bytes)
+      expect(described_class.record_for(read)).to eq("sha256" => Digest::SHA256.hexdigest(bytes), "content_type" => "image/png",
+                                                     "pixel_width" => 300, "pixel_height" => 400, "orientation" => 1)
     end
 
-    it "keeps one copy for two boards on the same picture, and the board when the image's file goes" do
-      photo = opened("photos/a.png", png(300, 400))
-      first = draw_on(photo)
-      background = kept(first)["background"]
-      clear(first)
-      second = draw_on(photo)
-      expect([first, second].map { |i| File.basename(i.dig("file", "path")) }).to eq(%w[whiteboard-1.wb.json whiteboard-2.wb.json])
-      assets = File.join(File.dirname(File.join(@data, first.dig("file", "path"))), "assets")
-      expect(Dir.children(assets).size).to eq(1)
-      File.delete(File.join(@data, "photos/a.png"))
-      saved = save(second, { "version" => 2, "shapes" => [{ "id" => "a", "type" => "rect", "x" => 1, "y" => 1, "w" => 9, "h" => 9 }] })
-      expect(kept(saved)["background"]).to eq(background)
-      # The first was cleared: it is gone.
-      expect(File.exist?(File.join(@data, first.dig("file", "path")))).to be false
-      expect { save(first, { "version" => 2, "shapes" => [] }) }.to raise_error(whiteboard::Refused)
-    end
-
-    it "takes an image made in the chat too" do
+    it "is read from an image made in the chat too" do
       made = board.add_image(bytes: png(64, 48, "made"), epoch: epoch, name: "cat.png", run: "j_#{SecureRandom.hex(10)}",
                              origin: { actor: :agent, request_id: Monadic::Workspace::Ids.generate(:request) },
                              app_name: "Image Generator")
-      item = draw_on(made, version: made.dig("artifact", "sha256"))
-      expect(kept(item)).to include("width" => 1600, "height" => 1200)
+      expect(described_class.bytes_of(board, made["id"], made.dig("artifact", "sha256"))).to eq(png(64, 48, "made"))
     end
 
-    it "draws on none for another kind, a version the user did not see, or a moving image" do
-      notes = File.join(@data, "notes.txt")
-      File.write(notes, "a")
+    it "is refused for another kind, a version the user did not see, or a moving image" do
+      File.write(File.join(@data, "notes.txt"), "a")
       text, = board.add_file(path: "notes.txt", origin: origin, epoch: epoch)
       photo = opened("photos/a.png", png(30, 40))
       moving = opened("photos/m.png", png(30, 40, animated: true))
-      expect { draw_on(text) }.to raise_error(whiteboard::Refused, /only an image/)
-      expect { draw_on(photo, version: "0" * 64) }.to raise_error(whiteboard::Refused)
-      expect { draw_on(moving) }.to raise_error(whiteboard::Refused, /moving/)
-      expect(Dir.glob(File.join(@data, "**", "*.wb.json"))).to be_empty
+      expect { described_class.bytes_of(board, text["id"], text.dig("file", "sha256")) }.to raise_error(described_class::Refused, /only an image/)
+      expect { described_class.bytes_of(board, photo["id"], "0" * 64) }.to raise_error(described_class::Refused)
+      expect do
+        described_class.record_for(described_class.bytes_of(board, moving["id"], moving.dig("file", "sha256")))
+      end.to raise_error(described_class::Refused, /moving/)
     end
 
-    it "makes one of the boards asked for at once, and writes no file for the others" do
-      photo = opened("photos/a.png", png(300, 400))
-      made = Array.new(4) do
-        Thread.new do
-          draw_on(photo)
-        rescue whiteboard::Refused => e
-          e.message
-        end
-      end.map(&:value)
-      boards, refused = made.partition { |m| m.is_a?(Hash) }
-      expect(boards.map { |i| File.basename(i.dig("file", "path")) }).to eq(%w[whiteboard-1.wb.json])
-      expect(refused).to all(match(/being made now|open in Now/))
-      expect(Dir.glob(File.join(@data, "**", "*.wb.json")).size).to eq(1)
+    it "is kept as the board's when the image's file goes" do
+      item = draw_on(opened("photos/a.png", png(300, 400)))
+      background = kept(item)["background"]
+      File.delete(File.join(@data, "photos/a.png"))
+      saved = save(item, { "version" => 2, "shapes" => [{ "id" => "a", "type" => "rect", "x" => 1, "y" => 1, "w" => 9, "h" => 9 }] })
+      expect(kept(saved)["background"]).to eq(background)
     end
   end
 

@@ -1431,9 +1431,6 @@
     warn(reason ? t(reason[0], reason[1]) : t('ui.workbench.toLibraryFailed', 'The document could not be kept in the Library.'));
   }
 
-  // A new whiteboard for this chat (the server makes it and shows it in
-  // this tab): plain, or on image (an item of the work screen, as the
-  // version shown).
   // Draw on an image: it is chosen and its Draw is turned on (only in Now
   // or Latest, where it can be marked).
   function drawOn(item) {
@@ -1451,6 +1448,8 @@
     return items().find((item) => isWhiteboard(item) && placeOf(item) === 'current' && !item.frozen);
   }
 
+  // A new, plain whiteboard for this chat (the server makes it and shows it
+  // in this tab), or the open one chosen.
   function newWhiteboard() {
     if (typeof window.safeWsSend !== 'function') return;
     if (locked()) {

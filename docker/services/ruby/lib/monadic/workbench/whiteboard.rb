@@ -206,14 +206,13 @@ module Monadic
         choices.min_by { |c| (c - value).abs }
       end
 
-      # A new, empty whiteboard in the chat's folder (the next free number;
-      # one board is numbered at a time), on background (a picture's
-      # record, its copy kept) or plain, put on the work screen for the tab.
-      # Returns the board's item.
+      # A new, empty, plain whiteboard in the chat's folder (the next free
+      # number; one board is numbered at a time), put on the work screen for
+      # the tab. Returns the board's item.
       # Its place in Now is taken first (Board#reserve_slot: refused while a
       # whiteboard is open or being made), and given back once it is made
       # or not.
-      def create(chat_id, app_name:, origin:, epoch:, background: nil)
+      def create(chat_id, app_name:, origin:, epoch:)
         folder, dir = folder_of(chat_id, app_name)
         board = Board.for(chat_id)
         slot = board.reserve_slot('whiteboard', origin: origin, epoch: epoch)
@@ -224,7 +223,7 @@ module Monadic
             # file is deleted.
             taken = Dir.children(dir).filter_map { |f| f[TAKEN, 1]&.to_i }
             "whiteboard-#{board.board_number(taken.max || 0)}".tap do |new_name|
-              write(dir, new_name, clean({ 'shapes' => [] }, background: background), replace: false)
+              write(dir, new_name, clean({ 'shapes' => [] }), replace: false)
             end
           end
           path = File.join(folder, DIRNAME, "#{name}#{EXTENSION}")
@@ -241,22 +240,6 @@ module Monadic
         Channel.changed(chat_id)
         item
       rescue Board::Refused => e
-        raise Refused, e.message
-      end
-
-      # A new whiteboard on the image item item_id of the work screen (at
-      # version, as the user saw it): the image is copied into the chat's
-      # whiteboards folder now (WhiteboardBackground), so the board keeps
-      # it when the image's file changes or its item leaves the work screen.
-      # Returns the board's item.
-      def create_on(chat_id, item_id:, version:, app_name:, origin:, epoch:)
-        board = Board.existing(chat_id) or raise Refused, 'no work screen'
-        bytes = WhiteboardBackground.bytes_of(board, item_id, version)
-        background = WhiteboardBackground.record_for(bytes)
-        _, dir = folder_of(chat_id, app_name)
-        WhiteboardBackground.keep!(dir, bytes, background)
-        create(chat_id, app_name: app_name, origin: origin, epoch: epoch, background: background)
-      rescue WhiteboardBackground::Refused => e
         raise Refused, e.message
       end
 

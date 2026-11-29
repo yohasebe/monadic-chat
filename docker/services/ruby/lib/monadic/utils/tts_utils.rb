@@ -13,10 +13,6 @@ require_relative 'openai_audio_speech'
 require_relative 'privacy/outbound'
 
 module InteractionUtils
-  # What a speech request gives back when the text holds a word the chat
-  # hides: nothing was sent, and the page shows a
-  # notice for the speech only (the reply itself is fine).
-  TTS_WITHHELD = { "type" => "privacy_withheld" }.freeze
 
   def pcm_to_wav(pcm_data, **options)
     Monadic::Utils::TtsAudio.pcm_to_wav(pcm_data, **options)
@@ -62,11 +58,7 @@ module InteractionUtils
 
     case Monadic::Utils::TtsProvider.provider_of(provider)
     when "openai"
-      begin
-        return openai_speech(text_converted, provider: provider, voice: voice, format: response_format, style: instructions)
-      rescue Monadic::Utils::Privacy::Outbound::Refused
-        return TTS_WITHHELD.dup
-      end
+      return openai_speech(text_converted, provider: provider, voice: voice, format: response_format, style: instructions)
     when "elevenlabs"
       api_key = CONFIG["ELEVENLABS_API_KEY"]
       headers = {
@@ -351,8 +343,6 @@ module InteractionUtils
 
       Monadic::Utils::ExtraLogger.log { "[DEBUG] tts_api_request: Returning audio - body_size=#{res.body.to_s.length}" }
       { "type" => "audio", "content" => Base64.strict_encode64(res.body.to_s) }
-    rescue Monadic::Utils::Privacy::Outbound::Refused
-      TTS_WITHHELD.dup
     rescue => e
       Monadic::Utils::ExtraLogger.log { "[ERROR] tts_api_request: Exception occurred - #{e.class}: #{e.message}\n#{e.backtrace.join("\n")}" }
       { "type" => "error", "content" => "ERROR: TTS request failed: #{e.message}" }

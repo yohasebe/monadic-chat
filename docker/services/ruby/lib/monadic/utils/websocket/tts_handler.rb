@@ -184,8 +184,6 @@ module WebSocketHelper
 
         if chat_changed.call
           nil # dropped: the chat was reset while the audio was being made
-        elsif res_hash && res_hash["type"] == "privacy_withheld"
-          send_tts_withheld(ws_session_id, reply_speech)
         elsif res_hash && res_hash["type"] == "audio"
           res_hash["segment_index"] = 0
           res_hash["total_segments"] = 1
@@ -244,19 +242,11 @@ module WebSocketHelper
   # sent as soon as it and every part before it are decided, in the order of
   # the text, so that the first part plays while the rest are made. A part
   # read otherwise twice is left out and counted (one notice, no text); a
-  # word the chat hides, a refused key or a failed service ends the speech.
+  # refused key or a failed service ends the speech.
   # The workers are the thread's tts_futures, stopped with it
   # (stop_tts_threads). The page applies the speed (playback_rate).
   private def start_openai_speech(text:, provider:, voice:, speed:, ws_session_id:, instructions:, reply_speech:, chat_changed:)
     speech = Monadic::Utils::OpenAIAudioSpeech
-    # The style goes out with every part: a word the chat hides in it, also
-    # one split by spaces, line breaks or invisible marks, holds the speech
-    # back, as one in the text does.
-    if instructions.to_s.strip != "" && respond_to?(:session) && session
-      outbound = Monadic::Utils::Privacy::Outbound
-      words = outbound.terms_of(session)
-      return send_tts_withheld(ws_session_id, reply_speech) if !words.empty? && outbound.holds_word?(instructions.to_s, words)
-    end
     parts = Monadic::Utils::SpeechParts.split(tts_text_as_sent(text, provider), first: Monadic::Utils::SpeechParts::FIRST)
                                        .select { |part| speech.speakable?(part) }
     voice = openai_voice(provider, voice)
@@ -279,8 +269,6 @@ module WebSocketHelper
           while (index = todo.pop)
             result = begin
               speech.speak(parts[index], voice: voice, format: "mp3", style: instructions, post: post)
-            rescue Monadic::Utils::Privacy::Outbound::Refused
-              { withheld: true }
             rescue StandardError
               # Every part is decided, so the speech never waits for one.
               { reason: "unreachable" }
@@ -310,9 +298,6 @@ module WebSocketHelper
           progress = { "type" => "tts_progress", "segment_index" => index, "total_segments" => parts.size,
                        "progress" => ((index + 1) * 100 / parts.size) }
           send_or_broadcast(speech_frame(progress, reply_speech).to_json, ws_session_id)
-        elsif result[:withheld]
-          send_tts_withheld(ws_session_id, reply_speech)
-          break
         elsif speech::RETRIED.include?(result[:reason])
           skipped += 1
         else
@@ -508,14 +493,9 @@ module WebSocketHelper
             when "xai" then obj["grok_voice"]
             else obj["voice"]
             end
+    # Card text comes back from the page with the chat's words put back,
+    # and is read as it is shown.
     text = obj["text"]
-    # Card text comes back from the page with the chat's words put back.
-    # In a chat that hides words they are read as their type and number
-    # ("PERSON 1", ...), so the speech service never gets them; Web Speech
-    # (browser-native) gets the same text.
-    #     parity even though the audio synthesis is local
-    text = privacy_sanitize_tts_text(text, session, obj["provider"] || obj["tts_provider"])
-    return if text.nil? && obj["text"].is_a?(String) && !obj["text"].empty?
     elevenlabs_voice = obj["elevenlabs_voice"]
     speed = obj["speed"]
     response_format = obj["response_format"]
@@ -544,7 +524,6 @@ module WebSocketHelper
                                 language: language)
       # Add unique ID to prevent false duplicate detection on frontend
       res_hash["sequence_id"] = "tts_#{SecureRandom.hex(8)}" if res_hash&.dig("type") == "audio"
-      return send_tts_withheld(ws_session_id) if res_hash&.dig("type") == "privacy_withheld"
     end
 
     # Send TTS response to session only
@@ -553,13 +532,6 @@ module WebSocketHelper
     else
       WebSocketHelper.broadcast_to_all(res_hash.to_json)
     end
-  end
-
-  # Speech held back because its text holds a word the chat hides: the page stops waiting for speech, then shows why (a
-  # notice for the speech only: the reply itself is fine and stays).
-  private def send_tts_withheld(ws_session_id, reply_speech = nil)
-    send_or_broadcast(speech_frame({ "type" => "tts_stopped" }, reply_speech).to_json, ws_session_id)
-    send_or_broadcast(speech_frame({ "type" => "tts_notice", "content" => { "notice_type" => "privacy_withheld" } }, reply_speech).to_json, ws_session_id)
   end
 
   private def handle_ws_stop_tts(connection, obj, session)
@@ -628,10 +600,6 @@ module WebSocketHelper
             else obj["tts_voice"]
             end
     text = obj["text"]
-    # As in handle_ws_tts: the Play button speaks the same text, so a word
-    # the chat hides does not go to the speech service.
-    text = privacy_sanitize_tts_text(text, session, obj["tts_provider"] || obj["provider"])
-    return if text.nil? && obj["text"].is_a?(String) && !obj["text"].empty?
     speed = obj["tts_speed"]
     response_format = "aac"
     language = obj["conversation_language"] || "auto"
@@ -647,34 +615,6 @@ module WebSocketHelper
       manual_play: true,
       ws_session_id: ws_session_id
     )
-  end
-
-  # The text as it may be spoken for a chat that hides its words: each word
-  # read as its placeholder's type and number. Done on the server so the
-  # table stays here. nil (nothing is spoken; the page is told why) when
-  # that cannot be done.
-  private def privacy_sanitize_tts_text(text, session, provider = nil)
-    return text unless text.is_a?(String) && !text.empty?
-
-    begin
-      Monadic::Utils::Privacy::Outbound.chat_session!(session)
-      table = Monadic::Utils::Privacy::Words.table(session)
-    rescue Monadic::Utils::Privacy::Outbound::Refused => e
-      send_error("Speech was not made: #{e.message}.", Thread.current[:websocket_session_id])
-      return nil
-    end
-    spoken = table ? Monadic::Utils::Privacy::Words.spoken(table, text) : text
-    # A word the chat hides is never spoken, however it is written: the
-    # text is checked as the TTS service would receive it too (after the
-    # user's dictionary and the provider's conversion of markers).
-    begin
-      Monadic::Utils::Privacy::Outbound.check_no_marked_words!(session, spoken)
-      Monadic::Utils::Privacy::Outbound.check_no_marked_words!(session, tts_text_as_sent(spoken, provider)) if provider && respond_to?(:tts_text_as_sent, true)
-    rescue Monadic::Utils::Privacy::Outbound::Refused => e
-      send_error("Speech was not made: #{e.message}.", Thread.current[:websocket_session_id])
-      return nil
-    end
-    spoken
   end
 
 end

@@ -8,7 +8,7 @@ require 'async/queue'
 require 'async/websocket/adapters/rack'
 require 'twitter_cldr'
 require_relative 'error_formatter'
-require_relative 'privacy/egress_guard'
+require_relative '../workspace/chats'
 require_relative '../workspace'
 require_relative '../history'
 require_relative '../agents/ai_user_agent'
@@ -155,8 +155,8 @@ module WebSocketHelper
       Thread.current[:websocket_session_id] = ws_session_id
       Thread.current[:rack_session] = session
       # What this connection starts (threads and fibers included) is done for
-      # this chat: words marked in it are checked in what is sent.
-      Monadic::Utils::Privacy::EgressGuard.for_chat(session)
+      # this chat.
+      Monadic::Workspace::ChatScope.for_chat(session)
       # This connection's generation; writes from a connection it replaced
       # are ignored from now on.
       session[:_ws_generation] = WebSocketHelper.claim_session_state(ws_session_id)
@@ -479,7 +479,7 @@ module WebSocketHelper
 
       Thread.current[:websocket_session_id] = nil
       Thread.current[:rack_session] = nil
-      Monadic::Utils::Privacy::EgressGuard.for_chat(nil)
+      Monadic::Workspace::ChatScope.for_chat(nil)
     end
   end
 

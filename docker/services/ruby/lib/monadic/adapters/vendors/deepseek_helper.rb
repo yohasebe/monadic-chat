@@ -1235,7 +1235,7 @@ module DeepSeekHelper
 
     offer_tools!(body, session, app, provider: "deepseek", model: body["model"])
     # Each post of the body is checked for what it holds of the work screen.
-    res = Monadic::Utils::Privacy::Words.sending(hiding&.first, hiding&.last) do
+    res = begin
       post_json_with_retries(http, target_uri, body, max_retries: MAX_RETRIES, retry_delay: RETRY_DELAY,
                              looks: { session: session, provider: "deepseek", model: body["model"] })
     end

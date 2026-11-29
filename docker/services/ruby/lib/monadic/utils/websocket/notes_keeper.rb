@@ -13,8 +13,8 @@ require_relative '../content_free_logging'
 # sent with.
 #
 # One worker per chat takes the chat's jobs in order. It runs in a thread
-# started where the reply was recorded, so it carries that chat's privacy
-# scope (EgressGuard), and keeps the session id and the rack session as the
+# started where the reply was recorded, so it carries that chat's scope
+# (Workspace::ChatScope), and keeps the session id and the rack session as the
 # Verify handler does. A job is sent and applied only while the chat, its
 # epoch and app, and the tab's live connection are the ones it was made for,
 # and the exchange is as it was recorded; otherwise it is let go (the reply
@@ -71,17 +71,7 @@ module WebSocketHelper
     reply_text = job.reply_text
     snapshot, (user_text, reply_text) = words.hide_texts(table, [user_text, reply_text]) if table
     body = keeper.request_body(job.model, user_text, reply_text)
-    Monadic::Utils::Privacy::Outbound.check_no_marked_words!(session, body)
-    return unless notes_live?(session, job) && notes_exchange?(session, job)
-
-    raw = Monadic::Utils::ContentFreeLogging.during do
-      words.sending(table, snapshot) do
-        # Checked here too: a local model's request does not pass the
-        # transport check that does it for a host outside.
-        words.check_sending!
-        app.send_query(body, model: job.model)
-      end
-    end
+    raw = Monadic::Utils::ContentFreeLogging.during { app.send_query(body, model: job.model) }
     return if Monadic::Utils::ErrorFormatter.error_reply?(raw)
     # The words changed while it was asked (a table made, changed or
     # replaced): what came back is not used.

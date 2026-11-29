@@ -21,9 +21,6 @@ module Monadic
         # Tables kept, the ones used longest ago dropped first. A chat whose
         # table was dropped sends nothing until it is started again.
         LIMIT = 500
-        # What sending checks: the table and the snapshot a request was made
-        # with, set while it is sent (fibers started in it inherit it).
-        SENDING_KEY = :monadic_word_table_sending
         TABLES = {}
         LOCK = Mutex.new
 
@@ -183,24 +180,6 @@ module Monadic
           table ? table.active_words.map { |entry| entry[:word] } : []
         end
 
-        # A request made with snapshot is sent in the block: every attempt
-        # to send it (a retry included) is checked against the table first
-        # (check_sending!). When the table changed after the snapshot was
-        # taken, nothing is sent.
-        # Without a table (nil), the block is only run (what an outer send
-        # set stays).
-        def sending(table, snapshot)
-          return yield if table.nil?
-
-          before = Fiber[SENDING_KEY]
-          begin
-            Fiber[SENDING_KEY] = [table, snapshot.revision].freeze
-            yield
-          ensure
-            Fiber[SENDING_KEY] = before
-          end
-        end
-
         # The snapshot of the request each reply answers, held by the reply
         # object itself until the reply is put back, so that it is put back
         # with the words that request was sent with (a placeholder given
@@ -307,15 +286,6 @@ module Monadic
           raise Outbound::Refused, 'the words to hide kept changing; nothing was sent'
         end
 
-        # Text as it is read out by a speech service: each hidden word read as
-        # its placeholder's type and number, whether the text holds the
-        # placeholder (as a model wrote it) or the word (a reply put back).
-        def spoken(table, text)
-          label = ->(_) { Outbound.spoken_label(Regexp.last_match(1), Regexp.last_match(2)) }
-          read = text.to_s.gsub(WordTable::RESTORE_RE, &label)
-          table.snapshot.raw(read).gsub(WordTable::RESTORE_RE, &label)
-        end
-
         # What came back for texts hidden with snapshot (hide_texts), with the
         # placeholders put back in every string it holds (keys stay as they
         # are).
@@ -374,15 +344,6 @@ module Monadic
           arguments.to_h do |key, value|
             keys.include?(key.to_s) && value.is_a?(String) ? [key, snapshot.restore_exact(value)] : [key, value]
           end
-        end
-
-        # Called before each attempt to send to an outside host.
-        def check_sending!
-          table, revision = Fiber[SENDING_KEY]
-          return unless table
-          return if table.revision == revision
-
-          raise Outbound::Refused, 'the words to hide changed while the request was being sent; nothing was sent'
         end
       end
     end

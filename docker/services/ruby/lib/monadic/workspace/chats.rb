@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative 'chat_scope'
 require_relative 'ids'
 
 module Monadic
@@ -36,15 +37,15 @@ module Monadic
       # Told when a chat ends (its state is about to be dropped), when a
       # session's chat id is set, and when the user replaces the chat with
       # another, as on_change { |event, session| ... } with :ending, :started
-      # or :replaced. Something that follows the chat (the check of what is
-      # sent for it) keeps up this way, whoever ends or starts it. :ending
+      # or :replaced. Something that follows the chat (the scope of the work
+      # done for it) keeps up this way, whoever ends or starts it. :ending
       # also comes when a connection drops the state a tab left, which the
       # tab may then resume; only :replaced means the chat is left for good
       # (Reset, another app, an import, another chat from the history).
       LISTENERS = []
 
       # How many times each chat was replaced. Work keeps the epoch its chat
-      # was in when the work began (EgressGuard::Scope), so work of a chat
+      # was in when the work began (ChatScope::Scope), so work of a chat
       # the user left is told apart from work after the same chat comes
       # back (a chat continued from the history). Kept for good: one integer
       # per chat replaced.
@@ -58,10 +59,10 @@ module Monadic
       end
 
       # The chat work is done for, { id:, epoch: }: the one the reply or the
-      # thread began for (the scope it runs under, Privacy::EgressGuard),
-      # or else the session's chat now. nil without a chat.
+      # thread began for (the scope it runs under, ChatScope), or else the
+      # session's chat now. nil without a chat.
       def work_chat(session)
-        scope = Fiber[Monadic::Utils::Privacy::EgressGuard::CHAT_KEY] if defined?(Monadic::Utils::Privacy::EgressGuard)
+        scope = ChatScope.current
         return { id: scope.chat_id, epoch: scope.epoch } if scope&.chat_id && scope.epoch
 
         chat_id = session && session[SESSION_KEY]

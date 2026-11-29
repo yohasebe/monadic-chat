@@ -62,9 +62,9 @@ RSpec.describe "the OpenAI image tool on the workbench" do
 
   # The reply's chat and request, as a connection's reply runs under them.
   def in_reply
-    key = Monadic::Utils::Privacy::EgressGuard::CHAT_KEY
+    key = Monadic::Workspace::ChatScope::KEY
     saved = Fiber[key]
-    Fiber[key] = Monadic::Utils::Privacy::EgressGuard::Scope.of(session)
+    Fiber[key] = Monadic::Workspace::ChatScope::Scope.of(session)
     Monadic::Workspace::RequestContext.with(request) { yield }
   ensure
     Fiber[key] = saved

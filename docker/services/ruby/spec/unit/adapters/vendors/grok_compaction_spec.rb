@@ -257,17 +257,6 @@ RSpec.describe GrokCompaction do
         expect(call).to eq(input)
         expect(session).not_to have_key(:grok_compaction)
       end
-
-      it 'sends nothing to compact once the words change while it is being sent' do
-        allow(helper).to receive(:request_compaction) do
-          table.confirm!('Grace Hopper', 'PERSON')
-          words.check_sending!
-          blob_item('cmp_late')
-        end
-
-        expect(call).to eq(input)
-        expect(session).not_to have_key(:grok_compaction)
-      end
     end
 
     it 'makes the blob again once the words to hide have changed' do

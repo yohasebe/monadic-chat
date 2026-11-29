@@ -81,16 +81,6 @@ RSpec.describe "looking at the browser on the work screen" do
     expect(ledger.observations_with_content.first.image.source).to eq("workbench_browser")
   end
 
-  it "passes the title and the address through the chat's Privacy Filter before they are kept" do
-    open_browser
-    allow(look).to receive(:filtered).and_call_original
-    allow(look).to receive(:filtered).with(session, "Docs page").and_return("<<TITLE>>")
-    allow(look).to receive(:filtered).with(session, "https://example.com:8443/docs/page").and_return("<<URL>>")
-    out = JSON.parse(look.run(caller_for).to_s)
-    expect(ledger.records.first).to include("name" => "<<TITLE>>", "path" => "<<URL>>")
-    expect(out["item"]).to include("name" => "<<TITLE>>", "path" => "<<URL>>")
-  end
-
   it "is refused for a page a turn left with no picture of it" do
     open_browser
     spawn = Monadic::Workbench::PagePictures.spawn

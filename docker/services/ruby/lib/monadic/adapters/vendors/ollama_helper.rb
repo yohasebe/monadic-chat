@@ -580,7 +580,7 @@ module OllamaHelper
 
     res = nil
     last_error = nil
-    Monadic::Utils::Privacy::Words.sending(hiding&.first, hiding&.last) do
+    begin
       MAX_RETRIES.times do |attempt|
         begin
           # Re-resolve endpoint on each retry (cache may have been cleared)

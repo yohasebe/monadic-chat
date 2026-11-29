@@ -777,7 +777,7 @@ module CohereHelper
 
     res = nil
     offer_tools!(body, session, app, provider: "cohere", model: body["model"])
-    Monadic::Utils::Privacy::Words.sending(hiding&.first, hiding&.last) do
+    begin
       MAX_RETRIES.times do |i|
         begin
           res = post_with_workbench_looks(session, provider: "cohere", model: body["model"]) do

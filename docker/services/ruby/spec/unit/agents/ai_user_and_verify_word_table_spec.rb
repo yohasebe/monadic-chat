@@ -48,15 +48,6 @@ RSpec.describe 'The AI User and Verify in a chat with a word table' do
       expect(result).to include('type' => 'ai_user', 'content' => 'Tell me more about Ada Lovelace.')
     end
 
-    it 'gives no suggestion once the words change while it is being sent' do
-      result = suggest(lambda {
-        table.confirm!('Grace Hopper', 'PERSON')
-        words.check_sending!
-        'late'
-      })
-      expect(result['type']).to eq('error')
-    end
-
     it "sends nothing when the chat's table is not there" do
       words::LOCK.synchronize { words::TABLES.clear }
       result = suggest('x')
@@ -118,15 +109,6 @@ RSpec.describe 'The AI User and Verify in a chat with a word table' do
       expect(shown).to include('consensus' => 'Ada Lovelace wrote notes.', 'disagreements' => ['not Ada Lovelace'])
       expect(shown['responses'].first['text']).to eq('Ada Lovelace did.')
       expect(session[:messages].last.dig('verify', :consensus)).to eq('Ada Lovelace wrote notes.')
-    end
-
-    it 'shows no verdict once the words change while it is being sent' do
-      shown = verify(lambda {
-        table.confirm!('Grace Hopper', 'PERSON')
-        words.check_sending!
-        { confidence: 'high' }
-      })
-      expect(shown).to include('confidence' => 'unavailable')
     end
 
     it "sends nothing when the chat's table is not there" do

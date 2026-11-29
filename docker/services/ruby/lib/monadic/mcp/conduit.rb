@@ -2442,17 +2442,6 @@ module Monadic
         # that works for every provider without provider-specific branching.
         preamble = [system.to_s, library_context].reject { |s| s.to_s.empty? }.join("\n\n")
         send_messages = apply_preamble(messages, preamble)
-        # Called for a chat in the Web UI (Verify's panel and judge run in the
-        # chat's thread): no word the user marked in that chat may go out.
-        chat_session = Thread.current[:rack_session]
-        if chat_session
-          require_relative "../utils/privacy/outbound"
-          begin
-            Monadic::Utils::Privacy::Outbound.check_no_marked_words!(chat_session, send_messages)
-          rescue Monadic::Utils::Privacy::Outbound::Refused => e
-            return { provider: provider, model: model, success: false, error: "❌ Not sent: #{e.message}" }
-          end
-        end
 
         # (2) Privacy masking — mask PII before sending; restore after.
         pipeline = privacy_enabled?(privacy) ? build_privacy_pipeline(privacy) : nil

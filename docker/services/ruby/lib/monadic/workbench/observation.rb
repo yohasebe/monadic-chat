@@ -1,12 +1,9 @@
 # frozen_string_literal: true
 
 require 'json'
-require 'uri'
 require_relative 'board'
 require_relative '../workspace/chats'
 require_relative '../workspace/request_context'
-require_relative '../utils/privacy/outbound'
-require_relative '../utils/privacy/backend'
 
 module Monadic
   module Workbench
@@ -24,9 +21,6 @@ module Monadic
     #
     # data is what the model sees (render); the binding (chat, epoch, tab,
     # connection, request) says where it belongs and is not shown.
-    #
-    # What is sent is checked against the words the chat hides (render_for):
-    # none of it is sent when one of them would be left.
     class Observation
       # Characters of a name or path as shown, and of the JSON of the data
       # (the preamble and the tags around it are fixed and short).
@@ -49,8 +43,7 @@ module Monadic
                  'Statuses are the server\'s; "range" is what the user\'s page reported it shows of the selected item; ' \
                  '"in_view" lists the items the user\'s page reported in view now (all or part of each), in order; ' \
                  '"changes" is what happened on the work screen since your last reply (who did it, to which item), ' \
-                 'not what it shows: look at an item to see it. "name_withheld" marks an item whose name is left out ' \
-                 'because it holds a word the user hides.'
+                 'not what it shows: look at an item to see it.'
       # Changes told at most; older ones are counted by kind.
       CHANGE_LIMIT = 10
       # Put-away items named at most, the newest first; the rest are counted.
@@ -77,9 +70,8 @@ module Monadic
           return nil unless message['request_id'] && message['request_id'] == observation.request_id
 
           chat_id = session[Monadic::Workspace::Chats::SESSION_KEY] || session[Monadic::Workspace::Chats::SESSION_KEY.to_s]
-          text = observation.current?(chat_id: chat_id) ? observation.render_for(session) : nil
-          # Its changes went with the request (not when the words the chat
-          # hides kept the observation back).
+          text = observation.current?(chat_id: chat_id) ? observation.render : nil
+          # Its changes went with the request.
           sent(observation.request_id) if text
           text
         end
@@ -314,10 +306,6 @@ module Monadic
         @tab = tab
         @generation = generation
         @request_id = request_id
-        # What render_for made for a chat's masking, kept for the request
-        # (each payload of it adds the same text, masked once).
-        @rendered = {}
-        @rendered_lock = Mutex.new
         freeze
       end
 
@@ -327,45 +315,17 @@ module Monadic
         chat_id == @chat_id && Monadic::Workspace::Chats.epoch(chat_id) == @epoch
       end
 
-      # The text added to the message for the model: the data as JSON (put-away
-      # names that hold a word the chat hides left out and counted; within
-      # TEXT_LIMIT: put-away names first, then the desk's items from the
-      # oldest place, are left out, the selected one kept), checked
-      # for the words the chat hides (the JSON decoded too). nil when a word
-      # would be left: then nothing of it is sent.
-      def render_for(session)
-        Monadic::Utils::Privacy::Outbound.chat_session!(session)
-        words = Monadic::Utils::Privacy::Outbound.terms_of(session)
-        @rendered_lock.synchronize do
-          @rendered[words] = checked(words) unless @rendered.key?(words)
-          @rendered[words]
-        end
-      rescue Monadic::Utils::Privacy::Outbound::Refused
-        nil
-      end
-
-      # As render_for with no words to hide.
+      # The text added to the message for the model: the data as JSON
+      # (within TEXT_LIMIT: put-away names first, then the desk's items from
+      # the oldest place, are left out, the selected one kept), or nil when
+      # it does not fit.
       def render
         wrap(json)
       end
 
       private
 
-      def checked(words)
-        outbound = Monadic::Utils::Privacy::Outbound
-        text = json(words.empty? ? @data : without_hidden_addresses(without_hidden_names(@data, words, outbound), words, outbound))
-        return nil unless text
-
-        unless words.empty?
-          left = false
-          outbound.each_text(text) { |value| left ||= outbound.holds_word?(value, words) }
-          return nil if left
-        end
-        wrap(text)
-      end
-
-      # The data as plain JSON (what masking and the checks read), within
-      # TEXT_LIMIT, or nil.
+      # The data as plain JSON, within TEXT_LIMIT, or nil.
       def json(data = @data)
         text = JSON.generate(data)
         while text.length > TEXT_LIMIT && (named_put_away(data).positive? || data.dig('work_screen', 'items').size > 1 ||
@@ -380,91 +340,11 @@ module Monadic
       end
 
       # Between tags no value can close: "</" occurs only inside JSON strings,
-      # where "<\/" is the same string. This comes after masking and the
-      # checks, which read the JSON as it was made.
+      # where "<\/" is the same string.
       def wrap(text)
         return nil unless text
 
         "<work_screen_observation>\n#{PREAMBLE}\n#{text.gsub('</', '<\\/')}\n</work_screen_observation>"
-      end
-
-      # data without the names that hold a word the chat hides: put-away ones
-      # are left out and counted (withheld); the desk's items and the
-      # changes keep their place without them. The rest of the desk is still
-      # told.
-      # The desk's items and the changes keep their place, without the name
-      # or path that holds one (name_withheld says so).
-      def without_hidden_names(data, words, outbound)
-        screen = data['work_screen']
-        hides = ->(text) { !text.nil? && outbound.holds_word?(text.to_s, words) }
-        screen = screen.merge('items' => Array(screen['items']).map { |entry| unnamed_if(entry, hides) })
-        if screen.dig('changes', 'recent')
-          screen = screen.merge('changes' => screen['changes'].merge(
-            'recent' => screen['changes']['recent'].map { |entry| unnamed_if(entry, hides) }
-          ))
-        end
-        put_away = screen['put_away'] or return { 'work_screen' => screen }
-        kept, hidden = put_away['items'].partition { |entry| !hides.call(entry['name']) }
-        return { 'work_screen' => screen } if hidden.empty?
-
-        { 'work_screen' => screen.merge('put_away' => put_away.merge('items' => kept, 'withheld' => hidden.size)) }
-      end
-
-      def unnamed_if(entry, hides)
-        hidden = %w[name path].select { |key| hides.call(entry[key]) }
-        hidden.empty? ? entry : entry.except(*hidden).merge('name_withheld' => true)
-      end
-
-      DECODE_ROUNDS = 4
-
-      # data with the addresses of pages that hold a word the chat hides, as
-      # an address writes it (percent-encoded, once or more, with _, . or -
-      # for spaces, in any case), cut to their site, or left out when the
-      # site holds it too.
-      def without_hidden_addresses(data, words, outbound)
-        screen = data['work_screen']
-        checked = screen.merge('items' => Array(screen['items']).map { |entry| address_checked(entry, words, outbound) })
-        checked['selected'] = address_checked(screen['selected'], words, outbound) if screen['selected']
-        { 'work_screen' => checked }
-      end
-
-      def address_checked(entry, words, outbound)
-        url = entry['url'] or return entry
-        return entry unless address_leaks?(url, words, outbound)
-
-        site = site_of(url)
-        site && !address_leaks?(site, words, outbound) ? entry.merge('url' => site) : entry.except('url')
-      end
-
-      def address_leaks?(url, words, outbound)
-        decoded = decoded_address(url)
-        # A dot parts the words of an address (a host, a file name), as a
-        # space does a text's.
-        [url, decoded, decoded.tr('.', ' ')].any? { |form| outbound.holds_word?(form, words) }
-      end
-
-      # url percent-decoded until it no longer changes (an address encoded
-      # twice), at most DECODE_ROUNDS times.
-      def decoded_address(url)
-        DECODE_ROUNDS.times.reduce(url) do |text, _|
-          once = URI.decode_www_form_component(text)
-          break text if once == text
-
-          once
-        rescue ArgumentError
-          break text
-        end
-      end
-
-      # The scheme, host and port of url, or nil.
-      def site_of(url)
-        uri = URI.parse(url)
-        return nil unless uri.is_a?(URI::HTTP) && uri.host
-
-        port = uri.port == uri.default_port ? '' : ":#{uri.port}"
-        "#{uri.scheme}://#{uri.host}#{port}/"
-      rescue URI::InvalidURIError
-        nil
       end
 
       def named_put_away(data)

@@ -412,16 +412,6 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       expect(look.run(caller_for, scope: "whole", item: report["id"]).to_s).not_to start_with("❌")
     end
 
-    it "leaves out of a search the names that hold a word the chat hides" do
-      tools = Object.new.extend(MonadicSharedTools::WorkbenchTools)
-      write("acme plan.txt", "a\n")
-      put_away(open_file("acme plan.txt"))
-      allow(Monadic::Utils::Privacy::Outbound).to receive(:terms_of).and_return(["acme"])
-      allow(Monadic::Utils::Privacy::Outbound).to receive(:chat_session!)
-      found = JSON.parse(tools.find_on_workbench(name: "plan", workbench: caller_for))
-      expect(found).to eq("put_away" => [], "matches" => 1, "withheld" => 1)
-    end
-
     it "is refused by the server as the selection or the picture sent with a message, whatever the page sends" do
       write("notes.txt", "one\ntwo\n")
       notes = open_file("notes.txt")
@@ -451,37 +441,6 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       expect { Monadic::Workbench::MediaItem.resolve(caller_for, cat["id"], kinds: %w[video]) }
         .to raise_error(Monadic::Workbench::MediaItem::Refused, /put away/)
       expect(board.latest_image).to be_nil
-    end
-  end
-
-  describe "against the words the chat hides" do
-    it "gives nothing when a word would be left, or when it cannot be checked" do
-      write("notes.txt", "the secret plan\n")
-      open_file("notes.txt")
-      outbound = Monadic::Utils::Privacy::Outbound
-      allow(outbound).to receive(:terms_of).and_return(["secret plan"])
-      expect(look.run(caller_for, scope: "whole")).to include("(filtered)")
-      allow(outbound).to receive(:terms_of).and_call_original
-      allow(outbound).to receive(:chat_session!).and_raise(outbound::Refused, "the chat's session could not be read")
-      expect(look.run(caller_for, scope: "whole")).to include("(filtered)")
-      expect(ledger).to be_nil.or(satisfy { |l| l.records.empty? })
-    end
-
-    it "gives nothing that holds a word a line break or an indentation breaks" do
-      write("notes.txt", "the secret\n    plan\n")
-      open_file("notes.txt")
-      allow(Monadic::Utils::Privacy::Outbound).to receive(:terms_of).and_return(["secret plan"])
-      expect(look.run(caller_for, scope: "whole")).to include("(filtered)")
-    end
-
-    it "gives nothing that holds a word of the chat's word table" do
-      write("notes.txt", "the secret plan\n")
-      open_file("notes.txt")
-      words = Monadic::Utils::Privacy::Words
-      words.start!(session).confirm!("secret plan", "PERSON")
-      expect(look.run(caller_for, scope: "whole")).to include("(filtered)")
-    ensure
-      words::LOCK.synchronize { words::TABLES.clear }
     end
   end
 
@@ -772,7 +731,7 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       property.call("supports_file_inputs", nil)
       property.call("supports_pdf", nil)
       expect(availability.takes_file?("openai", "m", docx)).to be(false)
-      expect(availability.native_file?(session: session, provider: "claude", model: "m", type: docx, bytes: 10, pages: nil)).to be(false)
+      expect(availability.native_file?(provider: "claude", model: "m", type: docx, bytes: 10, pages: nil)).to be(false)
     end
 
     it "sends the chosen item with each message instead for a model that takes images and no tools" do

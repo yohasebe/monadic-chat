@@ -154,20 +154,13 @@ module MonadicSharedTools
 
     # The put-away items whose name holds name (any case), the newest
     # first: their ids, kinds and names, to bring one back with
-    # show_on_workbench(item:). Names that hold a word the chat hides are
-    # left out (counted).
+    # show_on_workbench(item:).
     def find_on_workbench(name:, workbench: nil)
       return WorkbenchTools.moved_refusal('this reply cannot use the work screen') unless workbench
 
       board = Monadic::Workbench::Board.existing(workbench.chat_id)
       found = board ? board.find_put_away(name.to_s) : { items: [], total: 0 }
-      outbound = Monadic::Utils::Privacy::Outbound
-      outbound.chat_session!(workbench.session)
-      words = outbound.terms_of(workbench.session)
-      shown, hidden = found[:items].partition { |entry| words.empty? || !outbound.holds_word?(entry['name'], words) }
-      JSON.generate({ 'put_away' => shown, 'matches' => found[:total], 'withheld' => (hidden.size if hidden.any?) }.compact)
-    rescue Monadic::Utils::Privacy::Outbound::Refused
-      WorkbenchTools.moved_refusal('the names cannot be checked for the words this chat hides')
+      JSON.generate({ 'put_away' => found[:items], 'matches' => found[:total] })
     end
 
     def self.moved_refusal(reason)

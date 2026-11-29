@@ -54,7 +54,6 @@ RSpec.describe Monadic::Workbench::BoardEdit do
 
   after do
     Monadic::Workspace::Ledger.clear_unsettled!
-    Monadic::Utils::Privacy::Words::LOCK.synchronize { Monadic::Utils::Privacy::Words::TABLES.clear }
   end
 
   def board = Monadic::Workbench::Board.for(chat, store: store)
@@ -118,17 +117,6 @@ RSpec.describe Monadic::Workbench::BoardEdit do
     whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
     page(picture(600, 800))
     expect { described_class.inputs(caller_for) }.to raise_error(described_class::NoSource, /no picture/)
-    expect(@asked).to eq(0)
-  end
-
-  it "keeps the whole edit back when any text of the board holds a word the chat hides, asking the tab nothing" do
-    item = board_on_photo
-    shapes = Array.new(205) { |i| { "id" => "t#{i}", "type" => "text", "x" => 10, "y" => 10, "text" => "note #{i}" } }
-    shapes << { "id" => "last", "type" => "text", "x" => 10, "y" => 10, "text" => "Ada Lovelace" }
-    save(item, shapes)
-    Monadic::Utils::Privacy::Words.start!(session).confirm_all!([["Ada Lovelace", "PERSON"]])
-    page(picture(600, 800))
-    expect { described_class.inputs(caller_for) }.to raise_error(described_class::NoSource, /hides/)
     expect(@asked).to eq(0)
   end
 

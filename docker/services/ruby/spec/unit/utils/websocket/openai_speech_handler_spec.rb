@@ -96,16 +96,6 @@ RSpec.describe "OpenAI's speech, part by part" do
     expect(types.count("tts_complete")).to eq(1)
   end
 
-  it "holds the speech back when a part holds a word the chat hides" do
-    answers[0] = Monadic::Utils::Privacy::Outbound::Refused.new("hidden")
-    thread = speak
-    gates[0] << true
-    gates[1] << true
-    thread.join(5)
-    expect(audio).to be_empty
-    expect(frames).to include(include("type" => "tts_notice", "content" => { "notice_type" => "privacy_withheld" }))
-  end
-
   it "gives the page the speed to play at, and none at 1" do
     thread = speak(speed: 1.5)
     gates[0] << true
@@ -140,18 +130,7 @@ RSpec.describe "OpenAI's speech, part by part" do
     expect(types).not_to include("audio", "tts_complete")
   end
 
-  ["Speak like Zebulon Quartzfield", "Speak like Zebulon\u00A0Quartzfield", "Speak like Zebulon\nQuartzfield",
-   "Speak like Zebu\u200Blon Quartzfield"].each do |style|
-    it "holds back a style that holds a word the chat hides (#{style.inspect}), asking for nothing" do
-      allow(Monadic::Utils::Privacy::Outbound).to receive(:terms_of).and_return(["Zebulon Quartzfield"])
-      speak(instructions: style)
-      expect(Monadic::Utils::OpenAIAudioSpeech).not_to have_received(:speak)
-      expect(frames).to include(include("type" => "tts_notice", "content" => { "notice_type" => "privacy_withheld" }))
-    end
-  end
-
-  it "speaks with a style that holds none of the words the chat hides" do
-    allow(Monadic::Utils::Privacy::Outbound).to receive(:terms_of).and_return(["Zebulon Quartzfield"])
+  it "speaks with the style it is given" do
     thread = speak(instructions: "Speak warmly")
     gates[0] << true
     gates[1] << true

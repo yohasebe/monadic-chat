@@ -87,12 +87,6 @@ RSpec.describe "An OpenAI chat with a word table" do
       expect(responses["input"][1]["content"][0]["text"]).to eq("Looking up <<PERSON_1>>")
     end
 
-    it "sends nothing when a word is in a part it does not change" do
-      body = { "messages" => [{ "role" => "system", "content" => "Talk about Ada Lovelace." },
-                              { "role" => "user", "content" => "hi" }] }
-      expect { helper.hide_words_in_request!(body, session) }.to raise_error(outbound::Refused)
-    end
-
     it "makes the request again once when the table changed meanwhile, and sends nothing when it keeps changing" do
       body = { "messages" => [{ "role" => "user", "content" => "Ada Lovelace" }] }
       allow(table).to receive(:revision).and_return(99, table.snapshot.revision)
@@ -165,7 +159,6 @@ RSpec.describe "An OpenAI chat with a word table" do
 
     it "sends the user's message with the words hidden" do
       chain_posting do |_uri, json:|
-        words.check_sending!
         sent << JSON.generate(json)
         double("res", status: HTTP::Response::Status.new(500), body: "{}", code: 500, headers: {})
       end
@@ -237,7 +230,6 @@ RSpec.describe "An OpenAI chat with a word table" do
         stub_const("APPS", { "SpecApp" => tool_app })
         replies = [calling(name, arguments), answering("<<PERSON_1>> kept notes.")]
         chain_posting do |_uri, json:|
-          words.check_sending!
           sent << JSON.parse(JSON.generate(json))
           double("res", status: HTTP::Response::Status.new(200), body: stream(replies.shift), code: 200, headers: {})
         end
@@ -271,21 +263,6 @@ RSpec.describe "An OpenAI chat with a word table" do
       chat.api_request("user", session) { |r| out << r }
       expect(sent).to be_empty
       expect(out.to_s).to include("kept on the provider's side")
-    end
-
-    it "sends no attempt after the table changed, and reports that nothing was sent" do
-      tries = 0
-      chain_posting do |_uri, json:|
-        tries += 1
-        table.confirm!("Eve", "PERSON") if tries == 2
-        words.check_sending!
-        sent << JSON.generate(json)
-        double("res", status: HTTP::Response::Status.new(500), body: "{}", code: 500, headers: {})
-      end
-      out = []
-      chat.api_request("user", session) { |r| out << r }
-      expect(sent.size).to eq(1)
-      expect(out.to_s).to include("changed while the request was being sent")
     end
   end
 end

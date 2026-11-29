@@ -129,7 +129,7 @@ module GrokCompaction
       compact_input = compact_body["input"]
     end
 
-    blob = Monadic::Utils::Privacy::Words.sending(hiding&.first, hiding&.last) do
+    blob = begin
       request_compaction(compact_input, model: model, api_key: api_key)
     end
     if blob.nil?

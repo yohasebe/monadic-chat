@@ -6,7 +6,6 @@ require_relative 'capture'
 require_relative 'look'
 require_relative 'whiteboard'
 require_relative 'whiteboard_background'
-require_relative '../utils/privacy/outbound'
 
 module Monadic
   module Workbench
@@ -46,7 +45,6 @@ module Monadic
           version = item.dig('file', 'sha256')
           data = parsed(board.file_read(item['id'], sha256: version, limit: Whiteboard::BYTES_LIMIT)[:bytes])
           background = Whiteboard.background_of(data) or raise NoSource, 'this whiteboard has no picture under it to edit'
-          check_words!(workbench.session, data)
           original = WhiteboardBackground.read(item.dig('file', 'path'), background)
           reference = drawn(board, target, workbench, deadline, Whiteboard.frame_of(background))
           next if reference == :saving
@@ -70,7 +68,6 @@ module Monadic
       # painting the drawings the board has. NoSource otherwise: nothing
       # else is used in its place.
       def image_inputs(workbench, board, item, drawing, original)
-        check_words!(workbench.session, { 'shapes' => drawing[:shapes] })
         target = board.look_target(tab: workbench.tab, generation: workbench.generation)
         unless target.is_a?(Board::Target) && target.item['id'] == item['id']
           raise NoSource, 'open the image on the work screen as it is now, then ask again'
@@ -113,20 +110,6 @@ module Monadic
       end
 
       def parsed(bytes) = JSON.parse(bytes.to_s)
-
-      # Every text of the board, checked for the words the chat hides: one
-      # left keeps the whole edit back (the picture holds them all).
-      def check_words!(session, data)
-        outbound = Monadic::Utils::Privacy::Outbound
-        outbound.chat_session!(session)
-        words = outbound.terms_of(session)
-        return if words.empty?
-
-        texts = Array(data['shapes']).filter_map { |shape| shape['text'] if shape.is_a?(Hash) && shape['text'].is_a?(String) }
-        raise NoSource, 'the whiteboard holds a word this chat hides' if texts.any? { |text| outbound.holds_word?(text, words) }
-      rescue Monadic::Utils::Privacy::Outbound::Refused
-        raise NoSource, "the chat's words could not be checked"
-      end
 
       # The board as the tab draws it (a Look::ImageValue of the sheet's
       # proportions), :saving when the tab was saving what was drawn last,

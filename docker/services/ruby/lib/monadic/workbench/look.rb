@@ -18,7 +18,6 @@ require_relative '../library/entry_text'
 require_relative '../workspace/chats'
 require_relative '../workspace/request_context'
 require_relative '../workspace/shared_folder_preview'
-require_relative '../utils/privacy/outbound'
 require_relative '../utils/privacy/backend'
 
 module Monadic
@@ -38,7 +37,7 @@ module Monadic
       REASONS = %w[
         private vision_unsupported tools_unsupported transport_unsupported connection_gone no_selection
         selection_changed changed missing range_unknown not_shown drawing rendered capture_timeout
-        browser_unavailable pdf_text_unavailable unsupported_kind too_large busy cancelled filtered not_on_screen
+        browser_unavailable pdf_text_unavailable unsupported_kind too_large busy cancelled not_on_screen
         not_selected put_away no_picture
       ].freeze
 
@@ -228,11 +227,8 @@ module Monadic
           end
 
           id = "look_#{SecureRandom.hex(8)}"
-          # What goes to the model as text (the result, the caption before
-          # an image) is checked here against the words the chat hides; they
-          # are checked again when the request is sent.
-          result = filtered(caller.session, result_text(id, seen, scope))
-          caption = seen[:image] || seen[:file] ? filtered(caller.session, caption_text(id, seen)) : nil
+          result = result_text(id, seen, scope)
+          caption = seen[:image] || seen[:file] ? caption_text(id, seen) : nil
           ledger.add(seen.merge(id: id, scope: scope, result: result, caption: caption))
           Result.new(observation_id: id, text: result)
         end
@@ -280,35 +276,6 @@ module Monadic
           Monadic::Workspace::Chats.epoch(caller.chat_id) == caller.epoch
       end
 
-      # An image made of a whiteboard goes only when none of the texts
-      # written on the board holds a word the chat hides (they were checked
-      # as a board's are). Refused (filtered) otherwise.
-      def board_words!(board, item, caller)
-        texts = board.board_texts(item['id']) or return
-        raise Refused.new('filtered', "the board's texts were not kept, so it was not sent") if texts == :unknown
-
-        filtered(caller.session, texts.join("\n"))
-      end
-
-      # text, when it holds no word the chat hides. Refused (filtered)
-      # otherwise.
-      def filtered(session, text)
-        outbound = Monadic::Utils::Privacy::Outbound
-        outbound.chat_session!(session)
-        words = outbound.terms_of(session)
-        left = false
-        unless words.empty?
-          outbound.each_text(text) do |value|
-            left ||= outbound.holds_word?(value, words)
-          end
-        end
-        raise Refused.new('filtered', 'it holds a word this chat hides') if left
-
-        text
-      rescue Monadic::Utils::Privacy::Outbound::Refused
-        raise Refused.new('filtered', "it could not be checked against this chat's words, so it was not sent")
-      end
-
       # What the item shows, read now at its version:
       # { item_id:, kind:, name:, path:, version:, image: | text: ... }.
       # named: an item the tab has not selected (no page to ask for its
@@ -323,18 +290,13 @@ module Monadic
           drawing = board.drawing_on(item['id'])
           return seen(item, 'image', entry['name'], entry['path'], read[:record][:sha256], image: image) unless drawing && !named
 
-          filtered(caller.session, Drawings.texts(drawing[:shapes]).join("\n"))
           marked = marked_image(board, selection, caller, deadline, image, drawing: drawing)
           return seen(item, 'image', entry['name'], entry['path'], read[:record][:sha256], image: marked[:image] || image,
                       mark: marked[:mark], mark_drawn: !marked[:image].nil? && !marked[:mark].nil?, drawn: marked[:drawn])
         end
         if item['browser']
           content = Browser.look(item, caller, deadline)
-          # The title and the address are the page's words: they pass the
-          # chat's check of its words before they are kept or said.
-          name = filtered(caller.session, content[:name])
-          path = filtered(caller.session, content[:path])
-          return seen(item, 'browser', name, path, nil, **content.except(:name, :path))
+          return seen(item, 'browser', content[:name], content[:path], nil, **content.except(:name, :path))
         end
 
         return library_seen(board, selection, scope, item, caller, deadline, files: files) if item['library']
@@ -345,11 +307,8 @@ module Monadic
         file = item['file'] or raise Refused.new('unsupported_kind', 'this item cannot be looked at')
         case file['preview']
         when 'image'
-          board_words!(board, item, caller)
-          # What was drawn on it goes with it only when none of its texts
-          # holds a word the chat hides.
+          # What was drawn on it goes with it.
           drawing = board.drawing_on(item['id'])
-          filtered(caller.session, Drawings.texts(drawing[:shapes]).join("\n")) if drawing
           bytes = board.file_read(item['id'], sha256: file['sha256'])[:bytes]
           image = ImageValue.checked(bytes, source: 'workbench_file')
           asks = scope == 'visible' || (drawing && !named)
@@ -453,7 +412,7 @@ module Monadic
         provider, model = Availability.request_of(caller.session)
         type = record['content_type'].to_s
         data = Monadic::Library::EntryText.original_for(record) or return nil
-        return nil unless Availability.native_file?(session: caller.session, provider: provider, model: model,
+        return nil unless Availability.native_file?(provider: provider, model: model,
                                                     type: type, bytes: data.bytesize, pages: nil)
 
         { file: FileValue.document(data, type), parts: { 'file' => true } }
@@ -464,23 +423,23 @@ module Monadic
       def native_document(caller, board, item, file)
         provider, model = Availability.request_of(caller.session)
         type = file['content_type'].to_s
-        return nil unless Availability.native_file?(session: caller.session, provider: provider, model: model,
+        return nil unless Availability.native_file?(provider: provider, model: model,
                                                     type: type, bytes: file['size'].to_i, pages: nil)
 
         data = board.file_read(item['id'], sha256: file['sha256'])[:bytes]
-        return nil unless Availability.native_file?(session: caller.session, provider: provider, model: model,
+        return nil unless Availability.native_file?(provider: provider, model: model,
                                                     type: type, bytes: data.bytesize, pages: nil)
 
         { file: FileValue.document(data, type), parts: { 'file' => true } }
       end
 
       # A PDF given as it is ({ file:, pages:, parts: }), or nil when the
-      # request's provider and model do not take it (its size, its pages,
-      # the chat's hidden words: Availability.native_file?).
+      # request's provider and model do not take it (its size, its pages:
+      # Availability.native_file?).
       def native_pdf(caller, deadline, data)
         provider, model = Availability.request_of(caller.session)
         native = lambda do |pages|
-          Availability.native_file?(session: caller.session, provider: provider, model: model,
+          Availability.native_file?(provider: provider, model: model,
                                     type: 'application/pdf', bytes: data.bytesize, pages: pages)
         end
         # Its pages are counted only where all else lets it go.

@@ -18,12 +18,11 @@ require_relative '../../../../lib/monadic/utils/privacy/types'
 require_relative '../../../../lib/monadic/adapters/base_vendor_helper'
 require_relative '../../../../lib/monadic/utils/websocket'
 require_relative '../../../../lib/monadic/adapters/vendors/gemini_helper'
-require_relative '../../../../lib/monadic/agents/ai_user_agent'
 require_relative '../../../../lib/monadic/adapters/vendors/openai_helper'
 
-# Words a chat hides: read from the marks of an imported file, hidden wherever
-# they occur, and never sent as written (an old container, a failed detection,
-# a part of a request that is not hidden).
+# Words a chat hides: read from the marks of an imported file, and hidden
+# wherever they occur in the chat's text (not sent as written by an old
+# container or a failed detection).
 RSpec.describe 'Words a chat hides' do
   let(:marks) { Monadic::Utils::Privacy::Marks }
 
@@ -261,42 +260,6 @@ RSpec.describe 'Words a chat hides' do
       expect(hidden[1]['content']).to eq('<<PERSON_1>> wrote')
       expect(hidden[2]['content'][0]['text']).to eq('from <<PERSON_1>>')
       expect(hidden[2].keys).to eq(%w[role content])
-      expect { Monadic::Utils::Privacy::Outbound.check_no_marked_words!(session, body) }.not_to raise_error
-    end
-
-    it 'sends nothing, and changes nothing, when a word is in a part that is not hidden' do
-      [{ 'system' => 'You write for Bob.' },
-       { 'instructions' => (['Please ask Bob about this matter and report back to the team'] * 4).join(' ') },
-       { 'tools' => [{ 'name' => 'Bob_lookup', 'parameters' => { 'required' => ['Bob'] } }] },
-       { 'contents' => [{ 'parts' => [{ 'functionCall' => { 'name' => 'lookup', 'args' => { 'id' => 'Bob', 'role' => 'Bob' } } }] }] }].each do |body|
-        before = Marshal.load(Marshal.dump(body))
-        expect { helper.hide_words_in_request!(body, session) }.to raise_error(Monadic::Utils::Privacy::Outbound::Refused)
-        expect(body).to eq(before)
-      end
-    end
-
-    it 'finds a word written escaped in JSON arguments' do
-      quoted = hiding('A"B')
-      body = { 'input' => [{ 'type' => 'function_call', 'arguments' => JSON.generate('person' => 'A"B') }] }
-      expect { Monadic::Utils::Privacy::Outbound.check_no_marked_words!(quoted, body) }
-        .to raise_error(Monadic::Utils::Privacy::Outbound::Refused)
-    end
-
-    it 'refuses JSON nested too deeply to be read, rather than reading it as text' do
-      words = hiding('Bob')
-      deep = "#{'[' * 101}\"\\u0042ob\"#{']' * 101}"
-      expect { Monadic::Utils::Privacy::Outbound.check_no_marked_words!(words, { 'arguments' => deep }) }
-        .to raise_error(Monadic::Utils::Privacy::Outbound::Refused)
-    end
-
-    it 'does not take a placeholder or image data for the word itself' do
-      words = hiding('PERSON', 'QUJD')
-      body = { 'messages' => [{ 'role' => 'assistant', 'content' => [
-        { 'type' => 'text', 'text' => '<<PERSON_1>>' },
-        { 'type' => 'image', 'source' => { 'type' => 'base64', 'data' => 'QUJDQUJD' } },
-        { 'type' => 'image_url', 'image_url' => { 'url' => 'data:image/png;base64,QUJDPERSON' } }
-      ] }], 'contents' => [{ 'parts' => [{ 'inline_data' => { 'mime_type' => 'image/png', 'data' => 'QUJD' } }] }] }
-      expect { Monadic::Utils::Privacy::Outbound.check_no_marked_words!(words, body) }.not_to raise_error
     end
   end
 
@@ -405,28 +368,6 @@ RSpec.describe 'Words a chat hides' do
     end
   end
 
-  describe 'data in a request body' do
-    let(:session) { hiding('SecretName') }
-    let(:outbound) { Monadic::Utils::Privacy::Outbound }
-
-    it 'is passed over only at the places the APIs put images, audio and files' do
-      [{ 'system' => 'data: SecretName is the owner' },
-       { 'functionCall' => { 'args' => { 'file_data' => 'SecretName' } } },
-       { 'functionCall' => { 'args' => { 'inline_data' => { 'data' => 'SecretName' } } } },
-       { 'source' => { 'type' => 'base64', 'data' => 'SecretName' } }].each do |body|
-        expect { outbound.check_no_marked_words!(session, body) }.to raise_error(outbound::Refused), body.inspect
-      end
-      [{ 'content' => [{ 'type' => 'image', 'source' => { 'type' => 'base64', 'data' => 'SecretName' } }] },
-       { 'content' => [{ 'type' => 'image_url', 'image_url' => { 'url' => 'data:image/png;base64,SecretName' } }] },
-       { 'input' => [{ 'type' => 'input_image', 'image_url' => 'data:image/png;base64,SecretName' }] },
-       { 'input' => [{ 'type' => 'input_file', 'file_data' => 'SecretName' }] },
-       { 'content' => [{ 'type' => 'input_audio', 'input_audio' => { 'data' => 'SecretName' } }] },
-       { 'contents' => [{ 'parts' => [{ 'inline_data' => { 'mime_type' => 'image/png', 'data' => 'SecretName' } }] }] }].each do |body|
-        expect { outbound.check_no_marked_words!(session, body) }.not_to raise_error, body.inspect
-      end
-    end
-  end
-
   describe 'tool results of other vendors' do
     let(:helper) { Class.new { include BaseVendorHelper }.new }
     let(:session) { hiding('Bob') }
@@ -441,7 +382,6 @@ RSpec.describe 'Words a chat hides' do
       expect(parts[0]['type']).to eq('document')
       expect(JSON.parse(parts[0]['document']['data'])).to eq('result' => '<<PERSON_1>> "the" writer')
       expect(parts[1]['text']).to eq('error about <<PERSON_1>>')
-      expect { Monadic::Utils::Privacy::Outbound.check_no_marked_words!(session, body) }.not_to raise_error
     end
   end
 
@@ -481,36 +421,6 @@ RSpec.describe 'Words a chat hides' do
     end
   end
 
-  describe 'attachments and data, again' do
-    let(:outbound) { Monadic::Utils::Privacy::Outbound }
-    let(:session) { hiding('SecretName') }
-
-    it 'reads a tool argument shaped like an attachment' do
-      [{ 'contents' => [{ 'parts' => [{ 'functionCall' => { 'name' => 'lookup', 'args' => { 'type' => 'input_file', 'file_data' => 'SecretName' } } }] }] },
-       { 'contents' => [{ 'parts' => [{ 'functionCall' => { 'name' => 'lookup', 'args' => { 'parts' => [{ 'inlineData' => { 'data' => 'SecretName' } }] } } }] }] },
-       { 'messages' => [{ 'role' => 'assistant', 'content' => [{ 'type' => 'tool_use', 'input' => { 'type' => 'image', 'source' => { 'type' => 'base64', 'data' => 'SecretName' } } }] }] }].each do |body|
-        expect { outbound.check_no_marked_words!(session, body) }.to raise_error(outbound::Refused), body.inspect
-      end
-    end
-
-    it 'passes over the images Mistral, Cohere and Ollama send' do
-      [{ 'messages' => [{ 'role' => 'user', 'content' => [{ 'type' => 'image_url', 'image_url' => 'data:image/png;base64,SecretName' }] }] },
-       { 'messages' => [{ 'role' => 'user', 'content' => [{ 'type' => 'image', 'image' => 'data:image/png;base64,SecretName' }] }] },
-       { 'messages' => [{ 'role' => 'user', 'content' => 'look', 'images' => ['SecretName'] }] }].each do |body|
-        expect { outbound.check_no_marked_words!(session, body) }.not_to raise_error, body.inspect
-      end
-    end
-
-    it 'reads JSON string values, also inside JSON' do
-      word = 'A"B'
-      quoted = hiding(word)
-      [{ 'system' => JSON.generate(word) },
-       { 'arguments' => JSON.generate('person' => JSON.generate(word)) }].each do |body|
-        expect { outbound.check_no_marked_words!(quoted, body) }.to raise_error(outbound::Refused), body.inspect
-      end
-    end
-  end
-
   describe 'a masked file with JSON string values' do
     let(:harness) do
       Class.new do
@@ -544,25 +454,7 @@ RSpec.describe 'Words a chat hides' do
     end
   end
 
-  describe 'AI User' do
-    let(:outbound) { Monadic::Utils::Privacy::Outbound }
-
-    it 'does not ask AI User when a marked word is in its own instructions' do
-      session = hide_in(real_session(parameters: {}, messages: [{ 'role' => 'user', 'text' => 'Hello' }]), 'natural')
-      agent = Class.new { include AIUserAgent }.new
-      app = double('app')
-      allow(app).to receive(:send_query)
-      allow(agent).to receive(:find_chat_app_for_provider).and_return(['ChatOpenAI', app])
-      allow(agent).to receive(:default_model_for_provider).and_return('test-model')
-      result = agent.process_ai_user(session, { 'ai_user_provider' => 'openai' })
-      expect(app).not_to have_received(:send_query)
-      expect(result['type']).to eq('error')
-    end
-  end
-
-  # What is added after a helper's check, speech, uploads, titles and
-  # Library results.
-  describe 'the last boundary of each helper' do
+  describe 'finding a word, and uploads' do
     let(:outbound) { Monadic::Utils::Privacy::Outbound }
 
     def marked(word)
@@ -571,27 +463,6 @@ RSpec.describe 'Words a chat hides' do
 
     it 'finds a word written escaped in the middle of a text' do
       expect(outbound.holds_word?('note: {"person":"A\\"B"} here', ['A"B'])).to be true
-    end
-
-    it 'does not ask AI User when an instruction added for a provider holds a marked word' do
-      session = hide_in(real_session(parameters: {}, messages: [{ 'role' => 'user', 'text' => 'Hello' }]), 'explanations')
-      agent = Class.new { include AIUserAgent }.new
-      app = double('app')
-      allow(app).to receive(:send_query)
-      allow(agent).to receive(:find_chat_app_for_provider).and_return(['ChatClaude', app])
-      allow(agent).to receive(:default_model_for_provider).and_return('test-model')
-      result = agent.process_ai_user(session, { 'ai_user_provider' => 'anthropic' })
-      expect(app).not_to have_received(:send_query)
-      expect(result['type']).to eq('error')
-    end
-
-    it 'does not speak a marked word, however it is written' do
-      host = Class.new { include WebSocketHelper }.new
-      errors = []
-      allow(host).to receive(:send_error) { |m, *| errors << m }
-      session = marked('A"B')
-      expect(host.send(:privacy_sanitize_tts_text, JSON.generate('A"B'), session)).to be_nil
-      expect(errors.size).to eq(1)
     end
 
     it 'uploads no file ahead of the request in a chat with marked words' do
@@ -603,17 +474,9 @@ RSpec.describe 'Words a chat hides' do
     end
   end
 
-  describe 'speech as the TTS service receives it, and the parallel panel' do
+  describe 'the parallel panel' do
     def marked(word)
       hiding(word)
-    end
-
-    it 'does not speak a word that the provider conversion brings back' do
-      host = Class.new { include WebSocketHelper }.new
-      allow(host).to receive(:send_error)
-      session = marked('SecretName')
-      allow(host).to receive(:tts_text_as_sent).and_return('SecretName')
-      expect(host.send(:privacy_sanitize_tts_text, 'Secret<loud>Name', session, 'elevenlabs-v3')).to be_nil
     end
 
     it 'checks each target of the parallel panel in the chat it runs for' do

@@ -2277,7 +2277,7 @@ module GeminiHelper
     res = nil
 
     Monadic::Utils::ExtraLogger.log { "[execute_gemini_api_call] Sending POST to #{target_uri[0..80]}... body contents_count=#{body["contents"]&.length}" }
-    Monadic::Utils::Privacy::Words.sending(hiding&.first, hiding&.last) do
+    begin
       MAX_RETRIES.times do |attempt|
         Monadic::Utils::ExtraLogger.log { "[execute_gemini_api_call] Attempt #{attempt + 1}/#{MAX_RETRIES}" } if attempt > 0
         res = post_with_workbench_looks(session, provider: "gemini", model: model) do

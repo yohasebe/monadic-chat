@@ -64,8 +64,8 @@ module Monadic
           return 'the model does not take images' if held.any?(&:image) && !Availability.vision?(provider.to_s, model)
 
           files = held.filter_map(&:file)
-          unless files.all? { |f| native?(session, provider, model, f) }
-            return 'the model or the chat does not take the PDF as it is'
+          unless files.all? { |f| native?(provider, model, f) }
+            return 'the model does not take the PDF as it is'
           end
 
           nil
@@ -73,9 +73,9 @@ module Monadic
 
         private
 
-        def native?(session, provider, model, file)
+        def native?(provider, model, file)
           pages = @ledger.observations(@ids).find { |o| o.file.equal?(file) }&.pages
-          Availability.native_file?(session: session, provider: provider, model: model, type: file.content_type,
+          Availability.native_file?(provider: provider, model: model, type: file.content_type,
                                     bytes: file.bytes.bytesize, pages: pages && pages[:total])
         end
 

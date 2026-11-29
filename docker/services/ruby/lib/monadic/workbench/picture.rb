@@ -9,7 +9,6 @@ require_relative 'whiteboard'
 require_relative 'whiteboard_background'
 require_relative 'drawings'
 require_relative 'store'
-require_relative '../utils/privacy/outbound'
 
 module Monadic
   module Workbench
@@ -94,9 +93,8 @@ module Monadic
         # the board as the tab's connection sees it. Raises Refused (with
         # why) when it is not taken. unmarked: an unmarked picture is taken
         # (the model cannot look at the work screen itself).
-        def accept(data, chat_id:, request_id:, tab:, generation:, unmarked: false, words: [])
+        def accept(data, chat_id:, request_id:, tab:, generation:, unmarked: false)
           item = Pointing.selected!(data, chat_id: chat_id, tab: tab, generation: generation, previews: %w[pdf image])
-          board_words!(chat_id, item[:id], words)
           kind = item[:preview].to_s
           page, pages = kind == 'pdf' ? Pointing.page_of!(data) : [nil, nil]
           mark = if data['unmarked'] == true
@@ -120,9 +118,7 @@ module Monadic
         # (or an image the AI made), once per item and page. Raises Refused
         # (with why) when one is not taken: none is taken then. They are not
         # kept until the message is accepted (keep!).
-        # words: the words the chat hides (nil: not known); a name that holds
-        # one is not told, nor any name when they are not known.
-        def accept_marked(list, chat_id:, request_id:, tab:, generation:, words: [])
+        def accept_marked(list, chat_id:, request_id:, tab:, generation:)
           raise Refused, 'not_a_picture' unless list.is_a?(Array) && !list.empty?
           raise Refused, 'too_many' if list.size > PER_MESSAGE
 
@@ -135,10 +131,6 @@ module Monadic
 
             item = items[data['item_id']] or raise Refused, 'not_on_screen'
             raise Refused, 'put_away' if item[:place] == 'stash'
-            board_words!(chat_id, item[:id], words)
-            # What earlier messages drew on it is painted into the picture:
-            # its texts are checked with the words of now.
-            texts_clear!(Drawings.texts(board.drawing_on(item[:id])&.dig(:shapes)), words)
             raise Refused, 'not_markable' unless MARKABLE_PLACES.include?(item[:place].to_s)
 
             kind = kind_of(item) or raise Refused, 'not_pointable'
@@ -152,12 +144,12 @@ module Monadic
             # marks on it, numbered as drawn (marks), or the one mark of a
             # page from before (mark, mark_id, mark_rev, rect). A drawing
             # may go with no mark.
-            drawing = drawing_of(data, kind, board, item, words)
+            drawing = drawing_of(data, kind, board, item)
             marks = drawing && data['marks'] == [] ? [] : marks_of(data)
             first = marks.first || {}
             new(id: "p_#{SecureRandom.hex(10)}", chat_id: chat_id, request_id: request_id, item_id: item[:id],
                 version: item[:version], kind: kind, page: page, pages: pages, mark: first['mark'], bytes: png_of(data['image']),
-                name: name_for(item, words), mark_id: first['id'], mark_rev: first['rev'], position: index + 1,
+                name: name_for(item), mark_id: first['id'], mark_rev: first['rev'], position: index + 1,
                 rect: first['rect'], marks: marks, drawing: drawing)
           end
         end
@@ -286,17 +278,11 @@ module Monadic
           { 'image' => 'image', 'pdf' => 'pdf' }[item[:preview].to_s]
         end
 
-        # The item's name as the model is told it: one line, every kind of
-        # space as a space, cut at a word's end; nil when the whole name holds
-        # a word the chat hides (the picture is then named by its item only,
-        # as the observation leaves such a name out).
         # The shapes the user drew on an image item (data['drawing']['shapes']),
         # as a board drawn on that image keeps them (Whiteboard.clean, the
         # sheet from the image's own size), or nil when none was sent.
-        # Refused: 'bad_drawing' for none that is one, or not on an image;
-        # 'hides_words' when a text of it holds a word the chat hides, or
-        # the words are not known.
-        def drawing_of(data, kind, board, item, words)
+        # Refused: 'bad_drawing' for none that is one, or not on an image.
+        def drawing_of(data, kind, board, item)
           return nil unless data.key?('drawing')
 
           given = data['drawing']
@@ -307,33 +293,16 @@ module Monadic
           shapes = Whiteboard.clean({ 'version' => 2, 'shapes' => given['shapes'] }, background: record)['shapes']
           raise Refused, 'bad_drawing' if shapes.empty?
 
-          texts_clear!(Drawings.texts(shapes), words)
           shapes
         rescue Whiteboard::Refused, WhiteboardBackground::Refused
           raise Refused, 'bad_drawing'
         end
 
-        # Refused 'hides_words' when one of texts holds a word the chat hides,
-        # or the words are not known (nil) and there is a text.
-        def texts_clear!(texts, words)
-          return if texts.empty?
-          raise Refused, 'hides_words' if words.nil?
-          return if words.empty?
-
-          raise Refused, 'hides_words' if texts.any? { |text| Monadic::Utils::Privacy::Outbound.holds_word?(text, words) }
-        end
-
-        # An image made of a whiteboard whose texts hold a word the chat hides
-        # (or whose words are not known) is not taken: 'hides_words'.
-        def board_words!(chat_id, item_id, words)
-          board = Board.existing(chat_id) or return
-          raise Refused, 'hides_words' unless board.board_texts_clear?(item_id, words)
-        end
-
-        def name_for(item, words)
+        # The item's name as the model is told it: one line, every kind of
+        # space as a space, cut at a word's end; nil when it has none.
+        def name_for(item)
           name = (item[:title] || item[:name]).to_s.scrub('?').gsub(/[\p{Cc}\p{Cf}\p{Z}"]/, ' ').squeeze(' ').strip
-          return nil if name.empty? || words.nil?
-          return nil if !words.empty? && Monadic::Utils::Privacy::Outbound.holds_word?(name, words)
+          return nil if name.empty?
           return name if name.length <= NAME_LIMIT
 
           cut = name[0, NAME_LIMIT]

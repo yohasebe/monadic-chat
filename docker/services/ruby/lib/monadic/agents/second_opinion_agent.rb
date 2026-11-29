@@ -193,13 +193,6 @@ module SecondOpinionAgent
 
       Replace YOUR_COMMENTS_HERE with your actual comments and X with a number from 1 to 10.
     TEXT
-    begin
-      # Words the user marked: nothing is sent while one is still in it.
-      Monadic::Utils::Privacy::Outbound.check_no_marked_words!(session, user_message_content)
-    rescue Monadic::Utils::Privacy::Outbound::Refused => e
-      return { comments: "Error: the second opinion was not requested: #{e.message}.", validity: "error", model: "none" }
-    end
-
     # All providers will receive the same single user message format
     messages = [
       {
@@ -245,11 +238,8 @@ module SecondOpinionAgent
       # Use the provider's helper to send the query
       Monadic::Utils::ExtraLogger.log { "SecondOpinionAgent: Sending query to #{target_provider} with model #{target_model} (#{messages.length} messages)" }
 
-      # Each attempt is sent only while the table is as it was when the
-      # words were hidden; the reply is put back with those words.
-      response = Monadic::Utils::Privacy::Words.sending(words&.table, words&.snapshot) do
-        helper.send_query(parameters, model: target_model)
-      end
+      # The reply is put back with the words the query was hidden with.
+      response = helper.send_query(parameters, model: target_model)
       response = words.snapshot.restore(response) if words && response.is_a?(String)
 
       Monadic::Utils::ExtraLogger.log { "SecondOpinionAgent: Received response: #{response.inspect[0..200]}..." }

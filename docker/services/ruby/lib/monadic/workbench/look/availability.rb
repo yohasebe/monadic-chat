@@ -75,16 +75,13 @@ module Monadic
         }.freeze
 
         # Whether a look gives the file as it is: the provider and the model
-        # take it (takes_file?), it is within their limits (a PDF's pages
-        # too), and the chat hides no words (a file's text is not checked
-        # against them).
-        def native_file?(session:, provider:, model:, type:, bytes:, pages:)
+        # take it (takes_file?), and it is within their limits (a PDF's pages
+        # too).
+        def native_file?(provider:, model:, type:, bytes:, pages:)
           limits = NATIVE_FILES[provider.to_s] or return false
           return false unless limits[:types].include?(type) && bytes.to_i.between?(1, limits[:bytes])
           return false if type == 'application/pdf' && !(pages.is_a?(Integer) && pages.between?(1, limits[:pages]))
-          return false unless takes_file?(provider.to_s, model, type)
-
-          !hides_words?(session)
+          takes_file?(provider.to_s, model, type)
         end
 
         # What the model is said to take (true, not unknown): a PDF where
@@ -96,12 +93,6 @@ module Monadic
           property = ->(name) { Monadic::Utils::ModelSpec.get_model_property(model, name) == true }
           inputs = provider == 'openai' && property.call('supports_file_inputs')
           type == 'application/pdf' ? property.call('supports_pdf') || inputs : inputs
-        end
-
-        def hides_words?(session)
-          !Monadic::Utils::Privacy::Outbound.terms_of(session).empty?
-        rescue StandardError
-          true
         end
 
         # The provider (its id here) and the model a request of session's

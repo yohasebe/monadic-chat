@@ -115,14 +115,6 @@ RSpec.describe "A chat's words with the session a real chat has" do
           expect { Monadic::Library::ConversationDraft.put(session, tab: "t", generation: 1, live: ->(_t) { 1 }) }
             .to raise_error(Monadic::Library::ConversationDraft::Refused)
         end
-
-        it "makes no speech" do
-          host = Class.new { include WebSocketHelper }.new
-          errors = []
-          allow(host).to receive(:send_error) { |msg, *_| errors << msg }
-          expect(host.send(:privacy_sanitize_tts_text, "Call Alice.", session)).to be_nil
-          expect(errors.first).to include("Speech was not made")
-        end
       end
     end
 

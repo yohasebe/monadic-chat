@@ -404,19 +404,17 @@ RSpec.describe "looking at a PDF on the work screen" do
                                 "version" => item.dig("file", "sha256"))
     end
 
-    it "gives its text instead for another provider, a model not known to take PDFs, too many pages, or a chat that hides words" do
+    it "gives its text instead for another provider, a model not known to take PDFs, or too many pages" do
       open_pdf
       [
         -> { allow(availability).to receive(:request_of).and_return(["grok", "pdf-model"]) },
         -> { allow(Monadic::Utils::ModelSpec).to receive(:get_model_property).with("pdf-model", "supports_pdf").and_return(nil) },
-        -> { allow(pdf_text).to receive(:extract).and_return(texts([1, "one"], total: 101)) },
-        -> { allow(Monadic::Utils::Privacy::Outbound).to receive(:terms_of).and_return(["Secret"]) }
+        -> { allow(pdf_text).to receive(:extract).and_return(texts([1, "one"], total: 101)) }
       ].each_with_index do |change, n|
         Monadic::Workbench::Look::Ledger.reset!
         allow(availability).to receive(:request_of).and_return(["claude", "pdf-model"])
         allow(Monadic::Utils::ModelSpec).to receive(:get_model_property).with("pdf-model", "supports_pdf").and_return(true)
         allow(pdf_text).to receive(:extract).and_return(texts([1, "one"], total: 3))
-        allow(Monadic::Utils::Privacy::Outbound).to receive(:terms_of).and_return([])
         change.call
         out = result(look.run(caller_for, scope: "whole"))
         expect(out).not_to have_key("file"), "case #{n}"

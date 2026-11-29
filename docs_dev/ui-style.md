@@ -17,6 +17,8 @@ Bootstrap's roundings (`--bs-border-radius`, `-sm`, `-lg`) point at the same tok
 
 What is chosen or shown now (a list row, the history's open chat) is on the accent's soft ground (`--pal-accent-soft`) with its tag; no band down its left edge. A quote keeps its left line: that is a quote, not a choice.
 
+A choice of one among a few (layout, theme) is a group of tool buttons on one panel (`btn-panel`), the chosen one pressed (`aria-pressed`). A switch, checkbox or radio that is on is in the accent's fill (`--pal-accent-fill`) in both themes; one that is off shows its edge and its knob.
+
 ## Text and controls
 
 - No text smaller than the body's; what does not fit goes in a tooltip or a popup.

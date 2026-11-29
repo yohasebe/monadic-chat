@@ -2615,24 +2615,6 @@ img.base64-image,
 /* The Initial-Prompt toggles in #config-prompts are shared tool buttons on
    a panel (buttons.css); the one whose prompt shows is chosen. */
 
-/* Theme Selection Indicator - Yellow dot in top-right corner */
-
-.theme-selected {
-  position: relative;
-}
-
-.theme-selected::before {
-  content: '';
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 8px;
-  height: 8px;
-  background-color: var(--color-icon-primary); /* Bootstrap warning yellow */
-  border-radius: 50%;
-  border: 2px solid var(--bg-primary);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-}
 
 
 /* ------------------------------------------------------------------ */
@@ -3476,6 +3458,26 @@ img.base64-image,
 .dark-theme input[type="radio"] {
   background-color: transparent;
   border-color: var(--border-medium);
+}
+
+/* A checkbox, radio or switch that is on is in the accent's fill, in both
+   themes; one that is off shows its edge and, for a switch, its knob. */
+.form-check-input:checked,
+.dark-theme .form-check-input:checked {
+  background-color: var(--pal-accent-fill);
+  border-color: var(--pal-accent-fill);
+}
+.dark-theme .form-check-input:not(:checked) {
+  background-color: var(--bg-body);
+  border-color: var(--border-color);
+}
+.dark-theme .form-switch .form-check-input:not(:checked) {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='rgba%28255, 255, 255, 0.55%29'/%3e%3c/svg%3e");
+}
+
+/* A select's arrow in a light grey on the dark field. */
+.dark-theme .form-select {
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23ccc' d='M6 8.5L0 2.5h12z'/%3E%3C/svg%3E");
 }
 
 /* Dark mode: Override any white backgrounds in form elements */

@@ -35,7 +35,7 @@ module Monadic
       DRAWN_NOTE = 'Edit the first image. The second image is the same picture with marks the user drew on it, ' \
                    'showing what to change and where; leave the marks themselves out of the result. '
 
-      PENDING = 'The whiteboard is being made an image (it left Now): try again once it is one; nothing is edited.'
+      PENDING = 'The whiteboard is being made an image (a turn left it): try again once it is one; nothing is edited.'
 
       # An edit that cannot start: the message says why.
       class NoSource < StandardError; end

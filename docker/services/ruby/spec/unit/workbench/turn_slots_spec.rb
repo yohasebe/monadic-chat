@@ -48,18 +48,15 @@ RSpec.describe Monadic::Workbench::Board do
     expect(reserve("url")).to match(/\A\h{16}\z/)
   end
 
-  it "gives the reply its own address, and a late release of the user's turn does not free it" do
+  it "holds what is being made across the turn's end, until its reservation gives it back" do
     request = Monadic::Workspace::Ids.generate(:request)
-    late = reserve("url")
+    opening = reserve("url")
     board.begin_reply(request)
 
     agent = { actor: "agent", source: "browser", request_id: request }
-    reserve("url", agent)
-    board.release_slot("url", late)
     expect { reserve("url", agent) }.to raise_error(described_class::Refused, described_class::URL_USED)
-
-    board.end_reply(request)
-    expect(reserve("url")).to match(/\A\h{16}\z/)
+    board.release_slot("url", opening)
+    expect(reserve("url", agent)).to match(/\A\h{16}\z/)
   end
 
   it "does not take the turn's address when nothing can be placed" do

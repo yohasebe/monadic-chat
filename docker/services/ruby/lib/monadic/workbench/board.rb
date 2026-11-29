@@ -13,6 +13,7 @@ require_relative 'marks'
 require_relative 'turn_records'
 require_relative 'drawings'
 require_relative 'page_pictures'
+require_relative '../utils/shared_path_guard'
 require_relative '../library/file_importer'
 require_relative '../library/entry_text'
 require_relative '../workspace/chats'
@@ -64,14 +65,18 @@ module Monadic
       ITEM_LIMIT = NOW_LIMIT * 3
       BUSY = 'the assistant is replying: the work screen can be changed when the reply ends'
       FULL = "the work screen has #{NOW_LIMIT} items in Now: take one off or put one away first".freeze
-      # One whiteboard is placed in a turn (the user's, the AI's).
-      WHITEBOARD_USED = 'a whiteboard was placed in this turn already: draw on it, or place another in the next turn'
-      # One address is opened in a turn (the user's, the AI's).
-      URL_USED = 'a page was opened in this turn already: use it, or open another in the next turn'
-      # The kinds placed once a turn, and what a second one is told.
+      # One whiteboard or one address is made at a time (the user's, the AI's).
+      WHITEBOARD_USED = 'a whiteboard is being made now: draw on it once it is on the work screen'
+      URL_USED = 'a page is being opened now: use it once it is on the work screen'
+      # The kinds made one at a time, and what a second one is told.
       SLOTS = { 'whiteboard' => WHITEBOARD_USED, 'url' => URL_USED }.freeze
-      # A whiteboard that left Now is kept as it was.
-      FROZEN = 'this whiteboard left Now and is kept as it was: place a new whiteboard to draw'
+      # One whiteboard is open (in Now) at a time.
+      WHITEBOARD_OPEN = 'a whiteboard is open in Now: draw on it, or the user clears it first'
+      # An open whiteboard is not put away by the AI: the user clears it.
+      WHITEBOARD_STASH = 'the whiteboard open in Now is cleared by the user, not put away'
+      # A whiteboard kept as a turn left it (a copy, or one from before) is
+      # not drawn on.
+      FROZEN = 'this whiteboard is kept as a turn left it: draw on the one open in Now, or place a new one'
       # What the AI is told of a put-away item it named: it reads only what
       # is on the desk.
       PUT_AWAY = 'that item is put away: bring it into Now first (show_on_workbench with its item), then use it'
@@ -88,6 +93,8 @@ module Monadic
       EVENT_LIMIT = 30
       # Why an item was taken off when nobody chose to: a deleted turn.
       SYSTEM_REMOVALS = %w[turn_deleted browser_closed].freeze
+      # Names tried for a copy of a whiteboard as a turn left it.
+      BOARD_COPIES = 9999
       # An open browser is not put away: it is closed.
       BROWSER_STASH = 'an open browser is not put away: close it with stop_browser'
 
@@ -217,9 +224,14 @@ module Monadic
         @texts = {}
         # A page whose picture a restart stopped is a link to it.
         @data['items'].each_value { |item| item['page']['status'] = 'link' if pending_page?(item) }
+        # Nothing is being made after a restart.
+        @data.delete('turn_slots')
         # A reply a restart stopped ends its turn (the board set up first:
-        # its turn's record reads the items as the page does).
-        recover_reply! unless @reply
+        # its turn's record reads the items as the page does), also when
+        # another reply runs now.
+        recover_reply! if @data['reply_request'] && @data['reply_request'] != @reply
+        # The one running is kept, so that a restart ends its turn.
+        @data['reply_request'] = @reply if @reply
       end
 
       # A view of the board for the pages of the chat: what the items are,
@@ -245,11 +257,12 @@ module Monadic
           # The marks the message sent, on the items where they were made
           # (before they move down).
           record_marks!(data, request_id, marks) if marks
-          turn_record!(data, request_id, 'user')
+          desk = turn_desk(data)
           data['reply_request'] = request_id
-          shift!(data, 'user', request_id, pictures)
+          links = {}
+          shift!(data, 'user', request_id, pictures, links)
+          turn_record!(request_id, 'user', desk, links)
           data['items'].each_value { |item| item.delete('fresh') }
-          data.delete('turn_slots')
           @reply = request_id
           nil
         end
@@ -267,26 +280,30 @@ module Monadic
           next unless @reply == request_id
 
           @reply = nil
-          turn_record!(data, request_id, 'agent')
+          desk = turn_desk(data)
           data.delete('reply_request')
-          changed = shift!(data, 'agent', request_id, pictures)
-          data.delete('turn_slots')
+          links = {}
+          changed = shift!(data, 'agent', request_id, pictures, links)
+          turn_record!(request_id, 'agent', desk, links)
         end
         PagePictures.take_later(@chat_id, pictures)
         changed
       end
 
       # Something of kind (SLOTS: a whiteboard, an address) is about to be
-      # placed for origin: its place in Now and the turn's one of that kind
-      # are taken before anything is made or fetched. Refused as placing is
-      # (BUSY, FULL), and when the turn placed one already. Returns the
-      # reservation's token: release_slot gives the turn's back with it when
-      # nothing was placed (only that reservation, never a later turn's).
+      # placed for origin: its place in Now is checked and the kind taken
+      # before anything is made or fetched, so two are not made at once.
+      # Refused as placing is (BUSY, FULL), while one of the kind is being
+      # made, and for a whiteboard while one is open (WHITEBOARD_OPEN).
+      # Returns the reservation's token: release_slot gives it back when
+      # the making ends, placed or not (only that reservation).
       def reserve_slot(kind, origin:, epoch:)
         used = SLOTS.fetch(kind)
         change do |data|
           check_epoch!(epoch)
           target_place!(data, origin)
+          raise Refused, WHITEBOARD_OPEN if kind == 'whiteboard' && open_whiteboard(data)
+
           slots = (data['turn_slots'] ||= {})
           raise Refused, used if slots[kind]
 
@@ -308,8 +325,9 @@ module Monadic
       # board cannot leave Now between the check, the write and the version
       # it is frozen at. Refused (FROZEN) when it cannot be drawn on, and for
       # the user while a reply runs (BUSY). event: what changed, told as an
-      # edit. Returns the item.
-      def write_whiteboard(item_id, origin:, epoch:, event: nil)
+      # edit. topic: drawn on by the AI (a topic of the turn, told to no one).
+      # Returns the item.
+      def write_whiteboard(item_id, origin:, epoch:, event: nil, topic: false)
         change do |data|
           check_epoch!(epoch)
           item = data['items'][item_id.to_s] or raise Refused, 'the whiteboard is not on the work screen'
@@ -320,6 +338,8 @@ module Monadic
           item['file'] = FileItem.entry_for(item.dig('file', 'path'), wait: 0)
           @verdicts.delete(item['id'])
           @texts.delete(item['id'])
+          # Drawn on in this turn (a topic of it).
+          item['touched'] = true if event || topic
           record!(data, event.merge('item_id' => item['id']), origin) if event
           deep_dup(item)
         end
@@ -327,9 +347,8 @@ module Monadic
         raise Refused, e.message
       end
 
-      # A whiteboard that left Now and waits for its image (a plain board,
-      # Whiteboard version 1: one drawn on a picture stays a board): the
-      # version of its file to be painted, or nil.
+      # A copy of a whiteboard as a turn left it that waits for its image:
+      # the version of its file to be painted, or nil.
       def image_pending(item_id)
         @lock.synchronize do
           item = @data['items'][item_id.to_s]
@@ -387,7 +406,7 @@ module Monadic
 
           instance = item.dig('page', 'instance')
           browser = data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
-          browser['browser'] = browser['browser'].merge('pictured' => digest) if browser && digest
+          browser['browser'] = browser['browser'].merge('pictured' => digest, 'pictured_item' => item['id']) if browser && digest
 
           item['kind'] = 'file'
           item['file'] = FileItem.entry_for(path, wait: 0)
@@ -411,6 +430,10 @@ module Monadic
           next false unless item.dig('page', 'last') == digest
 
           data['items'].delete(item['id'])
+          # The turn that asked for it shows the earlier picture (as long as
+          # that is on the board).
+          earlier = data['items'][item.dig('page', 'last_item')]
+          (earlier['repeats'] ||= []) << item['id'] if earlier
           true
         end
       end
@@ -453,11 +476,35 @@ module Monadic
       # The AI looked at item_id in this turn: an open item it looked at is
       # a topic of the turn (a picture of it is kept as the turn ends).
       def looked_at!(item_id)
-        @lock.synchronize do
-          item = @data['items'][item_id.to_s]
-          item['touched'] = true if item && item['kind'] == 'browser'
+        change do |data|
+          item = data['items'][item_id.to_s]
+          item['touched'] = true if item && (item['kind'] == 'browser' || editable_whiteboard?(item))
+          nil
         end
-        nil
+      end
+
+      # The number of a new whiteboard: after taken (the highest of the
+      # files) and after every board made on this work screen.
+      def board_number(taken)
+        change do |data|
+          data['board_number'] = [taken.to_i, data['board_number'].to_i].max + 1
+        end
+      end
+
+      # The picture a turn shows for its picture item_id: the earlier one
+      # when that turn's picture repeated it (page_repeats!).
+      def repeated(item_id)
+        @lock.synchronize do
+          @data['items'].values.find { |item| Array(item['repeats']).include?(item_id.to_s) }&.fetch('id') || item_id
+        end
+      end
+
+      # The whiteboard open in Now ({ id, path }), or nil.
+      def open_whiteboard_item
+        @lock.synchronize do
+          item = open_whiteboard(@data)
+          item && { id: item['id'], path: item.dig('file', 'path') }
+        end
       end
 
       # The chat's browser instance closes now (a tool closes or replaces
@@ -504,6 +551,7 @@ module Monadic
           check_epoch!(epoch)
           item = data['items'][item_id.to_s] or raise Refused, 'that item is not on the work screen now'
           raise Refused, BROWSER_STASH if to == 'stash' && browser_status(item) == 'open'
+          raise Refused, WHITEBOARD_STASH if to == 'stash' && editable_whiteboard?(item)
 
           to == 'current' ? into_current!(data, item, origin) : put_away!(data, item, origin)
           deep_dup(data['items'][item['id']])
@@ -612,7 +660,11 @@ module Monadic
       # draft: what a conversation record put by the server says of itself
       # ({ 'source_chat_id' => … }, Library::ConversationDraft); kept on the
       # item, so it stays when the file is edited.
-      def add_file(path:, origin:, epoch:, wait: FileItem::READ_WAIT, sha256: nil, event: nil, attachment_id: nil, draft: nil)
+      # open_board: a whiteboard Whiteboard.create made, the one open board
+      # (refused while another is open); any other whiteboard file is kept
+      # as it is (frozen).
+      def add_file(path:, origin:, epoch:, wait: FileItem::READ_WAIT, sha256: nil, event: nil, attachment_id: nil, draft: nil,
+                   open_board: false)
         entry = FileItem.entry_for(path, wait: wait)
         raise Refused, 'changed' if sha256 && entry['sha256'] != sha256
 
@@ -628,6 +680,12 @@ module Monadic
             # What is seen of the file now is taken (the same bytes saved
             # again, or new ones), and what a use found before is dropped.
             # The upload it came from stays while the version is the same.
+            # The board create made, opened from the folder meanwhile.
+            if open_board && found['frozen']
+              raise Refused, WHITEBOARD_OPEN if open_whiteboard(data)
+
+              found.delete('frozen')
+            end
             kept = found.dig('file', 'attachment_id')
             entry['attachment_id'] ||= kept if kept && found.dig('file', 'sha256') == entry['sha256']
             found['file'] = entry
@@ -641,10 +699,13 @@ module Monadic
             next [deep_dup(found), false]
           end
 
+          raise Refused, WHITEBOARD_OPEN if open_board && open_whiteboard(data)
+
           place = target_place!(data, origin)
           item_id = "i_#{SecureRandom.hex(10)}"
+          frozen = true if !open_board && Monadic::Workspace::SharedFolderPreview.render_for(entry['path'].to_s) == 'whiteboard'
           placed!(data, { 'id' => item_id, 'kind' => 'file', 'origin' => kept_origin(origin), 'mid' => nil,
-                          'file' => entry, 'draft' => (stringify(draft) if draft) }.compact, place, origin)
+                          'file' => entry, 'draft' => (stringify(draft) if draft), 'frozen' => frozen }.compact, place, origin)
           select_for_origin(origin, item_id)
           record!(data, { 'kind' => 'placed', 'item_id' => item_id }, origin)
           [deep_dup(data['items'][item_id]), true]
@@ -1163,6 +1224,14 @@ module Monadic
         origin = { actor: 'user' }
         # An open browser put away or taken off is closed (Channel.act): its
         # item goes, and the same browser is not put back.
+        # The open whiteboard put away or taken off is cleared: its item
+        # goes (Channel.act deletes its file).
+        if editable_whiteboard?(item) && action != 'bring'
+          number = File.basename(item.dig('file', 'path').to_s).delete_suffix(Whiteboard::EXTENSION)[Whiteboard::NAME, 1]
+          data['board_number'] = [data['board_number'].to_i, number.to_i].max
+          take_off!(data, item, operation_id)
+          return 'removed'
+        end
         if item['kind'] == 'browser' && action != 'bring'
           take_off!(data, item, operation_id)
           @browsers_off << item.dig('browser', 'instance')
@@ -1195,8 +1264,14 @@ module Monadic
       # goes down instead (pictures: its picture to take, held in
       # PagePictures before the lock is let go); left untouched, it leaves
       # nothing, and alone in current it does not move the layers.
-      def shift!(data, by, request_id, pictures = [])
-        live = data['items'].values.select { |item| item['place'] == 'current' && browser_status(item) == 'open' }
+      # The open whiteboard stays as well; when it was drawn on or looked at,
+      # a copy of it as the turn left it goes down (a board kept as it
+      # was, which the page makes an image of). links: each open item's id
+      # => the picture the turn left of it.
+      def shift!(data, by, request_id, pictures = [], links = {})
+        live = data['items'].values.select do |item|
+          item['place'] == 'current' && (browser_status(item) == 'open' || editable_whiteboard?(item))
+        end
         topics = live.select { |item| item['touched'] }
         live.each { |item| item.delete('touched') }
         return false unless topics.any? || data['items'].values.any? { |item| item['place'] == 'current' && !live.include?(item) }
@@ -1205,7 +1280,15 @@ module Monadic
         data['items'].each_value do |item|
           item['place'] = down.fetch(item['place'], item['place']) unless live.include?(item)
         end
-        topics.each { |browser| pictures << page_of!(data, browser) }
+        topics.each do |item|
+          if item['kind'] == 'browser'
+            picture = page_of!(data, item)
+            pictures << picture
+            links[item['id']] = picture[:item_id]
+          elsif (copy = board_copy_of!(data, item) || same_copy(data, item))
+            links[item['id']] = copy
+          end
+        end
         freeze_left!(data)
         layers = (data['layers'] ||= {})
         layers['previous'] = layers['latest']
@@ -1253,15 +1336,65 @@ module Monadic
       def page_of!(data, browser)
         item_id = "i_#{SecureRandom.hex(10)}"
         binding = PagePictures.binding_for(@chat_id)
-        # last: the last picture kept of this browser, to compare the new one with.
+        # last: the last picture kept of this browser, to compare the new one
+        # with (last_item: its item, which the turn shows when they match).
         page = { 'status' => binding ? 'pending' : 'link', 'instance' => browser.dig('browser', 'instance'),
                  'url' => browser.dig('browser', 'url'), 'title' => browser.dig('browser', 'title'),
-                 'last' => browser.dig('browser', 'pictured') }.compact
+                 'last' => browser.dig('browser', 'pictured'), 'last_item' => browser.dig('browser', 'pictured_item') }.compact
         placer = browser['by'] || actor_of(browser['origin'])
         data['items'][item_id] = { 'id' => item_id, 'kind' => 'page', 'origin' => { 'actor' => placer, 'source' => 'browser' },
                                    'mid' => nil, 'page' => page, 'place' => 'latest', 'by' => placer }
         PagePictures.hold(@chat_id)
         { item_id: item_id, binding: binding }
+      end
+
+      # A copy of the open whiteboard board as it is now, in latest, kept as
+      # it was (frozen: the page makes an image of a plain one), placed by
+      # whoever placed the board. Its id, or nil when the board is as the
+      # last copy kept it or cannot be copied.
+      def board_copy_of!(data, board)
+        version = board.dig('file', 'sha256')
+        return nil if version.nil? || board['pictured'] == version
+
+        path = board.dig('file', 'path').to_s
+        root = File.realpath(Monadic::Utils::Environment.data_path)
+        dir = File.join(root, File.dirname(path))
+        base = File.basename(path).delete_suffix(Whiteboard::EXTENSION)
+        bytes = Monadic::Utils::SharedPathGuard.read_bytes!(File.join(root, path), limit: Whiteboard::BYTES_LIMIT, strict: true)
+        return nil unless bytes
+        # Each copy takes a number after the board's last, so that its name
+        # (and its image's) is never given again.
+        number = ((board['copies'].to_i + 1)..BOARD_COPIES).find do |k|
+          Monadic::Utils::SharedPathGuard.write_file!(File.join(dir, "#{base}-t#{k}#{Whiteboard::EXTENSION}"), bytes,
+                                                      mode: 'w', replace: false, strict: true)
+          true
+        rescue Errno::EEXIST
+          false
+        end
+        return nil unless number
+
+        board['copies'] = number
+        name = "#{base}-t#{number}#{Whiteboard::EXTENSION}"
+        entry = FileItem.entry_for(File.join(File.dirname(path), name), wait: 0)
+
+        item_id = "i_#{SecureRandom.hex(10)}"
+        data['items'][item_id] = { 'id' => item_id, 'kind' => 'file', 'mid' => nil,
+                                   'origin' => { 'actor' => board['by'] || 'user', 'source' => 'whiteboard' },
+                                   'file' => entry,
+                                   'place' => 'latest', 'by' => board['by'] || 'user', 'frozen' => true,
+                                   'turn_copy' => entry['sha256'] }
+        board['pictured'] = version
+        board['picture_id'] = item_id
+        item_id
+      rescue SystemCallError, FileItem::Refused, Monadic::Utils::SharedPathGuard::InvalidPath => e
+        Monadic::Utils::ExtraLogger.log { "[Workbench] whiteboard not copied: #{e.class}" } if defined?(Monadic::Utils::ExtraLogger)
+        nil
+      end
+
+      # The last copy of board, while the board is as it kept it.
+      def same_copy(data, board)
+        id = board['picture_id']
+        id if board['pictured'] == board.dig('file', 'sha256') && data['items'].key?(id)
       end
 
       def pending_page?(item)
@@ -1278,23 +1411,14 @@ module Monadic
         whiteboard?(item) && item['place'] == 'current' && !item['frozen']
       end
 
-      # A board out of Now not yet made an image: a plain one (version 1).
-      def pending_image?(item)
-        whiteboard?(item) && !editable_whiteboard?(item) && plain_board?(item)
+      def open_whiteboard(data)
+        data['items'].values.find { |item| editable_whiteboard?(item) }
       end
 
-      # A plain whiteboard (not drawn on a picture), as its file says;
-      # remembered on the item once read.
-      def plain_board?(item)
-        return item['board_kind'] == 'plain' if item.key?('board_kind')
-
-        kind = begin
-          JSON.parse(FileItem.read_whole(item.dig('file', 'path'), wait: 0)[:bytes].to_s)['version'] == 2 ? 'picture' : 'plain'
-        rescue StandardError
-          nil
-        end
-        item['board_kind'] = kind if kind
-        kind == 'plain'
+      # A copy of a board a turn left (board_copy_of!, turn_copy: the version
+      # it was made at) not yet made an image, at that version.
+      def pending_image?(item)
+        !item['turn_copy'].nil? && item['turn_copy'] == item.dig('file', 'sha256') && whiteboard?(item)
       end
 
       # Whiteboards out of Now are kept as they are, also when brought back.
@@ -1310,16 +1434,21 @@ module Monadic
       # their turn (interrupted).
       def recover_reply!
         request_id = @data.delete('reply_request')
-        turn_record!(@data, request_id, 'agent') if request_id
-        return unless @data['items'].values.any? { |item| item['place'] == 'current' && item['by'] == 'agent' }
+        return unless request_id
 
-        shift!(@data, 'agent', request_id)
+        desk = turn_desk(@data)
+        links = {}
+        shift!(@data, 'agent', request_id, [], links)
+        turn_record!(request_id, 'agent', desk, links)
+        @data['revision'] += 1
+        @store.save(@chat_id, kept_data(@data))
       end
 
       # The desk as the turn of by (request_id) leaves it, kept for its card
       # (TurnRecords): Now, Latest and Before in their order, each with the
       # marks shown on it, and how many are put away.
-      def turn_record!(data, request_id, by)
+      # The desk as the turn ends, before its layers move: { items, put_away }.
+      def turn_desk(data)
         desk = %w[current latest previous].flat_map do |place|
           data['items'].values.select { |item| item['place'] == place }
         end
@@ -1328,9 +1457,17 @@ module Monadic
           view = desk_item(data, item)
           view[:drawing] ? view.merge(drawing: { digests: view[:drawing][:digests] }) : view
         end
+        { 'items' => JSON.parse(JSON.generate(items)),
+          'put_away' => data['items'].values.count { |item| item['place'] == 'stash' } }
+      end
+
+      # The turn's desk (turn_desk) kept for its card, each open item that
+      # was a topic of the turn naming the picture the turn left of it
+      # (links: open item's id => picture's id).
+      def turn_record!(request_id, by, desk, links)
+        items = desk['items'].map { |item| links[item['id']] ? item.merge('picture' => links[item['id']]) : item }
         TurnRecords.write(@chat_id, request_id, by,
-                          { 'at' => Time.now.utc.iso8601, 'items' => JSON.parse(JSON.generate(items)),
-                            'put_away' => data['items'].values.count { |item| item['place'] == 'stash' } })
+                          { 'at' => Time.now.utc.iso8601, 'items' => items, 'put_away' => desk['put_away'] })
       rescue SystemCallError, ArgumentError => e
         Monadic::Utils::ExtraLogger.log { "[Workbench] turn not recorded: #{e.class}" } if defined?(Monadic::Utils::ExtraLogger)
       end
@@ -1584,3 +1721,6 @@ module Monadic
     end
   end
 end
+
+# The whiteboard copies a turn leaves (Board#board_copy_of!) use its names.
+require_relative 'whiteboard'

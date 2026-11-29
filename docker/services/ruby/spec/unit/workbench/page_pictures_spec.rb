@@ -175,6 +175,39 @@ RSpec.describe Monadic::Workbench::PagePictures do
       .to raise_error(Monadic::Workbench::Board::Refused, /stop_browser/)
   end
 
+  it "names the picture a turn left of the browser in that turn's record, and shows it on the turn's card" do
+    browser = open_browser
+    shots << { png: png, url: "https://example.com/a", title: "A" }
+    touch!
+    request = user_turn!
+    picture = items.find { |item| item[:kind] == "file" }
+
+    kept = Monadic::Workbench::TurnRecords.read(chat, request, "user")
+    expect(kept["items"]).to contain_exactly(include("id" => browser["id"], "picture" => picture[:id]))
+    session = { chat_id: chat, _ws_generation: 1, messages: [{ "mid" => "m_u", "role" => "user", "request_id" => request }] }
+    view = Monadic::Workbench::Channel.turn_view(session, mid: "m_u", tab: "tab-1", generation: 1, live: ->(_t) { 1 })
+    expect(view["items"]).to contain_exactly(include("id" => browser["id"], "now" => "same", "preview" => "image"))
+    expect(view["assets"]).to have_key(browser["id"])
+  end
+
+  it "shows a turn whose picture repeated the last one that earlier picture on its card" do
+    browser = open_browser
+    shots << { png: png, url: "https://example.com/a", title: "A" }
+    touch!
+    request = user_turn!
+    picture = items.find { |item| item[:kind] == "file" }
+    shots << { png: png, url: "https://example.com/a", title: "A" }
+    touch!
+    board.end_reply(request)
+    expect(items.count { |item| item[:kind] == "file" }).to eq(1)
+
+    session = { chat_id: chat, _ws_generation: 1, messages: [{ "mid" => "m_a", "role" => "assistant", "reply_to" => request }] }
+    view = Monadic::Workbench::Channel.turn_view(session, mid: "m_a", tab: "tab-1", generation: 1, live: ->(_t) { 1 })
+    expect(view["items"]).to include(include("id" => browser["id"], "now" => "same", "preview" => "image"))
+    expect(board.repeated(Monadic::Workbench::TurnRecords.read(chat, request, "agent")["items"]
+      .find { |i| i["id"] == browser["id"] }["picture"])).to eq(picture[:id])
+  end
+
   it "makes the page a link when no picture can be taken, and keeps the browser in Now" do
     open_browser
     touch!

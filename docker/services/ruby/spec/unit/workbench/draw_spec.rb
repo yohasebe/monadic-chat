@@ -96,22 +96,21 @@ RSpec.describe Monadic::Workbench::Draw do
     expect(shapes[0]).to include("x" => 300.0, "w" => 50.0)
   end
 
-  it "does not draw on a whiteboard that left Now, nor place a second one in its reply" do
+  it "draws on the whiteboard open in Now across turns, and makes no second one while it is open" do
     turn = Monadic::Workbench::Board.for(chat)
     turn.end_reply(request_id)
     mine = whiteboard.create(chat, app_name: "ChatOpenAI", origin: user, epoch: epoch)
-    # The user's message ends the user's turn: the board goes to Latest, kept as it was.
+    # The user's message ends the user's turn: the open board stays in Now.
     turn.begin_reply(request_id)
-    expect(turn.item(mine["id"])).to include("place" => "latest", "frozen" => true)
-    expect { described_class.run(caller_for, shapes: diagram) }.to raise_error(described_class::Refused, /left Now/)
-    made = described_class.run(caller_for, shapes: diagram, new_board: true)[:item]
-    expect(made["id"]).not_to eq(mine["id"])
-    expect(turn.item(made["id"])).to include("place" => "current", "by" => "agent")
+    expect(turn.item(mine["id"])).to include("place" => "current")
+    expect(turn.item(mine["id"])).not_to have_key("frozen")
+    drawn = described_class.run(caller_for, shapes: diagram)[:item]
+    expect(drawn["id"]).to eq(mine["id"])
     expect { described_class.run(caller_for, shapes: diagram, new_board: true) }
-      .to raise_error(described_class::Refused, /placed in this turn already/)
-    # The user does not draw on the reply's board while it runs.
+      .to raise_error(described_class::Refused, /open in Now \(#{mine["id"]}\)/)
+    # The user does not draw on it while the reply runs.
     expect do
-      whiteboard.save(chat, item_id: made["id"], version: turn.item(made["id"]).dig("file", "sha256"), app_name: "ChatOpenAI",
+      whiteboard.save(chat, item_id: mine["id"], version: turn.item(mine["id"]).dig("file", "sha256"), app_name: "ChatOpenAI",
                             origin: user, epoch: epoch, data: { "shapes" => [] })
     end.to raise_error(whiteboard::Refused, /reply/)
   end
@@ -172,8 +171,8 @@ RSpec.describe Monadic::Workbench::Draw do
 
   it "describes the tool whole, from the board to deleting a message" do
     text = Monadic::Workbench::DrawTool::DESCRIPTION
-    expect(text).to start_with("Draw on a whiteboard in Now on the work screen")
-    expect(text).to include("A whiteboard that left Now is kept as it was")
+    expect(text).to start_with("Draw on the whiteboard open in Now on the work screen")
+    expect(text).to include("one is open at a time")
     expect(text).to include('give layout "right"')
     expect(text).to end_with("what was there before stays.")
   end
@@ -254,7 +253,7 @@ RSpec.describe Monadic::Workbench::Draw do
     again = MonadicSharedTools::WorkbenchTools.draw(caller_for, shapes: [{ "id" => "x", "type" => "box", "x" => 1,
                                                                             "y" => 1, "w" => 9, "h" => 9 }],
                                                               remove: nil, new_whiteboard: "true")
-    expect(again).to start_with("❌").and include("placed in this turn already")
+    expect(again).to start_with("❌").and include("open in Now")
     expect(MonadicSharedTools::WorkbenchTools.draw(caller_for, shapes: "", remove: nil, new_whiteboard: false))
       .to start_with("❌ Nothing was drawn")
   end

@@ -31,7 +31,7 @@ module Monadic
     module Channel
       # The reasons the page tells apart, for the board's refusals.
       REFUSALS = { Board::BUSY => 'replying', Board::FULL => 'now_full', Board::WHITEBOARD_USED => 'whiteboard_used', Board::URL_USED => 'url_used',
-                   Board::FROZEN => 'whiteboard_frozen' }.freeze
+                   Board::WHITEBOARD_OPEN => 'whiteboard_open', Board::FROZEN => 'whiteboard_frozen' }.freeze
 
       module_function
 
@@ -102,8 +102,9 @@ module Monadic
       # not_found (no such message); 'by' (user or agent); 'items' as the
       # turn had them, each with 'now': same (on the board at that version),
       # changed or gone; and addresses for the items still the same (served
-      # as they are now, which is how they were). A view only: nothing is
-      # selected or approved.
+      # as they are now, which is how they were), or for an open item, of
+      # the picture the turn left of it. A view only: nothing is selected or
+      # approved.
       def turn_view(session, mid:, tab:, generation:, live:)
         return nil unless live.call(tab) == generation
 
@@ -124,6 +125,18 @@ module Monadic
         backgrounds = {}
         items = Array(record['items']).filter_map do |item|
           next unless item.is_a?(Hash)
+
+          # An open item the turn was about (a browser, the open whiteboard)
+          # is shown by the picture the turn left of it, while that is an
+          # image on the board.
+          picture = item['picture'] && now[board ? board.repeated(item['picture']) : item['picture']]
+          if picture && picture[:status] == 'ok' && picture[:preview] == 'image'
+            addresses!(picture, binding, assets: assets, renders: renders, backgrounds: backgrounds)
+            if (url = assets.delete(picture[:id]))
+              assets[item['id']] = url
+              next item.merge('now' => 'same', 'preview' => 'image')
+            end
+          end
 
           current = now[item['id']]
           state = if current.nil? then 'gone'
@@ -161,9 +174,15 @@ module Monadic
         return refusal(operation_id, 'not_allowed') unless grant && grant.chat_id == chat_id && grant.item_id == obj['item_id']
 
         board = Board.for(chat_id)
-        instance = board.item(grant.item_id)&.dig('browser', 'instance')
+        before = board.item(grant.item_id)
+        instance = before&.dig('browser', 'instance')
+        open_board = before && board.open_whiteboard_item&.dig(:id) == before['id'] ? before.dig('file', 'path') : nil
         status, operation = board.accept(item_id: grant.item_id, action: obj['action'], operation_id: operation_id,
                                          epoch: grant.epoch, sha256: grant.sha256)
+        # The open whiteboard cleared: its file goes.
+        if open_board && status == :accepted && operation['state'] == 'removed'
+          Whiteboard.discard(chat_id, open_board, app_name: session.dig(:parameters, 'app_name').to_s)
+        end
         # An open browser put away is closed (off the socket's thread: it
         # waits for the browser's tools), that browser only.
         if instance && status == :accepted && operation['state'] == 'removed'

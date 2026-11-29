@@ -829,16 +829,16 @@ module GeminiHelper
           budget_tokens = [(thinking_budget["max"] * 0.3).to_i, 10000].min
           budget_tokens = [budget_tokens, thinking_budget["min"]].max
         end
-      else
-        # No thinking budget defined for this model
-        budget_tokens = 0
       end
-      
-      # Set thinking configuration
-      body["generationConfig"]["thinkingConfig"] = {
-        "thinkingBudget" => budget_tokens,
-        "includeThoughts" => false  # Don't include thoughts in the final output
-      }
+
+      # A model with no thinking budget in its spec thinks as it does by
+      # default: no budget is sent (0 is refused by a model that always thinks).
+      if thinking_budget
+        body["generationConfig"]["thinkingConfig"] = {
+          "thinkingBudget" => budget_tokens,
+          "includeThoughts" => false  # Don't include thoughts in the final output
+        }
+      end
     end
     
     # Format messages for Gemini API

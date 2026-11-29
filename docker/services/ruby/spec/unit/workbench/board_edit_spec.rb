@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../../support/board_on_image"
 require_relative "../../spec_helper"
 require "tmpdir"
 require "json"
@@ -11,6 +12,8 @@ require_relative "../../../lib/monadic/workbench/board_edit"
 # (the original) and the board as the tab draws it at its saved version
 # (the reference), or nothing.
 RSpec.describe Monadic::Workbench::BoardEdit do
+  include BoardOnImage
+
   def png(width, height, salt = "")
     "\x89PNG\r\n\x1A\n".b + [13].pack("N") + "IHDR".b + [width, height].pack("NN") + "\x08\x02\x00\x00\x00".b +
       "\x00".b * 4 + salt.b
@@ -62,8 +65,7 @@ RSpec.describe Monadic::Workbench::BoardEdit do
     FileUtils.mkdir_p(File.join(@data, "photos"))
     File.binwrite(File.join(@data, "photos/a.png"), photo_bytes)
     photo, = board.add_file(path: "photos/a.png", origin: origin, epoch: epoch)
-    whiteboard.create_on(chat, item_id: photo["id"], version: photo.dig("file", "sha256"), app_name: "ChatOpenAI",
-                               origin: origin, epoch: epoch)
+    board_on_item(chat, photo, origin: origin, epoch: epoch)
   end
 
   def save(item, shapes)

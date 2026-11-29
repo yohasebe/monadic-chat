@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../../support/board_on_image"
 require_relative "../../spec_helper"
 require "tmpdir"
 require "json"
@@ -13,6 +14,8 @@ require_relative "../../../apps/image_generator/image_generator_tools"
 # first, then the board as drawn, said so before the user's words; an item
 # of the work screen named by its id comes before anything else.
 RSpec.describe "Editing an image with what was drawn on it" do
+  include BoardOnImage
+
   def png(width, height, salt = "")
     "\x89PNG\r\n\x1A\n".b + [13].pack("N") + "IHDR".b + [width, height].pack("NN") + "\x08\x02\x00\x00\x00".b +
       "\x00".b * 4 + salt.b
@@ -76,8 +79,7 @@ RSpec.describe "Editing an image with what was drawn on it" do
   end
 
   def board_on(image)
-    whiteboard.create_on(chat, item_id: image["id"], version: image.dig("file", "sha256"), app_name: "ChatOpenAI",
-                               origin: origin, epoch: epoch)
+    board_on_item(chat, image, origin: origin, epoch: epoch)
   end
 
   describe "which images an edit takes" do

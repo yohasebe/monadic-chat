@@ -209,8 +209,6 @@ module Monadic
         # The reply whose turn is open (begin_reply), in memory only: no
         # reply outlives the server.
         @reply = self.class.running_reply(chat_id)
-        # Kept, so that a restart ends its turn (recover_reply!).
-        @data['reply_request'] ||= @reply if @reply
         @selected = {}
         # Each selection a tab's connection makes (select, select_for_origin)
         # takes the next number, kept with it: a capture asked for one
@@ -229,8 +227,11 @@ module Monadic
         # Nothing is being made after a restart.
         @data.delete('turn_slots')
         # A reply a restart stopped ends its turn (the board set up first:
-        # its turn's record reads the items as the page does).
-        recover_reply! unless @reply
+        # its turn's record reads the items as the page does), also when
+        # another reply runs now.
+        recover_reply! if @data['reply_request'] && @data['reply_request'] != @reply
+        # The one running is kept, so that a restart ends its turn.
+        @data['reply_request'] = @reply if @reply
       end
 
       # A view of the board for the pages of the chat: what the items are,
@@ -1374,13 +1375,14 @@ module Monadic
 
         board['copies'] = number
         name = "#{base}-t#{number}#{Whiteboard::EXTENSION}"
+        entry = FileItem.entry_for(File.join(File.dirname(path), name), wait: 0)
 
         item_id = "i_#{SecureRandom.hex(10)}"
         data['items'][item_id] = { 'id' => item_id, 'kind' => 'file', 'mid' => nil,
                                    'origin' => { 'actor' => board['by'] || 'user', 'source' => 'whiteboard' },
-                                   'file' => FileItem.entry_for(File.join(File.dirname(path), name), wait: 0),
+                                   'file' => entry,
                                    'place' => 'latest', 'by' => board['by'] || 'user', 'frozen' => true,
-                                   'turn_copy' => true }
+                                   'turn_copy' => entry['sha256'] }
         board['pictured'] = version
         board['picture_id'] = item_id
         item_id
@@ -1413,9 +1415,10 @@ module Monadic
         data['items'].values.find { |item| editable_whiteboard?(item) }
       end
 
-      # A copy of a board a turn left (board_copy_of!) not yet made an image.
+      # A copy of a board a turn left (board_copy_of!, turn_copy: the version
+      # it was made at) not yet made an image, at that version.
       def pending_image?(item)
-        item['turn_copy'] == true && whiteboard?(item)
+        !item['turn_copy'].nil? && item['turn_copy'] == item.dig('file', 'sha256') && whiteboard?(item)
       end
 
       # Whiteboards out of Now are kept as they are, also when brought back.

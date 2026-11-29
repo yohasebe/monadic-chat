@@ -137,6 +137,16 @@ RSpec.describe "a whiteboard made an image" do
     expect(made.dig("file", "path")).to end_with("whiteboard-1-t1.png")
   end
 
+  it "does not paint or delete a copy whose file was replaced and opened again" do
+    item = left_now
+    file = File.join(@data, item.dig("file", "path"))
+    File.write(file, JSON.generate(whiteboard.clean({ "shapes" => [] })))
+    opened, = board.add_file(path: item.dig("file", "path"), origin: origin, epoch: epoch, wait: 0)
+    expect(board.image_pending(opened["id"])).to be_nil
+    expect { take(opened, png) }.to refused("stale")
+    expect(File).to exist(file)
+  end
+
   it "gives each turn's copy and its image a name of its own, turn after turn" do
     item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
     paths = Array.new(25) do |k|

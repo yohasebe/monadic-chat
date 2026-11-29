@@ -222,6 +222,23 @@ RSpec.describe Monadic::Workbench::Whiteboard do
     expect(record["items"]).to include(include("id" => item["id"], "picture" => copy[:id]))
   end
 
+  it "ends a reply a restart stopped before the next message's turn, when that message loads the work screen" do
+    item = create
+    board = Monadic::Workbench::Board.for(chat)
+    save(item, { "shapes" => shapes })
+    first = Monadic::Workspace::Ids.generate(:request)
+    Monadic::Workbench::Board.begin_reply(chat, first)
+    copy = board.snapshot[:items].find { |i| i[:frozen] }
+    board.looked_at!(item["id"])
+    Monadic::Workbench::Board.reset!
+    second = Monadic::Workspace::Ids.generate(:request)
+    Monadic::Workbench::Board.begin_reply(chat, second)
+    ended = Monadic::Workbench::TurnRecords.read(chat, first, "agent")
+    expect(ended["items"]).to include(include("id" => item["id"], "picture" => copy[:id]))
+    sent = Monadic::Workbench::TurnRecords.read(chat, second, "user")
+    expect(sent["items"].find { |i| i["id"] == item["id"] }).not_to have_key("picture")
+  end
+
   it "lets the board made go when it cannot be placed" do
     allow_any_instance_of(Monadic::Workbench::Board).to receive(:add_file)
       .and_raise(Monadic::Workbench::Board::Refused, Monadic::Workbench::Board::WHITEBOARD_OPEN)

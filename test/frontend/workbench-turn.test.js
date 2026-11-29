@@ -30,11 +30,11 @@ describe('WorkbenchTurn', () => {
     assets: { i_a: '/workbench/asset/a' }
   };
 
-  test('says which turn it is and that the AI sees the present work screen, and goes back', () => {
+  test('says which turn it is, and goes back', () => {
     const back = jest.fn();
     window.WorkbenchTurn.show(box, data, { turn: '3', back });
     expect(box.querySelector('.workbench-turn-title').textContent.trim()).toBe("The work screen at T3 (the AI's reply)");
-    expect(box.querySelector('.workbench-turn-note').textContent).toContain('The AI sees the present work screen');
+    expect(box.querySelector('.workbench-turn-banner').textContent).not.toContain('bring it into Now');
     box.querySelector('.workbench-turn-back').click();
     expect(back).toHaveBeenCalled();
   });

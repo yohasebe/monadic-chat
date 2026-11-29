@@ -8,7 +8,7 @@
 .highlight {
   position: relative;
   overflow: auto;
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   margin: 0; /* Reset margins since they're handled by highlighter-rouge */
   padding: 0;
   box-sizing: border-box; /* Ensure padding is included in the element's total width and height */

@@ -10,7 +10,12 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const TOKENS = fs.readFileSync(path.join(__dirname, '../../docker/services/ruby/public/css/tokens.css'), 'utf8');
-const token = (name) => TOKENS.match(new RegExp(`${name}:\\s*([^;]+);`))[1].trim();
+// A token's value, a var() of another token followed to its value.
+const token = (name) => {
+  const value = TOKENS.match(new RegExp(`${name}:\\s*([^;]+);`))[1].trim();
+  const ref = value.match(/^var\((--[\w-]+)\)$/);
+  return ref ? token(ref[1]) : value;
+};
 const SMALL = parseFloat(token('--btn-h-sm'));
 const MEDIUM = parseFloat(token('--btn-h-md'));
 const RADIUS = token('--btn-radius');
@@ -73,7 +78,7 @@ describe('The shared buttons in a browser', () => {
 
   test('the top bar\'s status label is as tall as the small buttons beside it, on one line with them', () => {
     const [status, ...buttons] = r.view.wide.bar;
-    expect(buttons.map((b) => b.id)).toEqual(['cancel_query', 'layout-mode', 'both', 'left', 'right']);
+    expect(buttons.map((b) => b.id)).toEqual(['cancel_query', 'layout-mode', 'left', 'both', 'right']);
     near(status.height, SMALL);
     buttons.forEach((b) => {
       near(b.height, SMALL);

@@ -37,8 +37,16 @@
 
   /* Border Settings - Consistent across UI */
   --border-width: 1px;
-  --border-radius: 4px;
-  --border-radius-large: 8px;
+  /* Roundings, three and a pill: a mark inside text (code, a swatch, a
+     handle), a control (button, field, tab, chip), and a container (panel,
+     card, list, frame of an image or a board, dialog). Bootstrap's own
+     roundings take the same values. */
+  --radius-mark: 3px;
+  --radius-control: 6px;
+  --radius-container: 8px;
+  --bs-border-radius: var(--radius-container);
+  --bs-border-radius-sm: var(--radius-control);
+  --bs-border-radius-lg: var(--radius-container);
   --border-radius-pill: 50%;
   --border-color: #ced4da;
   --border-color-light: rgba(255, 255, 255, 0.3);
@@ -61,7 +69,7 @@
   --btn-pad-x-md: 14px;
   --btn-pad-y: 4px;
   --btn-gap: 6px;
-  --btn-radius: 6px;
+  --btn-radius: var(--radius-control);
   /* Tooltips (tooltip.css): grey text's color as their face. */
   --tip-bg: var(--pal-grey-text);
   --tip-fg: #ffffff;

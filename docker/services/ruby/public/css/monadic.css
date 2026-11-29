@@ -158,7 +158,7 @@ textarea {
 
 ::-webkit-scrollbar-thumb {
   background-color: var(--scrollbar-thumb);
-  border-radius: 4px;
+  border-radius: var(--radius-mark);
 }
 
 ::-webkit-scrollbar-track {
@@ -242,7 +242,7 @@ textarea {
   display: inline-block;
   padding: 0.25rem 0.5rem;
   border: 1px solid var(--border-primary);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-control);
   background-color: var(--bg-panel);
   font-weight: normal;
   min-width: 120px;
@@ -554,7 +554,7 @@ img.base64-image {
 div.sourcecode {
   background-color: var(--bg-code);
   border: 1px solid var(--border-tertiary);
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   margin-top: 0.5em;
   margin-bottom: 1em;
   box-shadow: var(--shadow-sm);
@@ -851,7 +851,7 @@ button.fixed-width {
   width: 40px;
   height: 40px;
   background-color: #777;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-control);
 }
 
 .app-icon {
@@ -924,18 +924,6 @@ h5 i,
   border: 0;
   border-radius: var(--btn-radius);
 }
-/* Wide windows: the layout buttons in the middle of the top bar. */
-@media (min-width: 768px) {
-  #main-nav .container-fluid {
-    position: relative;
-  }
-  #layout-mode {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-}
 
 #main {
   padding-bottom: 0;
@@ -979,7 +967,7 @@ blockquote {
   color: var(--text-primary);
   border-left: 4px solid var(--border-tertiary);
   margin: 1em 0;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 var(--radius-container) var(--radius-container) 0;
 }
 
 .card-text blockquote {
@@ -1015,7 +1003,7 @@ blockquote ol {
   font-weight: 600;
   background: var(--bg-input);
   padding: 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--border-light);
   color: var(--json-label-primary); /* Darker gray for better contrast with gray background */
 }
@@ -1232,7 +1220,7 @@ div.diagram svg {
 
 .generated-audio-player {
   background: #fff;
-  border-radius: 8px;
+  border-radius: var(--radius-container);
   padding: 6px 10px;
   margin: 4px 0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -1302,7 +1290,7 @@ div.diagram svg {
 fieldset {
   border: 1px solid var(--border-light);
   padding: 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   background-color: var(--bg-input);
 }
 
@@ -1415,7 +1403,7 @@ legend {
   white-space: pre-wrap;
   background-color: var(--bg-input);
   border: 1px solid var(--border-tertiary);
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   line-height: 1.6;
 }
 
@@ -1475,7 +1463,7 @@ legend {
   max-height: 200px;
   max-width: 200px;
   object-fit: contain;
-  border-radius: 8px;
+  border-radius: var(--radius-container);
   display: block;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   border: 1px solid #e0e0e0;
@@ -1559,7 +1547,7 @@ legend {
   color: white;
   opacity: var(--opacity-hover);
   padding: 12px 12px 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-container);
 }
 
 #monadic-spinner i {
@@ -1629,7 +1617,7 @@ legend {
   margin: 8px 0;
   padding: 8px;
   border: 1px solid #dee2e6;
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   background-color: #f8f9fa;
 }
 
@@ -1655,13 +1643,13 @@ legend {
   align-items: center;
   padding: 10px;
   background-color: #f8f9fa;
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   margin-top: 1.5rem;
   border: 1px solid #dee2e6;
 }
 
 .base64-image {
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   margin-top: 1.5rem;
 }
@@ -1738,7 +1726,7 @@ legend {
 /* Per-message backgrounds match the live chat colors (assistant pink,
    user blue, system off-white). */
 #library-viewer-messages .library-viewer-message {
-  border-radius: 6px;
+  border-radius: var(--radius-container);
   padding: 0.6rem 0.85rem;
   margin-bottom: 0.5rem;
   border-bottom: none !important;
@@ -1784,7 +1772,7 @@ legend {
 /* START: CODE BLOCK STYLE IMPROVEMENTS - ADDED 2025-04-08 */
 
 .highlighter-rouge {
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   border: 1px solid var(--border-primary);
   overflow: visible; /* Allow copy button to be visible */
   margin: 1.25em 0; /* No left/right margin */
@@ -1821,7 +1809,7 @@ legend {
 }
 
 .card-text img {
-    border-radius: 4px;
+    border-radius: var(--radius-container);
     border: 1px solid #ced4da;
     cursor: pointer;
 }
@@ -1863,14 +1851,13 @@ legend {
 /* END: MUSIC LAB AUDIO STYLES */
 
 .json-content {
-  font-size: 0.9rem;
   font-weight: 400;
   margin-top: 8px;
   margin-bottom: 10px;
   padding: 10px;
   background-color: var(--bg-input);
   border: 1px solid var(--border-tertiary);
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   line-height: 1.8;
 }
 
@@ -1937,12 +1924,12 @@ legend {
 
 #custom-apps-dropdown::-webkit-scrollbar-thumb {
   background-color: #bbb;
-  border-radius: 3px;
+  border-radius: var(--radius-mark);
 }
 
 #custom-apps-dropdown::-webkit-scrollbar-track {
   background-color: #DCDCDC;
-  border-radius: 3px;
+  border-radius: var(--radius-mark);
 }
 
 #custom-apps-dropdown::-webkit-scrollbar-thumb:hover {
@@ -2039,7 +2026,7 @@ code {
   font-size: 0.90em;
   background-color: var(--inline-code-bg);
   padding: 2px 4px;
-  border-radius: 3px;
+  border-radius: var(--radius-mark);
   font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
@@ -2264,7 +2251,7 @@ h1 {
   margin: 5px 0;
   padding: 5px;
   border: 1px dashed #aaa;
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   background-color: rgba(0,0,0,0.02);
 }
 
@@ -2272,7 +2259,7 @@ h1 {
   max-height: 100px;
   max-width: 100px;
   border: 1px solid #ddd;
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   margin-right: 10px;
 }
 
@@ -2287,7 +2274,7 @@ h1 {
 .mask-overlay-container img.base-image {
   max-height: 200px;
   max-width: 200px;
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   border: 1px solid #ddd;
 }
 
@@ -2297,7 +2284,7 @@ h1 {
   left: 0;
   max-height: 200px;
   max-width: 200px;
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   mix-blend-mode: multiply;
   pointer-events: none;
   transition: opacity 0.3s ease;
@@ -2311,7 +2298,7 @@ h1 {
   color: white;
   padding: 2px 6px;
   font-size: inherit;
-  border-radius: 0 4px 0 4px;
+  border-radius: 0 var(--radius-container) 0 var(--radius-container);
   z-index: 10; /* UI_ZINDEX.ELEVATED */
 }
 
@@ -2339,7 +2326,7 @@ h1 {
 .generated_image img {
   background-color: white;
   padding: 15px;
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   margin: 10px 0;
   max-width: 100%;
@@ -2353,7 +2340,7 @@ h1 {
 .message .generated_image img[src*="syntree_"] {
   background-color: white;
   padding: 15px;
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   margin: 10px 0;
   max-width: 100%;
@@ -2510,7 +2497,7 @@ h1 {
   color: var(--tool-group-badge-color);
   font-size: 1.05em;
   padding: 12px 16px;
-  border-radius: 6px;
+  border-radius: var(--radius-container);
   border-left: 4px solid var(--alert-info-accent);
   margin: 8px 0;
 }
@@ -2525,7 +2512,7 @@ h1 {
   color: var(--badge-tools-color);
   font-size: 1.05em;
   padding: 12px 16px;
-  border-radius: 6px;
+  border-radius: var(--radius-container);
   border-left: 4px solid var(--alert-error-accent);
   margin: 8px 0;
 }
@@ -2829,7 +2816,7 @@ img.base64-image,
 .json-item.context .json-content {
   background-color: rgba(248, 249, 250, 0.5);
   padding: 1rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-container);
 }
 
 /* Better visual hierarchy for nested objects */
@@ -3062,7 +3049,7 @@ img.base64-image,
   overflow-y: auto;
   background: var(--bg-input);
   border: 1px solid var(--border-primary);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-container);
   z-index: 1100;
   box-shadow: 0 2px 5px rgba(0,0,0,0.2);
   scrollbar-color: var(--scrollbar-thumb) var(--bg-body);
@@ -3210,7 +3197,7 @@ img.base64-image,
 #status-message {
   height: var(--btn-h-sm);
   padding: 0 0.5rem;
-  border-radius: var(--btn-radius);
+  border-radius: var(--radius-control);
   border: 1px solid #dee2e6;
   transition: all 0.2s ease;
   display: flex;
@@ -3396,7 +3383,7 @@ img.base64-image,
 /* Ensure smooth corners without visible gaps */
 
 .dark-theme .card-body {
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
 }
 
 .dark-theme #status-message table td,
@@ -4674,6 +4661,11 @@ i.fas.fa-bolt,
   }
 }
 
+/* A checkbox is a mark: rounded as one (Bootstrap rounds it by its own em). */
+.form-check-input[type="checkbox"] {
+  border-radius: var(--radius-mark);
+}
+
 /* Hover effect - only on devices that support hover */
 
 @media (hover: hover) {
@@ -4907,14 +4899,14 @@ small, .small,
   margin-top: 8px;
   padding: 12px;
   border: 1px solid #e5e5ea;
-  border-radius: 6px;
+  border-radius: var(--radius-container);
   background-color: #f8f9fa;
 }
 .word-table-head { display: flex; align-items: center; gap: 6px; }
 .word-table-icon-button {
   padding: 2px 6px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   background: none;
   color: #4f78b8;
 }
@@ -4931,11 +4923,11 @@ small, .small,
   overflow-wrap: anywhere;
   background-color: #fff;
   border: 1px solid #e5e5ea;
-  border-radius: 4px;
+  border-radius: var(--radius-container);
 }
 .word-table-hidden {
   padding: 2px 2px 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-container);
   background-color: #dfe6f1;
   color: inherit;
 }
@@ -4954,7 +4946,7 @@ small, .small,
   margin-left: 4px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   background: none;
   color: #6c757d;
   vertical-align: middle;
@@ -4971,7 +4963,7 @@ small, .small,
   max-width: 100%;
   padding: 8px;
   border: 1px solid #cfd6df;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background-color: #fff;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
@@ -4985,7 +4977,7 @@ small, .small,
   gap: 6px;
   padding: 4px 4px 4px 10px;
   border: 1px solid #d5dbe3;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background-color: #fff;
 }
 .word-table-draft { border-style: dashed; border-color: #8a939e; }
@@ -4994,7 +4986,7 @@ small, .small,
 .word-table-putback {
   padding: 2px 10px;
   border: 1px solid #d5dbe3;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   background: none;
   color: inherit;
 }
@@ -5016,7 +5008,7 @@ small, .small,
 .attachment-chip-name {
   padding: 2px 6px;
   border: 0;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-control);
   background: none;
   color: inherit;
   text-align: left;
@@ -5069,7 +5061,7 @@ small, .small,
   background-color: rgba(13, 110, 253, 0.10);
   border-bottom: 1px dashed rgba(13, 110, 253, 0.7);
   padding: 0 2px;
-  border-radius: 3px;
+  border-radius: var(--radius-mark);
   cursor: pointer;
 }
 .vocab-token:hover,
@@ -5094,7 +5086,7 @@ small, .small,
   font-family: var(--bs-font-monospace, monospace);
   background-color: rgba(13, 110, 253, 0.10);
   padding: 0 2px;
-  border-radius: 3px;
+  border-radius: var(--radius-mark);
   cursor: default;
 }
 .dark-theme .vocab-name {
@@ -5121,7 +5113,7 @@ small, .small,
   width: 100%;
   height: 6px;
   background-color: #e9ecef;
-  border-radius: 3px;
+  border-radius: var(--radius-mark);
   overflow: hidden;
 }
 .privacy-strength-bar #privacy-strength-fill {
@@ -5171,7 +5163,7 @@ body.verifying .func-verify { pointer-events: none; opacity: 0.5; }
 .verify-result {
   margin-top: 0.5rem;
   border: 1px solid var(--border-color);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-container);
   /* Neutral near-white surface (not a color tint) so rendered markdown,
      tables, and code inside the panel read cleanly. */
   background: var(--bg-panel, #f8f8f8);
@@ -5299,7 +5291,7 @@ body.verifying .func-verify { pointer-events: none; opacity: 0.5; }
   align-items: center;
   justify-content: center;
   padding: 0.1rem 0.4rem;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-control);
   font-size: inherit;
   font-weight: 600;
   line-height: 1.2;
@@ -5449,7 +5441,7 @@ body.verifying .func-verify { pointer-events: none; opacity: 0.5; }
    badge family — visible at a glance, never a loud selection color. */
 .lc-speaking {
   background: var(--bdg-blue-bg);
-  border-radius: 3px;
+  border-radius: var(--radius-mark);
   box-shadow: 0 0 0 2px var(--bdg-blue-bg);
 }
 
@@ -5667,7 +5659,7 @@ body.side-pane-resizing {
   min-width: 0;
 }
 .shared-files-pane .sfp-find select {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   width: auto;
   min-width: 0;
 }
@@ -5687,7 +5679,7 @@ body.side-pane-resizing {
   padding: var(--spacing-xs) var(--spacing-sm);
   background: color-mix(in srgb, var(--bg-panel) 40%, var(--bg-body));
   border: var(--border-width) solid var(--border-light);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
   font-size: inherit;
 }
 .shared-files-pane .sfp-band-text {
@@ -5726,7 +5718,7 @@ body.side-pane-resizing {
   color: var(--text-primary);
   padding: var(--spacing-xs) var(--spacing-sm);
   background-color: color-mix(in srgb, var(--btn-warning) 18%, transparent);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
 }
 .shared-files-pane .sfp-status-close {
   font-size: inherit;
@@ -5737,7 +5729,7 @@ body.side-pane-resizing {
   margin: 0;
   background: var(--bg-panel);
   border: var(--border-width) solid var(--border-light);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
 }
 .shared-files-pane .sfp-list:empty {
   display: none;
@@ -5811,7 +5803,7 @@ body.side-pane-resizing {
   padding: var(--spacing-xs);
   background: none;
   border: 0;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-control);
   color: var(--text-primary);
   font-size: inherit;
   text-align: left;
@@ -5828,6 +5820,10 @@ body.side-pane-resizing {
 .shared-files-pane .sfp-name:disabled {
   color: var(--text-secondary);
   cursor: default;
+}
+/* The chat shown now cannot be opened again, yet it reads as the others. */
+.history-pane .sfp-row.history-here .sfp-name:disabled {
+  color: var(--text-primary);
 }
 .shared-files-pane .sfp-text {
   display: flex;
@@ -5891,10 +5887,10 @@ body.side-pane-resizing {
 .history-pane .history-open-badge {
   flex: 0 0 auto;
 }
-/* The chat shown now: a bar down its left edge in the palette's accent,
-   as its tag. */
+/* The chat shown now: its row on the accent's soft ground (as anything
+   chosen), beside its tag. */
 .history-pane .sfp-row.history-here {
-  box-shadow: inset 4px 0 0 var(--pal-accent-strong);
+  background: var(--pal-accent-soft);
 }
 .history-pane .history-confirm-text {
   flex: 1 1 auto;
@@ -5944,7 +5940,7 @@ body.side-pane-resizing {
 .side-pane-tab[aria-selected="true"] {
   background: var(--bg-panel);
   border: var(--border-width) solid var(--border-light);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-control);
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -5981,7 +5977,7 @@ body.side-pane-resizing {
   text-overflow: ellipsis;
   background: transparent;
   border: var(--border-width) solid transparent;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-control);
   color: var(--text-secondary);
   font-size: var(--font-size-base);
 }
@@ -6061,7 +6057,7 @@ body.side-pane-resizing {
   min-height: 9rem;
   padding: var(--spacing-md);
   border: 1px dashed var(--border-color);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
   color: var(--text-secondary);
   text-align: center;
 }
@@ -6337,7 +6333,7 @@ body.side-pane-resizing {
 #work-screen-pane.workbench-dropping {
   outline: 2px dashed var(--pal-accent-mid);
   outline-offset: -2px;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
 }
 #work-screen-pane.workbench-dropping .workbench-drop-hint {
   position: absolute;
@@ -6348,7 +6344,7 @@ body.side-pane-resizing {
   justify-content: center;
   color: var(--pal-accent-text);
   background: color-mix(in srgb, var(--pal-accent-soft) 85%, transparent);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
   pointer-events: none;
 }
 /* An attachment shown from the message: the AI does not see this view. */
@@ -6361,7 +6357,7 @@ body.side-pane-resizing {
   padding: var(--spacing-xs);
   background: color-mix(in srgb, var(--bg-panel) 40%, var(--bg-body));
   border: var(--border-width) solid var(--border-light);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
 }
 .workbench-item-remove {
   width: 1.8em;
@@ -6371,7 +6367,7 @@ body.side-pane-resizing {
   padding: 0;
   background: transparent;
   border: 0;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-control);
   color: var(--text-secondary);
   line-height: 1;
 }
@@ -6401,15 +6397,6 @@ body.side-pane-resizing {
   min-width: 6rem;
   overflow: hidden;
   resize: horizontal;
-}
-/* The image's own tools, a size smaller than the page's buttons. */
-.workbench-image-bar .btn.btn-sm.btn-icon {
-  min-inline-size: 26px;
-  min-block-size: 26px;
-  font-size: 0.8rem;
-}
-.workbench-image-bar .workbench-pointer-controls {
-  padding: 2px;
 }
 /* Drawing on an image (workbench.js sketchOn): a clear whiteboard over it,
    taking the pointer only while Draw is on (under the pointer's marks). */
@@ -6461,7 +6448,7 @@ body.side-pane-resizing {
   object-fit: contain;
   cursor: zoom-out;
   background: #fff;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
 }
 
 .workbench-video {
@@ -6477,7 +6464,7 @@ body.side-pane-resizing {
   max-height: 70vh;
   overflow: auto;
   border: var(--border-width) solid var(--border-light);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
   background: var(--bg-panel);
 }
 /* The lines the user selected, kept marked after the selection goes. */
@@ -6495,7 +6482,7 @@ body.side-pane-resizing {
 }
 .workbench-pdf-page .textLayer span.workbench-ai-hit {
   background: rgba(140, 110, 210, 0.3);
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
 }
 .workbench-ai-chip .fa-location-crosshairs {
   color: #8c6ed2;
@@ -6523,7 +6510,7 @@ body.side-pane-resizing {
   max-width: 100%;
   height: auto;
   background: #fff;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
 }
 
 /* A text file drawn (workbench-render.js): Markdown, a table, an image
@@ -6533,7 +6520,7 @@ body.side-pane-resizing {
   overflow: auto;
   outline-offset: 2px;
   border: var(--border-width) solid var(--border-light);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
   background: var(--bg-panel);
   padding: var(--spacing-sm);
 }
@@ -6558,7 +6545,7 @@ body.side-pane-resizing {
   white-space: pre-wrap;
   word-break: break-word;
   border: var(--border-width) solid var(--border-light);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
 }
 .workbench-nb-source {
   background: color-mix(in srgb, var(--bg-panel) 60%, var(--bg-body));
@@ -6647,7 +6634,7 @@ body.side-pane-resizing {
 .workbench-rendered .workbench-markdown pre {
   background: var(--bg-body);
   padding: var(--spacing-sm);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
   overflow: auto;
 }
 /* Drawings keep their own colors: they are drawn on white as made. */
@@ -6732,7 +6719,7 @@ body.side-pane-resizing {
   padding: var(--spacing-sm);
   background: var(--bg-panel);
   border: var(--border-width) solid var(--border-light);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-container);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 .workbench-pointer-look-menu[hidden] {
@@ -6845,7 +6832,7 @@ body.side-pane-resizing {
   position: absolute;
   background: var(--mark-fill, rgba(240, 160, 80, 0.28));
   border: 2px solid var(--mark-line, #d98a3d);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   pointer-events: none;
 }
 .workbench-pointer.workbench-pointer-ellipse {
@@ -6873,7 +6860,7 @@ body.side-pane-resizing {
   margin: -5px 0 0 -5px;
   background: #fff;
   border: 2px solid var(--mark-line, #d98a3d);
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
   opacity: 0;
   transition: opacity 0.12s;
 }
@@ -7005,7 +6992,7 @@ body.side-pane-resizing {
 .workbench-whiteboard-sheet {
   position: relative;
   border: var(--border-width) solid var(--border-light);
-  border-radius: 6px;
+  border-radius: var(--radius-container);
   background: #ffffff;
   touch-action: none;
 }
@@ -7027,7 +7014,7 @@ body.side-pane-resizing {
   gap: 12px;
   padding: 16px;
   border: var(--border-width) solid var(--border-light);
-  border-radius: 6px;
+  border-radius: var(--radius-container);
   background: var(--bg-panel);
 }
 .workbench-held-file-icon {
@@ -7047,7 +7034,7 @@ body.side-pane-resizing {
   right: 8px;
   padding: 6px 10px;
   border: var(--border-width) solid var(--border-light);
-  border-radius: 6px;
+  border-radius: var(--radius-container);
   background: var(--bg-panel);
   color: var(--text-secondary);
   pointer-events: none;
@@ -7139,7 +7126,7 @@ body.side-pane-resizing {
   display: inline-block;
   width: 16px;
   height: 16px;
-  border-radius: 3px;
+  border-radius: var(--radius-mark);
   background: var(--wb-color);
   border: 1px solid rgba(255, 255, 255, 0.8);
 }
@@ -7153,7 +7140,7 @@ body.side-pane-resizing {
   padding: 6px;
   background: var(--bg-body);
   border: var(--border-width) solid var(--border-light);
-  border-radius: 6px;
+  border-radius: var(--radius-container);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 .workbench-whiteboard-menu[hidden] {
@@ -7170,7 +7157,7 @@ body.side-pane-resizing {
   min-width: 0;
   height: 20px;
   padding: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   background: var(--wb-color);
   border: 1px solid rgba(0, 0, 0, 0.2);
   cursor: pointer;
@@ -7184,7 +7171,7 @@ body.side-pane-resizing {
   width: 12px;
   height: 12px;
   border: 2px solid currentColor;
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
 }
 .workbench-whiteboard-fill-swatch[data-fill="light"] {
   background: color-mix(in srgb, currentColor 30%, transparent);

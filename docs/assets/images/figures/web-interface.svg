@@ -17,18 +17,18 @@
   <text x="152.7" y="63.0" font-size="17" fill="#b3862a" font-weight="700">Chat</text>
   <circle cx="90.0" cy="21.0" r="9" fill="#2a2e33"/>
   <text x="90.0" y="25.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
-  <rect x="613.0" y="45" width="165.0" height="24" rx="4" fill="#eef0f2" stroke="#dadee2"/>
-  <use href="#i-solid-circle-check" x="623.0" y="51.0" width="12.0" height="12" fill="#3a7a58"/>
-  <text x="641.0" y="62.0" font-size="13" fill="#2a2e33">Ready for input</text>
-  <circle cx="695.5" cy="21.0" r="9" fill="#2a2e33"/>
-  <text x="695.5" y="25.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
-  <rect x="790" y="45" width="78" height="24" rx="4" fill="#eceff3" stroke="#dadee2"/>
-  <rect x="790" y="46" width="26" height="22" rx="3" fill="#3a68a6"/>
-  <use href="#i-solid-table-columns" x="797.0" y="51.0" width="12.0" height="12" fill="#ffffff"/>
-  <use href="#i-solid-square-caret-left" x="823.8" y="51.0" width="10.5" height="12" fill="#4f5864"/>
-  <use href="#i-solid-square-caret-right" x="849.8" y="51.0" width="10.5" height="12" fill="#4f5864"/>
-  <circle cx="829.0" cy="21.0" r="9" fill="#2a2e33"/>
-  <text x="829.0" y="25.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+  <rect x="703.0" y="45" width="165.0" height="24" rx="4" fill="#eef0f2" stroke="#dadee2"/>
+  <use href="#i-solid-circle-check" x="713.0" y="51.0" width="12.0" height="12" fill="#3a7a58"/>
+  <text x="731.0" y="62.0" font-size="13" fill="#2a2e33">Ready for input</text>
+  <circle cx="785.5" cy="21.0" r="9" fill="#2a2e33"/>
+  <text x="785.5" y="25.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+  <rect x="411.0" y="45" width="78" height="24" rx="4" fill="#eceff3" stroke="#dadee2"/>
+  <rect x="411.0" y="46" width="26" height="22" rx="3" fill="#3a68a6"/>
+  <use href="#i-solid-table-columns" x="418.0" y="51.0" width="12.0" height="12" fill="#ffffff"/>
+  <use href="#i-solid-square-caret-left" x="444.8" y="51.0" width="10.5" height="12" fill="#4f5864"/>
+  <use href="#i-solid-square-caret-right" x="470.8" y="51.0" width="10.5" height="12" fill="#4f5864"/>
+  <circle cx="450.0" cy="21.0" r="9" fill="#2a2e33"/>
+  <text x="450.0" y="25.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
   <rect x="20" y="106" width="520" height="40" rx="6" fill="#dadee2"/>
   <text x="102.3" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">Current settings</text>
   <rect x="180.6" y="112" width="76.3" height="28" rx="5" fill="#ffffff"/>

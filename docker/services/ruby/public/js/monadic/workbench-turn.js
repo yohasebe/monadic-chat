@@ -86,14 +86,9 @@
     const label = item.kind === 'browser' ? say('ui.workbench.turnBrowser', 'The browser (open then)') : (item.name || item.kind || '');
     name.append(element('i', `fa-solid ${iconOf(item)}`), document.createTextNode(` ${label}`));
     bar.appendChild(name);
+    // Who placed it (the turn it was placed in is told by the view itself).
     const who = item.by === 'agent' ? say('ui.workbench.placeByAgent', 'AI') : say('ui.workbench.placeByUser', 'You');
-    const places = {
-      current: say('ui.workbench.placeNow', 'Now'),
-      latest: say('ui.workbench.placeLatest', 'Latest'),
-      previous: say('ui.workbench.placeBefore', 'Before')
-    };
-    bar.appendChild(element('span', `workbench-item-tag is-by-${item.by === 'agent' ? 'agent' : 'user'}`,
-      `${who} · ${places[item.place] || places.current}`));
+    bar.appendChild(element('span', `workbench-item-tag is-by-${item.by === 'agent' ? 'agent' : 'user'}`, who));
     const bring = element('button', 'btn btn-sm btn-secondary btn-outline workbench-turn-bring');
     bring.type = 'button';
     bring.append(element('i', 'fa-solid fa-arrow-up-from-bracket'), document.createTextNode(` ${say('ui.workbench.bring', 'Into Now')}`));

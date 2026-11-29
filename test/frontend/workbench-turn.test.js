@@ -43,7 +43,7 @@ describe('WorkbenchTurn', () => {
     window.WorkbenchTurn.show(box, data, { turn: '3' });
     const items = Array.from(box.querySelectorAll('.workbench-turn-item'));
     expect(items.map((n) => n.dataset.item)).toEqual(['i_a', 'i_b', 'i_c']);
-    expect(items.map((n) => n.querySelector('.workbench-item-tag').textContent)).toEqual(['AI · Now', 'You · Latest', 'You · Before']);
+    expect(items.map((n) => n.querySelector('.workbench-item-tag').textContent)).toEqual(['AI', 'You', 'You']);
     expect(items[1].querySelector('.workbench-turn-state').textContent).toContain('Changed since this turn');
     expect(items[2].querySelector('.workbench-turn-state').textContent).toBe('No longer on the work screen.');
     expect(box.querySelector('.workbench-turn-away').textContent).toBe('2 put away then');

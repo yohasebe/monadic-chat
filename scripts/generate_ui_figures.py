@@ -463,8 +463,7 @@ def work_screen(table, color, title):
     desk = y + 56
     desk_height = 262
     figure.add('<rect x="%d" y="%d" width="%d" height="%d" rx="6" fill="#ffffff" stroke="%s"/>' % (x, desk, width, desk_height, line))
-    figure.text(x + 12, desk + 21, word('ui.workbench.placeDesk'), TEXT, quiet, '600')
-    figure.callout(x + 12 + text_width(word('ui.workbench.placeDesk'), TEXT, '600') + 16, desk + 16)
+    figure.callout(x + 14, desk + 14)
 
     def head(top, name, tag, mark):
         figure.text(x + 14, top + 18, name, TEXT, None, '600')
@@ -479,17 +478,20 @@ def work_screen(table, color, title):
 
     # The item chosen: a file drawn, with its tag and its menu
     first = desk + 34
-    head(first, 'notes.md', '%s · %s' % (word('ui.workbench.placeByAgent'), word('ui.workbench.placeNow')), True)
+    head(first, 'notes.md', word('ui.workbench.placeByAgent'), True)
     view = first + 28
     figure.add('<rect x="%d" y="%d" width="%d" height="104" rx="6" fill="#ffffff" stroke="%s"/>' % (x + 14, view, width - 28, line))
     figure.add('<rect x="%d" y="%d" width="%d" height="12" rx="6" fill="%s"/>' % (x + 30, view + 18, 150, color('pal-grey-mid')))
     figure.lines(x + 30, view + 44, [width - 92, width - 142, width - 112])
-    figure.add('<rect x="%d" y="%d" width="3" height="%d" fill="%s"/>' % (x, first, view + 104 - first, color('pal-accent-mid')))
+    figure.add('<rect x="%d" y="%d" width="2" height="%d" fill="%s" opacity="0.45"/>'
+               % (x, first, view + 104 - first, color('pal-accent-mid')))
     figure.callout(x - 4, first - 8)
     # Another item, placed by the user in the turn before
     second = view + 116
-    head(second, 'chart.png', '%s · %s' % (word('ui.workbench.placeByUser'), word('ui.workbench.placeLatest')), False)
-    figure.add('<rect x="%d" y="%d" width="%d" height="26" rx="6" fill="%s"/>' % (x + 14, second + 28, 160, color('pal-grey-soft')))
+    head(second, 'chart.png', word('ui.workbench.placeByUser'), False)
+    # What the turn before left, a little lighter
+    figure.add('<rect x="%d" y="%d" width="%d" height="26" rx="6" fill="%s" opacity="0.6"/>'
+               % (x + 14, second + 28, 160, color('pal-grey-soft')))
     # The drawer of what was put away, folded
     drawer = desk + desk_height + 8
     figure.add('<rect x="%d" y="%d" width="%d" height="34" rx="6" fill="#ffffff" stroke="%s"/>' % (x, drawer, width, line))
@@ -810,24 +812,25 @@ def web_interface(table, color, title):
     used = figure.text(68, 63, 'Monadic', 17, ink, '600')
     figure.text(68 + used + 5, 63, 'Chat', 17, color('pal-amber-strong'), '700')
     figure.callout(90, 21)
-    # The layout buttons, one group at the right, the mode chosen filled
+    # The status at the right, and the layout buttons, one group in the
+    # middle of the bar, the mode chosen filled
     buttons = layout_buttons()
     gw = 26 * len(buttons)
-    gx = 868 - gw
+    gx = 450 - gw / 2
     status = word('ui.messages.readyForInput')
     sw = text_width(status) + 46
-    sx = gx - 12 - sw
+    sx = 868 - sw
     figure.add('<rect x="%.1f" y="45" width="%.1f" height="24" rx="4" fill="%s" stroke="%s"/>'
                % (sx, sw, color('pal-grey-soft'), line))
     figure.icon('fas', 'fa-circle-check', sx + 10, 51, 12, color('pal-green-strong'))
     figure.text(sx + 28, 62, status)
     figure.callout(sx + sw / 2, 21)
-    figure.add('<rect x="%d" y="45" width="%d" height="24" rx="4" fill="%s" stroke="%s"/>'
+    figure.add('<rect x="%.1f" y="45" width="%d" height="24" rx="4" fill="%s" stroke="%s"/>'
                % (gx, gw, color('tool-panel-bg'), line))
     for i, (_, style, icon, pressed) in enumerate(buttons):
         bx = gx + 26 * i
         if pressed:
-            figure.add('<rect x="%d" y="46" width="26" height="22" rx="3" fill="%s"/>' % (bx, color('tool-active-bg')))
+            figure.add('<rect x="%.1f" y="46" width="26" height="22" rx="3" fill="%s"/>' % (bx, color('tool-active-bg')))
         key = figure.icons.use(style, icon)
         iw = 12 * figure.icons.ratio(key)
         figure.icon(style, icon, bx + (26 - iw) / 2, 51, 12, color('tool-active-fg') if pressed else color('tool-fg'))

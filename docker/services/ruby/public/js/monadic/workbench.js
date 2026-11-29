@@ -728,6 +728,7 @@
     const head = bar && bar.querySelector(':scope > .workbench-section-head');
     if (!head) return;
     head.textContent = label(item);
+    node.classList.toggle('is-latest', placeOf(item) === 'latest');
     // The item's place in the shared folder, shown on the pointer.
     if (item.path) head.title = item.path; else head.removeAttribute('title');
     head.setAttribute('aria-current', focused ? 'true' : 'false');
@@ -746,10 +747,9 @@
     const place = placeOf(item);
     if (place !== 'current' && place !== 'latest') return null;
     const by = place === 'latest' ? ((board && board.layers && board.layers.latest) || item.by) : item.by;
+    // Who placed it; Now or Latest is told by its place and how light it is.
     const who = by === 'agent' ? t('ui.workbench.placeByAgent', 'AI') : t('ui.workbench.placeByUser', 'You');
-    const when = place === 'current' ? t('ui.workbench.placeNow', 'Now') : t('ui.workbench.placeLatest', 'Latest');
-    const tag = element('span', `workbench-item-tag is-${place} is-by-${by === 'agent' ? 'agent' : 'user'}`, `${who} · ${when}`);
-    return tag;
+    return element('span', `workbench-item-tag is-${place} is-by-${by === 'agent' ? 'agent' : 'user'}`, who);
   }
 
   // The others are drawn once near the view of their place (an image, a
@@ -1495,6 +1495,13 @@
     const box = element('div', 'workbench-image-view');
     const frame = element('div', 'workbench-image-frame');
     frame.append(img);
+    // The width the user dragged it to stays while the item is shown.
+    if (drawn.imageWidth) frame.style.width = drawn.imageWidth;
+    if (typeof ResizeObserver === 'function') {
+      const watch = new ResizeObserver(() => { if (frame.style.width) drawn.imageWidth = frame.style.width; });
+      watch.observe(frame);
+      drawn.stopWatchingWidth = () => watch.disconnect();
+    }
     // Dragging over the image draws a mark, not the browser's drag of it.
     img.draggable = false;
     const pointing = window.WorkbenchPointer.attach({ surface: frame, where: () => 1, changed: () => markChanged(drawn) });
@@ -1518,7 +1525,11 @@
       setPointable: (flag) => { pointing.setPointable(flag); sketching.setDrawable(flag); },
       startDrawing: () => sketching.start(),
       refreshDrawing: () => sketching.refresh(),
-      dispose: () => { pointing.dispose(); sketching.dispose(); }
+      dispose: () => {
+        pointing.dispose();
+        sketching.dispose();
+        if (drawn.stopWatchingWidth) drawn.stopWatchingWidth();
+      }
     };
     return box;
   }

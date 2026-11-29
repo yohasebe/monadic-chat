@@ -46,13 +46,18 @@ describe('WorkbenchPlaces', () => {
     expect(['current', 'latest', 'previous', 'stash'].map(regionOf)).toEqual(['desk', 'desk', null, 'stash']);
   });
 
-  test('counts Now against its limit, says when the desk holds nothing, and counts the drawer', () => {
+  test('counts Now against its limit and shows it only as it nears the limit, says when the desk holds nothing, and counts the drawer', () => {
     const places = window.WorkbenchPlaces.build(container);
+    const near = () => places.regions.desk.root.classList.contains('is-near-limit');
     places.fill({ current: 0, latest: 0, stash: 0 }, { limit: 10 });
-    expect(places.regions.desk.count.textContent).toBe('Now 0 / 10');
+    expect(places.regions.desk.count.textContent).toBe('0 / 10');
+    expect(near()).toBe(false);
     expect(places.regions.desk.body.querySelector('.workbench-place-none').textContent).toBe('Nothing here');
     places.fill({ current: 2, latest: 1, stash: 4 }, { limit: 10 });
-    expect(places.regions.desk.count.textContent).toBe('Now 2 / 10');
+    expect(places.regions.desk.count.textContent).toBe('2 / 10');
+    expect(near()).toBe(false);
+    places.fill({ current: 8, latest: 0, stash: 4 }, { limit: 10 });
+    expect(near()).toBe(true);
     expect(places.regions.desk.body.querySelector('.workbench-place-none')).toBeNull();
     expect(places.regions.stash.count.textContent).toBe('4');
   });

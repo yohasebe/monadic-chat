@@ -137,6 +137,22 @@ RSpec.describe "a whiteboard made an image" do
     expect(made.dig("file", "path")).to end_with("whiteboard-1-t1.png")
   end
 
+  it "gives each turn's copy and its image a name of its own, turn after turn" do
+    item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
+    paths = Array.new(25) do |k|
+      current = board.item(item["id"])
+      whiteboard.save(chat, item_id: item["id"], version: current.dig("file", "sha256"), app_name: "ChatOpenAI",
+                            origin: origin, epoch: epoch,
+                            data: { "shapes" => [{ "id" => "a", "type" => "rect", "x" => k + 1, "y" => 1, "w" => 9, "h" => 9 }] })
+      next_turn!
+      copy = board.snapshot[:items].find { |i| i[:image_pending] }
+      take(board.item(copy[:id]), png).dig("file", "path")
+    end
+    expect(paths.uniq.size).to eq(25)
+    expect(paths.last).to end_with("whiteboard-1-t25.png")
+    expect(Dir.glob(File.join(@data, "**", "*-t*.wb.json"))).to be_empty
+  end
+
   it "makes the copy of a board drawn on a picture an image of its sheet, and lets the copy go" do
     item = left_now(background: { "sha256" => "a" * 64, "content_type" => "image/png", "pixel_width" => 300,
                                   "pixel_height" => 400, "orientation" => 1 })

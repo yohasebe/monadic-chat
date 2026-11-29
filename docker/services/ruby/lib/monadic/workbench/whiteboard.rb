@@ -332,7 +332,7 @@ module Monadic
         rescue Errno::EEXIST
           nil
         end
-        discard(chat_id, path, app_name: app_name) if base.match?(/-t\d+\z/)
+        discard(chat_id, path, app_name: app_name) if item['turn_copy']
         Channel.changed(chat_id)
         made
       rescue Board::Refused => e

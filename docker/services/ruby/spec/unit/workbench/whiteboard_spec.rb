@@ -170,14 +170,56 @@ RSpec.describe Monadic::Workbench::Whiteboard do
     copy = board.snapshot[:items].find { |i| i[:frozen] }
     board.accept(item_id: copy[:id], action: "stash", operation_id: "op-copy-0001", epoch: epoch, sha256: copy[:version])
     clear(item)
-    other = File.join(File.dirname(item.dig("file", "path")), "whiteboard-9.wb.json")
-    File.write(File.join(@data, other), File.read(File.join(@data, copy[:path])))
-    [copy[:path], other].each do |path|
+    names = %w[whiteboard-9.wb.json whiteboard-9-t1.wb.json]
+    names.each do |name|
+      path = File.join(File.dirname(item.dig("file", "path")), name)
+      File.write(File.join(@data, path), File.read(File.join(@data, copy[:path])))
       opened, = board.add_file(path: path, origin: origin, epoch: epoch, wait: 0)
       expect(opened).to include("frozen" => true)
+      expect(opened).not_to have_key("turn_copy")
+      expect(board.image_pending(opened["id"])).to be_nil
     end
     expect(board.open_whiteboard_item).to be_nil
     expect(create.dig("file", "path")).to end_with("whiteboard-10.wb.json")
+  end
+
+  it "does not show a turn whose copy could not be made the copy of an earlier version" do
+    item = create
+    board = Monadic::Workbench::Board.for(chat)
+    save(item, { "shapes" => shapes })
+    next_turn!
+    save(board.item(item["id"]), { "shapes" => shapes.first(1) })
+    allow(Monadic::Utils::SharedPathGuard).to receive(:read_bytes!).and_return(nil)
+    request = Monadic::Workspace::Ids.generate(:request)
+    board.begin_reply(request, marks: nil)
+    record = Monadic::Workbench::TurnRecords.read(chat, request, "user")
+    expect(record["items"].find { |i| i["id"] == item["id"] }).not_to have_key("picture")
+  end
+
+  it "takes the board it made as the open one when the folder opened it meanwhile" do
+    path = File.join(File.dirname(create.dig("file", "path")), "whiteboard-5.wb.json")
+    board = Monadic::Workbench::Board.for(chat)
+    clear(board.item(board.open_whiteboard_item[:id]))
+    File.write(File.join(@data, path), JSON.generate(described_class.clean({ "shapes" => [] })))
+    early, = board.add_file(path: path, origin: origin, epoch: epoch, wait: 0)
+    expect(early).to include("frozen" => true)
+    made, = board.add_file(path: path, origin: origin, epoch: epoch, wait: 0, open_board: true)
+    expect(made).not_to have_key("frozen")
+    expect(board.open_whiteboard_item[:id]).to eq(early["id"])
+  end
+
+  it "ends a reply that made the chat's first work screen after a restart, with the copy it drew" do
+    request = Monadic::Workspace::Ids.generate(:request)
+    Monadic::Workbench::Board.begin_reply(chat, request)
+    ai = { actor: :agent, source: :draw, request_id: request }
+    item = described_class.create(chat, app_name: "ChatOpenAI", origin: ai, epoch: epoch)
+    described_class.edit(chat, item.dig("file", "path"), app_name: "ChatOpenAI", origin: ai, epoch: epoch,
+                                                         topic: true) { |list| list << shapes[2] }
+    Monadic::Workbench::Board.reset!
+    copy = Monadic::Workbench::Board.for(chat).snapshot[:items].find { |i| i[:frozen] }
+    expect(copy).not_to be_nil
+    record = Monadic::Workbench::TurnRecords.read(chat, request, "agent")
+    expect(record["items"]).to include(include("id" => item["id"], "picture" => copy[:id]))
   end
 
   it "lets the board made go when it cannot be placed" do

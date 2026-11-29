@@ -95,7 +95,7 @@ describe('Workbench', () => {
       <div id="workbench-turn" hidden></div>
       <textarea id="message"></textarea>
       <span id="side-tab-work-new" hidden></span>
-      <div id="work-screen-pane"><button id="workbench-put"></button><input type="file" id="workbench-put-input" multiple></div>`;
+      <div id="work-screen-pane"><div class="workbench-head"><div class="workbench-put"><button id="workbench-put"></button></div></div><input type="file" id="workbench-put-input" multiple></div>`;
     sent = [];
     messages = [{ mid: 'm-1', role: 'assistant', text: 'done' }];
     layout = { hidden: false, pane: 'settings' };
@@ -624,13 +624,14 @@ describe('Workbench', () => {
       expect(window.Workbench.showsBrowser()).toBe(true);
       expect(document.getElementById('work-screen-browser').hidden).toBe(false);
       // A way back to the work screen's places while the browser is shown.
-      const back = document.querySelector('#work-screen-browser .workbench-back');
+      const back = document.querySelector('#work-screen-pane .workbench-put .workbench-back');
       expect(back.hidden).toBe(false);
       sent.length = 0;
       back.click();
       expect(payloads()).toEqual([{ message: 'WORKBENCH_SELECT', item_id: null }]);
       expect(document.getElementById('work-screen-browser').hidden).toBe(true);
       expect(document.getElementById('workbench-view').hidden).toBe(false);
+      expect(back.hidden).toBe(true);
       view([browser({ status: 'closed' })], { board: { board_id: 'b1', chat_id: 'c_1', revision: 2, items: [browser({ status: 'closed' })] } });
       expect(window.Workbench.showsBrowser()).toBe(false);
       expect(document.getElementById('work-screen-browser').hidden).toBe(true);

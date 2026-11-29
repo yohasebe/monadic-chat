@@ -6115,7 +6115,6 @@ body.side-pane-resizing {
 }
 .workbench-turn-banner {
   padding: var(--spacing-sm) var(--spacing-md);
-  border-left: 3px solid var(--pal-accent-mid);
 }
 .workbench-turn-top {
   display: flex;
@@ -6280,20 +6279,21 @@ body.side-pane-resizing {
 .workbench-jump[hidden] {
   display: none;
 }
+.workbench-put > .workbench-back {
+  margin-left: auto;
+}
+.workbench-put > .workbench-back[hidden] {
+  display: none;
+}
 /* The work screen's items, one under another in the order they came
-   (workbench.js): the one chosen marked by a band at its left, with its
-   buttons and its pointer; the others as they are, each under its name,
-   their pointer's
-   buttons hidden (one mark at a time, on the one chosen). */
-.workbench-section {
-  padding-left: var(--spacing-sm);
-  border-left: 2px solid transparent;
-}
+   (workbench.js), apart by a line and the same space on both sides of it:
+   the one chosen with its buttons and its pointer (its name in bold); the
+   others as they are, each under its name, their pointer's buttons hidden
+   (one mark at a time, on the one chosen). */
 .workbench-section + .workbench-section {
-  margin-top: var(--spacing-md);
-}
-.workbench-section.is-focus {
-  border-left-color: color-mix(in srgb, var(--pal-accent-mid) 45%, transparent);
+  margin-top: var(--spacing-lg);
+  padding-top: var(--spacing-lg);
+  border-top: var(--border-width) solid var(--border-light);
 }
 /* What the turn before left is a little lighter than what is new. */
 .workbench-section.is-latest > .workbench-body {
@@ -6692,7 +6692,8 @@ body.side-pane-resizing {
   outline: none;
 }
 /* The bar stays at the top of the PDF while its pages scroll; the space
-   under it is its own (the pages scroll under it, not into it). */
+   under it is its own (the pages scroll under it, not into it). It is of
+   the panel the item is on, so only its groups of buttons show. */
 .workbench-pdf-bar,
 .workbench-image-bar,
 .workbench-text-bar,
@@ -6701,7 +6702,7 @@ body.side-pane-resizing {
   top: 0;
   z-index: 4;
   padding: var(--spacing-xs) 0 var(--spacing-sm);
-  background: var(--bg-body);
+  background: var(--bg-panel);
 }
 /* The pointer's buttons, in a strip (as the items above): pointing in the
    color of the mark (set by workbench-pdf.js), the look and taking it away

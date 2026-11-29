@@ -255,7 +255,7 @@ module WebSocketHelper
     if instructions.to_s.strip != "" && respond_to?(:session) && session
       outbound = Monadic::Utils::Privacy::Outbound
       words = outbound.terms_of(session)
-      return send_tts_withheld(ws_session_id, reply_speech) if !words.empty? && outbound.leaks_word?(instructions.to_s, words)
+      return send_tts_withheld(ws_session_id, reply_speech) if !words.empty? && outbound.holds_word?(instructions.to_s, words)
     end
     parts = Monadic::Utils::SpeechParts.split(tts_text_as_sent(text, provider), first: Monadic::Utils::SpeechParts::FIRST)
                                        .select { |part| speech.speakable?(part) }

@@ -358,7 +358,7 @@ module Monadic
 
         unless words.empty?
           left = false
-          outbound.each_text(text) { |value| left ||= outbound.leaks_word?(value, words) }
+          outbound.each_text(text) { |value| left ||= outbound.holds_word?(value, words) }
           return nil if left
         end
         wrap(text)
@@ -396,7 +396,7 @@ module Monadic
       # or path that holds one (name_withheld says so).
       def without_hidden_names(data, words, outbound)
         screen = data['work_screen']
-        hides = ->(text) { !text.nil? && outbound.leaks_word?(text.to_s, words) }
+        hides = ->(text) { !text.nil? && outbound.holds_word?(text.to_s, words) }
         screen = screen.merge('items' => Array(screen['items']).map { |entry| unnamed_if(entry, hides) })
         if screen.dig('changes', 'recent')
           screen = screen.merge('changes' => screen['changes'].merge(
@@ -438,11 +438,9 @@ module Monadic
 
       def address_leaks?(url, words, outbound)
         decoded = decoded_address(url)
-        # An address's case is not the word's (hosts are lower case).
-        lower = words.map(&:downcase)
-        [url, decoded, decoded.tr('_.-', '   ')].any? do |form|
-          outbound.leaks_word?(form, words) || outbound.leaks_word?(form.downcase, lower)
-        end
+        # A dot parts the words of an address (a host, a file name), as a
+        # space does a text's.
+        [url, decoded, decoded.tr('.', ' ')].any? { |form| outbound.holds_word?(form, words) }
       end
 
       # url percent-decoded until it no longer changes (an address encoded

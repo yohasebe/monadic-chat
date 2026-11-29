@@ -164,7 +164,7 @@ module MonadicSharedTools
       outbound = Monadic::Utils::Privacy::Outbound
       outbound.chat_session!(workbench.session)
       words = outbound.terms_of(workbench.session)
-      shown, hidden = found[:items].partition { |entry| words.empty? || !outbound.leaks_word?(entry['name'], words) }
+      shown, hidden = found[:items].partition { |entry| words.empty? || !outbound.holds_word?(entry['name'], words) }
       JSON.generate({ 'put_away' => shown, 'matches' => found[:total], 'withheld' => (hidden.size if hidden.any?) }.compact)
     rescue Monadic::Utils::Privacy::Outbound::Refused
       WorkbenchTools.moved_refusal('the names cannot be checked for the words this chat hides')

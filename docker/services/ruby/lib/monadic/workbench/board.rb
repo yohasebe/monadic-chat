@@ -355,7 +355,7 @@ module Monadic
         return true if texts.empty? || words&.empty?
         return false if words.nil?
 
-        texts.none? { |text| Monadic::Utils::Privacy::Outbound.leaks_word?(text, words) }
+        texts.none? { |text| Monadic::Utils::Privacy::Outbound.holds_word?(text, words) }
       end
 
       # What was drawn on item_id ({ digests, shapes }: every drawing shown

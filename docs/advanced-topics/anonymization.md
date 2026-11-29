@@ -15,7 +15,7 @@ Each chat keeps its own list of words to hide. Names are found by the Privacy co
 
 A word is hidden wherever it occurs in the chat. The status beside the message box shows how many words are hidden (**Hidden: n**); click it to open the panel again, change a word's type, or stop hiding a word. A word you chose not to hide is listed under **Not hidden:** and is not offered again; click it (**Offer this word again**) to put it back.
 
-A word is found as it is written: where a line break, a tab or more than one space falls inside it, in what you type or in a file the AI reads (one you put on the work screen or opened there), it is not found. Text you select in a PDF on the work screen is sent as one line, so a word broken across its lines is found there.
+A word is also found written otherwise: in other upper or lower case, in full-width or half-width characters, with invisible characters inside it, and with its parts joined by a space of any kind, a line break, `_`, `-`, a dash or `・`, or by nothing (`Ada Lovelace` also finds `ada_lovelace` and `AdaLovelace`). Written otherwise, it is not found inside a longer word of Latin letters (`Ann` finds `ANN` but not `annual`); as it is written, it is found anywhere. Every form is replaced by the word's placeholder, and the AI's reply shows the word as you added it.
 
 A change applies to what the chat sends from then on.
 

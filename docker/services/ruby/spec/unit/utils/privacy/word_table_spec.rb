@@ -137,8 +137,22 @@ RSpec.describe Monadic::Utils::Privacy::WordTable do
         .to eq("<<PERSON_1>> works at <<ORGANIZATION_1>>. <<ORGANIZATION_1>> likes <<PERSON_1>>.")
     end
 
-    it "takes case and form as written, and no word inside another script's text is changed by normalizing" do
-      expect(table.apply("ACME and acme and Ａｃｍｅ")).to eq("ACME and acme and Ａｃｍｅ")
+    it "replaces a word in other case and width too, by the word's placeholder" do
+      expect(table.apply("ACME and acme and Ａｃｍｅ"))
+        .to eq("<<ORGANIZATION_1>> and <<ORGANIZATION_1>> and <<ORGANIZATION_1>>")
+    end
+
+    it "replaces a word written otherwise only apart from Latin letters, and as written anywhere" do
+      expect(table.apply("acmeville and Acmeville and acmeの")).to eq("acmeville and <<ORGANIZATION_1>>ville and <<ORGANIZATION_1>>の")
+    end
+
+    it "replaces a word whose parts are joined otherwise, keeping the rest of the text as it is" do
+      expect(table.apply("see ada_lovelace.txt and ADA-LOVELACE and AdaLovelace and Ada\n  Lovelace"))
+        .to eq("see <<PERSON_1>>.txt and <<PERSON_1>> and <<PERSON_1>> and <<PERSON_1>>")
+    end
+
+    it "reads a placeholder back as the word as confirmed" do
+      expect(table.restore(table.apply("ada_lovelace.txt"))).to eq("Ada Lovelace.txt")
     end
 
     it "finds words inside text without spaces, such as Japanese" do

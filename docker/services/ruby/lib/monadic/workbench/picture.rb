@@ -320,7 +320,7 @@ module Monadic
           raise Refused, 'hides_words' if words.nil?
           return if words.empty?
 
-          raise Refused, 'hides_words' if texts.any? { |text| Monadic::Utils::Privacy::Outbound.leaks_word?(text, words) }
+          raise Refused, 'hides_words' if texts.any? { |text| Monadic::Utils::Privacy::Outbound.holds_word?(text, words) }
         end
 
         # An image made of a whiteboard whose texts hold a word the chat hides
@@ -333,7 +333,7 @@ module Monadic
         def name_for(item, words)
           name = (item[:title] || item[:name]).to_s.scrub('?').gsub(/[\p{Cc}\p{Cf}\p{Z}"]/, ' ').squeeze(' ').strip
           return nil if name.empty? || words.nil?
-          return nil if !words.empty? && Monadic::Utils::Privacy::Outbound.leaks_word?(name, words)
+          return nil if !words.empty? && Monadic::Utils::Privacy::Outbound.holds_word?(name, words)
           return name if name.length <= NAME_LIMIT
 
           cut = name[0, NAME_LIMIT]

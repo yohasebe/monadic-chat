@@ -239,6 +239,22 @@ RSpec.describe Monadic::Utils::Privacy::EgressGuard do
     end
   end
 
+  describe 'a word written otherwise' do
+    let(:chat) { hiding('Zebulon Quartzfield') }
+
+    ['zebulon quartzfield', 'ZEBULON QUARTZFIELD', 'Zebulon_Quartzfield', 'zebulon-quartzfield', 'ZebulonQuartzfield',
+     "Zebulon\u00A0Quartzfield", "Zebulon\nQuartzfield", "Zebu\u200Blon Quartzfield",
+     "\uFF3Aebulon\u3000Quartzfield"].each do |form|
+      it "stops a request that holds #{form.inspect}" do
+        expect { described_class.check!('api.example.invalid', { 'text' => "met #{form} today" }) }.to raise_error(refused)
+      end
+    end
+
+    it 'lets a request through that holds the letters inside a longer word only' do
+      expect { described_class.check!('api.example.invalid', { 'text' => 'xzebulonquartzfields' }) }.not_to raise_error
+    end
+  end
+
   describe 'whose words' do
     it 'covers what a thread or fiber started from the chat sends' do
       Thread.current[:rack_session] = nil

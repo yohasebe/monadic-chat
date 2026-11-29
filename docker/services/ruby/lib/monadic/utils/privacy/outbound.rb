@@ -2,6 +2,7 @@
 
 require 'json'
 require_relative 'refused'
+require_relative 'word_forms'
 require_relative 'word_table'
 require_relative 'words'
 
@@ -130,20 +131,16 @@ module Monadic
           end
         end
 
-        # Whether text still holds one of the words, placeholders aside (a
-        # word such as "PERSON" is not found in <<PERSON_1>>).
+        # Whether text still holds one of the words, however written
+        # (WordForms), placeholders aside (a word such as "PERSON" is not
+        # found in <<PERSON_1>>). The one check of what is sent.
         def holds_word?(text, words)
-          plain = text.gsub(PLACEHOLDER, "\u0000")
+          # A mark that is neither a letter, a separator nor unseen, so that
+          # the text on each side of a placeholder does not join.
+          plain = text.gsub(PLACEHOLDER, "\uFFFC")
           # A word is also found written as inside JSON ("A\"B" for A"B), as
           # when a JSON fragment sits in the middle of a text.
-          words.any? { |w| plain.include?(w) || plain.include?(w.to_json[1..-2]) }
-        end
-
-        # Whether text holds a word of words, also one split by white space
-        # (any kind), a line break or an invisible mark (WordTable). The one
-        # check of what the work screen sends (its observation, a look).
-        def leaks_word?(text, words)
-          holds_word?(text, words) || WordTable.broken_words(text, words).any?
+          WordForms.holds?(plain, words) || words.any? { |w| plain.include?(w.to_json[1..-2]) }
         end
 
         # The last check before anything leaves for another service: no word

@@ -2,6 +2,7 @@
 
 require 'json'
 require_relative 'refused'
+require_relative 'word_forms'
 
 module Monadic
   module Utils
@@ -22,8 +23,10 @@ module Monadic
       #   prepared under one set of words can be told from what is current;
       #   the words kept as they are change nothing sent, and not it.
       #
-      # A word is found as written (case and form as they are; no
-      # normalization). A word inside a longer one is left to the longer;
+      # A word is found however it is written (WordForms: case, width,
+      # unseen characters, separators); every form gets the word's
+      # placeholder, which reads back as the word as confirmed. A word inside
+      # a longer one is left to the longer;
       # two words that overlap in part are not hidden at all (Overlap), so
       # that the user can say which is meant. Text that already holds
       # something of the form <<TYPE_N>> keeps it as text: it is sent as
@@ -73,27 +76,6 @@ module Monadic
         JSON_DEPTH = 5
         MAX_NESTING = 64
         MAX_NODES = 200_000
-        # Characters that show nothing (control characters, a soft hyphen, a
-        # zero-width space, a word joiner, a byte order mark), and runs of
-        # space (line breaks among them), as a word is looked for when
-        # whitespace or such a character may break it.
-        UNSEEN = /[\u0000-\u0008\u000E-\u001F\u007F\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/
-        SPACES = /[[:space:]]+/
-
-        # The words of words found in text more often when its runs of space
-        # are each one space and what shows nothing is dropped than as they
-        # are (a word a line break, an indentation or an unseen character
-        # breaks, even where it is also whole elsewhere): what an exact match
-        # does not find.
-        def self.broken_words(text, words)
-          flat = flatten(text)
-          words.select { |word| flat.scan(flatten(word)).size > text.scan(word).size }
-        end
-
-        def self.flatten(text)
-          text.gsub(UNSEEN, '').gsub(SPACES, ' ')
-        end
-
         class Invalid < StandardError; end
         # More than one snapshot takes in one value.
         class TooLarge < StandardError; end
@@ -478,9 +460,9 @@ module Monadic
             end
           end
 
-          # Whether text holds an active word, as written.
+          # Whether text holds an active word, however written.
           def holds_word?(text)
-            @active.each_key.any? { |word| text.include?(word) }
+            WordForms.holds?(text, @active.keys)
           end
 
           private
@@ -547,15 +529,8 @@ module Monadic
           # A span inside another is left to the other; spans that overlap in
           # part are Overlap.
           def chosen_spans(text, budget)
-            spans = []
-            @active.each_key do |word|
-              from = 0
-              while (i = text.index(word, from))
-                budget.take_span
-                spans << [i, i + word.length, word]
-                from = i + 1
-              end
-            end
+            spans = WordForms.spans(text, @active.keys)
+            spans.each { budget.take_span }
             spans.sort_by! { |first, last, _| [first, -last] }
             chosen = []
             overlaps = []

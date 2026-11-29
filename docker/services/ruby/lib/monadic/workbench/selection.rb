@@ -42,9 +42,9 @@ module Monadic
       CUT_LINES = 'lines starting at line %<first>d (only lines %<first>d to %<last>d are given)'
       # Control characters, and characters that show nothing (a soft hyphen,
       # a zero-width space, a word joiner, a byte order mark), are not taken.
-      DROPPED = Monadic::Utils::Privacy::WordTable::UNSEEN
+      DROPPED = Monadic::Utils::Privacy::WordForms::UNSEEN
       # Spaces, line breaks and tabs, as Unicode has them.
-      SPACES = Monadic::Utils::Privacy::WordTable::SPACES
+      SPACES = /[[:space:]]+/
 
       Refused = Pointing::Refused
 
@@ -53,17 +53,12 @@ module Monadic
       class << self
         # The selection the page sent with a message (data), checked against
         # the board as the tab's connection sees it. Raises Refused (with
-        # why) when it is not taken.
-        # words: the words the chat hides. Lines that hold one only broken
-        # (by a line break, an indentation or an unseen character, which the
-        # message's hiding would not find) are not taken.
-        def accept(data, chat_id:, request_id:, tab:, generation:, words: [])
+        # why) when it is not taken. The words the chat hides are hidden in
+        # it as in the message (WordForms, however they are written).
+        def accept(data, chat_id:, request_id:, tab:, generation:)
           item = Pointing.selected!(data, chat_id: chat_id, tab: tab, generation: generation, previews: %w[pdf text])
           if item[:preview].to_s == 'text'
-            taken = accept_lines(item, data, chat_id: chat_id, request_id: request_id)
-            raise Refused, 'hidden_word' if Monadic::Utils::Privacy::WordTable.broken_words(taken.text, words).any?
-
-            return taken
+            return accept_lines(item, data, chat_id: chat_id, request_id: request_id)
           end
 
           page, pages = Pointing.page_of!(data)

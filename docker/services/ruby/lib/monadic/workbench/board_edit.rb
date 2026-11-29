@@ -123,7 +123,7 @@ module Monadic
         return if words.empty?
 
         texts = Array(data['shapes']).filter_map { |shape| shape['text'] if shape.is_a?(Hash) && shape['text'].is_a?(String) }
-        raise NoSource, 'the whiteboard holds a word this chat hides' if texts.any? { |text| outbound.leaks_word?(text, words) }
+        raise NoSource, 'the whiteboard holds a word this chat hides' if texts.any? { |text| outbound.holds_word?(text, words) }
       rescue Monadic::Utils::Privacy::Outbound::Refused
         raise NoSource, "the chat's words could not be checked"
       end

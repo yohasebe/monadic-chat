@@ -62,24 +62,12 @@ RSpec.describe "selected lines of a text file" do
   context "with a word the chat hides" do
     let(:file) { "met Ada\n    Lovelace today\nAda Lovelace again\n" }
 
-    def accept_hiding(data)
-      allow(Monadic::Workbench::Board).to receive(:existing).with(chat_id).and_return(board)
-      selection.accept({ "item_id" => "i_1", "version" => "v" * 64 }.merge(data), chat_id: chat_id, request_id: "q_1",
-                                                                                tab: "tab-1", generation: 1, words: ["Ada Lovelace"])
-    end
+    let(:table) { Monadic::Utils::Privacy::WordTable.new.tap { |t| t.confirm!("Ada Lovelace", "PERSON") } }
 
-    it "does not take lines that hold it broken across a line break, which the message's hiding would not find" do
-      expect { accept_hiding("first" => 1, "last" => 2) }
-        .to raise_error(Monadic::Workbench::Pointing::Refused) { |e| expect(e.reason).to eq("hidden_word") }
-    end
-
-    it "does not take lines that hold it broken in one place and whole in another" do
-      expect { accept_hiding("first" => 1, "last" => 3) }
-        .to raise_error(Monadic::Workbench::Pointing::Refused) { |e| expect(e.reason).to eq("hidden_word") }
-    end
-
-    it "takes lines that hold it whole, for the message's hiding to hide" do
-      expect(accept_hiding("first" => 3, "last" => 3).text).to eq("Ada Lovelace again")
+    it "takes the lines, in which the message's hiding hides the word, whole or broken across a line break" do
+      text = accept("first" => 1, "last" => 3).text
+      expect(text).to include("Ada Lovelace again")
+      expect(table.apply(text)).not_to include("Lovelace")
     end
   end
 

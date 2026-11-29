@@ -566,6 +566,13 @@
     if (movable && place !== 'stash') {
       add(t('ui.workbench.stash', 'Put away'), 'fa-box-archive', () => act(item, 'stash'), { disabled: busy });
     }
+    // A text the work screen draws: shown drawn or as its lines.
+    const mode = modeOf(item);
+    if (mode) {
+      const other = mode === 'source' ? 'drawn' : 'source';
+      add(other === 'source' ? t('ui.workbench.showSource', 'Show the source') : t('ui.workbench.showDrawn', 'Show it drawn'),
+        other === 'source' ? 'fa-code' : 'fa-image', () => setMode(item, other));
+    }
     const kept = earlierMarksOf(item).length + (earlierDrawingOf(item).length > 0 ? item.drawing.digests.length : 0);
     if (movable && kept > 0 && ['current', 'latest'].includes(place)) {
       add(t('ui.workbench.eraseMarks', 'Erase marks ({n})').replace('{n}', String(kept)), 'fa-eraser', () => eraseMarks(item),
@@ -721,6 +728,8 @@
     const head = bar && bar.querySelector(':scope > .workbench-section-head');
     if (!head) return;
     head.textContent = label(item);
+    // The item's place in the shared folder, shown on the pointer.
+    if (item.path) head.title = item.path; else head.removeAttribute('title');
     head.setAttribute('aria-current', focused ? 'true' : 'false');
     Array.from(bar.querySelectorAll(':scope > .workbench-grip, :scope > .workbench-item-tag, :scope > .workbench-section-moves'))
       .forEach((el) => el.remove());
@@ -886,15 +895,12 @@
     } else {
       show(held, null);
     }
-    const line = element('div', 'small text-secondary mt-2');
     if (item.kind === 'library') {
+      const line = element('div', 'small text-secondary mt-2');
       line.appendChild(element('i', 'fa-solid fa-book me-1'));
       line.appendChild(document.createTextNode(t('ui.workbench.fromLibrary', 'From the Library (its text)')));
-    } else {
-      line.appendChild(element('code', null, item.path || item.name || ''));
-      shortenPaths(line);
+      info.appendChild(line);
     }
-    info.appendChild(line);
     // A picture of a page of the chat's browser: the page's address.
     if (item.page && item.page.url) info.appendChild(pageLine(item.page.url));
     // A document put together from sections lists its versions here.
@@ -1690,7 +1696,7 @@
   }
 
   // A text the work screen can draw (WorkbenchRender): drawn, or as its
-  // numbered lines, with a switch between the two above it. What is drawn
+  // numbered lines (switched in the item's menu). What is drawn
   // comes from the whole text (the render address); the lines from the
   // text view, as for any text. A drawing that fails says why and offers
   // the lines.
@@ -1698,16 +1704,6 @@
     const mode = modeOf(item);
     drawn.mode = mode;
     const wrap = element('div', 'workbench-drawable');
-    const bar = element('div', 'btn-panel workbench-mode mb-2');
-    bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', t('ui.workbench.viewAs', 'Show the file'));
-    [['drawn', t('ui.workbench.viewDrawn', 'Drawn')], ['source', t('ui.workbench.viewSource', 'Source')]].forEach(([value, label]) => {
-      const choice = button(label, 'btn-tool', () => setMode(item, value));
-      choice.setAttribute('aria-pressed', value === mode ? 'true' : 'false');
-      choice.dataset.mode = value;
-      bar.appendChild(choice);
-    });
-    wrap.appendChild(bar);
     if (mode === 'source') {
       wrap.appendChild(textBody(item, drawn));
       return wrap;

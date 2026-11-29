@@ -56,8 +56,7 @@
     back.addEventListener('click', () => { if (typeof opts.back === 'function') opts.back(); });
     const top = element('div', 'workbench-turn-top');
     top.append(head, back);
-    banner.append(top, element('div', 'workbench-turn-note text-secondary',
-      say('ui.workbench.turnAiSees', 'The AI sees the present work screen. To talk about an item here, bring it into Now.')));
+    banner.append(top);
     box.appendChild(banner);
 
     if (!data || data.status !== 'ok') {

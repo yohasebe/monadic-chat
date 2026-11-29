@@ -3093,6 +3093,12 @@ img.base64-image,
   border-color: #e2e8f0;
 }
 
+/* A card's last part rounds with the card, its ground inside the corners. */
+.card > :last-child {
+  border-bottom-left-radius: var(--bs-card-inner-border-radius);
+  border-bottom-right-radius: var(--bs-card-inner-border-radius);
+}
+
 .card-header {
   background-color: #f7fafc;
   border-bottom-color: #e2e8f0;
@@ -6152,9 +6158,19 @@ body.side-pane-resizing {
   height: 100%;
   pointer-events: none;
 }
+/* The card whose turn is shown: a line along its own edge, drawn over
+   what it holds (so nothing around clips it). */
 .card.is-turn-shown {
-  outline: 2px solid var(--pal-accent-mid);
-  outline-offset: 2px;
+  position: relative;
+}
+.card.is-turn-shown::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--pal-accent-mid);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
 }
 /* Marks earlier messages sent on an item: lighter, fixed, under the
    pointer's layer. */

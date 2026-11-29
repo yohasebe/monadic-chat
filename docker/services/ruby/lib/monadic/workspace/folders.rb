@@ -5,6 +5,7 @@ require_relative 'chats'
 require_relative 'ledger'
 require_relative '../utils/environment'
 require_relative '../utils/shared_path_guard'
+require_relative '../utils/privacy/taint'
 
 module Monadic
   module Workspace
@@ -39,8 +40,10 @@ module Monadic
       end
 
       # The same for a chat id fixed earlier, e.g. when an upload started.
+      # Unavailable for a tainted chat (Privacy::Taint), which keeps no files.
       def ensure_for_chat!(chat_id, app_name:, ledger: Ledger.default, now: Time.now)
         raise ArgumentError, 'invalid chat id' unless Ids.valid?(:chat, chat_id)
+        raise Unavailable, 'a chat that hides words keeps no files' unless Monadic::Utils::Privacy::Taint.allows?(chat_id, :files)
 
         @mutex.synchronize do
           record = ledger.workspace_for_chat(chat_id)

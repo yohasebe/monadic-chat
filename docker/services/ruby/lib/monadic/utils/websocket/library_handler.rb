@@ -2,6 +2,7 @@
 
 require 'monadic/library'
 require_relative '../privacy/outbound'
+require_relative '../privacy/taint'
 require_relative '../../library/conversation_draft'
 require_relative '../../library/desk_import'
 require_relative '../../history/store'
@@ -142,7 +143,7 @@ module WebSocketHelper
   # stores it from there.
   private def handle_ws_library_conversation_draft(connection, _obj, session)
     reply = { 'type' => 'library_conversation_draft' }
-    if session.respond_to?(:key?) && Monadic::Utils::Privacy::Words.marked?(session)
+    unless Monadic::Utils::Privacy::Taint.allows?(session, :library)
       return send_to_client(connection, reply.merge('error' => 'hides_words'))
     end
 
@@ -162,7 +163,7 @@ module WebSocketHelper
   # (/library/import/status/:id). Not from a chat that hides words.
   private def handle_ws_library_from_workbench(connection, obj, session)
     reply = { 'type' => 'library_from_workbench', 'item_id' => obj['item_id'].to_s }
-    if session.respond_to?(:key?) && Monadic::Utils::Privacy::Words.marked?(session)
+    unless Monadic::Utils::Privacy::Taint.allows?(session, :library)
       return send_to_client(connection, reply.merge('error' => 'hides_words'))
     end
 

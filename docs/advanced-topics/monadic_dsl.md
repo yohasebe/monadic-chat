@@ -177,6 +177,7 @@ features do
   websearch true          # The app's chats may search the web (unsaid: they do not; the Web search setting can turn it off for every app)
   library_save false      # No saving to the Library (default true)
   library_search false    # No Library retrieval (default true; needs library_save)
+  anonymize true          # Offer hiding words in the app's chats (default false; no work_screen mode or auto_speech true)
 end
 
 # Features that require specific implementation in the app:
@@ -225,6 +226,8 @@ every provider honors every key (xAI ignores `sts_vad_prefix_ms`). The
 OpenAI Live Conversation variant also lets the user choose
 `sts_vad_type`/`sts_vad_eagerness` from a turn-detection selector, and a
 chosen value overrides the MDSL default from the next session.
+
+Only an app with `anonymize true` shows the **Anonymize** button. A chat that hides words has no reading aloud, voice input or work screen, so an app that declares it together with a `work_screen` mode or `auto_speech true` does not load. See [Anonymization](./anonymization.md).
 
 #### Autonomy Levels
 

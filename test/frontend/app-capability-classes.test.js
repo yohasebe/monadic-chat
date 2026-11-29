@@ -109,6 +109,17 @@ describe('applyAppCapabilityClasses (body-class SSOT)', () => {
       expect(document.body.classList.contains('app-cap-kb-save')).toBe(false);
     });
 
+    it('offers hiding words only in an app that declares anonymize', () => {
+      window.apps = { Chat: { anonymize: true }, Legacy: { anonymize: 'true' }, Code: { anonymize: false }, Other: {} };
+      const offers = (name) => {
+        applyAppCapabilityClasses(name);
+        return document.body.classList.contains('app-cap-anonymize');
+      };
+      expect([offers('Chat'), offers('Legacy'), offers('Code'), offers('Other')]).toEqual([true, true, false, false]);
+      const css = fs.readFileSync(path.join(__dirname, '../../docker/services/ruby/public/css/monadic.css'), 'utf8');
+      expect(css).toContain('body:not(.app-cap-anonymize) #anonymize { display: none !important; }');
+    });
+
     it('hides the record of the chat for an app that keeps no chats', () => {
       const css = fs.readFileSync(path.join(__dirname, '../../docker/services/ruby/public/css/monadic.css'), 'utf8');
       expect(css).toContain('body:not(.app-cap-kb-save) #library-draft-conversation { display: none; }');

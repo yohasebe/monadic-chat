@@ -5129,6 +5129,18 @@ small, .small,
    the chat (the server refuses one too). */
 body:not(.app-cap-kb-save) #library-draft-conversation { display: none; }
 
+/* Hiding words is offered only in an app that declares `anonymize true`
+   (body class app-cap-anonymize). A chat that hides words (body class
+   chat-tainted, set by word-table.js from the server's word_table message)
+   has no speech, no voice input, no work screen and no Library; the server
+   refuses them as well. */
+body:not(.app-cap-anonymize) #anonymize { display: none !important; }
+body.chat-tainted #side-tab-work,
+body.chat-tainted #side-tab-library,
+body.chat-tainted #voice,
+body.chat-tainted #auto-speech-form,
+body.chat-tainted .func-play { display: none !important; }
+
 /* --- Confidence-via-agreement (Verify button) --------------------------- */
 .verify-bar {
   margin-top: 0.5rem;

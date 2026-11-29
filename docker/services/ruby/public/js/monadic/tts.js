@@ -596,6 +596,12 @@ function ttsSpeak(text, callback) {
   if (!text) {
     return false;
   }
+
+  // A chat that hides words is not read aloud, in the browser either
+  // (word-table.js).
+  if (window.WordTable && typeof window.WordTable.isTainted === 'function' && window.WordTable.isTainted()) {
+    return false;
+  }
   
   // Use Web Speech API for webspeech provider
   if (provider === "webspeech") {

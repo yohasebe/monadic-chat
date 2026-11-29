@@ -316,8 +316,13 @@
     bindTabs();
   }
 
+  // Panes a chat that hides words does not have (word-table.js sets the
+  // body class chat-tainted).
+  var TAINT_CLOSED_PANES = ['work', 'library'];
+
   function setPane(name) {
     if (PANES.indexOf(name) === -1) return;
+    if (TAINT_CLOSED_PANES.indexOf(name) !== -1 && document.body && document.body.classList.contains('chat-tainted')) return;
     pane = name;
     apply();
   }

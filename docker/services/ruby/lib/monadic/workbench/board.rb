@@ -118,6 +118,7 @@ module Monadic
         # (Board#record_marks!).
         def begin_reply(chat_id, request_id, marks: nil)
           return unless Monadic::Workspace::Ids.valid?(:chat, chat_id) && request_id
+          return unless Monadic::Utils::Privacy::Taint.allows?(chat_id, :work_screen)
 
           @replies_lock.synchronize do
             @replies.delete_if { |_, chat| chat == chat_id }
@@ -150,15 +151,21 @@ module Monadic
         end
 
         # The board of a chat, loaded from its manifest the first time.
+        # Refused for a tainted chat (Privacy::Taint): it has no work screen.
         def for(chat_id, store: Store.default)
+          raise Refused, 'a chat that hides words has no work screen' unless Monadic::Utils::Privacy::Taint.allows?(chat_id, :work_screen)
+
           @boards_lock.synchronize do
             @boards[chat_id] ||= new(chat_id, store: store)
           end
         end
 
         # The board of a chat that has one (loaded, or kept in a manifest),
-        # or nil: nothing is made for a chat that never used the workbench.
+        # or nil: nothing is made for a chat that never used the workbench,
+        # and a tainted chat has none.
         def existing(chat_id, store: Store.default)
+          return nil unless Monadic::Utils::Privacy::Taint.allows?(chat_id, :work_screen)
+
           loaded = @boards_lock.synchronize { @boards[chat_id] }
           return loaded if loaded
           return nil unless store.exists?(chat_id)

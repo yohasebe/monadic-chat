@@ -1244,6 +1244,27 @@
       </div>
     </dialog>
 
+    <!-- Dialog: the first word a chat hides (word-table.js) -->
+    <dialog class="mdialog" id="anonymizeConfirmation" aria-labelledby="anonymizeConfirmationLabel">
+      <div class="modal-dialog modal-confirm">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="anonymizeConfirmationLabel"><i class="fas fa-user-secret"></i> <span data-i18n="ui.wordTable.confirmTitle">Hide words in this chat</span></h5>
+            <button type="button" class="btn-close" data-dialog-close aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p data-i18n="ui.wordTable.confirmClosed">Speech, voice input, the work screen and the Library close for this chat.</p>
+            <p data-i18n="ui.wordTable.confirmHistory">The chat is removed from the chat history, and is lost when the server restarts unless you export it.</p>
+            <p class="mb-0" data-i18n="ui.wordTable.confirmSentBefore">What this chat sent before was not masked.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-secondary" data-dialog-close data-i18n="ui.cancel">Cancel</button>
+            <button type="button" id="anonymizeConfirmed" class="btn btn-sm btn-primary" data-dialog-initial data-i18n="ui.wordTable.confirmButton">Hide words</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
     <!-- Dialog: keeping a record of the conversation in the Library (its
          title, and, when a record of the chat is kept already, update it or
          keep this one besides) -->

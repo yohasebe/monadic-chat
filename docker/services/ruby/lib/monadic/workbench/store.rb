@@ -5,6 +5,7 @@ require 'securerandom'
 require_relative '../workspace/ids'
 require_relative '../workspace/ledger'
 require_relative '../utils/environment'
+require_relative '../utils/privacy/taint'
 
 module Monadic
   module Workbench
@@ -29,6 +30,8 @@ module Monadic
       LEGACY_SCHEMA = 1
 
       class Unreadable < StandardError; end
+      # Nothing is made for a tainted chat (Privacy::Taint).
+      class Unavailable < StandardError; end
 
       def self.default
         new(File.join(Monadic::Utils::Environment.state_path, DIRNAME))
@@ -40,12 +43,15 @@ module Monadic
         @root = root
       end
 
-      # The chat's folder, made (0700) when asked to.
+      # The chat's folder, made (0700) when asked to; Unavailable when asked
+      # to for a tainted chat.
       def chat_dir(chat_id, make: false)
         raise ArgumentError, 'invalid chat id' unless Monadic::Workspace::Ids.valid?(:chat, chat_id)
 
         dir = File.join(@root, chat_id)
         if make
+          raise Unavailable, 'a chat that hides words keeps no work screen' unless Monadic::Utils::Privacy::Taint.allows?(chat_id, :work_screen)
+
           make_dir(@root)
           make_dir(dir)
         end

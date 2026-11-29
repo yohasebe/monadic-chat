@@ -3,6 +3,7 @@
 require_relative '../tts_provider'
 require_relative '../privacy/outbound'
 require_relative '../privacy/words'
+require_relative '../privacy/taint'
 
 # Text-to-speech (TTS) operations for WebSocket connections.
 # Handles voice listing, TTS request processing, playback control,
@@ -345,6 +346,8 @@ module WebSocketHelper
   # @param manual_play [Boolean] If true, this is a manual Play button click - no byte limit applied
   # @param ws_session_id [String, nil] WebSocket session ID for targeted audio delivery
   def start_tts_playback(text:, provider:, voice:, speed:, response_format:, language:, manual_play: false, ws_session_id: nil, instructions: nil, reply_speech: nil)
+    return if speech_closed?
+
     # Use passed ws_session_id or fall back to thread-local variable
     ws_session_id ||= Thread.current[:websocket_session_id]
 
@@ -481,7 +484,18 @@ module WebSocketHelper
   end
 
 
+  # Whether the chat (the session given, else the one the thread runs for)
+  # takes no speech: it hides words (Privacy::Taint).
+  private def speech_closed?(chat_session = nil)
+    chat_session ||= respond_to?(:session, true) ? session : nil
+    return false unless chat_session.respond_to?(:[])
+
+    !Monadic::Utils::Privacy::Taint.allows?(chat_session, :speech)
+  end
+
   private def handle_ws_tts(connection, obj, session)
+    return if speech_closed?(session)
+
     # Get session ID for targeted broadcasting
     ws_session_id = Thread.current[:websocket_session_id]
 
@@ -574,6 +588,8 @@ module WebSocketHelper
   end
 
   private def handle_ws_play_tts(connection, obj, session, thread)
+    return if speech_closed?(session)
+
     # Handle play TTS message
     # This is similar to auto_speech processing but for card playback
 

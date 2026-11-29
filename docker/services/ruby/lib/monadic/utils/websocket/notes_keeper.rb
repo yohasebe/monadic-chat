@@ -4,6 +4,7 @@ require_relative '../../turn_state/keeper'
 require_relative '../../turn_state/notes'
 require_relative '../privacy/outbound'
 require_relative '../privacy/words'
+require_relative '../privacy/taint'
 require_relative '../error_formatter'
 require_relative '../content_free_logging'
 
@@ -24,12 +25,14 @@ module WebSocketHelper
 
   # Takes a recorded reply's notes as a job of its chat, and starts the
   # chat's worker unless one runs. sent: the model the request was sent with
-  # and the user's text it carried (Keeper.sent).
+  # and the user's text it carried (Keeper.sent). Nothing for a tainted
+  # chat: its notes would be a file.
   def keep_notes(session, user, reply, sent, model_text)
     keeper = Monadic::TurnState::Keeper
     chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
     tab = Thread.current[:websocket_session_id]
     return unless chat_id && tab && user && reply && sent && user['text'].to_s == sent[:text]
+    return unless Monadic::Utils::Privacy::Taint.allows?(session, :files)
 
     keeper.enqueue(keeper::Job.new(
                      session: session, chat_id: chat_id, epoch: Monadic::Workspace::Chats.epoch(chat_id), tab: tab,

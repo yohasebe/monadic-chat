@@ -409,6 +409,8 @@ module WebSocketHelper
     # Extract TTS parameters if auto_speech is enabled
     # Convert string "true" to boolean true for compatibility
     obj["auto_speech"] = true if obj["auto_speech"] == "true"
+    # A chat that hides words is not read aloud.
+    obj["auto_speech"] = false if speech_closed?(session)
 
     if obj["auto_speech"]
       provider = obj["tts_provider"]

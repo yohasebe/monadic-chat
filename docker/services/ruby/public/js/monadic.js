@@ -184,6 +184,9 @@ function applyAppCapabilityClasses(appName) {
 
   const isKbSave = settings.library_save !== false && settings.library_save !== "false";
   document.body.classList.toggle("app-cap-kb-save", isKbSave);
+  // Hiding words (the Anonymize button) only where the app offers it.
+  const offersAnonymize = settings.anonymize === true || settings.anonymize === "true";
+  document.body.classList.toggle("app-cap-anonymize", offersAnonymize);
 }
 window.applyAppCapabilityClasses = applyAppCapabilityClasses;
 

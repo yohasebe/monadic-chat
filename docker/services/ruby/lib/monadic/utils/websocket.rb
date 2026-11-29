@@ -36,6 +36,7 @@ require_relative 'websocket/html_handler'
 require_relative 'websocket/misc_handlers'
 require_relative 'websocket/privacy_handler'
 require_relative 'websocket/word_table_handler'
+require_relative 'websocket/taint_handler'
 require_relative 'websocket/verify_handler'
 require_relative 'websocket/notes_keeper'
 require_relative 'websocket/history_handler'
@@ -230,6 +231,9 @@ module WebSocketHelper
       # tab in another one, the page is told the words of the chat it is in
       # after it.
       chat_before = chat_token(session)
+
+      # A chat that hides words takes no speech, voice input or work screen.
+      next if refused_for_taint?(session, msg)
 
       case msg
       when "TTS"
@@ -609,7 +613,7 @@ module WebSocketHelper
   private def sts_privacy_active?(session)
     return false unless session.respond_to?(:[])
 
-    Monadic::Utils::Privacy::Words.marked?(session)
+    !Monadic::Utils::Privacy::Taint.allows?(session, :live_conversation)
   end
 
   # Notify the user that STS is unavailable in a chat that hides its words.

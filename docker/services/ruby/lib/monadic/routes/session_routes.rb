@@ -345,6 +345,12 @@ post "/load" do
         word_table = Monadic::Utils::Privacy::Words.file_table(privacy_terms_source, registry: older_registry,
                                                                                     terms: terms_to_restore)
         imported[:word_table] = word_table if word_table
+        # A file of a tainted chat (Privacy::Taint) makes a tainted chat,
+        # whether it holds the words or not; so does one that hides words.
+        if (privacy_terms_source.is_a?(Hash) && privacy_terms_source["tainted"] == true) ||
+           Array(word_table && word_table["active"]).any?
+          imported[:tainted] = true
+        end
 
         Monadic::Utils::ExtraLogger.log { "JSON import: #{imported[:messages].size} messages read for app '#{app_name}'" }
         token = WebSocketHelper.stage_import(tab_id, imported)

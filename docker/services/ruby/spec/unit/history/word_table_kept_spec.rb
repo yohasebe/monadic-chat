@@ -400,7 +400,7 @@ RSpec.describe 'A chat word table kept with the chat' do
 
     # The /load route of the app, booted in a child process with its own HOME
     # as the other route specs are.
-    it 'is staged for the tab by the import route, which refuses a table it cannot read' do
+    it 'is staged for the tab by the import route, which refuses a table it cannot read and says whether the chat is tainted' do
       probe = <<~'RUBY'
         require "rack"
         require "rack/mock_request"
@@ -424,11 +424,15 @@ RSpec.describe 'A chat word table kept with the chat' do
         older_file = post.call(base.merge("registry" => { "<<PERSON_2>>" => "Grace Hopper" }, "terms" => [{ "text" => "Paris", "type" => "LOCATION" }]))
         older = WebSocketHelper.take_import("tab-probe", older_file["import_token"])
         plain = post.call(base)
+        plain_staged = WebSocketHelper.take_import("tab-probe", plain["import_token"])
+        tainted_file = post.call(base.merge("tainted" => true))
+        tainted = WebSocketHelper.take_import("tab-probe", tainted_file["import_token"])
         bad_registry = post.call(base.merge("registry" => ["Ada Lovelace"]))
         puts({ "words" => imported[:word_table]["active"].map { |e| e["word"] }, "broken" => broken, "mixed" => mixed,
                "older" => older[:word_table]["active"].map { |e| e["word"] }, "older_count" => older_file["older_words"],
                "older_keys" => [older.key?(:_privacy_session_enabled), (older[:monadic_state] || {}).key?(:privacy)],
-               "plain_count" => plain["older_words"], "bad_registry" => bad_registry }.to_json)
+               "plain_count" => plain["older_words"], "bad_registry" => bad_registry,
+               "tainted" => [tainted[:tainted], plain_staged.key?(:tainted), imported[:tainted], older[:tainted]] }.to_json)
       RUBY
       root = File.expand_path('../../..', __dir__)
       out = Dir.mktmpdir('word-table-load') do |home|
@@ -446,6 +450,9 @@ RSpec.describe 'A chat word table kept with the chat' do
       expect(out['older_keys']).to eq([false, false])
       expect(out['plain_count']).to eq(0)
       expect(out['bad_registry'].to_s).to include('word table could not be read')
+      # A file that says it is of a tainted chat, or that hides words, makes
+      # a tainted chat; a file without either does not.
+      expect(out['tainted']).to eq([true, false, true, true])
     end
   end
 end

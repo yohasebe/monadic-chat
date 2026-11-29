@@ -6,6 +6,7 @@
 
 require 'set'
 require_relative '../privacy/words'
+require_relative '../privacy/taint'
 
 module WebSocketHelper
   # ============= Connection Tracking =============
@@ -172,8 +173,9 @@ module WebSocketHelper
     end
   end
 
-  # HTTP checks need the chat's identity and the mark of its word table,
-  # not its messages, tool results or the rest of its Session Context.
+  # HTTP checks need the chat's identity, the mark of its word table and
+  # whether it is tainted, not its messages, tool results or the rest of its
+  # Session Context.
   def self.fetch_http_session_state(session_id)
     return nil unless session_id
 
@@ -186,6 +188,8 @@ module WebSocketHelper
       words = Monadic::Utils::Privacy::Words
       chat_state = {}
       chat_state[words::MARK_KEY] = chat[words::MARK_KEY].dup if words.marked?(chat)
+      taint = Monadic::Utils::Privacy::Taint
+      chat_state[taint::SESSION_KEY] = state[:chat_id].dup if taint.tainted?(chat)
       {
         chat_id: state[:chat_id]&.dup,
         parameters: { 'app_name' => state.dig(:parameters, 'app_name')&.dup },

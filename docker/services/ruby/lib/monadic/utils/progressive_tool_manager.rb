@@ -5,6 +5,7 @@ require_relative "app_names"
 require_relative "../library/in_chats"
 require_relative "../web_search_setting"
 require_relative "../shared_tools/tavily_definitions"
+require_relative "privacy/taint"
 
 module Monadic
   module Utils
@@ -25,6 +26,30 @@ module Monadic
       LIBRARY_GROUP = "library_search"
       # Tools of the group, however the app imported them (conditional or always).
       LIBRARY_TOOL_NAMES = %w[library_search library_list].freeze
+
+      # The shared tool groups that write to a sink (Privacy::Taint): not
+      # offered in a chat the sink does not take.
+      SINK_TOOL_GROUPS = {
+        file_operations: :files,
+        workbench: :work_screen,
+        documents: :work_screen
+      }.freeze
+
+      # The tools of the groups whose sink the chat's session does not take.
+      def closed_tool_names(session)
+        groups = SINK_TOOL_GROUPS.reject { |_, sink| Monadic::Utils::Privacy::Taint.allows?(session, sink) }.keys
+        return Set.new if groups.empty?
+
+        require_relative "../shared_tools/registry"
+        groups.each_with_object(Set.new) do |group, names|
+          MonadicSharedTools::Registry::TOOL_GROUPS.fetch(group)[:tools].each { |tool| names << tool[:name].to_s }
+        end
+      end
+
+      def drop_closed_tools(tools, session)
+        closed = closed_tool_names(session)
+        closed.empty? ? tools : tools.reject { |t| closed.include?(extract_tool_name(t).to_s) }
+      end
 
       # The Library's tools are offered while the setting allows them
       # (Library::InChats.on?), in every chat.
@@ -89,7 +114,9 @@ module Monadic
         return default_tools unless default_tools.is_a?(Array)
 
         metadata = app_settings["progressive_tools"] || app_settings[:progressive_tools]
-        return apply_library_setting(default_tools, default_tools, session, Set.new) unless metadata.is_a?(Hash)
+        unless metadata.is_a?(Hash)
+          return drop_closed_tools(apply_library_setting(default_tools, default_tools, session, Set.new), session)
+        end
 
         metadata = deep_symbolize(metadata)
         tools_array = default_tools.dup
@@ -128,7 +155,7 @@ module Monadic
 
         filtered = apply_library_setting(filtered, tools_array, session, group_tool_names(metadata, LIBRARY_GROUP))
 
-        filtered
+        drop_closed_tools(filtered, session)
       end
 
       def capture_tool_requests(session:, app_name:, app_settings:, text:)

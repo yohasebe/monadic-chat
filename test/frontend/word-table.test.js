@@ -5,6 +5,8 @@
 describe('word table', () => {
   let wt;
   let sent;
+  let dialogAnswer;
+  let dialogOpened;
 
   const table = (over) => Object.assign({ chat: 'c1', marked: false, active: [], kept: [] }, over);
   const lastSent = () => sent[sent.length - 1];
@@ -23,9 +25,30 @@ describe('word table', () => {
         <button id="word-table-apply"></button>
       </div>
       <textarea id="message"></textarea><button id="voice"></button><button id="image-file"></button>
+      <input type="checkbox" id="check-auto-speech">
+      <dialog id="anonymizeConfirmation"><button id="anonymizeConfirmed"></button></dialog>
       <div id="discourse"></div>`;
+    document.body.className = '';
     global.$id = (id) => document.getElementById(id);
     global.$on = (el, event, fn) => { if (el) el.addEventListener(event, fn); };
+    global.$dispatch = (el, name) => { if (el) el.dispatchEvent(new Event(name, { bubbles: true })); };
+    // The dialog asked before the first word is hidden: answered as
+    // dialogAnswer says ('confirm', 'cancel', or null to leave it open).
+    dialogAnswer = 'confirm';
+    dialogOpened = 0;
+    window.MonadicDialog = {
+      of: (el) => {
+        const hidden = () => el.dispatchEvent(new CustomEvent('mdialog:hidden'));
+        return {
+          open: () => {
+            dialogOpened += 1;
+            if (dialogAnswer === 'confirm') document.getElementById('anonymizeConfirmed').click();
+            else if (dialogAnswer === 'cancel') hidden();
+          },
+          close: () => { hidden(); return Promise.resolve(true); }
+        };
+      }
+    };
     global.setAlert = jest.fn();
     // jsdom does not lay out text: a selection has no position of its own.
     if (!Range.prototype.getBoundingClientRect) {
@@ -614,5 +637,87 @@ describe('word table', () => {
     expect(wt.selectionProblem('a\nb')).toBe('oneLine');
     expect(wt.selectionProblem('a<<b')).toBe('cannotHide');
     expect(wt.selectionProblem('Ada')).toBeNull();
+  });
+
+  describe('a chat that hides words', () => {
+    const draft = (word) => {
+      wt._state.drafts.push({ word: word, type: 'PERSON' });
+      document.getElementById('word-table-apply').click();
+    };
+    const changes = () => sent.filter((m) => m.message === 'WORDS_CHANGE');
+
+    it('asks once before the first word is hidden, and sends it on confirm', () => {
+      draft('Ada');
+
+      expect(dialogOpened).toBe(1);
+      expect(changes()).toHaveLength(1);
+      expect(changes()[0].hide).toEqual([{ word: 'Ada', type: 'PERSON' }]);
+    });
+
+    it('sends nothing when the user cancels, and keeps the word to decide', () => {
+      dialogAnswer = 'cancel';
+      draft('Ada');
+
+      expect(changes()).toHaveLength(0);
+      expect(wt._state.drafts).toContainEqual({ word: 'Ada', type: 'PERSON' });
+    });
+
+    it('sends nothing without the dialog', () => {
+      document.getElementById('anonymizeConfirmation').remove();
+      draft('Ada');
+
+      expect(changes()).toHaveLength(0);
+    });
+
+    it('does not ask again in a chat that hides words already', () => {
+      wt.handleTable(table({ marked: true, tainted: true }));
+      draft('Ada');
+
+      expect(dialogOpened).toBe(0);
+      expect(changes()).toHaveLength(1);
+    });
+
+    it('does not ask for words left as they are', () => {
+      wt._state.leave.push('Ada');
+      document.getElementById('word-table-apply').click();
+
+      expect(dialogOpened).toBe(0);
+      expect(changes()[0]).toMatchObject({ hide: [], keep: ['Ada'] });
+    });
+
+    it('closes the controls the chat no longer has, and turns auto speech off', () => {
+      const autoSpeech = document.getElementById('check-auto-speech');
+      autoSpeech.checked = true;
+      const turnedOff = jest.fn();
+      autoSpeech.addEventListener('change', turnedOff);
+      window.LayoutController = { selectedPane: () => 'work', setPane: jest.fn() };
+
+      wt.handleTable(table({ marked: true, tainted: true }));
+
+      expect(document.body.classList.contains('chat-tainted')).toBe(true);
+      expect(wt.isTainted()).toBe(true);
+      expect(autoSpeech.checked).toBe(false);
+      expect(turnedOff).toHaveBeenCalled();
+      expect(window.LayoutController.setPane).toHaveBeenCalledWith('settings');
+      expect(wt.holdSpeech()).toBe(true);
+      delete window.LayoutController;
+    });
+
+    it('opens them again in the next chat', () => {
+      wt.handleTable(table({ marked: true, tainted: true }));
+      wt.handleTable(table({ chat: 'c2' }));
+
+      expect(document.body.classList.contains('chat-tainted')).toBe(false);
+      expect(wt.isTainted()).toBe(false);
+    });
+
+    it('hides speech, voice input, the work screen and the Library in the page', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const css = fs.readFileSync(path.join(__dirname, '../../docker/services/ruby/public/css/monadic.css'), 'utf8');
+      ['#side-tab-work', '#side-tab-library', '#voice', '#auto-speech-form', '.func-play'].forEach((selector) => {
+        expect(css).toContain('body.chat-tainted ' + selector);
+      });
+    });
   });
 });

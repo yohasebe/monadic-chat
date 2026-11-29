@@ -15,6 +15,7 @@ require_relative '../privacy/export_cipher'
 # chat's word table hides words in what is sent. The two are independent.
 
 require_relative '../privacy/outbound'
+require_relative '../privacy/taint'
 require_relative '../../workbench/record'
 require_relative '../../workbench/shown'
 require_relative '../../workbench/made'
@@ -64,6 +65,9 @@ module WebSocketHelper
     end
 
     word_table = Monadic::Utils::Privacy::Words.table(session)
+    # Both kinds of file say the chat is tainted, so that it is again once
+    # imported (Privacy::Taint).
+    tainted = Monadic::Utils::Privacy::Taint.tainted?(session)
     messages = privacy_clean_messages(session[:messages] || [])
 
     parameters = privacy_export_parameters(session)
@@ -140,6 +144,7 @@ module WebSocketHelper
         "parameters" => parameters
       }
       payload["word_table"] = table_to_export if table_to_export
+      payload["tainted"] = true if tainted
       payload["marks_parsed"] = true
       payload["monadic_state"] = monadic_state if monadic_state
       payload["progressive_tools"] = progressive_tools if progressive_tools
@@ -152,6 +157,7 @@ module WebSocketHelper
     else
       payload = { "parameters" => parameters, "messages" => messages }
       payload["word_table"] = table_to_export if table_to_export
+      payload["tainted"] = true if tainted
       payload["marks_parsed"] = true
       payload["monadic_state"] = monadic_state if monadic_state
       payload["progressive_tools"] = progressive_tools if progressive_tools

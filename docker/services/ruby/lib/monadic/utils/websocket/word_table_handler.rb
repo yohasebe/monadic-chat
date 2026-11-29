@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../privacy/words'
+require_relative '../privacy/taint'
 require_relative '../privacy/presidio_backend'
 require_relative '../privacy/language_detector'
 require_relative '../container_dependencies'
@@ -53,7 +54,9 @@ module WebSocketHelper
 
   # The user's decisions, for the chat they were made in: words to hide (a
   # word hidden before takes the type given), words to leave as they are, and
-  # words left as they are put back.
+  # words left as they are put back. Words are hidden only in an app that
+  # offers it (its `anonymize` feature); the first one taints the chat
+  # (taint_chat!).
   private def handle_ws_words_change(connection, session, obj)
     reply = { "type" => "words_changed", "request" => obj["request"] }
     if obj["chat"] != chat_token(session)
@@ -61,6 +64,10 @@ module WebSocketHelper
     end
 
     hide = Array(obj["hide"]).map { |item| item.is_a?(Hash) ? [item["word"], item["type"]] : [item, nil] }
+    if !hide.empty? && !anonymize_offered?(session)
+      return send_to_client(connection, reply.merge("success" => false, "error" => "words_not_offered"))
+    end
+
     keep = Array(obj["keep"])
     show = Array(obj["show"])
     unless hide.empty? && keep.empty? && show.empty?
@@ -82,7 +89,10 @@ module WebSocketHelper
 
     table = Monadic::Utils::Privacy::Words.start!(session)
     stop_live_conversation_for_words(connection, session)
-    table.confirm_all!(hide) unless hide.empty?
+    unless hide.empty?
+      table.confirm_all!(hide)
+      taint_chat!(connection, session)
+    end
     keep.each { |word| table.keep!(word) }
     show.each { |word| table.unkeep!(word) }
   end
@@ -97,9 +107,21 @@ module WebSocketHelper
     notify_sts_privacy_blocked(connection, session)
   end
 
-  # What the page shows of the chat's table.
+  # Whether the session's app offers hiding words (its `anonymize` feature).
+  private def anonymize_offered?(session)
+    app = defined?(APPS) && APPS.respond_to?(:[]) ? APPS[Monadic::TurnState.app_of(session)] : nil
+    settings = app.respond_to?(:settings) ? app.settings : nil
+    return false unless settings.respond_to?(:[])
+
+    flag = settings[:anonymize].nil? ? settings["anonymize"] : settings[:anonymize]
+    [true, "true"].include?(flag)
+  end
+
+  # What the page shows of the chat's table, and whether the chat is
+  # tainted.
   private def send_word_table(connection, session)
     send_to_client(connection, { "type" => "word_table", "chat" => chat_token(session) }
-                                 .merge(Monadic::Utils::Privacy::Words.shown(session)))
+                                 .merge(Monadic::Utils::Privacy::Words.shown(session))
+                                 .merge("tainted" => Monadic::Utils::Privacy::Taint.tainted?(session)))
   end
 end

@@ -134,6 +134,7 @@ app "SecondOpinionCohere" do
     disabled !CONFIG["COHERE_API_KEY"]
     easy_submit false
     auto_speech false
+    anonymize true
     initiate_from_assistant false
     group "Cohere"
   end

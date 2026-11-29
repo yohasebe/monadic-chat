@@ -177,6 +177,7 @@ features do
   websearch true          # The app's chats may search the web (unsaid: they do not; the Web search setting can turn it off for every app)
   library_save false      # No saving to the Library (default true)
   library_search false    # No Library retrieval (default true; needs library_save)
+  anonymize true          # Offer hiding words in the app's chats (default false; no work_screen mode or auto_speech true)
 end
 
 # Features that require specific implementation in the app:
@@ -221,6 +222,8 @@ end
 ```
 
 `sts_vad_*` を省くと、プロバイダー自身の既定値が使われます。すべてのプロバイダーがすべての項目を使うわけではありません（xAI は `sts_vad_prefix_ms` を使いません）。Live Conversation の OpenAI 版では、利用者がターン判定のメニューで `sts_vad_type` と `sts_vad_eagerness` を選べ、選んだ値は次のセッションから MDSL の既定値より優先されます。
+
+`anonymize true` のアプリにだけ **匿名化** ボタンが表示されます。語を伏せた会話では読み上げ、音声入力、作業画面が使えなくなるため、`work_screen` のモードや `auto_speech true` と一緒に宣言するとアプリを読み込めません。[匿名化](./anonymization.md)を参照してください。
 
 #### 自律レベル
 

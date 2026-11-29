@@ -66,19 +66,12 @@ module WebSocketHelper
     app = defined?(APPS) ? APPS[job.app_name] : nil
     return unless app.respond_to?(:send_query) && notes_model_ok?(app, job.model)
 
-    words = Monadic::Utils::Privacy::Words
-    table = words.table(session)
-    snapshot = nil
-    user_text = job.user_text
-    reply_text = job.reply_text
-    snapshot, (user_text, reply_text) = words.hide_texts(table, [user_text, reply_text]) if table
-    body = keeper.request_body(job.model, user_text, reply_text)
+    body = keeper.request_body(job.model, job.user_text, job.reply_text)
     raw = Monadic::Utils::ContentFreeLogging.during { app.send_query(body, model: job.model) }
     return if Monadic::Utils::ErrorFormatter.error_reply?(raw)
-    # The words changed while it was asked (a table made, changed or
-    # replaced): what came back is not used.
-    table_now = words.table(session)
-    return if table_now != table || (table && table.revision != snapshot.revision)
+    # The chat began to hide words while it was asked: its notes would be a
+    # file, which it no longer keeps.
+    return unless notes_live?(session, job)
 
     changes = keeper.additions(keeper.parse(raw), notes_now(session))
     notes_apply(session, job, changes) unless changes.empty?
@@ -136,10 +129,11 @@ module WebSocketHelper
     end
   end
 
-  # The chat, its epoch and app, and the tab's live connection are the ones
-  # the job was made for.
+  # The chat (one that keeps files: not hiding words), its epoch and app, and
+  # the tab's live connection are the ones the job was made for.
   def notes_live?(session, job)
-    session[Monadic::Workspace::Chats::SESSION_KEY] == job.chat_id &&
+    Monadic::Utils::Privacy::Taint.allows?(session, :files) &&
+      session[Monadic::Workspace::Chats::SESSION_KEY] == job.chat_id &&
       Monadic::Workspace::Chats.epoch(job.chat_id) == job.epoch &&
       Monadic::TurnState.app_of(session) == job.app_name &&
       session[:_ws_generation] == job.generation &&

@@ -137,16 +137,16 @@ RSpec.describe Monadic::Utils::Privacy::Words do
 
       replies = described_class.request do
         described_class.sent_with(outer)
-        expect(described_class.tool_arguments('read_file_from_shared_folder', { filepath: '<<PERSON_2>>' }))
-          .to eq(filepath: '<<PERSON_2>>')
+        expect(described_class.tool_arguments('fetch_text_from_file', { file: '<<PERSON_2>>' }))
+          .to eq(file: '<<PERSON_2>>')
         round = described_class.request do
           described_class.sent_with(inner)
-          expect(described_class.tool_arguments('read_file_from_shared_folder', { filepath: '<<PERSON_2>>' }))
-            .to eq(filepath: 'Eve')
+          expect(described_class.tool_arguments('fetch_text_from_file', { file: '<<PERSON_2>>' }))
+            .to eq(file: 'Eve')
           [final]
         end
-        expect(described_class.tool_arguments('read_file_from_shared_folder', { filepath: '<<PERSON_2>>' }))
-          .to eq(filepath: '<<PERSON_2>>')
+        expect(described_class.tool_arguments('fetch_text_from_file', { file: '<<PERSON_2>>' }))
+          .to eq(file: '<<PERSON_2>>')
         round + [own]
       end
 
@@ -154,8 +154,8 @@ RSpec.describe Monadic::Utils::Privacy::Words do
       expect(replies).to eq([final, own])
       expect(described_class.restore_reply(final, text)).to eq('Ada Eve <<PERSON_3>>')
       expect(described_class.restore_reply(own, text)).to eq('Ada <<PERSON_2>> <<PERSON_3>>')
-      expect(described_class.tool_arguments('read_file_from_shared_folder', { filepath: '<<PERSON_1>>' }))
-        .to eq(filepath: '<<PERSON_1>>')
+      expect(described_class.tool_arguments('fetch_text_from_file', { file: '<<PERSON_1>>' }))
+        .to eq(file: '<<PERSON_1>>')
     end
 
     it "gives the Library search its query with the chat's words, and nothing else of the call" do
@@ -235,13 +235,13 @@ RSpec.describe Monadic::Utils::Privacy::Words do
       table = described_class.start!(new_chat)
       table.confirm!('Ada', 'PERSON')
       described_class.sent_with(table.snapshot)
-      expect(described_class.tool_arguments('read_file_from_shared_folder', { filepath: '<<PERSON_1>>' }))
-        .to eq(filepath: '<<PERSON_1>>')
+      expect(described_class.tool_arguments('fetch_text_from_file', { file: '<<PERSON_1>>' }))
+        .to eq(file: '<<PERSON_1>>')
       described_class.request do
         described_class.sent_with(table.snapshot)
         expect { described_class.request { raise ArgumentError } }.to raise_error(ArgumentError)
-        expect(described_class.tool_arguments('read_file_from_shared_folder', { filepath: '<<PERSON_1>>' }))
-          .to eq(filepath: 'Ada')
+        expect(described_class.tool_arguments('fetch_text_from_file', { file: '<<PERSON_1>>' }))
+          .to eq(file: 'Ada')
         nil
       end
     end
@@ -253,18 +253,18 @@ RSpec.describe Monadic::Utils::Privacy::Words do
       table.confirm!('Ada', 'PERSON')
       snapshot = table.snapshot
       table.confirm!('Eve', 'PERSON')
-      args = { filepath: '<<PERSON_1>>/<< PERSON_1 >>/<<PERSON_2>>/<<PERSON_9>>.txt' }
-      expect(described_class.tool_arguments('read_file_from_shared_folder', args)).to eq(args)
+      args = { file: '<<PERSON_1>>/<< PERSON_1 >>/<<PERSON_2>>/<<PERSON_9>>.txt' }
+      expect(described_class.tool_arguments('fetch_text_from_file', args)).to eq(args)
       described_class.request do
         described_class.sent_with(snapshot)
-        expect(described_class.tool_arguments('read_file_from_shared_folder', args))
-          .to eq(filepath: 'Ada/<< PERSON_1 >>/<<PERSON_2>>/<<PERSON_9>>.txt')
-        expect(described_class.tool_arguments('list_files_in_shared_folder', { 'directory' => '<<PERSON_1>>' }))
-          .to eq('directory' => 'Ada')
+        expect(described_class.tool_arguments('fetch_text_from_file', args))
+          .to eq(file: 'Ada/<< PERSON_1 >>/<<PERSON_2>>/<<PERSON_9>>.txt')
+        expect(described_class.tool_arguments('library_search', { 'query' => '<<PERSON_1>>' }))
+          .to eq('query' => 'Ada')
         written = { filepath: '<<PERSON_1>>.txt', content: '<<PERSON_1>>' }
         expect(described_class.tool_arguments('write_file_to_shared_folder', written)).to eq(written)
         expect(described_class.tool_arguments('run_code', { code: '<<PERSON_1>>' })).to eq(code: '<<PERSON_1>>')
-        expect(described_class.tool_arguments('show_on_workbench', { path: 42 })).to eq(path: 42)
+        expect(described_class.tool_arguments('fetch_text_from_file', { file: 42 })).to eq(file: 42)
       end
     end
 

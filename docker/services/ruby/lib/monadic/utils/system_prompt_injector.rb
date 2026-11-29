@@ -377,16 +377,15 @@ module Monadic
       ].freeze
 
       class << self
-        # A path named in the prompt, as a chat that hides its words sends
-        # it: each hidden word as its placeholder, which the tools that read
-        # a file put back (Privacy::Words::RESTORED_ARGUMENTS). The path as
-        # it is for a chat without a word table.
         # Whether the app the session is in keeps its notes itself after
         # each reply (Monadic::TurnState::Keeper).
         def state_kept_by_app?(session)
           Monadic::TurnState::Keeper.keeping?(session)
         end
 
+        # A path named in the prompt, as a chat that hides its words sends
+        # it (a file made before it began to): each hidden word as its
+        # placeholder. The path as it is for a chat without a word table.
         def path_as_sent(session, path)
           return path unless defined?(Monadic::Utils::Privacy::Words)
 

@@ -117,21 +117,21 @@ RSpec.describe 'Opening an address on the work screen from the page' do
     expect(answer).to eq('type' => 'workbench_open_url', 'success' => true, 'item_id' => 'i_browser')
   end
 
-  it 'takes the turn\'s one address for the tab before anything is fetched, and keeps it when the page opened' do
+  it 'takes the address for the tab before anything is fetched, and gives it back once the page opened' do
     allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
     allow(opener).to receive(:start_browser).and_return({ success: true })
     expect(slots).to receive(:reserve_slot)
       .with('url', origin: { actor: :user, source: :panel, tab: 'tab-open-url', generation: nil },
                    epoch: Monadic::Workspace::Chats.epoch(session[:chat_id]))
       .and_return('slot-1')
-    expect(slots).not_to receive(:release_slot)
+    expect(slots).to receive(:release_slot).with('url', 'slot-1')
 
     host.send(:handle_ws_workbench_open_url, nil, { 'url' => 'https://example.com' }, session)
 
     expect(answer).to include('success' => true)
   end
 
-  it 'refuses a second address in the turn before anything is fetched' do
+  it 'refuses a second address while one is being opened, before anything is fetched' do
     allow(slots).to receive(:reserve_slot)
       .and_raise(Monadic::Workbench::Board::Refused, Monadic::Workbench::Board::URL_USED)
     expect(Monadic::Workbench::UrlFile).not_to receive(:put)

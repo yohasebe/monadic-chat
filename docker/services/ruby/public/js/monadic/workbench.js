@@ -564,7 +564,7 @@
       add(t('ui.workbench.bring', 'Into Now'), 'fa-arrow-up-from-bracket', () => act(item, 'bring'), { disabled: busy });
     }
     if (movable && place !== 'stash') {
-      add(t('ui.workbench.stash', 'Put away'), 'fa-box-archive', () => act(item, 'stash'), { disabled: busy });
+      add(awayText(item), 'fa-box-archive', () => act(item, 'stash'), { disabled: busy });
     }
     // A text the work screen draws: shown drawn or as its lines.
     const mode = modeOf(item);
@@ -615,7 +615,8 @@
     }
     // Taken off the work screen: only what was placed in this turn and not
     // sent (anything else is put away above; a browser put away is closed).
-    if (movable && place !== 'stash' && item.fresh && item.kind !== 'browser') {
+    const open = openWhiteboard();
+    if (movable && place !== 'stash' && item.fresh && item.kind !== 'browser' && !(open && open.id === item.id)) {
       if (entries.length > 0) entries.push('divider');
       add(t('ui.workbench.remove', 'Remove from the work screen'), 'fa-trash-can', () => act(item, 'remove'), { danger: true, disabled: busy });
     }
@@ -743,6 +744,14 @@
     if (away) bar.querySelector(':scope > .workbench-section-moves').appendChild(away);
   }
 
+  // What putting an item away does: the open whiteboard is cleared away
+  // (the next one is blank), anything else is put in the drawer.
+  function awayText(item) {
+    const open = openWhiteboard();
+    return open && open.id === item.id
+      ? t('ui.workbench.wbAway', 'Clear away the whiteboard') : t('ui.workbench.stash', 'Put away');
+  }
+
   // The × of an item on the desk: puts it away in one click (as the menu's
   // Put away does), so the desk is cleared for the next work.
   function awayOf(item) {
@@ -750,7 +759,7 @@
     if ((place !== 'current' && place !== 'latest') || !approvals[item.id]) return null;
     const button = element('button', 'btn btn-sm btn-icon sfp-row-menu workbench-item-away');
     button.type = 'button';
-    const text = t('ui.workbench.stash', 'Put away');
+    const text = awayText(item);
     button.setAttribute('aria-label', `${text}: ${label(item)}`);
     button.title = text;
     button.disabled = locked();
@@ -1261,7 +1270,7 @@
     if (typeof window.setAlert !== 'function') return;
     let text = t('ui.workbench.wbNotSaved', 'The whiteboard could not be saved.');
     if (reason === 'changed') text = t('ui.workbench.wbChanged', 'The whiteboard was changed elsewhere; it is shown as it is now.');
-    else if (['replying', 'now_full', 'whiteboard_used', 'whiteboard_frozen'].includes(reason)) text = refusalText(reason);
+    else if (['replying', 'now_full', 'whiteboard_used', 'whiteboard_open', 'whiteboard_frozen'].includes(reason)) text = refusalText(reason);
     window.setAlert(text, 'warning');
   }
 
@@ -1417,10 +1426,21 @@
     if (drawn && drawn.image && typeof drawn.image.startDrawing === 'function') drawn.image.startDrawing();
   }
 
+  // The whiteboard open in Now (one at a time), or undefined.
+  function openWhiteboard() {
+    return items().find((item) => isWhiteboard(item) && placeOf(item) === 'current' && !item.frozen);
+  }
+
   function newWhiteboard() {
     if (typeof window.safeWsSend !== 'function') return;
     if (locked()) {
       warn(lockText());
+      return;
+    }
+    // One is open: it is the one to draw on.
+    const open = openWhiteboard();
+    if (open) {
+      select(open.id);
       return;
     }
     whiteboardRequest += 1;
@@ -4048,10 +4068,13 @@
     if (reason === 'replying') return lockText();
     if (reason === 'now_full') return t('ui.workbench.nowFull', 'Now is full: take an item off or put one away first.');
     if (reason === 'whiteboard_used') {
-      return t('ui.workbench.wbUsed', 'A whiteboard was placed in this turn already: draw on it, or place another after your next message.');
+      return t('ui.workbench.wbUsed', 'A whiteboard is being made now: draw on it once it is on the work screen.');
+    }
+    if (reason === 'whiteboard_open') {
+      return t('ui.workbench.wbOpen', 'A whiteboard is open in Now: draw on it, or clear it away first.');
     }
     if (reason === 'whiteboard_frozen') {
-      return t('ui.workbench.wbFrozen', 'This whiteboard left Now and is kept as it was. Place a new whiteboard to draw.');
+      return t('ui.workbench.wbFrozen', 'This whiteboard is kept as a turn left it. Draw on the one open in Now, or place a new one.');
     }
     if (reason === 'this item changed') return t('ui.workbench.changedSinceShown', 'The file changed after it was shown.');
     return t('ui.workbench.refused', 'This was not accepted.');

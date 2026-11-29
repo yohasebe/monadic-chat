@@ -76,7 +76,7 @@ module WebSocketHelper
         Monadic::Utils::ExtraLogger.log { "[Workbench] Page not opened: #{e.class}" }
         answer = { 'success' => false, 'error' => 'open_failed' }
       ensure
-        board.release_slot('url', slot) unless answer && answer['success']
+        board.release_slot('url', slot)
       end
       send_or_broadcast(reply.merge(answer).to_json, tab)
     end

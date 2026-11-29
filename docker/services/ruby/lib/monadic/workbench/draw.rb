@@ -69,6 +69,10 @@ module Monadic
         raise Refused, "layout is 'right', 'down' or 'none'" unless layout.nil? || WhiteboardLayout::DIRECTIONS.include?(layout)
 
         app_name = caller.session&.dig(:parameters, 'app_name').to_s
+        if new_board && (open = Board.existing(caller.chat_id)&.open_whiteboard_item)
+          raise Refused, "a whiteboard is open in Now (#{open[:id]}): draw on it (new_board false), or ask the user to clear it"
+        end
+
         item = (shown_whiteboard(caller, app_name) unless new_board) || made_whiteboard(caller, app_name)
         path = item.dig('file', 'path')
         done = { added: [], changed: [], removed: [], adjusted: [], issues: [] }

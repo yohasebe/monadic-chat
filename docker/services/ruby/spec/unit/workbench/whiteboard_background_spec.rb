@@ -87,6 +87,14 @@ RSpec.describe Monadic::Workbench::WhiteboardBackground do
     Monadic::Workbench::Board.for(chat).end_reply(request)
   end
 
+  # The user clears the open whiteboard (its file goes, as Channel.act does).
+  def clear(item)
+    now = board.item(item["id"])
+    board.accept(item_id: item["id"], action: "stash", operation_id: "op-#{SecureRandom.hex(6)}", epoch: epoch,
+                 sha256: now.dig("file", "sha256"))
+    whiteboard.discard(chat, item.dig("file", "path"), app_name: "ChatOpenAI")
+  end
+
   def save(item, data)
     whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), data: data, app_name: "ChatOpenAI",
                           origin: origin, epoch: epoch)
@@ -141,16 +149,18 @@ RSpec.describe Monadic::Workbench::WhiteboardBackground do
     it "keeps one copy for two boards on the same picture, and the board when the image's file goes" do
       photo = opened("photos/a.png", png(300, 400))
       first = draw_on(photo)
-      next_turn!
+      background = kept(first)["background"]
+      clear(first)
       second = draw_on(photo)
       expect([first, second].map { |i| File.basename(i.dig("file", "path")) }).to eq(%w[whiteboard-1.wb.json whiteboard-2.wb.json])
       assets = File.join(File.dirname(File.join(@data, first.dig("file", "path"))), "assets")
       expect(Dir.children(assets).size).to eq(1)
       File.delete(File.join(@data, "photos/a.png"))
       saved = save(second, { "version" => 2, "shapes" => [{ "id" => "a", "type" => "rect", "x" => 1, "y" => 1, "w" => 9, "h" => 9 }] })
-      expect(kept(saved)["background"]).to eq(kept(first)["background"])
-      # The first left Now when the turn ended: it is kept as it was.
-      expect { save(first, { "version" => 2, "shapes" => [] }) }.to raise_error(whiteboard::Refused, /left Now/)
+      expect(kept(saved)["background"]).to eq(background)
+      # The first was cleared: it is gone.
+      expect(File.exist?(File.join(@data, first.dig("file", "path")))).to be false
+      expect { save(first, { "version" => 2, "shapes" => [] }) }.to raise_error(whiteboard::Refused)
     end
 
     it "takes an image made in the chat too" do
@@ -173,7 +183,7 @@ RSpec.describe Monadic::Workbench::WhiteboardBackground do
       expect(Dir.glob(File.join(@data, "**", "*.wb.json"))).to be_empty
     end
 
-    it "makes one of the boards asked for at once in a turn, and writes no file for the others" do
+    it "makes one of the boards asked for at once, and writes no file for the others" do
       photo = opened("photos/a.png", png(300, 400))
       made = Array.new(4) do
         Thread.new do
@@ -184,7 +194,7 @@ RSpec.describe Monadic::Workbench::WhiteboardBackground do
       end.map(&:value)
       boards, refused = made.partition { |m| m.is_a?(Hash) }
       expect(boards.map { |i| File.basename(i.dig("file", "path")) }).to eq(%w[whiteboard-1.wb.json])
-      expect(refused).to all(include("placed in this turn already"))
+      expect(refused).to all(match(/being made now|open in Now/))
       expect(Dir.glob(File.join(@data, "**", "*.wb.json")).size).to eq(1)
     end
   end
@@ -271,8 +281,8 @@ RSpec.describe Monadic::Workbench::WhiteboardBackground do
 
     it "serves nothing for a plain board, a copy gone, or a copy that is not the picture" do
       plain = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
-      next_turn!
       expect(fetch(addresses.fetch(plain["id"])).first).to eq(404)
+      clear(plain)
       item = draw_on(opened("photos/a.png", bytes))
       File.binwrite(copy_of(item), png(300, 400, "another"))
       expect(fetch(addresses.fetch(item["id"])).first).to eq(409)

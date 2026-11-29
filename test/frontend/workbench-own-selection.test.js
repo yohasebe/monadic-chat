@@ -110,6 +110,14 @@ describe('An item this tab puts, makes or opens', () => {
     expect(lastSelect().payload.item_id).toBe('i_wb');
   });
 
+  test('the whiteboard button chooses the whiteboard open in Now instead of asking for another', () => {
+    view([NOTES, Object.assign({}, BOARD, { place: 'current' })], 'i_a');
+    const before = sent.length;
+    document.getElementById('workbench-new-whiteboard').click();
+    expect(sent.slice(before).filter((x) => x.payload && x.payload.message === 'WORKBENCH_WHITEBOARD_NEW')).toHaveLength(0);
+    expect(selectedTab()).toBe('i_wb');
+  });
+
   test('a new whiteboard that was refused selects nothing new', () => {
     document.getElementById('workbench-new-whiteboard').click();
     const request = lastOf('WORKBENCH_WHITEBOARD_NEW').payload.request;

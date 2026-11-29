@@ -217,13 +217,18 @@ RSpec.describe "MonadicSharedTools::WebAutomation screenshots and the work scree
 
       def start = Monadic::Workspace::RequestContext.with(request) { app.start_browser(url: "https://example.com") }
 
-      it "opens one page a reply, and keeps the browser it has when asked for another" do
+      it "opens another page in the same reply in place of the browser it has (one browser at a time)" do
         expect(start[:success]).to be(true)
-        expect(owner).not_to receive(:release)
+        expect(owner).to receive(:release).and_call_original
 
+        expect(start[:success]).to be(true)
+      end
+
+      it "does not start a second browser while one is being started" do
+        board.reserve_slot('url', origin: { actor: 'agent', request_id: request.request_id }, epoch: Monadic::Workspace::Chats.epoch(chat))
         refused = start
         expect(refused[:success]).to be(false)
-        expect(refused[:error]).to eq("❌ A page was opened in this turn already: use it, or open another in the next turn.")
+        expect(refused[:error]).to eq("❌ A page is being opened now: use it once it is on the work screen.")
       end
 
       it "gives the reply's page back when the browser did not start" do

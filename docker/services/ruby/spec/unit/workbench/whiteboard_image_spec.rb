@@ -11,8 +11,9 @@ require_relative "../../../lib/monadic/utils/boolean_parser"
 require_relative "../../../lib/monadic/workbench/look"
 require_relative "../../../lib/monadic/workbench/picture"
 
-# A whiteboard that left Now becomes an image: a page paints its last version,
-# the first image taken is kept beside the board, and the item becomes it.
+# The open whiteboard drawn on in a turn leaves a copy of itself as the turn
+# left it; a page paints the copy, the first image taken is kept beside the
+# board, and the copy's item becomes it. The open board stays in Now.
 RSpec.describe "a whiteboard made an image" do
   around do |example|
     Dir.mktmpdir("workbench-whiteboard-image-spec") do |dir|
@@ -63,13 +64,16 @@ RSpec.describe "a whiteboard made an image" do
                                 app_name: "ChatOpenAI", epoch: epoch)
   end
 
-  def left_now
-    item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
-    item = whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), app_name: "ChatOpenAI",
-                                 origin: origin, epoch: epoch, data: { "shapes" => [{ "id" => "a", "type" => "rect", "x" => 1,
-                                                                                    "y" => 1, "w" => 9, "h" => 9 }] })
+  # The copy the turn left of a board drawn on in it.
+  def left_now(background: nil)
+    item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch, background: background)
+    whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), app_name: "ChatOpenAI",
+                          origin: origin, epoch: epoch, data: { "version" => background ? 2 : 1,
+                                                                "shapes" => [{ "id" => "a", "type" => "rect", "x" => 1,
+                                                                               "y" => 1, "w" => 9, "h" => 9 }] })
     next_turn!
-    board.item(item["id"])
+    copy = board.snapshot[:items].find { |i| i[:frozen] } or raise "no copy"
+    board.item(copy[:id])
   end
 
   def refused(reason)
@@ -80,27 +84,28 @@ RSpec.describe "a whiteboard made an image" do
     item = left_now
     version = item.dig("file", "sha256")
     expect(board.image_pending(item["id"])).to eq(version)
-    expect(board.snapshot[:items].first).to include(frozen: true, image_pending: version)
+    expect(board.snapshot[:items].find { |i| i[:id] == item["id"] }).to include(frozen: true, image_pending: version, place: "latest")
 
     first = png(salt: 1)
     made = take(item, first)
     expect(made).to include("id" => item["id"], "place" => item["place"], "by" => "user")
     expect(made["file"]).to include("preview" => "image")
-    expect(made.dig("file", "path")).to end_with("/whiteboards/whiteboard-1.png")
+    expect(made.dig("file", "path")).to end_with("/whiteboards/whiteboard-1-t1.png")
     expect(made["board_source"]).to eq("path" => item.dig("file", "path"), "sha256" => version)
     expect(File.binread(File.join(@data, made.dig("file", "path")))).to eq(first)
     # Another tab's image of the same version comes too late: the first stays.
     expect { take(item, png(salt: 2)) }.to refused("done")
     expect(File.binread(File.join(@data, made.dig("file", "path")))).to eq(first)
     expect(board.image_pending(item["id"])).to be_nil
-    # Now an image: no longer a board in the view.
-    expect(board.snapshot[:items].first).to include(frozen: nil, image_pending: nil)
+    # Now an image: no longer a board in the view; the open board stays.
+    expect(board.snapshot[:items].find { |i| i[:id] == item["id"] }).to include(frozen: nil, image_pending: nil)
+    expect(board.snapshot[:items].count { |i| i[:place] == "current" }).to eq(1)
   end
 
   it "takes no image of a board in Now, of another version, or of bytes that are not one" do
-    item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
-    expect { take(item, png) }.to refused("stale")
-    next_turn!
+    item = left_now
+    open = board.item(board.snapshot[:items].find { |i| i[:place] == "current" }[:id])
+    expect { take(open, png) }.to refused("stale")
     expect { take(item, png, version: "0" * 64) }.to refused("stale")
     expect { take(item, png(800, 500)) }.to refused("bad_image")
     expect { take(item, png[0...-12]) }.to refused("bad_image")
@@ -114,28 +119,29 @@ RSpec.describe "a whiteboard made an image" do
 
   it "keeps the image under the next free name when the board's is taken, leaving that file as it is" do
     item = left_now
-    taken = File.join(@data, File.dirname(item.dig("file", "path")), "whiteboard-1.png")
+    taken = File.join(@data, File.dirname(item.dig("file", "path")), "whiteboard-1-t1.png")
     File.binwrite(taken, "the user's own")
     made = take(item, png)
-    expect(made.dig("file", "path")).to end_with("/whiteboards/whiteboard-1-2.png")
+    expect(made.dig("file", "path")).to end_with("/whiteboards/whiteboard-1-t1-2.png")
     expect(File.binread(taken)).to eq("the user's own")
   end
 
-  it "does not give a board's number again while its image is there" do
+  it "does not give a board's number again, also once the board and its copies are gone" do
     item = left_now
     made = take(item, png)
-    File.delete(File.join(@data, item.dig("file", "path")))
+    open = board.snapshot[:items].find { |i| i[:place] == "current" }
+    board.accept(item_id: open[:id], action: "stash", operation_id: "op-clear-0001", epoch: epoch, sha256: open[:version])
+    Dir.glob(File.join(@data, "**", "whiteboard-1*")).each { |f| File.delete(f) }
     expect(whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch).dig("file", "path"))
       .to end_with("whiteboard-2.wb.json")
-    expect(File.exist?(File.join(@data, made.dig("file", "path")))).to be true
+    expect(made.dig("file", "path")).to end_with("whiteboard-1-t1.png")
   end
 
-  it "keeps a board drawn on a picture a board when it leaves Now" do
-    item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch,
-                                   background: { "sha256" => "a" * 64, "content_type" => "image/png", "pixel_width" => 300,
-                                                 "pixel_height" => 400, "orientation" => 1 })
-    next_turn!
+  it "keeps the copy of a board drawn on a picture a board, the picture under it" do
+    item = left_now(background: { "sha256" => "a" * 64, "content_type" => "image/png", "pixel_width" => 300,
+                                  "pixel_height" => 400, "orientation" => 1 })
     expect(board.image_pending(item["id"])).to be_nil
+    expect(JSON.parse(File.read(File.join(@data, item.dig("file", "path"))))).to include("version" => 2)
     expect { take(item, png) }.to refused("stale")
   end
 
@@ -151,11 +157,12 @@ RSpec.describe "a whiteboard made an image" do
     # A board with text written on it, out of Now and made an image.
     def image_of(text)
       item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
-      item = whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), app_name: "ChatOpenAI",
-                                   origin: origin, epoch: epoch,
-                                   data: { "shapes" => [{ "id" => "t", "type" => "text", "x" => 5, "y" => 5, "text" => text }] })
+      whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), app_name: "ChatOpenAI",
+                            origin: origin, epoch: epoch,
+                            data: { "shapes" => [{ "id" => "t", "type" => "text", "x" => 5, "y" => 5, "text" => text }] })
       next_turn!
-      take(board.item(item["id"]), png)
+      copy = board.snapshot[:items].find { |i| i[:frozen] }
+      take(board.item(copy[:id]), png)
     end
 
     # What Look reads of item, named by the AI (as Look.run reads it).

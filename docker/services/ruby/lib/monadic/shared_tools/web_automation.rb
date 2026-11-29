@@ -576,10 +576,9 @@ module MonadicSharedTools
         end
         started
       end
-      unless result[:success]
-        board&.release_slot('url', slot)
-        return result
-      end
+      # The address is taken only while the browser starts.
+      board&.release_slot('url', slot)
+      return result unless result[:success]
 
       placed = Monadic::WorkScreen.browser_opened(chat) if defined?(Monadic::WorkScreen)
       Monadic::Workbench::PagePictures.note(chat, result) if defined?(Monadic::Workbench::PagePictures)

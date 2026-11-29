@@ -25,9 +25,10 @@ module Monadic
     module Whiteboard
       DIRNAME = 'whiteboards'
       EXTENSION = '.wb.json'
-      NAME = /\Awhiteboard-([1-9]\d{0,3})\z/
-      # A file that takes a board's number: the board, or its image.
-      TAKEN = /\Awhiteboard-([1-9]\d{0,3})(?:-\d+)?(?:#{Regexp.escape(EXTENSION)}|\.png)\z/
+      # A board, or a copy of one as a turn left it (-t<k>, Board#board_copy_of!).
+      NAME = /\Awhiteboard-([1-9]\d{0,3})(?:-t\d{1,4})?\z/
+      # A file that takes a board's number: the board, a copy, or an image.
+      TAKEN = /\Awhiteboard-([1-9]\d{0,3})(?:-t\d{1,4})?(?:-\d+)?(?:#{Regexp.escape(EXTENSION)}|\.png)\z/
       # The image a page paints of a plain board: its sheet's size, and the
       # base64 text sent for it at most.
       IMAGE_BASE64_LIMIT = 8 * 1024 * 1024
@@ -209,25 +210,27 @@ module Monadic
       # one board is numbered at a time), on background (a picture's
       # record, its copy kept) or plain, put on the work screen for the tab.
       # Returns the board's item.
-      # The turn's one whiteboard and its place in Now are taken first
-      # (Board#reserve_slot), and given back when it is not made.
+      # Its place in Now is taken first (Board#reserve_slot: refused while a
+      # whiteboard is open or being made), and given back once it is made
+      # or not.
       def create(chat_id, app_name:, origin:, epoch:, background: nil)
         folder, dir = folder_of(chat_id, app_name)
         board = Board.for(chat_id)
         slot = board.reserve_slot('whiteboard', origin: origin, epoch: epoch)
         begin
           name = lock_for(chat_id).synchronize do
-            # A board's image keeps its number taken when the board is gone.
+            # A number is not given again: a board's copies and images keep
+            # it taken, and so does the board (Board#board_number) once its
+            # file is deleted.
             taken = Dir.children(dir).filter_map { |f| f[TAKEN, 1]&.to_i }
-            "whiteboard-#{(taken.max || 0) + 1}".tap do |new_name|
+            "whiteboard-#{board.board_number(taken.max || 0)}".tap do |new_name|
               write(dir, new_name, clean({ 'shapes' => [] }, background: background), replace: false)
             end
           end
           item, = board.add_file(path: File.join(folder, DIRNAME, "#{name}#{EXTENSION}"), origin: origin,
                                  epoch: epoch, wait: 0)
-        rescue StandardError
+        ensure
           board.release_slot('whiteboard', slot)
-          raise
         end
         Channel.changed(chat_id)
         item
@@ -327,6 +330,20 @@ module Monadic
         raise Refused, e.message
       rescue Artifact::Changed, Artifact::NotAllowed
         raise Refused, 'stale'
+      end
+
+      # The open whiteboard at path the user cleared (its item is off the
+      # work screen): its file is deleted, so the next one is a blank board
+      # of another number. A path that is not a board of the chat is left.
+      def discard(chat_id, path, app_name:)
+        folder, dir = folder_of(chat_id, app_name)
+        return unless own?(folder, path)
+
+        lock_for(chat_id).synchronize do
+          Monadic::Utils::SharedPathGuard.delete_file!(File.join(dir, File.basename(path)))
+        end
+      rescue SystemCallError, Monadic::Utils::SharedPathGuard::InvalidPath => e
+        Monadic::Utils::ExtraLogger.log { "[Workbench] whiteboard not deleted: #{e.class}" } if defined?(Monadic::Utils::ExtraLogger)
       end
 
       # The bytes of a board's image as the page sent them (base64), when they

@@ -63,32 +63,58 @@ RSpec.describe Monadic::Workbench::Whiteboard do
     Monadic::Workbench::Board.for(chat).end_reply(request)
   end
 
+  # The user clears the open whiteboard (its file goes, as Channel.act does).
+  def clear(item)
+    board = Monadic::Workbench::Board.for(chat)
+    board.accept(item_id: item["id"], action: "stash", operation_id: "op-#{SecureRandom.hex(6)}", epoch: epoch,
+                 sha256: board.item(item["id"]).dig("file", "sha256"))
+    described_class.discard(chat, item.dig("file", "path"), app_name: "ChatOpenAI")
+  end
+
   it "makes a new, empty whiteboard in the chat's folder and puts it on the work screen, numbered" do
     first = create
-    next_turn!
+    expect(kept(first)).to eq("version" => 1, "width" => 1600, "height" => 1000, "shapes" => [])
+    clear(first)
     second = create
     expect(first.dig("file", "path")).to end_with("/whiteboards/whiteboard-1.wb.json")
     expect(second.dig("file", "path")).to end_with("/whiteboards/whiteboard-2.wb.json")
-    expect(kept(first)).to eq("version" => 1, "width" => 1600, "height" => 1000, "shapes" => [])
     expect(Monadic::Workspace::SharedFolderPreview.render_for(first.dig("file", "path"))).to eq("whiteboard")
   end
 
-  it "keeps a board that left Now as it was, also when brought back, and says so in the view" do
+  it "keeps the open board in Now across turns, to draw on; a turn it was drawn in leaves a copy kept as it was" do
     item = create
     board = Monadic::Workbench::Board.for(chat)
-    expect(board.snapshot[:items].first[:frozen]).to be_nil
-    board.accept(item_id: item["id"], action: "stash", operation_id: "op-stash-0001", epoch: epoch, sha256: item.dig("file", "sha256"))
-    board.accept(item_id: item["id"], action: "bring", operation_id: "op-bring-0001", epoch: epoch, sha256: item.dig("file", "sha256"))
-    expect(board.item(item["id"])).to include("place" => "current", "frozen" => true)
-    expect(board.snapshot[:items].first).to include(frozen: true)
-    expect { save(item, { "shapes" => shapes }) }.to raise_error(described_class::Refused, /left Now/)
+    saved = save(item, { "shapes" => shapes })
+    next_turn!
+    expect(board.item(item["id"])).to include("place" => "current")
+    expect(board.item(item["id"])).not_to have_key("frozen")
+    copy = board.snapshot[:items].find { |i| i[:id] != item["id"] }
+    expect(copy).to include(frozen: true, place: "latest", by: "user")
+    expect(copy[:path]).to end_with("/whiteboards/whiteboard-1-t1.wb.json")
+    expect(JSON.parse(File.read(File.join(@data, copy[:path])))["shapes"].size).to eq(4)
+    saved = save(board.item(item["id"]), { "shapes" => shapes.first(1) })
+    expect(kept(saved)["shapes"].size).to eq(1)
+    expect { save(board.item(copy[:id]), { "shapes" => [] }) }.to raise_error(described_class::Refused, /kept as a turn left it/)
   end
 
-  it "places one whiteboard in a turn, and another in the next" do
-    create
-    expect { create }.to raise_error(described_class::Refused, /placed in this turn already/)
-    expect(Dir.glob(File.join(@data, "**", "*.wb.json")).size).to eq(1)
+  it "leaves no copy of a turn the open board was not drawn in, and none that repeats the last" do
+    item = create
+    board = Monadic::Workbench::Board.for(chat)
     next_turn!
+    expect(board.snapshot[:items].map { |i| i[:id] }).to eq([item["id"]])
+    save(item, { "shapes" => shapes })
+    next_turn!
+    board.looked_at!(item["id"])
+    next_turn!
+    expect(board.snapshot[:items].count { |i| i[:frozen] }).to eq(1)
+  end
+
+  it "has one open whiteboard at a time, and another once the user clears it (the file goes)" do
+    first = create
+    expect { create }.to raise_error(described_class::Refused, /open in Now/)
+    expect(Dir.glob(File.join(@data, "**", "*.wb.json")).size).to eq(1)
+    clear(first)
+    expect(File.exist?(File.join(@data, first.dig("file", "path")))).to be false
     expect(create.dig("file", "path")).to end_with("whiteboard-2.wb.json")
   end
 

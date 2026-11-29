@@ -2337,9 +2337,16 @@ describe('Workbench', () => {
       window.setAlert.mockClear();
       window.Workbench.onWhiteboard({ type: 'workbench_whiteboard', request: 999, status: 'refused', reason: 'whiteboard_used' });
       window.Workbench.onWhiteboard({ type: 'workbench_whiteboard', request: 998, status: 'refused', reason: 'whiteboard_frozen' });
+      window.Workbench.onWhiteboard({ type: 'workbench_whiteboard', request: 997, status: 'refused', reason: 'whiteboard_open' });
       const texts = window.setAlert.mock.calls.map((c) => c[0]);
-      expect(texts.some((x) => x.includes('placed in this turn already'))).toBe(true);
-      expect(texts.some((x) => x.includes('left Now'))).toBe(true);
+      expect(texts.some((x) => x.includes('being made now'))).toBe(true);
+      expect(texts.some((x) => x.includes('kept as a turn left it'))).toBe(true);
+      expect(texts.some((x) => x.includes('open in Now'))).toBe(true);
+    });
+
+    test('names the × of the whiteboard open in Now as clearing it away', () => {
+      const away = document.querySelector('.workbench-section[data-item="i_w"] .workbench-item-away');
+      expect(away.getAttribute('aria-label')).toContain('Clear away the whiteboard');
     });
 
     test('saves what was drawn meanwhile from the version the server answered, one save at a time', () => {

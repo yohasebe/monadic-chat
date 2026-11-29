@@ -77,7 +77,7 @@ module LanguagePracticeStateTools
 
   # The practice's notes on the work screen (Monadic::TurnState::Notes).
   def state_notes
-    { title: "Practice notes", key: STATE_KEY, values: { "target_lang" => "Language" },
+    { desk: true, title: "Practice notes", key: STATE_KEY, values: { "target_lang" => "Language" },
       lists: { ADVICE => { label: "Advice" } } }
   end
 

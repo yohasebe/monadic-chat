@@ -107,7 +107,7 @@ module TranslateTools
   # The translation's notes on the work screen (Monadic::TurnState::Notes):
   # its languages and vocabulary, as the conversation leaves them.
   def state_notes
-    { title: "Translation notes", key: STATE_KEY,
+    { desk: true, title: "Translation notes", key: STATE_KEY,
       values: { "source_lang" => "From", "target_lang" => "To" },
       lists: { "vocabulary" => { label: "Vocabulary", name: "original_text", fields: { "translation" => "Translation" } } } }
   end

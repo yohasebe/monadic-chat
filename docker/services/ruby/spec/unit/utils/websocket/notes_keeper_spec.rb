@@ -91,7 +91,7 @@ RSpec.describe 'Notes added after the reply' do
     expect(Array(reply_now[state_key]).map { |c| [c['collection'], c['op'], c['data'], c['app']] })
       .to eq([['topics', 'set', 'Linguistics', app_name]])
     expect(helper.synced).to eq(1)
-    expect(Monadic::TurnState::Notes).to have_received(:refresh).with(session, show: :quiet, tab: 'tab-1')
+    expect(Monadic::TurnState::Notes).to have_received(:refresh).with(session)
   end
 
   it 'sends the exchange only, never the notes' do

@@ -103,7 +103,7 @@ For the groups and their tools, see [Tool Groups](./tool-groups.md).
 
 ## An App with Session State
 
-With the `session_context` group, the app keeps topics, people and notes of the conversation and shows them as a page on the work screen.
+With the `session_context` group, the app keeps topics, people and notes of the conversation as a page in the chat's folder.
 
 ```ruby
 # reading_notes_openai.mdsl

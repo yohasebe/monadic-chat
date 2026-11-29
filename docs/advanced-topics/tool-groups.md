@@ -90,7 +90,7 @@ These tools do not read, write or list other chats' folders.
 #### Session Context (4 tools)
 - Get, update, and clear the conversation context (topics, people, notes)
 - Remove specific items from the context
-- The context is shown as a page on the work screen; see [State Notes](./monadic-mode.md#state-notes)
+- The context is kept as a page in the chat's folder; see [State Notes](./monadic-mode.md#state-notes)
 
 **Apps using this**: Chat
 

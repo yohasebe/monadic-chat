@@ -292,8 +292,8 @@ module WebSocketHelper
             answered = session[:messages].reverse.find { |m| m.is_a?(Hash) && m["role"] == "user" && m["request_id"] == request_id }
             keep_notes(session, answered, new_data, Monadic::TurnState::Keeper.sent(request_id), model_text)
           end
-          # The app's state, as its notes on the work screen show it; the
-          # page also lists the files the chat's replies made.
+          # The app's state, as its notes page keeps it; the page also
+          # lists the files the chat's replies made.
           Monadic::TurnState::Notes.refresh(session, show: true, tab: ws_session_id) if state_changes || new_data["workbench_made"]
           workbench_reply_recorded(connection, session, new_data["mid"], request_id,
                                    content["message"][Monadic::Workbench::Offer::ITEMS_KEY])

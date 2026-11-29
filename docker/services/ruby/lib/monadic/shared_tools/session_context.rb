@@ -5,7 +5,8 @@
 # What a conversational app keeps of the conversation: topics, people and
 # notes, each an item of the app's state (Monadic::TurnState), so deleting
 # the turn that added or removed one takes that change back. The state is
-# shown to the user as a page on the work screen (Monadic::TurnState::Notes).
+# kept as a page in the chat's folder for the model (Monadic::TurnState::Notes),
+# not put on the work screen.
 #
 # Usage in MDSL:
 #   tools do

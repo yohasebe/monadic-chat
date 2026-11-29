@@ -280,22 +280,6 @@ describe('Workbench', () => {
     expect(menuEntry('i_a', 'Download')).toBeNull();
   });
 
-  test('says on its tab and above its items that the notes are being updated, without touching the reply\'s status', () => {
-    document.body.insertAdjacentHTML('beforeend',
-      '<button id="side-tab-work"><i id="side-tab-work-mark" hidden></i></button><div id="workbench-notes-status" hidden></div>');
-    const mark = () => document.getElementById('side-tab-work-mark');
-    const line = () => document.getElementById('workbench-notes-status');
-    view([], { notes: 'updating' });
-    expect(mark().hidden).toBe(false);
-    expect(line().hidden).toBe(false);
-    expect(line().textContent).toContain('Updating the notes');
-    view([]);
-    expect(mark().hidden).toBe(true);
-    expect(line().hidden).toBe(true);
-    expect(window.setAlert).not.toHaveBeenCalled();
-    expect(window.LayoutController.setPane).not.toHaveBeenCalled();
-  });
-
   describe('a chat continued from the history', () => {
     test('shows the work screen when its board has something on it', () => {
       window.Workbench.expectResumed('c_1');

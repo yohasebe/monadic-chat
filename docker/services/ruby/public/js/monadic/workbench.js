@@ -3451,24 +3451,6 @@
 
   // ---- messages from the server --------------------------------------
 
-  // The notes the app adds after a reply (data.notes): 'updating' while
-  // they are made. Shown on the work screen's tab and above its items
-  // only: the reply's own status (the top of the page, the spinner, Ready)
-  // is not touched.
-  function showNotesStatus(state) {
-    const mark = $id('side-tab-work-mark');
-    const line = $id('workbench-notes-status');
-    const text = state === 'updating' ? t('ui.workbench.notesUpdating', 'Updating the notes…') : '';
-    if (mark) {
-      mark.hidden = state !== 'updating';
-      if (text) mark.setAttribute('title', text); else mark.removeAttribute('title');
-    }
-    if (line) {
-      line.textContent = text;
-      line.hidden = !text;
-    }
-  }
-
   function onView(data) {
     const next = data && data.board;
     if (!next || !Array.isArray(next.items)) return;
@@ -3476,7 +3458,6 @@
         next.revision < board.revision) return;
     const switched = !!board && next.chat_id !== board.chat_id;
     if (switched) reset();
-    showNotesStatus(data.notes || null);
     const before = items().map((item) => item.id);
     const versions = new Map(rowItems().map((item) => [item.id, item.version]));
     board = next;

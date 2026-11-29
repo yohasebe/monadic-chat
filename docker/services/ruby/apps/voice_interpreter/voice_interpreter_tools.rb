@@ -84,7 +84,7 @@ module VoiceInterpreterTools
 
   # The interpreter's notes on the work screen (Monadic::TurnState::Notes).
   def state_notes
-    { title: "Interpreter notes", key: STATE_KEY, values: { "source_lang" => "From", "target_lang" => "To" },
+    { desk: true, title: "Interpreter notes", key: STATE_KEY, values: { "source_lang" => "From", "target_lang" => "To" },
       lists: { PHRASES => { label: "Phrases" } } }
   end
 

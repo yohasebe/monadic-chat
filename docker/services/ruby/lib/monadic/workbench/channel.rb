@@ -53,8 +53,7 @@ module Monadic
         # is new) lets it go.
         unless board
           return { 'type' => 'workbench', 'board' => empty_board(chat_id), 'approvals' => {}, 'assets' => {},
-                   'renders' => {}, 'backgrounds' => {}, 'selected' => nil, 'initial' => initial,
-                   'notes' => Monadic::TurnState::Keeper.status(chat_id) }.compact
+                   'renders' => {}, 'backgrounds' => {}, 'selected' => nil, 'initial' => initial }.compact
         end
 
         # The selection is read before the items: an item it names was on
@@ -75,7 +74,7 @@ module Monadic
         end
         { 'type' => 'workbench', 'board' => snapshot, 'approvals' => approvals, 'assets' => assets,
           'renders' => renders, 'backgrounds' => backgrounds, 'selected' => selected, 'selection_serial' => serial, 'selection_quiet' => quiet || nil,
-          'initial' => initial, 'notes' => Monadic::TurnState::Keeper.status(chat_id) }.compact
+          'initial' => initial }.compact
       end
 
       # The addresses the page shows item (a board's, as the snapshot gives

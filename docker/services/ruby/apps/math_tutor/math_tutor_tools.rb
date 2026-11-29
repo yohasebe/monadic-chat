@@ -127,7 +127,7 @@ module MathTutorTools
 
   # The learner's notes on the work screen (Monadic::TurnState::Notes).
   def state_notes
-    { title: "Learning notes", key: STATE_KEY, values: { "current_problem" => "Current problem" },
+    { desk: true, title: "Learning notes", key: STATE_KEY, values: { "current_problem" => "Current problem" },
       lists: { "problems_solved" => { label: "Problems solved" }, "concepts_covered" => { label: "Concepts" },
                "weak_areas" => { label: "To practice" }, "learning_notes" => { label: "Notes" } } }
   end

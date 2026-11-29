@@ -103,7 +103,7 @@ end
 
 ## Session Stateを使うアプリ
 
-`session_context` のグループを取り込むと、アプリは会話の話題、人物、メモを保ち、作業画面のページとして見せます。
+`session_context` のグループを取り込むと、アプリは会話の話題、人物、メモを会話のフォルダにページとして保ちます。
 
 ```ruby
 # reading_notes_openai.mdsl

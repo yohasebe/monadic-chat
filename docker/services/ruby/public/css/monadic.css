@@ -5944,12 +5944,6 @@ body.side-pane-resizing {
   background: color-mix(in srgb, var(--bg-panel) 40%, var(--bg-body));
   border: var(--border-width) solid var(--border-light);
 }
-/* The work screen's tab while the notes of a reply are being updated. */
-.side-pane-tab-mark {
-  margin-left: 6px;
-  color: var(--text-secondary, #6c757d);
-}
-
 /* Something new on the work screen, kept until the work screen is shown. */
 .side-pane-tab-new {
   display: inline-block;
@@ -5963,11 +5957,6 @@ body.side-pane-resizing {
 
 .side-pane-tab-new[hidden] {
   display: none;
-}
-
-/* What the work screen says of the notes kept after a reply. */
-.workbench-notes-status {
-  color: var(--text-secondary, #6c757d);
 }
 
 .summary-tab,

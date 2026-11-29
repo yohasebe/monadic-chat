@@ -123,7 +123,7 @@ module NovelWriterTools
   # The story's notes on the work screen (Monadic::TurnState::Notes): its
   # settings and characters, as the conversation leaves them.
   def state_notes
-    { title: "Story notes", key: STATE_KEY,
+    { desk: true, title: "Story notes", key: STATE_KEY,
       values: { "grand_plot" => "Plot", "summary_so_far" => "Summary so far", "language" => "Language",
                 "total_text_amount" => "Target length" },
       lists: { CHARACTERS => { label: "Characters", name: "name",

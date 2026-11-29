@@ -106,25 +106,21 @@ RSpec.describe Monadic::TurnState::Keeper do
       described_class::Job.new(chat_id: chat_id)
     end
 
-    it 'takes the chat\'s jobs in order, one worker at a time, and says when it starts and ends' do
-      calls = []
+    it 'takes the chat\'s jobs in order, one worker at a time' do
       taken = []
       gate = Queue.new
       keeper.enqueue(job('c_spec'))
-      first = keeper.start('c_spec', on_change: -> { calls << :changed }) do
+      first = keeper.start('c_spec') do
         gate.pop if taken.empty?
         while (j = keeper.next_job('c_spec'))
           taken << j
         end
       end
-      expect(keeper.status('c_spec')).to eq('updating')
       keeper.enqueue(job('c_spec'))
       expect(keeper.start('c_spec') { raise 'not run' }).to be_nil
       gate << :go
       first.join
       expect(taken.size).to eq(2)
-      expect(keeper.status('c_spec')).to be_nil
-      expect(calls).to eq(%i[changed changed])
     end
 
     it 'runs again for a job that came after it took the last one' do

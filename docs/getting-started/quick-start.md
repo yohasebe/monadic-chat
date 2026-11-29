@@ -77,7 +77,7 @@ I want to plan a 5-day trip to Tokyo. Can you help me create an itinerary?
 I'm interested in technology and anime. Can you adjust the recommendations?
 ```
 
-4. Look at the **Context** page on the work screen to see what is being tracked
+4. Open `notes/context.md` in the chat's folder from the **Files** tab to see what is being tracked
 
 ### 3.2 Understanding Session State
 

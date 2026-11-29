@@ -39,6 +39,24 @@ function desktopText(key, params = {}) {
   return text;
 }
 
+// A line monadic.sh named (console.NAME): its translation with the values it
+// carries (data-p-NAME), or the English it came with (data-i18n-en), after
+// the icon it starts with. The values are put back as escaped text.
+function escapeHTML(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function retranslateConsoleLine(msg) {
+  const values = {};
+  msg.getAttributeNames().filter((name) => name.startsWith('data-p-')).forEach((name) => {
+    values[name.slice(7)] = escapeHTML(msg.getAttribute(name));
+  });
+  const text = desktopText(msg.getAttribute('data-i18n-key'), values) ?? msg.getAttribute('data-i18n-en');
+  if (text === null) return;
+  const icon = msg.firstElementChild && msg.firstElementChild.tagName === 'I' ? `${msg.firstElementChild.outerHTML} ` : '';
+  msg.innerHTML = icon + text;
+}
+
 // A status is kept in English in data-status, which the checks read; the
 // label shows its translation (status.<lowercase, no spaces>).
 function setStatusLabel(element, status) {
@@ -629,7 +647,9 @@ document.addEventListener('DOMContentLoaded', () => {
       // Don't hide startup animation here - let it complete naturally
 
       const networkUrl = `http://${data.localIP}:4567`;
-      const urlMessage = `<p><i class="fa-solid fa-laptop" style="color:#66ccff;"></i> System available at: <span class="network-url" onclick="navigator.clipboard.writeText('${networkUrl}').then(() => { this.innerHTML = '✓ Copied!'; setTimeout(() => { this.innerHTML = '${networkUrl}'; }, 1000); })" style="cursor:pointer; text-decoration:underline; color:#66ccff;">${networkUrl}</span></p>`;
+      const availableAt = desktopText('messages.systemAvailableAt') || 'System available at';
+      const copied = escapeHTML(desktopText('messages.addressCopied') || 'Copied');
+      const urlMessage = `<p><i class="fa-solid fa-laptop" style="color:#66ccff;"></i> <span data-i18n-key="messages.systemAvailableAt">${availableAt}</span>: <span class="network-url" onclick="navigator.clipboard.writeText('${networkUrl}').then(() => { this.textContent = '✓ ${copied}'; setTimeout(() => { this.innerHTML = '${networkUrl}'; }, 1000); })" style="cursor:pointer; text-decoration:underline; color:#66ccff;">${networkUrl}</span></p>`;
 
       // Write directly to HTML output instead of going through writeToScreen
       htmlOutputElement.innerHTML += urlMessage + '\n';
@@ -780,6 +800,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const translatableMessages = htmlOutput.querySelectorAll('[data-i18n-key]');
         translatableMessages.forEach(msg => {
           const key = msg.getAttribute('data-i18n-key');
+          if (key.startsWith('console.')) {
+            retranslateConsoleLine(msg);
+            return;
+          }
           const _type = msg.getAttribute('data-i18n-type');
           const paramsStr = msg.getAttribute('data-i18n-params');
           let params = {};

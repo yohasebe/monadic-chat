@@ -126,12 +126,13 @@ The Electron renderer has two panes: `#messages` (HTML, user‑facing status) an
   - Do not emit both HTML and the same text as plain output; prefer a short HTML summary in `#messages` + detailed logs in `#output`.
 
 - Internationalization (i18n):
-  - Prefer using `formatMessage()` in the Electron main process for translated messages (includes data attributes for re‑translation on language change).
-  - For server‑side HTML snippets, use neutral English if translation isn’t available; keep them short and informational.
+  - In the Electron main process, use `formatMessage()` (includes data attributes for re‑translation on language change).
+  - In `docker/monadic.sh`, name each sentence: `<p data-i18n-key='console.NAME'>` (or `<li …>`), with each variable in it carried as `data-p-VALUE='$(attr_text "${var}")'`. The script's English is the English text (logs and command-line runs show it); `app/translations/<lang>.json` has `console.NAME` for every other language, with `{{VALUE}}` for the variables. `translateConsole` (`app/build_output.js`) shows the translation and keeps the English for a change of language.
+  - `test/electron/build-output.test.js` fails on a sentence the script shows without a name, and `translations-parity.test.js` on a name a language lacks.
 
-- Examples (Electron main):
-  - Info: `[HTML]: <p><i class='fa-solid fa-circle-info' style='color:#61b0ff;'></i> Checking orchestration health . . .</p>`
-  - Success: use `formatMessage('success', 'messages.buildPythonFinished')`
+- Examples:
+  - monadic.sh: `[HTML]: <p data-i18n-key='console.containerNotFound' data-p-name='$(attr_text "${container}")'>Container '${container}' not found.</p>`
+  - Electron main: `formatMessage('success', 'messages.buildPrivacyFinished')`
   - Error: `[ERROR]: Something bad happened` (renderer renders to `#messages` with error styling)
 
 - Anti‑patterns (avoid):

@@ -126,7 +126,11 @@
       desk.root.classList.toggle('is-empty', now + latest === 0);
       const note = desk.body.querySelector(':scope > .workbench-place-none');
       if (now + latest === 0 && !note) {
-        desk.body.appendChild(element('div', 'workbench-place-none text-secondary', say('ui.workbench.placeNone', 'Nothing here')));
+        // An empty desk says how things come onto it.
+        const empty = element('div', 'workbench-place-none');
+        empty.append(element('i', 'fa-solid fa-arrow-up-from-bracket'),
+          element('span', null, say('ui.workbench.placeEmpty', 'Drop a file here, or use the buttons above')));
+        desk.body.appendChild(empty);
       }
       if (now + latest > 0 && note) note.remove();
       regions.stash.count.textContent = String(away);

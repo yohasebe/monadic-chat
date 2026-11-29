@@ -6047,6 +6047,32 @@ body.side-pane-resizing {
 .workbench-place.is-empty > .workbench-place-head {
   color: var(--text-secondary);
 }
+/* Without its head, the desk's body keeps the same space above. */
+.workbench-place-desk:not(.is-near-limit) > .workbench-place-body {
+  padding-top: var(--spacing-md);
+}
+/* An empty desk: where to drop a file, in the middle of a dashed area. */
+.workbench-place-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  min-height: 9rem;
+  padding: var(--spacing-md);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--border-radius);
+  color: var(--text-secondary);
+  text-align: center;
+}
+.workbench-place-none > i {
+  font-size: 1.5rem;
+  opacity: 0.6;
+}
+/* Nothing put away: the drawer is not shown. */
+.workbench-place-stash.is-empty {
+  display: none;
+}
 .workbench-place-body {
   flex: 1 1 auto;
   min-height: 0;

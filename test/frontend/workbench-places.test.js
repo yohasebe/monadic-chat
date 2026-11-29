@@ -52,7 +52,8 @@ describe('WorkbenchPlaces', () => {
     places.fill({ current: 0, latest: 0, stash: 0 }, { limit: 10 });
     expect(places.regions.desk.count.textContent).toBe('0 / 10');
     expect(near()).toBe(false);
-    expect(places.regions.desk.body.querySelector('.workbench-place-none').textContent).toBe('Nothing here');
+    expect(places.regions.desk.body.querySelector('.workbench-place-none').textContent).toBe('Drop a file here, or use the buttons above');
+    expect(places.regions.stash.root.classList.contains('is-empty')).toBe(true);
     places.fill({ current: 2, latest: 1, stash: 4 }, { limit: 10 });
     expect(places.regions.desk.count.textContent).toBe('2 / 10');
     expect(near()).toBe(false);

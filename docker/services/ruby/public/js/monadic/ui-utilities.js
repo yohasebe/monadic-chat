@@ -52,6 +52,11 @@ function setupTextarea(textarea, initialHeight) {
  * Adjusts user interface elements based on screen size and viewport
  * Enhanced for iOS compatibility
  */
+// The scroll buttons' lowest place (px from the window's bottom), and the
+// room they keep above the message box.
+const SCROLL_BUTTONS_BOTTOM = 60;
+const SCROLL_BUTTONS_GAP = 8;
+
 function adjustScrollButtons() {
   try {
     const mainPanel = $id('main');
@@ -90,6 +95,13 @@ function adjustScrollButtons() {
     if (backToTopBtn) backToTopBtn.style.right = buttonRight + "px";
     if (backToBottomBtn) backToBottomBtn.style.right = buttonRight + "px";
   }
+
+  // Above the message box while it is in view, so they never cover it.
+  const box = $id('message');
+  const boxTop = box && box.offsetParent ? box.getBoundingClientRect().top : Infinity;
+  const lift = Math.max(SCROLL_BUTTONS_BOTTOM, window.innerHeight - boxTop + SCROLL_BUTTONS_GAP);
+  if (backToBottomBtn) backToBottomBtn.style.bottom = lift + "px";
+  if (backToTopBtn) backToTopBtn.style.bottom = `calc(${lift}px + var(--btn-h-sm) + var(--spacing-xs))`;
 
     // Calculate thresholds using config or default
     const scrollThreshold = window.UIConfig ? window.UIConfig.TIMING.SCROLL_THRESHOLD : 100;

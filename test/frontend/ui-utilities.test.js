@@ -146,6 +146,27 @@ describe('UI Utilities', () => {
     });
   });
 
+  describe('adjustScrollButtons and the message box', () => {
+    it('keeps the buttons above the message box while it is in view, and at their place otherwise', () => {
+      const box = document.createElement('textarea');
+      box.id = 'message';
+      document.body.appendChild(box);
+      Object.defineProperty(box, 'offsetParent', { value: document.body, configurable: true });
+      const at = (top) => { box.getBoundingClientRect = () => ({ top, bottom: top + 100, left: 0, right: 0, width: 0, height: 100 }); };
+      try {
+        at(window.innerHeight - 200);
+        uiUtils.adjustScrollButtons();
+        expect(document.getElementById('back_to_bottom').style.bottom).toBe('208px');
+        expect(document.getElementById('back_to_top').style.bottom).toContain('208px');
+        at(window.innerHeight + 300);
+        uiUtils.adjustScrollButtons();
+        expect(document.getElementById('back_to_bottom').style.bottom).toBe('60px');
+      } finally {
+        box.remove();
+      }
+    });
+  });
+
   describe('setupTooltips', () => {
     it('gives the card header controls with a title their tooltips, shown at once', () => {
       const container = document.createElement('div');

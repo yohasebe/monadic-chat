@@ -24,6 +24,9 @@ A choice of one among a few (layout, theme) is a group of tool buttons on one pa
 - No text smaller than the body's; what does not fit goes in a tooltip or a popup.
 - Buttons follow `buttons.css` (meaning by color, two heights); controls side by side are one height.
 - A select is as wide as its longest choice; the field beside it gives up the room.
+- Headings use `--text-secondary` in both themes, never a fixed grey.
+- A code block is one box on the code ground (`--bg-code`); highlight.js colors it with the GitHub palette, GitHub Dark's in the dark theme (`syntax-themes.css`). Table cells read from the left.
+- Floating buttons over the conversation stay above the message box while it is in view.
 
 ## Items on the work screen
 

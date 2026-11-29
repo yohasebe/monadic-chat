@@ -118,7 +118,7 @@
     padding: 2px;
     background: var(--tool-panel-bg);
     border: var(--border-width, 1px) solid var(--tool-panel-border);
-    border-radius: calc(var(--btn-radius) + 2px);
+    border-radius: var(--radius-container);
   }
   .btn.btn-tool {
     --btn-fg: var(--tool-fg);

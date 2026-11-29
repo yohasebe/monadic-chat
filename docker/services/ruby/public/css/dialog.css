@@ -15,9 +15,9 @@
     --bs-modal-bg: var(--modal-bg);
     --bs-modal-border-color: var(--modal-border-color);
     --bs-modal-border-width: var(--border-width, 1px);
-    --bs-modal-border-radius: 0.5rem;
+    --bs-modal-border-radius: var(--radius-container);
     --bs-modal-box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-    --bs-modal-inner-border-radius: calc(0.5rem - 1px);
+    --bs-modal-inner-border-radius: calc(var(--radius-container) - 1px);
     --bs-modal-header-padding-x: 1rem;
     --bs-modal-header-padding-y: 1rem;
     --bs-modal-header-padding: 1rem 1rem;

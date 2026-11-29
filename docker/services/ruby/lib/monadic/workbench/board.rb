@@ -391,6 +391,28 @@ module Monadic
         page_unpictured(item_id, url: url, title: title)
       end
 
+      # A picture taken as a turn ended (digest: of its image) that shows what
+      # the last one of the same browser showed: its page item goes, so the
+      # same page is not kept again. Returns whether it went.
+      def page_repeats!(item_id, digest)
+        change do |data|
+          item = data['items'][item_id.to_s]
+          next false unless item && pending_page?(item)
+
+          instance = item.dig('page', 'instance')
+          browser = data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
+          next false unless browser
+
+          if browser.dig('browser', 'pictured') == digest
+            data['items'].delete(item['id'])
+            true
+          else
+            browser['browser'] = browser['browser'].merge('pictured' => digest)
+            false
+          end
+        end
+      end
+
       # No picture of a page item could be taken: it is a link to the page
       # (its address and title when known).
       def page_unpictured(item_id, url: nil, title: nil)
@@ -1154,7 +1176,7 @@ module Monadic
         data['items'].each_value do |item|
           item['place'] = down.fetch(item['place'], item['place']) unless live.include?(item)
         end
-        live.each { |browser| pictures << page_of!(data, browser, by) }
+        live.each { |browser| pictures << page_of!(data, browser) }
         freeze_left!(data)
         layers = (data['layers'] ||= {})
         layers['previous'] = layers['latest']
@@ -1196,15 +1218,17 @@ module Monadic
         (origin && (origin[:actor] || origin['actor'])).to_s == 'user' ? 'user' : 'agent'
       end
 
-      # The page item for browser as the turn of by leaves it, in latest, with
-      # its picture to take ({ item_id:, binding: }).
-      def page_of!(data, browser, by)
+      # The page item for browser as the turn leaves it, in latest, with
+      # its picture to take ({ item_id:, binding: }). It is placed by whoever
+      # placed the browser.
+      def page_of!(data, browser)
         item_id = "i_#{SecureRandom.hex(10)}"
         binding = PagePictures.binding_for(@chat_id)
         page = { 'status' => binding ? 'pending' : 'link', 'instance' => browser.dig('browser', 'instance'),
                  'url' => browser.dig('browser', 'url'), 'title' => browser.dig('browser', 'title') }.compact
-        data['items'][item_id] = { 'id' => item_id, 'kind' => 'page', 'origin' => { 'actor' => by, 'source' => 'browser' },
-                                   'mid' => nil, 'page' => page, 'place' => 'latest', 'by' => by }
+        placer = browser['by'] || actor_of(browser['origin'])
+        data['items'][item_id] = { 'id' => item_id, 'kind' => 'page', 'origin' => { 'actor' => placer, 'source' => 'browser' },
+                                   'mid' => nil, 'page' => page, 'place' => 'latest', 'by' => placer }
         PagePictures.hold(@chat_id)
         { item_id: item_id, binding: binding }
       end

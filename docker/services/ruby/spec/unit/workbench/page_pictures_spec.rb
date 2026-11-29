@@ -119,7 +119,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
                                                      "url" => "https://example.com/a"))
   end
 
-  it "leaves a picture of each turn: the reply's goes into Latest and the user's moves to Before" do
+  it "leaves a picture of each turn, each placed by whoever placed the browser: the reply's goes into Latest and the user's moves to Before" do
     open_browser
     shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png(1280, 801), url: "https://example.com/b", title: "B" }
     request = user_turn!
@@ -127,9 +127,43 @@ RSpec.describe Monadic::Workbench::PagePictures do
 
     pages = items.select { |item| item[:kind] == "file" }
     expect(pages.map { |item| [item.dig(:page, "title"), item[:place], item[:by]] })
-      .to eq([["A", "previous", "user"], ["B", "latest", "agent"]])
+      .to eq([["A", "previous", "user"], ["B", "latest", "user"]])
     expect(pages.map { |item| File.basename(item[:path]) }).to eq(%w[page-1.png page-2.png])
     expect(items.count { |item| item[:kind] == "browser" && item[:place] == "current" }).to eq(1)
+  end
+
+  it "keeps no second picture of a turn that left the browser showing what the turn before left" do
+    open_browser
+    shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png, url: "https://example.com/a", title: "A" }
+    request = user_turn!
+    board.end_reply(request)
+
+    pages = items.select { |item| %w[file page].include?(item[:kind]) }
+    expect(pages.map { |item| [item.dig(:page, "title"), item[:place]] }).to eq([%w[A previous]])
+    expect(Dir.children(File.join(@data, File.dirname(pages.first[:path])))).to eq(%w[page-1.png])
+    expect(described_class.taking?(chat)).to be(false)
+  end
+
+  it "keeps a picture again once the page changed, even back to one pictured before" do
+    open_browser
+    shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png(1280, 801), url: "https://example.com/b", title: "B" }
+    shots << { png: png, url: "https://example.com/a", title: "A" }
+    request = user_turn!
+    board.end_reply(request)
+    user_turn!
+
+    expect(items.select { |item| item[:kind] == "file" }.map { |item| item.dig(:page, "title") }).to eq(%w[A B A])
+  end
+
+  it "makes the page of a browser the AI opened the AI's, also when the user's turn ends" do
+    request = user_turn!
+    board.add_browser(instance: open_instance.first, origin: { actor: :agent, request_id: request }, epoch: epoch)
+    shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png(1280, 801), url: "https://example.com/b", title: "B" }
+    board.end_reply(request)
+    user_turn!
+
+    expect(items.select { |item| item[:kind] == "file" }.map { |item| [item.dig(:page, "title"), item[:by]] })
+      .to eq([%w[A agent], %w[B agent]])
   end
 
   it "makes the page a link at once, taking no picture, where the browser cannot be reached from here" do

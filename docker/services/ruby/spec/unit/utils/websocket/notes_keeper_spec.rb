@@ -219,31 +219,28 @@ RSpec.describe 'Notes added after the reply' do
   context 'in a chat that hides words' do
     let(:words) { Monadic::Utils::Privacy::Words }
 
-    before do
-      words.start!(session).confirm_all!([['Taro Yamada', 'PERSON']])
-      job.user_text = 'My colleague Taro Yamada teaches linguistics.'
-      job.reply_text = 'Taro Yamada sounds great.'
-    end
-
+    before { words.start!(session).confirm_all!([['Taro Yamada', 'PERSON']]) }
     after { words::LOCK.synchronize { words::TABLES.clear } }
 
     %w[ChatOpenAI ChatClaude ChatGemini ChatGrok ChatMistral ChatCohere ChatDeepSeek ChatOllama].each do |name|
-      it "sends the user's text and the reply with the words hidden (#{name})" do
+      it "asks nothing: its notes would be a file it does not keep (#{name})" do
         stub_const('APPS', { name => app })
         session[:parameters]['app_name'] = name
         job.app_name = name
         allow(helper).to receive(:notes_model_ok?).and_return(true)
         run
-        sent = JSON.generate(app.bodies.first.first)
-        expect(sent).not_to include('Taro Yamada')
-        expect(sent).to match(/<<PERSON_\d+>>/)
+        expect(app.bodies).to be_empty
+        expect(reply_now).not_to have_key(state_key)
       end
     end
+  end
 
-    it 'gives nothing when the words change while it is asked' do
-      app.during = -> { words.table(session).confirm_all!([['linguistics', 'TOPIC']]) }
-      run
-      expect(reply_now).not_to have_key(state_key)
-    end
+  it 'gives nothing when the chat begins to hide words while it is asked' do
+    words = Monadic::Utils::Privacy::Words
+    app.during = -> { words.start!(session).confirm_all!([['linguistics', 'TOPIC']]) }
+    run
+    expect(reply_now).not_to have_key(state_key)
+  ensure
+    words::LOCK.synchronize { words::TABLES.clear }
   end
 end

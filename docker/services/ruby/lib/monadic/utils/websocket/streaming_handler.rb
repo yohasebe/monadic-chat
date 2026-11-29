@@ -655,11 +655,6 @@ module WebSocketHelper
         # This allows apps to specify a specific tool parameter for TTS instead of the full response
         text = tts_text_from_target || buffer.join
 
-        # The reply is read as the chat shows it: the placeholders put back as
-        # the words they stand for.
-        table = Monadic::Utils::Privacy::Words.table(session)
-        text = table.restore(text) if table
-
         Monadic::Utils::ExtraLogger.log { "[DEBUG] POST-COMPLETION TTS: Using #{tts_text_from_target ? 'tts_target extracted text' : 'buffer.join'}" }
 
         # Expressive Speech instruction-mode extraction: when the active TTS

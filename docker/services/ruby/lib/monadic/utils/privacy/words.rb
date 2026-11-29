@@ -324,19 +324,16 @@ module Monadic
 
         # The arguments of a tool a model called that are given to the tool
         # with the chat's words put back: what the tool reads on this machine
-        # (a file or folder of the shared folder, a file shown on the work
-        # screen, the Library it searches, whose passages keep the
-        # words as saved). Every other argument stays as the model wrote it,
-        # placeholders and all: what a tool writes, sends, searches for
-        # elsewhere, runs or draws.
+        # (a file of the shared folder, the Library it searches, whose
+        # passages keep the words as saved). Every other argument stays as
+        # the model wrote it, placeholders and all: what a tool writes,
+        # sends, searches for elsewhere, runs or draws. The tools of the
+        # files and the work screen are not offered to a chat that hides
+        # words (Privacy::Taint).
         RESTORED_ARGUMENTS = {
-          'read_file_from_shared_folder' => %w[filepath],
-          'list_files_in_shared_folder' => %w[directory],
           'fetch_text_from_file' => %w[file],
           'fetch_text_from_pdf' => %w[file pdf],
           'fetch_text_from_office' => %w[file],
-          'show_on_workbench' => %w[path],
-          'find_on_workbench' => %w[name],
           'library_search' => %w[query]
         }.freeze
 

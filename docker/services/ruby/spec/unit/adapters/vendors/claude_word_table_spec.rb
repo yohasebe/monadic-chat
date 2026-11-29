@@ -74,20 +74,25 @@ RSpec.describe "A Claude chat with a word table" do
         attr_accessor :on_read
 
         def settings
-          { "tools" => %w[read_file_from_shared_folder write_file_to_shared_folder].map do |name|
+          { "tools" => %w[library_search send_note read_file_from_shared_folder].map do |name|
             { "name" => name, "input_schema" => { "type" => "object", "properties" => {} } }
           end }
         end
 
-        def read_file_from_shared_folder(filepath:)
-          (@given ||= []) << filepath
+        def library_search(query:)
+          (@given ||= []) << query
           on_read&.call
           "Notes by Ada Lovelace"
         end
 
-        def write_file_to_shared_folder(filepath:, content:, mode: "write")
-          (@given ||= []) << [filepath, content, mode]
-          "written"
+        def send_note(to:, content:)
+          (@given ||= []) << [to, content]
+          "sent"
+        end
+
+        def read_file_from_shared_folder(filepath:)
+          (@given ||= []) << filepath
+          "a file"
         end
       end.new
     end
@@ -153,9 +158,9 @@ RSpec.describe "A Claude chat with a word table" do
       chat.api_request("user", session) { |_| }
     end
 
-    it "gives a tool that reads the shared folder the words of its path, and hides what it gives back" do
-      result = run_round("read_file_from_shared_folder", { "filepath" => "<<PERSON_1>> notes.txt" })
-      expect(tool_app.given).to eq(["Ada Lovelace notes.txt"])
+    it "gives the Library search the words of its query, and hides what it gives back" do
+      result = run_round("library_search", { "query" => "<<PERSON_1>> notes" })
+      expect(tool_app.given).to eq(["Ada Lovelace notes"])
       expect(sent.size).to eq(2)
       expect(JSON.generate(sent)).not_to include("Ada Lovelace")
       expect(JSON.generate(sent.last)).to include("Notes by <<PERSON_1>>")
@@ -165,7 +170,7 @@ RSpec.describe "A Claude chat with a word table" do
 
     it "puts back the text before a tool call and the reply after it each with the words of its own request" do
       tool_app.on_read = -> { table.confirm!("Eve", "PERSON") }
-      replies = [calling("read_file_from_shared_folder", { "filepath" => "<<PERSON_1>> notes.txt" },
+      replies = [calling("library_search", { "query" => "<<PERSON_1>> notes" },
                          text: "Unknown <<PERSON_2>>, <<PERSON_1>>."),
                  answering("Done <<PERSON_2>>.")]
       posting { replies.shift }
@@ -174,9 +179,17 @@ RSpec.describe "A Claude chat with a word table" do
         .to eq("Unknown <<PERSON_2>>, Ada Lovelace.\n\nDone Eve.")
     end
 
-    it "gives a tool that writes the placeholders as the model wrote them" do
-      run_round("write_file_to_shared_folder", { "filepath" => "<<PERSON_1>>.txt", "content" => "About <<PERSON_1>>" })
-      expect(tool_app.given).to eq([["<<PERSON_1>>.txt", "About <<PERSON_1>>", "write"]])
+    it "gives any other tool the placeholders as the model wrote them" do
+      run_round("send_note", { "to" => "<<PERSON_1>>", "content" => "About <<PERSON_1>>" })
+      expect(tool_app.given).to eq([["<<PERSON_1>>", "About <<PERSON_1>>"]])
+    end
+
+    it "offers none of the file tools, even from an app that lists them without progressive tools, and runs none" do
+      run_round("read_file_from_shared_folder", { "filepath" => "notes.txt" })
+      offered = sent.first["tools"].map { |t| t["name"] }
+      expect(offered).to include("library_search")
+      expect(offered).not_to include("read_file_from_shared_folder")
+      expect(tool_app.given).to be_nil
     end
 
     it "sends the request to the model it falls back to made from the conversation as it was" do

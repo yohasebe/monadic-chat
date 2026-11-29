@@ -249,7 +249,12 @@ RSpec.describe Monadic::Workbench::Draw do
 
   it "answers the tool with what it drew, or why nothing was" do
     out = JSON.parse(MonadicSharedTools::WorkbenchTools.draw(caller_for, shapes: diagram, remove: nil, new_whiteboard: false))
-    expect(out).to eq("status" => "drawn", "name" => "whiteboard-1.wb.json", "added" => %w[order ship link])
+    expect(out).to eq("status" => "drawn", "name" => "whiteboard-1.wb.json", "added" => %w[order ship link],
+                      "new_whiteboard" => true)
+    more = JSON.parse(MonadicSharedTools::WorkbenchTools.draw(caller_for, shapes: [{ "id" => "y", "type" => "box", "x" => 1,
+                                                                                     "y" => 1, "w" => 9, "h" => 9 }],
+                                                                    remove: nil, new_whiteboard: false))
+    expect(more).not_to have_key("new_whiteboard")
     again = MonadicSharedTools::WorkbenchTools.draw(caller_for, shapes: [{ "id" => "x", "type" => "box", "x" => 1,
                                                                             "y" => 1, "w" => 9, "h" => 9 }],
                                                               remove: nil, new_whiteboard: "true")

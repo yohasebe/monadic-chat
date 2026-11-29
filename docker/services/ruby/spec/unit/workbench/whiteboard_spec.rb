@@ -147,6 +147,7 @@ RSpec.describe Monadic::Workbench::Whiteboard do
     board.end_reply(request)
     record = Monadic::Workbench::TurnRecords.read(chat, request, "agent")
     expect(record["items"]).to include(include("id" => item["id"], "picture" => copy[:id]))
+    expect(board.item(copy[:id])).to include("place" => "latest")
   end
 
   it "shows a reply a restart stopped the copy of the board it drew on" do

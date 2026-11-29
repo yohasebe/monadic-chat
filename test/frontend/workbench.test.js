@@ -2686,10 +2686,13 @@ describe('Workbench', () => {
       expect(document.querySelector('.workbench-place-body[data-place="stash"] > .workbench-stash-row')).not.toBeNull();
       expect(document.querySelector('.workbench-place-body[data-place="stash"] img')).toBeNull();
       const tag = (id) => document.querySelector(`.workbench-section[data-item="${id}"] .workbench-item-tag`).textContent;
-      expect(tag('i_a')).toBe('You · Now');
-      expect(tag('i_b')).toBe('AI · Latest');
+      expect(tag('i_a')).toBe('You');
+      expect(tag('i_b')).toBe('AI');
+      const section = (id) => document.querySelector(`.workbench-section[data-item="${id}"]`);
+      expect(section('i_a').classList.contains('is-latest')).toBe(false);
+      expect(section('i_b').classList.contains('is-latest')).toBe(true);
       const count = (region) => document.querySelector(`.workbench-place[data-place="${region}"] .workbench-place-count`).textContent;
-      expect(count('desk')).toBe('Now 1 / 10');
+      expect(count('desk')).toBe('1 / 10');
       expect(count('stash')).toBe('2');
     });
 

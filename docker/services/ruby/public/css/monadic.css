@@ -924,6 +924,18 @@ h5 i,
   border: 0;
   border-radius: var(--btn-radius);
 }
+/* Wide windows: the layout buttons in the middle of the top bar. */
+@media (min-width: 768px) {
+  #main-nav .container-fluid {
+    position: relative;
+  }
+  #layout-mode {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+}
 
 #main {
   padding-bottom: 0;
@@ -6028,6 +6040,10 @@ body.side-pane-resizing {
   font-size: inherit;
   font-weight: normal;
 }
+.workbench-place-desk:not(.is-near-limit) > .workbench-place-head,
+.workbench-place-desk > .workbench-place-head .workbench-place-title {
+  display: none;
+}
 .workbench-place.is-empty > .workbench-place-head {
   color: var(--text-secondary);
 }
@@ -6236,13 +6252,17 @@ body.side-pane-resizing {
    buttons hidden (one mark at a time, on the one chosen). */
 .workbench-section {
   padding-left: var(--spacing-sm);
-  border-left: 3px solid transparent;
+  border-left: 2px solid transparent;
 }
 .workbench-section + .workbench-section {
   margin-top: var(--spacing-md);
 }
 .workbench-section.is-focus {
-  border-left-color: var(--pal-accent-mid);
+  border-left-color: color-mix(in srgb, var(--pal-accent-mid) 45%, transparent);
+}
+/* What the turn before left is a little lighter than what is new. */
+.workbench-section.is-latest > .workbench-body {
+  opacity: 0.82;
 }
 .workbench-section-head {
   display: block;
@@ -6340,6 +6360,21 @@ body.side-pane-resizing {
 /* An image with the pointer: the mark is drawn over the image's frame. */
 .workbench-image-frame {
   position: relative;
+  /* Its corner is dragged to show the image smaller (the marks are placed
+     in shares of it, so they follow). */
+  max-width: 100%;
+  min-width: 6rem;
+  overflow: hidden;
+  resize: horizontal;
+}
+/* The image's own tools, a size smaller than the page's buttons. */
+.workbench-image-bar .btn.btn-sm.btn-icon {
+  min-inline-size: 26px;
+  min-block-size: 26px;
+  font-size: 0.8rem;
+}
+.workbench-image-bar .workbench-pointer-controls {
+  padding: 2px;
 }
 /* Drawing on an image (workbench.js sketchOn): a clear whiteboard over it,
    taking the pointer only while Draw is on (under the pointer's marks). */

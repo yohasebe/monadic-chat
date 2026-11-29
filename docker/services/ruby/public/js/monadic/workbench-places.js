@@ -120,9 +120,9 @@
       const latest = Number(counts && counts.latest) || 0;
       const away = Number(counts && counts.stash) || 0;
       const desk = regions.desk;
-      desk.count.textContent = given.limit
-        ? `${say('ui.workbench.placeNow', 'Now')} ${now} / ${given.limit}`
-        : `${say('ui.workbench.placeNow', 'Now')} ${now}`;
+      // How many are in Now is shown only as it nears the limit.
+      desk.count.textContent = given.limit ? `${now} / ${given.limit}` : '';
+      desk.root.classList.toggle('is-near-limit', !!given.limit && now >= given.limit - 2);
       desk.root.classList.toggle('is-empty', now + latest === 0);
       const note = desk.body.querySelector(':scope > .workbench-place-none');
       if (now + latest === 0 && !note) {

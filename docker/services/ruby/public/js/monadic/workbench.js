@@ -377,19 +377,20 @@
     if (line) line.hidden = !on;
   }
 
-  // Back from the browser to the desk.
+  // Back from the browser to the desk: at the end of the row of the work
+  // screen's buttons, so the browser starts right under them.
   function drawBack(shown) {
-    const area = $id('work-screen-browser');
-    if (!area) return;
-    let back = area.querySelector(':scope > .workbench-back');
+    const row = document.querySelector('#work-screen-pane .workbench-put');
+    if (!row) return;
+    let back = row.querySelector(':scope > .workbench-back');
     if (!shown) {
       if (back) back.hidden = true;
       return;
     }
     if (!back) {
-      back = button(t('ui.workbench.backToDesk', 'Back to the work screen'), 'btn-secondary btn-outline workbench-back mb-2',
+      back = button(t('ui.workbench.backToDesk', 'Back to the work screen'), 'btn-secondary btn-outline workbench-back',
         () => select(null));
-      area.insertBefore(back, area.firstChild);
+      row.appendChild(back);
     }
     back.hidden = false;
   }

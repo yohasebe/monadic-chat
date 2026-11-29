@@ -11,7 +11,9 @@ module Monadic
       # A chat that has hidden a word (the user confirmed one in its word
       # table) is tainted for good: removing every word later, or exporting
       # it, does not clear it, and a file exported from it brings it back on
-      # import. A new chat starts clean.
+      # import. A new chat starts clean. A chat whose table ever hid a word, or
+      # whose table cannot be read, is taken as tainted whether or not it
+      # was labelled (a chat taken back from an older history row).
       #
       # Each way out of a chat (a sink) asks allows? here, against SINKS:
       #   :clean     the chat is not tainted
@@ -44,24 +46,37 @@ module Monadic
 
         module_function
 
-        # Taints the session's chat. Returns true when it was not tainted
-        # before.
+        # Labels the session's chat as tainted. Returns true when it was not
+        # labelled before (the first word it hides: what the label brings is
+        # done once).
         def taint!(session)
           chat_id = Monadic::Workspace::Chats.current(session)
-          was = tainted?(session)
+          was = labelled?(session, chat_id)
           session[SESSION_KEY] = chat_id
           LOCK.synchronize { CHATS << chat_id }
           !was
         end
 
-        # Whether the chat (a session, or a chat id) is tainted.
+        # Whether the chat (a session, or a chat id) is tainted: labelled, or
+        # having hidden a word.
         def tainted?(chat)
           chat_id = chat_id_of(chat)
           return false unless chat_id
           return true if LOCK.synchronize { CHATS.include?(chat_id) }
+
+          hid = Words.hid_word?(chat_id)
+          return hid unless hid.nil?
           return false if chat.is_a?(String)
 
-          label = session_value(chat, SESSION_KEY)
+          # A chat marked as hiding words whose table is not held here is
+          # closed too: its words cannot be told.
+          labelled?(chat, chat_id) || Words.marked?(chat)
+        end
+
+        def labelled?(session, chat_id)
+          return true if LOCK.synchronize { CHATS.include?(chat_id) }
+
+          label = session_value(session, SESSION_KEY)
           !label.nil? && label == chat_id
         end
 

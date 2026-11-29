@@ -191,6 +191,12 @@ module Monadic
           end
         end
 
+        # Whether a word was ever hidden with the table (a placeholder was
+        # given; the mapping only grows).
+        def hid_any?
+          @lock.synchronize { !@mapping.empty? }
+        end
+
         def active_words
           @lock.synchronize { @active.map { |word, entry| { word: word, id: entry[:id], type: entry[:type] }.freeze }.freeze }
         end

@@ -188,20 +188,20 @@ RSpec.describe "An OpenAI chat with a word table" do
           attr_reader :read
 
           def settings
-            { "tools" => %w[read_file_from_shared_folder write_file_to_shared_folder].map do |name|
+            { "tools" => %w[library_search send_note].map do |name|
               { "type" => "function",
                 "function" => { "name" => name, "parameters" => { "type" => "object", "properties" => {} } } }
             end }
           end
 
-          def read_file_from_shared_folder(filepath:)
-            (@read ||= []) << filepath
+          def library_search(query:)
+            (@read ||= []) << query
             "Notes by Ada Lovelace"
           end
 
-          def write_file_to_shared_folder(filepath:, content:, mode: "write")
-            (@read ||= []) << [filepath, content, mode]
-            "written"
+          def send_note(to:, content:)
+            (@read ||= []) << [to, content]
+            "sent"
           end
         end.new
       end
@@ -236,9 +236,9 @@ RSpec.describe "An OpenAI chat with a word table" do
         chat.api_request("user", session) { |_| }
       end
 
-      it "gives a tool that reads the shared folder the words of its path, and hides what it gives back" do
-        result = run_round("read_file_from_shared_folder", JSON.generate("filepath" => "<<PERSON_1>> notes.txt"))
-        expect(tool_app.read).to eq(["Ada Lovelace notes.txt"])
+      it "gives the Library search the words of its query, and hides what it gives back" do
+        result = run_round("library_search", JSON.generate("query" => "<<PERSON_1>> notes"))
+        expect(tool_app.read).to eq(["Ada Lovelace notes"])
         expect(sent.size).to eq(2)
         expect(JSON.generate(sent)).not_to include("Ada Lovelace")
         expect(JSON.generate(sent.last)).to include("Notes by <<PERSON_1>>")
@@ -246,10 +246,9 @@ RSpec.describe "An OpenAI chat with a word table" do
         expect(words.restore_reply(reply, reply.dig("choices", 0, "message", "content"))).to eq("Ada Lovelace kept notes.")
       end
 
-      it "gives a tool that writes the placeholders as the model wrote them" do
-        run_round("write_file_to_shared_folder",
-                  JSON.generate("filepath" => "<<PERSON_1>>.txt", "content" => "About <<PERSON_1>>"))
-        expect(tool_app.read).to eq([["<<PERSON_1>>.txt", "About <<PERSON_1>>", "write"]])
+      it "gives any other tool the placeholders as the model wrote them" do
+        run_round("send_note", JSON.generate("to" => "<<PERSON_1>>", "content" => "About <<PERSON_1>>"))
+        expect(tool_app.read).to eq([["<<PERSON_1>>", "About <<PERSON_1>>"]])
       end
     end
 

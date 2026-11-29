@@ -11,8 +11,9 @@ require_relative '../../../lib/monadic/workspace'
 require_relative '../../../lib/monadic/utils/websocket'
 require_relative '../../../lib/monadic/utils/container_dependencies'
 
-# A chat that hides its words with a table goes on hiding them when it comes
-# back: from the history, or from a file it was saved to.
+# A chat's word table comes back with the chat: from a file it was saved to,
+# or from the history, which keeps a table that hides no word (a chat that
+# hides a word is not kept) and takes back the table of an older row.
 RSpec.describe 'A chat word table kept with the chat' do
   let(:words) { Monadic::Utils::Privacy::Words }
   let(:table_class) { Monadic::Utils::Privacy::WordTable }
@@ -98,25 +99,104 @@ RSpec.describe 'A chat word table kept with the chat' do
   end
 
   describe 'in the history' do
-    it 'brings the table back when the chat is resumed and no table is held any more' do
+    let(:taint) { Monadic::Utils::Privacy::Taint }
+
+    # A row an earlier version kept for a chat that hid words: the chat with
+    # the table it had.
+    def older_row(session, word_table)
+      payload = Monadic::History::Serializer.payload(session).merge('word_table' => word_table)
+      store.save(session[:chat_id], payload)
+    end
+
+    it 'writes nothing for a chat whose table hides a word' do
+      session, = marked_chat(word)
+
+      expect(Monadic::History.record(session, store: store)).to be_nil
+      expect(store.get(session[:chat_id])).to be_nil
+    end
+
+    it 'writes nothing for a chat whose table hides a word, also from a copy of its session made before the table began' do
+      session, = marked_chat(word)
+      copy = session.reject { |key, _| key == words::MARK_KEY }
+
+      expect(Monadic::History.record(copy, store: store)).to be_nil
+      expect(store.get(session[:chat_id])).to be_nil
+    end
+
+    it 'writes nothing for a chat that lost its table before it was ever saved' do
+      session, = marked_chat(word)
+      forget_tables
+
+      expect(Monadic::History.record(session, store: store)).to be_nil
+      expect(store.get(session[:chat_id])).to be_nil
+    end
+
+    it 'leaves an older row that hides words as it was at a later save with no table held' do
+      session, table = marked_chat(word)
+      older_row(session, table.to_h)
+      saved = payload_of(session)
+      forget_tables
+
+      expect(Monadic::History.record(session, store: store)).to be_nil
+      expect(payload_of(session)).to eq(saved)
+    end
+
+    it 'takes back an older row that hides words with its table, and the chat is closed' do
       session, table = marked_chat(word)
       placeholder = table.apply(word)
-      Monadic::History.record(session, store: store)
+      older_row(session, table.to_h)
       forget_tables
 
       resumed = resume(session[:chat_id])
 
       expect(words.table(resumed).apply("Hi #{word}")).to eq("Hi #{placeholder}")
+      expect(taint.tainted?(resumed)).to be(true)
+      expect(Monadic::History.record(resumed, store: store)).to be_nil
     end
 
-    it 'keeps the placeholders given and the numbers used, not only the active words' do
+    it 'takes back the placeholders given and the numbers used of an older row, not only the active words' do
       session, table = marked_chat(word, 'Grace Hopper')
       table.disable!('Grace Hopper')
       before = table.to_h
-      Monadic::History.record(session, store: store)
+      older_row(session, before)
       forget_tables
 
       expect(words.table(resume(session[:chat_id])).to_h).to eq(before)
+    end
+
+    it 'prefers the table held for the chat to the one an older row saved' do
+      session, table = marked_chat(word)
+      older_row(session, table.to_h)
+      table.confirm!('Grace Hopper', 'PERSON')
+
+      expect(words.active_of(resume(session[:chat_id]))).to contain_exactly(word, 'Grace Hopper')
+    end
+
+    it 'sends nothing for a resumed older row whose saved table cannot be read, and the chat is closed' do
+      session, = marked_chat(word)
+      older_row(session, { 'schema' => 99 })
+      forget_tables
+
+      resumed = resume(session[:chat_id])
+
+      expect(words.marked?(resumed)).to be(true)
+      expect { words.table(resumed) }.to raise_error(refused)
+      expect(taint.tainted?(resumed)).to be(true)
+    end
+
+    it 'keeps the mark of an older row whose table is null, also through a save from a copy without the mark' do
+      session, = marked_chat(word)
+      older_row(session, nil)
+      forget_tables
+
+      Monadic::History.record(session.reject { |key, _| key == words::MARK_KEY }, store: store)
+      expect(payload_of(session)).to have_key('word_table')
+
+      store.save(session[:chat_id], payload_of(session).merge('word_table' => nil))
+      resumed = resume(session[:chat_id])
+
+      expect(words.marked?(resumed)).to be(true)
+      expect { words.table(resumed) }.to raise_error(refused)
     end
 
     it 'keeps the mark of a chat whose table has no word yet' do
@@ -130,68 +210,29 @@ RSpec.describe 'A chat word table kept with the chat' do
       expect(words.table(resumed).active_words).to be_empty
     end
 
-    it 'prefers the table held for the chat to the one saved' do
-      session, table = marked_chat(word)
-      Monadic::History.record(session, store: store)
-      table.confirm!('Grace Hopper', 'PERSON')
-
-      expect(words.active_of(resume(session[:chat_id]))).to contain_exactly(word, 'Grace Hopper')
-    end
-
-    it 'sends nothing for a resumed chat whose saved table cannot be read' do
-      session, = marked_chat(word)
+    it 'keeps a table that only leaves words as they are, and the chat taken back is not closed' do
+      session, table = marked_chat
+      table.keep!(word)
       Monadic::History.record(session, store: store)
       forget_tables
-      broken = payload_of(session).merge('word_table' => { 'schema' => 99 })
-      store.save(session[:chat_id], broken)
 
       resumed = resume(session[:chat_id])
 
-      expect(words.marked?(resumed)).to be(true)
-      expect { words.table(resumed) }.to raise_error(refused)
+      expect(words.table(resumed).kept_words).to eq([word])
+      expect(taint.tainted?(resumed)).to be(false)
     end
 
-    it 'leaves the saved table when none is held at the time of a later save' do
-      session, = marked_chat(word)
-      Monadic::History.record(session, store: store)
-      saved = payload_of(session)['word_table']
-      forget_tables
-
-      Monadic::History.record(session, store: store)
-
-      expect(payload_of(session)['word_table']).to eq(saved)
-    end
-
-    it 'keeps the mark of a chat that lost its table before it was ever saved' do
-      session, = marked_chat(word)
-      forget_tables
-      Monadic::History.record(session, store: store)
-
-      resumed = resume(session[:chat_id])
-
-      expect(words.marked?(resumed)).to be(true)
-      expect { words.table(resumed) }.to raise_error(refused)
-    end
-
-    it 'writes the table held for the chat also from a copy of its session made before the table began' do
-      session, = marked_chat(word)
-      copy = session.reject { |key, _| key == words::MARK_KEY }
-
-      Monadic::History.record(copy, store: store)
-
-      expect(payload_of(session)['word_table']['active'].map { |e| e['word'] }).to eq([word])
-    end
-
-    it 'saves the table as it is when the save is written, not when it was begun' do
-      session, table = marked_chat(word)
+    it 'saves a table that only leaves words as they are as it is when the save is written, not when it was begun' do
+      session, table = marked_chat
+      table.keep!(word)
       allow(store).to receive(:save).and_wrap_original do |original, *args, **options|
-        table.confirm!('Grace Hopper', 'PERSON')
+        table.keep!('Grace Hopper')
         original.call(*args, **options)
       end
 
       Monadic::History.record(session, store: store)
 
-      expect(payload_of(session)['word_table']['active'].map { |e| e['word'] }).to contain_exactly(word, 'Grace Hopper')
+      expect(payload_of(session)['word_table']['kept']).to contain_exactly(word, 'Grace Hopper')
     end
 
     context 'with a known secret' do
@@ -199,51 +240,16 @@ RSpec.describe 'A chat word table kept with the chat' do
 
       before { allow(Monadic::Utils::SecretRedactor).to receive(:secret_values).and_return([secret]) }
 
-      it 'does not save a word to hide that holds it, and the chat taken back sends nothing' do
-        session, = marked_chat(word, "x#{secret}")
-        Monadic::History.record(session, store: store)
-
-        expect(JSON.generate(payload_of(session))).not_to include(secret)
-        forget_tables
-        resumed = resume(session[:chat_id])
-
-        expect(words.marked?(resumed)).to be(true)
-        expect { words.table(resumed) }.to raise_error(refused)
-      end
-
-      it 'goes on hiding the word while the table is held' do
-        session, = marked_chat("x#{secret}")
-        Monadic::History.record(session, store: store)
-
-        expect(words.active_of(resume(session[:chat_id]))).to eq(["x#{secret}"])
-      end
-
-      it 'leaves out a word no longer hidden that holds it, and the table stays readable' do
-        session, table = marked_chat(word, "x#{secret}", 'Grace Hopper')
-        table.disable!("x#{secret}")
+      it 'leaves out a word left as it is that holds it, and the table stays readable' do
+        session, table = marked_chat
         table.keep!("kept-#{secret}")
+        table.keep!('Grace Hopper')
         Monadic::History.record(session, store: store)
 
         expect(JSON.generate(payload_of(session))).not_to include(secret)
         forget_tables
-        expect(words.active_of(resume(session[:chat_id]))).to contain_exactly(word, 'Grace Hopper')
+        expect(words.table(resume(session[:chat_id])).kept_words).to eq(['Grace Hopper'])
       end
-    end
-
-    it 'keeps the mark of a saved chat whose table is null, also through a save from a copy without the mark' do
-      session, = marked_chat(word)
-      Monadic::History.record(session, store: store)
-      forget_tables
-      store.save(session[:chat_id], payload_of(session).merge('word_table' => nil))
-
-      Monadic::History.record(session.reject { |key, _| key == words::MARK_KEY }, store: store)
-      expect(payload_of(session)).to have_key('word_table')
-
-      store.save(session[:chat_id], payload_of(session).merge('word_table' => nil))
-      resumed = resume(session[:chat_id])
-
-      expect(words.marked?(resumed)).to be(true)
-      expect { words.table(resumed) }.to raise_error(refused)
     end
 
     it 'adds nothing for a chat that does not hide its words with a table' do

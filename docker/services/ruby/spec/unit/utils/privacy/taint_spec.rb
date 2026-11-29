@@ -49,6 +49,40 @@ RSpec.describe Monadic::Utils::Privacy::Taint do
     end
   end
 
+  describe 'a chat whose table hides a word, without the label' do
+    it 'is taken by no sink, by its session or by its id' do
+      session = chat
+      words.start!(session).confirm!('Ada Lovelace', 'PERSON')
+
+      expect(described_class.tainted?(session)).to be(true)
+      described_class::SINKS.each_key do |sink|
+        expect(described_class.allows?(session, sink)).to be(false), sink.to_s
+        expect(described_class.allows?(session[:chat_id], sink)).to be(false), sink.to_s
+      end
+    end
+
+    it 'stays closed once every word is taken off again' do
+      session = chat
+      table = words.start!(session)
+      table.confirm!('Ada Lovelace', 'PERSON')
+      table.disable!('Ada Lovelace')
+
+      expect(table.active_words).to be_empty
+      expect(described_class.tainted?(session)).to be(true)
+      expect(described_class.tainted?(session[:chat_id])).to be(true)
+    end
+
+    it 'is closed by its session when its table is not held here' do
+      session = chat
+      words.start!(session).confirm!('Ada Lovelace', 'PERSON')
+      words::LOCK.synchronize { words::TABLES.clear }
+
+      described_class::SINKS.each_key do |sink|
+        expect(described_class.allows?(session, sink)).to be(false), sink.to_s
+      end
+    end
+  end
+
   describe 'a tainted chat' do
     it 'is taken by no sink, by its session or by its id' do
       session = chat

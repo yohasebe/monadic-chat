@@ -70,6 +70,13 @@ module Monadic
           table
         end
 
+        # Whether the table held for the chat ever hid a word (one taken off
+        # since counts): nil when no table is held for it.
+        def hid_word?(chat_id)
+          table = LOCK.synchronize { TABLES[chat_id] }
+          table&.hid_any?
+        end
+
         # The chat's table as it is kept in the chat's saved conversation or
         # in a file (WordTable#to_h), or nil when no table is held for it.
         def saved(chat_id)

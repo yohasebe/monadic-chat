@@ -66,20 +66,20 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
         attr_reader :given
 
         def settings
-          { "tools" => %w[read_file_from_shared_folder write_file_to_shared_folder].map do |name|
+          { "tools" => %w[library_search send_note].map do |name|
             { "type" => "function",
               "function" => { "name" => name, "parameters" => { "type" => "object", "properties" => {} } } }
           end }
         end
 
-        def read_file_from_shared_folder(filepath:)
-          (@given ||= []) << filepath
+        def library_search(query:)
+          (@given ||= []) << query
           "Notes by Ada Lovelace"
         end
 
-        def write_file_to_shared_folder(filepath:, content:, mode: "write")
-          (@given ||= []) << [filepath, content, mode]
-          "written"
+        def send_note(to:, content:)
+          (@given ||= []) << [to, content]
+          "sent"
         end
       end.new
     end
@@ -115,9 +115,9 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
       chat.api_request("user", session) { |_| }
     end
 
-    it "gives a tool that reads the shared folder the words of its path, and hides what it gives back" do
-      result = run_round("read_file_from_shared_folder", { "filepath" => "<<PERSON_1>> notes.txt" })
-      expect(tool_app.given).to eq(["Ada Lovelace notes.txt"])
+    it "gives the Library search the words of its query, and hides what it gives back" do
+      result = run_round("library_search", { "query" => "<<PERSON_1>> notes" })
+      expect(tool_app.given).to eq(["Ada Lovelace notes"])
       expect(sent.size).to eq(2)
       expect(JSON.generate(sent)).not_to include("Ada Lovelace")
       expect(JSON.generate(sent.last)).to include("Notes by <<PERSON_1>>")
@@ -125,9 +125,9 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
       expect(words.restore_reply(reply, reply_text(reply))).to eq("Ada Lovelace kept notes.")
     end
 
-    it "gives a tool that writes the placeholders as the model wrote them" do
-      run_round("write_file_to_shared_folder", { "filepath" => "<<PERSON_1>>.txt", "content" => "About <<PERSON_1>>" })
-      expect(tool_app.given).to eq([["<<PERSON_1>>.txt", "About <<PERSON_1>>", "write"]])
+    it "gives any other tool the placeholders as the model wrote them" do
+      run_round("send_note", { "to" => "<<PERSON_1>>", "content" => "About <<PERSON_1>>" })
+      expect(tool_app.given).to eq([["<<PERSON_1>>", "About <<PERSON_1>>"]])
     end
   end
 
@@ -189,12 +189,12 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
           attr_reader :given
 
           def settings
-            { "tools" => [{ "type" => "function", "function" => { "name" => "read_file_from_shared_folder",
+            { "tools" => [{ "type" => "function", "function" => { "name" => "library_search",
                                                                   "parameters" => { "type" => "object", "properties" => {} } } }] }
           end
 
-          def read_file_from_shared_folder(filepath:)
-            (@given ||= []) << filepath
+          def library_search(query:)
+            (@given ||= []) << query
             "Notes"
           end
         end.new
@@ -227,7 +227,7 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
       end
 
       def expect_kept_as_a_reply(shown)
-        expect(tool_app.given).to eq(["Ada Lovelace notes.txt"])
+        expect(tool_app.given).to eq(["Ada Lovelace notes"])
         kept = session[:messages].find { |m| m["role"] == "assistant" && m["text"].include?("Checking") }
         expect(kept["text"]).to eq("Checking Ada Lovelace now.")
         expect(shown.find { |r| r["type"] == "html" }.dig("content", "text")).to eq("Checking Ada Lovelace now.")
@@ -239,8 +239,8 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
 
       it "is kept with the words put back, and sent again with the placeholders, before a tool call" do
         call = { "index" => 0, "id" => "call_1", "type" => "function",
-                 "function" => { "name" => "read_file_from_shared_folder",
-                                 "arguments" => JSON.generate("filepath" => "<<PERSON_1>> notes.txt") } }
+                 "function" => { "name" => "library_search",
+                                 "arguments" => JSON.generate("query" => "<<PERSON_1>> notes") } }
         expect_kept_as_a_reply(round(
           [sse("choices" => [{ "index" => 0, "delta" => { "role" => "assistant", "content" => "Checking <<PERSON_1>> now." } }]),
            sse("choices" => [{ "index" => 0, "delta" => { "tool_calls" => [call] } }]),
@@ -250,8 +250,8 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
       end
 
       it "is kept with the words put back, and sent again with the placeholders, before a call written as text" do
-        text = 'Checking <<PERSON_1>> now.<|DSML|function_calls><|DSML|invoke name="read_file_from_shared_folder">' \
-               '<|DSML|param name="filepath"><<PERSON_1>> notes.txt</|DSML|param></|DSML|invoke></|DSML|function_calls>'
+        text = 'Checking <<PERSON_1>> now.<|DSML|function_calls><|DSML|invoke name="library_search">' \
+               '<|DSML|param name="query"><<PERSON_1>> notes</|DSML|param></|DSML|invoke></|DSML|function_calls>'
         expect_kept_as_a_reply(round(
           [sse("choices" => [{ "index" => 0, "delta" => { "role" => "assistant", "content" => text } }]),
            sse("choices" => [{ "index" => 0, "delta" => {}, "finish_reason" => "stop" }]),

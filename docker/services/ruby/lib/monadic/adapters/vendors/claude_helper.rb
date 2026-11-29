@@ -842,9 +842,6 @@ module ClaudeHelper
       end
 
       final_tools = build_claude_final_tools(tools_param, filtered_tools)
-      # A chat that hides words is offered none of the tools of what it
-      # keeps closed, whatever path the list took (Privacy::Taint).
-      final_tools = Monadic::Utils::ProgressiveToolManager.drop_closed_tools(final_tools, session)
 
       if final_tools.empty?
         body.delete("tools")
@@ -885,9 +882,6 @@ module ClaudeHelper
       end
 
       final_tools = build_claude_final_tools(tools_param, filtered_function_tools)
-      # A chat that hides words is offered none of the tools of what it
-      # keeps closed, whatever path the list took (Privacy::Taint).
-      final_tools = Monadic::Utils::ProgressiveToolManager.drop_closed_tools(final_tools, session)
 
       if final_tools.empty?
         body.delete("tools")

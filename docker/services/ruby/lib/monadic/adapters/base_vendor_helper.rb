@@ -5,6 +5,7 @@ require 'delegate'
 
 require_relative "../utils/http_client"
 require_relative "../utils/tool_dispatch_guard"
+require_relative "../utils/progressive_tool_manager"
 require_relative "../utils/privacy/words"
 require_relative "../workspace/request_context"
 require_relative "../workspace/stopped_replies"
@@ -256,12 +257,15 @@ module BaseVendorHelper
   end
 
   # The tools of the request about to be sent, as the model is offered
-  # them: look_at_workbench only where its image can reach this model
+  # them: none the app keeps for itself, none of what a chat that hides
+  # words keeps closed (Privacy::Taint), whatever path the list took, and
+  # look_at_workbench only where its image can reach this model
   # (Look::Availability). Recorded for ToolDispatchGuard after the filter,
   # so a call of a tool that was left out is refused.
   def offer_tools!(body, session, app, provider:, model:)
     if body["tools"]
-      body["tools"] = Monadic::Utils::ToolDispatchGuard.without(body["tools"], internal_tool_names(app))
+      left_out = internal_tool_names(app) | Monadic::Utils::ProgressiveToolManager.closed_tool_names(session).to_a
+      body["tools"] = Monadic::Utils::ToolDispatchGuard.without(body["tools"], left_out)
       if body["tools"].nil?
         body.delete("tools")
         body.delete("tool_choice")

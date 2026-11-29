@@ -2851,7 +2851,7 @@ describe('Workbench', () => {
       expect(shown()).toBe('i_d');
       const part = document.querySelector('.workbench-place-body[data-place="stash"] .workbench-section[data-item="i_d"]');
       expect(part.querySelector('img')).not.toBeNull();
-      expect(part.querySelector('.workbench-info').textContent).toContain('the AI does not read it');
+      expect(part.querySelector('.workbench-info').textContent).toBe('');
       expect(window.Workbench.rangeNow()).toBeNull();
       expect(window.Workbench.pictureNow()).toBeNull();
     });

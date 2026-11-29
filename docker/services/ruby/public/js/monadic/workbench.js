@@ -614,8 +614,8 @@
       add(t('ui.workbench.versions', 'Versions'), 'fa-clock-rotate-left', () => { if (selected !== item.id) select(item.id); askVersions(item.path); });
     }
     // Taken off the work screen: only what was placed in this turn and not
-    // sent (anything else is put away above).
-    if (movable && place !== 'stash' && (item.fresh || item.kind === 'browser')) {
+    // sent (anything else is put away above; a browser put away is closed).
+    if (movable && place !== 'stash' && item.fresh && item.kind !== 'browser') {
       if (entries.length > 0) entries.push('divider');
       add(t('ui.workbench.remove', 'Remove from the work screen'), 'fa-xmark', () => act(item, 'remove'), { danger: true, disabled: busy });
     }

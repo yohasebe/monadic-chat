@@ -286,6 +286,15 @@ module MonadicSharedTools
       session
     end
 
+    # The user put the chat's browser away on the work screen: it is closed
+    # as a tool would close it (after the turn's pictures are taken).
+    def close_for(chat)
+      acting(chat, recovery: true) do
+        session = release(chat, epoch(chat))
+        close_quietly(session) if session
+      end
+    end
+
     # listener.call(chat) whenever chat stops holding its browser.
     def on_closed(&listener)
       @lock.synchronize { @closed_listeners << listener }

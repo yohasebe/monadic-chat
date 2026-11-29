@@ -87,7 +87,7 @@ module Monadic
       # last one a finished reply was told of (Observation).
       EVENT_LIMIT = 30
       # Why an item was taken off when nobody chose to: a deleted turn.
-      SYSTEM_REMOVALS = %w[turn_deleted].freeze
+      SYSTEM_REMOVALS = %w[turn_deleted browser_closed].freeze
 
       class Refused < StandardError; end
 
@@ -376,10 +376,16 @@ module Monadic
       # The picture of a page item (PagePictures) was kept at path (in the
       # chat's folder): the item becomes that image, with the page's address
       # and title. A page no longer waiting (taken off) is left.
-      def page_pictured(item_id, path:, url:, title:)
+      # digest: of the picture, kept on its browser for the next turn's
+      # picture to be compared with (only a picture that was kept).
+      def page_pictured(item_id, path:, url:, title:, digest: nil)
         change do |data|
           item = data['items'][item_id.to_s]
           next nil unless item && pending_page?(item)
+
+          instance = item.dig('page', 'instance')
+          browser = data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
+          browser['browser'] = browser['browser'].merge('pictured' => digest) if browser && digest
 
           item['kind'] = 'file'
           item['file'] = FileItem.entry_for(path, wait: 0)
@@ -392,8 +398,8 @@ module Monadic
       end
 
       # A picture taken as a turn ended (digest: of its image) that shows what
-      # the last one of the same browser showed: its page item goes, so the
-      # same page is not kept again. Returns whether it went.
+      # the last kept one of the same browser showed: its page item goes, so
+      # the same page is not kept again. Returns whether it went.
       def page_repeats!(item_id, digest)
         change do |data|
           item = data['items'][item_id.to_s]
@@ -401,15 +407,10 @@ module Monadic
 
           instance = item.dig('page', 'instance')
           browser = data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
-          next false unless browser
+          next false unless browser && browser.dig('browser', 'pictured') == digest
 
-          if browser.dig('browser', 'pictured') == digest
-            data['items'].delete(item['id'])
-            true
-          else
-            browser['browser'] = browser['browser'].merge('pictured' => digest)
-            false
-          end
+          data['items'].delete(item['id'])
+          true
         end
       end
 
@@ -429,37 +430,45 @@ module Monadic
       # The page the chat's browser instance shows now, as a tool reported it
       # (Look::Browser's public form of its address and its title): kept on
       # its item, in memory as the item is, for the page items made of it.
+      # The browser was acted on in this turn (a topic of it).
       def note_page(instance, url:, title:)
         @lock.synchronize do
           item = @data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
           next unless item
 
           item['browser'] = item['browser'].merge('url' => url, 'title' => title).compact
+          item['touched'] = true
         end
         nil
       end
 
-      # The chat's browser instance closes now (a tool closes or replaces it):
-      # its item becomes a page item where it is, waiting for its last
-      # picture when binding says one can be taken, else a link. Returns
-      # the item's id, or nil when the browser has no item.
-      def close_browser!(instance, binding:)
+      # The AI looked at item_id in this turn: an open item it looked at is
+      # a topic of the turn (a picture of it is kept as the turn ends).
+      def looked_at!(item_id)
+        @lock.synchronize do
+          item = @data['items'][item_id.to_s]
+          item['touched'] = true if item && item['kind'] == 'browser'
+        end
+        nil
+      end
+
+      # The chat's browser instance closes now (a tool closes or replaces
+      # it): its item goes. No picture is taken: what was worth keeping was
+      # kept as the turns it was a topic of ended.
+      def close_browser!(instance)
         change do |data|
           item = data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
-          next nil unless item
-
-          page_in_place!(data, item, binding ? 'pending' : 'link')
-          PagePictures.hold(@chat_id) if binding
-          item['id']
+          take_off!(data, item, 'browser_closed') if item
+          nil
         end
       end
 
       # The chat's browser closed some other way (idle, gone, replaced): the
-      # items of browsers no longer open become links to their pages.
+      # items of browsers no longer open go.
       def closed_browsers!
         change do |data|
           data['items'].values.select { |item| item['kind'] == 'browser' && browser_status(item) != 'open' }
-                       .each { |item| page_in_place!(data, item, 'link') }
+                       .each { |item| take_off!(data, item, 'browser_closed') }
           nil
         end
       end
@@ -1142,6 +1151,14 @@ module Monadic
       # anything else away.
       def user_operation!(data, item, action, operation_id)
         origin = { actor: 'user' }
+        # An open browser put away or taken off is closed (Channel.act): its
+        # item goes, and the same browser is not put back.
+        if item['kind'] == 'browser'
+          take_off!(data, item, operation_id)
+          @browsers_off << item.dig('browser', 'instance')
+          return 'removed'
+        end
+
         case action
         when 'bring'
           into_current!(data, item, origin)
@@ -1150,14 +1167,12 @@ module Monadic
           put_away!(data, item, origin)
           'stashed'
         else
-          # A browser is not kept (it does not outlive the server): it goes.
-          unless (item['place'] == 'current' && item['fresh']) || item['kind'] == 'browser'
+          unless item['place'] == 'current' && item['fresh']
             put_away!(data, item, origin)
             return 'stashed'
           end
 
           take_off!(data, item, operation_id)
-          @browsers_off << item.dig('browser', 'instance') if item['kind'] == 'browser'
           put_back_browser!(data)
           'removed'
         end
@@ -1165,18 +1180,22 @@ module Monadic
 
       # The turn of by (request_id) ends: when current holds anything, the
       # layers move down one. Returns whether they moved.
-      # The chat's open browser in current stays there; a page item for the
-      # page it shows goes down instead (pictures: its picture to take, held
-      # in PagePictures before the lock is let go).
+      # The chat's open browser in current stays there. When it was a topic
+      # of the turn (acted on, looked at), a page item for the page it shows
+      # goes down instead (pictures: its picture to take, held in
+      # PagePictures before the lock is let go); left untouched, it leaves
+      # nothing, and alone in current it does not move the layers.
       def shift!(data, by, request_id, pictures = [])
-        return false unless data['items'].values.any? { |item| item['place'] == 'current' }
+        live = data['items'].values.select { |item| item['place'] == 'current' && browser_status(item) == 'open' }
+        topics = live.select { |item| item['touched'] }
+        live.each { |item| item.delete('touched') }
+        return false unless topics.any? || data['items'].values.any? { |item| item['place'] == 'current' && !live.include?(item) }
 
         down = { 'current' => 'latest', 'latest' => 'previous', 'previous' => 'stash' }
-        live = data['items'].values.select { |item| item['place'] == 'current' && browser_status(item) == 'open' }
         data['items'].each_value do |item|
           item['place'] = down.fetch(item['place'], item['place']) unless live.include?(item)
         end
-        live.each { |browser| pictures << page_of!(data, browser) }
+        topics.each { |browser| pictures << page_of!(data, browser) }
         freeze_left!(data)
         layers = (data['layers'] ||= {})
         layers['previous'] = layers['latest']
@@ -1231,14 +1250,6 @@ module Monadic
                                    'mid' => nil, 'page' => page, 'place' => 'latest', 'by' => placer }
         PagePictures.hold(@chat_id)
         { item_id: item_id, binding: binding }
-      end
-
-      def page_in_place!(data, item, status)
-        item['kind'] = 'page'
-        item['page'] = { 'status' => status, 'instance' => item.dig('browser', 'instance'),
-                         'url' => item.dig('browser', 'url'), 'title' => item.dig('browser', 'title') }.compact
-        item.delete('browser')
-        record!(data, { 'kind' => 'browser_closed', 'item_id' => item['id'] }, { actor: item['by'] })
       end
 
       def pending_page?(item)

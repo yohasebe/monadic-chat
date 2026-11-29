@@ -176,6 +176,23 @@ RSpec.describe "the workbench over the main socket (channel, asset server)" do
     end
   end
 
+  describe "putting an open browser away" do
+    it "takes its item off, does not put it back, and closes the browser" do
+      owner = MonadicSharedTools::BrowserOwner
+      epoch = Monadic::Workspace::Chats.epoch(chat)
+      allow(owner).to receive(:view) { |c| c == chat ? owner::View.new(chat, epoch, 1, "s-1", "w-1") : nil }
+      closed = Queue.new
+      allow(owner).to receive(:close_for) { |c| closed << c }
+      item = board.add_browser(instance: 1, origin: { actor: :user, source: :panel, tab: tab, generation: 1 }, epoch: epoch)
+      token = view["approvals"][item["id"]]
+      obj = { "item_id" => item["id"], "action" => "stash", "token" => token, "operation_id" => "op-00000009" }
+
+      expect(channel.act(obj, session, tab: tab, generation: 1, live: live)).to include("status" => "accepted", "state" => "removed")
+      expect(closed.pop(timeout: 2)).to eq(chat)
+      expect(board.snapshot[:items]).to eq([])
+    end
+  end
+
   describe "an address to save a copy" do
     it "is given for an image of the chat, also once it is off the board" do
       item = image

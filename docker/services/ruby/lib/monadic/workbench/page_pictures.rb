@@ -8,10 +8,11 @@ require_relative '../utils/shared_path_guard'
 
 module Monadic
   module Workbench
-    # The pictures of a chat's open browser taken when a turn ends: the
-    # browser stays in Now for the next turn, and the page as the turn left
-    # it goes down with that turn as an image (Board#shift! makes the
-    # pending item). The picture is taken on a thread of its own, against
+    # The pictures of a chat's open browser taken when a turn it was a topic
+    # of ends (acted on or looked at): the browser stays in Now for the next
+    # turn, and the page as the turn left it goes down with that turn as an
+    # image (Board#shift! makes the pending item). A browser closing leaves
+    # no picture. The picture is taken on a thread of its own, against
     # the browser the turn ended with (Binding, not a tab's), and kept in the
     # chat's folder (pages/); the item becomes that image, or, when no
     # picture can be taken, a link to the page.
@@ -99,22 +100,13 @@ module Monadic
         end
 
         # The chat's browser is about to be closed by a tool (holding its
-        # actions): its item keeps the last page, pictured now when it can
-        # be, else as a link.
+        # actions): its item goes, with no picture.
         def before_close(chat)
           return unless Monadic::Workspace::Ids.valid?(:chat, chat)
 
           view = MonadicSharedTools::BrowserOwner.view(chat) or return
           board = Board.existing(chat) or return
-          binding = binding_for(chat)
-          item_id = board.close_browser!(view.instance, binding: binding)
-          return unless item_id && binding
-
-          begin
-            take(chat, item_id, binding)
-          ensure
-            release(chat)
-          end
+          board.close_browser!(view.instance)
           Channel.changed(chat) if defined?(Channel) && Channel.respond_to?(:changed)
         rescue Board::Refused => e
           log(e)
@@ -126,27 +118,29 @@ module Monadic
           return if pending.empty?
 
           spawn.call do
-            pending.each { |entry| take(chat, entry[:item_id], entry[:binding], turn_end: true) }
+            pending.each { |entry| take(chat, entry[:item_id], entry[:binding]) }
           ensure
             release(chat)
             Channel.changed(chat) if defined?(Channel) && Channel.respond_to?(:changed)
           end
         end
 
-        # turn_end: taken as a turn ended, so not kept again when it shows
-        # what the browser's last such picture showed.
-        def take(chat, item_id, binding, turn_end: false)
+        # A picture showing what the browser's last kept one showed is not
+        # kept again.
+        def take(chat, item_id, binding)
           board = Board.existing(chat) or return
           shot = binding && snapshot(binding)
           unless shot
             board.page_unpictured(item_id)
             return
           end
-          return if turn_end && board.page_repeats!(item_id, Digest::SHA256.hexdigest(shot[:png]))
+
+          digest = Digest::SHA256.hexdigest(shot[:png])
+          return if board.page_repeats!(item_id, digest)
 
           path = keep(chat, shot[:png])
           if path
-            board.page_pictured(item_id, path: path, url: shot[:url], title: shot[:title])
+            board.page_pictured(item_id, path: path, url: shot[:url], title: shot[:title], digest: digest)
           else
             board.page_unpictured(item_id, url: shot[:url], title: shot[:title])
           end

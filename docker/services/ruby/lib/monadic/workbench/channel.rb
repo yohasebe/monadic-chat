@@ -161,8 +161,12 @@ module Monadic
         return refusal(operation_id, 'not_allowed') unless grant && grant.chat_id == chat_id && grant.item_id == obj['item_id']
 
         board = Board.for(chat_id)
+        browser = board.item(grant.item_id)&.dig('kind') == 'browser'
         status, operation = board.accept(item_id: grant.item_id, action: obj['action'], operation_id: operation_id,
                                          epoch: grant.epoch, sha256: grant.sha256)
+        # An open browser put away is closed (off the socket's thread: it
+        # waits for the browser's tools).
+        Thread.new { MonadicSharedTools::BrowserOwner.close_for(chat_id) } if browser && status == :accepted
         { 'type' => 'workbench_result', 'operation_id' => operation['id'], 'item_id' => operation['item_id'],
           'status' => status.to_s, 'action' => operation['action'], 'state' => operation['state'] }
       rescue Board::Refused => e

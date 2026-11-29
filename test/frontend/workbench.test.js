@@ -1449,10 +1449,10 @@ describe('Workbench', () => {
         expect(erasures.data).toEqual([{ item_id: 'i_g', version: 'e'.repeat(64), targets: [['m_aaaaaa', 1]], drawings: [] }]);
         erasures.sent();
         expect(window.Workbench.erasuresNow()).toBeNull();
-        // Before: no longer on the present desk (its turn's card shows it).
+        // Before: still on the desk, to look at; marked only once brought into Now.
         const before = Object.assign({}, marked, { place: 'previous' });
         view([before], { board: { board_id: 'b1', chat_id: 'c_1', revision: 3, items: [before] } });
-        expect(document.querySelector('.workbench-section[data-item="i_g"]')).toBeNull();
+        expect(document.querySelector('.workbench-section[data-item="i_g"] .workbench-info').textContent).toContain('Bring it into Now to mark it.');
       });
 
       test('sends the marks of an image in one picture, numbered, and forgets those drawn as earlier ones', () => {
@@ -2574,12 +2574,12 @@ describe('Workbench', () => {
       delete window.WorkbenchPointer;
     });
 
-    test('shows one whiteboard at a time, and lets go of what was drawn for an item taken off', () => {
+    test('shows a whiteboard not chosen to look at, drawn on only when chosen, and lets go of what was drawn for an item taken off', () => {
       const pic = item({ id: 'i_p', artifact_id: 'r_p', name: 'p.png' });
       const board = item({ id: 'i_w', kind: 'file', artifact_id: undefined, preview: 'text', name: 'b.whiteboard.json',
         path: 'c/whiteboards/b.whiteboard.json', sha256: 'c'.repeat(64), render: 'whiteboard' });
       view([board, pic], { selected: 'i_p' });
-      expect(partOf('i_w').textContent).toContain('One whiteboard is shown at a time');
+      expect(partOf('i_w').textContent).toContain('Choose it to show the whiteboard');
       observed[0].near(partOf('i_w'));
       expect(partOf('i_w').querySelector('canvas, .workbench-whiteboard')).toBeNull();
       view([pic], { selected: 'i_p' });
@@ -2683,11 +2683,10 @@ describe('Workbench', () => {
     });
     const actions = () => payloads().filter((p) => p.message === 'WORKBENCH_ACTION');
 
-    test('shows Now then Latest on the desk, each tagged, Before nowhere, and put away as rows, newest first', () => {
+    test('shows Now, Latest then Before on the desk, each tagged, and put away as rows, newest first', () => {
       const e = () => item({ id: 'i_e', artifact_id: 'r_e', name: 'e.png', sha256: 'e'.repeat(64), place: 'stash', by: 'agent' });
       view([b(), a(), c(), d(), e()], board([b(), a(), c(), d(), e()], 1));
-      expect(at('desk').filter(Boolean)).toEqual(['i_a', 'i_b']);
-      expect(document.querySelector('[data-item="i_c"]')).toBeNull();
+      expect(at('desk').filter(Boolean)).toEqual(['i_a', 'i_b', 'i_c']);
       expect(at('stash')).toEqual(['i_e', 'i_d']);
       expect(document.querySelector('.workbench-place-body[data-place="stash"] > .workbench-stash-row')).not.toBeNull();
       expect(document.querySelector('.workbench-place-body[data-place="stash"] img')).toBeNull();
@@ -2697,9 +2696,51 @@ describe('Workbench', () => {
       const section = (id) => document.querySelector(`.workbench-section[data-item="${id}"]`);
       expect(section('i_a').classList.contains('is-latest')).toBe(false);
       expect(section('i_b').classList.contains('is-latest')).toBe(true);
+      expect(section('i_c').classList.contains('is-previous')).toBe(true);
+      expect(tag('i_c')).toBe('You');
       const count = (region) => document.querySelector(`.workbench-place[data-place="${region}"] .workbench-place-count`).textContent;
       expect(count('desk')).toBe('1 / 10');
       expect(count('stash')).toBe('2');
+    });
+
+    test('opens a put-away item to read from its row, and shuts it again from its name', () => {
+      const away = Object.assign(b(), { place: 'stash' });
+      view([a(), away], board([a(), away], 1));
+      document.querySelector('.workbench-stash-row[data-item="i_b"] .workbench-stash-open, [data-item="i_b"] .workbench-stash-open').click();
+      expect(document.querySelector('.workbench-section[data-item="i_b"]')).not.toBeNull();
+      sent.length = 0;
+      document.querySelector('.workbench-section[data-item="i_b"] .workbench-section-head').click();
+      expect(payloads()).toContainEqual({ message: 'WORKBENCH_SELECT', item_id: null });
+      expect(document.querySelector('.workbench-section[data-item="i_b"]')).toBeNull();
+    });
+
+    test('folds an item to its head from its chevron, and opens it again', () => {
+      view([a(), b()], board([a(), b()], 1));
+      const fold = () => document.querySelector('.workbench-section[data-item="i_b"] .workbench-fold');
+      const section = () => document.querySelector('.workbench-section[data-item="i_b"]');
+      expect(fold().getAttribute('aria-expanded')).toBe('true');
+      fold().click();
+      expect(section().classList.contains('is-folded')).toBe(true);
+      expect(fold().getAttribute('aria-expanded')).toBe('false');
+      view([a(), b()], board([a(), b()], 2));
+      expect(section().classList.contains('is-folded')).toBe(true);
+      fold().click();
+      expect(section().classList.contains('is-folded')).toBe(false);
+    });
+
+    test('shows the open browser by its last frame while another item is chosen', () => {
+      window.WorkScreen = { lastFrame: (n) => (String(n) === '3' ? 'data:image/jpeg;base64,AAAA' : null) };
+      try {
+        const open = item({ id: 'i_br', kind: 'browser', artifact_id: undefined, instance: 3, status: 'open', place: 'current', by: 'user' });
+        view([a(), open], Object.assign(board([a(), open], 1), { selected: 'i_a' }));
+        const shot = document.querySelector('.workbench-section[data-item="i_br"] img.workbench-browser-preview');
+        expect(shot.getAttribute('src')).toBe('data:image/jpeg;base64,AAAA');
+        window.WorkScreen.lastFrame = () => 'data:image/jpeg;base64,BBBB';
+        document.dispatchEvent(new CustomEvent('workscreen:frame', { detail: { browser: '3' } }));
+        expect(shot.getAttribute('src')).toBe('data:image/jpeg;base64,BBBB');
+      } finally {
+        delete window.WorkScreen;
+      }
     });
 
     test('moves an item with its buttons, each operation with an id of its own', () => {
@@ -2771,7 +2812,7 @@ describe('Workbench', () => {
       expect(actions()).toEqual([]);
     });
 
-    test('keeps a drawn item as it is when it moves on the desk, and lets it go when it leaves', () => {
+    test('keeps a drawn item as it is when it moves on the desk (to Before too), and lets it go when it is put away', () => {
       view([a(), b()], board([a(), b()], 1));
       window.Workbench.select('i_b');
       const img = document.querySelector('.workbench-section[data-item="i_b"] img');
@@ -2782,6 +2823,10 @@ describe('Workbench', () => {
       expect(document.querySelector('.workbench-section[data-item="i_b"] img')).toBe(img);
       const before = Object.assign(b(), { place: 'previous' });
       view([a(), before], board([a(), before], 3));
+      expect(document.querySelector('.workbench-section[data-item="i_b"] img')).toBe(img);
+      window.Workbench.select('i_a');
+      const away = Object.assign(b(), { place: 'stash' });
+      view([a(), away], board([a(), away], 4));
       expect(document.querySelector('.workbench-section[data-item="i_b"]')).toBeNull();
     });
 

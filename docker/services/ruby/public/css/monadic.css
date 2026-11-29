@@ -6022,6 +6022,30 @@ body.side-pane-resizing {
   flex: 0 1 auto;
   max-height: 33%;
 }
+/* Once its height is dragged, the drawer keeps it. */
+.workbench-place-stash[style*="height"] {
+  flex: 0 0 auto;
+  max-height: none;
+}
+/* The line the drawer's height is dragged by, along its top. */
+.workbench-drawer-grip {
+  flex: 0 0 auto;
+  height: 8px;
+  margin: 0 auto;
+  width: 3rem;
+  border-radius: var(--radius-control);
+  cursor: ns-resize;
+  touch-action: none;
+  background: var(--border-light);
+}
+.workbench-place-stash.is-folded > .workbench-drawer-grip {
+  display: none;
+}
+.workbench-drawer-grip:hover,
+.workbench-drawer-grip:focus-visible {
+  background: var(--border-color);
+  outline: none;
+}
 .workbench-place-stash.is-folded {
   flex: 0 0 auto;
 }
@@ -6306,9 +6330,18 @@ body.side-pane-resizing {
   padding-top: var(--spacing-lg);
   border-top: var(--border-width) solid var(--border-light);
 }
-/* What the turn before left is a little lighter than what is new. */
-.workbench-section.is-latest > .workbench-body {
+/* What the turns before left is a little lighter than what is new. */
+.workbench-section.is-latest > .workbench-body,
+.workbench-section.is-previous > .workbench-body {
   opacity: 0.82;
+}
+/* An item folded to its head. */
+.workbench-section.is-folded > .workbench-body,
+.workbench-section.is-folded > .workbench-info {
+  display: none;
+}
+.workbench-fold {
+  color: var(--text-secondary);
 }
 .workbench-section-head {
   display: block;

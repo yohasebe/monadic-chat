@@ -30,7 +30,7 @@ A choice of one among a few (layout, theme) is a group of tool buttons on one pa
 
 ## Items on the work screen
 
-Items are parted by a line with the same space above and below it (`--spacing-lg`); the desk and the drawer are apart as the side column's panels are. An image, a drawing or a video sits in a frame as large as it (at most its own size and 70% of the window's height) whose bottom right corner is dragged; once dragged, it takes the frame's width, kept while the item is shown. A bar over an item (image, PDF, text, whiteboard tools) is of the panel's color, so only its rounded groups show.
+The desk shows Now, Latest and Before (what the AI sees), each item open with a chevron that folds it to its head. Items are parted by a line with the same space above and below it (`--spacing-lg`); the desk and the drawer are apart as the side column's panels are. An image, a drawing or a video sits in a frame as large as it (at most its own size and 70% of the window's height) whose bottom right corner is dragged; once dragged, it takes the frame's width, kept while the item is shown. A bar over an item (image, PDF, text, whiteboard tools) is of the panel's color, so only its rounded groups show.
 
 ## Tabs of the side column
 

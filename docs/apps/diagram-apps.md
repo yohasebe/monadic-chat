@@ -6,7 +6,7 @@ Apps that turn descriptions and data into diagrams — Mermaid and Draw.io chart
 
 ![Mermaid Grapher app icon](../assets/icons/diagram-draft.png ':size=40')
 
-Visualize your data with [Mermaid.js](https://mermaid.js.org/) diagrams. Provide your data or instructions, and the AI writes the Mermaid code and shows the diagram in the [work screen](../basic-usage/web-interface.md#work-screen) beside the chat. The diagram is a `.mmd` file in the chat's folder of the shared folder; the reply names its path, and a line under the reply shows it again. **Drawn** and **Source code** switch between the diagram and its code.
+Visualize your data with [Mermaid.js](https://mermaid.js.org/) diagrams. Provide your data or instructions, and the AI writes the Mermaid code and shows the diagram in the [work screen](../basic-usage/web-interface.md#work-screen) beside the chat. The diagram is a `.mmd` file in the chat's folder of the shared folder; the reply names its path, and a line under the reply shows it again. **Show the source** in the item's menu shows its code, and **Show it drawn** the diagram.
 
 In the chat, a diagram is shown as an image with **Download SVG**; the switch above it shows the Mermaid code. Settings written inside a diagram (`%%{init: …}%%` or front matter) are not used: the diagram is not drawn, and the reason is shown. Mermaid code in a reply of any app is drawn this way.
 
@@ -24,7 +24,7 @@ Mermaid Grapher supports each provider shown in the [availability table](../basi
 
 ![DrawIO Grapher app icon](../assets/icons/diagram-draft.png ':size=40')
 
-Create Draw.io diagrams by describing your requirements. The AI writes Draw.io XML, checks and repairs its structure, and shows the diagram in the [work screen](../basic-usage/web-interface.md#work-screen) beside the chat. The diagram is a `.drawio` file in the chat's folder of the shared folder; the reply names its path, and a line under the reply shows it again. **Drawn** and **Source** switch between the diagram and its XML.
+Create Draw.io diagrams by describing your requirements. The AI writes Draw.io XML, checks and repairs its structure, and shows the diagram in the [work screen](../basic-usage/web-interface.md#work-screen) beside the chat. The diagram is a `.drawio` file in the chat's folder of the shared folder; the reply names its path, and a line under the reply shows it again. **Show the source** in the item's menu shows its XML, and **Show it drawn** the diagram.
 
 **Key Features:**
 - **XML check and repair**: The generated Draw.io XML is checked, and common structural problems are repaired

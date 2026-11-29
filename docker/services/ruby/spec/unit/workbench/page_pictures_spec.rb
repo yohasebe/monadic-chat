@@ -200,6 +200,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
     touch!
     board.end_reply(request)
     expect(items.count { |item| item[:kind] == "file" }).to eq(1)
+    expect(items.find { |item| item[:id] == picture[:id] }).to include(place: "latest")
 
     session = { chat_id: chat, _ws_generation: 1, messages: [{ "mid" => "m_a", "role" => "assistant", "reply_to" => request }] }
     view = Monadic::Workbench::Channel.turn_view(session, mid: "m_a", tab: "tab-1", generation: 1, live: ->(_t) { 1 })
@@ -251,7 +252,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
     expect(items.count { |item| item[:kind] == "browser" && item[:place] == "current" }).to eq(1)
   end
 
-  it "keeps no second picture of a turn that left the browser showing what the turn before left" do
+  it "keeps no second picture of a turn that left the browser showing what the turn before left, and keeps the first in sight" do
     open_browser
     shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png, url: "https://example.com/a", title: "A" }
     touch!
@@ -260,7 +261,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
     board.end_reply(request)
 
     pages = items.select { |item| %w[file page].include?(item[:kind]) }
-    expect(pages.map { |item| [item.dig(:page, "title"), item[:place]] }).to eq([%w[A previous]])
+    expect(pages.map { |item| [item.dig(:page, "title"), item[:place]] }).to eq([%w[A latest]])
     expect(Dir.children(File.join(@data, File.dirname(pages.first[:path])))).to eq(%w[page-1.png])
     expect(described_class.taking?(chat)).to be(false)
   end

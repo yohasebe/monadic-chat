@@ -126,6 +126,8 @@ module MonadicSharedTools
       done = Monadic::Workbench::Draw.run(workbench, shapes: shapes, remove: remove,
                                                      new_board: [true, 'true'].include?(new_whiteboard), layout: layout)
       out = { 'status' => 'drawn', 'name' => done[:item].dig('file', 'name') }
+      # None was open: the shapes went on a new, blank whiteboard.
+      out['new_whiteboard'] = true if done[:made]
       %i[added changed removed adjusted issues].each { |key| out[key.to_s] = done[key] unless done[key].empty? }
       JSON.generate(out)
     rescue Monadic::Workbench::Draw::Refused => e

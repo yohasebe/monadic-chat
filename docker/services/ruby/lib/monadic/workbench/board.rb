@@ -433,7 +433,11 @@ module Monadic
           # The turn that asked for it shows the earlier picture (as long as
           # that is on the board).
           earlier = data['items'][item.dig('page', 'last_item')]
-          (earlier['repeats'] ||= []) << item['id'] if earlier
+          if earlier
+            (earlier['repeats'] ||= []) << item['id']
+            # The earlier picture is this turn's too: it stays in sight.
+            earlier['place'] = item['place'] if earlier['place'] == 'previous'
+          end
           true
         end
       end
@@ -1285,8 +1289,12 @@ module Monadic
             picture = page_of!(data, item)
             pictures << picture
             links[item['id']] = picture[:item_id]
-          elsif (copy = board_copy_of!(data, item) || same_copy(data, item))
+          elsif (copy = board_copy_of!(data, item))
             links[item['id']] = copy
+          elsif (copy = same_copy(data, item))
+            links[item['id']] = copy
+            # The same board as its last copy: that copy is this turn's too.
+            data['items'][copy]['place'] = 'latest' if data['items'][copy]['place'] == 'previous'
           end
         end
         freeze_left!(data)

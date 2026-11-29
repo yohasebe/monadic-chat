@@ -71,7 +71,9 @@ module Monadic
         app_name = caller.session&.dig(:parameters, 'app_name').to_s
         raise Refused, open_refusal(caller.chat_id) if new_board && Board.existing(caller.chat_id)&.open_whiteboard_item
 
-        item = (shown_whiteboard(caller, app_name) unless new_board) || made_whiteboard(caller, app_name)
+        item = (shown_whiteboard(caller, app_name) unless new_board)
+        made = item.nil?
+        item ||= made_whiteboard(caller, app_name)
         path = item.dig('file', 'path')
         done = { added: [], changed: [], removed: [], adjusted: [], issues: [] }
         edited = Whiteboard.edit(caller.chat_id, path, app_name: app_name, origin: caller.origin,
@@ -81,7 +83,7 @@ module Monadic
         item = edited || item
         add(caller.request_id, path, done[:added], chat_id: caller.chat_id)
         Shown.add(caller.request_id, item)
-        done.merge(item: item)
+        done.merge(item: item, made: made)
       rescue Whiteboard::Refused => e
         raise Refused, e.message == Board::WHITEBOARD_OPEN ? open_refusal(caller.chat_id) : e.message
       end

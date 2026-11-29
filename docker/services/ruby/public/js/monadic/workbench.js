@@ -1536,7 +1536,7 @@
       media.addEventListener('loadedmetadata', () => { drawn.retried = false; });
       if (resumeAt > 0) media.addEventListener('loadedmetadata', () => { media.currentTime = resumeAt; }, { once: true });
       media.src = url;
-      return media;
+      return kind === 'video' ? sizable(media, drawn) : media;
     }
     if (isWhiteboard(item) && window.WorkbenchWhiteboard) return whiteboardBody(item, drawn);
     if (kind === 'text' && drawable(item)) return drawableBody(item, drawn);
@@ -1549,6 +1549,24 @@
     return kind === 'image' && window.WorkbenchPointer ? imageBody(img, drawn) : img;
   }
 
+  // Content in a frame whose lower right corner is dragged to show it
+  // smaller (a video; images and drawings have their own frames).
+  function sizable(content, drawn) {
+    const frame = element('div', 'workbench-sizable');
+    frame.append(content);
+    keepWidth(frame, drawn);
+    return frame;
+  }
+
+  // The width the user dragged frame to stays while the item is shown.
+  function keepWidth(frame, drawn) {
+    if (drawn.width) frame.style.width = drawn.width;
+    if (typeof ResizeObserver !== 'function') return;
+    const watch = new ResizeObserver(() => { if (frame.style.width) drawn.width = frame.style.width; });
+    watch.observe(frame);
+    (drawn.unwatch || (drawn.unwatch = [])).push(() => watch.disconnect());
+  }
+
   // An image with the pointer over it: the pointer's buttons in a bar above
   // it, the mark drawn over the image. drawn.image: { img, pointer(),
   // marks(), pointerSeq(), dropMarks(ids), dispose() }.
@@ -1556,13 +1574,7 @@
     const box = element('div', 'workbench-image-view');
     const frame = element('div', 'workbench-image-frame');
     frame.append(img);
-    // The width the user dragged it to stays while the item is shown.
-    if (drawn.imageWidth) frame.style.width = drawn.imageWidth;
-    if (typeof ResizeObserver === 'function') {
-      const watch = new ResizeObserver(() => { if (frame.style.width) drawn.imageWidth = frame.style.width; });
-      watch.observe(frame);
-      drawn.stopWatchingWidth = () => watch.disconnect();
-    }
+    keepWidth(frame, drawn);
     // Dragging over the image draws a mark, not the browser's drag of it.
     img.draggable = false;
     const pointing = window.WorkbenchPointer.attach({ surface: frame, where: () => 1, changed: () => markChanged(drawn) });
@@ -1589,7 +1601,6 @@
       dispose: () => {
         pointing.dispose();
         sketching.dispose();
-        if (drawn.stopWatchingWidth) drawn.stopWatchingWidth();
       }
     };
     return box;
@@ -1808,6 +1819,9 @@
         await drawn.render.done;
         if (!drawn.gone) {
           drawn.loaded = true;
+          // A drawing (an SVG, a diagram, a chart) keeps the width it was dragged to.
+          const frame = box.querySelector(':scope > .workbench-sizable');
+          if (frame) keepWidth(frame, drawn);
           restoreScroll(drawn, box);
           scrollToSection(box, item.path);
           // A tune is played under its score (abc-player.js).
@@ -1895,6 +1909,7 @@
     }
     if (drawn.render) drawn.render.dispose();
     if (drawn.player) drawn.player.stop();
+    if (drawn.unwatch) drawn.unwatch.forEach((stop) => stop());
   }
 
   // ---- the conversation ----------------------------------------------

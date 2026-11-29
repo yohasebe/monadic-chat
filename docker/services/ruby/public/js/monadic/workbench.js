@@ -955,10 +955,7 @@
     if (window.MonadicTip) window.MonadicTip.disposeWithin(info);
     info.replaceChildren();
     const place = placeOf(item);
-    if (place === 'stash') {
-      info.appendChild(element('div', 'text-secondary mt-1',
-        t('ui.workbench.stashReading', 'Put away: you can read it here; the AI does not read it. Bring it into Now to use it.')));
-    } else if (place === 'previous') {
+    if (place === 'previous') {
       info.appendChild(element('div', 'text-secondary mt-1',
         t('ui.workbench.beforeNoMarks', 'Bring it into Now to mark it.')));
     }

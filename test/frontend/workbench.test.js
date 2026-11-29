@@ -2570,7 +2570,7 @@ describe('Workbench', () => {
       expect(partOf('i_a').querySelector('.workbench-pointer-controls').hidden).toBe(true);
       mark.dispatchEvent(new MouseEvent('pointerdown', { clientX: 40, clientY: 30, button: 0, bubbles: true }));
       expect(mark.classList.contains('workbench-pointer-held')).toBe(false);
-      expect(partOf('i_a').querySelector('.workbench-info').textContent).toContain('Bring it into Now to use it.');
+      expect(partOf('i_a').querySelector('.workbench-info').textContent).toBe('');
       delete window.WorkbenchPointer;
     });
 

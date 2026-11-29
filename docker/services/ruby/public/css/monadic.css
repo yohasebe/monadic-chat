@@ -874,7 +874,7 @@ h4,
 .like-h4,
 h5,
 .like-h5 {
-  color: #777;
+  color: var(--text-secondary);
   font-weight: 500;
   margin: 1.2em 0 1em 0;
 }
@@ -1272,14 +1272,12 @@ div.diagram svg {
 .card-body table th,
 .card-body table td {
   padding: 10px;
-  text-align: center;
+  text-align: left;
   border: 1px solid var(--border-tertiary);
 }
 
 .card-body table th {
   font-size: inherit;
-  letter-spacing: 1px;
-  text-transform: uppercase;
   background-color: var(--bg-hover);
   color: var(--text-quaternary);
   font-weight: 600;
@@ -1777,7 +1775,8 @@ legend {
   overflow: visible; /* Allow copy button to be visible */
   margin: 1.25em 0; /* No left/right margin */
   background-color: var(--bg-code);
-  padding: 0.75em; /* Ensure padding is applied directly */
+  /* One box: the code's own ground (the syntax theme's) fills it. */
+  padding: 0;
   position: relative; /* Added for copy button positioning */
   box-shadow: var(--shadow-sm);
 }
@@ -3586,7 +3585,7 @@ img.base64-image,
 .dark-theme #stats-message span:not(.assistant-color):not(.user-color):not(.system-color),
 .dark-theme #stats-message div,
 .dark-theme #monadic-info-panel p,
-.dark-theme #monadic-info-panel span:not(.assistant-color):not(.user-color):not(.system-color),
+.dark-theme #monadic-info-panel span:not(.assistant-color):not(.user-color):not(.system-color):not(h5 span),
 .dark-theme #monadic-info-panel div:not(.badge-tools):not(.badge-capabilities) {
   color: var(--text-primary);
 }
@@ -5151,7 +5150,7 @@ body.chat-tainted .func-play { display: none !important; }
 .verify-bar {
   margin-top: 0.5rem;
   padding-top: 0.5rem;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--border-light);
 }
 .func-verify {
   cursor: pointer;

@@ -28,49 +28,6 @@
           // The plain code still renders even when highlighting errors out
         }
       });
-    },
-
-    /**
-     * Re-highlight all code blocks (for theme changes)
-     * @param {HTMLElement} container - Container element
-     */
-    reapply: function(container) {
-      if (typeof hljs === 'undefined') {
-        return;
-      }
-
-      const codeBlocks = container.querySelectorAll('pre code.hljs');
-      codeBlocks.forEach(block => {
-        // Remove hljs classes to force re-highlight
-        block.className = block.className.replace(/\bhljs\b/g, '').trim();
-        try {
-          hljs.highlightElement(block);
-        } catch (err) {
-          console.error('Failed to re-highlight code block:', err);
-        }
-      });
-    },
-
-    /**
-     * Change highlight.js theme
-     * @param {string} themeName - Theme name (e.g., 'github', 'monokai')
-     */
-    changeTheme: function(themeName) {
-      const themeLink = $id('hljs-theme');
-      if (!themeLink) {
-        console.warn('hljs-theme link element not found');
-        return;
-      }
-
-      const newHref = `/vendor/hljs/${themeName}.min.css`;
-      if (themeLink.href !== newHref) {
-        themeLink.href = newHref;
-
-        // Re-highlight after theme change
-        setTimeout(() => {
-          this.reapply(document.body);
-        }, 100);
-      }
     }
   };
 

@@ -84,7 +84,7 @@ describe('library-panel module', () => {
       const rows = Array.from({ length: 501 }, (_, i) => ({ conversation_id: 'C' + i, title: 'Conv ' + i,
         created_at: new Date(2026, 0, 1, 0, 0, i).toISOString() }));
       lib.handleConversations({ content: rows, total: 501 });
-      expect(document.getElementById('library-browse-count').textContent).toBe('501 / 501');
+      expect(document.getElementById('library-browse-count').textContent).toBe('501 items');
     });
 
     it('takes a deleted entry out and fetches the list again', () => {

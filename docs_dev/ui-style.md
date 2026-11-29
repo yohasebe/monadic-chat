@@ -26,3 +26,11 @@ What is chosen or shown now (a list row, the history's open chat) is on the acce
 ## Items on the work screen
 
 Items are parted by a line with the same space above and below it (`--spacing-lg`). A bar over an item (image, PDF, text, whiteboard tools) is of the panel's color, so only its rounded groups show.
+
+## Tabs of the side column
+
+Every tab (work screen, files, history, library) has the same head and list:
+
+- At most two rows over the list. The first holds what the tab puts or takes in (grey outline buttons, an icon and a short name) on the left, and moving along the list (up, down) at its right end. The second finds and narrows: the search field takes the room, selects and icon buttons beside it are one height, and refresh is at its right end. A tab with nothing to put in has the second row only.
+- The list sits in the panel itself, rows parted by a line; no box inside the panel.
+- The panel's head says how many with `webUIi18n.count` (`ui.counts`: `items`, `itemsOf`, `atLeast`, `range`), so every list words it alike; a list with pages says its range under it, beside Previous and Next.

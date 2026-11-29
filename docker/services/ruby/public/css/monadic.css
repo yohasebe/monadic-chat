@@ -5727,9 +5727,6 @@ body.side-pane-resizing {
   list-style: none;
   padding: 0;
   margin: 0;
-  background: var(--bg-panel);
-  border: var(--border-width) solid var(--border-light);
-  border-radius: var(--radius-container);
 }
 .shared-files-pane .sfp-list:empty {
   display: none;
@@ -6262,7 +6259,7 @@ body.side-pane-resizing {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: var(--spacing-sm);
 }
 .workbench-put > .btn.ms-1 {
   margin-left: 0 !important;

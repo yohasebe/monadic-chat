@@ -691,7 +691,6 @@
               <div class="sfp-bar mb-2">
                 <button type="button" class="btn btn-sm btn-secondary btn-icon sfp-icon-btn" id="sfp-up" title="Up one folder" aria-label="Up one folder" data-i18n-title="ui.sharedFolderPanel.up" data-i18n-aria-label="ui.sharedFolderPanel.up" disabled><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
                 <nav id="sfp-where" class="sfp-where" aria-label="Folder" data-i18n-aria-label="ui.sharedFolderPanel.folderLabel"></nav>
-                <button type="button" class="btn btn-sm btn-secondary btn-icon sfp-icon-btn" id="sfp-refresh" title="Refresh" aria-label="Refresh" data-i18n-title="ui.sharedFolderPanel.refresh" data-i18n-aria-label="ui.sharedFolderPanel.refresh"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
               </div>
               <div class="sfp-find mb-2">
                 <input type="search" class="form-control form-control-sm" id="sfp-search" placeholder="Search names" aria-label="Search names" data-i18n-placeholder="ui.sharedFolderPanel.searchPlaceholder" data-i18n-aria-label="ui.sharedFolderPanel.searchPlaceholder">
@@ -702,6 +701,7 @@
                 </select>
                 <button type="button" class="btn btn-sm btn-secondary btn-icon sfp-icon-btn" id="sfp-filter-toggle" title="Filter" aria-label="Filter" aria-haspopup="dialog" aria-expanded="false" data-i18n-title="ui.sharedFolderPanel.filterToggle" data-i18n-aria-label="ui.sharedFolderPanel.filterToggle"><i class="fa-solid fa-filter" aria-hidden="true"></i></button>
                 <button type="button" class="btn btn-sm btn-secondary btn-icon sfp-icon-btn" id="sfp-select-menu" title="Select" aria-label="Select" aria-haspopup="menu" aria-expanded="false" data-i18n-title="ui.sharedFolderPanel.selectMenu" data-i18n-aria-label="ui.sharedFolderPanel.selectMenu"><i class="fa-regular fa-square-check" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-sm btn-secondary btn-icon sfp-icon-btn" id="sfp-refresh" title="Refresh" aria-label="Refresh" data-i18n-title="ui.sharedFolderPanel.refresh" data-i18n-aria-label="ui.sharedFolderPanel.refresh"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
               </div>
               <div id="sfp-filtering" class="sfp-band sfp-filtering mb-2" hidden>
                 <span id="sfp-filtering-text" class="sfp-band-text"></span>
@@ -759,27 +759,31 @@
             </section>
           </div>
           <div id="library-pane" class="shared-files-pane library-pane" role="tabpanel" aria-labelledby="side-tab-library" hidden>
-            <div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
-              <button type="button" class="btn btn-sm btn-primary" id="library-browse-import" data-i18n-title="ui.libImportTooltip" title="Import a Markdown / PDF / Office / code file into the Library">
+            <div class="sfp-head">
+            <div class="sfp-bar mb-2">
+              <button type="button" class="btn btn-sm btn-secondary btn-outline" id="library-browse-import" data-i18n-title="ui.libImportTooltip" title="Import a Markdown / PDF / Office / code file into the Library">
                 <i class="fa-solid fa-file-arrow-up"></i> <span data-i18n="ui.libImportFile">Import file</span>
               </button>
-              <button type="button" class="btn btn-sm btn-secondary" id="library-draft-conversation">
+              <button type="button" class="btn btn-sm btn-secondary btn-outline" id="library-draft-conversation">
                 <i class="fa-solid fa-file-lines"></i> <span data-i18n="ui.libDraftConversation">Keep this conversation</span>
               </button>
               <input type="file" id="library-import-input" hidden accept=".md,.markdown,.mdx,.pdf,.docx,.xlsx,.pptx,.rb,.py,.js,.mjs,.cjs,.jsx,.ts,.tsx,.go,.java,.kt,.kts,.swift,.rs,.c,.h,.cpp,.cc,.cxx,.hpp,.hxx,.cs,.php,.sh,.bash,.zsh,.sql,.pl,.pm,.lua,.ex,.exs,.scala,.clj,.cljs,.hs,.ml,.mli,.r,.jl">
+            </div>
+            <div class="sfp-find mb-2">
               <input type="search" class="form-control form-control-sm" id="library-browse-search" placeholder="Search title, source, language..." aria-label="Library search" data-i18n-aria-label="ui.librarySearchAriaLabel" data-i18n-placeholder="ui.libBrowsePlaceholder">
-              <select class="form-select form-select-sm" id="library-browse-sort" style="max-width: 180px;" aria-label="Library sort order" data-i18n-aria-label="ui.librarySortAriaLabel">
+              <select class="form-select form-select-sm" id="library-browse-sort" aria-label="Library sort order" data-i18n-aria-label="ui.librarySortAriaLabel">
                 <option value="created_desc" data-i18n="ui.libSortNewest">Newest first</option>
                 <option value="created_asc" data-i18n="ui.libSortOldest">Oldest first</option>
                 <option value="title_asc" data-i18n="ui.libSortTitleAsc">Title A→Z</option>
                 <option value="turns_desc" data-i18n="ui.libSortTurnsDesc">Most turns</option>
               </select>
-              <select class="form-select form-select-sm" id="library-browse-pagesize" style="max-width: 100px;" aria-label="Library page size" data-i18n-aria-label="ui.libraryPageSizeAriaLabel">
+              <select class="form-select form-select-sm" id="library-browse-pagesize" aria-label="Library page size" data-i18n-aria-label="ui.libraryPageSizeAriaLabel">
                 <option value="20">20</option>
                 <option value="50" selected>50</option>
                 <option value="100">100</option>
                 <option value="200">200</option>
               </select>
+            </div>
             </div>
             <%# A panel as the menu's are: its name, and how many items it lists. %>
             <section class="rounded shaded-panel pane-panel">
@@ -789,7 +793,7 @@
             <ul id="library-browse-list" class="sfp-list mb-2" aria-label="Library" data-i18n-aria-label="ui.sidePane.library"></ul>
             <div id="library-browse-empty" class="text-center text-secondary py-4" style="display:none;" data-i18n="ui.libBrowseEmpty">No conversations match your filters.</div>
             <div class="d-flex justify-content-between align-items-center">
-              <span class="small text-secondary" id="library-browse-pageinfo"></span>
+              <span class="text-secondary" id="library-browse-pageinfo"></span>
               <div class="d-flex gap-2">
                 <button type="button" class="btn btn-sm btn-secondary" id="library-browse-prev" disabled><i class="fa-solid fa-chevron-left"></i> <span data-i18n="ui.libPrev">Prev</span></button>
                 <button type="button" class="btn btn-sm btn-secondary" id="library-browse-next" disabled><span data-i18n="ui.libNext">Next</span> <i class="fa-solid fa-chevron-right"></i></button>

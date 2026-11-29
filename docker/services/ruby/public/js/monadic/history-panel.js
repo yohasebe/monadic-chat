@@ -39,6 +39,11 @@
   let refreshTimer = null;
   let searchTimer = null;
 
+  // How many the list shows, worded as every list words it (webUIi18n.count).
+  function countText(kind, vars, fallback) {
+    return typeof webUIi18n !== 'undefined' && typeof webUIi18n.count === 'function' ? webUIi18n.count(kind, vars) : fallback;
+  }
+
   function t(key, fallback, vars) {
     let text = fallback;
     try {
@@ -424,7 +429,11 @@
     const more = $id('history-more');
     if (more) more.hidden = !view.hasMore;
     const info = $id('history-info');
-    if (info) info.textContent = view.items.length ? t('count', '{n} shown', { n: view.items.length + (view.hasMore ? '+' : '') }) : '';
+    if (info) {
+      const n = view.items.length;
+      info.textContent = !n ? ''
+        : view.hasMore ? countText('atLeast', { n: n }, `${n}+ items`) : countText('items', { n: n }, `${n} items`);
+    }
     if (view.items.length === 0) {
       setStatus(view.q ? t('noMatch', 'No chat matches.') : t('empty', 'No chats are kept yet.'));
     }

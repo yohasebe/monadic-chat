@@ -2,6 +2,13 @@
 const webUITranslations = {
   en: {
     ui: {
+      // How many a list shows, worded alike in every list (webUIi18n.count).
+      counts: {
+        items: "{n} items",
+        itemsOf: "{shown} of {total} items",
+        atLeast: "{n}+ items",
+        range: "{first}–{last} of {total} items"
+      },
       wordTable: {
         title: "Words to hide in this chat",
         button: "Anonymize",
@@ -78,7 +85,6 @@ const webUITranslations = {
         notFound: "This chat is no longer in the history.",
         opening: "Opening the chat…",
         off: "The history is not kept.",
-        count: "{n} shown",
         here: "Shown now",
         hereHint: "This is the chat shown now",
         filterToggle: "Filter",
@@ -127,7 +133,6 @@ const webUITranslations = {
         noFolderId: "Items cannot be shown in the file manager: this shared folder could not be identified",
         refresh: "Refresh",
         top: "Shared folder",
-        count: "Items",
         counting: "counting…",
         gone: "gone",
         noPermission: "partly unreadable",
@@ -355,8 +360,6 @@ const webUITranslations = {
       libRenameSuccess: "Title updated.",
       libRenameFailure: "Failed to rename",
       libRenameEmpty: "Title must not be empty",
-      libFiltered: "filtered",
-      libShowing: "Showing",
       libViewerTitle: "Conversation Viewer",
       libViewerSystemPrompt: "System prompt",
       libViewerClickToExpand: "click to expand",
@@ -695,6 +698,13 @@ const webUITranslations = {
   },
   ja: {
     ui: {
+      // How many a list shows, worded alike in every list (webUIi18n.count).
+      counts: {
+        items: "{n} 件",
+        itemsOf: "{shown} / {total} 件",
+        atLeast: "{n} 件以上",
+        range: "{first}–{last} / {total} 件"
+      },
       wordTable: {
         title: "この会話で伏せる語",
         button: "匿名化",
@@ -771,7 +781,6 @@ const webUITranslations = {
         notFound: "この会話はもう履歴にありません。",
         opening: "会話を開いています…",
         off: "履歴は残していません。",
-        count: "{n} 件を表示",
         here: "表示中",
         hereHint: "いま表示している会話です",
         filterToggle: "絞り込み",
@@ -820,7 +829,6 @@ const webUITranslations = {
         noFolderId: "この共有フォルダを識別できないため、ファイルマネージャーでは表示できません",
         refresh: "更新",
         top: "共有フォルダ",
-        count: "項目数",
         counting: "計算中…",
         gone: "見つかりません",
         noPermission: "一部読めません",
@@ -1052,8 +1060,6 @@ const webUITranslations = {
       libRenameSuccess: "タイトルを更新しました。",
       libRenameFailure: "名前変更に失敗しました",
       libRenameEmpty: "タイトルは空にできません",
-      libFiltered: "件を表示",
-      libShowing: "表示",
       libViewerTitle: "会話ビューア",
       libViewerSystemPrompt: "システムプロンプト",
       libViewerClickToExpand: "クリックで展開",
@@ -1389,6 +1395,13 @@ const webUITranslations = {
   },
   zh: {
     ui: {
+      // How many a list shows, worded alike in every list (webUIi18n.count).
+      counts: {
+        items: "{n} 条",
+        itemsOf: "{shown} / {total} 条",
+        atLeast: "{n} 条以上",
+        range: "{first}–{last} / {total} 条"
+      },
       wordTable: {
         title: "此对话中要隐藏的词",
         button: "匿名化",
@@ -1465,7 +1478,6 @@ const webUITranslations = {
         notFound: "此对话已不在历史中。",
         opening: "正在打开对话…",
         off: "未保留历史。",
-        count: "显示 {n} 条",
         here: "正在显示",
         hereHint: "这是当前显示的对话",
         filterToggle: "筛选",
@@ -1514,7 +1526,6 @@ const webUITranslations = {
         noFolderId: "无法识别此共享文件夹，因此不能在文件管理器中显示",
         refresh: "刷新",
         top: "共享文件夹",
-        count: "条目",
         counting: "计算中…",
         gone: "已不存在",
         noPermission: "部分无法读取",
@@ -1798,8 +1809,6 @@ const webUITranslations = {
       libRenameSuccess: "标题已更新。",
       libRenameFailure: "重命名失败",
       libRenameEmpty: "标题不能为空",
-      libFiltered: "已筛选",
-      libShowing: "显示",
       libViewerTitle: "对话查看器",
       libViewerSystemPrompt: "系统提示",
       libViewerClickToExpand: "点击展开",
@@ -2085,6 +2094,13 @@ const webUITranslations = {
   },
   ko: {
     ui: {
+      // How many a list shows, worded alike in every list (webUIi18n.count).
+      counts: {
+        items: "{n}개",
+        itemsOf: "{shown} / {total}개",
+        atLeast: "{n}개 이상",
+        range: "{first}–{last} / {total}개"
+      },
       wordTable: {
         title: "이 대화에서 숨길 단어",
         button: "익명화",
@@ -2161,7 +2177,6 @@ const webUITranslations = {
         notFound: "이 대화는 더 이상 기록에 없습니다.",
         opening: "대화를 여는 중…",
         off: "기록을 보관하지 않습니다.",
-        count: "{n}개 표시",
         here: "표시 중",
         hereHint: "지금 표시된 대화입니다",
         filterToggle: "필터",
@@ -2210,7 +2225,6 @@ const webUITranslations = {
         noFolderId: "이 공유 폴더를 식별할 수 없어 파일 관리자에서 표시할 수 없습니다",
         refresh: "새로 고침",
         top: "공유 폴더",
-        count: "항목",
         counting: "계산 중…",
         gone: "없음",
         noPermission: "일부 읽을 수 없음",
@@ -2494,8 +2508,6 @@ const webUITranslations = {
       libRenameSuccess: "제목이 업데이트되었습니다.",
       libRenameFailure: "이름 변경에 실패했습니다",
       libRenameEmpty: "제목은 비워 둘 수 없습니다",
-      libFiltered: "필터링됨",
-      libShowing: "표시",
       libViewerTitle: "대화 뷰어",
       libViewerSystemPrompt: "시스템 프롬프트",
       libViewerClickToExpand: "클릭하여 펼치기",
@@ -2779,6 +2791,13 @@ const webUITranslations = {
   },
   es: {
     ui: {
+      // How many a list shows, worded alike in every list (webUIi18n.count).
+      counts: {
+        items: "{n} elementos",
+        itemsOf: "{shown} de {total} elementos",
+        atLeast: "{n}+ elementos",
+        range: "{first}–{last} de {total} elementos"
+      },
       wordTable: {
         title: "Palabras que ocultar en este chat",
         button: "Anonimizar",
@@ -2855,7 +2874,6 @@ const webUITranslations = {
         notFound: "Este chat ya no está en el historial.",
         opening: "Abriendo el chat…",
         off: "El historial no se guarda.",
-        count: "{n} mostrados",
         here: "Mostrado ahora",
         hereHint: "Es el chat que se muestra ahora",
         filterToggle: "Filtrar",
@@ -2904,7 +2922,6 @@ const webUITranslations = {
         noFolderId: "No se pueden mostrar en el gestor de archivos: no se pudo identificar esta carpeta compartida",
         refresh: "Actualizar",
         top: "Carpeta compartida",
-        count: "Elementos",
         counting: "calculando…",
         gone: "ya no está",
         noPermission: "en parte ilegible",
@@ -3188,8 +3205,6 @@ const webUITranslations = {
       libRenameSuccess: "Título actualizado.",
       libRenameFailure: "Error al renombrar",
       libRenameEmpty: "El título no puede estar vacío",
-      libFiltered: "filtrado",
-      libShowing: "Mostrando",
       libViewerTitle: "Visor de conversación",
       libViewerSystemPrompt: "Prompt del sistema",
       libViewerClickToExpand: "haz clic para expandir",
@@ -3473,6 +3488,13 @@ const webUITranslations = {
   },
   fr: {
     ui: {
+      // How many a list shows, worded alike in every list (webUIi18n.count).
+      counts: {
+        items: "{n} éléments",
+        itemsOf: "{shown} sur {total} éléments",
+        atLeast: "{n}+ éléments",
+        range: "{first}–{last} sur {total} éléments"
+      },
       wordTable: {
         title: "Mots à masquer dans ce chat",
         button: "Anonymiser",
@@ -3549,7 +3571,6 @@ const webUITranslations = {
         notFound: "Cette discussion n'est plus dans l'historique.",
         opening: "Ouverture de la discussion…",
         off: "L'historique n'est pas conservé.",
-        count: "{n} affichées",
         here: "Affiché maintenant",
         hereHint: "C'est la discussion affichée maintenant",
         filterToggle: "Filtrer",
@@ -3598,7 +3619,6 @@ const webUITranslations = {
         noFolderId: "Impossible d'afficher dans le gestionnaire de fichiers : ce dossier partagé n'a pas pu être identifié",
         refresh: "Actualiser",
         top: "Dossier partagé",
-        count: "Éléments",
         counting: "calcul…",
         gone: "introuvable",
         noPermission: "en partie illisible",
@@ -3882,8 +3902,6 @@ const webUITranslations = {
       libRenameSuccess: "Titre mis à jour.",
       libRenameFailure: "Échec du renommage",
       libRenameEmpty: "Le titre ne peut pas être vide",
-      libFiltered: "filtrés",
-      libShowing: "Affichage",
       libViewerTitle: "Visualiseur de conversation",
       libViewerSystemPrompt: "Prompt système",
       libViewerClickToExpand: "cliquer pour développer",
@@ -4167,6 +4185,13 @@ const webUITranslations = {
   },
   de: {
     ui: {
+      // How many a list shows, worded alike in every list (webUIi18n.count).
+      counts: {
+        items: "{n} Einträge",
+        itemsOf: "{shown} von {total} Einträgen",
+        atLeast: "{n}+ Einträge",
+        range: "{first}–{last} von {total} Einträgen"
+      },
       wordTable: {
         title: "In diesem Chat zu verbergende Wörter",
         button: "Anonymisieren",
@@ -4243,7 +4268,6 @@ const webUITranslations = {
         notFound: "Dieser Chat ist nicht mehr im Verlauf.",
         opening: "Chat wird geöffnet…",
         off: "Der Verlauf wird nicht gespeichert.",
-        count: "{n} angezeigt",
         here: "Jetzt angezeigt",
         hereHint: "Dies ist der jetzt angezeigte Chat",
         filterToggle: "Filtern",
@@ -4292,7 +4316,6 @@ const webUITranslations = {
         noFolderId: "Einträge können nicht im Dateimanager gezeigt werden: dieser freigegebene Ordner konnte nicht erkannt werden",
         refresh: "Aktualisieren",
         top: "Freigegebener Ordner",
-        count: "Einträge",
         counting: "wird gezählt…",
         gone: "nicht mehr vorhanden",
         noPermission: "teilweise nicht lesbar",
@@ -4576,8 +4599,6 @@ const webUITranslations = {
       libRenameSuccess: "Titel aktualisiert.",
       libRenameFailure: "Umbenennen fehlgeschlagen",
       libRenameEmpty: "Titel darf nicht leer sein",
-      libFiltered: "gefiltert",
-      libShowing: "Anzeige",
       libViewerTitle: "Konversations-Viewer",
       libViewerSystemPrompt: "System-Prompt",
       libViewerClickToExpand: "zum Ausklappen klicken",
@@ -4926,6 +4947,14 @@ class WebUIi18n {
     }
     
     return value || fallback || key;
+  }
+
+  // How many a list shows (ui.counts): items {n}, itemsOf {shown} {total},
+  // atLeast {n}, range {first} {last} {total}.
+  count(kind, vars) {
+    let text = this.t(`ui.counts.${kind}`);
+    Object.keys(vars).forEach((k) => { text = text.split(`{${k}}`).join(String(vars[k])); });
+    return text;
   }
 
   updateUIText() {

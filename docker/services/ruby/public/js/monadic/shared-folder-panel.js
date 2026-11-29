@@ -77,6 +77,11 @@
     return generation;
   }
 
+  // How many the list shows, worded as every list words it (webUIi18n.count).
+  function countText(kind, vars, fallback) {
+    return typeof webUIi18n !== 'undefined' && typeof webUIi18n.count === 'function' ? webUIi18n.count(kind, vars) : fallback;
+  }
+
   function t(key, fallback) {
     try {
       if (typeof webUIi18n !== 'undefined') {
@@ -659,7 +664,9 @@
 
     const info = $id('sfp-info');
     if (info) {
-      let text = t('count', 'Items') + ': ' + (state.matched !== state.total ? state.matched + ' / ' + state.total : state.total);
+      let text = state.matched !== state.total
+        ? countText('itemsOf', { shown: state.matched, total: state.total }, `${state.matched} of ${state.total} items`)
+        : countText('items', { n: state.total }, `${state.total} items`);
       if (state.truncated) text += ' — ' + t('truncated', 'Only the first items read are shown (the folder holds more).');
       if (!state.rootId && state.rootIdProblem) text += ' — ' + t('noFolderId', 'Items cannot be shown in the file manager: this shared folder could not be identified');
       info.textContent = text;

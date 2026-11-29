@@ -44,6 +44,11 @@
 
   // ─── i18n helper ─────────────────────────────────────────────────────
 
+  // How many the list shows, worded as every list words it (webUIi18n.count).
+  function countText(kind, vars, fallback) {
+    return typeof webUIi18n !== 'undefined' && typeof webUIi18n.count === 'function' ? webUIi18n.count(kind, vars) : fallback;
+  }
+
   function t(key, fallback) {
     try {
       if (typeof window.webUIi18n === 'object' && typeof window.webUIi18n.t === 'function') {
@@ -296,17 +301,17 @@
     if (countEl) {
       var total = state.allRows.length;
       var shown = state.filteredRows.length;
-      var label = total === shown
-        ? shown + ' / ' + total
-        : shown + ' / ' + total + ' ' + t('ui.libFiltered', 'filtered');
-      countEl.textContent = label;
+      countEl.textContent = total === shown
+        ? countText('items', { n: total }, total + ' items')
+        : countText('itemsOf', { shown: shown, total: total }, shown + ' of ' + total + ' items');
     }
 
     var pageInfo = browsePageInfoEl();
     if (pageInfo) {
       var first = rows.length === 0 ? 0 : (start + 1);
       var last = Math.min(rows.length, start + slice.length);
-      pageInfo.textContent = t('ui.libShowing', 'Showing') + ' ' + first + '-' + last + ' / ' + rows.length;
+      pageInfo.textContent = countText('range', { first: first, last: last, total: rows.length },
+        first + '–' + last + ' of ' + rows.length + ' items');
     }
     var prev = browsePrevBtn();
     if (prev) prev.disabled = state.page <= 0;

@@ -1,11 +1,11 @@
 app "ChatDeepSeek" do
   description do
     en <<~TEXT
-    General conversational AI assistant. Supports text and images. Keeps the topics, people and notes of the conversation as a page on the work screen. <a href="https://yohasebe.github.io/monadic-chat/#/apps/chat-apps?id=chat" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    General conversational AI assistant. Supports text and images. Keeps the topics, people and notes of the conversation. <a href="https://yohasebe.github.io/monadic-chat/#/apps/chat-apps?id=chat" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
 
     ja <<~TEXT
-    汎用会話AIアシスタント。テキストと画像をサポート。 会話のトピック・人物・メモを記録し、作業画面のページとして表示します。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/chat-apps?id=chat" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    汎用会話AIアシスタント。テキストと画像をサポート。 会話のトピック・人物・メモを記録します。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/chat-apps?id=chat" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
 
     zh <<~TEXT
@@ -35,7 +35,7 @@ app "ChatDeepSeek" do
 
     ## Notes of the Conversation
 
-    The topics, people and notes of this conversation are kept as a page on the work screen. New ones are added from the conversation after each reply without your help, so answer directly and do not narrate note-keeping. Call `remove_from_context` or `clear_context` only when the user explicitly asks you to forget, remove or clear notes, and say what was removed only after the tool reports it; never call them otherwise.
+    The topics, people and notes of this conversation are kept as a page in the chat's folder. New ones are added from the conversation after each reply without your help, so answer directly and do not narrate note-keeping. Call `remove_from_context` or `clear_context` only when the user explicitly asks you to forget, remove or clear notes, and say what was removed only after the tool reports it; never call them otherwise.
 
     ## File Operations
 

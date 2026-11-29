@@ -22,7 +22,7 @@ Session State needs no setting. An app has it when it defines tools that read an
 
 ## State Notes :id=state-notes
 
-An app can show its state to the user as a page on the [work screen](../basic-usage/web-interface.md#work-screen): its state notes, kept in the chat's folder as `notes/<title>.md`. The page is made from the state after a reply that changed it or made a file, when a turn is deleted, and when the chat is continued from the history or read from a file. Each part names the turn that changed it last. The page ends with the files the chat's replies made, such as a plot or a diagram, each with the turn that made it. When the state holds nothing to show, the page is removed.
+An app can keep its state as a page in the chat's folder, `notes/<title>.md`: its state notes. Apps whose notes are for you to read, such as Language Practice and Novel Writer, show the page on the [work screen](../basic-usage/web-interface.md#work-screen); Chat keeps its notes for the AI, and you can open them from the **Files** tab. The page is made from the state after a reply that changed it or made a file, when a turn is deleted, and when the chat is continued from the history or read from a file. Each part names the turn that changed it last. The page ends with the files the chat's replies made, such as a plot or a diagram, each with the turn that made it. When the state holds nothing to show, the page is removed.
 
 The page is for reading. The model changes the state with the app's tools, and the page follows.
 
@@ -91,14 +91,14 @@ module ReadingNotesTools
 
   private
 
-  # The page that shows the state on the work screen.
+  # The page that keeps the state, shown on the work screen.
   def state_notes
-    { title: "Reading notes", lists: { "books" => { label: "Books" } } }
+    { desk: true, title: "Reading notes", lists: { "books" => { label: "Books" } } }
   end
 end
 ```
 
-`state_notes` declares the page: its `title`, the collections to list under `lists` (each with a `label`, and for entries with fields a `name` field and `fields` with their labels), and, for an app that keeps one value with several fields, its `key` and the fields to show under `values`. An app without `state_notes` keeps its state without a page.
+`state_notes` declares the page: its `title`, the collections to list under `lists` (each with a `label`, and for entries with fields a `name` field and `fields` with their labels), and, for an app that keeps one value with several fields, its `key` and the fields to show under `values`. With `desk: true` the page is put on the work screen; without it, the page is kept in the chat's folder for the AI. An app without `state_notes` keeps its state without a page.
 
 ## TTS Integration
 

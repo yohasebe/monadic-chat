@@ -217,8 +217,8 @@ module Monadic
 
       # Runs the block in a thread for the chat while it has jobs, unless a
       # worker of the chat runs (it takes the jobs that come before it ends):
-      # the thread, or nil. on_change is called when it starts and when it ends.
-      def start(chat_id, on_change: nil, &block)
+      # the thread, or nil.
+      def start(chat_id, &block)
         thread = LOCK.synchronize do
           next nil if WORKERS[chat_id]&.alive?
 
@@ -226,7 +226,7 @@ module Monadic
           WORKERS[chat_id] = Thread.new do
             Thread.current.report_on_exception = false
             loop do
-              block.call
+              yield
               # Asked for again, or let go: decided with the registration,
               # so a job that comes now finds no worker and starts one.
               done = LOCK.synchronize do
@@ -240,17 +240,8 @@ module Monadic
             end
           ensure
             LOCK.synchronize { WORKERS.delete(chat_id) if WORKERS[chat_id] == Thread.current }
-            on_change&.call
           end
         end
-        on_change&.call if thread
-        thread
-      end
-
-      # What the work screen says of the chat's notes: 'updating' while a
-      # worker makes them, nil otherwise.
-      def status(chat_id)
-        LOCK.synchronize { WORKERS[chat_id]&.alive? || JOBS[chat_id]&.any? } ? 'updating' : nil
       end
     end
   end

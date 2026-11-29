@@ -97,7 +97,7 @@ RSpec.describe "An app's state with the session a real chat has" do
     expect(app.get_context(session: session)[:context]["topics"]).to eq(["Ruby"])
   end
 
-  it "shows the state as a page on the work screen" do
+  it "keeps the state as a page in the chat's folder, not put on the work screen (its app does not ask)" do
     run_reply { app.update_context(topics: ["AI"], session: session) }
 
     path = Monadic::TurnState::Notes.refresh(session, show: true, tab: "tab-1")
@@ -105,50 +105,24 @@ RSpec.describe "An app's state with the session a real chat has" do
     expect(path).to end_with("notes/context.md")
     expect(File.read(File.join(@data, path))).to include("- AI (turn 1)")
     expect(Monadic::TurnState::Notes.current(session)).to eq(path)
+    board = Monadic::Workbench::Board.existing(chat)
+    expect(board.nil? || board.snapshot[:items].none? { |i| i[:path] == path }).to be(true)
   end
 
-  it "selects the page for the tab it was shown for, once" do
+  it "draws again a page the user put on the work screen, and adds no other" do
     run_reply { app.update_context(topics: ["AI"], session: session) }
-    path = Monadic::TurnState::Notes.refresh(session, show: true, tab: "tab-1")
+    path = Monadic::TurnState::Notes.refresh(session)
     board = Monadic::Workbench::Board.for(chat)
-    item = board.snapshot[:items].find { |i| i[:path] == path }
-    first = board.selection(tab: "tab-1", generation: nil)
+    board.add_file(path: path, origin: { actor: :user, tab: "tab-1", generation: nil },
+                   epoch: Monadic::Workspace::Chats.epoch(chat), wait: 0)
+    allow(Monadic::Workbench::Document).to receive(:refresh).and_call_original
 
     run_reply { app.update_context(topics: ["Ruby"], session: session) }
-    Monadic::TurnState::Notes.refresh(session, show: true, tab: "tab-1")
+    Monadic::TurnState::Notes.refresh(session)
 
-    expect(first.first).to eq(item[:id])
-    expect(board.selection(tab: "tab-1", generation: nil)).to eq(first)
+    expect(Monadic::Workbench::Document).to have_received(:refresh).with(chat, [path])
     expect(board.snapshot[:items].count { |i| i[:path] == path }).to eq(1)
-  end
-
-  it "selects a page already there for a tab that shows nothing" do
-    run_reply { app.update_context(topics: ["AI"], session: session) }
-    path = Monadic::TurnState::Notes.refresh(session, show: true, tab: "tab-1")
-    board = Monadic::Workbench::Board.for(chat)
-    item = board.snapshot[:items].find { |i| i[:path] == path }
-
-    run_reply { app.update_context(topics: ["Ruby"], session: session) }
-    Monadic::TurnState::Notes.refresh(session, show: true, tab: "tab-2")
-
-    expect(board.selected(tab: "tab-2", generation: nil)).to eq(item[:id])
-  end
-
-  it "selects the notes kept after a reply only for a tab that shows nothing" do
-    run_reply { app.update_context(topics: ["AI"], session: session) }
-    folder = Monadic::Workspace::Folders.ensure!(session, app_name: Monadic::TurnState.app_of(session))
-    other = File.join(folder[:relative_dir], "other.md")
-    File.write(File.join(@data, other), "other")
-    board = Monadic::Workbench::Board.for(chat)
-    shown, = board.add_file(path: other, origin: { actor: :assistant, tab: "tab-2", generation: nil },
-                            epoch: Monadic::Workspace::Chats.epoch(chat), wait: 0)
-
-    path = Monadic::TurnState::Notes.refresh(session, show: :quiet, tab: "tab-1")
-    Monadic::TurnState::Notes.refresh(session, show: :quiet, tab: "tab-2")
-    page = board.snapshot[:items].find { |i| i[:path] == path }
-
-    expect(board.selected(tab: "tab-1", generation: nil)).to eq(page[:id])
-    expect(board.selected(tab: "tab-2", generation: nil)).to eq(shown["id"])
+    expect(File.read(File.join(@data, path))).to include("Ruby")
   end
 
   it "gives a value of the state to what reads it outside the tools" do

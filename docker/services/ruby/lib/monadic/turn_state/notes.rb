@@ -18,7 +18,7 @@ module Monadic
     #
     # An app shows its state so by declaring it (the app's private
     # state_notes):
-    #   { title:, key:, values: { field => label },
+    #   { title:, key:, values: { field => label }, desk: true or nothing,
     #     lists: { collection => { label:, name: field, fields: { field => label } } } }
     # (key and values: the fields of one value, for an app that has them;
     # lists: its collections of items, in the order they were added)
@@ -32,12 +32,14 @@ module Monadic
 
       module_function
 
-      # Makes the page of the session's app again. show: put it on the work
-      # screen when it is not there yet (after a reply, or when the chat is
-      # resumed or read from a file; a deleted turn only changes a page
-      # already shown), selected for tab (the tab the reply or the chat is
-      # in). The chat's folder is made for a page to show. Returns its path,
-      # or nil. Nothing for a tainted chat (Privacy::Taint): it keeps no files.
+      # Makes the page of the session's app again, in the chat's folder (the
+      # model reads it there). An app whose declaration says desk: true has
+      # it put on the work screen when it is not there yet (show: after a
+      # reply, or when the chat is resumed or read from a file), selected
+      # for tab; for any other app, a page the user put there is only drawn
+      # again. The chat's folder is made for a page to write. Returns its
+      # path, or nil. Nothing for a tainted chat (Privacy::Taint): it keeps
+      # no files.
       def refresh(session, show: false, tab: nil)
         app = declaring_app(session)
         return nil unless app
@@ -57,7 +59,11 @@ module Monadic
         end
 
         write(path, text)
-        put_on_screen(chat_id, path, show, { actor: :assistant, tab: tab, generation: session[:_ws_generation] })
+        if declaration[:desk]
+          put_on_screen(chat_id, path, show, { actor: :assistant, tab: tab, generation: session[:_ws_generation] })
+        else
+          redraw(chat_id, path)
+        end
         path
       rescue ArgumentError, Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError => e
         Monadic::Utils::ExtraLogger.log { "[TurnState::Notes] not made: #{e.class}" } if defined?(Monadic::Utils::ExtraLogger)
@@ -218,6 +224,14 @@ module Monadic
         Monadic::Workbench::Channel.changed(chat_id) if offered
       rescue Monadic::Workbench::Board::Refused, Monadic::Workbench::FileItem::Busy
         nil
+      end
+
+      # Drawn again where the work screen shows it (the user put it there).
+      def redraw(chat_id, path)
+        board = chat_id && Monadic::Workbench::Board.existing(chat_id)
+        return unless board && board.snapshot[:items].any? { |found| found[:path] == path }
+
+        Monadic::Workbench::Document.refresh(chat_id, [path])
       end
     end
   end

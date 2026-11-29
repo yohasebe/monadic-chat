@@ -41,8 +41,7 @@ module WebSocketHelper
                      reply_text: plain_reply(model_text), source: keeper.source_of(user, reply),
                      voids: keeper.voids(chat_id)
                    ))
-    changed = -> { Monadic::Workbench::Channel.changed(chat_id) }
-    keeper.start(chat_id, on_change: changed) do
+    keeper.start(chat_id) do
       # Each job carries the session and the tab it was made for (a newer
       # connection's job is taken by the same worker).
       while (job = keeper.next_job(chat_id))
@@ -118,7 +117,7 @@ module WebSocketHelper
 
     Monadic::TurnState.refresh!(job.chat_id)
     sync_session_state!
-    Monadic::TurnState::Notes.refresh(session, show: :quiet, tab: job.tab)
+    Monadic::TurnState::Notes.refresh(session)
   end
 
   # The exchange is still there as recorded, and no notes were removed

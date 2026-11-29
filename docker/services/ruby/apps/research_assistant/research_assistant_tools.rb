@@ -145,7 +145,7 @@ module ResearchAssistantSessionState
 
   # The research's notes on the work screen (Monadic::TurnState::Notes).
   def state_notes
-    { title: "Research notes", key: STATE_KEY, values: { "current_topic" => "Current topic" },
+    { desk: true, title: "Research notes", key: STATE_KEY, values: { "current_topic" => "Current topic" },
       lists: { "research_topics" => { label: "Topics" }, "findings" => { label: "Findings" },
                "sources" => { label: "Sources" }, "notes" => { label: "Notes" },
                "search_history" => { label: "Searches" } } }

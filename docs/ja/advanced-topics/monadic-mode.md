@@ -22,7 +22,7 @@ Session State に設定は要りません。状態を読むツールと保存す
 
 ## 状態ノート :id=state-notes
 
-アプリは、状態を[作業画面](../basic-usage/web-interface.md#work-screen)のページとして利用者に見せられます。これが状態ノートで、会話のフォルダに `notes/<題名>.md` として置かれます。ページは、状態を変えた返答やファイルを作った返答の後、ターンを削除したとき、履歴から会話を続けたときやファイルから読み込んだときに、状態から作り直されます。それぞれの部分には、最後に変えたターンが付きます。ページの最後には、会話の返答が作ったファイル（グラフや図など）が、作ったターンと一緒に並びます。見せるものが状態になくなると、ページは削除されます。
+アプリは、状態を会話のフォルダの `notes/<題名>.md` にページとして保てます。これが状態ノートです。Language Practice や Novel Writer など、利用者が読むためのノートは、[作業画面](../basic-usage/web-interface.md#work-screen)にページとして表示します。Chat のノートは AI のためのもので、**ファイル** タブから開けます。ページは、状態を変えた返答やファイルを作った返答の後、ターンを削除したとき、履歴から会話を続けたときやファイルから読み込んだときに、状態から作り直されます。それぞれの部分には、最後に変えたターンが付きます。ページの最後には、会話の返答が作ったファイル（グラフや図など）が、作ったターンと一緒に並びます。見せるものが状態になくなると、ページは削除されます。
 
 ページは読むためのものです。モデルはアプリのツールで状態を変え、ページはそれに合わせて変わります。
 
@@ -91,14 +91,14 @@ module ReadingNotesTools
 
   private
 
-  # The page that shows the state on the work screen.
+  # The page that keeps the state, shown on the work screen.
   def state_notes
-    { title: "Reading notes", lists: { "books" => { label: "Books" } } }
+    { desk: true, title: "Reading notes", lists: { "books" => { label: "Books" } } }
   end
 end
 ```
 
-`state_notes` でページを宣言します。`title` がページの題名で、`lists` に一覧にするコレクションを書きます（それぞれに `label`、フィールドのある項目には名前のフィールド `name` と、`fields` にフィールドとラベル）。いくつかのフィールドを持つ 1 つの値を保つアプリでは、その `key` と、`values` に見せるフィールドを書きます。`state_notes` のないアプリは、ページなしで状態を保ちます。
+`state_notes` でページを宣言します。`title` がページの題名で、`lists` に一覧にするコレクションを書きます（それぞれに `label`、フィールドのある項目には名前のフィールド `name` と、`fields` にフィールドとラベル）。いくつかのフィールドを持つ 1 つの値を保つアプリでは、その `key` と、`values` に見せるフィールドを書きます。`desk: true` を書くとページを作業画面に置き、書かなければ AI のために会話のフォルダに保ちます。`state_notes` のないアプリは、ページなしで状態を保ちます。
 
 ## TTS統合
 

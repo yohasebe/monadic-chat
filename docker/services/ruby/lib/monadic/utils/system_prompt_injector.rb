@@ -307,7 +307,7 @@ module Monadic
             Monadic::Utils::SystemPromptInjector.chat_outputs_prompt(files)
           }
         },
-        # The page that shows the app's state on the work screen
+        # The page that keeps the app's state in the chat's folder
         # (Monadic::TurnState::Notes), when there is one.
         {
           name: :state_notes,
@@ -347,14 +347,14 @@ module Monadic
         "de" => "Arbeitsbildschirm"
       }.freeze
 
-      STATE_NOTES_PROMPT = "The state this app keeps is shown to the user as a page on the work screen, in the shared " \
-                           "folder: %<path>s. It is made again from the state after each reply, so it is only read: " \
+      STATE_NOTES_PROMPT = "The state this app keeps is written as a page in the shared folder, which the user can open: " \
+                           "%<path>s. It is made again from the state after each reply, so it is only read: " \
                            "to change what it shows, change the state with your tools, and do not write to this file."
 
       # For an app that keeps its state itself, after each reply (its state
       # tools are internal): the model has no tools to change it.
-      STATE_NOTES_KEPT_PROMPT = "The state this app keeps is shown to the user as a page on the work screen, in the " \
-                                "shared folder: %<path>s. The app adds to it from the conversation after each reply, " \
+      STATE_NOTES_KEPT_PROMPT = "The state this app keeps is written as a page in the shared folder, which the user can " \
+                                "open: %<path>s. The app adds to it from the conversation after each reply, " \
                                 "and you remove from it with your tools when the user asks; do not write to this file."
 
       # At most this many of the chat's files are named in the prompt, the

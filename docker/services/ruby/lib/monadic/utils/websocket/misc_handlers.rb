@@ -239,7 +239,7 @@ module WebSocketHelper
     send_to_client(connection, { "type" => "parameters", "content" => session[:parameters], "from_import" => true }) unless session[:parameters].empty?
     sleep(0.05)
     send_to_client(connection, { "type" => "past_messages", "content" => shown, "from_import" => true })
-    # The app's state, as its notes on the work screen show it.
+    # The app's state, as its notes page keeps it.
     Monadic::TurnState::Notes.refresh(session, show: true, tab: Thread.current[:websocket_session_id])
   end
 

@@ -135,14 +135,15 @@ describe('Workbench', () => {
     expect(el.querySelector('.card-text > p').textContent).toBe('画像は作業画面と共有フォルダにあります： x.png');
   });
 
-  test('shows a new image in the pane with its path and Download, and only a line of text in the conversation', () => {
+  test('shows a new image in the pane with its path on its name and Download, and only a line of text in the conversation', () => {
     const el = card('m-1');
     window.Workbench.drawRecord('m-1', [entry()]);
     view([item()]);
     const pane = document.getElementById('workbench-view');
     expect(pane.hidden).toBe(false);
     expect(pane.querySelector('img').getAttribute('src')).toBe('/workbench/asset/i_1');
-    expect(pane.querySelector('code').textContent).toBe(PATH);
+    expect(pane.querySelector('.workbench-section-head').title).toBe(PATH);
+    expect(pane.querySelector('.workbench-info code')).toBeNull();
     expect(menuEntry('i_1', 'Download')).toMatchObject({ icon: 'fa-solid fa-floppy-disk' });
     expect(document.getElementById('work-screen-browser').hidden).toBe(true);
     expect(shown()).not.toBeNull();
@@ -2510,8 +2511,8 @@ describe('Workbench', () => {
       expect(partOf('i_b').querySelector('.workbench-section-head').getAttribute('aria-current')).toBe('true');
       expect(partOf('i_a').querySelector('.workbench-section-head').getAttribute('aria-current')).toBe('false');
       expect(partOf('i_a').querySelector('.workbench-section-head').textContent).toBe('a.png');
-      // Its path under it; its actions in the menu beside its name, as every item's.
-      expect(partOf('i_b').querySelector('.workbench-info code')).not.toBeNull();
+      // Its path on its name; its actions in the menu beside it, as every item's.
+      expect(partOf('i_b').querySelector('.workbench-section-head').title).not.toBe('');
       expect(partOf('i_a').querySelector('.workbench-item-menu')).not.toBeNull();
       // Not drawn until it comes near the view.
       expect(partOf('i_a').querySelector('img')).toBeNull();
@@ -2526,7 +2527,7 @@ describe('Workbench', () => {
       expect(payloads()).toEqual([{ message: 'WORKBENCH_SELECT', item_id: 'i_a' }]);
       expect(partOf('i_a').classList.contains('is-focus')).toBe(true);
       expect(partOf('i_b').classList.contains('is-focus')).toBe(false);
-      expect(partOf('i_a').querySelector('.workbench-info code')).not.toBeNull();
+      expect(partOf('i_a').querySelector('.workbench-section-head').title).not.toBe('');
       // Both stay as they were drawn.
       expect(partOf('i_a').querySelector('img')).toBe(imgA);
       expect(partOf('i_b').querySelector('img')).toBe(imgB);
@@ -3234,15 +3235,14 @@ describe('Workbench', () => {
       delete window.WorkbenchRender;
     });
 
-    test('draws it from its whole text, with a switch to its lines, and says its lines are not in view', async () => {
+    test('draws it from its whole text, offers its lines in its menu, and says its lines are not in view', async () => {
       layout.pane = 'work';
       viewDoc([doc()]);
       await settle();
       expect(global.fetch).toHaveBeenCalledWith('/workbench/asset/render-i_d', expect.anything());
       expect(drawn.map((d) => [d.kind, d.text, d.opts.name])).toEqual([['markdown', '# Plan', 'plan.md']]);
-      const choices = document.querySelectorAll('#workbench-view .workbench-mode button');
-      expect(Array.from(choices).map((b) => [b.dataset.mode, b.getAttribute('aria-pressed')]))
-        .toEqual([['drawn', 'true'], ['source', 'false']]);
+      expect(menuEntry('i_d', 'Show the source')).not.toBeNull();
+      expect(menuEntry('i_d', 'Show it drawn')).toBeNull();
       document.querySelector('#workbench-view .workbench-drawable').getBoundingClientRect =
         () => ({ top: 0, bottom: 100, left: 0, right: 100, width: 100, height: 100 });
       expect(window.Workbench.rangeNow()).toMatchObject({ item_id: 'i_d', range: null, note: 'rendered' });
@@ -3251,13 +3251,13 @@ describe('Workbench', () => {
     test('shows its numbered lines when switched, from the text view, and draws it again when switched back', async () => {
       viewDoc([doc()]);
       await settle();
-      document.querySelector('#workbench-view .workbench-mode button[data-mode="source"]').click();
+      menuEntry('i_d', 'Show the source').action();
       await settle();
       expect(global.fetch).toHaveBeenLastCalledWith('/workbench/asset/i_d', expect.anything());
       const lines = document.querySelectorAll('#workbench-view .workbench-lines li');
       expect(Array.from(lines).map((l) => l.textContent)).toEqual(['# Plan', 'line two']);
       expect(drawn[0].handle.dispose).toHaveBeenCalled();
-      document.querySelector('#workbench-view .workbench-mode button[data-mode="drawn"]').click();
+      menuEntry('i_d', 'Show it drawn').action();
       await settle();
       expect(drawn).toHaveLength(2);
     });
@@ -3265,11 +3265,11 @@ describe('Workbench', () => {
     test('keeps how each version is shown: a new version is drawn', async () => {
       viewDoc([doc()]);
       await settle();
-      document.querySelector('#workbench-view .workbench-mode button[data-mode="source"]').click();
+      menuEntry('i_d', 'Show the source').action();
       await settle();
       viewDoc([doc({ sha256: 'e'.repeat(64), version: 'e'.repeat(64) })]);
       await settle();
-      expect(document.querySelector('#workbench-view .workbench-mode button[aria-pressed="true"]').dataset.mode).toBe('drawn');
+      expect(menuEntry('i_d', 'Show the source')).not.toBeNull();
     });
 
     test('keeps where the drawing and the lines were scrolled to, each, when switched between them', async () => {
@@ -3277,13 +3277,13 @@ describe('Workbench', () => {
       await settle();
       const pane = () => document.getElementById('workbench-view');
       pane().querySelector('.workbench-rendered').scrollTop = 120;
-      pane().querySelector('.workbench-mode button[data-mode="source"]').click();
+      menuEntry('i_d', 'Show the source').action();
       await settle();
       pane().querySelector('.workbench-text').scrollTop = 40;
-      pane().querySelector('.workbench-mode button[data-mode="drawn"]').click();
+      menuEntry('i_d', 'Show it drawn').action();
       await settle();
       expect(pane().querySelector('.workbench-rendered').scrollTop).toBe(120);
-      pane().querySelector('.workbench-mode button[data-mode="source"]').click();
+      menuEntry('i_d', 'Show the source').action();
       await settle();
       expect(pane().querySelector('.workbench-text').scrollTop).toBe(40);
     });
@@ -3311,7 +3311,7 @@ describe('Workbench', () => {
       viewDoc([doc()], {});
       await settle();
       expect(window.WorkbenchRender.draw).not.toHaveBeenCalled();
-      expect(document.querySelector('#workbench-view .workbench-mode')).toBeNull();
+      expect(menuEntry('i_d', 'Show the source')).toBeNull();
       expect(document.querySelector('#workbench-view .workbench-lines')).not.toBeNull();
     });
 

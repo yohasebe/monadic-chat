@@ -7,6 +7,7 @@ require_relative '../workspace/chats'
 require_relative '../workspace/folders'
 require_relative '../utils/shared_path_guard'
 require_relative '../utils/privacy/words'
+require_relative '../utils/privacy/taint'
 
 module Monadic
   module Library
@@ -34,7 +35,7 @@ module Monadic
       # item's id. Refused: not_allowed, hides_words, not_saved_by_app,
       # empty, or why the file could not be written or put.
       def put(session, tab:, generation:, live:)
-        raise Refused, 'hides_words' if Monadic::Utils::Privacy::Words.marked?(session)
+        raise Refused, 'hides_words' unless Monadic::Utils::Privacy::Taint.allows?(session, :library)
         raise Refused, 'not_allowed' unless live.call(tab) == generation
 
         chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]

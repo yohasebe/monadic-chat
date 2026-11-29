@@ -6,6 +6,7 @@
 
 require_relative '../../turn_state/notes'
 require_relative '../../workbench/sent'
+require_relative '../privacy/taint'
 
 module WebSocketHelper
   private def handle_ws_check_token(connection, obj, session)
@@ -163,9 +164,12 @@ module WebSocketHelper
     session[:parameters].clear
     Monadic::Workspace::Chats.begin_new!(session)
     Monadic::Utils::Privacy::Words.restore!(session, imported.delete(:word_table))
+    # A tainted chat keeps no files: the file's images are not kept.
+    tainted = imported.delete(:tainted) == true
+    Monadic::Utils::Privacy::Taint.taint!(session) if tainted
     sent_images = imported.delete(:sent_images)
     imported.each { |key, value| session[key] = value }
-    keep_imported_sent_images(session, sent_images)
+    keep_imported_sent_images(session, sent_images) unless tainted
     # The app state is made from the file's messages and base.
     Monadic::TurnState.changed!(session[Monadic::Workspace::Chats::SESSION_KEY]) if defined?(Monadic::TurnState)
     session[:parameters]["ui_language"] ||= ui_language if ui_language
@@ -208,6 +212,11 @@ module WebSocketHelper
       teardown_sts_session(session)
       send_to_client(connection, { "type" => "sts_session", "state" => "stopped" })
     end
+    stop_reading_and_dictation(connection, session, reason)
+  end
+
+  # Reading aloud and dictation stop.
+  private def stop_reading_and_dictation(connection, session, reason)
     send_to_client(connection, { "type" => "cancel" }) if respond_to?(:stop_tts_threads, true) && stop_tts_threads(reason)
     handle_audio_abort(nil, nil) if session[:_realtime_stt] && respond_to?(:handle_audio_abort, true)
   end

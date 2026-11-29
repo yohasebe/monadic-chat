@@ -9,8 +9,11 @@ RSpec.describe 'The page asking about a chat word table' do
   let(:backend) { instance_double(Monadic::Utils::Privacy::PresidioBackend, health: true) }
   let(:deps) { Monadic::Utils::ContainerDependencies }
   let(:session) do
-    { chat_id: Monadic::Workspace::Ids.generate(:chat), messages: [], parameters: { 'conversation_language' => 'en' } }
+    { chat_id: Monadic::Workspace::Ids.generate(:chat), messages: [],
+      parameters: { 'conversation_language' => 'en', 'app_name' => 'TextApp' } }
   end
+  let(:taint) { Monadic::Utils::Privacy::Taint }
+  let(:history) { instance_double(Monadic::History::Store, delete: true) }
   let(:host) do
     Class.new do
       include WebSocketHelper
@@ -26,8 +29,17 @@ RSpec.describe 'The page asking about a chat word table' do
     end.new
   end
 
-  before { allow(Monadic::Utils::Privacy::PresidioBackend).to receive(:new).and_return(backend) }
-  after { words::LOCK.synchronize { words::TABLES.clear } }
+  before do
+    allow(Monadic::Utils::Privacy::PresidioBackend).to receive(:new).and_return(backend)
+    stub_const('APPS', { 'TextApp' => Struct.new(:settings).new({ anonymize: true }),
+                         'OtherApp' => Struct.new(:settings).new({}) })
+    allow(Monadic::History::Store).to receive(:default).and_return(history)
+    allow(Monadic::Workbench::Retention).to receive(:discard)
+  end
+  after do
+    words::LOCK.synchronize { words::TABLES.clear }
+    taint::LOCK.synchronize { taint::CHATS.clear }
+  end
 
   def token
     host.send(:chat_token, session)
@@ -195,6 +207,59 @@ RSpec.describe 'The page asking about a chat word table' do
       expect(host).to have_received(:teardown_sts_session).with(session)
       expect(of_type('sts_session').last).to include('state' => 'stopped')
       expect(of_type('error').last['content']).to include('hides its words')
+    end
+  end
+
+  describe 'the chat hiding its first word' do
+    it 'taints the chat, removes it from the history with its work screen, and tells the page' do
+      change(hide: [{ 'word' => 'Ada', 'type' => 'PERSON' }])
+
+      expect(taint.tainted?(session)).to be(true)
+      expect(taint.tainted?(session[:chat_id])).to be(true)
+      expect(history).to have_received(:delete).with(session[:chat_id])
+      expect(Monadic::Workbench::Retention).to have_received(:discard).with(session[:chat_id])
+      expect(of_type('word_table').last).to include('tainted' => true)
+    end
+
+    it 'does it once: a later word changes nothing more' do
+      change(hide: [{ 'word' => 'Ada', 'type' => 'PERSON' }])
+      change(hide: [{ 'word' => 'Bob', 'type' => 'PERSON' }])
+
+      expect(history).to have_received(:delete).once
+      expect(Monadic::Workbench::Retention).to have_received(:discard).once
+    end
+
+    it 'stays tainted when every word is taken off' do
+      change(hide: [{ 'word' => 'Ada', 'type' => 'PERSON' }])
+      change(keep: ['Ada'])
+
+      expect(words.active_of(session)).to be_empty
+      expect(of_type('word_table').last).to include('tainted' => true)
+    end
+
+    it 'does not taint for words left as they are' do
+      change(keep: ['Ada'])
+
+      expect(words.marked?(session)).to be(true)
+      expect(taint.tainted?(session)).to be(false)
+      expect(history).not_to have_received(:delete)
+      expect(of_type('word_table').last).to include('tainted' => false)
+    end
+
+    it 'is refused in an app that does not offer hiding words, which stays as it was' do
+      session[:parameters]['app_name'] = 'OtherApp'
+
+      reply = change(hide: [{ 'word' => 'Ada', 'type' => 'PERSON' }])
+
+      expect(reply).to include('success' => false, 'error' => 'words_not_offered')
+      expect(words.marked?(session)).to be(false)
+      expect(taint.tainted?(session)).to be(false)
+    end
+
+    it 'takes words left as they are in such an app' do
+      session[:parameters]['app_name'] = 'OtherApp'
+
+      expect(change(keep: ['Ada'])).to include('success' => true)
     end
   end
 

@@ -37,10 +37,11 @@ module Monadic
       # resumed or read from a file; a deleted turn only changes a page
       # already shown), selected for tab (the tab the reply or the chat is
       # in). The chat's folder is made for a page to show. Returns its path,
-      # or nil.
+      # or nil. Nothing for a tainted chat (Privacy::Taint): it keeps no files.
       def refresh(session, show: false, tab: nil)
         app = declaring_app(session)
         return nil unless app
+        return nil unless Monadic::Utils::Privacy::Taint.allows?(session, :files)
 
         declaration = app.send(:state_notes)
         text = render(session, declaration, app)

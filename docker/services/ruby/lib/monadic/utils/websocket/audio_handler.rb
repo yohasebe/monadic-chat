@@ -4,6 +4,8 @@
 # Handles audio transcription requests, confidence calculation,
 # and result delivery.
 
+require_relative '../privacy/taint'
+
 module WebSocketHelper
   # Handle AUDIO message
   # @param connection [Async::WebSocket::Connection] WebSocket connection
@@ -11,6 +13,12 @@ module WebSocketHelper
   def handle_audio_message(connection, obj)
     # Get session ID for targeted broadcasting
     ws_session_id = Thread.current[:websocket_session_id]
+
+    # A chat that hides words takes no voice input.
+    unless Monadic::Utils::Privacy::Taint.allows?(session, :voice_input)
+      send_error(Monadic::Utils::Privacy::Taint::PAGE_ERROR, ws_session_id)
+      return
+    end
 
     if obj["content"].nil?
       send_error("voice_input_empty", ws_session_id)

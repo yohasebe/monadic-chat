@@ -2,6 +2,7 @@
 
 require 'json'
 require 'rack/utils'
+require_relative '../utils/privacy/taint'
 
 module Monadic
   module Workspace
@@ -14,6 +15,8 @@ module Monadic
     # request to make files that names a tab this server does not know (its
     # state was dropped, or the server started again) is refused: its chat
     # cannot be told, and the page connects again before it tries once more.
+    # One for a tainted chat (Privacy::Taint), which keeps no files, is
+    # refused too.
     class ChatRequestScope
       def initialize(app, paths:, session_lookup:, state_lookup:)
         @app = app
@@ -25,7 +28,11 @@ module Monadic
       def call(env)
         tab_id = Rack::Utils.parse_query(env['QUERY_STRING'].to_s)['tab_id']
         return @app.call(env) unless tab_id.is_a?(String) && !tab_id.empty?
-        return refuse if env['REQUEST_METHOD'] == 'POST' && @paths.include?(env['PATH_INFO']) && tab_chat(tab_id).nil?
+        return @app.call(env) unless env['REQUEST_METHOD'] == 'POST' && @paths.include?(env['PATH_INFO'])
+
+        chat = tab_chat(tab_id)
+        return refuse if chat.nil?
+        return refuse(TAINTED, 'chat_tainted') unless Monadic::Utils::Privacy::Taint.allows?(chat, :files)
 
         @app.call(env)
       end
@@ -46,9 +53,10 @@ module Monadic
       end
 
       MESSAGE = 'This tab is not connected to the server. Reload the page and try again.'
+      TAINTED = 'A chat that hides words takes no files.'
 
-      def refuse
-        body = { error: MESSAGE, reason: 'tab_unknown' }.to_json
+      def refuse(message = MESSAGE, reason = 'tab_unknown')
+        body = { error: message, reason: reason }.to_json
         [409, { 'content-type' => 'application/json', 'connection' => 'close' }, [body]]
       end
     end

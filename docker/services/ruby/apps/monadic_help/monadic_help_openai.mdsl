@@ -42,6 +42,7 @@ app "MonadicHelpOpenAI" do
     max_tool_rounds 10
     disabled !CONFIG["OPENAI_API_KEY"]
     auto_speech false
+    anonymize true
     websearch false
     initiate_from_assistant true
     context_size 50

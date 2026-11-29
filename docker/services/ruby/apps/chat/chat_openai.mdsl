@@ -65,6 +65,7 @@ app "ChatOpenAI" do
     websearch true
     easy_submit false
     auto_speech false
+    anonymize true
     initiate_from_assistant false
   end
 

@@ -370,6 +370,18 @@ describe('LayoutController', () => {
     expect(LC.selectedPane()).toBe('settings');
   });
 
+  test('a chat that hides words does not open the work screen or the Library', () => {
+    setWidth(1280);
+    LC.apply();
+    document.body.classList.add('chat-tainted');
+    LC.setPane('work');
+    LC.setPane('library');
+    expect(LC.selectedPane()).toBe('settings');
+    document.body.classList.remove('chat-tainted');
+    LC.setPane('work');
+    expect(LC.selectedPane()).toBe('work');
+  });
+
   test('the arrow keys move between tabs without selecting them', () => {
     setWidth(1280);
     LC.apply();

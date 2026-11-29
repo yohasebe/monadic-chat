@@ -176,6 +176,31 @@ module MonadicDSL
 
     state.settings[:library_save] = save_value
     state.settings[:library_search] = search_value
+
+    finalize_anonymize!(state)
+  end
+
+  # `anonymize` (default false): the app offers hiding words in its chats
+  # (the Anonymize button). A chat that hides words has no speech and no
+  # work screen (Monadic::Utils::Privacy::Taint), so the app must work with
+  # text alone: it reads nothing aloud by itself and has no work screen mode.
+  def self.finalize_anonymize!(state)
+    declared = state.features[:anonymize]
+    unless [nil, true, false].include?(declared)
+      raise ConfigurationError, "App '#{state.name}': anonymize must be true or false."
+    end
+
+    if declared == true
+      mode = (state.features[:work_screen] || state.settings[:work_screen]).to_s
+      if Monadic::Utils::SystemPromptInjector::WORK_SCREEN_PROMPTS.key?(mode)
+        raise ConfigurationError, "App '#{state.name}': anonymize true cannot be used with a work_screen mode."
+      end
+      if [true, "true"].include?(state.features[:auto_speech])
+        raise ConfigurationError, "App '#{state.name}': anonymize true cannot be used with auto_speech true."
+      end
+    end
+
+    state.features[:anonymize] = declared == true
   end
 
   # Helper: pick the first non-nil value from the args. Used to merge

@@ -24,6 +24,8 @@ function handleWebSpeech(data) {
   window.lastTTSMode = 'web_speech';
   var spinnerEl = $id("monadic-spinner");
   $hide(spinnerEl);
+  // A chat that hides words is not read aloud (word-table.js).
+  if (window.WordTable && typeof window.WordTable.isTainted === 'function' && window.WordTable.isTainted()) return;
 
   if (window.speechSynthesis && typeof window.ttsSpeak === 'function') {
     try {

@@ -28,6 +28,7 @@ require 'async/semaphore'
 require 'async/http/endpoint'
 require 'async/websocket/client'
 require 'json'
+require_relative '../privacy/taint'
 
 module WebSocketHelper
   REALTIME_STT_URL = "wss://api.openai.com/v1/realtime?intent=transcription"
@@ -73,6 +74,9 @@ module WebSocketHelper
   end
 
   def handle_audio_chunk(_connection, obj)
+    # A chat that hides words takes no voice input (its commit says so).
+    return unless Monadic::Utils::Privacy::Taint.allows?(session, :voice_input)
+
     state = ensure_realtime_stt_state!(obj)
     queue = state[:cmd_queue]
     return unless queue
@@ -81,6 +85,11 @@ module WebSocketHelper
   end
 
   def handle_audio_commit(_connection, _obj)
+    unless Monadic::Utils::Privacy::Taint.allows?(session, :voice_input)
+      send_error(Monadic::Utils::Privacy::Taint::PAGE_ERROR, Thread.current[:websocket_session_id])
+      return
+    end
+
     state = session[:_realtime_stt]
     unless state && state[:cmd_queue]
       # Commit arrived without any prior AUDIO_CHUNK — the bridge was

@@ -12,7 +12,7 @@ const webUITranslations = {
         addAs: "Hide as",
         shownTitle: "Sent as {placeholder}",
         writtenTitle: "Written in the file as {placeholder}",
-        note: "These words are replaced in what this chat sends from now on. The history and logs keep the original words. Not covered: images, voice, file contents, files and pages that code or the browser reads, names not listed here, and what was already sent.",
+        note: "These words are replaced in what this chat sends from now on. Logs keep the original words. Not covered: images, voice, file contents, files and pages that code or the browser reads, names not listed here, and what was already sent.",
         apply: "Hide these words",
         off: "Do not hide",
         notHidden: "Not hidden:",
@@ -21,6 +21,11 @@ const webUITranslations = {
         unavailable: "Word table not available: nothing is sent",
         notHiddenNotice: "Images and voice are sent as they are: their words are not hidden.",
         olderFile: "The {n} words this file hides are hidden in this chat. Check them here.",
+        confirmTitle: "Hide words in this chat",
+        confirmClosed: "Speech, voice input, the work screen and the Library close for this chat.",
+        confirmHistory: "The chat is removed from the chat history, and is lost when the server restarts unless you export it.",
+        confirmSentBefore: "What this chat sent before was not masked.",
+        confirmButton: "Hide words",
         errors: {
           selectFirst: "Select the words to hide in the text above first.",
           oneLine: "A word to hide must be on one line.",
@@ -34,7 +39,8 @@ const webUITranslations = {
           table_unavailable: "This chat's words could not be read here, so nothing is sent. Open the chat again from the history.",
           stillFinding: "Still looking for names. Check what is found, then send again.",
           closeToSend: "Close this panel to send without looking for names.",
-          decideFirst: "Hide the words listed here or take them off first."
+          decideFirst: "Hide the words listed here or take them off first.",
+          words_not_offered: "This app does not hide words."
         }
       },
       privacyMark: {
@@ -643,6 +649,7 @@ const webUITranslations = {
         aiUserBusy: "An AI User suggestion is already being written",
         messageNotFoundForEditing: "Message not found for editing",
         voiceInputEmpty: "Voice input is empty",
+        closedForHiddenWords: "Speech and voice input are not available in a chat that hides words.",
         textInputEmpty: "The text input is empty",
         answerStillRunning: "The previous answer is still running. Send again when it has finished, or stop it first.",
         editStillSaving: "The previous edit of this message is still being saved. Edit it again when it has been saved.",
@@ -698,7 +705,7 @@ const webUITranslations = {
         addAs: "伏せる種類",
         shownTitle: "{placeholder} として送った語",
         writtenTitle: "ファイルには {placeholder} と書かれている語",
-        note: "これらの語は、この会話からこれ以降に送る文で置き換えられます。履歴とログには元の語が残ります。画像、音声、ファイルの中身、コードの実行やブラウザーが読むファイルとページ、ここにない名前、すでに送った内容は対象外です。",
+        note: "これらの語は、この会話からこれ以降に送る文で置き換えられます。ログには元の語が残ります。画像、音声、ファイルの中身、コードの実行やブラウザーが読むファイルとページ、ここにない名前、すでに送った内容は対象外です。",
         apply: "これらの語を伏せる",
         off: "伏せない",
         notHidden: "伏せない語：",
@@ -707,6 +714,11 @@ const webUITranslations = {
         unavailable: "語の表がありません：送信できません",
         notHiddenNotice: "画像と音声はそのまま送られます。その中の語は伏せられません。",
         olderFile: "このファイルで伏せられていた {n} 語を、この会話でも伏せます。ここで確認してください。",
+        confirmTitle: "この会話で語を伏せる",
+        confirmClosed: "この会話では、読み上げ、音声入力、作業画面、書庫が使えなくなります。",
+        confirmHistory: "会話は履歴から外れます。書き出さないと、サーバーの再起動で失われます。",
+        confirmSentBefore: "これまでに送った内容は伏せられていません。",
+        confirmButton: "語を伏せる",
         errors: {
           selectFirst: "先に上の文で伏せる語を選んでください。",
           oneLine: "伏せる語は 1 行の中で選んでください。",
@@ -720,7 +732,8 @@ const webUITranslations = {
           table_unavailable: "この会話の語の表を読めないため、何も送りません。履歴から会話を開き直してください。",
           stillFinding: "名前を探しています。見つかった語を確認してから、もう一度送ってください。",
           closeToSend: "名前を探さずに送るには、このパネルを閉じてください。",
-          decideFirst: "先に、ここに挙がっている語を伏せるか、外してください。"
+          decideFirst: "先に、ここに挙がっている語を伏せるか、外してください。",
+          words_not_offered: "このアプリでは語を伏せられません。"
         }
       },
       privacyMark: {
@@ -1330,6 +1343,7 @@ const webUITranslations = {
         aiUserBusy: "AI User の提案を作成中です",
         messageNotFoundForEditing: "編集するメッセージが見つかりません",
         voiceInputEmpty: "音声入力が空です",
+        closedForHiddenWords: "語を伏せている会話では、読み上げと音声入力は使えません。",
         textInputEmpty: "テキスト入力が空です",
         answerStillRunning: "前の回答がまだ続いています。終わってから送るか、先に止めてください。",
         editStillSaving: "このメッセージの前の編集をまだ保存しています。保存が終わってから編集してください。",
@@ -1385,7 +1399,7 @@ const webUITranslations = {
         addAs: "隐藏为",
         shownTitle: "以 {placeholder} 发送的词语",
         writtenTitle: "文件中写作 {placeholder} 的词语",
-        note: "从现在起，此对话发送的内容中这些词语会被替换。历史记录和日志保留原词。图像、语音、文件内容、代码执行或浏览器读取的文件和网页、未列出的名称以及已发送的内容不在此范围内。",
+        note: "从现在起，此对话发送的内容中这些词语会被替换。日志保留原词。图像、语音、文件内容、代码执行或浏览器读取的文件和网页、未列出的名称以及已发送的内容不在此范围内。",
         apply: "隐藏这些词",
         off: "不隐藏",
         notHidden: "未隐藏：",
@@ -1394,6 +1408,11 @@ const webUITranslations = {
         unavailable: "词表不可用：不会发送任何内容",
         notHiddenNotice: "图像和语音按原样发送，其中的词语不会被隐藏。",
         olderFile: "此文件隐藏的 {n} 个词语在此会话中也会隐藏。请在此确认。",
+        confirmTitle: "在此对话中隐藏词语",
+        confirmClosed: "此对话将无法使用朗读、语音输入、工作画面和资料库。",
+        confirmHistory: "此对话将从历史中移除；若不导出，服务器重启后将丢失。",
+        confirmSentBefore: "此前发送的内容未被隐藏。",
+        confirmButton: "隐藏词语",
         errors: {
           selectFirst: "请先在上方文本中选择要隐藏的词语。",
           oneLine: "要隐藏的词语必须在同一行内。",
@@ -1407,7 +1426,8 @@ const webUITranslations = {
           table_unavailable: "无法读取此会话的词语表，因此不会发送任何内容。请从历史记录重新打开此会话。",
           stillFinding: "正在查找姓名。请确认找到的词语后再次发送。",
           closeToSend: "要不查找姓名直接发送，请关闭此面板。",
-          decideFirst: "请先隐藏或移除此处列出的词语。"
+          decideFirst: "请先隐藏或移除此处列出的词语。",
+          words_not_offered: "此应用不能隐藏词语。"
         }
       },
       privacyMark: {
@@ -2019,6 +2039,7 @@ const webUITranslations = {
         aiUserBusy: "正在生成 AI User 的建议",
         messageNotFoundForEditing: "找不到要编辑的消息",
         voiceInputEmpty: "语音输入为空",
+        closedForHiddenWords: "在隐藏词语的对话中无法使用朗读和语音输入。",
         textInputEmpty: "文本输入为空",
         answerStillRunning: "上一个回答仍在进行中。请在其完成后再发送，或先停止它。",
         editStillSaving: "此消息的上一次编辑仍在保存中。保存完成后再编辑。",
@@ -2074,7 +2095,7 @@ const webUITranslations = {
         addAs: "숨길 종류",
         shownTitle: "{placeholder}(으)로 보낸 단어",
         writtenTitle: "파일에는 {placeholder}(으)로 적힌 단어",
-        note: "이 단어들은 지금부터 이 대화에서 보내는 내용에서 대체됩니다. 기록과 로그에는 원래 단어가 남습니다. 이미지, 음성, 파일 내용, 코드 실행이나 브라우저가 읽는 파일과 페이지, 여기에 없는 이름, 이미 보낸 내용은 대상이 아닙니다.",
+        note: "이 단어들은 지금부터 이 대화에서 보내는 내용에서 대체됩니다. 로그에는 원래 단어가 남습니다. 이미지, 음성, 파일 내용, 코드 실행이나 브라우저가 읽는 파일과 페이지, 여기에 없는 이름, 이미 보낸 내용은 대상이 아닙니다.",
         apply: "이 단어들 숨기기",
         off: "숨기지 않기",
         notHidden: "숨기지 않는 단어:",
@@ -2083,6 +2104,11 @@ const webUITranslations = {
         unavailable: "단어 표를 사용할 수 없음: 아무것도 보내지 않습니다",
         notHiddenNotice: "이미지와 음성은 그대로 전송되며 그 안의 단어는 숨겨지지 않습니다.",
         olderFile: "이 파일에서 숨긴 {n}개 단어를 이 대화에서도 숨깁니다. 여기에서 확인하세요.",
+        confirmTitle: "이 대화에서 단어 숨기기",
+        confirmClosed: "이 대화에서는 읽어 주기, 음성 입력, 작업 화면, 라이브러리를 사용할 수 없게 됩니다.",
+        confirmHistory: "대화는 기록에서 제외되며, 내보내지 않으면 서버를 다시 시작할 때 사라집니다.",
+        confirmSentBefore: "이전에 보낸 내용은 숨겨지지 않았습니다.",
+        confirmButton: "단어 숨기기",
         errors: {
           selectFirst: "먼저 위의 글에서 숨길 단어를 선택하세요.",
           oneLine: "숨길 단어는 한 줄 안에서 선택하세요.",
@@ -2096,7 +2122,8 @@ const webUITranslations = {
           table_unavailable: "이 대화의 단어 표를 읽을 수 없어 아무것도 보내지 않습니다. 기록에서 대화를 다시 여세요.",
           stillFinding: "이름을 찾고 있습니다. 찾은 단어를 확인한 뒤 다시 보내 주세요.",
           closeToSend: "이름을 찾지 않고 보내려면 이 패널을 닫으세요.",
-          decideFirst: "먼저 여기에 나열된 단어를 숨기거나 제외하세요."
+          decideFirst: "먼저 여기에 나열된 단어를 숨기거나 제외하세요.",
+          words_not_offered: "이 앱에서는 단어를 숨길 수 없습니다."
         }
       },
       privacyMark: {
@@ -2706,6 +2733,7 @@ const webUITranslations = {
         aiUserBusy: "AI User 제안을 작성하는 중입니다",
         messageNotFoundForEditing: "편집할 메시지를 찾을 수 없습니다",
         voiceInputEmpty: "음성 입력이 비어 있습니다",
+        closedForHiddenWords: "단어를 숨기는 대화에서는 읽어 주기와 음성 입력을 사용할 수 없습니다.",
         textInputEmpty: "텍스트 입력이 비어 있습니다",
         answerStillRunning: "이전 답변이 아직 진행 중입니다. 끝난 뒤에 다시 보내거나 먼저 중지하세요.",
         editStillSaving: "이 메시지의 이전 편집을 아직 저장하고 있습니다. 저장이 끝난 뒤에 다시 편집하세요.",
@@ -2761,7 +2789,7 @@ const webUITranslations = {
         addAs: "Ocultar como",
         shownTitle: "Enviado como {placeholder}",
         writtenTitle: "Escrito en el archivo como {placeholder}",
-        note: "Estas palabras se sustituyen en lo que este chat envíe a partir de ahora. El historial y los registros conservan las palabras originales. No incluye imágenes, voz, el contenido de archivos, los archivos y páginas que lean el código o el navegador, nombres que no estén aquí ni lo ya enviado.",
+        note: "Estas palabras se sustituyen en lo que este chat envíe a partir de ahora. Los registros conservan las palabras originales. No incluye imágenes, voz, el contenido de archivos, los archivos y páginas que lean el código o el navegador, nombres que no estén aquí ni lo ya enviado.",
         apply: "Ocultar estas palabras",
         off: "No ocultar",
         notHidden: "Sin ocultar:",
@@ -2770,6 +2798,11 @@ const webUITranslations = {
         unavailable: "Tabla de palabras no disponible: no se envía nada",
         notHiddenNotice: "Las imágenes y la voz se envían tal cual: sus palabras no se ocultan.",
         olderFile: "Las {n} palabras que oculta este archivo se ocultan en este chat. Revíselas aquí.",
+        confirmTitle: "Ocultar palabras en este chat",
+        confirmClosed: "La lectura en voz alta, la entrada de voz, la pantalla de trabajo y la Biblioteca dejan de estar disponibles en este chat.",
+        confirmHistory: "El chat se quita del historial y se pierde al reiniciar el servidor, salvo que lo exporte.",
+        confirmSentBefore: "Lo que este chat envió antes no se ocultó.",
+        confirmButton: "Ocultar palabras",
         errors: {
           selectFirst: "Seleccione primero en el texto de arriba las palabras que ocultar.",
           oneLine: "La palabra que ocultar debe estar en una sola línea.",
@@ -2783,7 +2816,8 @@ const webUITranslations = {
           table_unavailable: "No se pudieron leer las palabras de este chat, así que no se envía nada. Vuelva a abrir el chat desde el historial.",
           stillFinding: "Buscando nombres. Revise lo encontrado y vuelva a enviar.",
           closeToSend: "Cierre este panel para enviar sin buscar nombres.",
-          decideFirst: "Primero oculte o quite las palabras indicadas aquí."
+          decideFirst: "Primero oculte o quite las palabras indicadas aquí.",
+          words_not_offered: "Esta aplicación no oculta palabras."
         }
       },
       privacyMark: {
@@ -3393,6 +3427,7 @@ const webUITranslations = {
         aiUserBusy: "Ya se está escribiendo una sugerencia de AI User",
         messageNotFoundForEditing: "Mensaje no encontrado para editar",
         voiceInputEmpty: "La entrada de voz está vacía",
+        closedForHiddenWords: "La lectura en voz alta y la entrada de voz no están disponibles en un chat que oculta palabras.",
         textInputEmpty: "La entrada de texto está vacía",
         answerStillRunning: "La respuesta anterior aún está en curso. Envía de nuevo cuando termine o detenla primero.",
         editStillSaving: "La edición anterior de este mensaje aún se está guardando. Vuelve a editarlo cuando se haya guardado.",
@@ -3448,7 +3483,7 @@ const webUITranslations = {
         addAs: "Masquer comme",
         shownTitle: "Envoyé comme {placeholder}",
         writtenTitle: "Écrit dans le fichier comme {placeholder}",
-        note: "Ces mots sont remplacés dans ce que ce chat envoie désormais. L'historique et les journaux conservent les mots d'origine. Les images, la voix, le contenu des fichiers, les fichiers et pages lus par le code ou le navigateur, les noms absents de cette liste et ce qui a déjà été envoyé ne sont pas couverts.",
+        note: "Ces mots sont remplacés dans ce que ce chat envoie désormais. Les journaux conservent les mots d'origine. Les images, la voix, le contenu des fichiers, les fichiers et pages lus par le code ou le navigateur, les noms absents de cette liste et ce qui a déjà été envoyé ne sont pas couverts.",
         apply: "Masquer ces mots",
         off: "Ne pas masquer",
         notHidden: "Non masqués :",
@@ -3457,6 +3492,11 @@ const webUITranslations = {
         unavailable: "Table de mots indisponible : rien n'est envoyé",
         notHiddenNotice: "Les images et la voix sont envoyées telles quelles : leurs mots ne sont pas masqués.",
         olderFile: "Les {n} mots masqués par ce fichier sont masqués dans cette conversation. Vérifiez-les ici.",
+        confirmTitle: "Masquer des mots dans ce chat",
+        confirmClosed: "La lecture à voix haute, la saisie vocale, l'écran de travail et la Bibliothèque ne sont plus disponibles dans ce chat.",
+        confirmHistory: "Le chat est retiré de l'historique et est perdu au redémarrage du serveur, sauf si vous l'exportez.",
+        confirmSentBefore: "Ce que ce chat a envoyé auparavant n'a pas été masqué.",
+        confirmButton: "Masquer les mots",
         errors: {
           selectFirst: "Sélectionnez d'abord dans le texte ci-dessus les mots à masquer.",
           oneLine: "Un mot à masquer doit tenir sur une seule ligne.",
@@ -3470,7 +3510,8 @@ const webUITranslations = {
           table_unavailable: "Les mots de cette conversation n'ont pas pu être lus : rien n'est envoyé. Rouvrez la conversation depuis l'historique.",
           stillFinding: "Recherche de noms en cours. Vérifiez le résultat, puis envoyez à nouveau.",
           closeToSend: "Fermez ce panneau pour envoyer sans chercher de noms.",
-          decideFirst: "Masquez ou retirez d'abord les mots listés ici."
+          decideFirst: "Masquez ou retirez d'abord les mots listés ici.",
+          words_not_offered: "Cette application ne masque pas de mots."
         }
       },
       privacyMark: {
@@ -4080,6 +4121,7 @@ const webUITranslations = {
         aiUserBusy: "Une suggestion AI User est déjà en cours de rédaction",
         messageNotFoundForEditing: "Message introuvable pour l'édition",
         voiceInputEmpty: "L'entrée vocale est vide",
+        closedForHiddenWords: "La lecture à voix haute et la saisie vocale ne sont pas disponibles dans un chat qui masque des mots.",
         textInputEmpty: "L'entrée de texte est vide",
         answerStillRunning: "La réponse précédente est toujours en cours. Renvoyez quand elle sera terminée, ou arrêtez-la d'abord.",
         editStillSaving: "La modification précédente de ce message est encore en cours d'enregistrement. Modifiez-le à nouveau une fois enregistrée.",
@@ -4135,7 +4177,7 @@ const webUITranslations = {
         addAs: "Verbergen als",
         shownTitle: "Gesendet als {placeholder}",
         writtenTitle: "In der Datei als {placeholder} geschrieben",
-        note: "Diese Wörter werden in allem ersetzt, was dieser Chat von nun an sendet. Verlauf und Protokolle behalten die Originalwörter. Bilder, Sprache, Dateiinhalte, Dateien und Seiten, die Code oder der Browser liest, nicht aufgeführte Namen und bereits Gesendetes sind nicht abgedeckt.",
+        note: "Diese Wörter werden in allem ersetzt, was dieser Chat von nun an sendet. Protokolle behalten die Originalwörter. Bilder, Sprache, Dateiinhalte, Dateien und Seiten, die Code oder der Browser liest, nicht aufgeführte Namen und bereits Gesendetes sind nicht abgedeckt.",
         apply: "Diese Wörter verbergen",
         off: "Nicht verbergen",
         notHidden: "Nicht verborgen:",
@@ -4144,6 +4186,11 @@ const webUITranslations = {
         unavailable: "Worttabelle nicht verfügbar: Es wird nichts gesendet",
         notHiddenNotice: "Bilder und Sprache werden unverändert gesendet: Ihre Wörter werden nicht verborgen.",
         olderFile: "Die {n} Wörter, die diese Datei verbirgt, werden in diesem Chat verborgen. Prüfen Sie sie hier.",
+        confirmTitle: "Wörter in diesem Chat verbergen",
+        confirmClosed: "Vorlesen, Spracheingabe, Arbeitsbildschirm und Bibliothek stehen in diesem Chat nicht mehr zur Verfügung.",
+        confirmHistory: "Der Chat wird aus dem Verlauf entfernt und geht beim Neustart des Servers verloren, sofern Sie ihn nicht exportieren.",
+        confirmSentBefore: "Was dieser Chat zuvor gesendet hat, wurde nicht verborgen.",
+        confirmButton: "Wörter verbergen",
         errors: {
           selectFirst: "Wählen Sie zuerst im Text oben die zu verbergenden Wörter aus.",
           oneLine: "Ein zu verbergendes Wort muss in einer Zeile stehen.",
@@ -4157,7 +4204,8 @@ const webUITranslations = {
           table_unavailable: "Die Wörter dieses Chats konnten nicht gelesen werden, daher wird nichts gesendet. Öffnen Sie den Chat erneut aus dem Verlauf.",
           stillFinding: "Namen werden gesucht. Prüfen Sie das Ergebnis und senden Sie erneut.",
           closeToSend: "Schließen Sie dieses Feld, um ohne Namenssuche zu senden.",
-          decideFirst: "Verbergen oder entfernen Sie zuerst die hier aufgeführten Wörter."
+          decideFirst: "Verbergen oder entfernen Sie zuerst die hier aufgeführten Wörter.",
+          words_not_offered: "Diese App verbirgt keine Wörter."
         }
       },
       privacyMark: {
@@ -4767,6 +4815,7 @@ const webUITranslations = {
         aiUserBusy: "Ein AI-User-Vorschlag wird bereits erstellt",
         messageNotFoundForEditing: "Nachricht zum Bearbeiten nicht gefunden",
         voiceInputEmpty: "Spracheingabe ist leer",
+        closedForHiddenWords: "Vorlesen und Spracheingabe sind in einem Chat, der Wörter verbirgt, nicht verfügbar.",
         textInputEmpty: "Texteingabe ist leer",
         answerStillRunning: "Die vorherige Antwort läuft noch. Senden Sie erneut, wenn sie fertig ist, oder stoppen Sie sie zuerst.",
         editStillSaving: "Die vorherige Bearbeitung dieser Nachricht wird noch gespeichert. Bearbeiten Sie sie erneut, wenn sie gespeichert ist.",

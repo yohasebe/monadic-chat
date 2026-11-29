@@ -2,6 +2,7 @@
 
 require_relative 'history/serializer'
 require_relative 'history/store'
+require_relative 'utils/privacy/taint'
 
 module Monadic
   # The conversation history, kept in the state folder. MONADIC_HISTORY=false
@@ -15,7 +16,8 @@ module Monadic
     end
 
     # Writes the chat in `session` to the history. A chat with no user words
-    # left has its row removed. Returns the revision written, or nil.
+    # left has its row removed; a tainted chat (Privacy::Taint) is not
+    # written. Returns the revision written, or nil.
     #
     # Called only for a session the tab's state accepted (not one from a
     # connection that a newer one replaced); the connection's generation is
@@ -25,6 +27,7 @@ module Monadic
 
       chat_id = session[Monadic::Workspace::Chats::SESSION_KEY] || session[Monadic::Workspace::Chats::SESSION_KEY.to_s]
       return nil unless chat_id
+      return nil unless Monadic::Utils::Privacy::Taint.allows?(session, :history)
 
       generation = session[:_ws_generation] || session['_ws_generation']
 

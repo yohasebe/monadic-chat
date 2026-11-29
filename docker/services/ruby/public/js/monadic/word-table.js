@@ -17,7 +17,7 @@
   const MAX_WORD_CHARS = 200;
 
   const state = {
-    chat: null, marked: false, unavailable: false, active: [], kept: [],
+    chat: null, marked: false, tainted: false, unavailable: false, active: [], kept: [],
     drafts: [], leave: [], open: false, finding: null, findFailed: false,
     waiting: null, queue: [], resume: null, seq: 0, noticed: false
   };
@@ -135,7 +135,7 @@
         const row = element('span', 'word-table-word' + (isDraft ? ' word-table-draft' : ''));
         row.appendChild(element('span', 'word-table-text', entry.word));
         row.appendChild(typeSelect(entry.type, (type) => {
-          if (isDraft) { entry.type = type; render(); } else { change({ hide: [{ word: entry.word, type: type }] }); }
+          if (isDraft) { entry.type = type; render(); } else { changeHiding({ hide: [{ word: entry.word, type: type }] }); }
         }));
         row.appendChild(offButton(entry.word, t('ui.wordTable.off', 'Do not hide'), () => takeOff(entry.word)));
         list.appendChild(row);
@@ -211,6 +211,43 @@
     sendNextChange();
   }
 
+  // The first word a chat hides closes its speech, voice input, work screen
+  // and Library, and takes it out of the history: the user is asked once,
+  // before it is sent. Nothing is sent when the dialog is not there.
+  function confirmTaint(proceed, cancelled) {
+    const dialogEl = $id('anonymizeConfirmation');
+    const ok = $id('anonymizeConfirmed');
+    if (!dialogEl || !ok || !window.MonadicDialog) {
+      cancelled();
+      return;
+    }
+    const dialog = window.MonadicDialog.of(dialogEl);
+    let confirmed = false;
+    ok.onclick = (e) => {
+      e.preventDefault();
+      confirmed = true;
+      dialog.close('confirm');
+    };
+    dialogEl.addEventListener('mdialog:hidden', () => {
+      ok.onclick = null;
+      if (confirmed) proceed(); else cancelled();
+    }, { once: true });
+    dialog.open();
+  }
+
+  // A change that hides a word, asked about first in a chat that hides
+  // none yet.
+  function changeHiding(ops, then) {
+    if (state.tainted || !ops.hide || ops.hide.length === 0) {
+      change(ops, then);
+      return;
+    }
+    const chat = state.chat;
+    confirmTaint(() => {
+      if (state.chat === chat) change(ops, then);
+    }, () => { state.resume = null; });
+  }
+
   function decided() {
     return state.drafts.length > 0 || state.leave.length > 0;
   }
@@ -220,7 +257,7 @@
   function apply() {
     const hide = state.drafts.map((e) => ({ word: e.word, type: e.type }));
     const keep = state.leave.slice();
-    change({ hide: hide, keep: keep }, () => {
+    changeHiding({ hide: hide, keep: keep }, () => {
       state.drafts = state.drafts.filter((e) => !hide.some((h) => h.word === e.word && h.type === e.type));
       state.leave = state.leave.filter((w) => !keep.includes(w));
       if (!decided() && state.finding === null && !state.findFailed) state.open = false;
@@ -452,6 +489,8 @@
       state.chat = data.chat;
     }
     state.marked = !!data.marked;
+    state.tainted = !!data.tainted;
+    applyTaint();
     state.unavailable = !!data.unavailable;
     state.active = Array.isArray(data.active) ? data.active : [];
     state.kept = Array.isArray(data.kept) ? data.kept : [];
@@ -459,6 +498,30 @@
     markShown();
     showWordsOnWorkScreen();
     document.dispatchEvent(new CustomEvent('wordtable:changed'));
+  }
+
+  // What the page closes for a chat that hides words (the server refuses
+  // them too): the body class chat-tainted hides the controls (monadic.css),
+  // auto speech goes off, and the side column leaves the work screen and
+  // the Library.
+  function applyTaint() {
+    if (typeof document === 'undefined' || !document.body) return;
+    const was = document.body.classList.contains('chat-tainted');
+    document.body.classList.toggle('chat-tainted', state.tainted);
+    if (!state.tainted) return;
+    // The chat has left the history.
+    if (!was && window.HistoryPanel && typeof window.HistoryPanel.refreshSoon === 'function') {
+      window.HistoryPanel.refreshSoon();
+    }
+    const autoSpeech = $id('check-auto-speech');
+    if (autoSpeech && autoSpeech.checked) {
+      autoSpeech.checked = false;
+      $dispatch(autoSpeech, 'change');
+    }
+    const lc = window.LayoutController;
+    if (lc && typeof lc.selectedPane === 'function' && ['work', 'library'].includes(lc.selectedPane())) {
+      lc.setPane('settings');
+    }
   }
 
   function handleFound(data) {
@@ -539,8 +602,9 @@
   }
 
   // Reading aloud decides nothing: it waits until the words shown here are
-  // decided by the user.
+  // decided by the user. A chat that hides words is not read aloud.
   function holdSpeech() {
+    if (state.tainted) return true;
     if (searchHolds()) return true;
     if (!decided()) return false;
     open();
@@ -604,7 +668,7 @@
     handleTable: handleTable, handleFound: handleFound, handleChanged: handleChanged,
     holdSend: holdSend, holdSpeech: holdSpeech, noticeOlderFile: noticeOlderFile, connectionLost: connectionLost, find: find,
     showWordsIn: showWordsIn,
-    isMarked: () => state.marked, hidesWords: () => state.active.length > 0, chat: () => state.chat,
+    isMarked: () => state.marked, isTainted: () => state.tainted, hidesWords: () => state.active.length > 0, chat: () => state.chat,
     // Whether text holds a word the conversation marks as hidden.
     showsWordIn: (text) => splitByWords(String(text), state.active.map((e) => e.word)).some((part) => part.word)
   };

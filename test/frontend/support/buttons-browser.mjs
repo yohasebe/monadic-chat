@@ -167,6 +167,8 @@ async function look(page, url, ids, { dark = false, width = 1280 } = {}) {
   await page.goto(url);
   await page.evaluate(() => document.fonts.ready);
   if (dark) await page.evaluate(() => document.documentElement.classList.add('dark-theme'));
+  // The page as in an app that offers hiding words (its Anonymize button).
+  await page.evaluate(() => document.body.classList.add('app-cap-anonymize'));
   await settled();
   return page.evaluate(measure, ids);
 }

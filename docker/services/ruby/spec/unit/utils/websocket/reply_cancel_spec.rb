@@ -519,7 +519,7 @@ RSpec.describe "Stopping an answer" do
       expect(thread.join(5)).not_to be_nil
     end
 
-    it "reads a hidden word as written in a chat that hides its words with a word table" do
+    it "is not started in a chat that hides its words with a word table" do
       words = Monadic::Utils::Privacy::Words
       words.start!(session).confirm!('Ada Lovelace', 'PERSON')
       app = Object.new.tap do |a|
@@ -530,11 +530,14 @@ RSpec.describe "Stopping an answer" do
         a.define_singleton_method(:settings) { {} }
       end
       stub_const("APPS", { "FakeApp" => app })
-      spoken = Queue.new
-      allow(host).to receive(:start_tts_playback) { |**options| spoken << options[:text] }
+      allow(host).to receive(:start_tts_playback)
       obj = { "message" => "Hi", "app_name" => "FakeApp", "auto_speech" => true, "tts_provider" => "webspeech" }
       thread = host.send(:handle_ws_streaming, nil, obj, session, queue)
-      expect(Timeout.timeout(5) { spoken.pop }).to eq("Hello Ada Lovelace and Ada Lovelace.")
+      wait_for_answer_made(thread)
+      host.send(:handle_ws_html, nil, {}, session, thread, queue)
+      expect(thread.join(5)).not_to be_nil
+      expect(host).not_to have_received(:start_tts_playback)
+      expect(sent.map { |m| m["type"] }).not_to include("web_speech", "tts_complete")
     ensure
       host.send(:stop_reply_work, thread) if thread
       words::LOCK.synchronize { words::TABLES.clear }

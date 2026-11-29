@@ -134,6 +134,7 @@ app "SecondOpinionDeepSeek" do
     disabled !CONFIG["DEEPSEEK_API_KEY"]
     easy_submit false
     auto_speech false
+    anonymize true
     initiate_from_assistant false
     group "DeepSeek"
   end

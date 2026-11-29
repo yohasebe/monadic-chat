@@ -56,7 +56,7 @@ Click **URL** at the top of the [work screen](web-interface.md#work-screen) and 
 
 ## Anonymize :id=anonymize
 
-Click **Anonymize** beside the message box to choose words (such as names) that the chat replaces with placeholders in what it sends. Only text is covered: images, file contents, files and pages that code or the browser reads, voice, names not chosen and what was already sent are not. See [Anonymization](../advanced-topics/anonymization.md).
+Click **Anonymize** beside the message box to choose words (such as names) that the chat replaces with placeholders in what it sends. The button is shown in apps that work with text alone. Only text is covered: images, file contents, files and pages that code or the browser reads, names not chosen and what was already sent are not. Once a chat hides a word, reading aloud, Speech Input, the work screen and the Library are not available in it, and it is not kept in the chat history. See [Anonymization](../advanced-topics/anonymization.md).
 
 ## Speech Input :id=speech-input
 
@@ -100,7 +100,7 @@ A streaming mode is available for the **GPT Realtime Whisper ⚡** entry in the 
 
 **Provider support.** Realtime streaming transcription is available via OpenAI only. Other STT models on the dropdown use the batch path. This transcription feature is separate from the speech-to-speech conversation in [Live Conversation](../apps/chat-apps.md#live-conversation), which is available for OpenAI, xAI, and Gemini.
 
-!> **Anonymization.** Audio captured by Speech Input is sent as it is to the provider of the Speech-to-Text model you selected; [Anonymization](../advanced-topics/anonymization.md) hides words only in the text a chat sends. If your audio contains words you do not want to send to that provider, type the message instead of dictating it.
+!> **Anonymization.** Audio captured by Speech Input is sent as it is to the provider of the Speech-to-Text model you selected; [Anonymization](../advanced-topics/anonymization.md) hides words only in the text a chat sends, and Speech Input is not available in a chat that hides words. If your audio contains words you do not want to send to that provider, type the message instead of dictating it.
 
 ## Text-to-Speech Playback
 

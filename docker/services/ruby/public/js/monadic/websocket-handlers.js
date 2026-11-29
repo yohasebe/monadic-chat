@@ -210,7 +210,8 @@ function handleFragmentWithAudio(data, processAudio) {
           return true;
         }
 
-        if (window.speechSynthesis && isAutoSpeech) {
+        const speechClosed = window.WordTable && typeof window.WordTable.isTainted === 'function' && window.WordTable.isTainted();
+        if (window.speechSynthesis && isAutoSpeech && !speechClosed) {
           try {
             // Get text from data
             const text = data.audio.content || '';

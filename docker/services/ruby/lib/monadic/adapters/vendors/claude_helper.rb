@@ -91,11 +91,7 @@ module ClaudeHelper
 
 
   # Native Anthropic web search tool
-  NATIVE_WEBSEARCH_TOOL = {
-    type: "web_search_20250305",
-    name: "web_search",
-    max_uses: 10
-  }
+  NATIVE_WEBSEARCH_TOOL = { "type" => "web_search_20250305", "name" => "web_search", "max_uses" => 5 }.freeze
 
   WEBSEARCH_PROMPT = <<~TEXT
 
@@ -819,86 +815,55 @@ module ClaudeHelper
       end
     end
 
-    if role != "tool"
-      websearch_enabled = turn.websearch == true
-      include_web_search_tool = websearch_enabled && use_native_websearch
-      web_search_tool = { "type" => "web_search_20250305", "name" => "web_search", "max_uses" => 5 }
+    # The same tools on every request of a turn: the first one and those
+    # that return tool results (web search included, so a search can follow
+    # a tool's result).
+    include_web_search_tool = turn.websearch == true && use_native_websearch
+    progressive_settings = app_settings && (app_settings[:progressive_tools] || app_settings["progressive_tools"])
 
-      combined_tools = []
-      app_tool_list = app_tools.is_a?(Array) ? app_tools : (app_tools ? [app_tools] : [])
-      combined_tools.concat(app_tool_list)
-      combined_tools << web_search_tool if include_web_search_tool
+    combined_tools = app_tools.is_a?(Array) ? app_tools.dup : (app_tools ? [app_tools] : [])
+    combined_tools << NATIVE_WEBSEARCH_TOOL.dup if include_web_search_tool
 
-      filtered_tools = combined_tools
-      if app_settings && (app_settings[:progressive_tools] || app_settings["progressive_tools"])
-        begin
-          filtered_tools = Monadic::Utils::ProgressiveToolManager.visible_tools(
-            app_name: app, session: session, app_settings: app_settings, default_tools: combined_tools
-          )
-        rescue StandardError => e
-          DebugHelper.debug("Claude: Progressive tool filtering skipped due to #{e.message}", category: :api, level: :warning)
-          filtered_tools = combined_tools
-        end
+    # The Library setting and the tools a chat keeps closed apply to every
+    # app; the rest of the filtering to apps with progressive tools.
+    filtered_tools = combined_tools
+    if app_settings
+      begin
+        filtered_tools = Monadic::Utils::ProgressiveToolManager.visible_tools(
+          app_name: app, session: session, app_settings: app_settings, default_tools: combined_tools
+        )
+      rescue StandardError => e
+        DebugHelper.debug("Claude: Progressive tool filtering skipped due to #{e.message}", category: :api, level: :warning)
+        filtered_tools = combined_tools
       end
-
-      final_tools = build_claude_final_tools(tools_param, filtered_tools)
-
-      if final_tools.empty?
-        body.delete("tools")
-      else
-        body["tools"] = final_tools.map { |t| ClaudeHelper.convert_tool_to_claude_format(t) }
-        body["tools"] = apply_claude_skill_visibility(body["tools"], app_settings, session, app)
-      end
-
-      add_claude_skills_tool(body, app_skills)
-      add_claude_advisor_tool(body, app)
-
-      # Add web_search if not yet present
-      if websearch_enabled && use_native_websearch
-        progressive_settings = app_settings && (app_settings[:progressive_tools] || app_settings["progressive_tools"])
-        already_has = body["tools"]&.any? { |t| t.is_a?(Hash) && (t["type"] == "web_search_20250305" || t[:type] == "web_search_20250305") }
-        unless progressive_settings || already_has
-          DebugHelper.debug("Claude: Adding web_search_20250305 tool for web search", category: :api, level: :debug)
-          body["tools"] ||= []
-          body["tools"] << { "type" => "web_search_20250305", "name" => "web_search", "max_uses" => 5 }
-
-          Monadic::Utils::ExtraLogger.log { "Claude: web_search_20250305 tool added to request\nTools array: #{body["tools"].inspect}" }
-        end
-      end
-    else
-      # Tool role: attach tools for Claude to know what's available
-      function_list = app_tools.is_a?(Array) ? app_tools : (app_tools ? [app_tools] : [])
-
-      filtered_function_tools = function_list
-      if app_settings
-        begin
-          filtered_function_tools = Monadic::Utils::ProgressiveToolManager.visible_tools(
-            app_name: app, session: session, app_settings: app_settings, default_tools: function_list
-          )
-        rescue StandardError => e
-          DebugHelper.debug("Claude: Progressive tool filtering (tool role) skipped due to #{e.message}", category: :api, level: :warning)
-          filtered_function_tools = function_list
-        end
-      end
-
-      final_tools = build_claude_final_tools(tools_param, filtered_function_tools)
-
-      if final_tools.empty?
-        body.delete("tools")
-      else
-        body["tools"] = final_tools.map { |t| ClaudeHelper.convert_tool_to_claude_format(t) }
-        body["tools"] = apply_claude_skill_visibility(body["tools"], app_settings, session, app)
-      end
-
-      add_claude_skills_tool(body, app_skills)
-      add_claude_advisor_tool(body, app)
-
-      Monadic::Utils::ExtraLogger.log {
-        msg = "Claude processing tool results:\nTools included: #{body["tools"] ? "Yes (#{body["tools"].length} tools)" : "No"}"
-        msg += "\nTool names: #{body["tools"].map { |t| t["name"] || t.dig("function", "name") }.join(", ")}" if body["tools"]
-        msg
-      }
     end
+
+    final_tools = build_claude_final_tools(tools_param, filtered_tools)
+
+    if final_tools.empty?
+      body.delete("tools")
+    else
+      body["tools"] = final_tools.map { |t| ClaudeHelper.convert_tool_to_claude_format(t) }
+      body["tools"] = apply_claude_skill_visibility(body["tools"], app_settings, session, app)
+    end
+
+    add_claude_skills_tool(body, app_skills)
+    add_claude_advisor_tool(body, app)
+
+    # Web search when the list above did not keep it (a tools parameter of
+    # the request in place of the app's).
+    if include_web_search_tool && !progressive_settings
+      already_has = body["tools"]&.any? { |t| t.is_a?(Hash) && (t["type"] == "web_search_20250305" || t[:type] == "web_search_20250305") }
+      unless already_has
+        body["tools"] ||= []
+        body["tools"] << NATIVE_WEBSEARCH_TOOL.dup
+      end
+    end
+
+    Monadic::Utils::ExtraLogger.log {
+      names = Array(body["tools"]).map { |t| t["name"] || t.dig("function", "name") }
+      "Claude tools (#{role}): #{names.empty? ? "none" : names.join(", ")}"
+    }
 
     # Filter non-tool-capable models: keep only server-side tools (web_search, advisor)
     if body["tools"] && !tool_capable

@@ -6190,6 +6190,15 @@ body.side-pane-resizing {
   gap: var(--spacing-xs);
   margin-left: auto;
 }
+/* An item's × (put away): quiet until the item is pointed at or chosen. */
+.workbench-item-away {
+  opacity: 0.45;
+}
+.workbench-section:hover .workbench-item-away,
+.workbench-section.is-focus .workbench-item-away,
+.workbench-item-away:focus-visible {
+  opacity: 1;
+}
 .workbench-section-head[aria-current="true"] {
   color: var(--text-primary);
   font-weight: 600;

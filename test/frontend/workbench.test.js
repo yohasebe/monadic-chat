@@ -2710,6 +2710,27 @@ describe('Workbench', () => {
       expect(payloads().some((p) => p.message === 'WORKBENCH_SELECT')).toBe(false);
     });
 
+    test('puts an item of Now or Latest away with its ×, not one put away already, and not while a reply runs', () => {
+      view([b(), a(), d()], board([b(), a(), d()], 1));
+      const away = (id) => document.querySelector(`.workbench-section[data-item="${id}"] .workbench-item-away`);
+      expect(away('i_a')).not.toBeNull();
+      expect(away('i_b')).not.toBeNull();
+      expect(document.querySelector('[data-item="i_d"] .workbench-item-away')).toBeNull();
+      sent.length = 0;
+      away('i_b').click();
+      expect(actions().map((p) => [p.item_id, p.action])).toEqual([['i_b', 'stash']]);
+      view([b()], board([b()], 2, { replying: true }));
+      expect(away('i_b').disabled).toBe(true);
+    });
+
+    test('tags an item in Latest by who placed it, whoever took the turn before', () => {
+      const own = () => item({ id: 'i_o', artifact_id: 'r_o', name: 'o.png', sha256: 'o'.repeat(64), place: 'latest', by: 'user' });
+      view([own(), b()], board([own(), b()], 1));
+      const tag = (id) => document.querySelector(`.workbench-section[data-item="${id}"] .workbench-item-tag`).textContent;
+      expect(tag('i_o')).toBe('You');
+      expect(tag('i_b')).toBe('AI');
+    });
+
     test('offers taking off only what was placed in this turn, after a line; anything else is put away', () => {
       view([a(), b()], board([a(), b()], 1));
       expect(menuOf('i_a').map((e) => e.label)).toContain('Remove from the work screen');

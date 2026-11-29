@@ -163,7 +163,7 @@ The **Work screen** tab shows the browser the AI uses in the current conversatio
 
 1. The desk: what was placed in this turn and the last, one item under another. Point to an item's name to see where it is in the shared folder.
 2. Who placed the item.
-3. The item's menu: **Into Now**, **Put away**, saving, **Show the source** or **Show it drawn** for a file that is drawn, and **Remove from the work screen** for what was placed in this turn.
+3. The item's menu and its ×, which puts it away: **Into Now**, **Put away**, saving, **Show the source** or **Show it drawn** for a file that is drawn, and **Remove from the work screen** for what was placed in this turn.
 4. The item chosen, marked by a band at its left.
 5. The drawer of what was put away.
 

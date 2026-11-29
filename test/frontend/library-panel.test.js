@@ -173,9 +173,10 @@ describe('library-panel module', () => {
       window.HistoryPanel = { resume: (id) => resumed.push(id) };
       document.body.innerHTML = '<ul id="library-browse-list"></ul>';
       try {
+        // r1 the newer, so the list (newest first) shows it first.
         lib.handleConversations({ content: [
-          { conversation_id: 'r1', title: 'Kept', source_chat_id: 'c_1', source_chat_resumable: true, created_at: new Date().toISOString() },
-          { conversation_id: 'r2', title: 'Doc', created_at: new Date().toISOString() }
+          { conversation_id: 'r1', title: 'Kept', source_chat_id: 'c_1', source_chat_resumable: true, created_at: '2026-01-02T00:00:00Z' },
+          { conversation_id: 'r2', title: 'Doc', created_at: '2026-01-01T00:00:00Z' }
         ] });
         const menus = [];
         window.RowMenu = { open: (button, items) => menus.push(items) };

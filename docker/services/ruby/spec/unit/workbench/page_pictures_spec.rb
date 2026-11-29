@@ -73,6 +73,9 @@ RSpec.describe Monadic::Workbench::PagePictures do
 
   def items = board.snapshot[:items]
 
+  # A tool acted on the browser in this turn: it is a topic of the turn.
+  def touch!(url = "https://example.com/t") = described_class.note(chat, { success: true, page_info: { url: url, title: "T" } })
+
   def user_turn!(request = Monadic::Workspace::Ids.generate(:request))
     board.begin_reply(request)
     request
@@ -81,6 +84,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
   it "keeps the open browser in Now and puts the page the turn left down with it, as a picture in the chat's folder" do
     browser = open_browser
     shots << { png: png, url: "https://user:pw@example.com/search?q=secret#top", title: "Results\nof the search" }
+    touch!
     user_turn!
 
     expect(items.find { |item| item[:id] == browser["id"] }).to include(kind: "browser", place: "current", status: "open")
@@ -92,8 +96,88 @@ RSpec.describe Monadic::Workbench::PagePictures do
     expect(described_class.taking?(chat)).to be(false)
   end
 
+  it "leaves nothing for a turn the open browser was not a topic of, and does not move the layers for it" do
+    browser = open_browser
+    shots << { png: png, url: "https://example.com/a", title: "A" }
+    touch!
+    request = user_turn!
+    board.end_reply(request)
+    user_turn!
+
+    expect(items.map { |item| [item[:kind], item[:place]] }).to eq([%w[browser current], %w[file latest]])
+    expect(items.find { |item| item[:id] == browser["id"] }).to include(status: "open")
+    expect(Monadic::WorkScreen::Snapshot).to have_received(:take).once
+  end
+
+  it "keeps a picture of a turn in which the AI looked at the open browser" do
+    browser = open_browser
+    shots << { png: png, url: "https://example.com/a", title: "A" }
+    board.looked_at!(browser["id"])
+    user_turn!
+
+    expect(items.map { |item| item[:kind] }).to eq(%w[browser file])
+  end
+
+  it "counts a successful action that tells no page (a screenshot) as use, and a failed one as none" do
+    open_browser
+    shots << { png: png, url: "https://example.com/a", title: "A" }
+    described_class.note(chat, { success: false, error: "x" })
+    user_turn!
+    expect(items.map { |item| item[:kind] }).to eq(%w[browser])
+
+    described_class.note(chat, { success: true, screenshot: "shot.png" })
+    user_turn!
+    expect(items.map { |item| item[:kind] }).to eq(%w[browser file])
+  end
+
+  it "tells the AI of a page the user moved the browser to, not of one a reply moved it to" do
+    open_browser
+    begin
+      Thread.current[:workbench_opener] = { tab: "tab-1", generation: 1 }
+      touch!("https://example.com/user")
+    ensure
+      Thread.current[:workbench_opener] = nil
+    end
+    request = user_turn!
+    touch!("https://example.com/reply")
+    board.end_reply(request)
+
+    opened = board.instance_variable_get(:@data)["events"].select { |e| e["kind"] == "page_opened" }
+    expect(opened.size).to eq(1)
+  end
+
+  it "keeps no address of an earlier page once the page shows one that cannot be kept" do
+    browser = open_browser
+    touch!("https://example.com/a")
+    described_class.note(chat, { success: true, page_info: { url: "data:text/html,x", title: "Local" } })
+    expect(items.find { |item| item[:id] == browser["id"] }).not_to have_key(:url)
+  end
+
+  it "keeps no repeat of the last picture when the browser is put away while the turn's picture waits" do
+    open_browser
+    shots << { png: png, url: "https://example.com/a", title: "A" }
+    touch!
+    request = user_turn!
+    later = []
+    described_class.spawn = ->(&work) { later << work }
+    touch!
+    board.end_reply(request)
+    described_class.before_close(chat)
+    shots << { png: png, url: "https://example.com/a", title: "A" }
+    later.each(&:call)
+
+    expect(items.map { |item| [item[:kind], item.dig(:page, "title")] }).to eq([["file", "A"]])
+  end
+
+  it "does not let the AI put an open browser away (it is closed with stop_browser)" do
+    browser = open_browser
+    expect { board.move(item_id: browser["id"], to: "stash", origin: { actor: :agent, request_id: "r_1" }, epoch: epoch) }
+      .to raise_error(Monadic::Workbench::Board::Refused, /stop_browser/)
+  end
+
   it "makes the page a link when no picture can be taken, and keeps the browser in Now" do
     open_browser
+    touch!
     user_turn!
 
     expect(items.map { |item| [item[:kind], item[:place]] }).to eq([%w[browser current], %w[page latest]])
@@ -102,7 +186,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
 
   it "keeps the address and title a tool last reported for a page kept without a picture" do
     open_browser
-    described_class.note(chat, { page_info: { url: "https://u:p@example.com/a?token=x#f", title: "Page A" } })
+    described_class.note(chat, { success: true, page_info: { url: "https://u:p@example.com/a?token=x#f", title: "Page A" } })
     user_turn!
 
     expect(items.last).to include(kind: "page", status: "link", name: "Page A", url: "https://example.com/a")
@@ -110,7 +194,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
 
   it "records the browser in a turn as open then, with the page it showed last" do
     browser = open_browser
-    described_class.note(chat, { page_info: { url: "https://example.com/a?x=1", title: "Page A" } })
+    described_class.note(chat, { success: true, page_info: { url: "https://example.com/a?x=1", title: "Page A" } })
     request = user_turn!
 
     expect(items.find { |item| item[:id] == browser["id"] }).to include(name: "Page A", url: "https://example.com/a")
@@ -122,7 +206,9 @@ RSpec.describe Monadic::Workbench::PagePictures do
   it "leaves a picture of each turn, each placed by whoever placed the browser: the reply's goes into Latest and the user's moves to Before" do
     open_browser
     shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png(1280, 801), url: "https://example.com/b", title: "B" }
+    touch!
     request = user_turn!
+    touch!
     board.end_reply(request)
 
     pages = items.select { |item| item[:kind] == "file" }
@@ -135,7 +221,9 @@ RSpec.describe Monadic::Workbench::PagePictures do
   it "keeps no second picture of a turn that left the browser showing what the turn before left" do
     open_browser
     shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png, url: "https://example.com/a", title: "A" }
+    touch!
     request = user_turn!
+    touch!
     board.end_reply(request)
 
     pages = items.select { |item| %w[file page].include?(item[:kind]) }
@@ -148,8 +236,11 @@ RSpec.describe Monadic::Workbench::PagePictures do
     open_browser
     shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png(1280, 801), url: "https://example.com/b", title: "B" }
     shots << { png: png, url: "https://example.com/a", title: "A" }
+    touch!
     request = user_turn!
+    touch!
     board.end_reply(request)
+    touch!
     user_turn!
 
     expect(items.select { |item| item[:kind] == "file" }.map { |item| item.dig(:page, "title") }).to eq(%w[A B A])
@@ -159,7 +250,9 @@ RSpec.describe Monadic::Workbench::PagePictures do
     request = user_turn!
     board.add_browser(instance: open_instance.first, origin: { actor: :agent, request_id: request }, epoch: epoch)
     shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png(1280, 801), url: "https://example.com/b", title: "B" }
+    touch!
     board.end_reply(request)
+    touch!
     user_turn!
 
     expect(items.select { |item| item[:kind] == "file" }.map { |item| [item.dig(:page, "title"), item[:by]] })
@@ -169,6 +262,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
   it "makes the page a link at once, taking no picture, where the browser cannot be reached from here" do
     allow(Monadic::WorkScreen).to receive(:available?).and_return(false)
     open_browser
+    touch!
     user_turn!
 
     expect(items.last).to include(kind: "page", status: "link")
@@ -187,6 +281,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
   it "makes a page a restart left waiting a link to it" do
     open_browser
     described_class.spawn = ->(&_work) {}
+    touch!
     user_turn!
     expect(items.last).to include(kind: "page", status: "pending")
 
@@ -201,30 +296,39 @@ RSpec.describe Monadic::Workbench::PagePictures do
     taken = []
     described_class.spawn = ->(&work) { Thread.new { sleep 0.2; work.call } }
     allow(Monadic::WorkScreen::Snapshot).to receive(:take) { taken << :picture; { png: png, url: "https://example.com", title: "x" } }
+    touch!
     user_turn!
 
     owner.acting(chat) { taken << :tool }
     expect(taken).to eq(%i[picture tool])
   end
 
-  it "keeps the last page where the browser was when a tool closes it, before it is let go" do
-    browser = open_browser
+  it "takes the browser off the work screen when a tool closes it, with no picture" do
+    open_browser
+    touch!
     shots << { png: png, url: "https://example.com/last", title: "Last" }
     described_class.before_close(chat)
 
-    page = items.find { |item| item[:id] == browser["id"] }
-    expect(page).to include(kind: "file", place: "current", preview: "image",
-                            page: { "url" => "https://example.com/last", "title" => "Last" })
-    expect(items.size).to eq(1)
-    expect(described_class.taking?(chat)).to be(false)
+    expect(items).to eq([])
+    expect(Monadic::WorkScreen::Snapshot).not_to have_received(:take)
   end
 
-  it "makes the item of a browser that closed some other way a link to its page" do
-    browser = open_browser
+  it "takes the item of a browser that closed some other way off the work screen" do
+    open_browser
     open_instance[0] = nil
     owner.closed(chat)
 
-    expect(items).to contain_exactly(include(id: browser["id"], kind: "page", status: "link", place: "current"))
+    expect(items).to eq([])
+  end
+
+  it "keeps the pictures of the turns a browser was a topic of when it closes" do
+    open_browser
+    shots << { png: png, url: "https://example.com/a", title: "A" }
+    touch!
+    user_turn!
+    described_class.before_close(chat)
+
+    expect(items.map { |item| [item[:kind], item.dig(:page, "title")] }).to eq([["file", "A"]])
   end
 
   it "leaves the item of the browser open now when an earlier one is told closed" do
@@ -248,6 +352,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
   it "says a page with no picture cannot be looked at, and tells its title and address" do
     open_browser
     shots << nil
+    touch!
     user_turn!
     page = items.last
     expect(page).to include(kind: "page", status: "link")

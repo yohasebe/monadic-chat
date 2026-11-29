@@ -82,10 +82,11 @@ RSpec.describe "looking at the browser on the work screen" do
   end
 
   it "is refused for a page a turn left with no picture of it" do
-    open_browser
+    browser = open_browser
     spawn = Monadic::Workbench::PagePictures.spawn
     Monadic::Workbench::PagePictures.spawn = ->(&_work) {}
     board = Monadic::Workbench::Board.for(chat, store: store)
+    board.looked_at!(browser["id"])
     board.begin_reply(request_id)
     page = board.snapshot[:items].find { |item| item[:kind] == "page" }
     board.page_unpictured(page[:id], url: "https://example.com/a", title: "A")

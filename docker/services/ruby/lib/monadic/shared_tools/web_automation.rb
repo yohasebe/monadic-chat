@@ -549,7 +549,7 @@ module MonadicSharedTools
 
       result = BrowserOwner.acting(chat, recovery: true) do
         # A new start replaces the chat's browser: the old one is closed
-        # first, the page it showed kept on the work screen.
+        # first (its item goes from the work screen).
         Monadic::Workbench::PagePictures.before_close(chat) if defined?(Monadic::Workbench::PagePictures)
         previous = BrowserOwner.release(chat, epoch)
         BrowserOwner.close_quietly(previous) if previous
@@ -888,7 +888,7 @@ module MonadicSharedTools
       BrowserOwner.acting(chat, recovery: true) do
         next browser_state_error(:replaced) if BrowserOwner.replaced?(chat, epoch)
 
-        # The page it shows stays on the work screen (its last picture).
+        # Its item goes from the work screen.
         Monadic::Workbench::PagePictures.before_close(chat) if defined?(Monadic::Workbench::PagePictures)
         session_id = BrowserOwner.release(chat, epoch)
         next { success: true, message: "No browser session is open." } unless session_id

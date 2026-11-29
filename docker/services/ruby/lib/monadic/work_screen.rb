@@ -122,8 +122,7 @@ module Monadic
   end
 end
 
-# A chat that stops holding its browser: the browser's item becomes a link
-# to its page (a tool that closed it kept its last picture first), and its
+# A chat that stops holding its browser: the browser's item goes, and its
 # pages ask for the workbench again.
 MonadicSharedTools::BrowserOwner.on_closed do |chat|
   next unless Monadic::Workspace::Ids.valid?(:chat, chat)

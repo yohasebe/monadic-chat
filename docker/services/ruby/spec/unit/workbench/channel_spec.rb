@@ -176,6 +176,49 @@ RSpec.describe "the workbench over the main socket (channel, asset server)" do
     end
   end
 
+  describe "putting an open browser away" do
+    let(:owner) { MonadicSharedTools::BrowserOwner }
+    let(:epoch) { Monadic::Workspace::Chats.epoch(chat) }
+    let(:held) { [1] }
+    let(:released) { Queue.new }
+
+    before do
+      allow(owner).to receive(:view) { |c| c == chat ? owner::View.new(chat, epoch, held.first, "s-1", "w-1") : nil }
+      allow(owner).to receive(:release) { |c, _e| released << c; "s-1" }
+      allow(owner).to receive(:close_quietly).and_return(true)
+    end
+
+    def put_away(item, operation_id)
+      token = view["approvals"][item["id"]]
+      obj = { "item_id" => item["id"], "action" => "stash", "token" => token, "operation_id" => operation_id }
+      channel.act(obj, session, tab: tab, generation: 1, live: live)
+    end
+
+    def open_browser
+      board.add_browser(instance: 1, origin: { actor: :user, source: :panel, tab: tab, generation: 1 }, epoch: epoch)
+    end
+
+    it "takes its item off, does not put it back, and closes that browser" do
+      expect(put_away(open_browser, "op-00000009")).to include("status" => "accepted", "state" => "removed")
+      expect(released.pop(timeout: 2)).to eq(chat)
+      expect(board.snapshot[:items]).to eq([])
+    end
+
+    it "does not close another browser the chat opened meanwhile" do
+      item = open_browser
+      held[0] = 2
+      checked = Queue.new
+      main = Thread.current
+      allow(owner).to receive(:view) do |c|
+        checked << :done unless Thread.current == main
+        c == chat ? owner::View.new(chat, epoch, held.first, "s-1", "w-1") : nil
+      end
+      expect(put_away(item, "op-00000010")).to include("status" => "accepted", "state" => "removed")
+      expect(checked.pop(timeout: 2)).to eq(:done)
+      expect(released).to be_empty
+    end
+  end
+
   describe "an address to save a copy" do
     it "is given for an image of the chat, also once it is off the board" do
       item = image

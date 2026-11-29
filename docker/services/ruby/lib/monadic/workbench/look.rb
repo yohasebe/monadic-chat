@@ -230,6 +230,8 @@ module Monadic
           result = result_text(id, seen, scope)
           caption = seen[:image] || seen[:file] ? caption_text(id, seen) : nil
           ledger.add(seen.merge(id: id, scope: scope, result: result, caption: caption))
+          # What the AI looked at is a topic of this turn.
+          board.looked_at!(looked_at['id'])
           Result.new(observation_id: id, text: result)
         end
       rescue Refused => e

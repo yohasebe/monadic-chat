@@ -14,7 +14,7 @@
     - OpenAI text-to-speech uses OpenAI's audio model; chats set to the earlier OpenAI voices use it
     - Chat keeps its notes for the AI in the chat's folder; apps whose notes are for you show them on the work screen
     - Deleting a chat from the history also removes its work screen
-    - The menu switch at the top right is replaced by `Side by side`, `Left only` and `Right only`
+    - The menu switch at the top right is replaced by `Left only`, `Side by side` and `Right only`
     - Formulas are drawn in every app, and the math switch is removed
     - `Create Mask` is removed; draw on an image to show what to change
     - The menu bar icon is the app's speech bubble: filled while Monadic Chat runs, outlined otherwise
@@ -36,6 +36,8 @@
     - Live Conversation plays each answer without a break between its parts
     - Image Generator greets you in your language
     - The console's messages while containers start or are built follow the interface language
+    - In the dark theme, code blocks, switches, checkboxes and the arrows of lists to choose from are readable
+    - The buttons that scroll the conversation stay clear of the message box
     - Music analysis reads m4a, AAC and WMA again, and reports an unknown tempo instead of 0 BPM
   - For developers
     - `${LAST_UPLOADED_IMAGE}` is removed: **delete `use :last_uploaded_image` from your MDSL**

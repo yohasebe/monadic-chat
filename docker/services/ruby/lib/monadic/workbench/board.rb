@@ -88,6 +88,8 @@ module Monadic
       EVENT_LIMIT = 30
       # Why an item was taken off when nobody chose to: a deleted turn.
       SYSTEM_REMOVALS = %w[turn_deleted browser_closed].freeze
+      # An open browser is not put away: it is closed.
+      BROWSER_STASH = 'an open browser is not put away: close it with stop_browser'
 
       class Refused < StandardError; end
 
@@ -398,16 +400,15 @@ module Monadic
       end
 
       # A picture taken as a turn ended (digest: of its image) that shows what
-      # the last kept one of the same browser showed: its page item goes, so
-      # the same page is not kept again. Returns whether it went.
+      # the last kept one of the same browser showed when the picture was
+      # asked for: its page item goes, so the same page is not kept again.
+      # Returns whether it went.
       def page_repeats!(item_id, digest)
         change do |data|
           item = data['items'][item_id.to_s]
           next false unless item && pending_page?(item)
 
-          instance = item.dig('page', 'instance')
-          browser = data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
-          next false unless browser && browser.dig('browser', 'pictured') == digest
+          next false unless item.dig('page', 'last') == digest
 
           data['items'].delete(item['id'])
           true
@@ -430,14 +431,17 @@ module Monadic
       # The page the chat's browser instance shows now, as a tool reported it
       # (Look::Browser's public form of its address and its title): kept on
       # its item, in memory as the item is, for the page items made of it.
-      # The browser was acted on in this turn (a topic of it).
+      # The browser was acted on in this turn (a topic of it). A page the
+      # user moved it to (no reply running) is told to the AI as a change.
       def note_page(instance, url:, title:)
-        @lock.synchronize do
-          item = @data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
+        change do |data|
+          item = data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
           next unless item
 
-          item['browser'] = item['browser'].merge('url' => url, 'title' => title).compact
+          moved = url && url != item.dig('browser', 'url')
+          item['browser'] = item['browser'].merge({ 'url' => url, 'title' => title }.compact)
           item['touched'] = true
+          record!(data, { 'kind' => 'page_opened', 'item_id' => item['id'] }, { actor: 'user' }) if moved && @reply.nil?
         end
         nil
       end
@@ -495,6 +499,8 @@ module Monadic
         change do |data|
           check_epoch!(epoch)
           item = data['items'][item_id.to_s] or raise Refused, 'that item is not on the work screen now'
+          raise Refused, BROWSER_STASH if to == 'stash' && browser_status(item) == 'open'
+
           to == 'current' ? into_current!(data, item, origin) : put_away!(data, item, origin)
           deep_dup(data['items'][item['id']])
         end
@@ -1153,7 +1159,7 @@ module Monadic
         origin = { actor: 'user' }
         # An open browser put away or taken off is closed (Channel.act): its
         # item goes, and the same browser is not put back.
-        if item['kind'] == 'browser'
+        if item['kind'] == 'browser' && action != 'bring'
           take_off!(data, item, operation_id)
           @browsers_off << item.dig('browser', 'instance')
           return 'removed'
@@ -1243,8 +1249,10 @@ module Monadic
       def page_of!(data, browser)
         item_id = "i_#{SecureRandom.hex(10)}"
         binding = PagePictures.binding_for(@chat_id)
+        # last: the last picture kept of this browser, to compare the new one with.
         page = { 'status' => binding ? 'pending' : 'link', 'instance' => browser.dig('browser', 'instance'),
-                 'url' => browser.dig('browser', 'url'), 'title' => browser.dig('browser', 'title') }.compact
+                 'url' => browser.dig('browser', 'url'), 'title' => browser.dig('browser', 'title'),
+                 'last' => browser.dig('browser', 'pictured') }.compact
         placer = browser['by'] || actor_of(browser['origin'])
         data['items'][item_id] = { 'id' => item_id, 'kind' => 'page', 'origin' => { 'actor' => placer, 'source' => 'browser' },
                                    'mid' => nil, 'page' => page, 'place' => 'latest', 'by' => placer }

@@ -83,14 +83,15 @@ module Monadic
           @lock.synchronize { @held[chat].positive? }
         end
 
-        # A tool on chat's browser reported the page it shows (result's
-        # page_info): its item keeps the address and title, in the form a
+        # A tool acted on chat's browser and succeeded: the browser is a
+        # topic of the turn, and when the result tells the page it shows
+        # (page_info), its item keeps the address and title, in the form a
         # look gives them.
         def note(chat, result)
-          info = result.is_a?(Hash) && result[:page_info]
-          return unless info.is_a?(Hash) && Monadic::Workspace::Ids.valid?(:chat, chat)
+          return unless result.is_a?(Hash) && result[:success] == true && Monadic::Workspace::Ids.valid?(:chat, chat)
 
           view = MonadicSharedTools::BrowserOwner.view(chat) or return
+          info = result[:page_info].is_a?(Hash) ? result[:page_info] : {}
           url = Look::Browser.address(info[:url] || info['url'])
           title = info[:title] || info['title']
           Board.existing(chat)&.note_page(view.instance, url: url.empty? ? nil : url,

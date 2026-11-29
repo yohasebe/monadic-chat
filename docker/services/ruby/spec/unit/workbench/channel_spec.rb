@@ -177,19 +177,39 @@ RSpec.describe "the workbench over the main socket (channel, asset server)" do
   end
 
   describe "putting an open browser away" do
-    it "takes its item off, does not put it back, and closes the browser" do
-      owner = MonadicSharedTools::BrowserOwner
-      epoch = Monadic::Workspace::Chats.epoch(chat)
-      allow(owner).to receive(:view) { |c| c == chat ? owner::View.new(chat, epoch, 1, "s-1", "w-1") : nil }
-      closed = Queue.new
-      allow(owner).to receive(:close_for) { |c| closed << c }
-      item = board.add_browser(instance: 1, origin: { actor: :user, source: :panel, tab: tab, generation: 1 }, epoch: epoch)
-      token = view["approvals"][item["id"]]
-      obj = { "item_id" => item["id"], "action" => "stash", "token" => token, "operation_id" => "op-00000009" }
+    let(:owner) { MonadicSharedTools::BrowserOwner }
+    let(:epoch) { Monadic::Workspace::Chats.epoch(chat) }
+    let(:held) { [1] }
+    let(:released) { Queue.new }
 
-      expect(channel.act(obj, session, tab: tab, generation: 1, live: live)).to include("status" => "accepted", "state" => "removed")
-      expect(closed.pop(timeout: 2)).to eq(chat)
+    before do
+      allow(owner).to receive(:view) { |c| c == chat ? owner::View.new(chat, epoch, held.first, "s-1", "w-1") : nil }
+      allow(owner).to receive(:release) { |c, _e| released << c; "s-1" }
+      allow(owner).to receive(:close_quietly).and_return(true)
+    end
+
+    def put_away(item, operation_id)
+      token = view["approvals"][item["id"]]
+      obj = { "item_id" => item["id"], "action" => "stash", "token" => token, "operation_id" => operation_id }
+      channel.act(obj, session, tab: tab, generation: 1, live: live)
+    end
+
+    def open_browser
+      board.add_browser(instance: 1, origin: { actor: :user, source: :panel, tab: tab, generation: 1 }, epoch: epoch)
+    end
+
+    it "takes its item off, does not put it back, and closes that browser" do
+      expect(put_away(open_browser, "op-00000009")).to include("status" => "accepted", "state" => "removed")
+      expect(released.pop(timeout: 2)).to eq(chat)
       expect(board.snapshot[:items]).to eq([])
+    end
+
+    it "does not close another browser the chat opened meanwhile" do
+      item = open_browser
+      held[0] = 2
+      put_away(item, "op-00000010")
+      sleep 0.2
+      expect(released).to be_empty
     end
   end
 

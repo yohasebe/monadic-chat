@@ -23,7 +23,7 @@ const { createPullProgress } = require('./pull_progress');
 const { statusAfterClose } = require('./command_status');
 const { writeStreamNoFollow, readStreamNoFollow, openReadNoFollow } = require('./no_follow_files');
 const { monadicShEnv, monadicInvocation } = require('./monadic_env');
-const { keepWarnings, createLineBuffer, versionsIn, translateStartFailure } = require('./build_output');
+const { keepWarnings, createLineBuffer, versionsIn, translateConsole } = require('./build_output');
 const designTokens = require('./design_tokens');
 const { createThemeSync } = require('./theme_sync');
 const { createFitHandler } = require('./fit_window');
@@ -1014,23 +1014,14 @@ class DockerManager {
               if (pulls.active()) showPull(true);
               output = rest;
               
-              // Translate Docker messages before displaying
-              let translatedOutput = translateStartFailure(output, (key) => i18n.t(key));
-              
-              // Handle HTML messages with specific patterns
-              if (output.includes('Custom Ruby setup script')) {
-                translatedOutput = formatMessage('ruby', 'messages.customRubySetup');
-              } else if (output.includes('Custom Python setup script')) {
-                translatedOutput = formatMessage('python', 'messages.customPythonSetup');
-              } else if (output.includes('Checking container integrity')) {
-                translatedOutput = `[HTML]: <p>${i18n.t('messages.checkingContainerIntegrity')}</p>`;
-              } else if (output.includes('Starting Docker...')) {
-                translatedOutput = `[HTML]: <p>${i18n.t('messages.startingDocker')}</p>`;
-              } else if (output.includes('Build of Ruby container has finished')) {
-                translatedOutput = formatMessage('success', 'messages.buildRubyFinished');
-              } else if (output.includes('Build of Python container has finished')) {
-                translatedOutput = formatMessage('success', 'messages.buildPythonFinished');
-              } else if (output.includes('Privacy container build succeeded')) {
+              // monadic.sh's named messages in the interface language
+              let translatedOutput = translateConsole(output, (key) => {
+                const text = i18n.t(key);
+                return text === key ? null : text;
+              });
+
+              // Lines monadic.sh writes without a name
+              if (output.includes('Privacy container build succeeded')) {
                 translatedOutput = formatMessage('success', 'messages.buildPrivacyFinished');
               } else if (output.includes('Privacy container build failed')) {
                 translatedOutput = formatMessage('error', 'messages.buildPrivacyFailed');
@@ -1038,34 +1029,8 @@ class DockerManager {
                 translatedOutput = formatMessage('success', 'messages.buildExtractorFinished');
               } else if (output.includes('Extractor container build failed')) {
                 translatedOutput = formatMessage('error', 'messages.buildExtractorFailed');
-              } else if (output.includes('Build of user containers has finished')) {
-                translatedOutput = formatMessage('success', 'messages.buildUserFinished');
-              } else if (output.includes('Build of Monadic Chat has finished')) {
-                translatedOutput = formatMessage('success', 'messages.buildMonadicFinished');
-              } else if (output.includes('Container failed to build')) {
-                // Preserve any HTML file list (e.g. <ul><li>docker_build.log</li>...) from original output
-                const failUlMatch = output.match(/<ul>[\s\S]*?<\/ul>/);
-                translatedOutput = formatMessage('error', 'messages.containerFailedBuild');
-                if (failUlMatch) {
-                  translatedOutput = translatedOutput.replace('</p>', `</p>${failUlMatch[0]}`);
-                }
-              } else if (output.includes('No user containers to build')) {
-                translatedOutput = formatMessage('info', 'messages.noUserContainers');
               } else if (output.includes('Build logs are available')) {
                 translatedOutput = formatMessage('info', 'messages.buildLogsAvailable');
-              } else if (output.includes('Please check the following log files')) {
-                // Preserve any HTML file list from original output
-                const checkUlMatch = output.match(/<ul>[\s\S]*?<\/ul>/);
-                translatedOutput = formatMessage('warning', 'messages.checkLogFiles');
-                if (checkUlMatch) {
-                  translatedOutput = translatedOutput.replace('</p>', `</p>${checkUlMatch[0]}`);
-                }
-              } else if (output.includes('All containers are available')) {
-                translatedOutput = `[HTML]: <p>${i18n.t('messages.allContainersAvailable')}</p>`;
-              } else if (output.includes('Running Containers')) {
-                translatedOutput = `[HTML]: <p><b>${i18n.t('messages.runningContainers')}</b></p>`;
-              } else if (output.includes('You can directly access the containers')) {
-                translatedOutput = `[HTML]: <p>${i18n.t('messages.containerAccessInfo')}</p>`;
               } else if (output.includes('System available at:')) {
                 // Extract URL and translate
                 const urlMatch = output.match(/http:\/\/[0-9.:]+/);

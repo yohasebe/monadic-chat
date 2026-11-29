@@ -75,6 +75,12 @@ HOME_DIR=$(eval echo ~${SUDO_USER})
 # prebuilt services), whose build contexts are interpolated from this var.
 export MONADIC_ROOT_DIR="${ROOT_DIR}"
 
+# A value carried with a console message (data-p-NAME, filling {{NAME}} in
+# its translation in the app), as text for an HTML attribute.
+attr_text() {
+  printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e "s/'/\&#39;/g" -e 's/"/\&quot;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
+}
+
 # The user's setup scripts reach the Ruby and Python image builds as build
 # secrets: the scripts are read from ~/monadic/config and are not copied into
 # the build contexts or left in the images. docker build gets --secret from
@@ -392,13 +398,13 @@ acquire_build_lock() {
         if mkdir "${LOCK_DIR}" 2>/dev/null; then
           echo $$ > "${LOCK_DIR}/pid" 2>/dev/null || true
           date +%s > "${LOCK_DIR}/timestamp" 2>/dev/null || true
-          echo "[HTML]: <p><i class='fa-solid fa-circle-info' style='color:#61b0ff;'></i> Previous build lock was stale (age ${age}s). Continuing with a fresh build.</p>"
+          echo "[HTML]: <p data-i18n-key='console.staleBuildLock' data-p-age='$(attr_text "${age}")'><i class='fa-solid fa-circle-info' style='color:#61b0ff;'></i> Previous build lock was stale (age ${age}s). Continuing with a fresh build.</p>"
           return 0
         fi
       fi
     fi
     # Informational UI message (not a warning)
-    echo "[HTML]: <p><i class='fa-solid fa-circle-info' style='color:#61b0ff;'></i> Another build is in progress. Please wait until it finishes.</p>"
+    echo "[HTML]: <p data-i18n-key='console.buildInProgress'><i class='fa-solid fa-circle-info' style='color:#61b0ff;'></i> Another build is in progress. Please wait until it finishes.</p>"
     return 1
   fi
 }
@@ -459,7 +465,7 @@ docker_start_log() {
   else
     echo "Summary: Some containers failed to start" >> "${log_file}"
     # Emit a styled message consistent with app UI (icon + normal text, no red inline text)
-    echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color:#DC4C64;'></i> Some containers failed to start. Check docker_startup.log for details.</p>"
+    echo "[HTML]: <p data-i18n-key='console.someContainersFailed'><i class='fa-solid fa-circle-exclamation' style='color:#DC4C64;'></i> Some containers failed to start. Check docker_startup.log for details.</p>"
     fi
 }
 
@@ -615,11 +621,11 @@ ensure_code_dirs() {
     if [[ -L "${dir}" ]]; then
       # A linked folder could point anywhere, and it is mounted read-only
       # into the containers where it really is: not started on it.
-      echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color: red;'></i> The ${name} folder in the shared folder (${dir}) is a link. Replace it with a real folder (move the files into it) and start again.</p>"
+      echo "[HTML]: <p data-i18n-key='console.codeFolderIsLink' data-p-name='$(attr_text "${name}")' data-p-dir='$(attr_text "${dir}")'><i class='fa-solid fa-circle-exclamation' style='color: red;'></i> The ${name} folder in the shared folder (${dir}) is a link. Replace it with a real folder (move the files into it) and start again.</p>"
       return 1
     fi
     if ! mkdir -p "${dir}"; then
-      echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color: red;'></i> Could not create the ${name} folder in the shared folder (${dir}).</p>"
+      echo "[HTML]: <p data-i18n-key='console.codeFolderNotCreated' data-p-name='$(attr_text "${name}")' data-p-dir='$(attr_text "${dir}")'><i class='fa-solid fa-circle-exclamation' style='color: red;'></i> Could not create the ${name} folder in the shared folder (${dir}).</p>"
       return 1
     fi
   done
@@ -658,14 +664,14 @@ ensure_data_dir() {
   # set_setup_script_build_flags); here only the notices are shown.
   if [ -n "${MONADIC_RBSETUP_FILE}" ]; then
     if [[ "$container_type" == "ruby" || "$container_type" == "" ]]; then
-      echo "[HTML]: <p><i class='fa-solid fa-gem' style='color:#CC342D;'></i> Custom Ruby setup script (rbsetup.sh) detected and will be used.</p>"
+      echo "[HTML]: <p data-i18n-key='console.customRubySetup'><i class='fa-solid fa-gem' style='color:#CC342D;'></i> Custom Ruby setup script (rbsetup.sh) detected and will be used.</p>"
     fi
   fi
 
   # Only show Python setup message when building Python container or all containers
   if [ -n "${MONADIC_PYSETUP_FILE}" ]; then
     if [[ "$container_type" == "python" || "$container_type" == "" ]]; then
-      echo "[HTML]: <p><i class='fa-brands fa-python' style='color:#3776AB;'></i> Custom Python setup script (pysetup.sh) detected and will be used.</p>"
+      echo "[HTML]: <p data-i18n-key='console.customPythonSetup'><i class='fa-brands fa-python' style='color:#3776AB;'></i> Custom Python setup script (pysetup.sh) detected and will be used.</p>"
     fi
   fi
 
@@ -775,12 +781,12 @@ put_running_service_on_image() {
   wanted=$("${DOCKER}" image inspect -f '{{.Id}}' "${image}" 2>/dev/null)
   running=$("${DOCKER}" inspect -f '{{.Image}}' "${container}" 2>/dev/null)
   [ -n "${wanted}" ] && [ "${running}" = "${wanted}" ] && return 0
-  echo "[HTML]: <p>Restarting the ${label} container to use the new image...</p>" | tee -a "${log}"
+  echo "[HTML]: <p data-i18n-key='console.restartingForNewImage' data-p-name='$(attr_text "${label}")'>Restarting the ${label} container to use the new image...</p>" | tee -a "${log}"
   if recreate_service_container "${log}" "${profile}" "${service}" "${container}" "${wanted}"; then
     echo "[INFO] ${label} container now runs the new image" | tee -a "${log}"
   else
     echo "[WARNING] The ${label} container could not be moved to the new image. Restart Monadic Chat to use it." | tee -a "${log}"
-    echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color:#FF7F07;'></i> The new ${label} image is in place, but the ${label} container could not be confirmed to run it. Restart Monadic Chat to use the new image.</p>"
+    echo "[HTML]: <p data-i18n-key='console.newImageNotConfirmed' data-p-name='$(attr_text "${label}")'><i class='fa-solid fa-circle-exclamation' style='color:#FF7F07;'></i> The new ${label} image is in place, but the ${label} container could not be confirmed to run it. Restart Monadic Chat to use the new image.</p>"
   fi
 }
 
@@ -795,7 +801,7 @@ service_image_ready() {
   [ "${dev}" = "true" ] && return 1
   "${DOCKER}" image inspect "${image}" >/dev/null 2>&1 || return 1
   echo "[WARNING] The ${label} image could not be downloaded; the one already installed stays in use." | tee -a "${log}"
-  echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color:#FF7F07;'></i> The ${label} image could not be downloaded (check the network); the one already installed stays in use.</p>"
+  echo "[HTML]: <p data-i18n-key='console.imageNotDownloaded' data-p-name='$(attr_text "${label}")'><i class='fa-solid fa-circle-exclamation' style='color:#FF7F07;'></i> The ${label} image could not be downloaded (check the network); the one already installed stays in use.</p>"
   return 0
 }
 
@@ -803,7 +809,7 @@ service_image_ready() {
 # them failed, and says so; the update is not recorded as done, so the
 # next start tries it again.
 report_image_update_failed() {
-  echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color:#FF7F07;'></i> Some container images could not be updated (see docker_build.log); starting with the ones already installed, which do not have this version's fixes. The update is tried again on the next start.</p>"
+  echo "[HTML]: <p data-i18n-key='console.imagesNotUpdated'><i class='fa-solid fa-circle-exclamation' style='color:#FF7F07;'></i> Some container images could not be updated (see docker_build.log); starting with the ones already installed, which do not have this version's fixes. The update is tried again on the next start.</p>"
 }
 
 # Whether the Ruby container (the server) is running.
@@ -817,9 +823,9 @@ report_ruby_not_started() {
   local reason
   reason=$(grep -E 'Error response from daemon|^Error' "$1" 2>/dev/null | tail -n 1 | tr -d '\r' \
     | sed -e 's/^[[:space:]]*//' -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
-  echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color:#DC4C64;'></i> The Ruby container did not start, so Monadic Chat is not running.</p>"
+  echo "[HTML]: <p data-i18n-key='console.rubyNotStarted'><i class='fa-solid fa-circle-exclamation' style='color:#DC4C64;'></i> The Ruby container did not start, so Monadic Chat is not running.</p>"
   [ -n "${reason}" ] && echo "[HTML]: <p><code>${reason}</code></p>"
-  echo "[HTML]: <p>Fix the cause and press <b>Start</b> again.</p><hr />"
+  echo "[HTML]: <p data-i18n-key='console.fixAndStartAgain'>Fix the cause and press <b>Start</b> again.</p><hr />"
 }
 
 build_python_container() {
@@ -907,7 +913,7 @@ build_python_container() {
     echo "[INFO] Force rebuild requested by user, using --no-cache" | tee -a "${build_log}"
     cache_flags="--no-cache"
   elif [ "$all_defaults" = "true" ]; then
-    echo "[HTML]: <p><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> No install options selected — downloading the prebuilt Python image (~0.9 GB, one time) instead of building . . .</p>" | tee -a "${build_log}"
+    echo "[HTML]: <p data-i18n-key='console.pythonPrebuiltNoOptions'><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> No install options selected — downloading the prebuilt Python image (~0.9 GB, one time) instead of building . . .</p>" | tee -a "${build_log}"
     # PIPESTATUS: the status of the command itself; tee's own (taken by
     # `if cmd | tee`) made a failed pull or build read as a success.
     ${DOCKER} pull "${prebuilt_image}" 2>&1 | tee -a "${build_log}"
@@ -920,7 +926,7 @@ build_python_container() {
   else
     # Best-effort cache source; the build works without it.
     if ! ${DOCKER} images -q "${prebuilt_image}" | grep -q .; then
-      echo "[HTML]: <p><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the default Python image (~0.9 GB, one time) to use as a build cache . . .</p>" | tee -a "${build_log}"
+      echo "[HTML]: <p data-i18n-key='console.pythonCacheDownload'><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the default Python image (~0.9 GB, one time) to use as a build cache . . .</p>" | tee -a "${build_log}"
     fi
     ${DOCKER} pull "${prebuilt_image}" 2>&1 | tee -a "${build_log}" || true
     if ${DOCKER} images -q "${prebuilt_image}" | grep -q .; then
@@ -930,7 +936,7 @@ build_python_container() {
   fi
 
   if [ "$image_ready" != "true" ]; then
-    echo "[HTML]: <p>Starting Python image build (atomic) . . .</p>" | tee -a "${build_log}"
+    echo "[HTML]: <p data-i18n-key='console.pythonBuildStarting'>Starting Python image build (atomic) . . .</p>" | tee -a "${build_log}"
     # IMPORTANT: cache_flags must not be quoted so an empty value expands to nothing
     set_setup_script_build_flags pysetup
     DOCKER_BUILDKIT=1 ${DOCKER} build --load ${cache_flags} "${SETUP_BUILD_FLAGS[@]}" -f "${dockerfile}" ${build_args} -t "${temp_tag}" "${ROOT_DIR}/services/python" 2>&1 | tee -a "${build_log}"
@@ -943,7 +949,7 @@ build_python_container() {
   fi
 
   # Health checks (feature-aware)
-  echo "[HTML]: <p>Running health checks . . .</p>" | tee -a "${build_log}"
+  echo "[HTML]: <p data-i18n-key='console.healthChecks'>Running health checks . . .</p>" | tee -a "${build_log}"
   {
     echo "{"
     echo "  \"timestamp\": \"${ts}\"," 
@@ -1001,14 +1007,14 @@ ${meta_build_args}
 META
 
   # If everything looks good, retag atomically to version and latest
-  echo "[HTML]: <p>Verifying image . . .</p>" | tee -a "${build_log}"
+  echo "[HTML]: <p data-i18n-key='console.verifyingImage'>Verifying image . . .</p>" | tee -a "${build_log}"
   if ${DOCKER} run --rm "${temp_tag}" python -c "import sys; sys.exit(0)" >/dev/null 2>&1; then
     local built_image
     built_image=$("${DOCKER}" image inspect -f '{{.Id}}' "${temp_tag}" 2>/dev/null)
     "${DOCKER}" tag "${temp_tag}" yohasebe/python:${MONADIC_VERSION}
     "${DOCKER}" tag yohasebe/python:${MONADIC_VERSION} yohasebe/python:latest
     "${DOCKER}" rmi "${temp_tag}" >/dev/null 2>&1 || true
-    echo "[HTML]: <p>Python image updated successfully.</p>" | tee -a "${build_log}"
+    echo "[HTML]: <p data-i18n-key='console.pythonUpdated'>Python image updated successfully.</p>" | tee -a "${build_log}"
 
     # Save current install options for future comparison — driven by
     # the same PY_OPTIONS array so order and coverage stay in sync.
@@ -1021,14 +1027,14 @@ META
     # A running Python container is created again from the new image
     local python_container_name="monadic-chat-python-container"
     if ${DOCKER} ps --format '{{.Names}}' | grep -q "^${python_container_name}$"; then
-      echo "[HTML]: <p>Restarting Python container to use new image...</p>" | tee -a "${build_log}"
+      echo "[HTML]: <p data-i18n-key='console.pythonRestarting'>Restarting Python container to use new image...</p>" | tee -a "${build_log}"
       set_docker_compose
       if recreate_python_container "${build_log}" "${built_image}"; then
         echo "[INFO] Python container now runs the new image" | tee -a "${build_log}"
       else
         # The image was built; only the running container is not on it yet.
         echo "[WARNING] The Python container could not be moved to the new image. Restart Monadic Chat to use it." | tee -a "${build_log}"
-        echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color:#FF7F07;'></i> The new Python image was built, but the Python container could not be confirmed to run it. Restart Monadic Chat to use the new image.</p>"
+        echo "[HTML]: <p data-i18n-key='console.pythonNotConfirmed'><i class='fa-solid fa-circle-exclamation' style='color:#FF7F07;'></i> The new Python image was built, but the Python container could not be confirmed to run it. Restart Monadic Chat to use the new image.</p>"
       fi
     else
       echo "[INFO] Python container not running. New image will be used on next start." | tee -a "${build_log}"
@@ -1074,7 +1080,7 @@ ensure_ruby_compat_with_python() {
   fi
 
   if [ "$ruby_cp_ver" != "$target_ver" ]; then
-    echo "[HTML]: <p><i class='fa-solid fa-gem'></i> Rebuilding Ruby container for compatibility (expected=${target_ver}, actual=${ruby_cp_ver}).</p>"
+    echo "[HTML]: <p data-i18n-key='console.rubyCompatRebuild' data-p-expected='$(attr_text "${target_ver}")' data-p-actual='$(attr_text "${ruby_cp_ver}")'><i class='fa-solid fa-gem'></i> Rebuilding Ruby container for compatibility (expected=${target_ver}, actual=${ruby_cp_ver}).</p>"
     build_ruby_container || report_image_update_failed
   fi
 }
@@ -1101,7 +1107,7 @@ build_selenium_container() {
     eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} -f \"${ROOT_DIR}/services/selenium/compose.build.yml\" -p monadic-chat --profile selenium build selenium_service" 2>&1 | tee -a "${log_file}"
     fetched=${PIPESTATUS[0]}
   else
-    echo "[HTML]: <p><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the prebuilt browser automation image (~1.5 GB on first download) . . .</p>"
+    echo "[HTML]: <p data-i18n-key='console.seleniumDownload'><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the prebuilt browser automation image (~1.5 GB on first download) . . .</p>"
     eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} -p monadic-chat --profile selenium pull selenium_service" 2>&1 | tee -a "${log_file}"
     fetched=${PIPESTATUS[0]}
   fi
@@ -1208,7 +1214,7 @@ EOF
   remove_project_dangling_images
 
   # Informational message only; orchestration will self-check on next Start
-  echo "[HTML]: <p><i class='fa-solid fa-circle-info' style='color:#61b0ff;'></i> User containers updated. On the next Start, the system will check orchestration health and refresh Ruby automatically if needed.</p>"
+  echo "[HTML]: <p data-i18n-key='console.userContainersUpdated'><i class='fa-solid fa-circle-info' style='color:#61b0ff;'></i> User containers updated. On the next Start, the system will check orchestration health and refresh Ruby automatically if needed.</p>"
   release_build_lock
 }
 
@@ -1246,7 +1252,7 @@ format_docker_disk_usage() {
 
 # Function to check Docker disk space and warn if insufficient
 check_docker_disk_space() {
-  echo "[HTML]: <p>Checking Docker disk usage...</p>"
+  echo "[HTML]: <p data-i18n-key='console.diskUsageCheck'>Checking Docker disk usage...</p>"
 
   local disk_data
   if disk_data=$(${DOCKER} system df --format '{{.Type}}\t{{.TotalCount}}\t{{.Active}}\t{{.Size}}\t{{.Reclaimable}}' 2>/dev/null) && [ -n "$disk_data" ]; then
@@ -1257,7 +1263,7 @@ check_docker_disk_space() {
     # if it actually runs out of space during builds.
   else
     # Older Docker versions may not support --format; continue without a table.
-    echo "[HTML]: <p><i class='fa-solid fa-circle-info' style='color:#61b0ff;'></i>Unable to check Docker disk usage. Proceeding with build...</p>"
+    echo "[HTML]: <p data-i18n-key='console.diskUsageUnknown'><i class='fa-solid fa-circle-info' style='color:#61b0ff;'></i>Unable to check Docker disk usage. Proceeding with build...</p>"
   fi
 }
 
@@ -1338,21 +1344,21 @@ build_docker_compose() {
   # build (see cache_from in its compose.yml). The verification step after
   # the build fails when a required pull did not produce an image.
   local pull_services="embeddings_service qdrant_service selenium_service"
-  local pull_note="text embeddings (~1.1 GB), vector database (~0.3 GB), browser automation (~1.5 GB)"
+  local pull_note="<li data-i18n-key='console.imageEmbeddings'>text embeddings (~1.1 GB)</li><li data-i18n-key='console.imageVectorDb'>vector database (~0.3 GB)</li><li data-i18n-key='console.imageBrowser'>browser automation (~1.5 GB)</li>"
   if [[ "${PRIVACY_FILTER:-true}" == "true" ]]; then
     pull_services="${pull_services} privacy_service"
-    pull_note="${pull_note}, privacy filter (~0.7 GB)"
+    pull_note="${pull_note}<li data-i18n-key='console.imagePrivacy'>privacy filter (~0.7 GB)</li>"
   fi
   if [[ "${EXTRACTOR_SERVICE:-false}" == "true" ]]; then
     pull_services="${pull_services} extractor_service"
-    pull_note="${pull_note}, Library Quality Pack (~1.3 GB)"
+    pull_note="${pull_note}<li data-i18n-key='console.imageLibraryPack'>Library Quality Pack (~1.3 GB)</li>"
   fi
   # Byte-level progress is not visible in this console (non-TTY pulls only
   # report per-layer milestones), so announce what is being downloaded and
   # its rough size up front to avoid a long silent wait.
-  echo "[HTML]: <p><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading prebuilt service images: ${pull_note}. This happens once; later updates only fetch changed layers.</p>"
+  echo "[HTML]: <p data-i18n-key='console.serviceImagesDownload'><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading prebuilt service images. This happens once; later updates only fetch changed layers.</p><ul>${pull_note}</ul>"
   eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} ${ALL_PROFILES_UP} pull ${pull_services} 2>&1 | tee -a \"${log_file}\""
-  echo "[HTML]: <p><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the default Python image (~0.9 GB) as a build cache source . . .</p>"
+  echo "[HTML]: <p data-i18n-key='console.pythonCacheSource'><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the default Python image (~0.9 GB) as a build cache source . . .</p>"
   ${DOCKER} pull "ghcr.io/yohasebe/monadic-python:${MONADIC_IMAGE_TAG:-latest}" 2>&1 | tee -a "${log_file}" || true
 
   # Execute docker compose build and redirect output to log file with or without cache
@@ -1378,7 +1384,7 @@ build_docker_compose() {
 
   # Check if build succeeded
   if [ $build_status -ne 0 ]; then
-    echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Docker compose build failed with exit code ${build_status}.</p>"
+    echo "[HTML]: <p data-i18n-key='console.composeBuildFailed' data-p-code='$(attr_text "${build_status}")'><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Docker compose build failed with exit code ${build_status}.</p>"
     echo "[BUILD FAILED] Exit code: ${build_status}" >> "${log_file}"
     release_build_lock
     trap - INT TERM
@@ -1392,7 +1398,7 @@ build_docker_compose() {
   for image in "yohasebe/monadic-chat" "yohasebe/python" "ghcr.io/yohasebe/monadic-embeddings" "ghcr.io/yohasebe/monadic-qdrant" "ghcr.io/yohasebe/monadic-selenium"; do
     if ! ${DOCKER} images | grep -q "${image}"; then
       all_images_exist=false
-      echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Required image '${image}' was not created during build.</p>"
+      echo "[HTML]: <p data-i18n-key='console.imageNotCreated' data-p-image='$(attr_text "${image}")'><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Required image '${image}' was not created during build.</p>"
       echo "  ✗ ${image} - NOT FOUND" >> "${log_file}"
     else
       local image_info=$(${DOCKER} images "${image}" --format "{{.Repository}}:{{.Tag}} ({{.Size}})" | head -1)
@@ -1488,7 +1494,7 @@ save_container_versions() {
 EOF
   
   if [[ "$1" != "silent" ]]; then
-    echo "[HTML]: <p>Container version information saved to config directory.</p>"
+    echo "[HTML]: <p data-i18n-key='console.versionInfoSaved'>Container version information saved to config directory.</p>"
   fi
 }
 
@@ -1641,7 +1647,7 @@ start_docker_compose() {
   # Check if main image exists or needs update
   if ! ${DOCKER} images | grep -q "yohasebe/monadic-chat"; then
     echo "[IMAGE NOT FOUND]"
-    echo "[HTML]: <p>Building all Monadic Chat containers. This may take a while...</p>"
+    echo "[HTML]: <p data-i18n-key='console.buildingAll'>Building all Monadic Chat containers. This may take a while...</p>"
     needs_full_rebuild=true
   elif [[ "${MONADIC_CHAT_IMAGE_TAG}" != *"${MONADIC_VERSION}"* ]]; then
     # On a version update, check whether the Python, Selenium or embeddings Dockerfile has changed
@@ -1651,14 +1657,14 @@ start_docker_compose() {
       if [ "$PYTHON_DOCKERFILE_CHANGED" = true ]; then changed_list="${changed_list}Python "; fi
       if [ "$SELENIUM_DOCKERFILE_CHANGED" = true ]; then changed_list="${changed_list}Selenium "; fi
       if [ "$EMBEDDINGS_DOCKERFILE_CHANGED" = true ]; then changed_list="${changed_list}Embeddings "; fi
-      echo "[HTML]: <p>App update detected (v${MONADIC_CHAT_IMAGE_TAG} → v${MONADIC_VERSION}). Rebuilding: Ruby ${changed_list}</p>"
+      echo "[HTML]: <p data-i18n-key='console.updateRebuildSome' data-p-from='$(attr_text "${MONADIC_CHAT_IMAGE_TAG}")' data-p-to='$(attr_text "${MONADIC_VERSION}")' data-p-list='$(attr_text "${changed_list}")'>App update detected (v${MONADIC_CHAT_IMAGE_TAG} → v${MONADIC_VERSION}). Rebuilding: Ruby ${changed_list}</p>"
       needs_selective_rebuild=true
     else
-      echo "[HTML]: <p>App update detected (v${MONADIC_CHAT_IMAGE_TAG} → v${MONADIC_VERSION}). Only rebuilding Ruby container.</p>"
+      echo "[HTML]: <p data-i18n-key='console.updateRebuildRuby' data-p-from='$(attr_text "${MONADIC_CHAT_IMAGE_TAG}")' data-p-to='$(attr_text "${MONADIC_VERSION}")'>App update detected (v${MONADIC_CHAT_IMAGE_TAG} → v${MONADIC_VERSION}). Only rebuilding Ruby container.</p>"
       needs_ruby_rebuild=true
     fi
   elif [[ "$1" != "silent" ]]; then
-    echo "[HTML]: <p>Checking container integrity...</p>"
+    echo "[HTML]: <p data-i18n-key='console.checkingIntegrity'>Checking container integrity...</p>"
   fi
   
   # If we haven't decided on a full rebuild, check individual containers
@@ -1667,13 +1673,13 @@ start_docker_compose() {
       # Use more reliable method to check for container existence
       if ! ${DOCKER} container ls --all --format "{{.Names}}" | grep -q "^${container}$"; then
         missing_containers+=("$container")
-        echo "[HTML]: <p>Container '$container' not found.</p>"
+        echo "[HTML]: <p data-i18n-key='console.containerNotFound' data-p-name='$(attr_text "${container}")'>Container '$container' not found.</p>"
       fi
     done
     
     # If any containers are missing, do a full rebuild
     if [ ${#missing_containers[@]} -gt 0 ]; then
-      echo "[HTML]: <p>Missing containers detected. Rebuilding all containers...</p>"
+      echo "[HTML]: <p data-i18n-key='console.missingContainers'>Missing containers detected. Rebuilding all containers...</p>"
       needs_full_rebuild=true
     fi
   fi
@@ -1709,18 +1715,18 @@ start_docker_compose() {
     
     # If we have user compose files, inform but don't build automatically
     if [ ${#user_compose_files[@]} -gt 0 ]; then
-      echo "[HTML]: <p>User container configuration detected. Use 'Build User Containers' from the Actions menu to build them.</p>"
+      echo "[HTML]: <p data-i18n-key='console.userContainersFound'>User container configuration detected. Use 'Build User Containers' from the Actions menu to build them.</p>"
     fi
   fi
   
   # Build containers based on what we need
   if [ "$needs_full_rebuild" = true ]; then
     if ! build_docker_compose "no-cache"; then
-      echo "[HTML]: <p>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li></ul>"
+      echo "[HTML]: <p data-i18n-key='console.checkLogFiles'>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li></ul>"
       return 1
     fi
     if [[ "$1" != "silent" ]]; then
-      echo "[HTML]: <p>Starting all Monadic Chat containers...</p>"
+      echo "[HTML]: <p data-i18n-key='console.startingAll'>Starting all Monadic Chat containers...</p>"
     fi
   elif [ "$needs_selective_rebuild" = true ]; then
     # Selective rebuild: only rebuild containers with changed Dockerfiles (--no-cache)
@@ -1734,7 +1740,7 @@ start_docker_compose() {
       # published a matching default image — pull it as the cache source
       # so the rebuild only pays for the user's enabled option layers
       # (cache_from in the python compose.yml).
-      echo "[HTML]: <p><i class='fa-brands fa-python'></i> Rebuilding Python container (Dockerfile changed)... Downloading the updated default image as a cache source first.</p>"
+      echo "[HTML]: <p data-i18n-key='console.pythonDockerfileChanged'><i class='fa-brands fa-python'></i> Rebuilding Python container (Dockerfile changed)... Downloading the updated default image as a cache source first.</p>"
       ${DOCKER} pull "ghcr.io/yohasebe/monadic-python:${MONADIC_IMAGE_TAG:-latest}" 2>&1 | tee -a "${HOME_DIR}/monadic/log/docker_build.log" || true
       export_setup_script_contents
       eval "\"${DOCKER}\" compose ${REPORTING} -f \"${ROOT_DIR}/services/python/compose.yml\" build python_service 2>&1" | tee -a "${HOME_DIR}/monadic/log/docker_build.log"
@@ -1743,7 +1749,7 @@ start_docker_compose() {
     fi
     if [ "$SELENIUM_DOCKERFILE_CHANGED" = true ]; then
       # Selenium is prebuilt too (compose.yml has no build section): pull it.
-      echo "[HTML]: <p><i class='fa-solid fa-globe'></i> Refreshing Selenium container image (Dockerfile changed)...</p>"
+      echo "[HTML]: <p data-i18n-key='console.seleniumDockerfileChanged'><i class='fa-solid fa-globe'></i> Refreshing Selenium container image (Dockerfile changed)...</p>"
       eval "\"${DOCKER}\" compose ${REPORTING} -f \"${ROOT_DIR}/services/selenium/compose.yml\" --profile selenium pull selenium_service 2>&1" | tee -a "${HOME_DIR}/monadic/log/docker_build.log"
       [ "${PIPESTATUS[0]}" -eq 0 ] || updated=false
     fi
@@ -1751,7 +1757,7 @@ start_docker_compose() {
       # Embeddings is prebuilt: a Dockerfile change ships with an app update
       # whose CI run already published the matching image — pull it instead
       # of building locally.
-      echo "[HTML]: <p><i class='fa-solid fa-database'></i> Refreshing Embeddings container image (Dockerfile changed)...</p>"
+      echo "[HTML]: <p data-i18n-key='console.embeddingsDockerfileChanged'><i class='fa-solid fa-database'></i> Refreshing Embeddings container image (Dockerfile changed)...</p>"
       eval "\"${DOCKER}\" compose ${REPORTING} -f \"${ROOT_DIR}/services/embeddings/compose.yml\" pull embeddings_service 2>&1" | tee -a "${HOME_DIR}/monadic/log/docker_build.log"
       [ "${PIPESTATUS[0]}" -eq 0 ] || updated=false
     fi
@@ -1760,7 +1766,7 @@ start_docker_compose() {
       # Save updated container versions after selective rebuild
       save_container_versions "silent"
       if [[ "$1" != "silent" ]]; then
-        echo "[HTML]: <p>Starting containers with updated images...</p>"
+        echo "[HTML]: <p data-i18n-key='console.startingUpdatedImages'>Starting containers with updated images...</p>"
       fi
     else
       report_image_update_failed
@@ -1769,13 +1775,13 @@ start_docker_compose() {
     # Only rebuild Ruby container
     if build_ruby_container; then
       if [[ "$1" != "silent" ]]; then
-        echo "[HTML]: <p>Starting containers with updated Ruby container...</p>"
+        echo "[HTML]: <p data-i18n-key='console.startingUpdatedRuby'>Starting containers with updated Ruby container...</p>"
       fi
     else
       report_image_update_failed
     fi
   elif [[ "$1" != "silent" ]]; then
-    echo "[HTML]: <p>All containers are available. Moving on...</p>"
+    echo "[HTML]: <p data-i18n-key='console.allAvailable'>All containers are available. Moving on...</p>"
   fi
 
   # Ensure Ruby gem dependencies are up to date (hash-based comparison only)
@@ -1793,10 +1799,10 @@ start_docker_compose() {
 
         # Only rebuild if hash is missing or different - skip entirely if hashes match
         if [ -z "$current_hash" ]; then
-          echo "[HTML]: <p><i class='fa-solid fa-gem'></i> Updating Ruby gems layer (hash not found in image) . . .</p>"
+          echo "[HTML]: <p data-i18n-key='console.gemsLayerNoHash'><i class='fa-solid fa-gem'></i> Updating Ruby gems layer (hash not found in image) . . .</p>"
           build_ruby_container || report_image_update_failed
         elif [ "$current_hash" != "$gems_hash" ]; then
-          echo "[HTML]: <p><i class='fa-solid fa-gem'></i> Updating Ruby gems layer (Gemfile dependencies changed) . . .</p>"
+          echo "[HTML]: <p data-i18n-key='console.gemsLayerChanged'><i class='fa-solid fa-gem'></i> Updating Ruby gems layer (Gemfile dependencies changed) . . .</p>"
           build_ruby_container || report_image_update_failed
         fi
         # If hashes match, skip build entirely - no docker build command is executed
@@ -1812,7 +1818,7 @@ start_docker_compose() {
   # (its progress goes to stderr, invisible in the app console) — announce
   # the one-time download first.
   if [[ "${EXTRACTOR_SERVICE:-false}" == "true" ]] && ! ${DOCKER} images | grep -q "ghcr.io/yohasebe/monadic-extractor"; then
-    echo "[HTML]: <p><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the prebuilt Library Quality Pack image (~1.3 GB, one time) . . .</p>"
+    echo "[HTML]: <p data-i18n-key='console.libraryPackDownloadOnce'><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the prebuilt Library Quality Pack image (~1.3 GB, one time) . . .</p>"
   fi
 
   # The engine's messages (stderr) are kept: when the server's container
@@ -1850,7 +1856,7 @@ start_docker_compose() {
 
     # Only rebuild when explicitly unhealthy and auto-refresh is enabled
     if [ "${health_status}" = "unhealthy" ] && [ "${AUTO_REFRESH_RUBY_ON_HEALTH_FAIL}" = "true" ]; then
-      echo "[HTML]: <p><i class='fa-solid fa-gem' style='color:#61b0ff;'></i> Refreshing Ruby control-plane for consistency. This typically takes less than a minute.</p>"
+      echo "[HTML]: <p data-i18n-key='console.rubyRefresh'><i class='fa-solid fa-gem' style='color:#61b0ff;'></i> Refreshing Ruby control-plane for consistency. This typically takes less than a minute.</p>"
       echo "Auto-rebuilt Ruby due to failed health probe" >> "${HOME_DIR}/monadic/log/docker_startup.log"
       # A failed rebuild is not a refresh: nothing is restarted on it.
       if build_ruby_container; then
@@ -1894,15 +1900,15 @@ start_docker_compose() {
   # Ensure Selenium container is running if the image exists
   if ${DOCKER} images | grep -q "ghcr.io/yohasebe/monadic-selenium"; then
     if ! ${DOCKER} ps --format '{{.Names}}' | grep -q "^monadic-chat-selenium-container$"; then
-      echo "[HTML]: <p>Starting Selenium container...</p>"
+      echo "[HTML]: <p data-i18n-key='console.seleniumStarting'>Starting Selenium container...</p>"
       eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile selenium up -d selenium_service"
       # Ruby detects Selenium dynamically via WebAutomation.available? (TTL cache)
       # No restart needed — availability is checked on each tool invocation and UI load
     fi
   else
-    echo "[HTML]: <p><i class='fa-solid fa-triangle-exclamation' style='color: #ff9800;'></i> <strong>Selenium container image not found.</strong></p>"
-    echo "[HTML]: <p>To download the Selenium image, first stop Monadic Chat, then run <strong>Actions → Build All</strong> from the menu (it is enabled only while stopped).</p>"
-    echo "[HTML]: <p>The system will continue without Selenium. Web scraping features will use Tavily API as fallback.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.seleniumImageMissing'><i class='fa-solid fa-triangle-exclamation' style='color: #ff9800;'></i> <strong>Selenium container image not found.</strong></p>"
+    echo "[HTML]: <p data-i18n-key='console.seleniumHowToDownload'>To download the Selenium image, first stop Monadic Chat, then run <strong>Actions → Build All</strong> from the menu (it is enabled only while stopped).</p>"
+    echo "[HTML]: <p data-i18n-key='console.seleniumContinueWithout'>The system will continue without Selenium. Web scraping features will use Tavily API as fallback.</p><hr />"
   fi
 
   # Brief wait for container list to stabilize, then enumerate
@@ -1918,8 +1924,8 @@ start_docker_compose() {
   local containers=$("${DOCKER}" ps --filter "name=monadic-chat" --format "{{.Names}}")
 
   if [[ "$1" != "silent" ]] && [[ -n "${containers}" ]]; then
-    echo "[HTML]: <hr /><p><b>Running Containers</b></p>"
-    echo "[HTML]: <p>You can directly access the containers using the following commands:</p>"
+    echo "[HTML]: <hr /><p data-i18n-key='console.runningContainers'><b>Running Containers</b></p>"
+    echo "[HTML]: <p data-i18n-key='console.containerAccess'>You can directly access the containers using the following commands:</p>"
     list_containers="<ul>"
     for container in ${containers}; do
       list_containers+="<li><i class='fa-solid fa-copy'></i> <code class='command'>docker exec -it ${container} bash</code></li>"
@@ -2087,19 +2093,19 @@ run_jupyter() {
   if ${DOCKER} ps -a --format '{{.Names}}' | grep -q "^${container_name}$"; then
     start_docker_compose silent
   else
-    echo "[HTML]: <p>Container '${container_name}' does not exist. Please build the container first.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.containerMissing' data-p-name='$(attr_text "${container_name}")'>Container '${container_name}' does not exist. Please build the container first.</p><hr />"
   fi
 
   ${DOCKER} exec "${container_name}" sh -c "run_jupyter.sh ${command}" || exit 1
 
   if [ $? -eq 0 ]; then
     if [ "${command}" == "run" ]; then
-      echo "[HTML]: <p>JupyterLab is running. <a href='http://localhost:8889/lab/tree' target='_blank'>Click here to open JupyterLab</a></p><hr />"
+      echo "[HTML]: <p data-i18n-key='console.jupyterRunning'>JupyterLab is running. <a href='http://localhost:8889/lab/tree' target='_blank'>Click here to open JupyterLab</a></p><hr />"
     else
-      echo "[HTML]: <p>JupyterLab has been stopped.</p><hr />"
+      echo "[HTML]: <p data-i18n-key='console.jupyterStopped'>JupyterLab has been stopped.</p><hr />"
     fi
   else
-    echo "[HTML]: <p>JupyterLab failed to start.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.jupyterFailed'>JupyterLab failed to start.</p><hr />"
   fi
 }
 
@@ -2112,7 +2118,7 @@ export_db() {
   local volume_name="monadic-chat-qdrant-data"
 
   if ! ${DOCKER} volume inspect "${volume_name}" >/dev/null 2>&1; then
-    echo "[HTML]: <p>Qdrant volume '${volume_name}' not found. Please start Monadic Chat first.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.qdrantVolumeMissing' data-p-name='$(attr_text "${volume_name}")'>Qdrant volume '${volume_name}' not found. Please start Monadic Chat first.</p><hr />"
     return 1
   fi
 
@@ -2140,9 +2146,9 @@ export_db() {
   fi
 
   if [ $exit_code -eq 0 ]; then
-    echo "[HTML]: <p>Document DB has been exported to 'monadic-qdrant.tar.gz' successfully!</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.dbExported'>Document DB has been exported to 'monadic-qdrant.tar.gz' successfully!</p><hr />"
   else
-    echo "[HTML]: <p>Document DB export failed!</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.dbExportFailed'>Document DB export failed!</p><hr />"
   fi
 }
 
@@ -2157,12 +2163,12 @@ import_db() {
   local tarball="${HOME_DIR}/monadic/data/monadic-qdrant.tar.gz"
 
   if [ ! -f "$tarball" ]; then
-    echo "[HTML]: <p>Document DB file 'monadic-qdrant.tar.gz' does not exist. Please place the export file in the shared folder first.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.dbFileMissing'>Document DB file 'monadic-qdrant.tar.gz' does not exist. Please place the export file in the shared folder first.</p><hr />"
     return 1
   fi
 
   if ! ${DOCKER} volume inspect "${volume_name}" >/dev/null 2>&1; then
-    echo "[HTML]: <p>Qdrant volume '${volume_name}' not found. Please start Monadic Chat once before importing.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.qdrantVolumeMissingImport' data-p-name='$(attr_text "${volume_name}")'>Qdrant volume '${volume_name}' not found. Please start Monadic Chat once before importing.</p><hr />"
     return 1
   fi
 
@@ -2203,9 +2209,9 @@ import_db() {
   fi
 
   if [ $exit_code -eq 0 ]; then
-    echo "[HTML]: <p>Document DB has been imported successfully!</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.dbImported'>Document DB has been imported successfully!</p><hr />"
   else
-    echo "[HTML]: <p>Document DB import failed! Please check the export file.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.dbImportFailed'>Document DB import failed! Please check the export file.</p><hr />"
   fi
 }
 
@@ -2215,7 +2221,7 @@ case "$1" in
   check|runtime|"") ;;
   *)
     if [ -n "${RUNTIME_REFUSED}" ]; then
-      echo "[HTML]: <p>Docker cannot be used: ${RUNTIME_REFUSED}.</p>"
+      echo "[HTML]: <p data-i18n-key='console.dockerUnusable' data-p-reason='$(attr_text "${RUNTIME_REFUSED}")'>Docker cannot be used: ${RUNTIME_REFUSED}.</p>"
       echo "Docker cannot be used: ${RUNTIME_REFUSED}" >&2
       exit 1
     fi
@@ -2235,10 +2241,10 @@ build_ruby_container)
 
   # The build's own result: an older image still there is not a success.
   if build_ruby_container; then
-    echo "[HTML]: <p><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Build of Ruby container has finished: Check the console panel for details.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.rubyBuilt'><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Build of Ruby container has finished: Check the console panel for details.</p><hr />"
   else
-    echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
-    echo "[HTML]: <p>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li><li><code>docker_startup.log</code></li><li><code>server.log</code></li></ul>"
+    echo "[HTML]: <p data-i18n-key='console.buildFailed'><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
+    echo "[HTML]: <p data-i18n-key='console.checkLogFiles'>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li><li><code>docker_startup.log</code></li><li><code>server.log</code></li></ul>"
   fi
   ;;
 # `build_python_container` is the explicit menu action (Electron passes
@@ -2259,10 +2265,10 @@ build_python_container|build_python_container_update)
 
   # The build's own result: an older image still there is not a success.
   if build_python_container; then
-    echo "[HTML]: <p><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Build of Python container has finished: Check the console panel for details.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.pythonBuilt'><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Build of Python container has finished: Check the console panel for details.</p><hr />"
   else
-    echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
-    echo "[HTML]: <p>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build_python.log</code></li></ul>"
+    echo "[HTML]: <p data-i18n-key='console.buildFailed'><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
+    echo "[HTML]: <p data-i18n-key='console.checkLogFiles'>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build_python.log</code></li></ul>"
   fi
   ;;
 build_user_containers)
@@ -2281,12 +2287,12 @@ build_user_containers)
 
   if [ ${BUILD_RESULT} -eq 2 ]; then
     # No user containers found (special return code)
-    echo "[HTML]: <p><i class='fa-solid fa-info-circle'></i>No user containers to build.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.noUserContainers'><i class='fa-solid fa-info-circle'></i>No user containers to build.</p><hr />"
   elif [ ${BUILD_RESULT} -eq 0 ]; then
-    echo "[HTML]: <p><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Build of user containers has finished: Check the console panel for details.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.userContainersBuilt'><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Build of user containers has finished: Check the console panel for details.</p><hr />"
   else
-    echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
-    echo "[HTML]: <p>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li><li><code>docker_startup.log</code></li><li><code>server.log</code></li></ul>"
+    echo "[HTML]: <p data-i18n-key='console.buildFailed'><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
+    echo "[HTML]: <p data-i18n-key='console.checkLogFiles'>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li><li><code>docker_startup.log</code></li><li><code>server.log</code></li></ul>"
   fi
   ;;
 build_selenium_container)
@@ -2297,10 +2303,10 @@ build_selenium_container)
   done
 
   if build_selenium_container; then
-    echo "[HTML]: <p><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Build of Selenium container has finished: Check the console panel for details.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.seleniumBuilt'><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Build of Selenium container has finished: Check the console panel for details.</p><hr />"
   else
-    echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
-    echo "[HTML]: <p>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li><li><code>docker_startup.log</code></li></ul>"
+    echo "[HTML]: <p data-i18n-key='console.buildFailed'><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
+    echo "[HTML]: <p data-i18n-key='console.checkLogFiles'>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li><li><code>docker_startup.log</code></li></ul>"
   fi
   ;;
 build)
@@ -2315,7 +2321,7 @@ build)
 
   set_docker_compose
   remove_containers
-  echo "[HTML]: <p>Building Monadic Chat image...</p>"
+  echo "[HTML]: <p data-i18n-key='console.buildingImage'>Building Monadic Chat image...</p>"
   eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} ${ALL_PROFILES_DOWN} down"
 
   # Run build_docker_compose and check if it succeeded
@@ -2332,20 +2338,20 @@ build)
          echo "$container_list" | grep -q "^monadic-chat-qdrant-container$" && \
          echo "$container_list" | grep -q "^monadic-chat-embeddings-container$" && \
          echo "$container_list" | grep -q "^monadic-chat-selenium-container$"; then
-        echo "[HTML]: <p><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Build of Monadic Chat has finished and containers are started. Check the console panel for details.</p><hr />"
+        echo "[HTML]: <p data-i18n-key='console.monadicBuilt'><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Build of Monadic Chat has finished and containers are started. Check the console panel for details.</p><hr />"
         echo "[SERVER STARTED]"
         docker_start_log "silent"
       else
-        echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
-        echo "[HTML]: <p>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li><li><code>docker_startup.log</code></li></ul>"
+        echo "[HTML]: <p data-i18n-key='console.buildFailed'><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
+        echo "[HTML]: <p data-i18n-key='console.checkLogFiles'>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li><li><code>docker_startup.log</code></li></ul>"
       fi
     else
-      echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
-      echo "[HTML]: <p>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li><li><code>docker_startup.log</code></li></ul>"
+      echo "[HTML]: <p data-i18n-key='console.buildFailed'><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
+      echo "[HTML]: <p data-i18n-key='console.checkLogFiles'>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li><li><code>docker_startup.log</code></li></ul>"
     fi
   else
-    echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
-    echo "[HTML]: <p>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li></ul>"
+    echo "[HTML]: <p data-i18n-key='console.buildFailed'><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Container failed to build.</p>"
+    echo "[HTML]: <p data-i18n-key='console.checkLogFiles'>Please check the following log files in the log folder (Open &gt; Open Log Folder):</p><ul><li><code>docker_build.log</code></li></ul>"
   fi
   ;;
 check)
@@ -2368,9 +2374,9 @@ stop)
   if ${DOCKER} info >/dev/null 2>&1; then
     stop_docker_compose &&
     echo "[SERVER STOPPED]" &&
-    echo "[HTML]: <p><b>Monadic Chat has been stopped.</b></p>"
+    echo "[HTML]: <p data-i18n-key='console.stopped'><b>Monadic Chat has been stopped.</b></p>"
   else
-    echo "[HTML]: <p>Docker is not running, skipping stop operation.</p>"
+    echo "[HTML]: <p data-i18n-key='console.dockerNotRunningStop'>Docker is not running, skipping stop operation.</p>"
   fi
   ;;
 restart)
@@ -2389,7 +2395,7 @@ stop-jupyter)
 start-selenium)
   # Start Selenium container (build if missing)
   if ! ${DOCKER} images | grep -q "ghcr.io/yohasebe/monadic-selenium"; then
-    echo "[HTML]: <p><i class='fa-solid fa-circle-info' style='color: #61b0ff;'></i>Selenium container image not found. Building automatically...</p>"
+    echo "[HTML]: <p data-i18n-key='console.seleniumAutoBuild'><i class='fa-solid fa-circle-info' style='color: #61b0ff;'></i>Selenium container image not found. Building automatically...</p>"
 
     ensure_data_dir "selenium"
 
@@ -2403,40 +2409,40 @@ start-selenium)
 
   # Verify image was built successfully before proceeding
   if ${DOCKER} images | grep -q "ghcr.io/yohasebe/monadic-selenium"; then
-    echo "[HTML]: <p>Starting Selenium container...</p>"
+    echo "[HTML]: <p data-i18n-key='console.seleniumStarting'>Starting Selenium container...</p>"
     eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile selenium up -d selenium_service"
 
     # Ruby detects Selenium dynamically via WebAutomation.available? (TTL cache)
     # No restart needed — availability is checked on each tool invocation and UI load
 
-    echo "[HTML]: <p><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Selenium container started successfully.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.seleniumStarted'><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Selenium container started successfully.</p><hr />"
   else
-    echo "[HTML]: <p><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Failed to build Selenium container. Please check the logs.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.seleniumBuildFailed'><i class='fa-solid fa-circle-exclamation' style='color: red;'></i>Failed to build Selenium container. Please check the logs.</p><hr />"
   fi
   ;;
 stop-selenium)
   # Stop Selenium container
   if ${DOCKER} ps --format '{{.Names}}' | grep -q "^monadic-chat-selenium-container$"; then
-    echo "[HTML]: <p>Stopping Selenium container...</p>"
+    echo "[HTML]: <p data-i18n-key='console.seleniumStopping'>Stopping Selenium container...</p>"
     ${DOCKER} stop monadic-chat-selenium-container > /dev/null 2>&1
 
-    echo "[HTML]: <p><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Selenium container stopped successfully.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.seleniumStoppedOk'><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Selenium container stopped successfully.</p><hr />"
   else
-    echo "[HTML]: <p><i class='fa-solid fa-circle-info' style='color: #61b0ff;'></i>Selenium container is not running.</p><hr />"
+    echo "[HTML]: <p data-i18n-key='console.seleniumNotRunning'><i class='fa-solid fa-circle-info' style='color: #61b0ff;'></i>Selenium container is not running.</p><hr />"
   fi
   ;;
 update)
   update_monadic &&
-  echo "[HTML]: <p>Monadic Chat has been updated successfully!</p>"
+  echo "[HTML]: <p data-i18n-key='console.updated'>Monadic Chat has been updated successfully!</p>"
   ;;
 down)
   down_docker_compose &&
-  echo "[HTML]: <p><b>Monadic Chat has been stopped and containers have been removed</b></p>"
+  echo "[HTML]: <p data-i18n-key='console.stoppedAndRemoved'><b>Monadic Chat has been stopped and containers have been removed</b></p>"
   ;;
 remove)
   remove_containers &&
   remove_service_images &&
-  echo "[HTML]: <p>Containers and images have been removed successfully.</p><p>Now you can quit Monadic Chat and uninstall the app safely.</p>"
+  echo "[HTML]: <p data-i18n-key='console.removed'>Containers and images have been removed successfully.</p><p data-i18n-key='console.readyToUninstall'>Now you can quit Monadic Chat and uninstall the app safely.</p>"
   ;;
 export-db)
   export_db
@@ -2627,7 +2633,7 @@ build_privacy_container)
     # refresh) it from ghcr.io instead of building. Output markers below
     # ("Privacy container build succeeded/failed") are kept stable because
     # the Electron UI matches on them.
-    echo "[HTML]: <p><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the prebuilt Privacy Filter image (~0.7 GB on first download) . . .</p>"
+    echo "[HTML]: <p data-i18n-key='console.privacyDownload'><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the prebuilt Privacy Filter image (~0.7 GB on first download) . . .</p>"
     eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} -p monadic-chat --profile privacy pull privacy_service" 2>&1 | tee -a "${build_log}"
     fetched=${PIPESTATUS[0]}
   fi
@@ -2665,7 +2671,7 @@ build_extractor_container)
     fetched=${PIPESTATUS[0]}
   else
     # Production: pull the prebuilt user-independent image from ghcr.io.
-    echo "[HTML]: <p><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the prebuilt Library Quality Pack image (~1.3 GB on first download) . . .</p>"
+    echo "[HTML]: <p data-i18n-key='console.libraryPackDownload'><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the prebuilt Library Quality Pack image (~1.3 GB on first download) . . .</p>"
     eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} -p monadic-chat --profile extractor pull extractor_service" 2>&1 | tee -a "${build_log}"
     fetched=${PIPESTATUS[0]}
   fi

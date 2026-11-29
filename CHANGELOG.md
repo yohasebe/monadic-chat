@@ -35,6 +35,7 @@
     - Custom CA certificates set with `SSL_CERT_FILE` or `SSL_CERT_DIR` are used again
     - Live Conversation plays each answer without a break between its parts
     - Image Generator greets you in your language
+    - The console's messages while containers start or are built follow the interface language
     - Music analysis reads m4a, AAC and WMA again, and reports an unknown tempo instead of 0 BPM
   - For developers
     - `${LAST_UPLOADED_IMAGE}` is removed: **delete `use :last_uploaded_image` from your MDSL**

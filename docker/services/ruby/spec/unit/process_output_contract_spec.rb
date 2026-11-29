@@ -79,17 +79,14 @@ RSpec.describe 'Process output contracts (monadic.sh <-> consumers)' do
   describe 'build lifecycle messages (consumed by app/main.js runCommand)' do
     # Canonical list. Each string must appear in a monadic.sh echo AND in a
     # main.js output.includes(...) handler. Add here when introducing a new
-    # build marker; the test then forces wiring up both sides.
+    # build marker; the test then forces wiring up both sides. Sentences shown
+    # in the console are named instead (console.NAME, translated by name;
+    # see test/electron/build-output.test.js).
     CONTRACT_STRINGS = [
       'Privacy container build succeeded',
       'Privacy container build failed',
       'Extractor container build succeeded',
       'Extractor container build failed',
-      'Build of Ruby container has finished',
-      'Build of Python container has finished',
-      'Build of user containers has finished',
-      'Build of Monadic Chat has finished',
-      'Container failed to build',
       '[SERVER STARTED]'
     ].freeze
 

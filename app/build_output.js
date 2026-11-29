@@ -46,16 +46,36 @@ function versionsIn(output) {
   return { app: app[1], container: container[1] === 'None' ? null : container[1] };
 }
 
-// monadic.sh's lines for a server that did not start, in the interface
-// language; the engine's own message between them stays as it is. `t` gives
-// the translation of a key. Any other output comes back unchanged.
-const START_FAILURE = [
-  ['The Ruby container did not start, so Monadic Chat is not running.', 'messages.rubyNotStarted'],
-  ['Fix the cause and press <b>Start</b> again.', 'messages.fixAndStartAgain']
-];
+// monadic.sh names each of its console messages (data-i18n-key=
+// "console.NAME") and carries the values in it (data-p-NAME, HTML-escaped);
+// the English is the text it writes. A message is shown in the interface
+// language when that has a translation, with {{NAME}} filled from the
+// values, and keeps its English (data-i18n-en) for a later change of
+// language. `t` gives a key's translation, or null. Lines without a name
+// come back unchanged.
+const NAMED = /<(p|li)( data-i18n-key='(console\.\w+)'[^>]*)>((?:<i [^>]*><\/i>\s*)?)([\s\S]*?)<\/\1>/g;
+const VALUE = / data-p-(\w+)='([^']*)'/g;
 
-function translateStartFailure(output, t) {
-  return START_FAILURE.reduce((text, [english, key]) => text.split(english).join(t(key)), String(output));
+function consoleValues(attrs) {
+  const values = {};
+  for (const [, name, value] of String(attrs).matchAll(VALUE)) values[name] = value;
+  return values;
 }
 
-module.exports = { keepWarnings, createLineBuffer, versionsIn, translateStartFailure };
+function fillValues(text, values) {
+  return Object.keys(values).reduce((out, name) => out.split(`{{${name}}}`).join(values[name]), text);
+}
+
+function attrEscape(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function translateConsole(output, t) {
+  return String(output).replace(NAMED, (whole, tag, attrs, key, icon, english) => {
+    const translated = t(key);
+    const shown = typeof translated === 'string' ? fillValues(translated, consoleValues(attrs)) : english;
+    return `<${tag}${attrs} data-i18n-en="${attrEscape(english)}">${icon}${shown}</${tag}>`;
+  });
+}
+
+module.exports = { keepWarnings, createLineBuffer, versionsIn, translateConsole, consoleValues, fillValues };

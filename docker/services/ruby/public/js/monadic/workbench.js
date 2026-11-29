@@ -1206,7 +1206,8 @@
 
   // A board that left Now waits for its image (the view's image_pending:
   // the version to paint): this tab paints it, shown or not, from its whole
-  // file (renders) off screen at its sheet's size, and sends it; the first
+  // file (renders) off screen at its sheet's size, on the picture under it
+  // (backgrounds) when it is drawn on one, and sends it; the first
   // image the server takes is the board's. One at a time; each item and
   // version once while it is on its way (a failure is tried again with a
   // later view).
@@ -1234,8 +1235,11 @@
     document.body.appendChild(box);
     let image = null;
     try {
-      const handle = window.WorkbenchWhiteboard.show(box, data, { frozen: true });
+      const handle = window.WorkbenchWhiteboard.show(box, data, {
+        frozen: true, loadPicture: () => whiteboardPicture({}, item.id)
+      });
       try {
+        await pictureHad(handle);
         const size = handle.size();
         const canvas = document.createElement('canvas');
         canvas.width = size.width;
@@ -1256,6 +1260,21 @@
     // png, not image: a message's top-level image is taken as an app's
     // setting (BooleanParser) on the server.
     window.safeWsSend({ message: 'WORKBENCH_WHITEBOARD_IMAGE', item_id: item.id, version: version, png: image });
+  }
+
+  // Once the board is ready to paint (its picture had, for one drawn on a
+  // picture); a picture not had in PICTURE_WAIT ms fails the painting.
+  const PICTURE_WAIT = 10000;
+  function pictureHad(handle) {
+    const until = Date.now() + PICTURE_WAIT;
+    return new Promise((resolve, reject) => {
+      const check = () => {
+        if (handle.pictureReady()) resolve();
+        else if (Date.now() > until) reject(new Error('no picture'));
+        else setTimeout(check, 50);
+      };
+      check();
+    });
   }
 
   // The server's answer: made (the view that follows shows the image), done

@@ -227,8 +227,14 @@ module Monadic
               write(dir, new_name, clean({ 'shapes' => [] }, background: background), replace: false)
             end
           end
-          item, = board.add_file(path: File.join(folder, DIRNAME, "#{name}#{EXTENSION}"), origin: origin,
-                                 epoch: epoch, wait: 0)
+          path = File.join(folder, DIRNAME, "#{name}#{EXTENSION}")
+          begin
+            item, = board.add_file(path: path, origin: origin, epoch: epoch, wait: 0, open_board: true)
+          rescue Board::Refused, FileItem::Busy
+            # Not placed: the board made for it goes.
+            discard(chat_id, path, app_name: app_name)
+            raise
+          end
         ensure
           board.release_slot('whiteboard', slot)
         end
@@ -295,11 +301,12 @@ module Monadic
         raise Refused, e.message
       end
 
-      # The image a page painted of the plain board item_id at version (base64
-      # PNG text), once the board left Now: checked (a whole PNG of the
-      # board's sheet size) and kept beside the board as whiteboard-<n>.png
-      # (the first free of -2, -3 … when that name is taken), and the item
-      # becomes that image (Board#take_whiteboard_image). Refused 'done' when
+      # The image a page painted of the board item_id at version (base64 PNG
+      # text), once it waits for one: checked (a whole PNG of the board's
+      # sheet size) and kept beside the board as <its name>.png (the first
+      # free of -2, -3 … when that name is taken), and the item becomes that
+      # image (Board#take_whiteboard_image); a turn's copy of a board is then
+      # deleted (the image is what it was kept for). Refused 'done' when
       # it is one already, 'stale' when the board is not one waiting at
       # version, 'bad_image' for bytes that are not its image. Returns the
       # item.
@@ -314,7 +321,8 @@ module Monadic
         folder, dir = folder_of(chat_id, app_name)
         raise Refused, 'stale' unless own?(folder, path)
 
-        bytes = png_of(image)
+        sheet = frame_of(background_of(parse(board.file_read(item_id.to_s, sha256: version.to_s)[:bytes])))
+        bytes = png_of(image, sheet)
         base = File.basename(path).delete_suffix(EXTENSION)
         names = (1..IMAGE_NAMES).map { |k| File.join(folder, DIRNAME, k == 1 ? "#{base}.png" : "#{base}-#{k}.png") }
         made = board.take_whiteboard_image(item_id.to_s, version: version.to_s, names: names, epoch: epoch) do |name|
@@ -324,17 +332,19 @@ module Monadic
         rescue Errno::EEXIST
           nil
         end
+        discard(chat_id, path, app_name: app_name) if base.match?(/-t\d+\z/)
         Channel.changed(chat_id)
         made
       rescue Board::Refused => e
         raise Refused, e.message
-      rescue Artifact::Changed, Artifact::NotAllowed
+      rescue Artifact::Changed, Artifact::NotAllowed, FileItem::Busy
         raise Refused, 'stale'
       end
 
-      # The open whiteboard at path the user cleared (its item is off the
-      # work screen): its file is deleted, so the next one is a blank board
-      # of another number. A path that is not a board of the chat is left.
+      # The board file at path is no longer kept: the open whiteboard the
+      # user cleared (its item is off the work screen; the next one is a
+      # blank board of another number), one made and not placed, or a turn's
+      # copy made an image. A path that is not a board of the chat is left.
       def discard(chat_id, path, app_name:)
         folder, dir = folder_of(chat_id, app_name)
         return unless own?(folder, path)
@@ -347,13 +357,13 @@ module Monadic
       end
 
       # The bytes of a board's image as the page sent them (base64), when they
-      # are a whole PNG of a plain board's sheet; Refused 'bad_image'.
-      def png_of(image)
+      # are a whole PNG of the board's sheet (a Frame); Refused 'bad_image'.
+      def png_of(image, sheet = PLAIN)
         raise Refused, 'bad_image' unless image.is_a?(String) && image.bytesize <= IMAGE_BASE64_LIMIT
 
         bytes = Base64.strict_decode64(image)
         shape = ImageCheck.check!(bytes)
-        raise Refused, 'bad_image' unless shape[:content_type] == 'image/png' && shape[:width] == WIDTH && shape[:height] == HEIGHT
+        raise Refused, 'bad_image' unless shape[:content_type] == 'image/png' && shape[:width] == sheet.width && shape[:height] == sheet.height
         # All of it came, and nothing but the picture: its chunks, each
         # whole (by its CRC), are of the kinds that draw it, the last IEND.
         raise Refused, 'bad_image' unless picture_chunks_only?(bytes)
@@ -434,8 +444,9 @@ module Monadic
       # the block, which changes the shapes in place; the board is kept (on
       # the picture it has) as clean makes it and the
       # item takes the new version. Returns the item, or nil when the block
-      # changed nothing. Refused when it is not there or not one.
-      def edit(chat_id, path, app_name:, origin:, epoch:)
+      # changed nothing. Refused when it is not there or not one. topic: the
+      # AI drew (the board is a topic of the turn).
+      def edit(chat_id, path, app_name:, origin:, epoch:, topic: false)
         lock_for(chat_id).synchronize do
           board = Board.existing(chat_id) or raise Refused, 'no work screen'
           folder, dir = folder_of(chat_id, app_name)
@@ -449,7 +460,7 @@ module Monadic
           yield shapes, frame_of(background)
           next nil if JSON.generate(shapes) == before
 
-          item = board.write_whiteboard(item['id'], origin: origin, epoch: epoch) do
+          item = board.write_whiteboard(item['id'], origin: origin, epoch: epoch, topic: topic) do
             write(dir, File.basename(path).delete_suffix(EXTENSION), clean({ 'shapes' => shapes }, background: background))
           end
           Channel.changed(chat_id)

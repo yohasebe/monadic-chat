@@ -118,6 +118,87 @@ RSpec.describe Monadic::Workbench::Whiteboard do
     expect(create.dig("file", "path")).to end_with("whiteboard-2.wb.json")
   end
 
+  it "takes the AI's drawing as a topic of the turn, and not a drawing taken off again" do
+    item = create
+    board = Monadic::Workbench::Board.for(chat)
+    next_turn!
+    ai = { actor: :agent, source: :draw }
+    described_class.edit(chat, item.dig("file", "path"), app_name: "ChatOpenAI", origin: ai, epoch: epoch, topic: true) do |list|
+      list << shapes[2]
+    end
+    next_turn!
+    expect(board.snapshot[:items].count { |i| i[:frozen] }).to eq(1)
+    described_class.edit(chat, item.dig("file", "path"), app_name: "ChatOpenAI", origin: ai, epoch: epoch) do |list|
+      list.clear
+    end
+    next_turn!
+    expect(board.snapshot[:items].count { |i| i[:frozen] }).to eq(1)
+  end
+
+  it "shows a turn that looked at the board unchanged since its last copy that copy" do
+    item = create
+    board = Monadic::Workbench::Board.for(chat)
+    save(item, { "shapes" => shapes })
+    next_turn!
+    copy = board.snapshot[:items].find { |i| i[:frozen] }
+    request = Monadic::Workspace::Ids.generate(:request)
+    board.begin_reply(request)
+    board.looked_at!(item["id"])
+    board.end_reply(request)
+    record = Monadic::Workbench::TurnRecords.read(chat, request, "agent")
+    expect(record["items"]).to include(include("id" => item["id"], "picture" => copy[:id]))
+  end
+
+  it "shows a reply a restart stopped the copy of the board it drew on" do
+    item = create
+    board = Monadic::Workbench::Board.for(chat)
+    request = Monadic::Workspace::Ids.generate(:request)
+    board.begin_reply(request)
+    described_class.edit(chat, item.dig("file", "path"), app_name: "ChatOpenAI", origin: { actor: :agent, source: :draw },
+                                                         epoch: epoch, topic: true) { |list| list << shapes[2] }
+    Monadic::Workbench::Board.reset!
+    copy = Monadic::Workbench::Board.for(chat).snapshot[:items].find { |i| i[:frozen] }
+    record = Monadic::Workbench::TurnRecords.read(chat, request, "agent")
+    expect(record["items"]).to include(include("id" => item["id"], "picture" => copy[:id]))
+  end
+
+  it "keeps a board file opened from the folder as it is: it is not the open board and blocks none" do
+    item = create
+    save(item, { "shapes" => shapes })
+    next_turn!
+    board = Monadic::Workbench::Board.for(chat)
+    copy = board.snapshot[:items].find { |i| i[:frozen] }
+    board.accept(item_id: copy[:id], action: "stash", operation_id: "op-copy-0001", epoch: epoch, sha256: copy[:version])
+    clear(item)
+    other = File.join(File.dirname(item.dig("file", "path")), "whiteboard-9.wb.json")
+    File.write(File.join(@data, other), File.read(File.join(@data, copy[:path])))
+    [copy[:path], other].each do |path|
+      opened, = board.add_file(path: path, origin: origin, epoch: epoch, wait: 0)
+      expect(opened).to include("frozen" => true)
+    end
+    expect(board.open_whiteboard_item).to be_nil
+    expect(create.dig("file", "path")).to end_with("whiteboard-10.wb.json")
+  end
+
+  it "lets the board made go when it cannot be placed" do
+    allow_any_instance_of(Monadic::Workbench::Board).to receive(:add_file)
+      .and_raise(Monadic::Workbench::Board::Refused, Monadic::Workbench::Board::WHITEBOARD_OPEN)
+    expect { create }.to raise_error(described_class::Refused, /open in Now/)
+    expect(Dir.glob(File.join(@data, "**", "*.wb.json"))).to be_empty
+  end
+
+  it "does not give the number of an open board it did not make again once it is cleared" do
+    first = create
+    clear(first)
+    board = Monadic::Workbench::Board.for(chat)
+    board.instance_variable_get(:@data).delete("board_number")
+    path = File.join(File.dirname(first.dig("file", "path")), "whiteboard-3.wb.json")
+    File.write(File.join(@data, path), JSON.generate(described_class.clean({ "shapes" => [] })))
+    opened, = board.add_file(path: path, origin: origin, epoch: epoch, wait: 0, open_board: true)
+    clear(opened)
+    expect(create.dig("file", "path")).to end_with("whiteboard-4.wb.json")
+  end
+
   it "saves the board as the page sends it, in the form it is kept, and the item takes the new version" do
     item = create
     saved = save(item, { "shapes" => shapes, "extra" => "dropped" })

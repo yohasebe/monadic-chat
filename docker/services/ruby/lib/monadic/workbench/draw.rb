@@ -69,15 +69,13 @@ module Monadic
         raise Refused, "layout is 'right', 'down' or 'none'" unless layout.nil? || WhiteboardLayout::DIRECTIONS.include?(layout)
 
         app_name = caller.session&.dig(:parameters, 'app_name').to_s
-        if new_board && (open = Board.existing(caller.chat_id)&.open_whiteboard_item)
-          raise Refused, "a whiteboard is open in Now (#{open[:id]}): draw on it (new_whiteboard false), or ask the user to clear it"
-        end
+        raise Refused, open_refusal(caller.chat_id) if new_board && Board.existing(caller.chat_id)&.open_whiteboard_item
 
         item = (shown_whiteboard(caller, app_name) unless new_board) || made_whiteboard(caller, app_name)
         path = item.dig('file', 'path')
         done = { added: [], changed: [], removed: [], adjusted: [], issues: [] }
         edited = Whiteboard.edit(caller.chat_id, path, app_name: app_name, origin: caller.origin,
-                                                       epoch: caller.epoch) do |board_shapes, frame|
+                                                       epoch: caller.epoch, topic: true) do |board_shapes, frame|
           apply(board_shapes, list, removing, done, layout, frame)
         end
         item = edited || item
@@ -85,7 +83,15 @@ module Monadic
         Shown.add(caller.request_id, item)
         done.merge(item: item)
       rescue Whiteboard::Refused => e
-        raise Refused, e.message
+        raise Refused, e.message == Board::WHITEBOARD_OPEN ? open_refusal(caller.chat_id) : e.message
+      end
+
+      # Why a new whiteboard is not made: the one open, by its id.
+      def open_refusal(chat_id)
+        open = Board.existing(chat_id)&.open_whiteboard_item
+        return Board::WHITEBOARD_OPEN unless open
+
+        "a whiteboard is open in Now (#{open[:id]}): draw on it (new_whiteboard false), or ask the user to clear it"
       end
 
       # The shapes as given: an Array of Hashes (one Hash is one shape).

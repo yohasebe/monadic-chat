@@ -137,12 +137,17 @@ RSpec.describe "a whiteboard made an image" do
     expect(made.dig("file", "path")).to end_with("whiteboard-1-t1.png")
   end
 
-  it "keeps the copy of a board drawn on a picture a board, the picture under it" do
+  it "makes the copy of a board drawn on a picture an image of its sheet, and lets the copy go" do
     item = left_now(background: { "sha256" => "a" * 64, "content_type" => "image/png", "pixel_width" => 300,
                                   "pixel_height" => 400, "orientation" => 1 })
-    expect(board.image_pending(item["id"])).to be_nil
-    expect(JSON.parse(File.read(File.join(@data, item.dig("file", "path"))))).to include("version" => 2)
-    expect { take(item, png) }.to refused("stale")
+    copy = File.join(@data, item.dig("file", "path"))
+    expect(JSON.parse(File.read(copy))).to include("version" => 2, "width" => 1200, "height" => 1600)
+    expect(board.image_pending(item["id"])).to eq(item.dig("file", "sha256"))
+    expect { take(item, png) }.to refused("bad_image")
+
+    made = take(item, png(1200, 1600))
+    expect(made.dig("file", "path")).to end_with("/whiteboards/whiteboard-1-t1.png")
+    expect(File).not_to exist(copy)
   end
 
   it "keeps the image's text as sent through what every message of a page goes through" do

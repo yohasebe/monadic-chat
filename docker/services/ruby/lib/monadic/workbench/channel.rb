@@ -129,7 +129,7 @@ module Monadic
           # An open item the turn was about (a browser, the open whiteboard)
           # is shown by the picture the turn left of it, while that is an
           # image on the board.
-          picture = item['picture'] && now[item['picture']]
+          picture = item['picture'] && now[board ? board.repeated(item['picture']) : item['picture']]
           if picture && picture[:status] == 'ok' && picture[:preview] == 'image'
             addresses!(picture, binding, assets: assets, renders: renders, backgrounds: backgrounds)
             if (url = assets.delete(picture[:id]))

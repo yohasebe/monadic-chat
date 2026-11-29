@@ -425,13 +425,7 @@
     const box = turnBox();
     if (!box || !window.WorkbenchTurn) return;
     window.WorkbenchTurn.show(box, data, {
-      turn: past.turn, t: t, back: backToNow,
-      canBring: (id) => !locked() && !!approvals[id] && !!itemById(id) && placeOf(itemById(id)) !== 'current',
-      bring: (id) => {
-        const item = itemById(id);
-        if (item) act(item, 'bring');
-        backToNow();
-      }
+      turn: past.turn, t: t, back: backToNow
     });
     box.hidden = false;
     markShownCard(past.mid);

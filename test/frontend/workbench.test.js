@@ -2668,17 +2668,6 @@ describe('Workbench', () => {
       window.Workbench.showTurn('m_9', '4');
       expect(document.getElementById('workbench-turn').hidden).toBe(true);
     });
-
-    test('brings an item of the turn into Now with its present token, and goes back', () => {
-      view([item({ place: 'latest' })]);
-      window.Workbench.showTurn('m_9', '4');
-      answer(1);
-      sent.length = 0;
-      document.querySelector('.workbench-turn-bring').click();
-      expect(sent.map((x) => x.payload)).toEqual([expect.objectContaining({ message: 'WORKBENCH_ACTION', item_id: 'i_1', action: 'bring',
-        token: 'tok-i_1' })]);
-      expect(document.getElementById('workbench-turn').hidden).toBe(true);
-    });
   });
 
   describe('the present desk and the drawer', () => {

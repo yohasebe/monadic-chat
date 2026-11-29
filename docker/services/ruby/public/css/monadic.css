@@ -6144,8 +6144,8 @@ body.side-pane-resizing {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.workbench-turn-bring {
-  flex: 0 0 auto;
+.workbench-turn-body {
+  margin-top: var(--spacing-sm);
 }
 .workbench-turn-image {
   position: relative;

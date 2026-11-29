@@ -5,14 +5,13 @@
  * saying which turn it is and that the AI sees the present work screen,
  * then the items of that turn's desk in their order, each tagged with who
  * placed it and where it was, with a line when it changed since or is no
- * longer on the work screen. An image still at that version is shown with
- * the marks it had then, lighter. "Into Now" brings an item that is still
- * on the work screen into the present Now.
+ * longer on the work screen. What is still at that version is shown open,
+ * as it was: an image with the marks it had then (lighter), a drawing or a
+ * text drawn, a video or a sound to play.
  *
- * WorkbenchTurn.show(box, data, { turn, bring, canBring, back, t }):
- * - data: the server's answer ({ status, by, items, assets, put_away })
+ * WorkbenchTurn.show(box, data, { turn, back, t }):
+ * - data: the server's answer ({ status, by, items, assets, renders, put_away })
  * - turn: the card's turn number (or null)
- * - bring(id), canBring(id): bringing an item into Now, and whether it can be
  * - back(): going back to the present desk
  */
 (function (window) {
@@ -24,6 +23,16 @@
     if (text !== undefined) el.textContent = text;
     return el;
   }
+
+  // What the last view drew (a drawing's images) is let go when another is shown.
+  let shown = [];
+  function letGo() {
+    shown.forEach((drawing) => { try { drawing.dispose(); } catch (_) { /* gone with the view */ } });
+    shown = [];
+  }
+
+  // The longest text shown of a plain text item.
+  const TEXT_CHARS = 20000;
 
   function iconOf(item) {
     if (item.kind === 'page') return 'fa-globe';
@@ -39,6 +48,7 @@
   function show(box, data, options) {
     const opts = options || {};
     const say = typeof opts.t === 'function' ? opts.t : (_key, fallback) => fallback;
+    letGo();
     box.replaceChildren();
     const banner = element('div', 'workbench-turn-banner rounded shaded-panel');
     banner.setAttribute('role', 'status');
@@ -88,13 +98,6 @@
     // Who placed it (the turn it was placed in is told by the view itself).
     const who = item.by === 'agent' ? say('ui.workbench.placeByAgent', 'AI') : say('ui.workbench.placeByUser', 'You');
     bar.appendChild(element('span', `workbench-item-tag is-by-${item.by === 'agent' ? 'agent' : 'user'}`, who));
-    const bring = element('button', 'btn btn-sm btn-secondary btn-outline workbench-turn-bring');
-    bring.type = 'button';
-    bring.append(element('i', 'fa-solid fa-arrow-up-from-bracket'), document.createTextNode(` ${say('ui.workbench.bring', 'Into Now')}`));
-    const can = item.now !== 'gone' && typeof opts.canBring === 'function' && opts.canBring(item.id);
-    bring.disabled = !can;
-    bring.addEventListener('click', () => { if (can && typeof opts.bring === 'function') opts.bring(item.id); });
-    bar.appendChild(bring);
     part.appendChild(bar);
 
     // A page of the browser: the address it was at (the browser then is not
@@ -140,11 +143,59 @@
       const shapes = item.drawing && Array.isArray(item.drawing.shapes) ? item.drawing.shapes : [];
       if (shapes.length > 0) paintOver(frame, img, shapes);
       part.appendChild(frame);
+    } else if (item.now === 'same' && openBody(item, data, part)) {
+      // Shown open as it was.
     } else if (Array.isArray(item.marks) && item.marks.length > 0) {
       part.appendChild(element('div', 'workbench-turn-state text-secondary',
         say('ui.workbench.turnMarks', '{n} marks then').replace('{n}', String(item.marks.length))));
     }
     return part;
+  }
+
+  // What an item still at that version holds, shown open in part: a
+  // drawing or a text drawn (WorkbenchRender), a plain text, a video or a
+  // sound to play. Whether there was one to show.
+  function openBody(item, data, part) {
+    const render = data.renders && data.renders[item.id];
+    const asset = data.assets && data.assets[item.id];
+    if (render && item.render && window.WorkbenchRender && typeof fetch === 'function') {
+      const box = element('div', 'workbench-rendered workbench-turn-body');
+      part.appendChild(box);
+      fetch(render, { credentials: 'same-origin', cache: 'no-store' })
+        .then((response) => (response.ok ? response.text() : Promise.reject(new Error(String(response.status)))))
+        .then((text) => {
+          if (!box.isConnected) return;
+          const drawing = window.WorkbenchRender.draw(box, item.render, text, { name: item.name });
+          shown.push(drawing);
+          drawing.done.catch(() => box.remove());
+        })
+        .catch(() => box.remove());
+      return true;
+    }
+    if (asset && (item.preview === 'video' || item.preview === 'audio')) {
+      const media = element(item.preview, `workbench-${item.preview}`);
+      media.controls = true;
+      media.preload = 'metadata';
+      media.src = asset;
+      if (item.preview === 'video') {
+        const frame = element('div', 'workbench-sizable workbench-turn-body');
+        frame.appendChild(media);
+        part.appendChild(frame);
+      } else {
+        part.appendChild(media);
+      }
+      return true;
+    }
+    if (asset && item.preview === 'text' && typeof fetch === 'function') {
+      const pre = element('pre', 'workbench-text workbench-turn-body');
+      part.appendChild(pre);
+      fetch(asset, { credentials: 'same-origin', cache: 'no-store' })
+        .then((response) => (response.ok ? response.text() : Promise.reject(new Error(String(response.status)))))
+        .then((text) => { pre.textContent = text.length > TEXT_CHARS ? `${text.slice(0, TEXT_CHARS)}…` : text; })
+        .catch(() => pre.remove());
+      return true;
+    }
+    return false;
   }
 
   // shapes painted on a canvas over img, once it is had, by the board's

@@ -2941,8 +2941,6 @@ document.addEventListener("DOMContentLoaded", function () {
       $id('fetchPage')
     );
     formHandlers.setupUrlValidation($id('pageURL'), $id('openPageInWorkScreen'));
-    // Enter in the address opens the page in the work screen.
-    if (formHandlers.submitOnEnter) formHandlers.submitOnEnter($id('pageURL'), $id('openPageInWorkScreen'));
   } else {
     // Fallback to direct event handler
     var _urlEl = $id("pageURL");
@@ -2959,6 +2957,11 @@ document.addEventListener("DOMContentLoaded", function () {
         });
       });
     }
+  }
+  // Enter in the address opens the page in the work screen. From the loaded
+  // module: the local formHandlers may not be set yet here.
+  if (window.formHandlers && window.formHandlers.submitOnEnter) {
+    window.formHandlers.submitOnEnter($id('pageURL'), $id('openPageInWorkScreen'));
   }
 
   // The page opens in the chat's browser on the work screen, which is shown

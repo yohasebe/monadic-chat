@@ -386,6 +386,15 @@ module Monadic
         raise Refused, 'the whiteboard could not be read'
       end
 
+      # Whether a kept board (bytes) shows nothing: no shape, on a plain
+      # sheet. One that cannot be read is not taken as blank.
+      def blank?(bytes)
+        data = parse(bytes)
+        data.is_a?(Hash) && Array(data['shapes']).empty? && data['background'].nil?
+      rescue Refused
+        false
+      end
+
       # What a save changed of the shapes, by their ids (the board's event:
       # how many were added, changed, removed), or nil when nothing did.
       def edit_event(before, after)

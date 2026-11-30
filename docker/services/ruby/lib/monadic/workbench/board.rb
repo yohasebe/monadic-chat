@@ -519,6 +519,18 @@ module Monadic
         end
       end
 
+      # The copy a turn left of the open whiteboard (item: as the turn's
+      # record has it), shown on the turn's card: the one the record names,
+      # else one made of the board at the version the turn left it. Its id,
+      # or nil when there is none or it shows nothing (blank).
+      def turn_board_copy(item)
+        @lock.synchronize do
+          copies = @data['items'].values.select { |i| !i['turn_copy'].nil? && i['turn_copy'] == item['version'] }
+          copy = copies.find { |i| i['id'] == item['picture'] } || copies.last
+          copy && !copy['blank'] ? copy['id'] : nil
+        end
+      end
+
       # The whiteboard open in Now ({ id, path }), or nil.
       def open_whiteboard_item
         @lock.synchronize do
@@ -712,6 +724,7 @@ module Monadic
             found['draft'] = stringify(draft) if draft
             @verdicts.delete(found['id'])
             @texts.delete(found['id'])
+            opened!(found) unless event
             # Opened again (not an edit of it): it comes into Now.
             into_current!(data, found, origin) unless event || late?(origin)
             select_for_origin(origin, found['id'])
@@ -806,6 +819,7 @@ module Monadic
         change do |data|
           check_epoch!(epoch)
           item = data['items'][item_id.to_s] or raise Refused, 'that item is not on the work screen now'
+          opened!(item)
           into_current!(data, item, origin) unless late?(origin)
           select_for_origin(origin, item['id'])
           deep_dup(data['items'][item['id']])
@@ -1407,6 +1421,8 @@ module Monadic
                                    'file' => entry,
                                    'place' => 'latest', 'by' => board['by'] || 'user', 'frozen' => true,
                                    'turn_copy' => entry['sha256'] }
+        # A copy of a board with nothing on it is not shown on its turn's card.
+        data['items'][item_id]['blank'] = true if Whiteboard.blank?(bytes)
         board['pictured'] = version
         board['picture_id'] = item_id
         item_id
@@ -1443,6 +1459,17 @@ module Monadic
       # it was made at) not yet made an image, at that version.
       def pending_image?(item)
         !item['turn_copy'].nil? && item['turn_copy'] == item.dig('file', 'sha256') && whiteboard?(item)
+      end
+
+      # A copy of a board a turn left that the desk does not show.
+      def hidden_copy?(item)
+        !item['turn_copy'].nil? && !item['opened']
+      end
+
+      # A turn's copy of a board opened, or brought before the user by its
+      # id, is shown on the desk from then on.
+      def opened!(item)
+        item['opened'] = true if item['turn_copy']
       end
 
       # Whiteboards out of Now are kept as they are, also when brought back.
@@ -1724,7 +1751,11 @@ module Monadic
           # A whiteboard no longer drawn on (it left Now), and the version of
           # it a page is to paint as its image (a plain board).
           frozen: (true if whiteboard?(item) && !editable_whiteboard?(item)),
-          image_pending: (entry['sha256'] if pending_image?(item))
+          image_pending: (entry['sha256'] if pending_image?(item)),
+          # A copy of the open board a turn left: kept and looked at, but not
+          # shown on the desk (its turn's card shows it), unless it was
+          # opened itself.
+          turn_copy: (true if hidden_copy?(item))
         }
         # A page of the chat's browser as a turn left it: its address and title.
         item['page'] ? view.merge(page: item['page']) : view

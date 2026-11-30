@@ -210,9 +210,17 @@
     return '';
   }
 
-  // The items in the row, in the order they came.
+  // The items in the row, in the order they came. A turn's copy of the
+  // open whiteboard is not among them: the board itself is on the desk,
+  // and the copy is shown on its turn's card (it is still made an image,
+  // paintBoardImages).
   function rowItems() {
-    return items().filter((item) => ['image', 'file', 'library', 'browser', 'page'].includes(item.kind));
+    return items().filter((item) => ['image', 'file', 'library', 'browser', 'page'].includes(item.kind) && !item.turn_copy);
+  }
+
+  // The item id names, while it is shown in the row.
+  function rowItem(id) {
+    return rowItems().find((item) => item.id === id) || null;
   }
 
   // An item drawn by what its content is (a file, or an entry of the
@@ -2224,7 +2232,7 @@
   // user chose it where it is).
   function select(id, into) {
     if (id) clearLocal();
-    selected = id && itemById(id) ? id : null;
+    selected = id && rowItem(id) ? id : null;
     tellSelected();
     draw();
     refreshRelay();
@@ -3600,7 +3608,7 @@
         next.revision < board.revision) return;
     const switched = !!board && next.chat_id !== board.chat_id;
     if (switched) reset();
-    const before = items().map((item) => item.id);
+    const before = rowItems().map((item) => item.id);
     const versions = new Map(rowItems().map((item) => [item.id, item.version]));
     board = next;
     approvals = data.approvals || {};
@@ -3612,12 +3620,12 @@
     const listed = selected ? itemById(selected) : null;
     if (versionsOf && listed && listed.path === versionsOf) askVersions(versionsOf);
     else versionsOf = null;
-    if (selected && !itemById(selected)) selected = null;
+    if (selected && !rowItem(selected)) selected = null;
     const arrived = rowItems().filter((item) => !seen.has(item.id));
     arrived.forEach((item) => seen.add(item.id));
     if (before.length === 0 && !data.initial && !workPaneShown()) arrived.forEach((item) => firsts.add(item.id));
     // A selection whose item has not arrived yet is taken when it does.
-    const held = data.selected && itemById(data.selected) ? data.selected : null;
+    const held = data.selected && rowItem(data.selected) ? data.selected : null;
     const told = held !== serverSelected;
     serverSelected = held;
     serverSerial = typeof data.selection_serial === 'number' ? data.selection_serial : null;
@@ -3628,7 +3636,7 @@
     }
     // What the server selected for this tab (an item made or opened for
     // it) is brought forward once.
-    if (told && held && held !== selected && itemById(held) && !data.initial) {
+    if (told && held && held !== selected && !data.initial) {
       // An item offered quietly (the notes after a reply) is shown only on
       // a work screen that shows nothing; otherwise the server is told what
       // this tab still shows. The pane turns to it only when it is the
@@ -3643,7 +3651,7 @@
           tellSelected();
         }
       } else {
-        bringForward(itemById(held));
+        bringForward(rowItem(held));
       }
     }
     // A new item, or a new version of one (the notes made again), while
@@ -3653,7 +3661,7 @@
       markUnseen(true);
     }
     // What the user opened is shown, whatever the server's selection said.
-    if (pendingOpen && itemById(pendingOpen)) {
+    if (pendingOpen && rowItem(pendingOpen)) {
       showOpened(pendingOpen);
       pendingOpen = null;
     }
@@ -4211,7 +4219,7 @@
   // selects it, whatever was selected before.
   function showOwn(id) {
     if (!id) return;
-    if (itemById(id)) showOpened(id);
+    if (rowItem(id)) showOpened(id);
     else pendingOpen = id;
   }
 
@@ -4224,7 +4232,7 @@
     serverSelected = data.item_id || null;
     serverSerial = typeof data.serial === 'number' ? data.serial : null;
     if (data.status !== 'refused') return;
-    selected = data.item_id && itemById(data.item_id) ? data.item_id : null;
+    selected = data.item_id && rowItem(data.item_id) ? data.item_id : null;
     draw();
     refreshRelay();
   }
@@ -4448,7 +4456,7 @@
         // A section of a document: the document as it is now, at the section.
         if (typeof entry.section === 'string') {
           pendingSection = { path: entry.path, section: entry.section };
-          const doc = items().find((i) => i.kind === 'file' && i.path === entry.path);
+          const doc = rowItems().find((i) => i.kind === 'file' && i.path === entry.path);
           if (!doc) {
             openFile(entry.path);
             return;
@@ -4457,7 +4465,7 @@
           if (drawnBody && drawnBody.loaded && selected === doc.id) scrollToSection(scroller(drawnBody), entry.path);
           return;
         }
-        const item = items().find((i) => i.kind === 'file' && i.path === entry.path && i.sha256 === entry.sha256);
+        const item = rowItems().find((i) => i.kind === 'file' && i.path === entry.path && i.sha256 === entry.sha256);
         if (item) openItem(item.id);
         else openFile(entry.path, entry.sha256);
       });

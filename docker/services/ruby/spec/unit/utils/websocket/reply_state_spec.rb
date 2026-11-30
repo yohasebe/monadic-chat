@@ -167,4 +167,39 @@ RSpec.describe "Reply state sent to the page" do
     finish_turn(start_turn(fake_app { session[:chat_id] = Monadic::Workspace::Ids.generate(:chat) }))
     expect(states.map { |s| [s["state"], s["outcome"]] }).to eq([["running", nil], ["finished", "no_reply"]])
   end
+
+  describe "the user's operation of the chat's browser" do
+    let(:operator) { MonadicSharedTools::BrowserOperator }
+    let(:chat) { session[:chat_id] }
+
+    before do
+      operator.reset!
+      operator.enabled = true
+    end
+
+    after do
+      operator.reset!
+      operator.enabled = false
+    end
+
+    it "is ended once the answer is accepted, before the page is told it runs, and given back when it ends" do
+      op = operator.claim(chat, 1, Object.new)
+      at_running = nil
+      allow(host).to receive(:send_or_broadcast) do |msg, *_|
+        broadcasts << msg
+        at_running ||= [operator.accept?(chat, op), operator.replying?(chat)] if msg.include?('"running"')
+      end
+      during = nil
+      finish_turn(start_turn(fake_app { during = operator.claim(chat, 1, Object.new) }))
+      expect(at_running).to eq([false, true])
+      expect(during).to eq(:replying)
+      expect(operator.replying?(chat)).to be(false)
+    end
+
+    it "is given back when the answer ends without a reply" do
+      start_turn(fake_app(responses: [])).join
+      expect(operator.replying?(chat)).to be(false)
+      expect(operator.claim(chat, 1, Object.new)).to be_a(Integer)
+    end
+  end
 end

@@ -4,6 +4,8 @@ require 'json'
 require_relative 'board'
 require_relative '../workspace/chats'
 require_relative '../workspace/request_context'
+require_relative '../shared_tools/browser_operator'
+require_relative '../work_screen/page_info'
 
 module Monadic
   module Workbench
@@ -43,7 +45,8 @@ module Monadic
                  'Statuses are the server\'s; "range" is what the user\'s page reported it shows of the selected item; ' \
                  '"in_view" lists the items the user\'s page reported in view now (all or part of each), in order; ' \
                  '"changes" is what happened on the work screen since your last reply (who did it, to which item), ' \
-                 'not what it shows: look at an item to see it.'
+                 'not what it shows: look at an item to see it. "user_operated_browser" says the user operated the ' \
+                 'browser on the work screen since then, with the address and title of the page it showed after that.'
       # Changes told at most; older ones are counted by kind.
       CHANGE_LIMIT = 10
       # Put-away items named at most, the newest first; the rest are counted.
@@ -108,10 +111,20 @@ module Monadic
           screen['in_view'] = in_view if in_view
           changes = shown_changes(seen[:events], seen[:items], seen[:events_lost])
           screen['changes'] = changes if changes
+          operated = MonadicSharedTools::BrowserOperator.pending_notice(chat_id)
+          screen['user_operated_browser'] = operated_browser(operated) if operated
           observation = new({ 'work_screen' => screen }, chat_id: chat_id, epoch: seen[:epoch], tab: tab.to_s,
                                                          generation: generation, request_id: request_id)
           expect_told(request_id, chat_id, seen[:events_tail]) if changes
+          # The user's inputs up to now are told with this request.
+          MonadicSharedTools::BrowserOperator.consume(chat_id, operated) if operated
           observation
+        end
+
+        # The page the user left the browser on, as a look tells it. Nothing
+        # of what was pressed or typed.
+        def operated_browser(notice)
+          { 'url' => WorkScreen::PageInfo.address(notice.url), 'title' => WorkScreen::PageInfo.title(notice.title) }
         end
 
         # What happened on the board since the last reply was told: the

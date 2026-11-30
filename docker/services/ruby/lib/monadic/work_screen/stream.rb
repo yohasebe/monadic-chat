@@ -7,6 +7,9 @@ require_relative 'tokens'
 require_relative 'cdp'
 require_relative 'browser_binding'
 require_relative 'viewport'
+require_relative 'input'
+require_relative 'relay'
+require_relative 'safeguards'
 require_relative '../shared_tools/browser_owner'
 require_relative '../workspace/chats'
 
@@ -32,6 +35,22 @@ module Monadic
     # finish within WRITE_LIMIT, or too many waiting, closes the socket. A
     # frame or a live state still waiting is dropped once its stream has
     # stopped or its binding no longer holds.
+    #
+    # Operation (only while BrowserOperator is enabled): the page sends the
+    # user's inputs on a frame it drew (stream, n). The first one that
+    # starts something (a press, a wheel turn, a key, text) claims the
+    # chat's browser for this stream (BrowserOperator.claim); inputs go to
+    # the same target through a Relay, only while the claim holds, the
+    # binding holds and the frame is one the page may still act on
+    # (input_stale otherwise). The operation ends when the user ends it, a
+    # reply of the chat begins or a tool reserves the browser, the input
+    # fails, or the stream stops: what was pressed is let go on the same
+    # target first, then BrowserOperator is told. While the browser may be
+    # operated it is kept to what the tools may do (Safeguards), and a
+    # JavaScript dialog is shown on the page and closed by the user, after
+    # DIALOG_LIMIT, when a reply begins or a tool reserves the browser, or
+    # when the stream stops. Refusals name a fixed reason; nothing typed,
+    # and no word of the browser's, is logged or sent back.
     class Stream
       AUTH_LIMIT = 5
       INTERVAL = 0.125
@@ -41,11 +60,29 @@ module Monadic
       OUTBOX_LIMIT = 8
       # Seconds a stopped stream gets to close its CDP connection.
       STOP_LIMIT = 5
-      INBOUND_LIMIT = 1024
+      INBOUND_LIMIT = 8 * 1024
       # Base64 characters of one frame.
       FRAME_LIMIT = 2_000_000
       MAX_WIDTH = 1280
       MAX_HEIGHT = 900
+      # Drawn frames the page may act on: the newest TRANSFORMS, and of
+      # those before the newest only the ones sent within TRANSFORM_AGE.
+      TRANSFORMS = 8
+      TRANSFORM_AGE = 10
+      # Seconds a JavaScript dialog stays open, and characters of its text
+      # shown.
+      DIALOG_LIMIT = 30
+      DIALOG_CHARS = 200
+      DIALOG_KINDS = %w[alert confirm prompt beforeunload].freeze
+      # Seconds after an input during which the page's address and title
+      # are read for the agent's notice.
+      PAGE_WATCH = 5
+      # Seconds a refusal for the same reason is not sent again.
+      REFUSAL_GAP = 0.5
+
+      # The stream the page may operate: its binding, number, CDP connection
+      # and target, the relay, and whether the browser took the safeguards.
+      Live = Struct.new(:binding, :stream, :cdp, :target, :relay, :operable)
 
       Binding = BrowserBinding
 
@@ -83,6 +120,10 @@ module Monadic
         @outstanding = nil
         @outbox = Async::Queue.new
         @broken = false
+        @live = nil
+        @op = nil
+        @dialog = nil
+        @refused = {}
       end
 
       def run
@@ -96,6 +137,9 @@ module Monadic
           when 'subscribe' then start_stream(message['browser'])
           when 'unsubscribe' then stop_stream(notify: 'idle')
           when 'frame-consumed' then consumed(message)
+          when 'mouse', 'wheel', 'key', 'text' then input(message)
+          when 'operation-end' then user_ends(message)
+          when 'dialog-close' then dialog_close(message)
           else break # a second auth
           end
         end
@@ -138,21 +182,47 @@ module Monadic
         'auth' => %w[token],
         'subscribe' => %w[browser],
         'unsubscribe' => [],
-        'frame-consumed' => %w[stream n]
+        'frame-consumed' => %w[stream n],
+        'mouse' => %w[stream n action x y clicks modifiers],
+        'wheel' => %w[stream n x y dx dy modifiers],
+        'key' => %w[stream n action key modifiers],
+        'text' => %w[stream n text],
+        'operation-end' => %w[stream],
+        'dialog-close' => %w[stream]
       }.freeze
 
       # Only the page's messages, each with exactly its own fields.
       def valid?(message)
         fields = FIELDS[message['type']]
         return false unless fields && message.keys.sort == (['type'] + fields).sort
+        return false unless (fields & %w[stream n]).all? { |k| count?(message[k]) }
 
         case message['type']
         when 'auth' then message['token'].is_a?(String)
         when 'subscribe' then message['browser'].is_a?(Integer) && message['browser'].between?(1, 2**31)
-        when 'frame-consumed'
-          message.values_at('stream', 'n').all? { |v| v.is_a?(Integer) && v.between?(0, 2**31) }
+        when 'mouse'
+          %w[down move up].include?(message['action']) && place?(message) && modifiers?(message['modifiers']) &&
+            message['clicks'].is_a?(Integer) && Input::CLICKS.cover?(message['clicks'])
+        when 'wheel'
+          place?(message) && modifiers?(message['modifiers']) && message.values_at('dx', 'dy').all? { |v| Input.finite?(v) }
+        when 'key'
+          %w[down up].include?(message['action']) && Input::KEYS.key?(message['key']) && modifiers?(message['modifiers'])
+        when 'text' then message['text'].is_a?(String)
         else true
         end
+      end
+
+      def count?(value)
+        value.is_a?(Integer) && value.between?(0, 2**31)
+      end
+
+      # A place on the drawn frame, as fractions of it.
+      def place?(message)
+        message.values_at('x', 'y').all? { |v| Input.finite?(v) && v.between?(0, 1) }
+      end
+
+      def modifiers?(value)
+        value.is_a?(Integer) && value.between?(0, 15) && (value & ~Input::MODIFIERS).zero?
       end
 
       def consumed(message)
@@ -251,23 +321,28 @@ module Monadic
         @stream += 1
         stream = @current = @stream
         @outstanding = nil
+        @transforms = {}
+        @nav = 0
         cdp = @connector.call(@cdp_url.call(binding.session))
         target = cdp.command('Target.attachToTarget', { targetId: binding.window, flatten: true })['sessionId']
         reason = check(binding)
         return reason if reason
 
+        live = operable(binding, stream, cdp, target)
         send_state('live', binding: binding, stream: stream)
-        latest = first_frame(cdp, target)
+        latest, transform = first_frame(cdp, target)
         cdp.command('Page.startScreencast',
                     { format: 'jpeg', quality: 60, maxWidth: MAX_WIDTH, maxHeight: MAX_HEIGHT },
                     session_id: target)
-        frames(cdp, target, binding, stream, latest)
+        frames(cdp, target, binding, stream, latest, transform, live)
       rescue Cdp::Error
         check(binding) || :browser_gone
       ensure
         @current = nil if @current == stream
-        # A stop arriving meanwhile waits until the connection is closed.
+        # A stop arriving meanwhile waits until what the user pressed is let
+        # go and the connection is closed.
         Async::Task.current.defer_stop do
+          leave_operation(live) if live
           if cdp
             cdp.notify('Page.stopScreencast', {}, session_id: target) if target
             cdp.close
@@ -275,7 +350,7 @@ module Monadic
         end
       end
 
-      def frames(cdp, target, binding, stream, latest)
+      def frames(cdp, target, binding, stream, latest, transform, live)
         checked = sent = clock
         loop do
           event = cdp.next_event(INTERVAL)
@@ -283,16 +358,24 @@ module Monadic
 
           if event == :frame
             frame = cdp.latest_frame
-            latest = image(frame[:data]) || latest if frame && frame[:session] == target
+            if frame && frame[:session] == target && (data = image(frame[:data]))
+              latest = data
+              transform = Input.from_metadata(frame[:metadata], @nav, clock)
+            end
           elsif event && gone?(event, target)
             return :browser_gone
+          elsif event && live
+            page_event(live, event)
           end
 
           now = clock
+          watch_operation(live, now) if live
           if now - checked >= CHECK
             checked = now
             reason = check(binding)
             return reason if reason
+
+            watch_page(live, now) if live
           end
           return :slow if @outstanding && now - sent > CONSUME_LIMIT
           next unless latest && @outstanding.nil? && now - sent >= INTERVAL
@@ -303,6 +386,7 @@ module Monadic
           @frame += 1
           @outstanding = @frame
           sent = now
+          remember(@frame, transform)
           write({ type: 'frame', browser: binding.instance, stream: stream, n: @frame, data: latest },
                 stream: stream, binding: binding)
           latest = nil
@@ -324,10 +408,10 @@ module Monadic
       # A still of the page as it is, at the screencast's size: a page that
       # does not repaint sends no screencast frame.
       # No still when the viewport is not known: the screencast's frames
-      # come instead.
+      # come instead. [image, transform] (the viewport it shows), or nils.
       def first_frame(cdp, target)
         view = Viewport.read(cdp.command('Page.getLayoutMetrics', {}, session_id: target, timeout: 5))
-        return nil unless view
+        return [nil, nil] unless view
 
         # No larger than the screencast's frames.
         scale = Viewport.scale(view, max_width: MAX_WIDTH, max_height: MAX_HEIGHT).clamp(0.1, 1.0)
@@ -335,8 +419,281 @@ module Monadic
                            { format: 'jpeg', quality: 60,
                              clip: { x: view[:x], y: view[:y], width: view[:width], height: view[:height], scale: scale } },
                            session_id: target, timeout: 5)
-        image(shot['data'])
+        data = image(shot['data'])
+        [data, data && Input.from_viewport(view, @nav, clock)]
       rescue Cdp::Error
+        [nil, nil]
+      end
+
+      # Frame n was sent showing transform (nil when the browser did not
+      # say what it shows: the page cannot act on it).
+      def remember(n, transform)
+        return unless transform
+
+        @transforms[n] = transform
+        @transforms.shift while @transforms.size > TRANSFORMS
+      end
+
+      # The transform of drawn frame n, while the page may act on it: of
+      # the page shown now, at the size of the newest frame, and the newest
+      # or sent within TRANSFORM_AGE. nil otherwise.
+      def transform_for(n)
+        transform = @transforms[n]
+        newest = @transforms.values.last
+        return nil unless transform && transform.nav == @nav && transform.same_view?(newest)
+        return nil unless transform.equal?(newest) || clock - transform.at <= TRANSFORM_AGE
+
+        transform
+      end
+
+      # The stream as the page may operate it, or nil (operation is off).
+      # A browser that does not take the safeguards is shown, not operated.
+      def operable(binding, stream, cdp, target)
+        return nil unless MonadicSharedTools::BrowserOperator.enabled?
+
+        live = Live.new(binding, stream, cdp, target, nil, Safeguards.setup!(cdp, target))
+        live.relay = Relay.new(cdp, target,
+                               allowed: -> { input_allowed?(live) },
+                               on_sent: ->(_kind) { sent_input(live) },
+                               on_failed: ->(reason) { end_operation(live, reason) }).start
+        @live = live
+      end
+
+      def input_allowed?(live)
+        !!(@op && @live.equal?(live) && @dialog.nil? &&
+           MonadicSharedTools::BrowserOperator.accept?(live.binding.chat, @op) && check(live.binding).nil?)
+      end
+
+      # An input the relay sent: counted for the agent, and the browser is
+      # in use (only an input sent keeps it from closing when idle).
+      def sent_input(live)
+        binding = live.binding
+        return unless @op && MonadicSharedTools::BrowserOperator.acted(binding.chat, @op)
+
+        MonadicSharedTools::BrowserOwner.holds?(binding.chat, binding.session, binding.epoch)
+        @page_until = clock + PAGE_WATCH
+      end
+
+      # An input from the page (a message valid? took).
+      def input(message)
+        return refuse('disabled', message) unless MonadicSharedTools::BrowserOperator.enabled?
+
+        live = @live
+        return refuse('not_live', message) unless live && message['stream'] == live.stream && @current == live.stream
+        return refuse('unavailable', message) unless live.operable
+
+        problem = message['type'] == 'text' && Input.text_problem(message['text'])
+        return refuse(problem, message) if problem
+        return refuse('dialog', message) if @dialog
+        return refuse('changed', message) if check(live.binding)
+
+        transform = transform_for(message['n'])
+        unless transform
+          # A release on a frame no longer shown still lets go.
+          return end_operation(live, 'input_stale') if letting_go?(message)
+
+          return refuse('input_stale', message)
+        end
+        return unless operating?(live, message)
+
+        kind, commands = Input.commands(message, transform)
+        return unless follows?(kind, message)
+
+        end_operation(live, 'overflow') unless live.relay.push(kind, commands)
+      rescue Input::Refused
+        refuse('refused', message)
+      end
+
+      def letting_go?(message)
+        %w[mouse key].include?(message['type']) && message['action'] == 'up'
+      end
+
+      def starts?(message)
+        %w[mouse key].include?(message['type']) ? message['action'] == 'down' : true
+      end
+
+      # Whether this stream operates the browser now; the first input that
+      # starts something claims it. An input that only goes on with a
+      # gesture (a move, a release) claims nothing.
+      def operating?(live, message)
+        chat = live.binding.chat
+        operator = MonadicSharedTools::BrowserOperator
+        return true if @op && operator.accept?(chat, @op)
+
+        if @op
+          # Being ended: the stream lets go of what was pressed.
+          refuse(operator.replying?(chat) ? 'replying' : 'busy', message)
+          return false
+        end
+        return false unless starts?(message)
+
+        result = operator.claim(chat, live.binding.instance, self)
+        unless result.is_a?(Integer)
+          refuse(result.to_s, message)
+          return false
+        end
+
+        @op = result
+        @held = { button: false, keys: [] }
+        write({ type: 'operation', state: 'active', stream: live.stream })
+        true
+      end
+
+      # Whether an input of kind goes on from what was queued before it: a
+      # move or a release only while the button is down, a key's release
+      # only while it is down (no hover, nothing let go twice).
+      def follows?(kind, message)
+        case kind
+        when :press then @held[:button] = true
+        when :move then @held[:button]
+        when :release
+          return false unless @held[:button]
+
+          @held[:button] = false
+          true
+        when :key_down
+          @held[:keys] |= [message['key']]
+          true
+        when :key_up then !@held[:keys].delete(message['key']).nil?
+        else true
+        end
+      end
+
+      def user_ends(message)
+        live = @live
+        end_operation(live, 'user') if live && message['stream'] == live.stream
+      end
+
+      # Ends the operation: an open dialog is closed and what was pressed is
+      # let go on the same target, then BrowserOperator is told whether it
+      # was.
+      def end_operation(live, reason)
+        op = @op
+        return unless op
+
+        @op = nil
+        chat = live.binding.chat
+        MonadicSharedTools::BrowserOperator.ending(chat, op)
+        close_dialog(live) if @dialog
+        ok = live.relay.release!
+        MonadicSharedTools::BrowserOperator.released(chat, op, ok: ok)
+        write({ type: 'operation', state: 'ended', reason: reason, stream: live.stream })
+        refresh_page(live)
+      end
+
+      # The stream stops: what was pressed is let go and an open dialog
+      # closed before the connection closes.
+      def leave_operation(live)
+        end_operation(live, 'stopped')
+        close_dialog(live) if @dialog
+        live.relay&.stop
+        @live = nil if @live.equal?(live)
+      end
+
+      # Each turn of the stream: an operation that no longer holds (a reply
+      # began, a tool reserved the browser, the browser is unavailable) is
+      # ended; a dialog is closed after DIALOG_LIMIT, or when a reply or a
+      # tool takes the browser.
+      def watch_operation(live, now)
+        chat = live.binding.chat
+        operator = MonadicSharedTools::BrowserOperator
+        end_operation(live, operator.replying?(chat) ? 'replying' : 'busy') if @op && !operator.accept?(chat, @op)
+        return unless @dialog
+
+        close_dialog(live) if now - @dialog[:at] >= DIALOG_LIMIT || operator.taken?(chat)
+      end
+
+      # A CDP event while the page may operate the browser.
+      def page_event(live, event)
+        case Safeguards.event(live.cdp, event, live.target)
+        when :navigated then @nav += 1
+        when :left
+          @nav += 1
+          notice(live, 'blocked')
+          end_operation(live, 'blocked')
+        when :new_window then notice(live, 'new_window')
+        when :file_chooser then notice(live, 'file_chooser')
+        when :download then notice(live, 'download_denied')
+        when :dialog_opened then open_dialog(live, event['params'])
+        when :dialog_closed then dialog_gone(live)
+        end
+      end
+
+      def notice(live, reason)
+        write({ type: 'notice', reason: reason, stream: live.stream })
+      end
+
+      # A JavaScript dialog opened: its kind and the start of its text go to
+      # the page only.
+      def open_dialog(live, params)
+        params = {} unless params.is_a?(Hash)
+        kind = DIALOG_KINDS.include?(params['type']) ? params['type'] : 'alert'
+        text = params['message'].to_s.encode('UTF-8', invalid: :replace, undef: :replace)
+                                .gsub(/[[:cntrl:]]+/, ' ').strip[0, DIALOG_CHARS]
+        @dialog = { at: clock, kind: kind }
+        write({ type: 'dialog', state: 'open', kind: kind, text: text, stream: live.stream })
+      end
+
+      # Closes the open dialog: an alert is accepted, any other dismissed.
+      def close_dialog(live)
+        dialog = @dialog
+        return unless dialog
+
+        begin
+          live.cdp.command('Page.handleJavaScriptDialog', { accept: dialog[:kind] == 'alert' },
+                           session_id: live.target, timeout: Relay::COMMAND_LIMIT)
+        rescue Cdp::Error
+          nil
+        end
+        dialog_gone(live)
+      end
+
+      def dialog_gone(live)
+        return unless @dialog
+
+        @dialog = nil
+        write({ type: 'dialog', state: 'closed', stream: live.stream })
+      end
+
+      def dialog_close(message)
+        live = @live
+        close_dialog(live) if live && message['stream'] == live.stream
+      end
+
+      # While the user's inputs are recent, the page the browser shows is
+      # read now and then, for the agent's notice.
+      def watch_page(live, now)
+        return unless @page_until && now < @page_until && !@reading_page
+
+        @reading_page = true
+        Async do
+          refresh_page(live)
+        ensure
+          @reading_page = false
+        end
+      end
+
+      # The address and title of the window the stream shows, as the browser
+      # says them now.
+      def refresh_page(live)
+        info = live.cdp.command('Target.getTargetInfo', { targetId: live.binding.window },
+                                timeout: Relay::COMMAND_LIMIT)['targetInfo']
+        return unless info.is_a?(Hash)
+
+        MonadicSharedTools::BrowserOperator.page_seen(live.binding.chat, live.binding.instance,
+                                                      url: info['url'], title: info['title'])
+      rescue Cdp::Error
+        nil
+      end
+
+      # Tells the page why an input was not taken (a fixed reason), once per
+      # REFUSAL_GAP for each reason.
+      def refuse(reason, message)
+        now = clock
+        return nil if @refused[reason] && now - @refused[reason] < REFUSAL_GAP
+
+        @refused[reason] = now
+        write({ type: 'operation', state: 'refused', reason: reason, stream: message['stream'] })
         nil
       end
 

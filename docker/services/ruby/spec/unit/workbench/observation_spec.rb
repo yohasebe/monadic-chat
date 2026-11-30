@@ -320,4 +320,40 @@ RSpec.describe Monadic::Workbench::Observation do
       expect(described_class.appended(text, nil)).to equal(text)
     end
   end
+
+  describe "the user's operation of the browser" do
+    let(:operator) { MonadicSharedTools::BrowserOperator }
+
+    before do
+      operator.reset!
+      operator.enabled = true
+    end
+
+    after do
+      operator.reset!
+      operator.enabled = false
+    end
+
+    def operated(url:, title:)
+      op = operator.claim(chat, 1, Object.new)
+      operator.acted(chat, op)
+      operator.page_seen(chat, 1, url: url, title: title)
+    end
+
+    it "tells the next request once, with the page shaped as a look shapes it" do
+      open_file("a.txt", "a")
+      operated(url: "https://user:pw@example.com/search/path?q=secret#frag", title: "Results\u0007page")
+      data = observe.data["work_screen"]
+      expect(data["user_operated_browser"]).to eq("url" => "https://example.com/search/path", "title" => "Results page")
+      expect(observe.data["work_screen"]).not_to have_key("user_operated_browser")
+      expect(described_class::PREAMBLE).to include('"user_operated_browser"')
+    end
+
+    it "says nothing when the page was never read, but that the browser was operated" do
+      open_file("a.txt", "a")
+      op = operator.claim(chat, 1, Object.new)
+      operator.acted(chat, op)
+      expect(observe.data["work_screen"]["user_operated_browser"]).to eq("url" => "", "title" => "browser")
+    end
+  end
 end

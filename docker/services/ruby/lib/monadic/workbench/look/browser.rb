@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'uri'
 require_relative '../../work_screen'
+require_relative '../../work_screen/page_info'
 require_relative '../../work_screen/snapshot'
 
 module Monadic
@@ -14,9 +14,6 @@ module Monadic
       # the browser said near the moment of the picture, not proof that they
       # belong to it.
       module Browser
-        TITLE_CHARS = 200
-        URL_CHARS = 500
-
         module_function
 
         # The picture of the browser that item (selected by caller's tab)
@@ -43,22 +40,14 @@ module Monadic
           raise Refused.new(REASONS.include?(e.reason) ? e.reason : 'browser_unavailable', e.message)
         end
 
-        # The page's title, as text of one line, at most TITLE_CHARS.
+        # The page's title and address as the agent is told of them
+        # (WorkScreen::PageInfo).
         def title(text)
-          clean = text.to_s.encode('UTF-8', invalid: :replace, undef: :replace).gsub(/[[:cntrl:]]+/, ' ').strip
-          clean.empty? ? 'browser' : clean[0, TITLE_CHARS]
+          WorkScreen::PageInfo.title(text)
         end
 
-        # scheme://host[:port]/path of an http(s) address, or '' for any
-        # other.
         def address(url)
-          uri = URI.parse(url.to_s)
-          return '' unless %w[http https].include?(uri.scheme) && uri.host
-
-          port = uri.port == uri.default_port ? '' : ":#{uri.port}"
-          "#{uri.scheme}://#{uri.host}#{port}#{uri.path}"[0, URL_CHARS]
-        rescue URI::InvalidURIError
-          ''
+          WorkScreen::PageInfo.address(url)
         end
       end
     end

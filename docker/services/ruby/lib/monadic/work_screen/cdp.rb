@@ -14,8 +14,9 @@ module Monadic
     #
     # One reader task hands each reply to the command waiting for its id.
     # A screencast frame is acknowledged by the reader as it arrives and only
-    # the newest is kept (latest_frame); next_event returns :frame when one
-    # is there. Other events are queued; a reader that falls EVENT_LIMIT
+    # the newest is kept (latest_frame), with what the browser said of it
+    # (its metadata: the viewport it shows); next_event returns :frame when
+    # one is there. Other events are queued; a reader that falls EVENT_LIMIT
     # events behind ends the connection rather than drop one. Connecting,
     # each command (sent and answered) and closing have time limits; a
     # connection that ends for any reason is released once.
@@ -24,7 +25,9 @@ module Monadic
       # A connection or a command that did not answer in its time.
       class Timeout < Error; end
 
-      EVENT_LIMIT = 16
+      # A page that loads sends a burst of Page events (one per frame it
+      # has, while the work screen follows them).
+      EVENT_LIMIT = 256
       # A message larger than this ends the connection.
       MESSAGE_LIMIT = 8 * 1024 * 1024
       CONNECT_LIMIT = 10
@@ -107,7 +110,8 @@ module Monadic
         nil
       end
 
-      # The newest screencast frame ({session:, data:}), taken, or nil.
+      # The newest screencast frame ({session:, data:, metadata:}), taken,
+      # or nil.
       def latest_frame
         frame = @frame
         @frame = nil
@@ -174,7 +178,8 @@ module Monadic
         params = data['params'] || {}
         notify('Page.screencastFrameAck', { sessionId: params['sessionId'] }, session_id: data['sessionId'])
         fresh = @frame.nil?
-        @frame = { session: data['sessionId'], data: params['data'] }
+        metadata = params['metadata'].is_a?(Hash) ? params['metadata'] : nil
+        @frame = { session: data['sessionId'], data: params['data'], metadata: metadata }
         @events.enqueue(:frame) if fresh
       end
 

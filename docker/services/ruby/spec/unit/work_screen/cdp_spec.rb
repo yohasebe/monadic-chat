@@ -52,7 +52,8 @@ RSpec.describe Monadic::WorkScreen::Cdp do
   end
 
   def frame(n) = { 'method' => 'Page.screencastFrame', 'sessionId' => 'S1',
-                   'params' => { 'data' => "IMG#{n}", 'sessionId' => n } }
+                   'params' => { 'data' => "IMG#{n}", 'sessionId' => n,
+                                 'metadata' => { 'deviceWidth' => n, 'deviceHeight' => 1 } } }
 
   it 'answers a command with its reply' do
     connected do |cdp|
@@ -72,7 +73,7 @@ RSpec.describe Monadic::WorkScreen::Cdp do
       expect(transport.sent('Page.screencastFrameAck').map { |m| m['params']['sessionId'] }).to eq([1, 2])
       expect(transport.sent('Page.screencastFrameAck').map { |m| m['sessionId'] }).to all(eq('S1'))
       expect(cdp.next_event(1)).to eq(:frame)
-      expect(cdp.latest_frame).to eq(session: 'S1', data: 'IMG2')
+      expect(cdp.latest_frame).to eq(session: 'S1', data: 'IMG2', metadata: { 'deviceWidth' => 2, 'deviceHeight' => 1 })
       expect(cdp.latest_frame).to be_nil
     end
   end

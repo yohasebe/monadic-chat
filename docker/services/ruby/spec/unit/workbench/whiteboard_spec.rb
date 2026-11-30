@@ -97,6 +97,24 @@ RSpec.describe Monadic::Workbench::Whiteboard do
     expect { save(board.item(copy[:id]), { "shapes" => [] }) }.to raise_error(described_class::Refused, /kept as a turn left it/)
   end
 
+  it "puts the board back as it was when a save's new version cannot be taken, the item and its file agreeing" do
+    item = save(create, { "shapes" => shapes.first(1) })
+    board = Monadic::Workbench::Board.for(chat)
+    allow(Monadic::Workbench::FileItem).to receive(:entry_for).and_wrap_original do |original, *args, **opts|
+      @refused ||= false
+      next original.call(*args, **opts) if @refused
+
+      @refused = true
+      raise Monadic::Workbench::FileItem::Refused, "the file is not where it was checked"
+    end
+    expect { save(item, { "shapes" => shapes }) }.to raise_error(described_class::Refused, /not where it was checked/)
+    now = board.item(item["id"])
+    expect(kept(now)["shapes"].map { |s| s["id"] }).to eq(["a1"])
+    expect(now.dig("file", "sha256")).to eq(item.dig("file", "sha256"))
+    expect(Monadic::Workbench::FileItem.status(now["file"])).to eq("ok")
+    expect(save(now, { "shapes" => shapes }).then { |saved| kept(saved)["shapes"].size }).to eq(4)
+  end
+
   it "leaves no copy of a turn the open board was not drawn in, and none that repeats the last" do
     item = create
     board = Monadic::Workbench::Board.for(chat)

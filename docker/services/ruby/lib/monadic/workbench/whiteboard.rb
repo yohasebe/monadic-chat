@@ -260,7 +260,8 @@ module Monadic
 
         lock_for(chat_id).synchronize do
           board.file_entry(item_id.to_s, sha256: version.to_s)
-          kept = parse(board.file_read(item_id.to_s, sha256: version.to_s)[:bytes])
+          kept_bytes = board.file_read(item_id.to_s, sha256: version.to_s)[:bytes]
+          kept = parse(kept_bytes)
           background = background_of(kept)
           # A page that names no kind saves a plain board (as before kinds).
           unless data.is_a?(Hash) && (data['version'] || 1) == kept['version']
@@ -269,7 +270,7 @@ module Monadic
 
           before = clean(kept, background: background)['shapes']
           board_data = clean(data, background: background)
-          item = board.write_whiteboard(item_id, origin: origin, epoch: epoch,
+          item = board.write_whiteboard(item_id, origin: origin, epoch: epoch, restore: -> { put(dir, name, kept_bytes) },
                                                  event: edit_event(before, board_data['shapes'])) do
             write(dir, name, board_data)
           end
@@ -436,15 +437,18 @@ module Monadic
           raise Refused, 'not a whiteboard of this chat' unless own?(folder, path)
 
           item = board.item_at(path) or raise Refused, 'the whiteboard is not on the work screen'
-          data = parse(board.file_read(item['id'], sha256: item.dig('file', 'sha256'))[:bytes])
+          kept_bytes = board.file_read(item['id'], sha256: item.dig('file', 'sha256'))[:bytes]
+          data = parse(kept_bytes)
           background = background_of(data)
           shapes = clean(data, background: background)['shapes']
           before = JSON.generate(shapes)
           yield shapes, frame_of(background)
           next nil if JSON.generate(shapes) == before
 
-          item = board.write_whiteboard(item['id'], origin: origin, epoch: epoch, topic: topic) do
-            write(dir, File.basename(path).delete_suffix(EXTENSION), clean({ 'shapes' => shapes }, background: background))
+          name = File.basename(path).delete_suffix(EXTENSION)
+          item = board.write_whiteboard(item['id'], origin: origin, epoch: epoch, topic: topic,
+                                                    restore: -> { put(dir, name, kept_bytes) }) do
+            write(dir, name, clean({ 'shapes' => shapes }, background: background))
           end
           Channel.changed(chat_id)
           item
@@ -469,8 +473,13 @@ module Monadic
         json = JSON.generate(board_data)
         raise Refused, 'the whiteboard is too large' if json.bytesize > BYTES_LIMIT
 
-        Monadic::Utils::SharedPathGuard.write_file!(File.join(dir, "#{name}#{EXTENSION}"), json, mode: 'w', replace: replace,
-                                                                                                  strict: true)
+        put(dir, name, json, replace: replace)
+      end
+
+      # Writes the bytes of the board name as they are.
+      def put(dir, name, bytes, replace: true)
+        Monadic::Utils::SharedPathGuard.write_file!(File.join(dir, "#{name}#{EXTENSION}"), bytes, mode: 'wb', replace: replace,
+                                                                                                   strict: true)
       end
     end
   end

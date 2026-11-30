@@ -121,9 +121,7 @@ module Monadic
         begin
           stat = io.stat
           raise Invalid, 'the entry is not a file' unless stat.file?
-          # As bytes: the system's answer carries no encoding, and a name
-          # outside ASCII would never equal the UTF-8 path otherwise.
-          raise Invalid, 'the file is not where it was checked' unless opened_path(io).b == path.b
+          raise Invalid, 'the file is not where it was checked' unless at_path?(io, stat, path)
 
           io.binmode
         rescue StandardError
@@ -135,6 +133,21 @@ module Monadic
         raise Invalid, 'the file is not there'
       rescue SharedFolder::Invalid => e
         raise Invalid, e.message
+      end
+
+      # Whether the open file io (its stat) is the file at path. As bytes:
+      # the system's answer carries no encoding, and a name outside ASCII
+      # would never equal the UTF-8 path otherwise.
+      def at_path?(io, stat, path)
+        opened = opened_path(io).b
+        return true if opened == path.b
+        # A shared mount can name a file opened right after a rename over it
+        # "<path> (deleted)" for a moment: it is the file at path only when
+        # the entry there is that same file.
+        return false unless opened == "#{path} (deleted)".b
+
+        now = File.lstat(path)
+        now.file? && now.dev == stat.dev && now.ino == stat.ino
       end
 
       # Where the system says the open file is.

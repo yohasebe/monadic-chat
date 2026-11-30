@@ -74,18 +74,30 @@ module Monadic
         item = (shown_whiteboard(caller, app_name) unless new_board)
         made = item.nil?
         if made
+          raise Refused, 'no whiteboard is open to remove shapes from' if list.empty?
+
           # A new board is made only for shapes that can be drawn: they are
           # tried first on a blank sheet, so a refusal leaves no empty board.
           apply([], JSON.parse(JSON.generate(list)), [], { added: [], changed: [], removed: [], adjusted: [], issues: [] },
                 layout, Whiteboard::PLAIN)
-          item = made_whiteboard(caller, app_name)
+          item = Whiteboard.create(caller.chat_id, app_name: app_name, origin: caller.origin, epoch: caller.epoch)
         end
         path = item.dig('file', 'path')
         done = { added: [], changed: [], removed: [], adjusted: [], issues: [] }
-        edited = Whiteboard.edit(caller.chat_id, path, app_name: app_name, origin: caller.origin,
-                                                       epoch: caller.epoch, topic: true) do |board_shapes, frame|
-          apply(board_shapes, list, removing, done, layout, frame)
+        begin
+          edited = Whiteboard.edit(caller.chat_id, path, app_name: app_name, origin: caller.origin,
+                                                         epoch: caller.epoch, topic: true) do |board_shapes, frame|
+            apply(board_shapes, list, removing, done, layout, frame)
+          end
+        rescue StandardError
+          # The board made for this call goes again when nothing was drawn
+          # on it.
+          unmake(caller.chat_id, path, app_name) if made
+          raise
         end
+        # A new board, made by the reply (deleting its message moves it to
+        # the trash, as what a reply makes).
+        Made.add(caller.request_id, path, chat_id: caller.chat_id) if made
         item = edited || item
         add(caller.request_id, path, done[:added], chat_id: caller.chat_id)
         Shown.add(caller.request_id, item)
@@ -275,12 +287,12 @@ module Monadic
         found && Whiteboard.own?(folder, found.dig('file', 'path').to_s) ? found : nil
       end
 
-      # A new whiteboard, made by the reply (deleting its message moves it
-      # to the trash, as what a reply makes).
-      def made_whiteboard(caller, app_name)
-        item = Whiteboard.create(caller.chat_id, app_name: app_name, origin: caller.origin, epoch: caller.epoch)
-        Made.add(caller.request_id, item.dig('file', 'path'), chat_id: caller.chat_id)
-        item
+      # The whiteboard at path, made for a call that drew nothing, is taken
+      # off the work screen and deleted.
+      def unmake(chat_id, path, app_name)
+        Board.existing(chat_id)&.drop_files([path])
+        Whiteboard.discard(chat_id, path, app_name: app_name)
+        Channel.changed(chat_id)
       end
 
       # ---- what a reply drew, for its message ----------------------------

@@ -1031,6 +1031,18 @@ module CohereHelper
     [res]
   end
 
+  # The assistant turn of tool calls as it goes back to Cohere: the calls,
+  # and for a reasoning model without `native_multiturn_reasoning` also the
+  # thinking that led to them, as the API returned that message (Cohere's
+  # tool use sends the returned message back with the results).
+  private def cohere_tool_call_turn(model, tool_calls, thinking)
+    turn = { "role" => "assistant", "tool_calls" => tool_calls }
+    return turn if thinking.to_s.strip.empty?
+    return turn if Monadic::Utils::ModelSpec.get_model_property(model, "native_multiturn_reasoning") == true
+
+    turn.merge("content" => [{ "type" => "thinking", "thinking" => thinking }])
+  end
+
   # A Cohere reasoning model rejects a tool request sent with thinking
   # explicitly disabled: `thinking: {type: "disabled"}` together with `tools`
   # returns 422 "INVALID_TOOL_GENERATION". An app that asks for no reasoning
@@ -1142,6 +1154,9 @@ module CohereHelper
     accumulated_tool_calls = []
     citations = []  # Store citation data
     thinking_content = []  # Store thinking content from reasoning models
+    # The thinking as streamed, spaces and line breaks included (sent back
+    # with the tool calls it led to).
+    thinking_streamed = +""
     tool_plan_content = []  # Store tool_plan content separately (internal reasoning, not user-facing)
     # Track usage metrics if present in streaming deltas
     usage_input_tokens = nil
@@ -1161,6 +1176,7 @@ module CohereHelper
         if content = json.dig("delta", "message", "content")
           # Handle thinking content for reasoning models (Command A Reasoning)
           if thinking = content["thinking"]
+            thinking_streamed << thinking
             unless thinking.strip.empty?
               # Store thinking content for final response
               thinking_content << thinking
@@ -1336,10 +1352,7 @@ module CohereHelper
       # display concern, separate from what we send back.)
       # After the turn's earlier rounds.
       context = Array(session[:parameters]&.[]("tool_results")).dup
-      context << {
-        "role" => "assistant",
-        "tool_calls" => accumulated_tool_calls
-      }
+      context << cohere_tool_call_turn(query["model"], accumulated_tool_calls, thinking_streamed)
 
       session[:call_depth_per_turn] += 1
       if session[:call_depth_per_turn] > tool_round_limit(session, MAX_FUNC_CALLS)
@@ -1679,7 +1692,8 @@ module CohereHelper
         when "user"
           result += "User: #{msg["content"]}\n\n"
         when "assistant"
-          result += "Assistant: #{msg["content"]}\n\n"
+          # Its text only (a tool-call turn also carries its thinking).
+          result += "Assistant: #{extract_cohere_text(msg)}\n\n"
         when "tool_result"
           # Format tool result as a system note showing the file was saved
           result += "[Tool Result]: #{msg["content"]}\n\n"

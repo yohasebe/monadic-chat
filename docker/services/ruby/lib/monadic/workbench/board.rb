@@ -326,23 +326,39 @@ module Monadic
       # it is frozen at. Refused (FROZEN) when it cannot be drawn on, and for
       # the user while a reply runs (BUSY). event: what changed, told as an
       # edit. topic: drawn on by the AI (a topic of the turn, told to no one).
+      # restore writes the file back as it was: when the new version cannot
+      # be taken, the item takes the file put back (the write is refused),
+      # so it never keeps one version while its file holds another.
       # Returns the item.
-      def write_whiteboard(item_id, origin:, epoch:, event: nil, topic: false)
-        change do |data|
+      def write_whiteboard(item_id, origin:, epoch:, restore:, event: nil, topic: false)
+        failed = nil
+        item = change do |data|
           check_epoch!(epoch)
           item = data['items'][item_id.to_s] or raise Refused, 'the whiteboard is not on the work screen'
           raise Refused, BUSY if user?(origin) && @reply
           raise Refused, FROZEN unless editable_whiteboard?(item)
 
+          path = item.dig('file', 'path')
           yield
-          item['file'] = FileItem.entry_for(item.dig('file', 'path'), wait: 0)
+          begin
+            item['file'] = FileItem.entry_for(path, wait: 0)
+          rescue FileItem::Refused, FileItem::Busy => e
+            restore.call
+            item['file'] = FileItem.entry_for(path, wait: 0)
+            failed = e
+          end
           @verdicts.delete(item['id'])
           @texts.delete(item['id'])
+          next if failed
+
           # Drawn on in this turn (a topic of it).
           item['touched'] = true if event || topic
           record!(data, event.merge('item_id' => item['id']), origin) if event
           deep_dup(item)
         end
+        raise failed if failed
+
+        item
       rescue FileItem::Refused => e
         raise Refused, e.message
       end

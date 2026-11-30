@@ -200,6 +200,73 @@ RSpec.describe Monadic::Workbench::Draw do
     expect(shapes_of(done[:item]).map { |s| s["id"] }).to eq(["a"])
   end
 
+  it "makes no board for a new whiteboard whose shapes are not JSON or have no place" do
+    boxes = %w[a b c].map { |id| { "type" => "box", "text" => id, "fill" => "light", "color" => "red", "size" => 32, "id" => id } }
+    quoted = "[#{boxes.map { |b| "{#{b.map { |k, v| "'#{k}': #{v.is_a?(String) ? "'#{v}'" : v}" }.join(', ')}}" }.join(', ')}]"
+    expect { described_class.run(caller_for, shapes: quoted, new_board: true) }
+      .to raise_error(described_class::Refused, "shapes is not valid JSON")
+    expect { described_class.run(caller_for, shapes: JSON.generate(boxes), new_board: true) }
+      .to raise_error(described_class::Refused, /a number is out of range/)
+    expect(Monadic::Workbench::Board.existing(chat)&.open_whiteboard_item).to be_nil
+    expect(Dir.glob(File.join(@data, "**", "*.wb.json"))).to be_empty
+  end
+
+  it "makes no board to remove shapes from" do
+    expect { described_class.run(caller_for, remove: ["a"]) }.to raise_error(described_class::Refused, /no whiteboard is open/)
+    expect(Dir.glob(File.join(@data, "**", "*.wb.json"))).to be_empty
+  end
+
+  it "takes the board it made off again when the drawing on it is refused" do
+    allow(whiteboard).to receive(:edit).and_raise(whiteboard::Refused, "the whiteboard is too large")
+    expect { described_class.run(caller_for, shapes: diagram) }.to raise_error(described_class::Refused, /too large/)
+    board = Monadic::Workbench::Board.existing(chat)
+    expect(board.open_whiteboard_item).to be_nil
+    expect(board.snapshot[:items]).to be_empty
+    expect(Dir.glob(File.join(@data, "**", "*.wb.json"))).to be_empty
+    expect(Monadic::Workbench::Made.pending(request_id)).to be_empty
+    allow(whiteboard).to receive(:edit).and_call_original
+    expect(described_class.run(caller_for, shapes: diagram)[:made]).to be(true)
+  end
+
+  it "draws on a board whose file the shared mount names \"(deleted)\" right after it is replaced" do
+    renamed = false
+    allow(Monadic::Utils::SharedFs).to receive(:write_new).and_wrap_original do |original, *args, **opts, &block|
+      original.call(*args, **opts, &block).tap { renamed = true if opts.fetch(:replace, true) }
+    end
+    allow(Monadic::Workspace::SharedFolderPreview).to receive(:opened_path).and_wrap_original do |original, io|
+      opened = original.call(io)
+      next opened unless renamed
+
+      renamed = false
+      "#{opened} (deleted)"
+    end
+    done = described_class.run(caller_for, shapes: diagram, new_board: true)
+    board = Monadic::Workbench::Board.existing(chat)
+    item = board.item(done[:item]["id"])
+    bytes = board.file_read(item["id"], sha256: item.dig("file", "sha256"))[:bytes]
+    expect(JSON.parse(bytes)["shapes"].map { |s| s["id"] }).to eq(%w[order ship link])
+  end
+
+  it "keeps the board's version and its file together when the new version cannot be taken" do
+    item = described_class.run(caller_for, shapes: diagram)[:item]
+    board = Monadic::Workbench::Board.existing(chat)
+    refused = false
+    allow(Monadic::Workbench::FileItem).to receive(:entry_for).and_wrap_original do |original, *args, **opts|
+      next original.call(*args, **opts) if refused
+
+      refused = true
+      raise Monadic::Workbench::FileItem::Refused, "the file is not where it was checked"
+    end
+    expect { described_class.run(caller_for, shapes: [{ "id" => "more", "type" => "box", "x" => 900, "y" => 600 }]) }
+      .to raise_error(described_class::Refused, /not where it was checked/)
+    now = board.item(item["id"])
+    bytes = board.file_read(now["id"], sha256: now.dig("file", "sha256"))[:bytes]
+    expect(JSON.parse(bytes)["shapes"].map { |s| s["id"] }).to eq(%w[order ship link])
+    expect(now.dig("file", "sha256")).to eq(item.dig("file", "sha256"))
+    expect(Monadic::Workbench::FileItem.status(now["file"])).to eq("ok")
+    expect(board.open_whiteboard_item).not_to be_nil
+  end
+
   it "takes off what a deleted message added, and leaves what it did not add" do
     done = described_class.run(caller_for, shapes: diagram)
     path = done[:item].dig("file", "path")

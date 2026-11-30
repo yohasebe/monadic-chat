@@ -117,6 +117,30 @@ RSpec.describe Monadic::Workspace::SharedFolderPreview do
       expect { Timeout.timeout(2) { described_class.read_text('pipe.txt') } }.to raise_error(described_class::Invalid)
     end
 
+    it 'reads a file the system names "(deleted)" while it is still the file at its path' do
+      write('a.txt', 'kept')
+      allow(described_class).to receive(:opened_path).and_wrap_original do |original, io|
+        "#{original.call(io)} (deleted)"
+      end
+      expect(described_class.read_text('a.txt')[:text]).to eq('kept')
+    end
+
+    it 'refuses a file named "(deleted)" once another file is at its path' do
+      write('a.txt', 'first')
+      write('b.txt', 'second')
+      allow(described_class).to receive(:opened_path).and_wrap_original do |original, io|
+        File.rename(File.join(@data, 'b.txt'), File.join(@data, 'a.txt'))
+        "#{original.call(io)} (deleted)"
+      end
+      expect { described_class.read_text('a.txt') }.to raise_error(described_class::Invalid, /not where it was checked/)
+    end
+
+    it 'refuses a file the system names as deleted from another path' do
+      write('a.txt', 'kept')
+      allow(described_class).to receive(:opened_path).and_return(File.join(@data, 'other.txt (deleted)'))
+      expect { described_class.read_text('a.txt') }.to raise_error(described_class::Invalid, /not where it was checked/)
+    end
+
     it 'opens nothing where the system cannot tell where an open file is' do
       write('a.txt')
       allow(described_class).to receive(:opened_path).and_raise(described_class::Unavailable)

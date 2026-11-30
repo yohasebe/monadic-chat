@@ -209,6 +209,65 @@ RSpec.describe Monadic::Workbench::PagePictures do
       .find { |i| i["id"] == browser["id"] }["picture"])).to eq(picture[:id])
   end
 
+  describe "a turn's picture on the work screen" do
+    def turn_view(mid, messages)
+      Monadic::Workbench::Channel.turn_view({ chat_id: chat, _ws_generation: 1, messages: messages }, mid: mid, tab: "tab-1",
+                                                                                                    generation: 1, live: ->(_t) { 1 })
+    end
+
+    def pictures = items.select { |item| item[:turn_copy] }
+
+    it "is not shown on the desk, is still told to the AI, and shows the browser on its own turn's card only" do
+      browser = open_browser
+      shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png(1280, 801), url: "https://example.com/b", title: "B" }
+      touch!
+      first = user_turn!
+      touch!
+      board.end_reply(first)
+      expect(pictures.map { |item| [item[:kind], item.dig(:page, "title"), item[:place]] })
+        .to eq([%w[file A previous], %w[file B latest]])
+      expect(items.find { |item| item[:id] == browser["id"] }).to include(place: "current").and(satisfy { |item| !item.key?(:turn_copy) })
+
+      told = Monadic::Workbench::Observation.for_request(chat_id: chat, tab: "tab-1", generation: 1, request_id: "r_1").render
+      expect(told).to include("page-1.png", "page-2.png")
+
+      # The reply's card: the browser as the reply left it, not the picture
+      # the user's turn left (on the desk then).
+      view = turn_view("m_a", [{ "mid" => "m_a", "role" => "assistant", "reply_to" => first }])
+      expect(view["items"]).to contain_exactly(include("id" => browser["id"], "now" => "same", "preview" => "image"))
+      expect(view["assets"].keys).to eq([browser["id"]])
+    end
+
+    it "is not shown on the desk while it waits, nor as a link when none could be taken" do
+      open_browser
+      later = []
+      described_class.spawn = ->(&work) { later << work }
+      shots << nil
+      touch!
+      user_turn!
+      expect(items.last).to include(kind: "page", status: "pending", turn_copy: true)
+      later.each(&:call)
+      expect(items.last).to include(kind: "page", status: "link", turn_copy: true)
+    end
+
+    it "is shown on the desk once it is opened itself, or brought before the user by its id" do
+      open_browser
+      shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png(1280, 801), url: "https://example.com/b", title: "B" }
+      touch!
+      board.end_reply(user_turn!)
+      opened = pictures.first
+      board.add_file(path: opened[:path], origin: user, epoch: epoch, wait: 0)
+      expect(items.find { |item| item[:id] == opened[:id] }).to include(turn_copy: nil, place: "current")
+
+      touch!
+      board.end_reply(user_turn!)
+      second = pictures.first
+      expect(second.dig(:page, "title")).to eq("B")
+      board.bring(item_id: second[:id], origin: user, epoch: epoch)
+      expect(items.find { |item| item[:id] == second[:id] }).to include(turn_copy: nil, place: "current")
+    end
+  end
+
   it "makes the page a link when no picture can be taken, and keeps the browser in Now" do
     open_browser
     touch!

@@ -265,6 +265,61 @@ describe('Form Handlers', () => {
     });
   });
 
+  describe('submitOnEnter', () => {
+    function field() {
+      document.body.innerHTML = '<input id="address"><button id="open" disabled>Open</button>';
+      const input = document.querySelector('#address');
+      const button = document.querySelector('#open');
+      const clicks = jest.fn();
+      button.addEventListener('click', clicks);
+      formHandlers.setupUrlValidation(input, button);
+      formHandlers.submitOnEnter(input, button);
+      return { input, button, clicks };
+    }
+
+    function press(input, init) {
+      const event = new KeyboardEvent('keydown', Object.assign({ key: 'Enter', bubbles: true, cancelable: true }, init));
+      input.dispatchEvent(event);
+      return event;
+    }
+
+    it('does what the primary button does when the address is valid', () => {
+      const { input, clicks } = field();
+      input.value = 'https://example.com/a';
+      input.dispatchEvent(new Event('input'));
+      const event = press(input);
+      expect(clicks).toHaveBeenCalledTimes(1);
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('does nothing for an address that is not valid', () => {
+      const { input, clicks } = field();
+      input.value = 'example.com';
+      input.dispatchEvent(new Event('input'));
+      press(input);
+      expect(clicks).not.toHaveBeenCalled();
+    });
+
+    it('leaves an Enter that confirms an IME composition to the IME', () => {
+      const { input, clicks } = field();
+      input.value = 'https://example.com/a';
+      input.dispatchEvent(new Event('input'));
+      const event = press(input, { isComposing: true });
+      expect(clicks).not.toHaveBeenCalled();
+      expect(event.defaultPrevented).toBe(false);
+      press(input, { keyCode: 229 });
+      expect(clicks).not.toHaveBeenCalled();
+    });
+
+    it('does nothing for other keys', () => {
+      const { input, clicks } = field();
+      input.value = 'https://example.com/a';
+      input.dispatchEvent(new Event('input'));
+      press(input, { key: 'a' });
+      expect(clicks).not.toHaveBeenCalled();
+    });
+  });
+
   describe('setupFileValidation', () => {
     it('should add validators to file inputs', () => {
       // Create mock elements

@@ -2941,6 +2941,8 @@ document.addEventListener("DOMContentLoaded", function () {
       $id('fetchPage')
     );
     formHandlers.setupUrlValidation($id('pageURL'), $id('openPageInWorkScreen'));
+    // Enter in the address opens the page in the work screen.
+    if (formHandlers.submitOnEnter) formHandlers.submitOnEnter($id('pageURL'), $id('openPageInWorkScreen'));
   } else {
     // Fallback to direct event handler
     var _urlEl = $id("pageURL");

@@ -2890,6 +2890,39 @@ describe('Workbench', () => {
       expect(document.querySelector('[data-item^="i_t"]')).toBeNull();
     });
 
+    test('shows the open browser and none of its turn pictures on the desk or in the drawer, and its last frame while another item is chosen', () => {
+      layout.pane = 'work';
+      window.WorkScreen = { lastFrame: (n) => (String(n) === '3' ? 'data:image/jpeg;base64,AAAA' : null) };
+      try {
+        const open = item({ id: 'i_br', kind: 'browser', artifact_id: undefined, instance: 3, status: 'open', place: 'current', by: 'user' });
+        const picture = (id, place) => item({ id, kind: 'file', artifact_id: undefined, preview: 'image', name: `${id}.png`,
+          path: `chat/pages/${id}.png`, sha256: 'e'.repeat(64), page: { url: 'https://example.com/a', title: 'A' }, place,
+          by: 'user', turn_copy: true });
+        const waiting = item({ id: 'i_pw', kind: 'page', artifact_id: undefined, status: 'pending', version: 'page:pending',
+          place: 'latest', by: 'user', turn_copy: true });
+        const pictures = [picture('i_p1', 'latest'), picture('i_p2', 'previous'), picture('i_p3', 'stash'), waiting];
+        const all = [a(), open, d()].concat(pictures);
+        view(all, Object.assign(board(all, 1), { selected: 'i_p1' }));
+        expect(at('desk').filter(Boolean)).toEqual(['i_a', 'i_br']);
+        expect(at('stash')).toEqual(['i_d']);
+        const count = (region) => document.querySelector(`.workbench-place[data-place="${region}"] .workbench-place-count`).textContent;
+        expect(count('desk')).toBe('2 / 10');
+        expect(count('stash')).toBe('1');
+        expect(document.querySelector('[data-item^="i_p"]')).toBeNull();
+        window.Workbench.select('i_p1');
+        expect(window.Workbench.rangeNow()).toBeNull();
+        window.Workbench.select('i_a');
+        const shot = document.querySelector('.workbench-section[data-item="i_br"] img.workbench-browser-preview');
+        expect(shot.getAttribute('src')).toBe('data:image/jpeg;base64,AAAA');
+        const box = { top: 0, bottom: 200, left: 0, right: 400 };
+        document.querySelectorAll('#workbench-view .workbench-section, #workbench-view .workbench-stash-row')
+          .forEach((n) => { n.getBoundingClientRect = () => box; });
+        expect(window.Workbench.rangeNow().in_view.map((v) => v.item_id)).toEqual(['i_a', 'i_br']);
+      } finally {
+        delete window.WorkScreen;
+      }
+    });
+
     test('says why an operation was not taken', () => {
       window.Workbench.onResult({ status: 'refused', reason: 'now_full' });
       expect(window.setAlert).toHaveBeenLastCalledWith(expect.stringContaining('Now is full'), expect.anything());

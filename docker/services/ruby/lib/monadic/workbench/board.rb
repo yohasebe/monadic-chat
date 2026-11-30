@@ -520,14 +520,13 @@ module Monadic
       end
 
       # The copy a turn left of the open whiteboard (item: as the turn's
-      # record has it), shown on the turn's card: the one the record names,
-      # else one made of the board at the version the turn left it. Its id,
-      # or nil when there is none or it shows nothing (blank).
+      # record has it, naming the copy of a turn the board was a topic of),
+      # shown on the turn's card. Its id, or nil when it is no longer on the
+      # board or shows nothing (blank).
       def turn_board_copy(item)
         @lock.synchronize do
-          copies = @data['items'].values.select { |i| !i['turn_copy'].nil? && i['turn_copy'] == item['version'] }
-          copy = copies.find { |i| i['id'] == item['picture'] } || copies.last
-          copy && !copy['blank'] ? copy['id'] : nil
+          copy = @data['items'][item['picture'].to_s]
+          copy && !copy['turn_copy'].nil? && !copy['blank'] ? copy['id'] : nil
         end
       end
 
@@ -1380,8 +1379,10 @@ module Monadic
                  'url' => browser.dig('browser', 'url'), 'title' => browser.dig('browser', 'title'),
                  'last' => browser.dig('browser', 'pictured'), 'last_item' => browser.dig('browser', 'pictured_item') }.compact
         placer = browser['by'] || actor_of(browser['origin'])
+        # A turn's picture of the open browser, as a board's copy is
+        # (hidden_copy?): the browser itself is on the desk.
         data['items'][item_id] = { 'id' => item_id, 'kind' => 'page', 'origin' => { 'actor' => placer, 'source' => 'browser' },
-                                   'mid' => nil, 'page' => page, 'place' => 'latest', 'by' => placer }
+                                   'mid' => nil, 'page' => page, 'place' => 'latest', 'by' => placer, 'turn_copy' => true }
         PagePictures.hold(@chat_id)
         { item_id: item_id, binding: binding }
       end
@@ -1461,13 +1462,15 @@ module Monadic
         !item['turn_copy'].nil? && item['turn_copy'] == item.dig('file', 'sha256') && whiteboard?(item)
       end
 
-      # A copy of a board a turn left that the desk does not show.
+      # A turn's copy of an open item (a board's, turn_copy: its version;
+      # a browser's picture, turn_copy: true) that the desk does not show:
+      # the open item itself is on the desk, and the copy on its turn's card.
       def hidden_copy?(item)
         !item['turn_copy'].nil? && !item['opened']
       end
 
-      # A turn's copy of a board opened, or brought before the user by its
-      # id, is shown on the desk from then on.
+      # A turn's copy opened, or brought before the user by its id, is
+      # shown on the desk from then on.
       def opened!(item)
         item['opened'] = true if item['turn_copy']
       end
@@ -1707,7 +1710,7 @@ module Monadic
           page = item['page']
           return { id: item['id'], kind: 'page', actor: item.dig('origin', 'actor'), mid: item['mid'],
                    name: page['title'] || page['url'], url: page['url'], status: page['status'],
-                   version: version_of(item) }.compact
+                   version: version_of(item), turn_copy: (true if hidden_copy?(item)) }.compact
         end
 
         entry = item['artifact'] || {}
@@ -1752,9 +1755,9 @@ module Monadic
           # it a page is to paint as its image (a plain board).
           frozen: (true if whiteboard?(item) && !editable_whiteboard?(item)),
           image_pending: (entry['sha256'] if pending_image?(item)),
-          # A copy of the open board a turn left: kept and looked at, but not
-          # shown on the desk (its turn's card shows it), unless it was
-          # opened itself.
+          # A copy of the open board, or a picture of the open browser, a
+          # turn left: kept and looked at, but not shown on the desk (its
+          # turn's card shows it), unless it was opened itself.
           turn_copy: (true if hidden_copy?(item))
         }
         # A page of the chat's browser as a turn left it: its address and title.

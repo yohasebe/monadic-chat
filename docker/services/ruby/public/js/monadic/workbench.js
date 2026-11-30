@@ -211,9 +211,9 @@
   }
 
   // The items in the row, in the order they came. A turn's copy of the
-  // open whiteboard is not among them: the board itself is on the desk,
-  // and the copy is shown on its turn's card (it is still made an image,
-  // paintBoardImages).
+  // open whiteboard, or picture of the open browser, is not among them:
+  // the board or the browser itself is on the desk, and the copy is shown
+  // on its turn's card (a board's is still made an image, paintBoardImages).
   function rowItems() {
     return items().filter((item) => ['image', 'file', 'library', 'browser', 'page'].includes(item.kind) && !item.turn_copy);
   }

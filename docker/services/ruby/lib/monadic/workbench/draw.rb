@@ -73,7 +73,13 @@ module Monadic
 
         item = (shown_whiteboard(caller, app_name) unless new_board)
         made = item.nil?
-        item ||= made_whiteboard(caller, app_name)
+        if made
+          # A new board is made only for shapes that can be drawn: they are
+          # tried first on a blank sheet, so a refusal leaves no empty board.
+          apply([], JSON.parse(JSON.generate(list)), [], { added: [], changed: [], removed: [], adjusted: [], issues: [] },
+                layout, Whiteboard::PLAIN)
+          item = made_whiteboard(caller, app_name)
+        end
         path = item.dig('file', 'path')
         done = { added: [], changed: [], removed: [], adjusted: [], issues: [] }
         edited = Whiteboard.edit(caller.chat_id, path, app_name: app_name, origin: caller.origin,

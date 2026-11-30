@@ -425,13 +425,7 @@
     const box = turnBox();
     if (!box || !window.WorkbenchTurn) return;
     window.WorkbenchTurn.show(box, data, {
-      turn: past.turn, t: t, back: backToNow,
-      canBring: (id) => !locked() && !!approvals[id] && !!itemById(id) && placeOf(itemById(id)) !== 'current',
-      bring: (id) => {
-        const item = itemById(id);
-        if (item) act(item, 'bring');
-        backToNow();
-      }
+      turn: past.turn, t: t, back: backToNow
     });
     box.hidden = false;
     markShownCard(past.mid);
@@ -503,7 +497,7 @@
       others.delete(id);
     });
     const of = (place) => row.filter((item) => placeOf(item) === place);
-    const lists = { desk: of('current').concat(of('latest')), stash: of('stash').reverse() };
+    const lists = { desk: of('current').concat(of('latest'), of('previous')), stash: of('stash').reverse() };
     window.WorkbenchPlaces.PLACES.forEach((region) => {
       const body = at.regions[region].body;
       lists[region].forEach((item, index) => {
@@ -512,7 +506,7 @@
         if (opened(item)) nearby(node, body);
       });
     });
-    at.fill({ current: of('current').length, latest: of('latest').length, stash: lists.stash.length },
+    at.fill({ current: of('current').length, latest: of('latest').length, previous: of('previous').length, stash: lists.stash.length },
       { limit: board && board.now_limit });
     // The one chosen first: what was drawn for the one before is kept for
     // it among the others.
@@ -695,7 +689,8 @@
     const bar = element('div', 'workbench-section-bar');
     const head = element('button', 'workbench-section-head');
     head.type = 'button';
-    head.addEventListener('click', () => choose(node));
+    // A put-away item opened to read closes from its name again.
+    head.addEventListener('click', () => { if (!closeOpened(node)) choose(node); });
     bar.appendChild(head);
     node.append(bar, element('div', 'workbench-body'), element('div', 'workbench-info'));
     // Touching another item, or moving to it with the keyboard, makes it
@@ -716,6 +711,15 @@
     return node;
   }
 
+  // A put-away item opened in the drawer, shut again (back to its row).
+  function closeOpened(node) {
+    const id = node.dataset.item;
+    const item = itemById(id);
+    if (id !== selected || !item || placeOf(item) !== 'stash') return false;
+    select(null);
+    return true;
+  }
+
   // Choosing another item by touching it: that touch only chooses (a click
   // that follows does not also act, such as showing an image larger).
   function choose(node) {
@@ -731,6 +735,8 @@
     if (!head) return;
     head.textContent = label(item);
     node.classList.toggle('is-latest', placeOf(item) === 'latest');
+    node.classList.toggle('is-previous', placeOf(item) === 'previous');
+    node.classList.toggle('is-folded', folded.has(item.id));
     // The item's place in the shared folder, shown on the pointer.
     if (item.path) head.title = item.path; else head.removeAttribute('title');
     head.setAttribute('aria-current', focused ? 'true' : 'false');
@@ -738,11 +744,36 @@
       .forEach((el) => el.remove());
     const grip = gripOf(item);
     if (grip) bar.insertBefore(grip, head);
+    bar.insertBefore(foldOf(item, node), head);
     const tag = tagOf(item);
     if (tag) bar.appendChild(tag);
     bar.appendChild(movesOf(item));
     const away = awayOf(item);
     if (away) bar.querySelector(':scope > .workbench-section-moves').appendChild(away);
+  }
+
+  // Items folded by the user (only their head shown), kept while the page is.
+  const folded = new Set();
+
+  // The chevron before an item's name: folds it to its head, and opens it again.
+  function foldOf(item, node) {
+    const old = node.querySelector(':scope > .workbench-section-bar > .workbench-fold');
+    if (old) old.remove();
+    const shut = folded.has(item.id);
+    const button = element('button', 'btn btn-sm btn-icon workbench-fold');
+    button.type = 'button';
+    const text = shut ? t('ui.workbench.unfold', 'Open') : t('ui.workbench.fold', 'Fold');
+    button.setAttribute('aria-label', `${text}: ${label(item)}`);
+    button.setAttribute('aria-expanded', String(!shut));
+    button.title = text;
+    button.appendChild(element('i', `fa-solid ${shut ? 'fa-chevron-right' : 'fa-chevron-down'}`));
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (closeOpened(node)) return;
+      if (folded.has(item.id)) folded.delete(item.id); else folded.add(item.id);
+      headOf(node, itemById(item.id) || item, node.classList.contains('is-focus'));
+    });
+    return button;
   }
 
   // What putting an item away does: the open whiteboard is cleared away
@@ -757,7 +788,7 @@
   // Put away does), so the desk is cleared for the next work.
   function awayOf(item) {
     const place = placeOf(item);
-    if ((place !== 'current' && place !== 'latest') || !approvals[item.id]) return null;
+    if (!['current', 'latest', 'previous'].includes(place) || !approvals[item.id]) return null;
     const button = element('button', 'btn btn-sm btn-icon sfp-row-menu workbench-item-away');
     button.type = 'button';
     const text = awayText(item);
@@ -777,7 +808,7 @@
   // turn before, the other side's or the user's own).
   function tagOf(item) {
     const place = placeOf(item);
-    if (place !== 'current' && place !== 'latest') return null;
+    if (!['current', 'latest', 'previous'].includes(place)) return null;
     const by = item.by;
     // Who placed it; Now or Latest is told by its place and how light it is.
     const who = by === 'agent' ? t('ui.workbench.placeByAgent', 'AI') : t('ui.workbench.placeByUser', 'You');
@@ -823,21 +854,45 @@
   function otherBody(item, node) {
     if (item.kind === 'page') return pageBody(item);
     if (item.kind === 'browser') {
-      return element('div', 'alert alert-secondary small mb-2', item.status === 'open'
-        ? t('ui.workbench.browserChoose', 'Choose it to show the browser.')
-        : t('ui.workbench.browserClosed', 'This browser was closed.'));
+      if (item.status !== 'open') return element('div', 'alert alert-secondary small mb-2', t('ui.workbench.browserClosed', 'This browser was closed.'));
+      return browserPreview(item);
     }
     if (item.status !== 'ok') return element('div', 'alert alert-warning small mb-2', statusText(item.status, item));
     if (item.preview === 'file') return heldFileBody(item);
-    // One whiteboard is shown at a time: the one chosen.
-    if (isWhiteboard(item)) {
-      return element('div', 'alert alert-secondary small mb-2',
-        t('ui.workbench.wbChoose', 'Choose it to show the whiteboard. One whiteboard is shown at a time.'));
+    // A whiteboard is drawn to look at only where it can be (its whole file
+    // and the drawing of it): choosing it draws on it.
+    if (isWhiteboard(item) && !(renders[item.id] && window.WorkbenchRender)) {
+      return element('div', 'alert alert-secondary small mb-2', t('ui.workbench.wbChoose', 'Choose it to show the whiteboard.'));
     }
     if (!assets[item.id]) return null;
     if (node.dataset.near !== 'true' && !others.has(item.id)) return element('div', 'workbench-later');
     return otherFor(item).node;
   }
+
+  // The open browser while another item is chosen: the last frame shown of
+  // it, kept up to date (choosing it shows the browser to use).
+  function browserPreview(item) {
+    const shot = window.WorkScreen && typeof window.WorkScreen.lastFrame === 'function'
+      ? window.WorkScreen.lastFrame(item.instance) : null;
+    if (!shot) return element('div', 'alert alert-secondary small mb-2', t('ui.workbench.browserChoose', 'Choose it to show the browser.'));
+    const img = element('img', 'workbench-image workbench-browser-preview rounded');
+    img.alt = label(item);
+    img.dataset.browser = String(item.instance);
+    img.src = shot;
+    const frame = element('div', 'workbench-sizable');
+    frame.appendChild(img);
+    return frame;
+  }
+
+  // A frame shown of a browser updates its picture on the desk.
+  document.addEventListener('workscreen:frame', (e) => {
+    const browser = e.detail && e.detail.browser;
+    const shot = browser && window.WorkScreen ? window.WorkScreen.lastFrame(browser) : null;
+    if (!shot) return;
+    document.querySelectorAll('img.workbench-browser-preview').forEach((img) => {
+      if (img.dataset.browser === String(browser)) img.src = shot;
+    });
+  });
 
   // What is drawn for another item, kept as drawnFor keeps the chosen one's.
   function otherFor(item) {
@@ -847,7 +902,10 @@
     const same = had && had.key === key;
     if (same && !(had.failed && had.url !== url)) return had;
     const drawn = { key: key, url: url, failed: false, node: null, retried: !!(same && had.retried), itemId: item.id };
-    drawn.node = body(item, drawn, 0);
+    // A whiteboard not chosen is shown as drawn, to look at (choosing it
+    // draws on it).
+    drawn.node = isWhiteboard(item) && renders[item.id] && window.WorkbenchRender
+      ? drawableBody(Object.assign({}, item, { render: 'whiteboard' }), drawn) : body(item, drawn, 0);
     letGo(had);
     others.set(item.id, drawn);
     return drawn;
@@ -897,10 +955,7 @@
     if (window.MonadicTip) window.MonadicTip.disposeWithin(info);
     info.replaceChildren();
     const place = placeOf(item);
-    if (place === 'stash') {
-      info.appendChild(element('div', 'text-secondary mt-1',
-        t('ui.workbench.stashReading', 'Put away: you can read it here; the AI does not read it. Bring it into Now to use it.')));
-    } else if (place === 'previous') {
+    if (place === 'previous') {
       info.appendChild(element('div', 'text-secondary mt-1',
         t('ui.workbench.beforeNoMarks', 'Bring it into Now to mark it.')));
     }

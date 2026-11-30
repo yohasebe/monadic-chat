@@ -39,6 +39,9 @@
   var stream = null;
   // The browser this socket subscribed to (its instance), or null.
   var subscribed = null;
+  // The last frame shown of each browser (the work screen shows it on the
+  // browser's item while another item is chosen).
+  var lastFrames = new Map();
   // Bumped whenever what is shown is cleared: a frame decoded for an older
   // view is not drawn.
   var view = 0;
@@ -210,6 +213,8 @@
       var note = $id('work-screen-empty');
       if (!image) return;
       image.src = decoded.src;
+      lastFrames.set(String(subscribed), decoded.src);
+      document.dispatchEvent(new CustomEvent('workscreen:frame', { detail: { browser: String(subscribed) } }));
       $show(image);
       $hide(note);
       send({ type: 'frame-consumed', stream: message.stream, n: message.n });
@@ -236,6 +241,7 @@
 
   window.WorkScreen = {
     refresh: refresh,
+    lastFrame: function(browser) { return lastFrames.get(String(browser)) || null; },
     onPass: onPass,
     onChatEvent: onChatEvent,
     // The chat socket (re)opened: a pass asked on the one before is not answered.

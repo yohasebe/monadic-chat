@@ -41,9 +41,33 @@ describe('WorkbenchPlaces', () => {
     expect(places.regionOf(places.regions.stash.body.appendChild(document.createElement('p')))).toBe('stash');
   });
 
-  test('shows Now and Latest on the desk, Put away in the drawer, and Before nowhere', () => {
+  test('shows Now, Latest and Before on the desk (what the AI sees), and Put away in the drawer', () => {
     const regionOf = window.WorkbenchPlaces.regionOf;
-    expect(['current', 'latest', 'previous', 'stash'].map(regionOf)).toEqual(['desk', 'desk', null, 'stash']);
+    expect(['current', 'latest', 'previous', 'stash'].map(regionOf)).toEqual(['desk', 'desk', 'desk', 'stash']);
+  });
+
+  test('makes the drawer taller or shorter from the line along its top, kept while it is open', () => {
+    Object.defineProperty(container, 'clientHeight', { value: 800, configurable: true });
+    const places = window.WorkbenchPlaces.build(container);
+    const drawer = places.regions.stash.root;
+    const grip = drawer.querySelector('.workbench-drawer-grip');
+    expect(grip.getAttribute('role')).toBe('separator');
+    const head = places.regions.stash.head;
+    if (drawer.classList.contains('is-folded')) head.click();
+    drawer.getBoundingClientRect = () => ({ height: 200, top: 0, bottom: 200, left: 0, right: 0, width: 0 });
+    grip.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    expect(drawer.style.height).toBe('224px');
+    head.click();
+    expect(drawer.classList.contains('is-folded')).toBe(true);
+    expect(drawer.style.height).toBe('');
+    head.click();
+    expect(drawer.style.height).toBe('224px');
+  });
+
+  test('takes a desk with only what the turn before last left as not empty', () => {
+    const places = window.WorkbenchPlaces.build(container);
+    places.fill({ current: 0, latest: 0, previous: 1, stash: 0 }, { limit: 10 });
+    expect(places.regions.desk.body.querySelector('.workbench-place-none')).toBeNull();
   });
 
   test('counts Now against its limit and shows it only as it nears the limit, says when the desk holds nothing, and counts the drawer', () => {

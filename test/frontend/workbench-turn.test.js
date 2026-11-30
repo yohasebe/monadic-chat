@@ -82,14 +82,38 @@ describe('WorkbenchTurn', () => {
     }
   });
 
-  test('brings into Now only what can be, never what is gone', () => {
-    const bring = jest.fn();
-    window.WorkbenchTurn.show(box, data, { bring, canBring: (id) => id !== 'i_b' });
-    const button = (id) => box.querySelector(`.workbench-turn-item[data-item="${id}"] .workbench-turn-bring`);
-    expect([button('i_a').disabled, button('i_b').disabled, button('i_c').disabled]).toEqual([false, true, true]);
-    button('i_a').click();
-    button('i_c').click();
-    expect(bring.mock.calls).toEqual([['i_a']]);
+  test('offers no way to bring an item into Now from the turn (the drawer is the way)', () => {
+    window.WorkbenchTurn.show(box, data, {});
+    expect(box.querySelector('.workbench-turn-bring')).toBeNull();
+  });
+
+  test('shows open what is still as it was: a drawing drawn, a text, a video to play', async () => {
+    const drawn = [];
+    window.WorkbenchRender = { draw: (into, kind, text) => { drawn.push([kind, text]); into.textContent = `drawn ${kind}`; return { done: Promise.resolve(), dispose: jest.fn() }; } };
+    global.fetch = jest.fn((url) => Promise.resolve({ ok: true, text: () => Promise.resolve(url.endsWith('svg') ? '<svg/>' : 'line one') }));
+    try {
+      window.WorkbenchTurn.show(box, {
+        status: 'ok', by: 'agent',
+        items: [
+          { id: 'i_s', kind: 'file', preview: 'text', render: 'svg', name: 'a.svg', by: 'agent', now: 'same' },
+          { id: 'i_t', kind: 'file', preview: 'text', name: 'notes.txt', by: 'user', now: 'same' },
+          { id: 'i_v', kind: 'file', preview: 'video', name: 'clip.mp4', by: 'user', now: 'same' },
+          { id: 'i_g', kind: 'file', preview: 'text', render: 'svg', name: 'gone.svg', by: 'user', now: 'gone' }
+        ],
+        assets: { i_t: '/workbench/asset/t', i_v: '/workbench/asset/v', i_s: '/workbench/asset/s' },
+        renders: { i_s: '/workbench/render/svg', i_g: '/workbench/render/g' }
+      }, {});
+      await new Promise((r) => setTimeout(r, 0));
+      const part = (id) => box.querySelector(`.workbench-turn-item[data-item="${id}"]`);
+      expect(drawn).toEqual([['svg', '<svg/>']]);
+      expect(part('i_s').querySelector('.workbench-rendered').textContent).toBe('drawn svg');
+      expect(part('i_t').querySelector('pre').textContent).toBe('line one');
+      expect(part('i_v').querySelector('.workbench-sizable > video').getAttribute('src')).toBe('/workbench/asset/v');
+      expect(part('i_g').querySelector('.workbench-rendered')).toBeNull();
+    } finally {
+      delete window.WorkbenchRender;
+      delete global.fetch;
+    }
   });
 
   test('says when the turn was not recorded, or held nothing', () => {

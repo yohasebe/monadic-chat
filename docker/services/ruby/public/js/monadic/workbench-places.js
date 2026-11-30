@@ -9,7 +9,7 @@
  *
  * WorkbenchPlaces.build(container, t) → places:
  * - places.regions[name] (desk, stash): { root, head, body, title, count, name }
- * - places.fill(counts, info): counts { current: n, latest: n, stash: n };
+ * - places.fill(counts, info): counts { current: n, latest: n, previous: n, stash: n };
  *   info { limit }
  * - places.regionOf(node): the region a node is in, or null
  * WorkbenchPlaces.regionOf(place): the region an item of a place is shown
@@ -19,7 +19,8 @@
   'use strict';
 
   const PLACES = ['desk', 'stash'];
-  const REGIONS = { current: 'desk', latest: 'desk', stash: 'stash' };
+  // What the AI sees is on the desk: Now, Latest and Before.
+  const REGIONS = { current: 'desk', latest: 'desk', previous: 'desk', stash: 'stash' };
   const OPEN_KEY = 'monadic.workbench.drawer.open';
   const ICONS = { desk: 'fa-pencil', stash: 'fa-box-archive' };
 
@@ -89,6 +90,7 @@
         filter.setAttribute('aria-label', say('ui.workbench.stashFilter', 'Find by name'));
         filter.addEventListener('input', () => narrow(body, filter.value));
         root.append(filter);
+        root.prepend(gripFor(root, say));
         regions[name] = { root, head, body, title, count, name: names[name], filter };
       } else {
         regions[name] = { root, head, body, title, count, name: names[name] };
@@ -97,9 +99,50 @@
       container.appendChild(root);
     });
 
+    // The line between the desk and the drawer: dragged up or down (or moved
+    // with the arrow keys) to make the drawer taller or shorter; its height
+    // stays while the page is.
+    function gripFor(root, words) {
+      const grip = element('div', 'workbench-drawer-grip');
+      grip.setAttribute('role', 'separator');
+      grip.setAttribute('aria-orientation', 'horizontal');
+      grip.setAttribute('aria-label', words('ui.workbench.drawerResize', 'Height of the drawer'));
+      grip.tabIndex = 0;
+      const pane = () => root.parentElement;
+      const setHeight = (px) => {
+        const most = Math.max(120, (pane() ? pane().clientHeight : 600) - 120);
+        root.dataset.height = `${Math.round(Math.min(most, Math.max(80, px)))}px`;
+        root.style.height = root.dataset.height;
+      };
+      grip.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        const startY = e.clientY;
+        const startHeight = root.getBoundingClientRect().height;
+        if (grip.setPointerCapture) grip.setPointerCapture(e.pointerId);
+        const move = (ev) => setHeight(startHeight - (ev.clientY - startY));
+        const stop = () => {
+          grip.removeEventListener('pointermove', move);
+          grip.removeEventListener('pointerup', stop);
+          grip.removeEventListener('pointercancel', stop);
+        };
+        grip.addEventListener('pointermove', move);
+        grip.addEventListener('pointerup', stop);
+        grip.addEventListener('pointercancel', stop);
+      });
+      grip.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        setHeight(root.getBoundingClientRect().height + (e.key === 'ArrowUp' ? 24 : -24));
+      });
+      return grip;
+    }
+
     function setOpen(on) {
       const root = regions.stash.root;
       root.classList.toggle('is-folded', !on);
+      // A height dragged applies while the drawer is open.
+      root.style.height = on && root.dataset.height ? root.dataset.height : '';
       regions.stash.head.setAttribute('aria-expanded', on ? 'true' : 'false');
       keepOpen(on);
     }
@@ -117,7 +160,7 @@
     function fill(counts, info) {
       const given = info || {};
       const now = Number(counts && counts.current) || 0;
-      const latest = Number(counts && counts.latest) || 0;
+      const latest = (Number(counts && counts.latest) || 0) + (Number(counts && counts.previous) || 0);
       const away = Number(counts && counts.stash) || 0;
       const desk = regions.desk;
       // How many are in Now is shown only as it nears the limit.

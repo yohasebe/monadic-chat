@@ -82,7 +82,7 @@ describe('WorkbenchTurn', () => {
     }
   });
 
-  test('shows the open whiteboard of a turn as the image of its copy, and no board where the turn sent none', () => {
+  test('shows the open whiteboard of a turn as the image of its copy, no board where the turn sent none, and the board without an image for a turn that left it untouched', () => {
     window.WorkbenchRender = { draw: jest.fn(() => ({ done: Promise.resolve(), dispose: jest.fn() })) };
     try {
       window.WorkbenchTurn.show(box, { status: 'ok', by: 'user', items: [
@@ -96,10 +96,33 @@ describe('WorkbenchTurn', () => {
 
       window.WorkbenchTurn.show(box, { status: 'ok', by: 'user', items: [], assets: {}, renders: {} }, {});
       expect(box.querySelector('.workbench-turn-item')).toBeNull();
+
+      // A turn that left the board untouched lists it without an image.
+      window.WorkbenchTurn.show(box, { status: 'ok', by: 'agent', items: [
+        { id: 'i_wb', kind: 'file', render: 'whiteboard', preview: 'text', name: 'whiteboard-1.wb.json', place: 'current',
+          by: 'user', now: 'same' }
+      ], assets: {}, renders: {} }, {});
+      const listed = box.querySelectorAll('.workbench-turn-item');
+      expect(listed).toHaveLength(1);
+      expect(listed[0].querySelector('.workbench-turn-name').textContent).toContain('whiteboard-1.wb.json');
+      expect(listed[0].querySelector('img, .workbench-rendered, pre')).toBeNull();
       expect(window.WorkbenchRender.draw).not.toHaveBeenCalled();
     } finally {
       delete window.WorkbenchRender;
     }
+  });
+
+  test('shows the open browser of a turn as the picture the turn left of it, with its address', () => {
+    window.WorkbenchTurn.show(box, { status: 'ok', by: 'agent', items: [
+      { id: 'i_br', kind: 'browser', name: 'Search', url: 'https://example.com/search', place: 'current', by: 'user',
+        now: 'same', preview: 'image' }
+    ], assets: { i_br: '/workbench/asset/picture' } }, {});
+    const parts = box.querySelectorAll('.workbench-turn-item');
+    expect(parts).toHaveLength(1);
+    expect(parts[0].querySelector('.workbench-turn-name').textContent).toContain('The browser (open then)');
+    expect(parts[0].textContent).toContain('https://example.com/search');
+    expect(parts[0].querySelector('img').getAttribute('src')).toBe('/workbench/asset/picture');
+    expect(box.querySelector('iframe, canvas, video')).toBeNull();
   });
 
   test('offers no way to bring an item into Now from the turn (the drawer is the way)', () => {

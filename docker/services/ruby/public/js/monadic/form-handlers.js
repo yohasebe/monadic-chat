@@ -234,6 +234,22 @@ function setupUrlValidation(urlInput, submitButton) {
 }
 
 /**
+ * Makes Enter in a dialog's field do what its primary button does, while
+ * the button is enabled. An Enter that confirms an IME composition is left
+ * to the IME.
+ * @param {HTMLElement} input - The field
+ * @param {HTMLElement} button - The dialog's primary button
+ */
+function submitOnEnter(input, button) {
+  if (!input || !button) return;
+  input.addEventListener("keydown", function(event) {
+    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    if (!button.disabled) button.click();
+  });
+}
+
+/**
  * Sets up form validation for file input fields
  * @param {HTMLElement} fileInput - The file input element
  * @param {HTMLElement} submitButton - The submit button to enable/disable
@@ -291,6 +307,7 @@ window.formHandlers = {
   importSession,
   importNotice,
   setupUrlValidation,
+  submitOnEnter,
   setupFileValidation,
   showModalWithFocus,
   promptPrivacyImportPassphrase

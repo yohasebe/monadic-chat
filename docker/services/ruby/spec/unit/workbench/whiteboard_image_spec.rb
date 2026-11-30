@@ -249,7 +249,7 @@ RSpec.describe "a whiteboard made an image" do
 
     def copies = board.snapshot[:items].select { |i| i[:turn_copy] }
 
-    it "is not shown on the desk, is still made an image, and shows the board on its turn's card" do
+    it "is not shown on the desk, is still made an image, and shows the board on the card of the turn that left it only" do
       item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
       whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), app_name: "ChatOpenAI",
                             origin: origin, epoch: epoch, data: { "shapes" => [rect] })
@@ -263,15 +263,36 @@ RSpec.describe "a whiteboard made an image" do
 
       messages = [{ "mid" => "m_u", "role" => "user", "request_id" => request },
                   { "mid" => "m_a", "role" => "assistant", "reply_to" => request }]
-      # The user's turn drew on it; the reply left it as it was.
-      %w[m_u m_a].each do |mid|
-        view = turn_view(mid, messages)
-        expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same", "preview" => "image"))
-        expect(view["assets"].keys).to eq([item["id"]])
-      end
+      # The user's turn drew on it: its card shows the board as it left it.
+      view = turn_view("m_u", messages)
+      expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same", "preview" => "image"))
+      expect(view["assets"].keys).to eq([item["id"]])
+      # The reply left it untouched: its card lists the board without an image.
+      view = turn_view("m_a", messages)
+      expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same"))
+      expect(view["items"].first["preview"]).not_to eq("image")
+      expect(view["assets"]).to be_empty
+      expect(view["renders"]).to be_empty
     end
 
-    it "shows no board on the card of a turn whose board was blank, though a copy was made" do
+    it "shows the board on the card of a turn that looked at it without drawing, by the copy it left" do
+      item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
+      whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), app_name: "ChatOpenAI",
+                            origin: origin, epoch: epoch, data: { "shapes" => [rect] })
+      first = Monadic::Workspace::Ids.generate(:request)
+      board.begin_reply(first)
+      board.end_reply(first)
+      take(board.item(copies.first[:id]), png)
+      second = Monadic::Workspace::Ids.generate(:request)
+      board.begin_reply(second)
+      board.looked_at!(item["id"])
+      board.end_reply(second)
+      expect(copies.size).to eq(1)
+      view = turn_view("m_a", [{ "mid" => "m_a", "role" => "assistant", "reply_to" => second }])
+      expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same", "preview" => "image"))
+    end
+
+    it "lists the board without an image on the card of a turn whose board was blank, though a copy was made" do
       item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
       request = Monadic::Workspace::Ids.generate(:request)
       board.begin_reply(request)
@@ -280,7 +301,9 @@ RSpec.describe "a whiteboard made an image" do
       expect(copies.size).to eq(1)
       take(board.item(copies.first[:id]), png)
       view = turn_view("m_a", [{ "mid" => "m_a", "role" => "assistant", "reply_to" => request }])
-      expect(view["items"]).to be_empty
+      expect(view["items"].map { |i| i["id"] }).to eq([item["id"]])
+      expect(view["items"].first).not_to include("preview" => "image")
+      expect(view["assets"].to_h).not_to have_key(item["id"])
     end
 
     it "is shown on the desk once it is opened itself, or brought before the user by its id" do

@@ -189,6 +189,17 @@ RSpec.describe Monadic::Workbench::Draw do
     expect(shapes_of(item).map { |s| s["id"] }).to eq(["a"])
   end
 
+  it "makes no board for shapes it cannot draw, so the next call makes one" do
+    expect { described_class.run(caller_for, shapes: [{ "type" => "star", "x" => 1, "y" => 1 }]) }
+      .to raise_error(described_class::Refused, /unknown type/)
+    expect(Monadic::Workbench::Board.existing(chat)&.open_whiteboard_item).to be_nil
+    expect(Dir.glob(File.join(@data, "**", "*.wb.json"))).to be_empty
+    done = described_class.run(caller_for, shapes: [{ "id" => "a", "type" => "box", "x" => 1, "y" => 1, "w" => 9, "h" => 9 }],
+                                           new_board: true)
+    expect(done[:made]).to be(true)
+    expect(shapes_of(done[:item]).map { |s| s["id"] }).to eq(["a"])
+  end
+
   it "takes off what a deleted message added, and leaves what it did not add" do
     done = described_class.run(caller_for, shapes: diagram)
     path = done[:item].dig("file", "path")

@@ -238,4 +238,63 @@ RSpec.describe "a whiteboard made an image" do
                                                 item: item["id"])
     end.to raise_error(Monadic::Workbench::ImageTool::NoSource, /being made an image/)
   end
+
+  describe "a turn's copy on the work screen" do
+    let(:rect) { { "id" => "a", "type" => "rect", "x" => 1, "y" => 1, "w" => 9, "h" => 9 } }
+
+    def turn_view(mid, messages)
+      Monadic::Workbench::Channel.turn_view({ chat_id: chat, _ws_generation: 1, messages: messages }, mid: mid, tab: "tab-1",
+                                                                                                    generation: 1, live: ->(_t) { 1 })
+    end
+
+    def copies = board.snapshot[:items].select { |i| i[:turn_copy] }
+
+    it "is not shown on the desk, is still made an image, and shows the board on its turn's card" do
+      item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
+      whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), app_name: "ChatOpenAI",
+                            origin: origin, epoch: epoch, data: { "shapes" => [rect] })
+      request = Monadic::Workspace::Ids.generate(:request)
+      board.begin_reply(request)
+      board.end_reply(request)
+      expect(copies.size).to eq(1)
+      expect(board.snapshot[:items].find { |i| i[:id] == item["id"] }[:turn_copy]).to be_nil
+      made = take(board.item(copies.first[:id]), png)
+      expect(copies.map { |i| i[:id] }).to eq([made["id"]])
+
+      messages = [{ "mid" => "m_u", "role" => "user", "request_id" => request },
+                  { "mid" => "m_a", "role" => "assistant", "reply_to" => request }]
+      # The user's turn drew on it; the reply left it as it was.
+      %w[m_u m_a].each do |mid|
+        view = turn_view(mid, messages)
+        expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same", "preview" => "image"))
+        expect(view["assets"].keys).to eq([item["id"]])
+      end
+    end
+
+    it "shows no board on the card of a turn whose board was blank, though a copy was made" do
+      item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
+      request = Monadic::Workspace::Ids.generate(:request)
+      board.begin_reply(request)
+      board.looked_at!(item["id"])
+      board.end_reply(request)
+      expect(copies.size).to eq(1)
+      take(board.item(copies.first[:id]), png)
+      view = turn_view("m_a", [{ "mid" => "m_a", "role" => "assistant", "reply_to" => request }])
+      expect(view["items"]).to be_empty
+    end
+
+    it "is shown on the desk once it is opened itself, or brought before the user by its id" do
+      made = take(left_now, png)
+      board.add_file(path: made.dig("file", "path"), origin: origin, epoch: epoch, wait: 0)
+      expect(board.snapshot[:items].find { |i| i[:id] == made["id"] }).to include(turn_copy: nil, place: "current")
+
+      item = board.item(board.open_whiteboard_item[:id])
+      whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), app_name: "ChatOpenAI",
+                            origin: origin, epoch: epoch, data: { "shapes" => [rect.merge("w" => 20)] })
+      next_turn!
+      second = copies.first
+      board.bring(item_id: second[:id], origin: origin, epoch: epoch)
+      expect(board.snapshot[:items].find { |i| i[:id] == second[:id] }).to include(turn_copy: nil, place: "current")
+    end
+  end
 end

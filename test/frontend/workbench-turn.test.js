@@ -82,6 +82,26 @@ describe('WorkbenchTurn', () => {
     }
   });
 
+  test('shows the open whiteboard of a turn as the image of its copy, and no board where the turn sent none', () => {
+    window.WorkbenchRender = { draw: jest.fn(() => ({ done: Promise.resolve(), dispose: jest.fn() })) };
+    try {
+      window.WorkbenchTurn.show(box, { status: 'ok', by: 'user', items: [
+        { id: 'i_wb', kind: 'file', render: 'whiteboard', preview: 'image', name: 'whiteboard-1.wb.json', place: 'current',
+          by: 'user', now: 'same' }
+      ], assets: { i_wb: '/workbench/asset/copy' }, renders: {} }, {});
+      const parts = box.querySelectorAll('.workbench-turn-item');
+      expect(parts).toHaveLength(1);
+      expect(parts[0].querySelector('img').getAttribute('src')).toBe('/workbench/asset/copy');
+      expect(box.querySelector('.workbench-rendered')).toBeNull();
+
+      window.WorkbenchTurn.show(box, { status: 'ok', by: 'user', items: [], assets: {}, renders: {} }, {});
+      expect(box.querySelector('.workbench-turn-item')).toBeNull();
+      expect(window.WorkbenchRender.draw).not.toHaveBeenCalled();
+    } finally {
+      delete window.WorkbenchRender;
+    }
+  });
+
   test('offers no way to bring an item into Now from the turn (the drawer is the way)', () => {
     window.WorkbenchTurn.show(box, data, {});
     expect(box.querySelector('.workbench-turn-bring')).toBeNull();

@@ -125,10 +125,25 @@ module Monadic
         backgrounds = {}
         items = Array(record['items']).filter_map do |item|
           next unless item.is_a?(Hash)
+          # A turn's copy of the open whiteboard is shown only as its own
+          # turn's board.
+          next if item['turn_copy'] || now.dig(item['id'], :turn_copy)
 
-          # An open item the turn was about (a browser, the open whiteboard)
-          # is shown by the picture the turn left of it, while that is an
-          # image on the board.
+          # The open whiteboard is shown by the copy the turn left of it,
+          # while that is an image on the board; none when the board was
+          # blank or no copy was left.
+          if item['render'] == 'whiteboard' && item['place'] == 'current' && !item['frozen']
+            copy = board && now[board.turn_board_copy(item)]
+            next unless copy && copy[:status] == 'ok' && copy[:preview] == 'image'
+
+            addresses!(copy, binding, assets: assets, renders: renders, backgrounds: backgrounds)
+            url = assets.delete(copy[:id]) or next
+            assets[item['id']] = url
+            next item.merge('now' => 'same', 'preview' => 'image')
+          end
+
+          # An open browser the turn was about is shown by the picture the
+          # turn left of it, while that is an image on the board.
           picture = item['picture'] && now[board ? board.repeated(item['picture']) : item['picture']]
           if picture && picture[:status] == 'ok' && picture[:preview] == 'image'
             addresses!(picture, binding, assets: assets, renders: renders, backgrounds: backgrounds)

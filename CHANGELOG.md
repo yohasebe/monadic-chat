@@ -20,7 +20,7 @@
     - `Create Mask` is removed; draw on an image to show what to change
     - The menu bar icon is the app's speech bubble: filled while Monadic Chat runs, outlined otherwise
   - New
-    - A whiteboard on the work screen that you and the AI draw on; one is open at a time, and putting it away erases it
+    - A whiteboard on the work screen that you and the AI draw on; one is open at a time, a message's card shows it as its turn left it, and putting it away erases it
     - Point at a part of a PDF page or an image, at lines of a text file, or at selected PDF text, and send it with your message
     - Draw on an image on the work screen to point at a part or to guide an image edit
     - The AI is told what changed on the work screen and can look at an item, bring it back or point at it

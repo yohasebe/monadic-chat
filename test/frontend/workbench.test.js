@@ -2316,12 +2316,12 @@ describe('Workbench', () => {
       expect(window.setAlert.mock.calls.map((c) => c[0]).join(' ')).toContain('nothing was sent');
     });
 
-    test('paints a board that waits for its image off screen, sends it once, and again after a refusal', async () => {
+    test('paints a turn copy that waits for its image off screen while the desk does not show it, once, and again after a refusal', async () => {
       const noop = new Proxy({}, { get: (_t, name) => (name === 'canvas' ? undefined : () => ({ width: 10 })) });
       const getContext = jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => noop);
       const toDataURL = jest.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(() => 'data:image/png;base64,UE5H');
       try {
-        const waiting = Object.assign({}, wb, { frozen: true, place: 'latest', image_pending: 'a'.repeat(64) });
+        const waiting = Object.assign({}, wb, { frozen: true, place: 'latest', image_pending: 'a'.repeat(64), turn_copy: true });
         const boardOf = (revision) => ({ board_id: 'b1', chat_id: 'c_1', revision: revision, items: [waiting] });
         sent.length = 0;
         view([waiting], { renders: { i_w: '/workbench/asset/render-i_w' }, board: boardOf(7) });
@@ -2329,6 +2329,7 @@ describe('Workbench', () => {
         const images = () => sent.filter((x) => x.payload.message === 'WORKBENCH_WHITEBOARD_IMAGE').map((x) => x.payload);
         expect(images()).toEqual([{ message: 'WORKBENCH_WHITEBOARD_IMAGE', item_id: 'i_w', version: 'a'.repeat(64), png: 'UE5H' }]);
         expect(document.querySelector('.workbench-board-painting')).toBeNull();
+        expect(document.querySelector('#workbench-view [data-item="i_w"]')).toBeNull();
         view([waiting], { renders: { i_w: '/workbench/asset/render-i_w' }, board: boardOf(8) });
         await flushAll();
         expect(images()).toHaveLength(1);
@@ -2864,6 +2865,29 @@ describe('Workbench', () => {
       document.querySelectorAll('#workbench-view .workbench-section, #workbench-view .workbench-stash-row')
         .forEach((n) => { n.getBoundingClientRect = () => box; });
       expect(window.Workbench.rangeNow().in_view.map((v) => v.item_id)).toEqual(['i_a', 'i_b']);
+    });
+
+    test('shows no turn copy of the whiteboard on the desk or in the drawer, and counts, selects and names in view none', () => {
+      layout.pane = 'work';
+      const copy = (id, place) => item({ id, artifact_id: `r_${id}`, name: `${id}.png`, sha256: 'f'.repeat(64), place,
+        by: 'user', turn_copy: true });
+      const copies = [copy('i_t1', 'current'), copy('i_t2', 'latest'), copy('i_t3', 'previous'), copy('i_t4', 'stash')];
+      const all = [a(), b(), c(), d()].concat(copies);
+      view(all, Object.assign(board(all, 1), { selected: 'i_t2' }));
+      expect(at('desk').filter(Boolean)).toEqual(['i_a', 'i_b', 'i_c']);
+      expect(at('stash')).toEqual(['i_d']);
+      const count = (region) => document.querySelector(`.workbench-place[data-place="${region}"] .workbench-place-count`).textContent;
+      expect(count('desk')).toBe('1 / 10');
+      expect(count('stash')).toBe('1');
+      expect(window.Workbench.rangeNow()).toBeNull();
+      window.Workbench.select('i_t2');
+      expect(window.Workbench.rangeNow()).toBeNull();
+      window.Workbench.select('i_a');
+      const box = { top: 0, bottom: 200, left: 0, right: 400 };
+      document.querySelectorAll('#workbench-view .workbench-section, #workbench-view .workbench-stash-row')
+        .forEach((n) => { n.getBoundingClientRect = () => box; });
+      expect(window.Workbench.rangeNow().in_view.map((v) => v.item_id)).toEqual(['i_a', 'i_b', 'i_c']);
+      expect(document.querySelector('[data-item^="i_t"]')).toBeNull();
     });
 
     test('says why an operation was not taken', () => {

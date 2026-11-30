@@ -331,7 +331,7 @@ RSpec.describe Monadic::Workbench::Observation do
 
     after do
       operator.reset!
-      operator.enabled = false
+      operator.enabled = true
     end
 
     def operated(url:, title:)

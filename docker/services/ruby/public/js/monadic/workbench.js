@@ -343,7 +343,6 @@
       drawLocal();
       return;
     }
-    const browserArea = $id('work-screen-browser');
     const view = $id('workbench-view');
     if (view && view.dataset.local) {
       dropLocalPdf();
@@ -351,14 +350,9 @@
       view.replaceChildren();
     }
     const item = selected ? itemById(selected) : null;
-    const live = liveBrowser(item);
-    // The browser in use takes the place of the desk; a button goes back.
-    if (browserArea) browserArea.hidden = !live;
-    drawBack(live);
     if (!view) return;
     // A past turn's desk, while shown, stands in for the present one.
-    view.hidden = live || !!past;
-    if (live) return;
+    view.hidden = !!past;
     if (item) view.dataset.item = item.id;
     else delete view.dataset.item;
     drawSections(view, item);
@@ -383,24 +377,6 @@
       head.appendChild(line);
     }
     if (line) line.hidden = !on;
-  }
-
-  // Back from the browser to the desk: at the end of the row of the work
-  // screen's buttons, so the browser starts right under them.
-  function drawBack(shown) {
-    const row = document.querySelector('#work-screen-pane .workbench-put');
-    if (!row) return;
-    let back = row.querySelector(':scope > .workbench-back');
-    if (!shown) {
-      if (back) back.hidden = true;
-      return;
-    }
-    if (!back) {
-      back = button(t('ui.workbench.backToDesk', 'Back to the work screen'), 'btn-secondary btn-outline workbench-back',
-        () => select(null));
-      row.appendChild(back);
-    }
-    back.hidden = false;
   }
 
   // ---- an earlier turn's desk -----------------------------------------
@@ -439,6 +415,7 @@
     markShownCard(past.mid);
     const view = $id('workbench-view');
     if (view) view.hidden = true;
+    refreshRelay();
   }
 
   function backToNow() {
@@ -702,10 +679,10 @@
     bar.appendChild(head);
     node.append(bar, element('div', 'workbench-body'), element('div', 'workbench-info'));
     // Touching another item, or moving to it with the keyboard, makes it
-    // the one chosen (where the pointer and the buttons are). Its move
-    // buttons and grip act at once.
+    // the one chosen (where the pointer and the buttons are). Its bar's
+    // controls and the corner that sizes its frame act at once.
     node.addEventListener('pointerdown', (e) => {
-      if (e.target.closest && e.target.closest('.workbench-section-moves, .workbench-grip')) return;
+      if (barControl(e.target)) return;
       if (choose(node)) node.dataset.chosenBy = 'touch';
     }, true);
     node.addEventListener('click', (e) => {
@@ -714,9 +691,17 @@
       e.preventDefault();
       e.stopPropagation();
     }, true);
-    node.addEventListener('focusin', () => choose(node));
+    node.addEventListener('focusin', (e) => { if (!barControl(e.target)) choose(node); });
     nearby(node);
     return node;
+  }
+
+  // An item's fold, menu, ×, grip, or its frame's own corner (the frame
+  // itself, not what it shows, takes the pointer there).
+  function barControl(target) {
+    if (!target || typeof target.closest !== 'function') return false;
+    if (target.closest('.workbench-fold, .workbench-section-moves, .workbench-grip')) return true;
+    return !!(target.classList && (target.classList.contains('workbench-sizable') || target.classList.contains('workbench-image-frame')));
   }
 
   // A put-away item opened in the drawer, shut again (back to its row).
@@ -780,6 +765,8 @@
       if (closeOpened(node)) return;
       if (folded.has(item.id)) folded.delete(item.id); else folded.add(item.id);
       headOf(node, itemById(item.id) || item, node.classList.contains('is-focus'));
+      // A browser folded is not watched; opened again, it is.
+      refreshRelay();
     });
     return button;
   }
@@ -861,10 +848,7 @@
 
   function otherBody(item, node) {
     if (item.kind === 'page') return pageBody(item);
-    if (item.kind === 'browser') {
-      if (item.status !== 'open') return element('div', 'alert alert-secondary small mb-2', t('ui.workbench.browserClosed', 'This browser was closed.'));
-      return browserPreview(item);
-    }
+    if (item.kind === 'browser') return browserBody(item);
     if (item.status !== 'ok') return element('div', 'alert alert-warning small mb-2', statusText(item.status, item));
     if (item.preview === 'file') return heldFileBody(item);
     // A whiteboard is drawn to look at only where it can be (its whole file
@@ -877,30 +861,14 @@
     return otherFor(item).node;
   }
 
-  // The open browser while another item is chosen: the last frame shown of
-  // it, kept up to date (choosing it shows the browser to use).
-  function browserPreview(item) {
-    const shot = window.WorkScreen && typeof window.WorkScreen.lastFrame === 'function'
-      ? window.WorkScreen.lastFrame(item.instance) : null;
-    if (!shot) return element('div', 'alert alert-secondary small mb-2', t('ui.workbench.browserChoose', 'Choose it to show the browser.'));
-    const img = element('img', 'workbench-image workbench-browser-preview rounded');
-    img.alt = label(item);
-    img.dataset.browser = String(item.instance);
-    img.src = shot;
-    const frame = element('div', 'workbench-sizable');
-    frame.appendChild(img);
-    return frame;
+  // The chat's browser on the desk: the browser itself, as it draws, to
+  // operate in place (work-screen.js keeps the same view for it).
+  function browserBody(item) {
+    if (!liveBrowser(item)) return element('div', 'alert alert-secondary small mb-2', t('ui.workbench.browserClosed', 'This browser was closed.'));
+    const ws = window.WorkScreen;
+    if (!ws || typeof ws.view !== 'function' || !Number.isInteger(item.instance)) return null;
+    return ws.view(item.instance);
   }
-
-  // A frame shown of a browser updates its picture on the desk.
-  document.addEventListener('workscreen:frame', (e) => {
-    const browser = e.detail && e.detail.browser;
-    const shot = browser && window.WorkScreen ? window.WorkScreen.lastFrame(browser) : null;
-    if (!shot) return;
-    document.querySelectorAll('img.workbench-browser-preview').forEach((img) => {
-      if (img.dataset.browser === String(browser)) img.src = shot;
-    });
-  });
 
   // What is drawn for another item, kept as drawnFor keeps the chosen one's.
   function otherFor(item) {
@@ -968,7 +936,8 @@
         t('ui.workbench.beforeNoMarks', 'Bring it into Now to mark it.')));
     }
     if (item.kind === 'browser') {
-      show(held, element('div', 'alert alert-secondary small mb-2', t('ui.workbench.browserClosed', 'This browser was closed.')));
+      dropFocusBody(item);
+      show(held, browserBody(item));
       return;
     }
     if (item.kind === 'page') {
@@ -2166,6 +2135,9 @@
     [drawnBody].concat(Array.from(others.values())).forEach(drawEarlierMarks);
     drawMarksLine();
     placeJump();
+    // The browser on the desk is watched while it can be seen, and the
+    // user's operation of it ends when a reply begins.
+    refreshRelay();
   }
 
   // ---- to the top and the end ----------------------------------------
@@ -2235,7 +2207,6 @@
     selected = id && rowItem(id) ? id : null;
     tellSelected();
     draw();
-    refreshRelay();
     if (selected && into !== false) bringIntoView(selected);
   }
 
@@ -2522,12 +2493,9 @@
     return report(null, 'unknown');
   }
 
-  // The items in view now, in their order (all or part of each): an open
-  // browser chosen is shown alone.
+  // The items in view now, in their order (all or part of each).
   function inViewNow() {
-    const item = selected ? itemById(selected) : null;
     const of = (i) => ({ item_id: i.id, version: i.version || i.sha256 || '' });
-    if (liveBrowser(item)) return [of(item)];
     const view = $id('workbench-view');
     if (!view || view.hidden || !places) return [];
     // What is in view now on the desk, place by place (never put away).
@@ -3686,7 +3654,6 @@
     if (news.length > 0) announce(news.join(' '));
     draw();
     paintBoardImages();
-    refreshRelay();
     if (resumedChat && next.chat_id === resumedChat) {
       resumedChat = null;
       const lc = window.LayoutController;
@@ -3745,9 +3712,7 @@
   // The file shown from the page's data: an image, a PDF, or what is known
   // of it (name and size).
   function drawLocal() {
-    const browserArea = $id('work-screen-browser');
     const view = $id('workbench-view');
-    if (browserArea) browserArea.hidden = true;
     if (!view) return;
     view.hidden = false;
     delete view.dataset.item;
@@ -4234,7 +4199,6 @@
     if (data.status !== 'refused') return;
     selected = data.item_id && rowItem(data.item_id) ? data.item_id : null;
     draw();
-    refreshRelay();
   }
 
   // ← and → in the pane (not while typing) move along the row.
@@ -4581,13 +4545,17 @@
     showTurn, onTurnView, backToNow, turnShown: () => (past ? past.mid : null),
     // Something changed on the board elsewhere (a tool showed a file).
     onChanged: () => askView(true),
-    // Whether the pane shows the browser (the relay runs only then).
-    showsBrowser: () => liveBrowser(selected ? itemById(selected) : null),
-    // The browser the pane shows (its instance, which the relay names), or
-    // null.
+    // The chat's open browser on the desk (its instance, which the relay
+    // names), or null.
     shownBrowser: () => {
-      const item = selected ? itemById(selected) : null;
-      return liveBrowser(item) && Number.isInteger(item.instance) ? item.instance : null;
+      const item = rowItems().find((i) => liveBrowser(i) && placeOf(i) !== 'stash' && Number.isInteger(i.instance));
+      return item ? item.instance : null;
+    },
+    // The user started operating the browser: it is the item chosen, where
+    // it is (the view does not move).
+    chooseBrowser: (instance) => {
+      const item = rowItems().find((i) => liveBrowser(i) && i.instance === instance);
+      if (item && selected !== item.id) select(item.id, false);
     },
     // The chat's browser opened while the work screen was full.
     onBrowserFull: () => warn(t('ui.workbench.browserFull', 'The browser opened, but the work screen is full. Remove an item to show it there.'))

@@ -179,7 +179,7 @@ RSpec.describe "Reply state sent to the page" do
 
     after do
       operator.reset!
-      operator.enabled = false
+      operator.enabled = true
     end
 
     it "is ended once the answer is accepted, before the page is told it runs, and given back when it ends" do

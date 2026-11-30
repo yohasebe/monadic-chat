@@ -65,7 +65,6 @@ describe('Attachments on the work screen', () => {
     document.body.innerHTML = `
       <div id="discourse"></div>
       <div id="workbench-status"></div>
-      <div id="work-screen-browser"></div>
       <div id="workbench-view" hidden></div>
       <textarea id="message"></textarea>`;
     sent = [];

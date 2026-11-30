@@ -70,7 +70,6 @@ describe('An item this tab puts, makes or opens', () => {
         <button id="workbench-put"></button><input type="file" id="workbench-put-input" hidden>
         <button id="workbench-new-whiteboard"></button>
         <div id="workbench-status"></div>
-        <div id="work-screen-browser"></div>
         <div id="workbench-view" hidden></div>
       </div>
       <div id="discourse"></div>

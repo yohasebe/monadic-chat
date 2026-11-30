@@ -132,7 +132,7 @@ RSpec.describe "Operating the work screen's browser" do
     end
     WebSocketHelper.unregister_live_session('tab-1', 7)
     operator.reset!
-    operator.enabled = false
+    operator.enabled = true
   end
 
   def stream_for(page = socket)

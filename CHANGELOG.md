@@ -24,7 +24,7 @@
     - Point at a part of a PDF page or an image, at lines of a text file, or at selected PDF text, and send it with your message
     - Draw on an image on the work screen to point at a part or to guide an image edit
     - The AI is told what changed on the work screen and can look at an item, bring it back or point at it
-    - Open a web page on the work screen; an open browser or whiteboard stays in `Now` across turns and leaves a picture only in a turn that used it, shown on that message's card
+    - Open a web page on the work screen and operate it there (click, scroll, type, paste) while no reply runs; an open browser or whiteboard stays in `Now` across turns and leaves a picture only in a turn that used it, shown on that message's card
     - The work screen takes files from your computer, Word, Excel and PowerPoint documents, and video and audio up to 2 GB
     - Claude, Gemini and OpenAI models are given a whole PDF on the work screen as it is
     - The AI can use the work screen in Live Conversation

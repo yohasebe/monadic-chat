@@ -6282,11 +6282,6 @@ body.side-pane-resizing {
     gap: var(--spacing-lg);
     min-height: 0;
   }
-  #work-screen-pane > #work-screen-browser:not([hidden]) {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-  }
 }
 /* Putting a file from the computer on the work screen (workbench.js): the
    button, and the pane framed in the accent with a hint while files are
@@ -6312,12 +6307,6 @@ body.side-pane-resizing {
   margin-left: auto;
 }
 .workbench-jump[hidden] {
-  display: none;
-}
-.workbench-put > .workbench-back {
-  margin-left: auto;
-}
-.workbench-put > .workbench-back[hidden] {
   display: none;
 }
 /* The work screen's items, one under another in the order they came
@@ -7052,12 +7041,72 @@ body.side-pane-resizing {
   top: 0;
 }
 
-/* The chat's browser, as it draws (work-screen.js) */
-.work-screen-image {
-  display: block;
-  width: 100%;
-  height: auto;
+/* The chat's browser on the desk, as it draws, operated in place
+   (work-screen.js): the image drawn whole and centred in its frame, the
+   item outlined while its keys go to the browser, the field for keys out
+   of sight at the image's lower left (where an input method shows its
+   choices). */
+.work-screen-live {
+  position: relative;
+  border-radius: var(--radius-container);
+}
+.work-screen-live.is-operating,
+.work-screen-live:focus-within {
+  outline: 2px solid var(--focus-outline);
+  outline-offset: 2px;
+}
+.work-screen-live-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+.work-screen-live-bar > .work-screen-live-status {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.work-screen-live-bar > .work-screen-live-end {
+  margin-left: auto;
+}
+.work-screen-live-bar > .work-screen-live-end[hidden],
+.work-screen-live-hint[hidden],
+.work-screen-live-dialog[hidden] {
+  display: none;
+}
+.work-screen-live-hint {
+  margin-bottom: var(--spacing-sm);
+}
+.work-screen-live-dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+}
+.work-screen-live-dialog-text {
+  overflow-wrap: anywhere;
+}
+.workbench-sizable > .work-screen-image {
+  object-fit: contain;
+  object-position: center;
   border: var(--border-width) solid var(--border-light);
+  border-radius: var(--radius-container);
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+}
+.work-screen-image[hidden],
+.work-screen-live-empty[hidden] {
+  display: none;
+}
+.work-screen-keys {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* The whiteboard: a white board of 16:10 under its bar, the cursor by the tool. */

@@ -39,7 +39,8 @@ module Monadic
       # A TTS provider selector value resolved through ttsChoices
       # (model_spec.js): { requested_id:, id:, provider:, model:, execution: },
       # following `alias` for values saved by earlier versions. nil for an
-      # empty, unknown or broken value, which is never sent to another
+      # empty, unknown or broken value, or one of a provider that is not
+      # offered (unsupportedProviders), which is never sent to another
       # provider in its place.
       def self.choice(label)
         requested = label.to_s.strip
@@ -56,6 +57,7 @@ module Monadic
             next
           end
           return nil if entry["provider"].to_s.empty?
+          return nil unless Monadic::Utils::ModelSpec.provider_offered?(entry["provider"])
 
           return { requested_id: requested, id: id, provider: entry["provider"].to_s,
                    model: entry["model"], execution: (entry["execution"] || "server").to_s }

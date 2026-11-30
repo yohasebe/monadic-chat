@@ -236,6 +236,16 @@ const providerDefaults = {
 - An alias value (`openai`, `elevenlabs`, `gemini`, `web-speech`) keeps the text family the value had before (`TtsTextProcessors.family_for`), which can differ from its successor's
 - `spec/unit/utils/tts_choices_spec.rb` checks that every option in `views/index.erb` is a non-alias value, that each value resolves to a registered, non-deprecated TTS model, and that both stacks give the results in `spec/fixtures/tts/`
 
+## unsupportedProviders (Providers Not Offered)
+
+`unsupportedProviders` in `model_spec.js` lists the `providerDefaults` keys that are offered nowhere. It is the only switch; every place that lists or calls providers reads it:
+
+- Ruby: `ModelSpec.unsupported_providers` / `provider_offered?`, `ProviderConfig.offered?` / `offered_providers` / `offered_app?`. `init_apps` does not load their apps; `ProviderModelCache` does not ask for their model lists; `TtsProvider.choice` resolves their values to nil; `stt_request_model` sends the default model for theirs; `ProviderCapabilities`, Second Opinion, AI User, parallel dispatch and Monadic Conduit refuse them; `views/index.erb` does not render their speech or AI User options; `/api/ai_user_defaults` and `/api/capabilities` leave them out
+- JS: `window.unsupportedProviders` (`tts-provider.js` resolves their values to null, so a saved choice falls back to the default)
+- Electron: `key_check.unofferedKeys` names their API keys; the Settings window hides those fields and leaves them out of what it saves (stored keys stay as they are), and the key check refuses them
+- Kept: their helpers, MDSL files, `providerDefaults` and model entries, and the specs of that code (which call `offer_every_provider`, `spec/support/offered_providers.rb`)
+- To offer a provider again, remove it from `unsupportedProviders`, then add it back to the public docs (EN and JA), the app table in `docs/basic-usage/basic-apps.md` (`scripts/lint/check_app_docs_sync.rb` reads the switch), and the figures (`python3 scripts/generate_ui_figures.py`)
+
 ## "All Models" Toggle Filtering Policy
 
 The UI provides an "All" toggle next to the Model dropdown. When OFF (default), only curated models are shown (MDSL `models` → `providerDefaults.chat` → single `model`). When ON, all provider models from `modelSpec` are shown, subject to these exclusion rules:

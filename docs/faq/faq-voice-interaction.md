@@ -8,7 +8,7 @@
 
 ##### Q: Can I use text-to-speech without an OpenAI or ElevenLabs API key? :id=tts-without-api-key
 
-**A**: Yes. Gemini, Mistral and xAI Grok also offer voices with their own API keys, and without any key you can use the Web Speech API option in the Text-to-Speech Provider dropdown. This uses your browser's built-in speech synthesis capabilities and doesn't require any API keys. The available voices will depend on your operating system and browser, but most modern browsers support this feature.
+**A**: Yes. Gemini and xAI Grok also offer voices with their own API keys, and without any key you can use the Web Speech API option in the Text-to-Speech Provider dropdown. This uses your browser's built-in speech synthesis capabilities and doesn't require any API keys. The available voices will depend on your operating system and browser, but most modern browsers support this feature.
 
 ---
 
@@ -49,8 +49,6 @@
 - **OpenAI models**: Multiple models with varying accuracy and features. Advanced models support speaker identification (diarization) for multi-person audio.
 - **Google Gemini**: Provides advanced audio understanding with flexible language recognition and multilingual support.
 - **ElevenLabs Scribe**: High-accuracy speech recognition with word-level timestamps. Requires an ElevenLabs API key.
-- **Cohere**: Speech recognition with the Cohere Transcribe model. Requires a Cohere API key. The model does not detect the language: when **Conversation Language** is set to automatic, speech is recognized in the UI language.
-- **Mistral Voxtral**: Speech recognition with Mistral's Voxtral Transcribe model. Requires a Mistral API key.
 - **xAI**: Speech recognition powered by xAI. Requires an xAI API key.
 
 You can select your preferred model in the **Speech** panel under the **Speech-to-Text Model** dropdown. Available models are enabled based on your configured API keys. Your selection is saved in a browser cookie and persists across sessions.

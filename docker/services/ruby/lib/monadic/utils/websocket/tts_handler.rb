@@ -98,8 +98,8 @@ module WebSocketHelper
       WebSocketHelper.broadcast_to_all({ "type" => "gemini_voices", "content" => gemini_voices }.to_json)
     end
 
-    # Send Mistral voices if API key is available (fetched from API)
-    if CONFIG["MISTRAL_API_KEY"]
+    # Send Mistral voices if Mistral is offered and its API key is available (fetched from API)
+    if Monadic::Utils::ModelSpec.provider_offered?("mistral") && CONFIG["MISTRAL_API_KEY"]
       mistral_voices = list_mistral_voices
       if mistral_voices && !mistral_voices.empty?
         WebSocketHelper.broadcast_to_all({ "type" => "mistral_voices", "content" => mistral_voices }.to_json)

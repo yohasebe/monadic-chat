@@ -3681,6 +3681,8 @@ function sendSettingsToRenderer(webContents) {
   settings.DOCKER_STATUS = currentStatus || 'Stopped';
   settings.MET_REQUIREMENTS = metRequirements ? 'true' : 'false';
   settings._BUILD_OPTIONS_SNAPSHOTS = readBuildOptionsSnapshots();
+  // The key fields of providers that are not offered are hidden and not saved.
+  settings._HIDDEN_API_KEYS = keyCheck.unofferedKeys(loadUnsupportedProviders());
   webContents.send('load-settings', settings);
 }
 
@@ -4181,15 +4183,27 @@ ipcMain.on('request-settings', (event) => {
   sendSettingsToRenderer(event.sender);
 });
 
-// providerDefaults from model_spec.js, or null when it cannot be read.
-function loadProviderDefaults() {
-  const modelSpecPath = app.isPackaged
+function modelSpecPath() {
+  return app.isPackaged
     ? path.join(process.resourcesPath, 'app', 'docker', 'services', 'ruby', 'public', 'js', 'monadic', 'model_spec.js')
     : path.join(__dirname, '..', 'docker', 'services', 'ruby', 'public', 'js', 'monadic', 'model_spec.js');
+}
+
+// providerDefaults from model_spec.js, or null when it cannot be read.
+function loadProviderDefaults() {
   try {
-    return require(modelSpecPath).providerDefaults || null;
+    return require(modelSpecPath()).providerDefaults || null;
   } catch (_) {
     return null;
+  }
+}
+
+// unsupportedProviders from model_spec.js ({} when it cannot be read).
+function loadUnsupportedProviders() {
+  try {
+    return require(modelSpecPath()).unsupportedProviders || {};
+  } catch (_) {
+    return {};
   }
 }
 
@@ -4223,6 +4237,7 @@ ipcMain.handle('check-api-key', async (event, payload) => {
         envKey,
         key,
         providerDefaults: loadProviderDefaults(),
+        unsupportedProviders: loadUnsupportedProviders(),
         env: loadSettings()
       });
     } catch (_) {

@@ -2,6 +2,7 @@
 
 require 'json'
 require_relative '../../lib/monadic/utils/gemini_request'
+require_relative '../../lib/monadic/utils/model_spec'
 require 'fileutils'
 require 'timeout'
 require 'net/http'
@@ -64,8 +65,10 @@ module ProviderMatrixHelper
   def providers_from_env
     list = (ENV['PROVIDERS'] || '').split(',').map(&:strip).reject(&:empty?)
     return list unless list.empty?
-    # Default providers (Ollama is opt-in due to local dependency)
-    defaults = %w[openai anthropic gemini mistral cohere deepseek xai]
+    # Default providers: those offered (Ollama is opt-in due to local dependency)
+    defaults = %w[openai anthropic gemini mistral cohere deepseek xai].select do |p|
+      Monadic::Utils::ModelSpec.provider_offered?(p)
+    end
     defaults << 'ollama' if ENV['INCLUDE_OLLAMA'] == 'true'
     defaults
   end

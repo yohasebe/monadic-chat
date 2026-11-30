@@ -255,6 +255,7 @@ RSpec.describe SecondOpinionAgent do
       end
       
       it "gets a second opinion from Mistral" do
+        offer_every_provider
         result = agent.second_opinion_agent(
           user_query: "What is the speed of light?",
           agent_response: "The speed of light is approximately 299,792,458 meters per second",
@@ -283,6 +284,7 @@ RSpec.describe SecondOpinionAgent do
       end
       
       it "gets a second opinion from Cohere" do
+        offer_every_provider
         result = agent.second_opinion_agent(
           user_query: "What is AI?",
           agent_response: "AI stands for Artificial Intelligence",

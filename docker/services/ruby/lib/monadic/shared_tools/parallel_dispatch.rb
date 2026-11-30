@@ -102,6 +102,10 @@ module MonadicSharedTools
       ws_enabled = turn.websearch == true && [true, "true"].include?(websearch)
       parent_ws_session_id = Thread.current[:websocket_session_id]
       provider_cfg = resolve_provider_config
+      provider_name = provider_cfg[:api_key_env].to_s.delete_suffix("_API_KEY").downcase
+      unless Monadic::Utils::ModelSpec.provider_offered?(provider_name)
+        return "ERROR: dispatch_parallel_tasks is not available for the provider '#{provider_name}'"
+      end
 
       # --- Initial progress ---
       send_parallel_progress(

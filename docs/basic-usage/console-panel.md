@@ -158,7 +158,7 @@ Select the theme for code syntax highlighting. The default is `github-light`.
 
 **Sources the AI can use** <br />
 **The Library, in chats**: when on, the AI consults the [Library](../apps/knowledge-base.md) when you ask for it or it clearly helps, and what it reads is shown on the work screen.<br />
-**Web search, in chats**: when on, the AI searches the web when you ask for it or current information is needed, in apps that search. The search words go to the chat's provider (with DeepSeek, also the address of a page the AI reads), or with Cohere and Ollama to Tavily when its key is set; Live Conversation searches through Tavily. The service that searches charges for it on its key.<br />
+**Web search, in chats**: when on, the AI searches the web when you ask for it or current information is needed, in apps that search. The search words go to the chat's provider (with DeepSeek, also the address of a page the AI reads), or with Ollama to Tavily when its key is set; Live Conversation searches through Tavily. The service that searches charges for it on its key.<br />
 Both are on by default. A change takes effect when Monadic Chat starts again.
 
 ### System
@@ -189,9 +189,7 @@ For what each key enables and which apps require it, see [Configuration](../refe
 | --- | --- |
 | `OPENAI_API_KEY` | [platform.openai.com](https://platform.openai.com/docs/guides/authentication) |
 | `ANTHROPIC_API_KEY` | [console.anthropic.com](https://console.anthropic.com) |
-| `COHERE_API_KEY` | [dashboard.cohere.com](https://dashboard.cohere.com) |
 | `GEMINI_API_KEY` | [ai.google.dev](https://ai.google.dev/) |
-| `MISTRAL_API_KEY` | [console.mistral.ai](https://console.mistral.ai/) |
 | `XAI_API_KEY` | [x.ai/api](https://x.ai/api) |
 | `DEEPSEEK_API_KEY` | [platform.deepseek.com](https://platform.deepseek.com/) |
 | `ELEVENLABS_API_KEY` | [elevenlabs.io/developers](https://elevenlabs.io/developers) |

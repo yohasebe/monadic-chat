@@ -88,6 +88,20 @@ def translations(languages):
     return json.loads(out.stdout)
 
 
+def unsupported():
+    """The providers that are not offered and their API key names, asked of
+    model_spec.js and app/key_check.js (what the app and the Settings window use)."""
+    code = """
+      const spec = require(process.argv[1]), keyCheck = require(process.argv[2]);
+      process.stdout.write(JSON.stringify({ providers: Object.keys(spec.unsupportedProviders || {})
+        .filter(p => spec.unsupportedProviders[p] === true), keys: keyCheck.unofferedKeys(spec.unsupportedProviders) }));
+    """
+    spec = os.path.join(RUBY, 'public', 'js', 'monadic', 'model_spec.js')
+    key_check = os.path.join(ROOT, 'app', 'key_check.js')
+    out = subprocess.run(['node', '-e', code, spec, key_check], capture_output=True, check=True)
+    return json.loads(out.stdout)
+
+
 def label(table, key):
     value = table
     for part in key.split('.'):
@@ -1065,8 +1079,11 @@ def settings_parts(category):
         raise SystemExit('app/settings.html no longer builds the %s settings as their figure reads them' % category)
     panel = html[start:html.index('<!-- Panel:', start)]
     groups = []
+    hidden = unsupported()['keys']
     for chunk in panel.split('<div class="setting-group"')[1:]:
         name = re.search(r'<label\b[^>]*?(?:data-i18n="([^"]+)")?>([^<]*)</label>', chunk)
+        if name and name.group(2).strip() in hidden:
+            continue
         checks = re.findall(r'<input type="checkbox"[^>]*>\s*<label\b[^>]*?(?:data-i18n="([^"]+)")?>([^<]*)</label>', chunk)
         actions = re.findall(r'class="[^"]*\baction-btn\b[^"]*"[^>]*>\s*' + APP_ICON + r'></i>\s*<span data-i18n="([^"]+)">', chunk)
         if not name and '<small' in chunk:
@@ -1222,7 +1239,8 @@ def providers():
     source = read('lib', 'monadic', 'dsl', 'provider_config.rb')
     table = source[source.index('PROVIDER_INFO = {'):]
     names = re.findall(r'"([a-z]+)" => \{.*?display_group: \'([^\']+)\'', table, re.S)
-    cloud = [name for key, name in names if key != 'ollama']
+    offered = [(key, name) for key, name in names if key not in unsupported()['providers']]
+    cloud = [name for key, name in offered if key != 'ollama']
     if not cloud or 'ollama' not in dict(names):
         raise SystemExit('provider_config.rb no longer lists the providers as the architecture figure reads them')
     return cloud, dict(names)['ollama']

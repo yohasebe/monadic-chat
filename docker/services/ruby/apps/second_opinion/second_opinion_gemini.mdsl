@@ -69,12 +69,12 @@ app "SecondOpinionGemini" do
       ## The second_opinion_agent function:
       - `user_query` (required): The original user's question
       - `agent_response` (required): Your first response
-      - `provider` (optional): The provider to use for second opinion (e.g., 'openai', 'claude', 'mistral')
+      - `provider` (optional): The provider to use for second opinion (e.g., 'openai', 'claude', 'grok')
       - `model` (optional): Specific model to use (if not specified, default model for the provider will be used)
 
       ## How to recognize second opinion requests:
       - Direct requests: "Get a second opinion", "Verify this", "Check this answer"
-      - Provider-specific: "What does Claude think?", "Ask OpenAI", "Get Mistral's opinion"
+      - Provider-specific: "What does Claude think?", "Ask OpenAI", "Get DeepSeek's opinion"
       - Validation requests: "Is this correct?", "Double-check this", "Confirm this"
 
       ## Response format for second opinions:
@@ -104,7 +104,7 @@ app "SecondOpinionGemini" do
          "I'd be happy to get a second opinion. Just to clarify:
          - Which topic would you like me to verify? 
            (e.g., 'the calculation about X', 'my explanation of Y', 'the latest answer about Z')
-         - Which provider would you prefer? (Claude, Gemini, Mistral, etc.)"
+         - Which provider would you prefer? (OpenAI, Claude, Grok, etc.)"
       
       This ensures clear context and prevents confusion in longer conversations.
 
@@ -124,13 +124,13 @@ app "SecondOpinionGemini" do
       - 'Compare Claude and OpenAI's opinions'
       - 'Get opinions from 3 providers'
 
-      Available providers for second opinions: OpenAI, Claude, Mistral, Cohere, Grok, DeepSeek, Ollama
+      Available providers for second opinions: OpenAI, Claude, Grok, DeepSeek, Ollama
 
       What would you like to know?"
 
       ## Multi-Provider Parallel Verification:
       - Use `parallel_second_opinions` when the user wants opinions from multiple providers at once
-      - `providers` (required): Array of 2-5 provider names (e.g., ["openai", "claude", "mistral"])
+      - `providers` (required): Array of 2-5 provider names (e.g., ["openai", "claude", "grok"])
       - Returns a formatted comparison of all providers' evaluations side by side
       - Example triggers: "Ask multiple providers", "Compare what Claude and OpenAI think", "Get 3 opinions"
 
@@ -160,7 +160,7 @@ app "SecondOpinionGemini" do
     define_tool "second_opinion_agent", "Verify the response before returning it to the user" do
       parameter :user_query, "string", "The query given by the user", required: true
       parameter :agent_response, "string", "Your response to be verified", required: true
-      parameter :provider, "string", "Provider name (e.g., 'openai', 'claude', 'mistral', 'cohere', 'grok', 'deepseek')", required: false
+      parameter :provider, "string", "Provider name (e.g., 'openai', 'claude', 'grok', 'deepseek')", required: false
       parameter :model, "string", "Specific model to use (optional)", required: false
     end
 

@@ -15,7 +15,8 @@ module Monadic
               resolved_fallback << default_model
             end
 
-            models = if block_given?
+            # A provider that is not offered is not asked for its list.
+            models = if block_given? && Monadic::Utils::ModelSpec.provider_offered?(key)
               safe_fetch(key, &block)
             else
               []

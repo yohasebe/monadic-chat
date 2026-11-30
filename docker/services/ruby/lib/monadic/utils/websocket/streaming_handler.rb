@@ -497,7 +497,9 @@ module WebSocketHelper
       app_obj = APPS[app_name]
 
       unless app_obj
-        error_msg = "App '#{app_name}' not found in APPS"
+        # A chat of an app that is not loaded (removed, or of a provider not
+        # offered) is continued with an app the menu offers.
+        error_msg = "The app '#{app_name}' is not available. Choose an app in the menu to continue."
         puts "[ERROR] #{error_msg}"
         send_error(error_msg, ws_session_id)
         next

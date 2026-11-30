@@ -7,7 +7,9 @@
 get "/api/ai_user_defaults" do
   content_type :json
   begin
-    providers = %w[openai anthropic gemini cohere mistral deepseek grok]
+    providers = %w[openai anthropic gemini cohere mistral deepseek grok].select do |p|
+      MonadicDSL::ProviderConfig.offered?(p)
+    end
     result = {}
     providers.each do |p|
       has_key = case p
@@ -58,7 +60,7 @@ get "/api/capabilities" do
       tavily: !!(CONFIG && CONFIG['TAVILY_API_KEY'] && !CONFIG['TAVILY_API_KEY'].to_s.strip.empty?),
       mistral: !!(CONFIG && CONFIG['MISTRAL_API_KEY'] && !CONFIG['MISTRAL_API_KEY'].to_s.strip.empty?),
       cohere: !!(CONFIG && CONFIG['COHERE_API_KEY'] && !CONFIG['COHERE_API_KEY'].to_s.strip.empty?)
-    }
+    }.select { |name, _| MonadicDSL::ProviderConfig.offered?(name) }
 
     resp = {
       success: true,

@@ -545,15 +545,22 @@ module InteractionUtils
     Monadic::Utils::ModelSpec.stt_provider(model)
   end
 
+  # The STT model a request sends: the default when none is given, the
+  # successor of a retired one (a selection saved before a model was retired
+  # still arrives here), and nil for one of a provider that is not offered
+  # (unsupportedProviders): the audio never goes to another company instead.
+  def stt_request_model(model)
+    return model unless defined?(Monadic::Utils::ModelSpec)
+
+    model ||= Monadic::Utils::ModelSpec.default_audio_model("openai")
+    model = Monadic::Utils::ModelSpec.resolve_deprecated_model(model)
+    Monadic::Utils::ModelSpec.provider_offered?(stt_provider_for(model)) ? model : nil
+  end
+
   def stt_api_request(blob, format, lang_code, model = nil)
-    model ||= if defined?(Monadic::Utils::ModelSpec)
-                 Monadic::Utils::ModelSpec.default_audio_model("openai")
-               end
-    # A selection saved before a model was retired still arrives here; send the
-    # successor the catalog names rather than the name the provider dropped.
-    if defined?(Monadic::Utils::ModelSpec)
-      model = Monadic::Utils::ModelSpec.resolve_deprecated_model(model)
-    end
+    model = stt_request_model(model)
+    return { "type" => "error", "content" => "ERROR: This model is not available. Choose another." } unless model
+
     # Route on the provider the model declares in model_spec.js. Anything
     # without a declaration falls through to the OpenAI path below.
     request_method = STT_PROVIDER_REQUEST_METHODS[stt_provider_for(model)]

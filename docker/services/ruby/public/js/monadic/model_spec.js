@@ -2032,6 +2032,19 @@ const providerDefaults = {
   }
 };
 
+// -------------------------------------------------------------------------
+// Unsupported providers: offered nowhere. Their apps are not loaded, their
+// speech choices and API key fields are not shown, and nothing sends them a
+// request. Their entries above, their helpers and their MDSL files stay; to
+// offer a provider again, remove it here. Keys are providerDefaults keys.
+// Read by Monadic::Utils::ModelSpec (Ruby), the browser and the Electron
+// main process (key check and the Settings window).
+// -------------------------------------------------------------------------
+const unsupportedProviders = {
+  "cohere": true,
+  "mistral": true
+};
+
 // What each provider's image generation accepts, per parameter.
 //
 // The MDSL tool definitions read these instead of repeating them: an enum
@@ -2137,6 +2150,7 @@ if (typeof window !== 'undefined') {
   window.providerDefaults = providerDefaults;
   window.imageGenerationOptions = imageGenerationOptions;
   window.ttsChoices = ttsChoices;
+  window.unsupportedProviders = unsupportedProviders;
 }
 
 // Support for Jest testing environment (CommonJS)
@@ -2155,6 +2169,11 @@ if (typeof module !== 'undefined' && module.exports) {
   });
   Object.defineProperty(module.exports, 'ttsChoices', {
     value: ttsChoices,
+    enumerable: false,
+    configurable: true
+  });
+  Object.defineProperty(module.exports, 'unsupportedProviders', {
+    value: unsupportedProviders,
     enumerable: false,
     configurable: true
   });

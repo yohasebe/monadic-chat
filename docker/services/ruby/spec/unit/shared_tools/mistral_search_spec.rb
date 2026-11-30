@@ -218,6 +218,7 @@ RSpec.describe Monadic::SharedTools::MistralSearch do
     end
 
     before do
+      offer_every_provider
       allow(app).to receive(:send_parallel_progress)
       stub_const("CONFIG", CONFIG.to_h.merge("MISTRAL_API_KEY" => api_key, "TAVILY_API_KEY" => "tavily-key"))
     end

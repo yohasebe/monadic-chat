@@ -140,7 +140,7 @@ Selenium のコンテナは Monadic Chat とともに起動します。グルー
 **使っているアプリ**：Speech Draft Helper
 
 #### Image Analysis（1 ツール）
-**必要なもの**：OpenAI、Anthropic、Gemini、xAI、Mistral、Cohere、DeepSeek のどれかで動くアプリと、そのプロバイダーの API キー
+**必要なもの**：OpenAI、Anthropic、Gemini、xAI、DeepSeek のどれかで動くアプリと、そのプロバイダーの API キー
 
 - モデルの画像を読む能力で、画像のファイルの内容を説明する
 - 画像はアプリ自身のプロバイダーにだけ送られる

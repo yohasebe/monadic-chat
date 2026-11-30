@@ -3076,8 +3076,12 @@ document.addEventListener("DOMContentLoaded", function () {
     setCookie("stt-model", successor, 30);
     return successor;
   })();
-  if (savedSTTModel) {
-    { const el = $id("stt-model"); if (el) el.value = savedSTTModel; }
+  // A model the page does not list (its provider is no longer offered) is
+  // not restored: the select moves to an enabled option (SttGate).
+  const sttModelEl = $id("stt-model");
+  const sttModelListed = !!(sttModelEl && Array.from(sttModelEl.options).some(o => o.value === savedSTTModel));
+  if (savedSTTModel && sttModelListed) {
+    sttModelEl.value = savedSTTModel;
     params["stt_model"] = savedSTTModel;
   }
 

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "model_spec"
+
 module Monadic
   module Utils
     # Which provider handles image, video and audio analysis for an app.
@@ -43,13 +45,25 @@ module Monadic
 
       module_function
 
-      # The provider key the agents use, or nil when the name is empty or unknown.
+      # The provider key the agents use, or nil when the name is empty,
+      # unknown or of a provider that is not offered (unsupportedProviders).
       def normalize(provider)
         key = provider.to_s.strip.downcase
         return nil if key.empty?
 
         key = ALIASES.fetch(key, key)
-        KNOWN.include?(key) ? key : nil
+        KNOWN.include?(key) && offered?(key) ? key : nil
+      end
+
+      # Whether a capability can run for some offered provider with a key.
+      def any_configured?(capability, config = (defined?(CONFIG) ? CONFIG : {}))
+        CAPABILITIES.fetch(capability).any? do |provider|
+          offered?(provider) && !config[API_KEYS[provider]].to_s.strip.empty?
+        end
+      end
+
+      def offered?(key)
+        Monadic::Utils::ModelSpec.provider_offered?(key)
       end
 
       def supports?(capability, provider)

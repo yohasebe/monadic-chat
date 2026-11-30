@@ -20,6 +20,9 @@ RSpec.describe "TTS choices" do
     expect(choices.keys).to match_array(expected.keys)
     expected.each do |label, want|
       got = tp.choice(label)
+      # A value of a provider that is not offered resolves to nothing.
+      next expect(got).to(be_nil, label) unless Monadic::Utils::ModelSpec.provider_offered?(want["provider"])
+
       expect(got).to include(requested_id: label, id: want["id"], provider: want["provider"], model: want["model"]),
                      "#{label}: #{got.inspect}"
       expect(got[:execution]).to eq(want["execution"] || "server")
@@ -32,6 +35,7 @@ RSpec.describe "TTS choices" do
     host = Class.new { include InteractionUtils; public :resolve_tts_model }.new
     expected.each do |label, want|
       next if want["provider"] == "webspeech"
+      next expect(host.resolve_tts_model(label)).to(be_nil, label) unless Monadic::Utils::ModelSpec.provider_offered?(want["provider"])
 
       expect(host.resolve_tts_model(label)).to eq(want["model"]), label
     end

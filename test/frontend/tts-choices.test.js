@@ -11,22 +11,35 @@ describe('TTS choices', () => {
     jest.resetModules();
     const spec = require('../../docker/services/ruby/public/js/monadic/model_spec.js');
     window.ttsChoices = spec.ttsChoices;
+    window.unsupportedProviders = spec.unsupportedProviders;
     TtsProvider = require('../../docker/services/ruby/public/js/monadic/tts-provider.js');
   });
 
   afterEach(() => {
     delete window.ttsChoices;
+    delete window.unsupportedProviders;
   });
 
   it('resolves every value, saved aliases included, as the server does', () => {
     expect(Object.keys(window.ttsChoices).sort()).toEqual(Object.keys(expected).sort());
     Object.entries(expected).forEach(([label, want]) => {
       const got = TtsProvider.choice(label);
+      // A value of a provider that is not offered resolves to nothing.
+      if (window.unsupportedProviders[want.provider] === true) {
+        expect([label, got]).toEqual([label, null]);
+        return;
+      }
       expect(got).toEqual({ requestedId: label, id: want.id, provider: want.provider,
         model: want.model, execution: want.execution || 'server' });
       expect(TtsProvider.providerOf(label)).toBe(want.provider);
       expect(TtsProvider.modelFor(label)).toBe(want.model);
     });
+  });
+
+  it('resolves a value of a provider that is not offered only once the provider is offered', () => {
+    expect(TtsProvider.choice('mistral')).toBeNull();
+    window.unsupportedProviders = {};
+    expect(TtsProvider.choice('mistral')).toEqual(expect.objectContaining({ provider: 'mistral' }));
   });
 
   it('resolves nothing for an empty, unknown or circular value', () => {

@@ -29,6 +29,8 @@ const DEFAULTS = {
   cohere: { chat: ['co-a'] }
 };
 
+const UNSUPPORTED = { cohere: true };
+
 function response(status, body) {
   const text = typeof body === 'string' ? body : JSON.stringify(body);
   return { status, body: null, text: async () => text };
@@ -90,6 +92,19 @@ describe('provider table', () => {
       expect(await keyCheck.checkKey({ envKey, key: KEY, providerDefaults: DEFAULTS, fetchImpl: impl })).toEqual({ status: 'unsupported' });
     }
     expect(calls).toHaveLength(0);
+  });
+
+  test('a key of a provider that is not offered is not shown and not sent', async () => {
+    const { unsupportedProviders } = require('../../docker/services/ruby/public/js/monadic/model_spec.js');
+    const hidden = keyCheck.unofferedKeys(unsupportedProviders);
+    expect(hidden.sort()).toEqual(['COHERE_API_KEY', 'MISTRAL_API_KEY']);
+    const { impl, calls } = fakeFetch([]);
+    for (const envKey of hidden) {
+      expect(await keyCheck.checkKey({ envKey, key: KEY, providerDefaults: DEFAULTS, unsupportedProviders, fetchImpl: impl }))
+        .toEqual({ status: 'unsupported' });
+    }
+    expect(calls).toHaveLength(0);
+    expect(keyCheck.unofferedKeys({})).toEqual([]);
   });
 
   test.each(['', ' sk-x', 'sk-x\nX-Other: 1', 'sk\u0000x', 'x'.repeat(1001)])('a key text like %j is not sent', async (key) => {
@@ -333,14 +348,20 @@ describe('check-api-key handler', () => {
     };
     const fakeOp = { isReference: opReferences.isReference, resolveOne: resolveOne || (async () => ({ value: 'resolved-value' })) };
     // eslint-disable-next-line no-new-func
-    new Function('ipcMain', 'isSettingsSender', 'keyCheck', 'opReferences', 'secretCache', 'loadProviderDefaults', 'loadSettings', block[0])(
-      fakeIpc, () => sender, fakeKeyCheck, fakeOp, cache || new opReferences.SecretCache(), () => DEFAULTS, () => settings
+    new Function('ipcMain', 'isSettingsSender', 'keyCheck', 'opReferences', 'secretCache', 'loadProviderDefaults', 'loadUnsupportedProviders', 'loadSettings', block[0])(
+      fakeIpc, () => sender, fakeKeyCheck, fakeOp, cache || new opReferences.SecretCache(), () => DEFAULTS, () => UNSUPPORTED, () => settings
     );
     return { handler, checks };
   }
 
   test('is found in main.js', () => {
     expect(block).not.toBeNull();
+  });
+
+  test('passes the providers that are not offered to the check', async () => {
+    const { handler, checks } = load();
+    await handler({}, { envKey: 'OPENAI_API_KEY', value: 'plain' });
+    expect(checks[0].unsupportedProviders).toBe(UNSUPPORTED);
   });
 
   test('answers nothing to a sender other than the Settings window', async () => {

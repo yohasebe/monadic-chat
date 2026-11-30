@@ -11,38 +11,38 @@
 以下の表は、各アプリケーションがどのAIモデルプロバイダーで利用可能かを示しています。
 
 
-| アプリ | OpenAI | Claude | Cohere | DeepSeek | Google Gemini | xAI Grok | Mistral | Ollama |
-|-------|:------:|:------:|:------:|:--------:|:------:|:----:|:-------:|:------:|
-| Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Live Conversation | ✅ | | | | ✅ | ✅ | | |
-| Wikipedia | ✅ | | | | | | | |
-| Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Second Opinion | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Language Practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Translate | ✅ | | ✅ | ✅ | | | | |
-| Voice Interpreter | ✅ | | ✅ | | | | | |
-| Novel Writer | ✅ | | | ✅ | | | ✅ | |
-| Image Generator | ✅ | | | | ✅ | ✅ | | |
-| Video Generator | | | | | ✅ | ✅ | | |
-| Music Generator | | | | | ✅ | | | |
-| Mail Composer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Mermaid Grapher | ✅ | ✅ | | | ✅ | ✅ | | |
-| DrawIO Grapher | ✅ | ✅ | | | ✅ | ✅ | | |
-| Syntax Tree | ✅ | ✅ | | | | | | |
-| Concept Visualizer | ✅ | ✅ | | | | | | |
-| Speech Draft Helper | ✅ | | | | | | | |
-| Web Insight | ✅ | ✅ | | | ✅ | ✅ | | |
-| Video Describer | ✅ | | | | ✅ | ✅ | | |
-| Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Jupyter Notebook | ✅ | ✅ | | | ✅ | ✅ | | |
-| Auto Forge | ✅ | ✅ | | | | ✅ | | |
-| Music Tutor | ✅ | ✅ | | | ✅ | ✅ | | |
-| Music Analyst | | | | | ✅ | | | |
-| Document Generator | | ✅ | | | | | | |
-| Monadic Chat Help | ✅ | | | | | | | |
+| アプリ | OpenAI | Claude | DeepSeek | Google Gemini | xAI Grok | Ollama |
+|-------|:------:|:------:|:--------:|:------:|:----:|:------:|
+| Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Live Conversation | ✅ | | | ✅ | ✅ | |
+| Wikipedia | ✅ | | | | | |
+| Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Second Opinion | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Language Practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Translate | ✅ | | ✅ | | | |
+| Voice Interpreter | ✅ | | | | | |
+| Novel Writer | ✅ | | ✅ | | | |
+| Image Generator | ✅ | | | ✅ | ✅ | |
+| Video Generator | | | | ✅ | ✅ | |
+| Music Generator | | | | ✅ | | |
+| Mail Composer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Mermaid Grapher | ✅ | ✅ | | ✅ | ✅ | |
+| DrawIO Grapher | ✅ | ✅ | | ✅ | ✅ | |
+| Syntax Tree | ✅ | ✅ | | | | |
+| Concept Visualizer | ✅ | ✅ | | | | |
+| Speech Draft Helper | ✅ | | | | | |
+| Web Insight | ✅ | ✅ | | ✅ | ✅ | |
+| Video Describer | ✅ | | | ✅ | ✅ | |
+| Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Jupyter Notebook | ✅ | ✅ | | ✅ | ✅ | |
+| Auto Forge | ✅ | ✅ | | | ✅ | |
+| Music Tutor | ✅ | ✅ | | ✅ | ✅ | |
+| Music Analyst | | | | ✅ | | |
+| Document Generator | | ✅ | | | | |
+| Monadic Chat Help | ✅ | | | | | |
 
 ## アプリと書庫 :id=kb-by-app
 
@@ -56,8 +56,6 @@
 | OpenAI | ✅ | ✅ | ✅ ネイティブ |
 | Claude | ✅ | ✅ | ✅ ネイティブ |
 | Gemini | ✅ | ✅ | ✅ ネイティブ |
-| Mistral | ✅ | ✅ | ✅ ネイティブ |
-| Cohere | ✅ | ✅ | ✅ Tavily |
 | xAI Grok | ✅ | ✅ | ✅ ネイティブ |
 | DeepSeek | ✅ | ✅ | ✅ ネイティブ |
 | Ollama | モデル依存 | モデル依存 | ✅ Tavily |

@@ -160,7 +160,7 @@ RSpec.describe Monadic::MCP::Conduit do
     it "omits provider_usage (and does not leak a stale value) when unreported" do
       Thread.current[:conduit_provider_usage] = { input: 999 } # stale from a prior call
       allow(host).to receive(:send_query) { |_b, **| "answer." } # reports nothing
-      result = described_class.call("monadic_query", { "provider" => "cohere", "message" => "hi" })
+      result = described_class.call("monadic_query", { "provider" => "deepseek", "message" => "hi" })
       expect(result).not_to have_key(:provider_usage)
     end
 
@@ -182,7 +182,7 @@ RSpec.describe Monadic::MCP::Conduit do
           { input: 0, output: 0, reasoning: nil, cached: nil, total: 0 }
         "a normal visible answer with several words."
       end
-      result = described_class.call("monadic_query", { "provider" => "cohere", "message" => "hi" })
+      result = described_class.call("monadic_query", { "provider" => "deepseek", "message" => "hi" })
       expect(result[:usage][:recorded_tokens]).to be > 0            # not the bogus 0 total
       expect(result).not_to have_key(:provider_usage)              # zero total is not "real"
       expect(result[:usage][:note]).to match(/tiktoken estimate/)

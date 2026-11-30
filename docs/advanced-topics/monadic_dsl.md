@@ -70,7 +70,7 @@ The menu group is set in the `features` block (`group "Category Name"`); by defa
 
 ```ruby
 llm do
-  provider "anthropic"  # AI provider (anthropic, openai, cohere, etc.)
+  provider "anthropic"  # AI provider (anthropic, openai, gemini, etc.)
   model "<model-id>"  # Model name
   temperature 0.7  # Response randomness (0.0-2.0, default 0.7)
   max_tokens 4000  # Maximum response length
@@ -85,8 +85,6 @@ end
 Supported providers:
 - `anthropic` (Claude models)
 - `openai` (GPT models)
-- `cohere` (Command models)
-- `mistral` (Mistral models)
 - `gemini` (Google Gemini models)
 - `deepseek` (DeepSeek models)
 - `xai` (Grok models)
@@ -145,8 +143,6 @@ Each provider has a corresponding environment variable:
 | OpenAI | `OPENAI_DEFAULT_MODEL` |
 | Anthropic/Claude | `ANTHROPIC_DEFAULT_MODEL` |
 | Gemini/Google | `GEMINI_DEFAULT_MODEL` |
-| Mistral | `MISTRAL_DEFAULT_MODEL` |
-| Cohere | `COHERE_DEFAULT_MODEL` |
 | DeepSeek | `DEEPSEEK_DEFAULT_MODEL` |
 | xAI/Grok | `GROK_DEFAULT_MODEL` |
 | Ollama | `OLLAMA_DEFAULT_MODEL` |
@@ -509,8 +505,6 @@ The DSL automatically formats function definitions appropriately for different A
 
 - OpenAI: Converts to OpenAI's function calling format with `type: "function"` wrapper
 - Anthropic: Adapts to Claude's tool format with `input_schema` property
-- Cohere: Uses the OpenAI-style `type: "function"` format with a JSON Schema `parameters` object
-- Mistral: Formats for Mistral's function calling API
 - Gemini: Structures for Google Gemini models with `function_declarations` wrapper
 - DeepSeek: Converts to DeepSeek's function calling format
 - Grok (xAI): Maps to Grok's function calling format

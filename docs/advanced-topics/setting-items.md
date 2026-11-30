@@ -45,7 +45,7 @@ When `description`, `icon` or `system_prompt` is missing, the app still loads wi
 
 ### LLM Configuration
 The `llm` block contains:
-- `provider` - The AI provider (`openai`, `anthropic`, `gemini`, `mistral`, `cohere`, `deepseek`, `xai`, `ollama`)
+- `provider` - The AI provider (`openai`, `anthropic`, `gemini`, `deepseek`, `xai`, `ollama`)
 - `model` - The model, or an array of models for a menu. When omitted, the provider's default model is used
 
 ## Optional Settings
@@ -54,8 +54,8 @@ The `llm` block contains:
 - `temperature` - Controls randomness in responses (0.0-2.0, default 0.7). The range a model accepts depends on the provider and model, and some reasoning models do not accept it
 
 - `max_tokens` - Maximum tokens in response (availability and limits vary by model)
-- `presence_penalty` - Penalize repeated topics. Supported by some OpenAI and Mistral models
-- `frequency_penalty` - Penalize repeated words. Supported by some OpenAI and Mistral models
+- `presence_penalty` - Penalize repeated topics. Supported by some OpenAI models
+- `frequency_penalty` - Penalize repeated words. Supported by some OpenAI models
 
 ### Features Block
 All settings in the features block are optional:

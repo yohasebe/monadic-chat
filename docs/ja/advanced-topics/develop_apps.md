@@ -43,7 +43,7 @@ apps/simple_app/
 apps/novel_writer/
 ├── novel_writer_tools.rb         # NovelWriterTools module
 ├── novel_writer_openai.mdsl      # OpenAI app
-└── novel_writer_mistral.mdsl     # Mistral app
+└── novel_writer_deepseek.mdsl    # DeepSeek app
 ```
 
 ### サポートファイルの命名規則
@@ -135,7 +135,7 @@ end
 
 **アプリの名前**：アプリの名前は `AppNameProvider` の形にします。
 - `AppName` は、アプリの名前をパスカルケースで書いたもの
-- `Provider` は `OpenAI`、`Claude`、`Gemini`、`Mistral`、`Cohere`、`Grok`、`DeepSeek`、`Ollama` のどれか
+- `Provider` は `OpenAI`、`Claude`、`Gemini`、`Grok`、`DeepSeek`、`Ollama` のどれか
 - 例：`ChatOpenAI`、`CodingAssistantClaude`、`ResearchAssistantGemini`
 
 ツールのファイル：
@@ -254,8 +254,6 @@ end
 
 - `OpenAIHelper` - OpenAI
 - `ClaudeHelper` - Anthropic Claude
-- `CohereHelper` - Cohere
-- `MistralHelper` - Mistral AI
 - `GeminiHelper` - Google Gemini
 - `DeepSeekHelper` - DeepSeek
 - `GrokHelper` - xAI Grok

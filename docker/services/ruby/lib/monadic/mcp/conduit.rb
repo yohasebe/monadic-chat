@@ -118,7 +118,7 @@ module Monadic
                 provider: {
                   type: "string",
                   description: "Optional provider filter (e.g. openai, anthropic, gemini, " \
-                               "cohere, mistral, deepseek, xai, ollama). Aliases like " \
+                               "deepseek, xai, ollama). Aliases like " \
                                "'claude', 'google', 'grok' are accepted."
                 },
                 include_deprecated: {
@@ -143,8 +143,8 @@ module Monadic
               properties: {
                 provider: {
                   type: "string",
-                  description: "Provider to query (openai, anthropic, gemini, cohere, " \
-                               "mistral, deepseek, xai, ollama). Aliases (claude/google/grok) " \
+                  description: "Provider to query (openai, anthropic, gemini, " \
+                               "deepseek, xai, ollama). Aliases (claude/google/grok) " \
                                "are accepted."
                 },
                 message: {
@@ -904,7 +904,7 @@ module Monadic
         include_deprecated = truthy?(arguments["include_deprecated"] || arguments[:include_deprecated])
         requested = (arguments["provider"] || arguments[:provider]).to_s.strip
 
-        provider_keys = MonadicDSL::ProviderConfig::PROVIDER_INFO.keys
+        provider_keys = MonadicDSL::ProviderConfig.offered_providers.keys
         if !requested.empty?
           canonical = MonadicDSL::ProviderConfig.new(requested).standard_key
           provider_keys = provider_keys.select { |k| k == canonical }
@@ -1278,7 +1278,7 @@ module Monadic
       # model is the provider's SSOT chat default (a reasonable, cost-controlled
       # pick; never a hardcoded id).
       def usable_chat_providers
-        MonadicDSL::ProviderConfig::PROVIDER_INFO.filter_map do |provider, info|
+        MonadicDSL::ProviderConfig.offered_providers.filter_map do |provider, info|
           next unless provider_configured?(info[:api_key])
           next unless provider_host(provider)
 
@@ -2125,6 +2125,7 @@ module Monadic
 
         provider = (arguments["provider"] || arguments[:provider]).to_s
         provider = provider.empty? ? "openai" : MonadicDSL::ProviderConfig.new(provider).standard_key
+        raise ArgumentError, "provider '#{provider}' is not available" unless MonadicDSL::ProviderConfig.offered?(provider)
         # Checked before anything is held: a refused group sends nothing.
         groups = ConduitAgent.normalize_groups(arguments["tools"] || arguments[:tools] || ConduitAgent::DEFAULT_GROUPS)
 
@@ -2409,6 +2410,8 @@ module Monadic
       def execute_query(provider:, messages:, system: "", model: nil,
                         max_output: nil, temperature: nil,
                         library: nil, privacy: nil, reasoning_effort: nil)
+        raise "provider '#{provider}' is not available" unless MonadicDSL::ProviderConfig.offered?(provider)
+
         model = model.to_s.strip
         model = nil if model.empty?
         model ||= default_chat_model_for(provider)
@@ -2705,6 +2708,8 @@ module Monadic
       # SecondOpinionAgent#get_provider_helper does internally, keeping a single
       # principle across Conduit: the platform owns its own provider hosts.
       def provider_host(provider)
+        return nil unless MonadicDSL::ProviderConfig.offered?(provider)
+
         helper_name = MonadicDSL::ProviderConfig::PROVIDER_INFO.dig(provider, :helper_module)
         return nil unless helper_name && Object.const_defined?(helper_name)
 
@@ -2797,7 +2802,7 @@ module Monadic
       end
 
       def provider_readiness
-        MonadicDSL::ProviderConfig::PROVIDER_INFO.map do |provider, info|
+        MonadicDSL::ProviderConfig.offered_providers.map do |provider, info|
           {
             provider: provider,
             display_group: info[:display_group],

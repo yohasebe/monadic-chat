@@ -214,10 +214,17 @@ function defaultModels(provider, providerDefaults, env = {}) {
   return rows;
 }
 
+// The env key names of the providers that are not offered
+// (unsupportedProviders in model_spec.js): not shown, not checked.
+function unofferedKeys(unsupportedProviders) {
+  const unsupported = unsupportedProviders || {};
+  return Object.keys(PROVIDERS).filter(envKey => unsupported[PROVIDERS[envKey].provider] === true);
+}
+
 // Checks one key. Never throws; never returns the key or provider text.
-async function checkKey({ envKey, key, providerDefaults, env = {}, fetchImpl = fetch, limits = {} }) {
+async function checkKey({ envKey, key, providerDefaults, unsupportedProviders = {}, env = {}, fetchImpl = fetch, limits = {} }) {
   const spec = Object.prototype.hasOwnProperty.call(PROVIDERS, envKey) ? PROVIDERS[envKey] : null;
-  if (!spec) return { status: 'unsupported' };
+  if (!spec || unofferedKeys(unsupportedProviders).includes(envKey)) return { status: 'unsupported' };
   if (!isValidKeyText(key)) return { provider: spec.provider, status: 'invalidInput' };
   const lim = { ...LIMITS, ...limits };
 
@@ -273,4 +280,4 @@ async function checkKey({ envKey, key, providerDefaults, env = {}, fetchImpl = f
   }
 }
 
-module.exports = { PROVIDERS, CHAT_DEFAULT_ENV, LIMITS, checkKey, defaultModels, isValidKeyText, statusForHttp };
+module.exports = { PROVIDERS, CHAT_DEFAULT_ENV, LIMITS, checkKey, defaultModels, isValidKeyText, statusForHttp, unofferedKeys };

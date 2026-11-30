@@ -70,6 +70,24 @@ module MonadicDSL
       }
     }.freeze
 
+    # Whether a provider (a key, an alias or a display group) is offered:
+    # not listed in unsupportedProviders (model_spec.js).
+    def self.offered?(provider_name)
+      Monadic::Utils::ModelSpec.provider_offered?(new(provider_name).standard_key)
+    end
+
+    # Whether an app is loaded: its provider (or, without one, its group)
+    # is offered. `settings` are the class settings the DSL declares.
+    def self.offered_app?(settings)
+      declared = (settings || {}).to_h.transform_keys(&:to_s)
+      offered?(declared["provider"] || declared["group"])
+    end
+
+    # PROVIDER_INFO without the providers that are not offered.
+    def self.offered_providers
+      PROVIDER_INFO.select { |key, _| offered?(key) }
+    end
+
     # Constructor
     def initialize(provider_name)
       @provider_name = provider_name.to_s.downcase.gsub(/[\s\-]+/, "")

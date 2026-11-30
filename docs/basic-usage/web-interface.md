@@ -227,10 +227,10 @@ When the AI shows something new, the work screen shows it, unless you are typing
 This panel is not used in [Live Conversation](../apps/chat-apps.md#live-conversation) — that app has its own voice and speed selectors in its control row.
 
 **Speech-to-Text Model**<br />
-Select your preferred speech-to-text model. Available options include OpenAI, Gemini, ElevenLabs, Cohere, Mistral, and xAI models.
+Select your preferred speech-to-text model. Available options include OpenAI, Gemini, ElevenLabs, and xAI models.
 
 **Text-to-Speech Provider**<br />
-Select the provider for speech synthesis (OpenAI, ElevenLabs, Gemini, Mistral, Grok TTS, or Web Speech API).
+Select the provider for speech synthesis (OpenAI, ElevenLabs, Gemini, Grok TTS, or Web Speech API).
 
 OpenAI reads the text with its audio model, in parts: a long reply starts playing while the rest is made. Each part is checked against what the model says it read. A part that is not read as written is asked for once more, and then left out; a notice says how many parts were left out. The model is billed for its audio output.
 
@@ -302,7 +302,7 @@ When you click **Run** (the play icon) next to the AI User provider selector in 
 ### Configuration
 
 **AI User Provider**<br />
-Select, in the message input area, which AI provider generates the simulated user responses. This can be different from the main conversation's AI provider. Available providers depend on which API keys you have configured (OpenAI, Anthropic, Gemini, Cohere, Mistral, DeepSeek, Grok).
+Select, in the message input area, which AI provider generates the simulated user responses. This can be different from the main conversation's AI provider. Available providers depend on which API keys you have configured (OpenAI, Anthropic, Gemini, DeepSeek, Grok).
 
 **Initial Prompt for AI User**<br />
 Customize the system prompt that guides how the AI generates user responses. You can modify this to adjust the personality, focus areas, or response style of the simulated user.

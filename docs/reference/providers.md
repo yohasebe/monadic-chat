@@ -9,8 +9,6 @@ Chat providers, each with its own vendor adapter:
 - **OpenAI** — chat, code generation, vision, image generation, speech-to-text, and text-to-speech
 - **Anthropic Claude** — chat, code generation, and vision
 - **Google Gemini** — chat, vision, image generation, video generation, music generation, speech-to-text, and text-to-speech
-- **Mistral AI** — chat, code generation, vision, text-to-speech, and speech-to-text
-- **Cohere** — chat, vision, and speech-to-text
 - **xAI Grok** — chat, code generation, vision, image generation, video generation, text-to-speech, and speech-to-text
 - **DeepSeek** — chat and vision (with a model that cannot see images, a request with an image switches to a vision model)
 - **Ollama** — chat with local models on your own machine. Ollama runs natively on the host OS (not in a Docker container); vision and tool-calling support depend on the installed model. See [Using Ollama](/advanced-topics/ollama.md).

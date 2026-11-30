@@ -481,8 +481,13 @@
                 <option id="gemini-stt-flash" value="gemini-3.8-flash" disabled>Gemini 3.8 Flash</option>
                 <option id="elevenlabs-stt-scribe-v3" value="scribe_v3" disabled>ElevenLabs Scribe v3</option>
                 <option id="elevenlabs-stt-scribe-v2" value="scribe_v2" disabled>ElevenLabs Scribe v2</option>
+                <%# Options of a provider that is not offered (unsupportedProviders in model_spec.js) are not rendered %>
+                <% if MonadicDSL::ProviderConfig.offered?("cohere") %>
                 <option id="cohere-stt-transcribe" value="cohere-transcribe-03-2026" disabled>Cohere Transcribe</option>
+                <% end %>
+                <% if MonadicDSL::ProviderConfig.offered?("mistral") %>
                 <option id="mistral-stt-voxtral" value="voxtral-mini-transcribe-3-0" disabled>Mistral Voxtral Transcribe</option>
+                <% end %>
                 <option id="xai-stt-option" value="xai-stt" disabled>xAI Speech-to-Text</option>
               </select>
             </div>
@@ -498,7 +503,9 @@
                 <option id="elevenlabs-v4-turbo-provider-option" value="elevenlabs-v4-turbo" disabled>ElevenLabs (v4 Turbo)</option>
                 <option id="gemini-flash-provider-option" value="gemini-flash" disabled>Gemini (Flash TTS)</option>
                 <option id="gemini-flash-lite-provider-option" value="gemini-flash-lite" disabled>Gemini (Flash-Lite TTS)</option>
+                <% if MonadicDSL::ProviderConfig.offered?("mistral") %>
                 <option id="mistral-tts-provider-option" value="mistral" disabled>Mistral (Voxtral TTS)</option>
+                <% end %>
                 <option id="grok-tts-provider-option" value="grok" disabled>Grok TTS</option>
                 <option id="webspeech-provider-option" value="webspeech" selected>Web Speech API</option>
               </select>
@@ -1103,8 +1110,12 @@
                   <option value="openai">OpenAI</option>
                   <option value="anthropic">Anthropic</option>
                   <option value="gemini">Gemini</option>
+                  <% if MonadicDSL::ProviderConfig.offered?("cohere") %>
                   <option value="cohere">Cohere</option>
+                  <% end %>
+                  <% if MonadicDSL::ProviderConfig.offered?("mistral") %>
                   <option value="mistral">Mistral</option>
+                  <% end %>
                   <option value="deepseek">DeepSeek</option>
                   <option value="grok">Grok</option>
                 </select>

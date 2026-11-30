@@ -190,7 +190,8 @@ module AIUserAgent
   def find_chat_app_for_provider(provider)
     return nil unless provider
     return nil unless defined?(APPS)
-    
+    return nil unless Monadic::Utils::ModelSpec.provider_offered?(provider)
+
     # Provider name mapping
     provider_keywords = case provider.to_s.downcase
       when "openai" then ["openai"]

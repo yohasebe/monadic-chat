@@ -38,7 +38,9 @@ module SecondOpinionAgent
     skipped = []
     providers.each do |p|
       normalized = normalize_provider_name(p.to_s)
-      if normalized == "ollama"
+      if !Monadic::Utils::ModelSpec.provider_offered?(normalized)
+        skipped << p.to_s
+      elsif normalized == "ollama"
         # Ollama doesn't use API keys; use cached endpoint probe to avoid blocking I/O
         if defined?(OllamaHelper) && OllamaHelper.instance_variable_get(:@cached_endpoint)
           available << normalized
@@ -56,7 +58,7 @@ module SecondOpinionAgent
     end
 
     if available.length < 2
-      return "Error: At least 2 providers must be available. Skipped (no API key): #{skipped.join(', ')}"
+      return "Error: At least 2 providers must be available. Skipped (not offered or no API key): #{skipped.join(', ')}"
     end
 
     # A chat with a word table: the words are hidden once, here, for every
@@ -124,6 +126,14 @@ module SecondOpinionAgent
   def second_opinion_agent(user_query: "", agent_response: "", provider: nil, model: nil, session: nil)
     # Determine provider and model
     target_provider, target_model = determine_provider_and_model(provider, model)
+
+    unless Monadic::Utils::ModelSpec.provider_offered?(target_provider)
+      return {
+        comments: "Error: The provider #{target_provider} is not available for second opinions",
+        validity: "error",
+        model: "none"
+      }
+    end
 
     # Validate model is not nil or empty
     if target_model.nil? || target_model.to_s.strip.empty?

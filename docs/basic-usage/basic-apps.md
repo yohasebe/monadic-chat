@@ -11,38 +11,38 @@ For information on how to develop your own apps, refer to the [App Development](
 The table below shows which apps are available for which AI model providers.
 
 
-| App | OpenAI | Claude | Cohere | DeepSeek | Google Gemini | xAI Grok | Mistral | Ollama |
-|-----|:------:|:------:|:------:|:--------:|:------:|:----:|:-------:|:------:|
-| Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Live Conversation | ✅ | | | | ✅ | ✅ | | |
-| Wikipedia | ✅ | | | | | | | |
-| Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Second Opinion | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Language Practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Translate | ✅ | | ✅ | ✅ | | | | |
-| Voice Interpreter | ✅ | | ✅ | | | | | |
-| Novel Writer | ✅ | | | ✅ | | | ✅ | |
-| Image Generator | ✅ | | | | ✅ | ✅ | | |
-| Video Generator | | | | | ✅ | ✅ | | |
-| Music Generator | | | | | ✅ | | | |
-| Mail Composer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Mermaid Grapher | ✅ | ✅ | | | ✅ | ✅ | | |
-| DrawIO Grapher | ✅ | ✅ | | | ✅ | ✅ | | |
-| Syntax Tree | ✅ | ✅ | | | | | | |
-| Concept Visualizer | ✅ | ✅ | | | | | | |
-| Speech Draft Helper | ✅ | | | | | | | |
-| Web Insight | ✅ | ✅ | | | ✅ | ✅ | | |
-| Video Describer | ✅ | | | | ✅ | ✅ | | |
-| Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Jupyter Notebook | ✅ | ✅ | | | ✅ | ✅ | | |
-| Auto Forge | ✅ | ✅ | | | | ✅ | | |
-| Music Tutor | ✅ | ✅ | | | ✅ | ✅ | | |
-| Music Analyst | | | | | ✅ | | | |
-| Document Generator | | ✅ | | | | | | |
-| Monadic Chat Help | ✅ | | | | | | | |
+| App | OpenAI | Claude | DeepSeek | Google Gemini | xAI Grok | Ollama |
+|-----|:------:|:------:|:--------:|:------:|:----:|:------:|
+| Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Live Conversation | ✅ | | | ✅ | ✅ | |
+| Wikipedia | ✅ | | | | | |
+| Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Second Opinion | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Language Practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Translate | ✅ | | ✅ | | | |
+| Voice Interpreter | ✅ | | | | | |
+| Novel Writer | ✅ | | ✅ | | | |
+| Image Generator | ✅ | | | ✅ | ✅ | |
+| Video Generator | | | | ✅ | ✅ | |
+| Music Generator | | | | ✅ | | |
+| Mail Composer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Mermaid Grapher | ✅ | ✅ | | ✅ | ✅ | |
+| DrawIO Grapher | ✅ | ✅ | | ✅ | ✅ | |
+| Syntax Tree | ✅ | ✅ | | | | |
+| Concept Visualizer | ✅ | ✅ | | | | |
+| Speech Draft Helper | ✅ | | | | | |
+| Web Insight | ✅ | ✅ | | ✅ | ✅ | |
+| Video Describer | ✅ | | | ✅ | ✅ | |
+| Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Jupyter Notebook | ✅ | ✅ | | ✅ | ✅ | |
+| Auto Forge | ✅ | ✅ | | | ✅ | |
+| Music Tutor | ✅ | ✅ | | ✅ | ✅ | |
+| Music Analyst | | | | ✅ | | |
+| Document Generator | | ✅ | | | | |
+| Monadic Chat Help | ✅ | | | | | |
 
 ## The Library in Apps :id=kb-by-app
 
@@ -56,8 +56,6 @@ A conversation can be kept in the [Library](../apps/knowledge-base.md) as a docu
 | OpenAI | ✅ | ✅ | ✅ Native |
 | Claude | ✅ | ✅ | ✅ Native |
 | Gemini | ✅ | ✅ | ✅ Native |
-| Mistral | ✅ | ✅ | ✅ Native |
-| Cohere | ✅ | ✅ | ✅ Tavily |
 | xAI Grok | ✅ | ✅ | ✅ Native |
 | DeepSeek | ✅ | ✅ | ✅ Native |
 | Ollama | Model-dependent | Model-dependent | ✅ Tavily |

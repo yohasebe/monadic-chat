@@ -1,14 +1,13 @@
 # frozen_string_literal: true
 
+require_relative "../utils/provider_capabilities"
+
 module MonadicSharedTools
   module ImageAnalysis
     # Available if a provider that can analyze images itself has a key.
     # Which provider runs it is the app's own (Monadic::Utils::ProviderCapabilities).
     def self.available?
-      %w[OPENAI_API_KEY ANTHROPIC_API_KEY GEMINI_API_KEY XAI_API_KEY
-         MISTRAL_API_KEY COHERE_API_KEY DEEPSEEK_API_KEY].any? do |key|
-        CONFIG && !CONFIG[key].to_s.strip.empty?
-      end
+      Monadic::Utils::ProviderCapabilities.any_configured?(:image, CONFIG || {})
     end
 
     TOOLS = [

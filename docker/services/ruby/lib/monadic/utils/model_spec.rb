@@ -600,6 +600,24 @@ module Monadic
           @tts_choices = {}
         end
 
+        # The providers offered nowhere (unsupportedProviders in
+        # model_spec.js), as providerDefaults keys.
+        def unsupported_providers
+          return @unsupported_providers if @unsupported_providers
+
+          js_content = read_model_spec_js
+          table = js_content ? extract_js_object(js_content, "unsupportedProviders") : {}
+          @unsupported_providers = table.select { |_, on| on == true }.keys.freeze
+        rescue StandardError => e
+          puts "Warning: Failed to load unsupportedProviders: #{e.message}"
+          @unsupported_providers = [].freeze
+        end
+
+        # Whether a provider (any name normalize_provider_key takes) is offered.
+        def provider_offered?(provider)
+          !unsupported_providers.include?(normalize_provider_key(provider))
+        end
+
         def load_image_generation_options
           return @image_generation_options if @image_generation_options
 
@@ -676,6 +694,7 @@ module Monadic
           @provider_defaults = nil
           @image_generation_options = nil
           @tts_choices = nil
+          @unsupported_providers = nil
           remove_instance_variable(:@js_content) if defined?(@js_content)
           nil
         end

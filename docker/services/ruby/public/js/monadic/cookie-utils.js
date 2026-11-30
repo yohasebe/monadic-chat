@@ -74,9 +74,10 @@ function setCookieValues() {
     var el = $id(property);
     var savedValue = value;
     if (value && property === "tts-provider" && window.TtsProvider) {
-      // A value saved by an earlier version stands for its successor
+      // A value saved by an earlier version stands for its successor; one
+      // no longer offered falls back to the default below
       var saved = window.TtsProvider.choice(value);
-      if (saved) value = saved.id;
+      value = saved ? saved.id : null;
     }
     if (value) {
       if (el && el.querySelector('option[value="' + value + '"]')) {

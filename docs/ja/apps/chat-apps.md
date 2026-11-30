@@ -25,7 +25,7 @@ AI と会話をするアプリです。AI は適切な絵文字を付けて応�
 
 ![Voice Chat app icon](../assets/icons/voice-chat.png ':size=40')
 
-声で AI と会話するアプリです。話した内容は音声パネルで選んだ **音声認識モデル** で文字に起こされ、応答は同じパネルで選んだ **テキスト読み上げプロバイダー** で読み上げられます。読み上げの既定はブラウザ内蔵の Web Speech API で、API キーは要りません。代わりに OpenAI、ElevenLabs、Gemini、Mistral、xAI Grok の声も選べます。会話のプロバイダーと音声のプロバイダーは自由に組み合わせられます（例：会話は Claude、声は xAI Grok）。
+声で AI と会話するアプリです。話した内容は音声パネルで選んだ **音声認識モデル** で文字に起こされ、応答は同じパネルで選んだ **テキスト読み上げプロバイダー** で読み上げられます。読み上げの既定はブラウザ内蔵の Web Speech API で、API キーは要りません。代わりに OpenAI、ElevenLabs、Gemini、xAI Grok の声も選べます。会話のプロバイダーと音声のプロバイダーは自由に組み合わせられます（例：会話は Claude、声は xAI Grok）。
 
 話している間は波形が表示されます。文字起こしのモデルが確からしさの値を返すときは、話し終えた後に p-value が表示されます。[音声入力](../basic-usage/message-input.md#speech-input)を参照してください。
 

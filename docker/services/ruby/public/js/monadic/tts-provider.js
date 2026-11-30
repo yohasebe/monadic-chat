@@ -10,9 +10,15 @@
     return (root && root.ttsChoices) || {};
   }
 
+  // A provider listed in unsupportedProviders (model_spec.js).
+  function notOffered(provider) {
+    const unsupported = (root && root.unsupportedProviders) || {};
+    return unsupported[provider] === true;
+  }
+
   // { requestedId, id, provider, model, execution } for a selector value,
   // following `alias` for values saved by earlier versions; null for an
-  // empty, unknown or broken value.
+  // empty, unknown or broken value, or one of a provider not offered.
   function choice(label) {
     const requested = (label == null ? "" : String(label)).trim();
     if (!requested) return null;
@@ -26,6 +32,7 @@
         continue;
       }
       if (!entry.provider) return null;
+      if (notOffered(entry.provider)) return null;
       return { requestedId: requested, id: id, provider: String(entry.provider),
         model: entry.model == null ? null : entry.model, execution: entry.execution || "server" };
     }

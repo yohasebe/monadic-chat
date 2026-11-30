@@ -1237,6 +1237,11 @@
         });
       });
 
+      // The API key fields of providers that are not offered (sent with the
+      // settings): hidden, and left out of what is saved so the stored keys
+      // stay as they are.
+      let hiddenApiKeys = [];
+
       // ─── Save Handler ───
       // Collects the form, saves via IPC invoke, and reflects the result on
       // the Save button. Returns true only when the env file write succeeded,
@@ -1281,6 +1286,7 @@
           EXTRACTOR_LANGS: collectExtractorLangs(),
           PRIVACY_LANGS: collectPrivacyLangs()
         };
+        hiddenApiKeys.forEach(key => { delete data[key]; });
 
         const saveBtn = document.getElementById('save-settings-btn');
         const saveIcon = saveBtn.querySelector('i');
@@ -1398,6 +1404,11 @@
         document.getElementById('deepseek-api-key').value = data.DEEPSEEK_API_KEY || '';
         document.getElementById('elevenlabs-api-key').value = data.ELEVENLABS_API_KEY || '';
         document.getElementById('tavily-api-key').value = data.TAVILY_API_KEY || '';
+        hiddenApiKeys = Array.isArray(data._HIDDEN_API_KEYS) ? data._HIDDEN_API_KEYS : [];
+        document.querySelectorAll('#panel-api-keys .setting-group').forEach(group => {
+          const label = group.querySelector('label');
+          group.style.display = label && hiddenApiKeys.includes(label.textContent.trim()) ? 'none' : '';
+        });
         document.getElementById('rouge-theme').value = data.ROUGE_THEME || 'github:light';
         document.getElementById('tts-dict-path').value = data.TTS_DICT_PATH || '';
         document.getElementById('auto-tts-max-bytes').value = data.AUTO_TTS_MAX_BYTES || '400';

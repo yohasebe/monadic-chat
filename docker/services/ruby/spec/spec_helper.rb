@@ -174,6 +174,7 @@ require_relative 'support/text_response_assertions'
 require_relative 'support/generator_script_loader'
 require_relative 'support/reply_wait'
 require_relative 'support/app_probe'
+require_relative 'support/offered_providers'
 
 # Load summary formatter (for compact summaries and artifacts)
 begin

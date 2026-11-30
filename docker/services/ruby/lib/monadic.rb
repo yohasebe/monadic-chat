@@ -339,9 +339,13 @@ def init_apps
   Monadic::Utils::ExtraLogger.log { "Initializing apps in normal mode" }
   
   klass.subclasses.each do |a|
-    app = a.new
     class_settings = a.instance_variable_get(:@settings)
-    
+    # An app of a provider that is not offered is not loaded (its model list
+    # is not fetched either).
+    next unless MonadicDSL::ProviderConfig.offered_app?(class_settings)
+
+    app = a.new
+
     # Debug: Log reasoning_effort for OpenAI apps
     if a.name.include?("OpenAI")
       Monadic::Utils::ExtraLogger.log { "#{a.name} class settings: reasoning_effort = #{class_settings[:reasoning_effort].inspect}" }

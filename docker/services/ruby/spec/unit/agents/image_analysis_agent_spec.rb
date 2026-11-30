@@ -224,6 +224,7 @@ RSpec.describe ImageAnalysisAgent do
     end
 
     it 'routes a Mistral app to Mistral even when OpenAI has a key' do
+      offer_every_provider
       agent.settings["provider"] = "mistral"
       stub_const("CONFIG", { "OPENAI_API_KEY" => "o", "MISTRAL_API_KEY" => "m", "EXTRA_LOGGING" => nil })
       allow(agent).to receive(:prepare_image_for_analysis).and_return(image)

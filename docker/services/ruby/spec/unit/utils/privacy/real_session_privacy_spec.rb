@@ -207,6 +207,8 @@ RSpec.describe "A chat's words with the session a real chat has" do
   # The Second Opinion apps, called the way a tool call reaches them: each
   # vendor adds the session only when the method names a session parameter.
   describe "the Second Opinion apps, through their own classes" do
+    before { offer_every_provider }
+
     %w[openai claude gemini grok mistral cohere deepseek].each do |vendor|
       it "hides the words for #{vendor}, with the session the tool call gives" do
         require_relative "../../../../apps/second_opinion/second_opinion_#{vendor}"

@@ -3,11 +3,12 @@
     - Opening an address on the work screen stays off private networks
     - The Ruby container uses Ruby 3.4.13, rack-protection 4.2.2 and Sinatra 4.2.2
   - Changes you may notice
+    - Cohere and Mistral are no longer offered: their apps, voices and speech recognition are removed
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
     - The work screen shows the desk of the present turn (`Now`, `Latest`) and a drawer of what was put away; a message's card shows the desk its turn left
     - The Knowledge Base is called the Library; every app searches it, and a conversation is kept from the `Library` tab
     - Web search and the Library are no longer switches in each chat; turn them off under `Sources the AI can use` in Settings (General)
-    - DeepSeek and Mistral chats search the web with their own search; `TAVILY_API_KEY` is used only by Cohere and Ollama chats and Live Conversation
+    - DeepSeek chats search the web with their own search; `TAVILY_API_KEY` is used only by Ollama chats and Live Conversation
     - `Anonymize` hides words in the conversation's text only, also when they are written in another case or width or with other separators
     - A chat that hides words has no speech, voice input, work screen, Library or chat history, and makes no files: **export it to keep it**
     - `Anonymize` is offered in Chat, Second Opinion, Wikipedia and Monadic Help
@@ -31,7 +32,6 @@
     - The Library's export includes its original files
   - Fixed
     - Grok apps send images with a message
-    - The Cohere vision model, which cannot use tools, is no longer offered
     - Custom CA certificates set with `SSL_CERT_FILE` or `SSL_CERT_DIR` are used again
     - Live Conversation plays each answer without a break between its parts
     - Image Generator greets you in your language

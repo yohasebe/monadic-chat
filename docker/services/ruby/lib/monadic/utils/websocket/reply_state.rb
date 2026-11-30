@@ -33,6 +33,11 @@ module WebSocketHelper
 
     # Each step is tried even when one before it failed: what the request
     # holds is let go and the page is told in any case.
+    ending_step("browser") do
+      # The user may operate the chat's browser again once no other reply
+      # of the chat runs.
+      MonadicSharedTools::BrowserOperator.reply_ends(request_id) if defined?(MonadicSharedTools::BrowserOperator)
+    end
     ending_step("shown") do
       # What it showed on the work screen and wrote there is not added to
       # later (a message that took it already has it).

@@ -204,6 +204,61 @@ RSpec.describe MonadicSharedTools::BrowserOperator do
     expect(order).to eq(%i[released tool])
   end
 
+  describe 'replies of the chat' do
+    it 'ends the operation when a reply is accepted, and gives none until every reply has ended' do
+      op = operator.claim('c1', 1, stream)
+      operator.reply_begins('c1', 'r1')
+      operator.reply_begins('c1', 'r2')
+      expect(operator.accept?('c1', op)).to be(false)
+      expect(operator.revoking?('c1', op)).to be(true)
+      operator.released('c1', op, ok: true)
+      expect(operator.claim('c1', 1, stream)).to eq(:replying)
+      operator.reply_ends('r1')
+      expect(operator.claim('c1', 1, stream)).to eq(:replying)
+      operator.reply_ends('r2')
+      expect(operator.claim('c1', 1, stream)).to be_a(Integer)
+    end
+
+    it 'keeps a running reply when the browser is gone' do
+      operator.reply_begins('c1', 'r1')
+      operator.forget('c1')
+      expect(operator.claim('c1', 2, stream)).to eq(:replying)
+      operator.reply_ends('r1')
+      expect(operator.claim('c1', 2, stream)).to be_a(Integer)
+    end
+
+    it 'does not let a tool of a reply that has ended take the browser from the user' do
+      operator.reply_begins('c1', 'r1')
+      operator.reply_ends('r1')
+      op = operator.claim('c1', 1, stream)
+      expect { operator.as_tool('c1', request: 'r1') { :ran } }.to raise_error(described_class::Late)
+      expect(operator.accept?('c1', op)).to be(true)
+      # With no one operating, it acts.
+      operator.ending('c1', op)
+      operator.released('c1', op, ok: true)
+      expect(operator.as_tool('c1', request: 'r1') { :ran }).to eq(:ran)
+    end
+
+    it 'lets a tool of a running reply act' do
+      operator.reply_begins('c1', 'r1')
+      expect(operator.as_tool('c1', request: 'r1') { :ran }).to eq(:ran)
+      expect(operator.taken?('c1')).to be(true)
+      operator.reply_ends('r1')
+      expect(operator.taken?('c1')).to be(false)
+    end
+  end
+
+  it 'keeps the page the browser showed after the inputs, and only for inputs counted on it' do
+    operator.page_seen('c1', 1, url: 'https://example.com/a', title: 'A')
+    op = operator.claim('c1', 1, stream)
+    expect(operator.pending_notice('c1')).to be_nil
+    operator.acted('c1', op)
+    operator.page_seen('c1', 2, url: 'https://other.example/', title: 'Other')
+    expect(operator.pending_notice('c1').url).to be_nil
+    operator.page_seen('c1', 1, url: 'https://example.com/b', title: 'B')
+    expect(operator.pending_notice('c1').to_h).to include(url: 'https://example.com/b', title: 'B', count: 1)
+  end
+
   describe 'tools acting on the browser (BrowserOwner.acting)' do
     let(:owner) { MonadicSharedTools::BrowserOwner }
 
@@ -230,6 +285,15 @@ RSpec.describe MonadicSharedTools::BrowserOperator do
       expect(inside.pop(timeout: 2)).to eq(:second)
       [first, second].each { |t| expect(t.join(2)).to eq(t) }
       expect(operator.claim('c1', 1, stream)).to be_a(Integer)
+    end
+
+    it 'names the reply the tool works for, so a job left from an ended reply does not take the browser' do
+      context = Monadic::Workspace::RequestContext.new(chat_id: 'c1', request_id: 'r_late')
+      operator.reply_begins('c1', 'r_late')
+      operator.reply_ends('r_late')
+      operator.claim('c1', 1, stream)
+      result = Monadic::Workspace::RequestContext.with(context) { owner.acting('c1') { :ran } }
+      expect(result).to include(success: false, error: a_string_including('the reply that asked for this has ended'))
     end
 
     it 'forgets what the user held when the chat stops holding its browser' do

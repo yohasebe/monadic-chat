@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'set'
+
 module MonadicSharedTools
   # Who acts on a chat's browser: its tools, or the user from the work
   # screen, one at a time.
@@ -19,8 +21,15 @@ module MonadicSharedTools
   # state, not on a signal. The stream learns of a revocation by asking
   # (revoking?), never from another thread.
   #
-  # Accepted inputs are counted (acted); the next request tells the agent
-  # once (pending_notice, consume). What was typed is never kept.
+  # While a reply of the chat runs (reply_begins until reply_ends), the
+  # user does not operate its browser: the operation is revoked when the
+  # reply is accepted, and no new one is given until every reply of the
+  # chat has ended. A tool of a reply that has ended (a job that runs on)
+  # does not take the browser from the user operating it (Late).
+  #
+  # Accepted inputs are counted (acted), with the page the browser shows
+  # after them (page_seen); the next request tells the agent once
+  # (pending_notice, consume). What was typed is never kept.
   module BrowserOperator
     class Unreleased < StandardError
       def initialize(msg = 'What the user pressed in this browser could not be let go. ' \
@@ -29,14 +38,25 @@ module MonadicSharedTools
       end
     end
 
+    # A tool of a reply that has ended, while the user operates the browser.
+    class Late < Unreleased
+      def initialize(msg = 'The user is operating this browser now, and the reply that asked for this has ended.')
+        super
+      end
+    end
+
     # Seconds a tool waits for the user's operation to end.
     RELEASE_LIMIT = 1.5
+    # Characters of the page's address and title kept for the notice.
+    PAGE_CHARS = 2000
 
-    State = Struct.new(:instance, :status, :op, :owner, :tokens, :acted, :consumed)
+    State = Struct.new(:instance, :status, :op, :owner, :tokens, :acted, :consumed, :replies, :url, :title)
 
     @lock = Mutex.new
     @changed = ConditionVariable.new
     @states = {}
+    # The chat of each reply running (request id => chat).
+    @replies = {}
     @serial = 0
     # The user may operate a browser only when this is on (the page, the
     # notices and a check on a real browser come first).
@@ -54,13 +74,15 @@ module MonadicSharedTools
     end
 
     # The user asks to operate the chat's browser (instance) through owner:
-    # an operation number, or why not (:disabled, :busy, :taken, :unavailable).
+    # an operation number, or why not (:disabled, :replying, :busy, :taken,
+    # :unavailable).
     def claim(chat, instance, owner)
       return :disabled unless enabled?
 
       @lock.synchronize do
         state = @states[chat]
         if state
+          next :replying unless state.replies.empty?
           next :busy unless state.tokens.empty?
           next :unavailable if state.status == :unavailable
           next :busy if state.status == :revoking
@@ -129,10 +151,53 @@ module MonadicSharedTools
       end
     end
 
-    # A tool reserves the chat's browser: a token for done.
-    def reserve(chat)
+    # A reply of the chat was accepted (request): the user's operation is
+    # revoked (the stream lets go of what it pressed) and none is given
+    # until every reply of the chat has ended.
+    def reply_begins(chat, request)
+      return unless chat && request
+
       @lock.synchronize do
         state = (@states[chat] ||= fresh(nil))
+        state.replies << request
+        @replies[request] = chat
+        state.status = :revoking if state.status == :active
+      end
+    end
+
+    # The reply (request) ended, however it ended.
+    def reply_ends(request)
+      @lock.synchronize do
+        chat = @replies.delete(request)
+        state = chat && @states[chat]
+        next unless state
+
+        state.replies.delete(request)
+        @states.delete(chat) if idle_without_browser?(state)
+      end
+    end
+
+    # Whether a reply of the chat is running.
+    def replying?(chat)
+      @lock.synchronize { !!@states[chat]&.replies&.any? }
+    end
+
+    # Whether a reply of the chat runs or a tool holds its browser.
+    def taken?(chat)
+      @lock.synchronize do
+        state = @states[chat]
+        !!state && (state.replies.any? || state.tokens.any?)
+      end
+    end
+
+    # A tool reserves the chat's browser: a token for done. request: the
+    # reply the tool works for; one that has ended does not take the
+    # browser from the user operating it (Late).
+    def reserve(chat, request: nil)
+      @lock.synchronize do
+        state = (@states[chat] ||= fresh(nil))
+        raise Late if request && state.status == :active && !state.replies.include?(request)
+
         token = Object.new
         state.tokens << token
         state.status = :revoking if state.status == :active
@@ -172,8 +237,8 @@ module MonadicSharedTools
     # Runs the block as the chat's tool: the user's operation ends first.
     # A tool that is not a recovery is refused (Unreleased) when it could
     # not end.
-    def as_tool(chat, recovery: false)
-      token = reserve(chat)
+    def as_tool(chat, recovery: false, request: nil)
+      token = reserve(chat, request: request)
       result = await_released(chat)
       raise Unreleased if result != :released && !recovery
 
@@ -182,14 +247,27 @@ module MonadicSharedTools
       done(chat, token) if token
     end
 
-    Notice = Struct.new(:instance, :count)
+    # The page the chat's browser (instance) showed after the user's
+    # inputs: its address and title as the browser said them, for the
+    # notice (shaped when told). Kept only while inputs are counted on it.
+    def page_seen(chat, instance, url:, title:)
+      @lock.synchronize do
+        state = @states[chat]
+        next unless state && state.instance == instance && state.acted.positive?
+
+        state.url = url.to_s[0, PAGE_CHARS]
+        state.title = title.to_s[0, PAGE_CHARS]
+      end
+    end
+
+    Notice = Struct.new(:instance, :count, :url, :title)
 
     # What to tell the agent of the inputs taken on the chat's browser since
     # it was last told (a Notice), or nil.
     def pending_notice(chat)
       @lock.synchronize do
         state = @states[chat]
-        state && state.acted > state.consumed ? Notice.new(state.instance, state.acted) : nil
+        state && state.acted > state.consumed ? Notice.new(state.instance, state.acted, state.url, state.title) : nil
       end
     end
 
@@ -209,8 +287,9 @@ module MonadicSharedTools
         state = @states[chat]
         next unless state
 
-        # A tool still waiting keeps its reservation.
-        if state.tokens.empty?
+        # A tool still waiting keeps its reservation, a reply running its
+        # place.
+        if state.tokens.empty? && state.replies.empty?
           @states.delete(chat)
         else
           start_browser(state, nil)
@@ -223,6 +302,7 @@ module MonadicSharedTools
     def reset!
       @lock.synchronize do
         @states.clear
+        @replies.clear
         @serial = 0
         @changed.broadcast
       end
@@ -233,7 +313,11 @@ module MonadicSharedTools
     end
 
     def fresh(instance)
-      State.new(instance, :idle, nil, nil, [], 0, 0)
+      State.new(instance, :idle, nil, nil, [], 0, 0, Set.new, nil, nil)
+    end
+
+    def idle_without_browser?(state)
+      state.instance.nil? && state.status == :idle && state.tokens.empty? && state.replies.empty?
     end
 
     # The state is of browser instance from now on: nothing of the one
@@ -245,6 +329,8 @@ module MonadicSharedTools
       state.owner = nil
       state.acted = 0
       state.consumed = 0
+      state.url = nil
+      state.title = nil
     end
 
     def active?(state, op)

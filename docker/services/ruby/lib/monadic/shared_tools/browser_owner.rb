@@ -173,10 +173,13 @@ module MonadicSharedTools
     # block runs under op_lock. recovery: a tool that closes or replaces
     # the browser, which runs even when the user's operation could not end.
     # The pictures of the page a turn ended with are taken first
-    # (Workbench::PagePictures), so they show that turn's page.
+    # (Workbench::PagePictures), so they show that turn's page. The reply
+    # the work is done for (its request) is named, so that one that has
+    # ended does not take the browser from the user.
     def acting(chat, recovery: false, &block)
       Monadic::Workbench::PagePictures.wait(chat) if defined?(Monadic::Workbench::PagePictures)
-      BrowserOperator.as_tool(chat, recovery: recovery) { op_lock(chat).synchronize(&block) }
+      request = Monadic::Workspace::RequestContext.current&.request_id if defined?(Monadic::Workspace::RequestContext)
+      BrowserOperator.as_tool(chat, recovery: recovery, request: request) { op_lock(chat).synchronize(&block) }
     rescue BrowserOperator::Unreleased => e
       { success: false, error: e.message }
     end

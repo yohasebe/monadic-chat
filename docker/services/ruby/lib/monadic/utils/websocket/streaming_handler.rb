@@ -437,6 +437,10 @@ module WebSocketHelper
     # (ReplyCancelServer), sent to this connection only.
     handle, token = Replies.open(request_id: request_id, chat_id: chat_at_start, tab: ws_session_id,
                                  generation: session[:_ws_generation])
+    # From here until the reply ends (finish_reply), the user does not
+    # operate the chat's browser: an operation is ended, and what was
+    # pressed is let go before any tool of the reply acts.
+    MonadicSharedTools::BrowserOperator.reply_begins(chat_at_start, request_id)
     reply_running(request_id, ws_session_id)
     # The user's turn ends on the work screen and the reply's opens (its
     # end is the reply's end, finish_reply).

@@ -592,7 +592,6 @@ DOCS_CONTENT_TYPE_MAP = {
 # Load route definitions from separate files
 require_relative "monadic/routes/api_routes"
 require_relative "monadic/routes/static_routes"
-require_relative "monadic/routes/upload_routes"
 require_relative "monadic/routes/session_routes"
 require_relative "monadic/routes/library_import_routes"
 require_relative "monadic/routes/help_routes"

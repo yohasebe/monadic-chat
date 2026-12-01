@@ -92,12 +92,14 @@ module Monadic
 
           view = MonadicSharedTools::BrowserOwner.view(chat) or return
           info = result[:page_info].is_a?(Hash) ? result[:page_info] : nil
-          url = info && Look::Browser.address(info[:url] || info['url'])
+          raw = info && (info[:url] || info['url'])
+          url = info && Look::Browser.address(raw)
           title = info && (info[:title] || info['title'])
           # The user opened it from the work screen (WorkbenchHandler), or a tool of the AI acted.
           by = Thread.current[:workbench_opener] ? 'user' : 'agent'
           Board.existing(chat)&.note_page(view.instance, page: !info.nil?, url: url.to_s.empty? ? nil : url,
-                                                         title: title.to_s.strip.empty? ? nil : Look::Browser.title(title), by: by)
+                                                         title: title.to_s.strip.empty? ? nil : Look::Browser.title(title), by: by,
+                                                         href: WorkScreen::PageInfo.href(raw))
         rescue StandardError => e
           log(e)
         end

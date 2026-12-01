@@ -119,9 +119,6 @@
   var shownSerial = 0;
   // Each browser's view (instance => parts).
   var views = new Map();
-  // Browsers the user has operated (the hint about what is sent is shown
-  // until then).
-  var operated = new Set();
   // The user's operation: whether it started, the press held, the move
   // and wheel waiting for the next animation frame, the keys held (by
   // code), whether text is being composed, and the dialog shown.
@@ -202,14 +199,14 @@
     v.root.tabIndex = 0;
     v.root.setAttribute('role', 'group');
     v.root.setAttribute('aria-label', t('ui.workbench.browserLabel', 'Browser: click it or press Enter to operate it'));
-    v.hint = el('div', 'work-screen-live-hint text-secondary',
-      t('ui.workbench.browserHint', 'Click or type in the browser to operate it. What it shows can be sent to the AI when it looks at it, and is kept as pictures of the turns.'));
+    v.root.setAttribute('aria-description', browserHint());
     v.bar = el('div', 'work-screen-live-bar');
     v.bar.setAttribute('role', 'toolbar');
     v.bar.setAttribute('aria-label', t('ui.workbench.browserTools', 'Browser controls'));
     v.back = navButton('back', 'fa-arrow-left', t('ui.workbench.browserBack', 'Back'));
     v.forward = navButton('forward', 'fa-arrow-right', t('ui.workbench.browserForward', 'Forward'));
     v.canGo = { back: false, forward: false };
+    v.address = addressField();
     v.loading = el('span', 'work-screen-live-loading text-secondary');
     v.loading.setAttribute('role', 'status');
     var spin = el('i', 'fas fa-spinner fa-spin');
@@ -226,7 +223,7 @@
       t('ui.workbench.browserStop', 'Stop operating'));
     v.end.type = 'button';
     v.end.hidden = true;
-    v.bar.append(v.back, v.forward, v.loading, v.status, v.end);
+    v.bar.append(v.back, v.forward, v.address, v.loading, v.status, v.end);
     v.dialog = el('div', 'work-screen-live-dialog alert alert-warning mb-2');
     v.dialog.setAttribute('role', 'alertdialog');
     v.dialog.hidden = true;
@@ -262,10 +259,9 @@
     v.chip.setAttribute('aria-hidden', 'true');
     v.chip.hidden = true;
     v.frame.append(v.image, v.note, v.chip, v.scrollbar, v.keys);
-    v.root.append(v.bar, v.hint, v.dialog, v.frame);
+    v.root.append(v.bar, v.dialog, v.frame);
     views.set(instance, v);
     wireView(v);
-    drawHint(v);
     noteIn(v, 'workScreenConnecting', 'Connecting to the browser…');
     return v.root;
   }
@@ -301,6 +297,7 @@
       var ready = !lock && mine && frameDrawn();
       v.back.disabled = !(ready && v.canGo.back);
       v.forward.disabled = !(ready && v.canGo.forward);
+      v.address.disabled = lock;
       var waiting = mine && stream !== null && !frameDrawn();
       v.loading.hidden = !(v.loadingOn || waiting || (opening && v.instance === desk));
       drawScrollbar(v);
@@ -332,28 +329,18 @@
 
   // ---- an address opened before the browser is drawn ---------------------
 
-  function drawOpening() {
-    var button = $id('workbench-open-url');
-    if (!button) return;
-    var icon = button.querySelector('i');
-    if (icon) icon.className = opening ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-globe';
-    button.disabled = !!opening || locked();
-    button.setAttribute('aria-busy', opening ? 'true' : 'false');
-    var say = $id('work-screen-opening');
-    if (!say && opening) {
-      say = el('span', 'visually-hidden');
-      say.id = 'work-screen-opening';
-      say.setAttribute('role', 'status');
-      button.after(say);
-    }
-    if (say) say.textContent = opening ? t('ui.workbench.browserOpening', 'Opening the page in the browser…') : '';
+  // While no browser is on the desk, the wait is shown in the browser's
+  // item before it starts (the address bar's, at the top of the desk).
+  // typed: the address being opened is the one typed in that item.
+  function startOpening(typed) {
+    if (opening) clearTimeout(opening.timer);
+    opening = { at: Date.now(), timer: setTimeout(timedOut, OPENING_MS), ending: false };
+    if (deskBrowser() === null) showNewBrowser('opening', null, !!typed);
+    drawNav();
   }
 
-  function startOpening() {
-    if (opening) clearTimeout(opening.timer);
-    opening = { at: Date.now(), timer: setTimeout(finishOpening, OPENING_MS), ending: false };
-    drawOpening();
-    drawNav();
+  function timedOut() {
+    finishOpening(t('ui.modals.openUrlFailed', 'The page could not be opened in the work screen.'));
   }
 
   // The wait ends (shown MIN_SHOW_MS at the least).
@@ -369,11 +356,16 @@
     opening.timer = setTimeout(finishOpening, left);
   }
 
-  function finishOpening() {
+  // The wait ends: the item before the browser starts goes, or says why
+  // the page did not open (failure).
+  function finishOpening(failure) {
     if (!opening) return;
     clearTimeout(opening.timer);
     opening = null;
-    drawOpening();
+    if (newBrowserShown()) {
+      if (typeof failure === 'string' && failure) showNewBrowser('failed', failure);
+      else hideNewBrowser();
+    }
     drawNav();
   }
 
@@ -510,6 +502,229 @@
     drawScrollbar(v);
   }
 
+  // ---- the address bar and the Browser button ------------------------------
+
+  var ADDRESS = /^(http|https):\/\/[^ "]+$/;
+  var ADDRESS_CHARS = 2000;
+
+  // An address bar: Enter opens what is typed in the chat's browser (the
+  // same path as any address the user opens: WORKBENCH_OPEN_URL), Esc puts
+  // back the address shown.
+  function addressField() {
+    var field = el('input', 'form-control form-control-sm work-screen-live-address');
+    field.type = 'text';
+    field.setAttribute('autocomplete', 'off');
+    field.spellcheck = false;
+    field.setAttribute('aria-label', t('ui.workbench.browserAddress', 'Address'));
+    field.placeholder = t('ui.workbench.browserAddressPlaceholder', 'Type an address');
+    field.addEventListener('keydown', function(e) {
+      e.stopPropagation();
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        field.value = field.dataset.shown || '';
+        field.blur();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        openAddress(field);
+      }
+    });
+    return field;
+  }
+
+  // What is typed as the address to open: http(s) as typed; with no
+  // scheme, https:// before it, when it starts with a host (a name with a
+  // dot, or localhost, and a port when given); null for anything else (the
+  // server checks it again: WORKBENCH_OPEN_URL).
+  function webAddress(text) {
+    var value = String(text || '').trim();
+    if (!value || /\s/.test(value)) return null;
+    var hostAndPort = /^[a-z0-9.-]+:\d+(?:[\/?#]|$)/i.test(value);
+    var url;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(value) && !hostAndPort) {
+      url = value;
+    } else {
+      var host = value.split(/[\/?#]/)[0].replace(/:\d+$/, '').toLowerCase();
+      if (!(host === 'localhost' || /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host))) return null;
+      url = 'https://' + value;
+    }
+    return ADDRESS.test(url) && url.length <= ADDRESS_CHARS ? url : null;
+  }
+
+  function openAddress(field) {
+    if (locked()) {
+      tell('replying');
+      return;
+    }
+    var url = webAddress(field.value);
+    if (!url) {
+      var says = t('ui.workbench.browserAddressInvalid', 'Type a web address, such as example.com.');
+      if (newBrowser && field === newBrowser.address) newBrowser.status.textContent = says;
+      else notice(current(), 'browserAddressInvalid', 'Type a web address, such as example.com.');
+      return;
+    }
+    field.value = url;
+    if (typeof window.safeWsSend !== 'function') return;
+    window.safeWsSend({ message: 'WORKBENCH_OPEN_URL', url: url });
+    field.blur();
+    var v = current();
+    if (v && frameDrawn()) setLoading(v, true);
+    else startOpening(!!newBrowser && field === newBrowser.address);
+  }
+
+  // The address the browser shows now (the server's): put in the bar,
+  // unless the user is typing in it.
+  function onAddress(message) {
+    var v = current();
+    if (message.stream !== stream || !v || typeof message.url !== 'string') return;
+    v.address.dataset.shown = message.url;
+    if (document.activeElement !== v.address) v.address.value = message.url;
+  }
+
+  // The bar shown while the chat has no browser and no page kept: an
+  // address typed there opens one (the browser starts only then).
+  var newBrowser = null;
+  // mode: 'address' (type one), 'opening' (the page is being opened) or
+  // 'failed' (it was not, and why).
+  // typed: an opening of the address typed in it (which stays).
+  function showNewBrowser(mode, failure, typed) {
+    if (!newBrowser) newBrowser = newBrowserItem();
+    // At the top of the desk, as the browser's item would be (put back
+    // there each time the desk is drawn).
+    newBrowser.root.hidden = false;
+    placeNewBrowser();
+    newBrowser.status.textContent = '';
+    newBrowser.address.disabled = locked();
+    var waiting = mode === 'opening';
+    newBrowser.spinner.hidden = !waiting;
+    newBrowser.note.textContent = waiting ? t('ui.workbench.browserOpening', 'Opening the page in the browser…')
+      : mode === 'failed' ? failure : t('ui.workbench.browserAddressHint', 'Type an address and press Enter to open it.');
+    // Only what the user typed in it for this opening stays: an address
+    // from before (an earlier opening, another chat) is never offered.
+    if (mode === 'address' || (waiting && !typed)) newBrowser.address.value = '';
+    if (!waiting) newBrowser.address.focus({ preventScroll: false });
+  }
+
+  // The tab is in another chat now: nothing of the chat before stays in
+  // the item that waits for a browser.
+  var shownChat = null;
+  function followChat() {
+    var wb = workbench();
+    var chat = wb && typeof wb.chatId === 'function' ? wb.chatId() : null;
+    if (chat === shownChat) return;
+    shownChat = chat;
+    if (opening) {
+      clearTimeout(opening.timer);
+      opening = null;
+    }
+    if (newBrowser) {
+      newBrowser.address.value = '';
+      newBrowser.status.textContent = '';
+      hideNewBrowser();
+    }
+  }
+
+  // The browser's item before the browser starts, made as a browser item
+  // is (workbench.js section and headOf): its head (its name, "You", ×;
+  // nothing to drag or fold yet), the toolbar (Back and Forward off,
+  // the spinner, the address bar) and the page's frame, which says what to
+  // do.
+  function newBrowserItem() {
+    var item = { root: el('section', 'workbench-section is-focus work-screen-new-browser') };
+    var bar = el('div', 'workbench-section-bar');
+    var head = el('button', 'workbench-section-head', t('ui.workbench.browser', 'Browser'));
+    head.type = 'button';
+    head.setAttribute('aria-current', 'true');
+    var tag = el('span', 'workbench-item-tag is-current is-by-user', t('ui.workbench.placeByUser', 'You'));
+    var moves = el('span', 'workbench-section-moves');
+    var close = el('button', 'btn btn-sm btn-icon sfp-row-menu workbench-item-away');
+    close.type = 'button';
+    close.setAttribute('aria-label', t('ui.workbench.browserCloseItem', 'Close the browser'));
+    close.title = close.getAttribute('aria-label');
+    close.appendChild(el('i', 'fa-solid fa-xmark'));
+    close.addEventListener('click', hideNewBrowser);
+    moves.appendChild(close);
+    bar.append(head, tag, moves);
+    var live = el('div', 'work-screen-live');
+    var tools = el('div', 'work-screen-live-bar');
+    tools.setAttribute('role', 'toolbar');
+    tools.setAttribute('aria-label', t('ui.workbench.browserTools', 'Browser controls'));
+    item.address = addressField();
+    item.spinner = el('span', 'work-screen-live-loading text-secondary');
+    var spin = el('i', 'fas fa-spinner fa-spin');
+    spin.setAttribute('aria-hidden', 'true');
+    item.spinner.append(spin, el('span', 'visually-hidden', t('ui.workbench.browserLoading', 'Loading the page…')));
+    item.spinner.hidden = true;
+    item.status = el('div', 'work-screen-live-status text-secondary');
+    item.status.setAttribute('role', 'status');
+    tools.append(navButton('back', 'fa-arrow-left', t('ui.workbench.browserBack', 'Back')),
+      navButton('forward', 'fa-arrow-right', t('ui.workbench.browserForward', 'Forward')),
+      item.address, item.spinner, item.status);
+    var frame = el('div', 'workbench-sizable work-screen-live-frame work-screen-new-frame');
+    frame.setAttribute('role', 'status');
+    item.note = el('div', 'work-screen-live-empty text-secondary');
+    frame.appendChild(item.note);
+    live.append(tools, frame);
+    var body = el('div', 'workbench-body');
+    body.appendChild(live);
+    item.root.append(bar, body);
+    return item;
+  }
+
+  // At the top of the desk, which is not empty while it is there (the
+  // note of an empty desk is hidden; a drop on the desk still puts a file).
+  function placeNewBrowser() {
+    if (!newBrowser) return;
+    var desk = document.querySelector('#workbench-view .workbench-place-body[data-place="desk"]');
+    if (desk) {
+      if (desk.firstChild !== newBrowser.root) desk.insertBefore(newBrowser.root, desk.firstChild);
+      desk.classList.toggle('has-new-browser', !newBrowser.root.hidden);
+      return;
+    }
+    var view = $id('workbench-view');
+    if (view && view.parentNode && newBrowser.root.nextSibling !== view) view.parentNode.insertBefore(newBrowser.root, view);
+  }
+
+  function hideNewBrowser() {
+    if (!newBrowser) return;
+    newBrowser.root.hidden = true;
+    var desk = newBrowser.root.parentNode;
+    if (desk && desk.classList) desk.classList.remove('has-new-browser');
+  }
+
+  function newBrowserShown() {
+    return !!(newBrowser && !newBrowser.root.hidden);
+  }
+
+  // The Browser button: the browser on the desk is chosen, its address
+  // bar ready; with none, the server opens it again on the page it showed
+  // last, or says none is kept (onNoKeptPage).
+  function openBrowser() {
+    if (locked()) return;
+    // Being opened: the item that waits is shown.
+    if (opening && newBrowserShown()) {
+      if (typeof newBrowser.root.scrollIntoView === 'function') newBrowser.root.scrollIntoView({ block: 'nearest' });
+      newBrowser.address.focus({ preventScroll: true });
+      return;
+    }
+    var instance = deskBrowser();
+    var v = instance === null ? null : views.get(instance);
+    if (v) {
+      var wb = workbench();
+      if (wb && typeof wb.chooseBrowser === 'function') wb.chooseBrowser(instance);
+      v.address.focus({ preventScroll: false });
+      return;
+    }
+    if (typeof window.safeWsSend !== 'function') return;
+    window.safeWsSend({ message: 'WORKBENCH_BROWSER' });
+    startOpening();
+  }
+
+  function onNoKeptPage() {
+    finishOpening();
+    showNewBrowser('address');
+  }
+
   // ---- hovering and the pointer's shape ------------------------------------
 
   // A move with no button held, while the browser is operated: the newest
@@ -546,7 +761,12 @@
   function drawChip(v) {
     v.chip.hidden = !(v.near && !operating && v.instance === subscribed && frameDrawn() && !v.image.hidden &&
       !locked() && visible());
+    // The chip takes no pointer (a click goes to the browser): what it
+    // means is the picture's title while it is shown.
+    if (v.chip.hidden) v.frame.removeAttribute('title');
+    else v.frame.title = browserHint();
   }
+
 
   // ---- the field for keys -------------------------------------------------
 
@@ -663,8 +883,10 @@
     notice(current(), known[0], known[1]);
   }
 
-  function drawHint(v) {
-    v.hint.hidden = operated.has(v.instance);
+  // What operating the browser does, said by the "Click to operate" chip
+  // (its title) and the item (its description).
+  function browserHint() {
+    return t('ui.workbench.browserHint', 'Click or type in the browser to operate it. What it shows can be sent to the AI when it looks at it, and is kept as pictures of the turns.');
   }
 
   // While the browser is operated: outlined, Stop shown, the status says
@@ -712,9 +934,14 @@
   // Brings the socket in line with whether the browser can be seen, and
   // with the browser on the desk; a reply ends the operation.
   function refresh() {
+    followChat();
     prune();
     if (locked() && operating) endOperation();
-    if (opening) drawOpening();
+    if (deskBrowser() !== null) hideNewBrowser();
+    else if (newBrowserShown()) {
+      placeNewBrowser();
+      newBrowser.address.disabled = locked();
+    }
     drawNav();
     if (visible()) {
       cancelGrace();
@@ -779,6 +1006,7 @@
       else if (message.type === 'loading') onLoading(message);
       else if (message.type === 'scroll') onScroll(message);
       else if (message.type === 'cursor') onCursor(message);
+      else if (message.type === 'address') onAddress(message);
     };
     conn.onclose = function() {
       if (conn !== socket) return;
@@ -1000,8 +1228,6 @@
       operating = true;
       var wb = workbench();
       if (wb && typeof wb.chooseBrowser === 'function') wb.chooseBrowser(v.instance);
-      operated.add(v.instance);
-      drawHint(v);
       drawOperating();
     }
     send(message);
@@ -1290,18 +1516,20 @@
     view: view,
     onPass: onPass,
     onChatEvent: onChatEvent,
-    // The user opened an address in the chat's browser (the URL dialog): the
-    // browser shown loads it.
-    // The browser shown loads it; while none is drawn, the URL button waits.
-    onOpenUrl: function() {
-      var v = current();
-      if (v && frameDrawn()) setLoading(v, true);
-      else startOpening();
+    openBrowser: openBrowser,
+    onNoKeptPage: onNoKeptPage,
+    // The address the browser (instance) shows now, as the server said it
+    // ('' when not known or not a web page).
+    addressOf: function(instance) {
+      var v = views.get(instance);
+      return v ? v.address.dataset.shown || '' : '';
     },
-    // The address did not open in the browser.
-    onOpenUrlDone: function() {
+    // The address did not open in the browser: failure says why (none for
+    // one put on the work screen as a file).
+    onOpenUrlDone: function(failure) {
       setLoading(current(), false);
-      endOpening();
+      if (failure) finishOpening(failure);
+      else endOpening();
     },
     // The chat socket (re)opened: a pass asked on the one before is not answered.
     onChatSocketOpen: function() {

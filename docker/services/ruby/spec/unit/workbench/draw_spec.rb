@@ -325,6 +325,61 @@ RSpec.describe Monadic::Workbench::Draw do
     expect(described_class.clean("x")).to be_nil
   end
 
+  describe "the chat's whiteboard closed before" do
+    let(:board) { Monadic::Workbench::Board.for(chat) }
+
+    # The user drew one shape on the chat's board, and closed it.
+    def closed_board
+      board.end_reply(request_id)
+      item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: user, epoch: epoch)
+      whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), app_name: "ChatOpenAI",
+                            data: { "shapes" => [{ "id" => "u1", "type" => "rect", "x" => 5, "y" => 5, "w" => 50, "h" => 50 }] },
+                            origin: user, epoch: epoch)
+      board.accept(item_id: item["id"], action: "remove", operation_id: "op-#{SecureRandom.hex(6)}", epoch: epoch,
+                   sha256: board.item(item["id"]).dig("file", "sha256"))
+      board.begin_reply(request_id)
+      item
+    end
+
+    it "is opened again for the AI, with what was on it, and the AI is told who drew it" do
+      item = closed_board
+      %w[false true].each_with_index do |fresh, i|
+        if i.positive?
+          board.end_reply(request_id)
+          open = board.open_whiteboard_item[:id]
+          board.accept(item_id: open, action: "remove", operation_id: "op-#{SecureRandom.hex(6)}", epoch: epoch,
+                       sha256: board.item(open).dig("file", "sha256"))
+          board.begin_reply(request_id)
+        end
+        out = JSON.parse(MonadicSharedTools::WorkbenchTools.draw(caller_for, shapes: [{ "id" => "a#{i}", "type" => "box",
+                                                                                         "x" => 300, "y" => 300 }],
+                                                                       remove: nil, new_whiteboard: fresh))
+        expect(out["name"]).to eq(File.basename(item.dig("file", "path")))
+        expect(out).not_to have_key("new_whiteboard")
+        expect(out["whiteboard_opened_again"]).to eq(
+          "note" => MonadicSharedTools::WorkbenchTools::REOPENED_NOTE,
+          "shapes_already_on_it" => { "by_user" => 1, "by_you" => i }
+        )
+        expect(kept(item.dig("file", "path")).map { |sh| sh["id"] }).to include("u1", "a#{i}")
+      end
+      # Not one the reply made: deleting its message leaves the board.
+      expect(Monadic::Workbench::Made.pending(request_id)).to eq([])
+    end
+
+    it "keeps the board when nothing could be drawn on it" do
+      item = closed_board
+      allow(whiteboard).to receive(:edit).and_raise(Monadic::Workbench::Whiteboard::Refused, "no")
+      expect { described_class.run(caller_for, shapes: [{ "id" => "z", "type" => "box", "x" => 1, "y" => 1 }]) }
+        .to raise_error(described_class::Refused)
+      expect(File.file?(File.join(@data, item.dig("file", "path")))).to be(true)
+    end
+
+    it "tells the model to ask the user before starting from a blank board" do
+      expect(Monadic::Workbench::DrawTool::DESCRIPTION).to include("To start from a blank board, ask the user first")
+      expect(MonadicSharedTools::WorkbenchTools::REOPENED_NOTE).to include("ask the user first")
+    end
+  end
+
   it "answers the tool with what it drew, or why nothing was" do
     out = JSON.parse(MonadicSharedTools::WorkbenchTools.draw(caller_for, shapes: diagram, remove: nil, new_whiteboard: false))
     expect(out).to eq("status" => "drawn", "name" => "whiteboard-1.wb.json", "added" => %w[order ship link],

@@ -53,9 +53,11 @@ module Monadic
       module_function
 
       # Draws shapes (a JSON array of shapes, or the array) and removes the
-      # shapes of ids in remove, on the whiteboard caller's tab shows (a new
-      # one when it shows none, or when new_board). Returns { item:, added:,
-      # changed:, removed: }, or Refused (why).
+      # shapes of ids in remove, on the whiteboard caller's tab shows (when
+      # it shows none, or for new_board, the chat's whiteboard opened: the
+      # one closed last as it was left, or a new one). Returns { item:,
+      # added:, changed:, removed:, made:, reopened: } (reopened: the shapes
+      # by whom it held before, { 'user' => n, 'ai' => n }), or Refused (why).
       def run(caller, shapes: nil, remove: nil, new_board: false, layout: nil)
         raise Refused, 'this reply cannot draw on the work screen' unless caller
 
@@ -73,6 +75,7 @@ module Monadic
 
         item = (shown_whiteboard(caller, app_name) unless new_board)
         made = item.nil?
+        reopened = nil
         if made
           raise Refused, 'no whiteboard is open to remove shapes from' if list.empty?
 
@@ -80,13 +83,20 @@ module Monadic
           # tried first on a blank sheet, so a refusal leaves no empty board.
           apply([], JSON.parse(JSON.generate(list)), [], { added: [], changed: [], removed: [], adjusted: [], issues: [] },
                 layout, Whiteboard::PLAIN)
+          kept = Board.existing(caller.chat_id)&.closed_boards&.last
           item = Whiteboard.create(caller.chat_id, app_name: app_name, origin: caller.origin, epoch: caller.epoch)
+          # The chat's board opened again is not one this reply made.
+          if kept && item.dig('file', 'path') == kept
+            made = false
+            reopened = {}
+          end
         end
         path = item.dig('file', 'path')
         done = { added: [], changed: [], removed: [], adjusted: [], issues: [] }
         begin
           edited = Whiteboard.edit(caller.chat_id, path, app_name: app_name, origin: caller.origin,
                                                          epoch: caller.epoch, topic: true) do |board_shapes, frame|
+            board_shapes.each { |shape| reopened[shape['by'].to_s] = reopened[shape['by'].to_s].to_i + 1 } if reopened
             apply(board_shapes, list, removing, done, layout, frame)
           end
         rescue StandardError
@@ -101,7 +111,7 @@ module Monadic
         item = edited || item
         add(caller.request_id, path, done[:added], chat_id: caller.chat_id)
         Shown.add(caller.request_id, item)
-        done.merge(item: item, made: made)
+        done.merge(item: item, made: made, reopened: reopened)
       rescue Whiteboard::Refused => e
         raise Refused, e.message == Board::WHITEBOARD_OPEN ? open_refusal(caller.chat_id) : e.message
       end

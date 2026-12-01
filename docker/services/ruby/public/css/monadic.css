@@ -7067,9 +7067,37 @@ body.side-pane-resizing {
   margin-bottom: var(--spacing-xs);
 }
 .work-screen-live-bar > .work-screen-live-status {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   margin-left: var(--spacing-xs);
+}
+.work-screen-live-bar > .work-screen-live-address {
+  flex: 1 1 12rem;
+  min-width: 6rem;
+}
+/* The focus ring inside the field: never cut off by what scrolls around it. */
+.work-screen-live-bar > .work-screen-live-address:focus {
+  box-shadow: none;
+  outline: 2px solid var(--focus-outline);
+  outline-offset: -2px;
+}
+/* The browser's item before the browser starts, as a browser item: in
+   place of the page, what to do, in the middle of a frame drawn as the
+   page's; the desk is not empty then (its note is hidden). */
+.work-screen-new-browser[hidden],
+.workbench-place-body.has-new-browser > .workbench-place-none {
+  display: none;
+}
+.workbench-sizable.work-screen-new-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 12rem;
+  padding: var(--spacing-md);
+  border: var(--border-width) solid var(--border-light);
+  border-radius: var(--radius-container);
+  resize: none;
 }
 .work-screen-live-bar > .work-screen-live-end {
   margin-left: auto;
@@ -7081,12 +7109,8 @@ body.side-pane-resizing {
 }
 .work-screen-live-bar > .work-screen-live-end[hidden],
 .work-screen-live-bar > .work-screen-live-loading[hidden],
-.work-screen-live-hint[hidden],
 .work-screen-live-dialog[hidden] {
   display: none;
-}
-.work-screen-live-hint {
-  margin-bottom: var(--spacing-sm);
 }
 .work-screen-live-dialog {
   display: flex;
@@ -7118,9 +7142,9 @@ body.side-pane-resizing {
 .work-screen-live-chip {
   position: absolute;
   z-index: 2;
-  top: var(--spacing-sm);
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   padding: var(--spacing-xs) var(--spacing-sm);
   color: var(--bs-body-color);
   background: var(--bs-body-bg);

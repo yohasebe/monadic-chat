@@ -884,10 +884,15 @@ window.loadedApp = "Chat";
         // in this tab; a PDF put as a file is said so, and an address that
         // did not open says why.
         const say = (key) => (typeof webUIi18n !== 'undefined' ? webUIi18n.t(key) : key);
-        // The spinner shown when the address was sent goes unless the
-        // browser loads it.
+        const keys = { invalid_url: 'ui.modals.openUrlInvalid', browser_starting: 'ui.modals.openUrlStarting',
+                       too_large: 'ui.workbench.putTooLarge', unreachable: 'ui.modals.openUrlUnreachable',
+                       url_used: 'ui.workbench.urlUsed', now_full: 'ui.workbench.nowFull',
+                       replying: 'ui.workbench.replyingLock' };
+        const failure = data.success ? null : say(keys[data.error] || 'ui.modals.openUrlFailed');
+        // The wait shown when the address was sent ends unless the browser
+        // loads it (an address that did not open says why there).
         if ((!data.success || data.as_file) && window.WorkScreen && typeof window.WorkScreen.onOpenUrlDone === 'function') {
-          window.WorkScreen.onOpenUrlDone();
+          window.WorkScreen.onOpenUrlDone(failure);
         }
         if (data.success) {
           if (data.item_id && window.Workbench && typeof window.Workbench.showOwn === 'function') {
@@ -895,13 +900,21 @@ window.loadedApp = "Chat";
           }
           if (data.as_file && typeof setAlert === 'function') setAlert(say('ui.modals.openUrlAsFile'), 'info');
         } else if (typeof setAlert === 'function') {
-          const keys = { invalid_url: 'ui.modals.openUrlInvalid', browser_starting: 'ui.modals.openUrlStarting',
-                         too_large: 'ui.workbench.putTooLarge', unreachable: 'ui.modals.openUrlUnreachable',
-                         url_used: 'ui.workbench.urlUsed', now_full: 'ui.workbench.nowFull',
-                         replying: 'ui.workbench.replyingLock' };
           const notice = ['browser_starting', 'url_used', 'now_full', 'replying'].includes(data.error);
-          setAlert(say(keys[data.error] || 'ui.modals.openUrlFailed'), notice ? 'warning' : 'error');
+          setAlert(failure, notice ? 'warning' : 'error');
         }
+        break;
+      }
+
+      case "workbench_page_text": {
+        // The text of the page the browser shows, for the message box.
+        if (typeof window.onPageText === 'function') window.onPageText(data);
+        break;
+      }
+
+      case "workbench_browser": {
+        // The Browser button, with no page kept: the work screen asks for an address.
+        if (window.WorkScreen && typeof window.WorkScreen.onNoKeptPage === 'function') window.WorkScreen.onNoKeptPage();
         break;
       }
 

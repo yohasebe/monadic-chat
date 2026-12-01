@@ -1141,6 +1141,83 @@ def action_forward(args):
     }
 
 
+# The main text of the page the browser shows, for the user's message box
+# (page_text). Fixed: the caller gives only the length; it reads no field's
+# value (no input, textarea, select or contenteditable), nothing hidden, no
+# link target and nothing of the page's head but its title. Blocks (a
+# heading, a paragraph, an item) are lines of plain text with a blank line
+# between them, cut at a block boundary at the limit.
+PAGE_TEXT_MAX = 50000
+PAGE_TEXT_SCRIPT = r"""
+(function (limit) {
+  var SKIP = 'nav, header, footer, aside, [role="navigation"], [role="banner"], [role="contentinfo"], ' +
+    'script, style, noscript, template, svg, canvas, iframe, object, embed, ' +
+    'input, textarea, select, option, button, [contenteditable]:not([contenteditable="false"])';
+  var BLOCK = /^(ADDRESS|ARTICLE|BLOCKQUOTE|BR|DD|DIV|DL|DT|FIGCAPTION|FIGURE|H[1-6]|HR|LI|MAIN|OL|P|PRE|SECTION|TABLE|TD|TH|TR|UL)$/;
+  var root = document.querySelector('main, [role="main"], article') || document.body;
+  var blocks = [];
+  var size = 0;
+  var full = false;
+  var line = '';
+  function hidden(el) {
+    if (el.hidden || el.getAttribute('aria-hidden') === 'true') return true;
+    var style = window.getComputedStyle(el);
+    return style.display === 'none' || style.visibility === 'hidden';
+  }
+  function flush() {
+    var text = line.replace(/\s+/g, ' ').trim();
+    line = '';
+    if (!text || full) return;
+    var grown = size + (blocks.length ? 2 : 0) + text.length;
+    if (grown > limit) {
+      full = true;
+      return;
+    }
+    blocks.push(text);
+    size = grown;
+  }
+  function walk(node) {
+    if (full) return;
+    if (node.nodeType === 3) {
+      line += node.nodeValue;
+      return;
+    }
+    if (node.nodeType !== 1 || node.matches(SKIP) || hidden(node)) return;
+    var block = BLOCK.test(node.tagName);
+    if (block) flush();
+    for (var child = node.firstChild; child; child = child.nextSibling) walk(child);
+    if (block) flush();
+  }
+  if (root) walk(root);
+  flush();
+  return { title: document.title || '', text: blocks.join('\n\n') };
+})
+"""
+
+
+def action_page_text(args):
+    """The main text of the page the session shows (PAGE_TEXT_SCRIPT), with
+    its title and address. Nothing of the page is printed but in the
+    result; a failure is a fixed code."""
+    limit = max(1, min(args.limit or PAGE_TEXT_MAX, PAGE_TEXT_MAX))
+    try:
+        session_id = _load_session()
+        if not session_id:
+            return {"success": False, "error_code": "no_browser"}
+        r = _wd(f"/session/{session_id}/execute/sync", method="POST",
+                body={"script": "return (" + PAGE_TEXT_SCRIPT + ")(arguments[0]);", "args": [limit]})
+        url_r = _wd(f"/session/{session_id}/url")
+    except Exception:
+        return {"success": False, "error_code": "fetch_failed"}
+    value = r.get("value") if isinstance(r, dict) and "error" not in r else None
+    if not isinstance(value, dict) or not isinstance(value.get("text"), str):
+        return {"success": False, "error_code": "fetch_failed"}
+    text = value["text"][:limit]
+    title = value.get("title") if isinstance(value.get("title"), str) else ""
+    url = url_r.get("value") if isinstance(url_r, dict) and isinstance(url_r.get("value"), str) else ""
+    return {"success": True, "title": title, "url": url, "text": text}
+
+
 def action_status(args):
     """The sessions Selenium holds now and how many it allows."""
     try:
@@ -1185,7 +1262,7 @@ def main():
                                  "check_render_error",
                                  "get_page_info", "annotate_elements",
                                  "scroll", "press_key", "select",
-                                 "back", "forward", "stop", "status"],
+                                 "back", "forward", "stop", "status", "page_text"],
                         help="Action to perform")
     parser.add_argument("--url", help="URL for start/navigate actions")
     parser.add_argument("--selector", help="CSS selector for click/type/press_key/select actions")
@@ -1202,6 +1279,8 @@ def main():
                         help="Run browser in headless mode (default: true)")
     parser.add_argument("--session-id",
                         help="WebDriver session to use (unmanaged start: the one to close first)")
+    parser.add_argument("--limit", type=int,
+                        help="Characters of text at most (page_text)")
     parser.add_argument("--managed", action="store_true",
                         help="Sessions are named by the caller; the session file is not used")
 
@@ -1229,6 +1308,7 @@ def main():
         "forward": action_forward,
         "stop": action_stop,
         "status": action_status,
+        "page_text": action_page_text,
     }
 
     result = actions[args.action](args)
@@ -1240,7 +1320,7 @@ def _add_window(action, result):
     """Managed, an action on a session reports the window it acts on now,
     whether or not the action succeeded (the server shows that page on the
     work screen); None when it cannot be told."""
-    if not MANAGED or action in ("stop", "status"):
+    if not MANAGED or action in ("stop", "status", "page_text"):
         return
     sid = result.get("session_id") if action == "start" else REQUESTED_SESSION
     if not sid:

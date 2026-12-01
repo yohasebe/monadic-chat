@@ -62,6 +62,61 @@ RSpec.describe 'Opening an address on the work screen from the page' do
     end
   end
 
+  it 'never echoes or logs what was typed, also when it is refused' do
+    marker = "mk#{SecureRandom.hex(8)}"
+    logged = []
+    allow(Monadic::Utils::ExtraLogger).to receive(:enabled?).and_return(true)
+    allow(Monadic::Utils::ExtraLogger).to receive(:log) { |message = nil, &block| logged << (block ? block.call : message).to_s }
+    allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
+    allow(opener).to receive(:start_browser).and_raise(RuntimeError, "failed at https://example.com/#{marker}")
+    answers = []
+    ["javascript:#{marker}", "https://example.com/#{marker}#{'a' * 2000}", "https://example.com/#{marker}"].each do |url|
+      host.send(:handle_ws_workbench_open_url, nil, { 'url' => url }, session)
+      answers << answer
+    end
+    expect(answers.map { |a| a['error'] }).to eq(%w[invalid_url invalid_url open_failed])
+    expect(JSON.generate(answers)).not_to include(marker)
+    expect(logged.join("\n")).not_to include(marker)
+  end
+
+  describe 'the Browser button' do
+    let(:board) { double('board', reserve_slot: 'slot-1', release_slot: nil, snapshot: { items: [] }) }
+
+    before do
+      allow(Monadic::Workbench::Board).to receive(:existing).with(session[:chat_id]).and_return(board)
+      allow(Monadic::Workbench::Board).to receive(:for).with(session[:chat_id]).and_return(board)
+      allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
+    end
+
+    it 'opens the page kept when the browser last closed, through the same checks, and says it was restored' do
+      allow(board).to receive(:last_page).and_return({ 'url' => 'https://example.com/a?q=1', 'title' => 'A' })
+      opened = Queue.new
+      allow(opener).to receive(:start_browser) { |url:| opened << url; { success: true } }
+      host.send(:handle_ws_workbench_browser, nil, session)
+      expect(answer).to eq('type' => 'workbench_open_url', 'restored' => true, 'success' => true)
+      expect(opened.pop).to eq('https://example.com/a?q=1')
+      expect(board).to have_received(:reserve_slot).with('url', hash_including(epoch: anything))
+    end
+
+    it 'refuses a kept address that is not a web page, and says when none is kept' do
+      expect(opener).not_to receive(:start_browser)
+      allow(board).to receive(:last_page).and_return({ 'url' => 'file:///etc/passwd' })
+      host.send(:handle_ws_workbench_browser, nil, session)
+      expect(answer).to include('success' => false, 'error' => 'invalid_url')
+      allow(board).to receive(:last_page).and_return(nil)
+      host.send(:handle_ws_workbench_browser, nil, session)
+      expect(answer).to eq('type' => 'workbench_browser', 'kept' => false)
+    end
+
+    it 'is refused, like an address typed, while a reply runs' do
+      allow(board).to receive(:last_page).and_return({ 'url' => 'https://example.com/' })
+      allow(board).to receive(:reserve_slot).and_raise(Monadic::Workbench::Board::Refused, Monadic::Workbench::Board::BUSY)
+      expect(opener).not_to receive(:start_browser)
+      host.send(:handle_ws_workbench_browser, nil, session)
+      expect(answer).to include('success' => false, 'error' => 'replying')
+    end
+  end
+
   it 'starts the browser\'s containers and says so when the browser is not there yet' do
     allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(false)
     started = []

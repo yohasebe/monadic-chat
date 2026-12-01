@@ -2890,11 +2890,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Text taken in for the message (a page's, a document's on the work
   // screen): put after what the message box holds, and the box shown.
+  // Adds content to the message box: after what is there, with one blank
+  // line between; alone when the box is empty. Blank lines around content
+  // are left out.
   function appendToMessage(content) {
     const box = $id("message");
     if (!box) return;
-    const message = box.value.replace(/\n+$/, "");
-    box.value = `${message}\n\n${content}`;
+    const message = box.value.replace(/\s+$/, "");
+    const text = String(content).replace(/^(?:[ \t]*\r?\n)+/, "").replace(/(?:\r?\n[ \t]*)+$/, "");
+    box.value = message ? `${message}\n\n${text}` : text;
     if (uiUtils && uiUtils.autoResize) {
       uiUtils.autoResize(box, 100);
     } else {
@@ -2905,127 +2909,47 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   window.appendToMessage = appendToMessage;
 
-  // The work screen's Open URL: a page opened in it, or its text taken in.
-  $on($id("workbench-open-url"), "click", function(event) {
+  // The work screen's Browser: the chat's browser opened on the work screen
+  // (work-screen.js), which is shown.
+  $on($id("workbench-browser"), "click", function(event) {
     event.preventDefault();
     // Not while a reply runs (the work screen says so).
     if (window.Workbench && typeof window.Workbench.locked === "function" && window.Workbench.locked()) return;
-    { const el = $id("urlLabel"); if (el) el.value = ""; }
-    { const el = $id("pageURL"); if (el) el.value = ""; }
-    
-    // Use the form handlers module if available, otherwise fallback
-    if (formHandlers && formHandlers.showModalWithFocus) {
-      const cleanupFn = function() {
-        { const el = $id('pageURL'); if (el) el.value = ''; }
-        { const el = $id('fetchPage'); if (el) el.disabled = true; }
-        { const el = $id('openPageInWorkScreen'); if (el) el.disabled = true; }
-      };
-      formHandlers.showModalWithFocus('urlModal', 'pageURL', cleanupFn);
-    } else {
-      // Show the modal using fallback
-      window.MonadicDialog.of($id("urlModal")).open();
-      { const el = $id("pageURL"); if (el) el.focus(); }
-    }
-  });
-
-  $on($id("urlModal"), "mdialog:hidden", function () {
-    { const el = $id('pageURL'); if (el) el.value = ''; }
-    { const el = $id('fetchPage'); if (el) el.disabled = true; }
-    { const el = $id('openPageInWorkScreen'); if (el) el.disabled = true; }
-  });
-
-  // Use the form handlers module for URL input validation
-  if (formHandlers && formHandlers.setupUrlValidation) {
-    formHandlers.setupUrlValidation(
-      $id('pageURL'), 
-      $id('fetchPage')
-    );
-    formHandlers.setupUrlValidation($id('pageURL'), $id('openPageInWorkScreen'));
-  } else {
-    // Fallback to direct event handler
-    var _urlEl = $id("pageURL");
-    if (_urlEl) {
-      ["change", "keyup", "input"].forEach(function(_evt) {
-        _urlEl.addEventListener(_evt, function() {
-          var url = this.value;
-          // check if url is a valid url starting with http or https
-          var validUrl = url.match(/^(http|https):\/\/[^ "]+$/);
-          var _fetchEl = $id('fetchPage');
-          if (_fetchEl) _fetchEl.disabled = !validUrl;
-          var _openEl = $id('openPageInWorkScreen');
-          if (_openEl) _openEl.disabled = !validUrl;
-        });
-      });
-    }
-  }
-  // Enter in the address opens the page in the work screen. From the loaded
-  // module: the local formHandlers may not be set yet here.
-  if (window.formHandlers && window.formHandlers.submitOnEnter) {
-    window.formHandlers.submitOnEnter($id('pageURL'), $id('openPageInWorkScreen'));
-  }
-
-  // The page opens in the chat's browser on the work screen, which is shown
-  // (the server answers with workbench_open_url when it could not).
-  $on($id("openPageInWorkScreen"), "click", function (event) {
-    event.preventDefault();
-    const url = (($id("pageURL") || {}).value || "").trim();
-    if (!/^(http|https):\/\/[^ "]+$/.test(url)) return;
-    if (typeof window.safeWsSend === "function") window.safeWsSend({ message: "WORKBENCH_OPEN_URL", url: url });
-    if (window.WorkScreen && typeof window.WorkScreen.onOpenUrl === "function") window.WorkScreen.onOpenUrl();
-    window.MonadicDialog.of($id("urlModal")).close('done');
     const lc = window.LayoutController;
     if (lc) {
       if (lc.isMenuHidden()) lc.setMenuHidden(false);
       lc.setPane('work');
     }
+    if (window.WorkScreen && typeof window.WorkScreen.openBrowser === "function") window.WorkScreen.openBrowser();
   });
 
-  $on($id("fetchPage"), "click", async function () {
-    const url = ($id("pageURL") || {}).value;
-    
-    try {
-      const urlLabel = ($id("urlLabel") || {}).value || "";
-      
-      // Disable UI elements during processing
-      document.querySelectorAll("#urlModal button").forEach(function(_el) { _el.disabled = true; });
-      $show($id("url-spinner"));
-      
-      // Use the form handlers module if available, otherwise fallback
-      const response = await formHandlers.fetchWebpage(url, urlLabel);
-      
-      // Process the response
-      if (response && response.success) {
-        // Clean up UI
-        $hide($id("url-spinner"));
-        document.querySelectorAll("#urlModal button").forEach(function(_el) { _el.disabled = false; });
-        window.MonadicDialog.of($id("urlModal")).close('done');
-        appendToMessage(response.content);
-      } else {
-        // Show error message from API
-        const errorMessage = response && response.error ? response.error : "Failed to fetch webpage";
-        
-        // Clean up UI
-        $hide($id("url-spinner"));
-        document.querySelectorAll("#urlModal button").forEach(function(_el) { _el.disabled = false; });
-        window.MonadicDialog.of($id("urlModal")).close('done');
-        
-        setAlert(`${errorMessage}`, "error");
-      }
-      
-    } catch (error) {
-      console.error("Error fetching webpage:", error);
-      
-      // Clean up UI on error
-      $hide($id("url-spinner"));
-      document.querySelectorAll("#urlModal button").forEach(function(_el) { _el.disabled = false; });
-      window.MonadicDialog.of($id("urlModal")).close('done');
-      
-      // Show appropriate error message
-      const errorMessage = error.statusText || error.message || "Unknown error";
-      const fetchErrorMsg = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.fetchError') : 'Error fetching webpage';
-      setAlert(`${fetchErrorMsg}: ${errorMessage}`, "error");
+  // The browser item's "Take in the page's text": the server reads the main
+  // text of the page the work screen's browser shows (WORKBENCH_PAGE_TEXT)
+  // and the answer (workbench_page_text) is put in the message box, with
+  // the page's title and address, for the user to read and send; nothing
+  // is sent here.
+  function takeInPageText() {
+    if (typeof window.safeWsSend === "function") window.safeWsSend({ message: "WORKBENCH_PAGE_TEXT" });
+  }
+  window.takeInPageText = takeInPageText;
+
+  function onPageText(data) {
+    if (data && data.success === true && typeof data.text === "string") {
+      appendToMessage([data.title, data.url].filter((line) => typeof line === "string" && line).join("\n") +
+        "\n\n" + data.text);
+      return;
     }
-  });
+    setAlert(pageTextFailure(data && data.error), "error");
+  }
+  window.onPageText = onPageText;
+
+  // What the server's reason (WorkScreen::PageText::FAILURES) says.
+  function pageTextFailure(code) {
+    const keys = { replying: 'ui.workbench.replyingLock', browser_busy: 'ui.workbench.fetchBusy',
+                   no_browser: 'ui.workbench.browserClosed', fetch_empty: 'ui.workbench.fetchEmpty' };
+    const key = keys[code] || 'ui.workbench.fetchFailed';
+    return typeof webUIi18n !== 'undefined' ? webUIi18n.t(key) : key;
+  }
 
   $on($id("temperature"), "input", function() {
     { const el = $id("temperature-value"); if (el) el.textContent = parseFloat(this.value).toFixed(1); }

@@ -96,7 +96,6 @@ jobs:
           while true; do
             set +e
             output=$(bundle exec rspec \
-              spec/integration/json_route_contract_spec.rb \
               spec/integration/library_import_contract_spec.rb \
               spec/integration/stt_noise_benchmark/wer_spec.rb \
               spec/integration/stt_noise_benchmark/corpus_spec.rb \

@@ -704,6 +704,19 @@ describe('Workbench', () => {
       expect(payloads()).toEqual([{ message: 'WORKBENCH_SELECT', item_id: 'i_b' }]);
     });
 
+    test('keeps what was folded for each chat: another chat does not take it, and it is there again on return', () => {
+      const other = (chat) => ({ board: { board_id: `b_${chat}`, chat_id: chat, revision: 1, items: [item()] } });
+      view([item()], other('c_1'));
+      const fold = () => document.querySelector('#workbench-view .workbench-section[data-item="i_1"] .workbench-fold');
+      const shut = () => document.querySelector('#workbench-view .workbench-section[data-item="i_1"]').classList.contains('is-folded');
+      fold().click();
+      expect(shut()).toBe(true);
+      view([item()], other('c_2'));
+      expect(shut()).toBe(false);
+      view([item()], other('c_1'));
+      expect(shut()).toBe(true);
+    });
+
     test('a fold of the browser tells the relay, which stops watching it', () => {
       view([item(), browser()], { selected: 'i_1' });
       window.WorkScreen.refresh.mockClear();
@@ -2436,6 +2449,15 @@ describe('Workbench', () => {
       expect(texts.some((x) => x.includes('open in Now'))).toBe(true);
     });
 
+    test('offers clearing the open whiteboard to blank once something is drawn, as its Clear does', () => {
+      expect(menuEntry('i_w', 'Clear to blank')).not.toBeNull();
+      drawStroke();
+      const cleared = menuEntry('i_w', 'Clear to blank');
+      cleared.action();
+      expect(document.querySelectorAll('#workbench-view .workbench-whiteboard-shape')).toHaveLength(0);
+      expect(menuEntry('i_w', 'Clear to blank')).toBeNull();
+    });
+
     test('names the × of the whiteboard open in Now as closing it', () => {
       const away = document.querySelector('.workbench-section[data-item="i_w"] .workbench-item-away');
       expect(away.getAttribute('aria-label')).toContain('Close the whiteboard');
@@ -2623,6 +2645,34 @@ describe('Workbench', () => {
       expect(clicked).not.toHaveBeenCalled();
       imgA.click();
       expect(clicked).toHaveBeenCalledTimes(1);
+    });
+
+    test('draws at once the items in view when the work screen is shown after the chat changed, the watcher saying nothing', () => {
+      const a = item({ id: 'i_a', artifact_id: 'r_a', name: 'a.png' });
+      const b = item({ id: 'i_b', artifact_id: 'r_b', name: 'b.png', sha256: 'b'.repeat(64) });
+      layout.pane = 'settings';
+      view([a, b], { selected: 'i_b' });
+      expect(partOf('i_a').querySelector('.workbench-later')).not.toBeNull();
+      const body = document.querySelector('.workbench-place-body[data-place="desk"]');
+      body.getBoundingClientRect = () => ({ top: 0, bottom: 600, height: 600, left: 0, right: 400, width: 400 });
+      partOf('i_a').getBoundingClientRect = () => ({ top: 300, bottom: 500, height: 200, left: 0, right: 400, width: 400 });
+      // Shown: the item in view is drawn although its watcher said nothing.
+      layout.pane = 'work';
+      document.dispatchEvent(new Event('layoutchange'));
+      expect(partOf('i_a').querySelector('.workbench-later')).toBeNull();
+      expect(partOf('i_a').querySelector('img').getAttribute('src')).toBe('/workbench/asset/i_a');
+    });
+
+    test('leaves an item far out of view to its watcher', () => {
+      const a = item({ id: 'i_a', artifact_id: 'r_a', name: 'a.png' });
+      const b = item({ id: 'i_b', artifact_id: 'r_b', name: 'b.png', sha256: 'b'.repeat(64) });
+      layout.pane = 'work';
+      view([a, b], { selected: 'i_b' });
+      const body = document.querySelector('.workbench-place-body[data-place="desk"]');
+      body.getBoundingClientRect = () => ({ top: 0, bottom: 600, height: 600, left: 0, right: 400, width: 400 });
+      partOf('i_a').getBoundingClientRect = () => ({ top: 5000, bottom: 5200, height: 200, left: 0, right: 400, width: 400 });
+      document.dispatchEvent(new Event('layoutchange'));
+      expect(partOf('i_a').querySelector('.workbench-later')).not.toBeNull();
     });
 
     test('keeps the mark on the one before when another is chosen, where it can no longer be moved', () => {
@@ -2899,18 +2949,55 @@ describe('Workbench', () => {
       expect(at('stash')).toEqual(['i_a']);
     });
 
-    test('the × closes the open browser in Now; an item with nothing in its menu shows no menu button', () => {
+    test('the × closes the browser in any layer, whoever opened it', () => {
       const r = () => ({ id: 'i_r', kind: 'browser', actor: 'agent', instance: 1, version: 'browser:1', status: 'open',
-        place: 'current', by: 'agent' });
+        place: 'latest', by: 'agent' });
+      view([r()], board([r()], 1));
+      expect(awayOf('i_r').title).toBe('Close the browser');
+      sent.length = 0;
+      awayOf('i_r').click();
+      expect(actions().map((p) => p.action)).toEqual(['remove']);
+    });
+
+    test('the × closes the open browser in Now; an item with nothing in its menu shows no menu button', () => {
+      const r = (extra = {}) => Object.assign({ id: 'i_r', kind: 'browser', actor: 'agent', instance: 1, version: 'browser:1',
+        status: 'open', place: 'current', by: 'agent' }, extra);
       view([r(), b()], board([r(), b()], 1));
       const more = (id) => document.querySelector(`#workbench-view [data-item="${id}"] .workbench-item-menu`);
       expect(menuOf('i_r')).toEqual([]);
-      expect(more('i_r').hidden).toBe(true);
-      expect(more('i_b').hidden).toBe(false);
+      // The open browser's menu depends on the page it shows.
+      expect(more('i_r').hidden).toBe(false);
       expect(awayOf('i_r').title).toBe('Close the browser');
       sent.length = 0;
       awayOf('i_r').click();
       expect(actions().map((p) => [p.item_id, p.action])).toEqual([['i_r', 'remove']]);
+      const closed = r({ status: 'closed' });
+      view([closed, b()], board([closed, b()], 2));
+      expect(menuOf('i_r')).toEqual([]);
+      expect(more('i_r').hidden).toBe(true);
+      expect(more('i_b').hidden).toBe(false);
+    });
+
+    test('offers taking in the text of the web page the open browser shows, not while a reply runs', () => {
+      const r = () => ({ id: 'i_r', kind: 'browser', actor: 'agent', instance: 1, version: 'browser:1', status: 'open',
+        place: 'current', by: 'agent' });
+      let address = 'https://example.com/a?q=1';
+      window.WorkScreen.addressOf = () => address;
+      window.takeInPageText = jest.fn();
+      try {
+        view([r()], board([r()], 1));
+        menuEntry('i_r', "Take in the page's text").action();
+        // The address is the server's to know: the page names nothing.
+        expect(window.takeInPageText).toHaveBeenCalledWith();
+        address = '';
+        expect(menuEntry('i_r', "Take in the page's text")).toBeNull();
+        address = 'https://example.com/';
+        view([r()], board([r()], 2, { replying: true }));
+        expect(menuEntry('i_r', "Take in the page's text")).toBeNull();
+      } finally {
+        delete window.takeInPageText;
+        delete window.WorkScreen.addressOf;
+      }
     });
 
     test('takes an item dragged onto the desk (into Now) or the drawer, once, and leaves files from the computer to the pane', () => {

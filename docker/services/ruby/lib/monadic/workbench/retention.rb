@@ -28,6 +28,9 @@ module Monadic
       def discard(chat_id, store: Store.default)
         return false unless Monadic::Workspace::Ids.valid?(:chat, chat_id)
 
+        # The whiteboards closed in it, kept to open again, go too (as its
+        # manifest names them: no board's lock is waited for here).
+        Whiteboard.discard_closed(chat_id, closed_boards(chat_id, store))
         Board.forget(chat_id)
         Whiteboard.forget(chat_id)
         Sent.release(chat_id, nil)
@@ -36,6 +39,12 @@ module Monadic
 
         FileUtils.rm_rf(dir)
         true
+      end
+
+      def closed_boards(chat_id, store)
+        Array(store.load(chat_id)&.dig('closed_boards'))
+      rescue Store::Unreadable, SystemCallError, JSON::ParserError
+        []
       end
 
       # Whether the history keeps the chat (to be continued from it).

@@ -24,7 +24,7 @@
 
 - **Native Web Search**: OpenAI, Claude, Gemini, Grok, and DeepSeek use their own web search; the search words go to that provider and are billed on its key. DeepSeek also reads pages
 - **Tavily Search**: Ollama uses the Tavily API when `TAVILY_API_KEY` is configured in `~/monadic/config/env`
-- **URL Content Extraction**: With every provider, **URL** at the top of the work screen opens a web page on the work screen or reads its text into the message box (using Selenium)
+- **Web Pages**: With every provider, **Browser** at the top of the work screen opens a web page on the work screen, and its menu puts the main text of the page into the message box
 
 Web search is on unless you turn it off in Settings (**General › Sources the AI can use**). The AI searches when you ask for it or current information is needed, in every built-in app but Monadic Help, Wikipedia and Voice Interpreter; with Ollama it needs `TAVILY_API_KEY`.
 

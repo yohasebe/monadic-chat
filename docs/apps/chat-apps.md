@@ -16,7 +16,7 @@ Have a conversation with the AI, which responds with appropriate emojis. Web sea
 
 The lists are made with one more request per reply to the same provider and model. Ask the AI to forget or remove an item, or to clear the lists, and its reply removes it from the saved lists; the conversation itself keeps what was said. Deleting a turn takes back what that turn added to the lists. With an Ollama model without the `tools` capability, the lists are not kept.
 
-With `Open URL` at the top of the work screen, you can open a web page on the work screen or read its text into your message, with any provider.
+With `Browser` at the top of the work screen, you can open a web page on the work screen and read its text into your message from its menu, with any provider.
 
 Availability for this app follows the [App Availability by Provider](../basic-usage/basic-apps.md#app-availability) table.
 
@@ -103,7 +103,7 @@ Second Opinion is available wherever the [availability table](../basic-usage/bas
 
 An assistant for academic and scientific research. It searches the web, reads and analyzes the sources, and keeps the topics, findings, sources, and searches of the session, shown on the work screen as the **Research notes** page. Use it to find current information, check facts, and summarize a topic. Charts and other files its Python code makes are saved in the chat's folder and shown on the [work screen](../basic-usage/web-interface.md#work-screen) beside the chat; the reply names them with their paths.
 
-Research Assistant availability matches the [availability table](../basic-usage/basic-apps.md#app-availability). Whether web search uses the provider's own search or the Tavily API (requires `TAVILY_API_KEY`) is shown in the [Provider Capabilities table](../basic-usage/basic-apps.md#provider-capabilities). To read a web page into your message, see [Reading Text from URLs](../basic-usage/message-input.md#reading-text-from-urls).
+Research Assistant availability matches the [availability table](../basic-usage/basic-apps.md#app-availability). Whether web search uses the provider's own search or the Tavily API (requires `TAVILY_API_KEY`) is shown in the [Provider Capabilities table](../basic-usage/basic-apps.md#provider-capabilities). To read a web page into your message, see [Web Pages](../basic-usage/message-input.md#reading-text-from-urls).
 
 
 ## Monadic Chat Help

@@ -29,6 +29,8 @@
  *   nothing, until it is ready
  * - exportAs(kind): the board written out as an SVG, a PNG or a PDF, handed
  *   to save(blob, name)
+ * - clear(): every shape taken off, as the Clear button does (undone with
+ *   Undo); isEmpty(): whether nothing is drawn
  * - dispose()
  * onChange(data) is called after each change the user makes.
  */
@@ -828,10 +830,7 @@
     clear.classList.add('btn-danger');
     undo.addEventListener('click', () => step(past, future));
     redo.addEventListener('click', () => step(future, past));
-    clear.addEventListener('click', () => {
-      if (board.shapes.length === 0) return;
-      change(() => { board.shapes = []; });
-    });
+    clear.addEventListener('click', clearAll);
     // A board kept as it was (it left Now) is only looked at: its view's
     // buttons, and a line saying why there is nothing to draw with.
     if (frozen) {
@@ -1081,6 +1080,12 @@
     const snapshot = () => JSON.stringify(board.shapes);
 
     // A change the user makes: kept for undo, drawn, and told.
+    // Every shape taken off (undone with Undo).
+    function clearAll() {
+      if (board.shapes.length === 0) return;
+      change(() => { board.shapes = []; });
+    }
+
     function change(apply) {
       past.push(snapshot());
       if (past.length > HISTORY) past.shift();
@@ -1458,6 +1463,8 @@
         return true;
       },
       exportAs: exportAs,
+      clear: () => { if (!frozen) clearAll(); },
+      isEmpty: () => board.shapes.length === 0,
       dispose: () => {
         state.disposed = true;
         pictureRun += 1;

@@ -12,6 +12,7 @@ require_relative '../tool_image_utils'
 require_relative '../../workbench/point'
 require_relative '../../workbench/whiteboard'
 require_relative '../../workbench/url_file'
+require_relative '../../work_screen/page_text'
 
 # The workbench over the main socket (Monadic::Workbench::Channel): the
 # view a page is sent, the user's removal of an item from the board, a file
@@ -46,8 +47,27 @@ module WebSocketHelper
   # tab's chat. The page is told how it went (as_file: put as a file, with
   # its item).
   private def handle_ws_workbench_open_url(connection, obj, session)
-    url = obj['url'].to_s.strip
+    workbench_open_url(connection, session, obj['url'].to_s.strip)
+  end
+
+  # The work screen's Browser button: the chat's browser opened again on
+  # the page it showed when it last closed (Board#last_page), through the
+  # same checks as an address the user types; the page is told when none
+  # is kept (it shows an empty address bar). The address stays here.
+  private def handle_ws_workbench_browser(connection, session)
+    chat_id = Monadic::Workbench::Channel.chat_id_of(session)
+    board = Monadic::Workspace::Ids.valid?(:chat, chat_id) && Monadic::Workbench::Board.existing(chat_id)
+    kept = board && board.last_page
+    return send_to_client(connection, { 'type' => 'workbench_browser', 'kept' => false }) unless kept
+
+    workbench_open_url(connection, session, kept['url'].to_s, restore: true)
+  end
+
+  # Opens url as handle_ws_workbench_open_url says. restore: the page the
+  # browser showed when it closed (the answer says so).
+  private def workbench_open_url(connection, session, url, restore: false)
     reply = { 'type' => 'workbench_open_url' }
+    reply['restored'] = true if restore
     unless url.length <= WORKBENCH_URL_MAX && url.match?(/\A#{URI::DEFAULT_PARSER.make_regexp(%w[http https])}\z/)
       return send_to_client(connection, reply.merge('success' => false, 'error' => 'invalid_url'))
     end
@@ -79,6 +99,37 @@ module WebSocketHelper
         board.release_slot('url', slot)
       end
       send_or_broadcast(reply.merge(answer).to_json, tab)
+    end
+    nil
+  end
+
+  # The browser item's "Take in the page's text": the main text of the page
+  # the chat's browser shows (WorkScreen::PageText), on a thread of its own,
+  # for this tab's chat while it is the tab's connection. The answer goes to
+  # this tab only: the title, the address and the text, or a fixed reason
+  # (WorkScreen::PageText::FAILURES, or invalid_request); the page puts the
+  # text in the message box, nothing is sent.
+  private def handle_ws_workbench_page_text(connection, obj, session)
+    reply = { 'type' => 'workbench_page_text' }
+    # The message names nothing: no page, field or option of the reading.
+    return send_to_client(connection, reply.merge('success' => false, 'error' => 'invalid_request')) unless obj.keys == ['message']
+
+    tab, generation = workbench_connection(session).values_at(:tab, :generation)
+    chat_id = Monadic::Workbench::Channel.chat_id_of(session)
+    unless chat_id && WORKBENCH_LIVE.call(tab) == generation
+      return send_to_client(connection, reply.merge('success' => false, 'error' => 'unavailable'))
+    end
+
+    Thread.new do
+      read = Monadic::WorkScreen::PageText.read(chat_id)
+      answer = if read[:error]
+                 { 'success' => false, 'error' => read[:error] }
+               else
+                 { 'success' => true, 'title' => read[:title], 'url' => read[:url], 'text' => read[:text] }
+               end
+      send_or_broadcast(reply.merge(answer).to_json, tab)
+    rescue StandardError => e
+      Monadic::Utils::ExtraLogger.log { "[Workbench] Page text not sent: #{e.class}" }
     end
     nil
   end

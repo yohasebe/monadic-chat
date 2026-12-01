@@ -371,7 +371,7 @@
     const pane = $id('work-screen-pane');
     const on = locked();
     if (pane) pane.classList.toggle('workbench-replying', on);
-    ['workbench-put', 'workbench-new-whiteboard', 'workbench-open-url'].forEach((id) => {
+    ['workbench-put', 'workbench-new-whiteboard', 'workbench-browser'].forEach((id) => {
       const el = $id(id);
       if (el) el.disabled = on;
     });
@@ -576,6 +576,23 @@
     if (ok && item.sha256 && (item.artifact_id || (item.kind === 'file' && item.preview === 'image'))) {
       add(t('ui.workbench.wb_drawOn', 'Draw on it'), 'fa-pen', () => drawOn(item), { disabled: busy });
     }
+    // The open browser showing a web page: the main text of the page as it
+    // is shown taken into the message box (monadic.js takeInPageText), while
+    // no reply runs.
+    const address = item.kind === 'browser' && liveBrowser(item) && window.WorkScreen &&
+      typeof window.WorkScreen.addressOf === 'function' ? window.WorkScreen.addressOf(item.instance) : '';
+    if (!busy && /^https?:\/\//.test(address) && typeof window.takeInPageText === 'function') {
+      add(t('ui.workbench.browserTakeText', 'Take in the page\'s text'), 'fa-file-lines', () => window.takeInPageText());
+    }
+    // The open whiteboard drawn here: every shape taken off (Undo brings
+    // them back).
+    const openBoard = openWhiteboard();
+    if (openBoard && openBoard.id === item.id && drawnBody && drawnBody.key === drawKey(item) && drawnBody.whiteboard &&
+        !drawnBody.whiteboard.isEmpty()) {
+      add(t('ui.workbench.wbClearBlank', 'Clear to blank'), 'fa-eraser', () => {
+        if (drawnBody && drawnBody.key === drawKey(item) && drawnBody.whiteboard) drawnBody.whiteboard.clear();
+      }, { disabled: busy });
+    }
     // A whiteboard shown here is also written out as a picture.
     if (ok && isWhiteboard(item) && drawnBody && drawnBody.key === drawKey(item) && drawnBody.whiteboard) {
       ['svg', 'png', 'pdf'].forEach((kind) => {
@@ -610,8 +627,9 @@
     more.setAttribute('aria-expanded', 'false');
     more.setAttribute('aria-label', t('ui.workbench.actionsOf', 'Actions for {name}').replace('{name}', label(item)));
     more.appendChild(element('i', 'fa-solid fa-ellipsis'));
-    // An item with nothing in its menu has no menu.
-    more.hidden = itemActions(item).length === 0;
+    // An item with nothing in its menu has no menu (the open browser's
+    // depends on the page it shows, which may come later).
+    more.hidden = itemActions(item).length === 0 && !(item.kind === 'browser' && liveBrowser(item));
     more.addEventListener('click', (e) => {
       e.stopPropagation();
       if (window.RowMenu) window.RowMenu.open(more, itemActions(itemById(item.id) || item));
@@ -730,7 +748,7 @@
     head.textContent = label(item);
     node.classList.toggle('is-latest', placeOf(item) === 'latest');
     node.classList.toggle('is-previous', placeOf(item) === 'previous');
-    node.classList.toggle('is-folded', folded.has(item.id));
+    node.classList.toggle('is-folded', foldedHere().has(item.id));
     // The item's place in the shared folder, shown on the pointer.
     if (item.path) head.title = item.path; else head.removeAttribute('title');
     head.setAttribute('aria-current', focused ? 'true' : 'false');
@@ -746,14 +764,21 @@
     if (away) bar.querySelector(':scope > .workbench-section-moves').appendChild(away);
   }
 
-  // Items folded by the user (only their head shown), kept while the page is.
-  const folded = new Set();
+  // Items folded by the user (only their head shown), for each chat (by
+  // its id), kept while the page is: a chat continued shows them as they
+  // were left, and no chat takes another's.
+  const folded = new Map();
+  function foldedHere() {
+    const chat = board ? String(board.chat_id) : '';
+    if (!folded.has(chat)) folded.set(chat, new Set());
+    return folded.get(chat);
+  }
 
   // The chevron before an item's name: folds it to its head, and opens it again.
   function foldOf(item, node) {
     const old = node.querySelector(':scope > .workbench-section-bar > .workbench-fold');
     if (old) old.remove();
-    const shut = folded.has(item.id);
+    const shut = foldedHere().has(item.id);
     const button = element('button', 'btn btn-sm btn-icon workbench-fold');
     button.type = 'button';
     const text = shut ? t('ui.workbench.unfold', 'Open') : t('ui.workbench.fold', 'Fold');
@@ -764,7 +789,8 @@
     button.addEventListener('click', (e) => {
       e.stopPropagation();
       if (closeOpened(node)) return;
-      if (folded.has(item.id)) folded.delete(item.id); else folded.add(item.id);
+      const here = foldedHere();
+      if (here.has(item.id)) here.delete(item.id); else here.add(item.id);
       headOf(node, itemById(item.id) || item, node.classList.contains('is-focus'));
       // A browser folded is not watched; opened again, it is.
       refreshRelay();
@@ -772,20 +798,20 @@
     return button;
   }
 
-  // What putting an item away does: the open whiteboard is cleared away
-  // (the next one is blank), anything else is put in the drawer.
-  // What the × of a desk item does, and what it says: in Now, the open
-  // browser and the open whiteboard are closed, and what the user placed
-  // this turn is taken off the work screen (the server puts away anything
-  // else: lib/monadic/workbench/board.rb user_operation!); in Latest and
-  // Before, it is put away.
+  // What the × of a desk item does, and what it says. The chat's browser
+  // and its open whiteboard are its tools, closed wherever they are and
+  // whoever opened them (opened again as they were: the Browser and
+  // Whiteboard buttons); what the user placed this turn is taken off the
+  // work screen; anything else is put away (the server's rules:
+  // lib/monadic/workbench/board.rb user_operation!).
   function awayOf(item) {
     const open = openWhiteboard();
-    if (placeOf(item) === 'current') {
-      if (item.kind === 'browser' && liveBrowser(item)) return ['remove', t('ui.workbench.browserCloseItem', 'Close the browser')];
-      if (open && open.id === item.id) return ['remove', t('ui.workbench.wbClose', 'Close the whiteboard')];
-      if (item.fresh || item.kind === 'browser') return ['remove', t('ui.workbench.remove', 'Remove from the work screen')];
+    if (item.kind === 'browser') {
+      return ['remove', liveBrowser(item) ? t('ui.workbench.browserCloseItem', 'Close the browser')
+        : t('ui.workbench.remove', 'Remove from the work screen')];
     }
+    if (open && open.id === item.id) return ['remove', t('ui.workbench.wbClose', 'Close the whiteboard')];
+    if (placeOf(item) === 'current' && item.fresh) return ['remove', t('ui.workbench.remove', 'Remove from the work screen')];
     return ['stash', t('ui.workbench.stash', 'Put away')];
   }
 
@@ -825,6 +851,30 @@
   // whose body scrolls on its own; an item moved to another place is
   // watched there.
   const nearObservers = new Map();
+
+  // The items within NEAR_MARGIN of the view of their place are drawn now:
+  // a watcher made while the work screen was not shown (a chat changed or
+  // continued) may not say so once it is.
+  const NEAR_MARGIN = 400;
+  function nearNow() {
+    if (!places || !workPaneShown()) return;
+    let came = false;
+    window.WorkbenchPlaces.PLACES.forEach((region) => {
+      const body = places.regions[region].body;
+      const box = body.getBoundingClientRect();
+      if (!(box.height > 0)) return;
+      body.querySelectorAll(':scope > .workbench-section').forEach((node) => {
+        if (node.dataset.near === 'true') return;
+        const rect = node.getBoundingClientRect();
+        if (rect.bottom < box.top - NEAR_MARGIN || rect.top > box.bottom + NEAR_MARGIN) return;
+        node.dataset.near = 'true';
+        if (nearObservers.has(body)) nearObservers.get(body).unobserve(node);
+        came = true;
+      });
+    });
+    if (came) drawView();
+  }
+
   function nearby(node, body) {
     if (typeof IntersectionObserver !== 'function' || node.dataset.near === 'true') return;
     if (node.nearIn === body) return;
@@ -2141,6 +2191,7 @@
   function draw() {
     drawLock();
     drawView();
+    nearNow();
     drawNotes();
     [drawnBody].concat(Array.from(others.values())).forEach(drawEarlierMarks);
     drawMarksLine();
@@ -2321,6 +2372,7 @@
       if (!workPaneShown()) return;
       markUnseen(false);
       firsts.clear();
+      nearNow();
     });
   }
 
@@ -3889,7 +3941,7 @@
     // The short buttons above the work screen say what each does (their
     // titles) on hover and on focus.
     if (window.MonadicTip) {
-      ['workbench-put', 'workbench-new-whiteboard', 'workbench-open-url'].forEach((id) => {
+      ['workbench-put', 'workbench-new-whiteboard', 'workbench-browser'].forEach((id) => {
         const el = $id(id);
         if (el) window.MonadicTip.attach(el, { delay: { show: 500, hide: 0 } });
       });
@@ -4556,6 +4608,8 @@
     showTurn, onTurnView, backToNow, turnShown: () => (past ? past.mid : null),
     // Something changed on the board elsewhere (a tool showed a file).
     onChanged: () => askView(true),
+    // The chat whose work screen is shown, or null.
+    chatId: () => (board ? board.chat_id : null),
     // The chat's open browser on the desk (its instance, which the relay
     // names), or null.
     shownBrowser: () => {

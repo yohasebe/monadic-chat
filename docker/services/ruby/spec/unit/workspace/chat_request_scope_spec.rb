@@ -81,8 +81,6 @@ RSpec.describe Monadic::Workspace::ChatRequestScope do
      'use Rack::Session::CappedPool'].each do |later|
       expect(config.index(later)).to be > scope_at
     end
-    %w[AttachmentRoutes::PATH /fetch_webpage].each do |path|
-      expect(config[scope_at, 400]).to include(path)
-    end
+    expect(config[scope_at, 400]).to include('AttachmentRoutes::PATH')
   end
 end

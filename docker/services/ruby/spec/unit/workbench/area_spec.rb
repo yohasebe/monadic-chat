@@ -297,6 +297,11 @@ RSpec.describe Monadic::Workbench::Area do
       copy_named = { "kind" => "file", "file" => { "path" => "c/whiteboards/whiteboard-1-t3.png" } }
       expect(described_class.of(copy_named)).to eq("files")
       expect(described_class.of(copy_named.merge("origin" => { "source" => "whiteboard" }))).to eq("whiteboard")
+      [
+        { "kind" => "file", "name" => "notes-t3.txt", "file" => { "path" => "c/notes-t3.txt" } },
+        { "kind" => "file", "name" => "sketch-t12.png", "path" => "c/sketch-t12.png" },
+        { "kind" => "image", "name" => "board-t1.png", "artifact" => { "path" => "c/board-t1.png" } }
+      ].each { |item| expect(described_class.of(item)).to eq("files") }
     end
 
     it "fills only the items that have no area, and the same again gives the same" do

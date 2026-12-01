@@ -3240,6 +3240,8 @@ describe('Workbench', () => {
       const opened = [];
       window.MonadicDialog = { of: () => ({ open: () => opened.push(true), close: () => Promise.resolve(true) }) };
       const flush = () => new Promise((r) => setTimeout(r, 0));
+      // Only what this test sends: a whiteboard save left from before may go out meanwhile.
+      const kept = () => sent.filter((m) => m.payload && m.payload.message === 'LIBRARY_FROM_WORKBENCH');
       try {
         const doc = item({ id: 'i_d', kind: 'file', artifact_id: undefined, preview: 'text', name: 'conversation-1.md',
           path: 'c/conversation-1.md', sha256: 'e'.repeat(64), library: true, draft: true, title: 'Why tides?' });
@@ -3251,7 +3253,7 @@ describe('Workbench', () => {
         document.getElementById('library-keep-title').value = 'Tides and moons';
         document.getElementById('library-keep-new').click();
         await flush();
-        expect(sent.at(-1).payload).toEqual({ message: 'LIBRARY_FROM_WORKBENCH', item_id: 'i_d', sha256: 'e'.repeat(64),
+        expect(kept().at(-1).payload).toEqual({ message: 'LIBRARY_FROM_WORKBENCH', item_id: 'i_d', sha256: 'e'.repeat(64),
           title: 'Tides and moons' });
 
         window.Workbench.onToLibrary({ item_id: 'i_d', error: 'choose', records: [
@@ -3265,13 +3267,13 @@ describe('Workbench', () => {
         document.getElementById('library-keep-target').value = 'conv-1';
         document.getElementById('library-keep-update').click();
         await flush();
-        expect(sent.at(-1).payload).toEqual({ message: 'LIBRARY_FROM_WORKBENCH', item_id: 'i_d', sha256: 'e'.repeat(64),
+        expect(kept().at(-1).payload).toEqual({ message: 'LIBRARY_FROM_WORKBENCH', item_id: 'i_d', sha256: 'e'.repeat(64),
           title: 'Tides and moons', choice: { update: 'conv-1', seen: 'v1' } });
 
-        const count = sent.length;
+        const count = kept().length;
         document.getElementById('library-keep-update').click();
         await flush();
-        expect(sent.length).toBe(count);
+        expect(kept().length).toBe(count);
       } finally {
         delete window.MonadicDialog;
         document.getElementById('libraryKeepChoice').remove();

@@ -13,7 +13,6 @@
  * shape.
  *
  * Coverage:
- *   - fetchWebpage     → POST /fetch_webpage with X-Requested-With + form data
  *   - importSession    → POST /load   with X-Requested-With + form data
  *
  * The matching server-side guarantee is the JsonRoute pattern (always
@@ -56,25 +55,6 @@ describe('route-contract smoke (frontend fetch callers)', () => {
     fetchSpy.mockRestore();
   });
 
-  describe('fetchWebpage → /fetch_webpage', () => {
-    it('always sets X-Requested-With and uses POST', async () => {
-      await formHandlers.fetchWebpage('https://example.com/article', '');
-
-      const [url, init] = fetchSpy.mock.calls[0];
-      expect(url).toBe('/fetch_webpage');
-      expect(init.method).toBe('POST');
-      expect(init.headers['X-Requested-With']).toBe('XMLHttpRequest');
-    });
-
-    it('rejects non-http(s) URLs before reaching the network', async () => {
-      // The server now also enforces this, but the pre-flight reduces
-      // round-trip noise and keeps the URL out of the request log on
-      // typo-class mistakes.
-      await expect(formHandlers.fetchWebpage('javascript:alert(1)', '')).rejects.toThrow(/valid URL/);
-      expect(fetchSpy).not.toHaveBeenCalled();
-    });
-  });
-
   describe('importSession → /load', () => {
     it('always sets X-Requested-With and uses POST', async () => {
       const file = new File(['{}'], 'session.json', { type: 'application/json' });
@@ -101,7 +81,8 @@ describe('route-contract smoke (frontend fetch callers)', () => {
         json: () => Promise.reject(new SyntaxError('No number after minus sign'))
       });
 
-      await expect(formHandlers.fetchWebpage('https://example.com/article', '')).rejects.toMatchObject({
+      const file = new File(['{}'], 'session.json', { type: 'application/json' });
+      await expect(formHandlers.importSession(file)).rejects.toMatchObject({
         status: 200
       });
     });

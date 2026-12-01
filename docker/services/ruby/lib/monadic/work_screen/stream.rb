@@ -12,6 +12,7 @@ require_relative 'relay'
 require_relative 'history'
 require_relative 'cursor'
 require_relative 'safeguards'
+require_relative 'page_info'
 require_relative '../shared_tools/browser_owner'
 require_relative '../workspace/chats'
 
@@ -53,7 +54,9 @@ module Monadic
     # after a navigation, an input or a frame scrolled otherwise, and every
     # SCROLL_CHECK), and, while the user operates it and hovers, the
     # pointer's shape there (cursor: one of Cursor::KEYWORDS, read at most
-    # every CURSOR_GAP at the newest place), nothing else of the browser's
+    # every CURSOR_GAP at the newest place), and the address its main frame
+    # shows (address: the user's own address bar; PageInfo.href, also kept
+    # on the board to open the page again), nothing else of the browser's
     # history or page. A hover is not counted as the user's operation. The operation ends when the user ends it, a
     # reply of the chat begins or a tool reserves the browser, the input
     # fails, or the stream stops: what was pressed is let go on the same
@@ -370,6 +373,7 @@ module Monadic
 
         live = operable(binding, stream, cdp, target)
         send_state('live', binding: binding, stream: stream)
+        address_later(cdp, binding, stream)
         history_later(live) if live&.operable
         latest, transform = first_frame(cdp, target)
         cdp.command('Page.startScreencast',
@@ -668,11 +672,13 @@ module Monadic
           @scroll_due = true
           @cursor_world = nil
           main_frame(event)
+          addressed(live.binding, live.stream, event.dig('params', 'frame', 'url'))
           history_later(live)
         when :left
           @nav += 1
           @cursor_world = nil
           main_frame(event)
+          addressed(live.binding, live.stream, nil)
           history_later(live)
           notice(live, 'blocked')
           end_operation(live, 'blocked')
@@ -704,6 +710,33 @@ module Monadic
           write({ type: 'loading', stream: live.stream, loading: @loading }, stream: live.stream, binding: live.binding)
         end
         true
+      end
+
+      # Reads, off the stream's loop, the address the window shows as the
+      # stream starts.
+      def address_later(cdp, binding, stream)
+        Async do
+          info = cdp.command('Target.getTargetInfo', { targetId: binding.window }, timeout: Relay::COMMAND_LIMIT)['targetInfo']
+          addressed(binding, stream, info.is_a?(Hash) ? info['url'] : nil)
+        rescue StandardError
+          nil
+        end
+      end
+
+      # The main frame shows url: the page is told its address (empty for
+      # one that is not a web page), and the board keeps it to open the page
+      # again (Board#note_href, on a thread of its own: the board's lock is
+      # not waited for in the server's loop).
+      def addressed(binding, stream, url)
+        href = PageInfo.href(url)
+        write({ type: 'address', stream: stream, url: href.to_s }, stream: stream, binding: binding)
+        return unless href
+
+        Thread.new do
+          Monadic::Workbench::Board.existing(binding.chat)&.note_href(binding.instance, href)
+        rescue StandardError
+          nil
+        end
       end
 
       # The main frame's id, as a navigation of it says.

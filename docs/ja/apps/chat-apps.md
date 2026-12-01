@@ -16,7 +16,7 @@ AI と会話をするアプリです。AI は適切な絵文字を付けて応�
 
 一覧は、返答ごとに同じプロバイダーとモデルへの問い合わせを 1 回増やして作ります。項目を忘れる、消す、一覧を空にすることを頼むと、その返答の中で保存した一覧から消えます。会話そのものには、話した内容が残ります。ターンを削除すると、そのターンが一覧に足したものは元に戻ります。`tools` の能力を持たない Ollama のモデルでは記録されません。
 
-作業画面の上の `URLを開く` で、Web ページを作業画面に開くか、そのテキストをメッセージに読み込めます。どのプロバイダーでも使えます。
+作業画面の上の `ブラウザー` で Web ページを作業画面に開き、そのメニューからページの文をメッセージに読み込めます。どのプロバイダーでも使えます。
 
 本アプリの対応プロバイダーは[モデル対応状況の表](../basic-usage/basic-apps.md#app-availability)を参照してください。
 
@@ -103,7 +103,7 @@ Second Opinion の対応状況は[モデル対応状況の表](../basic-usage/ba
 
 学術・科学の調査のためのアシスタントです。Web を検索し、情報源を読んで分析し、セッションで調べたトピック・わかったこと・情報源・検索を記録し、作業画面に **Research notes** のページとして表示します。最新の情報を探す、事実を確かめる、トピックをまとめる、といった用途に使えます。Python のコードが作ったグラフなどのファイルは、会話のフォルダに保存され、会話の横の[作業画面](../basic-usage/web-interface.md#work-screen)に表示されます。返答では、そのパスが示されます。
 
-Research Assistant の対応プロバイダーは[モデル対応状況の表](../basic-usage/basic-apps.md#app-availability)を参照してください。Web 検索でプロバイダー自身の検索と Tavily API（`TAVILY_API_KEY` が必要）のどちらを使うかは、[プロバイダー機能概要の表](../basic-usage/basic-apps.md#provider-capabilities)のとおりです。Web ページをメッセージに読み込む方法は、[URL からのテキストの読み込み](../basic-usage/message-input.md#reading-text-from-urls)を参照してください。
+Research Assistant の対応プロバイダーは[モデル対応状況の表](../basic-usage/basic-apps.md#app-availability)を参照してください。Web 検索でプロバイダー自身の検索と Tavily API（`TAVILY_API_KEY` が必要）のどちらを使うかは、[プロバイダー機能概要の表](../basic-usage/basic-apps.md#provider-capabilities)のとおりです。Web ページをメッセージに読み込む方法は、[Web ページ](../basic-usage/message-input.md#reading-text-from-urls)を参照してください。
 
 
 ## Monadic Chat Help

@@ -669,11 +669,11 @@
                 <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i><span data-i18n="ui.workbench.putShort">File</span>
               </button>
               <input type="file" id="workbench-put-input" multiple hidden>
-              <button type="button" class="btn btn-sm btn-secondary btn-outline ms-1" id="workbench-new-whiteboard" title="Make a new whiteboard in the chat's folder and show it here, to draw on with the AI." data-i18n-title="ui.workbench.wbNewHelp" aria-label="New whiteboard" data-i18n-aria-label="ui.workbench.wbNew">
+              <button type="button" class="btn btn-sm btn-secondary btn-outline ms-1" id="workbench-new-whiteboard" title="Open the chat's whiteboard here as it was left (a new one the first time), to draw on with the AI." data-i18n-title="ui.workbench.wbNewHelp" aria-label="Whiteboard" data-i18n-aria-label="ui.workbench.wbNew">
                 <i class="fa-solid fa-chalkboard" aria-hidden="true"></i><span data-i18n="ui.workbench.wbNewShort">Whiteboard</span>
               </button>
-              <button type="button" class="btn btn-sm btn-secondary btn-outline ms-1" id="workbench-open-url" title="Open a page in the work screen, or take in its text" data-i18n-title="ui.importFromWeb" aria-label="Open URL" data-i18n-aria-label="ui.fromURL">
-                <i class="fa-solid fa-globe" aria-hidden="true"></i><span data-i18n="ui.workbench.urlShort">URL</span>
+              <button type="button" class="btn btn-sm btn-secondary btn-outline ms-1" id="workbench-browser" title="Open the chat's browser here, on the page it showed last" data-i18n-title="ui.workbench.browserHelp" aria-label="Browser" data-i18n-aria-label="ui.workbench.browserShort">
+                <i class="fa-solid fa-globe" aria-hidden="true"></i><span data-i18n="ui.workbench.browserShort">Browser</span>
               </button>
               <%# To the top and the end of the work screen, while it is longer than the column (workbench.js). %>
               <span class="workbench-jump" hidden>
@@ -1426,34 +1426,6 @@
       </div>
     </dialog>
 
-    <dialog class="mdialog" id="urlModal" aria-labelledby="urlModalLabel">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="urlModalLabel"><i class="fa-solid fa-globe"></i> <span data-i18n="ui.modals.fromURL">From URL</span></h5>
-            <button type="button" class="btn-close" data-dialog-close aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <label class="form-label" for="urlLabel" data-i18n="ui.modals.labelOptional">Label (Optional)</label>
-            <div class="mb-3">
-              <input data-i18n-placeholder="ui.modals.urlLabelPlaceholder" placeholder="Text placed at the top of the webpage contents" class="form-control form-control-sm" id="urlLabel"></input>
-            </div>
-            <label for="pageURL" class="form-label" data-i18n="ui.modals.urlToFetch">URL of the page</label>
-            <div class="mb-3">
-              <input data-i18n-placeholder="ui.modals.urlAddressPlaceholder" placeholder="A URL starting with http:// or https://" class="form-control form-control-sm" id="pageURL"></input>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-sm btn-secondary" data-dialog-close data-i18n="ui.cancel">Cancel</button>
-            <div class="spinner-border" role="status" id="url-spinner" style="display: none;">
-              <span class="visually-hidden">Loading . . .</span>
-            </div>
-            <button type="button" id="fetchPage" value="url" class="btn btn-sm btn-secondary" disabled data-i18n="ui.modals.takeInAsText">Take in as text</button>
-            <button type="submit" id="openPageInWorkScreen" class="btn btn-sm btn-primary" disabled data-i18n="ui.modals.openInWorkScreen">Open in the work screen</button>
-          </div>
-        </div>
-      </div>
-    </dialog>
 
     <%# An image of the work screen, shown larger (workbench.js). %>
     <dialog class="mdialog workbench-zoom" id="workbenchZoom" aria-label="Image" data-i18n-aria-label="ui.workbench.enlarged">

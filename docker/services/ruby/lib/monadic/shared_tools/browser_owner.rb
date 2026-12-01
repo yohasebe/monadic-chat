@@ -117,14 +117,16 @@ module MonadicSharedTools
     # capture folder (capture_dir); without a chat, in a folder of the
     # container's own, never the shared folder.
     # capture: false for a call that saves nothing (a status check), so it
-    # makes no folder.
-    def navigator(args, timeout: 120, capture: true)
+    # makes no folder. log: false for one whose output is the user's (a
+    # page's text): the command log leaves it out.
+    def navigator(args, timeout: 120, capture: true, log: true)
       runner = @lock.synchronize { @runner }
       return runner.call(args, timeout) if runner
 
       dir = capture ? capture_dir : nil
       env = dir ? { 'MONADIC_OUTPUT_DIR' => File.join(Monadic::Utils::SharedPathGuard::CONTAINER_ROOT, dir) } : {}
-      stdout, = Monadic::Shell.exec(container: :python, argv: ['web_navigator.py', *args], env: env, timeout: timeout)
+      stdout, = Monadic::Shell.exec(container: :python, argv: ['web_navigator.py', *args], env: env, timeout: timeout,
+                                    log: log)
       stdout
     end
 

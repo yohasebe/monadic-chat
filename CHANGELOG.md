@@ -6,7 +6,8 @@
     - Cohere and Mistral are no longer offered: their apps, voices and speech recognition are removed
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
     - The work screen shows the desk of the present turn (`Now`, `Latest`), newest first, and a drawer of what was put away; a message's card shows the desk its turn left
-    - An item's × in `Now` takes off what you placed in that turn and closes the open browser or whiteboard; elsewhere it puts the item away
+    - An item's × takes off what you placed in that turn (a file you put from your computer then, not yet sent, is moved to the chat's trash) and puts anything else away; the browser and the open whiteboard are closed wherever they are
+    - `Browser` (formerly `URL`) opens the chat's browser on the page it showed when it closed, and the whiteboard opens as it was left; the browser has an address bar, and its menu puts the main text of the page shown into the message box
     - The Knowledge Base is called the Library; every app searches it, and a conversation is kept from the `Library` tab
     - Web search and the Library are no longer switches in each chat; turn them off under `Sources the AI can use` in Settings (General)
     - DeepSeek chats search the web with their own search; `TAVILY_API_KEY` is used only by Ollama chats and Live Conversation
@@ -21,7 +22,7 @@
     - `Create Mask` is removed; draw on an image to show what to change
     - The menu bar icon is the app's speech bubble: filled while Monadic Chat runs, outlined otherwise
   - New
-    - A whiteboard on the work screen that you and the AI draw on; one is open at a time, a message's card shows it as its turn left it, and putting it away erases it
+    - A whiteboard on the work screen that you and the AI draw on; one is open at a time, a message's card shows it as its turn left it, and it opens again as it was left
     - Point at a part of a PDF page or an image, at lines of a text file, or at selected PDF text, and send it with your message
     - Draw on an image on the work screen to point at a part or to guide an image edit
     - The AI is told what changed on the work screen and can look at an item, bring it back or point at it

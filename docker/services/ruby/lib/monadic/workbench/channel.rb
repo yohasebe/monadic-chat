@@ -195,13 +195,8 @@ module Monadic
         board = Board.for(chat_id)
         before = board.item(grant.item_id)
         instance = before&.dig('browser', 'instance')
-        open_board = before && board.open_whiteboard_item&.dig(:id) == before['id'] ? before.dig('file', 'path') : nil
         status, operation = board.accept(item_id: grant.item_id, action: obj['action'], operation_id: operation_id,
                                          epoch: grant.epoch, sha256: grant.sha256)
-        # The open whiteboard cleared: its file goes.
-        if open_board && status == :accepted && operation['state'] == 'removed'
-          Whiteboard.discard(chat_id, open_board, app_name: session.dig(:parameters, 'app_name').to_s)
-        end
         # An open browser put away is closed (off the socket's thread: it
         # waits for the browser's tools), that browser only.
         if instance && status == :accepted && operation['state'] == 'removed'
@@ -285,7 +280,8 @@ module Monadic
         found = Monadic::Workspace::Attachments.resolve!(chat_id: chat_id, attachment_id: attachment_id, ledger: ledger)
         origin = { actor: :user, source: :attachment, tab: tab, generation: generation }
         item, added = Board.for(chat_id).add_file(path: found[:relative_path], origin: origin, epoch: epoch, wait: 0,
-                                                  sha256: found[:sha256], attachment_id: attachment_id)
+                                                  sha256: found[:sha256], attachment_id: attachment_id,
+                                                  upload: UploadCopy.mark(record))
         changed(chat_id)
         attachment_result(attachment_id, request, item_id: item['id'], added: added)
       rescue Monadic::Workspace::Attachments::Unusable => e

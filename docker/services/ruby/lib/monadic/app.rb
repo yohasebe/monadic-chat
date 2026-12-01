@@ -720,40 +720,4 @@ class MonadicApp
     
     send_query(parameters)
   end
-
-  def self.fetch_webpage(url)
-    max_retrials = 5
-
-    # Defense in depth: reject URLs that do not look like plain http(s)
-    # before they reach the shell. The Web UI applies the same regex
-    # client-side, but a direct POST or alternative caller (Ruby tool,
-    # WebSocket relay) could otherwise inject shell metacharacters via
-    # the URL.
-    unless url.is_a?(String) && url.match?(/\Ahttps?:\/\/[^\s"'`$\\]+\z/)
-      return "Invalid URL: webpage URL must be a plain http(s) address."
-    end
-
-    require_relative 'shell'
-    body = "webpage_fetcher.py --url #{Monadic::Shell.escape(url)} --mode md --keep-unknown --output stdout"
-    # The fetcher opens a browser session of its own: it takes a slot.
-    stdout, stderr, status = begin
-      MonadicSharedTools::BrowserOwner.with_job { Monadic::Shell.bash(container: :python, body: body) }
-    rescue MonadicSharedTools::BrowserOwner::Refused => e
-      return e.message
-    end
-
-    # Wait briefly for filesystem synchronization
-    sleep 1
-
-    if status.success?
-      if stdout.strip.empty?
-        "Webpage content could not be fetched."
-      else
-        # markdownify(stdout)
-        stdout.strip
-      end
-    else
-      stdout.strip.empty? ? stderr : stdout
-    end
-  end
 end

@@ -4,36 +4,6 @@
  */
 
 /**
- * Fetches content from a webpage and adds to message textarea
- * @param {string} url - The URL to fetch content from
- * @param {string} urlLabel - Optional label for the URL
- * @returns {Promise} - Promise resolving to the fetch response
- */
-async function fetchWebpage(url, urlLabel) {
-  if (!url) {
-    throw new Error("Please specify the URL of the page to fetch");
-  }
-
-  if (!url.match(/^(http|https):\/\/[^ "]+$/)) {
-    throw new Error("Please enter a valid URL");
-  }
-
-  const formData = new FormData();
-  formData.append("pageURL", url);
-  formData.append("urlLabel", urlLabel || "");
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30000);
-  try {
-    return await window.monadicFetch.postJson("/fetch_webpage", formData, {
-      signal: controller.signal
-    });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-/**
  * Imports a saved session from a JSON file
  * @param {File} file - The JSON file to import
  * @returns {Promise} - Promise resolving to the import response
@@ -215,41 +185,6 @@ function promptPrivacyImportPassphrase(serverData, lastError) {
 }
 
 /**
- * Sets up form validation for URL input field
- * @param {HTMLElement} urlInput - The URL input element
- * @param {HTMLElement} submitButton - The submit button to enable/disable
- */
-function setupUrlValidation(urlInput, submitButton) {
-  const validateUrl = function() {
-    const url = urlInput.value;
-    // check if url is a valid url starting with http or https
-    const validUrl = url.match(/^(http|https):\/\/[^ "]+$/);
-    submitButton.disabled = !validUrl;
-  };
-  
-  // Attach validators to all relevant events
-  urlInput.addEventListener("change", validateUrl);
-  urlInput.addEventListener("keyup", validateUrl);
-  urlInput.addEventListener("input", validateUrl);
-}
-
-/**
- * Makes Enter in a dialog's field do what its primary button does, while
- * the button is enabled. An Enter that confirms an IME composition is left
- * to the IME.
- * @param {HTMLElement} input - The field
- * @param {HTMLElement} button - The dialog's primary button
- */
-function submitOnEnter(input, button) {
-  if (!input || !button) return;
-  input.addEventListener("keydown", function(event) {
-    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
-    event.preventDefault();
-    if (!button.disabled) button.click();
-  });
-}
-
-/**
  * Sets up form validation for file input fields
  * @param {HTMLElement} fileInput - The file input element
  * @param {HTMLElement} submitButton - The submit button to enable/disable
@@ -303,11 +238,8 @@ function importNotice(response, t) {
 
 // Export functions to window for browser environment
 window.formHandlers = {
-  fetchWebpage,
   importSession,
   importNotice,
-  setupUrlValidation,
-  submitOnEnter,
   setupFileValidation,
   showModalWithFocus,
   promptPrivacyImportPassphrase

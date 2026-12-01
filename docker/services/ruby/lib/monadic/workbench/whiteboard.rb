@@ -206,9 +206,10 @@ module Monadic
         choices.min_by { |c| (c - value).abs }
       end
 
-      # A new, empty, plain whiteboard in the chat's folder (the next free
-      # number; one board is numbered at a time), put on the work screen for
-      # the tab. Returns the board's item.
+      # The chat's whiteboard, put on the work screen for the tab: the one
+      # closed last, opened again as it was (Board#closed_boards), or a new,
+      # empty, plain one in the chat's folder (the next free number; one
+      # board is numbered at a time). Returns the board's item.
       # Its place in Now is taken first (Board#reserve_slot: refused while a
       # whiteboard is open or being made), and given back once it is made
       # or not.
@@ -217,6 +218,13 @@ module Monadic
         board = Board.for(chat_id)
         slot = board.reserve_slot('whiteboard', origin: origin, epoch: epoch)
         begin
+          kept = board.closed_boards.last
+          if kept && own?(folder, kept) && Monadic::Workspace::Folders.real_path(kept)
+            item, = board.add_file(path: kept, origin: origin, epoch: epoch, wait: 0, open_board: true)
+            Channel.changed(chat_id)
+            return item
+          end
+
           name = lock_for(chat_id).synchronize do
             # A number is not given again: a board's copies and images keep
             # it taken, and so does the board (Board#board_number) once its
@@ -325,10 +333,9 @@ module Monadic
         raise Refused, 'stale'
       end
 
-      # The board file at path is no longer kept: the open whiteboard the
-      # user cleared (its item is off the work screen; the next one is a
-      # blank board of another number), one made and not placed, or a turn's
-      # copy made an image. A path that is not a board of the chat is left.
+      # The board file at path is no longer kept: one made and not placed,
+      # or a turn's copy made an image. A path that is not a board of the
+      # chat is left.
       def discard(chat_id, path, app_name:)
         folder, dir = folder_of(chat_id, app_name)
         return unless own?(folder, path)
@@ -338,6 +345,26 @@ module Monadic
         end
       rescue SystemCallError, Monadic::Utils::SharedPathGuard::InvalidPath => e
         Monadic::Utils::ExtraLogger.log { "[Workbench] whiteboard not deleted: #{e.class}" } if defined?(Monadic::Utils::ExtraLogger)
+      end
+
+      # The chat's closed boards (Board#closed_boards) go with its workbench
+      # (Retention.discard). The chat's folder is looked up, never made.
+      def discard_closed(chat_id, paths)
+        return if Array(paths).empty?
+
+        record = Monadic::Workspace::Ledger.default.workspace_for_chat(chat_id)
+        return unless record
+
+        root = File.realpath(Monadic::Utils::Environment.data_path)
+        lock_for(chat_id).synchronize do
+          Array(paths).each do |path|
+            next unless own?(record[:relative_dir], path)
+
+            Monadic::Utils::SharedPathGuard.delete_file!(File.join(root, path))
+          rescue SystemCallError, Monadic::Utils::SharedPathGuard::InvalidPath => e
+            Monadic::Utils::ExtraLogger.log { "[Workbench] whiteboard not deleted: #{e.class}" } if defined?(Monadic::Utils::ExtraLogger)
+          end
+        end
       end
 
       # The bytes of a board's image as the page sent them (base64), when they

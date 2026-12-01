@@ -69,8 +69,11 @@ module Monadic
     # @param env [Hash{String=>String}] additional env vars (rare;
     #   normally callers configure env via the compose file)
     # @param timeout [Numeric, nil] passed through to Open3.capture3
+    # @param log [Boolean] false for a command whose arguments and output
+    #   are the user's (an address, a page's text): the command log leaves
+    #   it out
     # @return [Array(String, String, Process::Status)]
-    def exec(container:, argv:, workdir: SHARED_VOLUME, env: {}, timeout: nil)
+    def exec(container:, argv:, workdir: SHARED_VOLUME, env: {}, timeout: nil, log: true)
       raise ArgumentError, 'argv must be a non-empty array' unless argv.is_a?(Array) && !argv.empty?
       name = resolve_container(container)
       options = ['-w', workdir]
@@ -83,7 +86,7 @@ module Monadic
       command = argv.map(&:to_s)
       on_stop = run_id && -> { stop_in_container(name, run_id) }
       capture(['docker', 'exec', *options, *mark, name, *command], timeout: timeout, on_stop: on_stop,
-                                                                     log_as: ['docker', 'exec', *options, name, *command])
+                                                                     log_as: ['docker', 'exec', *options, name, *command], log: log)
     end
 
     # Runs argv on this side (not in a container), with env and chdir, the
@@ -406,8 +409,8 @@ module Monadic
     # open and hold the caller past the limit. Stopping `docker exec` ends the
     # client, not necessarily the process it started in the container.
     # env and chdir apply to the command on this side; log_as is what the
-    # command log shows (argv when not given).
-    def capture(argv, timeout: nil, on_stop: nil, env: {}, chdir: nil, log_as: nil)
+    # command log shows (argv when not given); log: false leaves it out.
+    def capture(argv, timeout: nil, on_stop: nil, env: {}, chdir: nil, log_as: nil, log: true)
       options = chdir ? { chdir: chdir } : {}
       # An environment is passed only when there is one (Open3 takes it first).
       leading = env.empty? ? [] : [env]
@@ -416,7 +419,7 @@ module Monadic
                                else
                                  Open3.capture3(*leading, *argv, **options)
                                end
-      log_invocation(log_as || argv, stdout, stderr)
+      log_invocation(log_as || argv, stdout, stderr) if log
       [stdout, stderr, status]
     end
 

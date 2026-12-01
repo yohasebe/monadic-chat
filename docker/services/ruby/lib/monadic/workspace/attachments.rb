@@ -64,9 +64,14 @@ module Monadic
           created = true
           # Checked again after writing: a folder swapped for a link while the
           # file was being written means it may have gone elsewhere.
-          raise Folders::Unavailable, 'the chat folder changed while saving' unless Folders.real_path(relative_path)
+          written = Folders.real_path(relative_path)
+          raise Folders::Unavailable, 'the chat folder changed while saving' unless written
 
-          ledger.update_attachment(attachment_id, status: 'ready', 'size' => size, 'sha256' => digest)
+          # The file this upload made (a new one, never one it wrote over):
+          # its identity, for taking it off again (Workbench::UploadCopy).
+          stat = File.lstat(written)
+          ledger.update_attachment(attachment_id, status: 'ready', 'size' => size, 'sha256' => digest,
+                                                  'dev' => stat.dev, 'ino' => stat.ino)
         rescue Ledger::Unsettled
           # The ready record was put in place but may not be on disk: the
           # finished file stays, and nothing more is written to the ledger.

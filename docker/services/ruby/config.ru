@@ -86,7 +86,7 @@ use Monadic::Utils::ReplyCancelServer
 # lib/monadic/workspace/chat_request_scope.rb.
 require_relative "lib/monadic/workspace/chat_request_scope"
 use Monadic::Workspace::ChatRequestScope,
-    paths: [Monadic::Routes::AttachmentRoutes::PATH, "/fetch_webpage"],
+    paths: [Monadic::Routes::AttachmentRoutes::PATH],
     session_lookup: ->(tab_id) { WebSocketHelper.live_session(tab_id) },
     state_lookup: ->(tab_id) { WebSocketHelper.fetch_http_session_state(tab_id) }
 

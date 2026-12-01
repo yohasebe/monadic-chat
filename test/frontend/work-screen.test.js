@@ -105,7 +105,7 @@ describe('WorkScreen', () => {
         '</div>' +
         '<div id="settings-pane" role="tabpanel"></div>' +
         '<div id="work-screen-pane" role="tabpanel" hidden>' +
-          '<button type="button" id="workbench-open-url"><i class="fa-solid fa-globe" aria-hidden="true"></i><span>URL</span></button>' +
+          '<button type="button" id="workbench-browser"><i class="fa-solid fa-globe" aria-hidden="true"></i><span>URL</span></button>' +
           '<div id="workbench-view"><section class="workbench-section" data-item="i_b"><div class="workbench-body"></div></section></div>' +
         '</div>' +
       '</div>' +
@@ -141,13 +141,13 @@ describe('WorkScreen', () => {
     window.addEventListener = realWindowAdd;
   });
 
-  const root = () => document.querySelector('.work-screen-live');
+  const root = () => document.querySelector('.workbench-section[data-item] .work-screen-live');
   const image = () => root().querySelector('img.work-screen-image');
   const note = () => root().querySelector('.work-screen-live-empty');
   const keys = () => root().querySelector('input.work-screen-keys');
   const status = () => root().querySelector('.work-screen-live-status');
   const spinner = () => root().querySelector('.work-screen-live-loading');
-  const urlButton = () => document.getElementById('workbench-open-url');
+  const urlButton = () => document.getElementById('workbench-browser');
   const navButton = (direction) => root().querySelector('.work-screen-live-nav[data-direction="' + direction + '"]');
   // Milliseconds the socket is kept out of sight (work-screen.js GRACE_MS).
   const GRACE_MS = 30000;
@@ -552,14 +552,14 @@ describe('WorkScreen', () => {
     test('the first press makes the browser the item chosen, and puts the keys in the item\'s field', async () => {
       const socket = watching();
       await drawn(socket);
-      expect(root().querySelector('.work-screen-live-hint').hidden).toBe(false);
+      // What the browser shows may go to the AI: said by the item and the chip, not under the toolbar.
+      expect(root().querySelector('.work-screen-live-hint')).toBeNull();
+      expect(root().getAttribute('aria-description')).toContain('can be sent to the AI');
       pointer('pointerdown', 300, 200);
       expect(window.Workbench.chooseBrowser).toHaveBeenCalledWith(1);
       expect(document.activeElement).toBe(keys());
       expect(root().classList.contains('is-operating')).toBe(true);
       expect(root().querySelector('.work-screen-live-end').hidden).toBe(false);
-      // Said once: what the browser shows may go to the AI.
-      expect(root().querySelector('.work-screen-live-hint').hidden).toBe(true);
     });
 
     test('sends nothing while a reply runs, and says why', async () => {
@@ -816,7 +816,9 @@ describe('WorkScreen', () => {
     test('the spinner shows as soon as an address is opened in the browser drawn, and goes if it did not open there', async () => {
       const socket = watching();
       await drawn(socket);
-      WS.onOpenUrl();
+      const field = root().querySelector('.work-screen-live-address');
+      field.value = 'https://example.com/';
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
       expect(spinner().hidden).toBe(false);
       expect(urlButton().disabled).toBe(false);
       WS.onOpenUrlDone();
@@ -825,39 +827,124 @@ describe('WorkScreen', () => {
   });
 
   describe('an address opened before the browser is drawn', () => {
-    test('the URL button waits, with a spinner and a status, until the first frame is drawn (a moment at the least)', async () => {
-      WS.onOpenUrl();
-      expect(urlButton().disabled).toBe(true);
-      expect(urlButton().getAttribute('aria-busy')).toBe('true');
-      expect(urlButton().querySelector('i').className).toBe('fa-solid fa-spinner fa-spin');
-      const say = document.getElementById('work-screen-opening');
-      expect(say.getAttribute('role')).toBe('status');
-      expect(say.textContent).toBe('Opening the page in the browser…');
-      // A redraw of the work screen keeps it waiting.
-      WS.refresh();
-      expect(urlButton().disabled).toBe(true);
-      const socket = watching();
-      await drawn(socket);
-      await new Promise((resolve) => setTimeout(resolve, 350));
+    // The Browser button with no browser on the desk: the server is asked
+    // to open the page kept.
+    const reopen = () => {
+      const desk = deskBrowser;
+      deskBrowser = null;
+      WS.openBrowser();
+      deskBrowser = desk;
+    };
+
+    const card = () => document.querySelector('.work-screen-new-browser');
+    const cardNote = () => card().querySelector('.work-screen-live-empty').textContent;
+    const cardSpinner = () => card().querySelector('.work-screen-live-loading');
+
+    test('the browser\'s item shows at once at the top of the desk, waiting, until the first frame is drawn (a moment at the least)', async () => {
+      reopen();
+      expect(card().hidden).toBe(false);
+      expect(cardSpinner().hidden).toBe(false);
+      expect(cardNote()).toBe('Opening the page in the browser…');
+      expect(card().querySelector('.work-screen-new-frame').getAttribute('role')).toBe('status');
+      // The Browser button stays as it is; pressed again, the item waiting is the one.
       expect(urlButton().disabled).toBe(false);
       expect(urlButton().querySelector('i').className).toBe('fa-solid fa-globe');
-      expect(say.textContent).toBe('');
+      window.safeWsSend.mockClear();
+      WS.openBrowser();
+      expect(window.safeWsSend).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(card().querySelector('.work-screen-live-address'));
+      // The browser comes on the desk: its own item takes the place.
+      const socket = watching();
+      expect(card().hidden).toBe(true);
+      await drawn(socket);
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      expect(card().hidden).toBe(true);
     });
 
-    test('stops waiting when the address did not open in the browser, or after a while, and stays off while a reply runs', () => {
+    test('is made as a browser item, and the desk is not empty while it is there', () => {
+      const view = document.getElementById('workbench-view');
+      view.insertAdjacentHTML('afterbegin',
+        '<div class="workbench-place-body" data-place="desk"><div class="workbench-place-none">Drop a file here</div></div>');
+      const desk = view.querySelector('.workbench-place-body');
+      deskBrowser = null;
+      WS.onNoKeptPage();
+      expect(desk.firstChild).toBe(card());
+      expect(desk.classList.contains('has-new-browser')).toBe(true);
+      // Its head as a browser item's: its name first (nothing to drag or fold yet), "You", ×.
+      const bar = card().querySelector(':scope > .workbench-section-bar');
+      expect(Array.from(bar.children).map((n) => n.className)).toEqual(['workbench-section-head',
+        'workbench-item-tag is-current is-by-user', 'workbench-section-moves']);
+      expect(bar.querySelector('.workbench-grip, .workbench-fold')).toBeNull();
+      expect(bar.querySelector('.workbench-section-head').textContent).toBe('Browser');
+      expect(bar.querySelector('.workbench-item-tag').textContent).toBe('You');
+      expect(bar.querySelector('.workbench-item-away').className).toBe('btn btn-sm btn-icon sfp-row-menu workbench-item-away');
+      expect(card().classList.contains('is-focus')).toBe(true);
+      // Its toolbar: Back and Forward (off), the address bar, the spinner's place.
+      const tools = card().querySelector('.work-screen-live-bar');
+      const navs = tools.querySelectorAll('.work-screen-live-nav');
+      expect(Array.from(navs).map((b) => [b.dataset.direction, b.disabled])).toEqual([['back', true], ['forward', true]]);
+      const field = tools.querySelector('.work-screen-live-address');
+      expect(field.value).toBe('');
+      expect(field.placeholder).toBe('Type an address');
+      expect(tools.querySelector('.work-screen-live-loading').hidden).toBe(true);
+      // The page's frame, saying what to do.
+      const frame = card().querySelector('.work-screen-live-frame');
+      expect(frame.classList.contains('workbench-sizable')).toBe(true);
+      expect(frame.querySelector('.work-screen-live-empty').textContent).toBe('Type an address and press Enter to open it.');
+      card().querySelector('.workbench-item-away').click();
+      expect(card().hidden).toBe(true);
+      expect(desk.classList.contains('has-new-browser')).toBe(false);
+      deskBrowser = 1;
+    });
+
+    test('never offers an address from before: not from an earlier opening, nor from another chat', () => {
+      const field = () => card().querySelector('.work-screen-live-address');
+      const press = (value) => {
+        field().value = value;
+        field().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      };
+      let chat = 'c_x';
+      window.Workbench.chatId = () => chat;
+      WS.refresh();
+      deskBrowser = null;
+      WS.onNoKeptPage();
+      press('other.example');
+      // What the user typed stays while it opens, and when it failed.
+      expect(field().value).toBe('https://other.example');
+      WS.onOpenUrlDone('The page could not be opened in the work screen.');
+      expect(field().value).toBe('https://other.example');
+      // The Browser button again: the item waits with no address in it.
+      WS.openBrowser();
+      expect(card().hidden).toBe(false);
+      expect(field().value).toBe('');
+      // Another chat: the item that waited goes, with nothing of it kept.
+      press('third.example');
+      chat = 'c_y';
+      WS.refresh();
+      expect(card().hidden).toBe(true);
+      expect(field().value).toBe('');
+      deskBrowser = 1;
+    });
+
+    test('says there why the page did not open, or that it took too long, ready for another address', () => {
       clock();
-      WS.onOpenUrl();
+      reopen();
       jest.advanceTimersByTime(400);
-      WS.onOpenUrlDone();
-      expect(urlButton().disabled).toBe(false);
-      WS.onOpenUrl();
+      WS.onOpenUrlDone('The page could not be opened in the work screen.');
+      expect(card().hidden).toBe(false);
+      expect(cardSpinner().hidden).toBe(true);
+      expect(cardNote()).toBe('The page could not be opened in the work screen.');
+      expect(document.activeElement).toBe(card().querySelector('.work-screen-live-address'));
+      reopen();
+      expect(cardSpinner().hidden).toBe(false);
       jest.advanceTimersByTime(60000);
-      expect(urlButton().disabled).toBe(false);
-      replying = true;
-      WS.onOpenUrl();
-      WS.onOpenUrlDone();
+      expect(cardSpinner().hidden).toBe(true);
+      expect(cardNote()).toBe('The page could not be opened in the work screen.');
+      // A PDF put as a file: the wait ends with nothing to say.
+      reopen();
+      WS.onOpenUrlDone(null);
       jest.advanceTimersByTime(400);
-      expect(urlButton().disabled).toBe(true);
+      expect(card().hidden).toBe(true);
     });
   });
 
@@ -1052,7 +1139,9 @@ describe('WorkScreen', () => {
       expect(chip().hidden).toBe(true);
       await drawn(socket);
       expect(chip().hidden).toBe(false);
+      expect(frameOf().title).toContain('can be sent to the AI');
       frameOf().dispatchEvent(new MouseEvent('pointerleave'));
+      expect(frameOf().hasAttribute('title')).toBe(false);
       expect(chip().hidden).toBe(true);
       frameOf().dispatchEvent(new MouseEvent('pointerenter'));
       pointer('pointerdown', 300, 200);
@@ -1072,6 +1161,110 @@ describe('WorkScreen', () => {
         expect(navButton(direction).textContent).toBe('');
         expect(navButton(direction).title).toBe(direction === 'back' ? 'Back' : 'Forward');
       });
+    });
+  });
+  describe('the address bar and the Browser button', () => {
+    const address = () => root().querySelector('.work-screen-live-address');
+    const sentToChat = (name) => window.safeWsSend.mock.calls.map((c) => c[0]).filter((m) => m.message === name);
+    const enter = (field, value) => {
+      field.value = value;
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    };
+
+    test('shows the address the server says, not over what the user is typing', async () => {
+      const socket = watching();
+      await drawn(socket);
+      socket.receive({ type: 'address', stream: 1, url: 'https://example.com/a?q=1' });
+      expect(address().value).toBe('https://example.com/a?q=1');
+      socket.receive({ type: 'address', stream: 9, url: 'https://other.example/' });
+      expect(address().value).toBe('https://example.com/a?q=1');
+      address().focus();
+      address().value = 'https://typ';
+      socket.receive({ type: 'address', stream: 1, url: 'https://example.com/b' });
+      expect(address().value).toBe('https://typ');
+      address().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(address().value).toBe('https://example.com/b');
+    });
+
+    test('Enter opens a web address by the path any address takes, and refuses anything else here', async () => {
+      const socket = watching();
+      await drawn(socket);
+      enter(address(), 'javascript:alert(1)');
+      enter(address(), 'nodot');
+      expect(sentToChat('WORKBENCH_OPEN_URL')).toHaveLength(0);
+      expect(status().textContent).toBe('Type a web address, such as example.com.');
+      enter(address(), ' https://example.com/x ');
+      expect(sentToChat('WORKBENCH_OPEN_URL')).toEqual([{ message: 'WORKBENCH_OPEN_URL', url: 'https://example.com/x' }]);
+      expect(spinner().hidden).toBe(false);
+      // Nothing typed goes to the browser itself.
+      expect(inputs(socket)).toHaveLength(0);
+    });
+
+    test('puts https:// before an address typed without a scheme, keeps http(s) as typed, and refuses the rest', async () => {
+      const socket = watching();
+      await drawn(socket);
+      const opened = (typed) => {
+        window.safeWsSend.mockClear();
+        enter(address(), typed);
+        const sent = sentToChat('WORKBENCH_OPEN_URL');
+        return sent.length ? sent[0].url : null;
+      };
+      expect(opened('yohasebe.com')).toBe('https://yohasebe.com');
+      expect(opened('example.com/path?q=1')).toBe('https://example.com/path?q=1');
+      expect(opened('sub.example.co.jp:8443/a#b')).toBe('https://sub.example.co.jp:8443/a#b');
+      expect(opened('localhost:3000/app')).toBe('https://localhost:3000/app');
+      expect(opened('localhost')).toBe('https://localhost');
+      expect(opened('127.0.0.1')).toBe('https://127.0.0.1');
+      expect(opened('http://example.com/')).toBe('http://example.com/');
+      ['', '   ', 'nodot', 'two words.com', 'ftp://example.com/', 'file:///etc/passwd', 'javascript:alert(1)',
+        'mailto:a@example.com', 'data:text/html,x', 'HTTPS://Example.com/', 'example..com', '.com', `${'a'.repeat(2000)}.com`].forEach((typed) => {
+        expect(opened(typed)).toBeNull();
+      });
+    });
+
+    test('is off while a reply runs', async () => {
+      const socket = watching();
+      await drawn(socket);
+      replying = true;
+      WS.refresh();
+      expect(address().disabled).toBe(true);
+      enter(address(), 'https://example.com/');
+      expect(sentToChat('WORKBENCH_OPEN_URL')).toHaveLength(0);
+    });
+
+    test('the Browser button chooses the browser on the desk, its address bar ready', () => {
+      watching();
+      WS.openBrowser();
+      expect(window.Workbench.chooseBrowser).toHaveBeenCalledWith(1);
+      expect(document.activeElement).toBe(address());
+      expect(sentToChat('WORKBENCH_BROWSER')).toHaveLength(0);
+    });
+
+    test('with no browser, asks the server to open the page kept; with none kept, shows an empty address bar until one opens', () => {
+      deskBrowser = null;
+      WS.openBrowser();
+      expect(sentToChat('WORKBENCH_BROWSER')).toEqual([{ message: 'WORKBENCH_BROWSER' }]);
+      expect(urlButton().disabled).toBe(false);
+      WS.onNoKeptPage();
+      expect(document.querySelector('.work-screen-new-browser .work-screen-live-loading').hidden).toBe(true);
+      const bar = document.querySelector('.work-screen-new-browser');
+      expect(bar.hidden).toBe(false);
+      // An item as the browser's: its name and ×, the address bar in the
+      // toolbar, and what to do in place of the page.
+      expect(bar.classList.contains('workbench-section')).toBe(true);
+      expect(bar.querySelector('.workbench-section-head').textContent).toBe('Browser');
+      expect(bar.querySelector('.workbench-item-away').getAttribute('aria-label')).toBe('Close the browser');
+      expect(bar.querySelector('.work-screen-live-empty').textContent).toBe('Type an address and press Enter to open it.');
+      const field = bar.querySelector('.work-screen-live-bar .work-screen-live-address');
+      expect(document.activeElement).toBe(field);
+      expect(field.value).toBe('');
+      enter(field, 'nodot');
+      expect(bar.querySelector('.work-screen-live-status').textContent).toBe('Type a web address, such as example.com.');
+      enter(field, 'example.com');
+      expect(sentToChat('WORKBENCH_OPEN_URL')).toEqual([{ message: 'WORKBENCH_OPEN_URL', url: 'https://example.com' }]);
+      deskBrowser = 1;
+      WS.refresh();
+      expect(bar.hidden).toBe(true);
     });
   });
 });

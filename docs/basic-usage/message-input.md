@@ -9,7 +9,7 @@ After starting the server and selecting an app and configuring it, click the **S
 3. **Send**: sends the message.
 4. **Clear**: empties the message box.
 
-The text of a document and of a web page are taken in from the [work screen](web-interface.md#work-screen): see [Reading Text from Document Files](#reading-text-from-document-files) and [Opening a URL](#reading-text-from-urls). Files for the AI go on the work screen too: see [Files for the AI](#files-for-the-ai).
+The text of a document and of a web page are taken in from the [work screen](web-interface.md#work-screen): see [Reading Text from Document Files](#reading-text-from-document-files) and [Web Pages](#reading-text-from-urls). Files for the AI go on the work screen too: see [Files for the AI](#files-for-the-ai).
 
 Enter a message in the text area and click the **Send** button to send it. For voice input, see [Speech Input](#speech-input) below.
 
@@ -41,18 +41,11 @@ When you send again a message of an earlier chat that was sent with files, those
 
 Put the document on the [work screen](web-interface.md#work-screen) (**File**, or open it from the shared folder). The AI reads its text when your question needs it. Supported file formats include PDF, Word files (`.docx`), Excel files (`.xlsx`), PowerPoint files (`.pptx`), and various text files (`.txt`, `.md`, `.html`, etc). A file you put is kept in the chat's folder (`conversations/…/inputs/`).
 
-## Opening a URL :id=reading-text-from-urls
+## Web Pages :id=reading-text-from-urls
 
-Click **URL** at the top of the [work screen](web-interface.md#work-screen) and enter an address that starts with `http://` or `https://`.
+Click **Browser** at the top of the [work screen](web-interface.md#work-screen) to open the chat's browser there, type an address in its address bar (`https://` is added when you leave out `http://` or `https://`), and press Enter. In an app that has browser tools, or that can look at the work screen, the assistant reads the page from there. An address that serves a PDF (up to 64 MB) is put on the work screen as a file instead: it is kept in the chat's folder (`inputs/`), as a file you put there, and shown as a PDF. One page can be opened in the work screen in a turn, whether it opens in the browser or as a PDF; the AI can likewise open one page in a reply.
 
-- **Open in the work screen** opens the page in the chat's browser on the [work screen](web-interface.md#work-screen). In an app that has browser tools, or that can look at the work screen, the assistant reads the page from there. An address that serves a PDF (up to 64 MB) is put on the work screen as a file instead: it is kept in the chat's folder (`inputs/`), as a file you put there, and shown as a PDF. While a browser is open in Now, **Open in the work screen** takes that browser to the address. One page can be opened in the work screen in a turn, whether it opens in the browser or as a PDF; the AI can likewise open one page in a reply.
-- **Take in as text** reads the page's text into the message box in Markdown format.
-
-![The Open URL dialog](../assets/images/figures/url-dialog.svg)
-
-1. The address of the page.
-2. **Take in as text**: reads the page's text into your message.
-3. **Open in the work screen**: opens the page on the work screen.
+**Take in the page's text** in the browser item's menu puts the main text of the page as the browser shows it, with the page's title and address, into the message box, to read and send as your message. Navigation, hidden parts and what is typed in the page's fields are not taken in.
 
 ## Anonymize :id=anonymize
 

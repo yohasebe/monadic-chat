@@ -160,20 +160,6 @@ window.shims.uiUtils = {
 // loaded earlier in the bundle) so the X-Requested-With contract and
 // JSON parsing live in one place.
 window.shims.formHandlers = {
-  fetchWebpage: function (url, urlLabel) {
-    if (!url) return Promise.reject(new Error("Please specify the URL of the page to fetch"));
-    if (!url.match(/^(http|https):\/\/[^ "]+$/)) return Promise.reject(new Error("Please enter a valid URL"));
-
-    const formData = new FormData();
-    formData.append("pageURL", url);
-    formData.append("urlLabel", urlLabel || "");
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 30000);
-    return window.monadicFetch.postJson("/fetch_webpage", formData, { signal: controller.signal })
-      .finally(() => clearTimeout(timer));
-  },
-
   importSession: function (file) {
     if (!file) return Promise.reject(new Error("Please select a file to import"));
 
@@ -187,19 +173,6 @@ window.shims.formHandlers = {
     const timer = setTimeout(() => controller.abort(), 30000);
     return window.monadicFetch.postJson("/load", formData, { signal: controller.signal })
       .finally(() => clearTimeout(timer));
-  },
-
-  // Sets up validation for URL input fields
-  setupUrlValidation: function(urlInput, submitButton) {
-    const validateUrl = function() {
-      const url = urlInput.value;
-      const validUrl = url.match(/^(http|https):\/\/[^ "]+$/);
-      submitButton.disabled = !validUrl;
-    };
-
-    urlInput.addEventListener("change", validateUrl);
-    urlInput.addEventListener("keyup", validateUrl);
-    urlInput.addEventListener("input", validateUrl);
   },
 
   // Sets up validation for file input fields

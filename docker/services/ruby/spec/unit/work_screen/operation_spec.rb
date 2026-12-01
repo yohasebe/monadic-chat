@@ -372,7 +372,7 @@ RSpec.describe "Operating the work screen's browser" do
       end
       setup = %w[Target.attachToTarget Page.enable Fetch.enable Page.setInterceptFileChooserDialog
                  Browser.setDownloadBehavior Page.getLayoutMetrics Page.captureScreenshot Page.startScreencast
-                 Page.getNavigationHistory]
+                 Page.getNavigationHistory Target.getTargetInfo]
       cdps.each { |cdp| expect(cdp.commands.map(&:first) - setup).to be_empty }
     end
 
@@ -872,6 +872,21 @@ RSpec.describe "Operating the work screen's browser" do
       end
     end
 
+    it 'tells the page a step is possible only toward a web page' do
+      operating do |_|
+        wait_until { socket.of('history').any? }
+        blocked = nav_history['entries'].map.with_index do |entry, i|
+          i == 1 ? entry : entry.merge('url' => i.zero? ? 'about:blank' : 'data:text/html,x')
+        end
+        cdps.first.history = { 'currentIndex' => 1, 'entries' => blocked }
+        cdps.first.event('method' => 'Page.navigatedWithinDocument', 'sessionId' => 'S-W1',
+                         'params' => { 'frameId' => 'W1', 'url' => 'https://example.com/b#x' })
+        wait_until { socket.of('history').size == 2 }
+      end
+      expect(socket.of('history').map { |m| [m['back'], m['forward']] }).to eq([[true, true], [false, false]])
+      expect(history_mod.state(cdps.first, 'S-W1')).to eq(back: false, forward: false)
+    end
+
     it 'is refused at either end of the history, with nothing sent' do
       operating do |frame|
         cdps.first.history = { 'currentIndex' => 0, 'entries' => nav_history['entries'].first(1) }
@@ -1035,6 +1050,38 @@ RSpec.describe "Operating the work screen's browser" do
     end
   end
 
+  describe 'the address the page shows' do
+    let(:noted) { [] }
+
+    before do
+      board = double('board')
+      allow(board).to receive(:note_href) { |instance, href| noted << [instance, href] }
+      allow(Monadic::Workbench::Board).to receive(:existing).with('chat-1').and_return(board)
+    end
+
+    it 'tells the page its main frame\'s address, without user information, and keeps it on the board' do
+      operating do |_|
+        wait_until { socket.of('address').any? }
+        cdps.first.event('method' => 'Page.frameNavigated', 'sessionId' => 'S-W1',
+                         'params' => { 'frame' => { 'id' => 'W1', 'url' => 'https://user:pw@example.com/b?x=1#y' } })
+        cdps.first.event('method' => 'Page.frameNavigated', 'sessionId' => 'S-W1',
+                         'params' => { 'frame' => { 'id' => 'C', 'parentId' => 'W1', 'url' => 'https://ads.example.com/' } })
+        cdps.first.event('method' => 'Page.frameNavigated', 'sessionId' => 'S-W1',
+                         'params' => { 'frame' => { 'id' => 'W1', 'url' => 'file:///etc/hosts' } })
+        wait_until { socket.of('address').size == 3 }
+        sleep 0.2
+      end
+      expect(socket.of('address').map(&:keys)).to all(contain_exactly('type', 'stream', 'url'))
+      expect(socket.of('address').map { |m| m['url'] })
+        .to eq(['https://example.com/form?q=1', 'https://example.com/b?x=1#y', ''])
+      wait_until { noted.size == 2 }
+      expect(noted).to contain_exactly([1, 'https://example.com/form?q=1'], [1, 'https://example.com/b?x=1#y'])
+      expect(JSON.generate(socket.sent)).not_to include('pw@')
+      known = %w[state frame operation dialog notice history loading scroll cursor address]
+      expect(socket.sent.map { |m| m['type'] }.uniq - known).to be_empty
+    end
+  end
+
   describe 'where the page is scrolled' do
     it 'tells the page three numbers, read now and then, again only when they change' do
       stub_const('Monadic::WorkScreen::Stream::SCROLL_CHECK', 0.3)
@@ -1146,6 +1193,13 @@ RSpec.describe "Operating the work screen's browser" do
       expect(cdp.commands).to be_empty
       expect { Monadic::WorkScreen::Input.checked!('Runtime.evaluate', { expression: '1' }) }
         .to raise_error(Monadic::WorkScreen::Input::Refused)
+    end
+
+    it 'takes no answer longer than RESULT_CHARS, whatever the keywords are' do
+      long = 'x' * (cursor::RESULT_CHARS + 1)
+      stub_const('Monadic::WorkScreen::Cursor::KEYWORDS', cursor::KEYWORDS + [long])
+      expect(cursor.keyword({ 'result' => { 'value' => long } })).to eq('default')
+      expect(cursor.keyword({ 'result' => { 'value' => 'pointer' } })).to eq('pointer')
     end
 
     it 'takes a String of a known shape only; anything else, or a failure, is the default' do

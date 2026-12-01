@@ -122,12 +122,23 @@ module MonadicSharedTools
       WorkbenchTools.draw(workbench, shapes: shapes, remove: remove, new_whiteboard: new_whiteboard, layout: layout)
     end
 
+    REOPENED_NOTE = "None was open, so the chat's whiteboard was opened again as it was left; " \
+                    'your shapes were drawn on it with what was already there. ' \
+                    'To start from a blank board, ask the user first.'
+
     def self.draw(workbench, shapes:, remove:, new_whiteboard:, layout: nil)
       done = Monadic::Workbench::Draw.run(workbench, shapes: shapes, remove: remove,
                                                      new_board: [true, 'true'].include?(new_whiteboard), layout: layout)
       out = { 'status' => 'drawn', 'name' => done[:item].dig('file', 'name') }
-      # None was open: the shapes went on a new, blank whiteboard.
+      # None was open: the shapes went on a new, blank whiteboard, or on the
+      # chat's whiteboard opened again as it was left (who drew what was on it).
       out['new_whiteboard'] = true if done[:made]
+      if done[:reopened]
+        out['whiteboard_opened_again'] = {
+          'note' => REOPENED_NOTE,
+          'shapes_already_on_it' => { 'by_user' => done[:reopened]['user'].to_i, 'by_you' => done[:reopened]['ai'].to_i }
+        }
+      end
       %i[added changed removed adjusted issues].each { |key| out[key.to_s] = done[key] unless done[key].empty? }
       JSON.generate(out)
     rescue Monadic::Workbench::Draw::Refused => e

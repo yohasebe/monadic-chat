@@ -8,8 +8,10 @@ module Monadic
       NAME = 'draw_on_whiteboard'
       DESCRIPTION =
         'Draw on the whiteboard open in Now on the work screen beside the chat: one is open at a time, and it stays in ' \
-        'Now from turn to turn. When none is open, a new one is made (new_whiteboard is refused while one is open: draw ' \
-        'on it, or ask the user to clear it away). A whiteboard kept as a turn left it is not drawn on. ' \
+        'Now from turn to turn. When none is open, the chat\'s whiteboard is opened again as it was left, with what ' \
+        'the user and you drew on it (a new, blank one the first time); new_whiteboard does the same, and is refused ' \
+        'while one is open. To start from a blank board, ask the user first: do not remove what is there on your own. ' \
+        'A whiteboard kept as a turn left it is not drawn on. ' \
         'The board is 1600 wide and 1000 high; x goes right and y down ' \
         'from its top left. shapes is a JSON array of shapes, each with a type: ' \
         '"box" (a rectangle) or "ellipse" with x, y, and optionally w, h (it grows to hold its text), a text written in ' \
@@ -32,7 +34,7 @@ module Monadic
         'shapes it added; what was there before stays.'
       SHAPES = 'A JSON array of the shapes to add or change'
       REMOVE = 'The ids of shapes to take off the whiteboard'
-      NEW_BOARD = 'true to start a new whiteboard (only when none is open in Now)'
+      NEW_BOARD = "true to open the chat's whiteboard when none is open in Now (as it was left; a new one the first time)"
       LAYOUT = '"right" or "down" to place the new boxes by their arrows; "none" (default) to place them at their x and y'
     end
   end

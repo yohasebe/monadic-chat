@@ -13,6 +13,7 @@ require_relative 'marks'
 require_relative 'turn_records'
 require_relative 'drawings'
 require_relative 'page_pictures'
+require_relative 'upload_copy'
 require_relative '../utils/shared_path_guard'
 require_relative '../library/file_importer'
 require_relative '../library/entry_text'
@@ -478,7 +479,7 @@ module Monadic
       # result told the page it shows (its address nil when it has none that
       # can be shown). A page the user moved it to (by) is told to the AI as
       # a change.
-      def note_page(instance, url:, title:, page: true, by: 'agent')
+      def note_page(instance, url:, title:, page: true, by: 'agent', href: nil)
         change do |data|
           item = data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
           next unless item
@@ -487,10 +488,37 @@ module Monadic
           next unless page
 
           moved = url != item.dig('browser', 'url')
-          item['browser'] = item['browser'].merge('url' => url, 'title' => title).compact
+          item['browser'] = item['browser'].merge('url' => url, 'title' => title, 'href' => href).compact
           record!(data, { 'kind' => 'page_opened', 'item_id' => item['id'] }, { actor: 'user' }) if moved && url && by == 'user'
         end
         nil
+      end
+
+      # The address the chat's browser (instance) shows now, in full but for
+      # its user information (WorkScreen::PageInfo.href): kept on its item
+      # only, to open the page again once the browser closed (last_page).
+      # Never told to the agent, nor shown in a view.
+      def note_href(instance, href)
+        return unless href
+
+        change do |data|
+          item = data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
+          item['browser'] = item['browser'].merge('href' => href) if item && item.dig('browser', 'href') != href
+          nil
+        end
+      end
+
+      # The page the chat's browser showed when it last closed ({ 'url' =>
+      # the full address, 'title' => }), or nil.
+      def last_page
+        @lock.synchronize { deep_dup(@data['last_page']) }
+      end
+
+      # The files of the whiteboards closed in this chat (the last closed
+      # last), kept to open again; deleted with the chat's workbench
+      # (Retention).
+      def closed_boards
+        @lock.synchronize { Array(@data['closed_boards']).dup }
       end
 
       # The AI looked at item_id in this turn: an open item it looked at is
@@ -544,7 +572,7 @@ module Monadic
       def close_browser!(instance)
         change do |data|
           item = data['items'].values.find { |i| i['kind'] == 'browser' && i.dig('browser', 'instance') == instance }
-          take_off!(data, item, 'browser_closed') if item
+          close_browser_item!(data, item, 'browser_closed') if item
           nil
         end
       end
@@ -554,7 +582,7 @@ module Monadic
       def closed_browsers!
         change do |data|
           data['items'].values.select { |item| item['kind'] == 'browser' && browser_status(item) != 'open' }
-                       .each { |item| take_off!(data, item, 'browser_closed') }
+                       .each { |item| close_browser_item!(data, item, 'browser_closed') }
           nil
         end
       end
@@ -695,7 +723,7 @@ module Monadic
       # (refused while another is open); any other whiteboard file is kept
       # as it is (frozen).
       def add_file(path:, origin:, epoch:, wait: FileItem::READ_WAIT, sha256: nil, event: nil, attachment_id: nil, draft: nil,
-                   open_board: false)
+                   open_board: false, upload: nil)
         entry = FileItem.entry_for(path, wait: wait)
         raise Refused, 'changed' if sha256 && entry['sha256'] != sha256
 
@@ -717,6 +745,7 @@ module Monadic
 
               found.delete('frozen')
             end
+            reopened!(data, entry['path']) if open_board
             kept = found.dig('file', 'attachment_id')
             entry['attachment_id'] ||= kept if kept && found.dig('file', 'sha256') == entry['sha256']
             found['file'] = entry
@@ -733,11 +762,14 @@ module Monadic
 
           raise Refused, WHITEBOARD_OPEN if open_board && open_whiteboard(data)
 
+          reopened!(data, entry['path']) if open_board
+
           place = target_place!(data, origin)
           item_id = "i_#{SecureRandom.hex(10)}"
           frozen = true if !open_board && Monadic::Workspace::SharedFolderPreview.render_for(entry['path'].to_s) == 'whiteboard'
           placed!(data, { 'id' => item_id, 'kind' => 'file', 'origin' => kept_origin(origin), 'mid' => nil,
-                          'file' => entry, 'draft' => (stringify(draft) if draft), 'frozen' => frozen }.compact, place, origin)
+                          'file' => entry, 'draft' => (stringify(draft) if draft), 'frozen' => frozen,
+                          'upload' => upload_mark(upload, entry, origin) }.compact, place, origin)
           select_for_origin(origin, item_id)
           record!(data, { 'kind' => 'placed', 'item_id' => item_id }, origin)
           [deep_dup(data['items'][item_id]), true]
@@ -1172,6 +1204,41 @@ module Monadic
         raise Refused, 'the chat was replaced' unless epoch == Monadic::Workspace::Chats.epoch(@chat_id)
       end
 
+      # The mark of an upload's new item (UploadCopy.mark, from the ledger's
+      # record by Channel.open_attachment): only for the user's upload and
+      # the file it names, or nil.
+      def upload_mark(upload, entry, origin)
+        return nil unless upload.is_a?(Hash) && (origin[:source] || origin['source']).to_s == 'attachment'
+        return nil unless upload['path'] == entry['path'] && upload['sha256'] == entry['sha256']
+
+        upload
+      end
+
+      # The open whiteboard is closed: its item goes, its file is kept to
+      # open again.
+      def close_board!(data, item, removed_by)
+        path = item.dig('file', 'path')
+        # Its number is not given again, also once its file is gone.
+        number = File.basename(path.to_s).delete_suffix(Whiteboard::EXTENSION)[Whiteboard::NAME, 1]
+        data['board_number'] = [data['board_number'].to_i, number.to_i].max
+        data['closed_boards'] = (Array(data['closed_boards']) - [path]) + [path]
+        take_off!(data, item, removed_by)
+      end
+
+      # A board opened (made, or opened again) is no longer a closed one.
+      def reopened!(data, path)
+        boards = Array(data['closed_boards']) - [path]
+        boards.empty? ? data.delete('closed_boards') : data['closed_boards'] = boards
+      end
+
+      # The chat's browser is closed, however it closed: its item goes, the
+      # page it showed is kept to open again.
+      def close_browser_item!(data, item, removed_by)
+        href = item.dig('browser', 'href')
+        data['last_page'] = { 'url' => href, 'title' => item.dig('browser', 'title') }.compact if href
+        take_off!(data, item, removed_by)
+      end
+
       def take_off!(data, item, removed_by)
         # Its kind and name from the record (no file is read under the lock).
         entry = item['file'] || item['artifact'] || {}
@@ -1255,18 +1322,18 @@ module Monadic
       # anything else away.
       def user_operation!(data, item, action, operation_id)
         origin = { actor: 'user' }
-        # An open browser put away or taken off is closed (Channel.act): its
-        # item goes, and the same browser is not put back.
-        # The open whiteboard put away or taken off is cleared: its item
-        # goes (Channel.act deletes its file).
+        # The open whiteboard and the open browser are the chat's tools, not
+        # things on the desk: put away or taken off, they are closed, whoever
+        # opened them. The board's file is kept to open again
+        # (closed_boards); the browser is closed (Channel.act), its page
+        # kept to open again (last_page), and the same browser is not put
+        # back.
         if editable_whiteboard?(item) && action != 'bring'
-          number = File.basename(item.dig('file', 'path').to_s).delete_suffix(Whiteboard::EXTENSION)[Whiteboard::NAME, 1]
-          data['board_number'] = [data['board_number'].to_i, number.to_i].max
-          take_off!(data, item, operation_id)
+          close_board!(data, item, operation_id)
           return 'removed'
         end
         if item['kind'] == 'browser' && action != 'bring'
-          take_off!(data, item, operation_id)
+          close_browser_item!(data, item, operation_id)
           @browsers_off << item.dig('browser', 'instance')
           return 'removed'
         end
@@ -1286,6 +1353,8 @@ module Monadic
 
           take_off!(data, item, operation_id)
           put_back_browser!(data)
+          # The copy the user uploaded in this turn goes with it.
+          UploadCopy.discard(@chat_id, item, data['items'].values) if item['upload']
           'removed'
         end
       end

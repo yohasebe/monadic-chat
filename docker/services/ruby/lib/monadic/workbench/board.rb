@@ -5,6 +5,7 @@ require 'securerandom'
 require 'time'
 require 'json'
 require_relative 'store'
+require_relative 'area'
 require_relative 'image_check'
 require_relative 'artifact'
 require_relative 'file_item'
@@ -57,6 +58,10 @@ module Monadic
     # holds anything then, the layers move down one: current to latest,
     # latest to previous, previous to stash. While a reply runs the user
     # does not change the desk (one writer for current).
+    #
+    # Each item also belongs to an Area (files, whiteboard, browser), kept
+    # with it from when it is placed and carried in its views; the app's
+    # Desk reads it to say what the AI may use.
     class Board
       PLACES = %w[current latest previous stash].freeze
       LAYERS = %w[latest previous].freeze
@@ -245,6 +250,26 @@ module Monadic
           board_id: data['board_id'], chat_id: @chat_id, epoch: Monadic::Workspace::Chats.epoch(@chat_id),
           revision: data['revision'], layers: public_layers(data), replying: !@reply.nil?, now_limit: NOW_LIMIT,
           items: data['items'].values.map { |item| desk_item(data, item) }
+        }
+      end
+
+      # The board by Area, each area's items by id in the order they arrived
+      # (wherever they are placed): the open whiteboard and the open browser
+      # named apart, the whiteboards closed in this chat (closed_boards), and
+      # whether the page a closed browser showed is kept (last_page). The
+      # places and the views of the items are snapshot's.
+      def areas
+        data = @lock.synchronize { deep_dup(@data) }
+        items = data['items'].values
+        ids = ->(area) { items.select { |item| Area.of(item) == area }.map { |item| item['id'] } }
+        board = open_whiteboard(data)&.fetch('id')
+        browser = items.find { |item| browser_status(item) == 'open' }&.fetch('id')
+        {
+          Area::FILES => { 'items' => ids.call(Area::FILES) },
+          Area::WHITEBOARD => { 'open' => board, 'items' => ids.call(Area::WHITEBOARD) - [board],
+                                'closed' => Array(data['closed_boards']) },
+          Area::BROWSER => { 'open' => browser, 'items' => ids.call(Area::BROWSER) - [browser],
+                             'last_page' => data['last_page'].is_a?(Hash) }
         }
       end
 
@@ -1166,6 +1191,7 @@ module Monadic
           @lock.synchronize do
             working = deep_dup(@data)
             result = yield working
+            Area.fill!(working['items'])
             working['revision'] += 1
             @store.save(@chat_id, kept_data(working))
             @data = working
@@ -1247,7 +1273,7 @@ module Monadic
         entry = { 'name' => item.dig('library', 'title') } if item['kind'] == 'library'
         kind = item['kind'] == 'file' ? entry['preview'].to_s : item['kind'].to_s
         actor = SYSTEM_REMOVALS.include?(removed_by) ? 'system' : 'user'
-        record!(data, { 'kind' => 'removed', 'item_id' => item['id'], 'item_kind' => kind,
+        record!(data, { 'kind' => 'removed', 'item_id' => item['id'], 'item_kind' => kind, 'area' => Area.of(item),
                         'name' => (entry['name'] || kind).to_s, 'reason' => (actor == 'system' ? removed_by : nil) }.compact,
                 { actor: actor })
         data['items'].delete(item['id'])
@@ -1565,6 +1591,7 @@ module Monadic
         links = {}
         shift!(@data, 'agent', request_id, [], links)
         turn_record!(request_id, 'agent', desk, links)
+        Area.fill!(@data['items'])
         @data['revision'] += 1
         @store.save(@chat_id, kept_data(@data))
       end
@@ -1759,7 +1786,8 @@ module Monadic
       end
 
       def public_item(item)
-        item_view(item).merge(place: item['place'] || 'stash', by: item['by'], fresh: item['fresh'] ? true : nil)
+        item_view(item).merge(place: item['place'] || 'stash', by: item['by'], fresh: item['fresh'] ? true : nil,
+                              area: Area.of(item))
       end
 
       def item_view(item)

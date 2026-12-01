@@ -2,6 +2,7 @@
 
 require 'json'
 require 'securerandom'
+require_relative 'area'
 require_relative '../workspace/ids'
 require_relative '../workspace/ledger'
 require_relative '../utils/environment'
@@ -20,7 +21,9 @@ module Monadic
     # manifest or the new one. A manifest that cannot be read is reported
     # (Unreadable) and nothing is made from it. A manifest of the earlier
     # form (LEGACY_SCHEMA, whose images were kept here) is read as no board:
-    # a new one is made, and what that form left is not touched.
+    # a new one is made, and what that form left is not touched. Items kept
+    # before items had an Area are given theirs when read (nothing else of
+    # them changes, and reading again gives the same).
     class Store
       DIRNAME = 'workbench'
       MANIFEST = 'manifest.json'
@@ -82,6 +85,8 @@ module Monadic
           raise Unreadable, 'manifest is not of this form'
         end
 
+        # Items kept before they had an area are given theirs.
+        Area.fill!(data['items'])
         data
       rescue JSON::ParserError
         raise Unreadable, 'manifest is not JSON'

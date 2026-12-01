@@ -2971,6 +2971,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const url = (($id("pageURL") || {}).value || "").trim();
     if (!/^(http|https):\/\/[^ "]+$/.test(url)) return;
     if (typeof window.safeWsSend === "function") window.safeWsSend({ message: "WORKBENCH_OPEN_URL", url: url });
+    if (window.WorkScreen && typeof window.WorkScreen.onOpenUrl === "function") window.WorkScreen.onOpenUrl();
     window.MonadicDialog.of($id("urlModal")).close('done');
     const lc = window.LayoutController;
     if (lc) {

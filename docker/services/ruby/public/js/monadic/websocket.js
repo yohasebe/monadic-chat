@@ -884,6 +884,11 @@ window.loadedApp = "Chat";
         // in this tab; a PDF put as a file is said so, and an address that
         // did not open says why.
         const say = (key) => (typeof webUIi18n !== 'undefined' ? webUIi18n.t(key) : key);
+        // The spinner shown when the address was sent goes unless the
+        // browser loads it.
+        if ((!data.success || data.as_file) && window.WorkScreen && typeof window.WorkScreen.onOpenUrlDone === 'function') {
+          window.WorkScreen.onOpenUrlDone();
+        }
         if (data.success) {
           if (data.item_id && window.Workbench && typeof window.Workbench.showOwn === 'function') {
             window.Workbench.showOwn(data.item_id);

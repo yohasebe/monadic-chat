@@ -3,7 +3,8 @@
  * the conversation (workbench.js asks the server for it, WORKBENCH_TURN_VIEW,
  * and shows this in place of the present desk). Only looked at: a banner
  * saying which turn it is and that the AI sees the present work screen,
- * then the items of that turn's desk in their order, each tagged with who
+ * then the items of that turn's desk (Now, Latest, Before, each newest
+ * first), each tagged with who
  * placed it and where it was, with a line when it changed since or is no
  * longer on the work screen. What is still at that version is shown open,
  * as it was: an image with the marks it had then (lighter), a drawing or a
@@ -75,7 +76,10 @@
       return;
     }
     const list = element('div', 'workbench-turn-items');
-    const items = Array.isArray(data.items) ? data.items : [];
+    // Now, Latest then Before, each newest first, as the desk shows them.
+    const given = Array.isArray(data.items) ? data.items : [];
+    const items = ['current', 'latest', 'previous'].flatMap((place) => given.filter((item) => item.place === place).reverse())
+      .concat(given.filter((item) => !['current', 'latest', 'previous'].includes(item.place)));
     if (items.length === 0) {
       list.appendChild(element('div', 'workbench-turn-none text-secondary', say('ui.workbench.turnEmpty', 'Nothing was on the desk.')));
     }

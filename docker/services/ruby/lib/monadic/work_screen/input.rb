@@ -6,7 +6,8 @@ module Monadic
     # browser, and how the page's inputs become CDP commands.
     #
     # The page never names a CDP method or its parameters: it sends a mouse
-    # press, move or release, a wheel turn, one of the KEYS, or committed
+    # press, move (with the button held, or none: a hover) or release, a
+    # wheel turn, one of the KEYS, or committed
     # text, and each becomes commands of METHODS only, with only the
     # parameters PARAMS lists (checked! before anything is sent; Cdp#command
     # takes any method, so the limit is kept here). Text committed through
@@ -110,7 +111,8 @@ module Monadic
       # The page's input (a message checked by the stream) as CDP commands
       # ([method, params] each) for a frame shown with transform. kind tells
       # the queue how it may be merged (:move, :wheel) and what it holds
-      # (:press, :release, :key_down, :key_up, :text).
+      # (:press, :release, :key_down, :key_up, :text; :hover, a move with no
+      # button held).
       def commands(message, transform)
         case message['type']
         when 'mouse' then mouse(message, transform)
@@ -127,7 +129,10 @@ module Monadic
         case message['action']
         when 'down' then [:press, [[MOUSE, base.merge(type: 'mousePressed', buttons: 1, clickCount: message['clicks'])]]]
         when 'up' then [:release, [[MOUSE, base.merge(type: 'mouseReleased', buttons: 0, clickCount: message['clicks'])]]]
-        when 'move' then [:move, [[MOUSE, base.merge(type: 'mouseMoved', buttons: 1)]]]
+        when 'move'
+          raise Refused unless [0, 1].include?(message['buttons'])
+
+          [message['buttons'] == 1 ? :move : :hover, [[MOUSE, base.merge(type: 'mouseMoved', buttons: message['buttons'])]]]
         else raise Refused
         end
       end

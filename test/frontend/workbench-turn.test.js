@@ -49,6 +49,19 @@ describe('WorkbenchTurn', () => {
     expect(box.querySelector('.workbench-turn-away').textContent).toBe('2 put away then');
   });
 
+  test('lists Now, Latest then Before, each newest first', () => {
+    const items = [
+      { id: 'i_c1', kind: 'file', preview: 'text', name: 'c1.txt', place: 'previous', by: 'user', now: 'same' },
+      { id: 'i_a1', kind: 'file', preview: 'text', name: 'a1.txt', place: 'current', by: 'user', now: 'same' },
+      { id: 'i_b1', kind: 'file', preview: 'text', name: 'b1.txt', place: 'latest', by: 'agent', now: 'same' },
+      { id: 'i_a2', kind: 'file', preview: 'text', name: 'a2.txt', place: 'current', by: 'user', now: 'same' },
+      { id: 'i_b2', kind: 'file', preview: 'text', name: 'b2.txt', place: 'latest', by: 'agent', now: 'same' }
+    ];
+    window.WorkbenchTurn.show(box, { status: 'ok', by: 'user', items: items, assets: {} }, {});
+    expect(Array.from(box.querySelectorAll('.workbench-turn-item')).map((n) => n.dataset.item))
+      .toEqual(['i_a2', 'i_a1', 'i_b2', 'i_b1', 'i_c1']);
+  });
+
   test('shows an image still the same with the marks it had then, lighter, and nothing for others', () => {
     window.WorkbenchTurn.show(box, data, {});
     const img = box.querySelector('.workbench-turn-item[data-item="i_a"] img');

@@ -7042,12 +7042,14 @@ body.side-pane-resizing {
 }
 
 /* The chat's browser on the desk, as it draws, operated in place
-   (work-screen.js): the image drawn whole and centred in its frame, the
-   item outlined while its keys go to the browser, the field for keys out
-   of sight at the image's lower left (where an input method shows its
-   choices). */
+   (work-screen.js): a toolbar over it, the image drawn whole and centred
+   in its frame (dimmed while a picture kept from before waits for the
+   first frame), the item outlined, clear of the item's name row, while
+   its keys go to the browser, the field for keys out of sight at the
+   image's lower left (where an input method shows its choices). */
 .work-screen-live {
   position: relative;
+  margin-top: var(--spacing-sm);
   border-radius: var(--radius-container);
 }
 .work-screen-live.is-operating,
@@ -7055,19 +7057,30 @@ body.side-pane-resizing {
   outline: 2px solid var(--focus-outline);
   outline-offset: 2px;
 }
+.work-screen-live.is-stale .work-screen-image {
+  opacity: 0.5;
+}
 .work-screen-live-bar {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-xs);
 }
 .work-screen-live-bar > .work-screen-live-status {
   flex: 1 1 auto;
   min-width: 0;
+  margin-left: var(--spacing-xs);
 }
 .work-screen-live-bar > .work-screen-live-end {
   margin-left: auto;
 }
+.work-screen-live-bar > .work-screen-live-loading {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--spacing-xs);
+}
 .work-screen-live-bar > .work-screen-live-end[hidden],
+.work-screen-live-bar > .work-screen-live-loading[hidden],
 .work-screen-live-hint[hidden],
 .work-screen-live-dialog[hidden] {
   display: none;
@@ -7093,9 +7106,28 @@ body.side-pane-resizing {
   touch-action: none;
   user-select: none;
 }
+.work-screen-live:not(.is-operating) .work-screen-image {
+  cursor: pointer;
+}
 .work-screen-image[hidden],
-.work-screen-live-empty[hidden] {
+.work-screen-live-empty[hidden],
+.work-screen-live-chip[hidden] {
   display: none;
+}
+/* Says a click operates the browser, over the picture near the pointer. */
+.work-screen-live-chip {
+  position: absolute;
+  z-index: 2;
+  top: var(--spacing-sm);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  color: var(--bs-body-color);
+  background: var(--bs-body-bg);
+  border: var(--border-width) solid var(--border-light);
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
 }
 .work-screen-keys {
   position: absolute;
@@ -7107,6 +7139,40 @@ body.side-pane-resizing {
   border: 0;
   opacity: 0;
   pointer-events: none;
+}
+/* While an input method composes text, the field shows it where the
+   browser was pressed (work-screen.js sets its place and width). */
+.work-screen-keys.is-composing {
+  z-index: 3;
+  height: 2em;
+  padding: 0 var(--spacing-xs);
+  font-size: 1rem;
+  line-height: 2em;
+  color: var(--bs-body-color);
+  background: var(--bs-body-bg);
+  border: var(--border-width) solid var(--focus-outline);
+  border-radius: var(--radius-container);
+  opacity: 1;
+}
+/* The page's scrollbar over the image's right edge, near the pointer. */
+.work-screen-scrollbar {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--scrollbar-track) 70%, transparent);
+  cursor: default;
+  touch-action: none;
+}
+.work-screen-scrollbar[hidden] {
+  display: none;
+}
+.work-screen-scrollbar-thumb {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  border-radius: 999px;
+  background: var(--scrollbar-thumb);
 }
 
 /* The whiteboard: a white board of 16:10 under its bar, the cursor by the tool. */

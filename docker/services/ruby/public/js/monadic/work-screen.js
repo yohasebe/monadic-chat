@@ -11,14 +11,37 @@
  * tab is selected, the side column and the window are shown, no earlier
  * turn is shown in place of the desk, the item is not folded and some of
  * it is within the screen), the page holds a work screen socket and is
- * subscribed to that browser; when it cannot, the operation ends and the
- * socket is closed. Shown again, the page subscribes afresh and waits for
- * the first frame. To open a socket the page asks its chat socket for a
- * pass (WORK_SCREEN_TOKEN) and shows it first.
+ * subscribed to that browser; when it cannot, the operation ends at once
+ * and the socket is closed after GRACE_MS, unless the view is seen again
+ * before then. Shown again after the close, the page subscribes afresh; the
+ * picture drawn last stays (dimmed) until the first frame comes, and no
+ * input is sent on it. To open a socket the page asks its chat socket for
+ * a pass (WORK_SCREEN_TOKEN) and shows it first.
  *
  * Each frame is decoded off screen and then drawn, only if it still belongs
  * to the stream shown; the server is told once it is drawn (frame-consumed),
  * and sends the next. A stream that ends or waits clears the image at once.
+ *
+ * The item's toolbar has Back and Forward, usable when the server says a
+ * step that way may be taken (history) and no reply runs; a step is sent
+ * as an input is, on the frame drawn, and starts the operation as a click
+ * does. A spinner shows while the page's main frame loads (loading), from
+ * when the user opens an address in this browser, until it stops, the
+ * stream ends, or LOADING_MS passes; and while a stream waits for its first
+ * frame. An address opened while no browser is drawn yet turns the work
+ * screen's URL button into a spinner (OPENING_MS at most, MIN_SHOW_MS at
+ * least) until a frame is drawn or the address did not open in the browser.
+ *
+ * While it is operated, moves with no button held go as hovers (once an
+ * animation frame), and the image takes the pointer's shape the server
+ * read there (cursor); the toolbar says it is operated. While it is not,
+ * "Click to operate" shows over the picture near the pointer.
+ *
+ * Near the pointer, a thin scrollbar inside the image's right edge shows
+ * where the page is scrolled (scroll: the server's three numbers, in the
+ * page's CSS pixels). Dragging its thumb or pressing its track scrolls the
+ * page with wheel inputs at SCROLL_POINT, sent as any input is (it starts
+ * the operation as a click does).
  *
  * Operating: the first press or key on the browser starts it (and makes
  * the browser the item chosen). Pointer positions are sent as fractions
@@ -27,7 +50,9 @@
  * sent. Keys go through a hidden one-line field: the server's keys and the
  * edit shortcuts (Command as Ctrl) as keys, typed and pasted text as text
  * (text being composed by an input method stays in the field until it is
- * committed). Esc, the item's Stop button, leaving the field, a reply
+ * committed; the field sits where the browser was last pressed, and shows
+ * the text being composed there, so the input method's choices show next
+ * to it). Esc, the item's Stop button, leaving the field, a reply
  * starting and the view going out of sight end it. What is typed is only
  * sent, never kept.
  *
@@ -39,6 +64,24 @@
   'use strict';
 
   var REOPEN_DELAY = 1000;
+  // Milliseconds the socket is kept after the view goes out of sight.
+  var GRACE_MS = 30000;
+  // Milliseconds the spinner shows at most without the server saying the
+  // page stopped loading.
+  var LOADING_MS = 20000;
+  // Milliseconds the URL button waits at most for the browser to draw an
+  // address opened, and shows that it waits at the least.
+  var OPENING_MS = 60000;
+  var MIN_SHOW_MS = 300;
+  // Where on the image the scrollbar's wheel inputs are sent (over the
+  // page's own scrollbar), its width and its thumb's least length, the
+  // corner left free for sizing the frame, and the share of a viewport
+  // a press on its track scrolls.
+  var SCROLL_POINT = { x: 0.995, y: 0.5 };
+  var SCROLLBAR_WIDTH = 10;
+  var MIN_THUMB = 24;
+  var CORNER = 16;
+  var TRACK_PAGE = 0.9;
   // Ends after which the same socket subscribes again: the tab is now in
   // another chat, or the chat was replaced (Reset), and that chat may have
   // its own browser.
@@ -64,6 +107,7 @@
   var socket = null;
   var asking = false;
   var reopenTimer = null;
+  var graceTimer = null;
   var unavailable = false;
   var stream = null;
   // The browser this socket subscribed to (its instance), or null.
@@ -89,6 +133,12 @@
   var composing = false;
   var committed = null;
   var dialogOpen = false;
+  // An address opened from the URL dialog while no browser was drawn:
+  // { at, timer, ending }, or null.
+  var opening = null;
+  // The newest hover waiting for the next animation frame.
+  var hover = null;
+  var hoverRequest = 0;
 
   function t(key, fallback) {
     return typeof webUIi18n !== 'undefined' ? webUIi18n.t(key) : fallback;
@@ -155,6 +205,20 @@
     v.hint = el('div', 'work-screen-live-hint text-secondary',
       t('ui.workbench.browserHint', 'Click or type in the browser to operate it. What it shows can be sent to the AI when it looks at it, and is kept as pictures of the turns.'));
     v.bar = el('div', 'work-screen-live-bar');
+    v.bar.setAttribute('role', 'toolbar');
+    v.bar.setAttribute('aria-label', t('ui.workbench.browserTools', 'Browser controls'));
+    v.back = navButton('back', 'fa-arrow-left', t('ui.workbench.browserBack', 'Back'));
+    v.forward = navButton('forward', 'fa-arrow-right', t('ui.workbench.browserForward', 'Forward'));
+    v.canGo = { back: false, forward: false };
+    v.loading = el('span', 'work-screen-live-loading text-secondary');
+    v.loading.setAttribute('role', 'status');
+    var spin = el('i', 'fas fa-spinner fa-spin');
+    spin.setAttribute('aria-hidden', 'true');
+    v.loadingText = el('span', 'visually-hidden', t('ui.workbench.browserLoading', 'Loading the page…'));
+    v.loading.append(spin, v.loadingText);
+    v.loading.hidden = true;
+    v.loadingOn = false;
+    v.loadingTimer = null;
     v.status = el('div', 'work-screen-live-status text-secondary');
     v.status.setAttribute('role', 'status');
     v.status.setAttribute('aria-live', 'polite');
@@ -162,7 +226,7 @@
       t('ui.workbench.browserStop', 'Stop operating'));
     v.end.type = 'button';
     v.end.hidden = true;
-    v.bar.append(v.status, v.end);
+    v.bar.append(v.back, v.forward, v.loading, v.status, v.end);
     v.dialog = el('div', 'work-screen-live-dialog alert alert-warning mb-2');
     v.dialog.setAttribute('role', 'alertdialog');
     v.dialog.hidden = true;
@@ -184,13 +248,343 @@
     v.keys.setAttribute('autocapitalize', 'off');
     v.keys.spellcheck = false;
     v.keys.setAttribute('aria-label', t('ui.workbench.browserKeys', 'Keys to the browser (Esc to stop)'));
-    v.frame.append(v.image, v.note, v.keys);
+    v.keysAt = null;
+    // The page's own scrollbar, drawn over the image (the pointer only).
+    v.scrollbar = el('div', 'work-screen-scrollbar');
+    v.scrollbar.setAttribute('aria-hidden', 'true');
+    v.scrollbar.hidden = true;
+    v.thumb = el('div', 'work-screen-scrollbar-thumb');
+    v.scrollbar.appendChild(v.thumb);
+    v.scroll = null;
+    v.near = false;
+    v.drag = null;
+    v.chip = el('div', 'work-screen-live-chip', t('ui.workbench.browserClickToOperate', 'Click to operate'));
+    v.chip.setAttribute('aria-hidden', 'true');
+    v.chip.hidden = true;
+    v.frame.append(v.image, v.note, v.chip, v.scrollbar, v.keys);
     v.root.append(v.bar, v.hint, v.dialog, v.frame);
     views.set(instance, v);
     wireView(v);
     drawHint(v);
     noteIn(v, 'workScreenConnecting', 'Connecting to the browser…');
     return v.root;
+  }
+
+  // A Back or Forward button of the toolbar (disabled until the server says
+  // a step that way may be taken).
+  function navButton(direction, icon, label) {
+    var button = el('button', 'btn btn-sm btn-secondary btn-outline btn-icon work-screen-live-nav');
+    button.type = 'button';
+    button.dataset.direction = direction;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    var i = el('i', 'fa-solid ' + icon);
+    i.setAttribute('aria-hidden', 'true');
+    button.appendChild(i);
+    button.disabled = true;
+    return button;
+  }
+
+  function frameDrawn() {
+    return stream !== null && !!drawnFrame && drawnFrame.stream === stream;
+  }
+
+  // The toolbar and the scrollbar: Back and Forward are usable when a step
+  // that way may be taken, on a frame of this stream drawn, while no reply
+  // runs; the spinner shows while the page loads, while the stream waits
+  // for its first frame, and while an address opened waits for the browser.
+  function drawNav() {
+    var lock = locked();
+    var desk = deskBrowser();
+    views.forEach(function(v) {
+      var mine = v.instance === subscribed;
+      var ready = !lock && mine && frameDrawn();
+      v.back.disabled = !(ready && v.canGo.back);
+      v.forward.disabled = !(ready && v.canGo.forward);
+      var waiting = mine && stream !== null && !frameDrawn();
+      v.loading.hidden = !(v.loadingOn || waiting || (opening && v.instance === desk));
+      drawScrollbar(v);
+      drawChip(v);
+    });
+  }
+
+  function setLoading(v, on) {
+    if (!v) return;
+    if (v.loadingTimer) clearTimeout(v.loadingTimer);
+    v.loadingTimer = on ? setTimeout(function() { setLoading(v, false); }, LOADING_MS) : null;
+    v.loadingOn = on;
+    drawNav();
+  }
+
+  // The stream shown ended: nothing is known of its history, loading or
+  // scroll.
+  function forgetPage() {
+    views.forEach(function(v) {
+      v.canGo = { back: false, forward: false };
+      v.scroll = null;
+      v.drag = null;
+      if (v.loadingTimer) clearTimeout(v.loadingTimer);
+      v.loadingTimer = null;
+      v.loadingOn = false;
+    });
+    drawNav();
+  }
+
+  // ---- an address opened before the browser is drawn ---------------------
+
+  function drawOpening() {
+    var button = $id('workbench-open-url');
+    if (!button) return;
+    var icon = button.querySelector('i');
+    if (icon) icon.className = opening ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-globe';
+    button.disabled = !!opening || locked();
+    button.setAttribute('aria-busy', opening ? 'true' : 'false');
+    var say = $id('work-screen-opening');
+    if (!say && opening) {
+      say = el('span', 'visually-hidden');
+      say.id = 'work-screen-opening';
+      say.setAttribute('role', 'status');
+      button.after(say);
+    }
+    if (say) say.textContent = opening ? t('ui.workbench.browserOpening', 'Opening the page in the browser…') : '';
+  }
+
+  function startOpening() {
+    if (opening) clearTimeout(opening.timer);
+    opening = { at: Date.now(), timer: setTimeout(finishOpening, OPENING_MS), ending: false };
+    drawOpening();
+    drawNav();
+  }
+
+  // The wait ends (shown MIN_SHOW_MS at the least).
+  function endOpening() {
+    if (!opening || opening.ending) return;
+    var left = MIN_SHOW_MS - (Date.now() - opening.at);
+    clearTimeout(opening.timer);
+    if (left <= 0) {
+      finishOpening();
+      return;
+    }
+    opening.ending = true;
+    opening.timer = setTimeout(finishOpening, left);
+  }
+
+  function finishOpening() {
+    if (!opening) return;
+    clearTimeout(opening.timer);
+    opening = null;
+    drawOpening();
+    drawNav();
+  }
+
+  // ---- the scrollbar ----------------------------------------------------
+
+  function scrollable(v) {
+    return !!(v.scroll && v.scroll.height > v.scroll.view + 1);
+  }
+
+  // The thumb's length and place on a track of length track (pixels), for
+  // the page scrolled to top.
+  function thumbOf(scroll, top, track) {
+    var size = Math.min(track, Math.max(MIN_THUMB, track * scroll.view / scroll.height));
+    var room = scroll.height - scroll.view;
+    var at = room > 0 ? (track - size) * Math.min(Math.max(top / room, 0), 1) : 0;
+    return { size: size, at: at };
+  }
+
+  // The track: inside the image's right edge, as drawn, clear of the
+  // frame's corner; null when the image is not drawn.
+  function trackOf(v) {
+    var area = areaOf(v.image);
+    if (!area) return null;
+    var box = v.frame.getBoundingClientRect();
+    var left = area.left - box.left - v.frame.clientLeft;
+    var top = area.top - box.top - v.frame.clientTop;
+    return { left: left + area.width - SCROLLBAR_WIDTH, top: top, length: Math.max(area.height - CORNER, 0) };
+  }
+
+  function drawScrollbar(v) {
+    var track = null;
+    var show = !!v.drag || (v.near && scrollable(v) && v.instance === subscribed && frameDrawn() &&
+      !v.image.hidden && !locked() && visible());
+    if (show) track = trackOf(v);
+    if (!track || track.length < MIN_THUMB) {
+      v.scrollbar.hidden = true;
+      return;
+    }
+    var thumb = thumbOf(v.scroll, v.drag ? v.drag.top : v.scroll.top, track.length);
+    v.scrollbar.style.left = track.left + 'px';
+    v.scrollbar.style.top = track.top + 'px';
+    v.scrollbar.style.height = track.length + 'px';
+    v.thumb.style.height = thumb.size + 'px';
+    v.thumb.style.top = thumb.at + 'px';
+    v.scrollbar.hidden = false;
+  }
+
+  // Scrolls the page by dy CSS pixels: a wheel input on the frame drawn.
+  function scrollBy(v, dy) {
+    var amount = Math.round(dy);
+    if (!amount || !frameDrawn() || locked()) return;
+    sendInput(v, { type: 'wheel', x: SCROLL_POINT.x, y: SCROLL_POINT.y, dx: 0, dy: amount, modifiers: 0 });
+  }
+
+  // The thumb dragged: the page goes as far as the thumb did, in its
+  // proportion.
+  function dragTo(v, clientY) {
+    var drag = v.drag;
+    var room = v.scroll.height - v.scroll.view;
+    var free = drag.length - drag.size;
+    var moved = free > 0 ? (clientY - drag.y) * room / free : 0;
+    drag.top = Math.min(Math.max(drag.from + moved, 0), room);
+    if (!drag.request) {
+      drag.request = requestAnimationFrame(function() {
+        drag.request = 0;
+        if (v.drag !== drag) return;
+        scrollBy(v, drag.top - drag.sent);
+        drag.sent = drag.top;
+      });
+    }
+    drawScrollbar(v);
+  }
+
+  function endDrag(v) {
+    var drag = v.drag;
+    if (!drag) return;
+    v.drag = null;
+    if (drag.request) cancelAnimationFrame(drag.request);
+    // What is left of the drag goes, unless the operation it started has
+    // ended meanwhile.
+    if (operating || drag.sent === drag.from) scrollBy(v, drag.top - drag.sent);
+    try { v.thumb.releasePointerCapture(drag.id); } catch (_) {}
+    drawScrollbar(v);
+  }
+
+  function wireScrollbar(v) {
+    var near = function(on) {
+      if (v.near === on) return;
+      v.near = on;
+      drawScrollbar(v);
+      drawChip(v);
+    };
+    v.frame.addEventListener('pointerenter', function() { near(true); });
+    v.frame.addEventListener('pointermove', function() { near(true); });
+    v.frame.addEventListener('pointerleave', function() { near(false); });
+    v.scrollbar.addEventListener('pointerdown', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.button !== 0 || v.drag || !scrollable(v) || !startable(v)) return;
+      var track = trackOf(v);
+      if (!track) return;
+      focusKeys(v);
+      var thumb = thumbOf(v.scroll, v.scroll.top, track.length);
+      if (e.target === v.thumb) {
+        v.drag = { id: e.pointerId, y: e.clientY, from: v.scroll.top, top: v.scroll.top, sent: v.scroll.top,
+          length: track.length, size: thumb.size, request: 0 };
+        try { v.thumb.setPointerCapture(e.pointerId); } catch (_) {}
+        drawScrollbar(v);
+        return;
+      }
+      // A press on the track scrolls a page's worth toward it.
+      var rect = v.thumb.getBoundingClientRect();
+      scrollBy(v, (e.clientY < rect.top ? -1 : 1) * v.scroll.view * TRACK_PAGE);
+    });
+    v.thumb.addEventListener('pointermove', function(e) {
+      if (v.drag && e.pointerId === v.drag.id) dragTo(v, e.clientY);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function(type) {
+      v.thumb.addEventListener(type, function(e) {
+        if (v.drag && e.pointerId === v.drag.id) endDrag(v);
+      });
+    });
+    ['mousedown', 'contextmenu', 'dragstart'].forEach(function(type) {
+      v.scrollbar.addEventListener(type, function(e) { e.preventDefault(); });
+    });
+  }
+
+  function onScroll(message) {
+    var v = current();
+    if (message.stream !== stream || !v) return;
+    var numbers = [message.top, message.height, message.view];
+    if (!numbers.every(function(n) { return typeof n === 'number' && isFinite(n) && n >= 0; })) return;
+    v.scroll = { top: message.top, height: message.height, view: message.view };
+    drawScrollbar(v);
+  }
+
+  // ---- hovering and the pointer's shape ------------------------------------
+
+  // A move with no button held, while the browser is operated: the newest
+  // place goes once an animation frame (the page's hover effects follow,
+  // and the server says the pointer's shape there).
+  function hoverAt(v, e) {
+    if (!operating || v.instance !== subscribed || !frameDrawn() || locked() || !visible()) return;
+    var area = areaOf(v.image);
+    var at = area && ratioIn(area, e.clientX, e.clientY, false);
+    if (!at) return;
+    hover = { v: v, at: at, modifiers: modifiersOf(e) };
+    if (!hoverRequest) hoverRequest = requestAnimationFrame(sendHover);
+  }
+
+  function sendHover() {
+    hoverRequest = 0;
+    var h = hover;
+    hover = null;
+    if (!h || press || !operating || !frameDrawn() || locked()) return;
+    sendInput(h.v, { type: 'mouse', action: 'move', x: h.at.x, y: h.at.y, clicks: 1, modifiers: h.modifiers, buttons: 0 });
+  }
+
+  // The pointer's shape the server read (one of its keywords), while the
+  // browser is operated.
+  function onCursor(message) {
+    var v = current();
+    if (message.stream !== stream || !v || !operating) return;
+    if (typeof message.cursor !== 'string' || !/^[a-z-]{1,32}$/.test(message.cursor)) return;
+    v.image.style.cursor = message.cursor;
+  }
+
+  // "Click to operate" over the picture while the pointer is there and the
+  // browser can be operated but is not.
+  function drawChip(v) {
+    v.chip.hidden = !(v.near && !operating && v.instance === subscribed && frameDrawn() && !v.image.hidden &&
+      !locked() && visible());
+  }
+
+  // ---- the field for keys -------------------------------------------------
+
+  // The field goes where the browser was pressed (where its caret most
+  // likely is), in the frame's own pixels.
+  function placeKeys(v, x, y) {
+    var box = v.frame.getBoundingClientRect();
+    v.keysAt = { x: x - box.left - v.frame.clientLeft, y: y - box.top - v.frame.clientTop };
+    drawKeys(v);
+  }
+
+  // At its place, and while text is composed in it, as wide as that text,
+  // kept inside the frame.
+  function drawKeys(v) {
+    var keys = v.keys;
+    var on = composing && keys.classList.contains('is-composing');
+    if (!on) keys.style.width = '';
+    if (!v.keysAt) return;
+    var size = parseFloat(window.getComputedStyle(keys).fontSize) || 16;
+    var frameWidth = v.frame.clientWidth;
+    var frameHeight = v.frame.clientHeight;
+    var width = on ? (Array.from(keys.value).length + 2) * size : 1;
+    if (frameWidth > 0) width = Math.min(width, frameWidth);
+    var height = on ? size * 2 : 1;
+    var left = v.keysAt.x;
+    var top = v.keysAt.y;
+    if (frameWidth > 0) left = Math.min(left, frameWidth - width);
+    if (frameHeight > 0) top = Math.min(top, frameHeight - height);
+    keys.style.left = Math.max(left, 0) + 'px';
+    keys.style.top = Math.max(top, 0) + 'px';
+    keys.style.bottom = 'auto';
+    if (on) keys.style.width = width + 'px';
+  }
+
+  function composeIn(v, on) {
+    composing = on;
+    v.keys.classList.toggle('is-composing', on);
+    drawKeys(v);
   }
 
   function current() {
@@ -209,7 +603,21 @@
   function showMessage(key, fallback) {
     shownSerial += 1;
     drawnFrame = null;
-    views.forEach(function(v) { noteIn(v, key, fallback); });
+    views.forEach(function(v) {
+      v.root.classList.remove('is-stale');
+      noteIn(v, key, fallback);
+    });
+  }
+
+  // The picture drawn last stays, dimmed, and is no longer one an input
+  // may be sent on.
+  function keepPicture() {
+    shownSerial += 1;
+    drawnFrame = null;
+    views.forEach(function(v) {
+      if (v.image.hidden) noteIn(v, 'workScreenConnecting', 'Connecting to the browser…');
+      else v.root.classList.add('is-stale');
+    });
   }
 
   function showEmpty() {
@@ -229,6 +637,7 @@
     v.noticeTimer = setTimeout(function() {
       v.noticeTimer = null;
       v.status.textContent = '';
+      drawOperating();
     }, NOTICE_MS);
   }
 
@@ -242,7 +651,9 @@
     blocked: ['browserBlocked', 'Only web pages (http or https) can be opened here: the browser went to a blank page.'],
     new_window: ['browserNewWindow', 'The page opened a new window, which is not shown. The browser stays on this page.'],
     file_chooser: ['browserFileChooser', 'Choosing a file is not supported here.'],
-    download_denied: ['browserDownload', 'Downloads are not supported here.']
+    download_denied: ['browserDownload', 'Downloads are not supported here.'],
+    history_end: ['browserHistoryEnd', 'There is no page that way.'],
+    history_blocked: ['browserHistoryBlocked', 'That page cannot be opened here: only web pages (http or https) can.']
   };
   // Endings that say nothing new (the stream stopped: its state says why).
   var QUIET_ENDS = ['stopped'];
@@ -256,11 +667,18 @@
     v.hint.hidden = operated.has(v.instance);
   }
 
+  // While the browser is operated: outlined, Stop shown, the status says
+  // so (a notice shown takes its place a while), the pointer's shape the
+  // server read; otherwise the shape that says a click starts it.
   function drawOperating() {
     views.forEach(function(v) {
       var on = operating && v.instance === subscribed;
       v.root.classList.toggle('is-operating', on);
       v.end.hidden = !on;
+      if (!on) v.image.style.cursor = '';
+      var says = on ? t('ui.workbench.browserOperating', 'Operating (Esc to stop)') : '';
+      if (!v.noticeTimer && v.status.textContent !== says) v.status.textContent = says;
+      drawChip(v);
     });
   }
 
@@ -286,6 +704,7 @@
       if (key === instance || v.root.isConnected) return;
       if (v.observer) v.observer.disconnect();
       if (v.noticeTimer) clearTimeout(v.noticeTimer);
+      if (v.loadingTimer) clearTimeout(v.loadingTimer);
       views.delete(key);
     });
   }
@@ -295,7 +714,10 @@
   function refresh() {
     prune();
     if (locked() && operating) endOperation();
+    if (opening) drawOpening();
+    drawNav();
     if (visible()) {
+      cancelGrace();
       if (!socket && !unavailable) askPass();
       else if (socket && subscribed !== deskBrowser()) {
         endOperation();
@@ -303,8 +725,28 @@
         subscribe();
       }
     } else {
-      close();
+      leaveSight();
     }
+  }
+
+  // Out of sight: the operation ends at once; the socket goes after
+  // GRACE_MS (a pass asked meanwhile is not used: onPass checks).
+  function leaveSight() {
+    endOperation();
+    if (!socket) {
+      close({ keep: true });
+      return;
+    }
+    if (graceTimer) return;
+    graceTimer = setTimeout(function() {
+      graceTimer = null;
+      if (!visible()) close({ keep: true });
+    }, GRACE_MS);
+  }
+
+  function cancelGrace() {
+    if (graceTimer) clearTimeout(graceTimer);
+    graceTimer = null;
   }
 
   function askPass() {
@@ -333,6 +775,10 @@
       else if (message.type === 'operation') onOperation(message);
       else if (message.type === 'dialog') onDialog(message);
       else if (message.type === 'notice') onNotice(message);
+      else if (message.type === 'history') onHistory(message);
+      else if (message.type === 'loading') onLoading(message);
+      else if (message.type === 'scroll') onScroll(message);
+      else if (message.type === 'cursor') onCursor(message);
     };
     conn.onclose = function() {
       if (conn !== socket) return;
@@ -340,6 +786,7 @@
       socket = null;
       stream = null;
       subscribed = null;
+      forgetPage();
       showEmpty();
       if (visible() && !unavailable) reopenLater();
     };
@@ -353,7 +800,9 @@
     }, REOPEN_DELAY);
   }
 
-  function close() {
+  // keep: the picture drawn last stays (the view only went out of sight).
+  function close(options) {
+    cancelGrace();
     if (reopenTimer) {
       clearTimeout(reopenTimer);
       reopenTimer = null;
@@ -365,7 +814,9 @@
     stream = null;
     subscribed = null;
     if (conn) conn.close();
-    showEmpty();
+    forgetPage();
+    if (options && options.keep && !unavailable) keepPicture();
+    else showEmpty();
   }
 
   function onState(message) {
@@ -373,13 +824,16 @@
     if (typeof message.browser === 'number' && message.browser !== subscribed) return;
     endOperation();
     hideDialog();
+    forgetPage();
     if (message.state === 'live') {
-      // Attached; nothing is drawn yet.
+      // Attached; nothing is drawn yet (a picture kept from before stays).
       stream = message.stream;
-      showMessage('workScreenConnecting', 'Connecting to the browser…');
+      keepPicture();
+      drawNav();
       return;
     }
     stream = null;
+    drawNav();
     if (message.state === 'ended' && message.reason === 'unavailable') unavailable = true;
     // The browser may have closed: the workbench says so.
     var wb = workbench();
@@ -408,7 +862,10 @@
       v.image.src = decoded.src;
       v.image.hidden = false;
       v.note.hidden = true;
+      v.root.classList.remove('is-stale');
       drawnFrame = { stream: message.stream, n: message.n };
+      endOpening();
+      drawNav();
       send({ type: 'frame-consumed', stream: message.stream, n: message.n });
     }).catch(function() {
       // An image that does not decode is not drawn; the next one is sent
@@ -464,6 +921,25 @@
     if (message.stream === stream) tell(message.reason);
   }
 
+  function onHistory(message) {
+    var v = current();
+    if (message.stream !== stream || !v) return;
+    v.canGo = { back: message.back === true, forward: message.forward === true };
+    drawNav();
+  }
+
+  function onLoading(message) {
+    if (message.stream === stream) setLoading(current(), message.loading === true);
+  }
+
+  // A step Back or Forward from the toolbar: sent as an input is, on the
+  // frame drawn (it starts the operation as a click does).
+  function goHistory(v, direction) {
+    if (!startable(v) || !v.canGo[direction]) return;
+    sendInput(v, { type: 'history', direction: direction });
+    focusKeys(v);
+  }
+
   // ---- operating --------------------------------------------------------
 
   // Where the image is drawn within box (its content box), at its natural
@@ -496,10 +972,13 @@
     return (e.altKey ? ALT : 0) | (e.ctrlKey || e.metaKey ? CTRL : 0) | (e.shiftKey ? SHIFT : 0);
   }
 
-  // Whether an input may go to the browser of v now; when not because a
-  // reply runs or a dialog is open, the item says so.
+  // Whether an input may go to the browser of v now (it can be seen, on a
+  // frame of the stream drawn); when not because a reply runs or a dialog
+  // is open, the item says so.
   function startable(v) {
     if (!v || v.instance !== subscribed || !socket || socket.readyState !== WebSocket.OPEN) return false;
+    // A socket kept while the view is out of sight takes no input.
+    if (!visible()) return false;
     if (!drawnFrame || drawnFrame.stream !== stream) return false;
     if (locked()) {
       tell('replying');
@@ -545,6 +1024,9 @@
   // What the page holds for the operation is let go.
   function leaveOperation() {
     operating = false;
+    if (hoverRequest) cancelAnimationFrame(hoverRequest);
+    hoverRequest = 0;
+    hover = null;
     if (moveRequest) cancelAnimationFrame(moveRequest);
     moveRequest = 0;
     wheelWaiting = null;
@@ -557,7 +1039,11 @@
     keysDown.clear();
     composing = false;
     committed = null;
-    views.forEach(function(v) { v.keys.value = ''; });
+    views.forEach(function(v) {
+      v.keys.value = '';
+      v.keys.classList.remove('is-composing');
+      drawKeys(v);
+    });
     drawOperating();
   }
 
@@ -574,7 +1060,7 @@
     var at = press.next;
     press.next = null;
     press.at = at;
-    sendInput(v, { type: 'mouse', action: 'move', x: at.x, y: at.y, clicks: 1, modifiers: press.modifiers });
+    sendInput(v, { type: 'mouse', action: 'move', x: at.x, y: at.y, clicks: 1, modifiers: press.modifiers, buttons: 1 });
   }
 
   // The press held is let go where the pointer was last.
@@ -589,7 +1075,8 @@
     try { held.image.releasePointerCapture(held.id); } catch (_) {}
     var where = at || held.at;
     if (operating && drawnFrame) {
-      sendInput(v, { type: 'mouse', action: 'up', x: where.x, y: where.y, clicks: held.clicks, modifiers: held.modifiers });
+      sendInput(v, { type: 'mouse', action: 'up', x: where.x, y: where.y, clicks: held.clicks, modifiers: held.modifiers,
+        buttons: 0 });
     }
   }
 
@@ -637,7 +1124,10 @@
     }
     // A drag is let go when the image moves or changes its size.
     if (typeof ResizeObserver === 'function') {
-      new ResizeObserver(function() { releasePress(v); }).observe(v.frame);
+      new ResizeObserver(function() {
+        releasePress(v);
+        drawScrollbar(v);
+      }).observe(v.frame);
     }
 
     img.addEventListener('pointerdown', function(e) {
@@ -648,14 +1138,20 @@
       var area = areaOf(img);
       var at = area && ratioIn(area, e.clientX, e.clientY, false);
       if (!at) return;
+      placeKeys(v, e.clientX, e.clientY);
       focusKeys(v);
       press = { id: e.pointerId, image: img, area: area, at: at, next: null,
         clicks: Math.min(Math.max(e.detail || 1, 1), MAX_CLICKS), modifiers: modifiersOf(e) };
       try { img.setPointerCapture(e.pointerId); } catch (_) {}
-      sendInput(v, { type: 'mouse', action: 'down', x: at.x, y: at.y, clicks: press.clicks, modifiers: press.modifiers });
+      sendInput(v, { type: 'mouse', action: 'down', x: at.x, y: at.y, clicks: press.clicks, modifiers: press.modifiers,
+        buttons: 1 });
     });
     img.addEventListener('pointermove', function(e) {
-      if (!press || e.pointerId !== press.id) return;
+      if (!press) {
+        hoverAt(v, e);
+        return;
+      }
+      if (e.pointerId !== press.id) return;
       press.next = ratioIn(press.area, e.clientX, e.clientY, true);
       if (!moveRequest) moveRequest = requestAnimationFrame(sendMove);
     });
@@ -724,18 +1220,24 @@
       sendInput(v, { type: 'key', action: 'up', key: name, modifiers: shortcut ? CTRL : modifiersOf(e) });
     });
     keys.addEventListener('keypress', function(e) { e.stopPropagation(); });
-    keys.addEventListener('compositionstart', function() { composing = true; });
+    // The text being composed shows in the field, where the browser was
+    // pressed; the input method shows its choices next to it.
+    keys.addEventListener('compositionstart', function() { composeIn(v, true); });
+    keys.addEventListener('compositionupdate', function() { drawKeys(v); });
     keys.addEventListener('compositionend', function(e) {
-      composing = false;
       var text = e.data || '';
       keys.value = '';
+      composeIn(v, false);
       committed = text;
       // An input event of the same commit may follow; it is not sent again.
       setTimeout(function() { committed = null; }, 0);
       sendText(v, text);
     });
     keys.addEventListener('input', function(e) {
-      if (composing || e.isComposing) return;
+      if (composing || e.isComposing) {
+        drawKeys(v);
+        return;
+      }
       var text = e.inputType === 'insertText' ? e.data : null;
       keys.value = '';
       if (!text || text === committed) return;
@@ -758,6 +1260,9 @@
       focusKeys(v);
     });
     v.end.addEventListener('click', function() { stopFromItem(v); });
+    wireScrollbar(v);
+    v.back.addEventListener('click', function() { goHistory(v, 'back'); });
+    v.forward.addEventListener('click', function() { goHistory(v, 'forward'); });
     v.dialogClose.addEventListener('click', function() {
       if (stream !== null) send({ type: 'dialog-close', stream: stream });
     });
@@ -785,6 +1290,19 @@
     view: view,
     onPass: onPass,
     onChatEvent: onChatEvent,
+    // The user opened an address in the chat's browser (the URL dialog): the
+    // browser shown loads it.
+    // The browser shown loads it; while none is drawn, the URL button waits.
+    onOpenUrl: function() {
+      var v = current();
+      if (v && frameDrawn()) setLoading(v, true);
+      else startOpening();
+    },
+    // The address did not open in the browser.
+    onOpenUrlDone: function() {
+      setLoading(current(), false);
+      endOpening();
+    },
     // The chat socket (re)opened: a pass asked on the one before is not answered.
     onChatSocketOpen: function() {
       asking = false;
@@ -792,6 +1310,7 @@
     },
     // For tests.
     drawnArea: drawnArea,
+    thumbOf: thumbOf,
     ratioIn: ratioIn
   };
 

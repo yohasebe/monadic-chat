@@ -188,9 +188,9 @@ RSpec.describe "the workbench over the main socket (channel, asset server)" do
       allow(owner).to receive(:close_quietly).and_return(true)
     end
 
-    def put_away(item, operation_id)
+    def put_away(item, operation_id, action: "stash")
       token = view["approvals"][item["id"]]
-      obj = { "item_id" => item["id"], "action" => "stash", "token" => token, "operation_id" => operation_id }
+      obj = { "item_id" => item["id"], "action" => action, "token" => token, "operation_id" => operation_id }
       channel.act(obj, session, tab: tab, generation: 1, live: live)
     end
 
@@ -200,6 +200,12 @@ RSpec.describe "the workbench over the main socket (channel, asset server)" do
 
     it "takes its item off, does not put it back, and closes that browser" do
       expect(put_away(open_browser, "op-00000009")).to include("status" => "accepted", "state" => "removed")
+      expect(released.pop(timeout: 2)).to eq(chat)
+      expect(board.snapshot[:items]).to eq([])
+    end
+
+    it "closes it the same when taken off (the × in Now)" do
+      expect(put_away(open_browser, "op-00000011", action: "remove")).to include("status" => "accepted", "state" => "removed")
       expect(released.pop(timeout: 2)).to eq(chat)
       expect(board.snapshot[:items]).to eq([])
     end

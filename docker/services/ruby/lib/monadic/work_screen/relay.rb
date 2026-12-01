@@ -4,6 +4,7 @@ require 'async'
 require 'async/notification'
 require_relative 'cdp'
 require_relative 'input'
+require_relative 'history'
 
 module Monadic
   module WorkScreen
@@ -11,12 +12,15 @@ module Monadic
     # queue, sent in order by a worker of its own, so the page's socket is
     # never held up by the browser.
     #
-    # Moves while a button is pressed are merged into the newest one; wheel
+    # Moves (with a button pressed, or hovering) are merged into the newest
+    # one of the same kind; wheel
     # turns at one place are added up; presses, releases, keys and text keep
-    # their order. Each command has COMMAND_LIMIT seconds. Before each, the
-    # stream says whether the input may still go (allowed); after each, it
-    # is told of it (on_sent) or of why it failed (on_failed: a fixed
-    # reason, never the browser's words, nor anything of the input).
+    # their order. A step Back or Forward (:history) is queued as any input
+    # and taken by History. Each command has COMMAND_LIMIT seconds. Before
+    # each, the stream says whether the input may still go (allowed); after
+    # each, it is told of it (on_sent), of a step not taken (on_refused) or
+    # of why it failed (on_failed: a fixed reason, never the browser's
+    # words, nor anything of the input).
     #
     # What was pressed and not let go (the button, keys) is kept, so that
     # release! lets go of it, on the same target, once the queue is dropped
@@ -28,12 +32,13 @@ module Monadic
 
       Item = Struct.new(:kind, :commands, :bytes)
 
-      def initialize(cdp, target, allowed:, on_sent:, on_failed:)
+      def initialize(cdp, target, allowed:, on_sent:, on_failed:, on_refused: ->(_reason) {})
         @cdp = cdp
         @target = target
         @allowed = allowed
         @on_sent = on_sent
         @on_failed = on_failed
+        @on_refused = on_refused
         @queue = []
         @bytes = 0
         @wake = Async::Notification.new
@@ -54,6 +59,17 @@ module Monadic
         return false if @stopped
 
         item = Item.new(kind, commands, commands.sum { |_, params| params.to_s.bytesize })
+        enqueue(item)
+      end
+
+      # Queues a step in direction (History::DIRECTIONS), as push does.
+      def push_history(direction)
+        return false if @stopped || !History::DIRECTIONS.key?(direction)
+
+        enqueue(Item.new(:history, direction, 0))
+      end
+
+      def enqueue(item)
         return true if merged?(item)
         return false if @queue.size >= QUEUE_LIMIT || @bytes + item.bytes > BYTES_LIMIT
 
@@ -112,7 +128,7 @@ module Monadic
         return false unless last && last.kind == item.kind
 
         case item.kind
-        when :move
+        when :move, :hover
           last.commands = item.commands
           true
         when :wheel
@@ -141,7 +157,13 @@ module Monadic
           ensure
             @sending = false
           end
-          result == :ok ? @on_sent.call(item.kind) : fail_with(result)
+          if result == :ok
+            @on_sent.call(item.kind)
+          elsif History::REFUSALS.include?(result)
+            @on_refused.call(result)
+          elsif result != :dropped
+            fail_with(result)
+          end
         end
       end
 
@@ -154,6 +176,8 @@ module Monadic
       # press that did not answer may have happened) and what it lets go
       # once sent. :ok, or why not ('timeout', 'failed').
       def send_item(item)
+        return History.go(@cdp, @target, item.commands, allowed: @allowed) if item.kind == :history
+
         item.commands.each do |method, params|
           note_press(item.kind, params)
           reason = send_command(method, params)

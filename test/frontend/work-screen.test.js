@@ -6,7 +6,9 @@
 // says when each is drawn. The user operates it in place: pointer positions
 // as fractions of the image as drawn, keys and committed text through a
 // hidden field, pasted text from the paste only; a reply, Esc or the item
-// going out of sight ends the operation.
+// going out of sight ends the operation. Out of sight, the socket is kept
+// for a while; Back and Forward and the loading spinner sit in the item's
+// toolbar.
 const path = require('path');
 
 const js = (f) => path.join(__dirname, '../../docker/services/ruby/public/js', f);
@@ -50,10 +52,11 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 // The fields of each message the server takes (lib/monadic/work_screen/stream.rb FIELDS).
 const FIELDS = {
-  mouse: ['stream', 'n', 'action', 'x', 'y', 'clicks', 'modifiers'],
+  mouse: ['stream', 'n', 'action', 'x', 'y', 'clicks', 'modifiers', 'buttons'],
   wheel: ['stream', 'n', 'x', 'y', 'dx', 'dy', 'modifiers'],
   key: ['stream', 'n', 'action', 'key', 'modifiers'],
   text: ['stream', 'n', 'text'],
+  history: ['stream', 'n', 'direction'],
   'operation-end': ['stream'],
   'dialog-close': ['stream']
 };
@@ -102,6 +105,7 @@ describe('WorkScreen', () => {
         '</div>' +
         '<div id="settings-pane" role="tabpanel"></div>' +
         '<div id="work-screen-pane" role="tabpanel" hidden>' +
+          '<button type="button" id="workbench-open-url"><i class="fa-solid fa-globe" aria-hidden="true"></i><span>URL</span></button>' +
           '<div id="workbench-view"><section class="workbench-section" data-item="i_b"><div class="workbench-body"></div></section></div>' +
         '</div>' +
       '</div>' +
@@ -130,6 +134,7 @@ describe('WorkScreen', () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     delete window.Workbench;
     listeners.splice(0).forEach(([target, type, fn, options]) => target.removeEventListener(type, fn, options));
     document.addEventListener = realAdd;
@@ -141,6 +146,13 @@ describe('WorkScreen', () => {
   const note = () => root().querySelector('.work-screen-live-empty');
   const keys = () => root().querySelector('input.work-screen-keys');
   const status = () => root().querySelector('.work-screen-live-status');
+  const spinner = () => root().querySelector('.work-screen-live-loading');
+  const urlButton = () => document.getElementById('workbench-open-url');
+  const navButton = (direction) => root().querySelector('.work-screen-live-nav[data-direction="' + direction + '"]');
+  // Milliseconds the socket is kept out of sight (work-screen.js GRACE_MS).
+  const GRACE_MS = 30000;
+  // From here on the test moves the clock (after anything awaited on it).
+  const clock = () => jest.useFakeTimers();
   const inputs = (socket) => socket.sent.filter((m) => FIELDS[m.type] && m.type !== 'operation-end' && m.type !== 'dialog-close');
 
   // The Work screen tab selected, a pass given, the socket open and live.
@@ -222,14 +234,20 @@ describe('WorkScreen', () => {
       expect(socket.closed).toBe(false);
     });
 
-    test('closes the socket while the item is folded, and subscribes afresh once it is open again', async () => {
+    test('closes the socket once the item has been folded for a while, and subscribes afresh once it is open again', async () => {
       const socket = watching();
       await drawn(socket);
+      clock();
       const section = document.querySelector('.workbench-section');
       section.classList.add('is-folded');
       WS.refresh();
+      jest.advanceTimersByTime(GRACE_MS - 1);
+      expect(socket.closed).toBe(false);
+      jest.advanceTimersByTime(1);
       expect(socket.closed).toBe(true);
-      expect(image().hidden).toBe(true);
+      // The picture drawn last stays, dimmed.
+      expect(image().hidden).toBe(false);
+      expect(root().classList.contains('is-stale')).toBe(true);
       section.classList.remove('is-folded');
       WS.refresh();
       expect(asked).toBe(2);
@@ -238,23 +256,64 @@ describe('WorkScreen', () => {
       again.open();
       expect(again.of('subscribe')).toEqual([{ type: 'subscribe', browser: 1 }]);
       again.receive({ type: 'state', state: 'live', browser: 1, stream: 2 });
-      // Nothing is sent before the first frame is drawn.
+      expect(image().hidden).toBe(false);
+      // Nothing is sent on the picture kept: only on the first frame drawn.
       sized(400, 300);
       pointer('pointerdown', 300, 200);
       expect(inputs(again)).toHaveLength(0);
+      navButton('back').click();
+      expect(inputs(again)).toHaveLength(0);
+    });
+
+    test('keeps the socket and the stream when the item is opened again within the while', async () => {
+      const socket = watching();
+      await drawn(socket);
+      socket.receive({ type: 'history', stream: 1, back: true, forward: false });
+      clock();
+      const section = document.querySelector('.workbench-section');
+      section.classList.add('is-folded');
+      WS.refresh();
+      jest.advanceTimersByTime(GRACE_MS - 1000);
+      section.classList.remove('is-folded');
+      WS.refresh();
+      jest.advanceTimersByTime(GRACE_MS * 2);
+      expect(socket.closed).toBe(false);
+      expect(asked).toBe(1);
+      expect(socket.of('subscribe')).toHaveLength(1);
+      expect(image().hidden).toBe(false);
+      expect(root().classList.contains('is-stale')).toBe(false);
+      pointer('pointerdown', 300, 200);
+      expect(socket.of('mouse')).toHaveLength(1);
+      expect(navButton('back').disabled).toBe(false);
+    });
+
+    test('takes no input while folded, though the socket is kept', async () => {
+      const socket = watching();
+      await drawn(socket);
+      clock();
+      document.querySelector('.workbench-section').classList.add('is-folded');
+      WS.refresh();
+      pointer('pointerdown', 300, 200);
+      key('keydown', { key: 'Enter', code: 'Enter' });
+      expect(inputs(socket)).toHaveLength(0);
+      expect(socket.closed).toBe(false);
     });
 
     test('closes the socket while an earlier turn is shown in place of the desk', () => {
       const socket = watching();
+      clock();
       turnShown = 'm-1';
       WS.refresh();
+      jest.advanceTimersByTime(GRACE_MS);
       expect(socket.closed).toBe(true);
     });
 
     test('closes the socket when the browser leaves the desk', () => {
       const socket = watching();
+      clock();
       deskBrowser = null;
       WS.refresh();
+      jest.advanceTimersByTime(GRACE_MS);
       expect(socket.closed).toBe(true);
     });
 
@@ -310,19 +369,32 @@ describe('WorkScreen', () => {
       expect(FakeImage.pending).toHaveLength(0);
     });
 
-    test('clears the image and closes the socket when the pane is left', async () => {
+    test('closes the socket a while after the pane is left, keeping the picture dimmed', async () => {
       const socket = watching();
       await drawn(socket);
+      clock();
       LC.setPane('settings');
+      expect(socket.closed).toBe(false);
+      jest.advanceTimersByTime(GRACE_MS);
       expect(socket.closed).toBe(true);
-      expect(image().hidden).toBe(true);
+      expect(image().hidden).toBe(false);
+      expect(root().classList.contains('is-stale')).toBe(true);
     });
 
-    test('closes the socket when the window is hidden', () => {
+    test('closes the socket a while after the window is hidden', () => {
       const socket = watching();
+      clock();
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
       document.dispatchEvent(new Event('visibilitychange'));
+      jest.advanceTimersByTime(GRACE_MS);
       expect(socket.closed).toBe(true);
+    });
+
+    test('clears the picture when the stream ends', async () => {
+      const socket = watching();
+      await drawn(socket);
+      socket.receive({ type: 'state', state: 'ended', reason: 'browser_closed', browser: 1, stream: 1 });
+      expect(image().hidden).toBe(true);
     });
 
     test('opens again with a new pass when the chat socket reconnected', () => {
@@ -396,7 +468,8 @@ describe('WorkScreen', () => {
       pointer('pointerup', 500, 350);
       pointer('pointerdown', 300, 200);
       const sent = socket.of('mouse');
-      expect(sent[0]).toEqual({ type: 'mouse', action: 'down', x: 0, y: 0, clicks: 1, modifiers: 0, stream: 1, n: 9 });
+      expect(sent[0]).toEqual({ type: 'mouse', action: 'down', x: 0, y: 0, clicks: 1, modifiers: 0, buttons: 1, stream: 1, n: 9 });
+      expect(sent[1]).toMatchObject({ action: 'up', buttons: 0 });
       expect(sent[2]).toMatchObject({ action: 'down', x: 1, y: 1 });
       expect(sent[4]).toMatchObject({ action: 'down', x: 0.5, y: 0.5 });
       sent.forEach((m) => expect(Object.keys(m).sort()).toEqual(['type'].concat(FIELDS.mouse).sort()));
@@ -511,13 +584,16 @@ describe('WorkScreen', () => {
       expect(socket.of('mouse').map((m) => m.action)).toEqual(['down']);
     });
 
-    test('ends the operation and closes the socket when the item is folded', async () => {
+    test('ends the operation at once when the item is folded, and closes the socket after a while', async () => {
       const socket = watching();
       await drawn(socket);
+      clock();
       pointer('pointerdown', 300, 200);
       document.querySelector('.workbench-section').classList.add('is-folded');
       WS.refresh();
       expect(socket.of('operation-end')).toHaveLength(1);
+      expect(socket.closed).toBe(false);
+      jest.advanceTimersByTime(GRACE_MS);
       expect(socket.closed).toBe(true);
     });
 
@@ -644,7 +720,8 @@ describe('WorkScreen', () => {
       expect(root().classList.contains('is-operating')).toBe(true);
       pointer('pointerup', 300, 200);
       expect(socket.of('mouse').map((m) => m.action)).toEqual(['down', 'up', 'down', 'up']);
-      expect(status().textContent).toBe('');
+      // No notice: the status says the browser is operated.
+      expect(status().textContent).toBe('Operating (Esc to stop)');
     });
 
     test('shows a dialog\'s kind and text as text, closes it on request, and sends nothing while it is open', async () => {
@@ -661,6 +738,340 @@ describe('WorkScreen', () => {
       expect(socket.of('dialog-close')).toEqual([{ type: 'dialog-close', stream: 1 }]);
       socket.receive({ type: 'dialog', state: 'closed', stream: 1 });
       expect(dialog.hidden).toBe(true);
+    });
+  });
+  describe('the toolbar', () => {
+    test('Back and Forward follow what the server says, and are off while a reply runs or nothing is drawn', async () => {
+      const socket = watching();
+      expect(navButton('back').disabled).toBe(true);
+      socket.receive({ type: 'history', stream: 1, back: true, forward: false });
+      // No frame drawn yet.
+      expect(navButton('back').disabled).toBe(true);
+      await drawn(socket);
+      expect(navButton('back').disabled).toBe(false);
+      expect(navButton('forward').disabled).toBe(true);
+      socket.receive({ type: 'history', stream: 9, back: false, forward: true });
+      expect(navButton('forward').disabled).toBe(true);
+      replying = true;
+      WS.refresh();
+      expect(navButton('back').disabled).toBe(true);
+      replying = false;
+      WS.refresh();
+      expect(navButton('back').disabled).toBe(false);
+      socket.receive({ type: 'state', state: 'ended', reason: 'browser_closed', browser: 1, stream: 1 });
+      expect(navButton('back').disabled).toBe(true);
+    });
+
+    test('a step is sent on the frame drawn and starts the operation as a click does, never as pointer input', async () => {
+      const socket = watching();
+      await drawn(socket, { n: 6 });
+      socket.receive({ type: 'history', stream: 1, back: true, forward: true });
+      navButton('back').click();
+      expect(socket.of('history')).toEqual([{ type: 'history', direction: 'back', stream: 1, n: 6 }]);
+      expect(window.Workbench.chooseBrowser).toHaveBeenCalledWith(1);
+      expect(root().classList.contains('is-operating')).toBe(true);
+      expect(socket.of('mouse')).toHaveLength(0);
+      replying = true;
+      navButton('forward').click();
+      expect(socket.of('history')).toHaveLength(1);
+    });
+
+    test('the toolbar is left out of choosing the item by touch', () => {
+      const bar = root().querySelector('.work-screen-live-bar');
+      expect(bar.getAttribute('role')).toBe('toolbar');
+      expect(navButton('back').getAttribute('aria-label')).toBe('Back');
+      expect(navButton('forward').getAttribute('aria-label')).toBe('Forward');
+    });
+
+    test('the spinner shows while the main frame loads, and goes when it stops, the stream ends or after a while', async () => {
+      const socket = watching();
+      await drawn(socket);
+      expect(spinner().hidden).toBe(true);
+      expect(spinner().getAttribute('role')).toBe('status');
+      expect(spinner().textContent).toBe('Loading the page…');
+      socket.receive({ type: 'loading', stream: 1, loading: true });
+      expect(spinner().hidden).toBe(false);
+      socket.receive({ type: 'loading', stream: 1, loading: false });
+      expect(spinner().hidden).toBe(true);
+      socket.receive({ type: 'loading', stream: 7, loading: true });
+      expect(spinner().hidden).toBe(true);
+      socket.receive({ type: 'loading', stream: 1, loading: true });
+      socket.receive({ type: 'state', state: 'ended', reason: 'browser_closed', browser: 1, stream: 1 });
+      expect(spinner().hidden).toBe(true);
+      const again = watching(2);
+      await drawn(again, { streamNo: 2 });
+      clock();
+      again.receive({ type: 'loading', stream: 2, loading: true });
+      jest.advanceTimersByTime(20000);
+      expect(spinner().hidden).toBe(true);
+    });
+
+    test('the spinner shows while the stream waits for its first frame', async () => {
+      const socket = watching();
+      expect(spinner().hidden).toBe(false);
+      await drawn(socket);
+      expect(spinner().hidden).toBe(true);
+    });
+
+    test('the spinner shows as soon as an address is opened in the browser drawn, and goes if it did not open there', async () => {
+      const socket = watching();
+      await drawn(socket);
+      WS.onOpenUrl();
+      expect(spinner().hidden).toBe(false);
+      expect(urlButton().disabled).toBe(false);
+      WS.onOpenUrlDone();
+      expect(spinner().hidden).toBe(true);
+    });
+  });
+
+  describe('an address opened before the browser is drawn', () => {
+    test('the URL button waits, with a spinner and a status, until the first frame is drawn (a moment at the least)', async () => {
+      WS.onOpenUrl();
+      expect(urlButton().disabled).toBe(true);
+      expect(urlButton().getAttribute('aria-busy')).toBe('true');
+      expect(urlButton().querySelector('i').className).toBe('fa-solid fa-spinner fa-spin');
+      const say = document.getElementById('work-screen-opening');
+      expect(say.getAttribute('role')).toBe('status');
+      expect(say.textContent).toBe('Opening the page in the browser…');
+      // A redraw of the work screen keeps it waiting.
+      WS.refresh();
+      expect(urlButton().disabled).toBe(true);
+      const socket = watching();
+      await drawn(socket);
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      expect(urlButton().disabled).toBe(false);
+      expect(urlButton().querySelector('i').className).toBe('fa-solid fa-globe');
+      expect(say.textContent).toBe('');
+    });
+
+    test('stops waiting when the address did not open in the browser, or after a while, and stays off while a reply runs', () => {
+      clock();
+      WS.onOpenUrl();
+      jest.advanceTimersByTime(400);
+      WS.onOpenUrlDone();
+      expect(urlButton().disabled).toBe(false);
+      WS.onOpenUrl();
+      jest.advanceTimersByTime(60000);
+      expect(urlButton().disabled).toBe(false);
+      replying = true;
+      WS.onOpenUrl();
+      WS.onOpenUrlDone();
+      jest.advanceTimersByTime(400);
+      expect(urlButton().disabled).toBe(true);
+    });
+  });
+
+  describe('the scrollbar', () => {
+    const bar = () => root().querySelector('.work-screen-scrollbar');
+    const thumb = () => root().querySelector('.work-screen-scrollbar-thumb');
+    const frameOf = () => root().querySelector('.work-screen-live-frame');
+    function on(target, type, y, extra = {}) {
+      const event = new MouseEvent(type, Object.assign({ bubbles: true, cancelable: true, clientX: 495, clientY: y, button: 0 }, extra));
+      Object.defineProperty(event, 'pointerId', { value: 9 });
+      target.dispatchEvent(event);
+    }
+    // A page of 3000 px with a viewport of 500, scrolled to top; the image
+    // drawn 400 x 300 at (100, 50), the pointer over it.
+    async function scrolling(top = 0) {
+      const socket = watching();
+      await drawn(socket);
+      socket.receive({ type: 'scroll', stream: 1, top: top, height: 3000, view: 500 });
+      frameOf().dispatchEvent(new MouseEvent('pointerenter'));
+      return socket;
+    }
+
+    test('measures the thumb from the page\'s numbers', () => {
+      expect(WS.thumbOf({ height: 3000, view: 500 }, 0, 300)).toEqual({ size: 50, at: 0 });
+      expect(WS.thumbOf({ height: 3000, view: 500 }, 2500, 300)).toEqual({ size: 50, at: 250 });
+      expect(WS.thumbOf({ height: 100000, view: 500 }, 0, 300).size).toBe(24);
+    });
+
+    test('shows over the image\'s right edge while the pointer is there and the page scrolls, and hides otherwise', async () => {
+      const socket = await scrolling(1250);
+      expect(bar().hidden).toBe(false);
+      // Inside the image's right edge, clear of the frame's corner.
+      expect(bar().style.left).toBe('490px');
+      expect(bar().style.top).toBe('50px');
+      expect(bar().style.height).toBe('284px');
+      const size = 284 * 500 / 3000;
+      expect(parseFloat(thumb().style.height)).toBeCloseTo(size, 5);
+      expect(parseFloat(thumb().style.top)).toBeCloseTo((284 - size) / 2, 5);
+      frameOf().dispatchEvent(new MouseEvent('pointerleave'));
+      expect(bar().hidden).toBe(true);
+      frameOf().dispatchEvent(new MouseEvent('pointerenter'));
+      socket.receive({ type: 'scroll', stream: 1, top: 0, height: 500, view: 500 });
+      expect(bar().hidden).toBe(true);
+      socket.receive({ type: 'scroll', stream: 1, top: 0, height: 3000, view: 500 });
+      expect(bar().hidden).toBe(false);
+      socket.receive({ type: 'scroll', stream: 1, top: 'x', height: 0, view: 500 });
+      expect(bar().hidden).toBe(false);
+      socket.receive({ type: 'state', state: 'ended', reason: 'browser_closed', browser: 1, stream: 1 });
+      expect(bar().hidden).toBe(true);
+    });
+
+    test('dragging the thumb scrolls the page by wheel inputs on the frame drawn, and starts the operation', async () => {
+      const socket = await scrolling(0);
+      const free = 284 - 284 * 500 / 3000;
+      on(thumb(), 'pointerdown', 100);
+      expect(socket.of('wheel')).toHaveLength(0);
+      on(thumb(), 'pointermove', 100 + free / 10);
+      frames.shift()();
+      on(thumb(), 'pointermove', 100 + free / 5);
+      on(thumb(), 'pointerup', 100 + free / 5);
+      expect(socket.of('wheel')).toEqual([
+        { type: 'wheel', x: 0.995, y: 0.5, dx: 0, dy: 250, modifiers: 0, stream: 1, n: 4 },
+        { type: 'wheel', x: 0.995, y: 0.5, dx: 0, dy: 250, modifiers: 0, stream: 1, n: 4 }
+      ]);
+      expect(root().classList.contains('is-operating')).toBe(true);
+      expect(window.Workbench.chooseBrowser).toHaveBeenCalledWith(1);
+      expect(socket.of('mouse')).toHaveLength(0);
+    });
+
+    test('a press on the track scrolls a page\'s worth toward it', async () => {
+      const socket = await scrolling(1250);
+      thumb().getBoundingClientRect = () => ({ top: 168, bottom: 215, left: 490, right: 500, width: 10, height: 47 });
+      on(bar(), 'pointerdown', 300);
+      on(bar(), 'pointerdown', 60);
+      expect(socket.of('wheel').map((m) => m.dy)).toEqual([450, -450]);
+    });
+
+    test('sends nothing while a reply runs, and hides', async () => {
+      const socket = await scrolling(0);
+      replying = true;
+      WS.refresh();
+      expect(bar().hidden).toBe(true);
+      on(thumb(), 'pointerdown', 100);
+      on(thumb(), 'pointermove', 140);
+      frames.forEach((fn) => fn());
+      on(thumb(), 'pointerup', 140);
+      on(bar(), 'pointerdown', 300);
+      expect(socket.of('wheel')).toHaveLength(0);
+    });
+  });
+
+  describe('composing text with an input method', () => {
+    test('the field goes where the browser was pressed, shows the text while it is composed, and hides again', async () => {
+      const socket = watching();
+      await drawn(socket);
+      pointer('pointerdown', 300, 200);
+      pointer('pointerup', 300, 200);
+      expect(keys().style.left).toBe('300px');
+      expect(keys().style.top).toBe('200px');
+      expect(keys().classList.contains('is-composing')).toBe(false);
+      keys().dispatchEvent(new Event('compositionstart'));
+      expect(keys().classList.contains('is-composing')).toBe(true);
+      keys().value = 'にほん';
+      keys().dispatchEvent(new Event('compositionupdate'));
+      expect(keys().style.width).toBe('80px');
+      expect(inputs(socket).filter((m) => m.type === 'text')).toHaveLength(0);
+      typed('compositionend', { data: '日本' });
+      expect(keys().classList.contains('is-composing')).toBe(false);
+      expect(keys().style.width).toBe('');
+      expect(keys().value).toBe('');
+      expect(socket.of('text').map((m) => m.text)).toEqual(['日本']);
+    });
+
+    test('a composition left by the operation ending hides the field', async () => {
+      const socket = watching();
+      await drawn(socket);
+      pointer('pointerdown', 300, 200);
+      keys().dispatchEvent(new Event('compositionstart'));
+      keys().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, isComposing: true }));
+      expect(keys().classList.contains('is-composing')).toBe(true);
+      replying = true;
+      WS.refresh();
+      expect(keys().classList.contains('is-composing')).toBe(false);
+    });
+  });
+  describe('hovering, the pointer\'s shape and what says the browser can be operated', () => {
+    const chip = () => root().querySelector('.work-screen-live-chip');
+    const frameOf = () => root().querySelector('.work-screen-live-frame');
+    const hovers = (socket) => socket.of('mouse').filter((m) => m.action === 'move' && m.buttons === 0);
+    async function operatingNow() {
+      const socket = watching();
+      await drawn(socket);
+      pointer('pointerdown', 300, 200);
+      pointer('pointerup', 300, 200);
+      return socket;
+    }
+
+    test('sends moves with no button only while operated, the newest once a frame', async () => {
+      const socket = watching();
+      await drawn(socket);
+      pointer('pointermove', 150, 100);
+      expect(frames).toHaveLength(0);
+      pointer('pointerdown', 300, 200);
+      pointer('pointerup', 300, 200);
+      pointer('pointermove', 150, 100);
+      pointer('pointermove', 200, 125);
+      expect(frames).toHaveLength(1);
+      frames.shift()();
+      expect(hovers(socket)).toEqual([{ type: 'mouse', action: 'move', x: 0.25, y: 0.25, clicks: 1, modifiers: 0, buttons: 0,
+        stream: 1, n: 4 }]);
+      // Esc ends it: hovering sends nothing more.
+      key('keydown', { key: 'Escape' });
+      pointer('pointermove', 150, 100);
+      frames.forEach((fn) => fn());
+      expect(hovers(socket)).toHaveLength(1);
+    });
+
+    test('sends no hover while folded with the socket kept, or while a reply runs', async () => {
+      const socket = await operatingNow();
+      replying = true;
+      WS.refresh();
+      pointer('pointermove', 150, 100);
+      frames.forEach((fn) => fn());
+      replying = false;
+      clock();
+      document.querySelector('.workbench-section').classList.add('is-folded');
+      WS.refresh();
+      pointer('pointermove', 150, 100);
+      frames.forEach((fn) => fn());
+      expect(hovers(socket)).toHaveLength(0);
+      expect(socket.closed).toBe(false);
+    });
+
+    test('takes the pointer\'s shape the server read while operated, and lets it go when the operation ends', async () => {
+      const socket = await operatingNow();
+      socket.receive({ type: 'cursor', stream: 1, cursor: 'pointer' });
+      expect(image().style.cursor).toBe('pointer');
+      socket.receive({ type: 'cursor', stream: 1, cursor: 'url(x), auto' });
+      expect(image().style.cursor).toBe('pointer');
+      socket.receive({ type: 'cursor', stream: 9, cursor: 'text' });
+      expect(image().style.cursor).toBe('pointer');
+      key('keydown', { key: 'Escape' });
+      expect(image().style.cursor).toBe('');
+      socket.receive({ type: 'cursor', stream: 1, cursor: 'text' });
+      expect(image().style.cursor).toBe('');
+    });
+
+    test('says a click operates it over the picture while not operated, and that it is operated while it is', async () => {
+      const socket = watching();
+      expect(chip().textContent).toBe('Click to operate');
+      frameOf().dispatchEvent(new MouseEvent('pointerenter'));
+      expect(chip().hidden).toBe(true);
+      await drawn(socket);
+      expect(chip().hidden).toBe(false);
+      frameOf().dispatchEvent(new MouseEvent('pointerleave'));
+      expect(chip().hidden).toBe(true);
+      frameOf().dispatchEvent(new MouseEvent('pointerenter'));
+      pointer('pointerdown', 300, 200);
+      expect(chip().hidden).toBe(true);
+      expect(status().textContent).toBe('Operating (Esc to stop)');
+      key('keydown', { key: 'Escape' });
+      expect(chip().hidden).toBe(false);
+      expect(status().textContent).toBe('');
+      replying = true;
+      WS.refresh();
+      expect(chip().hidden).toBe(true);
+    });
+
+    test('Back and Forward are small square buttons named for what they do', () => {
+      ['back', 'forward'].forEach((direction) => {
+        expect(navButton(direction).classList.contains('btn-icon')).toBe(true);
+        expect(navButton(direction).textContent).toBe('');
+        expect(navButton(direction).title).toBe(direction === 'back' ? 'Back' : 'Forward');
+      });
     });
   });
 });

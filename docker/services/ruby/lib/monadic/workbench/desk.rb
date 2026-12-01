@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'set'
-require_relative '../workspace/shared_folder_preview'
+require_relative 'area'
 
 module Monadic
   module Workbench
@@ -80,16 +80,10 @@ module Monadic
         closed
       end
 
-      # Which setting governs item (a board item, or an item as observed).
+      # Which setting governs item (a board item, or an item as observed):
+      # its Area.
       def area_of(item)
-        kind = (item['kind'] || item[:kind]).to_s
-        return :browser if kind == 'browser'
-
-        path = item.dig('file', 'path') if item['file'].is_a?(Hash)
-        path ||= item[:path] if kind == 'file'
-        return :whiteboard if path && Monadic::Workspace::SharedFolderPreview.render_for(path.to_s) == 'whiteboard'
-
-        :files
+        Area.of(item).to_sym
       end
 
       # Whether desk lets the AI read or use item.

@@ -259,6 +259,7 @@ An app without the block, or with an empty block, has the defaults. A setting th
 
 - A tool the settings leave out is not offered to the model, in chats and in Live Conversation. A call of it is refused and nothing runs.
 - Items of a kind that is `:off` (or `false`) are counted by kind in what the AI is told of the work screen. Their names, addresses and changes are not told, and `look_at_workbench` and the other tools refuse them.
+- The page a turn left of the browser belongs to `browser`, and a copy a turn left of the whiteboard to `whiteboard`, also once it is a picture.
 - The settings only narrow what is offered. A chat that hides words keeps the work screen closed whatever the block says.
 - An unknown setting, an unknown value (including `"true"` as a string), a setting written twice with different values, or `desk` without a block stops the app from loading, with a message that names the app and the setting.
 

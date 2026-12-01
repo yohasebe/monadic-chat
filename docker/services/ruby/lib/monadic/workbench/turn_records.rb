@@ -3,6 +3,7 @@
 require 'json'
 require 'securerandom'
 require_relative 'store'
+require_relative 'area'
 require_relative '../workspace/ledger'
 require_relative '../workspace/ids'
 
@@ -17,7 +18,9 @@ module Monadic
     #
     # A record: { 'request_id', 'by', 'at', 'items' (the desk: Now, Latest,
     # Before, in their order, each as the page draws it, with the marks
-    # shown on it then), 'put_away' (how many were put away) }.
+    # shown on it then, and its Area), 'put_away' (how many were put away) }.
+    # A record kept before items had an area is read with each item's area
+    # taken from how it was drawn.
     module TurnRecords
       DIRNAME = 'turns'
       BY = %w[user agent].freeze
@@ -40,7 +43,10 @@ module Monadic
         return nil unless File.file?(path) && !File.symlink?(path)
 
         data = JSON.parse(File.read(path))
-        data.is_a?(Hash) ? data : nil
+        return nil unless data.is_a?(Hash)
+
+        Area.fill!(data['items']) if data['items'].is_a?(Array)
+        data
       rescue JSON::ParserError, SystemCallError
         nil
       end

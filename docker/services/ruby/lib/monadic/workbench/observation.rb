@@ -155,7 +155,7 @@ module Monadic
           return false unless event['item_kind']
 
           kind = event['item_kind'] == 'browser' ? 'browser' : 'file'
-          !Desk.allows?(desk, { 'kind' => kind, 'file' => { 'path' => event['name'].to_s } })
+          !Desk.allows?(desk, { 'kind' => kind, 'file' => { 'path' => event['name'].to_s }, 'area' => event['area'] }.compact)
         end
 
         # The page the user left the browser on, as a look tells it. Nothing

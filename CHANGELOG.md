@@ -2,6 +2,7 @@
   - Security
     - The AI's browser tools do not open local or private network addresses; you can open them from the browser's address bar
     - The Ruby container uses Ruby 3.4.13, rack-protection 4.2.2 and Sinatra 4.2.2
+    - Pages the AI fetches from web search results come only from public addresses, connected directly without a proxy
   - Changes you may notice
     - Cohere and Mistral are no longer offered: their apps, voices and speech recognition are removed
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed

@@ -886,6 +886,7 @@ window.loadedApp = "Chat";
         const say = (key) => (typeof webUIi18n !== 'undefined' ? webUIi18n.t(key) : key);
         const keys = { invalid_url: 'ui.modals.openUrlInvalid', browser_starting: 'ui.modals.openUrlStarting',
                        too_large: 'ui.workbench.putTooLarge', unreachable: 'ui.modals.openUrlUnreachable',
+                       internal_address: 'ui.modals.openUrlInternal',
                        url_used: 'ui.workbench.urlUsed', now_full: 'ui.workbench.nowFull',
                        replying: 'ui.workbench.replyingLock' };
         const failure = data.success ? null : say(keys[data.error] || 'ui.modals.openUrlFailed');

@@ -182,6 +182,11 @@ module MonadicSharedTools
       @lock.synchronize { !!@states[chat]&.replies&.any? }
     end
 
+    # Whether the user operates the chat's browser now.
+    def operating?(chat)
+      @lock.synchronize { @states[chat]&.status == :active }
+    end
+
     # Whether a reply of the chat runs or a tool holds its browser.
     def taken?(chat)
       @lock.synchronize do

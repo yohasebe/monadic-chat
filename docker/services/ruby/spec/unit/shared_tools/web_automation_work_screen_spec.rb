@@ -248,13 +248,19 @@ RSpec.describe "MonadicSharedTools::WebAutomation screenshots and the work scree
     end
   end
 
+  # The capturer in the Python container prints what it saved.
+  def capturer_prints(text)
+    report = %(MONADIC_RESPONSES {"responses": [{"url": "https://example.com/", "address": "93.184.216.34"}]}\n)
+    allow(Monadic::Shell).to receive(:exec).and_return([text, report, nil])
+  end
+
   # The captures are written in a run folder of the chat.
   let(:job) { { relative: "conversations/c/artifacts/j1", path: File.join(@shared, "conversations/c/artifacts/j1") } }
 
   it "capture_viewport_screenshots leaves its pictures out of the chat and says how to show one" do
     allow(owner).to receive(:with_job).and_yield
     allow(Monadic::Workbench::ChatOutput).to receive(:run_folder).and_return(job)
-    app.mock_response = "SUCCESS: captured\n- v1.png\n"
+    capturer_prints("SUCCESS: captured\n- v1.png\n")
     result = Monadic::Workspace::RequestContext.with(request) { app.capture_viewport_screenshots(url: "https://example.com") }
     expect(result[:success]).to be(true)
     expect(result[:screenshots]).to eq(["conversations/c/artifacts/j1/v1.png"])
@@ -265,7 +271,7 @@ RSpec.describe "MonadicSharedTools::WebAutomation screenshots and the work scree
   it "capture_viewport_screenshots shows what it kept in the chat's folder on the work screen, the first one in view" do
     allow(owner).to receive(:with_job).and_yield
     allow(Monadic::Workbench::ChatOutput).to receive(:run_folder).and_return(job)
-    app.mock_response = "SUCCESS: captured\n- v1.png\n- v2.png\n"
+    capturer_prints("SUCCESS: captured\n- v1.png\n- v2.png\n")
     shown = []
     allow(Monadic::Workbench::ChatOutput).to receive(:show) { |path, _| shown << path }
 

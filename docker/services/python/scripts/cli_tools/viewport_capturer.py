@@ -21,6 +21,7 @@ import re
 from urllib.parse import urlparse
 import logging
 from screenshot_utils import trim_screenshot, images_are_similar
+import page_responses
 
 # Setup logging
 logging.basicConfig(level=logging.INFO, format='%(message)s')
@@ -46,6 +47,7 @@ def create_driver():
     chrome_options.add_argument("--high-dpi-support=1")  # Enable high DPI support
     chrome_options.add_argument("--force-color-profile=srgb")  # Ensure accurate colors
     chrome_options.add_argument("--hide-scrollbars")  # Hide scrollbars to prevent trim interference
+    page_responses.enable(chrome_options)
     
     driver = webdriver.Remote(
         command_executor='http://selenium_service:4444/wd/hub',
@@ -210,7 +212,8 @@ def main():
             viewport_height=args.height,
             overlap=args.overlap
         )
-        
+        page_responses.report(driver.session_id)
+
         if screenshots:
             print(f"SUCCESS: {len(screenshots)} screenshots saved")
             for screenshot in screenshots:

@@ -349,6 +349,25 @@ RSpec.describe Monadic::Workbench::Observation do
       expect(described_class::PREAMBLE).to include('"user_operated_browser"')
     end
 
+    it "tells nothing of a page on a local or private address, only that it is one" do
+      open_file("a.txt", "a")
+      operated(url: "http://192.168.1.10/admin", title: "Router admin")
+      expect(observe.data["work_screen"]["user_operated_browser"]).to eq("page" => "local")
+    end
+
+    it "tells nothing of the page while the browser shows a local page the user opened" do
+      open_file("a.txt", "a")
+      operated(url: "https://rebind.example/", title: "Router admin")
+      allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).and_return(true)
+      expect(observe.data["work_screen"]["user_operated_browser"]).to eq("page" => "local")
+    end
+
+    it "names an item of a local address by neither its title nor its address" do
+      shown = described_class.send(:shown_item, { id: "i1", kind: "page", status: "link", name: "Router admin",
+                                                  url: "http://10.0.0.1/admin" })
+      expect(shown).to eq("id" => "i1", "kind" => "page", "name" => "page", "status" => "link")
+    end
+
     it "says nothing when the page was never read, but that the browser was operated" do
       open_file("a.txt", "a")
       op = operator.claim(chat, 1, Object.new)

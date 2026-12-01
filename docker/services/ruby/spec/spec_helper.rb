@@ -225,18 +225,20 @@ RSpec.configure do |config|
     Fiber[key] = before
   end
   
-  # Outside integration and E2E examples, web_navigator.py never reaches
-  # the user's Selenium: it answers that there is none. A spec that needs
-  # Selenium's report sets its own (BrowserOwner.runner, or a stub).
+  # Outside integration and E2E examples, the scripts that drive a browser
+  # never reach the user's Selenium: web_navigator.py answers that there is
+  # none, and the others fail. A spec that needs Selenium's report sets its
+  # own (BrowserOwner.runner, or a stub).
+  no_selenium = Struct.new(:success?).new(false)
   config.before(:each) do |example|
     meta = example.metadata
     next if meta[:integration] || meta[:e2e] || %i[integration e2e].include?(meta[:type])
 
     allow(Monadic::Shell).to receive(:exec).and_wrap_original do |original, **kwargs|
-      if Array(kwargs[:argv]).first == 'web_navigator.py'
-        ['{"success": false, "error": "No Selenium in unit specs."}', '', nil]
-      else
-        original.call(**kwargs)
+      case Array(kwargs[:argv]).first
+      when 'web_navigator.py' then ['{"success": false, "error": "No Selenium in unit specs."}', '', nil]
+      when 'webpage_fetcher.py', 'viewport_capturer.py' then ['', 'No Selenium in unit specs.', no_selenium]
+      else original.call(**kwargs)
       end
     end
   end

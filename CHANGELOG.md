@@ -1,6 +1,6 @@
 - [November, 2026] 1.0.0-beta.46
   - Security
-    - Opening an address on the work screen stays off private networks
+    - The AI's browser tools do not open local or private network addresses; you can open them from the browser's address bar
     - The Ruby container uses Ruby 3.4.13, rack-protection 4.2.2 and Sinatra 4.2.2
   - Changes you may notice
     - Cohere and Mistral are no longer offered: their apps, voices and speech recognition are removed

@@ -4,6 +4,10 @@ require_relative 'browser_owner'
 require_relative '../utils/shared_path_guard'
 require_relative '../utils/tool_image_utils'
 require_relative '../workbench/chat_output'
+require_relative '../utils/public_address'
+require_relative 'browser_guard'
+require_relative 'response_report'
+require_relative '../utils/extra_logger'
 
 module MonadicSharedTools
   module WebAutomation
@@ -343,6 +347,9 @@ module MonadicSharedTools
       unless url =~ /\A#{URI::regexp(['http', 'https'])}\z/
         return { success: false, error: "Invalid URL format. Please provide a valid HTTP or HTTPS URL." }
       end
+      if refusal = browser_address_refusal(url)
+        return refusal
+      end
 
       # The captures go in a run folder of the chat, never the top of the
       # shared folder.
@@ -351,28 +358,28 @@ module MonadicSharedTools
                                                       app_name: app_name || self.class.name)
       return { success: false, error: "There is no chat folder to keep the screenshots in." } unless job
 
-      # Build command
-      cmd_parts = ["viewport_capturer.py", Shellwords.escape(url),
-                   "-o", Shellwords.escape(File.join(Monadic::Utils::SharedPathGuard::CONTAINER_ROOT, job[:relative]))]
-
-      # Apply preset or custom dimensions
+      argv = ["viewport_capturer.py", url.to_s,
+              "-o", File.join(Monadic::Utils::SharedPathGuard::CONTAINER_ROOT, job[:relative])]
       if preset
-        cmd_parts << "--preset #{preset}"
+        argv.push("--preset", preset.to_s)
       else
-        cmd_parts << "-w #{viewport_width}" if viewport_width
-        cmd_parts << "--height #{viewport_height}" if viewport_height
+        argv.push("-w", viewport_width.to_i.to_s) if viewport_width
+        argv.push("--height", viewport_height.to_i.to_s) if viewport_height
       end
-
-      cmd_parts << "--overlap #{overlap}" if overlap
-
-      command = cmd_parts.join(" ")
+      argv.push("--overlap", overlap.to_i.to_s) if overlap
 
       # Execute capture, in a browser slot of its own
       output = begin
-        BrowserOwner.with_job { send_command(command: command, container: "python") }
+        BrowserOwner.with_job do
+          stdout, stderr, = Monadic::Shell.exec(container: :python, argv: argv, timeout: CAPTURE_TIMEOUT, log: false)
+          [stdout.to_s, stderr.to_s]
+        end
       rescue BrowserOwner::Refused => e
         return { success: false, error: e.message }
+      rescue Monadic::Shell::TimedOut, SystemCallError
+        return { success: false, error_code: "capture_failed", error: CAPTURE_FAILED }
       end
+      output, report = output
 
       # Check if the command succeeded by looking for SUCCESS or ERROR in output
       if output.include?("SUCCESS:")
@@ -380,6 +387,14 @@ module MonadicSharedTools
         output_lines = output.split("\n")
         screenshots = output_lines.select { |line| line.strip.start_with?("- ") }
                                  .map { |line| File.join(job[:relative], File.basename(line.strip[2..-1])) }
+        # A page any answer of which came from a local or private address
+        # (a redirect, a name that resolved there, the page's own requests)
+        # leaves nothing.
+        unless ResponseReport.public?(stdout: output, stderr: report)
+          discard_captures({ screenshots: screenshots })
+          Monadic::Utils::ExtraLogger.log { "[WebAutomation] Capture refused: an answer was not from a public address" }
+          return address_error(:blocked_address)
+        end
 
         # The model is given the first one; the captures are in the chat's
         # run folder and shown on the work screen.
@@ -400,18 +415,13 @@ module MonadicSharedTools
         response[:_image] = view || screenshots.first if screenshots.first
 
         response
-      elsif output.include?("ERROR:")
-        {
-          success: false,
-          error: output
-        }
       else
-        {
-          success: false,
-          error: "Unexpected output: #{output}"
-        }
+        { success: false, error_code: "capture_failed", error: CAPTURE_FAILED }
       end
     end
+
+    CAPTURE_TIMEOUT = 300
+    CAPTURE_FAILED = "The page could not be captured."
 
     def list_captured_screenshots
       @captured_screenshots ||= []
@@ -530,6 +540,9 @@ module MonadicSharedTools
       unless url =~ /\A#{URI::regexp(['http', 'https'])}\z/
         return { success: false, error: "Invalid URL format. Please provide a valid HTTP or HTTPS URL." }
       end
+      if refusal = browser_address_refusal(url)
+        return refusal
+      end
 
       # Reset all counters on new session
       @browser_action_count = 0
@@ -560,8 +573,10 @@ module MonadicSharedTools
         headless_flag = headless ? "true" : "false"
         started = nil
         kept = false
+        # The browser starts on a blank page; the address is opened once
+        # the browser is watched (BrowserGuard).
         begin
-          started = navigator_result(BrowserOwner.navigator(['--action', 'start', '--managed', '--url', url.to_s,
+          started = navigator_result(BrowserOwner.navigator(['--action', 'start', '--managed',
                                                              '--headless', headless_flag]), chat)
         ensure
           kept = BrowserOwner.finish_start(chat, started && started[:success] ? started[:session_id] : nil, epoch,
@@ -574,7 +589,15 @@ module MonadicSharedTools
           BrowserOwner.close_later(started[:session_id])
           next browser_state_error(:replaced)
         end
-        started
+        opened = guarded_navigation(chat, started[:session_id], ['--action', 'navigate', '--url', url.to_s])
+        unless opened[:success]
+          # Nothing is left open where the page was not.
+          session = BrowserOwner.release(chat, epoch)
+          BrowserOwner.close_quietly(session) if session
+          next opened
+        end
+        BrowserOwner.note_window(chat, started[:session_id], opened[:window])
+        started.merge(opened.slice(:screenshot, :page_info, :window))
       end
       # The address is taken only while the browser starts.
       board&.release_slot('url', slot)
@@ -616,8 +639,11 @@ module MonadicSharedTools
       unless url =~ /\A#{URI::regexp(['http', 'https'])}\z/
         return { success: false, error: "Invalid URL format. Please provide a valid HTTP or HTTPS URL." }
       end
+      if refusal = browser_address_refusal(url)
+        return refusal
+      end
 
-      result = run_navigator("--action navigate --url #{Shellwords.escape(url)}")
+      result = run_navigator(['--action', 'navigate', '--url', url.to_s])
       return result unless result[:success]
 
       response = {
@@ -640,7 +666,7 @@ module MonadicSharedTools
         return error
       end
 
-      result = run_navigator("--action click --selector #{Shellwords.escape(selector)}")
+      result = run_navigator(['--action', 'click', '--selector', selector.to_s])
       return result unless result[:success]
 
       response = {
@@ -663,7 +689,7 @@ module MonadicSharedTools
         return error
       end
 
-      result = run_navigator("--action type --selector #{Shellwords.escape(selector)} --text #{Shellwords.escape(text)}")
+      result = run_navigator(['--action', 'type', '--selector', selector.to_s, '--text', text.to_s])
       return result unless result[:success]
 
       response = {
@@ -686,7 +712,7 @@ module MonadicSharedTools
         return error
       end
 
-      result = run_navigator("--action screenshot")
+      result = run_navigator(['--action', 'screenshot'])
       return result unless result[:success]
 
       response = {
@@ -717,7 +743,7 @@ module MonadicSharedTools
         return error
       end
 
-      result = run_navigator("--action get_page_info")
+      result = run_navigator(['--action', 'get_page_info'])
       return result unless result[:success]
 
       {
@@ -735,7 +761,7 @@ module MonadicSharedTools
         return error
       end
 
-      result = run_navigator("--action scroll --direction #{Shellwords.escape(direction)} --amount #{amount.to_i}")
+      result = run_navigator(['--action', 'scroll', '--direction', direction.to_s, '--amount', amount.to_i.to_s])
       return result unless result[:success]
 
       scroll_msg = %w[top bottom].include?(direction) ? "Scrolled to #{direction} of page" : "Scrolled #{direction} by #{amount}px"
@@ -760,8 +786,8 @@ module MonadicSharedTools
         return error
       end
 
-      cmd = "--action press_key --key #{Shellwords.escape(key)}"
-      cmd += " --selector #{Shellwords.escape(selector)}" if selector
+      cmd = ['--action', 'press_key', '--key', key.to_s]
+      cmd.push('--selector', selector.to_s) if selector
 
       result = run_navigator(cmd)
       return result unless result[:success]
@@ -790,9 +816,9 @@ module MonadicSharedTools
         return error
       end
 
-      cmd = "--action select --selector #{Shellwords.escape(selector)}"
-      cmd += " --value #{Shellwords.escape(value)}" if value
-      cmd += " --text #{Shellwords.escape(text)}" if text
+      cmd = ['--action', 'select', '--selector', selector.to_s]
+      cmd.push('--value', value.to_s) if value
+      cmd.push('--text', text.to_s) if text
 
       result = run_navigator(cmd)
       return result unless result[:success]
@@ -818,7 +844,7 @@ module MonadicSharedTools
         return error
       end
 
-      result = run_navigator("--action back")
+      result = run_navigator(['--action', 'back'])
       return result unless result[:success]
 
       response = {
@@ -841,7 +867,7 @@ module MonadicSharedTools
         return error
       end
 
-      result = run_navigator("--action forward")
+      result = run_navigator(['--action', 'forward'])
       return result unless result[:success]
 
       response = {
@@ -865,7 +891,7 @@ module MonadicSharedTools
       end
 
       selectors_json = selectors.take(9).to_json
-      result = run_navigator("--action annotate_elements --selectors #{Shellwords.escape(selectors_json)}")
+      result = run_navigator(['--action', 'annotate_elements', '--selectors', selectors_json])
       return result unless result[:success]
 
       response = {
@@ -900,8 +926,8 @@ module MonadicSharedTools
 
     private
 
-    # Runs a web_navigator action on the browser this chat owns, naming its
-    # WebDriver session (see BrowserOwner).
+    # Runs a web_navigator action (args, an Array) on the browser this chat
+    # owns, naming its WebDriver session (see BrowserOwner).
     def run_navigator(action_args)
       chat, epoch = BrowserOwner.current_work
       return browser_state_error(:no_chat) unless chat
@@ -910,14 +936,75 @@ module MonadicSharedTools
         session_id = BrowserOwner.session_for(chat, epoch)
         next browser_state_error(BrowserOwner.replaced?(chat, epoch) ? :replaced : :none) unless session_id
 
-        args = [*Shellwords.split(action_args), '--managed', '--session-id', session_id]
-        result = navigator_result(BrowserOwner.navigator(args), chat)
+        result = guarded_navigation(chat, session_id, action_args)
         # The chat was replaced meanwhile: what the action saw is not its own.
         next browser_state_error(:replaced) unless BrowserOwner.holds?(chat, session_id, epoch)
 
         BrowserOwner.note_window(chat, session_id, result[:window])
         Monadic::Workbench::PagePictures.note(chat, result) if defined?(Monadic::Workbench::PagePictures)
         result
+      end
+    end
+
+    ADDRESS_ERRORS = {
+      blocked_address: "This address is on a local or private network, which the browser tools do not open. " \
+                       "The user can open it from the address bar of the browser on the work screen.",
+      internal_address: "This address is one of Monadic Chat's own services, which the browser does not open.",
+      local_page: "The browser shows a page on a local or private network that the user opened. The browser " \
+                  "tools do not act on it or read it; the user can go to another page or close the browser.",
+      unguarded: "The browser service is not available right now. This action was not run. " \
+                 "Retry in a moment; if it persists, restart Monadic Chat."
+    }.freeze
+    ADDRESS_CODES = { blocked_address: "blocked_address", internal_address: "blocked_address",
+                      local_page: "local_page", unguarded: "browser_unavailable" }.freeze
+
+    def address_error(code)
+      { success: false, error_code: ADDRESS_CODES.fetch(code), error: ADDRESS_ERRORS.fetch(code) }
+    end
+
+    # Why the browser does not open url (PublicAddress, on the host as the
+    # browser parses it), or nil: Monadic Chat's own services for everyone,
+    # any address that is not public for the AI. The user may open those
+    # from the work screen (workbench_opener).
+    def browser_address_refusal(url)
+      host = Monadic::Utils::PublicAddress.host_of(url)
+      return address_error(:internal_address) if host && Monadic::Utils::PublicAddress.internal?(host)
+      return nil if Thread.current[:workbench_opener]
+
+      host && Monadic::Utils::PublicAddress.public?(host) ? nil : address_error(:blocked_address)
+    end
+
+    # Runs a web_navigator action on the chat's browser (session_id) while
+    # it is watched (BrowserGuard, where the browser can be watched): the
+    # AI's action is refused while a page the user opened on a local
+    # address is shown, and an action during which a page was stopped
+    # gives nothing of it (what it saved is removed).
+    def guarded_navigation(chat, session_id, action_args)
+      guard = MonadicSharedTools::BrowserGuard
+      user = Thread.current[:workbench_opener]
+      if guard.required?
+        return address_error(:unguarded) unless guard.attach(chat, session_id)
+        return address_error(:local_page) if !user && guard.local_page?(chat)
+      end
+
+      mark = guard.mark(chat)
+      result = navigator_result(BrowserOwner.navigator([*action_args, '--managed', '--session-id', session_id]), chat)
+      return result unless guard.required?
+
+      settled = guard.settle(chat)
+      return result if settled && !guard.blocked_since?(chat, mark) && (user || !guard.local_page?(chat))
+
+      discard_captures(result)
+      address_error(settled ? :blocked_address : :unguarded).merge(window: result[:window])
+    end
+
+    # Removes what a navigator action saved (its screenshots and SVGs).
+    def discard_captures(result)
+      folder = Monadic::Utils::Environment.shared_volume
+      [result[:screenshot], result[:svg_file], *Array(result[:screenshots])].compact.each do |path|
+        Monadic::Utils::SharedPathGuard.delete_file!(File.join(folder, path))
+      rescue Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError
+        nil
       end
     end
 
@@ -949,19 +1036,17 @@ module MonadicSharedTools
       result
     end
 
-    def parse_navigator_response(output)
-      # The output from send_command includes prefix text; find the JSON portion
-      json_match = output.match(/\{.+\}/m)
-      unless json_match
-        return { success: false, error: "No JSON response from web navigator. Output: #{output[0..200]}" }
-      end
+    NAVIGATOR_FAILED = { success: false, error_code: "browser_action_failed",
+                         error: "The browser did not answer this action." }.freeze
 
-      begin
-        parsed = JSON.parse(json_match[0], symbolize_names: true)
-        parsed
-      rescue JSON::ParserError => e
-        { success: false, error: "Failed to parse navigator response: #{e.message}" }
-      end
+    # The navigator's JSON answer; a fixed failure for anything else.
+    def parse_navigator_response(output)
+      json_match = output.match(/\{.+\}/m)
+      return NAVIGATOR_FAILED.dup unless json_match
+
+      JSON.parse(json_match[0], symbolize_names: true)
+    rescue JSON::ParserError
+      NAVIGATOR_FAILED.dup
     end
 
     # The chat shows no screenshots: the user watches the browser on the

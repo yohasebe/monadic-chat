@@ -39,7 +39,7 @@ module Monadic
         private vision_unsupported tools_unsupported transport_unsupported connection_gone no_selection
         selection_changed changed missing range_unknown not_shown drawing rendered capture_timeout
         browser_unavailable pdf_text_unavailable unsupported_kind too_large busy cancelled not_on_screen
-        not_selected put_away no_picture not_in_this_app
+        not_selected put_away no_picture not_in_this_app local_page
       ].freeze
 
       # The apps that take an audio or a video file on the work screen, named

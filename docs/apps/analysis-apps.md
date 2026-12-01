@@ -14,7 +14,7 @@ Browse and capture web content with screenshots. When you provide a URL, the AI 
 
 **Interactive Browser Sessions:**
 
-When you ask the AI to interact with a page, it starts a headless browser session in the Selenium container. The AI can click elements, type text, scroll pages, navigate between pages, and more — up to 20 actions per session. After each action, the AI receives a screenshot to verify the result.
+When you ask the AI to interact with a page, it starts a headless browser session in the Selenium container. The AI can click elements, type text, scroll pages, navigate between pages, and more — up to 20 actions per session. After each action, the AI receives a screenshot to verify the result. The AI does not open local or private network addresses; you can open them from the browser's address bar on the [work screen](../basic-usage/web-interface.md#work-screen).
 
 The screenshots are for the AI and are not shown in the conversation: you watch the browser in the [work screen](../basic-usage/web-interface.md#work-screen). Captured screenshots are saved in the shared folder; ask the AI to show one in the work screen.
 

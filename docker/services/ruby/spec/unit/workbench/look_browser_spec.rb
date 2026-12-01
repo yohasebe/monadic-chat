@@ -137,4 +137,19 @@ RSpec.describe "looking at the browser on the work screen" do
       .and_raise(Monadic::WorkScreen::Snapshot::Failed.new("capture_timeout", "too slow"))
     expect(look.run(caller_for)).to include("(capture_timeout)")
   end
+
+  it "is refused while the browser shows a local page the user opened, and nothing of it is taken" do
+    open_browser
+    allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).with(chat).and_return(true)
+    expect(look.run(caller_for)).to include("(local_page)")
+    expect(Monadic::WorkScreen::Snapshot).not_to have_received(:take)
+  end
+
+  it "keeps nothing of a picture that shows a local address" do
+    open_browser
+    allow(Monadic::WorkScreen::Snapshot).to receive(:take).and_return(shot.merge(url: "http://10.0.0.7/panel", title: "Panel"))
+    out = look.run(caller_for).to_s
+    expect(out).to include("(local_page)")
+    expect(out).not_to include("Panel", "10.0.0.7")
+  end
 end

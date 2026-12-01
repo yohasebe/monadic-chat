@@ -497,6 +497,7 @@ const webUITranslations = {
         openUrlFailed: "The page could not be opened in the work screen.",
         openUrlAsFile: "The PDF was put on the work screen as a file of this chat.",
         openUrlUnreachable: "The address could not be reached.",
+        openUrlInternal: "This address is one of Monadic Chat's own services, which cannot be opened.",
       },
       messages: {
         functionsComplete: "Functions complete",
@@ -1185,6 +1186,7 @@ const webUITranslations = {
         openUrlFailed: "ページを作業画面で開けませんでした。",
         openUrlAsFile: "PDF をこの会話のファイルとして作業画面に置きました。",
         openUrlUnreachable: "アドレスに接続できませんでした。",
+        openUrlInternal: "Monadic Chat 自身のサービスのアドレスは開けません。",
       },
       messages: {
         functionsComplete: "関数の実行が完了しました",
@@ -1873,6 +1875,7 @@ const webUITranslations = {
         openUrlFailed: "无法在工作区打开该页面。",
         openUrlAsFile: "已将该 PDF 作为此对话的文件放到工作区。",
         openUrlUnreachable: "无法连接到该地址。",
+        openUrlInternal: "这是 Monadic Chat 自身服务的地址，无法打开。",
       },
       messages: {
         functionsComplete: "函数执行完成",
@@ -2563,6 +2566,7 @@ const webUITranslations = {
         openUrlFailed: "작업 화면에서 페이지를 열 수 없었습니다.",
         openUrlAsFile: "PDF를 이 대화의 파일로 작업 화면에 놓았습니다.",
         openUrlUnreachable: "주소에 연결할 수 없었습니다.",
+        openUrlInternal: "Monadic Chat 자체 서비스의 주소는 열 수 없습니다.",
       },
       messages: {
         functionsComplete: "함수 실행 완료",
@@ -3251,6 +3255,7 @@ const webUITranslations = {
         openUrlFailed: "No se pudo abrir la página en la pantalla de trabajo.",
         openUrlAsFile: "El PDF se ha puesto en la pantalla de trabajo como archivo de esta conversación.",
         openUrlUnreachable: "No se pudo acceder a la dirección.",
+        openUrlInternal: "Esta dirección es uno de los servicios propios de Monadic Chat y no se puede abrir.",
       },
       messages: {
         functionsComplete: "Funciones completadas",
@@ -3939,6 +3944,7 @@ const webUITranslations = {
         openUrlFailed: "La page n'a pas pu être ouverte dans l'écran de travail.",
         openUrlAsFile: "Le PDF a été placé sur l’écran de travail comme fichier de cette conversation.",
         openUrlUnreachable: "L’adresse n’a pas pu être atteinte.",
+        openUrlInternal: "Cette adresse est l’un des services de Monadic Chat et ne peut pas être ouverte.",
       },
       messages: {
         functionsComplete: "Fonctions terminées",
@@ -4627,6 +4633,7 @@ const webUITranslations = {
         openUrlFailed: "Die Seite konnte im Arbeitsbereich nicht geöffnet werden.",
         openUrlAsFile: "Das PDF wurde als Datei dieses Chats im Arbeitsbereich abgelegt.",
         openUrlUnreachable: "Die Adresse war nicht erreichbar.",
+        openUrlInternal: "Diese Adresse ist ein eigener Dienst von Monadic Chat und kann nicht geöffnet werden.",
       },
       messages: {
         functionsComplete: "Funktionen abgeschlossen",

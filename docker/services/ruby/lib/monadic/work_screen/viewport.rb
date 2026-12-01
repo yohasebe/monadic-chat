@@ -26,6 +26,19 @@ module Monadic
         { x: x, y: y, width: width, height: height, ratio: ratio }
       end
 
+      # Where the viewport is down the page, in CSS pixels: { top:, height:,
+      # view: } (how far it is scrolled, the page's height and the
+      # viewport's), rounded to a tenth, or nil when any is not known.
+      def scroll(metrics)
+        view = read(metrics)
+        return nil unless view
+
+        height = metrics.dig('cssContentSize', 'height')
+        return nil unless finite?(height) && height.positive?
+
+        { top: view[:y].round(1), height: height.round(1), view: view[:height].round(1) }
+      end
+
       # The scale (at most 1) that keeps the viewport's picture within
       # max_width × max_height device pixels, and within max_pixels when
       # given.

@@ -9,6 +9,8 @@ require_relative 'browser_binding'
 require_relative 'viewport'
 require_relative 'input'
 require_relative 'relay'
+require_relative 'history'
+require_relative 'cursor'
 require_relative 'safeguards'
 require_relative '../shared_tools/browser_owner'
 require_relative '../workspace/chats'
@@ -42,7 +44,17 @@ module Monadic
     # chat's browser for this stream (BrowserOperator.claim); inputs go to
     # the same target through a Relay, only while the claim holds, the
     # binding holds and the frame is one the page may still act on
-    # (input_stale otherwise). The operation ends when the user ends it, a
+    # (input_stale otherwise). A step Back or Forward (history) is taken as
+    # an input is, on a frame drawn, and goes through the same relay to
+    # History; the page is told whether a step either way may be taken
+    # (history: two booleans), whether the main frame is loading
+    # (loading), and where the viewport is down the page (scroll: three
+    # numbers, read with Page.getLayoutMetrics at most every SCROLL_GAP,
+    # after a navigation, an input or a frame scrolled otherwise, and every
+    # SCROLL_CHECK), and, while the user operates it and hovers, the
+    # pointer's shape there (cursor: one of Cursor::KEYWORDS, read at most
+    # every CURSOR_GAP at the newest place), nothing else of the browser's
+    # history or page. A hover is not counted as the user's operation. The operation ends when the user ends it, a
     # reply of the chat begins or a tool reserves the browser, the input
     # fails, or the stream stops: what was pressed is let go on the same
     # target first, then BrowserOperator is told. While the browser may be
@@ -79,6 +91,12 @@ module Monadic
       PAGE_WATCH = 5
       # Seconds a refusal for the same reason is not sent again.
       REFUSAL_GAP = 0.5
+      # Seconds between reads of where the page is scrolled, at the least
+      # and at the most.
+      SCROLL_GAP = 0.25
+      SCROLL_CHECK = 2
+      # Seconds between reads of the pointer's shape.
+      CURSOR_GAP = 0.1
 
       # The stream the page may operate: its binding, number, CDP connection
       # and target, the relay, and whether the browser took the safeguards.
@@ -137,7 +155,7 @@ module Monadic
           when 'subscribe' then start_stream(message['browser'])
           when 'unsubscribe' then stop_stream(notify: 'idle')
           when 'frame-consumed' then consumed(message)
-          when 'mouse', 'wheel', 'key', 'text' then input(message)
+          when 'mouse', 'wheel', 'key', 'text', 'history' then input(message)
           when 'operation-end' then user_ends(message)
           when 'dialog-close' then dialog_close(message)
           else break # a second auth
@@ -183,10 +201,11 @@ module Monadic
         'subscribe' => %w[browser],
         'unsubscribe' => [],
         'frame-consumed' => %w[stream n],
-        'mouse' => %w[stream n action x y clicks modifiers],
+        'mouse' => %w[stream n action x y clicks modifiers buttons],
         'wheel' => %w[stream n x y dx dy modifiers],
         'key' => %w[stream n action key modifiers],
         'text' => %w[stream n text],
+        'history' => %w[stream n direction],
         'operation-end' => %w[stream],
         'dialog-close' => %w[stream]
       }.freeze
@@ -202,13 +221,24 @@ module Monadic
         when 'subscribe' then message['browser'].is_a?(Integer) && message['browser'].between?(1, 2**31)
         when 'mouse'
           %w[down move up].include?(message['action']) && place?(message) && modifiers?(message['modifiers']) &&
-            message['clicks'].is_a?(Integer) && Input::CLICKS.cover?(message['clicks'])
+            message['clicks'].is_a?(Integer) && Input::CLICKS.cover?(message['clicks']) && buttons?(message)
         when 'wheel'
           place?(message) && modifiers?(message['modifiers']) && message.values_at('dx', 'dy').all? { |v| Input.finite?(v) }
         when 'key'
           %w[down up].include?(message['action']) && Input::KEYS.key?(message['key']) && modifiers?(message['modifiers'])
         when 'text' then message['text'].is_a?(String)
+        when 'history' then History::DIRECTIONS.key?(message['direction'])
         else true
+        end
+      end
+
+      # The button held: pressed on a press, let go on a release, either on
+      # a move (none: a hover).
+      def buttons?(message)
+        case message['action']
+        when 'down' then message['buttons'] == 1
+        when 'up' then message['buttons'].is_a?(Integer) && message['buttons'].zero?
+        else [0, 1].include?(message['buttons'])
         end
       end
 
@@ -323,6 +353,16 @@ module Monadic
         @outstanding = nil
         @transforms = {}
         @nav = 0
+        @loading = false
+        @main_frame = nil
+        @scroll = nil
+        @scroll_due = true
+        @scroll_at = nil
+        @scroll_offset = nil
+        @cursor = nil
+        @cursor_point = nil
+        @cursor_at = nil
+        @cursor_world = nil
         cdp = @connector.call(@cdp_url.call(binding.session))
         target = cdp.command('Target.attachToTarget', { targetId: binding.window, flatten: true })['sessionId']
         reason = check(binding)
@@ -330,6 +370,7 @@ module Monadic
 
         live = operable(binding, stream, cdp, target)
         send_state('live', binding: binding, stream: stream)
+        history_later(live) if live&.operable
         latest, transform = first_frame(cdp, target)
         cdp.command('Page.startScreencast',
                     { format: 'jpeg', quality: 60, maxWidth: MAX_WIDTH, maxHeight: MAX_HEIGHT },
@@ -361,6 +402,7 @@ module Monadic
             if frame && frame[:session] == target && (data = image(frame[:data]))
               latest = data
               transform = Input.from_metadata(frame[:metadata], @nav, clock)
+              scrolled(frame[:metadata])
             end
           elsif event && gone?(event, target)
             return :browser_gone
@@ -370,6 +412,8 @@ module Monadic
 
           now = clock
           watch_operation(live, now) if live
+          watch_scroll(live, now) if live&.operable
+          watch_cursor(live, now) if live
           if now - checked >= CHECK
             checked = now
             reason = check(binding)
@@ -454,8 +498,9 @@ module Monadic
         live = Live.new(binding, stream, cdp, target, nil, Safeguards.setup!(cdp, target))
         live.relay = Relay.new(cdp, target,
                                allowed: -> { input_allowed?(live) },
-                               on_sent: ->(_kind) { sent_input(live) },
-                               on_failed: ->(reason) { end_operation(live, reason) }).start
+                               on_sent: ->(kind) { sent_input(live) unless kind == :hover },
+                               on_failed: ->(reason) { end_operation(live, reason) },
+                               on_refused: ->(reason) { refuse(reason, { 'stream' => live.stream }) }).start
         @live = live
       end
 
@@ -472,6 +517,7 @@ module Monadic
 
         MonadicSharedTools::BrowserOwner.holds?(binding.chat, binding.session, binding.epoch)
         @page_until = clock + PAGE_WATCH
+        @scroll_due = true
       end
 
       # An input from the page (a message valid? took).
@@ -496,10 +542,16 @@ module Monadic
         end
         return unless operating?(live, message)
 
-        kind, commands = Input.commands(message, transform)
-        return unless follows?(kind, message)
+        queued = if message['type'] == 'history'
+                   live.relay.push_history(message['direction'])
+                 else
+                   kind, commands = Input.commands(message, transform)
+                   return unless follows?(kind, message)
 
-        end_operation(live, 'overflow') unless live.relay.push(kind, commands)
+                   hovered(commands, transform) if kind == :hover
+                   live.relay.push(kind, commands)
+                 end
+        end_operation(live, 'overflow') unless queued
       rescue Input::Refused
         refuse('refused', message)
       end
@@ -546,6 +598,7 @@ module Monadic
         case kind
         when :press then @held[:button] = true
         when :move then @held[:button]
+        when :hover then !@held[:button]
         when :release
           return false unless @held[:button]
 
@@ -572,6 +625,8 @@ module Monadic
         return unless op
 
         @op = nil
+        @cursor_point = nil
+        @cursor = nil
         chat = live.binding.chat
         MonadicSharedTools::BrowserOperator.ending(chat, op)
         close_dialog(live) if @dialog
@@ -605,10 +660,20 @@ module Monadic
 
       # A CDP event while the page may operate the browser.
       def page_event(live, event)
+        return if loading_event(live, event)
+
         case Safeguards.event(live.cdp, event, live.target)
-        when :navigated then @nav += 1
+        when :navigated
+          @nav += 1
+          @scroll_due = true
+          @cursor_world = nil
+          main_frame(event)
+          history_later(live)
         when :left
           @nav += 1
+          @cursor_world = nil
+          main_frame(event)
+          history_later(live)
           notice(live, 'blocked')
           end_operation(live, 'blocked')
         when :new_window then notice(live, 'new_window')
@@ -617,6 +682,129 @@ module Monadic
         when :dialog_opened then open_dialog(live, event['params'])
         when :dialog_closed then dialog_gone(live)
         end
+      end
+
+      LOADING = { 'Page.frameStartedLoading' => true, 'Page.frameStoppedLoading' => false }.freeze
+
+      # Whether event was the main frame starting or stopping to load, or
+      # going to another place in its page; the page is told of the first
+      # two (loading), and whether a step either way may be taken then.
+      def loading_event(live, event)
+        return false unless event.is_a?(Hash) && event['sessionId'] == live.target
+
+        params = event['params'].is_a?(Hash) ? event['params'] : {}
+        method = event['method']
+        return false unless LOADING.key?(method) || method == 'Page.navigatedWithinDocument'
+        return true unless params['frameId'] == (@main_frame || live.binding.window)
+
+        if method == 'Page.navigatedWithinDocument'
+          history_later(live)
+        elsif @loading != LOADING[method]
+          @loading = LOADING[method]
+          write({ type: 'loading', stream: live.stream, loading: @loading }, stream: live.stream, binding: live.binding)
+        end
+        true
+      end
+
+      # The main frame's id, as a navigation of it says.
+      def main_frame(event)
+        frame = event.dig('params', 'frame')
+        @main_frame = frame['id'] if frame.is_a?(Hash) && frame['parentId'].nil? && frame['id'].is_a?(String)
+      end
+
+      # Reads, off the stream's loop, whether a step either way may be
+      # taken, and tells the page (once more if asked again meanwhile).
+      def history_later(live)
+        return @history_again = true if @reading_history
+
+        @reading_history = true
+        Async do
+          loop do
+            @history_again = false
+            state = History.state(live.cdp, live.target)
+            write({ type: 'history', stream: live.stream, back: state[:back], forward: state[:forward] },
+                  stream: live.stream, binding: live.binding)
+            break unless @history_again
+          end
+        ensure
+          @reading_history = false
+        end
+      end
+
+      # A frame that shows the page scrolled elsewhere than the one before.
+      def scrolled(metadata)
+        offset = metadata.is_a?(Hash) ? metadata['scrollOffsetY'] : nil
+        return if offset == @scroll_offset
+
+        @scroll_offset = offset
+        @scroll_due = true
+      end
+
+      # Reads, off the stream's loop, where the page is scrolled when it may
+      # have changed (or SCROLL_CHECK has passed), and tells the page when
+      # it did.
+      def watch_scroll(live, now)
+        return if @reading_scroll
+        return if @scroll_at && now - @scroll_at < (@scroll_due ? SCROLL_GAP : SCROLL_CHECK)
+
+        @scroll_due = false
+        @scroll_at = now
+        @reading_scroll = true
+        Async do
+          metrics = live.cdp.command('Page.getLayoutMetrics', {}, session_id: live.target, timeout: Relay::COMMAND_LIMIT)
+          scroll = Viewport.scroll(metrics)
+          if scroll && scroll != @scroll
+            @scroll = scroll
+            write({ type: 'scroll', stream: live.stream }.merge(scroll), stream: live.stream, binding: live.binding)
+          end
+        rescue StandardError
+          nil
+        ensure
+          @reading_scroll = false
+        end
+      end
+
+      # A hover went to the browser's viewport at the place its command
+      # names (CSS pixels): the newest place is read next.
+      def hovered(commands, transform)
+        params = commands.first[1]
+        @cursor_point = [params[:x], params[:y], transform.width, transform.height + transform.offset_top]
+      end
+
+      # While the user operates the browser, the pointer's shape at the
+      # newest place hovered, read off the stream's loop at most every
+      # CURSOR_GAP; the page is told when it changed.
+      def watch_cursor(live, now)
+        return unless @cursor_point && @op && !@reading_cursor
+        return if @cursor_at && now - @cursor_at < CURSOR_GAP
+        return unless MonadicSharedTools::BrowserOperator.accept?(live.binding.chat, @op)
+
+        point = @cursor_point
+        op = @op
+        @cursor_point = nil
+        @cursor_at = now
+        @reading_cursor = true
+        Async do
+          shape = read_cursor(live, point)
+          if @op == op && shape != @cursor
+            @cursor = shape
+            write({ type: 'cursor', stream: live.stream, cursor: shape }, stream: live.stream, binding: live.binding)
+          end
+        ensure
+          @reading_cursor = false
+        end
+      end
+
+      # One of Cursor::KEYWORDS; 'default' for any failure. The world is made
+      # again when the one kept no longer answers.
+      def read_cursor(live, point)
+        @cursor_world ||= Cursor.world(live.cdp, live.target, @main_frame || live.binding.window)
+        return Cursor::DEFAULT unless @cursor_world
+
+        Cursor.read(live.cdp, live.target, @cursor_world, *point)
+      rescue StandardError
+        @cursor_world = nil
+        Cursor::DEFAULT
       end
 
       def notice(live, reason)

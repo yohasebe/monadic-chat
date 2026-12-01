@@ -58,9 +58,9 @@ module MonadicSharedTools
     # The chat of each reply running (request id => chat).
     @replies = {}
     @serial = 0
-    # The user may operate a browser only when this is on (the page, the
-    # notices and a check on a real browser come first).
-    @enabled = false
+    # The user may operate a browser only when this is on (the work screen
+    # itself is not available in development mode: WorkScreen.available?).
+    @enabled = true
 
     module_function
 

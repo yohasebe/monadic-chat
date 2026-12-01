@@ -5,7 +5,8 @@
   - Changes you may notice
     - Cohere and Mistral are no longer offered: their apps, voices and speech recognition are removed
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
-    - The work screen shows the desk of the present turn (`Now`, `Latest`) and a drawer of what was put away; a message's card shows the desk its turn left
+    - The work screen shows the desk of the present turn (`Now`, `Latest`), newest first, and a drawer of what was put away; a message's card shows the desk its turn left
+    - An item's × in `Now` takes off what you placed in that turn and closes the open browser or whiteboard; elsewhere it puts the item away
     - The Knowledge Base is called the Library; every app searches it, and a conversation is kept from the `Library` tab
     - Web search and the Library are no longer switches in each chat; turn them off under `Sources the AI can use` in Settings (General)
     - DeepSeek chats search the web with their own search; `TAVILY_API_KEY` is used only by Ollama chats and Live Conversation
@@ -24,7 +25,7 @@
     - Point at a part of a PDF page or an image, at lines of a text file, or at selected PDF text, and send it with your message
     - Draw on an image on the work screen to point at a part or to guide an image edit
     - The AI is told what changed on the work screen and can look at an item, bring it back or point at it
-    - Open a web page on the work screen; an open browser or whiteboard stays in `Now` across turns and leaves a picture only in a turn that used it, shown on that message's card
+    - Open a web page on the work screen and operate it there (click, hover, scroll, type, paste, back and forward) while no reply runs; an open browser or whiteboard stays in `Now` across turns and leaves a picture only in a turn that used it, shown on that message's card
     - The work screen takes files from your computer, Word, Excel and PowerPoint documents, and video and audio up to 2 GB
     - Claude, Gemini and OpenAI models are given a whole PDF on the work screen as it is
     - The AI can use the work screen in Live Conversation

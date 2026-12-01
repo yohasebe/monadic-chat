@@ -55,7 +55,6 @@ describe('Opening a notebook in JupyterLab', () => {
       <div id="discourse"></div>
       <div id="workbench-status"></div>
       <div id="workbench-drafts" hidden></div>
-      <div id="work-screen-browser"></div>
       <div id="workbench-view" hidden></div>`;
     sent = [];
     opened = [];

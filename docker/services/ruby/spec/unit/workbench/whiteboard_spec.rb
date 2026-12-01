@@ -127,6 +127,15 @@ RSpec.describe Monadic::Workbench::Whiteboard do
     expect(board.snapshot[:items].count { |i| i[:frozen] }).to eq(1)
   end
 
+  it "takes the open whiteboard off when the user takes it off (the × in Now) as when it is put away" do
+    item = create
+    board = Monadic::Workbench::Board.for(chat)
+    status, operation = board.accept(item_id: item["id"], action: "remove", operation_id: "op-#{SecureRandom.hex(6)}",
+                                     epoch: epoch, sha256: board.item(item["id"]).dig("file", "sha256"))
+    expect([status, operation["state"]]).to eq([:accepted, "removed"])
+    expect(board.item(item["id"])).to be_nil
+  end
+
   it "has one open whiteboard at a time, and another once the user clears it (the file goes)" do
     first = create
     expect { create }.to raise_error(described_class::Refused, /open in Now/)

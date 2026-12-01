@@ -622,7 +622,6 @@ describe('a PDF item in the workbench', () => {
     jest.resetModules();
     document.body.innerHTML = `
       <div id="workbench-status"></div>
-      <div id="work-screen-browser"></div>
       <div id="workbench-view" hidden></div>`;
     window.LayoutController = { isMenuHidden: () => false, setMenuHidden: jest.fn(), selectedPane: () => 'work', setPane: jest.fn() };
     window.WorkScreen = { refresh: jest.fn() };

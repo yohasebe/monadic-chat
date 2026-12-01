@@ -26,7 +26,7 @@ RSpec.describe MonadicSharedTools::BrowserOperator do
       end
     end
     operator.reset!
-    operator.enabled = false
+    operator.enabled = true
   end
 
   # Waits (up to limit seconds) until the block holds.

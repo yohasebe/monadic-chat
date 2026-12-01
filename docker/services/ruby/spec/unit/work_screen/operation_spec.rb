@@ -42,7 +42,7 @@ RSpec.describe "Operating the work screen's browser" do
   # is recorded with what was held when it came (seen).
   class OperationCdp
     attr_reader :commands, :notices
-    attr_accessor :behave, :seen
+    attr_accessor :behave, :seen, :history, :page_height, :page_top, :cursor_answer
 
     def initialize
       @commands = []
@@ -63,11 +63,16 @@ RSpec.describe "Operating the work screen's browser" do
       case method
       when 'Target.attachToTarget' then { 'sessionId' => "S-#{params[:targetId]}" }
       when 'Page.getLayoutMetrics'
-        { 'cssVisualViewport' => { 'pageX' => 0, 'pageY' => 0, 'clientWidth' => 1000, 'clientHeight' => 500 },
-          'contentSize' => { 'width' => 1000 }, 'cssContentSize' => { 'width' => 1000 } }
+        content = { 'width' => 1000 }
+        content['height'] = page_height if page_height
+        { 'cssVisualViewport' => { 'pageX' => 0, 'pageY' => page_top || 0, 'clientWidth' => 1000, 'clientHeight' => 500 },
+          'contentSize' => { 'width' => 1000 }, 'cssContentSize' => content }
       when 'Page.captureScreenshot' then { 'data' => 'FIRST' }
       when 'Target.getTargetInfo'
         { 'targetInfo' => { 'url' => 'https://example.com/form?q=1', 'title' => 'Form' } }
+      when 'Page.getNavigationHistory' then history || {}
+      when 'Page.createIsolatedWorld' then { 'executionContextId' => 41 }
+      when 'Runtime.evaluate' then cursor_answer || { 'result' => { 'type' => 'string', 'value' => 'pointer' } }
       else {}
       end
     end
@@ -107,6 +112,8 @@ RSpec.describe "Operating the work screen's browser" do
   let(:cdps) { [] }
   let(:session) { { chat_id: 'chat-1' } }
   let(:threads) { [] }
+  # What the fake browser says of its history (Page.getNavigationHistory).
+  let(:nav_history) { nil }
 
   before do
     owner.reset!
@@ -132,11 +139,16 @@ RSpec.describe "Operating the work screen's browser" do
     end
     WebSocketHelper.unregister_live_session('tab-1', 7)
     operator.reset!
-    operator.enabled = false
+    operator.enabled = true
   end
 
   def stream_for(page = socket)
-    Monadic::WorkScreen::Stream.new(page, connector: ->(_url) { OperationCdp.new.tap { |c| cdps << c } })
+    Monadic::WorkScreen::Stream.new(page, connector: lambda { |_url|
+      OperationCdp.new.tap do |c|
+        c.history = nav_history
+        cdps << c
+      end
+    })
   end
 
   def wait_until(limit = 3)
@@ -168,9 +180,9 @@ RSpec.describe "Operating the work screen's browser" do
     end
   end
 
-  def mouse(frame, action, x: 0.5, y: 0.5, clicks: 1, modifiers: 0)
+  def mouse(frame, action, x: 0.5, y: 0.5, clicks: 1, modifiers: 0, buttons: action == 'up' ? 0 : 1)
     { type: 'mouse', stream: frame['stream'], n: frame['n'], action: action, x: x, y: y, clicks: clicks,
-      modifiers: modifiers }
+      modifiers: modifiers, buttons: buttons }
   end
 
   def key(frame, action, name, modifiers: 0)
@@ -179,6 +191,10 @@ RSpec.describe "Operating the work screen's browser" do
 
   def text(frame, value, n: frame['n'])
     { type: 'text', stream: frame['stream'], n: n, text: value }
+  end
+
+  def history(frame, direction, n: frame['n'])
+    { type: 'history', stream: frame['stream'], n: n, direction: direction }
   end
 
   # Draws the next screencast frame (with metadata) and returns it.
@@ -355,7 +371,8 @@ RSpec.describe "Operating the work screen's browser" do
         expect(page.of('operation')).to be_empty
       end
       setup = %w[Target.attachToTarget Page.enable Fetch.enable Page.setInterceptFileChooserDialog
-                 Browser.setDownloadBehavior Page.getLayoutMetrics Page.captureScreenshot Page.startScreencast]
+                 Browser.setDownloadBehavior Page.getLayoutMetrics Page.captureScreenshot Page.startScreencast
+                 Page.getNavigationHistory]
       cdps.each { |cdp| expect(cdp.commands.map(&:first) - setup).to be_empty }
     end
 
@@ -482,6 +499,57 @@ RSpec.describe "Operating the work screen's browser" do
       nowhere_but_the_browser
     end
 
+    context 'with the marker in the history of the browser' do
+      let(:nav_history) do
+        { 'currentIndex' => 1,
+          'entries' => [{ 'id' => 10, 'url' => "https://example.com/#{marker}", 'title' => "#{marker} A" },
+                        { 'id' => 11, 'url' => "https://example.com/#{marker}/b", 'title' => "#{marker} B" },
+                        { 'id' => 12, 'url' => "data:text/html,#{marker}", 'title' => marker }] }
+      end
+
+      it 'sends none of its addresses or titles anywhere, whether a step is taken, refused or fails' do
+        operating do |frame|
+          wait_until { socket.of('history').any? }
+          socket.say(history(frame, 'back'))
+          wait_until { cdps.first.sent('Page.navigateToHistoryEntry').any? }
+          socket.say(history(frame, 'forward'))
+          wait_until { socket.operation('refused').any? }
+          cdps.first.behave = lambda do |method, _|
+            raise Monadic::WorkScreen::Cdp::Error, "failed at https://example.com/#{marker}" if method == 'Page.navigateToHistoryEntry'
+          end
+          socket.say(history(frame, 'back'))
+          wait_until { socket.operation('ended').any? }
+          wait_until { operator.pending_notice('chat-1')&.url }
+        end
+        expect(socket.operation('refused').first['reason']).to eq('history_blocked')
+        expect(socket.operation('ended').first['reason']).to eq('failed')
+        nowhere_but_the_browser
+      end
+    end
+
+    it 'is not echoed from the page\'s cursor, whatever the page answers' do
+      answers = [{ 'result' => { 'type' => 'string', 'value' => "url(https://example.com/#{marker}.png), auto" } },
+                 { 'result' => { 'type' => 'string', 'value' => marker } },
+                 { 'result' => { 'type' => 'object', 'value' => { 'cursor' => marker } } },
+                 { 'exceptionDetails' => { 'text' => marker }, 'result' => { 'type' => 'object' } }]
+      operating do |frame|
+        socket.say(mouse(frame, 'down'))
+        socket.say(mouse(frame, 'up'))
+        answers.each_with_index do |answer, i|
+          cdps.first.cursor_answer = answer
+          socket.say(mouse(frame, 'move', x: 0.1 * (i + 1), buttons: 0))
+          wait_until { cdps.first.sent('Runtime.evaluate').size == i + 1 }
+          sleep 0.15
+        end
+        cdps.first.behave = ->(method, _) { raise Monadic::WorkScreen::Cdp::Error, marker if method == 'Runtime.evaluate' }
+        socket.say(mouse(frame, 'move', x: 0.9, buttons: 0))
+        wait_until { cdps.first.sent('Runtime.evaluate').size == answers.size + 1 }
+        sleep 0.15
+      end
+      expect(socket.of('cursor').map { |m| m['cursor'] }.uniq).to eq(['default'])
+      nowhere_but_the_browser
+    end
+
     it 'is not echoed when the socket closes while it is sent' do
       operating do |frame|
         cdps.first.behave = ->(method, _) { sleep 0.3 if method == 'Input.insertText' }
@@ -549,7 +617,7 @@ RSpec.describe "Operating the work screen's browser" do
   describe 'who may operate' do
     it 'takes nothing from a socket that did not open the stream it names' do
       operating(socket, subscribe: false) do
-        socket.say({ type: 'mouse', stream: 1, n: 1, action: 'down', x: 0.5, y: 0.5, clicks: 1, modifiers: 0 })
+        socket.say({ type: 'mouse', stream: 1, n: 1, action: 'down', x: 0.5, y: 0.5, clicks: 1, modifiers: 0, buttons: 1 })
         wait_until { socket.operation('refused').any? }
       end
       expect(socket.operation('refused').first['reason']).to eq('not_live')
@@ -736,6 +804,489 @@ RSpec.describe "Operating the work screen's browser" do
       end
       expect(socket.of('notice').first['reason']).to eq('new_window')
       expect(cdps.first.inputs.first[2]).to eq('S-W1')
+    end
+  end
+
+  # Back and Forward: the server picks the entry; only the two Page methods.
+  describe 'Back and Forward' do
+    let(:nav_history) do
+      { 'currentIndex' => 1,
+        'entries' => [{ 'id' => 10, 'url' => 'https://example.com/a', 'title' => 'A' },
+                      { 'id' => 11, 'url' => 'https://example.com/b', 'title' => 'B' },
+                      { 'id' => 12, 'url' => 'https://example.com/c', 'title' => 'C' }] }
+    end
+    let(:history_mod) { Monadic::WorkScreen::History }
+
+    def went(cdp = cdps.first) = cdp.sent('Page.navigateToHistoryEntry').map { |_, p, s| [p, s] }
+
+    it 'goes one entry back or forward as the browser lists them, counted as the user operating it' do
+      operating do |frame|
+        socket.say(history(frame, 'back'))
+        wait_until { went.size == 1 }
+        expect(socket.operation('active').size).to eq(1)
+        socket.say(history(frame, 'forward'))
+        wait_until { went.size == 2 }
+        wait_until { operator.pending_notice('chat-1')&.url }
+      end
+      expect(went).to eq([[{ entryId: 10 }, 'S-W1'], [{ entryId: 12 }, 'S-W1']])
+      sent = cdps.first.commands.map(&:first) - %w[Target.attachToTarget Page.enable Fetch.enable
+                                                   Page.setInterceptFileChooserDialog Browser.setDownloadBehavior
+                                                   Page.getLayoutMetrics Page.captureScreenshot Page.startScreencast
+                                                   Target.getTargetInfo]
+      expect(sent.uniq).to contain_exactly(*history_mod::METHODS)
+      notice = operator.pending_notice('chat-1')
+      expect(notice.count).to eq(2)
+      expect(Monadic::Workbench::Observation.operated_browser(notice))
+        .to eq('url' => 'https://example.com/form', 'title' => 'Form')
+    end
+
+    it 'tells the page only whether a step either way may be taken' do
+      operating do |_|
+        wait_until { socket.of('history').any? }
+        cdps.first.history = { 'currentIndex' => 0, 'entries' => nav_history['entries'] }
+        cdps.first.event('method' => 'Page.frameNavigated', 'sessionId' => 'S-W1',
+                         'params' => { 'frame' => { 'id' => 'W1', 'url' => 'https://example.com/a' } })
+        wait_until { socket.of('history').size == 2 }
+      end
+      expect(socket.of('history').map(&:keys)).to all(contain_exactly('type', 'stream', 'back', 'forward'))
+      expect(socket.of('history').map { |m| [m['back'], m['forward']] }).to eq([[true, true], [false, true]])
+    end
+
+    it 'takes the entry from the browser only: a page naming an entry, an index, an address or another direction is refused' do
+      probes = []
+      operating do |frame|
+        probes = [history(frame, 'back').merge(entryId: 12), history(frame, 'back').merge(index: 0),
+                  history(frame, 'back').merge(url: 'https://example.com/x'), history(frame, 'up'),
+                  history(frame, 'Back'), history(frame, -1), history(frame, 'back').except(:n),
+                  { type: 'history', stream: frame['stream'], n: frame['n'], direction: 'back', method: 'Page.navigate' }]
+      end
+      probes.each do |probe|
+        page = OperationPageSocket.new
+        operating(page) do |frame|
+          page.say(probe)
+          page.say(history(frame, 'back'))
+          sleep 0.2
+        end
+        expect(page.of('operation')).to be_empty
+        expect(went(cdps.last)).to be_empty
+      end
+    end
+
+    it 'is refused at either end of the history, with nothing sent' do
+      operating do |frame|
+        cdps.first.history = { 'currentIndex' => 0, 'entries' => nav_history['entries'].first(1) }
+        socket.say(history(frame, 'back'))
+        wait_until { socket.operation('refused').any? }
+        socket.say(history(frame, 'forward'))
+        wait_until { socket.operation('refused').size == 2 }
+      end
+      expect(socket.operation('refused').map { |m| m['reason'] }).to eq(%w[history_end history_end])
+      expect(went).to be_empty
+      # Only the stream stopping ends it.
+      expect(socket.operation('ended').map { |m| m['reason'] }).to eq(['stopped'])
+    end
+
+    it 'does not go to an entry that is not a web page' do
+      %w[about:blank chrome-error://chromewebdata/ data:text/html,x file:///etc/hosts].each do |url|
+        socket.sent.clear
+        operating do |frame|
+          cdps.last.history = { 'currentIndex' => 1,
+                                'entries' => [{ 'id' => 10, 'url' => url, 'title' => '' }, nav_history['entries'][1]] }
+          socket.say(history(frame, 'back'))
+          wait_until { socket.operation('refused').any? }
+        end
+        expect(socket.operation('refused').first['reason']).to eq('history_blocked')
+        expect(went(cdps.last)).to be_empty
+        expect(history_mod.state(cdps.last, 'S-W1')).to eq(back: false, forward: false)
+      end
+    end
+
+    it 'is refused while a tool holds the browser or a reply runs' do
+      token = operator.reserve('chat-1')
+      operating do |frame|
+        socket.say(history(frame, 'back'))
+        wait_until { socket.operation('refused').any? }
+        operator.done('chat-1', token)
+        operator.reply_begins('chat-1', 'r1')
+        socket.say(history(frame, 'forward'))
+        wait_until { socket.operation('refused').size == 2 }
+        operator.reply_ends('r1')
+      end
+      expect(socket.operation('refused').map { |m| m['reason'] }).to eq(%w[busy replying])
+      expect(went).to be_empty
+    end
+
+    it 'is refused on a frame no longer shown, and in development' do
+      operating do |frame|
+        socket.say(history(frame, 'back', n: frame['n'] + 50))
+        wait_until { socket.operation('refused').any? }
+      end
+      expect(socket.operation('refused').first['reason']).to eq('input_stale')
+      socket.sent.clear
+      allow(Monadic::WorkScreen).to receive(:available?).and_return(false)
+      operating(socket, subscribe: false) do
+        socket.say(type: 'subscribe', browser: 1)
+        wait_until { socket.of('state').any? }
+        socket.say({ type: 'history', stream: 1, n: 1, direction: 'back' })
+        wait_until { socket.operation('refused').any? }
+      end
+      expect(socket.operation('refused').first['reason']).to eq('not_live')
+      expect(cdps.flat_map { |c| went(c) }).to be_empty
+    end
+
+    it 'ends the operation with a fixed reason when the browser fails, never its words' do
+      [Monadic::WorkScreen::Cdp::Timeout, Monadic::WorkScreen::Cdp::Error, RuntimeError].each do |failure|
+        socket.sent.clear
+        operating do |frame|
+          cdps.last.behave = ->(method, _) { raise failure, 'browser words' if method == 'Page.navigateToHistoryEntry' }
+          socket.say(history(frame, 'back'))
+          wait_until { socket.operation('ended').any? }
+        end
+        expect(socket.operation('ended').first['reason']).to eq(failure == Monadic::WorkScreen::Cdp::Timeout ? 'timeout' : 'failed')
+        expect(JSON.generate(socket.sent)).not_to include('browser words')
+      end
+    end
+
+    it 'sends only the two Page methods, with only the entry id, whatever is asked of it' do
+      expect(history_mod::METHODS).to eq(%w[Page.getNavigationHistory Page.navigateToHistoryEntry])
+      expect(history_mod::METHODS & Monadic::WorkScreen::Input::METHODS).to be_empty
+      probes = [['Page.navigate', { url: 'https://example.com/' }], ['Page.reload', {}],
+                ['Page.navigateToHistoryEntry', { entryId: 1, url: 'https://example.com/' }],
+                ['Page.navigateToHistoryEntry', { entryId: '1' }], ['Page.navigateToHistoryEntry', {}],
+                ['Page.getNavigationHistory', { entryId: 1 }], ['Runtime.evaluate', { expression: '1' }]]
+      cdp = OperationCdp.new
+      probes.each do |method, params|
+        expect { history_mod.command(cdp, 'S-W1', method, params) }.to raise_error(history_mod::Refused)
+      end
+      expect(cdp.commands).to be_empty
+      expect(history_mod.checked!('Page.navigateToHistoryEntry', { entryId: 3 })).to be(true)
+    end
+  end
+
+  describe 'loading' do
+    it 'tells the page when the main frame starts and stops loading, and of no other frame' do
+      operating do |_|
+        cdp = cdps.first
+        [['Page.frameStartedLoading', 'C'], ['Page.frameStartedLoading', 'W1'], ['Page.frameStartedLoading', 'W1'],
+         ['Page.frameStoppedLoading', 'C'], ['Page.frameStoppedLoading', 'W1']].each do |method, id|
+          cdp.event('method' => method, 'sessionId' => 'S-W1', 'params' => { 'frameId' => id })
+        end
+        cdp.event('method' => 'Page.frameStartedLoading', 'sessionId' => 'S-OTHER', 'params' => { 'frameId' => 'W1' })
+        wait_until { socket.of('loading').size == 2 }
+        sleep 0.2
+      end
+      expect(socket.of('loading').map(&:keys)).to all(contain_exactly('type', 'stream', 'loading'))
+      expect(socket.of('loading').map { |m| m['loading'] }).to eq([true, false])
+    end
+
+    it 'follows the main frame a navigation names' do
+      operating do |_|
+        cdp = cdps.first
+        cdp.event('method' => 'Page.frameNavigated', 'sessionId' => 'S-W1',
+                  'params' => { 'frame' => { 'id' => 'M2', 'url' => 'https://example.com/' } })
+        cdp.event('method' => 'Page.frameStartedLoading', 'sessionId' => 'S-W1', 'params' => { 'frameId' => 'W1' })
+        cdp.event('method' => 'Page.frameStartedLoading', 'sessionId' => 'S-W1', 'params' => { 'frameId' => 'M2' })
+        wait_until { socket.of('loading').any? }
+        sleep 0.2
+      end
+      expect(socket.of('loading').map { |m| m['loading'] }).to eq([true])
+    end
+  end
+
+  # The page keeps its socket a while after the browser goes out of sight;
+  # the operation ends at once.
+  describe 'a socket kept while out of sight' do
+    let(:nav_history) do
+      { 'currentIndex' => 1,
+        'entries' => [{ 'id' => 10, 'url' => 'https://example.com/a', 'title' => 'A' },
+                      { 'id' => 11, 'url' => 'https://example.com/b', 'title' => 'B' },
+                      { 'id' => 12, 'url' => 'https://example.com/c', 'title' => 'C' }] }
+    end
+
+    it 'holds no operation once the page ends it: the claim is free at once, and a new one starts only on a drawn frame' do
+      operating do |frame|
+        socket.say(history(frame, 'back'))
+        wait_until { cdps.first.sent('Page.navigateToHistoryEntry').any? }
+        socket.say(type: 'operation-end', stream: frame['stream'])
+        wait_until { socket.operation('ended').any? }
+        other = Object.new
+        op = operator.claim('chat-1', 1, other)
+        expect(op).to be_a(Integer)
+        operator.ending('chat-1', op)
+        operator.released('chat-1', op, ok: true)
+        socket.say(history(frame, 'back', n: frame['n'] + 50))
+        socket.say(text(frame, 'x', n: frame['n'] + 50))
+        wait_until { socket.operation('refused').any? }
+        expect(socket.operation('refused').map { |m| m['reason'] }.uniq).to eq(['input_stale'])
+        socket.say(history(frame, 'forward'))
+        wait_until { socket.operation('active').size == 2 }
+      end
+      expect(cdps.first.inputs).to be_empty
+    end
+
+    it 'releases the stream when the socket closes' do
+      operating do |frame|
+        socket.say(history(frame, 'back'))
+        wait_until { cdps.first.sent('Page.navigateToHistoryEntry').any? }
+      end
+      expect(cdps.first.closed?).to be(true)
+      expect(cdps.first.notices.map(&:first)).to include('Page.stopScreencast')
+      expect(operator.claim('chat-1', 1, Object.new)).to be_a(Integer)
+    end
+  end
+
+  describe 'where the page is scrolled' do
+    it 'tells the page three numbers, read now and then, again only when they change' do
+      stub_const('Monadic::WorkScreen::Stream::SCROLL_CHECK', 0.3)
+      operating do |_|
+        cdp = cdps.first
+        cdp.page_height = 3000
+        wait_until { socket.of('scroll').any? }
+        sleep 0.8
+        expect(socket.of('scroll').size).to eq(1)
+        cdp.page_top = 1200.04
+        cdp.frame('NEXT', { 'deviceWidth' => 800, 'deviceHeight' => 400, 'offsetTop' => 0, 'pageScaleFactor' => 1,
+                            'scrollOffsetY' => 1200 })
+        wait_until { socket.of('scroll').size == 2 }
+      end
+      expect(socket.of('scroll').map(&:keys)).to all(contain_exactly('type', 'stream', 'top', 'height', 'view'))
+      expect(socket.of('scroll').map { |m| m.values_at('top', 'height', 'view') }).to eq([[0, 3000, 500], [1200.0, 3000, 500]])
+      expect(JSON.generate(socket.of('scroll'))).not_to include('example.com')
+    end
+
+    it 'reads again soon after a frame shows the page scrolled, not on every frame' do
+      stub_const('Monadic::WorkScreen::Stream::SCROLL_CHECK', 60)
+      operating do |_|
+        cdp = cdps.first
+        cdp.page_height = 3000
+        cdp.page_top = 100
+        reads = -> { cdp.sent('Page.getLayoutMetrics').size }
+        before = reads.call
+        metadata = { 'deviceWidth' => 800, 'deviceHeight' => 400, 'offsetTop' => 0, 'pageScaleFactor' => 1,
+                     'scrollOffsetY' => 100 }
+        next_frame(cdp, socket, metadata)
+        wait_until { socket.of('scroll').any? }
+        after = reads.call
+        3.times { next_frame(cdp, socket, metadata) }
+        sleep 0.4
+        expect(reads.call).to eq(after)
+        expect(after - before).to eq(1)
+      end
+      expect(socket.of('scroll').first.values_at('top', 'height', 'view')).to eq([100, 3000, 500])
+    end
+
+    it 'says nothing when the browser does not say the page\'s height, or is not operated' do
+      operating do |_|
+        sleep 0.4
+      end
+      expect(socket.of('scroll')).to be_empty
+      operator.enabled = false
+      socket.sent.clear
+      operating do |_|
+        cdps.last.page_height = 3000
+        sleep 0.4
+      end
+      expect(socket.of('scroll')).to be_empty
+    end
+  end
+
+  # The pointer's shape, read by the server alone while the user operates.
+  describe 'hovering and the pointer\'s shape' do
+    let(:cursor) { Monadic::WorkScreen::Cursor }
+
+    def hover(frame, x: 0.5, y: 0.5) = mouse(frame, 'move', x: x, y: y, buttons: 0)
+    def evaluations(cdp = cdps.first) = cdp.sent('Runtime.evaluate')
+
+    it 'keeps the function read verbatim' do
+      expect(cursor::FUNCTION).to eq(
+        "(function (x, y) { var el = document.elementFromPoint(x, y); if (!el) return 'default'; " \
+        "var cursor = getComputedStyle(el).cursor; if (cursor !== 'auto') return cursor; " \
+        "if (el.closest('a[href], area[href]')) return 'pointer'; " \
+        "if (el.closest('textarea, [contenteditable=\"\"], [contenteditable=\"true\"]')) return 'text'; " \
+        "var field = el.closest('input'); " \
+        "if (field && /^(text|search|email|url|tel|password|number)$/.test(field.type)) return 'text'; " \
+        "return 'default'; })"
+      )
+      expect(cursor::FUNCTION).to be_frozen
+      expect(cursor::METHODS).to eq(%w[Page.createIsolatedWorld Runtime.evaluate])
+      expect(cursor::METHODS & (Monadic::WorkScreen::Input::METHODS + Monadic::WorkScreen::History::METHODS)).to be_empty
+      expect(cursor::KEYWORDS).to eq(%w[default pointer text move grab grabbing not-allowed crosshair col-resize
+                                        row-resize ew-resize ns-resize wait progress help])
+    end
+
+    it 'writes only finite numbers within the viewport into the expression' do
+      expect(cursor.expression(12.34, 900, 800, 600)).to eq("#{cursor::FUNCTION}(12.3, 600.0)")
+      expect(cursor.expression(-5, 3, 800, 600)).to eq("#{cursor::FUNCTION}(0.0, 3.0)")
+      ['1); alert(1', '1', nil, Float::NAN, Float::INFINITY, -Float::INFINITY, [1], { x: 1 }].each do |bad|
+        expect { cursor.expression(bad, 1, 800, 600) }.to raise_error(cursor::Refused)
+        expect { cursor.expression(1, bad, 800, 600) }.to raise_error(cursor::Refused)
+      end
+      expect { cursor.expression(1, 1, Float::INFINITY, 600) }.to raise_error(cursor::Refused)
+      expect { cursor.expression(1, 1, 0, 600) }.to raise_error(cursor::Refused)
+    end
+
+    it 'sends only its two methods, each with only its own parameters, and the function with two numbers' do
+      good = { expression: "#{cursor::FUNCTION}(1.0, 2.0)", contextId: 3, returnByValue: true, awaitPromise: false,
+               silent: true, timeout: 200 }
+      expect(cursor.checked!('Runtime.evaluate', good)).to be(true)
+      probes = [['Runtime.evaluate', good.merge(expression: 'document.cookie')],
+                ['Runtime.evaluate', good.merge(expression: "#{cursor::FUNCTION}(1.0, 2.0); fetch('x')")],
+                ['Runtime.evaluate', good.merge(expression: "#{cursor::FUNCTION}(NaN, 2.0)")],
+                ['Runtime.evaluate', good.merge(expression: "#{cursor::FUNCTION}('a', 2.0)")],
+                ['Runtime.evaluate', good.merge(includeCommandLineAPI: true)],
+                ['Runtime.evaluate', good.reject { |k, _| k == :contextId }],
+                ['Runtime.evaluate', good.merge(contextId: '3')],
+                ['Runtime.callFunctionOn', { functionDeclaration: cursor::FUNCTION }],
+                ['Page.navigate', { url: 'https://example.com/' }],
+                ['Page.createIsolatedWorld', { frameId: 'F', worldName: 'x', grantUniveralAccess: true, extra: 1 }]]
+      cdp = OperationCdp.new
+      probes.each do |method, params|
+        expect { cursor.command(cdp, 'S-W1', method, params) }.to raise_error(cursor::Refused)
+      end
+      expect(cdp.commands).to be_empty
+      expect { Monadic::WorkScreen::Input.checked!('Runtime.evaluate', { expression: '1' }) }
+        .to raise_error(Monadic::WorkScreen::Input::Refused)
+    end
+
+    it 'takes a String of a known shape only; anything else, or a failure, is the default' do
+      expect(cursor.keyword({ 'result' => { 'value' => 'pointer' } })).to eq('pointer')
+      [{ 'result' => { 'value' => { 'a' => 1 } } }, { 'result' => { 'value' => 'x' * 65 } },
+       { 'result' => { 'value' => 'zoom-in' } }, { 'result' => { 'value' => 'url(a.png), pointer' } },
+       { 'exceptionDetails' => {}, 'result' => { 'value' => 'pointer' } }, nil, 'pointer'].each do |answer|
+        expect(cursor.keyword(answer)).to eq('default')
+      end
+    end
+
+    it 'sends a hover as a move with no button, reads the shape in a world of its own, and tells the page when it changes' do
+      operating do |frame|
+        socket.say(mouse(frame, 'down'))
+        socket.say(mouse(frame, 'up'))
+        socket.say(hover(frame, x: 0.25, y: 0.5))
+        wait_until { socket.of('cursor').any? }
+        sleep 0.15
+        socket.say(hover(frame, x: 0.3, y: 0.5))
+        wait_until { evaluations.size == 2 }
+        sleep 0.15
+        cdps.first.cursor_answer = { 'result' => { 'type' => 'string', 'value' => 'text' } }
+        socket.say(hover(frame, x: 0.35, y: 0.5))
+        wait_until { socket.of('cursor').size == 2 }
+      end
+      cdp = cdps.first
+      moves = cdp.inputs.select { |_, p| p[:type] == 'mouseMoved' }
+      expect(moves.map { |_, p| p[:buttons] }.uniq).to eq([0])
+      world = cdp.sent('Page.createIsolatedWorld')
+      expect(world.size).to eq(1)
+      expect(world.first[1]).to eq(frameId: 'W1', worldName: cursor::WORLD_NAME, grantUniveralAccess: false)
+      evaluations.each do |_, params, session|
+        expect(session).to eq('S-W1')
+        expect(params.keys).to contain_exactly(:expression, :contextId, :returnByValue, :awaitPromise, :silent, :timeout)
+        expect(params).to include(contextId: 41, returnByValue: true, awaitPromise: false, silent: true)
+      end
+      # The first still shows a viewport of 1000 x 500 CSS pixels.
+      expect(evaluations.first[1][:expression]).to eq("#{cursor::FUNCTION}(250.0, 250.0)")
+      expect(socket.of('cursor').map(&:keys)).to all(contain_exactly('type', 'stream', 'cursor'))
+      expect(socket.of('cursor').map { |m| m['cursor'] }).to eq(%w[pointer text])
+    end
+
+    it 'makes its world again after the page changed' do
+      operating do |frame|
+        socket.say(mouse(frame, 'down'))
+        socket.say(mouse(frame, 'up'))
+        socket.say(hover(frame))
+        wait_until { evaluations.size == 1 }
+        cdps.first.event('method' => 'Page.frameNavigated', 'sessionId' => 'S-W1',
+                         'params' => { 'frame' => { 'id' => 'W1', 'url' => 'https://example.com/next' } })
+        sleep 0.2
+        fresh = next_frame(cdps.first)
+        socket.say(mouse(fresh, 'down'))
+        socket.say(mouse(fresh, 'up'))
+        socket.say(hover(fresh))
+        wait_until { evaluations.size == 2 }
+      end
+      expect(cdps.first.sent('Page.createIsolatedWorld').size).to eq(2)
+    end
+
+    it 'reads at most once each while, the newest place' do
+      stub_const('Monadic::WorkScreen::Stream::CURSOR_GAP', 0.4)
+      operating do |frame|
+        socket.say(mouse(frame, 'down'))
+        socket.say(mouse(frame, 'up'))
+        10.times { |i| socket.say(hover(frame, x: 0.05 * (i + 1))) }
+        wait_until { evaluations.any? && evaluations.last[1][:expression].include?('(500.0, 250.0)') }
+        count = evaluations.size
+        expect(count).to be <= 2
+        socket.say(hover(frame, x: 0.1))
+        sleep 0.15
+        expect(evaluations.size).to eq(count)
+        wait_until { evaluations.size == count + 1 }
+      end
+      expect(evaluations.last[1][:expression]).to eq("#{cursor::FUNCTION}(100.0, 250.0)")
+    end
+
+    it 'goes nowhere and reads nothing before the operation starts or after it ends, and is not counted' do
+      operating do |frame|
+        socket.say(hover(frame))
+        sleep 0.3
+        expect(cdps.first.inputs).to be_empty
+        socket.say(mouse(frame, 'down'))
+        socket.say(mouse(frame, 'up'))
+        socket.say(hover(frame))
+        wait_until { evaluations.size == 1 }
+        wait_until { operator.pending_notice('chat-1')&.count == 2 }
+        socket.say(type: 'operation-end', stream: frame['stream'])
+        wait_until { socket.operation('ended').any? }
+        sent = cdps.first.inputs.size
+        socket.say(hover(frame, x: 0.7))
+        sleep 0.3
+        expect(cdps.first.inputs.size).to eq(sent)
+      end
+      expect(evaluations.size).to eq(1)
+      expect(cdps.first.inputs.count { |_, p| p[:type] == 'mouseMoved' }).to eq(1)
+      # The press and the release; the hover is not counted.
+      expect(operator.pending_notice('chat-1').count).to eq(2)
+    end
+
+    it 'sends no hover while the button is held, and no held move without it' do
+      operating do |frame|
+        socket.say(mouse(frame, 'down'))
+        socket.say(hover(frame, x: 0.2))
+        socket.say(mouse(frame, 'move', x: 0.3))
+        socket.say(mouse(frame, 'up', x: 0.3))
+        socket.say(mouse(frame, 'move', x: 0.4))
+        wait_until { cdps.first.inputs.size == 3 }
+        sleep 0.2
+      end
+      expect(cdps.first.inputs.map { |_, p| [p[:type], p[:buttons]] })
+        .to eq([['mousePressed', 1], ['mouseMoved', 1], ['mouseReleased', 0]])
+    end
+
+    it 'takes only a button that fits the action' do
+      probes = []
+      operating do |frame|
+        probes = [mouse(frame, 'down', buttons: 0), mouse(frame, 'up', buttons: 1), mouse(frame, 'move', buttons: 2),
+                  mouse(frame, 'move', buttons: '0'), mouse(frame, 'move').except(:buttons)]
+      end
+      probes.each do |probe|
+        page = OperationPageSocket.new
+        operating(page) do |frame|
+          page.say(probe)
+          page.say(mouse(frame, 'down'))
+          sleep 0.2
+        end
+        expect(page.of('operation')).to be_empty
+        expect(cdps.last.inputs).to be_empty
+      end
+    end
+  end
+
+  it 'tells where the page is scrolled only in finite numbers' do
+    viewport = Monadic::WorkScreen::Viewport
+    good = { 'cssVisualViewport' => { 'pageX' => 0, 'pageY' => 10, 'clientWidth' => 800, 'clientHeight' => 500 },
+             'cssContentSize' => { 'width' => 800, 'height' => 3000 } }
+    expect(viewport.scroll(good)).to eq(top: 10, height: 3000, view: 500)
+    [Float::NAN, Float::INFINITY, '3000', nil, -1].each do |bad|
+      expect(viewport.scroll(good.merge('cssContentSize' => { 'width' => 800, 'height' => bad }))).to be_nil
+      expect(viewport.scroll(good.merge('cssVisualViewport' => good['cssVisualViewport'].merge('pageY' => bad)))).to be_nil
     end
   end
 

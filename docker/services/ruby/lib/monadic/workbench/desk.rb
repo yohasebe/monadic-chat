@@ -1,0 +1,105 @@
+# frozen_string_literal: true
+
+require 'set'
+require_relative '../workspace/shared_folder_preview'
+
+module Monadic
+  module Workbench
+    # What an app lets the AI do with the work screen (its MDSL `desk`
+    # block): the most it is offered. The user's own buttons do not depend
+    # on it. Each setting governs a kind of item:
+    #   browser     :look (look at the browser the user opened) | :off
+    #   whiteboard  :draw (draw and look) | :look | :off
+    #   files       true (files, images, PDFs, Library items: show, put,
+    #               point, look, put away, find) | false
+    # An app without the block has DEFAULTS. Tools closed for the chat
+    # (ProgressiveToolManager.closed_tool_names) are read together with
+    # these, so the desk only narrows what is offered.
+    module Desk
+      VALUES = {
+        browser: %i[look off],
+        whiteboard: %i[draw look off],
+        files: [true, false]
+      }.freeze
+      DEFAULTS = { browser: :look, whiteboard: :draw, files: true }.freeze
+
+      DRAW = 'draw_on_whiteboard'
+      LOOK = 'look_at_workbench'
+      FILE_TOOLS = %w[show_on_workbench put_on_workbench point_at_workbench put_away_on_workbench
+                      find_on_workbench].freeze
+
+      # What a refused use of an item says.
+      NOT_IN_THIS_APP = 'this app does not let you use that kind of item on the work screen'
+
+      module_function
+
+      # The settings of a `desk` block (key => value, as written) with the
+      # defaults for those not written, or a ConfigurationError naming the
+      # app, the setting and the values it takes.
+      def resolve(app_name, declared)
+        declared.each do |key, value|
+          allowed = VALUES[key]
+          unless allowed
+            raise MonadicDSL::ConfigurationError,
+                  "App '#{app_name}': desk has no setting '#{key}' (settings: #{VALUES.keys.join(', ')})."
+          end
+          next if allowed.include?(value)
+
+          raise MonadicDSL::ConfigurationError,
+                "App '#{app_name}': desk #{key} must be one of #{allowed.map(&:inspect).join(', ')} (got #{value.inspect})."
+        end
+        DEFAULTS.merge(declared)
+      end
+
+      # The desk of the app named app_name (an APPS key), or DEFAULTS.
+      def for_app(app_name)
+        app = defined?(APPS) && app_name ? APPS[app_name.to_s] : nil
+        settings = app.respond_to?(:settings) ? app.settings : nil
+        declared = settings.respond_to?(:[]) ? (settings[:desk] || settings['desk']) : nil
+        declared.is_a?(Hash) ? DEFAULTS.merge(declared.to_h { |key, value| [key.to_sym, value] }) : DEFAULTS
+      end
+
+      # The desk of the app session's chat runs.
+      def for_session(session)
+        params = session.respond_to?(:[]) ? session[:parameters] : nil
+        for_app(params.respond_to?(:[]) ? (params['app_name'] || params[:app_name]) : nil)
+      end
+
+      def default?(desk)
+        desk == DEFAULTS
+      end
+
+      # The work screen tools desk does not offer.
+      def closed_tool_names(desk)
+        return Set.new if default?(desk)
+
+        closed = Set.new
+        closed << DRAW unless desk[:whiteboard] == :draw
+        closed.merge(FILE_TOOLS) unless desk[:files]
+        closed << LOOK unless desk[:browser] != :off || desk[:whiteboard] != :off || desk[:files]
+        closed
+      end
+
+      # Which setting governs item (a board item, or an item as observed).
+      def area_of(item)
+        kind = (item['kind'] || item[:kind]).to_s
+        return :browser if kind == 'browser'
+
+        path = item.dig('file', 'path') if item['file'].is_a?(Hash)
+        path ||= item[:path] if kind == 'file'
+        return :whiteboard if path && Monadic::Workspace::SharedFolderPreview.render_for(path.to_s) == 'whiteboard'
+
+        :files
+      end
+
+      # Whether desk lets the AI read or use item.
+      def allows?(desk, item)
+        case area_of(item)
+        when :browser then desk[:browser] != :off
+        when :whiteboard then desk[:whiteboard] != :off
+        else desk[:files] == true
+        end
+      end
+    end
+  end
+end

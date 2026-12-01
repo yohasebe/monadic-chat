@@ -2,6 +2,7 @@
 
 require 'json'
 require_relative 'board'
+require_relative 'desk'
 require_relative '../workspace/chats'
 require_relative '../workspace/request_context'
 require_relative '../shared_tools/browser_operator'
@@ -47,6 +48,9 @@ module Monadic
                  '"changes" is what happened on the work screen since your last reply (who did it, to which item), ' \
                  'not what it shows: look at an item to see it. "user_operated_browser" says the user operated the ' \
                  'browser on the work screen since then, with the address and title of the page it showed after that.'
+      # Said when the app's desk leaves kinds of items out (Desk).
+      NOT_SHOWN_NOTE = '"not_shown_here" counts the items on the work screen, by kind, that this app does not let ' \
+                       'you see or use; nothing more of them is told.'
       # Changes told at most; older ones are counted by kind.
       CHANGE_LIMIT = 10
       # Put-away items named at most, the newest first; the rest are counted.
@@ -91,13 +95,18 @@ module Monadic
         # (generation) in the chat, or nil: none for a chat whose workbench is
         # empty, or a connection that is no longer the
         # tab's. reported: what the page sent with the message
-        # (workbench_range), checked here.
-        def for_request(chat_id:, tab:, generation:, request_id:, reported: nil)
+        # (workbench_range), checked here. desk: the app's (Desk); the
+        # items of a kind it leaves out are counted by kind, nothing more.
+        def for_request(chat_id:, tab:, generation:, request_id:, reported: nil, desk: Desk::DEFAULTS)
           return nil if tab.nil?
+          return nil if desk[:browser] == :off && desk[:whiteboard] == :off && !desk[:files]
 
           board = Board.existing(chat_id) or return nil
           seen = board.observe(tab: tab.to_s, generation: generation)
           return nil if seen.nil? || (seen[:items].empty? && seen[:events].empty?)
+
+          setting = desk
+          seen, not_shown = within_desk(seen, setting)
 
           desk = DESK.flat_map { |place| seen[:items].select { |item| item[:place] == place } }
           put_away = seen[:items].select { |item| item[:place] == 'stash' }
@@ -111,14 +120,38 @@ module Monadic
           screen['in_view'] = in_view if in_view
           changes = shown_changes(seen[:events], seen[:items], seen[:events_lost])
           screen['changes'] = changes if changes
+          screen['not_shown_here'] = not_shown if not_shown
           operated = MonadicSharedTools::BrowserOperator.pending_notice(chat_id)
-          screen['user_operated_browser'] = operated_browser(operated) if operated
+          screen['user_operated_browser'] = operated_browser(operated) if operated && setting[:browser] != :off
           observation = new({ 'work_screen' => screen }, chat_id: chat_id, epoch: seen[:epoch], tab: tab.to_s,
                                                          generation: generation, request_id: request_id)
           expect_told(request_id, chat_id, seen[:events_tail]) if changes
           # The user's inputs up to now are told with this request.
           MonadicSharedTools::BrowserOperator.consume(chat_id, operated) if operated
           observation
+        end
+
+        # seen without the items desk leaves out, their selection and their
+        # changes, and the count of them by kind (nil when none is left out).
+        def within_desk(seen, desk)
+          return [seen, nil] if Desk.default?(desk)
+
+          hidden, items = seen[:items].partition { |item| !Desk.allows?(desk, item) }
+          return [seen, nil] if hidden.empty? && seen[:events].none? { |e| hidden_event?(e, desk) }
+
+          ids = hidden.to_set { |item| item[:id] }
+          events = seen[:events].reject { |e| ids.include?(e['item_id']) || hidden_event?(e, desk) }
+          counts = hidden.group_by { |item| Desk.area_of(item).to_s }.transform_values(&:size)
+          [seen.merge(items: items, events: events, selected: ids.include?(seen[:selected]) ? nil : seen[:selected]),
+           counts.empty? ? nil : counts]
+        end
+
+        # A change to an item no longer on the board, of a kind desk leaves out.
+        def hidden_event?(event, desk)
+          return false unless event['item_kind']
+
+          kind = event['item_kind'] == 'browser' ? 'browser' : 'file'
+          !Desk.allows?(desk, { 'kind' => kind, 'file' => { 'path' => event['name'].to_s } })
         end
 
         # The page the user left the browser on, as a look tells it. Nothing
@@ -357,7 +390,8 @@ module Monadic
       def wrap(text)
         return nil unless text
 
-        "<work_screen_observation>\n#{PREAMBLE}\n#{text.gsub('</', '<\\/')}\n</work_screen_observation>"
+        preamble = @data.dig('work_screen', 'not_shown_here') ? "#{PREAMBLE} #{NOT_SHOWN_NOTE}" : PREAMBLE
+        "<work_screen_observation>\n#{preamble}\n#{text.gsub('</', '<\\/')}\n</work_screen_observation>"
       end
 
       def named_put_away(data)

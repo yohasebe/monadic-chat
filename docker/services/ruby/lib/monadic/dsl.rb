@@ -26,6 +26,7 @@ require_relative 'shared_tools/parallel_dispatch'
 require_relative 'shared_tools/parallel_python_execution'
 require_relative 'shared_tools/library_search'
 require_relative 'utils/system_prompt_injector'
+require_relative 'workbench/desk'
 require_relative 'dsl/configurations'
 require_relative 'dsl/loader'
 require_relative 'dsl/provider_config'
@@ -178,6 +179,18 @@ module MonadicDSL
     state.settings[:library_search] = search_value
 
     finalize_anonymize!(state)
+    finalize_desk!(state)
+  end
+
+  # The app's `desk` block (Monadic::Workbench::Desk): kept only when it
+  # differs from the defaults, so an app that writes the defaults is the
+  # same app as one that writes nothing.
+  def self.finalize_desk!(state)
+    declared = state.settings.delete(:desk_declared)
+    return unless declared
+
+    resolved = Monadic::Workbench::Desk.resolve(state.name, declared)
+    state.settings[:desk] = resolved unless Monadic::Workbench::Desk.default?(resolved)
   end
 
   # `anonymize` (default false): the app offers hiding words in its chats
@@ -403,6 +416,40 @@ module MonadicDSL
     state
   end
   
+  # The settings of a `desk do ... end` block. A setting it does not have,
+  # or one written twice with different values, fails the app's load.
+  class DeskConfiguration
+    def initialize(state)
+      @state = state
+      @declared = (@state.settings[:desk_declared] ||= {})
+    end
+
+    Monadic::Workbench::Desk::VALUES.each_key do |key|
+      define_method(key) { |value| declare(key, value) }
+    end
+
+    def method_missing(name, *_args)
+      raise ConfigurationError,
+            "App '#{@state.name}': desk has no setting '#{name}' " \
+            "(settings: #{Monadic::Workbench::Desk::VALUES.keys.join(', ')})."
+    end
+
+    def respond_to_missing?(_name, _include_private = false)
+      false
+    end
+
+    private
+
+    def declare(key, value)
+      if @declared.key?(key) && @declared[key] != value
+        raise ConfigurationError,
+              "App '#{@state.name}': desk #{key} is written twice (#{@declared[key].inspect} and #{value.inspect})."
+      end
+
+      @declared[key] = value
+    end
+  end
+
   # Simplified app definition class
   class SimplifiedAppDefinition
     def initialize(state)
@@ -458,6 +505,13 @@ module MonadicDSL
     
     def features(&block)
       SimplifiedFeatureConfiguration.new(@state).instance_eval(&block)
+    end
+
+    # What the AI may do with the work screen (Monadic::Workbench::Desk).
+    def desk(&block)
+      raise ConfigurationError, "App '#{@state.name}': desk takes a block (desk do ... end)." unless block
+
+      DeskConfiguration.new(@state).instance_eval(&block)
     end
     
     # Anthropic Context Management (beta, default-on for models that support it).
@@ -785,6 +839,11 @@ module MonadicDSL
     # Add imported_tool_groups if specified
     if state.settings[:imported_tool_groups]
       class_def << "        @settings[:imported_tool_groups] = #{state.settings[:imported_tool_groups].inspect}\n"
+    end
+
+    # What the AI may do with the work screen, when not the defaults
+    if state.settings[:desk]
+      class_def << "        @settings[:desk] = #{state.settings[:desk].inspect}\n"
     end
 
     # Tools of groups kept for the app's own use: never offered to the model

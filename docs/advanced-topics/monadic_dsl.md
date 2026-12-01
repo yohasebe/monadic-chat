@@ -237,6 +237,31 @@ The `autonomy` feature controls how much confirmation the assistant seeks before
 
 When omitted, autonomy defaults to `"medium"` (no prompt injection). Web Insight uses `"high"` to enable smooth interactive browser sessions without repeated confirmation prompts.
 
+#### Work Screen (desk) :id=desk
+
+The `desk` block, written at the top level of the app, sets what the AI may do on the work screen. The user's own buttons and actions on the work screen do not depend on it.
+
+```ruby
+desk do
+  browser    :look   # :look (look at the browser the user opened) or :off
+  whiteboard :draw   # :draw (draw and look), :look or :off
+  files      true    # files, images, PDFs and Library items: show, put, point, look, put away, find
+end
+```
+
+| Setting | Values | Default |
+|---------|--------|---------|
+| `browser` | `:look`, `:off` | `:look` |
+| `whiteboard` | `:draw`, `:look`, `:off` | `:draw` |
+| `files` | `true`, `false` | `true` |
+
+An app without the block, or with an empty block, has the defaults. A setting that is not written keeps its default.
+
+- A tool the settings leave out is not offered to the model, in chats and in Live Conversation. A call of it is refused and nothing runs.
+- Items of a kind that is `:off` (or `false`) are counted by kind in what the AI is told of the work screen. Their names, addresses and changes are not told, and `look_at_workbench` and the other tools refuse them.
+- The settings only narrow what is offered. A chat that hides words keeps the work screen closed whatever the block says.
+- An unknown setting, an unknown value (including `"true"` as a string), a setting written twice with different values, or `desk` without a block stops the app from loading, with a message that names the app and the setting.
+
 ### 5. Tool Definitions
 
 Tools can be defined in two ways: by importing shared tool groups or by defining custom tools.

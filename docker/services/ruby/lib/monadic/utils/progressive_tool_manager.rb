@@ -6,6 +6,7 @@ require_relative "../library/in_chats"
 require_relative "../web_search_setting"
 require_relative "../shared_tools/tavily_definitions"
 require_relative "privacy/taint"
+require_relative "../workbench/desk"
 
 module Monadic
   module Utils
@@ -35,19 +36,25 @@ module Monadic
         documents: :work_screen
       }.freeze
 
-      # The tools of the groups whose sink the chat's session does not take.
-      def closed_tool_names(session)
+      # The tools not offered to the chat of session in app (an APPS key;
+      # the session's app when not given): those of the groups whose sink
+      # the chat does not take, and the work screen tools the app's desk
+      # does not offer (Workbench::Desk). The one set the tool list, a
+      # live conversation's tools and dispatch all read.
+      def closed_tool_names(session, app: nil)
         groups = SINK_TOOL_GROUPS.reject { |_, sink| Monadic::Utils::Privacy::Taint.allows?(session, sink) }.keys
-        return Set.new if groups.empty?
+        desk = app ? Monadic::Workbench::Desk.for_app(app) : Monadic::Workbench::Desk.for_session(session)
+        closed = Monadic::Workbench::Desk.closed_tool_names(desk)
+        return closed if groups.empty?
 
         require_relative "../shared_tools/registry"
-        groups.each_with_object(Set.new) do |group, names|
+        groups.each_with_object(closed) do |group, names|
           MonadicSharedTools::Registry::TOOL_GROUPS.fetch(group)[:tools].each { |tool| names << tool[:name].to_s }
         end
       end
 
-      def drop_closed_tools(tools, session)
-        closed = closed_tool_names(session)
+      def drop_closed_tools(tools, session, app: nil)
+        closed = closed_tool_names(session, app: app)
         closed.empty? ? tools : tools.reject { |t| closed.include?(extract_tool_name(t).to_s) }
       end
 
@@ -115,7 +122,7 @@ module Monadic
 
         metadata = app_settings["progressive_tools"] || app_settings[:progressive_tools]
         unless metadata.is_a?(Hash)
-          return drop_closed_tools(apply_library_setting(default_tools, default_tools, session, Set.new), session)
+          return drop_closed_tools(apply_library_setting(default_tools, default_tools, session, Set.new), session, app: app_name)
         end
 
         metadata = deep_symbolize(metadata)
@@ -155,7 +162,7 @@ module Monadic
 
         filtered = apply_library_setting(filtered, tools_array, session, group_tool_names(metadata, LIBRARY_GROUP))
 
-        drop_closed_tools(filtered, session)
+        drop_closed_tools(filtered, session, app: app_name)
       end
 
       def capture_tool_requests(session:, app_name:, app_settings:, text:)

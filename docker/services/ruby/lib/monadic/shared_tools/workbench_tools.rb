@@ -10,6 +10,7 @@ require_relative '../workbench/shown'
 require_relative '../workbench/document'
 require_relative '../workbench/point'
 require_relative '../workbench/draw'
+require_relative '../workbench/desk'
 
 module MonadicSharedTools
   # What every app can do with the work screen (the workbench beside the
@@ -38,6 +39,8 @@ module MonadicSharedTools
       return refusal('this reply cannot show anything in the work screen') unless workbench
 
       board = Monadic::Workbench::Board.existing(workbench.chat_id) or return refusal('nothing is on the work screen')
+      return refusal(Monadic::Workbench::Desk::NOT_IN_THIS_APP) unless allowed?(board, item_id, workbench)
+
       item = board.bring(item_id: item_id.to_s, origin: workbench.origin, epoch: workbench.epoch)
       Monadic::Workbench::Shown.add(workbench.request_id, item) if item['file']
       Monadic::Workbench::Channel.changed(workbench.chat_id)
@@ -70,6 +73,18 @@ module MonadicSharedTools
 
     def self.refusal(reason)
       "❌ The file was not shown in the work screen: #{reason}."
+    end
+
+    # The app's desk (Monadic::Workbench::Desk) of the reply of workbench.
+    def self.desk_of(workbench)
+      Monadic::Workbench::Desk.for_session(workbench.session)
+    end
+
+    # Whether the reply's app lets the AI use the item item_id of board (one
+    # not on it is left to the board to refuse).
+    def self.allowed?(board, item_id, workbench)
+      found = board.item(item_id.to_s)
+      found.nil? || Monadic::Workbench::Desk.allows?(desk_of(workbench), found)
     end
 
     # A text the model made, written as a new file of the chat's folder
@@ -158,6 +173,10 @@ module MonadicSharedTools
       return WorkbenchTools.moved_refusal('this reply cannot change the work screen') unless workbench
 
       board = Monadic::Workbench::Board.existing(workbench.chat_id) or return WorkbenchTools.moved_refusal('nothing is on the work screen')
+      unless WorkbenchTools.allowed?(board, item, workbench)
+        return WorkbenchTools.moved_refusal(Monadic::Workbench::Desk::NOT_IN_THIS_APP)
+      end
+
       moved = board.move(item_id: item.to_s, to: 'stash', origin: workbench.origin, epoch: workbench.epoch)
       Monadic::Workbench::Channel.changed(workbench.chat_id)
       JSON.generate({ 'status' => 'put_away', 'item' => moved['id'] })
@@ -167,12 +186,14 @@ module MonadicSharedTools
 
     # The put-away items whose name holds name (any case), the newest
     # first: their ids, kinds and names, to bring one back with
-    # show_on_workbench(item:).
+    # show_on_workbench(item:). Items of a kind the app's desk leaves out
+    # are neither listed nor counted.
     def find_on_workbench(name:, workbench: nil)
       return WorkbenchTools.moved_refusal('this reply cannot use the work screen') unless workbench
 
       board = Monadic::Workbench::Board.existing(workbench.chat_id)
-      found = board ? board.find_put_away(name.to_s) : { items: [], total: 0 }
+      desk = WorkbenchTools.desk_of(workbench)
+      found = board ? board.find_put_away(name.to_s) { |item| Monadic::Workbench::Desk.allows?(desk, item) } : { items: [], total: 0 }
       JSON.generate({ 'put_away' => found[:items], 'matches' => found[:total] })
     end
 

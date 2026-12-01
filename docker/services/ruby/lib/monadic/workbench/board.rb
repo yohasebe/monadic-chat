@@ -1026,11 +1026,13 @@ module Monadic
 
       # The put-away items whose name holds query (any case), the newest
       # first: { items: [{ 'id', 'kind', 'name' }] (at most limit), total: }.
+      # With a block, only the items it takes (given each item's record).
       def find_put_away(query, limit: 20)
         needle = query.to_s.strip.downcase
         found = @lock.synchronize do
           @data['items'].values.reverse.filter_map do |item|
             next unless item['place'] == 'stash'
+            next if block_given? && !yield(item)
 
             name = name_of(item)
             { 'id' => item['id'], 'kind' => kind_name(item), 'name' => name } if name.downcase.include?(needle)

@@ -8,6 +8,7 @@ require 'time'
 require_relative 'whiteboard'
 require_relative 'look_tool'
 require_relative 'board'
+require_relative 'desk'
 require_relative 'drawings'
 require_relative 'capture'
 require_relative 'image_check'
@@ -38,7 +39,7 @@ module Monadic
         private vision_unsupported tools_unsupported transport_unsupported connection_gone no_selection
         selection_changed changed missing range_unknown not_shown drawing rendered capture_timeout
         browser_unavailable pdf_text_unavailable unsupported_kind too_large busy cancelled not_on_screen
-        not_selected put_away no_picture
+        not_selected put_away no_picture not_in_this_app
       ].freeze
 
       # The apps that take an audio or a video file on the work screen, named
@@ -209,6 +210,9 @@ module Monadic
         selection, named = target_for(board, caller, item)
         scope = 'whole' if named
         looked_at = selection.item
+        unless Desk.allows?(Desk.for_session(caller.session), looked_at)
+          raise Refused.new('not_in_this_app', Desk::NOT_IN_THIS_APP)
+        end
         ledger = Ledger.for(caller.chat_id, caller.epoch, caller.request_id, session: caller.session, tab: caller.tab)
         ledger.one_at_a_time do
           seen = read(board, selection, scope, caller: caller, deadline: deadline, named: named, files: images)

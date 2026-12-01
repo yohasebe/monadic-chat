@@ -114,11 +114,20 @@ module Monadic
       private_class_method :key_for
 
       # nil when the call may run; otherwise the text to return to the model.
+      # A tool closed for the chat or not offered by the app's desk
+      # (ProgressiveToolManager.closed_tool_names) is refused even when a
+      # request listed it.
       def refusal(session, app, name)
-        return nil if allowed?(session, app, name)
+        return nil if allowed?(session, app, name) && !closed?(session, app, name)
 
         "❌ Unknown tool: #{normalize(name)}. Only the tools provided in this conversation can be called."
       end
+
+      def closed?(session, app, name)
+        require_relative "progressive_tool_manager"
+        Monadic::Utils::ProgressiveToolManager.closed_tool_names(session, app: app).include?(normalize(name))
+      end
+      private_class_method :closed?
     end
   end
 end

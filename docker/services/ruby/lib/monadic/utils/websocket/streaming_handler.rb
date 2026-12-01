@@ -184,7 +184,7 @@ module WebSocketHelper
 
     Monadic::Workbench::Observation.for_request(
       chat_id: chat_id, tab: Thread.current[:websocket_session_id], generation: session[:_ws_generation],
-      request_id: request_id, reported: reported
+      request_id: request_id, reported: reported, desk: Monadic::Workbench::Desk.for_session(session)
     )
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[Workbench] No observation for the message: #{e.class}: #{e.message}" }
@@ -198,7 +198,8 @@ module WebSocketHelper
   # model that cannot look at the work screen itself (single). None for an
   # app that makes images (a picture is no material of its), for a model
   # known to take no images, or when the board does not have what the page
-  # pictured. A failure here never keeps the message from being sent.
+  # pictured, nor the selected item's for an app whose desk leaves files
+  # out (Workbench::Desk). A failure here never keeps the message from being sent.
   private def workbench_pictures(session, obj, chat_id, request_id, marked, single)
     return [] unless Monadic::Workspace::Ids.valid?(:chat, chat_id)
 
@@ -210,7 +211,7 @@ module WebSocketHelper
 
     connection = { tab: Thread.current[:websocket_session_id], generation: session[:_ws_generation] }
     return Monadic::Workbench::Picture.accept_marked(marked, chat_id: chat_id, request_id: request_id, **connection) if marked
-    return [] unless single
+    return [] unless single && Monadic::Workbench::Desk.for_app(obj["app_name"])[:files]
 
     provider = Monadic::Workbench::Look::Availability.transport_of(app_settings["provider"] || app_settings[:provider])
     unmarked = Monadic::Workbench::Look::Availability.by_message?(provider: provider, model: model)

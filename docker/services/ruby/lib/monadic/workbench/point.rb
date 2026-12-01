@@ -43,6 +43,8 @@ module Monadic
 
         board = Board.existing(caller.chat_id) or raise Refused, 'nothing is shown in the work screen'
         item = Look.target(board, caller).item
+        raise Refused, Desk::NOT_IN_THIS_APP unless Desk.allows?(Desk.for_session(caller.session), item)
+
         file = item['file']
         point = case file && file['preview']
                 when 'text' then text_point(board, item, quote, first_line, last_line)

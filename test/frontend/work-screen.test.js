@@ -869,7 +869,7 @@ describe('WorkScreen', () => {
       deskBrowser = null;
       WS.onNoKeptPage();
       expect(desk.firstChild).toBe(card());
-      expect(desk.classList.contains('has-new-browser')).toBe(true);
+      expect(desk.querySelector(':scope > .work-screen-new-browser:not([hidden])')).toBe(card());
       // Its head as a browser item's: its name first (nothing to drag or fold yet), "You", ×.
       const bar = card().querySelector(':scope > .workbench-section-bar');
       expect(Array.from(bar.children).map((n) => n.className)).toEqual(['workbench-section-head',
@@ -893,8 +893,32 @@ describe('WorkScreen', () => {
       expect(frame.querySelector('.work-screen-live-empty').textContent).toBe('Type an address and press Enter to open it.');
       card().querySelector('.workbench-item-away').click();
       expect(card().hidden).toBe(true);
-      expect(desk.classList.contains('has-new-browser')).toBe(false);
+      expect(desk.querySelector(':scope > .work-screen-new-browser:not([hidden])')).toBeNull();
       deskBrowser = 1;
+    });
+
+    test('leaves nothing on the desk that hides its note once the item is gone', () => {
+      const view = document.getElementById('workbench-view');
+      view.insertAdjacentHTML('afterbegin',
+        '<div class="workbench-place-body" data-place="desk"><div class="workbench-place-none">Drop a file here</div></div>');
+      const desk = view.querySelector('.workbench-place-body');
+      deskBrowser = null;
+      WS.onNoKeptPage();
+      // The desk is drawn again without it, and then it is closed.
+      const item = card();
+      item.remove();
+      item.querySelector('.workbench-item-away').click();
+      expect(item.hidden).toBe(true);
+      expect(desk.className).toBe('workbench-place-body');
+      expect(desk.querySelector('.work-screen-new-browser')).toBeNull();
+      deskBrowser = 1;
+    });
+
+    test('hides the note of an empty desk only while the item is on it', () => {
+      const css = require('fs').readFileSync(require('path').join(__dirname,
+        '../../docker/services/ruby/public/css/monadic.css'), 'utf8');
+      expect(css).toContain('.workbench-place-body:has(> .work-screen-new-browser:not([hidden])) > .workbench-place-none');
+      expect(css).not.toMatch(/has-new-browser/);
     });
 
     test('never offers an address from before: not from an earlier opening, nor from another chat', () => {

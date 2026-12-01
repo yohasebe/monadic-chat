@@ -7,6 +7,8 @@ require_relative '../workspace/chats'
 require_relative '../workspace/request_context'
 require_relative '../shared_tools/browser_operator'
 require_relative '../work_screen/page_info'
+require_relative '../shared_tools/browser_guard'
+require_relative '../utils/public_address'
 
 module Monadic
   module Workbench
@@ -47,7 +49,8 @@ module Monadic
                  '"in_view" lists the items the user\'s page reported in view now (all or part of each), in order; ' \
                  '"changes" is what happened on the work screen since your last reply (who did it, to which item), ' \
                  'not what it shows: look at an item to see it. "user_operated_browser" says the user operated the ' \
-                 'browser on the work screen since then, with the address and title of the page it showed after that.'
+                 'browser on the work screen since then, with the address and title of the page it showed after that ' \
+                 '("page": "local" for a page on a local or private network the user opened, which you do not read).'
       # Said when the app's desk leaves kinds of items out (Desk).
       NOT_SHOWN_NOTE = '"not_shown_here" counts the items on the work screen, by kind, that this app does not let ' \
                        'you see or use; nothing more of them is told.'
@@ -111,7 +114,8 @@ module Monadic
           desk = DESK.flat_map { |place| seen[:items].select { |item| item[:place] == place } }
           put_away = seen[:items].select { |item| item[:place] == 'stash' }
           selected = desk.find { |item| item[:id] == seen[:selected] }
-          screen = { 'items' => desk.map { |item| with_marks(shown_item(item).merge('place' => item[:place], 'by' => item[:by]).compact, board, item, request_id) },
+          local = MonadicSharedTools::BrowserGuard.local_page?(chat_id)
+          screen = { 'items' => desk.map { |item| with_marks(shown_item(item, local: local).merge('place' => item[:place], 'by' => item[:by]).compact, board, item, request_id) },
                      'selected' => selected && shown_selected(selected, seen[:text], reported) }
           places = seen[:layers] || {}
           screen['places'] = places unless places.empty?
@@ -122,7 +126,7 @@ module Monadic
           screen['changes'] = changes if changes
           screen['not_shown_here'] = not_shown if not_shown
           operated = MonadicSharedTools::BrowserOperator.pending_notice(chat_id)
-          screen['user_operated_browser'] = operated_browser(operated) if operated && setting[:browser] != :off
+          screen['user_operated_browser'] = operated_browser(operated, local: local) if operated && setting[:browser] != :off
           observation = new({ 'work_screen' => screen }, chat_id: chat_id, epoch: seen[:epoch], tab: tab.to_s,
                                                          generation: generation, request_id: request_id)
           expect_told(request_id, chat_id, seen[:events_tail]) if changes
@@ -155,9 +159,17 @@ module Monadic
         end
 
         # The page the user left the browser on, as a look tells it. Nothing
-        # of what was pressed or typed.
-        def operated_browser(notice)
+        # of what was pressed or typed, and nothing of a page on an address
+        # that is not public (local: the browser shows one).
+        def operated_browser(notice, local: false)
+          return { 'page' => 'local' } if local || local_address?(notice.url)
+
           { 'url' => WorkScreen::PageInfo.address(notice.url), 'title' => WorkScreen::PageInfo.title(notice.title) }
+        end
+
+        # Whether url names a host on the network that is not public.
+        def local_address?(url)
+          !Monadic::Utils::PublicAddress.host_of(url).nil? && !Monadic::Utils::PublicAddress.public_url?(url)
         end
 
         # What happened on the board since the last reply was told: the
@@ -216,10 +228,15 @@ module Monadic
         # An item as the model is told of it: a file the work screen only
         # holds (kind 'file') with its type, which says what it is.
         # A page of the browser (a picture of it, or a link) is named by its
-        # title, with its address.
-        def shown_item(item)
+        # title, with its address; a page on an address that is not public,
+        # and the open browser while it shows one (local), by neither.
+        def shown_item(item, local: false)
           type = item[:preview] == 'file' ? clean(item[:content_type]) : nil
           url = item[:url] || item.dig(:page, 'url')
+          if local_address?(url) || (local && item[:kind] == 'browser')
+            return { 'id' => item[:id], 'kind' => kind_of(item), 'name' => clean(item[:kind]),
+                     'status' => item[:status] }.compact
+          end
           { 'id' => item[:id], 'kind' => kind_of(item), 'type' => type,
             'name' => clean(item.dig(:page, 'title') || item[:name] || item[:kind]),
             'path' => item[:path] && clean(item[:path]), 'url' => url && clean(url), 'status' => item[:status] }.compact

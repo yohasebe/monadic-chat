@@ -8,6 +8,7 @@ require_relative '../workspace/folders'
 require_relative '../utils/environment'
 require_relative '../utils/shared_path_guard'
 require_relative 'browser_operator'
+require_relative 'browser_guard'
 
 module MonadicSharedTools
   # Who may open a browser session on the Selenium node, so that no request
@@ -178,10 +179,15 @@ module MonadicSharedTools
     # (Workbench::PagePictures), so they show that turn's page. The reply
     # the work is done for (its request) is named, so that one that has
     # ended does not take the browser from the user.
+    # The browser is held by the user for an address the user opens on the
+    # work screen (workbench_opener), by the AI otherwise (BrowserGuard).
     def acting(chat, recovery: false, &block)
       Monadic::Workbench::PagePictures.wait(chat) if defined?(Monadic::Workbench::PagePictures)
       request = Monadic::Workspace::RequestContext.current&.request_id if defined?(Monadic::Workspace::RequestContext)
-      BrowserOperator.as_tool(chat, recovery: recovery, request: request) { op_lock(chat).synchronize(&block) }
+      actor = Thread.current[:workbench_opener] ? :user : :agent
+      BrowserOperator.as_tool(chat, recovery: recovery, request: request) do
+        op_lock(chat).synchronize { MonadicSharedTools::BrowserGuard.acting(chat, actor, &block) }
+      end
     rescue BrowserOperator::Unreleased => e
       { success: false, error: e.message }
     end
@@ -522,5 +528,7 @@ Monadic::Workspace::Chats.on_change do |event, session|
   end
 end
 
-# What the user held of a chat's browser goes with the browser.
+# What the user held of a chat's browser goes with the browser, and so does
+# its watch.
 MonadicSharedTools::BrowserOwner.on_closed { |chat| MonadicSharedTools::BrowserOperator.forget(chat) }
+MonadicSharedTools::BrowserOwner.on_closed { |chat| MonadicSharedTools::BrowserGuard.detach(chat) }

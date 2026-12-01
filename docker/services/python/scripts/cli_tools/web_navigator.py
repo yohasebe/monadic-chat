@@ -351,26 +351,21 @@ def _open_page(session_id, args, headless):
     if not headless:
         _wd(f"/session/{session_id}/window/maximize", method="POST", body={})
 
-    # Navigate to URL
-    url = args.url or "about:blank"
-    r = _wd(f"/session/{session_id}/url", method="POST", body={"url": url})
-    if "error" in r:
-        raise RuntimeError(f"navigation failed: {r['error']}")
+    result = {"success": True, "session_id": session_id, "headless": headless}
 
-    # Wait for page load
-    time.sleep(2)
+    # Without an address the browser stays on its blank page: nothing to
+    # wait for or to picture (the caller opens the address next).
+    if args.url:
+        r = _wd(f"/session/{session_id}/url", method="POST", body={"url": args.url})
+        if "error" in r:
+            raise RuntimeError(f"navigation failed: {r['error']}")
 
-    # Take screenshot and get page info
-    screenshot = _take_screenshot(session_id)
-    page_info = _get_page_info(session_id)
+        # Wait for page load
+        time.sleep(2)
 
-    result = {
-        "success": True,
-        "session_id": session_id,
-        "screenshot": screenshot,
-        "page_info": page_info,
-        "headless": headless
-    }
+        # Take screenshot and get page info
+        result["screenshot"] = _take_screenshot(session_id)
+        result["page_info"] = _get_page_info(session_id)
 
     # Only include noVNC URL for non-headless mode
     if not headless:

@@ -454,4 +454,29 @@ RSpec.describe Monadic::Workbench::PagePictures do
     expect(shown).to include("kind" => "page", "name" => "Results", "url" => "https://example.com/a")
     expect(Monadic::Workbench::Look::REASONS).to include("no_picture")
   end
+
+  describe "a page on a local or private address the user opened" do
+    it "is neither pictured nor named when the turn ends" do
+      open_browser
+      allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).with(chat).and_return(true)
+      shots << { png: png, url: "http://192.168.1.10/admin", title: "Router admin" }
+      touch!
+      user_turn!
+
+      page = items.find { |item| item[:kind] == "page" }
+      expect(page).to include(status: "link")
+      expect(page.to_s).not_to include("Router admin", "192.168.1.10")
+      expect(Monadic::WorkScreen::Snapshot).not_to have_received(:take)
+    end
+
+    it "is not kept when the picture shows one" do
+      open_browser
+      shots << { png: png, url: "http://192.168.1.10/admin", title: "Router admin" }
+      touch!
+      user_turn!
+
+      expect(items.find { |item| item[:kind] == "file" }).to be_nil
+      expect(items.to_s).not_to include("Router admin")
+    end
+  end
 end

@@ -5,6 +5,8 @@ require_relative '../shared_tools/browser_owner'
 require_relative '../workspace/chats'
 require_relative '../workspace/folders'
 require_relative '../utils/shared_path_guard'
+require_relative '../utils/public_address'
+require_relative '../shared_tools/browser_guard'
 
 module Monadic
   module Workbench
@@ -131,10 +133,15 @@ module Monadic
         end
 
         # A picture showing what the browser's last kept one showed is not
-        # kept again.
+        # kept again. A page on an address that is not public (one the user
+        # opened) is neither pictured nor named.
         def take(chat, item_id, binding)
           board = Board.existing(chat) or return
-          shot = binding && snapshot(binding)
+          shot = binding && !local_page?(chat) && snapshot(binding)
+          if shot && local_page?(chat, shot[:url])
+            board.page_unpictured(item_id)
+            return
+          end
           unless shot
             board.page_unpictured(item_id)
             return
@@ -152,6 +159,11 @@ module Monadic
         rescue Board::Refused, SystemCallError, Monadic::Utils::SharedPathGuard::InvalidPath => e
           log(e)
           board&.page_unpictured(item_id)
+        end
+
+        def local_page?(chat, url = nil)
+          MonadicSharedTools::BrowserGuard.local_page?(chat) ||
+            (!url.to_s.empty? && !Monadic::Utils::PublicAddress.public_url?(url))
         end
 
         # { png:, url:, title: } of the page now, its address and title as a

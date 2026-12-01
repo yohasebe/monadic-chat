@@ -3,6 +3,7 @@
 require_relative '../../work_screen'
 require_relative '../../work_screen/page_info'
 require_relative '../../work_screen/snapshot'
+require_relative '../../shared_tools/browser_guard'
 
 module Monadic
   module Workbench
@@ -30,14 +31,27 @@ module Monadic
           end
           raise Refused.new('drawing', 'the browser has no window to look at yet') unless view.window
 
+          local_page!(caller.chat_id)
           binding = WorkScreen::BrowserBinding.new(caller.tab, caller.generation, caller.chat_id, view.epoch,
                                                    view.instance, view.session, view.window)
           shot = snapshot.take(binding, deadline: deadline)
+          local_page!(caller.chat_id, shot[:url])
           image = ImageValue.checked(shot[:png], source: 'workbench_browser')
           { name: title(shot[:title]), path: address(shot[:url]), image: image, crop: shot[:crop],
             holds: -> { binding.broken.nil? } }
         rescue WorkScreen::Snapshot::Failed => e
           raise Refused.new(REASONS.include?(e.reason) ? e.reason : 'browser_unavailable', e.message)
+        end
+
+        # Refused while the browser shows a page on an address that is not
+        # public (one the user opened): nothing of it is looked at.
+        def local_page!(chat, url = nil)
+          local = MonadicSharedTools::BrowserGuard.local_page?(chat) ||
+                  (url && Monadic::Utils::PublicAddress.host_of(url) && !Monadic::Utils::PublicAddress.public_url?(url))
+          return unless local
+
+          raise Refused.new('local_page', 'the browser shows a page on a local or private network that the user ' \
+                                          'opened; it is not looked at')
         end
 
         # The page's title and address as the agent is told of them

@@ -525,15 +525,27 @@ RSpec.describe 'Tool input boundaries' do
       end
     end
 
-    it 'passes Selenium URLs as literal arguments even with shell syntax' do
-      shell_names('').each do |payload|
-        url = 'https://example.invalid/' + payload
-        allow(helper).to receive(:send_command) do |command:, **_|
-          args = shell_arguments(command, 'webpage_fetcher.py')
-          expect(args[args.index('--url') + 1]).to eq(url)
-        end
-        helper.selenium_fetch(url: url)
+    it 'passes Selenium URLs as one argument with no shell, or refuses them' do
+      allow(MonadicSharedTools::BrowserOwner).to receive(:with_job).and_yield
+      expect(helper).not_to receive(:send_command)
+      expect(Open3).not_to receive(:capture3).with('bash', any_args)
+      seen = []
+      allow(Monadic::Shell).to receive(:exec) do |container:, argv:, **_|
+        expect(container).to eq(:python)
+        seen << argv
+        ['page', %(MONADIC_RESPONSES {"responses": [{"url": "https://example.com/", "address": "93.184.216.34"}]}),
+         instance_double(Process::Status, success?: true)]
       end
+      (shell_names('') + ['a|b', 'a`b`', "a\nb", '$(id)']).each do |payload|
+        url = 'https://example.com/' + payload
+        result = helper.selenium_fetch(url: url)
+        if result == 'page'
+          expect(seen.last[seen.last.index('--url') + 1]).to eq(url)
+        else
+          expect(result).to start_with('Error occurred:')
+        end
+      end
+      expect(seen).not_to be_empty
     end
 
     it 'quotes debugger arguments on the send_command route' do

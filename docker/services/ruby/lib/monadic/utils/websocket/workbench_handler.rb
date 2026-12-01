@@ -167,6 +167,8 @@ module WebSocketHelper
     host = WebSocketHelper.page_browser_host.new
     result = live ? host.browser_navigate(url: url) : host.start_browser(url: url)
     opened = result.is_a?(Hash) && result[:success] == true
+    # Monadic Chat's own services are not opened for anyone.
+    return { 'success' => false, 'error' => 'internal_address' } if !opened && result.is_a?(Hash) && result[:error_code] == 'blocked_address'
     return { 'success' => false, 'error' => 'open_failed' } unless opened
 
     board ||= Monadic::Workspace::Ids.valid?(:chat, chat_id) && Monadic::Workbench::Board.existing(chat_id)

@@ -27,7 +27,7 @@ RSpec.describe "MonadicSharedTools::WebAutomation" do
         nil
       end
 
-      attr_accessor :mock_response, :last_command
+      attr_accessor :mock_response, :last_command, :commands
 
       private
 
@@ -56,6 +56,7 @@ RSpec.describe "MonadicSharedTools::WebAutomation" do
     tool = app
     owner.runner = lambda do |args, _|
       tool.last_command = Shellwords.join(args)
+      (tool.commands ||= []) << args
       tool.mock_response || '{"success": true, "session_id": "wd-spec"}'
     end
     # What the navigator saves goes in the chat's capture folder.
@@ -64,6 +65,11 @@ RSpec.describe "MonadicSharedTools::WebAutomation" do
     allow(Monadic::Utils::Environment).to receive(:state_path).and_return(File.join(shared, ".state"))
     owner.begin_start("chat-spec", 0)
     owner.finish_start("chat-spec", "wd-spec", 0)
+  end
+
+  # The start's arguments (the browser starts blank; the address follows).
+  def start_args
+    app.commands.find { |args| args.include?("start") }
   end
 
   describe "#start_browser headless parameter normalization" do
@@ -80,7 +86,7 @@ RSpec.describe "MonadicSharedTools::WebAutomation" do
     context "with boolean true (default)" do
       it "passes --headless true to Python" do
         app.start_browser(url: "https://example.com")
-        expect(app.last_command).to include("--headless true")
+        expect(start_args).to include("--headless", "true")
       end
 
       it "does not include novnc_url in response" do
@@ -97,7 +103,7 @@ RSpec.describe "MonadicSharedTools::WebAutomation" do
     context "with boolean false" do
       it "passes --headless false to Python" do
         app.start_browser(url: "https://example.com", headless: false)
-        expect(app.last_command).to include("--headless false")
+        expect(start_args).to include("--headless", "false")
       end
 
       it "includes novnc_url in response" do
@@ -123,7 +129,7 @@ RSpec.describe "MonadicSharedTools::WebAutomation" do
     context "with string 'false' (LLM may send this)" do
       it "normalizes to headless OFF" do
         app.start_browser(url: "https://example.com", headless: "false")
-        expect(app.last_command).to include("--headless false")
+        expect(start_args).to include("--headless", "false")
       end
 
       it "includes novnc_url in response" do
@@ -135,7 +141,7 @@ RSpec.describe "MonadicSharedTools::WebAutomation" do
     context "with string 'true'" do
       it "normalizes to headless ON" do
         app.start_browser(url: "https://example.com", headless: "true")
-        expect(app.last_command).to include("--headless true")
+        expect(start_args).to include("--headless", "true")
       end
 
       it "does not include novnc_url" do
@@ -147,7 +153,7 @@ RSpec.describe "MonadicSharedTools::WebAutomation" do
     context "with nil (parameter omitted)" do
       it "normalizes to headless ON" do
         app.start_browser(url: "https://example.com", headless: nil)
-        expect(app.last_command).to include("--headless true")
+        expect(start_args).to include("--headless", "true")
       end
     end
   end

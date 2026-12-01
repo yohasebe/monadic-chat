@@ -16,6 +16,7 @@ from PIL import Image
 from bs4 import BeautifulSoup
 import json
 from bs4.element import Comment
+import page_responses
 
 def decode_unicode_references(text):
     """
@@ -125,6 +126,7 @@ def create_driver_options(args):
     options.add_argument('--disable-dev-shm-usage')
     options.add_argument('--no-sandbox')
     options.add_argument('--hide-scrollbars')
+    page_responses.enable(options)
     # HiDPI & viewport sizing for crisp output
     try:
         width = int(getattr(args, 'width', 1920))
@@ -707,6 +709,7 @@ def main():
                     take_full_page_screenshot(driver, output_path, target_width=tw)
                 else:
                     driver.save_screenshot(output_path)
+            page_responses.report(driver.session_id)
             # Validate captured image
 
             with Image.open(output_path) as img:
@@ -734,6 +737,7 @@ def main():
 
         elif args.mode == 'md':
             extracted, metadata = extract_text(driver, element, args.url, args.keep_unknown)
+            page_responses.report(driver.session_id)
             if args.output == 'file':
                 if extracted:
                     with open(output_path, 'w', encoding='utf-8') as f:

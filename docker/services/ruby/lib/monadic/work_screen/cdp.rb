@@ -40,14 +40,16 @@ module Monadic
       # connect_limit: seconds the connection may take to open. close_by:
       # the monotonic time by which the connection, however it ends, is
       # closed (nil: CLOSE_LIMIT from when it ends).
-      def self.open(url, connect_limit: CONNECT_LIMIT, close_by: nil)
-        cdp = new(close_by: close_by)
+      # event_limit: events a reader may fall behind (EVENT_LIMIT).
+      def self.open(url, connect_limit: CONNECT_LIMIT, close_by: nil, event_limit: EVENT_LIMIT)
+        cdp = new(close_by: close_by, event_limit: event_limit)
         cdp.connect(url, limit: connect_limit)
         cdp
       end
 
-      def initialize(close_by: nil)
+      def initialize(close_by: nil, event_limit: EVENT_LIMIT)
         @close_by = close_by
+        @event_limit = event_limit
         @next_id = 0
         @waiting = {}
         @events = Async::Queue.new
@@ -110,6 +112,11 @@ module Monadic
         nil
       end
 
+      # An event already received, without waiting, or nil.
+      def pending_event
+        @events.empty? ? nil : @events.dequeue
+      end
+
       # The newest screencast frame ({session:, data:, metadata:}), taken,
       # or nil.
       def latest_frame
@@ -162,7 +169,7 @@ module Monadic
           elsif data['method'] == FRAME
             take_frame(data)
           elsif data['method']
-            break if @events.size >= EVENT_LIMIT
+            break if @events.size >= @event_limit
 
             @events.enqueue(data)
           end

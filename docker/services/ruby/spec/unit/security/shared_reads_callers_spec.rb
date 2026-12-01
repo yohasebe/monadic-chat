@@ -40,9 +40,9 @@ RSpec.describe "Reads from the shared folder" do
     end
 
     def fetch_printing(stdout)
-      allow(helper).to receive(:send_command) do |**_, &block|
-        block.call(stdout, "", instance_double(Process::Status, success?: true))
-      end
+      allow(MonadicSharedTools::BrowserOwner).to receive(:with_job).and_yield
+      report = %(MONADIC_RESPONSES {"responses": [{"url": "https://example.com/", "address": "93.184.216.34"}]}\n)
+      allow(Monadic::Shell).to receive(:exec).and_return([stdout, report, instance_double(Process::Status, success?: true)])
       helper.selenium_fetch(url: "https://example.com/")
     end
 

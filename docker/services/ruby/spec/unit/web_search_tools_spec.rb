@@ -150,6 +150,113 @@ RSpec.describe MonadicSharedTools::WebSearchTools do
   describe '#fetch_web_content' do
     let(:instance) { test_class.new }
 
+    # An answer as Net::HTTP gives it.
+    def page_response(code, body, type = 'text/html', location: nil)
+      headers = { 'Content-Type' => type, 'Location' => location }
+      double('HTTP response', code: code, body: body).tap do |response|
+        allow(response).to receive(:[]) { |name| headers[name] }
+      end
+    end
+
+    describe 'addresses' do
+      let(:addresses) do
+        { 'example.com' => ['93.184.216.34'], 'next.example' => ['93.184.216.35'], 'rebind.example' => ['192.168.1.5'] }
+      end
+
+      # The real check, with names resolved here (no network).
+      before do
+        original = Monadic::Utils::PublicAddress.method(:check!)
+        allow(Monadic::Utils::PublicAddress).to receive(:check!) do |host|
+          original.call(host, resolver: ->(name) { addresses.fetch(name, []) })
+        end
+      end
+
+      it 'fetches nothing from a local or private address, written or resolved' do
+        expect(instance).not_to receive(:web_fetch_request)
+        %w[http://127.0.0.1/ http://localhost:8080/ http://192.168.1.1/ http://10.0.0.2/ http://169.254.169.254/latest
+           http://[::1]/ http://host.docker.internal/ http://2130706433/ http://rebind.example/].each do |url|
+          expect(instance.fetch_web_content(url: url)).to include(success: false, error_code: 'blocked_address'), url
+        end
+      end
+
+      it 'connects to the address it checked, and checks each redirect again' do
+        asked = []
+        allow(instance).to receive(:web_fetch_request) do |uri, address, *|
+          asked << [uri.to_s, address]
+          case uri.host
+          when 'example.com' then page_response('302', '', location: 'https://next.example/a')
+          when 'next.example' then page_response('301', '', location: 'http://rebind.example/admin')
+          end
+        end
+        result = instance.fetch_web_content(url: 'https://example.com/')
+        expect(result).to include(success: false, error_code: 'blocked_address')
+        expect(asked).to eq([['https://example.com/', '93.184.216.34'], ['https://next.example/a', '93.184.216.35']])
+      end
+
+      it 'refuses a redirect to a local address written in it' do
+        allow(instance).to receive(:web_fetch_request).and_return(page_response('307', '', location: 'http://127.1:7900/'))
+        expect(instance.fetch_web_content(url: 'https://example.com/')).to include(error_code: 'blocked_address')
+        expect(instance).to have_received(:web_fetch_request).once
+      end
+
+      describe 'the body' do
+        # A server on this machine that answers once with body.
+        def serve(body, headers = {})
+          server = TCPServer.new('127.0.0.1', 0)
+          Thread.new do
+            client = server.accept
+            client.readpartial(4096)
+            head = { 'Content-Type' => 'text/plain', 'Content-Length' => body.bytesize }.merge(headers)
+            client.write("HTTP/1.1 200 OK\r\n#{head.map { |k, v| "#{k}: #{v}" }.join("\r\n")}\r\n\r\n")
+            client.write(body)
+          rescue IOError, SystemCallError
+            nil
+          ensure
+            client&.close
+            server.close
+          end
+          server.addr[1]
+        end
+
+        def fetch(port)
+          uri = URI("http://local.test:#{port}/")
+          deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 10
+          instance.send(:web_fetch_request, uri, '127.0.0.1', 5, deadline)
+        end
+
+        it 'keeps at most the bytes allowed and reads no further' do
+          stub_const("#{described_class}::WEB_FETCH_MAX_BYTES", 1000)
+          answer = fetch(serve('x' * 50_000))
+          expect(answer.body.bytesize).to eq(1000)
+          expect(answer.truncated).to be(true)
+        end
+
+        it 'keeps a body within the limit whole, as it came (not decompressed)' do
+          require 'zlib'
+          gzip = Zlib.gzip('y' * 10_000)
+          answer = fetch(serve(gzip, 'Content-Encoding' => 'gzip'))
+          expect(answer.body).to eq(gzip.b)
+          expect(answer.truncated).to be(false)
+        end
+
+        it 'says a fetch that was cut' do
+          allow(instance).to receive(:web_fetch_request)
+            .and_return(described_class::WebFetchAnswer.new('200', { 'content-type' => 'text/plain' }, 'cut', true))
+          allow(instance).to receive(:keep_web_content).and_return(['f.txt', '/f.txt'])
+          expect(instance.fetch_web_content(url: 'https://example.com/')).to include(success: true, truncated: true)
+        end
+      end
+
+      it 'says why it failed in fixed words, without the address' do
+        allow(instance).to receive(:web_fetch_request).and_raise(Errno::ECONNREFUSED)
+        result = instance.fetch_web_content(url: 'https://example.com/secret-path')
+        expect(result).to include(success: false, error_code: 'unreachable')
+        expect(result[:error]).not_to include('example.com', 'secret-path')
+        allow(instance).to receive(:web_fetch_request).and_return(page_response('404', 'missing'))
+        expect(instance.fetch_web_content(url: 'https://example.com/x')[:error]).not_to include('example.com')
+      end
+    end
+
     it 'accepts URL and timeout parameters, and keeps nothing without a chat' do
       # A temporary shared folder, never the user's.
       shared = Dir.mktmpdir('web-content-')
@@ -157,12 +264,10 @@ RSpec.describe MonadicSharedTools::WebSearchTools do
       allow(Monadic::Utils::Environment).to receive(:data_path).and_return(shared)
 
       # Stub the current transport boundary, so this unit test never connects.
-      response = double('HTTP response', code: '200', body: 'Mock webpage content')
-      allow(response).to receive(:[]).with('Content-Type').and_return('text/plain')
-      http = double('HTTP client', request: response)
-      expect(Net::HTTP).to receive(:start).with(
-        'example.com', 443, use_ssl: true, open_timeout: 5, read_timeout: 10
-      ).and_yield(http)
+      allow(Monadic::Utils::PublicAddress).to receive(:check!).with('example.com').and_return(['93.184.216.34'])
+      expect(instance).to receive(:web_fetch_request)
+        .with(have_attributes(host: 'example.com', port: 443), '93.184.216.34', 10, kind_of(Float))
+        .and_return(page_response('200', 'Mock webpage content', 'text/plain'))
 
       result = instance.fetch_web_content(url: 'https://example.com', timeout: 10)
       expect(result).to be_a(Hash)
@@ -179,9 +284,8 @@ RSpec.describe MonadicSharedTools::WebSearchTools do
       allow(Monadic::Utils::Environment).to receive(:shared_volume).and_return(shared)
       allow(Monadic::Utils::Environment).to receive(:data_path).and_return(shared)
       allow(Monadic::Utils::Environment).to receive(:state_path).and_return(File.join(shared, '.state'))
-      response = double('HTTP response', code: '200', body: 'Page')
-      allow(response).to receive(:[]).with('Content-Type').and_return('text/html')
-      allow(Net::HTTP).to receive(:start).and_yield(double('HTTP client', request: response))
+      allow(Monadic::Utils::PublicAddress).to receive(:check!).and_return(['93.184.216.34'])
+      allow(instance).to receive(:web_fetch_request).and_return(page_response('200', 'Page', 'text/html'))
       chat = Monadic::Workspace::Ids.generate(:chat)
 
       result = instance.fetch_web_content(url: 'https://example.com', workbench: Struct.new(:chat_id).new(chat))

@@ -4,6 +4,7 @@ require 'net/http'
 require 'uri'
 require_relative '../utils/shared_path_guard'
 require_relative '../workbench/chat_output'
+require_relative '../utils/public_address'
 
 # Unified Web Search Tools for Monadic Chat
 # Consolidates web search and content fetching capabilities
@@ -117,7 +118,8 @@ module MonadicSharedTools
     # to a timestamped file in the shared folder for later access.
     #
     # Features:
-    # - HTTP/HTTPS support with SSL
+    # - HTTP/HTTPS support with SSL, from public addresses only (PublicAddress,
+    #   redirects included; the connection goes to the address checked)
     # - Custom User-Agent header
     # - Automatic file naming with timestamp
     # - Error handling for network issues
@@ -134,86 +136,137 @@ module MonadicSharedTools
     # @example Fetch with custom timeout
     #   fetch_web_content(url: "https://example.com/large-file", timeout: 30)
     def fetch_web_content(url:, timeout: 10, session: nil, workbench: nil, **_)
-      # Validate URL
-      unless url
-        return {
-          success: false,
-          error: "URL parameter is required"
-        }
+      uri = web_fetch_uri(url) or return web_fetch_error(:invalid_url)
+      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + WEB_FETCH_DEADLINE
+      response = nil
+      (WEB_FETCH_REDIRECTS + 1).times do
+        addresses = Monadic::Utils::PublicAddress.check!(uri.hostname)
+        response = web_fetch_from(addresses, uri, timeout.to_i.clamp(1, 120), deadline)
+        location = response['Location'].to_s
+        break unless response.code.to_s.match?(/\A30[12378]\z/) && !location.empty?
+
+        uri = web_fetch_uri(URI.join(uri, location).to_s) or return web_fetch_error(:invalid_url)
+        response = nil
       end
+      return web_fetch_error(:too_many_redirects) unless response
+      return web_fetch_error(:http_status).merge(status_code: response.code.to_s) unless response.code.to_s == '200'
 
-      # Validate URL format
-      begin
-        uri = URI.parse(url)
-        unless uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)
-          return {
-            success: false,
-            error: "Invalid URL format. Only HTTP and HTTPS URLs are supported."
-          }
-        end
-      rescue URI::InvalidURIError => e
-        return {
-          success: false,
-          error: "Invalid URL format: #{e.message}"
-        }
-      end
+      # Interpret the raw body as UTF-8 and scrub invalid bytes rather than
+      # transcoding (the response is ASCII-8BIT and `encoding: 'UTF-8'` raises
+      # on non-ASCII bytes, e.g. a Cyrillic page).
+      body = response.body.to_s.dup.force_encoding('UTF-8').scrub
+      filename, filepath = keep_web_content(body, session, workbench)
 
-      # Fetch content
-      begin
-        response = Net::HTTP.start(
-          uri.host,
-          uri.port,
-          use_ssl: uri.scheme == 'https',
-          open_timeout: 5,
-          read_timeout: timeout
-        ) do |http|
-          request = Net::HTTP::Get.new(uri)
-          request['User-Agent'] = 'Monadic Chat Web Tools'
-          http.request(request)
-        end
+      result = {
+        success: true,
+        filepath: filename,
+        full_path: filepath,
+        size: response.body.to_s.bytesize,
+        url: url,
+        status_code: response.code,
+        content_type: response['Content-Type'],
+        message: "Content successfully fetched from #{url} and saved to #{filename}"
+      }
+      result[:truncated] = true if response.respond_to?(:truncated) && response.truncated
+      result
+    rescue Monadic::Utils::PublicAddress::Refused
+      web_fetch_error(:blocked_address)
+    rescue NoChatFolder => e
+      { success: false, error: e.message }
+    rescue Net::OpenTimeout, Net::ReadTimeout
+      web_fetch_error(:timeout)
+    rescue URI::Error
+      web_fetch_error(:invalid_url)
+    rescue StandardError
+      web_fetch_error(:unreachable)
+    end
 
-        # Check response status
-        unless response.code == '200'
-          return {
-            success: false,
-            error: "Failed to fetch content. HTTP status: #{response.code} #{response.message}"
-          }
-        end
+    WEB_FETCH_REDIRECTS = 3
+    # Bytes of a page kept at most (the rest is not read), and seconds the
+    # whole fetch may take, redirects included.
+    WEB_FETCH_MAX_BYTES = 5 * 1024 * 1024
+    WEB_FETCH_DEADLINE = 120
+    WEB_FETCH_ERRORS = {
+      invalid_url: "Invalid URL format. Only HTTP and HTTPS URLs are supported.",
+      blocked_address: "This address is on a local or private network, which is not fetched.",
+      too_many_redirects: "The address redirected too many times.",
+      http_status: "The address did not return the page.",
+      timeout: "The address did not answer in time.",
+      unreachable: "The address could not be reached."
+    }.freeze
 
-        # Interpret the raw body as UTF-8 and scrub invalid bytes rather than
-        # transcoding (the response is ASCII-8BIT and `encoding: 'UTF-8'` raises
-        # on non-ASCII bytes, e.g. a Cyrillic page).
-        body = response.body.to_s.dup.force_encoding('UTF-8').scrub
-        filename, filepath = keep_web_content(body, session, workbench)
+    def web_fetch_error(code)
+      { success: false, error_code: code.to_s, error: WEB_FETCH_ERRORS.fetch(code) }
+    end
 
-        {
-          success: true,
-          filepath: filename,
-          full_path: filepath,
-          size: response.body.bytesize,
-          url: url,
-          status_code: response.code,
-          content_type: response['Content-Type'],
-          message: "Content successfully fetched from #{url} and saved to #{filename}"
-        }
+    # An http(s) address with a host and no user information, or nil.
+    def web_fetch_uri(url)
+      uri = URI.parse(url.to_s)
+      uri if %w[http https].include?(uri.scheme&.downcase) && uri.host && !uri.host.empty? && uri.userinfo.nil?
+    rescue URI::Error
+      nil
+    end
 
-      rescue Net::OpenTimeout => e
-        {
-          success: false,
-          error: "Connection timeout: Could not connect to #{uri.host} within #{timeout} seconds"
-        }
-      rescue Net::ReadTimeout => e
-        {
-          success: false,
-          error: "Read timeout: Could not read from #{uri.host} within #{timeout} seconds"
-        }
-      rescue StandardError => e
-        {
-          success: false,
-          error: "Failed to fetch content: #{e.message}"
-        }
+    # The answer from the first of the checked public addresses that can be
+    # reached: the connection goes to that address (the name is not looked
+    # up again), and TLS still checks the host's name.
+    def web_fetch_from(addresses, uri, timeout, deadline)
+      addresses.each_with_index do |address, index|
+        return web_fetch_request(uri, address, timeout, deadline)
+      rescue Net::OpenTimeout, SystemCallError, SocketError
+        raise if index == addresses.length - 1
       end
     end
+
+    # The answer as it came (not decompressed), with at most
+    # WEB_FETCH_MAX_BYTES of its body (truncated when there was more), read
+    # before deadline (monotonic seconds; Net::ReadTimeout past it).
+    WebFetchAnswer = Struct.new(:code, :headers, :body, :truncated) do
+      def [](name)
+        headers[name.to_s.downcase]
+      end
+    end
+
+    class WebFetchFull < StandardError; end
+
+    def web_fetch_request(uri, address, timeout, deadline)
+      http = Net::HTTP.new(uri.hostname, uri.port, nil)
+      http.ipaddr = address
+      http.use_ssl = uri.scheme == 'https'
+      http.open_timeout = [5, web_fetch_left(deadline)].min
+      http.read_timeout = [timeout, web_fetch_left(deadline)].min
+      http.start do |connection|
+        request = Net::HTTP::Get.new(uri)
+        request['User-Agent'] = 'Monadic Chat Web Tools'
+        # Asked for as it is, so the bytes read are the bytes kept.
+        request['Accept-Encoding'] = 'identity'
+        answer = nil
+        begin
+          connection.request(request) do |response|
+            headers = response.to_hash.transform_values { |values| values.join(', ') }
+            answer = WebFetchAnswer.new(response.code, headers, +''.b, false)
+            response.read_body do |chunk|
+              raise Net::ReadTimeout if web_fetch_left(deadline) <= 0
+
+              room = WEB_FETCH_MAX_BYTES - answer.body.bytesize
+              answer.body << chunk.b.byteslice(0, room)
+              next if chunk.bytesize <= room
+
+              answer.truncated = true
+              raise WebFetchFull
+            end
+          end
+        rescue WebFetchFull
+          nil
+        end
+        answer
+      end
+    end
+
+    def web_fetch_left(deadline)
+      deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    end
+    private :web_fetch_error, :web_fetch_uri, :web_fetch_from, :web_fetch_request, :web_fetch_left
 
     # Keeps a fetched page as a text file in a run folder of the reply's
     # chat (so it goes with the turn that fetched it). Returns [path in the

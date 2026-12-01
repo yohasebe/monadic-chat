@@ -125,7 +125,7 @@ Each chat has its own interactive browser session, and up to two chats can have 
 **Requires**: `TAVILY_API_KEY`
 
 - Search the web and fetch pages through Tavily, with citations
-- Fetch the content of a URL and save it to the shared folder
+- Fetch the content of a URL and save it to the shared folder (only from public addresses, connected directly: this fetch does not use proxy settings)
 
 The search tools of this group return results through Tavily. A provider's own web search is a separate feature, used while **Sources the AI can use** in Settings allows web search, and works without this group; see the [Provider Capabilities table](../basic-usage/basic-apps.md#provider-capabilities). Without `TAVILY_API_KEY`, the search tools of this group return no results.
 

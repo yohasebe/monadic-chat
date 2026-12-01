@@ -239,12 +239,42 @@ RSpec.describe MonadicSharedTools::WebSearchTools do
           expect(answer.truncated).to be(false)
         end
 
+        it 'goes straight to the address it checked when a proxy is set' do
+          proxy = TCPServer.new('127.0.0.1', 0)
+          reached = false
+          watcher = Thread.new do
+            proxy.accept.close
+            reached = true
+          rescue IOError, SystemCallError
+            nil
+          end
+          port = serve('direct')
+          saved = %w[http_proxy HTTP_PROXY https_proxy HTTPS_PROXY no_proxy NO_PROXY].to_h { |k| [k, ENV[k]] }
+          begin
+            %w[http_proxy HTTP_PROXY https_proxy HTTPS_PROXY].each { |k| ENV[k] = "http://127.0.0.1:#{proxy.addr[1]}" }
+            %w[no_proxy NO_PROXY].each { |k| ENV.delete(k) }
+            expect(fetch(port).body).to eq('direct')
+          ensure
+            saved.each { |k, v| v.nil? ? ENV.delete(k) : ENV[k] = v }
+            proxy.close
+            watcher.join(1)
+          end
+          expect(reached).to be(false)
+        end
+
         it 'says a fetch that was cut' do
           allow(instance).to receive(:web_fetch_request)
             .and_return(described_class::WebFetchAnswer.new('200', { 'content-type' => 'text/plain' }, 'cut', true))
           allow(instance).to receive(:keep_web_content).and_return(['f.txt', '/f.txt'])
           expect(instance.fetch_web_content(url: 'https://example.com/')).to include(success: true, truncated: true)
         end
+      end
+
+      it 'fetches nothing from an address that carries a user name or password' do
+        expect(instance).not_to receive(:web_fetch_request)
+        result = instance.fetch_web_content(url: 'https://user:pass@example.com/')
+        expect(result).to include(success: false, error_code: 'invalid_url')
+        expect(result[:error]).not_to include('user', 'pass')
       end
 
       it 'says why it failed in fixed words, without the address' do

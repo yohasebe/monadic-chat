@@ -29,7 +29,7 @@ module Monadic
           rest = inside(folder_dir, path) or next
           moved << path if move_one(root, base, rest, label)
         rescue Monadic::Utils::SharedFs::Unsafe, SystemCallError, IOError => e
-          warn "[TurnTrash] #{path} was not moved to the trash: #{e.class.name.split('::').last}"
+          warn "[TurnTrash] a file was not moved to the trash: #{e.class.name.split('::').last}"
         end
       end
 

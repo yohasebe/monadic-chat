@@ -164,7 +164,10 @@ RSpec.describe "what a turn made (Made) and the trash it goes to (TurnTrash)" do
       write("#{dir}/workbench/draft.md")
       write("elsewhere/keep.md")
       File.symlink(File.join(@data, "elsewhere"), File.join(@data, dir, "trash"))
-      expect(Monadic::Workbench::TurnTrash.move(dir, ["#{dir}/workbench/draft.md"], "turn")).to eq([])
+      moved = nil
+      expect { moved = Monadic::Workbench::TurnTrash.move(dir, ["#{dir}/workbench/draft.md"], "turn") }
+        .to output(satisfy { |text| !text.include?("draft.md") && !text.include?(dir) }).to_stderr
+      expect(moved).to eq([])
       expect(exists?("#{dir}/workbench/draft.md")).to be true
       expect(Dir.children(File.join(@data, "elsewhere"))).to eq(["keep.md"])
     end

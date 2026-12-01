@@ -7083,9 +7083,9 @@ body.side-pane-resizing {
 }
 /* The browser's item before the browser starts, as a browser item: in
    place of the page, what to do, in the middle of a frame drawn as the
-   page's; the desk is not empty then (its note is hidden). */
+   page's; the desk is not empty while it is there (its note is hidden). */
 .work-screen-new-browser[hidden],
-.workbench-place-body.has-new-browser > .workbench-place-none {
+.workbench-place-body:has(> .work-screen-new-browser:not([hidden])) > .workbench-place-none {
   display: none;
 }
 .workbench-sizable.work-screen-new-frame {

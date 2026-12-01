@@ -678,7 +678,6 @@
     var desk = document.querySelector('#workbench-view .workbench-place-body[data-place="desk"]');
     if (desk) {
       if (desk.firstChild !== newBrowser.root) desk.insertBefore(newBrowser.root, desk.firstChild);
-      desk.classList.toggle('has-new-browser', !newBrowser.root.hidden);
       return;
     }
     var view = $id('workbench-view');
@@ -688,8 +687,6 @@
   function hideNewBrowser() {
     if (!newBrowser) return;
     newBrowser.root.hidden = true;
-    var desk = newBrowser.root.parentNode;
-    if (desk && desk.classList) desk.classList.remove('has-new-browser');
   }
 
   function newBrowserShown() {

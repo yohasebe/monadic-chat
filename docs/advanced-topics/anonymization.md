@@ -6,7 +6,7 @@
 
 Each chat keeps its own list of words to hide. Names are found by the Privacy container, which runs on this computer; you decide which words are hidden.
 
-**Anonymize** is shown in apps that work with text alone: Chat, Second Opinion, Wikipedia and Monadic Help.
+**Anonymize** is shown in apps that work with text alone: Chat and Second Opinion.
 
 ## Hiding Words :id=hiding-words
 
@@ -31,6 +31,7 @@ Once a chat hides a word, it stays a chat that hides words, also after every wor
 
 - Reading aloud (**Auto speech** and the **Start TTS** icon of a response), voice input, the [work screen](../basic-usage/web-interface.md#work-screen), the Library and Live Conversation are not available.
 - The AI is not offered the tools that read or write files, show items on the work screen or write documents, and files cannot be attached.
+- The AI can still read Monadic Chat's manual and Wikipedia ([The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia)).
 - The chat is removed from the [chat history](../basic-usage/web-interface.md#chat-history-panel) and is not kept there. It is lost when the server restarts; use **Export** to keep it.
 
 A new chat (**Reset**, another app, or a chat opened from the history or imported from a file of a chat that did not hide words) starts without these limits.
@@ -42,6 +43,7 @@ The words are hidden in what a chat sends:
 - the chat's own requests to its model, including earlier messages and tool results
 - second opinions, **Verify** and AI User suggestions
 - the results of the Library search, as they go to the model
+- the words the AI searches Wikipedia for and the article titles it reads
 
 A system message that holds a hidden word is refused when you write it.
 

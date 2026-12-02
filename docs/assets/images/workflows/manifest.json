@@ -13,7 +13,6 @@
   "Mail Composer": "workflow-mail-composer.svg",
   "Math Tutor": "workflow-math-tutor.svg",
   "Mermaid Grapher": "workflow-mermaid-grapher.svg",
-  "Monadic Chat Help": "workflow-monadic-chat-help.svg",
   "Music Analyst": "workflow-music-analyst.svg",
   "Music Generator": "workflow-music-generator.svg",
   "Music Tutor": "workflow-music-tutor.svg",
@@ -27,6 +26,5 @@
   "Video Generator": "workflow-video-generator.svg",
   "Voice Chat": "workflow-voice-chat.svg",
   "Voice Interpreter": "workflow-voice-interpreter.svg",
-  "Web Insight": "workflow-web-insight.svg",
-  "Wikipedia": "workflow-wikipedia.svg"
+  "Web Insight": "workflow-web-insight.svg"
 }

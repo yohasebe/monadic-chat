@@ -24,6 +24,8 @@ Defined in `MonadicSharedTools::Registry::TOOL_GROUPS` (`lib/monadic/shared_tool
 | `app_creation` | `list_monadic_apps`, `get_app_info`, `create_simple_app_template` | — |
 | `planning` | `propose_plan` | — |
 | `verification` | `report_verification` | — |
+| `manual` | `search_manual`, `read_manual_page` | — |
+| `wikipedia` | `search_wikipedia`, `read_wikipedia_article` | — |
 
 `image_analysis`, `video_analysis` and `audio_transcription` are imported only for providers that can do the analysis themselves; otherwise the import is skipped.
 
@@ -32,6 +34,7 @@ Defined in `MonadicSharedTools::Registry::TOOL_GROUPS` (`lib/monadic/shared_tool
 - `file_operations` (always visible) is added to every app that does not import it.
 - `library_search` (conditional) is added to apps whose `library_search` capability is on (`finalize_capabilities!` in `dsl.rb`).
 - `request_tool` is added to any app with a conditional import.
+- `manual` and `wikipedia` (always visible) are added to every app; the app's `desk` (`help`, `wikipedia`) and `WIKIPEDIA_IN_CHATS` close them ([manual_and_wikipedia_tools.md](manual_and_wikipedia_tools.md)).
 
 These are not repeated in the table below.
 
@@ -55,7 +58,6 @@ Groups without a note are always visible. A provider list after a group or tool 
 | Mail Composer | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | `file_operations` | — |
 | Math Tutor | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek | `python_execution`, `file_reading`, `planning` | `load_learning_progress`, `save_learning_progress`, `add_solved_problem`, `add_concepts`, `add_weak_areas`, `add_learning_notes` |
 | Mermaid Grapher | OpenAI, Claude, Gemini, Grok | `web_search_tools` (conditional), `planning`, `verification` | `validate_mermaid_syntax`, `preview_mermaid`, `analyze_mermaid_error`, `fetch_mermaid_docs` |
-| Monadic Chat Help | OpenAI | — | `find_help_topics`, `get_help_document`, `list_help_sections`, `search_help_by_section` |
 | Music Analyst | Gemini | — | `analyze_audio_features`, `critique_audio` |
 | Music Generator | Gemini | `planning` | `generate_music_with_lyria`, `generate_music_with_elevenlabs` |
 | Music Tutor | OpenAI, Claude, Gemini, Grok | — | `play_chord`, `play_scale`, `play_interval`, `play_progression`, `generate_backing_track`, `analyze_audio_file` |
@@ -70,7 +72,6 @@ Groups without a note are always visible. A provider list after a group or tool 
 | Voice Chat | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | — | — |
 | Voice Interpreter | OpenAI, Cohere | — | `load_context`, `save_translation`, `set_target_language` |
 | Web Insight | OpenAI, Claude, Gemini, Grok | `web_automation`, `planning` | — |
-| Wikipedia | OpenAI | `web_search_tools` (conditional) | `search_wikipedia` |
 
 App tool methods live in `apps/<app>/<app>_tools.rb` (or the app's `.rb` file); the DSL includes `<Base>Tools` and each imported group's module in the generated class.
 

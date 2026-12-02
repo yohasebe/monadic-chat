@@ -50,7 +50,7 @@
   }
 
   async function refresh() {
-    if (!panel || panel.hidden || posting) return;
+    if (!panel || posting) return;
     clearTimeout(timer);
     const request = ++sequence;
     let snapshot;
@@ -60,9 +60,10 @@
     } catch (_) {
       snapshot = { state: 'unavailable', searchable: false };
     }
-    if (request !== sequence || panel.hidden) return;
+    if (request !== sequence) return;
     render(snapshot);
-    timer = setTimeout(refresh, snapshot.state === 'installing' ? 500 : 5000);
+    // Followed while it installs; otherwise read again on Refresh.
+    if (snapshot.state === 'installing') timer = setTimeout(refresh, 500);
   }
 
   async function install() {
@@ -86,15 +87,6 @@
     }
   }
 
-  function setApp(appName) {
-    if (!panel) init();
-    if (!panel || panel.dataset.standalone === 'true') return;
-    panel.hidden = appName !== 'MonadicHelpOpenAI';
-    ++sequence;
-    clearTimeout(timer);
-    if (!panel.hidden) refresh();
-  }
-
   function init() {
     if (panel) return;
     panel = $id('help-database-panel');
@@ -104,10 +96,9 @@
       text('help-database-notice', '');
       refresh();
     });
-    if (panel.dataset.standalone === 'true') refresh();
+    refresh();
   }
 
-  window.HelpDatabase = { setApp };
   if (document.readyState === 'loading') $on(document, 'DOMContentLoaded', init);
   else init();
 })(window);

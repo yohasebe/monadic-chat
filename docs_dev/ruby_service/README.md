@@ -17,6 +17,7 @@ This section contains internal documentation for Monadic Chat's Ruby backend ser
 - [Language Aware Apps](language_aware_apps.md) - Multi-language application support
 - [Thinking/Reasoning Display](thinking_reasoning_display.md) - Internal reasoning process visualization
 - [Progressive Tool Disclosure](progressive_tool_disclosure.md) - Dynamic tool availability management
+- [The Manual and Wikipedia Tools](manual_and_wikipedia_tools.md) - Help database, build tasks and the two source tool groups
 - [Apps Tools Inventory](apps_tools_inventory.md) - Comprehensive inventory of shared tool groups and custom tools across all apps
 
 ### Testing

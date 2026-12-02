@@ -16,7 +16,6 @@ The table below shows which apps are available for which AI model providers.
 | Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Live Conversation | ✅ | | | ✅ | ✅ | |
-| Wikipedia | ✅ | | | | | |
 | Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Second Opinion | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | |
@@ -42,11 +41,19 @@ The table below shows which apps are available for which AI model providers.
 | Music Tutor | ✅ | ✅ | | ✅ | ✅ | |
 | Music Analyst | | | | ✅ | | |
 | Document Generator | | ✅ | | | | |
-| Monadic Chat Help | ✅ | | | | | |
 
 ## The Library in Apps :id=kb-by-app
 
 A conversation can be kept in the [Library](../apps/knowledge-base.md) as a document, and apps search all of the Library. The AI searches when you ask it to or when it clearly helps, not on every turn; **Sources the AI can use** in the General section of Settings turns this off. Live Conversation searches only while its **Search and compute** switch is on. A chat that hides words cannot be saved in any app ([Anonymization](../advanced-topics/anonymization.md#knowledge-base)). To keep a conversation as a file, use **Export**. To see what is kept in the Library, open the **Library** tab of the sidebar.
+
+## The Manual and Wikipedia in Apps :id=manual-and-wikipedia
+
+The AI can read two sources beside the conversation: Monadic Chat's manual and Wikipedia. Every app offers them, except Translate, Voice Interpreter and Language Practice, where they would get in the way. The AI reads them when you ask it to or when it clearly helps, and gives links to the pages it read. They need a model that can call tools; Live Conversation does not use them while you speak.
+
+- **The manual**: the AI searches this documentation and reads its pages, to answer questions about Monadic Chat, including what it can do itself (see [What the AI Can Use](ai-tools.md)). It reads the help data installed from **Help Data** in the Monadic Chat Info panel, on this computer; nothing is sent outside. Until the help data is installed, the AI tells you how to install it. See [Help System](../advanced-topics/help-system.md).
+- **Wikipedia**: the AI searches Wikipedia and reads articles, in the language edition it chooses (English unless the question calls for another). The search words and article titles go to Wikipedia. Turn it off with **Wikipedia, in chats** under **Sources the AI can use** in the General section of Settings.
+
+In a chat that [hides words](../advanced-topics/anonymization.md), the AI can still read both; a Wikipedia search sends the placeholders, not the hidden words.
 
 
 ## Provider Capabilities Overview :id=provider-capabilities
@@ -66,16 +73,14 @@ Each app is documented in detail on its own page. Follow the links below for des
 
 ### Chat & Assistant Apps :id=chat-assistant-apps
 
-General-purpose conversation apps, from standard and voice chat to math tutoring, second opinions, web-based research, and the built-in documentation assistant. See [Chat & Assistant Apps](../apps/chat-apps.md).
+General-purpose conversation apps, from standard and voice chat to math tutoring, second opinions and web-based research. See [Chat & Assistant Apps](../apps/chat-apps.md).
 
 - Chat
 - Voice Chat
 - Live Conversation
-- Wikipedia
 - Math Tutor
 - Second Opinion
 - Research Assistant
-- Monadic Chat Help
 
 ### Language Learning Apps
 

@@ -116,7 +116,6 @@ KB_SEARCH_MDSLS = %w[
   mermaid_grapher/mermaid_grapher_gemini.mdsl
   mermaid_grapher/mermaid_grapher_grok.mdsl
   mermaid_grapher/mermaid_grapher_openai.mdsl
-  monadic_help/monadic_help_openai.mdsl
   music_analyst/music_analyst_gemini.mdsl
   music_generator/music_generator_gemini.mdsl
   music_lab/music_lab_claude.mdsl
@@ -165,7 +164,6 @@ KB_SEARCH_MDSLS = %w[
   web_insight/web_insight_gemini.mdsl
   web_insight/web_insight_grok.mdsl
   web_insight/web_insight_openai.mdsl
-  wikipedia/wikipedia.mdsl
 ].freeze
 
 KB_SAVE_ONLY_MDSLS = %w[
@@ -270,7 +268,7 @@ RSpec.describe 'MonadicDSL capability consistency (Phase 5)' do
     # situation we want to surface in code review. Update these when
     # consciously moving an app between groups.
     {
-      'KB search'    => [KB_SEARCH_MDSLS, 117],
+      'KB search'    => [KB_SEARCH_MDSLS, 115],
       'KB save only' => [KB_SAVE_ONLY_MDSLS, 3],
       'Neither'      => [NEITHER_MDSLS, 0]
     }.each do |label, (list, expected_size)|

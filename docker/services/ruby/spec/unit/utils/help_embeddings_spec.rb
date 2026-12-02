@@ -2,10 +2,10 @@
 
 require 'spec_helper'
 require 'monadic/utils/help_embeddings'
-require_relative '../../../apps/monadic_help/monadic_help_tools'
+require_relative '../../../lib/monadic/shared_tools/manual'
 
 # Behavioural tests against a fully fake VectorStore + Embeddings client. The
-# point is to lock in the public API contract that monadic_help_tools.rb (and
+# point is to lock in the public API contract that the manual tools (and
 # the MCP adapter) rely on, not to test Qdrant itself.
 RSpec.describe HelpEmbeddings do
   let(:store) { instance_double(Monadic::VectorStore::Base) }
@@ -272,8 +272,8 @@ RSpec.describe HelpEmbeddings do
         .to eq(documents_by_language: { 'en' => 2, 'ja' => 2 }, total_items: 7, avg_items_per_doc: 1.75)
     end
 
-    context 'through Help tools' do
-      let(:host) { Object.new.extend(MonadicHelpTools) }
+    context 'through the manual tools' do
+      let(:host) { Object.new.extend(MonadicSharedTools::Manual::Tools) }
 
       around do |example|
         previous = ENV.delete('DEBUG_MODE')
@@ -288,41 +288,14 @@ RSpec.describe HelpEmbeddings do
         allow(installation).to receive(:with_search).and_yield(db, 'installed')
       end
 
-      it 'excludes internal data through all four tools with DEBUG_MODE unset' do
-        expect(host.find_help_topics(text: 'q')[:results].map { |r| r[:doc_id] }).to eq([1, 4])
-        expect(host.search_help_by_section(text: 'q', section: 'guide')[:results].map { |r| r[:doc_id] })
-          .to eq([1, 4])
-        sections = host.list_help_sections[:sections]
-        expect(sections.flat_map { |section| section[:documents].map { |doc| doc[:doc_id] } }).to eq([1, 4])
-        expect(host.get_help_document(doc_id: 1)[:content]).to eq('public text')
-        [2, 3].each do |id|
-          expect(host.get_help_document(doc_id: id)).to include(content: '', snippets_count: 0)
+      it 'returns no internal or unclassified page or passage, with DEBUG_MODE unset or on' do
+        [nil, 'true'].each do |debug|
+          debug ? ENV['DEBUG_MODE'] = debug : ENV.delete('DEBUG_MODE')
+          expect(host.search_manual(query: 'q')[:results].map { |r| [r[:path], r[:text]] })
+            .to eq([['doc1.md', 'public text'], ['doc4.md', 'public ja text']])
+          expect(host.read_manual_page(path: 'doc1.md')[:text]).to eq('public text')
+          %w[doc2.md doc3.md].each { |path| expect(host.read_manual_page(path: path)).to have_key(:error) }
         end
-      end
-
-      it 'passes DEBUG_MODE through all tools and honors explicit exclusion' do
-        ENV['DEBUG_MODE'] = 'true'
-        expect(db.list_titles.map { |r| r[:doc_id] }).to eq([1, 4])
-        expect(db.find_closest_text('q').map { |r| r[:doc_id] }).to eq([1, 4])
-        expect(host.find_help_topics(text: 'q')[:results].map { |r| r[:doc_id] }).to eq([1, 2, 3, 4])
-        expect(host.search_help_by_section(text: 'q', section: 'guide', top_n: 10)[:results]
-                   .map { |r| r[:doc_id] }).to eq([1, 2, 3, 4])
-        expect(host.list_help_sections[:sections].first[:documents].size).to eq(4)
-        expect(host.get_help_document(doc_id: 2)[:snippets_count]).to eq(2)
-        expect(host.find_help_topics(text: 'q', include_internal: false)[:results].map { |r| r[:doc_id] })
-          .to eq([1, 4])
-        expect(host.search_help_by_section(text: 'q', section: 'guide', include_internal: false)[:results]
-                   .map { |r| r[:doc_id] }).to eq([1, 4])
-        expect(host.list_help_sections(include_internal: false)[:sections].first[:documents].size).to eq(2)
-        expect(host.get_help_document(doc_id: 2, include_internal: false)[:content]).to eq('')
-      end
-
-      it 'accepts explicit inclusion without DEBUG_MODE' do
-        expect(host.find_help_topics(text: 'q', include_internal: true)[:results].size).to eq(4)
-        expect(host.search_help_by_section(text: 'q', section: 'guide', top_n: 10,
-                                          include_internal: true)[:results].size).to eq(4)
-        expect(host.list_help_sections(include_internal: true)[:sections].first[:documents].size).to eq(4)
-        expect(host.get_help_document(doc_id: 2, include_internal: true)[:snippets_count]).to eq(2)
       end
     end
   end

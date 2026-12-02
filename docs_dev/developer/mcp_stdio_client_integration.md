@@ -70,7 +70,7 @@ curl -X POST http://localhost:3100/mcp -H "Content-Type: application/json" \
 
 ## Help Database Build
 
-The Help database (used by the Monadic Chat Help app) is built from the documentation:
+The Help database (read by the manual tools) is built from the documentation:
 
 | Task | Builds |
 |---|---|

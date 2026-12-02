@@ -109,10 +109,9 @@ RSpec.describe 'MDSL Web Search Default Settings' do
       end
     end
 
-    # Built-in apps search when it helps; these three do not: Monadic Help
-    # answers from its own documentation, Wikipedia has a search of its own,
-    # and Voice Interpreter only translates what is said.
-    NOT_SEARCHING = %w[monadic_help wikipedia voice_interpreter].freeze
+    # Built-in apps search when it helps; Voice Interpreter does not: it
+    # only translates what is said.
+    NOT_SEARCHING = %w[voice_interpreter].freeze
 
     it 'lets every built-in app search except those whose task a web search would get in the way of' do
       Dir.glob(File.join(__dir__, '../../apps/*/*.mdsl')).each do |file|

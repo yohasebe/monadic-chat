@@ -108,7 +108,6 @@ The Initial Message Matrix (`describe 'Initial Message Matrix (initiate_from_ass
 - `load_novel_context`
 - `load_context`
 - `list_titles`
-- `list_help_sections`
 - `check_environment`
 
 ### Risky Tools (NOT OK in initial messages)

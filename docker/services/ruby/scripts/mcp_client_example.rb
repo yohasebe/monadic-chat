@@ -102,12 +102,12 @@ if __FILE__ == $0
   if ARGV[0]
     query = ARGV.join(" ")
     puts "\n=== Example Tool Call ==="
-    puts "Searching Monadic Help for: #{query}"
+    puts "Searching the Library for: #{query}"
     
-    # Find help tool
-    help_tool = tools.find { |t| t['name'].include?('find_help_topics') }
-    if help_tool
-      result = client.call_tool(help_tool['name'], { "text" => query })
+    # Find the Library search tool
+    search_tool = tools.find { |t| t['name'] == 'monadic_search_library' }
+    if search_tool
+      result = client.call_tool(search_tool['name'], { "query" => query })
       
       if result['error']
         puts "Error: #{result['error']['message']}"
@@ -118,7 +118,7 @@ if __FILE__ == $0
         puts content
       end
     else
-      puts "Help tool not found"
+      puts "Library search tool not found"
     end
   else
     puts "\nUsage: #{$0} <search query>"

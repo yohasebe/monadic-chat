@@ -182,7 +182,7 @@ if [ ${#MISSING_CONTAINERS[@]} -ne 0 ]; then
       attempt=$((attempt + 1))
       if [ $attempt -eq $max_attempts ]; then
         echo "   ✗ PostgreSQL did not become ready in time"
-        echo "   Note: Library and Monadic Help tests may fail"
+        echo "   Note: Library tests may fail"
       else
         echo -n "."
         sleep 1

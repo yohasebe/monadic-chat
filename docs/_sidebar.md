@@ -12,6 +12,7 @@
     - [Message Input](/basic-usage/message-input.md)
     - [Workflow Viewer](/basic-usage/workflow-viewer.md)
     - [Basic Apps](/basic-usage/basic-apps.md)
+    - [What the AI Can Use](/basic-usage/ai-tools.md)
     - [Syntax Highlighting](/basic-usage/syntax-highlighting.md)
 
 - **Apps**

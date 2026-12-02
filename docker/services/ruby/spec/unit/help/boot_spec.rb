@@ -41,11 +41,9 @@ RSpec.describe 'Help opt-in initialization' do
     previous.nil? ? ENV.delete('HELP_DATA_DUMP') : ENV['HELP_DATA_DUMP'] = previous
   end
 
-  it 'wires boot to the on-demand service and preserves the automatic Help greeting' do
+  it 'wires boot to the on-demand service' do
     boot = File.read(File.expand_path('../../../lib/monadic.rb', __dir__))
     expect(boot).to include('require_relative "monadic/help"', 'register Monadic::Routes::HelpRoutes')
     expect(boot).not_to include('help_embeddings_loader', 'HELP_EMBEDDINGS_DB')
-    mdsl = File.read(File.expand_path('../../../apps/monadic_help/monadic_help_openai.mdsl', __dir__))
-    expect(mdsl).to include('initiate_from_assistant true')
   end
 end

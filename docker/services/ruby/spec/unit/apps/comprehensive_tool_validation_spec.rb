@@ -113,11 +113,6 @@ RSpec.describe 'Comprehensive Tool Validation' do
       tools: %w[set_target_language save_translation load_context],
       agents: [],
       providers: %w[OpenAI Cohere]
-    },
-    'wikipedia' => {
-      tools: %w[search_wikipedia],
-      agents: [],
-      providers: %w[OpenAI]
     }
   }.freeze
 

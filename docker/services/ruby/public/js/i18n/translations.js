@@ -206,7 +206,7 @@ const webUITranslations = {
       },
       helpData: {
         title: "Help Data",
-        description: "Install the bundled documentation for Help search. No API key is needed to install it.",
+        description: "Install the bundled documentation, so the AI can read Monadic Chat's manual. No API key is needed to install it.",
         checking: "Checking Help data...",
         not_installed: "Help data is not installed.",
         installing: "Installing Help data...",
@@ -895,7 +895,7 @@ const webUITranslations = {
       },
       helpData: {
         title: "ヘルプデータ",
-        description: "ヘルプ検索用に同梱のドキュメントをインストールします。インストールにAPIキーは不要です。",
+        description: "同梱のドキュメントをインストールすると、AI が Monadic Chat のマニュアルを読めるようになります。インストールにAPIキーは不要です。",
         checking: "ヘルプデータを確認中...",
         not_installed: "ヘルプデータは未インストールです。",
         installing: "ヘルプデータをインストール中...",
@@ -1584,7 +1584,7 @@ const webUITranslations = {
       },
       helpData: {
         title: "帮助数据",
-        description: "安装随附的文档以用于帮助搜索。安装不需要API密钥。",
+        description: "安装随附的文档后，AI 即可阅读 Monadic Chat 的手册。安装不需要API密钥。",
         checking: "正在检查帮助数据...",
         not_installed: "尚未安装帮助数据。",
         installing: "正在安装帮助数据...",
@@ -2275,7 +2275,7 @@ const webUITranslations = {
       },
       helpData: {
         title: "도움말 데이터",
-        description: "도움말 검색을 위해 포함된 문서를 설치합니다. 설치에는 API 키가 필요하지 않습니다.",
+        description: "포함된 문서를 설치하면 AI가 Monadic Chat 매뉴얼을 읽을 수 있습니다. 설치에는 API 키가 필요하지 않습니다.",
         checking: "도움말 데이터 확인 중...",
         not_installed: "도움말 데이터가 설치되지 않았습니다.",
         installing: "도움말 데이터 설치 중...",
@@ -2964,7 +2964,7 @@ const webUITranslations = {
       },
       helpData: {
         title: "Datos de ayuda",
-        description: "Instala la documentación incluida para buscar en la ayuda. No se necesita una clave API para instalarla.",
+        description: "Instala la documentación incluida para que la IA pueda leer el manual de Monadic Chat. No se necesita una clave API para instalarla.",
         checking: "Comprobando los datos de ayuda...",
         not_installed: "Los datos de ayuda no están instalados.",
         installing: "Instalando los datos de ayuda...",
@@ -3653,7 +3653,7 @@ const webUITranslations = {
       },
       helpData: {
         title: "Données d'aide",
-        description: "Installez la documentation fournie pour rechercher dans l'aide. Aucune clé API n'est nécessaire pour l'installer.",
+        description: "Installez la documentation fournie pour que l'IA puisse lire le manuel de Monadic Chat. Aucune clé API n'est nécessaire pour l'installer.",
         checking: "Vérification des données d'aide...",
         not_installed: "Les données d'aide ne sont pas installées.",
         installing: "Installation des données d'aide...",
@@ -4342,7 +4342,7 @@ const webUITranslations = {
       },
       helpData: {
         title: "Hilfedaten",
-        description: "Installieren Sie die mitgelieferte Dokumentation für die Hilfesuche. Zur Installation ist kein API-Schlüssel erforderlich.",
+        description: "Installieren Sie die mitgelieferte Dokumentation, damit die KI das Handbuch von Monadic Chat lesen kann. Zur Installation ist kein API-Schlüssel erforderlich.",
         checking: "Hilfedaten werden geprüft...",
         not_installed: "Hilfedaten sind nicht installiert.",
         installing: "Hilfedaten werden installiert...",

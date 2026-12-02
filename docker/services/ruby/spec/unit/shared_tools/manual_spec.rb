@@ -3,7 +3,6 @@
 require 'spec_helper'
 require 'monadic/utils/help_embeddings'
 require_relative '../../../lib/monadic/shared_tools/manual'
-require_relative '../../../apps/monadic_help/monadic_help_tools'
 
 # Monadic Chat's manual for the AI: search_manual and read_manual_page read
 # the installed Help index, the public pages only, within limits that hold
@@ -120,16 +119,6 @@ RSpec.describe MonadicSharedTools::Manual do
       end
       expect(in_message('r_2') { host.search_manual(query: 'one', session: session) }).not_to have_key(:notice)
       expect(installation).to have_received(:with_search).exactly(3).times
-    end
-
-    it "holds the same limit for Monadic Help's own search, with no provider's code of its own" do
-      help = Object.new.extend(MonadicHelpTools)
-      in_message('r_1') do
-        3.times { |i| help.find_help_topics(text: "q#{i}", session: session) }
-        expect(help.find_help_topics(text: 'q9', session: session)).to include(notice: 'search_limit_reached')
-      end
-      source = File.read(File.expand_path('../../../lib/monadic/adapters/vendors/openai_helper.rb', __dir__))
-      expect(source).not_to include('find_help_topics', 'help_topics_call_count')
     end
 
     it 'says how to install the index when it cannot be searched' do

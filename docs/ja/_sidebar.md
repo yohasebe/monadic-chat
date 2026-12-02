@@ -12,6 +12,7 @@
     - [メッセージ入力](/ja/basic-usage/message-input.md)
     - [Workflow Viewer](/ja/basic-usage/workflow-viewer.md)
     - [基本アプリ](/ja/basic-usage/basic-apps.md)
+    - [AI が使えるもの](/ja/basic-usage/ai-tools.md)
     - [シンタックス・ハイライト](/ja/basic-usage/syntax-highlighting.md)
 
 - **アプリ**

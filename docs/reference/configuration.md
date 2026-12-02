@@ -119,7 +119,6 @@ To see all available models from the provider, toggle the **All** switch next to
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `HELP_CHUNKS_PER_RESULT` | Number of chunks returned for each document in a search result | `3` |
 | `HELP_CHUNK_SIZE` | Characters per documentation chunk, used only when building the help data (`rake help:build`) | `3000` |
 | `HELP_OVERLAP_SIZE` | Characters shared by adjacent chunks, used only when building the help data | `500` |
 

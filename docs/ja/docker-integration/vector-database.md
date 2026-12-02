@@ -8,7 +8,7 @@ Monadic Chat には、書庫とヘルプの文書を意味で検索するため�
 - お使いのコンピューターで、テキストをベクトル（埋め込み）に変換します
 - ベクトルを、テキストの出どころの情報と一緒に Qdrant コンテナに保存します
 - キーワードの一致ではなく、意味の近さでテキストを探します
-- 書庫と Monadic Chat Help アプリが使います
+- 書庫と、AI が Monadic Chat のマニュアルを読むときに使います
 
 埋め込みと検索はローカルで行われ、API キーは要りません。
 
@@ -45,7 +45,7 @@ Monadic Chat には、書庫とヘルプの文書を意味で検索するため�
 ## 保存されるもの :id=database-schema
 
 - **書庫**：保存した会話と取り込んだファイル（文書とその区切り）
-- **ヘルプのデータ**：Monadic Chat の文書。Monadic Chat Help アプリが使います
+- **ヘルプのデータ**：Monadic Chat の文書。AI がマニュアルとして読みます
 
 ## 検索するもの :id=visibility
 
@@ -61,6 +61,6 @@ Monadic Chat には、書庫とヘルプの文書を意味で検索するため�
 
 取り込みの間、ファイルは `~/monadic/data/library/imports/` に写され、取り込みが終わると写しは消えます。
 
-## Monadic Chat Help での使い方 :id=use-in-monadic-help
+## マニュアルでの使い方 :id=use-for-manual
 
-Monadic Chat Help アプリは、同じ Qdrant と Embeddings のコンテナでヘルプのデータを検索します。ヘルプのデータは、Monadic Chat情報パネルの **ヘルプデータ** からインストールします。インストールに API キーは要りません。Monadic Chat Help アプリ自体は OpenAI を使うので、このアプリで会話するには OpenAI の API キーが要ります。[ヘルプシステム](../advanced-topics/help-system.md)を参照してください。
+AI が Monadic Chat のマニュアルを読むときは、同じ Qdrant と Embeddings のコンテナでヘルプのデータを検索します。ヘルプのデータは、Monadic Chat情報パネルの **ヘルプデータ** からインストールします。インストールにも検索にも API キーは要りません。[アプリでのマニュアルと Wikipedia](../basic-usage/basic-apps.md#manual-and-wikipedia) と [ヘルプシステム](../advanced-topics/help-system.md)を参照してください。

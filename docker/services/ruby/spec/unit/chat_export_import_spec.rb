@@ -205,7 +205,7 @@ RSpec.describe 'Chat Export/Import Functionality' do
         expect(msg['images']).to eq(['image1.png', 'image2.png'])
       end
 
-      it 'preserves a confidence-via-agreement verdict on import (JSON round-trip)' do
+      it 'keeps a saved verify field on import as it is' do
         handler.process_import(json_with_extras)
 
         msg = handler.session[:messages].first

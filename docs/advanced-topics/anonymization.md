@@ -41,7 +41,7 @@ A new chat (**Reset**, another app, or a chat opened from the history or importe
 The words are hidden in what a chat sends:
 
 - the chat's own requests to its model, including earlier messages and tool results
-- second opinions, **Verify** and AI User suggestions
+- second opinions and AI User suggestions
 - the results of the Library search, as they go to the model
 - the words the AI searches Wikipedia for and the article titles it reads
 

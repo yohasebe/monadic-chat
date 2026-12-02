@@ -8,8 +8,6 @@ require_relative "../../../../lib/monadic/utils/unlimited_session_store"
 require_relative "../../../../lib/monadic/agents/second_opinion_agent"
 require_relative "../../../../lib/monadic/utils/websocket/library_handler"
 require_relative "../../../../lib/monadic/utils/websocket/tts_handler"
-require_relative "../../../../lib/monadic/utils/websocket/verify_handler"
-require_relative "../../../../lib/monadic/mcp/conduit"
 require_relative "../../../../lib/monadic/agents/ai_user_agent"
 
 # The session of a real chat is the object the app's session middleware
@@ -132,39 +130,6 @@ RSpec.describe "A chat's words with the session a real chat has" do
     it "keeps the session readable when it is copied for another thread (as the context extraction is)" do
       copy = real_session(parameters: {}).dup
       expect { Monadic::Utils::Privacy::Outbound.chat_session!(copy) }.not_to raise_error
-    end
-  end
-
-  describe "Verify (the answer re-asked to a panel of other models)" do
-    let(:conversation) do
-      [{ "mid" => "u1", "role" => "user", "text" => "Email Alice at alice@example.com.", "app_name" => "ChatOpenAI" },
-       { "mid" => "a1", "role" => "assistant", "text" => "Sent to alice@example.com.", "app_name" => "ChatOpenAI" }]
-    end
-    def verify_with(session)
-      host = Class.new { include WebSocketHelper }.new
-      replies = []
-      host.define_singleton_method(:send_to_client) { |_conn, payload| replies << payload }
-      allow(host).to receive(:send_or_broadcast)
-      sent = []
-      allow(Monadic::MCP::Conduit).to receive(:call) { |_tool, args| sent << args; {} }
-      Thread.current[:rack_session] = session
-      host.send(:handle_ws_verify_confidence, nil, { "mid" => "a1" }, session)
-      sleep 0.2 # the panel runs in its own thread
-      [sent, replies]
-    ensure
-      Thread.current[:rack_session] = nil
-    end
-
-    it "sends the panel the conversation hidden as the chat's model got it" do
-      sent, = verify_with(hiding({ parameters: {}, messages: conversation }, [%w[alice@example.com EMAIL_ADDRESS]]))
-      expect(sent.first["messages"].first["content"]).to eq("Email Alice at <<EMAIL_ADDRESS_1>>.")
-      expect(sent.first["review_answer"]).to eq("Sent to <<EMAIL_ADDRESS_1>>.")
-    end
-
-    it "sends nothing when the words cannot be hidden" do
-      sent, replies = verify_with(table_lost(messages: conversation))
-      expect(sent).to be_empty
-      expect(replies.last.to_s).to include("Not verified")
     end
   end
 

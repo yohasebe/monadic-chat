@@ -23,6 +23,7 @@
     - The menu switch at the top right is replaced by `Left only`, `Side by side` and `Right only`
     - Formulas are drawn in every app, and the math switch is removed
     - `Create Mask` is removed; draw on an image to show what to change
+    - `Verify this response` is removed
     - The menu bar icon is the app's speech bubble: filled while Monadic Chat runs, outlined otherwise
     - Pages open in the browser as soon as they have loaded
   - New

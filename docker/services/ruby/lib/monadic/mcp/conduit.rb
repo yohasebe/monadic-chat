@@ -1036,7 +1036,7 @@ module Monadic
         raise ArgumentError, "provide either `message` or `messages`" if messages.empty?
 
         # Panel: the caller's explicit choice, OR auto-select via the degradation
-        # ladder when none is given (the chat-UI verify button takes this path).
+        # ladder when none is given.
         # When the ladder reports it CANNOT measure agreement honestly (e.g. a
         # single deterministic model), refuse rather than fan out and fake it.
         explicit = arguments["targets"] || arguments[:targets] ||
@@ -1243,8 +1243,8 @@ module Monadic
       # a strong signal where independence is impossible. Governing rule (from the
       # validation): agreement is meaningful only across INDEPENDENT models; a lone
       # deterministic model "agreeing with itself" is false confidence, so we
-      # return :unavailable rather than fake it. The chat-UI verify button reads
-      # `signal` to label the result (strong / weak) or disable itself (:none).
+      # return :unavailable rather than fake it. `signal` labels the result
+      # (strong / weak), or :none when agreement cannot be measured.
       CONFIDENCE_PANEL_CAP = 3
       CONFIDENCE_SELF_CONSISTENCY_K = 3
 

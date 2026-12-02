@@ -22,22 +22,6 @@
 // scripts that declaration IS window.escapeHtml, so a delegating wrapper
 // overwrites the canonical implementation with itself and recurses infinitely.
 
-// Count distinct providers that have an API key configured, from the SSOT
-// payload (/api/ai_user_defaults, cached on window.aiUserDefaults). Used to
-// decide whether cross-provider verification is possible. Returns a large
-// number when the payload isn't loaded yet, so we never wrongly discourage
-// verification before startup data arrives.
-function countConfiguredProviders() {
-  var defs = (typeof window !== 'undefined') ? window.aiUserDefaults : null;
-  if (!defs || typeof defs !== 'object') return Infinity;
-  var n = 0;
-  Object.keys(defs).forEach(function(k) {
-    var ent = defs[k];
-    if (ent && ent.has_key) n++;
-  });
-  return n;
-}
-
 /**
  * Create an HTML card element for a chat message.
  * @param {string} role - Message role (user, assistant, system, info)
@@ -181,26 +165,6 @@ function createCard(role, badge, html, _lang, mid, status, images, _monadic, tur
   }
 
   // Build card HTML
-  // Verify (confidence-via-agreement) applies only to AI answers; it lives below
-  // the response (not in the header cluster) as a labeled action.
-  var verifyLabel = getTranslation('ui.verify.action', 'Verify this response');
-  // Tooltip explains what verify does; when fewer than two providers have API
-  // keys, a real cross-provider check isn't possible, so say so up front (the
-  // button still works — it degrades to a labeled weak self-consistency check).
-  var configuredProviderCount = countConfiguredProviders();
-  var verifyTip = (configuredProviderCount >= 2)
-    ? getTranslation('ui.verify.tip', 'Cross-checks this answer against your other configured providers.')
-    : getTranslation('ui.verify.tipSingle', "Add a second provider's API key for a cross-provider check (with one provider it is a weaker self-consistency check).");
-  var verifyTitle = window.escapeHtml(verifyLabel + ' — ' + verifyTip);
-  // Live Conversation cards carry no verify bar: second-opinion verification
-  // targets the typed pipeline's request shape, and a realtime speech
-  // transcript is not a verifiable answer. Decided at render time (not CSS)
-  // so it holds regardless of stylesheet state.
-  var inLiveConversation = document.body.classList.contains('lc-app');
-  var verifyBar = (role === "assistant" && !inLiveConversation)
-    ? '<div class="verify-bar"><span class="func-verify" title="' + verifyTitle + '">' +
-      '<i class="fas fa-check-double"></i> ' + verifyLabel + '</span></div>'
-    : '';
   // The work screen as this turn left it (workbench-turn.js), for a message
   // of the user or a reply.
   var deskTitle = (typeof webUIi18n !== 'undefined') ? webUIi18n.t('ui.workbench.turnDesk') : 'The work screen at this turn';
@@ -241,7 +205,6 @@ function createCard(role, badge, html, _lang, mid, status, images, _monadic, tur
     '</div>' +
     '<div class="card-body ' + className + '">' +
     '<div class="card-text">' + replaced_html + image_data + '</div>' +
-    verifyBar +
     '</div>' +
     '</div>';
   var card = wrapper.firstChild;

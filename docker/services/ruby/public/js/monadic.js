@@ -2784,8 +2784,7 @@ document.addEventListener("DOMContentLoaded", function () {
           "mid": message.mid,
           "thinking": message.thinking
         };
-        // Carry the confidence-via-agreement verdict so a re-imported
-        // conversation restores it (KB save strips it separately).
+        // A "verify" field saved on an older message is kept as it is.
         if (message.verify) message_obj.verify = message.verify;
       } else {
         message_obj = {

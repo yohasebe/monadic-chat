@@ -15,8 +15,8 @@ require_relative '../content_free_logging'
 #
 # One worker per chat takes the chat's jobs in order. It runs in a thread
 # started where the reply was recorded, so it carries that chat's scope
-# (Workspace::ChatScope), and keeps the session id and the rack session as the
-# Verify handler does. A job is sent and applied only while the chat, its
+# (Workspace::ChatScope), and keeps the session id and the rack session, captured
+# before the thread starts. A job is sent and applied only while the chat, its
 # epoch and app, and the tab's live connection are the ones it was made for,
 # and the exchange is as it was recorded; otherwise it is let go (the reply
 # keeps no new notes). Nothing of what is sent or comes back is logged.

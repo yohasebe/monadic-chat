@@ -175,6 +175,8 @@ RSpec.describe "Files of a chat" do
         recording = watched
         send.call({ "message" => "PRIVACY_TOGGLE", "enabled" => true })
         result["old_page"] = wait_for.call("privacy_toggle_ack").slice("enabled")
+        send.call({ "message" => "VERIFY_CONFIDENCE", "mid" => "m-#{said}" })
+        result["old_verify"] = wait_for.call("privacy_toggle_ack").slice("enabled")
         send.call({ "message" => "hello #{said}", "app_name" => app_name })
         wait_for.call("streaming_complete")
         send.call({ "message" => "HTML" })
@@ -341,6 +343,7 @@ RSpec.describe "Files of a chat" do
       done = run[:lines].fetch("DONE")
       expect(done["shown"]).to be(true)
       expect(done["old_page"]).to eq("enabled" => false)
+      expect(done["old_verify"]).to eq("enabled" => false)
       found = files_with(run[:mark], run[:home])
       expect(found.grep(%r{\Amonadic/state/history\.sqlite3})).not_to be_empty
       expect(found).to include("monadic/log/extra.log", "monadic/log/command.log")

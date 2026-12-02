@@ -85,7 +85,7 @@ Monadic Chat のサーバーと Web 画面を動かします。どのアプリ�
 
 **Qdrant と Embeddings のコンテナ**：
 - 書庫
-- Monadic Chat Help
+- AI が読む Monadic Chat のマニュアル
 
 ?> 独自のコンテナを加える方法は、[Docker コンテナの追加](../advanced-topics/adding-containers.md)を参照してください。
 

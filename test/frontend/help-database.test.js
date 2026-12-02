@@ -7,10 +7,8 @@ const template = fs.readFileSync(path.join(ruby, 'views/_help_database_panel.erb
 const $ = id => document.getElementById(id);
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 
-function mount(standalone = false) {
-  document.body.innerHTML = template
-    .replace('<%= standalone %>', String(standalone))
-    .replace("<%= 'hidden' unless standalone %>", standalone ? '' : 'hidden');
+function mount() {
+  document.body.innerHTML = template;
   window.eval(fs.readFileSync(path.join(ruby, 'public/js/monadic/dom-helpers.js'), 'utf8'));
   window.eval(source);
 }
@@ -31,7 +29,6 @@ describe('Help data panel', () => {
     jest.useRealTimers();
     jest.restoreAllMocks();
     document.body.innerHTML = '';
-    delete window.HelpDatabase;
   });
 
   test.each([
@@ -40,7 +37,6 @@ describe('Help data panel', () => {
   ])('renders %s with the appropriate action', async (state, action) => {
     window.monadicFetch.getJson.mockResolvedValue({ state, reason: state === 'failed' ? 'Count mismatch' : '' });
     mount();
-    window.HelpDatabase.setApp('MonadicHelpOpenAI');
     await flush();
     expect($('help-database-panel').hidden).toBe(false);
     expect($('help-database-status').textContent).toBe(state);
@@ -53,23 +49,33 @@ describe('Help data panel', () => {
 
   test.each(['validating', 'preparing', 'loading', 'verifying'])('shows %s progress', async stage => {
     window.monadicFetch.getJson.mockResolvedValue({ state: 'installing', progress: { stage, processed: 2, total: 5 } });
-    mount(true);
+    mount();
     await flush();
     expect($('help-database-progress').textContent).toBe(stage === 'loading' ? 'loading: 2 / 5' : stage);
     expect($('help-database-install').disabled).toBe(true);
   });
 
-  test('opens standalone management without any app or API key selection', async () => {
-    mount(true);
+  test('is shown and read on load, whatever app is selected and without an API key', async () => {
+    mount();
     await flush();
+    expect($('help-database-panel').hidden).toBe(false);
     expect(window.monadicFetch.getJson).toHaveBeenCalledWith('/help/database/status');
     expect($('help-database-install').disabled).toBe(false);
-    window.HelpDatabase.setApp('ChatOpenAI');
-    expect($('help-database-panel').hidden).toBe(false);
   });
 
-  test('uses the real translations on the standalone page and preserves status on a language change', async () => {
-    mount(true);
+  test('reads the status again only while it installs or on Refresh', async () => {
+    window.monadicFetch.getJson.mockResolvedValue({ state: 'installed' });
+    mount();
+    await flush();
+    await jest.advanceTimersByTimeAsync(60000);
+    expect(window.monadicFetch.getJson).toHaveBeenCalledTimes(1);
+    $('help-database-refresh').click();
+    await flush();
+    expect(window.monadicFetch.getJson).toHaveBeenCalledTimes(2);
+  });
+
+  test('uses the real translations and preserves status on a language change', async () => {
+    mount();
     window.eval(fs.readFileSync(path.join(ruby, 'public/js/monadic/dom-helpers.js'), 'utf8'));
     window.eval(fs.readFileSync(path.join(ruby, 'public/js/i18n/translations.js'), 'utf8'));
     await window.i18nReady;
@@ -82,7 +88,7 @@ describe('Help data panel', () => {
   });
 
   test('starts only on click, deduplicates clicks, and polls through completion', async () => {
-    mount(true);
+    mount();
     await flush();
     let accept;
     window.monadicFetch.postJson.mockImplementation(() => new Promise(resolve => { accept = resolve; }));
@@ -102,7 +108,7 @@ describe('Help data panel', () => {
   });
 
   test('handles retryable busy without automatically sending another POST', async () => {
-    mount(true);
+    mount();
     await flush();
     window.monadicFetch.postJson.mockRejectedValue({ status: 409, body: { state: 'busy', retryable: true } });
     $('help-database-install').click();
@@ -115,7 +121,7 @@ describe('Help data panel', () => {
 
   test('recovers from a connection error on refresh', async () => {
     window.monadicFetch.getJson.mockRejectedValue(new Error('offline'));
-    mount(true);
+    mount();
     await flush();
     expect($('help-database-status').textContent).toBe('unavailable');
     expect($('help-database-install').hidden).toBe(true);
@@ -126,7 +132,7 @@ describe('Help data panel', () => {
   });
 
   test('shows start errors and permits a user retry', async () => {
-    mount(true);
+    mount();
     await flush();
     window.monadicFetch.postJson.mockRejectedValue(new Error('offline'));
     $('help-database-install').click();
@@ -138,60 +144,21 @@ describe('Help data panel', () => {
   test('renders failure reasons as text', async () => {
     const reason = '<img src=x onerror=alert(1)>';
     window.monadicFetch.getJson.mockResolvedValue({ state: 'failed', reason });
-    mount(true);
+    mount();
     await flush();
     expect($('help-database-reason').textContent).toBe(reason);
     expect($('help-database-reason').querySelector('img')).toBeNull();
   });
 
-  test('discards stale status responses and stops polling when switching away', async () => {
+  test('discards a stale status response', async () => {
     let oldResponse;
     window.monadicFetch.getJson.mockImplementationOnce(() => new Promise(resolve => { oldResponse = resolve; }));
     mount();
-    window.HelpDatabase.setApp('MonadicHelpOpenAI');
-    window.HelpDatabase.setApp('ChatOpenAI');
     window.monadicFetch.getJson.mockResolvedValue({ state: 'installed' });
-    window.HelpDatabase.setApp('MonadicHelpOpenAI');
+    $('help-database-refresh').click();
     await flush();
     oldResponse({ state: 'failed' });
     await flush();
     expect($('help-database-status').textContent).toBe('installed');
-    window.HelpDatabase.setApp('ChatOpenAI');
-    const requests = window.monadicFetch.getJson.mock.calls.length;
-    await jest.advanceTimersByTimeAsync(10000);
-    expect($('help-database-panel').hidden).toBe(true);
-    expect(window.monadicFetch.getJson).toHaveBeenCalledTimes(requests);
-  });
-
-  test('updates on initial session restoration through the real proceedWithAppChange hook without a change event', async () => {
-    mount();
-    window.eval(fs.readFileSync(path.join(ruby, 'public/js/monadic/dom-helpers.js'), 'utf8'));
-    const main = fs.readFileSync(path.join(ruby, 'public/js/monadic.js'), 'utf8');
-    const applyApp = main.match(/window\.proceedWithAppChange = function proceedWithAppChange\(appValue\) \{[\s\S]*?\n  \}/)[0];
-    window.initialAppLoaded = false;
-    window.isLoadingParams = false;
-    window.isImporting = false;
-    window.isProcessingImport = false;
-    window.eval(`(function () {
-      const apps = { MonadicHelpOpenAI: { group: 'OpenAI', description: '', initiate_from_assistant: true } };
-      const params = {};
-      const messages = [{ role: 'user', content: 'restored' }];
-      let lastApp = 'MonadicHelpOpenAI';
-      const getProviderFromGroup = () => 'openai';
-      const loadParams = () => {};
-      const updateAppSelectIcon = () => {};
-      const getModelsForApp = () => [];
-      const isParamBroadcastSuppressed = () => true;
-      ${applyApp}
-    })();`);
-    window.proceedWithAppChange('MonadicHelpOpenAI');
-    await flush();
-    expect($('help-database-panel').hidden).toBe(false);
-    expect(window.monadicFetch.getJson).toHaveBeenCalledTimes(1);
-    // Re-applying an already loaded restored app takes the early-return path.
-    window.initialAppLoaded = true;
-    window.proceedWithAppChange('MonadicHelpOpenAI');
-    await flush();
-    expect(window.monadicFetch.getJson).toHaveBeenCalledTimes(2);
   });
 });

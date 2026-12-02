@@ -129,7 +129,7 @@ Selenium のコンテナは Monadic Chat とともに起動します。グルー
 
 このグループの検索のツールは、Tavily を通して結果を返します。プロバイダー自身の Web 検索は、設定の **AI が使える情報源** が Web 検索を許している間に使われる別の機能で、このグループがなくても使えます。[プロバイダー機能の表](../basic-usage/basic-apps.md#provider-capabilities)を参照してください。`TAVILY_API_KEY` がないときは、このグループの検索のツールは結果を返しません。
 
-**使っているアプリ**：Research Assistant、Mermaid Grapher、Wikipedia
+**使っているアプリ**：Research Assistant、Mermaid Grapher
 
 #### Audio Transcription（1 ツール）
 **必要なもの**：OpenAI、Gemini、xAI のどれかで動くアプリと、そのプロバイダーの API キー
@@ -154,6 +154,24 @@ Selenium のコンテナは Monadic Chat とともに起動します。グルー
 - もとの会話や文書へのリンクの付いた引用とともに、該当する部分を返す
 
 **使っているアプリ**：書庫を検索できるアプリに加わります。設定の **AI が使える情報源** が許している間に使われます
+
+#### Manual（2 ツール）
+**必要なもの**：Monadic Chat情報パネルの **ヘルプデータ** からインストールしたヘルプデータ（Qdrant と embeddings のコンテナ）
+
+- Monadic Chat のマニュアルを検索する。一致したページの断片を、それぞれのリンクとともに返す
+- マニュアルのページを、パスで指定して少しずつ読む
+- このコンピューターの上で読み、外には何も送らない。ヘルプデータがインストールされていないときは、インストールのしかたを返す
+
+**使っているアプリ**：すべてのアプリ。ただし `desk` で `help false` としたアプリを除く（Translate、Voice Interpreter、Language Practice）。[アプリでのマニュアルと Wikipedia](../basic-usage/basic-apps.md#manual-and-wikipedia) を参照
+
+#### Wikipedia（2 ツール）
+**必要なもの**：設定の **AI が使える情報源** で **Wikipedia（会話の中で）** がオンであること
+
+- 言語版を指定して Wikipedia を検索する（指定がなければ英語版）
+- 記事を、書式のない文として少しずつ読む
+- 検索語と記事名は Wikipedia に送られる
+
+**使っているアプリ**：すべてのアプリ。ただし `desk` で `wikipedia false` としたアプリを除く（Translate、Voice Interpreter、Language Practice）
 
 プロバイダーにない能力（画像、動画、音声の入力）が要るグループは、そのプロバイダーのアプリには加わりません。
 

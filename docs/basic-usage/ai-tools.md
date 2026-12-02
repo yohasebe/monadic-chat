@@ -1,0 +1,42 @@
+# What the AI Can Use
+
+This page describes what the AI in a chat sees and can use. It is written for you and for the AI: the AI reads it as part of Monadic Chat's manual (see [The Manual and Wikipedia in Apps](basic-apps.md#manual-and-wikipedia)). What a chat offers depends on its app and on Settings, and the tools below need a model that can call tools.
+
+## The Sidebar :id=sidebar
+
+The sidebar beside the conversation has five tabs: **Menu** (the chat's settings and panels), **Work screen**, **Files** (the shared folder), **History** (the kept chats) and **Library**. The work screen is shared with the AI. The AI does not see the other tabs; it reaches files of the shared folder and the Library through its tools. See [Sidebar Panels](web-interface.md#info-panel).
+
+## The Work Screen and Its Layers :id=layers
+
+The [work screen](web-interface.md#work-screen) is a desk you and the AI share. Its items are kept in layers by turn:
+
+- **Now**: what was placed in the present turn. An open browser and an open whiteboard stay in Now from turn to turn.
+- **Latest**: what the last turn placed.
+- **Before**: what the turn before placed.
+- **The drawer**: what was put away, newest first.
+
+When a turn ends, the items move down one layer, and what was in Before is put away. An item in the drawer can be brought back. Each item shows who placed it (`You` or `AI`). The layers button on a message's card shows the desk as that turn left it.
+
+With each message, the AI is told what is on the work screen: the name, path and status of each item, the item your tab has chosen, what is in view, and what changed since the last message (who did what to which item). It is not told what the items show: when its answer depends on that, it looks at the item.
+
+## What Each App Offers :id=per-app
+
+Every app offers the following, unless its [`desk` block](../advanced-topics/monadic_dsl.md#desk) leaves something out:
+
+| What | What the AI can do | Default |
+|------|--------------------|---------|
+| The browser | Look at the browser open on the work screen | On |
+| The whiteboard | Draw on the whiteboard and look at it | On |
+| Files | Show files, images, PDFs and Library items on the work screen; put them, point at them, look at them, put them away and find them | On |
+| The manual | Search Monadic Chat's manual and read its pages | On |
+| Wikipedia | Search Wikipedia and read its articles | On |
+
+Among the built-in apps, Translate, Voice Interpreter and Language Practice leave out the manual and Wikipedia; the other apps offer everything in the table. Settings narrow this further for every app: Wikipedia is left out while **Wikipedia, in chats** is off, and the Library and web search follow their switches under **Sources the AI can use** (General). Apps add tools of their own, such as running code or drawing diagrams (see [Tool Groups](../advanced-topics/tool-groups.md)). A tool that is left out is not offered to the AI, and a call of it is refused.
+
+## In a Chat That Hides Words :id=hidden-words
+
+Once a chat hides words with [Anonymization](../advanced-topics/anonymization.md):
+
+- The work screen, reading aloud, voice input, the Library and Live Conversation are closed, and the chat is not kept in the history.
+- The AI is not offered the tools that read or write files, show items on the work screen or write documents.
+- The manual and Wikipedia stay open. The manual is read on this computer; a Wikipedia search sends the placeholders, not the hidden words.

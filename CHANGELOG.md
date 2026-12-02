@@ -14,7 +14,9 @@
     - DeepSeek chats search the web with their own search; `TAVILY_API_KEY` is used only by Ollama chats and Live Conversation
     - `Anonymize` hides words in the conversation's text only, also when they are written in another case or width or with other separators
     - A chat that hides words has no speech, voice input, work screen, Library or chat history, and makes no files: **export it to keep it**
-    - `Anonymize` is offered in Chat, Second Opinion, Wikipedia and Monadic Help
+    - `Anonymize` is offered in Chat and Second Opinion
+    - The Wikipedia and Monadic Chat Help apps are removed; chats made with them open in Chat
+    - `Help Data` is shown in the Monadic Chat Info panel whatever app is selected
     - OpenAI text-to-speech uses OpenAI's audio model; chats set to the earlier OpenAI voices use it
     - Chat keeps its notes for the AI in the chat's folder; apps whose notes are for you show them on the work screen
     - Deleting a chat from the history also removes its work screen

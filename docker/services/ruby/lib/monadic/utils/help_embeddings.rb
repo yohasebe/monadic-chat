@@ -27,7 +27,7 @@ class HelpEmbeddings
   # the underlying store directly.
   attr_reader :store, :embeddings
 
-  # ─── Read API (used by the manual tools and monadic_help_tools.rb) ─
+  # ─── Read API (used by the manual tools) ─
   # Without include_internal, an internal document or passage is left out
   # here as well as by the store's filter.
 

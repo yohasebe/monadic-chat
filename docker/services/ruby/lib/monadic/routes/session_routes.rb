@@ -52,7 +52,9 @@ def privacy_synthesize_session(header, body, mode)
                  end
                  base
                end
-  parameters["app_name"] = Monadic::Utils::AppNames.current(parameters["app_name"] || app_name)
+  # The name the file was saved with: /load finds the app it stands for now
+  # (Monadic::Utils::AppNames) and what changes with it.
+  parameters["app_name"] = body_params.is_a?(Hash) && body_params["app_name"] || header["app_name"] || "Chat"
   parameters["imported_from"] = "privacy_export"
   parameters["imported_mode"] = mode
 
@@ -205,8 +207,10 @@ post "/load" do
         # Force initiate_from_assistant and auto_speech to false to prevent unwanted auto-behaviors on import
         # (deletion is not enough because app defaults will override missing keys)
         imported_params = json_data["parameters"].dup
-        # A file made with an app that has since been merged into another.
-        imported_params["app_name"] = Monadic::Utils::AppNames.current(imported_params["app_name"])
+        # A file made with an app that has since been merged into another
+        # or removed.
+        saved_app = imported_params["app_name"]
+        imported_params["app_name"] = Monadic::Utils::AppNames.current(saved_app)
         imported_params["initiate_from_assistant"] = false
         imported_params["auto_speech"] = false
         imported[:parameters] = imported_params
@@ -321,6 +325,7 @@ post "/load" do
           end
           message_obj
         end.compact # Remove nil values from invalid messages
+        Monadic::Utils::AppNames.replace_removed_prompt!(saved_app, imported_params, imported[:messages])
 
         begin
           sent_images = Monadic::Workbench::Sent.import_table(json_data["sent_images"], imported[:messages])

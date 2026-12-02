@@ -119,7 +119,6 @@ OPENAI_API_KEY=op://Dev/OpenAI/credential
 
 | 変数 | 説明 | 既定 |
 |------|------|------|
-| `HELP_CHUNKS_PER_RESULT` | 検索の結果で、文書ごとに返す断片の数 | `3` |
 | `HELP_CHUNK_SIZE` | ドキュメントの断片 1 つの文字数。ヘルプデータを作るとき（`rake help:build`）だけ使います | `3000` |
 | `HELP_OVERLAP_SIZE` | 隣り合う断片が重なる文字数。ヘルプデータを作るときだけ使います | `500` |
 

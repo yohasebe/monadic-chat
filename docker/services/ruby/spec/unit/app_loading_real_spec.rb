@@ -88,7 +88,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
         
         # Check for required helper includes based on provider
         # Skip MDSL-only support files, module-based files, and tool implementation files
-        module_based_files = ["chat_app.rb", "coding_assistant_constants.rb", "drawio_grapher_tools.rb", "mermaid_grapher_tools.rb", "novel_writer_tools.rb", "research_assistant_constants.rb", "monadic_help_openai.rb"]
+        module_based_files = ["chat_app.rb", "coding_assistant_constants.rb", "drawio_grapher_tools.rb", "mermaid_grapher_tools.rb", "novel_writer_tools.rb", "research_assistant_constants.rb"]
         tool_implementation_files = ["_tools.rb"]
         
         # Skip if it's a module-based file or a tool implementation file
@@ -268,7 +268,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
           
           # Skip validation for apps with non-standard naming (like single-provider apps)
           # Also skip legacy apps and model-specific apps (e.g., Gemini3Preview for Gemini 3 Pro Preview)
-          legacy_apps = ["VideoDescriberApp", "Wikipedia"]
+          legacy_apps = ["VideoDescriberApp"]
           model_specific_patterns = ["Gemini3Preview"]  # Model version-specific app names
           is_model_specific = model_specific_patterns.any? { |pattern| app_id.include?(pattern) }
           unless expected_suffixes.any? { |suffix| app_id.end_with?(suffix) } || app_id.include?(" ") || legacy_apps.include?(app_id) || is_model_specific
@@ -467,7 +467,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
         code_interpreter jupyter_notebook chat language_practice
         research_assistant speech_draft_helper second_opinion
         video_describer drawio_grapher mermaid_grapher novel_writer
-        math_tutor image_generator video_generator monadic_help
+        math_tutor image_generator video_generator
       ]
       
       app_dirs.each do |app_dir|

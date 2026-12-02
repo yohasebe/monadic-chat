@@ -8,7 +8,7 @@ The vector database:
 - Converts text into vectors (embeddings) on your computer
 - Stores the vectors in the Qdrant container, together with information about where each piece of text came from
 - Finds text by similarity of meaning rather than by matching keywords
-- Is used by the Library and the Monadic Chat Help app
+- Is used by the Library and by the AI's reading of Monadic Chat's manual
 
 Embedding and search run locally; no API key is needed for them.
 
@@ -45,7 +45,7 @@ When a file is imported into the Library:
 ## What Is Stored :id=database-schema
 
 - **Library**: saved conversations and imported files, as documents and their sections
-- **Help data**: the Monadic Chat documentation, used by the Monadic Chat Help app
+- **Help data**: the Monadic Chat documentation, which the AI reads as its manual
 
 ## Who Searches It :id=visibility
 
@@ -61,6 +61,6 @@ The **Library** tab of the sidebar shows every entry, and an app that searches t
 
 During an import, the file is copied to `~/monadic/data/library/imports/`; the copy is deleted when the import ends.
 
-## Use in Monadic Chat Help :id=use-in-monadic-help
+## Use for the Manual :id=use-for-manual
 
-The Monadic Chat Help app searches the help data with the same Qdrant and embeddings containers. The help data is installed from **Help Data** in the Monadic Chat Info panel; installing it needs no API key. The Monadic Chat Help app itself uses OpenAI, so chatting with it needs an OpenAI API key. See [Help System](../advanced-topics/help-system.md).
+When the AI reads Monadic Chat's manual, it searches the help data with the same Qdrant and embeddings containers. The help data is installed from **Help Data** in the Monadic Chat Info panel; installing and searching it need no API key. See [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia) and [Help System](../advanced-topics/help-system.md).

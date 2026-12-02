@@ -80,7 +80,6 @@ module ResponseEvaluator
     load_novel_context
     load_context
     list_titles
-    list_help_sections
     check_environment
   ].freeze
 
@@ -460,7 +459,6 @@ module ResponseEvaluator
     'SpeechDraftHelper' => 'Speech writing assistance',
     'DocumentGenerator' => 'Document creation',
     'ResearchAssistant' => 'Research and information gathering',
-    'Wikipedia' => 'Encyclopedia-style information',
     'Translate' => 'Language translation',
     'MermaidGrapher' => 'Diagram creation with Mermaid syntax',
     'DrawIOGrapher' => 'Diagram creation with Draw.io',
@@ -472,8 +470,7 @@ module ResponseEvaluator
     'SecondOpinion' => 'Get alternative AI perspective',
     'ImageGenerator' => 'Image generation',
     'VideoGenerator' => 'Video generation',
-    'AutoForge' => 'Autonomous web app creation',
-    'MonadicHelp' => 'Help with Monadic Chat features'
+    'AutoForge' => 'Autonomous web app creation'
   }.freeze
 
   # App-specific evaluation rules
@@ -567,12 +564,6 @@ module ResponseEvaluator
       # Very permissive - just needs to be a reasonable response
       pass_patterns: [
         /.{20,}/  # At least 20 chars of content
-      ]
-    },
-
-    'Wikipedia' => {
-      pass_patterns: [
-        /is a|was a|refers to|defined as/i  # Encyclopedic language
       ]
     },
 

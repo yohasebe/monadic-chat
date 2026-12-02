@@ -133,10 +133,6 @@ RSpec.describe 'All Providers × All Apps Matrix', :api, :matrix do
       prompt: 'What is the capital of Japan?',
       expectation: 'Response about Japan or Tokyo, or tool call'
     },
-    'Wikipedia' => {
-      prompt: 'Briefly describe Python.',
-      expectation: 'Description of Python programming language'
-    },
     'Translate' => {
       prompt: 'Translate "hello" to French.',
       expectation: 'French translation'
@@ -194,12 +190,6 @@ RSpec.describe 'All Providers × All Apps Matrix', :api, :matrix do
     'AutoForge' => {
       prompt: 'Describe a simple web page concept.',
       expectation: 'Response about web pages'
-    },
-
-    # Help app
-    'MonadicHelp' => {
-      prompt: 'What can you do?',
-      expectation: 'The AI explained its capabilities or Monadic Chat features'
     }
   }.freeze
 

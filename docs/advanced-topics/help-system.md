@@ -1,6 +1,6 @@
 # Help System
 
-The Monadic Chat Help app answers questions about Monadic Chat based on its documentation.
+The AI reads Monadic Chat's documentation as its manual in every app that offers it (see [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia)). This page describes the help data the manual is read from.
 
 ## Overview :id=overview
 
@@ -9,8 +9,8 @@ The documentation is converted into vectors by a multilingual embedding model th
 ## Features :id=features
 
 - **Local-only retrieval**: Both embedding inference and vector storage run on your machine; no provider API key is needed for help search
-- **Multilingual**: Questions can be asked in English, Japanese and many other languages
-- **Multi-chunk Retrieval**: Returns multiple relevant sections per result for comprehensive answers
+- **Multilingual**: The help data holds the English documentation; questions in Japanese and many other languages find it too
+- **Passages and pages**: A search returns passages of the pages that match, with each page's link; the AI then reads a whole page when it needs to
 - **Bundled data**: The help data is built from the documentation when Monadic Chat is packaged, and ships inside the Ruby image. It is installed when you choose to
 - **Public content only**: The shipped database and the installation feature use public documentation only
 
@@ -19,18 +19,17 @@ The documentation is converted into vectors by a multilingual embedding model th
 - Running `monadic-chat-qdrant-container` (vector storage)
 - Running `monadic-chat-embeddings-container` (embedding model)
 
-Both containers start automatically with Monadic Chat. The chat model used to generate answers still requires its provider API key. Installing the help data and searching it do not require an API key.
+Both containers start automatically with Monadic Chat. The AI reads the manual with a model that can call tools. Installing the help data and searching it do not require an API key.
 
 ## Usage :id=usage
 
 ### Accessing Help :id=accessing-help
 
 1. Start Monadic Chat and ensure all containers are running
-2. Select "Monadic Chat Help" from the app menu
-3. Install the bundled data from the **Help Data** panel in the sidebar. The same panel opens from **Monadic Chat Info → Help Data**, which works without an API key
-4. Once installation is complete, ask questions about Monadic Chat in any language
+2. Install the bundled data from **Help Data** in the **Monadic Chat Info** panel of the sidebar. It works without an API key
+3. Once installation is complete, ask questions about Monadic Chat in any app that offers the manual, in any language
 
-Help search is opt-in: starting or rebuilding Monadic Chat does not install or replace the help data. The panel shows the installation status and progress.
+The help data is opt-in: starting or rebuilding Monadic Chat does not install or replace the help data. The panel shows the installation status and progress.
 
 When the bundled data is newer than the installed data, the panel offers an update. Use its update button to replace the installed help data; the installed help stays searchable until the replacement begins. When the version of the installed data cannot be verified, the panel asks you to reinstall.
 
@@ -38,9 +37,9 @@ The install, update, reinstall, and retry buttons start their operation without 
 
 ### Common Questions :id=common-questions
 
-- "How do I generate graphs?" → Will suggest Math Tutor or Mermaid Grapher apps
-- "How can I work with PDFs?" → Will explain how to keep the PDF in the Library
-- "What voice features are available?" → Will describe Voice Chat and speech synthesis options
+- "How do I generate graphs?" → The AI reads the pages on Math Tutor and Mermaid Grapher
+- "How can I work with PDFs?" → The AI reads how to keep a PDF in the Library
+- "What can you do on the work screen?" → The AI reads [What the AI Can Use](../basic-usage/ai-tools.md)
 
 ## Building the Help Database :id=building-help-database
 
@@ -99,15 +98,14 @@ Help data is stored locally in Qdrant, separately from the Library and the chat 
 2. **Search**:
    - User questions are embedded with the `query:` prefix using the same model
    - Qdrant returns the most similar items via HNSW search
-   - The Help app groups results by document and presents the most relevant chunks
+   - The AI gets at most two passages of a page and a limited number of characters per search, and searches at most three times per message; it reads a whole page by its path
 
 ## Configuration Variables :id=configuration-variables
 
 These variables are read from `~/monadic/config/env`.
 
-Used by the Help app:
+Used by the installation:
 
-- `HELP_CHUNKS_PER_RESULT`: Chunks returned per search result (default: 3)
 - `HELP_DATA_DUMP`: The JSON dump used by the installation (default: `/monadic/help_data/help_db.json` inside the Ruby container). Changing the path does not install the data, and a path in the shared folder is ignored
 
 Used only when building the help data with `rake help:build`:
@@ -117,7 +115,7 @@ Used only when building the help data with `rake help:build`:
 
 Example:
 ```
-HELP_CHUNKS_PER_RESULT=5
+HELP_CHUNK_SIZE=4000
 ```
 
 ## Development :id=development
@@ -149,12 +147,11 @@ These apply when building the help data with `HELP_CHUNK_SIZE`:
 
 ### Search Quality :id=search-quality
 
-- Increase `HELP_CHUNKS_PER_RESULT` if answers seem incomplete
 - Ask with specific terms for better matches
 
 ## Limitations :id=limitations
 
-- The chat model used to answer questions still requires its provider API key; installation and search require no API key
+- The AI reads the manual with a model that can call tools, which needs its provider's API key (or Ollama); installation and search require no API key
 - Search quality differs between languages
 
 ## Troubleshooting :id=troubleshooting

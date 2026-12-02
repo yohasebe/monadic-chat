@@ -56,7 +56,8 @@ RSpec.describe 'Help database routes' do
     expect(Monadic::Help).not_to receive(:installation)
     get '/help/database'
     expect(last_response.status).to eq(200)
-    expect(last_response.body).to include('data-standalone="true"', 'help-database-install', '/js/monadic/help-database.js')
+    expect(last_response.body).to include('id="help-database-panel"', 'help-database-install', '/js/monadic/help-database.js')
+    expect(last_response.body[/<section id="help-database-panel"[^>]*>/]).not_to include('hidden')
   end
 
   it 'returns accepted immediately without waiting for the worker' do

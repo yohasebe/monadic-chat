@@ -1,4 +1,4 @@
-# Internal Documentation in the Monadic Help Database
+# Internal Documentation in the Help Database
 
 ## Overview
 
@@ -84,19 +84,12 @@ def without_internal_filter
 end
 ```
 
-The Monadic Help app decides the flag per request
-(`apps/monadic_help/monadic_help_tools.rb`):
+The manual tools (`lib/monadic/shared_tools/manual.rb`) always pass
+`include_internal: false` and do not read `DEBUG_MODE`. The public dump contains
+no internal points, and the installer rejects internal dumps regardless of
+`DEBUG_MODE`.
 
-```ruby
-include_internal = (ENV['DEBUG_MODE'] == 'true') if include_internal.nil?
-```
-
-`DEBUG_MODE` is consulted only when the caller passes nothing; an explicit
-`include_internal:` wins. This controls visibility only for data already present;
-it does not install internal documentation. The public dump contains no internal
-points, and the installer rejects internal dumps regardless of `DEBUG_MODE`.
-
-Every Help tool performs its complete read inside
+Every manual tool performs its complete read inside
 `Monadic::Help.installation.with_search`, including embedding, item retrieval,
 and parent document retrieval. The yielded connection must not escape the block.
 When search is unavailable, tools return structured installation guidance rather
@@ -163,7 +156,7 @@ stopped rather than shipping the internal dump.
 
 `Monadic::Help::Installation` installs data only after an explicit user action.
 The startup loader performs no import or collection bootstrap. The entry points
-are the Monadic Chat Help panel and **Monadic Chat Info → Help Data**. Neither
+are **Monadic Chat Info → Help Data** and the standalone page. Neither
 viewing the status nor installing requires a provider API key.
 
 - `GET /help/database` renders the standalone panel.
@@ -257,16 +250,14 @@ Do not delete the Qdrant volume: it also contains user data.
 
 | Variable | Effect |
 |---|---|
-| `DEBUG_MODE=true` | Includes `docs_dev/` at build time (unless `--public-only`); defaults Help tool reads to include internal points already present |
+| `DEBUG_MODE=true` | Includes `docs_dev/` at build time (unless `--public-only`) |
 | `HELP_DATA_DUMP` | Overrides the dump path used for explicit installation and update detection |
 | `HELP_CHUNK_SIZE` | Characters per chunk (default 3000) |
 | `HELP_OVERLAP_SIZE` | Overlap between chunks (default 500) |
-| `HELP_CHUNKS_PER_RESULT` | Chunks per search result (default 3) |
 | `KEEP_VECTOR_SERVICES=true` | Leaves the embeddings container running after a build |
 
-`DEBUG_MODE` controls build inclusion and the Help tools' default read visibility.
-`--public-only` overrides it for builds; an explicit `include_internal:` overrides
-it for reads. It does not bypass installation validation or the search
+`DEBUG_MODE` controls build inclusion only; `--public-only` overrides it.
+It does not bypass installation validation or the search
 availability checks. `help:build_internal` therefore does not provide a supported
 installation path for internal content.
 

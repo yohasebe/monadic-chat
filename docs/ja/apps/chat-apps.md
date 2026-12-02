@@ -1,6 +1,6 @@
 # チャット・アシスタントアプリ
 
-汎用的な会話・アシスタント系のアプリです。チャット、音声での会話のほか、百科事典の検索・数学・セカンドオピニオン・リサーチ・Monadic Chat 自体のヘルプのアシスタントがあります。
+汎用的な会話・アシスタント系のアプリです。チャット、音声での会話のほか、数学・セカンドオピニオン・リサーチのアシスタントがあります。これらのアプリでは、AI は Monadic Chat のマニュアルと Wikipedia も読めます（[アプリでのマニュアルと Wikipedia](../basic-usage/basic-apps.md#manual-and-wikipedia) を参照）。
 
 ## Chat
 
@@ -70,13 +70,6 @@ OpenAI、xAI Grok、Google Gemini の 3 つの版があります。それぞれ�
 **料金**：接続している間は、無音の時間にも料金がかかり、単価はプロバイダーによってかなり違います。長いセッションの前に、各プロバイダーの料金のページを確かめてください。実際の使用量にもとづく料金の目安が、画面の上部に表示されます。
 
 
-## Wikipedia
-
-![Wikipedia app icon](../assets/icons/wikipedia.png ':size=40')
-
-最近の出来事など、AI の知識にない話題について質問できるアプリです。Chat と同じように使え、必要なときに Wikipedia を検索します。既定では英語版の Wikipedia を検索し、頼めばほかの言語版も検索します。Wikipedia は OpenAI で使えます。
-
-
 ## Math Tutor
 
 ![Math Tutor app icon](../assets/icons/math-tutor.png ':size=40')
@@ -104,12 +97,3 @@ Second Opinion の対応状況は[モデル対応状況の表](../basic-usage/ba
 学術・科学の調査のためのアシスタントです。Web を検索し、情報源を読んで分析し、セッションで調べたトピック・わかったこと・情報源・検索を記録し、作業画面に **Research notes** のページとして表示します。最新の情報を探す、事実を確かめる、トピックをまとめる、といった用途に使えます。Python のコードが作ったグラフなどのファイルは、会話のフォルダに保存され、会話の横の[作業画面](../basic-usage/web-interface.md#work-screen)に表示されます。返答では、そのパスが示されます。
 
 Research Assistant の対応プロバイダーは[モデル対応状況の表](../basic-usage/basic-apps.md#app-availability)を参照してください。Web 検索でプロバイダー自身の検索と Tavily API（`TAVILY_API_KEY` が必要）のどちらを使うかは、[プロバイダー機能概要の表](../basic-usage/basic-apps.md#provider-capabilities)のとおりです。Web ページをメッセージに読み込む方法は、[Web ページ](../basic-usage/message-input.md#reading-text-from-urls)を参照してください。
-
-
-## Monadic Chat Help
-
-![Help app icon](../assets/icons/help.png ':size=40')
-
-Monadic Chat について、機能・使い方・問題の解決のしかたを、どの言語でも質問できます。アシスタントは Monadic Chat のドキュメントを検索し、それにもとづいて答えます。
-
-ドキュメントの検索には、Monadic Chat情報パネルの **ヘルプデータ** からインストールするヘルプデータを使います。Monadic Chat Help は OpenAI を使うので、OpenAI の API キーが必要です。[ヘルプシステム](../advanced-topics/help-system.md)を参照してください。

@@ -131,7 +131,7 @@ If your app uses external services:
 ## Getting Help
 
 - Check existing apps for testing patterns
-- Use Monadic Help app for guidance
+- Ask the AI in any app; it reads Monadic Chat's manual
 - Review console logs for errors
 - Test incrementally as you develop
 

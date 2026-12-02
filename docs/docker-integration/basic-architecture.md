@@ -85,7 +85,7 @@ These apps use only the Ruby container (plus Qdrant and Embeddings, which always
 
 **Qdrant + Embeddings Containers**:
 - Library
-- Monadic Chat Help
+- Monadic Chat's manual for the AI
 
 ?> To add your own containers, see [Adding Docker Containers](../advanced-topics/adding-containers.md).
 

@@ -2,18 +2,17 @@
 
 require 'spec_helper'
 require 'monadic/utils/help_embeddings'
-require_relative '../../../apps/monadic_help/monadic_help_tools'
+require_relative '../../../lib/monadic/shared_tools/manual'
 
-RSpec.describe MonadicHelpTools do
+# The manual tools read the installed Help index through
+# Monadic::Help::Installation, which they hold for the whole read.
+RSpec.describe MonadicSharedTools::Manual::Tools do
   let(:host) { Object.new.extend(described_class) }
   let(:installation) { instance_double(Monadic::Help::Installation) }
   let(:store) { double('read-only store') }
   let(:embeddings) { double('embeddings', embed_query: [0.1]) }
   let(:db) { HelpEmbeddings.new(vector_store: store, embeddings: embeddings) }
-  let(:calls) do
-    { find_help_topics: { text: 'query' }, get_help_document: { doc_id: 1 },
-      list_help_sections: {}, search_help_by_section: { text: 'query', section: 'guide' } }
-  end
+  let(:calls) { { search_manual: { query: 'query' }, read_manual_page: { path: 'guide.md' } } }
 
   before { allow(Monadic::Help).to receive(:installation).and_return(installation) }
 
@@ -36,11 +35,12 @@ RSpec.describe MonadicHelpTools do
     active = false
     allow(installation).to receive(:with_search) do |&block|
       active = true
-      block.call(db)
+      block.call(db, 'installed')
     ensure
       active = false
     end
-    document = { 'id' => 1, 'payload' => { 'title' => 'Guide', 'section' => 'guide', 'is_internal' => false } }
+    document = { 'id' => 1, 'payload' => { 'title' => 'Guide', 'file_path' => 'guide.md', 'section' => 'guide',
+                                            'is_internal' => false } }
     item = { 'id' => 2, 'score' => 0.9, 'payload' => { 'doc_id' => 1, 'text' => 'Help text', 'is_internal' => false, 'position' => 0 } }
     operations = []
     allow(store).to receive(:search) do |**args|
@@ -66,23 +66,24 @@ RSpec.describe MonadicHelpTools do
       expect(active).to be false
       expect(host.instance_variables).to be_empty
     end
-    expect(installation).to have_received(:with_search).exactly(4).times
+    expect(installation).to have_received(:with_search).exactly(2).times
     expect(operations).to include([:search, 'help_items'], [:retrieve, 'help_docs'],
                                   [:scroll, 'help_docs'], [:scroll, 'help_items'])
   end
 
   it 'checks availability again on the same tool host after an unavailable call' do
     allow(installation).to receive(:with_search).and_raise(Monadic::Help::Installation::Unavailable.new(state: 'not_installed'))
-    expect(host.list_help_sections[:state]).to eq('not_installed')
+    expect(host.read_manual_page(path: 'guide.md')[:state]).to eq('not_installed')
     allow(installation).to receive(:with_search).and_yield(db, 'installed')
     allow(store).to receive(:scroll).and_return(points: [], next: nil)
-    expect(host.list_help_sections).to eq(sections: [])
+    expect(host.read_manual_page(path: 'guide.md')).to include(:error)
+    expect(host.read_manual_page(path: 'guide.md')).not_to have_key(:code)
     expect(host.instance_variables).to be_empty
   end
 
   it 'does not leak transport exceptions from a search' do
     allow(installation).to receive(:with_search).and_raise(Monadic::VectorStore::BackendError, 'private details')
-    expect(host.list_help_sections).to include(code: 'help_search_failed')
-    expect(host.list_help_sections.to_json).not_to include('private details')
+    expect(host.search_manual(query: 'query')).to include(code: 'help_search_failed')
+    expect(host.search_manual(query: 'query').to_json).not_to include('private details')
   end
 end

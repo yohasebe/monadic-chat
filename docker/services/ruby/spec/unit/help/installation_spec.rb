@@ -4,7 +4,7 @@ require 'spec_helper'
 require 'tmpdir'
 require 'timeout'
 require 'monadic/help/installation'
-require_relative '../../../apps/monadic_help/monadic_help_tools'
+require_relative '../../../lib/monadic/shared_tools/manual'
 
 RSpec.describe Monadic::Help::Installation do
   # A stateful store double: failures can occur before or after a durable write.
@@ -147,15 +147,15 @@ RSpec.describe Monadic::Help::Installation do
     expect(service.status).to include(state: 'update_available', searchable: true, bundled_match: false)
   end
 
-  it 'makes the same Help tool host usable immediately after an explicit installation' do
-    host = Object.new.extend(MonadicHelpTools)
+  it 'makes the same manual tool host usable immediately after an explicit installation' do
+    host = Object.new.extend(MonadicSharedTools::Manual::Tools)
     allow(Monadic::Help).to receive(:installation).and_return(service)
-    expect(host.list_help_sections).to include(state: 'not_installed', code: 'help_database_unavailable')
+    expect(host.read_manual_page(path: 'guide.md')).to include(state: 'not_installed', code: 'help_database_unavailable')
     expect(store.collections).to be_empty
     expect(store.operations.map(&:first).uniq).to eq([:metadata])
     expect(install).to include(state: 'installed', searchable: true)
-    expect(store).to receive(:list_titles).with(language: nil, include_internal: false).and_return([])
-    expect(host.list_help_sections(include_internal: false)).to eq(sections: [])
+    expect(store).to receive(:list_titles).with(include_internal: false).and_return([])
+    expect(host.read_manual_page(path: 'guide.md')).to eq(error: 'This page is not in the manual. Use a path that search_manual returned.')
     expect(host.instance_variables).to be_empty
   end
 

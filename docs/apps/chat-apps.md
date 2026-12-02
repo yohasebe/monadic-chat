@@ -1,6 +1,6 @@
 # Chat & Assistant Apps
 
-General-purpose conversation and assistant apps: chat, voice conversation, and assistants for encyclopedic lookup, math, second opinions, research, and Monadic Chat itself.
+General-purpose conversation and assistant apps: chat, voice conversation, and assistants for math, second opinions and research. In these apps the AI can also read Monadic Chat's manual and Wikipedia (see [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia)).
 
 ## Chat
 
@@ -70,13 +70,6 @@ In the live view the sentence the assistant is currently speaking is highlighted
 **Cost**: While connected, billing accrues during silent time as well, and the rate differs considerably between providers — check each provider's pricing page before a long session. A running cost estimate based on actual usage is shown at the top of the window.
 
 
-## Wikipedia
-
-![Wikipedia app icon](../assets/icons/wikipedia.png ':size=40')
-
-Ask questions about recent events or topics outside the AI's knowledge. This app works like Chat, and searches Wikipedia when needed. It searches the English Wikipedia by default, and other language editions when asked. Wikipedia is available with OpenAI.
-
-
 ## Math Tutor
 
 ![Math Tutor app icon](../assets/icons/math-tutor.png ':size=40')
@@ -104,12 +97,3 @@ Second Opinion is available wherever the [availability table](../basic-usage/bas
 An assistant for academic and scientific research. It searches the web, reads and analyzes the sources, and keeps the topics, findings, sources, and searches of the session, shown on the work screen as the **Research notes** page. Use it to find current information, check facts, and summarize a topic. Charts and other files its Python code makes are saved in the chat's folder and shown on the [work screen](../basic-usage/web-interface.md#work-screen) beside the chat; the reply names them with their paths.
 
 Research Assistant availability matches the [availability table](../basic-usage/basic-apps.md#app-availability). Whether web search uses the provider's own search or the Tavily API (requires `TAVILY_API_KEY`) is shown in the [Provider Capabilities table](../basic-usage/basic-apps.md#provider-capabilities). To read a web page into your message, see [Web Pages](../basic-usage/message-input.md#reading-text-from-urls).
-
-
-## Monadic Chat Help
-
-![Help app icon](../assets/icons/help.png ':size=40')
-
-Ask questions about Monadic Chat: its features, how to use it, and how to solve problems, in any language. The assistant searches the Monadic Chat documentation and answers based on it.
-
-The documentation is searched in the help data, which is installed from **Help Data** in the Monadic Chat Info panel. Monadic Chat Help uses OpenAI, so it needs an OpenAI API key. See [Help System](../advanced-topics/help-system.md).

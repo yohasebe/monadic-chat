@@ -129,7 +129,7 @@ Each chat has its own interactive browser session, and up to two chats can have 
 
 The search tools of this group return results through Tavily. A provider's own web search is a separate feature, used while **Sources the AI can use** in Settings allows web search, and works without this group; see the [Provider Capabilities table](../basic-usage/basic-apps.md#provider-capabilities). Without `TAVILY_API_KEY`, the search tools of this group return no results.
 
-**Apps using this**: Research Assistant, Mermaid Grapher, Wikipedia
+**Apps using this**: Research Assistant, Mermaid Grapher
 
 #### Audio Transcription (1 tool)
 **Requires**: an app on OpenAI, Gemini, or xAI, with that provider's API key
@@ -154,6 +154,24 @@ The search tools of this group return results through Tavily. A provider's own w
 - Returns passages with citations that link back to the conversation or document
 
 **Apps using this**: Added to the apps that can search the Library; used while **Sources the AI can use** in Settings allows it
+
+#### Manual (2 tools)
+**Requires**: the help data, installed from **Help Data** in the Monadic Chat Info panel (Qdrant and embeddings containers)
+
+- Search Monadic Chat's manual: passages of the pages that match, each with its link
+- Read a page of the manual by its path, a part at a time
+- Read on this computer; nothing is sent outside. When the help data is not installed, the tools say how to install it
+
+**Apps using this**: Every app, unless its `desk` sets `help false` (Translate, Voice Interpreter and Language Practice do). See [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia)
+
+#### Wikipedia (2 tools)
+**Requires**: **Wikipedia, in chats** on under **Sources the AI can use** in Settings
+
+- Search Wikipedia in a language edition (English unless another is given)
+- Read an article as plain text, a part at a time
+- The search words and article titles go to Wikipedia
+
+**Apps using this**: Every app, unless its `desk` sets `wikipedia false` (Translate, Voice Interpreter and Language Practice do)
 
 Groups that need a capability the provider lacks (image, video or audio input) are not added to apps on that provider.
 

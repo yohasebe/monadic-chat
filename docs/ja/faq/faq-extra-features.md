@@ -26,7 +26,7 @@
 - **Tavily検索**: Ollamaは`~/monadic/config/env`に`TAVILY_API_KEY`を設定することでTavily APIを使用
 - **Web ページ**: どのプロバイダーでも、作業画面の上の **ブラウザー** で Web ページを作業画面に開き、そのメニューからページの本文をメッセージ欄に入れられます
 
-Web 検索は、設定（**一般 › AI が使える情報源**）でオフにしない限り使えます。Monadic Help、Wikipedia、Voice Interpreter 以外の組み込みのアプリでは、頼まれたときや最新の情報が要るときに AI が検索します。Ollama では `TAVILY_API_KEY` が要ります。
+Web 検索は、設定（**一般 › AI が使える情報源**）でオフにしない限り使えます。Voice Interpreter 以外の組み込みのアプリでは、頼まれたときや最新の情報が要るときに AI が検索します。Ollama では `TAVILY_API_KEY` が要ります。
 
 ---
 

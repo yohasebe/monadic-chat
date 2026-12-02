@@ -277,5 +277,4 @@ Security/Eval:
   Exclude:
     - 'lib/monadic.rb'
     - 'lib/monadic/json_handler.rb'
-    - 'scripts/diagnostics/apps/wikipedia/test_wikipedia_loading2.rb'
     - 'spec/system/monadic_behavior_system_spec.rb'

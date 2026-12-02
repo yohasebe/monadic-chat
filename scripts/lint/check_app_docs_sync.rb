@@ -72,7 +72,6 @@ def scan_mdsl_files
   # Special cases: apps with non-standard suffixes (e.g. _app, no provider suffix)
   # These map to OpenAI or their own category
   special_apps = {
-    "wikipedia" => "wikipedia.mdsl",
     "video_describer" => "video_describer_app.mdsl"
   }
   special_apps.each do |dirname, filename|

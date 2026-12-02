@@ -102,6 +102,7 @@ OPENAI_API_KEY=op://Dev/OpenAI/credential
 | `LIBRARY_IN_CHATS` | 会話の中で AI が書庫を参照できるようにする（設定の「一般」の「AI が使える情報源」） | `true` | `true`、`false` |
 | `WEB_SEARCH_IN_CHATS` | 検索するアプリの会話で AI が Web を検索できるようにする（設定の「一般」の「AI が使える情報源」） | `true` | `true`、`false` |
 | `WIKIPEDIA_IN_CHATS` | Wikipedia を使うアプリの会話で AI が Wikipedia を検索して読めるようにする（設定の「一般」の「AI が使える情報源」） | `true` | `true`、`false` |
+| `SECOND_OPINION_IN_CHATS` | セカンドオピニオンを使うアプリの会話で、キーを設定したほかの提供元のセカンドオピニオンを AI が提案できるようにする。返答のボタンを押したときだけ求める（設定の「一般」の「AI が使える情報源」） | `true` | `true`、`false` |
 | `GEMINI_MAX_INLINE_PDF_MB` | Gemini にそのまま送る PDF の最大の大きさ（MB） | `20` | 数 |
 
 > **注意**：Web の画面でコンテキストサイズの設定がオンのときは、保存するメッセージの数もその値で制限されます。

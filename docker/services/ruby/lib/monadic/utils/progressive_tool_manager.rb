@@ -5,6 +5,7 @@ require_relative "app_names"
 require_relative "../library/in_chats"
 require_relative "../web_search_setting"
 require_relative "../wikipedia_setting"
+require_relative "../second_opinion"
 require_relative "../shared_tools/tavily_definitions"
 require_relative "privacy/taint"
 require_relative "../workbench/desk"
@@ -34,7 +35,8 @@ module Monadic
       SINK_TOOL_GROUPS = {
         file_operations: :files,
         workbench: :work_screen,
-        documents: :work_screen
+        documents: :work_screen,
+        second_opinion: :second_opinion
       }.freeze
 
       # The Wikipedia tools follow the setting (WikipediaSetting.on?).
@@ -43,14 +45,16 @@ module Monadic
       # The tools not offered to the chat of session in app (an APPS key;
       # the session's app when not given): those of the groups whose sink
       # the chat does not take, the Wikipedia tools while the setting is
-      # off, and the tools the app's desk does not offer (Workbench::Desk).
-      # The one set the tool list, a live conversation's tools and dispatch
-      # all read.
+      # off, the tools the app's desk does not offer (Workbench::Desk), and
+      # the second opinion tools its setting, the providers with a key and
+      # the turn leave out (SecondOpinion.closed_tool_names). The one set the
+      # tool list, a live conversation's tools and dispatch all read.
       def closed_tool_names(session, app: nil)
         groups = SINK_TOOL_GROUPS.reject { |_, sink| Monadic::Utils::Privacy::Taint.allows?(session, sink) }.keys
         groups << WIKIPEDIA_GROUP unless Monadic::WikipediaSetting.on?
         desk = app ? Monadic::Workbench::Desk.for_app(app) : Monadic::Workbench::Desk.for_session(session)
         closed = Monadic::Workbench::Desk.closed_tool_names(desk)
+        closed.merge(Monadic::SecondOpinion.closed_tool_names(session, app))
         return closed if groups.empty?
 
         require_relative "../shared_tools/registry"

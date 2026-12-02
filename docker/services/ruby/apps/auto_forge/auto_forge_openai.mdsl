@@ -228,4 +228,8 @@ app "AutoForgeOpenAI" do
       parameter :deliverable, "string", "Path to the main deliverable file (e.g., the generated index.html or CLI script)", required: false
     end
   end
+
+  desk do
+    second_opinion false
+  end
 end

@@ -2668,6 +2668,10 @@ document.addEventListener("DOMContentLoaded", function () {
       const selection = window.Workbench && typeof window.Workbench.selectionNow === 'function' ? window.Workbench.selectionNow() : null;
       // The AI's mark is for the reply it came with: the next message takes it away.
       if (window.Workbench && typeof window.Workbench.clearAiPoint === 'function') window.Workbench.clearAiPoint();
+      // The second opinion this message accepts (the Ask chip was pressed);
+      // any other message declines the offer, so no chip stays usable.
+      const secondOpinion = window.SecondOpinion ? window.SecondOpinion.takeAccept() : null;
+      if (window.SecondOpinion) window.SecondOpinion.closeChips();
       reconnect_websocket(ws, function (_ws) {
         // A message carries no images of its own (they go on the work
         // screen): the empty list replaces any the server kept from an
@@ -2691,6 +2695,7 @@ document.addEventListener("DOMContentLoaded", function () {
         else if (picture) extra.workbench_picture = picture.data;
         if (selection) extra.workbench_selection = selection.data;
         if (erasures) extra.workbench_erase = erasures.data;
+        if (secondOpinion) extra.second_opinion_accept = secondOpinion.id;
         const outgoing = Object.keys(extra).length > 0 ? Object.assign({}, params, extra) : params;
         const sendResult = window.BackgroundReply ? window.BackgroundReply.sendReply(outgoing) : window.safeWsSend(outgoing);
         // Not sent: the text stays for the retry.
@@ -2705,7 +2710,8 @@ document.addEventListener("DOMContentLoaded", function () {
         if (typeof WorkflowViewer !== 'undefined' && WorkflowViewer.setStage) {
           WorkflowViewer.setStage('input');
         }
-        { const el = $id("message"); if (el) { el.style.height = "96px"; el.value = ""; } }
+        // What was typed before Ask was pressed comes back.
+        { const el = $id("message"); if (el) { el.style.height = "96px"; el.value = secondOpinion ? (secondOpinion.draft || "") : ""; } }
       });
     }
     // The role goes back to "user" only once the message has been sent (in
@@ -2786,6 +2792,9 @@ document.addEventListener("DOMContentLoaded", function () {
         };
         // A "verify" field saved on an older message is kept as it is.
         if (message.verify) message_obj.verify = message.verify;
+        // The second opinion offered on it, and the evaluator's text.
+        if (message.second_opinion) message_obj.second_opinion = message.second_opinion;
+        if (message.second_opinion_result) message_obj.second_opinion_result = message.second_opinion_result;
       } else {
         message_obj = {
           "role": message.role,

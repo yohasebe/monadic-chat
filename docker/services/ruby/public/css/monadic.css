@@ -5152,6 +5152,40 @@ body.chat-tainted #voice,
 body.chat-tainted #auto-speech-form,
 body.chat-tainted .func-play { display: none !important; }
 
+/* --- A second opinion on a reply (second-opinion.js) --------------------- */
+.second-opinion-bar {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: 0.4rem;
+}
+.second-opinion-detail { line-height: 1.5; }
+.second-opinion-result {
+  margin-top: 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-container);
+  background: var(--bg-panel, #f8f8f8);
+  overflow: hidden;
+}
+.second-opinion-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+}
+.second-opinion-text {
+  padding: 0 0.75rem 0.6rem 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.second-opinion-text--markdown { white-space: normal; }
+
 /* === Unified badge geometry ===============================================
    One pill shape + size for every badge family, applied last so it overrides
    each family's original geometry. All families share the soft treatment

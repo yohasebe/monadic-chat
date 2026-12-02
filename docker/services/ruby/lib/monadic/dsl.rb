@@ -294,12 +294,14 @@ module MonadicDSL
     state.settings[:tools] = merge_tools_for_provider(provider, state.settings[:tools], tool_config.to_h)
   end
 
-  # The sources every app can read (Monadic Chat's manual and Wikipedia):
-  # they call no provider's API, so they are offered whatever the provider,
-  # as far as the app's desk (`help`, `wikipedia`) and the settings allow
-  # (Workbench::Desk, ProgressiveToolManager.closed_tool_names).
+  # The groups every app has: the sources it can read (Monadic Chat's
+  # manual and Wikipedia), which call no provider's API, and the second
+  # opinion, which asks another provider only once the user agreed
+  # (Monadic::SecondOpinion). They are offered whatever the provider, as far
+  # as the app's desk (`help`, `wikipedia`, `second_opinion`) and the
+  # settings allow (Workbench::Desk, ProgressiveToolManager.closed_tool_names).
   # Non-tool-capable models never receive them.
-  SOURCE_GROUPS = %i[manual wikipedia].freeze
+  SOURCE_GROUPS = %i[manual wikipedia second_opinion].freeze
 
   # Adds group unless the app already has it or a tool of the same name
   # (its own tool is kept, and the group's methods are not mixed in over it).

@@ -131,5 +131,6 @@ app "LanguagePracticeGemini" do
   desk do
     help false
     wikipedia false
+    second_opinion false
   end
 end

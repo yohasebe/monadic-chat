@@ -154,4 +154,8 @@ app "SecondOpinionOpenAI" do
       parameter :providers, "array", "List of 2-5 provider names", required: true
     end
   end
+
+  desk do
+    second_opinion false
+  end
 end

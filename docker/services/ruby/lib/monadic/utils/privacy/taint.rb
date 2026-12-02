@@ -34,7 +34,8 @@ module Monadic
           files: :clean,
           history: :clean,
           library: :no_words,
-          live_conversation: :no_words
+          live_conversation: :no_words,
+          second_opinion: :no_words
         }.freeze
 
         # What the page is told when it asks a sink that is closed for the

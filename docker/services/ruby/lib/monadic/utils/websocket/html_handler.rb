@@ -16,6 +16,7 @@ require_relative '../../library/readings'
 require_relative '../../workbench/made'
 require_relative '../../workbench/draw'
 require_relative '../../workbench/observation'
+require_relative '../../second_opinion'
 
 module WebSocketHelper
   # Maximum number of tool HTML fragments kept per response cycle.
@@ -267,6 +268,11 @@ module WebSocketHelper
             end
           end
 
+          # The second opinion of its turn (the evaluator's answer), and an
+          # offer made while it was written, tied to it: the page gets the
+          # Ask chip once the reply is kept.
+          second_opinion_offer = second_opinion_of_reply(session, request_id, new_data)
+
           # Get session ID for targeted broadcasting
           ws_session_id = Thread.current[:websocket_session_id]
 
@@ -279,6 +285,7 @@ module WebSocketHelper
 
           session[:messages] << new_data
           sync_session_state!
+          send_or_broadcast(second_opinion_offer.to_json, ws_session_id) if second_opinion_offer
           # The images this chat sent passed the mark where its export nears
           # what a file may hold: the user is told, once.
           crossing = Monadic::Workbench::Sent.take_crossing(session[Monadic::Workspace::Chats::SESSION_KEY])
@@ -323,6 +330,16 @@ module WebSocketHelper
   ensure
     outcomes&.each { |id, outcome| finish_reply(id, outcome) }
     taken&.each(&:end!)
+  end
+
+  # SecondOpinion.reply_kept for the reply new_data of request_id; a failure
+  # here never keeps the reply from being shown.
+  private def second_opinion_of_reply(session, request_id, new_data)
+    Monadic::SecondOpinion.reply_kept(session, chat_id: session[Monadic::Workspace::Chats::SESSION_KEY],
+                                               request_id: request_id, reply: new_data, messages: session[:messages])
+  rescue StandardError => e
+    Monadic::Utils::ExtraLogger.log { "[SecondOpinion] The reply's offer was not kept: #{e.class}" }
+    nil
   end
 
   # Waits for the answer being written (thread) to be made, as the HTML

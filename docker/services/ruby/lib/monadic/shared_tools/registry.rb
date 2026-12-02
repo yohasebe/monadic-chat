@@ -5,6 +5,7 @@ require_relative '../workbench/draw_tool'
 require_relative '../workbench/look_tool'
 require_relative 'manual'
 require_relative 'wikipedia'
+require_relative 'second_opinion'
 
 # Shared Tool Registry for Monadic Chat
 # Centralizes tool group definitions with metadata for Progressive Tool Disclosure
@@ -1401,6 +1402,42 @@ module MonadicSharedTools
           }
         ],
         default_hint: "Call request_tool(\"wikipedia\") to search and read Wikipedia."
+      },
+
+      # A second opinion from another provider, in every app whose desk
+      # allows it (Workbench::Desk `second_opinion`) while the setting allows
+      # it (SecondOpinion::Setting); the user agrees on the reply's card
+      # (Monadic::SecondOpinion).
+      second_opinion: {
+        module_name: 'MonadicSharedTools::SecondOpinion::Tools',
+        tools: [
+          {
+            name: "offer_second_opinion",
+            description: "Offer the user a second opinion on the reply you are writing, from another AI provider " \
+                         "they have a key for. Offer it only when an independent check would really help " \
+                         "(a consequential or uncertain answer) or when the user asks for one; do not offer again " \
+                         "after the user went on without it. Nothing is sent now: the user agrees by pressing Ask " \
+                         "on your reply, and in the turn of that message you call ask_second_opinion. " \
+                         "What is sent is built from the chat by Monadic Chat, not written by you.",
+            parameters: [
+              { name: :provider, type: "string",
+                description: "The provider to ask (OpenAI, Claude, Gemini, Grok or DeepSeek); leave it out for the " \
+                             "first available. Never your own provider.", required: false },
+              { name: :focus, type: "string",
+                description: "What the evaluator should look at, in one sentence " \
+                             "(at most #{Monadic::SecondOpinion::Payload::FOCUS_CHARS} characters; shown to the user and sent)",
+                required: false }
+            ]
+          },
+          {
+            name: "ask_second_opinion",
+            description: "Ask for the second opinion the user accepted by pressing Ask on your last reply. " \
+                         "Offered only in the turn of that message, once. Returns the provider, model, a validity " \
+                         "score and the evaluator's comments.",
+            parameters: []
+          }
+        ],
+        default_hint: "Call request_tool(\"second_opinion\") to offer a second opinion from another provider."
       }
     }
 

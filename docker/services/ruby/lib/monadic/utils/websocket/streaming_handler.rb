@@ -2,6 +2,7 @@
 
 require_relative '../../workspace'
 require_relative '../privacy/outbound'
+require_relative '../../second_opinion'
 require_relative '../../workbench/channel'
 require_relative '../../workbench/observation'
 require_relative '../../workbench/picture'
@@ -176,6 +177,20 @@ module WebSocketHelper
     fields
   end
 
+  # A user message about to be kept (message) under request_id, with the
+  # offer id it came with (second_opinion_accept, or nil): the chat's second
+  # opinion offer is accepted or taken away (SecondOpinion.receive). The
+  # only place an acceptance is read: tool results, AI User suggestions,
+  # imported chats and the MCP server never reach it.
+  private def second_opinion_received(session, chat_id, offer_id, request_id, message)
+    offer_id = nil unless offer_id.is_a?(String)
+    Monadic::SecondOpinion.receive(session, chat_id: chat_id, offer_id: offer_id, request_id: request_id, message: message)
+  rescue StandardError => e
+    Monadic::Utils::ExtraLogger.log { "[SecondOpinion] The offer was not checked: #{e.class}" }
+    Monadic::SecondOpinion::Offers.decline(chat_id)
+    nil
+  end
+
   # What the model is told of the work screen with a message the user sent
   # from this connection (Workbench::Observation), or nil. A failure here
   # never keeps the message from being sent.
@@ -340,6 +355,10 @@ module WebSocketHelper
     obj.delete("workbench_made")
     obj.delete("workbench_revisions")
     obj.delete("state_changes")
+    # The second opinion the user agreed to by pressing Ask on the reply
+    # (second_opinion_accept, an offer's id): read here only, for this
+    # message, and never kept with the chat's parameters.
+    second_opinion_accept = obj.delete("second_opinion_accept")
     request_id = Monadic::Workspace::Ids.generate(:request)
     # The user's own message: text, or attached files only (video or audio
     # as attachments, images and PDFs as images).
@@ -394,6 +413,9 @@ module WebSocketHelper
       pictures = kept_workbench_pictures(pictures)
       user_message_data["workbench_pictures"] = pictures.map(&:reference) unless pictures.empty?
       user_message_data["workbench_selection"] = selection.reference if selection
+      # The chat's second opinion offer is accepted by this message, or
+      # taken away, before the message's request is built.
+      second_opinion_received(session, chat_at_start, second_opinion_accept, request_id, user_message_data)
       session[:messages] << user_message_data
       sync_session_state!
       # The model this request is sent with, for the notes kept after its
@@ -405,6 +427,9 @@ module WebSocketHelper
       # No-op when conversation_language != "auto" or already locked.
       require_relative '../privacy/language_detector'
       Monadic::Utils::Privacy::LanguageDetector.detect_and_lock!(message_text, session)
+    else
+      # A turn the user did not send takes the chat's offer away.
+      Monadic::SecondOpinion.decline(session, chat_at_start)
     end
 
     # Extract TTS parameters if auto_speech is enabled

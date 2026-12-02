@@ -25,7 +25,9 @@ AutoForgeClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 0afecfc3b6891b9c08ac165ff97edcac67f4ecc243ee6cb7f15856052703aaca
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 475331942eb865a5f9d9cc79d34d5a909b6ebbba866be7bfc99c5ac371ee8541
   offered:
   - generate_application
   - validate_specification
@@ -171,7 +173,9 @@ AutoForgeGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 10d18c06aecbda145ea396636499f3150be229faf4be917fe0c17e6ff73d9644
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: fde17ef50d9c157c0e3fe1a976fb8dd679ce3f25251954c35f3dafb58e788561
   offered:
   - propose_plan
   - report_verification
@@ -323,7 +327,9 @@ AutoForgeOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 98808a16dcbe05e71726d1575d051153930022ea5fcdcf9f3814b5f5265a1c4f
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 49fba0c88f5f350e64b2bc74d4012032fcbe68a40a44ddc51550626cc6e97ce2
   offered:
   - propose_plan
   - report_verification
@@ -469,7 +475,9 @@ ChatClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 82822d71acd4ac8c17514f4cee5a14d6d372b00b6a854eaf3eb5cb4c9d53820f
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 3278a81e32a46bb8148a98a6d071f69aa87944b4addf7927976000d0a182b7db
   offered:
   - remove_from_context
   - clear_context
@@ -593,7 +601,9 @@ ChatCohere:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: ab3785517ef986b7c2af81e3505033fe32897864cb508967fce4c6eb81d915ce
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: c7aaf8d2171f7484a35e8b65833c73fad845f51e64dbe0bfeaf2ac0b861d000c
   offered:
   - remove_from_context
   - clear_context
@@ -718,7 +728,9 @@ ChatDeepSeek:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: ab3785517ef986b7c2af81e3505033fe32897864cb508967fce4c6eb81d915ce
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: c7aaf8d2171f7484a35e8b65833c73fad845f51e64dbe0bfeaf2ac0b861d000c
   offered:
   - remove_from_context
   - clear_context
@@ -843,7 +855,9 @@ ChatGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 6b870177604ad95c0b9d856ea99efb29bb9456a3c401cc52d961c6838d0a68bc
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: b50d6e7975b6b2198c6b8936fba73f5f482c1b8289cca8c7df9ca5dacfadbaba
   offered:
   - remove_from_context
   - clear_context
@@ -968,7 +982,9 @@ ChatGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: ab3785517ef986b7c2af81e3505033fe32897864cb508967fce4c6eb81d915ce
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: c7aaf8d2171f7484a35e8b65833c73fad845f51e64dbe0bfeaf2ac0b861d000c
   offered:
   - remove_from_context
   - clear_context
@@ -1092,7 +1108,9 @@ ChatMistral:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: ab3785517ef986b7c2af81e3505033fe32897864cb508967fce4c6eb81d915ce
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: c7aaf8d2171f7484a35e8b65833c73fad845f51e64dbe0bfeaf2ac0b861d000c
   offered:
   - remove_from_context
   - clear_context
@@ -1217,7 +1235,9 @@ ChatOllama:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: f6cbacd04919716f4ca4fa139026948ba6f5b2b2bfeed73e598b374a58af7e11
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: ab1ede6450046f0759ab24f28fbb24277103569f0d4836caff5d368718fb262e
   offered:
   - remove_from_context
   - clear_context
@@ -1341,7 +1361,9 @@ ChatOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: f6cbacd04919716f4ca4fa139026948ba6f5b2b2bfeed73e598b374a58af7e11
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: ab1ede6450046f0759ab24f28fbb24277103569f0d4836caff5d368718fb262e
   offered:
   - remove_from_context
   - clear_context
@@ -1475,7 +1497,9 @@ CodeInterpreterClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 2dacbddbecee9231f4d525ae71099baaa7502dbb3ec999caadca0c544229cb06
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 5c8e145f90d66002a5193011839a975a849e0408529b96a540fd1d96aea9fdaa
   offered:
   - run_code
   - run_bash_command
@@ -1634,7 +1658,9 @@ CodeInterpreterCohere:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 71ab9f50fe9282c825170c430490b0b0654058f76a5e1f39fa573a694b89661e
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: e173a8ab9acdff746fee0f987bd7fea888e7d19544d785baac24bd298e075db5
   offered:
   - run_code
   - run_bash_command
@@ -1791,7 +1817,9 @@ CodeInterpreterDeepSeek:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 142a73c66abbac5b8e6cd82b0c6ca7d7a194e67d232c67166d774679012e6464
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 5e54d81acbcbc60ee9808dda3906bee445d187984cb3223f7e188d793887a60a
   offered:
   - run_code
   - run_bash_command
@@ -1952,7 +1980,9 @@ CodeInterpreterGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 91dc62ad2908964229dc2b9576769a9ab2eacda4da1665985310a0e59736dfe9
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 984d2d93558b4fd82c4a43f9f081dbc47c78663ea19756c8f5706a7f6fe9b4ac
   offered:
   - run_code
   - run_bash_command
@@ -2114,7 +2144,9 @@ CodeInterpreterGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 12cb247c6ef04175c34566dabbb821b3bc1f05e2a3ed43950df28f0bdaced443
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: a509ccabebae298f5392bee7d86c5c065b8d6f5da8535855cb110ea6195f0584
   offered:
   - run_code
   - run_bash_command
@@ -2276,7 +2308,9 @@ CodeInterpreterMistral:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 71ab9f50fe9282c825170c430490b0b0654058f76a5e1f39fa573a694b89661e
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: e173a8ab9acdff746fee0f987bd7fea888e7d19544d785baac24bd298e075db5
   offered:
   - run_code
   - run_bash_command
@@ -2435,7 +2469,9 @@ CodeInterpreterOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: a6d0759dce8666f7c735a3f64855ea40809b738af2a7b0e17755f8ffaf7fd89f
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 0b5cff2964af6c88e17777bf713d0c19e8f11b3b1ec4f46345606d7a70058c16
   offered:
   - run_code
   - run_bash_command
@@ -2590,7 +2626,9 @@ CodingAssistantClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 0f7e52ce8085b84d7944479d4c02056fdb42bb20cb3eb41d73f1cd02779f6a64
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 76fa30787b2b5d65228d6cad973e6063e8e450503a8276ab2a468028338addb9
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2713,7 +2751,9 @@ CodingAssistantCohere:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 70d4264c94c75fb4311b29d3c076d536d9d2f27750ae584f9e693218030f562e
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: b7edf68052e24faf75379f5cf707c9c13c60ff74bb15d3a81e36294eeecd3ee5
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2836,7 +2876,9 @@ CodingAssistantDeepSeek:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 70d4264c94c75fb4311b29d3c076d536d9d2f27750ae584f9e693218030f562e
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: b7edf68052e24faf75379f5cf707c9c13c60ff74bb15d3a81e36294eeecd3ee5
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2960,7 +3002,9 @@ CodingAssistantGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: ed150a378dcba2d27c810ddfc1f554092503638065de99e3bcfce8c1b924f59c
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 5720045b1bb820bbd1f74ea4e95d7944485f3398cc9b8669e70628a3611656ff
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -3085,7 +3129,9 @@ CodingAssistantGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: bcde84e594794be1c2c2df4a57d401e2ec39e813d402e14f3bdd32cd978f3c50
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 10f301d2df852a2bc9f8913878b946ba58ef7d7c64d3c69064e5269f87e48932
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -3211,7 +3257,9 @@ CodingAssistantMistral:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 70d4264c94c75fb4311b29d3c076d536d9d2f27750ae584f9e693218030f562e
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: b7edf68052e24faf75379f5cf707c9c13c60ff74bb15d3a81e36294eeecd3ee5
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -3335,7 +3383,9 @@ CodingAssistantOllama:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 5e9d5c689e2dd645b89439c47728407834497f95ac5c63cc039108e175474839
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 39fefd861f2a4a295e023ac2fec72a3f29ca372b3fbc3e1275229b94a2c379d8
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -3459,7 +3509,9 @@ CodingAssistantOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: fe36d27b1dde18f3b993c2f8d994ebc95011603424582ce52202526f9a7e6c29
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 10d21130338fc55758f9ef47b199f0e5cf49ec765d11d6d8710e20e3e9604ebb
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -3587,7 +3639,9 @@ ConceptVisualizerClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: '09d35cd1420a2573273ae01f6eb69195718f64726ac34cf377deb3ce1ab4528b'
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 2973752e52a664e67818089e4b3957efac3e403f3025376f517a2aeb4d51c430
   offered:
   - propose_plan
   - generate_concept_diagram
@@ -3716,7 +3770,9 @@ ConceptVisualizerOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: f0efea55c204533226fc0e13c3f4cdd6606ab3b1e00229b4489450dbb08098ec
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 15ef55f0426ce4d07418e6895dd19ec07c6336818b62b01aa8005f2fa4005481
   offered:
   - propose_plan
   - generate_concept_diagram
@@ -3843,7 +3899,9 @@ DocumentGeneratorClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 60753d189fe6d013766c73599a1cb05f49ab3a818f96d73ea7ae9182092d3559
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 4d2fa3222da6cfcfb5f4110266a5c2ac1e9399b6e296c7a4a24493af61aa3e67
   offered:
   - propose_plan
   - read_file_from_shared_folder
@@ -3965,7 +4023,9 @@ DrawIOGrapherClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 7b6fa8f6371ff32c59bd263bfd6c7cd1c6f2c0d38876d4b1d09855e4ffef2365
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: f8f89ae2365a4ab474b91b208a25463c4f1b9e22542713ec43eaefb38bc44c20
   offered:
   - propose_plan
   - preview_drawio
@@ -4093,7 +4153,9 @@ DrawIOGrapherGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: e273479d178bae2463af0058ae8ee8c66e068db2eb95e9548b5841b434855a0b
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: f203b28ea3137eeb56bae683c544b45e9b73628a0b77137682feb8f5c4eb9a34
   offered:
   - propose_plan
   - preview_drawio
@@ -4222,7 +4284,9 @@ DrawIOGrapherGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: d2afeaece2fc7f1e147e86e4e0df2fa5d8f4fb516af2be932956ae576e27e48c
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: feb281c13dde94a9ed75893431196fa1e15d6171f1467ad655d6531234801c51
   offered:
   - propose_plan
   - preview_drawio
@@ -4350,7 +4414,9 @@ DrawIOGrapherOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: c5da806cf1d41eebd81854943adc92bca0da4981d1e4bafb54dd79d7096f3ad9
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: ffb0957272619d27e6286dfae4d0b75b597891dd1a8a7ba811b939d812e380b3
   offered:
   - propose_plan
   - preview_drawio
@@ -4478,7 +4544,9 @@ ImageGeneratorGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: b924d8502c507fb03c920a7eac89e10da1274270a49d326e8ee98da7331ce4c2
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 446d70dbff9822b26532d4c194955cde654a240d50cb1489e7c386093f991345
   offered:
   - propose_plan
   - generate_image_with_gemini
@@ -4603,7 +4671,9 @@ ImageGeneratorGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 6b46de1ab1b57dd4bc8843ba64935c6d77af857a7608c4c237a31f023f59ceac
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 95aa3f879266ff2e7a9ae85f6a04f14f774ec2ecde067e5171ed72f5d77935a0
   offered:
   - propose_plan
   - generate_image_with_grok
@@ -4727,7 +4797,9 @@ ImageGeneratorOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 3666ac8321d75279dde8951e269b34f152cf97f014cab1437cdd840966c6c9e0
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: eecbd51a84d926c02fc4abd37357f7e15c6451b6418555185eb1b2a27a1ad7b2
   offered:
   - propose_plan
   - generate_image_with_openai
@@ -4871,7 +4943,9 @@ JupyterNotebookClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: bf89b94800cb1c98ef3a443f9a6d0744e7c4b0a352cfbea0af25f528240cf811
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 444262ca1dbb602ece59710cc524ec5ec597487bf6f35cf5cd3f17654e695f91
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -5072,7 +5146,9 @@ JupyterNotebookGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 54ff60324603c19c3c0b1703a6371e15952c3f315af40f75be52046e13279052
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 480f8cf9d20f3ad2a699adc81e27caec82ba6ebaafc93cc6f4c9d65a60276707
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -5278,7 +5354,9 @@ JupyterNotebookGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 7b90707593105b6876d7f9fb86a279c46dc04f8848bfc161134e4a60b22d3362
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 217aa94cf828038e32dca21dbf20abd48b5df7f312b7d247a05acc9183b3c1d2
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -5485,7 +5563,9 @@ JupyterNotebookOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 2ebdbeccba26c4878fa5cf6ee089ca0e1fb8b7e77d474eda76871ec214495e6a
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: df7d07945ded628c8a9b7303da8d81462934d29902d80b2427b0f9a40d4c7817
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -5671,7 +5751,9 @@ LanguagePracticeClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: e239cbc2dce5d70de08a5efd05dc627aa3604b40f49b74c2201d8d58261c1dfe
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 9aad803da6feeb6173e5f5c8d7cce2244d196d7fe9bb53d4ddcacb48dcfac7ba
   offered:
   - load_context
   - save_response
@@ -5787,7 +5869,9 @@ LanguagePracticeCohere:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 520a22453fce17963acb8ee7344672f7b56124aafc98839924986d8f567c1655
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 0f879b0dae9db1e872f41e90af15f255dcbe83f33ebe43e91e7931d613bb6d3f
   offered:
   - load_context
   - save_response
@@ -5904,7 +5988,9 @@ LanguagePracticeDeepSeek:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 520a22453fce17963acb8ee7344672f7b56124aafc98839924986d8f567c1655
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 0f879b0dae9db1e872f41e90af15f255dcbe83f33ebe43e91e7931d613bb6d3f
   offered:
   - load_context
   - save_response
@@ -6021,7 +6107,9 @@ LanguagePracticeGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 31974c1513eadf1894f1434213460dc1f164e07f296d77ad96ad04386d9b50d1
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 699e16baaa663736362db86c579ba39d20c271f3593b2c6faca081bdd1937594
   offered:
   - load_context
   - save_response
@@ -6138,7 +6226,9 @@ LanguagePracticeGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 99cb84628cfb92071b5a44158d05efb2c355b61a69f2a7f3f0dc24a8157b1f0b
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: bd9dfbc6124a5d4503e16dd18d789edaf8bbd9e724c92bc0966865526d6e6144
   offered:
   - load_context
   - save_response
@@ -6254,7 +6344,9 @@ LanguagePracticeMistralAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 520a22453fce17963acb8ee7344672f7b56124aafc98839924986d8f567c1655
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 0f879b0dae9db1e872f41e90af15f255dcbe83f33ebe43e91e7931d613bb6d3f
   offered:
   - load_context
   - save_response
@@ -6371,7 +6463,9 @@ LanguagePracticeOllama:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: c1c5937a589722910fef4a0e805fa16b53147d4f88be037302340a0e1ff1cef3
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 0c053723d87410e57b2cf36f6c5938085748745f3862af2880fe8244a5a08d8a
   offered:
   - load_context
   - save_response
@@ -6487,7 +6581,9 @@ LanguagePracticeOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: c1c5937a589722910fef4a0e805fa16b53147d4f88be037302340a0e1ff1cef3
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 0c053723d87410e57b2cf36f6c5938085748745f3862af2880fe8244a5a08d8a
   offered:
   - load_context
   - save_response
@@ -6598,7 +6694,9 @@ LiveConversationGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 81e2ba27f57d44e462024fa6f6bc31f616508d7448c2dba93f97684c5440c521
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 8609878da02eece1061a8d209e8c0d3517969f90dcc0405e756141aaf92b8b6b
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6702,7 +6800,9 @@ LiveConversationGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: '0972ad5c3f4e60d23bb0c53c59a2f54e17a8be17116fb541d46e40412ded5f29'
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: a9f6f31a4397d2a51ae69dcaa195313aef6f1adbc505d73687e302f0cb1dc480
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6806,7 +6906,9 @@ LiveConversationOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: b7869c75d2a278cdc62c9f0a0cccbe3a2d76e047c7b84082b51de0386c75d4d9
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: b26b34a690b98a274055f4b30227ecd19e77c610631a05ffd5c782feb2b5882a
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6914,7 +7016,9 @@ MailComposerClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: bdd4e30c075b31a3e1b5ac1ee6c6590ffd3443658a8a9ed022469ca1ea4532b5
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: dcbf5c2d921a07ee8e3d9bd90973d1ae2c30f218772f2aa7b5f34bf1176d405d
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -7033,7 +7137,9 @@ MailComposerCohere:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: d44014e9af25686894d49f8b31d1a397c6aaac8b6cadbd1fa0f51dd02f93286d
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 23f1b20d99a30429808d942632b436a7136bc7fe85af17199b537d627705d132
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -7153,7 +7259,9 @@ MailComposerDeepSeek:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: d44014e9af25686894d49f8b31d1a397c6aaac8b6cadbd1fa0f51dd02f93286d
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 23f1b20d99a30429808d942632b436a7136bc7fe85af17199b537d627705d132
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -7273,7 +7381,9 @@ MailComposerGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 2a41b8229e153e10e15fb1d121c07ffa9ae6acba2987f26b6954043d14634f42
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: a388db6279d6cd0a3e19879f87d386f6dc1db2acba5c8b570dfd28a8ea1249dd
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -7393,7 +7503,9 @@ MailComposerGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: d44014e9af25686894d49f8b31d1a397c6aaac8b6cadbd1fa0f51dd02f93286d
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 23f1b20d99a30429808d942632b436a7136bc7fe85af17199b537d627705d132
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -7512,7 +7624,9 @@ MailComposerMistral:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: d44014e9af25686894d49f8b31d1a397c6aaac8b6cadbd1fa0f51dd02f93286d
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 23f1b20d99a30429808d942632b436a7136bc7fe85af17199b537d627705d132
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -7632,7 +7746,9 @@ MailComposerOllama:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 41c2110872ae08dfba6f79e29b7068e2fd18afadf28eebbd1afbc837266b7cc3
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 184293bdd07a50080adf2942c8659a6a43d46eb0c64335be1c102f48b0d2772c
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -7751,7 +7867,9 @@ MailComposerOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 41c2110872ae08dfba6f79e29b7068e2fd18afadf28eebbd1afbc837266b7cc3
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 184293bdd07a50080adf2942c8659a6a43d46eb0c64335be1c102f48b0d2772c
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -7884,7 +8002,9 @@ MathTutorClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 9a439a00a06abe1189bf354d665a4a13342603ed5d15f54a6973c7d2d315e1b7
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: fefa47ccc038e1777453f967f03d6f87f30e56c812609f3025e399d6156703c2
   offered:
   - run_code
   - run_bash_command
@@ -8056,7 +8176,9 @@ MathTutorCohere:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 613e663098d9ebd6e2f291f762fba469c9ffc2cc08a5c848953195cfc68be970
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: f8bc76397cc41cb292523d2e1b166b8bdddb3b964f1a7bc7d6f8ae6342f38e2b
   offered:
   - run_code
   - run_bash_command
@@ -8229,7 +8351,9 @@ MathTutorDeepSeek:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 613e663098d9ebd6e2f291f762fba469c9ffc2cc08a5c848953195cfc68be970
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: f8bc76397cc41cb292523d2e1b166b8bdddb3b964f1a7bc7d6f8ae6342f38e2b
   offered:
   - run_code
   - run_bash_command
@@ -8402,7 +8526,9 @@ MathTutorGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 616baf513e22c6f8e86b4ed5f88af183c0c4d86eab9195f26dc89e4500ca18c0
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: d1c03ba450730a186019975844f39818306a3a5250d2e6bcc88fe39665c39b87
   offered:
   - run_code
   - run_bash_command
@@ -8575,7 +8701,9 @@ MathTutorGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: ad8e00acf8c077932fc662261e5181d4ffa81500de59f86a8dc1eba667a4ecf8
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 6c99f35134b6e6c0d9530c5b6eee33b961584ab878730a4d697de8c0a8e460ff
   offered:
   - run_code
   - run_bash_command
@@ -8747,7 +8875,9 @@ MathTutorMistral:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 613e663098d9ebd6e2f291f762fba469c9ffc2cc08a5c848953195cfc68be970
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: f8bc76397cc41cb292523d2e1b166b8bdddb3b964f1a7bc7d6f8ae6342f38e2b
   offered:
   - run_code
   - run_bash_command
@@ -8920,7 +9050,9 @@ MathTutorOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: '081b94105ff7c8d5aad9dda146b5c940f41c203eb1eb2cc166ff0cded30cb592'
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 7dce647ec6e38129a89659eb8d6fd698ffd3744ab1c94a5bd6a9afd79ce4e9b1
   offered:
   - run_code
   - run_bash_command
@@ -9089,7 +9221,9 @@ MermaidGrapherClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 2815ee399dde027024f5955456e8c6c52658498455f24c970d2be3104e29c1d5
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 572b3b3e816259d6ee0f18c2fdb5abb14c7f696ac5f906c78a1a95915f82be4e
   offered:
   - search_web
   - fetch_web_content
@@ -9246,7 +9380,9 @@ MermaidGrapherGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 5ecb6ee038935d9590a6b8e05b7bafa0974a169c17060105af6e522a1722ba25
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 51f32962dea695b0a9e5f95bd56e0ff46def06a328e57fd42972ab791e9425e2
   offered:
   - search_web
   - fetch_web_content
@@ -9403,7 +9539,9 @@ MermaidGrapherGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 0500af1d1232e9b41462b8b06fd12bd80897ab1a10e4a0561a98c42f355cfbc2
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: ec5819832104196285db59c0378559f1a0527fd2bc413c0f2ab7f33c4522e2ec
   offered:
   - search_web
   - fetch_web_content
@@ -9559,7 +9697,9 @@ MermaidGrapherOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 394c6dea03f01204dd2354676aa525074fff44b542040cf784be565071c3fc0d
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: c6dc39a9edcf5d435e6df1842d00565a839c96c0aa84ddd7cc593e2ace9321f3
   offered:
   - search_web
   - fetch_web_content
@@ -9708,7 +9848,9 @@ MusicAnalystGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 64ff884413212e17f048b9493a39273b86bc130ae13b6ad2ab953b3e49e1d97d
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: c7ce6637949dc7aa6829d3345eec9d2fd153190443639f3a672bec0ab26b6221
   offered:
   - analyze_audio_features
   - critique_audio
@@ -9834,7 +9976,9 @@ MusicGeneratorGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 3ad5fc704396c9ea265a579a662c889942d114320a405d8eea4cd810fea85cbc
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: '098c5933ca9649d08a13fcee34cd44ddde262847049c8cbdf7542d708072c98f'
   offered:
   - propose_plan
   - generate_music_with_lyria
@@ -9966,7 +10110,9 @@ MusicLabClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 55ba93f496fe37740f7fba33e3e9ce98632b7c1053f4861fe0055a58600a7c56
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: d6ecfc8cbda3688f8b86dd1f130a5abfd01f0072f02c103a1d70b957da62eaeb
   offered:
   - play_chord
   - play_scale
@@ -10106,7 +10252,9 @@ MusicLabGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 21fd2b188ed5f97715aff77d61dcd20b6e4a22e044b60dddcce53257f679e77a
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: ed942321bb408ac250e0ad23015328c8a48b7b30372f44d7be63e63bb9e672a2
   offered:
   - play_chord
   - play_scale
@@ -10247,7 +10395,9 @@ MusicLabGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: bd3bd0f6b3d05acf254cb577ba52d2c26ca85e018dc4dafc823b0c86654ab8b7
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 3334177a286306adc1f454268a03400b6c4ae97294730c648c681bb154684513
   offered:
   - play_chord
   - play_scale
@@ -10387,7 +10537,9 @@ MusicLabOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 5d5b8bb804e5fe0b16ebfcfd1a13a7fb49db4719e9c5cba829b14f1de22a2bab
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 21be9e0881716bfdf7875f4233613171c6ab41889714189e45dd16db55da4c04
   offered:
   - play_chord
   - play_scale
@@ -10531,7 +10683,9 @@ NovelWriterDeepSeek:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 2386187c22269b2b7a25707b17d63b4a068931a5bb54eae9981be0e1fa2ef017
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: e11064424b55ae0604814b2ec59e2c7227ec40b71ef089d99040baff03b83d7e
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -10683,7 +10837,9 @@ NovelWriterMistral:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 2386187c22269b2b7a25707b17d63b4a068931a5bb54eae9981be0e1fa2ef017
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: e11064424b55ae0604814b2ec59e2c7227ec40b71ef089d99040baff03b83d7e
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -10835,7 +10991,9 @@ NovelWriterOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: c1a03edb1956d4d957e0bb0594d26b192acbfcc7e509cee18ccbf08c6beccdbc
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 4ffeb75c80495c5824a5194490f502fb021a174f0629583a7c0c1cf3548b1525
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11015,7 +11173,9 @@ ResearchAssistantClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 53a4be5bcce8302a5c4c98fe120bcf54b4b1b619ef6362541a141f9946d268ac
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 2d7bf18a627b35f40bf71d15818c5816f598865d470ce6d0fb24cc6b0c556391
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11262,7 +11422,9 @@ ResearchAssistantCohere:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: abf1b651f23e178a8cdf476a6dee120a1a0a8a862b4b968589607ada17ebe8df
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 25552284af1814aaf49ccda1f6c92ae1166b2e126a7e78e84ee2349ccc3bb1d7
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11449,7 +11611,9 @@ ResearchAssistantDeepSeek:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 8b0e246d83ebf0728bc23f1d9dd4febfb7f66869a21f8d00ec154790a08c2d44
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 948fe11672a641b0e9e6e5ce72c160123b11b70277e2b2fda829dcbe9d9dbbc4
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11629,7 +11793,9 @@ ResearchAssistantGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: bf698db25cfc7d1101ce078db7d3e0ce63ceeb5b57be7d7f2aa7e32dd15b895d
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 5a28118b06294c06da9184264e1d823cf4faa73939529f344f701e81a69a0a78
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11883,7 +12049,9 @@ ResearchAssistantGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 1e8cba7604a09bd63d192c5b0401036824ea3f402c4fcd09fdd46827bc4db2ea
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 163268f9b8f64c3d22cd77c4a77e16d8a7c357d9ef17fa82cb865571f8d6a8d2
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12129,7 +12297,9 @@ ResearchAssistantMistral:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 575c9ff1ccb7e3a19d128301309c229c3a04db16505c134fdc008227ef1f4d1a
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 9775d1f3d7fc98cedbfe848d9c64bbbc22a62b48e1e5e16cccb2563a8c50e36a
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12332,7 +12502,9 @@ ResearchAssistantOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 7ce5f2770e9e7900e748622508245fd1357f184bff68b717a06ad8773c5c8be5
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 7f823cc5de0ee286e3285f0ffc1a8a4b66f112a7175923a6c894acee0be00741
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12565,7 +12737,9 @@ SecondOpinionClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: ba3d5a1b17fd5b6761dd7219d1d8a83d7599546a12dcbce4ac32e6bc2544f910
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 88b5e02e7139a7bcb89ad477edb6117c00b9a9ac2a5359b809777089fe06f6b1
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -12689,7 +12863,9 @@ SecondOpinionCohere:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 7b3ecce5a7812468544b4a1a653b7b91793621ca08d3fedccadff077d5d58fa3
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: c20d4fb95b722205baaeacfee7fe5c462912bd3aec192a326452162cee0197a8
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -12814,7 +12990,9 @@ SecondOpinionDeepSeek:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 40454c03dada5bf07cd7d742f6afd5ecb335281c1a51b4d6e331f48fa0959a8c
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: fdcd88513bab00cbec8f8844dbcbde4ef1ebef4b21ee3434f3a1af8052b79a34
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -12939,7 +13117,9 @@ SecondOpinionGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 465d3cc63c518c620f2654fd84fc479f78432ac9d5ca31edb04bae9bbfc26284
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 984efaf4f2cab33a62a477e959938fd0b85593faeca2d71cd4b7ecbc58f88388
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -13064,7 +13244,9 @@ SecondOpinionGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 18a36ee378735066a64c7e9f83f7b4fe7849da280a9613e515c15ceead261a9b
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 0eb6360b428b21e6e4b8e89661fdc94eaff233e1d40d703b4f00b50d3adf6b36
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -13188,7 +13370,9 @@ SecondOpinionMistral:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 1128700e95f6534286ad55371f9616f56d00499b4f3cf60e1bbb307a2e743d7c
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 6e460f0ad5aba7648a360c3bef8c0a95a7d57f77b0c3ea3281180f76300fc649
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -13313,7 +13497,9 @@ SecondOpinionOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: eaa80f5e99ef4cb2d130ead5a5774dddd1ce90dee0dc35f0da23301fdca66cf3
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: e31e5970fd435541a9b0bc6df8b3ad05570217cca59660a9ed64219e60f90296
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -13443,7 +13629,9 @@ SpeechDraftHelperOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: cc83f06b2c1ece04f54e2d9ba1c4bc08e8d386509e27b2d49c9091be2b78f7e5
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: c7b277e8c04e9b5adb91112e28086b24f9b53997fa94335760d69dbdad9c759c
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -13583,7 +13771,9 @@ SyntaxTreeClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 7af02131ea295ac97c86eb8df4ff536d6ddfd08da6ef9d48c3689dfaee4f9c52
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 26c308986f53dd09c76a3009bac7b1a5ecc82b98f2c6994ae1c8e77d1a01da15
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -13708,7 +13898,9 @@ SyntaxTreeOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 95a1750c73d87e5bdc209a99b780f4a6edc79eed62b6196d58413f1f3261cddd
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 6d9a96a68ea8766407d02c498069ccd374a9d0f1495b0bea98713df130e01c34
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -13836,7 +14028,9 @@ TranslateCohere:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: b7a9b6272542d7e9f9bcc5d87b3f6309e820f0cff8d343de5a7df6ef0539198b
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: eb95e7bcde57fc18889b0d401d3401e08ebf453c9759269ba699738e625dd0fa
   offered:
   - load_translation_context
   - save_translation_context
@@ -13960,7 +14154,9 @@ TranslateDeepSeek:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: b7a9b6272542d7e9f9bcc5d87b3f6309e820f0cff8d343de5a7df6ef0539198b
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: eb95e7bcde57fc18889b0d401d3401e08ebf453c9759269ba699738e625dd0fa
   offered:
   - load_translation_context
   - save_translation_context
@@ -14084,7 +14280,9 @@ TranslateOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 9c784778a1468b7df2c9437ade4d3cc1ceab191b696370fa8e240b87a25f9d88
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 8c4fef9336733c6487855b4ae1674b8951194859b15bde5562668a77966613a2
   offered:
   - load_translation_context
   - save_translation_context
@@ -14205,7 +14403,9 @@ VideoDescriberApp:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 581cc720f89bca6aabf310d5649bd179aa7594aa613aa01fc9c6a93827ece0c3
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 4300d1527e19b39f0851f1959f1c4abfd91f12cbd8ab504eb21f5a7e206b6875
   offered:
   - analyze_video
   - propose_plan
@@ -14330,7 +14530,9 @@ VideoDescriberGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 56c45692383743534f653b1dc98d7b761f2b587d78ec8862f0cea6569ca9cfd6
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 7972dabefc8748b0035a840ea41fe7e638db42b7ba3cb294c1721b6223db4397
   offered:
   - analyze_video
   - propose_plan
@@ -14455,7 +14657,9 @@ VideoDescriberGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: '0088f91425589b100c45207153056132fdc31a66ba1f0b88fd5dbf87dc63f40c'
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: bce9b9c00bf63c2a73dfda191efae1206edf0e52ad2c79b41dfa4bbba8f5460f
   offered:
   - analyze_video
   - propose_plan
@@ -14580,7 +14784,9 @@ VideoGeneratorGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 0613d6637d443e07a2dc49201df8fb72eb1cd27ef6aacdc54f8c1cf603eadd6e
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 0c2a99776374b026218711569caafd27140e74cb878eaf4846ced5f27e17f965
   offered:
   - propose_plan
   - generate_video_with_gemini
@@ -14709,7 +14915,9 @@ VideoGeneratorGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: dd5c9a1aeaf1131a3f41f947cbc05a7b175de93201adc4401ca9e0c258c78964
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 609765f2784981d433617d8d1226bfa93b4de05332551d6d62eab89232e5d18b
   offered:
   - propose_plan
   - generate_video_with_grok_imagine
@@ -14834,7 +15042,9 @@ VoiceChatClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 7da631fee8a7220b919f87814d06b134e528a5edc3df28198f4c4deba79d091d
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 3024318dbce766bafd47d6e8316ca475e4cf512eb3dd681184e89d69431208a0
   offered:
   - library_search
   - library_list
@@ -14950,7 +15160,9 @@ VoiceChatCohere:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: ba3eea4b1de8227ac62df56eaf3286a7d7bda3b67027a70c907581909c8fdad5
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: b3e5c34743a6b86cb9d69dadbe8e0f6dd5264522f955e8b01b9ad1a61f8201ec
   offered:
   - library_search
   - library_list
@@ -15067,7 +15279,9 @@ VoiceChatDeepSeek:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: ba3eea4b1de8227ac62df56eaf3286a7d7bda3b67027a70c907581909c8fdad5
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: b3e5c34743a6b86cb9d69dadbe8e0f6dd5264522f955e8b01b9ad1a61f8201ec
   offered:
   - library_search
   - library_list
@@ -15184,7 +15398,9 @@ VoiceChatGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 5cfa8ce1a11d2d304d7d46b4b39f43db912057ca91e50ef8d6ae0cb6297527b6
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 69428989f2ead535579abc829af708b61fe9ce1a412d72678a1dff62af62f2ab
   offered:
   - library_search
   - library_list
@@ -15301,7 +15517,9 @@ VoiceChatGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: ba3eea4b1de8227ac62df56eaf3286a7d7bda3b67027a70c907581909c8fdad5
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: b3e5c34743a6b86cb9d69dadbe8e0f6dd5264522f955e8b01b9ad1a61f8201ec
   offered:
   - library_search
   - library_list
@@ -15417,7 +15635,9 @@ VoiceChatMistral:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: ba3eea4b1de8227ac62df56eaf3286a7d7bda3b67027a70c907581909c8fdad5
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: b3e5c34743a6b86cb9d69dadbe8e0f6dd5264522f955e8b01b9ad1a61f8201ec
   offered:
   - library_search
   - library_list
@@ -15534,7 +15754,9 @@ VoiceChatOllama:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: c14bf9df95210bcaf4f0a788ea45e37c6749876f7b492301221f77a37a3c30b5
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: fcbb56b7384165434774cfc35a85c43cb4c44aeb4e7350a55e7fb50459e523c8
   offered:
   - library_search
   - library_list
@@ -15650,7 +15872,9 @@ VoiceChatOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: c14bf9df95210bcaf4f0a788ea45e37c6749876f7b492301221f77a37a3c30b5
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: fcbb56b7384165434774cfc35a85c43cb4c44aeb4e7350a55e7fb50459e523c8
   offered:
   - library_search
   - library_list
@@ -15770,7 +15994,9 @@ VoiceInterpreterCohere:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: b4c81702433bea68b94e5e68e17f2103c02b894602d2322f672381cc1e941786
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: d9fb65b64b82b2395ea0f909a6f76bbf072019c239a05d2e869b58bab3f4aa3b
   offered:
   - load_context
   - save_translation
@@ -15887,7 +16113,9 @@ VoiceInterpreterOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 19613015d251d9c38299f6bec4012993f3abaa43038b26ebdd76780e4d5ce474
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 53c5a24aad11df6bf982b9fa392202f85a3d6892037dd9d0b70781003114ed0f
   offered:
   - load_context
   - save_translation
@@ -16018,7 +16246,9 @@ WebInsightClaude:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: c7c37226f209ddda4dc1bcbad881958b7a0584df79b82bac17f3fd8a6f8c4e06
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 51a4e6ce225705aead30ffd887ef2a2577fedb6d44eed0070d09cec510a25c2e
   offered:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -16203,7 +16433,9 @@ WebInsightGemini:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 40845dca7934cf1fb69ed2efd13a2ca2e84d490ba625b4ef980c5c334f5dc10e
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: b6936eba09e34bdb412bf766be08861f0795e2235f1322f1b1e02c39e2e3db5a
   offered:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -16388,7 +16620,9 @@ WebInsightGrok:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: 6741615f4588a9652807024be5ff0204381368217bdf3141b6bd1526d38b9128
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: b7b1b2ea731e981ebce4afeb7fbde6ebb678a68f1819c429126c61be897a3490
   offered:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -16572,7 +16806,9 @@ WebInsightOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  definitions: f28778b95ae1688eaf57a4ac3c82ff36ba87822559cac1e826409bad5f50e5e5
+  - offer_second_opinion
+  - ask_second_opinion
+  definitions: 8379870f7e7c8da8a55863b29abc608b8f19cdf9c642908ba6a0a7828b131d49
   offered:
   - capture_viewport_screenshots
   - list_captured_screenshots

@@ -39,6 +39,20 @@ describe('the Ask chip', () => {
     expect(bar.textContent).toContain('4 earlier messages (3120 characters)');
   });
 
+  it('shows provider and model names as text, never as markup, on the chip, the state and the panel', () => {
+    page();
+    const named = { ...offer, provider: '<b>X</b>', model: '<img src=x onerror="window.__soName=1">' };
+    SecondOpinion.renderOffer(named);
+    const bar = document.querySelector('#r1 .second-opinion-bar');
+    expect(bar.querySelector('b, img')).toBeNull();
+    expect(bar.textContent).toContain('<b>X</b>');
+    SecondOpinion.renderResult('r1', { provider: named.provider, model: named.model, validity: '<i>9</i>', text: 'ok' });
+    const header = document.querySelector('#r1 .second-opinion-header');
+    expect(header.querySelector('b, img, i:not(.fa-user-doctor)')).toBeNull();
+    expect(header.textContent).toContain('<img src=x');
+    expect(window.__soName).toBeUndefined();
+  });
+
   it('sends the next message with the offer id once, then is disabled', () => {
     const sent = page();
     $id('message').value = 'a draft';

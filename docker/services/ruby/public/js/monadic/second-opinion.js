@@ -19,12 +19,6 @@
     });
   }
 
-  function esc(value) {
-    return String(value == null ? '' : value)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
   // The card's area for the second opinion, made when asked for.
   function area(mid, make) {
     const card = $id(String(mid));
@@ -68,6 +62,14 @@
     send.click();
   }
 
+  // An element with its class and its text (never markup).
+  function node(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = String(text);
+    return el;
+  }
+
   // The Ask chip on the reply data.mid (the server's second_opinion_offer).
   function renderOffer(data, tries) {
     if (!data || !data.mid || !data.offer_id) return;
@@ -78,15 +80,17 @@
       return;
     }
     const vars = { provider: data.provider, model: data.model };
-    let html = '<button type="button" class="btn btn-primary second-opinion-ask">' +
-      '<i class="fas fa-user-doctor"></i> ' + esc(t('ask', 'Ask {provider} ({model}) for a second opinion', vars)) +
-      '</button>';
+    const button = node('button', 'btn btn-primary second-opinion-ask');
+    button.type = 'button';
+    button.append(node('i', 'fas fa-user-doctor'), ' ' + t('ask', 'Ask {provider} ({model}) for a second opinion', vars));
+    const parts = [button];
     if (data.focus) {
-      html += '<div class="second-opinion-detail"><strong>' + esc(t('focus', 'Focus')) + ':</strong> ' + esc(data.focus) + '</div>';
+      const focus = node('div', 'second-opinion-detail');
+      focus.append(node('strong', null, t('focus', 'Focus') + ':'), ' ' + data.focus);
+      parts.push(focus);
     }
-    html += '<div class="second-opinion-detail">' + esc(sendsText(data.sends)) + '</div>';
-    bar.innerHTML = html;
-    const button = bar.querySelector('.second-opinion-ask');
+    parts.push(node('div', 'second-opinion-detail', sendsText(data.sends)));
+    bar.replaceChildren(...parts);
     $on(button, 'click', function (event) {
       event.preventDefault();
       if (button.disabled) return;
@@ -106,8 +110,8 @@
       declined: 'The second opinion from {provider} ({model}) was not asked for.'
     };
     if (!fallbacks[offer.state]) return;
-    bar.innerHTML = '<div class="second-opinion-detail">' +
-      esc(t(offer.state, fallbacks[offer.state], { provider: offer.provider, model: offer.model })) + '</div>';
+    bar.replaceChildren(node('div', 'second-opinion-detail',
+      t(offer.state, fallbacks[offer.state], { provider: offer.provider, model: offer.model })));
   }
 
   // The evaluator's text on the reply of its turn ({ provider, model,
@@ -121,10 +125,13 @@
     if (prior) prior.remove();
     const panel = document.createElement('div');
     panel.className = 'second-opinion-result';
-    let header = esc(t('result', 'Second opinion: {provider} ({model})', { provider: result.provider, model: result.model }));
-    if (result.validity) header += ' <span class="mc-badge second-opinion-validity">' + esc(t('validity', 'Validity')) + ': ' + esc(result.validity) + '</span>';
-    panel.innerHTML = '<div class="second-opinion-header"><i class="fas fa-user-doctor"></i> ' + header + '</div>' +
-      '<div class="second-opinion-text"></div>';
+    const header = node('div', 'second-opinion-header');
+    header.append(node('i', 'fas fa-user-doctor'),
+      ' ' + t('result', 'Second opinion: {provider} ({model})', { provider: result.provider, model: result.model }));
+    if (result.validity) {
+      header.append(' ', node('span', 'mc-badge second-opinion-validity', t('validity', 'Validity') + ': ' + result.validity));
+    }
+    panel.append(header, node('div', 'second-opinion-text'));
     const target = panel.querySelector('.second-opinion-text');
     // Drawn as the replies are: Markdown, then the sanitizer (no HTML of the
     // evaluator's own runs). Without both, the text as it came.

@@ -5152,104 +5152,6 @@ body.chat-tainted #voice,
 body.chat-tainted #auto-speech-form,
 body.chat-tainted .func-play { display: none !important; }
 
-/* --- Confidence-via-agreement (Verify button) --------------------------- */
-.verify-bar {
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--border-light);
-}
-.func-verify {
-  cursor: pointer;
-  font-size: inherit;
-  color: var(--color-link);
-  user-select: none;
-}
-.func-verify:hover { color: var(--color-link-hover); text-decoration: underline; }
-body.verifying .func-verify { pointer-events: none; opacity: 0.5; }
-
-.verify-result {
-  margin-top: 0.5rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-container);
-  /* Neutral near-white surface (not a color tint) so rendered markdown,
-     tables, and code inside the panel read cleanly. */
-  background: var(--bg-panel, #f8f8f8);
-  overflow: hidden;
-}
-.verify-result--pending {
-  padding: 0.5rem 0.75rem;
-  font-size: inherit;
-  color: var(--color-link);
-}
-.verify-header {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  padding: 0.5rem 0.75rem;
-  cursor: pointer;
-  font-weight: 600;
-}
-.verify-caret { transition: transform 0.15s ease; font-size: 0.8rem; color: #6c757d; }
-.verify-collapsed .verify-caret { transform: rotate(-90deg); }
-.verify-collapsed .verify-body { display: none; }
-.verify-body { padding: 0 0.75rem 0.6rem 0.75rem; font-size: inherit; }
-.verify-row { margin-top: 0.4rem; }
-.verify-list { margin: 0.2rem 0 0.2rem 1.1rem; padding: 0; }
-.verify-rec { color: #6c757d; font-weight: 500; }
-.verify-weak { color: var(--pal-amber-text); font-weight: 500; }
-.verify-muted { color: #6c757d; }
-.verify-error { color: var(--accent-red); }
-
-.verify-badge {
-  color: var(--bdg-grey-fg);
-  background: var(--bdg-grey-bg);
-}
-/* Confidence badge colors (.verify-badge--*) are defined with the rest of the
-   badge rules near the end of this file; the colours are in tokens.css
-   ("Badge color system"). */
-
-.dark-theme .verify-result { background: rgba(255, 255, 255, 0.05); border-color: var(--border-color-light); }
-
-/* Verify: per-member raw answer expansion */
-.verify-panel-item { list-style: none; margin-left: -0.6rem; }
-.verify-panel-toggle { cursor: pointer; color: var(--color-link); user-select: none; }
-.verify-panel-toggle:hover { color: var(--color-link-hover); }
-.verify-panel-caret { transition: transform 0.15s ease; font-size: 0.75rem; }
-.verify-panel-open .verify-panel-caret { transform: rotate(90deg); }
-.verify-panel-text {
-  display: none;
-  margin: 0.25rem 0 0.25rem 1rem;
-  padding: 0.4rem 0.6rem;
-  border-left: 2px solid var(--border-color);
-  font-size: inherit;
-  color: #555;
-}
-.verify-panel-open .verify-panel-text { display: block; }
-.dark-theme .verify-panel-text { color: #bbb; }
-/* Keep rendered markdown compact and contained inside the small panel. */
-.verify-panel-text > :first-child { margin-top: 0; }
-.verify-panel-text > :last-child { margin-bottom: 0; }
-.verify-panel-text h1, .verify-panel-text h2, .verify-panel-text h3,
-.verify-panel-text h4, .verify-panel-text h5, .verify-panel-text h6 {
-  font-size: inherit; font-weight: 700; margin: 0.5rem 0 0.25rem;
-}
-.verify-panel-text table { font-size: inherit; border-collapse: collapse; }
-.verify-panel-text th, .verify-panel-text td {
-  border: 1px solid var(--border-color); padding: 0.15rem 0.4rem;
-}
-.verify-panel-text pre { font-size: inherit; overflow-x: auto; }
-.verify-panel-raw { white-space: pre-wrap; margin: 0; font-family: inherit; }
-
-/* Verify: at-a-glance header chip */
-.verify-chip {
-  margin-left: 0.5rem;
-  color: var(--bdg-grey-fg);
-  background: var(--bdg-grey-bg);
-  cursor: pointer;
-  vertical-align: middle;
-}
-
 /* === Unified badge geometry ===============================================
    One pill shape + size for every badge family, applied last so it overrides
    each family's original geometry. All families share the soft treatment
@@ -5264,8 +5166,6 @@ body.verifying .func-verify { pointer-events: none; opacity: 0.5; }
 .badge-tools,
 .badge-capabilities,
 .tool-group-badge,
-.verify-badge,
-.verify-chip,
 .sts-usage-indicator,
 .word-table-status {
   display: inline-flex;
@@ -5327,17 +5227,6 @@ body.verifying .func-verify { pointer-events: none; opacity: 0.5; }
   border: 1px solid var(--bdg-grey-bd);
 }
 
-/* Confidence (verify) badges + header chip — same soft treatment by family. */
-.verify-badge, .verify-chip { border: 1px solid transparent; }
-.verify-badge--high, .verify-badge--corroborated,
-.verify-chip.verify-badge--high { background: var(--bdg-green-bg); color: var(--bdg-green-fg); border-color: var(--bdg-green-bd); }
-.verify-badge--medium, .verify-badge--partial,
-.verify-chip.verify-badge--medium { background: var(--bdg-amber-bg); color: var(--bdg-amber-fg); border-color: var(--bdg-amber-bd); }
-.verify-badge--low, .verify-badge--disputed,
-.verify-chip.verify-badge--low { background: var(--bdg-red-bg); color: var(--bdg-red-fg); border-color: var(--bdg-red-bd); }
-.verify-badge--unknown, .verify-badge--unavailable,
-.verify-chip.verify-badge--unknown, .verify-chip.verify-badge--unavailable { background: var(--bdg-grey-bg); color: var(--bdg-grey-fg); border-color: var(--bdg-grey-bd); }
-
 /* ── Live Conversation (speech-to-speech app family) ────────────────────
    body.lc-app    : current app declares `speech_to_speech true`
    body.lc-locked : a conversation is active — cards are content-final per
@@ -5392,10 +5281,7 @@ body.verifying .func-verify { pointer-events: none; opacity: 0.5; }
   display: none !important;
 }
 
-/* Second-opinion verification targets the typed pipeline's request shape;
-   a realtime speech transcript is not a verifiable answer. The AI User /
-   status sidebar is likewise typed-pipeline surface. */
-.lc-app #discourse .verify-bar,
+/* The AI User / status sidebar is typed-pipeline surface. */
 .lc-app #ai-status-panel {
   display: none !important;
 }

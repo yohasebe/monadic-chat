@@ -276,8 +276,7 @@ post "/load" do
             "mid" => mid,
             "active" => true
           }
-          # Preserve a confidence-via-agreement verdict so an imported
-          # conversation restores it on render (KB save strips it separately).
+          # A "verify" field saved on an older message is kept as it is.
           message_obj["verify"] = msg["verify"] if msg["verify"].is_a?(Hash)
           message_obj["app_name"] = app_name if app_name
           # Preserve token count if present in import (for accurate stats without recomputation)

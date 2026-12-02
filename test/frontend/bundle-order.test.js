@@ -182,8 +182,7 @@ describe('bundle order invariants', () => {
 
     const consumers = [
       'js/monadic/card-renderer.js',
-      'js/monadic/ws-message-renderer.js',
-      'js/monadic/verify-render.js'
+      'js/monadic/ws-message-renderer.js'
     ];
 
     consumers.forEach(consumer => {

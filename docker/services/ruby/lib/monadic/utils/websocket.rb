@@ -37,7 +37,6 @@ require_relative 'websocket/misc_handlers'
 require_relative 'websocket/privacy_handler'
 require_relative 'websocket/word_table_handler'
 require_relative 'websocket/taint_handler'
-require_relative 'websocket/verify_handler'
 require_relative 'websocket/notes_keeper'
 require_relative 'websocket/history_handler'
 require_relative 'websocket/sts_stream_handler'
@@ -433,10 +432,8 @@ module WebSocketHelper
           handle_ws_words_find(connection, session, obj)
         when "WORDS_CHANGE"
           handle_ws_words_change(connection, session, obj)
-        when "PRIVACY_TOGGLE", "PRIVACY_REGISTRY"
+        when "PRIVACY_TOGGLE", "PRIVACY_REGISTRY", "VERIFY_CONFIDENCE"
           handle_ws_page_out_of_date(connection)
-        when "VERIFY_CONFIDENCE"
-          handle_ws_verify_confidence(connection, obj, session)
         else # fragment
           # One answer at a time: a send that arrives while one is running
           # is not accepted (busy: the page gives the text and attachments

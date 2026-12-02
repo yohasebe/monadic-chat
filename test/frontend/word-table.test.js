@@ -539,8 +539,7 @@ describe('word table', () => {
   });
 
   it.each([
-    ['AI User', 'public/js/monadic.js', 'aiUserButton', 'message: "AI_USER_QUERY"'],
-    ['Verify', 'public/js/monadic/cards.js', 'verifyBtn', 'message: "VERIFY_CONFIDENCE"']
+    ['AI User', 'public/js/monadic.js', 'aiUserButton', 'message: "AI_USER_QUERY"']
   ])('holds %s like a message', (_name, file, button, request) => {
     const source = require('fs').readFileSync(require('path').join(__dirname, '../../docker/services/ruby', file), 'utf8');
     const hold = source.indexOf('holdSend(() => { ' + button + '.click(); })');

@@ -4,7 +4,7 @@
 // the console renderer runs with nodeIntegration:false and loads this via a
 // <script> tag (see index.html), exposing window.MonadicUpdateUI; Jest requires
 // it directly via the module.exports guard at the bottom (mirrors the
-// verify-render.js pattern on the web-UI side).
+// pattern of the web-UI modules).
 
 (function () {
   // Render/update a SINGLE download-progress line (text + bar) in place.

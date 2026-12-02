@@ -2,8 +2,8 @@
  * HTML Sanitizer for Monadic Chat
  *
  * Central DOMPurify wrapper for model-controlled HTML before it reaches
- * innerHTML sinks (createCard, server-rendered edit HTML, renderAndApply,
- * Verify panel). The allowlist is driven by the intentional HTML the app
+ * innerHTML sinks (createCard, server-rendered edit HTML, renderAndApply).
+ * The allowlist is driven by the intentional HTML the app
  * itself emits:
  *
  *   - div.generated_image > img (image generation tools)

@@ -19,7 +19,7 @@ Each chat may keep a word table: the words the user chose to hide, each with a t
 ## Where Words Are Hidden
 
 - Vendor helpers call `hide_words_in_request!` (`base_vendor_helper.rb`) on the request body; the reply is put back with the snapshot it was sent with.
-- Second opinions, Verify, AI User, context extraction and title suggestions hide their texts with one snapshot (`Words.hide_texts`) and put the answer back with it.
+- Second opinions, AI User, context extraction and title suggestions hide their texts with one snapshot (`Words.hide_texts`) and put the answer back with it.
 - Tool arguments are restored only for the names in `Words::RESTORED_ARGUMENTS`.
 
 ## Tainted Chats

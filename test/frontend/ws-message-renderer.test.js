@@ -239,6 +239,23 @@ describe('ws-message-renderer', () => {
       delete window.insertInlineToolBadge;
     });
 
+    it('opens a reply carrying a saved verify field without showing it, and keeps the field', () => {
+      const verify = { confidence: 'high', consensus: 'kept as saved' };
+      global.createCard = jest.fn().mockImplementation(() => {
+        const card = document.createElement('div');
+        card.innerHTML = '<div class="card-text">x</div>';
+        return card;
+      });
+
+      handlers.handlePastMessages({
+        content: [{ role: 'assistant', text: 'x', mid: 'a-12', active: true, verify }]
+      });
+
+      const discourseEl = document.getElementById('discourse');
+      expect(discourseEl.textContent).not.toContain('kept as saved');
+      expect(window.SessionState.addMessage).toHaveBeenCalledWith(expect.objectContaining({ mid: 'a-12', verify }));
+    });
+
     it('renders fine without insertInlineToolBadge (older bundles)', () => {
       expect('insertInlineToolBadge' in window).toBe(false);
       expect(() => handlers.handlePastMessages({

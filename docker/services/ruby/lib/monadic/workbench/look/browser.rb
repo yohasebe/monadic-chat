@@ -46,9 +46,7 @@ module Monadic
         # Refused while the browser shows a page on an address that is not
         # public (one the user opened): nothing of it is looked at.
         def local_page!(chat, url = nil)
-          local = MonadicSharedTools::BrowserGuard.local_page?(chat) ||
-                  (url && Monadic::Utils::PublicAddress.host_of(url) && !Monadic::Utils::PublicAddress.public_url?(url))
-          return unless local
+          return unless MonadicSharedTools::BrowserGuard.local_page?(chat, url)
 
           raise Refused.new('local_page', 'the browser shows a page on a local or private network that the user ' \
                                           'opened; it is not looked at')

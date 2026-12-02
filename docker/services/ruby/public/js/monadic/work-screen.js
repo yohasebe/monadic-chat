@@ -56,6 +56,20 @@
  * starting and the view going out of sight end it. What is typed is only
  * sent, never kept.
  *
+ * Marking: the toolbar has the pointer's buttons (workbench-pointer.js,
+ * rectangles and ellipses). Pressing Point freezes the frame drawn: the operation
+ * ends, the server is told (freeze, with the frame's stream and number) and
+ * holds its own copy of that frame, and no frame is drawn until the view
+ * goes back to live (a frame still on its way is only acknowledged). Marks
+ * are drawn on a layer laid exactly over the image as drawn. The marks
+ * (numbers only) go with the next message (marksNow), and the server draws
+ * them on the frame it holds; the view goes back to live then, when the
+ * user presses Back to live, when Point ends with no mark, and when the
+ * server lets go of the frame (a reply began, the stream ended). Point is
+ * shown but disabled until a frame is drawn, while the page loads, while a
+ * reply runs, while a page's dialog is open and while the browser shows a
+ * page on a local or private network (the server says so: local).
+ *
  * When the chat's browser opens, it becomes an item of the workbench, which
  * brings it forward for the tab that opened it; the chat socket also says
  * so (browser_opened).
@@ -136,6 +150,9 @@
   // The newest hover waiting for the next animation frame.
   var hover = null;
   var hoverRequest = 0;
+  // The frame frozen for marking: { v, stream, n, confirmed } (confirmed
+  // once the server holds it), or null.
+  var frozen = null;
 
   function t(key, fallback) {
     return typeof webUIi18n !== 'undefined' ? webUIi18n.t(key) : fallback;
@@ -223,7 +240,22 @@
       t('ui.workbench.browserStop', 'Stop operating'));
     v.end.type = 'button';
     v.end.hidden = true;
-    v.bar.append(v.back, v.forward, v.address, v.loading, v.status, v.end);
+    v.resume = el('button', 'btn btn-sm btn-secondary btn-outline work-screen-live-resume',
+      t('ui.workbench.browserBackToLive', 'Back to live'));
+    v.resume.type = 'button';
+    v.resume.hidden = true;
+    v.bar.append(v.back, v.forward, v.address, v.loading);
+    v.markSurface = el('div', 'work-screen-mark-surface');
+    v.markSurface.hidden = true;
+    if (window.WorkbenchPointer) {
+      v.pointing = window.WorkbenchPointer.attach({
+        surface: v.markSurface, where: function() { return 1; },
+        drawingChanged: function(on) { drawingChanged(v, on); }
+      });
+      v.pointing.setPointable(true);
+      v.bar.append(v.pointing.controls);
+    }
+    v.bar.append(v.resume, v.status, v.end);
     v.dialog = el('div', 'work-screen-live-dialog alert alert-warning mb-2');
     v.dialog.setAttribute('role', 'alertdialog');
     v.dialog.hidden = true;
@@ -258,7 +290,7 @@
     v.chip = el('div', 'work-screen-live-chip', t('ui.workbench.browserClickToOperate', 'Click to operate'));
     v.chip.setAttribute('aria-hidden', 'true');
     v.chip.hidden = true;
-    v.frame.append(v.image, v.note, v.chip, v.scrollbar, v.keys);
+    v.frame.append(v.image, v.note, v.chip, v.scrollbar, v.keys, v.markSurface);
     v.root.append(v.bar, v.dialog, v.frame);
     views.set(instance, v);
     wireView(v);
@@ -302,7 +334,120 @@
       v.loading.hidden = !(v.loadingOn || waiting || (opening && v.instance === desk));
       drawScrollbar(v);
       drawChip(v);
+      drawMarking(v);
     });
+  }
+
+  // ---- marking ------------------------------------------------------------
+
+  function frozenIn(v) {
+    return !!(frozen && frozen.v === v);
+  }
+
+  // Why no mark can be drawn on v now ([key, text]), or null.
+  function markBlock(v) {
+    if (locked()) return ['replyingLock', 'The work screen can be changed when the reply ends.'];
+    if (v.localPage) return ['browserMarkLocal', 'Pages on a local or private network are not sent to the AI, so they cannot be marked.'];
+    if (frozenIn(v)) return null;
+    if (v.instance !== subscribed || !frameDrawn() || v.image.hidden) {
+      return ['browserMarkNoFrame', 'Marks can be made once the browser shows the page.'];
+    }
+    if (v.loadingOn) return ['browserMarkLoading', 'Marks can be made once the page has loaded.'];
+    if (dialogOpen) return ['browserDialogFirst', 'Close the page\'s dialog first.'];
+    return null;
+  }
+
+  // Point usable or not (and why), Back to live while frozen; a reply
+  // that began lets go of the frame.
+  function drawMarking(v) {
+    if (!v.pointing) return;
+    if (frozenIn(v) && locked()) unfreeze(false);
+    if (frozenIn(v) && v.localPage) unfreeze(true);
+    var block = markBlock(v);
+    v.pointing.setEnabled(!block, block ? t('ui.workbench.' + block[0], block[1]) : null);
+    v.resume.hidden = !frozenIn(v);
+    v.root.classList.toggle('is-frozen', frozenIn(v));
+  }
+
+  // Point pressed: the frame drawn is frozen; Point ended with no mark:
+  // back to live.
+  function drawingChanged(v, on) {
+    if (on && !frozenIn(v)) freezeView(v);
+    else if (!on && frozenIn(v) && v.pointing.marks().length === 0) unfreeze(true);
+  }
+
+  function freezeView(v) {
+    if (!frameDrawn() || v.instance !== subscribed) return;
+    endOperation();
+    frozen = { v: v, stream: drawnFrame.stream, n: drawnFrame.n, confirmed: false };
+    placeMarkSurface(v);
+    v.markSurface.hidden = false;
+    send({ type: 'freeze', stream: frozen.stream, n: frozen.n });
+    drawNav();
+  }
+
+  // Back to live: the marks go; tell: the server is told (it lets go of
+  // the frame), unless it let go of it itself.
+  function unfreeze(tell) {
+    var f = frozen;
+    if (!f) return;
+    frozen = null;
+    if (tell && stream === f.stream) send({ type: 'resume', stream: f.stream });
+    f.v.markSurface.hidden = true;
+    if (f.v.pointing) f.v.pointing.clear();
+    drawNav();
+  }
+
+  // The layer for marks lies exactly over the image as drawn.
+  function placeMarkSurface(v) {
+    var area = areaOf(v.image);
+    if (!area) return;
+    var box = v.frame.getBoundingClientRect();
+    var style = v.markSurface.style;
+    style.left = (area.left - box.left - v.frame.clientLeft) + 'px';
+    style.top = (area.top - box.top - v.frame.clientTop) + 'px';
+    style.width = area.width + 'px';
+    style.height = area.height + 'px';
+  }
+
+  // Whether the browser shows a page on a local or private network (the
+  // server says so as it changes).
+  function onLocal(message) {
+    var v = current();
+    if (message.stream !== stream || !v) return;
+    v.localPage = message.local === true;
+    drawNav();
+  }
+
+  // The server's answer to a freeze, or its letting go of the frame.
+  function onFreeze(message) {
+    if (!frozen || message.stream !== frozen.stream) return;
+    if (message.state === 'frozen') {
+      if (message.n === frozen.n) frozen.confirmed = true;
+      return;
+    }
+    unfreeze(false);
+    if (message.state === 'refused') tell(NOTICES[message.reason] ? message.reason : 'freeze_refused');
+  }
+
+  // The marks on the frame frozen, to go with the message being sent:
+  // { data, sent }, or null. Numbers only: the server draws them on the
+  // frame it holds.
+  function marksNow() {
+    var f = frozen;
+    if (!f || !f.confirmed || !f.v.pointing) return null;
+    var wb = workbench();
+    if (wb && typeof wb.takesImages === 'function' && !wb.takesImages()) return null;
+    var marks = f.v.pointing.marks();
+    if (marks.length === 0) return null;
+    return {
+      data: {
+        browser: f.v.instance, stream: f.stream, n: f.n,
+        marks: marks.map(function(m) { return { shape: m.shape, x: m.x, y: m.y, w: m.w, h: m.h, color: m.color }; })
+      },
+      // The server took the frame with the message: back to live.
+      sent: function() { if (frozen === f) unfreeze(false); }
+    };
   }
 
   function setLoading(v, on) {
@@ -318,6 +463,7 @@
   function forgetPage() {
     views.forEach(function(v) {
       v.canGo = { back: false, forward: false };
+      v.localPage = false;
       v.scroll = null;
       v.drag = null;
       if (v.loadingTimer) clearTimeout(v.loadingTimer);
@@ -728,7 +874,7 @@
   // place goes once an animation frame (the page's hover effects follow,
   // and the server says the pointer's shape there).
   function hoverAt(v, e) {
-    if (!operating || v.instance !== subscribed || !frameDrawn() || locked() || !visible()) return;
+    if (!operating || frozen || v.instance !== subscribed || !frameDrawn() || locked() || !visible()) return;
     var area = areaOf(v.image);
     var at = area && ratioIn(area, e.clientX, e.clientY, false);
     if (!at) return;
@@ -756,8 +902,8 @@
   // "Click to operate" over the picture while the pointer is there and the
   // browser can be operated but is not.
   function drawChip(v) {
-    v.chip.hidden = !(v.near && !operating && v.instance === subscribed && frameDrawn() && !v.image.hidden &&
-      !locked() && visible());
+    v.chip.hidden = !(v.near && !operating && !frozenIn(v) && v.instance === subscribed && frameDrawn() &&
+      !v.image.hidden && !locked() && visible());
     // The chip takes no pointer (a click goes to the browser): what it
     // means is the picture's title while it is shown.
     if (v.chip.hidden) v.frame.removeAttribute('title');
@@ -870,10 +1016,12 @@
     file_chooser: ['browserFileChooser', 'Choosing a file is not supported here.'],
     download_denied: ['browserDownload', 'Downloads are not supported here.'],
     history_end: ['browserHistoryEnd', 'There is no page that way.'],
+    frozen: ['browserFrozen', 'Go back to live to operate the browser.'],
+    freeze_refused: ['browserMarkRefused', 'The picture could not be held for marking. Try again.'],
     history_blocked: ['browserHistoryBlocked', 'That page cannot be opened here: only web pages (http or https) can.']
   };
   // Endings that say nothing new (the stream stopped: its state says why).
-  var QUIET_ENDS = ['stopped'];
+  var QUIET_ENDS = ['stopped', 'marking'];
 
   function tell(reason) {
     var known = NOTICES[reason] || ['browserNotSent', 'The input did not reach the browser.'];
@@ -1004,9 +1152,12 @@
       else if (message.type === 'scroll') onScroll(message);
       else if (message.type === 'cursor') onCursor(message);
       else if (message.type === 'address') onAddress(message);
+      else if (message.type === 'freeze') onFreeze(message);
+      else if (message.type === 'local') onLocal(message);
     };
     conn.onclose = function() {
       if (conn !== socket) return;
+      unfreeze(false);
       endOperation();
       socket = null;
       stream = null;
@@ -1032,6 +1183,7 @@
       clearTimeout(reopenTimer);
       reopenTimer = null;
     }
+    unfreeze(false);
     endOperation();
     hideDialog();
     var conn = socket;
@@ -1047,6 +1199,7 @@
   function onState(message) {
     // A state of a browser this socket no longer watches.
     if (typeof message.browser === 'number' && message.browser !== subscribed) return;
+    unfreeze(false);
     endOperation();
     hideDialog();
     forgetPage();
@@ -1076,12 +1229,17 @@
 
   function onFrame(message) {
     if (message.stream !== stream || message.browser !== subscribed || typeof message.data !== 'string') return;
+    // Frozen for marking: not drawn, only acknowledged.
+    if (frozen) {
+      send({ type: 'frame-consumed', stream: message.stream, n: message.n });
+      return;
+    }
     var shown = shownSerial;
     var conn = socket;
     var decoded = new Image();
     decoded.src = 'data:image/jpeg;base64,' + message.data;
     decoded.decode().then(function() {
-      if (conn !== socket || shown !== shownSerial || message.stream !== stream) return;
+      if (conn !== socket || shown !== shownSerial || message.stream !== stream || frozen) return;
       var v = current();
       if (!v) return;
       v.image.src = decoded.src;
@@ -1132,14 +1290,17 @@
     v.dialogText.textContent = typeof message.text === 'string' ? message.text : '';
     v.dialog.hidden = false;
     dialogOpen = true;
+    drawNav();
   }
 
   function hideDialog() {
+    var was = dialogOpen;
     dialogOpen = false;
     views.forEach(function(v) {
       v.dialog.hidden = true;
       v.dialogText.textContent = '';
     });
+    if (was) drawNav();
   }
 
   function onNotice(message) {
@@ -1202,6 +1363,10 @@
   // is open, the item says so.
   function startable(v) {
     if (!v || v.instance !== subscribed || !socket || socket.readyState !== WebSocket.OPEN) return false;
+    if (frozenIn(v)) {
+      tell('frozen');
+      return false;
+    }
     // A socket kept while the view is out of sight takes no input.
     if (!visible()) return false;
     if (!drawnFrame || drawnFrame.stream !== stream) return false;
@@ -1350,6 +1515,7 @@
       new ResizeObserver(function() {
         releasePress(v);
         drawScrollbar(v);
+        if (frozenIn(v)) placeMarkSurface(v);
       }).observe(v.frame);
     }
 
@@ -1478,11 +1644,17 @@
     });
     // Enter on the item moves into it, ready for keys.
     v.root.addEventListener('keydown', function(e) {
+      // Esc stops drawing a mark (or closes the look's menu).
+      if (e.key === 'Escape' && v.pointing && v.pointing.escape()) {
+        e.preventDefault();
+        return;
+      }
       if (e.target !== v.root || (e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
       focusKeys(v);
     });
     v.end.addEventListener('click', function() { stopFromItem(v); });
+    v.resume.addEventListener('click', function() { if (frozenIn(v)) unfreeze(true); });
     wireScrollbar(v);
     v.back.addEventListener('click', function() { goHistory(v, 'back'); });
     v.forward.addEventListener('click', function() { goHistory(v, 'forward'); });
@@ -1515,6 +1687,7 @@
     onChatEvent: onChatEvent,
     openBrowser: openBrowser,
     onNoKeptPage: onNoKeptPage,
+    marksNow: marksNow,
     // The address the browser (instance) shows now, as the server said it
     // ('' when not known or not a web page).
     addressOf: function(instance) {

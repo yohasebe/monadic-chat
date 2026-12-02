@@ -121,4 +121,9 @@ app "VoiceInterpreterOpenAI" do
       parameter :session, "object", "Session object (automatically provided)", required: false
     end
   end
+
+  desk do
+    help false
+    wikipedia false
+  end
 end

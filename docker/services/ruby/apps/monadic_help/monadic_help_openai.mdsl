@@ -236,4 +236,8 @@ app "MonadicHelpOpenAI" do
     - Keep the initial greeting brief and welcoming
     - Wait for the user's question before using any tools
   TEXT
+
+  desk do
+    help false
+  end
 end

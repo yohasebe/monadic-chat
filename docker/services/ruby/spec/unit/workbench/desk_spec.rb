@@ -62,7 +62,7 @@ RSpec.describe "The desk an app gives the AI" do
 
     it "keeps the settings that narrow the desk, with the defaults for the rest" do
       state = app_with("DeskSpecNarrow") { desk { browser :off } }
-      expect(state.settings[:desk]).to eq({ browser: :off, whiteboard: :draw, files: true })
+      expect(state.settings[:desk]).to eq({ browser: :off, whiteboard: :draw, files: true, help: true, wikipedia: true })
     end
 
     it "reads the desk of an app registered as the server registers it" do
@@ -70,7 +70,7 @@ RSpec.describe "The desk an app gives the AI" do
       require "active_support/core_ext/hash/indifferent_access"
       settings = ActiveSupport::HashWithIndifferentAccess.new(desk: { browser: :off, whiteboard: :look, files: true })
       stub_const("APPS", { "DeskApp" => Struct.new(:settings).new(settings) })
-      expect(desk.for_app("DeskApp")).to eq({ browser: :off, whiteboard: :look, files: true })
+      expect(desk.for_app("DeskApp")).to eq({ browser: :off, whiteboard: :look, files: true, help: true, wikipedia: true })
     end
 
     {

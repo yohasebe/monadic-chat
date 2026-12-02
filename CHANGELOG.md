@@ -34,6 +34,7 @@
     - The AI can use the work screen in Live Conversation
     - A chat's export includes the images it sent from the work screen
     - The Library's export includes its original files
+    - The AI can read Monadic Chat's manual and search and read Wikipedia in every app but Translate, Voice Interpreter and Language Practice; turn Wikipedia off under `Sources the AI can use` in Settings (General)
   - Fixed
     - Grok apps send images with a message
     - Custom CA certificates set with `SSL_CERT_FILE` or `SSL_CERT_DIR` are used again
@@ -44,6 +45,7 @@
     - The buttons that scroll the conversation stay clear of the message box
     - Music analysis reads m4a, AAC and WMA again, and reports an unknown tempo instead of 0 BPM
   - For developers
+    - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - `${LAST_UPLOADED_IMAGE}` is removed: **delete `use :last_uploaded_image` from your MDSL**
     - MCP: `monadic_search_kb`, `monadic_list_kb` and `monadic_import_kb` are `monadic_search_library`, `monadic_list_library` and `monadic_import_library`, and the `knowledge_base` argument is `library`
     - MDSL: `anonymize true` offers `Anonymize` in an app that works with text alone

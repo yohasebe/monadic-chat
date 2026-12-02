@@ -12,6 +12,10 @@ module Monadic
     #   whiteboard  :draw (draw and look) | :look | :off
     #   files       true (files, images, PDFs, Library items: show, put,
     #               point, look, put away, find) | false
+    # and the sources the AI can read beside the work screen:
+    #   help        true (Monadic Chat's manual: search_manual,
+    #               read_manual_page) | false
+    #   wikipedia   true (search_wikipedia, read_wikipedia_article) | false
     # An app without the block has DEFAULTS. Tools closed for the chat
     # (ProgressiveToolManager.closed_tool_names) are read together with
     # these, so the desk only narrows what is offered.
@@ -19,9 +23,14 @@ module Monadic
       VALUES = {
         browser: %i[look off],
         whiteboard: %i[draw look off],
-        files: [true, false]
+        files: [true, false],
+        help: [true, false],
+        wikipedia: [true, false]
       }.freeze
-      DEFAULTS = { browser: :look, whiteboard: :draw, files: true }.freeze
+      DEFAULTS = { browser: :look, whiteboard: :draw, files: true, help: true, wikipedia: true }.freeze
+      # The shared tool group (MonadicSharedTools::Registry) each source
+      # setting governs.
+      SOURCE_GROUPS = { help: :manual, wikipedia: :wikipedia }.freeze
 
       DRAW = 'draw_on_whiteboard'
       LOOK = 'look_at_workbench'
@@ -69,7 +78,8 @@ module Monadic
         desk == DEFAULTS
       end
 
-      # The work screen tools desk does not offer.
+      # The tools desk does not offer: of the work screen, and of the
+      # sources it leaves out.
       def closed_tool_names(desk)
         return Set.new if default?(desk)
 
@@ -77,7 +87,13 @@ module Monadic
         closed << DRAW unless desk[:whiteboard] == :draw
         closed.merge(FILE_TOOLS) unless desk[:files]
         closed << LOOK unless desk[:browser] != :off || desk[:whiteboard] != :off || desk[:files]
+        SOURCE_GROUPS.each { |key, group| closed.merge(group_tool_names(group)) unless desk[key] }
         closed
+      end
+
+      def group_tool_names(group)
+        require_relative '../shared_tools/registry'
+        MonadicSharedTools::Registry::TOOL_GROUPS.fetch(group)[:tools].map { |tool| tool[:name].to_s }
       end
 
       # Which setting governs item (a board item, or an item as observed):

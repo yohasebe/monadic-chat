@@ -1,16 +1,24 @@
 # frozen_string_literal: true
 
-require_relative '../../lib/monadic/help'
+require_relative '../../lib/monadic/shared_tools/manual'
 
 # Tools for Monadic Help application
 module MonadicHelpTools
-  def find_help_topics(text:, top_n: 10, chunks_per_result: nil, include_internal: nil)
+  # Searched within the manual tools' limits (MonadicSharedTools::Manual):
+  # pages and passages per search, and searches per message.
+  def find_help_topics(text:, top_n: 10, chunks_per_result: nil, include_internal: nil, session: nil)
+    manual = MonadicSharedTools::Manual
+    refusal = manual.turn_refusal(session, text)
+    return refusal if refusal
+
+    top_n = top_n.to_i.clamp(1, manual::MAX_LIMIT)
     with_help_database do |db|
       # Auto-detect DEBUG_MODE if include_internal not explicitly specified
       include_internal = (ENV['DEBUG_MODE'] == 'true') if include_internal.nil?
 
       # Get chunks per result from environment or use default
       chunks_per_result ||= (ENV['HELP_CHUNKS_PER_RESULT'] || '3').to_i
+      chunks_per_result = chunks_per_result.to_i.clamp(1, manual::CHUNKS_PER_PAGE)
 
       # Use multi-chunk search for better context
       results = db.find_closest_text_multi(text,
@@ -151,22 +159,7 @@ module MonadicHelpTools
 
   private
 
-  def with_help_database
-    Monadic::Help.installation.with_search { |db| yield db }
-  rescue Monadic::Help::Installation::Unavailable => e
-    state = e.status[:state]
-    message = case state
-              when 'installing'
-                'Help data is being installed. Open Help Data to check progress.'
-              when 'unavailable'
-                'The Help data service is unavailable. Open Help Data and try again.'
-              else
-                'Help data is not ready. Open Help Data from Monadic Chat Info and install or reinstall it.'
-              end
-    { error: message, code: 'help_database_unavailable', state: state,
-      action: { label: 'Help Data', url: '/help/database' } }
-  rescue StandardError
-    { error: 'Help search is unavailable. Open Help Data to check its status.',
-      code: 'help_search_failed', action: { label: 'Help Data', url: '/help/database' } }
+  def with_help_database(&block)
+    MonadicSharedTools::Manual.with_database { |db, _state| block.call(db) }
   end
 end

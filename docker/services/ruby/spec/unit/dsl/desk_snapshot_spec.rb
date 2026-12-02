@@ -61,6 +61,7 @@ RSpec.describe "What each app offers the model of the work screen" do
     allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
     allow(Monadic::Library::InChats).to receive(:on?).and_return(false)
     allow(Monadic::WebSearchSetting).to receive(:on?).and_return(false)
+    allow(Monadic::WikipediaSetting).to receive(:on?).and_return(true)
     @live = Monadic::Workbench::Board.live
     Monadic::Workbench::Board.reset!
     Monadic::Workbench::Board.live = ->(tab) { tab == "tab-1" ? 1 : nil }

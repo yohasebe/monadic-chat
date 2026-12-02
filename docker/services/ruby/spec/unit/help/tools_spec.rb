@@ -74,7 +74,7 @@ RSpec.describe MonadicHelpTools do
   it 'checks availability again on the same tool host after an unavailable call' do
     allow(installation).to receive(:with_search).and_raise(Monadic::Help::Installation::Unavailable.new(state: 'not_installed'))
     expect(host.list_help_sections[:state]).to eq('not_installed')
-    allow(installation).to receive(:with_search).and_yield(db)
+    allow(installation).to receive(:with_search).and_yield(db, 'installed')
     allow(store).to receive(:scroll).and_return(points: [], next: nil)
     expect(host.list_help_sections).to eq(sections: [])
     expect(host.instance_variables).to be_empty

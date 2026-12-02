@@ -106,6 +106,8 @@ module Monadic
       # Hold this lease for the ENTIRE help read (items plus parent docs).
       # Connection creation is independent of availability and never caches nil.
       # Callers must not retain the yielded connection outside this block.
+      # The block is given the connection and the database's state
+      # ('installed', or 'update_available' when a newer index is bundled).
       def with_search
         lease = open_lock('readers')
         unless lease.flock(File::LOCK_SH | File::LOCK_NB)
@@ -123,7 +125,7 @@ module Monadic
         raise Unavailable, current unless current[:searchable]
 
         job.close
-        yield @connection_factory.call
+        yield @connection_factory.call, current[:state]
       ensure
         job&.close unless job&.closed?
         lease&.close

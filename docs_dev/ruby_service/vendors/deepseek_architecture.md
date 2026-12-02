@@ -21,7 +21,7 @@ Models with `reasoning_content: ["disabled", "enabled"]` in `model_spec.js`:
 - Thinking arrives as `delta.reasoning_content` and is streamed as `thinking` messages.
 - The reasoning of each tool round is sent back with the tool call (`assistant.reasoning_content`) and accumulated in `session[:deepseek_reasoning]`; the final message carries the whole trace.
 
-`send_query` (Second Opinion, AI User, Context Extractor) sends `thinking: {type: "disabled"}`, a non-streaming request, `max_tokens` 1000 and `temperature` 0.7 unless the options set them. Without a model it uses the provider default.
+`send_query` (second opinion, AI User, Context Extractor) sends `thinking: {type: "disabled"}`, a non-streaming request, `max_tokens` 1000 and `temperature` 0.7 unless the options set them. Without a model it uses the provider default.
 
 ## Images
 

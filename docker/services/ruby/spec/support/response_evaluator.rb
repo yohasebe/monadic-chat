@@ -467,7 +467,6 @@ module ResponseEvaluator
     'MathTutor' => 'Mathematics teaching and problem solving',
     'LanguagePractice' => 'Language learning practice',
     'MusicLab' => 'Music theory advice with audio examples',
-    'SecondOpinion' => 'Get alternative AI perspective',
     'ImageGenerator' => 'Image generation',
     'VideoGenerator' => 'Video generation',
     'AutoForge' => 'Autonomous web app creation'
@@ -570,13 +569,6 @@ module ResponseEvaluator
     'MusicLab' => {
       pass_patterns: [
         /chord|scale|interval|progression|music|theory/i
-      ]
-    },
-
-    'SecondOpinion' => {
-      # This app explains the consultation process
-      pass_patterns: [
-        /opinion|perspective|consult|alternative|second/i
       ]
     },
 

@@ -112,7 +112,7 @@ def send_query(options, model: nil)
 end
 ```
 
-**Called from:** `AIUserAgent`, `SecondOpinionAgent`, tool methods via `MonadicApp#send_query`
+**Called from:** `AIUserAgent`, `SecondOpinion::Evaluator`, tool methods via `MonadicApp#send_query`
 
 **Implementation status:**
 

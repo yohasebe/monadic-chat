@@ -1,12 +1,12 @@
 # Agent Architecture
 
-Agents are Ruby modules in `lib/monadic/agents/` that carry out a task the chat model delegates or that runs beside the chat: media analysis, code generation, context extraction, second opinions and the AI User. `app.rb` requires every file in the directory; `MonadicApp` includes `ImageAnalysisAgent` and `AudioTranscriptionAgent`.
+Agents are Ruby modules in `lib/monadic/agents/` that carry out a task the chat model delegates or that runs beside the chat: media analysis, code generation, context extraction and the AI User. `app.rb` requires every file in the directory; `MonadicApp` includes `ImageAnalysisAgent` and `AudioTranscriptionAgent`.
 
 | Category | Agents | Provider |
 |---|---|---|
 | Media analysis | `ImageAnalysisAgent`, `AudioTranscriptionAgent` (with the timed transcription in `timed_audio_transcription.rb`), `VideoAnalyzeAgent`, `AudioAnalysisAgent` | The app's own provider, or an error |
 | Code generation | `Monadic::Agents::OpenAICodeAgent`, `ClaudeCodeAgent`, `GrokCodeAgent` | The provider of the app variant that includes it |
-| Conversation | `SecondOpinionAgent`, `AIUserAgent` | Chosen per call (see below) |
+| Conversation | `AIUserAgent` | Chosen per call (see below) |
 
 ## Media Analysis
 
@@ -58,7 +58,6 @@ Each is used only by the app variants of its own provider: Code Interpreter, Cod
 
 ## Conversation Agents
 
-- **`SecondOpinionAgent`**: `second_opinion_agent(user_query:, agent_response:, provider:, model:, session:)` asks one provider; `parallel_second_opinions(…, providers:)` asks several in threads, each with its own helper instance. In a chat with a word table, the text is sent with its words hidden and the answers are put back (see `anonymization.md`).
 - **`AIUserAgent`**: `process_ai_user(session, params)` writes the next user message with the provider's chat app and default model.
 
 ## Adding a Media Agent

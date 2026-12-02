@@ -43,7 +43,7 @@ Several features make cross-provider comparison a first-class workflow:
 
 - **Same app, different providers** — most basic apps are available for multiple providers, so an identical task can be run on each. See [App Availability by Provider](/basic-usage/basic-apps.md#app-availability).
 - **Capability differences** — vision, tool calling, and web search support vary by provider. The [Provider Capabilities Overview](/basic-usage/basic-apps.md#provider-capabilities) table also shows which providers use native web search and which use Tavily.
-- **Second Opinion** — an app in which one provider's answer is evaluated and critiqued by another provider. See [Chat Apps](/apps/chat-apps.md#second-opinion).
+- **A second opinion** — in a chat, the AI can offer to have its answer evaluated by another provider. See [A Second Opinion](/basic-usage/ai-tools.md#second-opinion).
 - **Programmatic experiments via MCP** — the Conduit MCP server exposes `monadic_parallel_query` (the same prompt sent to several providers concurrently), `monadic_second_opinion` (cross-provider grading and critique), and `monadic_confidence` (agreement-based confidence assessment). See [MCP Integration](/advanced-topics/mcp-integration.md#capability-surface).
 
 ## Local and Offline Options

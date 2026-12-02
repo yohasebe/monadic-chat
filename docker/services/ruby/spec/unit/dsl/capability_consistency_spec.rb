@@ -132,13 +132,6 @@ KB_SEARCH_MDSLS = %w[
   research_assistant/research_assistant_grok.mdsl
   research_assistant/research_assistant_mistral.mdsl
   research_assistant/research_assistant_openai.mdsl
-  second_opinion/second_opinion_claude.mdsl
-  second_opinion/second_opinion_cohere.mdsl
-  second_opinion/second_opinion_deepseek.mdsl
-  second_opinion/second_opinion_gemini.mdsl
-  second_opinion/second_opinion_grok.mdsl
-  second_opinion/second_opinion_mistral.mdsl
-  second_opinion/second_opinion_openai.mdsl
   speech_draft_helper/speech_draft_helper_openai.mdsl
   syntax_tree/syntax_tree_claude.mdsl
   syntax_tree/syntax_tree_openai.mdsl
@@ -268,7 +261,7 @@ RSpec.describe 'MonadicDSL capability consistency (Phase 5)' do
     # situation we want to surface in code review. Update these when
     # consciously moving an app between groups.
     {
-      'KB search'    => [KB_SEARCH_MDSLS, 115],
+      'KB search'    => [KB_SEARCH_MDSLS, 108],
       'KB save only' => [KB_SAVE_ONLY_MDSLS, 3],
       'Neither'      => [NEITHER_MDSLS, 0]
     }.each do |label, (list, expected_size)|

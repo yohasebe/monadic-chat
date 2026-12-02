@@ -897,7 +897,7 @@ module GeminiHelper
     endpoint = is_thinking_model ? "https://generativelanguage.googleapis.com/v1beta" : API_ENDPOINT
     target_uri = "#{endpoint}/models/#{model}:generateContent"
     
-    # Debug logging for SecondOpinion
+    # Debug logging
     Monadic::Utils::ExtraLogger.log { "GeminiHelper send_query: Model=#{model}, Endpoint=#{endpoint}\nGeminiHelper send_query: Full URI=#{target_uri}" }
     
     http = HTTP.headers(headers)
@@ -920,7 +920,7 @@ module GeminiHelper
         parsed_response = JSON.parse(response.body)
         Monadic::Utils::UsageNormalizer.capture("gemini", parsed_response)
 
-        # Debug logging for second opinion
+        # Debug logging
         Monadic::Utils::ExtraLogger.log_json("GeminiHelper send_query: Full response structure", parsed_response)
         
         # Extract text from standard response format

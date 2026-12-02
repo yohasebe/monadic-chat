@@ -271,36 +271,6 @@ RSpec.describe 'Tool Method Behavior' do
   end
 
   # ============================================
-  # Second Opinion Tools
-  # ============================================
-  describe 'SecondOpinion Tools' do
-    before(:all) do
-      # SecondOpinion uses SecondOpinionAgent module
-      agent_file = File.join(File.expand_path('../../../lib/monadic/agents', __dir__), 'second_opinion_agent.rb')
-      require agent_file if File.exist?(agent_file)
-    end
-
-    describe 'SecondOpinionAgent module' do
-      it 'is defined and has second_opinion_agent method' do
-        expect(defined?(SecondOpinionAgent)).to be_truthy
-
-        # Create a test class that includes the module
-        test_class = Class.new do
-          include SecondOpinionAgent
-
-          # Mock configure_reasoning_params
-          def configure_reasoning_params(params, model)
-            params
-          end
-        end
-
-        instance = test_class.new
-        expect(instance).to respond_to(:second_opinion_agent)
-      end
-    end
-  end
-
-  # ============================================
   # Generic Tool Return Value Tests
   # ============================================
   describe 'Tool Return Value Consistency' do

@@ -1958,8 +1958,8 @@ const modelSpec = {
  */
 const providerDefaults = {
   "openai": {
-    // Fast and less costly first; Coding Assistant, Code Interpreter, Jupyter
-    // Notebook and Second Opinion name gpt-6.1-sol in their MDSL.
+    // Fast and less costly first; Coding Assistant, Code Interpreter and
+    // Jupyter Notebook name gpt-6.1-sol in their MDSL.
     "chat": ["gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-terra", "gpt-5.6-sol", "gpt-5.6-luna", "gpt-5.4", "gpt-5.4-mini", "gpt-5.5", "gpt-5.2"],
     "code": ["gpt-6-sol", "gpt-5.6-sol", "gpt-5.4-mini"],
     "vision": ["gpt-6-luna", "gpt-5.6-luna", "gpt-5.4-mini"],
@@ -2001,7 +2001,7 @@ const providerDefaults = {
   },
   "xai": {
     // Fast and less costly first; Coding Assistant, Code Interpreter, Jupyter
-    // Notebook, Second Opinion and AutoForge name grok-4.7 in their MDSL.
+    // Notebook and AutoForge name grok-4.7 in their MDSL.
     "chat": ["grok-4.3", "grok-4.7", "grok-4.6", "grok-4.5", "grok-4.20-0309-non-reasoning", "grok-4.20-0309-reasoning", "grok-4.20-multi-agent-0309"],
     "code": ["grok-4.7", "grok-build-0.1", "grok-4.6", "grok-4.5", "grok-4.3"],
     "vision": ["grok-4.7", "grok-4.6", "grok-4.5", "grok-4.3"],

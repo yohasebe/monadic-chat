@@ -83,12 +83,6 @@ RSpec.describe 'Comprehensive Tool Validation' do
       agents: %w[openai_code_agent grok_code_agent],
       providers: %w[OpenAI Claude Gemini Grok Cohere Mistral DeepSeek]
     },
-    'second_opinion' => {
-      tools: %w[second_opinion_agent parallel_second_opinions],
-      agents: [],
-      # Note: Ollama removed - unreliable multi-step tool calling with 8B models
-      providers: %w[OpenAI Claude Gemini Grok Mistral Cohere DeepSeek]
-    },
     'speech_draft_helper' => {
       tools: %w[list_providers_and_voices text_to_speech],
       agents: [],
@@ -582,7 +576,6 @@ RSpec.describe 'Comprehensive Tool Validation' do
     validate_mermaid_syntax analyze_mermaid_error preview_mermaid fetch_mermaid_docs
     save_context get_context update_context remove_from_context clear_context
     openai_code_agent claude_code_agent grok_code_agent
-    second_opinion_agent parallel_second_opinions
     parallel_run_code
   ].freeze
 end

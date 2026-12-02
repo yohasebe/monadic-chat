@@ -5,7 +5,6 @@ require "rack"
 require "rack/session/pool"
 require "monadic/library"
 require_relative "../../../../lib/monadic/utils/unlimited_session_store"
-require_relative "../../../../lib/monadic/agents/second_opinion_agent"
 require_relative "../../../../lib/monadic/utils/websocket/library_handler"
 require_relative "../../../../lib/monadic/utils/websocket/tts_handler"
 require_relative "../../../../lib/monadic/agents/ai_user_agent"
@@ -14,7 +13,6 @@ require_relative "../../../../lib/monadic/agents/ai_user_agent"
 # (config.ru) makes, which is not a Hash: what reads a chat's words from it
 # must not take only a Hash for a session.
 RSpec.describe "A chat's words with the session a real chat has" do
-  class HidingReached < StandardError; end
 
   let(:pipeline) { double("Pipeline") }
   let(:words) { Monadic::Utils::Privacy::Words }
@@ -51,22 +49,6 @@ RSpec.describe "A chat's words with the session a real chat has" do
     expect(real_session(_privacy_pipeline: pipeline)).not_to be_a(Hash)
   end
 
-  it "hides the words with the session given to a second opinion" do
-    agent = Class.new { include SecondOpinionAgent }.new
-    allow(agent).to receive(:determine_provider_and_model).and_return(["openai", "test-model"])
-    allow(agent).to receive(:get_provider_helper).and_return(Module.new)
-    given = nil
-    allow(agent).to receive(:second_opinion_words) do |_query, _answer, used|
-      given = used
-      raise HidingReached
-    end
-    session = hiding({ parameters: {} }, [%w[Alice PERSON]])
-    expect do
-      agent.second_opinion_agent(user_query: "Email Alice.", agent_response: "Done.", session: session)
-    end.to raise_error(HidingReached)
-    expect(given).to be(session)
-  end
-
   it "keeps nothing of a chat with a word table in the Library" do
     replies = []
     host = Class.new { include WebSocketHelper }.new
@@ -81,32 +63,12 @@ RSpec.describe "A chat's words with the session a real chat has" do
       .to eq([%w[library_conversation_draft hides_words], %w[library_from_workbench hides_words]])
   end
 
-  it "stops further tool calls after parallel second opinions" do
-    agent = Class.new { include SecondOpinionAgent }.new
-    allow(agent).to receive(:second_opinion_agent).and_return({ comments: "ok", validity: "8/10", model: "m" })
-    stub_const("CONFIG", CONFIG.merge("OPENAI_API_KEY" => "test-not-sent", "ANTHROPIC_API_KEY" => "test-not-sent"))
-    session = real_session(parameters: {})
-    agent.parallel_second_opinions(user_query: "q", agent_response: "a", providers: %w[openai anthropic], session: session)
-    expect(session[:call_depth_per_turn]).to eq(SecondOpinionAgent::FORCE_STOP_DEPTH)
-  end
-
   describe "when the words cannot be hidden, nothing is sent" do
     # The table is gone, and the empty stand-in given where the session was
     # not available.
     [["a chat whose table is lost", :table_lost], ["an empty stand-in session", :stand_in]].each do |label, kind|
       context "for #{label}" do
         let(:session) { kind == :stand_in ? {} : table_lost }
-
-        it "does not ask for a second opinion" do
-          agent = Class.new { include SecondOpinionAgent }.new
-          allow(agent).to receive(:determine_provider_and_model).and_return(["openai", "test-model"])
-          # The provider is chosen first; nothing is sent to it (an empty helper
-          # would fail on any call).
-          allow(agent).to receive(:get_provider_helper).and_return(Module.new)
-          result = agent.second_opinion_agent(user_query: "Email Alice.", agent_response: "Done.", session: session)
-          expect(result[:validity]).to eq("error")
-          expect(result[:comments]).to include("not requested")
-        end
 
         it "puts no record of the chat on the work screen to keep in the Library" do
           expect(Monadic::Library::ConversationRecord).not_to receive(:of)
@@ -166,35 +128,6 @@ RSpec.describe "A chat's words with the session a real chat has" do
       result, sent = suggest(real_session(parameters: {}, messages: conversation))
       expect(sent).to be_empty
       expect(result["type"]).to eq("error")
-    end
-  end
-
-  # The Second Opinion apps, called the way a tool call reaches them: each
-  # vendor adds the session only when the method names a session parameter.
-  describe "the Second Opinion apps, through their own classes" do
-    before { offer_every_provider }
-
-    %w[openai claude gemini grok mistral cohere deepseek].each do |vendor|
-      it "hides the words for #{vendor}, with the session the tool call gives" do
-        require_relative "../../../../apps/second_opinion/second_opinion_#{vendor}"
-        klass = Object.const_get("SecondOpinion#{vendor == 'openai' ? 'OpenAI' : vendor == 'deepseek' ? 'DeepSeek' : vendor.capitalize}")
-        app = klass.allocate
-        allow(app).to receive(:determine_provider_and_model).and_return([vendor, "test-model"])
-        allow(app).to receive(:get_provider_helper).and_return(Module.new)
-        given = nil
-        allow(app).to receive(:second_opinion_words) do |_query, _answer, used|
-          given = used
-          raise HidingReached
-        end
-
-        session = hiding({ parameters: {} }, [%w[Alice PERSON]])
-        arguments = { user_query: "Email Alice.", agent_response: "Done." }
-        if app.method(:second_opinion_agent).parameters.any? { |_type, name| name == :session }
-          arguments[:session] = session
-        end
-        app.second_opinion_agent(**arguments)
-        expect(given).to be(session)
-      end
     end
   end
 end

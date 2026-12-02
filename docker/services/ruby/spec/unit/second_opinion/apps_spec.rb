@@ -44,7 +44,7 @@ RSpec.describe "The second opinion in apps" do
     it "leave it out of translation, interpretation, language practice, generation, AutoForge and Live Conversation" do
       off = desks.reject { |_, value| value[:second_opinion] }.keys
       pattern = /\A(Translate|VoiceInterpreter|LanguagePractice|ImageGenerator|VideoGenerator|MusicGenerator|
-                    AutoForge|LiveConversation|SecondOpinion)/x
+                    AutoForge|LiveConversation)/x
       expect(off.grep_v(pattern)).to be_empty
       expect(off).to include("TranslateOpenAI", "VoiceInterpreterOpenAI", "LanguagePracticeClaude", "ImageGeneratorOpenAI",
                              "VideoGeneratorGemini", "MusicGeneratorGemini", "AutoForgeOpenAI", "LiveConversationOpenAI")

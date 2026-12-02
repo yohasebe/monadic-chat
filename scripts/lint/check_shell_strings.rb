@@ -42,7 +42,7 @@ ALLOW_FILE = Pathname.new(__dir__).join('shell_strings.allow')
 SCAN_ROOTS = {
   'docker/services/ruby/lib' => 330,
   'docker/services/ruby/scripts' => 10,
-  'docker/services/ruby/apps' => 50
+  'docker/services/ruby/apps' => 40
 }.freeze
 SCANNED = Hash.new(0)
 

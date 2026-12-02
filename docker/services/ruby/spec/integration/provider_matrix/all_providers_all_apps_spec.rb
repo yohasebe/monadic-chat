@@ -171,10 +171,6 @@ RSpec.describe 'All Providers × All Apps Matrix', :api, :matrix do
       prompt: 'What chords work with C major?',
       expectation: 'Music theory response about chords'
     },
-    'SecondOpinion' => {
-      prompt: 'Get a second opinion on whether water is wet.',
-      expectation: 'Response about the consultation process'
-    },
 
     # Media apps
     'ImageGenerator' => {

@@ -161,8 +161,7 @@ RSpec.describe 'App Tool Method Availability' do
       agent_method_map = {
         'Monadic::Agents::OpenAICodeAgent' => 'call_openai_code',
         'Monadic::Agents::GrokCodeAgent' => 'call_grok_code',
-        'Monadic::Agents::ClaudeCodeAgent' => 'call_claude_code',
-        'SecondOpinionAgent' => 'second_opinion_agent'
+        'Monadic::Agents::ClaudeCodeAgent' => 'call_claude_code'
       }
 
       Dir.glob(File.join(app_base_dir, '**/*.rb')).each do |file|

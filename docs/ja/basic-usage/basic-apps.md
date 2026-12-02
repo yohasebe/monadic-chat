@@ -17,7 +17,6 @@
 | Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Live Conversation | ✅ | | | ✅ | ✅ | |
 | Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Second Opinion | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Language Practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Translate | ✅ | | ✅ | | | |
@@ -73,13 +72,12 @@ AI は、会話のほかに 2 つの情報源を読めます。Monadic Chat の�
 
 ### チャット・アシスタントアプリ :id=chat-assistant-apps
 
-標準チャットや音声チャットから、数学の学習支援、セカンドオピニオン、Web検索を使ったリサーチまでを含む汎用会話アプリです。詳細は[チャット・アシスタントアプリ](../apps/chat-apps.md)を参照してください。
+標準チャットや音声チャットから、数学の学習支援、Web検索を使ったリサーチまでを含む汎用会話アプリです。詳細は[チャット・アシスタントアプリ](../apps/chat-apps.md)を参照してください。
 
 - Chat
 - Voice Chat
 - Live Conversation
 - Math Tutor
-- Second Opinion
 - Research Assistant
 
 ### 語学学習アプリ

@@ -1,6 +1,6 @@
 # Chat & Assistant Apps
 
-General-purpose conversation and assistant apps: chat, voice conversation, and assistants for math, second opinions and research. In these apps the AI can also read Monadic Chat's manual and Wikipedia (see [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia)).
+General-purpose conversation and assistant apps: chat, voice conversation, and assistants for math and research. In these apps the AI can also read Monadic Chat's manual and Wikipedia (see [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia)), and offer a second opinion from another provider (see [A Second Opinion](../basic-usage/ai-tools.md#second-opinion)).
 
 ## Chat
 
@@ -79,15 +79,6 @@ Explore math-related questions and answers. The app uses [KaTeX](https://katex.o
 Math Tutor can run Python code to calculate, and keeps the problems solved, the concepts covered, the areas to practice, and notes of the session, shown on the work screen as the **Learning notes** page. The graphs and diagrams its code draws are saved in the chat's folder and shown on the [work screen](../basic-usage/web-interface.md#work-screen) beside the chat; the math itself stays in the chat.
 
 !> **Caution:** LLMs can make mistakes in calculations with many steps or complex logic. Check the results, and ask the app to calculate with Python when accuracy matters.
-
-
-## Second Opinion
-
-![Second Opinion app icon](../assets/icons/second-opinion.png ':size=40')
-
-Get a second opinion on an answer. First, ask your question and get an answer. Then ask the app to "double-check this answer"; it asks which provider should review the answer (OpenAI if you do not name one) and shows the review. You can also ask several providers (two to five) at once.
-
-Second Opinion is available wherever the [availability table](../basic-usage/basic-apps.md#app-availability) lists support.
 
 
 ## Research Assistant

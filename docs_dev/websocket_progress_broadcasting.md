@@ -61,7 +61,7 @@ Senders:
 | Claude code agent | next step every 40 s | `ClaudeCodeAgent` |
 | Grok code agent | next step every 30 s | `GrokCodeAgent` |
 | `Monadic::Utils::StepProgress.send_step_progress` | per step | caller's name |
-| Parallel dispatch, parallel Python execution, Second Opinion across providers | per completed task | `ParallelDispatch`, `ParallelCodeExecution`, `MultiProviderVerification` |
+| Parallel dispatch, parallel Python execution | per completed task | `ParallelDispatch`, `ParallelCodeExecution` |
 
 `ProgressBroadcaster` also copies each message into the Conduit job record (`Monadic::MCP::JobStore.report`) when the work runs in a Conduit job. Progress is best-effort: errors in progress threads are swallowed.
 
@@ -73,7 +73,7 @@ AutoForge passes a callback to the code agents that calls `send_progress_fragmen
 
 1. with `step_progress`: the current step (and the elapsed minutes when `minutes` is above 0) and a list of steps with check marks or spinners;
 2. otherwise with `minutes`: a localized phase label chosen by elapsed minutes, the elapsed time, and the remaining time when 1–5 minutes remain;
-3. otherwise with `parallel_progress` (`ParallelDispatch`, `MultiProviderVerification`): "completed / total" and the task list;
+3. otherwise with `parallel_progress` (`ParallelDispatch`): "completed / total" and the task list;
 4. otherwise the content with an icon.
 
 ## Configuration

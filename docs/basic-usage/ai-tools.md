@@ -14,7 +14,7 @@ The [work screen](web-interface.md#work-screen) is a desk you and the AI share. 
 - **Whiteboard**: the chat's whiteboard. One is open at a time, and it stays from turn to turn.
 - **Browser**: the browser the AI uses in the chat. It stays open from turn to turn until it closes.
 
-Each tab has its own drawer under its desk: **Files** keeps the files put away, **Whiteboard** the states the whiteboard was left in, and **Browser** the pages the browser was left on, each newest first. A file in the drawer can be brought back, a whiteboard state restored and a page opened again. Each file shows who placed it (`You` or `AI`). The layers button on a message's card shows the work screen as that turn left it.
+Each tab has its own drawer under its desk: **Files** keeps the files put away, **Whiteboard** the states the whiteboard was left in, and **Browser** the pages the browser was left on, each newest first. A file in the drawer can be brought back, a whiteboard state restored and a page opened again. Each file shows who placed it (`You` or `AI`). The layers button on a message's card shows the work screen as that turn left it, in the same three tabs.
 
 With each message, the AI is told what is on the work screen: the name, path and status of each item (the whiteboard and the browser with their tab), the tab you had in front and, in **Files**, the file you had chosen there, what is in view, and what changed since the last message (who did what to which item). It is not told what the items show: when its answer depends on that, it looks at the item. When the AI works on a tab (draws on the whiteboard, uses the browser, shows or writes a file), that tab comes to the front.
 

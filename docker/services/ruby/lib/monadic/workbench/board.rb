@@ -145,8 +145,9 @@ module Monadic
         # The reply request_id of chat_id begins: the user's turn ends (its
         # Now moves down when it holds anything) and the reply's opens.
         # marks: what the user's message sent of the marks on its items
-        # (Board#record_marks!).
-        def begin_reply(chat_id, request_id, marks: nil)
+        # (Board#record_marks!); attention: the tab the user had in front
+        # as they sent (an Area name, or nil), kept with their turn's record.
+        def begin_reply(chat_id, request_id, marks: nil, attention: nil)
           return unless Monadic::Workspace::Ids.valid?(:chat, chat_id) && request_id
           return unless Monadic::Utils::Privacy::Taint.allows?(chat_id, :work_screen)
 
@@ -155,11 +156,18 @@ module Monadic
             @replies[request_id] = chat_id
           end
           board = existing(chat_id)
-          return board.begin_reply(request_id, marks: marks) if board
+          return board.begin_reply(request_id, marks: marks, attention: attention) if board
 
           # No work screen: the turn held nothing.
-          TurnRecords.write(chat_id, request_id, 'user', { 'at' => Time.now.utc.iso8601, 'items' => [], 'put_away' => 0 })
+          TurnRecords.write(chat_id, request_id, 'user', { 'at' => Time.now.utc.iso8601, 'items' => [], 'put_away' => 0 }
+                                                           .merge(attended(attention)))
           nil
+        end
+
+        # The attention a turn's record keeps: { 'attention' => area } for
+        # an Area name, else nothing.
+        def attended(area)
+          Area::NAMES.include?(area) ? { 'attention' => area } : {}
         end
 
         # The reply running for chat_id, or nil (a board loaded while it
@@ -250,6 +258,9 @@ module Monadic
         @shown_areas = {}
         @focus = {}
         @focus_serial = 0
+        # The tab the AI's work brought forward last in the reply running
+        # (focus!), kept with the reply's turn record; in memory only.
+        @reply_focus = nil
         # Browsers the user took off: the same browser is not put back.
         @browsers_off = []
         # What a use of a file found (FileItem.read): changed or missing for
@@ -307,7 +318,7 @@ module Monadic
       # and the reply's opens (its placements go into current).
       # The revision moves on also when nothing moves, so that a page's view
       # of whether a reply runs is never replaced by an older one.
-      def begin_reply(request_id, marks: nil)
+      def begin_reply(request_id, marks: nil, attention: nil)
         pictures = []
         change do |data|
           # The marks the message sent, on the items where they were made
@@ -317,9 +328,10 @@ module Monadic
           data['reply_request'] = request_id
           links = {}
           shift!(data, 'user', request_id, pictures, links)
-          turn_record!(request_id, 'user', desk, links)
+          turn_record!(request_id, 'user', desk, links, attention: attention)
           data['items'].each_value { |item| item.delete('fresh') }
           @reply = request_id
+          @reply_focus = nil
           nil
         end
         PagePictures.take_later(@chat_id, pictures)
@@ -341,7 +353,8 @@ module Monadic
           data.delete('reply_request')
           links = {}
           changed = shift!(data, 'agent', request_id, pictures, links)
-          turn_record!(request_id, 'agent', desk, links)
+          turn_record!(request_id, 'agent', desk, links, attention: @reply_focus)
+          @reply_focus = nil
         end
         PagePictures.take_later(@chat_id, pictures)
         sweep_later
@@ -1252,6 +1265,7 @@ module Monadic
           @focus_serial += 1
           @focus[tab.to_s] = { generation: generation, area: area, serial: @focus_serial, voice: voice,
                                since: Area::NAMES.include?(since) ? since : nil }
+          @reply_focus = area unless voice
           true
         end
       end
@@ -2019,11 +2033,13 @@ module Monadic
 
       # The turn's desk (turn_desk) kept for its card, each open item that
       # was a topic of the turn naming the picture the turn left of it
-      # (links: open item's id => picture's id).
-      def turn_record!(request_id, by, desk, links)
+      # (links: open item's id => picture's id), with the turn's attention
+      # (an Area name, or nil).
+      def turn_record!(request_id, by, desk, links, attention: nil)
         items = desk['items'].map { |item| links[item['id']] ? item.merge('picture' => links[item['id']]) : item }
         TurnRecords.write(@chat_id, request_id, by,
-                          { 'at' => Time.now.utc.iso8601, 'items' => items, 'put_away' => desk['put_away'] })
+                          { 'at' => Time.now.utc.iso8601, 'items' => items, 'put_away' => desk['put_away'] }
+                            .merge(self.class.attended(attention)))
       rescue SystemCallError, ArgumentError => e
         Monadic::Utils::ExtraLogger.log { "[Workbench] turn not recorded: #{e.class}" } if defined?(Monadic::Utils::ExtraLogger)
       end

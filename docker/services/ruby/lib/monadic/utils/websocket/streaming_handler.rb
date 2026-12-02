@@ -293,9 +293,12 @@ module WebSocketHelper
   end
 
   # The work screen's turn changes; a failure here never keeps the reply
-  # from running.
-  private def desk_turn_begins(chat_id, request_id, marks = nil)
-    Monadic::Workbench::Board.begin_reply(chat_id, request_id, marks: marks)
+  # from running. attention: the tab the page sent as the one the user had
+  # in front (kept with their turn's record whatever the app's desk tells
+  # the model).
+  private def desk_turn_begins(chat_id, request_id, marks = nil, attention: nil)
+    Monadic::Workbench::Board.begin_reply(chat_id, request_id, marks: marks,
+                                                               attention: Monadic::Workbench::Attention.area_of(attention))
     Monadic::Workbench::Channel.changed(chat_id)
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[Workbench] The turn was not begun on the work screen: #{e.class}" }
@@ -477,7 +480,8 @@ module WebSocketHelper
     reply_running(request_id, ws_session_id)
     # The user's turn ends on the work screen and the reply's opens (its
     # end is the reply's end, finish_reply).
-    desk_turn_begins(chat_at_start, request_id, { pictures: pictures, erased: user_sent ? erased_marks : [] })
+    desk_turn_begins(chat_at_start, request_id, { pictures: pictures, erased: user_sent ? erased_marks : [] },
+                     attention: user_sent ? sent_attention : nil)
     # The request this answer runs under. What the model is told of the
     # work screen is read after the user's turn ended there.
     observation = if user_sent

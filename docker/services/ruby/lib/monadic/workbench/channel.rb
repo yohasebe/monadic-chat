@@ -107,8 +107,9 @@ module Monadic
       # turn had them, each with 'now': same (on the board at that version),
       # changed or gone; and addresses for the items still the same (served
       # as they are now, which is how they were), or for an open item, of
-      # the picture the turn left of it. A view only: nothing is selected or
-      # approved.
+      # the picture the turn left of it; 'front', the tab shown first (the
+      # turn's 'attention' when its record has one, front_area otherwise).
+      # A view only: nothing is selected or approved.
       def turn_view(session, mid:, tab:, generation:, live:)
         return nil unless live.call(tab) == generation
 
@@ -170,8 +171,17 @@ module Monadic
           drawn = drawing_then(chat_id, item)
           item.merge('now' => state).merge(drawn ? { 'drawing' => drawn } : {})
         end
+        attention = record['attention']
         out.merge('status' => 'ok', 'by' => by, 'at' => record['at'], 'items' => items, 'put_away' => record['put_away'],
-                  'assets' => assets, 'renders' => renders, 'backgrounds' => backgrounds)
+                  'assets' => assets, 'renders' => renders, 'backgrounds' => backgrounds,
+                  'front' => attention || front_area(items)).merge(attention ? { 'attention' => attention } : {})
+      end
+
+      # The tab a turn's desk is shown in first when its record names no
+      # attention: the first Area (in their order) that holds one of its
+      # items, else Files.
+      def front_area(items)
+        Area::NAMES.find { |area| items.any? { |item| item['area'] == area } } || Area::FILES
       end
 
       # The drawer of an area of the chat's board (obj['area']: whiteboard or

@@ -375,4 +375,121 @@ describe('Work screen tabs', () => {
       expect(status()).toBe('The file is on the work screen, in the Files tab.');
     });
   });
+
+  describe("an earlier turn's desk", () => {
+    const PAST = {
+      type: 'workbench_turn_view', mid: 'm_1', request: 1, status: 'ok', by: 'user', put_away: 2, front: 'browser',
+      items: [
+        { id: 'p_notes', kind: 'file', preview: 'text', area: 'files', place: 'current', by: 'user', name: 'notes.txt', now: 'gone' },
+        { id: 'p_old', kind: 'file', preview: 'text', area: 'files', place: 'latest', by: 'agent', name: 'old.txt', now: 'gone' },
+        { id: 'p_wb', kind: 'file', render: 'whiteboard', preview: 'image', area: 'whiteboard', place: 'current', by: 'user',
+          name: 'whiteboard-1.wb.json', now: 'same' },
+        { id: 'p_browser', kind: 'browser', area: 'browser', place: 'current', by: 'agent', name: 'Tides',
+          url: 'https://example.com/tides', now: 'gone' }
+      ],
+      assets: { p_wb: '/workbench/asset/copy' }, renders: {}
+    };
+    const pastItems = () => Array.from(document.querySelectorAll('#workbench-turn .workbench-turn-item')).map((n) => n.dataset.item);
+    const turnBox = () => document.getElementById('workbench-turn');
+
+    function openPast(data = PAST) {
+      window.Workbench.showTurn('m_1', '2');
+      window.Workbench.onTurnView(Object.assign({}, data, { request: sent.filter((s) => s.message === 'WORKBENCH_TURN_VIEW').pop().request }));
+    }
+
+    beforeEach(() => {
+      require(js('monadic/workbench-turn.js'));
+    });
+
+    test("opens in the turn's front tab with the present desk hidden, and shows only that tab's items", () => {
+      view([OLD, NEW, BOARD]);
+      openPast();
+      expect(inFront()).toBe('browser');
+      expect(document.getElementById('workbench-view').hidden).toBe(true);
+      expect(turnBox().hidden).toBe(false);
+      expect(turnBox().getAttribute('aria-labelledby')).toBe('workbench-tab-browser');
+      expect(tab('files').getAttribute('aria-controls')).toBe('workbench-turn');
+      expect(pastItems()).toEqual(['p_browser']);
+      expect(turnBox().querySelector('.workbench-turn-state code').textContent).toBe('https://example.com/tides');
+    });
+
+    test('is only looked at: no put button, nothing opened or selected by its tabs, no drawer', () => {
+      view([OLD, NEW]);
+      openPast();
+      const before = sent.length;
+      tab('whiteboard').click();
+      expect(pastItems()).toEqual(['p_wb']);
+      expect(turnBox().querySelector('img').getAttribute('src')).toBe('/workbench/asset/copy');
+      tab('browser').click();
+      expect(sent.slice(before)).toEqual([]);
+      expect(window.WorkScreen.openBrowser).not.toHaveBeenCalled();
+      expect(document.getElementById('workbench-put').hidden).toBe(true);
+      expect(turnBox().querySelector('button:not(.workbench-turn-back)')).toBeNull();
+    });
+
+    test('Files lists the files of that turn tagged as the desk tags them, and how many were put away then', () => {
+      view([OLD]);
+      openPast();
+      tab('files').click();
+      expect(pastItems()).toEqual(['p_notes', 'p_old']);
+      expect(Array.from(turnBox().querySelectorAll('.workbench-item-tag')).map((n) => n.textContent))
+        .toEqual(['You · This turn', 'AI']);
+      expect(turnBox().querySelector('.workbench-turn-away').textContent).toBe('2 put away then');
+      tab('whiteboard').click();
+      expect(turnBox().querySelector('.workbench-turn-away')).toBeNull();
+    });
+
+    test('moves along its tabs by the arrow keys, Home and End', () => {
+      view([OLD]);
+      openPast();
+      tab('browser').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      expect(inFront()).toBe('files');
+      expect(document.activeElement).toBe(tab('files'));
+      expect(pastItems()).toEqual(['p_notes', 'p_old']);
+      tab('files').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+      expect(pastItems()).toEqual(['p_browser']);
+      tab('browser').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      expect(pastItems()).toEqual(['p_wb']);
+    });
+
+    test('says when a tab held nothing then', () => {
+      view([OLD]);
+      openPast(Object.assign({}, PAST, { items: PAST.items.slice(0, 2), front: 'files' }));
+      expect(inFront()).toBe('files');
+      tab('browser').click();
+      expect(turnBox().querySelector('.workbench-turn-none').textContent).toBe('Nothing was in this tab.');
+    });
+
+    test('back to now shows the present desk in the tab it was in, and the tabs choose it again', () => {
+      view([OLD, NEW, BOARD]);
+      tab('whiteboard').click();
+      openPast();
+      tab('files').click();
+      turnBox().querySelector('.workbench-turn-back').click();
+      expect(turnBox().hidden).toBe(true);
+      expect(inFront()).toBe('whiteboard');
+      expect(tab('whiteboard').getAttribute('aria-controls')).toBe('workbench-view');
+      expect(document.getElementById('workbench-view').hidden).toBe(false);
+      expect(shown()).toEqual(['i_wb']);
+      tab('files').click();
+      expect(shown()).toEqual(['i_new', 'i_old']);
+      expect(document.getElementById('workbench-put').hidden).toBe(false);
+    });
+
+    test('a message sent meanwhile goes with the present tab, never the past one', () => {
+      view([OLD, NEW]);
+      openPast();
+      tab('whiteboard').click();
+      expect(window.Workbench.attentionNow()).toEqual({ area: 'files', item_id: null });
+    });
+
+    test("the AI's work meanwhile only marks its tab", () => {
+      view([OLD, NEW, BOARD]);
+      openPast();
+      view([OLD, NEW, BOARD], { focus: { area: 'whiteboard', serial: 3 } });
+      expect(inFront()).toBe('browser');
+      expect(tab('whiteboard').querySelector('.workbench-tab-mark').hidden).toBe(false);
+      expect(pastItems()).toEqual(['p_browser']);
+    });
+  });
 });

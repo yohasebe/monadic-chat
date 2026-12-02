@@ -3,17 +3,22 @@
  * the conversation (workbench.js asks the server for it, WORKBENCH_TURN_VIEW,
  * and shows this in place of the present desk). Only looked at: a banner
  * saying which turn it is and that the AI sees the present work screen,
- * then the items of that turn's desk (Now, Latest, Before, each newest
- * first), each tagged with who
- * placed it and where it was, with a line when it changed since or is no
- * longer on the work screen. What is still at that version is shown open,
- * as it was: an image with the marks it had then (lighter), a drawing or a
- * text drawn, a video or a sound to play.
+ * then the items of that turn's desk in the tab chosen with the work
+ * screen's own tabs (Files, Whiteboard, Browser; first the turn's 'front'),
+ * Now, Latest and Before, each newest first, each tagged with who placed it
+ * and where it was, with a line when it changed since or is no longer on
+ * the work screen. What is still at that version is shown open, as it was:
+ * an image with the marks it had then (lighter), a drawing or a text
+ * drawn, a video or a sound to play.
  *
- * WorkbenchTurn.show(box, data, { turn, back, t }):
- * - data: the server's answer ({ status, by, items, assets, renders, put_away })
+ * WorkbenchTurn.show(box, data, { turn, back, t, area, areaOf, tag }):
+ * - data: the server's answer ({ status, by, items, assets, renders, put_away, front })
  * - turn: the card's turn number (or null)
  * - back(): going back to the present desk
+ * - area: the tab shown (null: every item, for a page without tabs)
+ * - areaOf(item): the tab an item is in; tag(item): its tag (the present
+ *   desk's), or null
+ * WorkbenchTurn.showArea(area): the same turn in another tab.
  */
 (function (window) {
   'use strict';
@@ -46,8 +51,12 @@
     return 'fa-file-lines';
   }
 
+  // The turn shown ({ box, data, opts }), for showArea.
+  let last = null;
+
   function show(box, data, options) {
     const opts = options || {};
+    last = { box: box, data: data, opts: opts };
     const say = typeof opts.t === 'function' ? opts.t : (_key, fallback) => fallback;
     letGo();
     box.replaceChildren();
@@ -76,16 +85,22 @@
       return;
     }
     const list = element('div', 'workbench-turn-items');
-    // Now, Latest then Before, each newest first, as the desk shows them.
-    const given = Array.isArray(data.items) ? data.items : [];
+    // Now, Latest then Before, each newest first, as the desk shows them;
+    // those of the tab shown.
+    const area = opts.area || null;
+    const areaOf = typeof opts.areaOf === 'function' ? opts.areaOf : (item) => item.area;
+    const given = (Array.isArray(data.items) ? data.items : []).filter((item) => !area || areaOf(item) === area);
     const items = ['current', 'latest', 'previous'].flatMap((place) => given.filter((item) => item.place === place).reverse())
       .concat(given.filter((item) => !['current', 'latest', 'previous'].includes(item.place)));
     if (items.length === 0) {
-      list.appendChild(element('div', 'workbench-turn-none text-secondary', say('ui.workbench.turnEmpty', 'Nothing was on the desk.')));
+      list.appendChild(element('div', 'workbench-turn-none text-secondary', area
+        ? say('ui.workbench.turnEmptyTab', 'Nothing was in this tab.')
+        : say('ui.workbench.turnEmpty', 'Nothing was on the desk.')));
     }
     items.forEach((item) => list.appendChild(itemOf(item, data, opts, say)));
     box.appendChild(list);
-    if (Number(data.put_away) > 0) {
+    // How many files were put away (the Files tab's drawer).
+    if ((!area || area === 'files') && Number(data.put_away) > 0) {
       box.appendChild(element('div', 'workbench-turn-away text-secondary',
         say('ui.workbench.turnPutAway', '{n} put away then').replace('{n}', String(data.put_away))));
     }
@@ -99,9 +114,15 @@
     const label = item.kind === 'browser' ? say('ui.workbench.turnBrowser', 'The browser (open then)') : (item.name || item.kind || '');
     name.append(element('i', `fa-solid ${iconOf(item)}`), document.createTextNode(` ${label}`));
     bar.appendChild(name);
-    // Who placed it (the turn it was placed in is told by the view itself).
-    const who = item.by === 'agent' ? say('ui.workbench.placeByAgent', 'AI') : say('ui.workbench.placeByUser', 'You');
-    bar.appendChild(element('span', `workbench-item-tag is-by-${item.by === 'agent' ? 'agent' : 'user'}`, who));
+    // Who placed it and where it was then, tagged as the present desk tags
+    // its items (opts.tag), or else who placed it.
+    const tag = typeof opts.tag === 'function' ? opts.tag(item) : null;
+    if (tag) {
+      bar.appendChild(tag);
+    } else {
+      const who = item.by === 'agent' ? say('ui.workbench.placeByAgent', 'AI') : say('ui.workbench.placeByUser', 'You');
+      bar.appendChild(element('span', `workbench-item-tag is-by-${item.by === 'agent' ? 'agent' : 'user'}`, who));
+    }
     part.appendChild(bar);
 
     // A page of the browser: the address it was at (the browser then is not
@@ -222,5 +243,11 @@
     else img.addEventListener('load', paint, { once: true });
   }
 
-  window.WorkbenchTurn = { show };
+  // The turn shown, in the tab area.
+  function showArea(area) {
+    if (!last || !last.box.isConnected) return;
+    show(last.box, last.data, Object.assign({}, last.opts, { area: area }));
+  }
+
+  window.WorkbenchTurn = { show, showArea };
 })(typeof window !== 'undefined' ? window : globalThis);

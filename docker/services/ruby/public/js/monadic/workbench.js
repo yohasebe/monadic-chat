@@ -199,21 +199,33 @@
 
   // The tabs as they are: the one in front selected (and reached by Tab),
   // a mark on those the AI worked in, the panel named by the one in front.
+  // While an earlier turn's desk is shown, the tabs choose its tab
+  // (past.area) and control its panel; the present tab is kept for later.
+  function frontArea() {
+    return past && past.area ? past.area : shownArea;
+  }
+
   function drawTabs() {
     if (!tabsShown()) return;
+    const front = frontArea();
+    const panel = past && past.area ? 'workbench-turn' : 'workbench-view';
     AREAS.forEach((area) => {
       const tab = tabOf(area);
       if (!tab) return;
-      const on = area === shownArea;
+      const on = area === front;
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.setAttribute('aria-controls', panel);
       tab.tabIndex = on ? 0 : -1;
       const mark = tab.querySelector('.workbench-tab-mark');
       if (mark) mark.hidden = !marked.has(area);
     });
     const view = $id('workbench-view');
     if (view) view.setAttribute('aria-labelledby', `workbench-tab-${shownArea}`);
+    const box = turnBox();
+    if (box) box.setAttribute('aria-labelledby', `workbench-tab-${front}`);
+    // An earlier turn's desk is only looked at: nothing is put on it.
     const put = $id('workbench-put');
-    if (put) put.hidden = shownArea !== 'files';
+    if (put) put.hidden = !!past || shownArea !== 'files';
   }
 
   // Brings the tab area forward. by: 'user' (a tab chosen), 'drop' (a
@@ -223,6 +235,14 @@
   // opened).
   function showArea(area, by) {
     if (!tabsShown() || !AREAS.includes(area)) return;
+    // An earlier turn's desk shown: its tab is chosen, the present one stays.
+    if (past && past.area) {
+      if (by !== 'user') return;
+      past.area = area;
+      drawTabs();
+      if (window.WorkbenchTurn && typeof window.WorkbenchTurn.showArea === 'function') window.WorkbenchTurn.showArea(area);
+      return;
+    }
     if (by === 'user' && area !== shownArea) movedSinceSend = true;
     marked.delete(area);
     const was = shownArea;
@@ -323,14 +343,14 @@
       // The tab in front chosen again opens its whiteboard or browser when
       // none is open.
       $on(tab, 'click', () => {
-        const again = area === shownArea;
+        const again = !past && area === shownArea;
         showArea(area, 'user');
         if (again && area !== 'files' && !locked()) openAgain(area);
       });
       if (window.MonadicTip) window.MonadicTip.attach(tab, { delay: { show: 500, hide: 0 } });
     });
     $on(list, 'keydown', (e) => {
-      const at = AREAS.indexOf(shownArea);
+      const at = AREAS.indexOf(frontArea());
       let next = null;
       if (e.key === 'ArrowRight') next = AREAS[(at + 1) % AREAS.length];
       else if (e.key === 'ArrowLeft') next = AREAS[(at + AREAS.length - 1) % AREAS.length];
@@ -686,6 +706,7 @@
     turnRequest += 1;
     past = { mid: mid, turn: turn || null, request: turnRequest };
     movedSinceSend = true;
+    drawTabs();
     window.safeWsSend({ message: 'WORKBENCH_TURN_VIEW', mid: mid, request: turnRequest });
     const lc = window.LayoutController;
     if (lc && typeof lc.setPane === 'function') lc.setPane('work');
@@ -697,9 +718,13 @@
     if (!past || !data || data.request !== past.request || data.mid !== past.mid) return;
     const box = turnBox();
     if (!box || !window.WorkbenchTurn) return;
+    // Shown by the same tabs, first in the turn's front tab (its attention,
+    // or the first that held something), read only.
+    past.area = tabsShown() ? (AREAS.includes(data.front) ? data.front : 'files') : null;
     window.WorkbenchTurn.show(box, data, {
-      turn: past.turn, t: t, back: backToNow
+      turn: past.turn, t: t, back: backToNow, area: past.area, areaOf: areaOf, tag: tagOf
     });
+    drawTabs();
     box.hidden = false;
     markShownCard(past.mid);
     const view = $id('workbench-view');
@@ -715,6 +740,7 @@
       box.replaceChildren();
     }
     markShownCard(null);
+    drawTabs();
     draw();
   }
 

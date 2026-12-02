@@ -62,4 +62,8 @@ app "LiveConversationOpenAI" do
     sts_vad_silence_ms 1000
     disabled !CONFIG["OPENAI_API_KEY"]
   end
+
+  desk do
+    second_opinion false
+  end
 end

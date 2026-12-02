@@ -134,4 +134,8 @@ app "ImageGeneratorGrok" do
       parameter :session, "object", "Session object (automatically provided)", required: false
     end
   end
+
+  desk do
+    second_opinion false
+  end
 end

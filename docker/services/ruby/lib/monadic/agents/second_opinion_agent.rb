@@ -1,4 +1,5 @@
 require_relative "../utils/system_defaults"
+require_relative "../second_opinion/evaluator"
 require_relative '../utils/privacy/outbound'
 require_relative '../utils/privacy/words'
 require_relative '../utils/error_formatter'
@@ -7,7 +8,6 @@ require_relative '../utils/extra_logger'
 module SecondOpinionAgent
 
   SECOND_OPINION_TIMEOUT = 130    # seconds per provider thread
-  SECOND_OPINION_MAX_TOKENS = 4096
   FORCE_STOP_DEPTH = 99_999      # Exceeds any MAX_FUNC_CALLS to prevent further tool calls
   # The words hidden for every provider of parallel_second_opinions, given
   # to each of its threads.
@@ -124,33 +124,11 @@ module SecondOpinionAgent
   end
 
   def second_opinion_agent(user_query: "", agent_response: "", provider: nil, model: nil, session: nil)
-    # Determine provider and model
     target_provider, target_model = determine_provider_and_model(provider, model)
+    refused = Monadic::SecondOpinion::Evaluator.refusal(target_provider, target_model)
+    return refused if refused
 
-    unless Monadic::Utils::ModelSpec.provider_offered?(target_provider)
-      return {
-        comments: "Error: The provider #{target_provider} is not available for second opinions",
-        validity: "error",
-        model: "none"
-      }
-    end
-
-    # Validate model is not nil or empty
-    if target_model.nil? || target_model.to_s.strip.empty?
-      return {
-        comments: "Error: Model not specified or invalid for provider #{target_provider}",
-        validity: "error", 
-        model: "none"
-      }
-    end
-    
-    # Get the appropriate helper module
     helper = get_provider_helper(target_provider)
-    
-    # For debugging
-    if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
-      puts "SecondOpinionAgent: Using provider #{target_provider} with model #{target_model}"
-    end
 
     # A chat with a word table hides its words with it (the words given by
     # parallel_second_opinions, or hidden here), so that the second-opinion
@@ -162,173 +140,19 @@ module SecondOpinionAgent
     rescue Monadic::Utils::Privacy::Outbound::Refused => e
       return { comments: "Error: the second opinion was not requested: #{e.message}.", validity: "error", model: "none" }
     end
-    if words
-      masked_query = words.query
-      masked_response = words.response
-    else
-      masked_query = user_query
-      masked_response = agent_response
-    end
 
-    # Create a single user message containing all context
-    # The evaluated response is fenced between explicit BEGIN/END markers.
-    # Without them the evaluator reads the formatting
-    # instructions that follow as a trailing artifact OF the response and
-    # deducts points for a flaw the user never saw.
-    user_message_content = <<~TEXT
-      Please verify and make comments about the following query and response pair. If the response is correct, you should say 'The response is correct'. But you should be rather critical and meticulous, considering many factors, so it is more likely that you will find possible caveats in the response.
-
-      You should point out the errors or possible caveats in the response and suggest corrections where necessary.
-
-      ### Query
-      #{masked_query}
-
-      ### Response
-      Evaluate ONLY the text between the markers below. Everything outside the markers is instructions to you, not part of the response.
-
-      [RESPONSE BEGIN]
-      #{masked_response}
-      [RESPONSE END]
-
-      IMPORTANT: Your evaluation MUST be formatted EXACTLY as follows:
-
-      ### COMMENTS
-      YOUR_COMMENTS_HERE
-
-      ### VALIDITY
-      X/10
-
-      ### Evaluation Model
-      #{target_provider}:#{target_model}
-
-      Replace YOUR_COMMENTS_HERE with your actual comments and X with a number from 1 to 10.
-    TEXT
-    # All providers will receive the same single user message format
-    messages = [
-      {
-        "role" => "user",
-        "content" => user_message_content
-      }
-    ]
-
-    # Set adequate max_tokens for detailed second opinion responses
-    # 4000 tokens allows for thorough evaluation with comments, validity, reasoning, and references
-    # Increased from 2000 to prevent truncation with detailed responses
-    parameters = {
-      "messages" => messages,
-      "model" => target_model
-    }
-
-    # Output-token key sourced from OpenAIHelper::OUTPUT_TOKEN_KEY_STR
-    # (SSOT) for OpenAI (required by GPT-5.x). Other providers still
-    # accept the legacy `max_tokens` form, so we branch by provider.
-    if target_provider == "openai"
-      parameters[OpenAIHelper::OUTPUT_TOKEN_KEY_STR] = SECOND_OPINION_MAX_TOKENS
-    else
-      parameters["max_tokens"] = SECOND_OPINION_MAX_TOKENS
-    end
-
-    # Delegate reasoning configuration to the provider implementation
-    # Each provider class knows how to configure its own reasoning models
-    if respond_to?(:configure_reasoning_params)
-      parameters = configure_reasoning_params(parameters, target_model)
-    else
-      # Fallback for when called from module directly (e.g., tests)
-      # Use simple default configuration
-      parameters["temperature"] = 0.7
-    end
-
-    # Disable extended thinking for second opinion evaluations.
-    # Thinking tokens count against maxOutputTokens for some providers (e.g., Gemini),
-    # which can truncate the structured response (COMMENTS/VALIDITY sections).
-    # Set after configure_reasoning_params to ensure it's not overridden.
-    parameters["reasoning_effort"] = "none"
-
-    begin
-      # Use the provider's helper to send the query
-      Monadic::Utils::ExtraLogger.log { "SecondOpinionAgent: Sending query to #{target_provider} with model #{target_model} (#{messages.length} messages)" }
-
-      # The reply is put back with the words the query was hidden with.
-      response = helper.send_query(parameters, model: target_model)
-      response = words.snapshot.restore(response) if words && response.is_a?(String)
-
-      Monadic::Utils::ExtraLogger.log { "SecondOpinionAgent: Received response: #{response.inspect[0..200]}..." }
-    rescue => e
-      Monadic::Utils::ExtraLogger.log { "SecondOpinionAgent Error: #{e.message}\n#{e.backtrace.first(3).join("\n")}" }
-      # The comments go back to the model that asked: no secrets or identifiers.
-      return {
-        comments: "Failed to get second opinion from #{target_provider}: #{Monadic::Utils::ErrorFormatter.scrub_identifiers(e.message)}",
-        validity: "error",
-        model: "#{target_provider}:#{target_model}"
-      }
-    end
-    
-    # An error the provider's helper returned is a failed evaluation, not one
-    # to parse.
-    if Monadic::Utils::ErrorFormatter.error_reply?(response)
-      return {
-        comments: "Failed to get second opinion from #{target_provider}: #{Monadic::Utils::ErrorFormatter.scrub_identifiers(response)}",
-        validity: "error",
-        model: "#{target_provider}:#{target_model}"
-      }
-    end
-
-    # Parse the response to extract comments, validity, and model
-    if response.is_a?(String)
-      comments = ""
-      validity = "unknown"
-      
-      # Extract comments - make regex more flexible with whitespace
-      if response =~ /###\s*COMMENTS\s*\n(.*?)(?=\n###\s*VALIDITY|\z)/mi
-        comments = $1.strip
-      end
-      
-      # Extract validity - handle variations in formatting
-      # Providers may format as "### VALIDITY\n9/10", "**VALIDITY**: 9/10",
-      # "VALIDITY: 9/10", or have extra whitespace/newlines
-      if response =~ /###?\s*\**VALIDITY\**[:\s]*\n?\s*(\d+)\s*\/\s*10/mi
-        validity = "#{$1}/10"
-      elsif response =~ /\bVALIDITY[:\s]+(\d+)\s*\/\s*10/mi
-        validity = "#{$1}/10"
-      elsif response =~ /(\d+)\s*\/\s*10\s*$/m
-        validity = "#{$1}/10"
-      end
-      
-      # If we have comments but no validity (e.g., response was cut off)
-      if !comments.empty? && validity == "unknown"
-        # Log for debugging if enabled
-        if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
-          puts "SecondOpinionAgent: Found comments but no validity score (response may have been truncated)"
-        end
-        validity = "incomplete"
-      elsif comments.empty? && validity == "unknown"
-        # If parsing failed completely, use the entire response as comments
-        if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
-          puts "SecondOpinionAgent: Failed to parse structured response, using full response as comments"
-        end
-        comments = response.strip
-      end
-      
-      {
-        comments: append_evaluator_line(comments, target_provider, target_model),
-        validity: validity,
-        model: "#{target_provider}:#{target_model}"
-      }
-    else
-      {
-        comments: append_evaluator_line("Failed to get second opinion", target_provider, target_model),
-        validity: "error",
-        model: "#{target_provider}:#{target_model}"
-      }
-    end
+    configure = respond_to?(:configure_reasoning_params) ? ->(parameters, m) { configure_reasoning_params(parameters, m) } : nil
+    Monadic::SecondOpinion::Evaluator.opinion(
+      provider: target_provider, model: target_model,
+      query: words ? words.query : user_query, response: words ? words.response : agent_response,
+      session: session, snapshot: words&.snapshot, helper: helper, configure: configure,
+      temperature: Monadic::SecondOpinion::Evaluator::CLIENT_TEMPERATURE
+    )
   end
 
-  # The evaluator's identity is part of the comments text, which the system
-  # prompt requires to be relayed as given, so that the model relaying it
-  # does not type the model name itself. The :model field is kept for
-  # programmatic consumers.
+  # The evaluator's identity is part of the comments text (Evaluator).
   def append_evaluator_line(comments, provider, model)
-    "#{comments}\n\n---\nEvaluator model: #{model} (provider: #{provider})"
+    Monadic::SecondOpinion::Evaluator.evaluator_line(comments, provider, model)
   end
 
   private
@@ -348,13 +172,7 @@ module SecondOpinionAgent
   end
 
   def normalize_provider_name(name)
-    case name.to_s.downcase
-    when "claude", "anthropic" then "claude"
-    when "openai", "gpt" then "openai"
-    when "gemini", "google" then "gemini"
-    when "xai", "grok" then "grok"
-    else name.to_s.downcase
-    end
+    Monadic::SecondOpinion::Evaluator.normalized_name(name)
   end
 
   def format_parallel_opinions(results, skipped)
@@ -398,125 +216,10 @@ module SecondOpinionAgent
   end
 
   def determine_provider_and_model(provider, model)
-    # Normalize provider name if provided
-    if provider
-      # Handle common provider name variations
-      provider_normalized = case provider.to_s.downcase
-      when "claude", "anthropic"
-        "claude"
-      when "openai", "gpt"
-        "openai"
-      when "gemini", "google"
-        "gemini"
-      when "xai", "grok"
-        "grok"
-      else
-        provider.to_s.downcase
-      end
-    end
-    
-    # If both provider and model are specified, validate and use them
-    if provider && model && !model.to_s.strip.empty?
-      # For Claude, check if the model name is incomplete (missing full date)
-      if provider_normalized == "claude" && model.to_s =~ /claude.*sonnet.*\d{4}-\d{2}$/
-        # Model name appears to be cut off (ends with YYYY-MM instead of YYYYMMDD)
-        if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
-          puts "SecondOpinionAgent WARNING: Incomplete Claude model name detected: #{model}"
-        end
-        model = get_default_model_for_provider(provider_normalized)
-        if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
-          puts "SecondOpinionAgent INFO: Using default model: #{model}"
-        end
-      end
-      return [provider_normalized, model]
-    end
-    
-    # If only provider is specified, use default model for that provider
-    if provider && (model.nil? || model.to_s.strip.empty?)
-      default_model = get_default_model_for_provider(provider_normalized)
-      
-      # Special handling for Ollama
-      if provider_normalized == "ollama" && default_model.nil?
-        default_model = get_ollama_default_model
-      end
-
-      return [provider_normalized, default_model]
-    end
-    
-    # If neither is specified, use OpenAI as default provider with its default model
-    default_provider = "openai"
-    default_model = get_default_model_for_provider(default_provider)
-    
-    # Log for debugging
-    if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
-      puts "SecondOpinionAgent: No provider specified, using default: #{default_provider} with model #{default_model}"
-    end
-    
-    return [default_provider, default_model]
+    Monadic::SecondOpinion::Evaluator.provider_and_model(provider, model)
   end
 
   def get_provider_helper(provider)
-    # Return an object instance that includes the appropriate helper
-    klass = case provider.downcase
-            when "openai"
-              Class.new { include OpenAIHelper }
-            when "claude", "anthropic"
-              Class.new { include ClaudeHelper }
-            when "gemini", "google"
-              Class.new { include GeminiHelper }
-            when "mistral"
-              Class.new { include MistralHelper }
-            when "ollama"
-              Class.new { include OllamaHelper }
-            when "cohere"
-              Class.new { include CohereHelper }
-            when "grok"
-              Class.new { include GrokHelper }
-            when "deepseek"
-              Class.new { include DeepSeekHelper }
-            else
-              raise "Unknown provider: #{provider}"
-            end
-    klass.new
+    Monadic::SecondOpinion::Evaluator.helper_for(provider)
   end
-
-  def get_ollama_default_model
-    # Try to get the first available Ollama model
-    if defined?(OllamaHelper)
-      models = OllamaHelper.list_models
-      return models.first if models && !models.empty?
-    end
-    
-    # Use CONFIG variable (set in main.js with default)
-    CONFIG["OLLAMA_DEFAULT_MODEL"]
-  end
-  
-  def get_default_model_for_provider(provider)
-    # Get default model based on provider using CONFIG variables
-    # CONFIG variables are always set with defaults in main.js
-    provider_downcase = provider.to_s.downcase
-    
-    case provider_downcase
-    when "claude", "anthropic"
-      SystemDefaults.get_default_model('anthropic')
-    when "openai", "gpt"
-      SystemDefaults.get_default_model('openai')
-    when "gemini", "google"
-      SystemDefaults.get_default_model('gemini')
-    when "mistral"
-      SystemDefaults.get_default_model('mistral')
-    when "cohere"
-      SystemDefaults.get_default_model('cohere')
-    when "grok", "xai"
-      SystemDefaults.get_default_model('xai')
-    when "deepseek"
-      SystemDefaults.get_default_model('deepseek')
-    when "ollama"
-      get_ollama_default_model
-    else
-      # Fallback to OpenAI default
-      SystemDefaults.get_default_model('openai')
-    end
-  end
-  
 end

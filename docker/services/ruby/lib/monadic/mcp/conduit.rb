@@ -10,7 +10,7 @@ require_relative '../vector_store/errors'
 require_relative '../library'
 require_relative 'conduit_agent'
 require_relative '../workbench/chat_output'
-require_relative '../agents/second_opinion_agent'
+require_relative '../second_opinion/evaluator'
 require_relative '../agents/image_analysis_agent'
 require_relative '../agents/audio_transcription_agent'
 require_relative '../agents/audio_analysis_agent'
@@ -1324,7 +1324,6 @@ module Monadic
             acc << { provider: canonical }
           end
 
-          second_opinion_host # pre-initialize before spawning threads (avoids a lazy-init race)
           results = run_in_parallel(targets) do |target|
             run_one_second_opinion(
               provider: target[:provider],
@@ -1350,22 +1349,13 @@ module Monadic
 
       # ---- Second-opinion helpers ----------------------------------------
 
-      # Host object that mixes in the SecondOpinionAgent module. The agent
-      # builds its own per-provider helper instance internally, so it needs no
-      # app instance or session — only CONFIG and the loaded vendor helpers.
-      def second_opinion_host
-        @second_opinion_host ||= Class.new { include SecondOpinionAgent }.new
-      end
-
       def run_one_second_opinion(provider:, user_query:, agent_response:, model: nil)
         input_tokens = CostGuard.estimate_tokens("#{user_query}\n#{agent_response}")
         reply = CostGuard.reserving(input_tokens + DEFAULT_MAX_OUTPUT) do |reservation|
-          result = second_opinion_host.second_opinion_agent(
-            user_query: user_query,
-            agent_response: agent_response,
-            provider: provider,
-            model: model,
-            session: Monadic::Utils::Privacy::Outbound::NOT_FOR_A_CHAT # belongs to no chat: sent as the client gave it
+          # Belongs to no chat: the client's texts are sent as it gave them,
+          # with nothing of any chat.
+          result = Monadic::SecondOpinion::Evaluator.client_opinion(
+            provider: provider, model: model, query: user_query, response: agent_response
           )
 
           comments = result[:comments] || result["comments"]
@@ -2705,7 +2695,7 @@ module Monadic
       # (it reads only its options + CONFIG), so a headless host carries no
       # stray system prompt and needs no app to exist. The helper module is
       # resolved from the SSOT (PROVIDER_INFO). This mirrors what
-      # SecondOpinionAgent#get_provider_helper does internally, keeping a single
+      # SecondOpinion::Evaluator.helper_for does, keeping a single
       # principle across Conduit: the platform owns its own provider hosts.
       def provider_host(provider)
         return nil unless MonadicDSL::ProviderConfig.offered?(provider)

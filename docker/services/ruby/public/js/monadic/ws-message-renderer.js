@@ -186,6 +186,9 @@ function handlePastMessages(data) {
             window.Workbench.drawReadings(msg.mid, Array.isArray(msg.library_readings) ? msg.library_readings : []);
           }
         }
+        // The second opinion offered on it (no Ask button) and the
+        // evaluator's text given in its turn.
+        if (window.SecondOpinion) window.SecondOpinion.renderMessage(msg);
         if (window.MarkdownRenderer) {
           window.MarkdownRenderer.applyRenderers(assistantCard[0] || assistantCard);
         }

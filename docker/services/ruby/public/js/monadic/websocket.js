@@ -669,6 +669,12 @@ window.loadedApp = "Chat";
         break;
       }
 
+      case "second_opinion_offer": {
+        // The AI offered a second opinion on its reply: the Ask chip.
+        if (window.SecondOpinion) window.SecondOpinion.renderOffer(data);
+        break;
+      }
+
       case "privacy_export_data": {
         const wph3 = window.WsPrivacyHandler;
         if (wph3 && typeof wph3.handleExportData === 'function') {

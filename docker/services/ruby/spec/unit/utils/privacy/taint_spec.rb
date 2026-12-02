@@ -19,7 +19,8 @@ RSpec.describe Monadic::Utils::Privacy::Taint do
 
   it 'has one row for each sink' do
     expect(described_class::SINKS.keys)
-      .to contain_exactly(:speech, :voice_input, :work_screen, :files, :history, :library, :live_conversation)
+      .to contain_exactly(:speech, :voice_input, :work_screen, :files, :history, :library, :live_conversation,
+                          :second_opinion)
   end
 
   it 'refuses a sink it does not know' do

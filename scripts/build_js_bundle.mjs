@@ -130,6 +130,7 @@ const FILES = [
   "js/monadic/shared-folder-panel.js",
   "js/monadic/history-panel.js",
   "js/monadic/websocket-handlers.js",
+  "js/monadic/second-opinion.js",
   "js/monadic/websocket.js",
   "js/monadic/tts.js",
   "js/monadic/stt-gate.js",

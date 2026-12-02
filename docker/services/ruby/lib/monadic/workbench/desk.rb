@@ -16,6 +16,8 @@ module Monadic
     #   help        true (Monadic Chat's manual: search_manual,
     #               read_manual_page) | false
     #   wikipedia   true (search_wikipedia, read_wikipedia_article) | false
+    # and a second opinion from another provider:
+    #   second_opinion  true (offer_second_opinion, ask_second_opinion) | false
     # An app without the block has DEFAULTS. Tools closed for the chat
     # (ProgressiveToolManager.closed_tool_names) are read together with
     # these, so the desk only narrows what is offered.
@@ -25,12 +27,14 @@ module Monadic
         whiteboard: %i[draw look off],
         files: [true, false],
         help: [true, false],
-        wikipedia: [true, false]
+        wikipedia: [true, false],
+        second_opinion: [true, false]
       }.freeze
-      DEFAULTS = { browser: :look, whiteboard: :draw, files: true, help: true, wikipedia: true }.freeze
+      DEFAULTS = { browser: :look, whiteboard: :draw, files: true, help: true, wikipedia: true,
+                   second_opinion: true }.freeze
       # The shared tool group (MonadicSharedTools::Registry) each source
       # setting governs.
-      SOURCE_GROUPS = { help: :manual, wikipedia: :wikipedia }.freeze
+      SOURCE_GROUPS = { help: :manual, wikipedia: :wikipedia, second_opinion: :second_opinion }.freeze
 
       DRAW = 'draw_on_whiteboard'
       LOOK = 'look_at_workbench'

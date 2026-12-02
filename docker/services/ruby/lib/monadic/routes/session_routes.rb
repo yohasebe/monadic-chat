@@ -11,6 +11,7 @@ require_relative "../workbench/picture"
 require_relative "../workbench/edit_inputs"
 require_relative "../workbench/sent"
 require_relative "../turn_state/form"
+require_relative "../second_opinion"
 
 # Session state management routes
 # Export/import conversation state and session data
@@ -312,6 +313,12 @@ post "/load" do
           message_obj[Monadic::Workbench::EditInputs::KEY] = edits if edits
           readings = Monadic::Library::Readings.clean(msg[Monadic::Library::Readings::KEY])
           message_obj[Monadic::Library::Readings::KEY] = readings if readings
+          # The second opinion offered on a reply (shown without its Ask
+          # button), and the evaluator's answer.
+          offered = Monadic::SecondOpinion.clean_state(msg[Monadic::SecondOpinion::STATE_KEY])
+          message_obj[Monadic::SecondOpinion::STATE_KEY] = offered if offered
+          opinion = Monadic::SecondOpinion.clean_result(msg[Monadic::SecondOpinion::RESULT_KEY])
+          message_obj[Monadic::SecondOpinion::RESULT_KEY] = opinion if opinion
           # What the reply changed in its app's state, taken as the file's
           # data; changes that do not fit are left out, and counted.
           if msg.key?("state_changes")

@@ -230,6 +230,7 @@ module WebSocketHelper
       # tab in another one, the page is told the words of the chat it is in
       # after it.
       chat_before = chat_token(session)
+      chat_id_before = session[Monadic::Workspace::Chats::SESSION_KEY]
 
       # A chat that hides words takes no speech, voice input or work screen.
       next if refused_for_taint?(session, msg)
@@ -328,6 +329,8 @@ module WebSocketHelper
           # client-side, so this is a no-op there — it exists for the import
           # / stray-tab paths.
           teardown_sts_session(session)
+          # A page loaded again shows no Ask chip: the chat's offer goes.
+          Monadic::SecondOpinion.decline(session)
           handle_load_message(connection)
         when "DELETE"
           handle_delete_message(connection, obj)
@@ -449,7 +452,11 @@ module WebSocketHelper
           started = handle_ws_streaming(connection, obj, session, queue)
           thread = started if started
         end
-        send_word_table(connection, session) if chat_token(session) != chat_before
+        if chat_token(session) != chat_before
+          send_word_table(connection, session)
+          # The chat the tab left keeps no second opinion offer.
+          Monadic::SecondOpinion::Offers.decline(chat_id_before) if chat_id_before
+        end
       end # end while
     end
 

@@ -229,6 +229,18 @@ const webUITranslations = {
         busy: "Help data is busy. Check its status and retry if needed.",
         startFailed: "Could not start installation. Check the service and retry."
       },
+      secondOpinion: {
+        ask: "Ask {provider} ({model}) for a second opinion",
+        message: "Ask {provider} for a second opinion.",
+        sends: "Sends this reply, your message before it and {n} earlier messages ({chars} characters).",
+        cut: "Long texts are cut.",
+        focus: "Focus",
+        offered: "{provider} ({model}) was offered for a second opinion.",
+        accepted: "A second opinion from {provider} ({model}) was asked for.",
+        declined: "The second opinion from {provider} ({model}) was not asked for.",
+        result: "Second opinion: {provider} ({model})",
+        validity: "Validity"
+      },
       start: "Start",
       stop: "Stop",
       restart: "Restart",
@@ -908,6 +920,18 @@ const webUITranslations = {
         busy: "ヘルプデータは処理中です。状態を確認し、必要に応じて再試行してください。",
         startFailed: "インストールを開始できませんでした。サービスを確認して再試行してください。"
       },
+      secondOpinion: {
+        ask: "{provider}（{model}）にセカンドオピニオンを求める",
+        message: "{provider} にセカンドオピニオンを求めてください。",
+        sends: "この返答、その前のあなたのメッセージ、それより前の {n} 件のメッセージを送ります（{chars} 文字）。",
+        cut: "長い文は途中で切ります。",
+        focus: "注目点",
+        offered: "{provider}（{model}）のセカンドオピニオンが提案されました。",
+        accepted: "{provider}（{model}）にセカンドオピニオンを求めました。",
+        declined: "{provider}（{model}）のセカンドオピニオンは求めませんでした。",
+        result: "セカンドオピニオン：{provider}（{model}）",
+        validity: "妥当性"
+      },
       start: "開始",
       stop: "停止",
       restart: "再起動",
@@ -1586,6 +1610,18 @@ const webUITranslations = {
         completed: "已完成",
         busy: "帮助数据正忙。请检查状态并在需要时重试。",
         startFailed: "无法开始安装。请检查服务后重试。"
+      },
+      secondOpinion: {
+        ask: "请 {provider}（{model}）提供第二意见",
+        message: "请 {provider} 提供第二意见。",
+        sends: "发送此回复、它之前你的消息以及更早的 {n} 条消息（{chars} 个字符）。",
+        cut: "过长的文本会被截断。",
+        focus: "关注点",
+        offered: "已提议由 {provider}（{model}）提供第二意见。",
+        accepted: "已请 {provider}（{model}）提供第二意见。",
+        declined: "未请 {provider}（{model}）提供第二意见。",
+        result: "第二意见：{provider}（{model}）",
+        validity: "有效性"
       },
       start: "启动",
       stop: "停止",
@@ -2268,6 +2304,18 @@ const webUITranslations = {
         busy: "도움말 데이터가 처리 중입니다. 상태를 확인하고 필요하면 다시 시도하세요.",
         startFailed: "설치를 시작할 수 없습니다. 서비스를 확인하고 다시 시도하세요."
       },
+      secondOpinion: {
+        ask: "{provider}({model})에게 세컨드 오피니언 요청",
+        message: "{provider}에게 세컨드 오피니언을 요청해 주세요.",
+        sends: "이 답변, 그 앞의 내 메시지, 그 이전 메시지 {n}개를 보냅니다({chars}자).",
+        cut: "긴 글은 잘립니다.",
+        focus: "중점",
+        offered: "{provider}({model})의 세컨드 오피니언이 제안되었습니다.",
+        accepted: "{provider}({model})에게 세컨드 오피니언을 요청했습니다.",
+        declined: "{provider}({model})에게 세컨드 오피니언을 요청하지 않았습니다.",
+        result: "세컨드 오피니언: {provider}({model})",
+        validity: "타당성"
+      },
       start: "시작",
       stop: "중지",
       restart: "재시작",
@@ -2946,6 +2994,18 @@ const webUITranslations = {
         completed: "Completado",
         busy: "Los datos de ayuda están ocupados. Comprueba el estado y vuelve a intentarlo si es necesario.",
         startFailed: "No se pudo iniciar la instalación. Comprueba el servicio y vuelve a intentarlo."
+      },
+      secondOpinion: {
+        ask: "Pedir una segunda opinión a {provider} ({model})",
+        message: "Pide una segunda opinión a {provider}.",
+        sends: "Envía esta respuesta, tu mensaje anterior y {n} mensajes anteriores ({chars} caracteres).",
+        cut: "Los textos largos se recortan.",
+        focus: "Enfoque",
+        offered: "Se ofreció una segunda opinión de {provider} ({model}).",
+        accepted: "Se pidió una segunda opinión a {provider} ({model}).",
+        declined: "No se pidió la segunda opinión de {provider} ({model}).",
+        result: "Segunda opinión: {provider} ({model})",
+        validity: "Validez"
       },
       start: "Iniciar",
       stop: "Detener",
@@ -3626,6 +3686,18 @@ const webUITranslations = {
         busy: "Les données d'aide sont occupées. Vérifiez leur état et réessayez si nécessaire.",
         startFailed: "Impossible de démarrer l'installation. Vérifiez le service et réessayez."
       },
+      secondOpinion: {
+        ask: "Demander un second avis à {provider} ({model})",
+        message: "Demande un second avis à {provider}.",
+        sends: "Envoie cette réponse, votre message précédent et {n} messages antérieurs ({chars} caractères).",
+        cut: "Les textes longs sont coupés.",
+        focus: "Point d'attention",
+        offered: "Un second avis de {provider} ({model}) a été proposé.",
+        accepted: "Un second avis a été demandé à {provider} ({model}).",
+        declined: "Le second avis de {provider} ({model}) n'a pas été demandé.",
+        result: "Second avis : {provider} ({model})",
+        validity: "Validité"
+      },
       start: "Démarrer",
       stop: "Arrêter",
       restart: "Redémarrer",
@@ -4304,6 +4376,18 @@ const webUITranslations = {
         completed: "Abgeschlossen",
         busy: "Die Hilfedaten werden gerade verarbeitet. Prüfen Sie den Status und versuchen Sie es bei Bedarf erneut.",
         startFailed: "Die Installation konnte nicht gestartet werden. Prüfen Sie den Dienst und versuchen Sie es erneut."
+      },
+      secondOpinion: {
+        ask: "{provider} ({model}) um eine zweite Meinung bitten",
+        message: "Bitte {provider} um eine zweite Meinung.",
+        sends: "Sendet diese Antwort, Ihre Nachricht davor und {n} frühere Nachrichten ({chars} Zeichen).",
+        cut: "Lange Texte werden gekürzt.",
+        focus: "Schwerpunkt",
+        offered: "Eine zweite Meinung von {provider} ({model}) wurde angeboten.",
+        accepted: "{provider} ({model}) wurde um eine zweite Meinung gebeten.",
+        declined: "Die zweite Meinung von {provider} ({model}) wurde nicht eingeholt.",
+        result: "Zweite Meinung: {provider} ({model})",
+        validity: "Gültigkeit"
       },
       start: "Starten",
       stop: "Stoppen",

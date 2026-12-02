@@ -157,4 +157,8 @@ app "VideoGeneratorGemini" do
     # Note: monadic_save_state is called automatically by generate_video_with_gemini
     # Do NOT define it as a tool - LLM should not call it directly
   end
+
+  desk do
+    second_opinion false
+  end
 end

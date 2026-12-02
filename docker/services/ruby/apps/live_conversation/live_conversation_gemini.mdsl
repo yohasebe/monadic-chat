@@ -59,4 +59,8 @@ app "LiveConversationGemini" do
     sts_vad_prefix_ms 300
     disabled !CONFIG["GEMINI_API_KEY"]
   end
+
+  desk do
+    second_opinion false
+  end
 end

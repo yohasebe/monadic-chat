@@ -16,6 +16,7 @@ require_relative '../privacy/export_cipher'
 
 require_relative '../privacy/outbound'
 require_relative '../privacy/taint'
+require_relative '../../second_opinion'
 require_relative '../../workbench/record'
 require_relative '../../workbench/shown'
 require_relative '../../workbench/made'
@@ -291,6 +292,7 @@ module WebSocketHelper
     thinking tokens images image
     interrupted tools_used verify artifacts workbench_looks workbench_shown workbench_made workbench_revisions
     workbench_picture workbench_pictures workbench_edit_inputs library_readings state_changes
+    second_opinion second_opinion_result
   ].freeze
 
   # Reduce messages to the shared-export schema. Anything not named above is
@@ -323,6 +325,11 @@ module WebSocketHelper
       kept = kept.merge(Monadic::Workbench::EditInputs::KEY => edits) if edits
       readings = Monadic::Library::Readings.clean(kept.delete(Monadic::Library::Readings::KEY))
       kept = kept.merge(Monadic::Library::Readings::KEY => readings) if readings
+      # The second opinion offered on a reply, and the evaluator's answer.
+      offered = Monadic::SecondOpinion.clean_state(kept.delete(Monadic::SecondOpinion::STATE_KEY))
+      kept = kept.merge(Monadic::SecondOpinion::STATE_KEY => offered) if offered
+      opinion = Monadic::SecondOpinion.clean_result(kept.delete(Monadic::SecondOpinion::RESULT_KEY))
+      kept = kept.merge(Monadic::SecondOpinion::RESULT_KEY => opinion) if opinion
       changes = Monadic::TurnState::Form.clean_changes(kept.delete('state_changes') || kept.delete(:state_changes))
       changes ? kept.merge('state_changes' => changes) : kept
     end

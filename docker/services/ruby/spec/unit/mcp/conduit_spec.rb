@@ -750,18 +750,17 @@ RSpec.describe Monadic::MCP::Conduit do
   end
 
   describe "monadic_second_opinion" do
-    let(:agent_host) { double("SecondOpinionHost") }
+    let(:evaluator) { Monadic::SecondOpinion::Evaluator }
 
     before do
       Monadic::MCP::CostGuard.reset!
-      allow(described_class).to receive(:second_opinion_host).and_return(agent_host)
     end
 
     after { Monadic::MCP::CostGuard.reset! }
 
     it "runs a single evaluator and returns validity + comments + budget" do
-      expect(agent_host).to receive(:second_opinion_agent)
-        .with(hash_including(user_query: "2+2?", agent_response: "5", provider: "openai"))
+      expect(evaluator).to receive(:client_opinion)
+        .with(hash_including(query: "2+2?", response: "5", provider: "openai"))
         .and_return({ comments: "Incorrect, 2+2=4", validity: "2/10", model: "openai:gpt-5.4" })
 
       result = described_class.call("monadic_second_opinion", {
@@ -776,7 +775,7 @@ RSpec.describe Monadic::MCP::Conduit do
     end
 
     it "marks an evaluator error result as failure" do
-      allow(agent_host).to receive(:second_opinion_agent)
+      allow(evaluator).to receive(:client_opinion)
         .and_return({ comments: "Error: Model not specified", validity: "error", model: "none" })
       result = described_class.call("monadic_second_opinion", {
         "user_query" => "q", "agent_response" => "a", "provider" => "openai"
@@ -785,7 +784,7 @@ RSpec.describe Monadic::MCP::Conduit do
     end
 
     it "charges an evaluator error what it held, since the request may have gone out" do
-      allow(agent_host).to receive(:second_opinion_agent)
+      allow(evaluator).to receive(:client_opinion)
         .and_return({ comments: "Failed: timeout", validity: "error", model: "openai:m" })
       described_class.call("monadic_second_opinion", {
         "user_query" => "test", "agent_response" => "test", "provider" => "openai"
@@ -795,7 +794,7 @@ RSpec.describe Monadic::MCP::Conduit do
     end
 
     it "verifies across multiple providers in parallel" do
-      allow(agent_host).to receive(:second_opinion_agent) do |provider:, **_|
+      allow(evaluator).to receive(:client_opinion) do |provider:, **_|
         { comments: "checked by #{provider}", validity: "8/10", model: "#{provider}:m" }
       end
       result = described_class.call("monadic_second_opinion", {
@@ -816,7 +815,7 @@ RSpec.describe Monadic::MCP::Conduit do
 
     it "refuses when the budget is exhausted" do
       stub_const("CONFIG", CONFIG.merge("CONDUIT_TOKEN_BUDGET" => "1"))
-      expect(agent_host).not_to receive(:second_opinion_agent)
+      expect(evaluator).not_to receive(:client_opinion)
       result = described_class.call("monadic_second_opinion", {
         "user_query" => "a longer query here", "agent_response" => "a response", "provider" => "openai"
       })

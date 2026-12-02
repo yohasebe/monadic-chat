@@ -2390,6 +2390,9 @@
     markUnseen(false);
     clearLocal();
     versionsOf = null;
+    drawers.whiteboard = [];
+    drawers.browser = [];
+    drawersAsked = null;
     board = null;
     approvals = {};
     assets = {};
@@ -3716,6 +3719,8 @@
     }
     if (news.length > 0) announce(news.join(' '));
     draw();
+    drawDrawers();
+    askDrawers();
     paintBoardImages();
     if (resumedChat && next.chat_id === resumedChat) {
       resumedChat = null;
@@ -4601,8 +4606,116 @@
     drawNote(mid);
   }
 
+  // ---- the whiteboard's and the browser's drawers ---------------------
+
+  // The states the whiteboard was left in and the pages the browser was
+  // left on (WORKBENCH_DRAWER), listed under what was put away: a state
+  // restores the open whiteboard, a page opens again in the browser.
+  const drawers = { whiteboard: [], browser: [] };
+  let drawersAsked = null;
+
+  // Asked for once per revision of the board, while something is put away
+  // of the whiteboard or the browser.
+  function askDrawers() {
+    if (!board || typeof window.safeWsSend !== 'function') return;
+    const kept = items().some((item) => placeOf(item) === 'stash' && Object.prototype.hasOwnProperty.call(drawers, item.area));
+    if (!kept) {
+      drawers.whiteboard = [];
+      drawers.browser = [];
+      drawDrawers();
+      return;
+    }
+    const key = `${board.chat_id}:${board.board_id}:${board.revision}`;
+    if (key === drawersAsked) return;
+    drawersAsked = key;
+    Object.keys(drawers).forEach((area) => window.safeWsSend({ message: 'WORKBENCH_DRAWER', area: area }));
+  }
+
+  function onDrawer(data) {
+    if (!data || data.status !== 'ok' || !Object.prototype.hasOwnProperty.call(drawers, data.area)) return;
+    drawers[data.area] = Array.isArray(data.entries) ? data.entries : [];
+    drawDrawers();
+  }
+
+  function drawerRow(icon, name, action, label, title) {
+    const row = element('div', 'workbench-stash-row workbench-drawer-row');
+    const shown = element('span', 'workbench-stash-open');
+    shown.appendChild(element('i', `fa-solid ${icon} me-1`));
+    shown.appendChild(element('span', 'workbench-stash-name', name));
+    row.appendChild(shown);
+    if (action) {
+      const go = button(label, 'btn-secondary workbench-drawer-action', action);
+      if (title) go.title = title;
+      go.disabled = locked();
+      row.appendChild(go);
+    }
+    return row;
+  }
+
+  function drawDrawers() {
+    const root = places && places.regions.stash.root;
+    if (!root) return;
+    let box = root.querySelector(':scope > .workbench-drawers');
+    if (!box) {
+      box = element('div', 'workbench-drawers');
+      root.appendChild(box);
+    }
+    box.replaceChildren();
+    const states = drawers.whiteboard.filter((entry) => entry.state_version);
+    if (states.length > 0) {
+      box.appendChild(element('div', 'workbench-drawer-head', t('ui.workbench.drawerStates', 'Whiteboard states')));
+      states.forEach((entry) => box.appendChild(drawerRow('fa-chalkboard', entry.name || '', () => restoreState(entry),
+        t('ui.workbench.restoreState', 'Restore'),
+        t('ui.workbench.restoreStateTitle', 'Make the open whiteboard this state (the whiteboard as it is now is kept here first)'))));
+    }
+    if (drawers.browser.length > 0) {
+      box.appendChild(element('div', 'workbench-drawer-head', t('ui.workbench.drawerPages', 'Pages')));
+      drawers.browser.forEach((entry) => box.appendChild(drawerRow('fa-globe', entry.title || entry.url || '',
+        entry.revisit ? () => openPage(entry) : null, t('ui.workbench.openPage', 'Open'), entry.url || '')));
+    }
+    if (box.childElementCount > 0) root.classList.remove('is-empty');
+  }
+
+  // The open whiteboard (in Now, not kept as it was), or null.
+  function openBoard() {
+    return items().find((item) => item.render === 'whiteboard' && placeOf(item) === 'current' && !item.frozen) || null;
+  }
+
+  function restoreState(entry) {
+    if (locked()) {
+      warn(lockText());
+      return;
+    }
+    const open = openBoard();
+    if (!open) {
+      warn(t('ui.workbench.restoreNoBoard', 'Open the whiteboard to restore a state to it.'));
+      return;
+    }
+    // What was drawn goes first: the board is restored from what is saved.
+    if (afterWhiteboardSaves(() => restoreState(entry))) return;
+    window.safeWsSend({ message: 'WORKBENCH_WHITEBOARD_RESTORE', item_id: open.id, version: open.version,
+      state_id: entry.id, state_version: entry.state_version });
+  }
+
+  function onWhiteboardRestore(data) {
+    if (!data) return;
+    if (data.status === 'restored') {
+      announce(t('ui.workbench.restored', 'The whiteboard was restored.'));
+      return;
+    }
+    if (data.reason === 'replying') warn(lockText());
+    else warn(t('ui.workbench.restoreFailed', 'The whiteboard was not restored.'));
+  }
+
+  // A page of the drawer opens again in the browser; the server keeps its
+  // address and checks it as one the user types.
+  function openPage(entry) {
+    if (typeof window.safeWsSend !== 'function') return;
+    window.safeWsSend({ message: 'WORKBENCH_BOOKMARK_OPEN', item_id: entry.id });
+  }
+
   window.Workbench = {
-    onView, expectResumed, onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
+    onView, expectResumed, onDrawer, onWhiteboardRestore, onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
     showAttachment, onAttachmentOpened, showOwn, putDataFiles, openInJupyter, onJupyterOpened, jupyterPath, shownAttachment: () => (local ? Object.assign({}, local) : null),
     textLines, rangeNow, pictureNow, drawPicture, onPicture, selectionNow, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,
     showTurn, onTurnView, backToNow, turnShown: () => (past ? past.mid : null),

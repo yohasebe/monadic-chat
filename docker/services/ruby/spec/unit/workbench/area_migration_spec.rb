@@ -185,12 +185,21 @@ RSpec.describe "Reading a work screen kept before items had an area" do
 
     board = Monadic::Workbench::Board.for(chat, store: store)
     once = shown(board)
-    # The turn ended: what was in Now moved down, the open board stayed, and
-    # the board drawn on in it left a copy, the whiteboard's.
+    # The turn ended: the open board stayed, the board drawn on in it left a
+    # copy in the whiteboard's drawer, the others in Now (the gone browser)
+    # moved their layers down, the files (none in Now) stayed, and the
+    # turns' copies left on the desk went to their drawers.
     down = { "current" => "latest", "latest" => "previous", "previous" => "stash", "stash" => "stash" }
-    expected = kept.to_h { |id, i| [id, id == "i_board" ? "current" : down[i["place"]]] }
+    expected = kept.to_h do |id, i|
+      place = if id == "i_board" then "current"
+              elsif i["turn_copy"] then "stash"
+              elsif areas_expected[id] == "files" then i["place"]
+              else down[i["place"]]
+              end
+      [id, place]
+    end
     copy = once.find { |i| !kept.key?(i[:id]) }
-    expect(copy).to include(place: "latest", area: "whiteboard")
+    expect(copy).to include(place: "stash", area: "whiteboard")
     expect(once.reject { |i| i == copy }.to_h { |i| [i[:id], i[:place]] }).to eq(expected)
     expect(once.reject { |i| i == copy }.to_h { |i| [i[:id], i[:area]] }).to eq(areas_expected)
     expect(store.load(chat)).not_to have_key("reply_request")

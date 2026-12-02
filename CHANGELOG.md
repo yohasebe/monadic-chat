@@ -27,12 +27,14 @@
     - `Verify this response` is removed
     - The menu bar icon is the app's speech bubble: filled while Monadic Chat runs, outlined otherwise
     - Pages open in the browser as soon as they have loaded
+    - A turn that only drew on the whiteboard or used the browser leaves the files on the desk where they are
   - New
     - A whiteboard on the work screen that you and the AI draw on; one is open at a time, a message's card shows it as its turn left it, and it opens again as it was left
     - Point at a part of a PDF page or an image, at lines of a text file, or at selected PDF text, and send it with your message
     - Draw on an image on the work screen to point at a part or to guide an image edit
     - The AI is told what changed on the work screen and can look at an item, bring it back or point at it
     - Open a web page on the work screen and operate it there (click, hover, scroll, type, paste, back and forward) while no reply runs; an open browser or whiteboard stays in `Now` across turns and leaves a picture only in a turn that used it, shown on that message's card
+    - The drawer keeps the whiteboard's states and the browser's pages (50 of each): restore the whiteboard to a state, or open a page again
     - The work screen takes files from your computer, Word, Excel and PowerPoint documents, and video and audio up to 2 GB
     - Claude, Gemini and OpenAI models are given a whole PDF on the work screen as it is
     - The AI can use the work screen in Live Conversation

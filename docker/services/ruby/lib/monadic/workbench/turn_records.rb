@@ -2,6 +2,7 @@
 
 require 'json'
 require 'securerandom'
+require 'set'
 require_relative 'store'
 require_relative 'area'
 require_relative '../workspace/ledger'
@@ -48,6 +49,32 @@ module Monadic
         Area.fill!(data['items']) if data['items'].is_a?(Array)
         data
       rescue JSON::ParserError, SystemCallError
+        nil
+      end
+
+      # The ids of the items the chat's turn records name (each item's id,
+      # and the picture an open item's names), as a Set: what a turn's card
+      # may still show. nil when a record cannot be read (nothing is then
+      # taken as named by none).
+      def references(chat_id, store: Store.default)
+        dir = store.chat_subdir(chat_id, DIRNAME, make: false)
+        return Set.new unless File.directory?(dir)
+
+        Dir.children(dir).each_with_object(Set.new) do |name, ids|
+          next if name.start_with?('.')
+
+          request_id, by, ext = name.split('.', 3)
+          record = ext == 'json' ? read(chat_id, request_id, by, store: store) : nil
+          return nil unless record
+
+          Array(record['items']).each do |item|
+            next unless item.is_a?(Hash)
+
+            ids << item['id'] if item['id'].is_a?(String)
+            ids << item['picture'] if item['picture'].is_a?(String)
+          end
+        end
+      rescue ArgumentError, SystemCallError
         nil
       end
 

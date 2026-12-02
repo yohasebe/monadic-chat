@@ -28,9 +28,12 @@ module Monadic
       def discard(chat_id, store: Store.default)
         return false unless Monadic::Workspace::Ids.valid?(:chat, chat_id)
 
-        # The whiteboards closed in it, kept to open again, go too (as its
+        # The whiteboards closed in it, kept to open again, and the copies
+        # its whiteboard states keep, to restore a board to, go too (as its
         # manifest names them: no board's lock is waited for here).
-        Whiteboard.discard_closed(chat_id, closed_boards(chat_id, store))
+        manifest = manifest_of(chat_id, store)
+        Whiteboard.discard_closed(chat_id, Array(manifest&.dig('closed_boards')))
+        Whiteboard.discard_states(chat_id, kept_states(manifest))
         Board.forget(chat_id)
         Whiteboard.forget(chat_id)
         Sent.release(chat_id, nil)
@@ -41,10 +44,18 @@ module Monadic
         true
       end
 
-      def closed_boards(chat_id, store)
-        Array(store.load(chat_id)&.dig('closed_boards'))
+      def manifest_of(chat_id, store)
+        store.load(chat_id)
       rescue Store::Unreadable, SystemCallError, JSON::ParserError
-        []
+        nil
+      end
+
+      # The state records of the board's whiteboard states (Board).
+      def kept_states(manifest)
+        items = manifest.is_a?(Hash) ? manifest['items'] : nil
+        return [] unless items.is_a?(Hash)
+
+        items.values.filter_map { |item| item['state'] if item.is_a?(Hash) && item['state'].is_a?(Hash) }
       end
 
       # Whether the history keeps the chat (to be continued from it).

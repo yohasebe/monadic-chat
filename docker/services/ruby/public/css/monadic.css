@@ -6024,8 +6024,20 @@ body.side-pane-resizing {
   padding: 0 var(--spacing-md) var(--spacing-md);
 }
 .workbench-place.is-folded > .workbench-place-body,
-.workbench-place.is-folded > .workbench-stash-filter {
+.workbench-place.is-folded > .workbench-stash-filter,
+.workbench-place.is-folded > .workbench-drawers {
   display: none;
+}
+/* The whiteboard's states and the browser's pages, under what was put away. */
+.workbench-drawers {
+  flex: 0 1 auto;
+  max-height: 40%;
+  overflow-y: auto;
+  padding: 0 var(--spacing-md) var(--spacing-md);
+}
+.workbench-drawer-head {
+  padding: var(--spacing-sm) 0;
+  color: var(--text-secondary);
 }
 .workbench-stash-filter {
   flex: 0 0 auto;

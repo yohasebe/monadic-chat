@@ -63,11 +63,29 @@ module WebSocketHelper
     workbench_open_url(connection, session, kept['url'].to_s, restore: true)
   end
 
+  # A page of the browser's drawer opened again (obj['item_id']): the
+  # address kept with it (Board#bookmark_href), through the same checks as
+  # an address the user types, checked again now. The address stays here;
+  # the page is told when none is kept.
+  private def handle_ws_workbench_bookmark_open(connection, obj, session)
+    chat_id = Monadic::Workbench::Channel.chat_id_of(session)
+    board = Monadic::Workspace::Ids.valid?(:chat, chat_id) && Monadic::Workbench::Board.existing(chat_id)
+    href = board && obj['item_id'].is_a?(String) ? board.bookmark_href(obj['item_id']) : nil
+    unless href
+      return send_to_client(connection, { 'type' => 'workbench_open_url', 'bookmark' => true, 'success' => false,
+                                          'error' => 'no_address' })
+    end
+
+    workbench_open_url(connection, session, href, bookmark: true)
+  end
+
   # Opens url as handle_ws_workbench_open_url says. restore: the page the
-  # browser showed when it closed (the answer says so).
-  private def workbench_open_url(connection, session, url, restore: false)
+  # browser showed when it closed; bookmark: a page of the browser's
+  # drawer (the answer says so).
+  private def workbench_open_url(connection, session, url, restore: false, bookmark: false)
     reply = { 'type' => 'workbench_open_url' }
     reply['restored'] = true if restore
+    reply['bookmark'] = true if bookmark
     unless url.length <= WORKBENCH_URL_MAX && url.match?(/\A#{URI::DEFAULT_PARSER.make_regexp(%w[http https])}\z/)
       return send_to_client(connection, reply.merge('success' => false, 'error' => 'invalid_url'))
     end
@@ -420,6 +438,41 @@ module WebSocketHelper
   rescue Monadic::Workspace::Folders::Unavailable, Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError => e
     Monadic::Utils::ExtraLogger.log { "[Workbench] whiteboard image not kept: #{e.class}" }
     send_to_client(connection, reply.merge('status' => 'refused', 'reason' => 'unwritable'))
+  end
+
+  # The open whiteboard (item_id at version) restored to a state of its
+  # drawer (state_id at state_version) by the user of this tab
+  # (Workbench::Whiteboard.restore). The page is told how it went; every
+  # tab of the chat is told the board changed.
+  def handle_ws_workbench_whiteboard_restore(connection, obj, session)
+    ids = %w[item_id version state_id state_version].to_h { |key| [key, obj[key].is_a?(String) ? obj[key][0, 128] : nil] }
+    reply = { 'type' => 'workbench_whiteboard_restore', 'item_id' => ids['item_id'], 'state_id' => ids['state_id'] }
+    tab, generation = workbench_connection(session).values_at(:tab, :generation)
+    chat_id = Monadic::Workbench::Channel.chat_id_of(session)
+    unless chat_id && WORKBENCH_LIVE.call(tab) == generation && ids.values.all?
+      return send_to_client(connection, reply.merge('status' => 'refused', 'reason' => 'not_allowed'))
+    end
+
+    item = Monadic::Workbench::Whiteboard.restore(
+      chat_id, item_id: ids['item_id'], version: ids['version'], state_id: ids['state_id'], state_version: ids['state_version'],
+               app_name: session.dig(:parameters, 'app_name').to_s, origin: { actor: :user, source: :panel, tab: tab, generation: generation },
+               epoch: Monadic::Workspace::Chats.epoch(chat_id)
+    )
+    send_to_client(connection, reply.merge('status' => 'restored', 'version' => item.dig('file', 'sha256')))
+    send_workbench_view(connection, session)
+  rescue Monadic::Workbench::Whiteboard::Refused, Monadic::Workbench::Board::Refused => e
+    reason = Monadic::Workbench::Channel::REFUSALS.fetch(e.message, e.message)
+    send_to_client(connection, reply.merge('status' => 'refused', 'reason' => reason))
+  rescue Monadic::Workspace::Folders::Unavailable, Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError => e
+    Monadic::Utils::ExtraLogger.log { "[Workbench] whiteboard not restored: #{e.class}" }
+    send_to_client(connection, reply.merge('status' => 'refused', 'reason' => 'unwritable'))
+  end
+
+  # The drawer of an area (whiteboard or browser) for this tab
+  # (Workbench::Channel.drawer).
+  def handle_ws_workbench_drawer(connection, obj, session)
+    workbench_deliver(connection).call(Monadic::Workbench::Channel.drawer(obj, session, **workbench_connection(session),
+                                                                                      live: WORKBENCH_LIVE))
   end
 
   # The work screen as the turn of a message (mid) left it, for this tab

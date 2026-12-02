@@ -27,11 +27,11 @@ namespace :lint do
     end
   end
 
-  desc "Check that shell-form interpolations escape user-controlled values"
-  task :shell_escape do
+  desc "Check that commands are argv arrays, not shell strings built from values"
+  task :shell_strings do
     Dir.chdir(PROJECT_ROOT) do
-      system('ruby scripts/lint/check_shell_escape.rb') ||
-        abort('Shell escape lint failed (see docs_dev/developer/anti_pattern_lints.md)')
+      system('ruby scripts/lint/check_shell_strings.rb') ||
+        abort('Shell string lint failed (see docs_dev/developer/anti_pattern_lints.md)')
     end
   end
 
@@ -106,5 +106,5 @@ namespace :lint do
   end
 
   desc "Run every anti-pattern lint rule plus the self-check meta-test"
-  task :anti_patterns => [:tracked_paths, :personal_paths, :shell_escape, :xhr_pair, :data_path_literals, :bare_ws_send, :global_shadow_delegation, :http_timeout, :shared_writes, :api_key_urls, :self_check]
+  task :anti_patterns => [:tracked_paths, :personal_paths, :shell_strings, :xhr_pair, :data_path_literals, :bare_ws_send, :global_shadow_delegation, :http_timeout, :shared_writes, :api_key_urls, :self_check]
 end

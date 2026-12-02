@@ -1,5 +1,5 @@
-require 'shellwords'
 require_relative '../utils/progress_broadcaster'
+require_relative '../utils/stdin_fields'
 require_relative '../utils/tool_image_utils'
 require_relative '../utils/environment'
 require_relative '../workbench/chat_output'
@@ -13,37 +13,21 @@ module MonadicHelper
                      out_dir: nil, job_inputs: [])
     return JSON.generate({ success: false, message: "There is no chat folder to keep the image in." }) unless out_dir
 
-    # Build CLI command
-    parts = []
-    parts << "image_generator_openai.rb"
-    parts << "-o #{Shellwords.shellescape(operation)}"
-    parts << "-m #{Shellwords.shellescape(model)}"
-    parts << "-p #{Shellwords.shellescape(prompt)}" if prompt
-    parts << "-n #{n.to_i}"
-    parts << "-s #{Shellwords.shellescape(size)}" if size
-    parts << "-q #{Shellwords.shellescape(quality)}" if quality
-    parts << "-f #{Shellwords.shellescape(output_format)}" if output_format
-    parts << "-b #{Shellwords.shellescape(background)}" if background
-    parts << "--compression #{output_compression.to_i}" if output_compression && output_compression.to_i > 0
-    parts << "--fidelity #{Shellwords.shellescape(input_fidelity)}" if input_fidelity
+    # Each value is one --name=value argument (never read as another
+    # option); the prompt goes on stdin (generator_command).
     # The run writes in the job folder the server made
     # (Monadic::Workbench::JobOutput), never at the top of the shared folder.
-    parts << "--out-dir #{Shellwords.shellescape(out_dir)}"
-    Array(job_inputs).each { |path| parts << "--job-input #{Shellwords.shellescape(path)}" }
+    options = { "operation" => operation, "model" => model, "count" => n.to_i, "size" => size, "quality" => quality,
+                "format" => output_format, "background" => background,
+                "compression" => (output_compression.to_i if output_compression && output_compression.to_i > 0),
+                "fidelity" => input_fidelity, "out-dir" => out_dir }
+    argv = generator_command("image_generator_openai.rb", options, "job-input" => job_inputs, "image" => images)
 
-    # Process image parameters
-    if images
-      Array(images).each do |img|
-        parts << "-i #{Shellwords.shellescape(img)}"
-      end
-    end
-
-    cmd = parts.join(' ')
     Monadic::Utils::ProgressBroadcaster.with_progress(
       source: "ImageGeneratorOpenAI",
       label: "Generating image with #{model} (#{operation})"
     ) do
-      send_command(command: cmd, container: "ruby")
+      send_command(command: argv, container: "ruby", log: false, stdin: Monadic::Utils::StdinFields.dump(prompt: prompt))
     end
   end
 
@@ -53,19 +37,12 @@ module MonadicHelper
     require 'json'
     return JSON.generate({ success: false, message: "There is no chat folder to keep the image in." }) unless out_dir
 
-    parts = ["image_generator_grok.rb", "-p", Shellwords.shellescape(prompt)]
-    parts << "-o" << Shellwords.shellescape(operation) if operation && operation != "generate"
-    parts << "-a" << Shellwords.shellescape(aspect_ratio) if aspect_ratio
-    parts << "-q" << Shellwords.shellescape(quality) if quality
-    parts << "-m" << Shellwords.shellescape(image_model) if image_model && !image_model.to_s.strip.empty?
-    if images.is_a?(Array)
-      images.each { |img| parts << "-i" << Shellwords.shellescape(img) }
-    end
     # The run writes in the job folder the server made
     # (Monadic::Workbench::JobOutput), never at the top of the shared folder.
-    parts << "--out-dir" << Shellwords.shellescape(out_dir)
-    Array(job_inputs).each { |path| parts << "--job-input" << Shellwords.shellescape(path) }
-    command = parts.join(' ')
+    options = { "operation" => (operation if operation && operation != "generate"), "aspect-ratio" => aspect_ratio,
+                "quality" => quality, "model" => (image_model unless image_model.to_s.strip.empty?), "out-dir" => out_dir }
+    command = generator_command("image_generator_grok.rb", options, "image" => (images if images.is_a?(Array)),
+                                                                     "job-input" => job_inputs)
 
     # Use block form to get detailed stdout/stderr/status for better error reporting
     stdout = ""
@@ -76,7 +53,8 @@ module MonadicHelper
       source: "ImageGeneratorGrok",
       label: "Generating image with Grok (#{operation})"
     ) do
-      send_command(command: command, container: "ruby") do |out, err, stat|
+      send_command(command: command, container: "ruby", log: false,
+                   stdin: Monadic::Utils::StdinFields.dump(prompt: prompt)) do |out, err, stat|
         stdout = out
         stderr = err
         status = stat
@@ -132,22 +110,11 @@ module MonadicHelper
     end
 
 
-    # Build CLI command
-    parts = []
-    parts << "video_generator_grok.rb"
-    parts << "-p" << Shellwords.shellescape(prompt)
-    parts << "-d" << duration.to_i.to_s if duration
-    parts << "-a" << Shellwords.shellescape(aspect_ratio) if aspect_ratio
-    parts << "-r" << Shellwords.shellescape(resolution) if resolution
-    parts << "--max-wait" << max_wait.to_i.to_s
-    parts << "--out-dir" << Shellwords.shellescape(job[:path])
-
-    if image_path && !image_path.to_s.strip.empty?
-      parts << "-i" << Shellwords.shellescape(image_path)
-      Monadic::Utils::ToolImageUtils.remember_image(self, session, image_path)
-    end
-
-    cmd = parts.join(' ')
+    options = { "duration" => (duration.to_i if duration), "aspect-ratio" => aspect_ratio, "resolution" => resolution,
+                "max-wait" => max_wait.to_i, "out-dir" => job[:path] }
+    has_image = image_path && !image_path.to_s.strip.empty?
+    cmd = generator_command("video_generator_grok.rb", options, "image" => (has_image ? [image_path] : nil))
+    Monadic::Utils::ToolImageUtils.remember_image(self, session, image_path) if has_image
 
     stdout = ""
     stderr = ""
@@ -157,7 +124,8 @@ module MonadicHelper
       source: "VideoGeneratorGrok",
       label: "Generating video with Grok Imagine"
     ) do
-      send_command(command: cmd, container: "ruby") do |out, err, stat|
+      send_command(command: cmd, container: "ruby", log: false,
+                   stdin: Monadic::Utils::StdinFields.dump(prompt: prompt)) do |out, err, stat|
         stdout = out
         stderr = err
         status = stat
@@ -200,5 +168,17 @@ module MonadicHelper
       Monadic::Workbench::ChatOutput.drop_if_empty(job)
     end
   end
+
+
+  # The argv of a generator script: the script, the flag that has it read
+  # its prompt from stdin, then each option given (not nil) as one
+  # --name=value argument, and each value of a repeated option the same way.
+  def generator_command(script, options, repeated = {})
+    argv = [script, Monadic::Utils::StdinFields::FLAG]
+    options.each { |name, value| argv << "--#{name}=#{value}" unless value.nil? }
+    repeated.each { |name, values| Array(values).each { |value| argv << "--#{name}=#{value}" } }
+    argv
+  end
+  private :generator_command
 
 end

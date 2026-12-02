@@ -2,6 +2,8 @@
 
 require "spec_helper"
 require_relative "../../../lib/monadic/utils/container_dependencies"
+require "open3"
+require "tmpdir"
 
 RSpec.describe Monadic::Utils::ContainerDependencies do
   describe ".required_services" do
@@ -204,7 +206,7 @@ RSpec.describe Monadic::Utils::ContainerDependencies do
     end
 
     def stub_ensure_service_output(output)
-      allow(described_class).to receive(:`).and_return(output)
+      allow(described_class).to receive(:start_output).and_return(output.strip)
     end
 
     it "returns :started when STARTED and the container is verifiably up" do
@@ -336,6 +338,72 @@ RSpec.describe Monadic::Utils::ContainerDependencies do
 
     it "maps :embeddings to container name" do
       expect(described_class.service_to_container_name(:embeddings)).to eq("monadic-chat-embeddings-container")
+    end
+  end
+
+  # A start command (a compose pull, for one) runs in a process group of its
+  # own: it is stopped with what it started when the thread waiting for it
+  # is killed, as it is when the process that started it ends.
+  describe ".start_output" do
+    around do |example|
+      Dir.mktmpdir("start-output") do |dir|
+        @dir = dir
+        @script = File.join(dir, "start.sh")
+        File.write(@script, "sleep 30 &\necho \"$$ $!\" > \"$1\"\nwait\n")
+        example.run
+      end
+    end
+
+    def pids_in(file)
+      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 10
+      until File.size?(file)
+        raise "the start command did not run" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+        sleep 0.05
+      end
+      File.read(file).split.map(&:to_i)
+    end
+
+    def left(pids, wait: 3.0)
+      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + wait
+      loop do
+        alive = pids.select do |pid|
+          Process.kill(0, pid)
+          true
+        rescue Errno::ESRCH
+          false
+        end
+        return alive if alive.empty? || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+        sleep 0.05
+      end
+    end
+
+    it "returns what the command printed" do
+      expect(described_class.start_output("echo", " STARTED ")).to eq("STARTED")
+    end
+
+    it "stops the command and what it started when the waiting thread is killed" do
+      pidfile = File.join(@dir, "pids")
+      thread = Thread.new { described_class.start_output("bash", @script, pidfile) }
+      pids = pids_in(pidfile)
+      thread.kill.join(5)
+      expect(left(pids)).to be_empty
+    end
+
+    it "stops the command and what it started when the process ends" do
+      pidfile = File.join(@dir, "pids")
+      lib = File.expand_path("../../../lib/monadic/utils/container_dependencies", __dir__)
+      program = <<~RUBY
+        require #{lib.dump}
+        deps = Monadic::Utils::ContainerDependencies
+        Thread.new { deps.start_output("bash", #{@script.dump}, #{pidfile.dump}) }
+        sleep 0.05 until File.size?(#{pidfile.dump})
+        exit 0
+      RUBY
+      _out, status = Open3.capture2(RbConfig.ruby, "-e", program, err: File::NULL)
+      expect(status.success?).to be(true)
+      expect(left(pids_in(pidfile))).to be_empty
     end
   end
 

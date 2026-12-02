@@ -13,6 +13,7 @@ require "json"
 require "optparse"
 require "fileutils"
 require_relative "../../lib/monadic/utils/shared_path_guard"
+require_relative "../../lib/monadic/utils/stdin_fields"
 require_relative "../../lib/monadic/utils/ssl_configuration"
 require_relative "../../lib/monadic/utils/secret_references"
 require_relative "../../lib/monadic/utils/gemini_omni_video"
@@ -130,6 +131,14 @@ def parse_options(argv = ARGV)
     opts.on("-a", "--aspect-ratio RATIO", VALID_ASPECT_RATIOS.join(" or ")) { |v| options[:aspect_ratio] = v }
     opts.on("-d", "--duration SECONDS", "#{VALID_DURATION_SECONDS.first} to #{VALID_DURATION_SECONDS.last} seconds") { |v| options[:duration_seconds] = v }
     opts.on("--negative-prompt TEXT", "What to keep out of the video") { |v| options[:negative_prompt] = v }
+    opts.on(Monadic::Utils::StdinFields::FLAG,
+            "Read the prompt and the negative prompt from stdin, as a JSON object with \"prompt\" and \"negative_prompt\"") do
+      fields = Monadic::Utils::StdinFields.read($stdin, %w[prompt negative_prompt])
+      options[:prompt] = fields["prompt"] if fields.key?("prompt")
+      options[:negative_prompt] = fields["negative_prompt"] if fields.key?("negative_prompt")
+    rescue Monadic::Utils::StdinFields::Invalid => e
+      raise OptionParser::InvalidArgument, e.message
+    end
     opts.on("--out-dir PATH", "A folder of the shared folder to save the video in") { |v| options[:out_dir] = v }
     # Accepted from callers written for Veo; Omni makes one video at one speed.
     opts.on("-n", "--number NUMBER", "Ignored: one video is made") { |_v| nil }

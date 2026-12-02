@@ -1,10 +1,198 @@
-require 'shellwords'
 require_relative '../../lib/monadic/adapters/latex_helper'
 require_relative '../../lib/monadic/workbench/chat_output'
 
 # Shared tools for Concept Visualizer (provider-independent)
 module ConceptVisualizerTools
   include LatexHelper
+
+  # Compiles $1.tex (written beside it) in the working directory into
+  # $1.svg with latex and dvisvgm. A fixed script: the name is its first
+  # argument, nothing is spliced into it.
+  CONCEPT_COMPILE = <<~'BASH'
+    base="$1"
+
+    # Check if LaTeX is available
+    if ! command -v latex >/dev/null 2>&1; then
+      echo "ERROR: LaTeX is not installed in the Python container."
+      echo "Please rebuild the Python container with the updated Dockerfile."
+      exit 1
+    fi
+
+    # Verify required packages are available
+    echo "Verifying LaTeX packages..."
+    MISSING_PACKAGES=""
+
+    # Check for essential packages
+    for package in tikz.sty pgf.sty tikz-3dplot.sty pgfplots.sty; do
+      if ! kpsewhich $package >/dev/null 2>&1; then
+        MISSING_PACKAGES="$MISSING_PACKAGES $package"
+      fi
+    done
+
+    if [ -n "$MISSING_PACKAGES" ]; then
+      echo "ERROR: Missing LaTeX packages:$MISSING_PACKAGES"
+      echo "Please rebuild the Python container with the updated Dockerfile."
+      exit 1
+    else
+      echo "All required LaTeX packages are available."
+    fi
+
+    # Ensure the file is UTF-8 encoded
+    file ${base}.tex
+    iconv -f UTF-8 -t UTF-8 -c ${base}.tex -o ${base}_clean.tex
+    mv ${base}_clean.tex ${base}.tex
+
+    # Debug: Check the generated LaTeX file
+    echo "Checking LaTeX file content..."
+    if [ -f ${base}.tex ]; then
+      echo "First 10 lines of LaTeX file:"
+      head -n 10 ${base}.tex
+      echo "---"
+    else
+      echo "Error: LaTeX file was not created"
+    fi
+
+
+    # Function to compile LaTeX
+    compile_latex() {
+      local tex_file=$1
+      local attempt=$2
+      echo "Compilation attempt $attempt..."
+      latex -interaction=nonstopmode "$tex_file" 2>&1 | tee ${tex_file%.tex}_compile.log
+      return $?
+    }
+
+    # Always use latex + dvisvgm for consistent SVG output
+    # XeLaTeX + pdf2svg can produce incompatible SVG files
+    if false; then
+      # Disabled XeLaTeX path
+      echo "XeLaTeX path disabled for SVG compatibility"
+    else
+      # Use latex + dvisvgm for CJK languages or as fallback
+      echo "Using latex + dvisvgm for compilation..."
+
+      # First compilation attempt
+      compile_latex ${base}.tex 1
+
+      # Check if compilation was successful
+      if [ $? -ne 0 ]; then
+        echo "LaTeX compilation failed. Analyzing errors..."
+
+        # Attempt to fix common LaTeX errors using sed
+        echo "Attempting automatic error correction..."
+
+        # Save original file
+        cp ${base}.tex ${base}_original.tex
+
+        # Check for common errors and apply fixes
+        if grep -q "I do not know the key.*tdplot_main_coords" ${base}.log; then
+          echo "Fixing: tdplot_main_coords error"
+          # Move tdplotsetmaincoords outside tikzpicture if needed
+          if ! grep -q "\\tdplotsetmaincoords" ${base}.tex; then
+            sed -i 's/\\begin{tikzpicture}\[.*tdplot_main_coords/\\tdplotsetmaincoords{70}{110}\n\\begin{tikzpicture}[/' ${base}.tex
+          else
+            sed -i 's/\[tdplot_main_coords.*\]/[]/' ${base}.tex
+          fi
+        fi
+
+        if grep -q "Undefined control sequence.*\\plot3" ${base}.log; then
+          echo "Fixing: plot3 command"
+          sed -i 's/\\draw\[\(.*\)\] plot3\[/\\draw[\1] plot[/g' ${base}.tex
+          sed -i 's/plot3\[/plot[/g' ${base}.tex
+        fi
+
+        if grep -q "Undefined control sequence.*\\U\|\\V\|\\R\|\\r" ${base}.log; then
+          echo "Fixing: undefined variables"
+          # Fix variable declarations in plot commands
+          sed -i 's/variable=\\U/variable=\\t/g' ${base}.tex
+          sed -i 's/variable=\\V/variable=\\s/g' ${base}.tex
+          # Fix usage in expressions - more careful replacement
+          sed -i 's/{\\U\*/{\\t\*/g' ${base}.tex
+          sed -i 's/{\\V\*/{\\s\*/g' ${base}.tex
+          sed -i 's/(\\U\*/(\\t\*/g' ${base}.tex
+          sed -i 's/(\\V\*/(\\s\*/g' ${base}.tex
+        fi
+
+        if grep -q "Environment axis undefined" ${base}.log; then
+          echo "Fixing: Missing pgfplots package"
+          # Add pgfplots if not present
+          if ! grep -q "\\usepackage{pgfplots}" ${base}.tex; then
+            sed -i '/\\usepackage{tikz}/a\\usepackage{pgfplots}\n\\pgfplotsset{compat=1.18}' ${base}.tex
+          fi
+        fi
+
+        # Fix nested tikzpicture environments
+        if grep -q "\\begin{tikzpicture}.*\\begin{tikzpicture}" ${base}.tex; then
+          echo "Fixing: Nested tikzpicture environments"
+          # Remove inner tikzpicture begin/end
+          perl -i -0pe 's/\\begin{tikzpicture}(.*?)\\begin{tikzpicture}/\\begin{tikzpicture}$1/gs' ${base}.tex
+          perl -i -0pe 's/\\end{tikzpicture}(.*?)\\end{tikzpicture}/\\end{tikzpicture}$1/gs' ${base}.tex
+        fi
+
+        # Show what changed
+        if ! diff -q ${base}_original.tex ${base}.tex > /dev/null; then
+          echo "Applied fixes to LaTeX file:"
+          diff ${base}_original.tex ${base}.tex | head -20
+        fi
+
+        # Second compilation attempt with fixed code
+        compile_latex ${base}.tex 2
+
+        if [ $? -ne 0 ]; then
+          echo "Compilation still failed after fixes. Showing error log:"
+          tail -n 30 ${base}.log
+        fi
+      fi
+
+      if [ -f ${base}.dvi ]; then
+        echo "DVI created, converting to editable SVG..."
+
+        # Convert DVI to SVG with proper settings
+        # Use simpler options for better compatibility
+        echo "Converting DVI to SVG..."
+        # Set encoding to UTF-8 for proper character handling
+        export LANG=en_US.UTF-8
+        export LC_ALL=en_US.UTF-8
+        dvisvgm --bbox=min --precision=3 ${base}.dvi -o ${base}.svg 2>&1
+
+        # Check if SVG was created and has content
+        if [ -f ${base}.svg ] && [ -s ${base}.svg ]; then
+          echo "SVG file created successfully"
+          # Add XML declaration if missing (sometimes needed for proper rendering)
+          if ! head -n 1 ${base}.svg | grep -q "<?xml"; then
+            echo "Adding XML declaration to SVG..."
+            echo '<?xml version="1.0" encoding="UTF-8"?>' > ${base}_temp.svg
+            cat ${base}.svg >> ${base}_temp.svg
+            mv ${base}_temp.svg ${base}.svg
+          fi
+        fi
+      fi
+    fi
+
+    if [ -f ${base}.svg ]; then
+      echo "Successfully generated diagram!"
+
+      # Check SVG content
+      echo "SVG file preview (first 10 lines):"
+      head -n 10 ${base}.svg
+
+      # Only the SVG and its LaTeX source stay in the run folder
+      rm -f ${base}.aux ${base}.dvi ${base}.pdf ${base}.log ${base}_original.tex
+
+      # Show SVG statistics
+      echo "Diagram statistics:"
+      file_size=$(stat -c%s ${base}.svg 2>/dev/null || stat -f%z ${base}.svg)
+      echo "- File size: $(numfmt --to=iec-i --suffix=B $file_size 2>/dev/null || echo "${file_size} bytes")"
+      echo "- Path elements: $(grep -c '<path' ${base}.svg || echo 0)"
+      echo "- Text elements: $(grep -c '<text' ${base}.svg || echo 0)"
+    else
+      echo "Error: Failed to generate diagram"
+      echo "LaTeX log:"
+      cat ${base}.log 2>/dev/null || echo "No log file found"
+      rm -f ${base}.* ${base}_*
+      exit 1
+    fi
+  BASH
 
   # Compiles the TikZ in the Python container, in a run folder of the
   # chat's folder (conversations/<folder>/artifacts/j_<id>/), which keeps
@@ -44,210 +232,16 @@ module ConceptVisualizerTools
 
     run_dir = File.join(Monadic::Utils::Environment::CONTAINER_DATA_PATH, job[:relative])
 
-    # Create a shell script to compile LaTeX and convert to SVG
-    script_code = <<~BASH
-      #!/bin/bash
-      cd #{Shellwords.escape(run_dir)} || exit 1
-      
-      # Check if LaTeX is available
-      if ! command -v latex >/dev/null 2>&1; then
-        echo "ERROR: LaTeX is not installed in the Python container."
-        echo "Please rebuild the Python container with the updated Dockerfile."
-        exit 1
-      fi
-      
-      # Verify required packages are available
-      echo "Verifying LaTeX packages..."
-      MISSING_PACKAGES=""
-      
-      # Check for essential packages
-      for package in tikz.sty pgf.sty tikz-3dplot.sty pgfplots.sty; do
-        if ! kpsewhich $package >/dev/null 2>&1; then
-          MISSING_PACKAGES="$MISSING_PACKAGES $package"
-        fi
-      done
-      
-      if [ -n "$MISSING_PACKAGES" ]; then
-        echo "ERROR: Missing LaTeX packages:$MISSING_PACKAGES"
-        echo "Please rebuild the Python container with the updated Dockerfile."
-        exit 1
-      else
-        echo "All required LaTeX packages are available."
-      fi
-      
-      # Save LaTeX code to file with UTF-8 encoding
-      cat > #{base_filename}.tex << 'EOF'
-      #{latex_code}
-      EOF
-      
-      # Ensure the file is UTF-8 encoded
-      file #{base_filename}.tex
-      iconv -f UTF-8 -t UTF-8 -c #{base_filename}.tex -o #{base_filename}_clean.tex
-      mv #{base_filename}_clean.tex #{base_filename}.tex
-      
-      # Debug: Check the generated LaTeX file
-      echo "Checking LaTeX file content..."
-      if [ -f #{base_filename}.tex ]; then
-        echo "First 10 lines of LaTeX file:"
-        head -n 10 #{base_filename}.tex
-        echo "---"
-      else
-        echo "Error: LaTeX file was not created"
-      fi
-      
-      echo "Generating #{diagram_type} diagram..."
-      echo "Title: #{title}"
-      
-      # Function to compile LaTeX
-      compile_latex() {
-        local tex_file=$1
-        local attempt=$2
-        echo "Compilation attempt $attempt..."
-        latex -interaction=nonstopmode "$tex_file" 2>&1 | tee ${tex_file%.tex}_compile.log
-        return $?
-      }
-      
-      # Always use latex + dvisvgm for consistent SVG output
-      # XeLaTeX + pdf2svg can produce incompatible SVG files
-      if false; then
-        # Disabled XeLaTeX path
-        echo "XeLaTeX path disabled for SVG compatibility"
-      else
-        # Use latex + dvisvgm for CJK languages or as fallback
-        echo "Using latex + dvisvgm for compilation..."
-        
-        # First compilation attempt
-        compile_latex #{base_filename}.tex 1
-        
-        # Check if compilation was successful
-        if [ $? -ne 0 ]; then
-          echo "LaTeX compilation failed. Analyzing errors..."
-          
-          # Attempt to fix common LaTeX errors using sed
-          echo "Attempting automatic error correction..."
-          
-          # Save original file
-          cp #{base_filename}.tex #{base_filename}_original.tex
-          
-          # Check for common errors and apply fixes
-          if grep -q "I do not know the key.*tdplot_main_coords" #{base_filename}.log; then
-            echo "Fixing: tdplot_main_coords error"
-            # Move tdplotsetmaincoords outside tikzpicture if needed
-            if ! grep -q "\\\\tdplotsetmaincoords" #{base_filename}.tex; then
-              sed -i 's/\\\\begin{tikzpicture}\\[.*tdplot_main_coords/\\\\tdplotsetmaincoords{70}{110}\\n\\\\begin{tikzpicture}[/' #{base_filename}.tex
-            else
-              sed -i 's/\\[tdplot_main_coords.*\\]/[]/' #{base_filename}.tex
-            fi
-          fi
-          
-          if grep -q "Undefined control sequence.*\\\\plot3" #{base_filename}.log; then
-            echo "Fixing: plot3 command"
-            sed -i 's/\\\\draw\\[\\(.*\\)\\] plot3\\[/\\\\draw[\\1] plot[/g' #{base_filename}.tex
-            sed -i 's/plot3\\[/plot[/g' #{base_filename}.tex
-          fi
-          
-          if grep -q "Undefined control sequence.*\\\\U\\|\\\\V\\|\\\\R\\|\\\\r" #{base_filename}.log; then
-            echo "Fixing: undefined variables"
-            # Fix variable declarations in plot commands
-            sed -i 's/variable=\\\\U/variable=\\\\t/g' #{base_filename}.tex
-            sed -i 's/variable=\\\\V/variable=\\\\s/g' #{base_filename}.tex
-            # Fix usage in expressions - more careful replacement
-            sed -i 's/{\\\\U\\*/{\\\\t\\*/g' #{base_filename}.tex
-            sed -i 's/{\\\\V\\*/{\\\\s\\*/g' #{base_filename}.tex
-            sed -i 's/(\\\\U\\*/(\\\\t\\*/g' #{base_filename}.tex
-            sed -i 's/(\\\\V\\*/(\\\\s\\*/g' #{base_filename}.tex
-          fi
-          
-          if grep -q "Environment axis undefined" #{base_filename}.log; then
-            echo "Fixing: Missing pgfplots package"
-            # Add pgfplots if not present
-            if ! grep -q "\\\\usepackage{pgfplots}" #{base_filename}.tex; then
-              sed -i '/\\\\usepackage{tikz}/a\\\\usepackage{pgfplots}\\n\\\\pgfplotsset{compat=1.18}' #{base_filename}.tex
-            fi
-          fi
-          
-          # Fix nested tikzpicture environments
-          if grep -q "\\\\begin{tikzpicture}.*\\\\begin{tikzpicture}" #{base_filename}.tex; then
-            echo "Fixing: Nested tikzpicture environments"
-            # Remove inner tikzpicture begin/end
-            perl -i -0pe 's/\\\\begin{tikzpicture}(.*?)\\\\begin{tikzpicture}/\\\\begin{tikzpicture}$1/gs' #{base_filename}.tex
-            perl -i -0pe 's/\\\\end{tikzpicture}(.*?)\\\\end{tikzpicture}/\\\\end{tikzpicture}$1/gs' #{base_filename}.tex
-          fi
-          
-          # Show what changed
-          if ! diff -q #{base_filename}_original.tex #{base_filename}.tex > /dev/null; then
-            echo "Applied fixes to LaTeX file:"
-            diff #{base_filename}_original.tex #{base_filename}.tex | head -20
-          fi
-          
-          # Second compilation attempt with fixed code
-          compile_latex #{base_filename}.tex 2
-          
-          if [ $? -ne 0 ]; then
-            echo "Compilation still failed after fixes. Showing error log:"
-            tail -n 30 #{base_filename}.log
-          fi
-        fi
-        
-        if [ -f #{base_filename}.dvi ]; then
-          echo "DVI created, converting to editable SVG..."
-          
-          # Convert DVI to SVG with proper settings
-          # Use simpler options for better compatibility
-          echo "Converting DVI to SVG..."
-          # Set encoding to UTF-8 for proper character handling
-          export LANG=en_US.UTF-8
-          export LC_ALL=en_US.UTF-8
-          dvisvgm --bbox=min --precision=3 #{base_filename}.dvi -o #{base_filename}.svg 2>&1
-          
-          # Check if SVG was created and has content
-          if [ -f #{base_filename}.svg ] && [ -s #{base_filename}.svg ]; then
-            echo "SVG file created successfully"
-            # Add XML declaration if missing (sometimes needed for proper rendering)
-            if ! head -n 1 #{base_filename}.svg | grep -q "<?xml"; then
-              echo "Adding XML declaration to SVG..."
-              echo '<?xml version="1.0" encoding="UTF-8"?>' > #{base_filename}_temp.svg
-              cat #{base_filename}.svg >> #{base_filename}_temp.svg
-              mv #{base_filename}_temp.svg #{base_filename}.svg
-            fi
-          fi
-        fi
-      fi
-      
-      if [ -f #{base_filename}.svg ]; then
-        echo "Successfully generated #{diagram_type} diagram!"
-
-        # Check SVG content
-        echo "SVG file preview (first 10 lines):"
-        head -n 10 #{base_filename}.svg
-
-        # Only the SVG and its LaTeX source stay in the run folder
-        rm -f #{base_filename}.aux #{base_filename}.dvi #{base_filename}.pdf #{base_filename}.log #{base_filename}_original.tex
-
-        # Show SVG statistics
-        echo "Diagram statistics:"
-        file_size=$(stat -c%s #{base_filename}.svg 2>/dev/null || stat -f%z #{base_filename}.svg)
-        echo "- File size: $(numfmt --to=iec-i --suffix=B $file_size 2>/dev/null || echo "${file_size} bytes")"
-        echo "- Path elements: $(grep -c '<path' #{base_filename}.svg || echo 0)"
-        echo "- Text elements: $(grep -c '<text' #{base_filename}.svg || echo 0)"
-      else
-        echo "Error: Failed to generate diagram"
-        echo "LaTeX log:"
-        cat #{base_filename}.log 2>/dev/null || echo "No log file found"
-        rm -f #{base_filename}.* #{base_filename}_*
-        exit 1
-      fi
-    BASH
-    
-    # Execute the script
-    run_result = run_code(
-      code: script_code,
-      command: "bash",
-      extension: "sh"
-    )
-
-    # Handle both String and Hash return from run_code
-    run_text = run_result.is_a?(Hash) ? run_result[:text] || run_result["text"] || run_result.to_s : run_result.to_s
+    # The LaTeX source is written in the run folder; a fixed script compiles
+    # it there, given only the file's name (made here, of plain characters).
+    begin
+      Monadic::Utils::SharedPathGuard.write_file!(File.join(job[:path], "#{base_filename}.tex"), latex_code, replace: false)
+    rescue Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError
+      Monadic::Workbench::ChatOutput.drop_if_empty(job)
+      return "Error generating diagram: the LaTeX source could not be written."
+    end
+    run_text = send_command(command: ["bash", "-c", CONCEPT_COMPILE, "bash", base_filename], container: "python",
+                            chdir: run_dir, timeout: 180, log: false).to_s
 
     svg = File.join(job[:relative], "#{base_filename}.svg")
     unless run_text.include?("Successfully generated") && Monadic::Workspace::Folders.real_path(svg)

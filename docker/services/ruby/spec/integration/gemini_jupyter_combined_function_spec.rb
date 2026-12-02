@@ -12,7 +12,7 @@ RSpec.describe "Gemini Jupyter Combined Function" do
       end
       
       # Mock methods needed by jupyter_helper
-      def send_command(command:, container:, success: nil, success_with_output: nil)
+      def send_command(command:, container:, success: nil, success_with_output: nil, **_)
         success || "Command executed"
       end
       

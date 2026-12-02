@@ -120,9 +120,10 @@ RSpec.describe "tool arguments never reach a shell" do
     let(:helper) do
       Class.new do
         include MonadicHelper
-        attr_reader :command
-        def send_command(command:, container:)
+        attr_reader :command, :stdin
+        def send_command(command:, container:, stdin: nil, **_)
           @command = command
+          @stdin = stdin
         end
       end.new
     end
@@ -133,16 +134,17 @@ RSpec.describe "tool arguments never reach a shell" do
       stub_const("CONFIG", {})
     end
 
-    it "keeps every option one argument" do
+    it "keeps every option one argument, and the text and the instructions off the command" do
       HOSTILE.each do |value|
-        helper.text_to_speech(provider: value, speed: value, voice_id: value, language: value, instructions: value, text: "hi", out_dir: @dir)
-        # Run the built command with the script replaced by printf
-        script = helper.command.sub(/\Atts_query\.rb/, "printf '%s\\n'")
-        stdout, _stderr, status = Open3.capture3("/bin/sh", "-c", script)
+        helper.text_to_speech(provider: value, speed: value, voice_id: value, language: value, instructions: value, text: value, out_dir: @dir)
+        # Run the argv with printf in place of the script: no shell reads it.
+        stdout, _stderr, status = Open3.capture3("printf", "%s\\0", *helper.command.drop(1))
         expect(status.success?).to be true
-        args = stdout.split("\n", -1)
-        expect(args).to include("--voice=#{value.split("\n").first}") unless value.include?("\n")
-        expect(helper.command).to start_with("tts_query.rb ")
+        args = stdout.split("\0")
+        expect(args).to include("--voice=#{value}", "--provider=#{value}", "--language=#{value}")
+        expect(args.grep(/\A--instructions=/)).to be_empty
+        expect(JSON.parse(helper.stdin)).to eq("text" => value, "instructions" => value)
+        expect(helper.command.first).to eq("tts_query.rb")
       end
       expect(pwned?).to be false
     end

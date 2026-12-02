@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'json'
-require 'shellwords'
 require 'open3'
 require_relative '../../lib/monadic/utils/shared_path_guard'
 require_relative '../../lib/monadic/shared_tools/browser_owner'
@@ -70,22 +69,24 @@ module AutoForge
       container_html_path = Monadic::Utils::SharedPathGuard.command_path(html_path, container: "python")
       return { 'success' => false, 'errors' => ['Invalid shared HTML path'] } unless container_html_path
 
-      command = Shellwords.join(["debug_html.py", container_html_path, "--json"])
+      # The path is absolute (never read as an option) and names the user's
+      # project: the command is not logged.
+      command = ["debug_html.py", "--json", container_html_path]
 
       result = nil
-      puts "[AutoForgeDebugger] Executing: #{command}" if CONFIG && CONFIG["EXTRA_LOGGING"]
+      puts "[AutoForgeDebugger] Running debug_html.py" if CONFIG && CONFIG["EXTRA_LOGGING"]
 
       # The check opens a browser session of its own: it takes a slot.
       output = begin
         MonadicSharedTools::BrowserOwner.with_job do
           # Use send_command if available (when included in MonadicApp)
           if respond_to?(:send_command)
-            send_command(command: command, container: "python")
+            send_command(command: command, container: "python", log: false)
           else
             # Fallback to direct docker exec (for standalone use)
             Open3.capture2e(
               "docker", "exec", "-w", "/monadic/data", "monadic-chat-python-container",
-              "python", "/monadic/scripts/utilities/debug_html.py", container_html_path, "--json"
+              "python", "/monadic/scripts/utilities/debug_html.py", "--json", container_html_path
             ).first
           end
         end

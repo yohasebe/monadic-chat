@@ -164,24 +164,61 @@ Dir.mktmpdir do |dir|
 end
 
 # ---------------------------------------------------------------------------
-# 2. check_shell_escape.rb — must flag docker exec with raw interpolation.
+# 2. check_shell_strings.rb — must flag each form of a command built as a
+#    shell string, leave argv arrays (and a fixed body with its values as
+#    arguments) alone, and fail when an allow entry matches nothing.
 # ---------------------------------------------------------------------------
-section 'check_shell_escape.rb'
-violation = <<~'RUBY'
-  # frozen_string_literal: true
-  module LintFixture
-    def self.run(user_input)
-      `docker exec mycontainer bash -c "ls #{user_input}"`
-    end
+section 'check_shell_strings.rb'
+{
+  '`docker exec c bash -c "ls #{name}"`' => true,
+  'Shellwords.escape(name)' => true,
+  'Shellwords.join(["a", name])' => true,
+  'name.shellescape' => true,
+  'Monadic::Shell.escape(name)' => true,
+  'Monadic::Shell.bash(container: :python, body: "ls")' => true,
+  'system("ls #{name}")' => true,
+  'system(name)' => true,
+  'Open3.capture3(name)' => true,
+  'IO.popen(name)' => true,
+  'x = "bash -c \'ls #{name}\'"' => true,
+  'send_command(command: "tool.py #{name}", container: "python")' => true,
+  'send_command(command: "sysinfo.sh", container: "python")' => true,
+  'line = "tool.py #{name}"; send_command(command: line, container: "python")' => true,
+  'line = ["tool.py", name].join(" "); notebook_command(line)' => true,
+  'code = "print(#{name})"; run_code(code: code, command: "python", extension: "py")' => true,
+  'send_command(command: ["tool.py", "--name=#{name}"], container: "python")' => false,
+  'Monadic::Shell.exec(container: :python, argv: ["bash", "-c", BODY, "bash", name])' => false,
+  'system("ls", name)' => false,
+  'system("docker ps")' => false,
+  'Open3.capture2("docker", "ps", "--filter", "name=#{name}")' => false,
+  'run_bash_command(command: name)' => false,
+  'Shellwords.split(name)' => false
+}.each do |code, flagged|
+  body = "module LintShellStringsFixture\n  def form(name)\n    #{code}\n  end\nend\n"
+  with_temp_file(fixture, body) do
+    stdout, _stderr, status = run_lint('check_shell_strings.rb')
+    found = stdout.lines.grep(/#{Regexp.escape(fixture.relative_path_from(ROOT).to_s)}:/)
+    assert("#{flagged ? 'flags' : 'leaves'} #{code}",
+           flagged ? (!status.success? && !found.empty?) : found.empty?,
+           "exit=#{status.exitstatus}\nstdout:\n#{stdout}")
   end
-RUBY
-with_temp_file(fixture, violation) do
-  stdout, _stderr, status = run_lint('check_shell_escape.rb')
-  assert(
-    'detects docker exec with raw interpolation',
-    !status.success? && stdout.include?(fixture.relative_path_from(ROOT).to_s),
-    "exit=#{status.exitstatus}, stdout did not name fixture\n#{stdout}"
-  )
+end
+Dir.mktmpdir do |dir|
+  lint_dir = File.join(dir, 'scripts', 'lint')
+  FileUtils.mkdir_p(lint_dir)
+  %w[check_shell_strings.rb scan_floor.rb].each { |f| FileUtils.cp(LINT_DIR.join(f), lint_dir) }
+  File.write(File.join(lint_dir, 'shell_strings.allow'),
+             "docker/services/ruby/lib/gone.rb | Shellwords.escape(gone) | code that is gone\n")
+  stdout, stderr, status = Open3.capture3('ruby', File.join(lint_dir, 'check_shell_strings.rb'), chdir: dir)
+  assert('check_shell_strings.rb fails when the scan reads no files', !status.success? && stdout.include?('expected at least'), stdout + stderr)
+  root = File.join(dir, 'docker', 'services', 'ruby')
+  { 'lib' => 340, 'scripts' => 10, 'apps' => 50 }.each do |sub, count|
+    FileUtils.mkdir_p(File.join(root, sub))
+    count.times { |i| File.write(File.join(root, sub, "f#{i}.rb"), "x = #{i}\n") }
+  end
+  stdout, stderr, status = Open3.capture3('ruby', File.join(lint_dir, 'check_shell_strings.rb'), chdir: dir)
+  assert('check_shell_strings.rb fails on an allow entry that matches nothing',
+         !status.success? && stdout.include?('match nothing'), stdout + stderr)
 end
 
 # ---------------------------------------------------------------------------
@@ -869,7 +906,7 @@ section 'scan floors (shared)'
 %w[
   check_bare_ws_send.rb check_data_path_literals.rb check_docs_links.rb
   check_docs_parity.rb check_global_shadow_delegation.rb check_http_timeout.rb
-  check_shell_escape.rb check_xhr_pair.rb
+  check_xhr_pair.rb
 ].each do |script|
   Dir.mktmpdir do |dir|
     lint_dir = File.join(dir, 'scripts', 'lint')

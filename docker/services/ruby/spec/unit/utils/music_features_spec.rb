@@ -11,8 +11,8 @@ RSpec.describe Monadic::Utils::MusicFeatures do
       include Monadic::Utils::MusicFeatures
       attr_reader :commands
 
-      def send_command(command:, container:)
-        (@commands ||= []) << [command, container]
+      def send_command(command:, container:, stdin: nil, log: true, **_)
+        (@commands ||= []) << [command, container, stdin, log]
         'Done. {"success": true, "tempo": {"bpm": 120}} bye'
       end
     end.new
@@ -105,10 +105,13 @@ RSpec.describe Monadic::Utils::MusicFeatures do
     it "runs the analyzer once in the Python container, on the file as that container sees it" do
       expect(app.measure_music_features(app.music_file(file_path: "song.mp3"))).to eq("success" => true, "tempo" => { "bpm" => 120 })
       expect(app.commands.size).to eq(1)
-      command, container = app.commands.first
+      command, container, stdin, log = app.commands.first
       expect(container).to eq("python")
-      expect(command).to include("music_analyzer.py analyze", "/monadic/data/song.mp3")
-      expect(command).not_to include(@data)
+      # An argv; the parameters (the file's name) go on stdin, and nothing is logged.
+      expect(command).to eq(%w[python3 /monadic/scripts/music/music_analyzer.py analyze --params=-])
+      expect(JSON.parse(stdin)).to eq("file_path" => "/monadic/data/song.mp3")
+      expect(stdin).not_to include(@data)
+      expect(log).to be(false)
     end
 
     it "asks for the Music Analysis package for audio, and still reads MIDI without it" do

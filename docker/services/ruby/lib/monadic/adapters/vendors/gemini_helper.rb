@@ -20,6 +20,7 @@ require_relative "../../utils/system_defaults"
 require_relative "../../utils/ssl_configuration"
 require_relative "../../utils/extra_logger"
 require_relative "../../utils/progress_broadcaster"
+require_relative "../../utils/stdin_fields"
 require_relative "../../utils/tool_key_requirements"
 require_relative "../../workbench/offer"
 require_relative "../../workbench/chat_output"
@@ -3800,15 +3801,18 @@ module GeminiHelper
     end
 
 
-    parts = ["video_generator_gemini.rb", "-p", prompt.to_s]
-    parts += ["-a", aspect_ratio.to_s] unless aspect_ratio.to_s.strip.empty?
-    parts += ["-d", duration.to_s] unless duration.to_s.strip.empty?
-    parts += ["--negative-prompt", negative_prompt.to_s] unless negative_prompt.to_s.strip.empty?
-    parts += ["--out-dir", job[:path]]
+    # Each setting is one --name=value argument (never read as another
+    # option); the prompts go on stdin; none of it is logged.
+    argv = ["video_generator_gemini.rb", Monadic::Utils::StdinFields::FLAG]
+    argv << "--aspect-ratio=#{aspect_ratio}" unless aspect_ratio.to_s.strip.empty?
+    argv << "--duration=#{duration}" unless duration.to_s.strip.empty?
+    argv << "--out-dir=#{job[:path]}"
     if final_image_path && !final_image_path.empty?
-      parts += ["-i", final_image_path]
+      argv << "--image=#{final_image_path}"
       Monadic::Utils::ToolImageUtils.remember_image(self, session, final_image_path)
     end
+    texts = { prompt: prompt.to_s }
+    texts[:negative_prompt] = negative_prompt.to_s unless negative_prompt.to_s.strip.empty?
 
     begin
       # The generator prints one JSON line on stdout, whatever the outcome;
@@ -3817,7 +3821,8 @@ module GeminiHelper
         source: "VideoGeneratorGemini",
         label: "Generating video with Gemini Omni"
       ) do
-        send_command(command: Shellwords.join(parts), container: "ruby") do |stdout, stderr, _status|
+        send_command(command: argv, container: "ruby", log: false,
+                     stdin: Monadic::Utils::StdinFields.dump(texts)) do |stdout, stderr, _status|
           line = stdout.to_s.lines.reverse.find { |l| l.strip.start_with?("{") }
           parsed = line && (JSON.parse(line) rescue nil)
           parsed || { "success" => false, "message" => "The video generator gave no result: #{stderr.to_s.lines.last.to_s.strip}" }

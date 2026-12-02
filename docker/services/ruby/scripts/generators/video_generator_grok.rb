@@ -2,6 +2,7 @@
 
 require_relative "../../lib/monadic/utils/http_client"
 require_relative "../../lib/monadic/utils/shared_path_guard"
+require_relative "../../lib/monadic/utils/stdin_fields"
 require "http"
 require "json"
 require "optparse"
@@ -56,6 +57,14 @@ if __FILE__ == $PROGRAM_NAME
 
     opts.on("-p", "--prompt PROMPT", "The prompt to generate a video for") do |prompt|
       options[:prompt] = prompt
+    end
+
+    opts.on(Monadic::Utils::StdinFields::FLAG, "Read the prompt from stdin, as a JSON object with \"prompt\"") do
+      fields = Monadic::Utils::StdinFields.read($stdin, %w[prompt])
+      options[:prompt] = fields["prompt"] if fields.key?("prompt")
+    rescue Monadic::Utils::StdinFields::Invalid => e
+      puts JSON.generate({ success: false, error: e.message })
+      exit 1
     end
 
     opts.on("-d", "--duration SECONDS", Integer, "Video duration in seconds (1-15, default: 5)") do |d|

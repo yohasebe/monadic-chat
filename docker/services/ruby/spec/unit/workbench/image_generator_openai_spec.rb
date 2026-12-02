@@ -50,7 +50,7 @@ RSpec.describe "the OpenAI image tool on the workbench" do
   # is given into the out folder named in its command, as the script does.
   def fake_generator(bytes: png(64, 48), name: "generate_gpt-image-2_1_0.png")
     allow(app).to receive(:send_command) do |command:, **|
-      commands << Shellwords.split(command)
+      commands << ArgvOptions.words(command)
       commands.last.each_cons(2) do |flag, value|
         seen_inputs << Monadic::Workbench::JobOutput.read_input(value) if flag == "--job-input"
       end
@@ -107,7 +107,7 @@ RSpec.describe "the OpenAI image tool on the workbench" do
       expect(result).to be_a(Monadic::Workbench::Offered)
       expect(result.for?(session)).to be(false) # outside the reply
       in_reply { expect(result.for?(session)).to be(true) }
-      expect(commands.last.each_cons(2).to_a).to include(["-n", "1"])
+      expect(commands.last.each_cons(2).to_a).to include(["--count", "1"])
       item = item_of(result)
       expect(item.dig("artifact", "name")).to end_with("_generate_gpt-image-2_1_0.png")
       expect(item.dig("origin", "request_id")).to eq(request.request_id)
@@ -175,7 +175,7 @@ RSpec.describe "the OpenAI image tool on the workbench" do
       first = generate
       fake_generator(bytes: png(64, 48, "x"), name: "x.png")
       edit(text: "make #{first.path} brighter", images: [first.path])
-      expect(commands.last.each_cons(2).to_a).to include(["-i", first.path])
+      expect(commands.last.each_cons(2).to_a).to include(["--image", first.path])
       expect(job_inputs(commands.last)).to be_empty
       expect(edit(text: "make conversations/none/artifacts/x.png brighter", images: ["conversations/none/artifacts/x.png"]))
         .to start_with("❌")
@@ -196,9 +196,9 @@ RSpec.describe "the OpenAI image tool on the workbench" do
       fake_generator(bytes: png(64, 48, "x"), name: "x.png")
       edit(text: "brighter, please", images: ["old.png"])
       expect(job_inputs(commands.last).size).to eq(1)
-      expect(commands.last.each_cons(2).to_a).not_to include(["-i", "old.png"])
+      expect(commands.last.each_cons(2).to_a).not_to include(["--image", "old.png"])
       edit(text: "make old.png brighter", images: ["old.png"])
-      expect(commands.last.each_cons(2).to_a).to include(["-i", "old.png"])
+      expect(commands.last.each_cons(2).to_a).to include(["--image", "old.png"])
       expect(job_inputs(commands.last)).to be_empty
     end
 
@@ -219,10 +219,10 @@ RSpec.describe "the OpenAI image tool on the workbench" do
       generate
       fake_generator(bytes: png(64, 48, "x"), name: "x.png")
       edit(text: "make bobcat.png brighter", images: ["cat.png"])
-      expect(commands.last.each_cons(2).to_a).not_to include(["-i", "cat.png"])
+      expect(commands.last.each_cons(2).to_a).not_to include(["--image", "cat.png"])
       expect(job_inputs(commands.last).size).to eq(1)
       edit(text: "make ~/monadic/data/cat.png brighter", images: ["cat.png"])
-      expect(commands.last.each_cons(2).to_a).to include(["-i", "cat.png"])
+      expect(commands.last.each_cons(2).to_a).to include(["--image", "cat.png"])
     end
 
     it "takes a mask kept with a message of an older chat for no image, and edits the work screen's image with none" do
@@ -248,7 +248,7 @@ RSpec.describe "the OpenAI image tool on the workbench" do
       session[:parameters]["images"] = uploads
       session[:messages] << { "mid" => "m-mask", "role" => "user", "text" => "change the sky", "images" => uploads }
       generate(operation: "edit", prompt: "change the sky")
-      pairs = commands.last.each_cons(2).select { |flag, _| flag == "-i" }.map(&:last)
+      pairs = commands.last.each_cons(2).select { |flag, _| flag == "--image" }.map(&:last)
       expect(pairs).to eq(["photo.png"])
       expect(commands.last.join(" ")).not_to include("mask")
     end
@@ -322,7 +322,7 @@ RSpec.describe "the OpenAI image tool on the workbench" do
       board.select(tab: "t1", generation: 1, item_id: photo["id"])
       # The file changes after the run's input was made: the run edits what was read.
       allow(app).to receive(:send_command) do |command:, **|
-        commands << Shellwords.split(command)
+        commands << ArgvOptions.words(command)
         File.binwrite(File.join(shared, "photo.png"), png(32, 32, "replaced"))
         commands.last.each_cons(2) { |flag, value| seen_inputs << Monadic::Workbench::JobOutput.read_input(value) if flag == "--job-input" }
         out_dir = commands.last[commands.last.index("--out-dir") + 1]

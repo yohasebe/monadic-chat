@@ -94,11 +94,13 @@ RSpec.describe 'Tool input boundaries' do
      'x"; printf INJECTED > sentinel; #', "x\"\nprintf INJECTED > sentinel\n#", "a'b", 'a;b'].map { |s| s + extension }
   end
 
-  # Execute only a harmless shell function standing in for the real command.
-  # Substitution/redirection would still run, so sentinel detects injection.
+  # The command is an argv (no shell reads it). Run it with printf in place
+  # of the program: each argument arrives as it was given, and nothing in
+  # one runs (the sentinel would show it).
   def shell_arguments(command, executable)
-    stub = "function #{executable} { printf '%s\\0' \"$@\"; }; "
-    stdout, stderr, status = Open3.capture3('bash', '-c', stub + command, chdir: @root)
+    expect(command).to be_an(Array)
+    expect(command.first).to eq(executable)
+    stdout, stderr, status = Open3.capture3('printf', '%s\\0', *command.drop(1), chdir: @root)
     expect(status.success?).to be(true), stderr
     expect(File.exist?(File.join(@root, 'sentinel'))).to be(false)
     stdout.split("\0")
@@ -548,12 +550,12 @@ RSpec.describe 'Tool input boundaries' do
       expect(seen).not_to be_empty
     end
 
-    it 'quotes debugger arguments on the send_command route' do
+    it 'passes debugger arguments one each on the send_command route' do
       debugger = AutoForge::Debugger.new
       (shell_names('.html') + ['日本語 folder/space name.html']).each do |name|
         path = fixture(name)
         allow(debugger).to receive(:send_command) do |command:, **_|
-          expect(shell_arguments(command, 'debug_html.py')).to eq(['/monadic/data/' + name, '--json'])
+          expect(shell_arguments(command, 'debug_html.py')).to eq(['--json', '/monadic/data/' + name])
           '{"success":true}'
         end
         expect(debugger.send(:execute_debug_script, path)['success']).to be(true)
@@ -570,7 +572,7 @@ RSpec.describe 'Tool input boundaries' do
       path = fixture(name)
       expect(Open3).to receive(:capture2e).with(
         'docker', 'exec', '-w', '/monadic/data', 'monadic-chat-python-container',
-        'python', '/monadic/scripts/utilities/debug_html.py', '/monadic/data/' + name, '--json'
+        'python', '/monadic/scripts/utilities/debug_html.py', '--json', '/monadic/data/' + name
       ).and_return(['{"success":true}', double(success?: true)])
       expect(debugger.send(:execute_debug_script, path)['success']).to be(true)
     end

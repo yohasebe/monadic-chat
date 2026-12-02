@@ -86,9 +86,11 @@ RSpec.describe 'code that runs in a run folder of the chat' do
   end
 
   it 'runs a shell command in a run folder of the chat, and nothing without a chat' do
-    allow(app).to receive(:send_command) { |command:, **| runs << { command: command }; 'Command has been executed.' }
+    allow(app).to receive(:send_command) { |command:, chdir: nil, **| runs << { command: command, chdir: chdir }; 'Command has been executed.' }
     app.run_bash_command(command: 'touch out.txt', session: session_of('CodeInterpreterOpenAI'), workbench: workbench)
-    expect(runs.last[:command]).to match(%r{\Acd /monadic/data/conversations/[^/]+/artifacts/j_[a-z0-9]+ && touch out\.txt\z})
+    # The folder is the command's working directory, not part of its line.
+    expect(runs.last[:command]).to eq('touch out.txt')
+    expect(runs.last[:chdir]).to match(%r{\A/monadic/data/conversations/[^/]+/artifacts/j_[a-z0-9]+\z})
     expect(app.run_bash_command(command: 'touch out.txt', session: {})).to include('no chat folder')
   end
 

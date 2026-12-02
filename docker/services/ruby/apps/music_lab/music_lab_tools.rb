@@ -1,5 +1,4 @@
 require 'json'
-require 'shellwords'
 require_relative '../../lib/monadic/workbench/chat_output'
 require_relative '../../lib/monadic/utils/music_features'
 
@@ -73,8 +72,10 @@ module MusicLabTools
   private
 
   def run_music_action(action, params, session, workbench)
-    cmd = build_music_command(action, params)
-    stdout = send_command(command: cmd, container: "python")
+    # The action is one argument; the parameters go on stdin; nothing is
+    # logged.
+    stdout = send_command(command: ["python3", "/monadic/scripts/music/music_generator.py", action.to_s, "--params=-"],
+                          container: "python", stdin: JSON.generate(params), log: false)
     result = parse_music_result(stdout)
 
     if result.is_a?(Hash) && result["success"]
@@ -222,11 +223,6 @@ module MusicLabTools
     end
     bars[0] ||= chords.first["chord"]
     bars.compact
-  end
-
-  def build_music_command(action, params)
-    json_params = JSON.generate(params)
-    "python3 /monadic/scripts/music/music_generator.py #{Shellwords.escape(action)} --params #{Shellwords.escape(json_params)}"
   end
 
   def parse_music_result(output)

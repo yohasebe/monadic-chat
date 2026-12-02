@@ -142,9 +142,9 @@ RSpec.describe "Editing an image with what was drawn on it" do
     def sent_to_script(app)
       sent = nil
       allow(app).to receive(:send_command) do |**args|
-        words = Shellwords.split(args[:command])
+        words = ArgvOptions.words(args[:command])
         paths = words.each_cons(2).select { |flag, _| flag == "--job-input" }.map(&:last)
-        sent = { words: words, inputs: paths.map { |path| File.binread(path) } }
+        sent = { words: words, prompt: JSON.parse(args[:stdin])["prompt"], inputs: paths.map { |path| File.binread(path) } }
         '{"success":true,"images":[]}'
       end
       yield
@@ -158,8 +158,8 @@ RSpec.describe "Editing an image with what was drawn on it" do
                                        session: session, workbench: workbench)
       end
       expect(sent[:inputs]).to eq([photo_bytes, drawn_bytes])
-      expect(sent[:words][sent[:words].index("-s") + 1]).to eq("auto")
-      expect(sent[:words][sent[:words].index("-p") + 1]).to eq("#{tool::DRAWN_NOTE}make the roof red")
+      expect(sent[:words][sent[:words].index("--size") + 1]).to eq("auto")
+      expect(sent[:prompt]).to eq("#{tool::DRAWN_NOTE}make the roof red")
     end
 
     it "Grok: the original then the reference, what each is said first" do
@@ -169,7 +169,7 @@ RSpec.describe "Editing an image with what was drawn on it" do
                                      workbench: workbench)
       end
       expect(sent[:inputs]).to eq([photo_bytes, drawn_bytes])
-      expect(sent[:words].join(" ")).to include(tool::DRAWN_NOTE.strip)
+      expect(sent[:prompt]).to include(tool::DRAWN_NOTE.strip)
     end
 
     it "Gemini: the original then the reference, what each is said first" do

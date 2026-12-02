@@ -46,7 +46,7 @@ RSpec.describe "the Grok image tool on the workbench" do
   # is given into the out folder named in its command, as the script does.
   def fake_generator(bytes: png(64, 48), name: "grok_image_1.png")
     allow(app).to receive(:send_command) do |command:, **, &block|
-      commands << Shellwords.split(command)
+      commands << ArgvOptions.words(command)
       commands.last.each_cons(2) do |flag, value|
         seen_inputs << Monadic::Workbench::JobOutput.read_input(value) if flag == "--job-input"
       end
@@ -96,7 +96,7 @@ RSpec.describe "the Grok image tool on the workbench" do
 
   it "says in the reply when the generator used another model than the one asked for" do
     allow(app).to receive(:send_command) do |command:, **, &block|
-      args = Shellwords.split(command)
+      args = ArgvOptions.words(command)
       Monadic::Workbench::JobOutput.write!(args[args.index("--out-dir") + 1], "grok_image_1.png", png(64, 48))
       block.call(JSON.generate(success: true, fallback_from: "big", message: "Requested model big was unavailable."), "", nil)
     end
@@ -141,7 +141,7 @@ RSpec.describe "the Grok image tool on the workbench" do
     data = "data:image/png;base64,#{Base64.strict_encode64(png(8, 8))}"
     session[:parameters]["images"] = [{ "title" => "a.png", "data" => data }, { "title" => "b.png", "data" => data }]
     edit(text: "join them")
-    pairs = commands.last.each_cons(2).select { |flag, _| flag == "-i" }.map(&:last)
+    pairs = commands.last.each_cons(2).select { |flag, _| flag == "--image" }.map(&:last)
     expect(pairs.map { |p| File.basename(p) }).to eq(%w[a.png b.png])
   end
 
@@ -160,7 +160,7 @@ RSpec.describe "the Grok image tool on the workbench" do
     session[:parameters]["images"] = [{ "title" => "photo.png", "data" => data, "type" => "image/png" },
                                       { "title" => "mask__photo.png", "data" => data, "type" => "image/png", "is_mask" => true }]
     edit(text: "change the sky")
-    pairs = commands.last.each_cons(2).select { |flag, _| flag == "-i" }.map(&:last)
+    pairs = commands.last.each_cons(2).select { |flag, _| flag == "--image" }.map(&:last)
     expect(pairs.map { |p| File.basename(p) }).to eq(%w[photo.png])
   end
 

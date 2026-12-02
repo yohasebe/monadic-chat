@@ -1,6 +1,4 @@
-require 'shellwords'
 require 'erb'
-require 'securerandom'
 require_relative '../utils/shared_path_guard'
 require_relative '../utils/extra_logger'
 require_relative '../utils/jupyter_lab'
@@ -363,44 +361,23 @@ module MonadicHelper
       end
     end
 
-    # The cells reach the Python container through a file beside the
-    # notebook (in the chat's work folder); its name is the call's own (two
-    # chats can add cells in the same second), and it is removed once the
-    # container has read it.
+    # The cells reach the Python container on stdin (never as an argument,
+    # never as a file in the chat's folder).
     notebook = shared_relative(filename)
     return "Error: Invalid shared notebook path" unless notebook
 
-    folder = File.dirname(notebook)
-    tempfile = File.join(folder == "." ? "" : folder,
-                         ".jupyter_cells_#{Time.now.strftime('%Y%m%d_%H%M%S')}_#{SecureRandom.hex(4)}").delete_prefix("/")
-    Monadic::Utils::ExtraLogger.log { "[DEBUG Jupyter] Writing the cells beside the notebook" }
-    filepath = File.join(Monadic::Utils::Environment.data_path, "#{tempfile}.json")
-    begin
-      Monadic::Utils::SharedPathGuard.write_file!(filepath, cells_in_json, replace: false, strict: true)
-    rescue Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError
-      return "Error: The cells could not be passed to the notebook."
-    end
     shared_volume = Monadic::Utils::Environment.data_path
 
-    success = false
-    max_retrial = 20
-    max_retrial.times do
-      sleep 1.5
-      if File.exist?(filepath)
-        success = true
-        break
-      end
-    end
-
-    results1 = if success
-                 # Use Shellwords.escape for safe command construction
-                 command = "jupyter_controller.py add_from_json #{Shellwords.escape(filename)} #{Shellwords.escape(tempfile)}"
-                 Monadic::Utils::ExtraLogger.log { "[DEBUG Jupyter] Executing command: #{command}" }
-                 result = send_command(command: command,
+    results1 = begin
+                 # The notebook's name is one argument after "--" (never read
+                 # as an option); the cells go on stdin; nothing is logged.
+                 Monadic::Utils::ExtraLogger.log { "[DEBUG Jupyter] Adding cells (jupyter_controller.py add_from_json)" }
+                 result = send_command(command: ["jupyter_controller.py", "add_from_json", "--", filename, "-"],
                               container: "python",
+                              stdin: cells_in_json,
+                              log: false,
                               success: "The cells have been added to the notebook successfully.\n")
-                 Monadic::Utils::ExtraLogger.log { "[DEBUG Jupyter] Command result: #{result}" }
-                 
+
                  # Check if the error is about missing notebook file
                  if result && result.include?("does not exist")
                    # Provide more helpful error message
@@ -418,15 +395,7 @@ module MonadicHelper
                  else
                    result
                  end
-               else
-                 Monadic::Utils::ExtraLogger.log { "[DEBUG Jupyter] JSON file not created in time" }
-                 false
                end
-    begin
-      Monadic::Utils::SharedPathGuard.delete_file!(filepath)
-    rescue SystemCallError, Monadic::Utils::SharedPathGuard::InvalidPath
-      nil
-    end
 
     if results1
       # Generate access URL
@@ -466,7 +435,9 @@ module MonadicHelper
     command_path = Monadic::Utils::SharedPathGuard.command_path(notebook_path, container: "python")
     return "Error: Invalid shared notebook path" unless command_path
 
-    command = "jupyter nbconvert --to notebook --execute #{Shellwords.escape(command_path)} --ExecutePreprocessor.timeout=#{JUPYTER_RUN_TIMEOUT} --allow-errors --inplace"
+    # The path is absolute (never read as an option).
+    command = ["jupyter", "nbconvert", "--to", "notebook", "--execute", "--ExecutePreprocessor.timeout=#{JUPYTER_RUN_TIMEOUT}",
+               "--allow-errors", "--inplace", command_path]
     ran, detail = notebook_command(command, timeout: JUPYTER_RUN_LIMIT)
     return "Error: The notebook could not be run to the end. #{detail}".strip unless ran
 
@@ -488,11 +459,12 @@ module MonadicHelper
       "Use get_jupyter_cells_with_results(filename: \"#{filename}\") for full error details."
   end
 
-  # Runs a command in the Python container: [true, what it printed] when it
-  # ended well, [false, what it said went wrong] otherwise (it failed, ran
-  # out of time or was stopped).
-  def notebook_command(command, timeout: nil)
-    send_command(command: command, container: "python", timeout: timeout) do |stdout, stderr, status|
+  # Runs a command (an argv) in the Python container: [true, what it printed]
+  # when it ended well, [false, what it said went wrong] otherwise (it
+  # failed, ran out of time or was stopped). stdin is written to its stdin;
+  # the command names the user's notebook and is not logged.
+  def notebook_command(command, timeout: nil, stdin: nil)
+    send_command(command: command, container: "python", timeout: timeout, stdin: stdin, log: false) do |stdout, stderr, status|
       if status.success?
         [true, stdout.to_s.strip]
       else
@@ -588,11 +560,8 @@ module MonadicHelper
     rescue StandardError
       filename = ""
     end
-    # Use Shellwords.escape for safe command construction
-    command = "jupyter_controller.py create #{Shellwords.escape(filename)}"
-    
-    # Get result from command
-    result = send_command(command: command, container: "python")
+    # The name is one argument after "--" (never read as an option).
+    result = send_command(command: ["jupyter_controller.py", "create", "--", filename], container: "python", log: false)
     
     # If successful, construct a proper URL with the notebook filename
     if result && !result.start_with?("Error:")
@@ -641,9 +610,7 @@ module MonadicHelper
              end
 
     jupyter_url = get_jupyter_base_url
-    shell_cmd = "run_jupyter.sh #{action}"
-
-    output = send_command(command: shell_cmd, container: "python")
+    output = send_command(command: ["run_jupyter.sh", action], container: "python")
 
     # Always append the access URL for "run" so the model knows where
     # JupyterLab is — send_command's `success` parameter is only used
@@ -694,8 +661,10 @@ module MonadicHelper
   def delete_jupyter_cell(filename: "", index: 0)
     return "Error: Filename is required." if filename.empty?
 
-    command = "jupyter_controller.py delete #{Shellwords.shellescape(filename)} #{index}"
-    send_command(command: command, container: "python")
+    at = cell_position(index)
+    return "Error: The index must be a whole number from 0." unless at
+
+    send_command(command: ["jupyter_controller.py", "delete", "--", filename, at.to_s], container: "python", log: false)
   end
   
   # Update a cell in notebook
@@ -703,8 +672,12 @@ module MonadicHelper
     return "Error: Filename is required." if filename.empty?
     return "Error: Content is required." if content.empty?
 
-    command = "jupyter_controller.py update #{Shellwords.shellescape(filename)} #{index} #{Shellwords.shellescape(content)} #{cell_type}"
-    send_command(command: command, container: "python")
+    at = cell_position(index)
+    return "Error: The index must be a whole number from 0." unless at
+
+    # The content goes on stdin (never as an argument); nothing is logged.
+    send_command(command: ["jupyter_controller.py", "update", "--", filename, at.to_s, "-", cell_type.to_s],
+                 container: "python", stdin: content, log: false)
   end
   
   # Get all cells with their execution results
@@ -844,7 +817,7 @@ module MonadicHelper
     command_path = Monadic::Utils::SharedPathGuard.command_path(full_path, container: "python")
     return "Error: Invalid shared notebook path" unless command_path
 
-    cleared, detail = notebook_command("jupyter nbconvert --clear-output --inplace #{Shellwords.escape(command_path)}")
+    cleared, detail = notebook_command(["jupyter", "nbconvert", "--clear-output", "--inplace", command_path])
     return "Error: Could not clear the outputs of #{name}. #{detail}".strip unless cleared
 
     "Cleared the outputs of #{name}."
@@ -860,7 +833,7 @@ module MonadicHelper
     to = cell_position(to_index)
     return "Error: Cell positions must be whole numbers from 0." unless from && to
 
-    moved, detail = notebook_command("jupyter_controller.py move #{Shellwords.escape(name)} #{from} #{to}")
+    moved, detail = notebook_command(["jupyter_controller.py", "move", "--", name, from.to_s, to.to_s])
     moved ? "#{detail}." : "Error: The cell was not moved. #{detail}".strip
   end
 
@@ -878,7 +851,7 @@ module MonadicHelper
     cells_json = normalize_cell_format(cells).to_json
     return "Error: The cells are too large to insert in one call; insert them in parts." if cells_json.bytesize > INSERT_LIMIT
 
-    inserted, detail = notebook_command("jupyter_controller.py insert #{Shellwords.escape(name)} #{at} #{Shellwords.escape(cells_json)}")
+    inserted, detail = notebook_command(["jupyter_controller.py", "insert", "--", name, at.to_s, "-"], stdin: cells_json)
     return "Error: The cells were not inserted. #{detail}".strip unless inserted
     return "#{detail}." unless run.to_s == "true"
 

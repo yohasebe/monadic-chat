@@ -20,7 +20,7 @@ module TestMonadicAppBehavior
     @settings ||= {}
   end
   
-  def send_command(command:, container:, success_with_output: nil, timeout: 120)
+  def send_command(command:, container:, success_with_output: nil, timeout: 120, **_)
     container_name = "monadic-chat-#{container}-container"
     container_running = system("docker ps --format '{{.Names}}' | grep -q '^#{container_name}$'")
 

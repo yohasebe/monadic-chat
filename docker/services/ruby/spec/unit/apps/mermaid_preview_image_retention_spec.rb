@@ -25,7 +25,7 @@ RSpec.describe "MermaidGrapherTools#preview_mermaid preview image retention" do
         { success: true, workflow_status: "validation_passed" }
       end
 
-      def send_command(command:, container:)
+      def send_command(command:, container:, **_)
         if command.include?("--action start")
           '{"success": true, "session_id": "wd-preview"}'
         elsif command.include?("--action check_render_error")

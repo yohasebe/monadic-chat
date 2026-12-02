@@ -17,16 +17,8 @@ RSpec.describe Monadic::Shell do
     end
   end
 
-  describe '.escape' do
-    it 'quotes shell metacharacters' do
-      expect(described_class.escape('foo bar')).to eq('foo\\ bar')
-      expect(described_class.escape('a;b')).to eq('a\\;b')
-      expect(described_class.escape("it's")).to match(/it.+s/)
-    end
-
-    it 'is idempotent for plain identifiers' do
-      expect(described_class.escape('plain123')).to eq('plain123')
-    end
+  it 'has no escape helper: commands are argv arrays' do
+    expect(described_class).not_to respond_to(:escape)
   end
 
   describe '.exec' do
@@ -159,7 +151,7 @@ RSpec.describe Monadic::Shell do
     end
 
     it 'passes the timeout from exec to the command it runs' do
-      expect(described_class).to receive(:capture).with(array_including('docker', 'exec', 'true'), timeout: 5, on_stop: Proc, log: true,
+      expect(described_class).to receive(:capture).with(array_including('docker', 'exec', 'true'), timeout: 5, on_stop: Proc, stdin: nil, log: true,
                                                                                                   log_as: array_including('docker', 'exec', 'true'))
         .and_return(['', '', double(success?: true)])
       described_class.exec(container: :python, argv: ['true'], timeout: 5)

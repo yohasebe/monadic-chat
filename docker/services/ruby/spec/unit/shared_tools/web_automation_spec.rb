@@ -32,7 +32,7 @@ RSpec.describe "MonadicSharedTools::WebAutomation" do
       private
 
       # Private, as in MonadicApp.
-      def send_command(command:, container:)
+      def send_command(command:, container:, **_)
         @last_command = command
         @mock_response || '{"success": true, "session_id": "wd-spec"}'
       end

@@ -1,4 +1,3 @@
-require 'shellwords'
 require_relative '../utils/shared_path_guard'
 
 # Path validation helper for read/write operations
@@ -37,8 +36,9 @@ module MonadicHelper
     path = Monadic::Utils::SharedPathGuard.command_path(file, container: container)
     return "Error: Invalid file path or file not found" unless path
 
-    command = Shellwords.join([script, path, *options])
-    send_command(command: command, container: container) do |stdout, _stderr, status|
+    # The path is absolute (never read as an option) and names the user's
+    # file: the command is not logged.
+    send_command(command: [script, path, *options], container: container, log: false) do |stdout, _stderr, status|
       # Some converters report errors on stdout, including with exit status 0.
       # Do not let send_command discard that failure or return an empty error.
       output = stdout.to_s

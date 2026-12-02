@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'shellwords'
+require 'open3'
 require_relative 'degradation_notifier'
 
 # Determines which Docker containers an app requires based on its MDSL settings.
@@ -50,6 +50,9 @@ module Monadic
       # waits on a service that may still be coming up).
       @starting = {}
       @starting_lock = Mutex.new
+
+      # Seconds a stopped start command is given to end before it is killed.
+      START_STOP_GRACE = 1.0
 
       module_function
 
@@ -210,8 +213,51 @@ module Monadic
       def container_running?(service)
         container_name = CONTAINER_NAMES[service]
         return false unless container_name
-        output = `docker ps --format '{{.Names}}' --filter "name=#{Shellwords.escape(container_name)}" 2>/dev/null`.strip
+        output = command_output("docker", "ps", "--format", "{{.Names}}", "--filter", "name=#{container_name}")
         output.include?(container_name)
+      end
+
+      # What a command (an argv, no shell) printed on stdout, stripped; its
+      # stderr is dropped. "" when it could not be run.
+      def command_output(*argv)
+        out, _status = Open3.capture2(*argv, err: File::NULL)
+        out.strip
+      rescue SystemCallError
+        ""
+      end
+
+      # What a start command (an argv, no shell) printed on stdout, stripped;
+      # "" when it could not be run. It runs in a process group of its own,
+      # stopped together with what it started (a compose pull, for one) when
+      # the waiting thread is killed, as it is when this process ends.
+      def start_output(*argv)
+        Open3.popen2(*argv, err: File::NULL, pgroup: true) do |stdin, out, wait|
+          stdin.close
+          finished = false
+          begin
+            output = out.read
+            wait.value
+            finished = true
+            output.strip
+          ensure
+            stop_group(wait.pid) unless finished
+          end
+        end
+      rescue SystemCallError, IOError
+        ""
+      end
+
+      # TERM to the group, then KILL when it is still there after the grace.
+      def stop_group(pgid)
+        Process.kill("TERM", -pgid)
+        deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + START_STOP_GRACE
+        while Process.clock_gettime(Process::CLOCK_MONOTONIC) < deadline
+          sleep 0.05
+          Process.kill(0, -pgid)
+        end
+        Process.kill("KILL", -pgid)
+      rescue Errno::ESRCH, Errno::EPERM
+        nil
       end
 
       # Start a service via `monadic.sh ensure-service`.
@@ -233,7 +279,7 @@ module Monadic
         monadic_sh = find_monadic_sh
         return start_existing_container(service) unless monadic_sh
 
-        output = `bash #{Shellwords.escape(monadic_sh)} ensure-service #{service_name} 2>/dev/null`.strip
+        output = start_output("bash", monadic_sh, "ensure-service", service_name)
 
         case output
         when "STARTED"

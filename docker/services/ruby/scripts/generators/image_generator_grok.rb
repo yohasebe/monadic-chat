@@ -2,6 +2,7 @@
 
 require "base64"
 require_relative "../../lib/monadic/utils/shared_path_guard"
+require_relative "../../lib/monadic/utils/stdin_fields"
 require_relative "../../lib/monadic/utils/tool_image_utils"
 require "http"
 require "json"
@@ -83,6 +84,14 @@ def parse_options(argv)
 
     opts.on("-p", "--prompt PROMPT", "The prompt to generate/edit an image") do |prompt|
       options[:prompt] = prompt
+    end
+
+    opts.on(Monadic::Utils::StdinFields::FLAG, "Read the prompt from stdin, as a JSON object with \"prompt\"") do
+      fields = Monadic::Utils::StdinFields.read($stdin, %w[prompt])
+      options[:prompt] = fields["prompt"] if fields.key?("prompt")
+    rescue Monadic::Utils::StdinFields::Invalid => e
+      puts "ERROR: #{e.message}"
+      exit 1
     end
 
     opts.on("-o", "--operation OPERATION", "Operation: generate, edit") do |op|

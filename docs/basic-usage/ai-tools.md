@@ -30,8 +30,9 @@ Every app offers the following, unless its [`desk` block](../advanced-topics/mon
 | Files | Show files, images, PDFs and Library items on the work screen; put them, point at them, look at them, put them away and find them | On |
 | The manual | Search Monadic Chat's manual and read its pages | On |
 | Wikipedia | Search Wikipedia and read its articles | On |
+| A second opinion | Offer a second opinion from another provider, asked when you press its button (see [A Second Opinion](#second-opinion)) | On |
 
-Among the built-in apps, Translate, Voice Interpreter and Language Practice leave out the manual and Wikipedia; the other apps offer everything in the table. Settings narrow this further for every app: Wikipedia is left out while **Wikipedia, in chats** is off, and the Library and web search follow their switches under **Sources the AI can use** (General). Apps add tools of their own, such as running code or drawing diagrams (see [Tool Groups](../advanced-topics/tool-groups.md)). A tool that is left out is not offered to the AI, and a call of it is refused.
+Among the built-in apps, Translate, Voice Interpreter and Language Practice leave out the manual, Wikipedia and the second opinion; Image Generator, Video Generator, Music Generator, AutoForge and Live Conversation leave out the second opinion; the other apps offer everything in the table. Settings narrow this further for every app: Wikipedia is left out while **Wikipedia, in chats** is off, the second opinion while **Second opinion, in chats** is off, and the Library and web search follow their switches under **Sources the AI can use** (General). Apps add tools of their own, such as running code or drawing diagrams (see [Tool Groups](../advanced-topics/tool-groups.md)). A tool that is left out is not offered to the AI, and a call of it is refused.
 
 ## In a Chat That Hides Words :id=hidden-words
 
@@ -40,3 +41,20 @@ Once a chat hides words with [Anonymization](../advanced-topics/anonymization.md
 - The work screen, reading aloud, voice input, the Library and Live Conversation are closed, and the chat is not kept in the history.
 - The AI is not offered the tools that read or write files, show items on the work screen or write documents.
 - The manual and Wikipedia stay open. The manual is read on this computer; a Wikipedia search sends the placeholders, not the hidden words.
+- No second opinion is offered, and one offered before the chat hid a word can no longer be asked for.
+
+## A Second Opinion :id=second-opinion
+
+The AI can offer a second opinion on its answer from another provider you have an API key for. The other provider checks the answer and comments on it; its text is shown on the reply's card as it came, headed by the provider and model.
+
+How it goes:
+
+1. When an independent check would help (an answer with consequences, or one it is not sure of), or when you ask for one, the AI offers it. Its reply then has a button: **Ask** *provider* (*model*) **for a second opinion**, with what the AI wants checked and how much text is sent.
+2. Pressing the button sends your next message. Only that press agrees: typing "yes" does not, and any other message, a Reset or loading the page again takes the offer away. If you agree in words, the AI asks you to press the button.
+3. In the turn of that message, the AI asks the other provider once and answers with its comments in view. The provider's text stays in its own panel, separate from the AI's own view, and is kept with the conversation and its export.
+
+Which provider answers: one you have a key for, never the chat's own provider, and not Ollama. The AI can name one; otherwise the first of OpenAI, Claude, Gemini, Grok and DeepSeek that has a key. Its default model is used.
+
+What is sent, built by Monadic Chat from the conversation (the AI does not write it): the reply, the message it answers, up to six earlier text messages of the conversation and what the AI wants checked, 20,000 characters at most. The system prompt, tool results, files, images and what is on the work screen are not sent. No second opinion is offered for an exchange with images or attached files.
+
+It is not offered in a chat that hides words, in Live Conversation, in an app whose `desk` block leaves it out, or while **Second opinion, in chats** is off in Settings (General).

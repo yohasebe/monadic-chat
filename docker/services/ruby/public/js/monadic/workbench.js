@@ -133,6 +133,250 @@
   // The latest selection the server answered (selectSeq when none waits).
   let answeredSeq = 0;
 
+  // ---- the tabs: Files, Whiteboard, Browser ---------------------------
+  //
+  // The work screen shows one tab at a time (#workbench-tabs, when the
+  // page has it): the files the user and the AI put out (newest on top),
+  // the chat's whiteboard, or the chat's browser, each with its drawer.
+  // The tab in front when a message is sent is that message's attention
+  // (attentionNow). The AI's work on a tab brings it forward once (the
+  // view's focus), unless the user moved to another tab or an earlier
+  // turn's card since sending: then the tab is only marked.
+  const AREAS = ['files', 'whiteboard', 'browser'];
+  let shownArea = 'files';
+  // The item opened last in each tab (the files' only: the whiteboard and
+  // the browser open their live one).
+  const openedIn = new Map();
+  // Whether the user moved to another tab or a turn's card since sending.
+  let movedSinceSend = false;
+  // The latest focus the server gave this connection that was taken.
+  let focusSeen = 0;
+  // The tabs marked for something the AI did there.
+  const marked = new Set();
+  // The chats whose whiteboard and browser this page opened in their tab
+  // (once each per chat).
+  const openedFor = { whiteboard: new Set(), browser: new Set() };
+
+  function tabsShown() {
+    return !!$id('workbench-tabs');
+  }
+
+  // The tab an item is in (the server says; an item from before that
+  // carries none is placed by its kind).
+  function areaOf(item) {
+    if (!item) return 'files';
+    if (AREAS.includes(item.area)) return item.area;
+    if (item.kind === 'browser' || item.kind === 'page') return 'browser';
+    return item.render === 'whiteboard' ? 'whiteboard' : 'files';
+  }
+
+  // Whether the item is shown in the tab in front (every item when the
+  // page has no tabs).
+  function inShownArea(item) {
+    return !tabsShown() || areaOf(item) === shownArea;
+  }
+
+  function tabOf(area) {
+    return $id(`workbench-tab-${area}`);
+  }
+
+  function areaName(area) {
+    if (area === 'whiteboard') return t('ui.workbench.wbNewShort', 'Whiteboard');
+    if (area === 'browser') return t('ui.workbench.browserShort', 'Browser');
+    return t('ui.workbench.tabFiles', 'Files');
+  }
+
+  // The tabs as they are: the one in front selected (and reached by Tab),
+  // a mark on those the AI worked in, the panel named by the one in front.
+  function drawTabs() {
+    if (!tabsShown()) return;
+    AREAS.forEach((area) => {
+      const tab = tabOf(area);
+      if (!tab) return;
+      const on = area === shownArea;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+      const mark = tab.querySelector('.workbench-tab-mark');
+      if (mark) mark.hidden = !marked.has(area);
+    });
+    const view = $id('workbench-view');
+    if (view) view.setAttribute('aria-labelledby', `workbench-tab-${shownArea}`);
+    const put = $id('workbench-put');
+    if (put) put.hidden = shownArea !== 'files';
+  }
+
+  // Brings the tab area forward. by: 'user' (a tab chosen), 'drop' (a
+  // file dropped), 'item' (an item the user opened), 'focus' (the AI's
+  // work). The tab opens what it holds: the file opened there last, or
+  // the live whiteboard or browser (the first time in a chat, they are
+  // opened).
+  function showArea(area, by) {
+    if (!tabsShown() || !AREAS.includes(area)) return;
+    if (by === 'user' && area !== shownArea) movedSinceSend = true;
+    marked.delete(area);
+    const was = shownArea;
+    const current = selected ? itemById(selected) : null;
+    if (current && areaOf(current) === was) openedIn.set(was, current.id);
+    else if (!current) openedIn.delete(was);
+    shownArea = area;
+    drawTabs();
+    if (by === 'item') return;
+    let next = null;
+    if (area === 'files') {
+      const kept = openedIn.get('files');
+      next = kept && rowItem(kept) && areaOf(rowItem(kept)) === 'files' ? kept : null;
+    } else {
+      const live = area === 'whiteboard' ? openWhiteboard() : rowItems().find(liveBrowser);
+      next = live ? live.id : null;
+    }
+    selected = next;
+    tellSelected();
+    draw();
+    askDrawers();
+    openLive(area);
+  }
+
+  // The tab's live whiteboard or browser, opened the first time the tab
+  // is shown in a chat (the browser's services start then).
+  function openLive(area) {
+    const chat = board ? String(board.chat_id) : null;
+    if (!chat || area === 'files' || openedFor[area].has(chat)) return;
+    if (area === 'whiteboard') {
+      if (openWhiteboard() || locked()) return;
+      openedFor.whiteboard.add(chat);
+      newWhiteboard();
+      return;
+    }
+    if (rowItems().some(liveBrowser)) return;
+    openedFor.browser.add(chat);
+    if (window.WorkScreen && typeof window.WorkScreen.openBrowser === 'function') window.WorkScreen.openBrowser();
+  }
+
+  // The AI's work brought a tab forward (the view's focus): taken once per
+  // serial, never in a connection's first view; the tab comes to the front
+  // unless the user moved since sending (in a voice turn: since they began
+  // to speak, when the server fixed the tab in front, focus.since) or shows
+  // a turn's card, when it is only marked and announced.
+  function takeFocus(focus, initial) {
+    if (initial) {
+      focusSeen = 0;
+      return;
+    }
+    if (!focus || typeof focus.serial !== 'number' || focus.serial <= focusSeen) return;
+    focusSeen = focus.serial;
+    if (!tabsShown() || !AREAS.includes(focus.area) || focus.area === shownArea) return;
+    const moved = focus.voice ? (!!focus.since && focus.since !== shownArea) : movedSinceSend;
+    if (!moved && !past) {
+      showArea(focus.area, 'focus');
+      return;
+    }
+    marked.add(focus.area);
+    drawTabs();
+    announce(t('ui.workbench.focusNotice', 'The AI worked in the {tab} tab.').replace('{tab}', areaName(focus.area)));
+  }
+
+  // The tab in front as a message is sent with it (workbench_attention):
+  // its name, and the item opened in it with its version and the number
+  // of that selection (when the server answered it). The user's moves
+  // count from here again.
+  function attentionNow() {
+    if (!tabsShown() || !board) return null;
+    movedSinceSend = false;
+    const item = !local && selected ? itemById(selected) : null;
+    const attention = { area: shownArea, item_id: null };
+    if (item && areaOf(item) === shownArea) {
+      attention.item_id = item.id;
+      attention.version = item.version || null;
+      if (answeredSeq === selectSeq && serverSelected === item.id && typeof serverSerial === 'number') attention.serial = serverSerial;
+    }
+    return attention;
+  }
+
+  // The tabs: chosen by a click, and by the arrow keys, Home and End
+  // (which bring the tab forward, as a click does).
+  function wireTabs() {
+    const list = $id('workbench-tabs');
+    if (!list) return;
+    AREAS.forEach((area) => {
+      const tab = tabOf(area);
+      if (!tab) return;
+      // The tab in front chosen again opens its whiteboard or browser when
+      // none is open.
+      $on(tab, 'click', () => {
+        const again = area === shownArea;
+        showArea(area, 'user');
+        if (again && area !== 'files' && !locked()) openAgain(area);
+      });
+      if (window.MonadicTip) window.MonadicTip.attach(tab, { delay: { show: 500, hide: 0 } });
+    });
+    $on(list, 'keydown', (e) => {
+      const at = AREAS.indexOf(shownArea);
+      let next = null;
+      if (e.key === 'ArrowRight') next = AREAS[(at + 1) % AREAS.length];
+      else if (e.key === 'ArrowLeft') next = AREAS[(at + AREAS.length - 1) % AREAS.length];
+      else if (e.key === 'Home') next = AREAS[0];
+      else if (e.key === 'End') next = AREAS[AREAS.length - 1];
+      if (!next) return;
+      e.preventDefault();
+      e.stopPropagation();
+      showArea(next, 'user');
+      const tab = tabOf(next);
+      if (tab) tab.focus();
+    });
+    drawTabs();
+  }
+
+  // A tab chosen again with nothing live in it: its whiteboard or browser
+  // is opened (the user asked).
+  function openAgain(area) {
+    if (area === 'whiteboard' && !openWhiteboard()) newWhiteboard();
+    if (area === 'browser' && !rowItems().some(liveBrowser) && window.WorkScreen &&
+        typeof window.WorkScreen.openBrowser === 'function') {
+      window.WorkScreen.openBrowser();
+    }
+  }
+
+  // What the desk and the drawer of the tab in front say (WorkbenchPlaces
+  // fill): an empty whiteboard or browser tab offers to open its own, and
+  // the drawer is named for what it keeps.
+  function tabPlaces() {
+    if (shownArea === 'whiteboard') {
+      return { stashName: t('ui.workbench.drawerStates', 'Whiteboard states'),
+               empty: { text: t('ui.workbench.wbClosedNote', 'The whiteboard is not open.'), icon: 'fa-chalkboard',
+                        action: { label: t('ui.workbench.wbOpenHere', 'Open the whiteboard'), run: () => newWhiteboard(),
+                                  disabled: locked() } } };
+    }
+    if (shownArea === 'browser') {
+      return { stashName: t('ui.workbench.drawerPages', 'Pages'),
+               empty: { text: t('ui.workbench.browserClosedNote', 'The browser is not open.'), icon: 'fa-globe',
+                        action: { label: t('ui.workbench.browserOpenHere', 'Open the browser'), run: () => openAgain('browser'),
+                                  disabled: locked() } } };
+    }
+    // An empty Files tab is a drop area that also opens the file picker.
+    return { empty: { text: t('ui.workbench.dropOrChoose', 'Drop files here, or click to choose'), icon: 'fa-file-arrow-up',
+                      drop: () => choosePutFiles() } };
+  }
+
+  // The file picker of the put button (not while a reply runs).
+  function choosePutFiles() {
+    const input = $id('workbench-put-input');
+    if (!input) return;
+    if (locked()) {
+      warn(lockText());
+      return;
+    }
+    input.click();
+  }
+
+  // The browser's services start (the Browser tab shown with none
+  // running): a spinner in the tab until they run.
+  function browserStarting(on) {
+    const tab = tabOf('browser');
+    const spin = tab && tab.querySelector('.workbench-tab-busy');
+    if (spin) spin.hidden = !on;
+    if (tab) tab.setAttribute('aria-busy', on ? 'true' : 'false');
+  }
+
   function t(key, fallback) {
     return typeof webUIi18n !== 'undefined' ? webUIi18n.t(key) : fallback;
   }
@@ -346,7 +590,7 @@
   }
 
   function drawView() {
-    if (local) {
+    if (local && (!tabsShown() || shownArea === 'files')) {
       drawLocal();
       return;
     }
@@ -371,10 +615,8 @@
     const pane = $id('work-screen-pane');
     const on = locked();
     if (pane) pane.classList.toggle('workbench-replying', on);
-    ['workbench-put', 'workbench-new-whiteboard', 'workbench-browser'].forEach((id) => {
-      const el = $id(id);
-      if (el) el.disabled = on;
-    });
+    const put = $id('workbench-put');
+    if (put) put.disabled = on;
     let line = $id('workbench-lock');
     const head = document.querySelector('#work-screen-pane .workbench-head');
     if (!line && head && on) {
@@ -404,6 +646,7 @@
     }
     turnRequest += 1;
     past = { mid: mid, turn: turn || null, request: turnRequest };
+    movedSinceSend = true;
     window.safeWsSend({ message: 'WORKBENCH_TURN_VIEW', mid: mid, request: turnRequest });
     const lc = window.LayoutController;
     if (lc && typeof lc.setPane === 'function') lc.setPane('work');
@@ -472,7 +715,7 @@
   // earlier turn's desk is shown from its card in the conversation.
   function drawSections(view, focus) {
     const at = placesIn(view);
-    const row = rowItems();
+    const row = rowItems().filter(inShownArea);
     const regionOf = (item) => window.WorkbenchPlaces.regionOf(placeOf(item));
     const opened = (item) => regionOf(item) === 'desk' || (regionOf(item) === 'stash' && !!focus && item.id === focus.id);
     const shownIds = new Set(row.filter(opened).map((item) => item.id));
@@ -489,6 +732,9 @@
       others.delete(id);
     });
     const lists = shownLists(row);
+    // The whiteboard's and the browser's drawers list their states and
+    // pages (drawDrawers), not rows of their own.
+    if (tabsShown() && shownArea !== 'files') lists.stash = [];
     const of = (place) => row.filter((item) => placeOf(item) === place);
     window.WorkbenchPlaces.PLACES.forEach((region) => {
       const body = at.regions[region].body;
@@ -499,7 +745,7 @@
       });
     });
     at.fill({ current: of('current').length, latest: of('latest').length, previous: of('previous').length, stash: lists.stash.length },
-      { limit: board && board.now_limit });
+      Object.assign({ limit: board && board.now_limit }, tabsShown() ? tabPlaces() : {}));
     // The whiteboard's states and the browser's pages, with every drawing of
     // the drawer (which hides an empty one).
     drawDrawers();
@@ -844,9 +1090,11 @@
     const place = placeOf(item);
     if (!['current', 'latest', 'previous'].includes(place)) return null;
     const by = item.by;
-    // Who placed it; Now or Latest is told by its place and how light it is.
+    // Who placed it, and "this turn" for what this turn placed (Latest is
+    // told by how light it is).
     const who = by === 'agent' ? t('ui.workbench.placeByAgent', 'AI') : t('ui.workbench.placeByUser', 'You');
-    return element('span', `workbench-item-tag is-${place} is-by-${by === 'agent' ? 'agent' : 'user'}`, who);
+    const text = place === 'current' ? `${who} · ${t('ui.workbench.placeThisTurn', 'This turn')}` : who;
+    return element('span', `workbench-item-tag is-${place} is-by-${by === 'agent' ? 'agent' : 'user'}`, text);
   }
 
   // The others are drawn once near the view of their place (an image, a
@@ -2268,7 +2516,9 @@
   // user chose it where it is).
   function select(id, into) {
     if (id) clearLocal();
-    selected = id && rowItem(id) ? id : null;
+    const item = id ? rowItem(id) : null;
+    if (item && tabsShown() && areaOf(item) !== shownArea) showArea(areaOf(item), 'item');
+    selected = item ? id : null;
     tellSelected();
     draw();
     if (selected && into !== false) bringIntoView(selected);
@@ -2302,13 +2552,16 @@
   function tellSelected() {
     if (typeof window.safeWsSend !== 'function' || !board) return;
     selectSeq += 1;
-    window.safeWsSend({ message: 'WORKBENCH_SELECT', item_id: selected, seq: selectSeq },
-      { idempotent: true, silentDrop: true });
+    const message = { message: 'WORKBENCH_SELECT', item_id: selected, seq: selectSeq };
+    // The tab in front too: a live conversation reads it as the user
+    // begins to speak.
+    if (tabsShown()) message.area = shownArea;
+    window.safeWsSend(message, { idempotent: true, silentDrop: true });
   }
 
   // One step along the row (from the browser, to the first item).
   function step(delta) {
-    const lists = shownLists(rowItems());
+    const lists = shownLists(rowItems().filter(inShownArea));
     const row = lists.desk.concat(lists.stash);
     if (row.length === 0) return;
     const at = row.findIndex((item) => item.id === selected);
@@ -2396,6 +2649,12 @@
     drawers.whiteboard = [];
     drawers.browser = [];
     drawersAsked = null;
+    shownArea = 'files';
+    openedIn.clear();
+    marked.clear();
+    focusSeen = 0;
+    movedSinceSend = false;
+    drawTabs();
     board = null;
     approvals = {};
     assets = {};
@@ -3673,7 +3932,13 @@
     }
     // What the server selected for this tab (an item made or opened for
     // it) is brought forward once.
-    if (told && held && held !== selected && !data.initial) {
+    takeFocus(data.focus, data.initial);
+    // What the server selected in a tab not in front waits there.
+    const heldElsewhere = !!held && tabsShown() && areaOf(rowItem(held)) !== shownArea;
+    if (heldElsewhere && told && !data.initial) openedIn.set(areaOf(rowItem(held)), held);
+    if (told && held && held !== selected && !data.initial && heldElsewhere) {
+      tellSelected();
+    } else if (told && held && held !== selected && !data.initial) {
       // An item offered quietly (the notes after a reply) is shown only on
       // a work screen that shows nothing; otherwise the server is told what
       // this tab still shows. The pane turns to it only when it is the
@@ -3710,9 +3975,9 @@
       // screen that would show nothing. A shown attachment stays, and the
       // server is told so.
       if (!selected && !local) {
-        const open = rowItems().find(liveBrowser);
+        const open = rowItems().filter(inShownArea).find(liveBrowser);
         if (open) selected = open.id;
-        else if (held && data.selection_quiet) selected = held;
+        else if (held && data.selection_quiet && !heldElsewhere) selected = held;
       }
       if (selected || held) tellSelected();
     }
@@ -3879,6 +4144,14 @@
     }
     clearLocal();
     pendingOpen = null;
+    if (tabsShown() && shownArea !== 'files') {
+      openedIn.set('files', data.item_id);
+      marked.add('files');
+      drawTabs();
+      draw();
+      announce(t('ui.workbench.putDoneElsewhere', 'The file is on the work screen, in the Files tab.'));
+      return;
+    }
     showOwn(data.item_id);
   }
 
@@ -3947,14 +4220,8 @@
   function wirePut() {
     // The short buttons above the work screen say what each does (their
     // titles) on hover and on focus.
-    if (window.MonadicTip) {
-      ['workbench-put', 'workbench-new-whiteboard', 'workbench-browser'].forEach((id) => {
-        const el = $id(id);
-        if (el) window.MonadicTip.attach(el, { delay: { show: 500, hide: 0 } });
-      });
-    }
-    $on($id('workbench-new-whiteboard'), 'click', () => newWhiteboard());
     const button = $id('workbench-put');
+    if (window.MonadicTip && button) window.MonadicTip.attach(button, { delay: { show: 500, hide: 0 } });
     const input = $id('workbench-put-input');
     const pane = $id('work-screen-pane');
     if (button && input) {
@@ -3988,6 +4255,8 @@
         e.preventDefault();
         depth = 0;
         dropping(false);
+        // A file dropped on another tab brings the Files tab forward, here only.
+        showArea('files', 'drop');
         putFiles(e.dataTransfer.files);
       });
     }
@@ -3998,9 +4267,11 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', wirePut);
     document.addEventListener('DOMContentLoaded', wireJump);
+    document.addEventListener('DOMContentLoaded', wireTabs);
   } else {
     wirePut();
     wireJump();
+    wireTabs();
   }
 
   // ---- JupyterLab ------------------------------------------------------
@@ -4663,16 +4934,19 @@
     if (!stash) return;
     stash.body.querySelectorAll(':scope > .workbench-drawer-head, :scope > .workbench-drawer-row').forEach((node) => node.remove());
     const rows = [];
-    const states = drawers.whiteboard.filter((entry) => entry.state_version);
+    // With tabs, each tab's drawer has its own, named by the drawer's head.
+    const shows = (area) => !tabsShown() || shownArea === area;
+    const head = (text) => { if (!tabsShown()) rows.push(element('div', 'workbench-drawer-head', text)); };
+    const states = shows('whiteboard') ? drawers.whiteboard.filter((entry) => entry.state_version) : [];
     if (states.length > 0) {
-      rows.push(element('div', 'workbench-drawer-head', t('ui.workbench.drawerStates', 'Whiteboard states')));
+      head(t('ui.workbench.drawerStates', 'Whiteboard states'));
       states.forEach((entry) => rows.push(drawerRow('fa-chalkboard', stateName(entry), () => restoreState(entry),
         t('ui.workbench.restoreState', 'Restore'),
         t('ui.workbench.restoreStateTitle', 'Make the open whiteboard this state (the whiteboard as it is now is kept here first)'),
         entry.name)));
     }
-    if (drawers.browser.length > 0) {
-      rows.push(element('div', 'workbench-drawer-head', t('ui.workbench.drawerPages', 'Pages')));
+    if (shows('browser') && drawers.browser.length > 0) {
+      head(t('ui.workbench.drawerPages', 'Pages'));
       drawers.browser.forEach((entry) => rows.push(drawerRow('fa-globe', entry.title || entry.url || '',
         entry.revisit ? () => openPage(entry) : null, t('ui.workbench.openPage', 'Open'), entry.url || '', entry.url)));
     }
@@ -4729,7 +5003,8 @@
   }
 
   window.Workbench = {
-    onView, expectResumed, onDrawer, onWhiteboardRestore, onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
+    onView, expectResumed, onDrawer, onWhiteboardRestore, attentionNow, showArea, browserStarting,
+    shownArea: () => (tabsShown() ? shownArea : null), onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
     showAttachment, onAttachmentOpened, showOwn, putDataFiles, openInJupyter, onJupyterOpened, jupyterPath, shownAttachment: () => (local ? Object.assign({}, local) : null),
     textLines, rangeNow, pictureNow, drawPicture, onPicture, selectionNow, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,
     showTurn, onTurnView, backToNow, turnShown: () => (past ? past.mid : null),

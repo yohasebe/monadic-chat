@@ -20,6 +20,9 @@ module MonadicSharedTools
   module WorkbenchTools
     # The prefixes a model may put before a path of the shared folder.
     SHARED_PREFIXES = %r{\A/(?:monadic/)?data/}
+    # What put_away_on_workbench says of an item of the whiteboard or the
+    # browser.
+    FILES_ONLY = 'only files are put away: the whiteboard and the browser stay in their tabs'
 
     # workbench: who called (Monadic::Workbench::Caller), given by the
     # server, never by the model.
@@ -176,6 +179,8 @@ module MonadicSharedTools
       unless WorkbenchTools.allowed?(board, item, workbench)
         return WorkbenchTools.moved_refusal(Monadic::Workbench::Desk::NOT_IN_THIS_APP)
       end
+      found = board.item(item.to_s)
+      return WorkbenchTools.moved_refusal(FILES_ONLY) if found && Monadic::Workbench::Area.of(found) != Monadic::Workbench::Area::FILES
 
       moved = board.move(item_id: item.to_s, to: 'stash', origin: workbench.origin, epoch: workbench.epoch)
       Monadic::Workbench::Channel.changed(workbench.chat_id)
@@ -184,17 +189,25 @@ module MonadicSharedTools
       WorkbenchTools.moved_refusal(e.message)
     end
 
-    # The put-away items whose name holds name (any case), the newest
-    # first: their ids, kinds and names, to bring one back with
-    # show_on_workbench(item:). Items of a kind the app's desk leaves out
-    # are neither listed nor counted.
-    def find_on_workbench(name:, workbench: nil)
+    # The items in the drawer of a tab (area: files, the default: the files
+    # put away; whiteboard: its states; browser: its pages) whose name holds
+    # name (any case), the newest first: their ids, kinds and names, to
+    # bring one back with show_on_workbench(item:). The answer names the
+    # drawer searched. A tab the app's desk leaves out is not searched.
+    def find_on_workbench(name:, area: nil, workbench: nil)
       return WorkbenchTools.moved_refusal('this reply cannot use the work screen') unless workbench
 
-      board = Monadic::Workbench::Board.existing(workbench.chat_id)
+      area = (area.nil? || area.to_s.empty? ? Monadic::Workbench::Area::FILES : area.to_s)
+      unless Monadic::Workbench::Area::NAMES.include?(area)
+        return WorkbenchTools.moved_refusal("area must be one of #{Monadic::Workbench::Area::NAMES.join(', ')}")
+      end
+
       desk = WorkbenchTools.desk_of(workbench)
-      found = board ? board.find_put_away(name.to_s) { |item| Monadic::Workbench::Desk.allows?(desk, item) } : { items: [], total: 0 }
-      JSON.generate({ 'put_away' => found[:items], 'matches' => found[:total] })
+      return WorkbenchTools.moved_refusal(Monadic::Workbench::Desk::NOT_IN_THIS_APP) unless Monadic::Workbench::Desk.area_allowed?(desk, area)
+
+      board = Monadic::Workbench::Board.existing(workbench.chat_id)
+      found = board ? board.find_put_away(name.to_s, area: area) : { items: [], total: 0 }
+      JSON.generate({ 'area' => area, 'put_away' => found[:items], 'matches' => found[:total] })
     end
 
     def self.moved_refusal(reason)

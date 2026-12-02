@@ -312,11 +312,13 @@ RSpec.describe "The desk an app gives the AI" do
     context "when files are off" do
       before { apps(DeskApp: { browser: :look, whiteboard: :draw, files: false }) }
 
-      it "neither finds nor counts put-away files, and finds a put-away whiteboard" do
+      it "does not search the files' drawer, and finds a put-away whiteboard in the whiteboard's" do
         put_away_file("notes.txt")
         drawn = put_away_file("old.wb.json", JSON.generate({ "shapes" => [] }))
-        found = JSON.parse(tools.find_on_workbench(name: "", workbench: caller_of))
+        expect(tools.find_on_workbench(name: "", workbench: caller_of)).to include(desk::NOT_IN_THIS_APP)
+        found = JSON.parse(tools.find_on_workbench(name: "", area: "whiteboard", workbench: caller_of))
 
+        expect(found["area"]).to eq("whiteboard")
         expect(found["matches"]).to eq(1)
         expect(found["put_away"].map { |item| item["id"] }).to eq([drawn["id"]])
       end

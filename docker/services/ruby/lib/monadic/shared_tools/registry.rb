@@ -161,7 +161,8 @@ module MonadicSharedTools
           },
           {
             name: "look_at_workbench",
-            description: "Look at what the user has selected in the work screen beside the chat, as it is now. " \
+            description: "Look at what the user has in front in the work screen beside the chat, as it is now " \
+                         "(or at another item: item). " \
                          "An image is given to you after the tool's result; a text file is given as text. " \
                          "scope 'visible' is what the user sees (for an image, the whole image; for text, the lines in view " \
                          "and a few around them; for a PDF, an image of the part of the page in view as the user's tab draws it, " \
@@ -190,20 +191,26 @@ module MonadicSharedTools
           },
           {
             name: "put_away_on_workbench",
-            description: "Put an item of the work screen away (item: its id from the observation): it leaves the desk " \
+            description: "Put a file of the work screen away (item: its id from the observation): it leaves the desk " \
                          "the user and you share, and is told by name and kind only until it is brought back into Now " \
                          "with show_on_workbench. Use it to make room in Now (it holds a limited number of items) " \
-                         "or to clear what no longer matters.",
+                         "or to clear what no longer matters. Only files are put away: the whiteboard and the browser " \
+                         "stay in their tabs.",
             parameters: [
               { name: :item, type: "string", description: "An item's id from the work screen observation", required: true }
             ]
           },
           {
             name: "find_on_workbench",
-            description: "Find put-away items of the work screen by a part of their name (any case), the newest first: " \
-                         "their ids, kinds and names. Bring one into Now with show_on_workbench(item: its id) to look at it.",
+            description: "Find items in the drawer of a tab of the work screen by a part of their name (any case), the " \
+                         "newest first: their ids, kinds and names, and the drawer searched (area). Bring one into Now " \
+                         "with show_on_workbench(item: its id) to look at it.",
             parameters: [
-              { name: :name, type: "string", description: "A part of the item's name", required: true }
+              { name: :name, type: "string", description: "A part of the item's name", required: true },
+              { name: :area, type: "string",
+                description: "The drawer to search: 'files' (default: the files put away), 'whiteboard' (the " \
+                             "whiteboard's states) or 'browser' (the browser's pages)",
+                required: false }
             ]
           }
         ],

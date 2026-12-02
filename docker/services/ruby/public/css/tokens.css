@@ -70,6 +70,12 @@
   --btn-pad-y: 4px;
   --btn-gap: 6px;
   --btn-radius: var(--radius-control);
+  /* A group of controls on one panel (btn-panel, the work screen's tabs):
+     the panel is as tall as a small control beside it, and the controls in
+     it take what its padding and border leave. */
+  --group-h: var(--btn-h-sm);
+  --group-pad: 2px;
+  --group-item-h: calc(var(--group-h) - 2 * var(--group-pad) - 2 * var(--border-width));
   /* Tooltips (tooltip.css): grey text's color as their face. */
   --tip-bg: var(--pal-grey-text);
   --tip-fg: #ffffff;

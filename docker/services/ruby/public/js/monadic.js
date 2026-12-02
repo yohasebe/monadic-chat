@@ -2666,6 +2666,8 @@ document.addEventListener("DOMContentLoaded", function () {
       // The marks the user erased since the last message.
       const erasures = window.Workbench && typeof window.Workbench.erasuresNow === 'function' ? window.Workbench.erasuresNow() : null;
       const selection = window.Workbench && typeof window.Workbench.selectionNow === 'function' ? window.Workbench.selectionNow() : null;
+      // The tab of the work screen in front, with the file opened there.
+      const attention = window.Workbench && typeof window.Workbench.attentionNow === 'function' ? window.Workbench.attentionNow() : null;
       // The AI's mark is for the reply it came with: the next message takes it away.
       if (window.Workbench && typeof window.Workbench.clearAiPoint === 'function') window.Workbench.clearAiPoint();
       // The second opinion this message accepts (the Ask chip was pressed);
@@ -2694,6 +2696,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (pictures) extra.workbench_pictures = pictures.data;
         else if (picture) extra.workbench_picture = picture.data;
         if (selection) extra.workbench_selection = selection.data;
+        if (attention) extra.workbench_attention = attention;
         if (erasures) extra.workbench_erase = erasures.data;
         if (secondOpinion) extra.second_opinion_accept = secondOpinion.id;
         const outgoing = Object.keys(extra).length > 0 ? Object.assign({}, params, extra) : params;
@@ -2914,20 +2917,6 @@ document.addEventListener("DOMContentLoaded", function () {
     box.focus();
   }
   window.appendToMessage = appendToMessage;
-
-  // The work screen's Browser: the chat's browser opened on the work screen
-  // (work-screen.js), which is shown.
-  $on($id("workbench-browser"), "click", function(event) {
-    event.preventDefault();
-    // Not while a reply runs (the work screen says so).
-    if (window.Workbench && typeof window.Workbench.locked === "function" && window.Workbench.locked()) return;
-    const lc = window.LayoutController;
-    if (lc) {
-      if (lc.isMenuHidden()) lc.setMenuHidden(false);
-      lc.setPane('work');
-    }
-    if (window.WorkScreen && typeof window.WorkScreen.openBrowser === "function") window.WorkScreen.openBrowser();
-  });
 
   // The browser item's "Take in the page's text": the server reads the main
   // text of the page the work screen's browser shows (WORKBENCH_PAGE_TEXT)

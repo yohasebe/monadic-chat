@@ -50,11 +50,22 @@ module WebSocketHelper
     workbench_open_url(connection, session, obj['url'].to_s.strip)
   end
 
-  # The work screen's Browser button: the chat's browser opened again on
+  # The work screen's Browser tab, shown: the chat's browser opened again on
   # the page it showed when it last closed (Board#last_page), through the
   # same checks as an address the user types; the page is told when none
   # is kept (it shows an empty address bar). The address stays here.
+  # While the browser's services do not run, they are started (once: not
+  # again while they start) and the page is told so (starting).
   private def handle_ws_workbench_browser(connection, session)
+    unless MonadicSharedTools::WebAutomation.available?
+      %i[python selenium].each do |service|
+        next if Monadic::Utils::ContainerDependencies.starting?(service)
+
+        Monadic::Utils::ContainerDependencies.start_service_async(service, reason: 'showing the browser on the work screen')
+      end
+      return send_to_client(connection, { 'type' => 'workbench_browser', 'kept' => false, 'starting' => true })
+    end
+
     chat_id = Monadic::Workbench::Channel.chat_id_of(session)
     board = Monadic::Workspace::Ids.valid?(:chat, chat_id) && Monadic::Workbench::Board.existing(chat_id)
     kept = board && board.last_page

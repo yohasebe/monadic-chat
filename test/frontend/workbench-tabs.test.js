@@ -1,0 +1,282 @@
+/**
+ * @jest-environment jsdom
+ */
+// The work screen's three tabs: Files (newest on top), the chat's
+// whiteboard and the chat's browser. The tab in front goes with a message
+// (attention); the AI's work brings its tab forward once unless the user
+// moved since sending; a file dropped brings the Files tab forward on this
+// page only.
+const path = require('path');
+
+const js = (f) => path.join(__dirname, '../../docker/services/ruby/public/js', f);
+
+describe('Work screen tabs', () => {
+  let sent;
+  let revision;
+
+  const OLD = { id: 'i_old', kind: 'file', preview: 'text', area: 'files', place: 'latest', by: 'user', name: 'old.txt',
+                path: 'old.txt', sha256: 'a'.repeat(64), version: 'a'.repeat(64), status: 'ok' };
+  const NEW = { id: 'i_new', kind: 'file', preview: 'text', area: 'files', place: 'current', by: 'agent', name: 'new.txt',
+                path: 'new.txt', sha256: 'b'.repeat(64), version: 'b'.repeat(64), status: 'ok' };
+  const BOARD = { id: 'i_wb', kind: 'file', preview: 'text', render: 'whiteboard', area: 'whiteboard', place: 'current',
+                  by: 'user', name: 'whiteboard-1.wb.json', path: 'whiteboard-1.wb.json', sha256: 'c'.repeat(64),
+                  version: 'c'.repeat(64), status: 'ok' };
+  const STATE = Object.assign({}, BOARD, { id: 'i_state', place: 'stash', turn_copy: true, frozen: true,
+                                            name: 'whiteboard-1-t1.wb.json' });
+
+  function view(items, extra = {}) {
+    revision += 1;
+    window.Workbench.onView(Object.assign({
+      board: { board_id: 'b1', chat_id: 'c_1', revision: revision, items: items },
+      approvals: Object.fromEntries(items.map((i) => [i.id, `tok-${i.id}`])), assets: {}, selected: null
+    }, extra));
+  }
+
+  const tab = (area) => document.getElementById(`workbench-tab-${area}`);
+  const shown = () => Array.from(document.querySelectorAll('.workbench-place-body[data-place="desk"] > .workbench-section'))
+    .map((node) => node.dataset.item);
+  const inFront = () => ['files', 'whiteboard', 'browser'].find((area) => tab(area).getAttribute('aria-selected') === 'true');
+  const selects = () => sent.filter((s) => s.message === 'WORKBENCH_SELECT');
+  const status = () => document.getElementById('workbench-status').textContent;
+
+  beforeEach(() => {
+    jest.resetModules();
+    document.body.innerHTML = `
+      <div id="work-screen-pane">
+        <div class="workbench-head"><div class="workbench-put">
+          <div id="workbench-tabs" role="tablist">
+            <button type="button" id="workbench-tab-files" role="tab" aria-selected="true">Files<span class="workbench-tab-mark" hidden></span></button>
+            <button type="button" id="workbench-tab-whiteboard" role="tab" tabindex="-1">Whiteboard<span class="workbench-tab-mark" hidden></span></button>
+            <button type="button" id="workbench-tab-browser" role="tab" tabindex="-1">Browser<span class="workbench-tab-busy" hidden></span><span class="workbench-tab-mark" hidden></span></button>
+          </div>
+          <button type="button" id="workbench-put"></button><input type="file" id="workbench-put-input" hidden>
+        </div></div>
+        <div id="workbench-view" role="tabpanel" hidden></div>
+        <div id="workbench-turn" hidden></div>
+      </div>
+      <div id="workbench-status"></div>
+      <div id="discourse"></div>
+      <textarea id="message"></textarea>`;
+    sent = [];
+    revision = 0;
+    window.LayoutController = { isMenuHidden: () => false, setMenuHidden: jest.fn(), selectedPane: () => 'work', setPane: jest.fn() };
+    window.WorkScreen = { refresh: jest.fn(), openBrowser: jest.fn() };
+    window.safeWsSend = (payload) => sent.push(payload);
+    window.SessionState = { getMessages: () => [] };
+    window.setAlert = jest.fn();
+    global.fetch = jest.fn(() => new Promise(() => {}));
+    delete global.webUIi18n;
+    require(js('monadic/dom-helpers.js'));
+    require(js('monadic/workbench-places.js'));
+    require(js('monadic/workbench.js'));
+  });
+
+  test('are a tablist reached by Tab on the one in front, moved along by the arrow keys, Home and End', () => {
+    view([OLD, NEW, BOARD]);
+    expect(inFront()).toBe('files');
+    expect([tab('files').tabIndex, tab('whiteboard').tabIndex, tab('browser').tabIndex]).toEqual([0, -1, -1]);
+    expect(document.getElementById('workbench-view').getAttribute('aria-labelledby')).toBe('workbench-tab-files');
+    tab('files').focus();
+    tab('files').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(inFront()).toBe('whiteboard');
+    expect(document.activeElement).toBe(tab('whiteboard'));
+    expect(document.getElementById('workbench-view').getAttribute('aria-labelledby')).toBe('workbench-tab-whiteboard');
+    tab('whiteboard').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    expect(inFront()).toBe('browser');
+    tab('browser').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(inFront()).toBe('files');
+    tab('files').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    expect(inFront()).toBe('browser');
+    tab('browser').dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    expect(inFront()).toBe('files');
+  });
+
+  test('Files lists the files only, newest on top, tagged by who placed them and this turn', () => {
+    view([OLD, BOARD, NEW]);
+    expect(shown()).toEqual(['i_new', 'i_old']);
+    const tag = (id) => document.querySelector(`.workbench-section[data-item="${id}"] .workbench-item-tag`).textContent;
+    expect(tag('i_new')).toBe('AI · This turn');
+    expect(tag('i_old')).toBe('You');
+    expect(document.getElementById('workbench-put').hidden).toBe(false);
+  });
+
+  test('the Whiteboard tab shows the live whiteboard, selects it and tells the server the tab', () => {
+    view([OLD, NEW, BOARD]);
+    tab('whiteboard').click();
+    expect(shown()).toEqual(['i_wb']);
+    expect(selects().pop()).toMatchObject({ item_id: 'i_wb', area: 'whiteboard' });
+    expect(document.getElementById('workbench-put').hidden).toBe(true);
+    // Back in Files: what was opened there before is opened again.
+    tab('files').click();
+    expect(selects().pop()).toMatchObject({ area: 'files' });
+  });
+
+  test("an empty Whiteboard tab opens the chat's whiteboard the first time in a chat, and offers it after", () => {
+    view([OLD]);
+    tab('whiteboard').click();
+    expect(sent.filter((s) => s.message === 'WORKBENCH_WHITEBOARD_NEW')).toHaveLength(1);
+    tab('files').click();
+    tab('whiteboard').click();
+    expect(sent.filter((s) => s.message === 'WORKBENCH_WHITEBOARD_NEW')).toHaveLength(1);
+    const open = document.querySelector('.workbench-place-none .workbench-place-open');
+    expect(open.textContent).toBe('Open the whiteboard');
+    open.click();
+    expect(sent.filter((s) => s.message === 'WORKBENCH_WHITEBOARD_NEW')).toHaveLength(2);
+  });
+
+  test('the Browser tab starts the browser once per chat, with a spinner while its services start', () => {
+    view([OLD]);
+    tab('browser').click();
+    tab('files').click();
+    tab('browser').click();
+    expect(window.WorkScreen.openBrowser).toHaveBeenCalledTimes(1);
+    window.Workbench.browserStarting(true);
+    expect(tab('browser').querySelector('.workbench-tab-busy').hidden).toBe(false);
+    expect(tab('browser').getAttribute('aria-busy')).toBe('true');
+    window.Workbench.browserStarting(false);
+    expect(tab('browser').querySelector('.workbench-tab-busy').hidden).toBe(true);
+  });
+
+  test('each tab shows its own drawer', () => {
+    view([OLD, BOARD, STATE, Object.assign({}, NEW, { place: 'stash' })]);
+    window.Workbench.onDrawer({ area: 'whiteboard', status: 'ok',
+      entries: [{ id: 'i_state', name: 'whiteboard-1-t1.wb.json', state_version: 'c'.repeat(64) }] });
+    window.Workbench.onDrawer({ area: 'browser', status: 'ok', entries: [{ id: 'i_page', title: 'Docs', revisit: true }] });
+    const rows = () => Array.from(document.querySelectorAll('.workbench-stash-row')).map((row) => row.textContent);
+    expect(rows()).toEqual(['new.txt']);
+    tab('whiteboard').click();
+    expect(rows()).toEqual(['WhiteboardRestore']);
+    expect(document.querySelector('.workbench-place-stash .workbench-place-title').textContent.trim()).toBe('Whiteboard states');
+    tab('browser').click();
+    expect(rows()).toEqual(['DocsOpen']);
+  });
+
+  describe('attention', () => {
+    test('is the Files tab with nothing opened, or with the file opened at its version and selection', () => {
+      view([OLD, NEW]);
+      expect(window.Workbench.attentionNow()).toEqual({ area: 'files', item_id: null });
+      window.Workbench.select('i_old');
+      const seq = selects().pop().seq;
+      window.Workbench.onSelected({ type: 'workbench_selected', item_id: 'i_old', serial: 7, status: 'accepted', seq: seq });
+      expect(window.Workbench.attentionNow()).toEqual({ area: 'files', item_id: 'i_old', version: 'a'.repeat(64), serial: 7 });
+    });
+
+    test('names no file in the Whiteboard tab, only the tab and its live whiteboard', () => {
+      view([OLD, BOARD]);
+      window.Workbench.select('i_old');
+      tab('whiteboard').click();
+      expect(window.Workbench.attentionNow()).toMatchObject({ area: 'whiteboard', item_id: 'i_wb' });
+    });
+  });
+
+  describe("the AI's focus", () => {
+    test('brings its tab forward once, never from a first view', () => {
+      view([OLD, BOARD], { initial: true, focus: { area: 'whiteboard', serial: 1 } });
+      expect(inFront()).toBe('files');
+      window.Workbench.attentionNow();
+      view([OLD, BOARD], { focus: { area: 'whiteboard', serial: 2 } });
+      expect(inFront()).toBe('whiteboard');
+      tab('files').click();
+      window.Workbench.attentionNow();
+      view([OLD, BOARD], { focus: { area: 'whiteboard', serial: 2 } });
+      expect(inFront()).toBe('files');
+    });
+
+    test('only marks the tab when the user moved to another tab or a turn since sending', () => {
+      view([OLD, BOARD]);
+      window.Workbench.attentionNow();
+      tab('browser').click();
+      view([OLD, BOARD], { focus: { area: 'whiteboard', serial: 1 } });
+      expect(inFront()).toBe('browser');
+      expect(tab('whiteboard').querySelector('.workbench-tab-mark').hidden).toBe(false);
+      expect(status()).toBe('The AI worked in the Whiteboard tab.');
+      // Sent again from there: the next focus brings its tab forward.
+      window.Workbench.attentionNow();
+      view([OLD, BOARD], { focus: { area: 'files', serial: 2 } });
+      expect(inFront()).toBe('files');
+    });
+
+    test('in a voice turn, judges a move from the tab in front as the user began to speak', () => {
+      view([OLD, BOARD]);
+      // A tab chosen before speaking, with no message sent: not a move.
+      tab('browser').click();
+      view([OLD, BOARD], { focus: { area: 'whiteboard', serial: 1, voice: true, since: 'browser' } });
+      expect(inFront()).toBe('whiteboard');
+      // Moved to Files after beginning to speak: only marked.
+      tab('files').click();
+      view([OLD, BOARD], { focus: { area: 'browser', serial: 2, voice: true, since: 'whiteboard' } });
+      expect(inFront()).toBe('files');
+      expect(tab('browser').querySelector('.workbench-tab-mark').hidden).toBe(false);
+    });
+
+    test('does not take this tab for what the server selected in another', () => {
+      view([OLD, BOARD]);
+      view([OLD, BOARD], { selected: 'i_wb' });
+      expect(inFront()).toBe('files');
+    });
+  });
+
+  describe('an empty Files tab', () => {
+    const area = () => document.querySelector('.workbench-place-body[data-place="desk"] > .workbench-place-drop');
+
+    test('is a drop area that opens the file picker by click, Enter or Space', () => {
+      view([BOARD]);
+      expect(area()).not.toBeNull();
+      expect(area().getAttribute('role')).toBe('button');
+      expect(area().tabIndex).toBe(0);
+      expect(area().textContent).toBe('Drop files here, or click to choose');
+      const input = document.getElementById('workbench-put-input');
+      const picked = jest.spyOn(input, 'click').mockImplementation(() => {});
+      area().click();
+      area().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      area().dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+      area().dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+      expect(picked).toHaveBeenCalledTimes(3);
+    });
+
+    test('puts a file dropped on it', () => {
+      window.monadicFetch = { postJson: jest.fn(() => new Promise(() => {})) };
+      view([]);
+      const drop = new Event('drop', { bubbles: true, cancelable: true });
+      drop.dataTransfer = { types: ['Files'], files: [new File(['x'], 'x.txt')] };
+      area().dispatchEvent(drop);
+      expect(window.monadicFetch.postJson).toHaveBeenCalledTimes(1);
+    });
+
+    test('gives way to the list once it has files, and is not the other tabs\' note', () => {
+      view([OLD]);
+      expect(area()).toBeNull();
+      expect(shown()).toEqual(['i_old']);
+      view([BOARD]);
+      tab('whiteboard').click();
+      expect(area()).toBeNull();
+    });
+  });
+
+  describe('a file put on the work screen', () => {
+    test('dropped on another tab brings the Files tab forward', () => {
+      window.monadicFetch = { postJson: jest.fn(() => new Promise(() => {})) };
+      view([OLD, BOARD]);
+      tab('whiteboard').click();
+      const drop = new Event('drop', { bubbles: true, cancelable: true });
+      drop.dataTransfer = { types: ['Files'], files: [new File(['x'], 'x.txt')] };
+      document.getElementById('work-screen-pane').dispatchEvent(drop);
+      expect(inFront()).toBe('files');
+    });
+
+    test('opened while the user is in another tab is only said, and marks the Files tab', async () => {
+      window.monadicFetch = { postJson: jest.fn(async () => ({ attachment_id: 'a_1', name: 'x.txt', size: 1 })) };
+      view([OLD, BOARD]);
+      const input = document.getElementById('workbench-put-input');
+      Object.defineProperty(input, 'files', { value: [new File(['x'], 'x.txt')], configurable: true });
+      input.dispatchEvent(new Event('change'));
+      for (let i = 0; i < 5; i += 1) await new Promise((r) => setTimeout(r, 0));
+      const asked = sent.filter((s) => s.message === 'WORKBENCH_OPEN_ATTACHMENT').pop();
+      tab('whiteboard').click();
+      window.Workbench.onAttachmentOpened({ request: asked.request, status: 'accepted', item_id: 'i_x' });
+      expect(inFront()).toBe('whiteboard');
+      expect(tab('files').querySelector('.workbench-tab-mark').hidden).toBe(false);
+      expect(status()).toBe('The file is on the work screen, in the Files tab.');
+    });
+  });
+});

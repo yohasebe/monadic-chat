@@ -2554,12 +2554,15 @@ describe('Workbench', () => {
     });
 
     test('asks the server for a new whiteboard', () => {
-      document.getElementById('work-screen-pane').insertAdjacentHTML('beforeend', '<button id="workbench-new-whiteboard"></button>');
+      document.getElementById('work-screen-pane').insertAdjacentHTML('beforeend',
+        '<div id="workbench-tabs" role="tablist"><button id="workbench-tab-files" role="tab"></button>' +
+        '<button id="workbench-tab-whiteboard" role="tab"></button><button id="workbench-tab-browser" role="tab"></button></div>');
       jest.resetModules();
       require(js('monadic/dom-helpers.js'));
       require(js('monadic/workbench-places.js'));
       require(js('monadic/workbench.js'));
-      document.getElementById('workbench-new-whiteboard').click();
+      window.Workbench.onView({ board: { board_id: 'b_t', chat_id: 'c_t', revision: 1, items: [] }, approvals: {}, assets: {} });
+      document.getElementById('workbench-tab-whiteboard').click();
       expect(sent.at(-1).payload).toMatchObject({ message: 'WORKBENCH_WHITEBOARD_NEW' });
     });
   });
@@ -2825,7 +2828,7 @@ describe('Workbench', () => {
       expect(document.querySelector('.workbench-place-body[data-place="stash"] > .workbench-stash-row')).not.toBeNull();
       expect(document.querySelector('.workbench-place-body[data-place="stash"] img')).toBeNull();
       const tag = (id) => document.querySelector(`.workbench-section[data-item="${id}"] .workbench-item-tag`).textContent;
-      expect(tag('i_a')).toBe('You');
+      expect(tag('i_a')).toBe('You · This turn');
       expect(tag('i_b')).toBe('AI');
       const section = (id) => document.querySelector(`.workbench-section[data-item="${id}"]`);
       expect(section('i_a').classList.contains('is-latest')).toBe(false);

@@ -914,10 +914,18 @@ describe('WorkScreen', () => {
       deskBrowser = 1;
     });
 
-    test('hides the note of an empty desk only while the item is on it', () => {
+    test('hides the note of an empty desk only while the item is on it, in the Browser tab', () => {
       const css = require('fs').readFileSync(require('path').join(__dirname,
         '../../docker/services/ruby/public/css/monadic.css'), 'utf8');
-      expect(css).toContain('.workbench-place-body:has(> .work-screen-new-browser:not([hidden])) > .workbench-place-none');
+      expect(css).toContain('.workbench-place-body:has(> .work-screen-new-browser:not([hidden]):not(.is-away)) > .workbench-place-none');
+      // Another tab in front: the item waits away, and the desk keeps its note.
+      window.Workbench.shownArea = () => 'files';
+      deskBrowser = null;
+      WS.onNoKeptPage();
+      expect(card().classList.contains('is-away')).toBe(true);
+      window.Workbench.shownArea = () => 'browser';
+      WS.refresh();
+      expect(card().classList.contains('is-away')).toBe(false);
       expect(css).not.toMatch(/has-new-browser/);
     });
 

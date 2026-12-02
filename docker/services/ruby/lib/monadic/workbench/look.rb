@@ -39,7 +39,7 @@ module Monadic
         private vision_unsupported tools_unsupported transport_unsupported connection_gone no_selection
         selection_changed changed missing range_unknown not_shown drawing rendered capture_timeout
         browser_unavailable pdf_text_unavailable unsupported_kind too_large busy cancelled not_on_screen
-        not_selected put_away no_picture not_in_this_app local_page
+        put_away no_picture not_in_this_app local_page
       ].freeze
 
       # The apps that take an audio or a video file on the work screen, named
@@ -58,6 +58,11 @@ module Monadic
       DEADLINE = 45
       # Shapes of a whiteboard a look lists, at most.
       WHITEBOARD_LISTED = 200
+      # The places of the desk, whose files a look lists when the user has
+      # none opened, and what the list says.
+      DESK_PLACES = %w[current latest previous].freeze
+      FILES_NOTE = 'The user has no file opened in the files tab, so none was looked at. To look at one, call ' \
+                   'look_at_workbench again with item: its id.'
 
       class Refused < StandardError
         attr_reader :reason
@@ -207,6 +212,10 @@ module Monadic
         board = Board.existing(caller.chat_id) or raise Refused.new('no_selection', 'nothing is shown in the work screen')
 
         deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + DEADLINE
+        item = attended(caller) if item.nil? || item.to_s.empty?
+        listed = files_listed(board, caller) if item.nil?
+        return listed if listed
+
         selection, named = target_for(board, caller, item)
         scope = 'whole' if named
         looked_at = selection.item
@@ -218,7 +227,7 @@ module Monadic
           seen = read(board, selection, scope, caller: caller, deadline: deadline, named: named, files: images)
           seen = seen.merge(image: nil, image_withheld: true) if !images && seen[:image]
           if named
-            unless board.still_there?(looked_at)
+            unless board.still_there?(looked_at) && (seen[:holds].nil? || seen[:holds].call)
               raise Refused.new('changed', 'the item changed or was taken off meanwhile; nothing was looked at')
             end
           elsif !(board.still_selected?(tab: caller.tab, generation: caller.generation, item: looked_at,
@@ -245,18 +254,53 @@ module Monadic
       # [what to look at, whether it is a named item the tab has not
       # selected]. The named item must be on the board now (no other one is
       # looked at in its place); the selected one when none is named or the
-      # named one is the selected one.
+      # named one is the selected one. A tab's name ("whiteboard",
+      # "browser") names what is live there: the open whiteboard, the open
+      # browser. The tab's connection must still be the one asking.
       def target_for(board, caller, item)
         return [target(board, caller), false] if item.nil? || item.to_s.empty?
 
-        found = board.item(item.to_s) or raise Refused.new('not_on_screen', 'that item is not on the work screen now')
+        found = board.item(live_of(board, item.to_s)) or raise Refused.new('not_on_screen', 'that item is not on the work screen now')
         raise Refused.new('put_away', Board::PUT_AWAY) if found['place'] == 'stash'
 
         selected = board.look_target(tab: caller.tab, generation: caller.generation)
+        if selected == :connection_gone
+          raise Refused.new('connection_gone', 'the tab this message came from is no longer connected')
+        end
         return [selected, false] if selected.is_a?(Board::Target) && selected.item['id'] == found['id']
-        raise Refused.new('not_selected', 'the browser can be looked at only when the user has it selected') if found['browser']
 
         [Board::Target.new(found, nil), true]
+      end
+
+      # The id item names: a tab's live item for its name, else item.
+      def live_of(board, item)
+        return item unless [Area::WHITEBOARD, Area::BROWSER].include?(item)
+
+        board.live_item(item) or raise Refused.new('not_on_screen', "no #{item} is open on the work screen now")
+      end
+
+      # What a look that names nothing reads: the live item of the tab the
+      # user had in front (the whiteboard, the browser), or nil (the files:
+      # the item they had opened there).
+      def attended(caller)
+        area = caller.attention.to_s
+        [Area::WHITEBOARD, Area::BROWSER].include?(area) ? area : nil
+      end
+
+      # A look that names nothing while the user has nothing opened: the
+      # files on the desk the app lets the AI use, listed (none chosen in
+      # their place), as JSON; nil when something is selected or nothing
+      # can be listed.
+      def files_listed(board, caller)
+        found = board.look_target(tab: caller.tab, generation: caller.generation)
+        return nil unless found.nil? && Desk.for_session(caller.session)[:files]
+
+        files = board.snapshot[:items].select { |item| DESK_PLACES.include?(item[:place]) && item[:area] == Area::FILES }
+        return nil if files.empty?
+
+        JSON.generate({ 'nothing_opened' => true,
+                        'files' => files.reverse.map { |item| { 'id' => item[:id], 'name' => item[:name].to_s, 'place' => item[:place] } },
+                        'note' => FILES_NOTE })
       end
 
       # The item the caller's tab has selected and the number of that

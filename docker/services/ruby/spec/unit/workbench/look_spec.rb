@@ -298,10 +298,12 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       expect(ledger).to be_nil.or(satisfy { |l| l.records.empty? })
     end
 
-    it "refuses what the tab has not selected, another tab's selection, and an old connection" do
+    it "lists the files in place of what the tab has not selected, and refuses an old connection" do
       write("a.png", png(2, 2))
-      open_file("a.png", tab: "tab-2")
-      expect(look.run(caller_for(tab: "tab-1"))).to include("(no_selection)")
+      item = open_file("a.png", tab: "tab-2")
+      listed = JSON.parse(look.run(caller_for(tab: "tab-1")))
+      expect(listed).to include("nothing_opened" => true, "files" => [{ "id" => item["id"], "name" => "a.png", "place" => "current" }])
+      expect(ledger).to be_nil.or(satisfy { |l| l.records.empty? })
       live_tabs["tab-2"] = 2
       expect(look.run(caller_for(tab: "tab-2", generation: 1))).to include("(connection_gone)")
     end
@@ -405,7 +407,7 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       moved = JSON.parse(tools.put_away_on_workbench(item: other["id"], workbench: caller_for))
       expect(moved).to eq("status" => "put_away", "item" => other["id"])
       found = JSON.parse(tools.find_on_workbench(name: "report", workbench: caller_for))
-      expect(found).to eq("put_away" => [{ "id" => report["id"], "kind" => "text", "name" => "Report 2026.txt" }],
+      expect(found).to eq("area" => "files", "put_away" => [{ "id" => report["id"], "kind" => "text", "name" => "Report 2026.txt" }],
                           "matches" => 1)
       tools.show_on_workbench(item: report["id"], workbench: caller_for)
       expect(board.item(report["id"])["place"]).to eq("current")

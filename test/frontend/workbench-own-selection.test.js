@@ -68,7 +68,10 @@ describe('An item this tab puts, makes or opens', () => {
     document.body.innerHTML = `
       <div id="work-screen-pane">
         <button id="workbench-put"></button><input type="file" id="workbench-put-input" hidden>
-        <button id="workbench-new-whiteboard"></button>
+        <div id="workbench-tabs" role="tablist">
+          <button id="workbench-tab-files" role="tab"></button><button id="workbench-tab-whiteboard" role="tab"></button>
+          <button id="workbench-tab-browser" role="tab"></button>
+        </div>
         <div id="workbench-status"></div>
         <div id="workbench-view" hidden></div>
       </div>
@@ -100,7 +103,7 @@ describe('An item this tab puts, makes or opens', () => {
   test('a new whiteboard the user made is selected, over the item selected before', () => {
     expect(selectedTab()).toBe('i_a');
     busyUser();
-    document.getElementById('workbench-new-whiteboard').click();
+    document.getElementById('workbench-tab-whiteboard').click();
     const request = lastOf('WORKBENCH_WHITEBOARD_NEW').payload.request;
     window.Workbench.onWhiteboard({ type: 'workbench_whiteboard', request: request, status: 'saved', item_id: 'i_wb',
                                     version: BOARD.sha256 });
@@ -109,19 +112,21 @@ describe('An item this tab puts, makes or opens', () => {
     expect(lastSelect().payload.item_id).toBe('i_wb');
   });
 
-  test('the whiteboard button chooses the whiteboard open in Now instead of asking for another', () => {
+  test('the Whiteboard tab chooses the whiteboard open in Now instead of asking for another', () => {
     view([NOTES, Object.assign({}, BOARD, { place: 'current' })], 'i_a');
     const before = sent.length;
-    document.getElementById('workbench-new-whiteboard').click();
+    document.getElementById('workbench-tab-whiteboard').click();
     expect(sent.slice(before).filter((x) => x.payload && x.payload.message === 'WORKBENCH_WHITEBOARD_NEW')).toHaveLength(0);
     expect(selectedTab()).toBe('i_wb');
   });
 
   test('a new whiteboard that was refused selects nothing new', () => {
-    document.getElementById('workbench-new-whiteboard').click();
+    document.getElementById('workbench-tab-whiteboard').click();
     const request = lastOf('WORKBENCH_WHITEBOARD_NEW').payload.request;
     window.Workbench.onWhiteboard({ type: 'workbench_whiteboard', request: request, status: 'refused', reason: 'full' });
     view([NOTES], 'i_a');
+    expect(selectedTab()).toBeNull();
+    document.getElementById('workbench-tab-files').click();
     expect(selectedTab()).toBe('i_a');
   });
 

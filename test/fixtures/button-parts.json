@@ -2,6 +2,7 @@
   "btn-close": "a dialog's or a notice's close (×)",
   "side-pane-tab": "a tab of the side column (role tab, aria-selected)",
   "summary-tab": "a tab of the settings summary (role tab, aria-selected)",
+  "workbench-tab": "a tab of the work screen (role tab, aria-selected)",
   "attachment-chip-name": "an attachment's name in its chip, opening the file",
   "sfp-plain-btn": "dismissing a band (clearing a selection): the icon alone",
   "workbench-selection-aside": "dismissing a chip (×) inside it",

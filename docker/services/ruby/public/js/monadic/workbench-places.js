@@ -10,7 +10,9 @@
  * WorkbenchPlaces.build(container, t) → places:
  * - places.regions[name] (desk, stash): { root, head, body, title, count, name }
  * - places.fill(counts, info): counts { current: n, latest: n, previous: n, stash: n };
- *   info { limit }
+ *   info { limit, empty: { text, icon, action: { label, run, disabled }, drop } (what an
+ *   empty desk says; drop: it is a drop area, whose click runs drop), stashName (the
+ *   drawer's name) }
  * - places.fillStash(away): the drawer's count (away rows), hidden with none, narrowed by its box
  * - places.regionOf(node): the region a node is in, or null
  * WorkbenchPlaces.regionOf(place): the region an item of a place is shown
@@ -168,15 +170,48 @@
       desk.count.textContent = given.limit ? `${now} / ${given.limit}` : '';
       desk.root.classList.toggle('is-near-limit', !!given.limit && now >= given.limit - 2);
       desk.root.classList.toggle('is-empty', now + latest === 0);
-      const note = desk.body.querySelector(':scope > .workbench-place-none');
+      // An empty desk says how things come onto it (given.empty: what the
+      // tab in front says, and a button that opens what it holds).
+      const said = given.empty || { text: say('ui.workbench.placeEmpty', 'Drop a file here, or use the buttons above'),
+                                    icon: 'fa-arrow-up-from-bracket' };
+      let note = desk.body.querySelector(':scope > .workbench-place-none');
+      if (note && (now + latest > 0 || note.dataset.text !== said.text)) {
+        note.remove();
+        note = null;
+      }
       if (now + latest === 0 && !note) {
-        // An empty desk says how things come onto it.
         const empty = element('div', 'workbench-place-none');
-        empty.append(element('i', 'fa-solid fa-arrow-up-from-bracket'),
-          element('span', null, say('ui.workbench.placeEmpty', 'Drop a file here, or use the buttons above')));
+        empty.dataset.text = said.text;
+        empty.append(element('i', `fa-solid ${said.icon || 'fa-circle-info'}`), element('span', null, said.text));
+        // A drop area (said.drop: what choosing files runs): the whole note
+        // is a button, by click, Enter or Space.
+        if (said.drop) {
+          empty.classList.add('workbench-place-drop');
+          empty.setAttribute('role', 'button');
+          empty.tabIndex = 0;
+          empty.setAttribute('aria-label', said.text);
+          empty.addEventListener('click', said.drop);
+          empty.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            said.drop();
+          });
+        }
+        if (said.action) {
+          const open = element('button', 'btn btn-sm btn-secondary workbench-place-open', said.action.label);
+          open.type = 'button';
+          open.addEventListener('click', said.action.run);
+          empty.appendChild(open);
+        }
         desk.body.appendChild(empty);
       }
-      if (now + latest > 0 && note) note.remove();
+      const opener = desk.body.querySelector(':scope > .workbench-place-none > .workbench-place-open');
+      if (opener) opener.disabled = !!(said.action && said.action.disabled);
+      // The drawer is named for the tab in front.
+      const stashName = given.stashName || names.stash;
+      regions.stash.name = stashName;
+      regions.stash.title.lastChild.textContent = ` ${stashName}`;
+      regions.stash.body.setAttribute('aria-label', stashName);
       fillStash(away);
     }
 

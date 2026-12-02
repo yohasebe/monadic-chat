@@ -322,6 +322,8 @@ def action_start(args):
         "capabilities": {
             "alwaysMatch": {
                 "browserName": "chrome",
+                # Opening an address returns once the page has loaded.
+                "pageLoadStrategy": "normal",
                 "goog:chromeOptions": {
                     "args": chrome_args
                 }
@@ -354,17 +356,14 @@ def _open_page(session_id, args, headless):
     result = {"success": True, "session_id": session_id, "headless": headless}
 
     # Without an address the browser stays on its blank page: nothing to
-    # wait for or to picture (the caller opens the address next).
+    # picture (the caller opens the address next).
     if args.url:
         r = _wd(f"/session/{session_id}/url", method="POST", body={"url": args.url})
         if "error" in r:
             raise RuntimeError(f"navigation failed: {r['error']}")
 
-        # Wait for page load
-        time.sleep(2)
-
-        # Take screenshot and get page info
-        result["screenshot"] = _take_screenshot(session_id)
+        if not args.no_picture:
+            result["screenshot"] = _take_screenshot(session_id)
         result["page_info"] = _get_page_info(session_id)
 
     # Only include noVNC URL for non-headless mode
@@ -384,16 +383,12 @@ def action_navigate(args):
         return {"success": False, "error": "No active browser session. Use --action start first."}
 
     _wd(f"/session/{session_id}/url", method="POST", body={"url": args.url})
-    time.sleep(2)
 
-    screenshot = _take_screenshot(session_id)
-    page_info = _get_page_info(session_id)
-
-    return {
-        "success": True,
-        "screenshot": screenshot,
-        "page_info": page_info
-    }
+    result = {"success": True}
+    if not args.no_picture:
+        result["screenshot"] = _take_screenshot(session_id)
+    result["page_info"] = _get_page_info(session_id)
+    return result
 
 
 def _get_window_handles(session_id):
@@ -1276,6 +1271,8 @@ def main():
                         help="WebDriver session to use (unmanaged start: the one to close first)")
     parser.add_argument("--limit", type=int,
                         help="Characters of text at most (page_text)")
+    parser.add_argument("--no-picture", action="store_true",
+                        help="start/navigate: no screenshot (the caller does not use one)")
     parser.add_argument("--managed", action="store_true",
                         help="Sessions are named by the caller; the session file is not used")
 

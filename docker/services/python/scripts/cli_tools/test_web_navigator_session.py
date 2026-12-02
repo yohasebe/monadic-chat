@@ -108,19 +108,17 @@ class StartTest(unittest.TestCase):
             return {}
         return wd
 
-    def args(self):
-        return mock.Mock(url="https://example.com", headless="true")
+    def args(self, no_picture=False):
+        return mock.Mock(url="https://example.com", headless="true", no_picture=no_picture)
 
     def test_a_failure_after_the_session_is_made_closes_it(self):
-        with mock.patch.object(web_navigator, "_wd", side_effect=self.fake_wd(fail_on="/url")), \
-             mock.patch.object(web_navigator.time, "sleep"):
+        with mock.patch.object(web_navigator, "_wd", side_effect=self.fake_wd(fail_on="/url")):
             result = web_navigator.action_start(self.args())
         self.assertFalse(result["success"])
         self.assertIn(("DELETE", "/session/new"), self.calls)
 
     def test_a_navigation_webdriver_refuses_closes_the_session(self):
-        with mock.patch.object(web_navigator, "_wd", side_effect=self.fake_wd(error_on="/url")), \
-             mock.patch.object(web_navigator.time, "sleep"):
+        with mock.patch.object(web_navigator, "_wd", side_effect=self.fake_wd(error_on="/url")):
             result = web_navigator.action_start(self.args())
         self.assertFalse(result["success"])
         self.assertIn(("DELETE", "/session/new"), self.calls)
@@ -129,12 +127,60 @@ class StartTest(unittest.TestCase):
         web_navigator.REQUESTED_SESSION = "old"
         with mock.patch.object(web_navigator, "_wd", side_effect=self.fake_wd()), \
              mock.patch.object(web_navigator, "_take_screenshot", return_value="s.png"), \
-             mock.patch.object(web_navigator, "_get_page_info", return_value={}), \
-             mock.patch.object(web_navigator.time, "sleep"):
+             mock.patch.object(web_navigator, "_get_page_info", return_value={}):
             result = web_navigator.action_start(self.args())
         self.assertTrue(result["success"])
         self.assertEqual(result["session_id"], "new")
         self.assertFalse([c for c in self.calls if c[0] == "DELETE"])
+
+
+class OpenPageTest(unittest.TestCase):
+    """Opening an address returns once WebDriver has loaded the page, with a
+    screenshot unless the caller asks for none."""
+
+    def setUp(self):
+        self.calls = []
+        web_navigator.MANAGED = True
+        web_navigator.REQUESTED_SESSION = "s1"
+
+    def tearDown(self):
+        web_navigator.MANAGED = False
+        web_navigator.REQUESTED_SESSION = None
+
+    def wd(self, path, method="GET", body=None, timeout=30):
+        self.calls.append((method, path))
+        if path == "/session" and method == "POST":
+            self.caps = body
+            return {"value": {"sessionId": "new"}}
+        return {"value": "url"}
+
+    def run_action(self, action, no_picture):
+        args = mock.Mock(url="https://example.com", headless="true", no_picture=no_picture)
+        with mock.patch.object(web_navigator, "_wd", side_effect=self.wd), \
+             mock.patch.object(web_navigator, "_take_screenshot", return_value="s.png") as shot, \
+             mock.patch.object(web_navigator, "_get_page_info", return_value={"title": "t"}), \
+             mock.patch.object(web_navigator.time, "sleep") as sleep:
+            result = action(args)
+        sleep.assert_not_called()
+        return result, shot
+
+    def test_a_session_waits_for_the_page_load(self):
+        self.run_action(web_navigator.action_start, False)
+        self.assertEqual(self.caps["capabilities"]["alwaysMatch"]["pageLoadStrategy"], "normal")
+
+    def test_start_and_navigate_picture_the_page(self):
+        for action in (web_navigator.action_start, web_navigator.action_navigate):
+            result, shot = self.run_action(action, False)
+            self.assertEqual(result["screenshot"], "s.png")
+            self.assertEqual(result["page_info"], {"title": "t"})
+            shot.assert_called_once()
+
+    def test_no_picture_takes_no_screenshot_and_keeps_the_page_info(self):
+        for action in (web_navigator.action_start, web_navigator.action_navigate):
+            result, shot = self.run_action(action, True)
+            self.assertNotIn("screenshot", result)
+            self.assertEqual(result["page_info"], {"title": "t"})
+            shot.assert_not_called()
 
 
 class StatusTest(unittest.TestCase):

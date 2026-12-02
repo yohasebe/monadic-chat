@@ -22,6 +22,7 @@
     - Formulas are drawn in every app, and the math switch is removed
     - `Create Mask` is removed; draw on an image to show what to change
     - The menu bar icon is the app's speech bubble: filled while Monadic Chat runs, outlined otherwise
+    - Pages open in the browser as soon as they have loaded
   - New
     - A whiteboard on the work screen that you and the AI draw on; one is open at a time, a message's card shows it as its turn left it, and it opens again as it was left
     - Point at a part of a PDF page or an image, at lines of a text file, or at selected PDF text, and send it with your message

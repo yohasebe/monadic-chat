@@ -978,7 +978,8 @@ module MonadicSharedTools
     # it is watched (BrowserGuard, where the browser can be watched): the
     # AI's action is refused while a page the user opened on a local
     # address is shown, and an action during which a page was stopped
-    # gives nothing of it (what it saved is removed).
+    # gives nothing of it (what it saved is removed). The user's opening
+    # takes no screenshot: no one sees it.
     def guarded_navigation(chat, session_id, action_args)
       guard = MonadicSharedTools::BrowserGuard
       user = Thread.current[:workbench_opener]
@@ -988,7 +989,9 @@ module MonadicSharedTools
       end
 
       mark = guard.mark(chat)
-      result = navigator_result(BrowserOwner.navigator([*action_args, '--managed', '--session-id', session_id]), chat)
+      args = [*action_args, '--managed', '--session-id', session_id]
+      args << '--no-picture' if user
+      result = navigator_result(BrowserOwner.navigator(args), chat)
       return result unless guard.required?
 
       settled = guard.settle(chat)

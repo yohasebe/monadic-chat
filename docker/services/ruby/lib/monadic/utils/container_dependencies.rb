@@ -51,6 +51,9 @@ module Monadic
       @starting = {}
       @starting_lock = Mutex.new
 
+      # Seconds a stopped start command is given to end before it is killed.
+      START_STOP_GRACE = 1.0
+
       module_function
 
       # Asked for and not finished: waiting its turn in a start that has
@@ -223,6 +226,40 @@ module Monadic
         ""
       end
 
+      # What a start command (an argv, no shell) printed on stdout, stripped;
+      # "" when it could not be run. It runs in a process group of its own,
+      # stopped together with what it started (a compose pull, for one) when
+      # the waiting thread is killed, as it is when this process ends.
+      def start_output(*argv)
+        Open3.popen2(*argv, err: File::NULL, pgroup: true) do |stdin, out, wait|
+          stdin.close
+          finished = false
+          begin
+            output = out.read
+            wait.value
+            finished = true
+            output.strip
+          ensure
+            stop_group(wait.pid) unless finished
+          end
+        end
+      rescue SystemCallError, IOError
+        ""
+      end
+
+      # TERM to the group, then KILL when it is still there after the grace.
+      def stop_group(pgid)
+        Process.kill("TERM", -pgid)
+        deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + START_STOP_GRACE
+        while Process.clock_gettime(Process::CLOCK_MONOTONIC) < deadline
+          sleep 0.05
+          Process.kill(0, -pgid)
+        end
+        Process.kill("KILL", -pgid)
+      rescue Errno::ESRCH, Errno::EPERM
+        nil
+      end
+
       # Start a service via `monadic.sh ensure-service`.
       #
       # Returns a status symbol; every ensure-service outcome is handled
@@ -242,7 +279,7 @@ module Monadic
         monadic_sh = find_monadic_sh
         return start_existing_container(service) unless monadic_sh
 
-        output = command_output("bash", monadic_sh, "ensure-service", service_name)
+        output = start_output("bash", monadic_sh, "ensure-service", service_name)
 
         case output
         when "STARTED"

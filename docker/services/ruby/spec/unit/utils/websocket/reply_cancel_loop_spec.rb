@@ -21,6 +21,24 @@ RSpec.describe "Stopping an answer while the connection waits for it" do
     require "async/http/server"
     require "async/websocket/client"
     require "protocol/rack"
+    require "fileutils"
+
+    # Docker as the app finds it: no container is running and no image is
+    # there, so a start pulls one, and a pull runs until it is stopped.
+    fake_bin = File.join(ENV["HOME"], "fake-bin")
+    pull_pid = File.join(ENV["HOME"], "pull.pid")
+    FileUtils.mkdir_p(fake_bin)
+    File.write(File.join(fake_bin, "docker"), <<~SH)
+      #!/bin/bash
+      case "$1" in
+        context) [ "$2" = show ] && echo default || echo unix:///var/run/docker.sock ;;
+        compose) for a in "$@"; do [ "$a" = pull ] && { echo $$ > "#{pull_pid}"; exec sleep 60; }; done ;;
+      esac
+      exit 0
+    SH
+    File.chmod(0o755, File.join(fake_bin, "docker"))
+    ENV["PATH"] = "#{fake_bin}:#{ENV["PATH"]}"
+
     app, = Rack::Builder.parse_file("config.ru")
     out = {}
 
@@ -160,6 +178,10 @@ RSpec.describe "Stopping an answer while the connection waits for it" do
         out["after_reload_call"] = calls.last
         d.close
         waited.call(ended)
+
+        # The reload started the services the app needs: a pull is running.
+        task.with_timeout(10) { task.sleep(0.05) until File.size?(pull_pid) }
+        out["pull_pid"] = File.read(pull_pid).to_i
       rescue StandardError => e
         out["stopped_at"] = "#{e.class}: #{e.message}"
       ensure
@@ -169,7 +191,8 @@ RSpec.describe "Stopping an answer while the connection waits for it" do
     end
     STDOUT.puts "PROBE #{out.to_json}"
     STDOUT.flush
-    exit!(0)
+    # Ends as the server does, so that what it started is stopped with it.
+    exit(0)
     RUBY
   end
 
@@ -179,6 +202,22 @@ RSpec.describe "Stopping an answer while the connection waits for it" do
     expect(@result["stopped_at"]).to be_nil
     expect(@result["first_started"]).to be(true)
     expect(@group_left).to be(false)
+  end
+
+  it "stops the container start it began (a pull, in a group of its own) when it ends" do
+    pid = @result["pull_pid"]
+    expect(pid).to be_a(Integer)
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 3
+    alive = true
+    while alive && Process.clock_gettime(Process::CLOCK_MONOTONIC) < deadline
+      begin
+        Process.kill(0, pid)
+        sleep 0.1
+      rescue Errno::ESRCH
+        alive = false
+      end
+    end
+    expect(alive).to be(false)
   end
 
   it "stops the answer by HTTP while the connection waits for its HTML, and serves another connection meanwhile" do

@@ -3,6 +3,8 @@
 require 'ostruct'
 require_relative '../workbench/draw_tool'
 require_relative '../workbench/look_tool'
+require_relative 'manual'
+require_relative 'wikipedia'
 
 # Shared Tool Registry for Monadic Chat
 # Centralizes tool group definitions with metadata for Progressive Tool Disclosure
@@ -1336,6 +1338,69 @@ module MonadicSharedTools
         ],
         visibility: 'conditional',
         available_when: -> { MonadicSharedTools::LibrarySearch.available? }
+      },
+
+      # Monadic Chat's manual (the installed Help index), in every app whose
+      # desk allows it (Workbench::Desk `help`).
+      manual: {
+        module_name: 'MonadicSharedTools::Manual::Tools',
+        tools: [
+          {
+            name: "search_manual",
+            description: "Search Monadic Chat's manual for questions about Monadic Chat: its apps, settings, " \
+                         "the work screen, and your own tools. Returns passages with each page's path and url. " \
+                         "Read a whole page with read_manual_page; cite the url as a link. " \
+                         "At most #{MonadicSharedTools::Manual::SEARCHES_PER_TURN} searches per user message.",
+            parameters: [
+              { name: :query, type: "string", description: "What to look for (the manual is in English)", required: true },
+              { name: :limit, type: "integer",
+                description: "Number of pages to return passages of, 1 to #{MonadicSharedTools::Manual::MAX_LIMIT} " \
+                             "(default #{MonadicSharedTools::Manual::DEFAULT_LIMIT})", required: false }
+            ]
+          },
+          {
+            name: "read_manual_page",
+            description: "Read a page of Monadic Chat's manual, #{MonadicSharedTools::Manual::PAGE_CHARS} characters " \
+                         "at a time. Continue from next_offset when it is given.",
+            parameters: [
+              { name: :path, type: "string", description: "The page's path exactly as search_manual returned it",
+                required: true },
+              { name: :offset, type: "integer", description: "The character to start from (default 0)", required: false }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"manual\") to read Monadic Chat's manual."
+      },
+
+      # Wikipedia, in every app whose desk allows it (Workbench::Desk
+      # `wikipedia`) while the setting allows it (WikipediaSetting).
+      wikipedia: {
+        module_name: 'MonadicSharedTools::Wikipedia::Tools',
+        tools: [
+          {
+            name: "search_wikipedia",
+            description: "Search Wikipedia. Returns up to #{MonadicSharedTools::Wikipedia::SEARCH_RESULTS} articles " \
+                         "with title, description, excerpt and url. Read one with read_wikipedia_article.",
+            parameters: [
+              { name: :query, type: "string", description: "The words to search for", required: true },
+              { name: :language, type: "string",
+                description: "The Wikipedia's language code, such as 'en', 'ja' or 'de' (default 'en')", required: false }
+            ]
+          },
+          {
+            name: "read_wikipedia_article",
+            description: "Read a Wikipedia article as plain text, #{MonadicSharedTools::Wikipedia::ARTICLE_CHARS} " \
+                         "characters at a time. Continue from next_offset when it is given. Cite the url as a link.",
+            parameters: [
+              { name: :title, type: "string", description: "The article's title as search_wikipedia returned it",
+                required: true },
+              { name: :language, type: "string",
+                description: "The Wikipedia's language code, such as 'en', 'ja' or 'de' (default 'en')", required: false },
+              { name: :offset, type: "integer", description: "The character to start from (default 0)", required: false }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"wikipedia\") to search and read Wikipedia."
       }
     }
 

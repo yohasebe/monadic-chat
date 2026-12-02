@@ -294,6 +294,42 @@ module MonadicDSL
     state.settings[:tools] = merge_tools_for_provider(provider, state.settings[:tools], tool_config.to_h)
   end
 
+  # The sources every app can read (Monadic Chat's manual and Wikipedia):
+  # they call no provider's API, so they are offered whatever the provider,
+  # as far as the app's desk (`help`, `wikipedia`) and the settings allow
+  # (Workbench::Desk, ProgressiveToolManager.closed_tool_names).
+  # Non-tool-capable models never receive them.
+  SOURCE_GROUPS = %i[manual wikipedia].freeze
+
+  # Adds group unless the app already has it or a tool of the same name
+  # (its own tool is kept, and the group's methods are not mixed in over it).
+  def self.inject_source!(state, group)
+    return if (state.settings[:imported_tool_groups] || []).any? { |g| g[:name] == group }
+
+    own = tool_entries(state.settings[:tools]).filter_map { |tool| tool_name_of(tool) }
+    return if MonadicSharedTools::Registry.tools_for(group).any? { |spec| own.include?(spec.name) }
+
+    provider = state.settings[:provider].to_s.downcase.to_sym
+    tool_config = ToolConfiguration.new(state, provider)
+    tool_config.import_shared_tools(group, visibility: "always")
+    state.settings[:tools] = merge_tools_for_provider(provider, state.settings[:tools], tool_config.to_h)
+  end
+
+  # The tool entries of an app's tools, in either shape (Gemini's
+  # function_declarations hash or an Array).
+  def self.tool_entries(tools)
+    return Array(tools['function_declarations'] || tools[:function_declarations]) if tools.is_a?(Hash)
+
+    Array(tools)
+  end
+
+  def self.tool_name_of(tool)
+    return nil unless tool.is_a?(Hash)
+
+    fn = tool[:function] || tool['function']
+    (fn && (fn[:name] || fn['name'])) || tool[:name] || tool['name']
+  end
+
   # After the user's MDSL block runs, ensure shared-folder read/write is wired
   # into EVERY app so `${SHARED}` is actionable everywhere — file
   # interaction (editing local images, supplying source text, saving
@@ -334,10 +370,7 @@ module MonadicDSL
     return tools unless tools.is_a?(Array)
     seen = {}
     tools.each_with_object([]) do |tool, result|
-      name = if tool.is_a?(Hash)
-        fn = tool[:function] || tool['function']
-        (fn && (fn[:name] || fn['name'])) || tool[:name] || tool['name']
-      end
+      name = tool_name_of(tool)
       if name.nil?
         result << tool
       elsif !seen[name]
@@ -407,6 +440,12 @@ module MonadicDSL
       rescue StandardError => e
         puts "[DSL] documents auto-inject skipped for #{state.name}: #{e.class}: #{e.message}" if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
       end
+    end
+
+    SOURCE_GROUPS.each do |group|
+      inject_source!(state, group)
+    rescue StandardError => e
+      puts "[DSL] #{group} auto-inject skipped for #{state.name}: #{e.class}: #{e.message}" if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
     end
 
     # Debug the state

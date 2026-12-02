@@ -21,7 +21,11 @@ AutoForgeClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: e1435dd17f8b89859a4d50c04afeeb6f720ae76e8dcf726f1f8fb350f690c1bc
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 0afecfc3b6891b9c08ac165ff97edcac67f4ecc243ee6cb7f15856052703aaca
   offered:
   - generate_application
   - validate_specification
@@ -42,6 +46,10 @@ AutoForgeClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - generate_application
   - validate_specification
@@ -53,6 +61,10 @@ AutoForgeClaude:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - generate_application
   - validate_specification
@@ -73,6 +85,10 @@ AutoForgeClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 3ac6ba40a23cf5f5cc12b1184468e78f81a8b250acd80e31d6360f6d80a8a2b4
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -151,7 +167,11 @@ AutoForgeGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 84ed5662f6c43bebc1d12641b4df4ea0f4d9c939296540df3b61d74113c11136
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 10d18c06aecbda145ea396636499f3150be229faf4be917fe0c17e6ff73d9644
   offered:
   - propose_plan
   - report_verification
@@ -174,6 +194,10 @@ AutoForgeGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - report_verification
@@ -187,6 +211,10 @@ AutoForgeGrok:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - report_verification
@@ -209,6 +237,10 @@ AutoForgeGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 508136ef634671c695313969ed097c964c39a896fc1cdaa682f875008557a493
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -287,7 +319,11 @@ AutoForgeOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 6e66acf45b91529735926d99e02945d140856409cdc15074d538f445a4b40309
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 98808a16dcbe05e71726d1575d051153930022ea5fcdcf9f3814b5f5265a1c4f
   offered:
   - propose_plan
   - report_verification
@@ -311,6 +347,10 @@ AutoForgeOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - report_verification
@@ -324,6 +364,10 @@ AutoForgeOpenAI:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - report_verification
@@ -346,6 +390,10 @@ AutoForgeOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 881403f4c8dd58845f31901be4d6b1af9b6b0e0cd745839de94bd3632d7b0d73
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -417,7 +465,11 @@ ChatClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: de827d30fe23074e5ffe73e8a8ac0d25477059669d071a327a2c9630bffe9356
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 82822d71acd4ac8c17514f4cee5a14d6d372b00b6a854eaf3eb5cb4c9d53820f
   offered:
   - remove_from_context
   - clear_context
@@ -433,12 +485,20 @@ ChatClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - remove_from_context
   - clear_context
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - remove_from_context
   - clear_context
@@ -454,6 +514,10 @@ ChatClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: be7478a874027b81b0d8448296cd35641d9c09e06c812c23c8e1d5ccdcdcbeb3
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -525,7 +589,11 @@ ChatCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 6fabd9718f64a9003b3b1a0a4bdbacd313c7df06cdf5cf7ef2c0d7a04db0ce74
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: ab3785517ef986b7c2af81e3505033fe32897864cb508967fce4c6eb81d915ce
   offered:
   - remove_from_context
   - clear_context
@@ -542,12 +610,20 @@ ChatCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - remove_from_context
   - clear_context
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - remove_from_context
   - clear_context
@@ -563,6 +639,10 @@ ChatCohere:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 0ba0f5b042dd705943a113c827a52da67d4880be479f2d1d62233052f0f4d44c
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -634,7 +714,11 @@ ChatDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 6fabd9718f64a9003b3b1a0a4bdbacd313c7df06cdf5cf7ef2c0d7a04db0ce74
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: ab3785517ef986b7c2af81e3505033fe32897864cb508967fce4c6eb81d915ce
   offered:
   - remove_from_context
   - clear_context
@@ -651,12 +735,20 @@ ChatDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - remove_from_context
   - clear_context
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - remove_from_context
   - clear_context
@@ -672,6 +764,10 @@ ChatDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 13ca29a35b701e9ea70f565ec73a9d86de292de4e3e3e78cd667e00a25a677e1
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -743,7 +839,11 @@ ChatGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 6dfdd1022692633452132995b278f43eda32560bdf14de5a19be85f09994cea7
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 6b870177604ad95c0b9d856ea99efb29bb9456a3c401cc52d961c6838d0a68bc
   offered:
   - remove_from_context
   - clear_context
@@ -760,12 +860,20 @@ ChatGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - remove_from_context
   - clear_context
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - remove_from_context
   - clear_context
@@ -781,6 +889,10 @@ ChatGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 0ba0f5b042dd705943a113c827a52da67d4880be479f2d1d62233052f0f4d44c
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -852,7 +964,11 @@ ChatGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 6fabd9718f64a9003b3b1a0a4bdbacd313c7df06cdf5cf7ef2c0d7a04db0ce74
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: ab3785517ef986b7c2af81e3505033fe32897864cb508967fce4c6eb81d915ce
   offered:
   - remove_from_context
   - clear_context
@@ -868,12 +984,20 @@ ChatGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - remove_from_context
   - clear_context
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - remove_from_context
   - clear_context
@@ -889,6 +1013,10 @@ ChatGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 0ba0f5b042dd705943a113c827a52da67d4880be479f2d1d62233052f0f4d44c
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -960,7 +1088,11 @@ ChatMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 6fabd9718f64a9003b3b1a0a4bdbacd313c7df06cdf5cf7ef2c0d7a04db0ce74
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: ab3785517ef986b7c2af81e3505033fe32897864cb508967fce4c6eb81d915ce
   offered:
   - remove_from_context
   - clear_context
@@ -977,12 +1109,20 @@ ChatMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - remove_from_context
   - clear_context
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - remove_from_context
   - clear_context
@@ -998,6 +1138,10 @@ ChatMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 0ba0f5b042dd705943a113c827a52da67d4880be479f2d1d62233052f0f4d44c
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -1069,7 +1213,11 @@ ChatOllama:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 230799be4eb81a9ff69877e63f4ba370a678d76affda59a45e77581ecd60d4fc
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: f6cbacd04919716f4ca4fa139026948ba6f5b2b2bfeed73e598b374a58af7e11
   offered:
   - remove_from_context
   - clear_context
@@ -1085,12 +1233,20 @@ ChatOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - remove_from_context
   - clear_context
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - remove_from_context
   - clear_context
@@ -1106,6 +1262,10 @@ ChatOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: dcebf23e092f592653f3c59f0975534d3e644ff5c9484e7cfe0d669dc168052f
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -1177,7 +1337,11 @@ ChatOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 230799be4eb81a9ff69877e63f4ba370a678d76affda59a45e77581ecd60d4fc
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: f6cbacd04919716f4ca4fa139026948ba6f5b2b2bfeed73e598b374a58af7e11
   offered:
   - remove_from_context
   - clear_context
@@ -1194,12 +1358,20 @@ ChatOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - remove_from_context
   - clear_context
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - remove_from_context
   - clear_context
@@ -1215,6 +1387,10 @@ ChatOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: dcebf23e092f592653f3c59f0975534d3e644ff5c9484e7cfe0d669dc168052f
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -1295,7 +1471,11 @@ CodeInterpreterClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 032364102ad0d524af9fc22a2d119a6f73483aebce74d89b21b69e55382a704b
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 2dacbddbecee9231f4d525ae71099baaa7502dbb3ec999caadca0c544229cb06
   offered:
   - run_code
   - run_bash_command
@@ -1320,6 +1500,10 @@ CodeInterpreterClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -1335,6 +1519,10 @@ CodeInterpreterClaude:
   - request_tool
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -1359,6 +1547,10 @@ CodeInterpreterClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 7ef462c6e7c498ffc3b0720bdb5b9d66659233a3937416417a92fda904929e16
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -1438,7 +1630,11 @@ CodeInterpreterCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 4f29489d7fc769451f1e2e44368a76949699bc1bed7e0b479b557928de5b0337
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 71ab9f50fe9282c825170c430490b0b0654058f76a5e1f39fa573a694b89661e
   offered:
   - run_code
   - run_bash_command
@@ -1462,6 +1658,10 @@ CodeInterpreterCohere:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -1476,6 +1676,10 @@ CodeInterpreterCohere:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -1499,6 +1703,10 @@ CodeInterpreterCohere:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: '0382b62c1d499e89e22c42adf1c1c37fe731267421b143b19a5e0e06d7e7ddd1'
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -1579,7 +1787,11 @@ CodeInterpreterDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 20eb8e017579024ff58f6baa405c0a51b4863a8b02006f9e387c958cb49fa4e6
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 142a73c66abbac5b8e6cd82b0c6ca7d7a194e67d232c67166d774679012e6464
   offered:
   - run_code
   - run_bash_command
@@ -1605,6 +1817,10 @@ CodeInterpreterDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -1620,6 +1836,10 @@ CodeInterpreterDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -1644,6 +1864,10 @@ CodeInterpreterDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 3e1cfad5107908ab739cca42b15a04ec9fa5cfccc856a0cd66a6eabcc856fc19
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -1724,7 +1948,11 @@ CodeInterpreterGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 06e588428981d03648e73b7bc171477b3adb468ea2623556414b5686f76dbce1
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 91dc62ad2908964229dc2b9576769a9ab2eacda4da1665985310a0e59736dfe9
   offered:
   - run_code
   - run_bash_command
@@ -1750,6 +1978,10 @@ CodeInterpreterGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -1765,6 +1997,10 @@ CodeInterpreterGemini:
   - request_tool
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -1789,6 +2025,10 @@ CodeInterpreterGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: a8d7209f9f7ae7cbb6490fc5678dc3c81030247f1b6910bdc473b6cafd8cd53b
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -1870,7 +2110,11 @@ CodeInterpreterGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: d781423c24624540c5bcddb7a64c7db939be2f3831f4b85742b605e0b37e635a
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 12cb247c6ef04175c34566dabbb821b3bc1f05e2a3ed43950df28f0bdaced443
   offered:
   - run_code
   - run_bash_command
@@ -1896,6 +2140,10 @@ CodeInterpreterGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -1912,6 +2160,10 @@ CodeInterpreterGrok:
   - grok_code_agent
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -1937,6 +2189,10 @@ CodeInterpreterGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 9277bc5129f40ea59da16071cb9f1f485173d69a4cdaa3beb81aef2186825ac0
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -2016,7 +2272,11 @@ CodeInterpreterMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 4f29489d7fc769451f1e2e44368a76949699bc1bed7e0b479b557928de5b0337
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 71ab9f50fe9282c825170c430490b0b0654058f76a5e1f39fa573a694b89661e
   offered:
   - run_code
   - run_bash_command
@@ -2041,6 +2301,10 @@ CodeInterpreterMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -2055,6 +2319,10 @@ CodeInterpreterMistral:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -2078,6 +2346,10 @@ CodeInterpreterMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 8828a349f6f7d18cd48b0906fb77115ff679cc6ba79b8e33faa25cb13478f8c5
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -2159,7 +2431,11 @@ CodeInterpreterOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 34158f0f1f8c5effd6b8f24275a3d80995cbeafc1e05986b5d05605bf182422b
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: a6d0759dce8666f7c735a3f64855ea40809b738af2a7b0e17755f8ffaf7fd89f
   offered:
   - run_code
   - run_bash_command
@@ -2186,6 +2462,10 @@ CodeInterpreterOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -2202,6 +2482,10 @@ CodeInterpreterOpenAI:
   - openai_code_agent
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -2227,6 +2511,10 @@ CodeInterpreterOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: db641d59f4d8e357d7c9e3bf7310baf7606eae4f1308a970d6cb4bb6a1b48edd
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -2298,7 +2586,11 @@ CodingAssistantClaude:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 84d919c4989eb73a1752d0cb28d6ace55c2447115c36d81e43b928937722125f
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 0f7e52ce8085b84d7944479d4c02056fdb42bb20cb3eb41d73f1cd02779f6a64
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2314,11 +2606,19 @@ CodingAssistantClaude:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2334,6 +2634,10 @@ CodingAssistantClaude:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 3fc1d6e33c6d187fa951f35a59831b30fbabb6fdd02b1e95f4a677b70d4273e6
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -2405,7 +2709,11 @@ CodingAssistantCohere:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: f3f4375fa680b50ac1cece9699d8e56e367ee0f68b88c277b7d0650d23fc0f2b
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 70d4264c94c75fb4311b29d3c076d536d9d2f27750ae584f9e693218030f562e
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2421,11 +2729,19 @@ CodingAssistantCohere:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2441,6 +2757,10 @@ CodingAssistantCohere:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: cd630732715a577d1b187cad6bde08587c2ce2af09224a37c52437a68237f68d
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -2512,7 +2832,11 @@ CodingAssistantDeepSeek:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: f3f4375fa680b50ac1cece9699d8e56e367ee0f68b88c277b7d0650d23fc0f2b
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 70d4264c94c75fb4311b29d3c076d536d9d2f27750ae584f9e693218030f562e
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2529,11 +2853,19 @@ CodingAssistantDeepSeek:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2549,6 +2881,10 @@ CodingAssistantDeepSeek:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 4f286b7607c8a3c627c337627f36eea6380f1c280a1501e0c32d20dd1275b3cc
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -2620,7 +2956,11 @@ CodingAssistantGemini:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 67771d256a12752c7717faee78fcde9d5ef7d785ea299933fdf6464fe727db98
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: ed150a378dcba2d27c810ddfc1f554092503638065de99e3bcfce8c1b924f59c
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2637,11 +2977,19 @@ CodingAssistantGemini:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2657,6 +3005,10 @@ CodingAssistantGemini:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 6bc59df8800b585efdb4e922ee22ae83f6da3af9c776c11c8477f9d5b1bd2cb2
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -2729,7 +3081,11 @@ CodingAssistantGrok:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 0524d2021dfb11b7dd6fbf8307dc9dac40de640fd1cc2801d5056ce6181a8fa4
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: bcde84e594794be1c2c2df4a57d401e2ec39e813d402e14f3bdd32cd978f3c50
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2746,12 +3102,20 @@ CodingAssistantGrok:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - grok_code_agent
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2768,6 +3132,10 @@ CodingAssistantGrok:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 6bc59df8800b585efdb4e922ee22ae83f6da3af9c776c11c8477f9d5b1bd2cb2
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -2839,7 +3207,11 @@ CodingAssistantMistral:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: f3f4375fa680b50ac1cece9699d8e56e367ee0f68b88c277b7d0650d23fc0f2b
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 70d4264c94c75fb4311b29d3c076d536d9d2f27750ae584f9e693218030f562e
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2856,11 +3228,19 @@ CodingAssistantMistral:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2876,6 +3256,10 @@ CodingAssistantMistral:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 6bc59df8800b585efdb4e922ee22ae83f6da3af9c776c11c8477f9d5b1bd2cb2
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -2947,7 +3331,11 @@ CodingAssistantOllama:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 9be7e16d6fee6c4d90c2016cfafd47f9eaa6927217beb2dcdf8100198232f8f8
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 5e9d5c689e2dd645b89439c47728407834497f95ac5c63cc039108e175474839
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2963,11 +3351,19 @@ CodingAssistantOllama:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -2983,6 +3379,10 @@ CodingAssistantOllama:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 6a6dada18201d4472f772b3ff4edba4f6acae6ed04c94ba1f1d3c8b7d0d06639
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -3055,7 +3455,11 @@ CodingAssistantOpenAI:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 0a1271549ddf34a839d392659f99497a2183c89269c3cb16c0e97bf5ca091e11
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: fe36d27b1dde18f3b993c2f8d994ebc95011603424582ce52202526f9a7e6c29
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -3073,12 +3477,20 @@ CodingAssistantOpenAI:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - openai_code_agent
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -3095,6 +3507,10 @@ CodingAssistantOpenAI:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 75b6dcf3b06e820a524f6dd96b7c1c7019317b613ec84857522fe18a94f5858f
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -3167,7 +3583,11 @@ ConceptVisualizerClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 846f9e61121d79a11953636eeaa4632008896ada32d9ee2cdbfa04dfa5704d55
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: '09d35cd1420a2573273ae01f6eb69195718f64726ac34cf377deb3ce1ab4528b'
   offered:
   - propose_plan
   - generate_concept_diagram
@@ -3185,6 +3605,10 @@ ConceptVisualizerClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - generate_concept_diagram
@@ -3192,6 +3616,10 @@ ConceptVisualizerClaude:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - generate_concept_diagram
@@ -3208,6 +3636,10 @@ ConceptVisualizerClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 718ac232f0dcf981b1378449dd3e35408bc5534b85a016793ada4d2b376d8d38
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -3280,7 +3712,11 @@ ConceptVisualizerOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: c9f8d3f8523d46c0a982922fa8f26bc351c6d190dd96d47b90942832b2aefc20
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: f0efea55c204533226fc0e13c3f4cdd6606ab3b1e00229b4489450dbb08098ec
   offered:
   - propose_plan
   - generate_concept_diagram
@@ -3298,6 +3734,10 @@ ConceptVisualizerOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - generate_concept_diagram
@@ -3305,6 +3745,10 @@ ConceptVisualizerOpenAI:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - generate_concept_diagram
@@ -3321,6 +3765,10 @@ ConceptVisualizerOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 718ac232f0dcf981b1378449dd3e35408bc5534b85a016793ada4d2b376d8d38
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -3391,7 +3839,11 @@ DocumentGeneratorClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: f02d1b64b268971c3ebf3084942ee3e3b0f2083fb622e3040f73c1531f9d5b20
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 60753d189fe6d013766c73599a1cb05f49ab3a818f96d73ea7ae9182092d3559
   offered:
   - propose_plan
   - read_file_from_shared_folder
@@ -3406,11 +3858,19 @@ DocumentGeneratorClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - read_file_from_shared_folder
@@ -3425,6 +3885,10 @@ DocumentGeneratorClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 54b908bdd4ee48196f1c32d8866ca703523b0195f347cffc8b983ff7ce5dbce1
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -3497,7 +3961,11 @@ DrawIOGrapherClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 88269ac79f3ce9d8a28feec3d0e9c5d36c7dd7af9d2755cce5da2cc0a7a5faa5
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 7b6fa8f6371ff32c59bd263bfd6c7cd1c6f2c0d38876d4b1d09855e4ffef2365
   offered:
   - propose_plan
   - preview_drawio
@@ -3514,6 +3982,10 @@ DrawIOGrapherClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - preview_drawio
@@ -3521,6 +3993,10 @@ DrawIOGrapherClaude:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - preview_drawio
@@ -3537,6 +4013,10 @@ DrawIOGrapherClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: b008b7eb7880c59a72a8fc725b1ffc6d0cd498caf51c07b527245e99a298ba78
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -3609,7 +4089,11 @@ DrawIOGrapherGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: d8c8cc53be59dbfe4735dbf77134649b58dc765e74be8bf2ed21c6766715aa80
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: e273479d178bae2463af0058ae8ee8c66e068db2eb95e9548b5841b434855a0b
   offered:
   - propose_plan
   - preview_drawio
@@ -3627,6 +4111,10 @@ DrawIOGrapherGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - preview_drawio
@@ -3634,6 +4122,10 @@ DrawIOGrapherGemini:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - preview_drawio
@@ -3650,6 +4142,10 @@ DrawIOGrapherGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 89f6ec56e0ef5a45b39a895f0ebc735368bee3dbc3ad047663fb9a2d185d3376
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -3722,7 +4218,11 @@ DrawIOGrapherGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: d818313facdeddaba6f0298547ca9d42d0a265a353226be081c155fe2ca36037
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: d2afeaece2fc7f1e147e86e4e0df2fa5d8f4fb516af2be932956ae576e27e48c
   offered:
   - propose_plan
   - preview_drawio
@@ -3739,6 +4239,10 @@ DrawIOGrapherGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - preview_drawio
@@ -3746,6 +4250,10 @@ DrawIOGrapherGrok:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - preview_drawio
@@ -3762,6 +4270,10 @@ DrawIOGrapherGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 89f6ec56e0ef5a45b39a895f0ebc735368bee3dbc3ad047663fb9a2d185d3376
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -3834,7 +4346,11 @@ DrawIOGrapherOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 59cee22a66ef4beae097cf5758d5a44e5c01bf7e7ef35e63e3e0d541c3373816
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: c5da806cf1d41eebd81854943adc92bca0da4981d1e4bafb54dd79d7096f3ad9
   offered:
   - propose_plan
   - preview_drawio
@@ -3852,6 +4368,10 @@ DrawIOGrapherOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - preview_drawio
@@ -3859,6 +4379,10 @@ DrawIOGrapherOpenAI:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - preview_drawio
@@ -3875,6 +4399,10 @@ DrawIOGrapherOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: b008b7eb7880c59a72a8fc725b1ffc6d0cd498caf51c07b527245e99a298ba78
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -3946,7 +4474,11 @@ ImageGeneratorGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 9b96ac93a71a53add27c46c70ea00b21cc68a8cc89c6eb1d3e39217db4601b60
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: b924d8502c507fb03c920a7eac89e10da1274270a49d326e8ee98da7331ce4c2
   offered:
   - propose_plan
   - generate_image_with_gemini
@@ -3963,12 +4495,20 @@ ImageGeneratorGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - generate_image_with_gemini
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - generate_image_with_gemini
@@ -3984,6 +4524,10 @@ ImageGeneratorGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 5f0abfb4ecf0ad528703a2644baae098e18e5177305f5101c3a7b13e13beb70e
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -4055,7 +4599,11 @@ ImageGeneratorGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 77b1a528b9f448600d0672d397f03a9d5fc21d8565454cb0997d107d28706db2
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 6b46de1ab1b57dd4bc8843ba64935c6d77af857a7608c4c237a31f023f59ceac
   offered:
   - propose_plan
   - generate_image_with_grok
@@ -4071,12 +4619,20 @@ ImageGeneratorGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - generate_image_with_grok
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - generate_image_with_grok
@@ -4092,6 +4648,10 @@ ImageGeneratorGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: afe450cf2c4a574d35213ae8463a129fbadc45063a6113df05765ebc468eca89
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -4163,7 +4723,11 @@ ImageGeneratorOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 1050a755dffdb9b5d1bba8ae08aca4364570d098ae5bc94e76d407fa40f74ef0
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 3666ac8321d75279dde8951e269b34f152cf97f014cab1437cdd840966c6c9e0
   offered:
   - propose_plan
   - generate_image_with_openai
@@ -4180,12 +4744,20 @@ ImageGeneratorOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - generate_image_with_openai
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - generate_image_with_openai
@@ -4201,6 +4773,10 @@ ImageGeneratorOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 0fc7e3cc9d46f173c5b40695591270ccd0ffd54435ea64c4b4facac112dc89dd
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -4291,7 +4867,11 @@ JupyterNotebookClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: aa20c8d7a9f9246bd60faeb362cbedcecb3f4363f9914d4fda3ec6bc069fabb5
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: bf89b94800cb1c98ef3a443f9a6d0744e7c4b0a352cfbea0af25f528240cf811
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -4326,6 +4906,10 @@ JupyterNotebookClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_jupyter
   - create_jupyter_notebook
@@ -4351,6 +4935,10 @@ JupyterNotebookClaude:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_jupyter
   - create_jupyter_notebook
@@ -4385,6 +4973,10 @@ JupyterNotebookClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: a46d8df08443dfdbdb68fa4120e0a5e8f0ec1adbbaabbc53c2cbfbe9b85b0bb9
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -4476,7 +5068,11 @@ JupyterNotebookGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 813db3a5f861861477aa94c038dddcd2cd92ef616679d4cdd893a085baf58c2f
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 54ff60324603c19c3c0b1703a6371e15952c3f315af40f75be52046e13279052
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -4513,6 +5109,10 @@ JupyterNotebookGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_jupyter
   - create_jupyter_notebook
@@ -4539,6 +5139,10 @@ JupyterNotebookGemini:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_jupyter
   - create_jupyter_notebook
@@ -4574,6 +5178,10 @@ JupyterNotebookGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 07c1d36813687015fac87ea9265c8685bdece6820d4a6fb2f5af76e30379e876
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -4666,7 +5274,11 @@ JupyterNotebookGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 3de56b45c90187df36a5435768be00ac4900b9c330580311cb94b0482aeef722
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 7b90707593105b6876d7f9fb86a279c46dc04f8848bfc161134e4a60b22d3362
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -4703,6 +5315,10 @@ JupyterNotebookGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_jupyter
   - create_jupyter_notebook
@@ -4730,6 +5346,10 @@ JupyterNotebookGrok:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_jupyter
   - create_jupyter_notebook
@@ -4766,6 +5386,10 @@ JupyterNotebookGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 0d8e7be3e2671b3a801aeef84adbce58216f86bb2d902b48117793a1da0213e8
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -4857,7 +5481,11 @@ JupyterNotebookOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 7cdc3f2ef2ac5a8ba1f7806cf21210c23d6b5af61943b42fe5f03e88cbf4f18a
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 2ebdbeccba26c4878fa5cf6ee089ca0e1fb8b7e77d474eda76871ec214495e6a
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -4894,6 +5522,10 @@ JupyterNotebookOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_jupyter
   - create_jupyter_notebook
@@ -4920,6 +5552,10 @@ JupyterNotebookOpenAI:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_jupyter
   - create_jupyter_notebook
@@ -4955,6 +5591,10 @@ JupyterNotebookOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 91e6995570486d85f5469175c4bce1dc735429c01dc1430e3d9f0f94e93ac0ac
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -5027,7 +5667,11 @@ LanguagePracticeClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 0225af09c9a86a7d3024beae48afdef376eed3541747f15c678807d41b1034ef
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: e239cbc2dce5d70de08a5efd05dc627aa3604b40f49b74c2201d8d58261c1dfe
   offered:
   - load_context
   - save_response
@@ -5139,7 +5783,11 @@ LanguagePracticeCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: b7a71ee3b9e7e9a37cd87160b9617c25cddb22d60821a2e5167dbbaaff9bdd79
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 520a22453fce17963acb8ee7344672f7b56124aafc98839924986d8f567c1655
   offered:
   - load_context
   - save_response
@@ -5252,7 +5900,11 @@ LanguagePracticeDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: b7a71ee3b9e7e9a37cd87160b9617c25cddb22d60821a2e5167dbbaaff9bdd79
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 520a22453fce17963acb8ee7344672f7b56124aafc98839924986d8f567c1655
   offered:
   - load_context
   - save_response
@@ -5365,7 +6017,11 @@ LanguagePracticeGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: d5e03b8f46681b3761c0c4a0cc718067fc173b473a9b5d3a7c191555eba95dea
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 31974c1513eadf1894f1434213460dc1f164e07f296d77ad96ad04386d9b50d1
   offered:
   - load_context
   - save_response
@@ -5478,7 +6134,11 @@ LanguagePracticeGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 1e248dae374df4e81b0d752722833ecf1a155b23ff40bfc45fe63b479e720d00
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 99cb84628cfb92071b5a44158d05efb2c355b61a69f2a7f3f0dc24a8157b1f0b
   offered:
   - load_context
   - save_response
@@ -5590,7 +6250,11 @@ LanguagePracticeMistralAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: b7a71ee3b9e7e9a37cd87160b9617c25cddb22d60821a2e5167dbbaaff9bdd79
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 520a22453fce17963acb8ee7344672f7b56124aafc98839924986d8f567c1655
   offered:
   - load_context
   - save_response
@@ -5703,7 +6367,11 @@ LanguagePracticeOllama:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 3cf77965237cca0b5a69023963b1b9507122229c57a708268a29a2cda70b8c80
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: c1c5937a589722910fef4a0e805fa16b53147d4f88be037302340a0e1ff1cef3
   offered:
   - load_context
   - save_response
@@ -5815,7 +6483,11 @@ LanguagePracticeOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 3cf77965237cca0b5a69023963b1b9507122229c57a708268a29a2cda70b8c80
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: c1c5937a589722910fef4a0e805fa16b53147d4f88be037302340a0e1ff1cef3
   offered:
   - load_context
   - save_response
@@ -5922,7 +6594,11 @@ LiveConversationGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 25036d581c3319a3d4d9fcea56cc0327cef6f3acb7b3141df75d0a788d824118
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 81e2ba27f57d44e462024fa6f6bc31f616508d7448c2dba93f97684c5440c521
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -5933,7 +6609,15 @@ LiveConversationGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  offered_hiding_words: []
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  offered_hiding_words:
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -5944,6 +6628,10 @@ LiveConversationGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 7c1b5a484747c68f46410b2c6f2f7fedaf8d9c7fd11994074b59c828a6624b48
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -6010,7 +6698,11 @@ LiveConversationGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: ca4314f2b15b7d18464a610c81a690d01d3a2028c426dfd285c0a33768db9d14
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: '0972ad5c3f4e60d23bb0c53c59a2f54e17a8be17116fb541d46e40412ded5f29'
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6021,7 +6713,15 @@ LiveConversationGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  offered_hiding_words: []
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  offered_hiding_words:
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6032,6 +6732,10 @@ LiveConversationGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 7c1b5a484747c68f46410b2c6f2f7fedaf8d9c7fd11994074b59c828a6624b48
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -6098,7 +6802,11 @@ LiveConversationOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 4f0d668eceac85a146f77192ceff1a875477104ef80d3f507df4411ab4fab14c
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: b7869c75d2a278cdc62c9f0a0cccbe3a2d76e047c7b84082b51de0386c75d4d9
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6109,7 +6817,15 @@ LiveConversationOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  offered_hiding_words: []
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  offered_hiding_words:
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6120,6 +6836,10 @@ LiveConversationOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 7c1b5a484747c68f46410b2c6f2f7fedaf8d9c7fd11994074b59c828a6624b48
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -6190,7 +6910,11 @@ MailComposerClaude:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 858803b3d24f369ad4130c0efc145816ab8596057b02a894e47e7763f7c7eca2
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: bdd4e30c075b31a3e1b5ac1ee6c6590ffd3443658a8a9ed022469ca1ea4532b5
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6205,10 +6929,18 @@ MailComposerClaude:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6223,6 +6955,10 @@ MailComposerClaude:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: c2c36644eeb37044819e26033de30c63114a9fa89870020f045b62bab9947f96
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -6293,7 +7029,11 @@ MailComposerCohere:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 964155a717a1fcca1c06bbc9ca8a9fb270996d8d3c74169cb1b1ddd357f06495
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: d44014e9af25686894d49f8b31d1a397c6aaac8b6cadbd1fa0f51dd02f93286d
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6309,10 +7049,18 @@ MailComposerCohere:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6327,6 +7075,10 @@ MailComposerCohere:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 4a43b4f9991d91b61eef106aeb1ce9210e5668d697f14f3df6742c9e2caf86c1
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -6397,7 +7149,11 @@ MailComposerDeepSeek:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 964155a717a1fcca1c06bbc9ca8a9fb270996d8d3c74169cb1b1ddd357f06495
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: d44014e9af25686894d49f8b31d1a397c6aaac8b6cadbd1fa0f51dd02f93286d
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6413,10 +7169,18 @@ MailComposerDeepSeek:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6431,6 +7195,10 @@ MailComposerDeepSeek:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 4a43b4f9991d91b61eef106aeb1ce9210e5668d697f14f3df6742c9e2caf86c1
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -6501,7 +7269,11 @@ MailComposerGemini:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: f9042fa6bbbab4827f792d661c5714fc00edc28f5ab0485c062f91cd6f02b337
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 2a41b8229e153e10e15fb1d121c07ffa9ae6acba2987f26b6954043d14634f42
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6517,10 +7289,18 @@ MailComposerGemini:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6535,6 +7315,10 @@ MailComposerGemini:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 2a80164b6bb2a9bb544ef1443610ded8fd2be97bdc90f6025702923d7f29d970
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -6605,7 +7389,11 @@ MailComposerGrok:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 964155a717a1fcca1c06bbc9ca8a9fb270996d8d3c74169cb1b1ddd357f06495
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: d44014e9af25686894d49f8b31d1a397c6aaac8b6cadbd1fa0f51dd02f93286d
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6620,10 +7408,18 @@ MailComposerGrok:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6638,6 +7434,10 @@ MailComposerGrok:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 2a80164b6bb2a9bb544ef1443610ded8fd2be97bdc90f6025702923d7f29d970
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -6708,7 +7508,11 @@ MailComposerMistral:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 964155a717a1fcca1c06bbc9ca8a9fb270996d8d3c74169cb1b1ddd357f06495
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: d44014e9af25686894d49f8b31d1a397c6aaac8b6cadbd1fa0f51dd02f93286d
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6724,10 +7528,18 @@ MailComposerMistral:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6742,6 +7554,10 @@ MailComposerMistral:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 4a43b4f9991d91b61eef106aeb1ce9210e5668d697f14f3df6742c9e2caf86c1
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -6812,7 +7628,11 @@ MailComposerOllama:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: a9088cd16a42df993083135d407d9c2063f3ca856908a5a5addaa8a88527ab7c
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 41c2110872ae08dfba6f79e29b7068e2fd18afadf28eebbd1afbc837266b7cc3
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6827,10 +7647,18 @@ MailComposerOllama:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6845,6 +7673,10 @@ MailComposerOllama:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 3cb870512007d4865009a043b9dcd74b0ed299444f8921b3f537542092d757ec
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -6915,7 +7747,11 @@ MailComposerOpenAI:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: a9088cd16a42df993083135d407d9c2063f3ca856908a5a5addaa8a88527ab7c
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 41c2110872ae08dfba6f79e29b7068e2fd18afadf28eebbd1afbc837266b7cc3
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6931,10 +7767,18 @@ MailComposerOpenAI:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6949,6 +7793,10 @@ MailComposerOpenAI:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: c2c36644eeb37044819e26033de30c63114a9fa89870020f045b62bab9947f96
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -7032,7 +7880,11 @@ MathTutorClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: c72c3c0aa231958df770b98bcbdb6ac73ddea8340209849dc07a13da6a6e03e3
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 9a439a00a06abe1189bf354d665a4a13342603ed5d15f54a6973c7d2d315e1b7
   offered:
   - run_code
   - run_bash_command
@@ -7060,6 +7912,10 @@ MathTutorClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -7078,6 +7934,10 @@ MathTutorClaude:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -7105,6 +7965,10 @@ MathTutorClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: a2941115238b1059fbcc5cff6545c8f96127347a895f05af3750a983e34aed18
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -7188,7 +8052,11 @@ MathTutorCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 313cad38e5e45ed333720064d1c8c6a06f074d4a84ef4e5f3f5f72ff1008ecf5
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 613e663098d9ebd6e2f291f762fba469c9ffc2cc08a5c848953195cfc68be970
   offered:
   - run_code
   - run_bash_command
@@ -7217,6 +8085,10 @@ MathTutorCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -7235,6 +8107,10 @@ MathTutorCohere:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -7262,6 +8138,10 @@ MathTutorCohere:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: a2941115238b1059fbcc5cff6545c8f96127347a895f05af3750a983e34aed18
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -7345,7 +8225,11 @@ MathTutorDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 313cad38e5e45ed333720064d1c8c6a06f074d4a84ef4e5f3f5f72ff1008ecf5
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 613e663098d9ebd6e2f291f762fba469c9ffc2cc08a5c848953195cfc68be970
   offered:
   - run_code
   - run_bash_command
@@ -7374,6 +8258,10 @@ MathTutorDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -7392,6 +8280,10 @@ MathTutorDeepSeek:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -7419,6 +8311,10 @@ MathTutorDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: a2941115238b1059fbcc5cff6545c8f96127347a895f05af3750a983e34aed18
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -7502,7 +8398,11 @@ MathTutorGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 1ba300187a8edd04aacabcf39d0f58a44d0b3e284c2052f43e164a1beb0ba985
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 616baf513e22c6f8e86b4ed5f88af183c0c4d86eab9195f26dc89e4500ca18c0
   offered:
   - run_code
   - run_bash_command
@@ -7531,6 +8431,10 @@ MathTutorGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -7549,6 +8453,10 @@ MathTutorGemini:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -7576,6 +8484,10 @@ MathTutorGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: a2941115238b1059fbcc5cff6545c8f96127347a895f05af3750a983e34aed18
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -7659,7 +8571,11 @@ MathTutorGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 36fb2cea2f6c66cd58eed8fff493269327e112efded74d8ac3c4eb5bf6057e89
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: ad8e00acf8c077932fc662261e5181d4ffa81500de59f86a8dc1eba667a4ecf8
   offered:
   - run_code
   - run_bash_command
@@ -7687,6 +8603,10 @@ MathTutorGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -7705,6 +8625,10 @@ MathTutorGrok:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -7732,6 +8656,10 @@ MathTutorGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: a2941115238b1059fbcc5cff6545c8f96127347a895f05af3750a983e34aed18
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -7815,7 +8743,11 @@ MathTutorMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 313cad38e5e45ed333720064d1c8c6a06f074d4a84ef4e5f3f5f72ff1008ecf5
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 613e663098d9ebd6e2f291f762fba469c9ffc2cc08a5c848953195cfc68be970
   offered:
   - run_code
   - run_bash_command
@@ -7844,6 +8776,10 @@ MathTutorMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -7862,6 +8798,10 @@ MathTutorMistral:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -7889,6 +8829,10 @@ MathTutorMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: a2941115238b1059fbcc5cff6545c8f96127347a895f05af3750a983e34aed18
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -7972,7 +8916,11 @@ MathTutorOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 38e9072896b5a9332687971d4cde24bb8539874414c4f23e98c658d790af7931
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: '081b94105ff7c8d5aad9dda146b5c940f41c203eb1eb2cc166ff0cded30cb592'
   offered:
   - run_code
   - run_bash_command
@@ -8001,6 +8949,10 @@ MathTutorOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -8019,6 +8971,10 @@ MathTutorOpenAI:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - run_code
   - run_bash_command
@@ -8046,6 +9002,10 @@ MathTutorOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: a2941115238b1059fbcc5cff6545c8f96127347a895f05af3750a983e34aed18
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -8125,7 +9085,11 @@ MermaidGrapherClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 3ccf2fff7f447c8393a4300aebd0cfb8a426e9cf08baf65dbb0cf1d3b5e26fda
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 2815ee399dde027024f5955456e8c6c52658498455f24c970d2be3104e29c1d5
   offered:
   - search_web
   - fetch_web_content
@@ -8150,6 +9114,10 @@ MermaidGrapherClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - search_web
   - fetch_web_content
@@ -8164,6 +9132,10 @@ MermaidGrapherClaude:
   - fetch_mermaid_docs
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - search_web
   - fetch_web_content
@@ -8187,6 +9159,10 @@ MermaidGrapherClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: e76133a82b6c4ba626bffcd0413d3df464db1045498daa9c012990c0c6d6ec79
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -8266,7 +9242,11 @@ MermaidGrapherGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 0746a8544a0911ee525c566ea95541d8f1f3331638cf20593da8ba58d5821904
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 5ecb6ee038935d9590a6b8e05b7bafa0974a169c17060105af6e522a1722ba25
   offered:
   - search_web
   - fetch_web_content
@@ -8291,6 +9271,10 @@ MermaidGrapherGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - search_web
   - fetch_web_content
@@ -8305,6 +9289,10 @@ MermaidGrapherGemini:
   - fetch_mermaid_docs
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - search_web
   - fetch_web_content
@@ -8328,6 +9316,10 @@ MermaidGrapherGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: e76133a82b6c4ba626bffcd0413d3df464db1045498daa9c012990c0c6d6ec79
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -8407,7 +9399,11 @@ MermaidGrapherGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 347f3827774e0e33635fb953421bd7a5a25ef04291808318b0594d9f46fadea1
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 0500af1d1232e9b41462b8b06fd12bd80897ab1a10e4a0561a98c42f355cfbc2
   offered:
   - search_web
   - fetch_web_content
@@ -8431,6 +9427,10 @@ MermaidGrapherGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - search_web
   - fetch_web_content
@@ -8445,6 +9445,10 @@ MermaidGrapherGrok:
   - fetch_mermaid_docs
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - search_web
   - fetch_web_content
@@ -8468,6 +9472,10 @@ MermaidGrapherGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: e76133a82b6c4ba626bffcd0413d3df464db1045498daa9c012990c0c6d6ec79
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -8547,7 +9555,11 @@ MermaidGrapherOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: bb615b86b3f7a5b3597c35af81e77655bd6eccc25d380bbbdaf8d059d9bf375d
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 394c6dea03f01204dd2354676aa525074fff44b542040cf784be565071c3fc0d
   offered:
   - search_web
   - fetch_web_content
@@ -8572,6 +9584,10 @@ MermaidGrapherOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - search_web
   - fetch_web_content
@@ -8586,6 +9602,10 @@ MermaidGrapherOpenAI:
   - fetch_mermaid_docs
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - search_web
   - fetch_web_content
@@ -8609,6 +9629,10 @@ MermaidGrapherOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: e76133a82b6c4ba626bffcd0413d3df464db1045498daa9c012990c0c6d6ec79
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -8682,7 +9706,11 @@ MonadicHelpOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: '087739fa407e08126512801767137f13d856e8d4d5a04ed771f2d3a32c52ac83'
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 1aee2b85710c86a82fa0a51345208c7c4fdf4f2fc8f04d18c0258a06d0cf74bd
   offered:
   - find_help_topics
   - get_help_document
@@ -8701,6 +9729,8 @@ MonadicHelpOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - find_help_topics
   - get_help_document
@@ -8709,6 +9739,8 @@ MonadicHelpOpenAI:
   - library_search
   - library_list
   - request_tool
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - find_help_topics
   - get_help_document
@@ -8726,6 +9758,8 @@ MonadicHelpOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: dd357aad3308d9428905809133d69b4a7732909fb303b078feeba07555a4617d
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -8797,7 +9831,11 @@ MusicAnalystGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 1b58010eeffdd695268652c3658eb643c9eae225c6f3fd8f22cff6a781852ab9
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 64ff884413212e17f048b9493a39273b86bc130ae13b6ad2ab953b3e49e1d97d
   offered:
   - analyze_audio_features
   - critique_audio
@@ -8814,12 +9852,20 @@ MusicAnalystGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - analyze_audio_features
   - critique_audio
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - analyze_audio_features
   - critique_audio
@@ -8835,6 +9881,10 @@ MusicAnalystGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 1a371fd8dae433c5ec6b0a5de1582c9acf8d4ff5fdb2cdabd6867652c712c13e
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -8907,7 +9957,11 @@ MusicGeneratorGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: f5781574af3d4aa69f54e1c810d9262fef37f847801caad8a87e0d84378d582e
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 3ad5fc704396c9ea265a579a662c889942d114320a405d8eea4cd810fea85cbc
   offered:
   - propose_plan
   - generate_music_with_lyria
@@ -8925,6 +9979,10 @@ MusicGeneratorGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - generate_music_with_lyria
@@ -8932,6 +9990,10 @@ MusicGeneratorGemini:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - generate_music_with_lyria
@@ -8948,6 +10010,10 @@ MusicGeneratorGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: ceb734434e88fd2294d25c81e0de9ed90751d787d06b25ec587a559263942aaf
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -9023,7 +10089,11 @@ MusicLabClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: be8c3ea2e343cc6139a66a67e3093ed57f34c2c00f11091ee6e69b807a9a1f77
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 55ba93f496fe37740f7fba33e3e9ce98632b7c1053f4861fe0055a58600a7c56
   offered:
   - play_chord
   - play_scale
@@ -9043,6 +10113,10 @@ MusicLabClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - play_chord
   - play_scale
@@ -9053,6 +10127,10 @@ MusicLabClaude:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - play_chord
   - play_scale
@@ -9072,6 +10150,10 @@ MusicLabClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: da8f3f50ec0b45f9c486e4737aea2a32740d26b962a2a522552dba9e128cc131
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -9147,7 +10229,11 @@ MusicLabGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: '0960c7561ee2350706724676c18a5cc44082120fab0b21d8e71f3fb77a7280a9'
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 21fd2b188ed5f97715aff77d61dcd20b6e4a22e044b60dddcce53257f679e77a
   offered:
   - play_chord
   - play_scale
@@ -9168,6 +10254,10 @@ MusicLabGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - play_chord
   - play_scale
@@ -9178,6 +10268,10 @@ MusicLabGemini:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - play_chord
   - play_scale
@@ -9197,6 +10291,10 @@ MusicLabGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: da8f3f50ec0b45f9c486e4737aea2a32740d26b962a2a522552dba9e128cc131
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -9272,7 +10370,11 @@ MusicLabGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 0fc79cceb28e563baad473216cc5e25819175f473e776542048e1f614c3bf431
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: bd3bd0f6b3d05acf254cb577ba52d2c26ca85e018dc4dafc823b0c86654ab8b7
   offered:
   - play_chord
   - play_scale
@@ -9292,6 +10394,10 @@ MusicLabGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - play_chord
   - play_scale
@@ -9302,6 +10408,10 @@ MusicLabGrok:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - play_chord
   - play_scale
@@ -9321,6 +10431,10 @@ MusicLabGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: da8f3f50ec0b45f9c486e4737aea2a32740d26b962a2a522552dba9e128cc131
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -9396,7 +10510,11 @@ MusicLabOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: df60de4252a1a28ab098e611d36724f33fd4635074540874be7c2557dd080f5a
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 5d5b8bb804e5fe0b16ebfcfd1a13a7fb49db4719e9c5cba829b14f1de22a2bab
   offered:
   - play_chord
   - play_scale
@@ -9417,6 +10535,10 @@ MusicLabOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - play_chord
   - play_scale
@@ -9427,6 +10549,10 @@ MusicLabOpenAI:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - play_chord
   - play_scale
@@ -9446,6 +10572,10 @@ MusicLabOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: da8f3f50ec0b45f9c486e4737aea2a32740d26b962a2a522552dba9e128cc131
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -9524,7 +10654,11 @@ NovelWriterDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 8a78f48419b360232645bfa9f46c473ebba001a40ac69e70606ee01d6649feca
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 2386187c22269b2b7a25707b17d63b4a068931a5bb54eae9981be0e1fa2ef017
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -9548,6 +10682,10 @@ NovelWriterDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - count_num_of_words
@@ -9560,6 +10698,10 @@ NovelWriterDeepSeek:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -9582,6 +10724,10 @@ NovelWriterDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 91d3118e3ba003e3cdc38213a79698279f846cf4ad0beb87717ed6b2aa74ace3
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -9660,7 +10806,11 @@ NovelWriterMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 8a78f48419b360232645bfa9f46c473ebba001a40ac69e70606ee01d6649feca
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 2386187c22269b2b7a25707b17d63b4a068931a5bb54eae9981be0e1fa2ef017
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -9684,6 +10834,10 @@ NovelWriterMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - count_num_of_words
@@ -9696,6 +10850,10 @@ NovelWriterMistral:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -9718,6 +10876,10 @@ NovelWriterMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 0fc24a4d7bb69131ad9a57e5333642b659bdccc7c6b4314f81abca1c1b4df181
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -9796,7 +10958,11 @@ NovelWriterOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 1a936d4a4b50a26593215c50d22e238dfe53719063a0de1b495c9f1d00676cab
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: c1a03edb1956d4d957e0bb0594d26b192acbfcc7e509cee18ccbf08c6beccdbc
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -9820,6 +10986,10 @@ NovelWriterOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - count_num_of_words
@@ -9832,6 +11002,10 @@ NovelWriterOpenAI:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -9854,6 +11028,10 @@ NovelWriterOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: b071291b52826e6dca324494d5105ca8cc94c3115117044e9492ce3206d25288
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -9960,7 +11138,11 @@ ResearchAssistantClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 11d07d06c117bd5c931fea865fbc14f315f31a702b623d1d3e7aafc1604c8576
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 53a4be5bcce8302a5c4c98fe120bcf54b4b1b619ef6362541a141f9946d268ac
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -10011,6 +11193,10 @@ ResearchAssistantClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -10052,6 +11238,10 @@ ResearchAssistantClaude:
   - add_research_notes
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -10102,6 +11292,10 @@ ResearchAssistantClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 1da220530ea53d206eeb40364156c6f7004a726fb23693993d4b7ad270816719
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -10191,7 +11385,11 @@ ResearchAssistantCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 15f578091c41059ee6bc9e0491f25e0eda2092dab22783b4928058fe72c4adf9
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: abf1b651f23e178a8cdf476a6dee120a1a0a8a862b4b968589607ada17ebe8df
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -10226,6 +11424,10 @@ ResearchAssistantCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -10250,6 +11452,10 @@ ResearchAssistantCohere:
   - add_research_notes
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -10283,6 +11489,10 @@ ResearchAssistantCohere:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: f9b980d428fc9526de059a3ee05a00da1caf2c25e8dd34fbb9567f3c7ce06c86
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -10362,7 +11572,11 @@ ResearchAssistantDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 639bb88dda0770e753e9dfd183ad1f585bde6656b0954136fa3631613eadffbe
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 8b0e246d83ebf0728bc23f1d9dd4febfb7f66869a21f8d00ec154790a08c2d44
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -10387,6 +11601,10 @@ ResearchAssistantDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -10401,6 +11619,10 @@ ResearchAssistantDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -10424,6 +11646,10 @@ ResearchAssistantDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 2bfdbd35d63fafa95cec800ae71c6b748c7d14a6881fcee24088b9b53bcc876c
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -10526,7 +11752,11 @@ ResearchAssistantGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: eade2d2bd81729f348c47366e964e77b994213ab63ba3ac115afcdb39a3340d3
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: bf698db25cfc7d1101ce078db7d3e0ce63ceeb5b57be7d7f2aa7e32dd15b895d
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -10574,6 +11804,10 @@ ResearchAssistantGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -10611,6 +11845,10 @@ ResearchAssistantGemini:
   - add_research_notes
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -10657,6 +11895,10 @@ ResearchAssistantGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 930261ac66b763df12316e7b1c817d0d380440210620a93a1a5a2bed3249df9d
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -10764,7 +12006,11 @@ ResearchAssistantGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 641dc4c18da62ba5983cce32f69d9ed769bd7055a96cda2ef81efe9fedcdc86c
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 1e8cba7604a09bd63d192c5b0401036824ea3f402c4fcd09fdd46827bc4db2ea
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -10816,6 +12062,10 @@ ResearchAssistantGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -10858,6 +12108,10 @@ ResearchAssistantGrok:
   - grok_code_agent
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -10909,6 +12163,10 @@ ResearchAssistantGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 104dfea3ecbb3fa880dfe4c7229fb0ecbba03675828ca1e2112f346deb20b8d0
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -10994,7 +12252,11 @@ ResearchAssistantMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: fe0818022971f4e79148b9b04731bff1775dc347eec16c8977536c6abf66f2fd
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 575c9ff1ccb7e3a19d128301309c229c3a04db16505c134fdc008227ef1f4d1a
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11025,6 +12287,10 @@ ResearchAssistantMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -11045,6 +12311,10 @@ ResearchAssistantMistral:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11074,6 +12344,10 @@ ResearchAssistantMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: cd1c76b111655100aafe65325d736d7fb700f3d2bf10c820b29e700db2beff98
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -11181,7 +12455,11 @@ ResearchAssistantOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 7441e721b9f2880c8612893b37db4ea47f97db9db413a29ace0235fe5d77773b
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 7ce5f2770e9e7900e748622508245fd1357f184bff68b717a06ad8773c5c8be5
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11234,6 +12512,10 @@ ResearchAssistantOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - run_code
   - run_bash_command
@@ -11276,6 +12558,10 @@ ResearchAssistantOpenAI:
   - openai_code_agent
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11327,6 +12613,10 @@ ResearchAssistantOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 3b836fdf5ae97009c1a81fdf921c8b00d6c615b5f3d2ee1701c038751eaa4c08
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -11398,7 +12688,11 @@ SecondOpinionClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: b6f0f441a784b8569af9a54c5f90c797d1998ff9ec034da4769e9ebca7e6b89e
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: ba3d5a1b17fd5b6761dd7219d1d8a83d7599546a12dcbce4ac32e6bc2544f910
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -11414,12 +12708,20 @@ SecondOpinionClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - second_opinion_agent
   - parallel_second_opinions
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - second_opinion_agent
   - parallel_second_opinions
@@ -11435,6 +12737,10 @@ SecondOpinionClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 6a39f4cddc2b84648e30e4929c8daf7c2787f903a96715f511e8351e97dde783
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -11506,7 +12812,11 @@ SecondOpinionCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 14a76bb00ca16c7b42663ec18596ca9f0f20ab2ecee917191ff25088dad6871d
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 7b3ecce5a7812468544b4a1a653b7b91793621ca08d3fedccadff077d5d58fa3
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -11523,12 +12833,20 @@ SecondOpinionCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - second_opinion_agent
   - parallel_second_opinions
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - second_opinion_agent
   - parallel_second_opinions
@@ -11544,6 +12862,10 @@ SecondOpinionCohere:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 3031b65f5e88977b52f3018938b5a553801ee50673ea8b681098776e0ae8520a
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -11615,7 +12937,11 @@ SecondOpinionDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 6c272ceaf30bc5c2a12dd14f3b3b019569d4c89b9359db794b0a09e63658083c
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 40454c03dada5bf07cd7d742f6afd5ecb335281c1a51b4d6e331f48fa0959a8c
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -11632,12 +12958,20 @@ SecondOpinionDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - second_opinion_agent
   - parallel_second_opinions
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - second_opinion_agent
   - parallel_second_opinions
@@ -11653,6 +12987,10 @@ SecondOpinionDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: ee6937367de42d11ba8193f00c902557e9ec6bdd1d127647f72c654ebc2fc8d5
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -11724,7 +13062,11 @@ SecondOpinionGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 569a5f7db06bafa05f6416da7b2969257c19a85a96af9a9c7cb54768e04b4af0
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 465d3cc63c518c620f2654fd84fc479f78432ac9d5ca31edb04bae9bbfc26284
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -11741,12 +13083,20 @@ SecondOpinionGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - second_opinion_agent
   - parallel_second_opinions
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - second_opinion_agent
   - parallel_second_opinions
@@ -11762,6 +13112,10 @@ SecondOpinionGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: c80494dd22b3e3de9b225ac96216be86799d47e99678df3c23d857bd61a3a726
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -11833,7 +13187,11 @@ SecondOpinionGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 8511ab8d532e3bafbca7a0d4a126179bd5fb1739b36a1ace1584c697185965c4
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 18a36ee378735066a64c7e9f83f7b4fe7849da280a9613e515c15ceead261a9b
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -11849,12 +13207,20 @@ SecondOpinionGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - second_opinion_agent
   - parallel_second_opinions
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - second_opinion_agent
   - parallel_second_opinions
@@ -11870,6 +13236,10 @@ SecondOpinionGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: ea96e354c3c2a045a3eb34b6e5f7d4d4c8f1a64c60904f1a666aa8806dab96a8
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -11941,7 +13311,11 @@ SecondOpinionMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 8b9283bba25c384e78106c7d422b62a3fb307db810fb0a3f9976daa084e6c916
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 1128700e95f6534286ad55371f9616f56d00499b4f3cf60e1bbb307a2e743d7c
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -11958,12 +13332,20 @@ SecondOpinionMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - second_opinion_agent
   - parallel_second_opinions
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - second_opinion_agent
   - parallel_second_opinions
@@ -11979,6 +13361,10 @@ SecondOpinionMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 49ef2c3201c9eddeb090f5c755861878ce2bba3753b715d52c93e6a45d13a102
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -12050,7 +13436,11 @@ SecondOpinionOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 904f590cd10172cfde3cf0cbb124f8fa1706942a9157d04c9440f55e84dbbefc
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: eaa80f5e99ef4cb2d130ead5a5774dddd1ce90dee0dc35f0da23301fdca66cf3
   offered:
   - second_opinion_agent
   - parallel_second_opinions
@@ -12067,12 +13457,20 @@ SecondOpinionOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - second_opinion_agent
   - parallel_second_opinions
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - second_opinion_agent
   - parallel_second_opinions
@@ -12088,6 +13486,10 @@ SecondOpinionOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: c69153869a8c31ddb55da2814f1868cdab5a4eb1f6b92d5d5f3902632140bd30
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -12164,7 +13566,11 @@ SpeechDraftHelperOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: e8d5ca32819aa882cb094181443c093e4ba27b53406ffc12ad7927324b4e7103
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: cc83f06b2c1ece04f54e2d9ba1c4bc08e8d386509e27b2d49c9091be2b78f7e5
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12186,6 +13592,10 @@ SpeechDraftHelperOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - analyze_audio
   - request_tool
@@ -12197,6 +13607,10 @@ SpeechDraftHelperOpenAI:
   - text_to_speech
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12217,6 +13631,10 @@ SpeechDraftHelperOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: f21803797c605a5a897a3d8b18613b91014696b2480146a274ffff480eb0d678
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -12288,7 +13706,11 @@ SyntaxTreeClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 14692d8906bd58835cefaf08af1357399bd1df8d8b33dab991fbc99ba192ff73
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 7af02131ea295ac97c86eb8df4ff536d6ddfd08da6ef9d48c3689dfaee4f9c52
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12305,12 +13727,20 @@ SyntaxTreeClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - render_syntax_tree
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12326,6 +13756,10 @@ SyntaxTreeClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: cd02e172965163d8c9e68930fc019748996434753d9e1d689c8ca441dfe42a2d
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -12397,7 +13831,11 @@ SyntaxTreeOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 39a466f7f7e7b606f9459dc55c91b83f01118b584158a7b109c410aa42b7e168
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 95a1750c73d87e5bdc209a99b780f4a6edc79eed62b6196d58413f1f3261cddd
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12414,12 +13852,20 @@ SyntaxTreeOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - render_syntax_tree
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12435,6 +13881,10 @@ SyntaxTreeOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: cd02e172965163d8c9e68930fc019748996434753d9e1d689c8ca441dfe42a2d
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -12509,7 +13959,11 @@ TranslateCohere:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 7207700dba4754ba120ef5922205ab379ca5ee054d502e62699355ba04241790
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: b7a9b6272542d7e9f9bcc5d87b3f6309e820f0cff8d343de5a7df6ef0539198b
   offered:
   - load_translation_context
   - save_translation_context
@@ -12629,7 +14083,11 @@ TranslateDeepSeek:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 7207700dba4754ba120ef5922205ab379ca5ee054d502e62699355ba04241790
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: b7a9b6272542d7e9f9bcc5d87b3f6309e820f0cff8d343de5a7df6ef0539198b
   offered:
   - load_translation_context
   - save_translation_context
@@ -12749,7 +14207,11 @@ TranslateOpenAI:
   - put_away_on_workbench
   - find_on_workbench
   - write_section
-  definitions: 0ebd7d110af03ad4981bc14251806af60389ee96ba09acf6265cdd0e410b5759
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 9c784778a1468b7df2c9437ade4d3cc1ceab191b696370fa8e240b87a25f9d88
   offered:
   - load_translation_context
   - save_translation_context
@@ -12866,7 +14328,11 @@ VideoDescriberApp:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 43d39fab12ee246dc5c1502a5ad92fdec1e266cf4798a9b410fa480691c87f40
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 581cc720f89bca6aabf310d5649bd179aa7594aa613aa01fc9c6a93827ece0c3
   offered:
   - analyze_video
   - propose_plan
@@ -12883,12 +14349,20 @@ VideoDescriberApp:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - analyze_video
   - propose_plan
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - analyze_video
   - propose_plan
@@ -12904,6 +14378,10 @@ VideoDescriberApp:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 93e238f4a876c26be752e0ddbbd9573ff54de715bc72b9bf419134e645e8f2b7
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -12975,7 +14453,11 @@ VideoDescriberGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 7359ad7963af885d5273733cacbf627f147b1ec6735b1ff1faa487af1383a5dd
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 56c45692383743534f653b1dc98d7b761f2b587d78ec8862f0cea6569ca9cfd6
   offered:
   - analyze_video
   - propose_plan
@@ -12992,12 +14474,20 @@ VideoDescriberGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - analyze_video
   - propose_plan
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - analyze_video
   - propose_plan
@@ -13013,6 +14503,10 @@ VideoDescriberGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 93e238f4a876c26be752e0ddbbd9573ff54de715bc72b9bf419134e645e8f2b7
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -13084,7 +14578,11 @@ VideoDescriberGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 7b99cec9b649c030da1d462675b1d0ccda4ca9728ff2367d191216c0e7051d67
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: '0088f91425589b100c45207153056132fdc31a66ba1f0b88fd5dbf87dc63f40c'
   offered:
   - analyze_video
   - propose_plan
@@ -13100,12 +14598,20 @@ VideoDescriberGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - analyze_video
   - propose_plan
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - analyze_video
   - propose_plan
@@ -13121,6 +14627,10 @@ VideoDescriberGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 93e238f4a876c26be752e0ddbbd9573ff54de715bc72b9bf419134e645e8f2b7
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -13193,7 +14703,11 @@ VideoGeneratorGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: a79545d10e3e14c9184c1556bf5895825c1bb0d1e8f5370c7aa507326b674db3
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 0613d6637d443e07a2dc49201df8fb72eb1cd27ef6aacdc54f8c1cf603eadd6e
   offered:
   - propose_plan
   - generate_video_with_gemini
@@ -13211,6 +14725,10 @@ VideoGeneratorGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - generate_video_with_gemini
@@ -13218,6 +14736,10 @@ VideoGeneratorGemini:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - generate_video_with_gemini
@@ -13234,6 +14756,10 @@ VideoGeneratorGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 0cc548a8a02569aefd201a2e43368a38c5f9709aeb4d3acf18d861a9f2c22179
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -13306,7 +14832,11 @@ VideoGeneratorGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: e664e0e8a07a0c0e2654b1eb2bfc3a4b4554ec6976726b1aa944406f62a513ac
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: dd5c9a1aeaf1131a3f41f947cbc05a7b175de93201adc4401ca9e0c258c78964
   offered:
   - propose_plan
   - generate_video_with_grok_imagine
@@ -13323,6 +14853,10 @@ VideoGeneratorGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - propose_plan
   - generate_video_with_grok_imagine
@@ -13330,6 +14864,10 @@ VideoGeneratorGrok:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - propose_plan
   - generate_video_with_grok_imagine
@@ -13346,6 +14884,10 @@ VideoGeneratorGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 805588d87218d543da54314af000a08b4012e814b2c5f487534a55bf258121f3
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -13415,7 +14957,11 @@ VoiceChatClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 2a80b0fb4c635252b6726c08cf4332b9f029034202f48d1d9035961b26a4dae3
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 7da631fee8a7220b919f87814d06b134e528a5edc3df28198f4c4deba79d091d
   offered:
   - library_search
   - library_list
@@ -13429,10 +14975,18 @@ VoiceChatClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - library_search
   - library_list
@@ -13446,6 +15000,10 @@ VoiceChatClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: f0bab3eac5780d608724198f9cb1d5fff4bc0535df535410743fa3f2d9718229
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -13515,7 +15073,11 @@ VoiceChatCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 762c183144d3f2f89b26fef6b48db6f835a0df3e5b32b6fc2c20a7967c90117c
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: ba3eea4b1de8227ac62df56eaf3286a7d7bda3b67027a70c907581909c8fdad5
   offered:
   - library_search
   - library_list
@@ -13530,10 +15092,18 @@ VoiceChatCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - library_search
   - library_list
@@ -13547,6 +15117,10 @@ VoiceChatCohere:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 1f4d99936b0212c88a594e5736eae18cf4645566cca40da83fc2051fa146eda5
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -13616,7 +15190,11 @@ VoiceChatDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 762c183144d3f2f89b26fef6b48db6f835a0df3e5b32b6fc2c20a7967c90117c
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: ba3eea4b1de8227ac62df56eaf3286a7d7bda3b67027a70c907581909c8fdad5
   offered:
   - library_search
   - library_list
@@ -13631,10 +15209,18 @@ VoiceChatDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - library_search
   - library_list
@@ -13648,6 +15234,10 @@ VoiceChatDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 1f4d99936b0212c88a594e5736eae18cf4645566cca40da83fc2051fa146eda5
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -13717,7 +15307,11 @@ VoiceChatGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 47224bfe43b3640c7028311bec4ae857c407b59e324963ea7de21a30fefc9d06
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 5cfa8ce1a11d2d304d7d46b4b39f43db912057ca91e50ef8d6ae0cb6297527b6
   offered:
   - library_search
   - library_list
@@ -13732,10 +15326,18 @@ VoiceChatGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - library_search
   - library_list
@@ -13749,6 +15351,10 @@ VoiceChatGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: f0bab3eac5780d608724198f9cb1d5fff4bc0535df535410743fa3f2d9718229
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -13818,7 +15424,11 @@ VoiceChatGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 762c183144d3f2f89b26fef6b48db6f835a0df3e5b32b6fc2c20a7967c90117c
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: ba3eea4b1de8227ac62df56eaf3286a7d7bda3b67027a70c907581909c8fdad5
   offered:
   - library_search
   - library_list
@@ -13832,10 +15442,18 @@ VoiceChatGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - library_search
   - library_list
@@ -13849,6 +15467,10 @@ VoiceChatGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: f0bab3eac5780d608724198f9cb1d5fff4bc0535df535410743fa3f2d9718229
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -13918,7 +15540,11 @@ VoiceChatMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 762c183144d3f2f89b26fef6b48db6f835a0df3e5b32b6fc2c20a7967c90117c
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: ba3eea4b1de8227ac62df56eaf3286a7d7bda3b67027a70c907581909c8fdad5
   offered:
   - library_search
   - library_list
@@ -13933,10 +15559,18 @@ VoiceChatMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - library_search
   - library_list
@@ -13950,6 +15584,10 @@ VoiceChatMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 1f4d99936b0212c88a594e5736eae18cf4645566cca40da83fc2051fa146eda5
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -14019,7 +15657,11 @@ VoiceChatOllama:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 15127e50c2f29e9de8d53171e7fde7e25a0ffdb086cdf47e77214f632cd8376b
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: c14bf9df95210bcaf4f0a788ea45e37c6749876f7b492301221f77a37a3c30b5
   offered:
   - library_search
   - library_list
@@ -14033,10 +15675,18 @@ VoiceChatOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - library_search
   - library_list
@@ -14050,6 +15700,10 @@ VoiceChatOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 1f4d99936b0212c88a594e5736eae18cf4645566cca40da83fc2051fa146eda5
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -14119,7 +15773,11 @@ VoiceChatOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 15127e50c2f29e9de8d53171e7fde7e25a0ffdb086cdf47e77214f632cd8376b
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: c14bf9df95210bcaf4f0a788ea45e37c6749876f7b492301221f77a37a3c30b5
   offered:
   - library_search
   - library_list
@@ -14134,10 +15792,18 @@ VoiceChatOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - library_search
   - library_list
@@ -14151,6 +15817,10 @@ VoiceChatOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: f0bab3eac5780d608724198f9cb1d5fff4bc0535df535410743fa3f2d9718229
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -14223,7 +15893,11 @@ VoiceInterpreterCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 55e2b6fc098e0e10120868bdf697dd1afa20644cd06768909f877a6135abd67c
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: b4c81702433bea68b94e5e68e17f2103c02b894602d2322f672381cc1e941786
   offered:
   - load_context
   - save_translation
@@ -14336,7 +16010,11 @@ VoiceInterpreterOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: accd816b092127d5a32f09584692e1023718c4cfc670763db63fdbbb1ade86e6
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 19613015d251d9c38299f6bec4012993f3abaa43038b26ebdd76780e4d5ce474
   offered:
   - load_context
   - save_translation
@@ -14463,7 +16141,11 @@ WebInsightClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 23a5231c7fcadf124af6104f259013ec976d302bcbd15da1e8376880b875a62a
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: c7c37226f209ddda4dc1bcbad881958b7a0584df79b82bac17f3fd8a6f8c4e06
   offered:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -14495,6 +16177,10 @@ WebInsightClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -14516,6 +16202,10 @@ WebInsightClaude:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -14546,6 +16236,10 @@ WebInsightClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 559424950592224bb55a51d09de2a8939eb68f56b62600c5c2e2e0875117c55b
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -14632,7 +16326,11 @@ WebInsightGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 6d12eff5a40fa8534a55c48f178355957efc05c7cfe24d99caf8a52b27e49a3d
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 40845dca7934cf1fb69ed2efd13a2ca2e84d490ba625b4ef980c5c334f5dc10e
   offered:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -14664,6 +16362,10 @@ WebInsightGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -14685,6 +16387,10 @@ WebInsightGemini:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -14715,6 +16421,10 @@ WebInsightGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 559424950592224bb55a51d09de2a8939eb68f56b62600c5c2e2e0875117c55b
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -14801,7 +16511,11 @@ WebInsightGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: 318674d45aec02f9d5bc2987150cf9efcd483b36376b618fd3de81b6927ee7c3
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: 6741615f4588a9652807024be5ff0204381368217bdf3141b6bd1526d38b9128
   offered:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -14832,6 +16546,10 @@ WebInsightGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -14853,6 +16571,10 @@ WebInsightGrok:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -14883,6 +16605,10 @@ WebInsightGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 559424950592224bb55a51d09de2a8939eb68f56b62600c5c2e2e0875117c55b
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -14969,7 +16695,11 @@ WebInsightOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: d056f444158a1d46d6c7e05f9cb24a3ed250f515b399b1162e0621571e986294
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  definitions: f28778b95ae1688eaf57a4ac3c82ff36ba87822559cac1e826409bad5f50e5e5
   offered:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -15001,6 +16731,10 @@ WebInsightOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_hiding_words:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -15022,6 +16756,10 @@ WebInsightOpenAI:
   - library_search
   - library_list
   - request_tool
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   offered_without_images:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -15052,6 +16790,10 @@ WebInsightOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
   system_prompt: 559424950592224bb55a51d09de2a8939eb68f56b62600c5c2e2e0875117c55b
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:
@@ -15126,7 +16868,9 @@ WikipediaOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  definitions: c1f4884c04cef075557ef7acceae74474b622a89d118807462ae8c9186b3b9d1
+  - search_manual
+  - read_manual_page
+  definitions: ca26433bfdd7d00c269c84c144f27e2c4ff2be4d4ca66aba0d07d6061a9c957e
   offered:
   - search_web
   - fetch_web_content
@@ -15146,6 +16890,8 @@ WikipediaOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
   offered_hiding_words:
   - search_web
   - fetch_web_content
@@ -15155,6 +16901,8 @@ WikipediaOpenAI:
   - search_wikipedia
   - library_search
   - library_list
+  - search_manual
+  - read_manual_page
   offered_without_images:
   - search_web
   - fetch_web_content
@@ -15173,6 +16921,8 @@ WikipediaOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - search_manual
+  - read_manual_page
   system_prompt: b3991c0f93e0234b3dce32261715d2e0bc862b6414ab0d3342a09d65f45e782f
   observation: bcdbac192c7324a6218ba5f8b0b5a733beaa8a9fe7a0934f5dfb040275a9f6de
   live:

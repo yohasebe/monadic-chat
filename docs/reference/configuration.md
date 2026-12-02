@@ -101,6 +101,7 @@ To see all available models from the provider, toggle the **All** switch next to
 | `LIBRARY_IMPORT_MAX_BYTES` | Largest file the Library imports, in bytes | `104857600` (100 MiB) | A number |
 | `LIBRARY_IN_CHATS` | Let the AI consult the Library in chats (Settings: General, Sources the AI can use) | `true` | `true`, `false` |
 | `WEB_SEARCH_IN_CHATS` | Let the AI search the web in chats, in apps that search (Settings: General, Sources the AI can use) | `true` | `true`, `false` |
+| `WIKIPEDIA_IN_CHATS` | Let the AI search and read Wikipedia in chats, in apps that offer it (Settings: General, Sources the AI can use) | `true` | `true`, `false` |
 | `GEMINI_MAX_INLINE_PDF_MB` | Largest PDF sent to Gemini inline, in MB | `20` | A number |
 
 > **Note**: When the context size setting is on in the web interface, the number of stored messages is also limited by it.

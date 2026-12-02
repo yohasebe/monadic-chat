@@ -95,8 +95,8 @@ RSpec.describe HelpEmbeddings do
   describe '#list_titles' do
     it 'paginates via scroll until next is nil' do
       expect(store).to receive(:scroll).and_return(
-        { points: [{ 'id' => 1, 'payload' => { 'title' => 'A' } }], next: 'cursor1' },
-        { points: [{ 'id' => 2, 'payload' => { 'title' => 'B' } }], next: nil }
+        { points: [{ 'id' => 1, 'payload' => { 'title' => 'A', 'is_internal' => false } }], next: 'cursor1' },
+        { points: [{ 'id' => 2, 'payload' => { 'title' => 'B', 'is_internal' => false } }], next: nil }
       )
       titles = db.list_titles
       expect(titles.map { |t| t[:title] }).to eq(%w[A B])
@@ -109,8 +109,8 @@ RSpec.describe HelpEmbeddings do
         .and_return([{ 'id' => 99, 'payload' => { 'is_internal' => false } }])
       allow(store).to receive(:scroll).and_return(
         { points: [
-          { 'id' => 1, 'payload' => { 'text' => 'b', 'position' => 1 } },
-          { 'id' => 2, 'payload' => { 'text' => 'a', 'position' => 0 } }
+          { 'id' => 1, 'payload' => { 'text' => 'b', 'position' => 1, 'is_internal' => false } },
+          { 'id' => 2, 'payload' => { 'text' => 'a', 'position' => 0, 'is_internal' => false } }
         ], next: nil }
       )
       snippets = db.get_text_snippets(99)
@@ -285,7 +285,7 @@ RSpec.describe HelpEmbeddings do
       before do
         installation = instance_double(Monadic::Help::Installation)
         allow(Monadic::Help).to receive(:installation).and_return(installation)
-        allow(installation).to receive(:with_search).and_yield(db)
+        allow(installation).to receive(:with_search).and_yield(db, 'installed')
       end
 
       it 'excludes internal data through all four tools with DEBUG_MODE unset' do

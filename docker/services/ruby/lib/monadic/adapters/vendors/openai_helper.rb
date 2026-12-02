@@ -1223,11 +1223,6 @@ module OpenAIHelper
       # tools are involved. Mirrors the DeepSeek/Grok fix.
       session[:openai_reasoning] = nil
 
-      # Reset help topics call tracking for new user turn
-      # This allows the AI to perform fresh searches for each user question
-      session[:parameters]["help_topics_call_count"] = 0 if session[:parameters]
-      session[:parameters]["help_topics_prev_queries"] = [] if session[:parameters]
-
       # Clear accumulated tool-turn context from any previous user request.
       # `function_returns` is built up across multiple tool rounds within a
       # single user request (see assemble_openai_chat_tool_results /
@@ -1319,10 +1314,6 @@ module OpenAIHelper
       # Reset model switch notification flag for new user messages
       if role == "user"
         session.delete(:model_switch_notified)
-        if app.to_s == "MonadicHelpOpenAI"
-          obj["help_topics_call_count"] = 0
-          obj.delete("help_topics_prev_queries")
-        end
       end
 
       # Apply monadic transformation if needed (for display purposes only)
@@ -1819,41 +1810,8 @@ module OpenAIHelper
       memo
     end
 
-    # Monadic Help's documentation search: its arguments kept within bounds,
-    # and a repeated query or a third search of a request answered without
-    # running it.
-    help_search_limit = lambda {
-      next unless function_name == "find_help_topics" && app.to_s == "MonadicHelpOpenAI"
-
-      obj["help_topics_call_count"] = obj["help_topics_call_count"].to_i + 1
-      call_count = obj["help_topics_call_count"]
-
-      normalized_text = argument_hash[:text].to_s.strip
-      argument_hash[:text] = normalized_text unless normalized_text.empty?
-
-      top_n = argument_hash[:top_n].to_i
-      top_n = 12 if top_n <= 0
-      top_n = 15 if top_n > 15
-      argument_hash[:top_n] = top_n
-
-      chunks = argument_hash[:chunks_per_result].to_i
-      chunks = 2 if chunks <= 0
-      chunks = 3 if chunks > 3
-      argument_hash[:chunks_per_result] = chunks
-
-      obj["help_topics_prev_queries"] ||= []
-      downcased_query = normalized_text.downcase
-      duplicate_query = !downcased_query.empty? && obj["help_topics_prev_queries"].include?(downcased_query)
-      obj["help_topics_prev_queries"] << downcased_query unless downcased_query.empty?
-
-      next unless duplicate_query || call_count > 2
-
-      notice_key = call_count > 2 ? "search_limit_reached" : "duplicate_query_skipped"
-      notice_msg = call_count > 2 ? "Documentation search limited to two calls per request." : "Duplicate documentation search skipped."
-      JSON.generate({ "results" => [], "notice" => notice_key, "message" => notice_msg })
-    }
     result = run_tool_call(
-      app, session, function_name, argument_hash, call_id: tool_call["id"], refuse: help_search_limit,
+      app, session, function_name, argument_hash, call_id: tool_call["id"],
       error_text: lambda { |e|
         Monadic::Utils::ExtraLogger.log { "[OpenAI Tools] Error in #{function_name}: #{e.message}\n[OpenAI Tools] Backtrace: #{e.backtrace.first(5).join("\n")}" }
         Monadic::Utils::ErrorFormatter.tool_error(provider: "OpenAI", tool_name: function_name, message: e.message)

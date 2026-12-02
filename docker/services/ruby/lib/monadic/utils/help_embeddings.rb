@@ -27,7 +27,9 @@ class HelpEmbeddings
   # the underlying store directly.
   attr_reader :store, :embeddings
 
-  # ─── Read API (used by monadic_help_tools.rb) ──────────────────────
+  # ─── Read API (used by the manual tools and monadic_help_tools.rb) ─
+  # Without include_internal, an internal document or passage is left out
+  # here as well as by the store's filter.
 
   def find_closest_text(text, top_n: 10, include_internal: false)
     vec = embed_query(text)
@@ -68,8 +70,11 @@ class HelpEmbeddings
 
   def list_titles(language: nil, include_internal: false)
     filter = language ? language_filter(language) : nil
-    scroll_all(Schema::HELP_DOCS, filter: filter, include_internal: include_internal).map do |point|
+    docs = scroll_all(Schema::HELP_DOCS, filter: filter, include_internal: include_internal)
+    docs.filter_map do |point|
       payload = point['payload'] || {}
+      next unless include_internal || payload['is_internal'] == false
+
       {
         doc_id: point['id'],
         title: payload['title'],
@@ -87,6 +92,7 @@ class HelpEmbeddings
                        include_internal: include_internal)
     items
       .map { |p| p['payload'] || {} }
+      .select { |p| include_internal || p['is_internal'] == false }
       .sort_by { |p| (p['position'] || 0).to_i }
       .map do |p|
         {

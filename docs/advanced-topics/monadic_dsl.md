@@ -239,13 +239,15 @@ When omitted, autonomy defaults to `"medium"` (no prompt injection). Web Insight
 
 #### Work Screen (desk) :id=desk
 
-The `desk` block, written at the top level of the app, sets what the AI may do on the work screen. The user's own buttons and actions on the work screen do not depend on it.
+The `desk` block, written at the top level of the app, sets what the AI may do on the work screen and which sources beside it the AI may read. The user's own buttons and actions on the work screen do not depend on it.
 
 ```ruby
 desk do
   browser    :look   # :look (look at the browser the user opened) or :off
   whiteboard :draw   # :draw (draw and look), :look or :off
   files      true    # files, images, PDFs and Library items: show, put, point, look, put away, find
+  help       true    # Monadic Chat's manual: search_manual, read_manual_page
+  wikipedia  true    # Wikipedia: search_wikipedia, read_wikipedia_article
 end
 ```
 
@@ -254,12 +256,15 @@ end
 | `browser` | `:look`, `:off` | `:look` |
 | `whiteboard` | `:draw`, `:look`, `:off` | `:draw` |
 | `files` | `true`, `false` | `true` |
+| `help` | `true`, `false` | `true` |
+| `wikipedia` | `true`, `false` | `true` |
 
 An app without the block, or with an empty block, has the defaults. A setting that is not written keeps its default.
 
 - A tool the settings leave out is not offered to the model, in chats and in Live Conversation. A call of it is refused and nothing runs.
 - Items of a kind that is `:off` (or `false`) are counted by kind in what the AI is told of the work screen. Their names, addresses and changes are not told, and `look_at_workbench` and the other tools refuse them.
 - The page a turn left of the browser belongs to `browser`, and a copy a turn left of the whiteboard to `whiteboard`, also once it is a picture.
+- `help` reads the installed Help data (see [Help System](help-system.md)); nothing is sent outside. `wikipedia` sends the search words and article titles to Wikipedia, and is also left out while **Wikipedia, in chats** is off in Settings. A chat that hides words sends them with the words hidden.
 - The settings only narrow what is offered. A chat that hides words keeps the work screen closed whatever the block says.
 - An unknown setting, an unknown value (including `"true"` as a string), a setting written twice with different values, or `desk` without a block stops the app from loading, with a message that names the app and the setting.
 

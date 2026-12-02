@@ -235,13 +235,15 @@ end
 
 #### 作業画面（desk） :id=desk
 
-アプリの最上位に書く `desk` ブロックは、AI が作業画面でできることを決めます。作業画面での利用者自身のボタンや操作は、この設定によりません。
+アプリの最上位に書く `desk` ブロックは、AI が作業画面でできることと、その横で読める情報源を決めます。作業画面での利用者自身のボタンや操作は、この設定によりません。
 
 ```ruby
 desk do
   browser    :look   # :look（利用者が開いたブラウザーを見る）または :off
   whiteboard :draw   # :draw（描く・見る）、:look、:off
   files      true    # ファイル・画像・PDF・書庫の項目：表示、置く、指す、見る、しまう、探す
+  help       true    # Monadic Chat のマニュアル：search_manual、read_manual_page
+  wikipedia  true    # Wikipedia：search_wikipedia、read_wikipedia_article
 end
 ```
 
@@ -250,12 +252,15 @@ end
 | `browser` | `:look`、`:off` | `:look` |
 | `whiteboard` | `:draw`、`:look`、`:off` | `:draw` |
 | `files` | `true`、`false` | `true` |
+| `help` | `true`、`false` | `true` |
+| `wikipedia` | `true`、`false` | `true` |
 
 ブロックを書かないアプリと空のブロックのアプリは既定のとおりです。書かない設定は既定のままです。
 
 - 設定で外れた道具は、会話でも Live Conversation でもモデルに渡しません。呼ばれても断り、何も実行しません。
 - `:off`（または `false`）の種類の項目は、作業画面について AI に伝える内容の中で種類ごとの数だけになります。名前、アドレス、変化は伝えず、`look_at_workbench` などの道具も断ります。
 - ターンが残したブラウザーのページは `browser`、ホワイトボードの控えは `whiteboard` に属します。画像になった後も同じです。
+- `help` は導入したヘルプのデータを読みます（[ヘルプシステム](help-system.md)を参照）。外には何も送りません。`wikipedia` は検索語と記事名を Wikipedia に送ります。設定の **Wikipedia（会話の中で）** がオフの間も外れます。語を伏せた会話では、伏せたまま送ります。
 - 設定は渡す道具を絞るだけです。語を伏せた会話では、ブロックの内容によらず作業画面を閉じたままにします。
 - 知らない設定、知らない値（文字列の `"true"` を含む）、同じ設定を違う値で 2 回書いたもの、ブロックのない `desk` は、アプリ名と設定を示すメッセージとともに、アプリを読み込みません。
 

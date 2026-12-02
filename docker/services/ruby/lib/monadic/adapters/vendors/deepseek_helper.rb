@@ -119,7 +119,7 @@ module DeepSeekHelper
 
     # Models with a thinking switch think by default on the API side, which can
     # use the whole max_tokens budget and leave content empty. send_query
-    # (Second Opinion, AI User, context extraction) wants the answer directly.
+    # (a second opinion, AI User, context extraction) wants the answer directly.
     if deepseek_thinking_switch?(model)
       body["thinking"] = { "type" => "disabled" }
     end

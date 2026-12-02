@@ -17,7 +17,6 @@ The table below shows which apps are available for which AI model providers.
 | Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Live Conversation | ✅ | | | ✅ | ✅ | |
 | Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Second Opinion | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Language Practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Translate | ✅ | | ✅ | | | |
@@ -73,13 +72,12 @@ Each app is documented in detail on its own page. Follow the links below for des
 
 ### Chat & Assistant Apps :id=chat-assistant-apps
 
-General-purpose conversation apps, from standard and voice chat to math tutoring, second opinions and web-based research. See [Chat & Assistant Apps](../apps/chat-apps.md).
+General-purpose conversation apps, from standard and voice chat to math tutoring and web-based research. See [Chat & Assistant Apps](../apps/chat-apps.md).
 
 - Chat
 - Voice Chat
 - Live Conversation
 - Math Tutor
-- Second Opinion
 - Research Assistant
 
 ### Language Learning Apps

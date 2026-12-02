@@ -14,8 +14,9 @@
     - DeepSeek chats search the web with their own search; `TAVILY_API_KEY` is used only by Ollama chats and Live Conversation
     - `Anonymize` hides words in the conversation's text only, also when they are written in another case or width or with other separators
     - A chat that hides words has no speech, voice input, work screen, Library or chat history, and makes no files: **export it to keep it**
-    - `Anonymize` is offered in Chat and Second Opinion
+    - `Anonymize` is offered in Chat
     - The Wikipedia and Monadic Chat Help apps are removed; chats made with them open in Chat
+    - The Second Opinion app is removed; chats made with it open in Chat of the same provider
     - `Help Data` is shown in the Monadic Chat Info panel whatever app is selected
     - OpenAI text-to-speech uses OpenAI's audio model; chats set to the earlier OpenAI voices use it
     - Chat keeps its notes for the AI in the chat's folder; apps whose notes are for you show them on the work screen
@@ -52,6 +53,7 @@
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - An app's `desk` block takes `second_opinion` to leave the second opinion out
     - `${LAST_UPLOADED_IMAGE}` is removed: **delete `use :last_uploaded_image` from your MDSL**
+    - `SecondOpinionAgent` is removed: **delete `include_modules "SecondOpinionAgent"` from your MDSL**
     - MCP: `monadic_search_kb`, `monadic_list_kb` and `monadic_import_kb` are `monadic_search_library`, `monadic_list_library` and `monadic_import_library`, and the `knowledge_base` argument is `library`
     - MDSL: `anonymize true` offers `Anonymize` in an app that works with text alone
     - An app's `state_notes` with `desk: true` shows its notes on the work screen

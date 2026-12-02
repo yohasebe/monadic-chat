@@ -107,11 +107,6 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
           end
         end
         
-        # Check for agent includes when tools are used
-        if content.include?("second_opinion")
-          expect(content).to match(/include\s+SecondOpinionAgent/), "#{file} should include SecondOpinionAgent"
-        end
-
         # Note: Web search functionality is now provided by WebSearchTools shared module
         # No need to check for WebSearchAgent include - apps use import_shared_tools :web_search_tools instead
       end
@@ -177,7 +172,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
             end
             
             # Check for agent includes that provide the method
-            # Convert CamelCase to snake_case for matching (e.g., SecondOpinionAgent → second_opinion)
+            # Convert CamelCase to snake_case for matching (e.g., ImageAnalysisAgent → image_analysis)
             agent_includes = ruby_content.scan(/include\s+(\w+Agent)/)
             if agent_includes.any? { |agent_match|
               agent_snake = agent_match.first
@@ -465,7 +460,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
       # Apps that use auto-discovery and don't need explicit tool mentions
       auto_discovery_apps = %w[
         code_interpreter jupyter_notebook chat language_practice
-        research_assistant speech_draft_helper second_opinion
+        research_assistant speech_draft_helper
         video_describer drawio_grapher mermaid_grapher novel_writer
         math_tutor image_generator video_generator
       ]

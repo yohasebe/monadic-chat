@@ -43,7 +43,7 @@ Web UIでは、Modelドロップダウンには既定で厳選されたリスト
 
 - **同じアプリを異なるプロバイダーで** — ほとんどの基本アプリは複数のプロバイダーで利用でき、同一のタスクを各プロバイダーで実行できます。[モデル対応状況](/ja/basic-usage/basic-apps.md#app-availability)を参照してください。
 - **機能の違い** — ビジョン、ツール呼び出し、Web検索への対応はプロバイダーによって異なります。[プロバイダー機能概要](/ja/basic-usage/basic-apps.md#provider-capabilities)の表では、どのプロバイダーがネイティブWeb検索を使い、どのプロバイダーがTavilyを使うかも確認できます。
-- **Second Opinion** — あるプロバイダーの回答を別のプロバイダーに評価・批評させるアプリです。[チャット系アプリ](/ja/apps/chat-apps.md#second-opinion)を参照してください。
+- **セカンドオピニオン** — 会話の中で、AI が自分の回答を別のプロバイダーに評価してもらうことを提案できます。[セカンドオピニオン](/ja/basic-usage/ai-tools.md#second-opinion)を参照してください。
 - **MCPによるプログラマティックな実験** — Conduit MCPサーバーは`monadic_parallel_query`（同一プロンプトを複数プロバイダーへ並列送信）、`monadic_second_opinion`（プロバイダー横断の採点・批評）、`monadic_confidence`（回答の一致度に基づく信頼度評価）を公開しています。[MCP統合](/ja/advanced-topics/mcp-integration.md#ケイパビリティ一覧)を参照してください。
 
 ## ローカル・オフラインの選択肢

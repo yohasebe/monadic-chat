@@ -131,32 +131,29 @@ See [Session State](./monadic-mode.md).
 
 ## An App Using an Agent Module
 
-`include_modules` adds a module that Monadic Chat provides. `SecondOpinionAgent` provides `second_opinion_agent`, which asks another provider to check an answer. The tool definition must match the method's arguments.
+`include_modules` adds a module that Monadic Chat provides. `VideoAnalyzeAgent` provides `analyze_video`, which describes a video and transcribes its speech. The `:video_analysis` tool group defines the tool for it.
 
 ```ruby
-# checked_answers_openai.mdsl
-app "CheckedAnswersOpenAI" do
-  description "Answers questions and asks another provider to check them on request"
-  icon "fa-solid fa-people-arrows"
-  display_name "Checked Answers"
+# clip_notes_gemini.mdsl
+app "ClipNotesGemini" do
+  description "Describes a video in the shared folder and lists its key moments"
+  icon "fa-solid fa-film"
+  display_name "Clip Notes"
 
-  include_modules "SecondOpinionAgent"
+  include_modules "VideoAnalyzeAgent"
 
   llm do
-    provider "openai"
+    provider "gemini"
   end
 
   system_prompt <<~PROMPT
-    Answer the user's question. When the user asks for a check,
-    call second_opinion_agent with the question and your answer.
+    Ask the user for the name of a video in the shared folder,
+    call analyze_video with it as file, and list the key moments
+    of the video with their times.
   PROMPT
 
   tools do
-    define_tool "second_opinion_agent", "Ask another provider to check an answer" do
-      parameter :user_query, "string", "The user's question", required: true
-      parameter :agent_response, "string", "Your answer", required: true
-      parameter :provider, "string", "Provider to ask (e.g., 'claude', 'gemini')", required: false
-    end
+    import_shared_tools :video_analysis, visibility: "always"
   end
 end
 ```

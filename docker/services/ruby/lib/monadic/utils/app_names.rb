@@ -8,9 +8,13 @@ module Monadic
     # with; what reads them asks here, so an old name finds the app that took
     # its place. Only the names listed are changed.
     module AppNames
-      # Apps that were removed. Their chats open in Chat, without the prompt
-      # they were saved with: it asks for tools Chat does not have.
-      REMOVED = %w[MonadicHelpOpenAI WikipediaOpenAI Wikipedia].to_h { |name| [name, "ChatOpenAI"] }.freeze
+      # Apps that were removed, each with the Chat its chats open in, without
+      # the prompt they were saved with: it asks for tools Chat does not have.
+      # A Second Opinion chat opens in Chat of its provider (OpenAI for a
+      # provider that has no Chat).
+      REMOVED = %w[MonadicHelpOpenAI WikipediaOpenAI Wikipedia SecondOpinionPerplexity].to_h { |name| [name, "ChatOpenAI"] }.merge(
+        %w[OpenAI Claude Gemini Grok Mistral DeepSeek Cohere Ollama].to_h { |provider| ["SecondOpinion#{provider}", "Chat#{provider}"] }
+      ).freeze
 
       RENAMED = %w[OpenAI Claude Gemini Grok Mistral DeepSeek Cohere].to_h do |provider|
         ["ChatPlus#{provider}", "Chat#{provider}"]

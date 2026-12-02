@@ -57,7 +57,6 @@ One offer per chat, in memory only.
 - The comments end with the evaluator line. The log line carries the provider, model and outcome only.
 - `ask_second_opinion` waits `TIMEOUT` seconds. `Offers.record_result` keeps the answer for the reply of its turn, which stores it as `second_opinion_result {provider, model, validity, text}`; the page draws the text unchanged as Markdown through `MarkdownRenderer.render` and `sanitizeModelHtml`, as it draws replies.
 - MCP `monadic_second_opinion` calls `Evaluator.client_opinion` with the client's texts only (`NOT_FOR_A_CHAT`, temperature `CLIENT_TEMPERATURE`, OpenAI by default).
-- `SecondOpinionAgent` (the Second Opinion app) also uses `Evaluator.opinion`.
 
 ## Export and import
 

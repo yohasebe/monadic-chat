@@ -1,6 +1,6 @@
 # チャット・アシスタントアプリ
 
-汎用的な会話・アシスタント系のアプリです。チャット、音声での会話のほか、数学・セカンドオピニオン・リサーチのアシスタントがあります。これらのアプリでは、AI は Monadic Chat のマニュアルと Wikipedia も読めます（[アプリでのマニュアルと Wikipedia](../basic-usage/basic-apps.md#manual-and-wikipedia) を参照）。
+汎用的な会話・アシスタント系のアプリです。チャット、音声での会話のほか、数学・リサーチのアシスタントがあります。これらのアプリでは、AI は Monadic Chat のマニュアルと Wikipedia も読め（[アプリでのマニュアルと Wikipedia](../basic-usage/basic-apps.md#manual-and-wikipedia) を参照）、ほかの提供元のセカンドオピニオンを提案できます（[セカンドオピニオン](../basic-usage/ai-tools.md#second-opinion)を参照）。
 
 ## Chat
 
@@ -79,15 +79,6 @@ OpenAI、xAI Grok、Google Gemini の 3 つの版があります。それぞれ�
 Math Tutor は Python のコードを実行して計算でき、セッションで解いた問題・扱った概念・練習が必要な分野・メモを記録し、作業画面に **Learning notes** のページとして表示します。コードが描いたグラフや図は、会話のフォルダに保存され、会話の横の[作業画面](../basic-usage/web-interface.md#work-screen)に表示されます。数式の説明は会話の中に表示されます。
 
 !> **注意：** LLM は、手順の多い計算や複雑な論理で間違えることがあります。結果を確かめ、正確さが大事なときは Python で計算するように頼んでください。
-
-
-## Second Opinion
-
-![Second Opinion app icon](../assets/icons/second-opinion.png ':size=40')
-
-回答について、別の意見をもらうアプリです。まず質問をして回答を受け取ります。次に「この回答を確認して」のように頼むと、どのプロバイダーに確認してもらうかをアプリが尋ね（指定しなければ OpenAI）、その確認の結果を表示します。複数のプロバイダー（2〜5）にまとめて頼むこともできます。
-
-Second Opinion の対応状況は[モデル対応状況の表](../basic-usage/basic-apps.md#app-availability)を参照してください。
 
 
 ## Research Assistant

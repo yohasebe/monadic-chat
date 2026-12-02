@@ -131,32 +131,29 @@ end
 
 ## エージェントのモジュールを使うアプリ
 
-`include_modules` で、Monadic Chat が用意しているモジュールを加えられます。`SecondOpinionAgent` は、別のプロバイダーに回答を確かめてもらう `second_opinion_agent` を加えます。ツールの定義は、メソッドの引数と一致させます。
+`include_modules` で、Monadic Chat が用意しているモジュールを加えられます。`VideoAnalyzeAgent` は、動画を説明し、話されている内容を書き起こす `analyze_video` を加えます。そのツールの定義は、ツールグループ `:video_analysis` が持っています。
 
 ```ruby
-# checked_answers_openai.mdsl
-app "CheckedAnswersOpenAI" do
-  description "Answers questions and asks another provider to check them on request"
-  icon "fa-solid fa-people-arrows"
-  display_name "Checked Answers"
+# clip_notes_gemini.mdsl
+app "ClipNotesGemini" do
+  description "Describes a video in the shared folder and lists its key moments"
+  icon "fa-solid fa-film"
+  display_name "Clip Notes"
 
-  include_modules "SecondOpinionAgent"
+  include_modules "VideoAnalyzeAgent"
 
   llm do
-    provider "openai"
+    provider "gemini"
   end
 
   system_prompt <<~PROMPT
-    Answer the user's question. When the user asks for a check,
-    call second_opinion_agent with the question and your answer.
+    Ask the user for the name of a video in the shared folder,
+    call analyze_video with it as file, and list the key moments
+    of the video with their times.
   PROMPT
 
   tools do
-    define_tool "second_opinion_agent", "Ask another provider to check an answer" do
-      parameter :user_query, "string", "The user's question", required: true
-      parameter :agent_response, "string", "Your answer", required: true
-      parameter :provider, "string", "Provider to ask (e.g., 'claude', 'gemini')", required: false
-    end
+    import_shared_tools :video_analysis, visibility: "always"
   end
 end
 ```

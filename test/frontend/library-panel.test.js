@@ -637,9 +637,9 @@ describe('library-panel module', () => {
       const spy = jest.fn();
       window.applyAppCapabilityClasses = spy;
       try {
-        setApp('SecondOpinionOpenAI', { library_search: false });
+        setApp('MathTutorOpenAI', { library_search: false });
         lib.updateCapabilityClasses();
-        expect(spy).toHaveBeenLastCalledWith('SecondOpinionOpenAI');
+        expect(spy).toHaveBeenLastCalledWith('MathTutorOpenAI');
 
         setApp('ChatOpenAI', { library_search: true });
         lib.updateCapabilityClasses();

@@ -7,7 +7,7 @@ require_relative "../../../lib/monadic/utils/tts_provider"
 require_relative "../../../lib/monadic/utils/provider_capabilities"
 require_relative "../../../lib/monadic/utils/provider_model_cache"
 require_relative "../../../lib/monadic/utils/stt_utils"
-require_relative "../../../lib/monadic/agents/second_opinion_agent"
+require_relative "../../../lib/monadic/second_opinion/targets"
 require_relative "../../../lib/monadic/agents/ai_user_agent"
 require_relative "../../../lib/monadic/shared_tools/parallel_dispatch"
 require_relative "../../../lib/monadic/mcp/conduit"
@@ -100,17 +100,14 @@ RSpec.describe "Providers that are not offered" do
     expect(caps.any_configured?(:image, { "OPENAI_API_KEY" => "k" })).to be(true)
   end
 
-  describe "Second Opinion" do
-    let(:agent) { Class.new { include SecondOpinionAgent }.new }
-
-    before { stub_const("CONFIG", { "COHERE_API_KEY" => "k", "MISTRAL_API_KEY" => "k" }) }
-
-    it "does not ask them for an opinion" do
-      expect(agent).not_to receive(:get_provider_helper)
-      result = agent.second_opinion_agent(user_query: "q", agent_response: "a", provider: "cohere")
-      expect(result[:validity]).to eq("error")
-      expect(agent.parallel_second_opinions(user_query: "q", agent_response: "a", providers: %w[cohere mistral]))
-        .to start_with("Error: At least 2 providers must be available")
+  describe "second opinion" do
+    it "is not asked of them" do
+      app = double("app", settings: { provider: "openai" })
+      stub_const("APPS", { "ChatOpenAI" => app })
+      stub_const("CONFIG", { "COHERE_API_KEY" => "k", "MISTRAL_API_KEY" => "k", "GEMINI_API_KEY" => "k" })
+      expect(Monadic::SecondOpinion::Targets.for_app("ChatOpenAI")).to eq(%w[gemini])
+      offer_every_provider
+      expect(Monadic::SecondOpinion::Targets.for_app("ChatOpenAI")).to eq(%w[gemini mistral cohere])
     end
   end
 

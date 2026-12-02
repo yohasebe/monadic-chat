@@ -214,7 +214,7 @@ module ClaudeHelper
       body["system"] = system_texts.join("\n\n")
     end
 
-    # Handle messages - check if custom messages are provided (e.g., from SecondOpinionAgent)
+    # Handle messages - check if custom messages are provided (e.g., from a second opinion)
     if options["messages"]
       # Convert messages to Claude's expected format
       body["messages"] = given.reject { |m| m["role"].to_s == "system" }.map do |msg|

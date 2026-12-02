@@ -15,7 +15,7 @@ Dir["#{APPS_DIR_ANONYMIZE}/**/*.rb"].sort.each do |f|
   end
 end
 
-ANONYMIZE_APP_DIRS = %w[chat second_opinion].freeze
+ANONYMIZE_APP_DIRS = %w[chat].freeze
 
 RSpec.describe 'The anonymize feature of an app' do
   def state_of(name, &features)
@@ -26,7 +26,7 @@ RSpec.describe 'The anonymize feature of an app' do
     state
   end
 
-  it 'is declared by every Chat and Second Opinion variant, and by no other app' do
+  it 'is declared by every Chat variant, and by no other app' do
     offered = Dir["#{APPS_DIR_ANONYMIZE}/**/*.mdsl"].sort.filter_map do |path|
       state = MonadicDSL::Loader.load(path)
       next unless state.respond_to?(:features)

@@ -15,14 +15,13 @@ module Monadic
     # nothing else (no system prompt, no tools, no files).
     #
     # Callers: the chat's ask_second_opinion (texts built by the server from
-    # the chat, Payload), the MCP server's monadic_second_opinion (texts the
-    # client gave, client_opinion) and the Second Opinion app's agent.
+    # the chat, Payload) and the MCP server's monadic_second_opinion (texts
+    # the client gave, client_opinion).
     #
     # The log says the provider, the model and the outcome, never the texts.
     module Evaluator
       MAX_TOKENS = 4096
-      # The temperature of the MCP server's and the agent's requests when the
-      # caller sets none of its own.
+      # The temperature of the MCP server's requests.
       CLIENT_TEMPERATURE = 0.7
 
       module_function

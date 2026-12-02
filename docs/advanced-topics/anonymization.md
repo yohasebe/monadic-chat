@@ -6,7 +6,7 @@
 
 Each chat keeps its own list of words to hide. Names are found by the Privacy container, which runs on this computer; you decide which words are hidden.
 
-**Anonymize** is shown in apps that work with text alone: Chat and Second Opinion.
+**Anonymize** is shown in Chat, which works with text alone.
 
 ## Hiding Words :id=hiding-words
 

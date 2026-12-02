@@ -130,7 +130,6 @@ RSpec.describe 'MDSL Web Search Default Settings' do
   # with its key). An app that does not say `websearch true` does not search.
   CHAT_STYLE_APPS_AND_PROVIDERS = {
     'voice_chat' => %w[claude cohere deepseek gemini grok mistral ollama openai],
-    'second_opinion' => %w[claude cohere deepseek gemini grok mistral openai],
     'mail_composer' => %w[claude cohere deepseek gemini grok mistral ollama openai]
   }.freeze
 

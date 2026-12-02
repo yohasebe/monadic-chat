@@ -88,6 +88,7 @@ RSpec.describe "MonadicSharedTools::WebAutomation addresses" do
       app.mock_response = '{"success": true, "page_info": {"url": "https://example.com/"}}'
       expect(app.browser_navigate(url: "https://example.com/")[:success]).to be(true)
       expect(calls.last.first(4)).to eq(["--action", "navigate", "--url", "https://example.com/"])
+      expect(calls.last).not_to include("--no-picture")
     end
 
     it "give an address with shell syntax to the navigator as one argument, or refuse it" do
@@ -180,6 +181,21 @@ RSpec.describe "MonadicSharedTools::WebAutomation addresses" do
         fresh!
         expect(app.browser_navigate(url: url)[:success]).to be(true), url
       end
+    end
+
+    it "takes no screenshot of the page it opens" do
+      allow(guard).to receive(:required?).and_return(true)
+      allow(guard).to receive(:attach).and_return(true)
+      allow(guard).to receive(:settle).and_return(true)
+      app.mock_response = '{"success": true, "session_id": "wd-new", "page_info": {}}'
+      expect(app.browser_navigate(url: "https://example.com/")[:success]).to be(true)
+      expect(calls.last).to eq(["--action", "navigate", "--url", "https://example.com/", "--managed",
+                                "--session-id", "wd-spec", "--no-picture"])
+      calls.clear
+      fresh!
+      app.start_browser(url: "https://example.com/")
+      expect(calls.find { |args| args.include?("start") }).not_to include("--no-picture")
+      expect(calls.last).to include("navigate", "https://example.com/", "--no-picture")
     end
 
     it "never opens Monadic Chat's own services" do

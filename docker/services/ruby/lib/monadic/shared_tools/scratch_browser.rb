@@ -9,20 +9,20 @@ module MonadicSharedTools
   module ScratchBrowser
     module_function
 
-    # Starts a session on url, in a browser slot of its own (BrowserOwner),
-    # and yields (run, start_output): run.call(args) runs a web_navigator
-    # action (args, an Array) on that session and returns its output; run
-    # is nil when the session did not start. The session is closed when the
-    # block returns, however it returns, and the screenshots its actions
-    # left in the chat's capture folder are removed: the job keeps what it
-    # needs under a name of its own. Raises BrowserOwner::Refused (Private, no
-    # free slot, no Selenium).
+    # Starts a session on url (no screenshot), in a browser slot of its own
+    # (BrowserOwner), and yields (run, start_output): run.call(args) runs a
+    # web_navigator action (args, an Array) on that session and returns its
+    # output; run is nil when the session did not start. The session is
+    # closed when the block returns, however it returns, and the screenshots
+    # its actions left in the chat's capture folder are removed: the job
+    # keeps what it needs under a name of its own. Raises
+    # BrowserOwner::Refused (Private, no free slot, no Selenium).
     def with_session(url)
       BrowserOwner.with_job do |name_session|
         session_id = nil
         shots = []
         begin
-          start_output = BrowserOwner.navigator(['--action', 'start', '--managed', '--url', url.to_s])
+          start_output = BrowserOwner.navigator(['--action', 'start', '--managed', '--url', url.to_s, '--no-picture'])
           shots.concat(screenshots_of(start_output))
           session_id = BrowserOwner.result_of(start_output)&.dig('session_id')
           name_session.call(session_id) if session_id

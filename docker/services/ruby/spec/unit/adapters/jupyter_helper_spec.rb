@@ -11,7 +11,7 @@ RSpec.describe "JupyterHelper" do
     Class.new do
       include MonadicHelper
 
-      def send_command(command:, container:, success: nil)
+      def send_command(command:, container:, success: nil, **_)
         @last_command = command
         @last_container = container
         success || "Mock response"
@@ -36,7 +36,7 @@ RSpec.describe "JupyterHelper" do
 
     it "strips .ipynb extension from filename" do
       allow(helper).to receive(:send_command) do |args|
-        expect(args[:command]).to include("create my_notebook")
+        expect(args[:command]).to eq(%w[jupyter_controller.py create -- my_notebook])
         "Notebook created: my_notebook_20241001_120000.ipynb"
       end
       helper.create_jupyter_notebook(filename: "my_notebook.ipynb")
@@ -156,15 +156,15 @@ RSpec.describe "JupyterHelper" do
     end
 
     def answer(*replies)
-      allow(helper).to receive(:send_command) do |command:, timeout: nil, **_, &block|
-        asked << { command: command, timeout: timeout }
+      allow(helper).to receive(:send_command) do |command:, timeout: nil, stdin: nil, log: true, **_, &block|
+        asked << { command: command, timeout: timeout, stdin: stdin, log: log }
         out, err, ok = replies.length > 1 ? replies.shift : replies.first
         block.call(out, err, instance_double(Process::Status, success?: ok))
       end
     end
 
     def argv(index = -1)
-      Shellwords.split(asked[index][:command])
+      asked[index][:command]
     end
 
     def notebook_with(cells)
@@ -175,7 +175,8 @@ RSpec.describe "JupyterHelper" do
       it "moves a cell at any position, by the container's own command" do
         answer(["Moved cell 12 to position 3\n", "", true])
         expect(helper.move_jupyter_cell(filename: "test", from_index: 12, to_index: "3")).to eq("Moved cell 12 to position 3.")
-        expect(argv).to eq(%w[jupyter_controller.py move test.ipynb 12 3])
+        expect(argv).to eq(%w[jupyter_controller.py move -- test.ipynb 12 3])
+        expect(asked.last[:log]).to be(false)
       end
 
       it "says why the cell was not moved" do
@@ -201,8 +202,9 @@ RSpec.describe "JupyterHelper" do
         answer(["Inserted 1 cell(s) at position 0\n", "", true])
         result = helper.insert_jupyter_cells(filename: "test.ipynb", index: 0, cells: [{ "type" => "code", "content" => "x = '$(id)'" }])
         expect(result).to eq("Inserted 1 cell(s) at position 0.")
-        expect(argv[0..3]).to eq(%w[jupyter_controller.py insert test.ipynb 0])
-        expect(JSON.parse(argv[4])).to eq([{ "cell_type" => "code", "source" => "x = '$(id)'" }])
+        # The cells go on stdin, never as an argument.
+        expect(argv).to eq(%w[jupyter_controller.py insert -- test.ipynb 0 -])
+        expect(JSON.parse(asked.last[:stdin])).to eq([{ "cell_type" => "code", "source" => "x = '$(id)'" }])
       end
 
       it "runs the whole notebook afterwards when asked, and says what the run found" do
@@ -259,7 +261,7 @@ RSpec.describe "JupyterHelper" do
       it "clears the outputs, and says no kernel was restarted" do
         answer(["", "", true])
         expect(helper.clear_jupyter_outputs(filename: "test.ipynb")).to eq("Cleared the outputs of test.ipynb.")
-        expect(asked.last[:command]).to eq("jupyter nbconvert --clear-output --inplace /monadic/data/test.ipynb")
+        expect(asked.last[:command]).to eq(%w[jupyter nbconvert --clear-output --inplace /monadic/data/test.ipynb])
       end
 
       it "says when the outputs were not cleared" do

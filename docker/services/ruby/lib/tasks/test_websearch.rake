@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "open3"
+
 namespace :test do
   namespace :websearch do
     desc "Run all native web search tests"
@@ -228,7 +230,7 @@ namespace :test do
         spec_file = "spec/#{test_type}/native_websearch_#{test_type}_spec.rb"
         next unless File.exist?(spec_file)
         
-        json_output = `bundle exec rspec #{spec_file} --format json 2>/dev/null`
+        json_output, _status = Open3.capture2("bundle", "exec", "rspec", spec_file, "--format", "json", err: File::NULL)
         begin
           results[test_type] = JSON.parse(json_output)
         rescue JSON::ParserError

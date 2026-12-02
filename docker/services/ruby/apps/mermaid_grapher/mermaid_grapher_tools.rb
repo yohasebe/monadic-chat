@@ -10,6 +10,55 @@ require_relative '../../lib/monadic/utils/environment'
 
 # Shared tools for Mermaid Grapher (provider-independent)
 module MermaidGrapherTools
+  # Opens a page (its file:// address is the first argument) in the Selenium
+  # browser and prints SUCCESS when Mermaid drew an SVG, or ERROR: and why.
+  MERMAID_CHECK = <<~'PYTHON'
+    import sys
+    import time
+    from selenium import webdriver
+    from selenium.webdriver.common.by import By
+
+    options = webdriver.ChromeOptions()
+    options.add_argument("--headless")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+
+    # Try Docker network hostname first, fallback to localhost
+    selenium_urls = [
+        "http://monadic-chat-selenium-container:4444/wd/hub",
+        "http://localhost:4444/wd/hub"
+    ]
+
+    driver = None
+    for url in selenium_urls:
+        try:
+            driver = webdriver.Remote(command_executor=url, options=options)
+            break
+        except Exception:
+            continue
+
+    if not driver:
+        raise Exception("Failed to connect to Selenium")
+
+    try:
+        driver.get(sys.argv[1])
+        time.sleep(2)  # Wait for mermaid to render
+
+        # Check for errors
+        error_text = driver.find_element(By.ID, "error").text.strip()
+
+        if error_text:
+            print("ERROR: " + error_text)
+        else:
+            # Check if mermaid diagram was rendered
+            if driver.find_elements(By.TAG_NAME, "svg"):
+                print("SUCCESS: Diagram rendered successfully")
+            else:
+                print("ERROR: No SVG element found - diagram may have failed to render")
+    finally:
+        driver.quit()
+  PYTHON
+
   def validate_mermaid_syntax(code:)
     raise ArgumentError, "Code cannot be empty" if code.to_s.strip.empty?
 
@@ -510,63 +559,19 @@ module MermaidGrapherTools
     # Write HTML file
     Monadic::Utils::SharedPathGuard.write_file!(html_path, html_content, strict: true)
 
-    # Use Selenium to check for errors
-    command = <<~CMD
-      bash -c 'cd /monadic/scripts && python -c "
-import time
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-
-options = webdriver.ChromeOptions()
-options.add_argument(\\"--headless\\")
-options.add_argument(\\"--no-sandbox\\")
-options.add_argument(\\"--disable-dev-shm-usage\\")
-
-# Try Docker network hostname first, fallback to localhost
-selenium_urls = [
-    \\"http://monadic-chat-selenium-container:4444/wd/hub\\",
-    \\"http://localhost:4444/wd/hub\\"
-]
-
-driver = None
-for url in selenium_urls:
-    try:
-        driver = webdriver.Remote(command_executor=url, options=options)
-        break
-    except Exception:
-        continue
-
-if not driver:
-    raise Exception(\\"Failed to connect to Selenium\\")
-
-try:
-    driver.get(\\"file:///monadic/data/#{html_filename}\\")
-    time.sleep(2)  # Wait for mermaid to render
-
-    # Check for errors
-    error_element = driver.find_element(By.ID, \\"error\\")
-    error_text = error_element.text.strip()
-
-    if error_text:
-        print(\\"ERROR: \\" + error_text)
-    else:
-        # Check if mermaid diagram was rendered
-        svg_elements = driver.find_elements(By.TAG_NAME, \\"svg\\")
-        if svg_elements:
-            print(\\"SUCCESS: Diagram rendered successfully\\")
-        else:
-            print(\\"ERROR: No SVG element found - diagram may have failed to render\\")
-
-finally:
-    driver.quit()
-"'
-    CMD
+    # Use Selenium to check for errors. The page's address is one argument
+    # of a fixed script (MERMAID_CHECK); the command is not logged.
+    command = ["python", "-c", MERMAID_CHECK, "file://#{File.join(Monadic::Utils::SharedPathGuard::CONTAINER_ROOT, html_filename)}"]
 
     # The check opens a browser session of its own: it takes a slot.
     result = begin
-      MonadicSharedTools::BrowserOwner.with_job { run_bash_command(command: command) }
+      MonadicSharedTools::BrowserOwner.with_job do
+        # Run from the bundled scripts' folder: python -c puts its working
+        # directory first on sys.path, and the shared folder is writable by
+        # code a model runs.
+        send_command(command: command, container: "python", chdir: "/monadic/scripts", log: false,
+                     success_with_output: "Command has been executed with the following output:\n")
+      end
     ensure
       remove_preview_page(html_filename)
     end
@@ -578,7 +583,7 @@ finally:
       raise StandardError, "Selenium container not accessible (running outside Docker network)"
     end
 
-    # run_bash_command returns a string, not a hash
+    # send_command returns a string, not a hash
     if result.is_a?(String)
       puts "[DEBUG validate_with_mermaid_cli] Result is String, checking for SUCCESS..." if ENV['DEBUG']
       if result.include?("SUCCESS")

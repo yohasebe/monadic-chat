@@ -204,7 +204,7 @@ RSpec.describe Monadic::Utils::ContainerDependencies do
     end
 
     def stub_ensure_service_output(output)
-      allow(described_class).to receive(:`).and_return(output)
+      allow(described_class).to receive(:command_output).and_return(output.strip)
     end
 
     it "returns :started when STARTED and the container is verifiably up" do

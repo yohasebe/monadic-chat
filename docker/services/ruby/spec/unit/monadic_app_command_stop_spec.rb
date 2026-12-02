@@ -75,9 +75,13 @@ RSpec.describe "MonadicApp commands that are stopped" do
       end
     end
 
-    it "runs a String through sh" do
-      stdout, = MonadicApp.capture_command("echo one && echo two", timeout: 5)
-      expect(stdout).to eq("one\ntwo\n")
+    it "refuses a String: on this side a command is an argv" do
+      expect { MonadicApp.capture_command("echo one && echo two", timeout: 5) }.to raise_error(ArgumentError)
+    end
+
+    it "writes stdin to the command" do
+      stdout, = MonadicApp.capture_command(%w[cat], timeout: 5, stdin: "a; $(b) `c`\n-d")
+      expect(stdout).to eq("a; $(b) `c`\n-d")
     end
   end
 
@@ -88,9 +92,9 @@ RSpec.describe "MonadicApp commands that are stopped" do
       MonadicApp.capture_command(%w[python3 code.py], timeout: 180, container: :python)
       MonadicApp.capture_command("echo $PATH", timeout: 30, container: :python)
       expect(Monadic::Shell).to have_received(:exec)
-        .with(container: :python, argv: %w[python3 code.py], workdir: "/monadic/data", env: {}, timeout: 180)
+        .with(container: :python, argv: %w[python3 code.py], workdir: "/monadic/data", env: {}, timeout: 180, stdin: nil, log: true)
       expect(Monadic::Shell).to have_received(:bash)
-        .with(container: :python, body: "echo $PATH", workdir: "/monadic/data", env: {}, timeout: 30)
+        .with(container: :python, body: "echo $PATH", workdir: "/monadic/data", env: {}, timeout: 30, log: true)
     end
   end
 

@@ -34,7 +34,7 @@ RSpec.describe "MermaidGrapherTools#preview_mermaid render-error gating" do
       end
 
       # Stand-in for the Docker exec bridge. Returns canned JSON per action.
-      def send_command(command:, container:)
+      def send_command(command:, container:, **_)
         @commands << command
         if command.include?("--action start")
           '{"success": true, "session_id": "wd-preview"}'

@@ -1,13 +1,11 @@
 module MonadicHelper
 
   def system_info
-    command = "sysinfo.sh"
-    send_command(command: command, container: "python")
+    send_command(command: ["sysinfo.sh"], container: "python")
   end
 
   def get_dockerfile
-    command = "/usr/bin/cat /monadic/Dockerfile 2>/dev/null"
-    send_command(command: command, container: "python")
+    send_command(command: ["/usr/bin/cat", "/monadic/Dockerfile"], container: "python")
   end
 
   # The user's setup scripts are not in the images (they reach the builds as

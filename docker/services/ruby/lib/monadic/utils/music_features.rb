@@ -2,7 +2,6 @@
 
 require_relative "../workbench/media_item"
 require "json"
-require "shellwords"
 require_relative "environment"
 require_relative "shared_path_guard"
 require_relative "../workspace"
@@ -79,9 +78,11 @@ module Monadic
           return { "success" => false, "error" => PACKAGE_NEEDED, "package_needed" => true }
         end
 
+        # The parameters go on stdin; the command names the user's file and
+        # is not logged.
         params = JSON.generate({ "file_path" => "#{SHARED_FOLDER}/#{file[:relative]}" })
-        command = "python3 /monadic/scripts/music/music_analyzer.py analyze --params #{Shellwords.escape(params)}"
-        MusicFeatures.parse(send_command(command: command, container: "python"))
+        command = %w[python3 /monadic/scripts/music/music_analyzer.py analyze --params=-]
+        MusicFeatures.parse(send_command(command: command, container: "python", stdin: params, log: false))
       end
 
       # The Music Analysis install option, recorded as PYOPT_LIBROSA.

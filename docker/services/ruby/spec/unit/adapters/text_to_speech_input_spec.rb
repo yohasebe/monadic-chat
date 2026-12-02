@@ -2,20 +2,21 @@
 
 require "spec_helper"
 require "tmpdir"
+require "json"
 require_relative "../../../lib/monadic/adapters/text_to_speech_helper"
 
-# The text written for the speech command is only its input: it is there
-# while the command runs and gone afterwards, whether the command worked.
-RSpec.describe "Text-to-speech input file" do
+# The text to speak (and how to speak it) goes to the speech command on its
+# stdin: no file of it is written in the shared folder, and it is never one
+# of the command's arguments.
+RSpec.describe "Text-to-speech input" do
   let(:helper) do
     Class.new do
       include MonadicHelper
-      attr_reader :seen
+      attr_reader :calls
       attr_accessor :outcome
 
-      def send_command(command:, container:)
-        path = Shellwords.split(command)[1]
-        @seen = File.exist?(path) ? File.read(path) : nil
+      def send_command(command:, container:, stdin: nil, log: true, **_)
+        (@calls ||= []) << { command: command, container: container, stdin: stdin, log: log }
         raise outcome if outcome.is_a?(Exception)
 
         outcome
@@ -36,21 +37,27 @@ RSpec.describe "Text-to-speech input file" do
     stub_const("CONFIG", {})
   end
 
-  it "gives the command the text, then removes it when the command worked" do
+  it "gives the command the text and the instructions on stdin, and writes no file" do
     helper.outcome = "speech.mp3"
-    expect(helper.text_to_speech(text: "Thank you all", out_dir: @dir)).to eq("speech.mp3")
-    expect(helper.seen).to eq("Thank you all")
+    expect(helper.text_to_speech(text: "Thank you all", instructions: "slowly", out_dir: @dir)).to eq("speech.mp3")
+    call = helper.calls.first
+    expect(call[:container]).to eq("ruby")
+    expect(JSON.parse(call[:stdin])).to eq("text" => "Thank you all", "instructions" => "slowly")
+    expect(call[:command].join("\n")).not_to include("Thank you all", "slowly")
+    expect(call[:command]).to include("--text-from-stdin", "--out-dir=#{@dir}")
+    expect(call[:command].grep(/\A--name=\d+_\h{8}\z/).size).to eq(1)
+    expect(call[:log]).to be(false)
     expect(Dir.children(@dir)).to be_empty
   end
 
-  it "removes it when the command reports an error" do
-    helper.outcome = "ERROR: GEMINI_API_KEY is not set."
-    helper.text_to_speech(text: "Thank you all", provider: "gemini", out_dir: @dir)
-    expect(helper.seen).to eq("Thank you all")
-    expect(Dir.children(@dir)).to be_empty
+  it "applies the speech dictionary to the text it sends" do
+    stub_const("CONFIG", { "TTS_DICT" => { "AI" => "A.I." } })
+    helper.outcome = "speech.mp3"
+    helper.text_to_speech(text: "AI talk", out_dir: @dir)
+    expect(JSON.parse(helper.calls.first[:stdin])["text"]).to eq("A.I. talk")
   end
 
-  it "removes it when the command raises" do
+  it "leaves nothing behind when the command raises" do
     helper.outcome = RuntimeError.new("stopped")
     expect { helper.text_to_speech(text: "Thank you all", out_dir: @dir) }.to raise_error(RuntimeError)
     expect(Dir.children(@dir)).to be_empty
@@ -59,24 +66,7 @@ RSpec.describe "Text-to-speech input file" do
   it "makes nothing without a folder to put the speech in" do
     helper.outcome = "speech.mp3"
     expect(helper.text_to_speech(text: "Thank you all")).to start_with("Error occurred:")
-    expect(helper.seen).to be_nil
+    expect(helper.calls).to be_nil
     expect(Dir.children(@dir)).to be_empty
-  end
-
-  it "leaves the other files of the shared folder alone" do
-    File.write(File.join(@dir, "notes.md"), "mine")
-    helper.outcome = "speech.mp3"
-    helper.text_to_speech(text: "Thank you all")
-    expect(Dir.children(@dir)).to eq(["notes.md"])
-  end
-
-  it "puts the text in the folder it is given, and removes it there" do
-    out = File.join(@dir, "run")
-    Dir.mkdir(out)
-    helper.outcome = "speech.mp3"
-    helper.text_to_speech(text: "Thank you all", out_dir: out)
-    expect(helper.seen).to eq("Thank you all")
-    expect(Dir.children(out)).to be_empty
-    expect(Dir.children(@dir)).to eq(["run"])
   end
 end

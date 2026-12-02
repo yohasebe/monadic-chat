@@ -69,20 +69,21 @@ RSpec.describe ConceptVisualizerOpenAI do
       allow(MonadicSharedTools::WorkbenchTools).to receive(:show_file).and_return('{"status":"shown_in_work_screen"}')
     end
 
-    # The container: it runs the script in the folder it changes to, and
-    # leaves what a successful compile leaves there (or nothing).
+    # The container: it runs the fixed compile script in the folder it is
+    # given, on the source written there, and leaves what a successful
+    # compile leaves (or removes the source, as the script does).
     def container(succeeds: true)
-      allow(app).to receive(:run_code) do |code:, **|
-        scripts << code
-        dir = code[%r{^cd (/monadic/data/\S+) \|\| exit 1$}, 1]
-        base = code[/cat > (concept_\w+)\.tex/, 1]
-        local = File.join(@data, dir.delete_prefix('/monadic/data/'))
+      allow(app).to receive(:send_command) do |command:, container:, chdir:, log:, **|
+        base = command.last
+        local = File.join(@data, chdir.delete_prefix('/monadic/data/'))
+        source = File.read(File.join(local, "#{base}.tex"))
+        scripts << { command: command, container: container, chdir: chdir, log: log, source: source }
         if succeeds
           File.write(File.join(local, "#{base}.svg"), '<svg/>')
-          File.write(File.join(local, "#{base}.tex"), 'tex')
-          { text: "Successfully generated diagram!" }
+          "Command has been executed with the following output: \nSuccessfully generated diagram!"
         else
-          'Error: Failed to generate diagram'
+          File.delete(File.join(local, "#{base}.tex"))
+          'Error occurred: Error: Failed to generate diagram'
         end
       end
     end
@@ -96,7 +97,13 @@ RSpec.describe ConceptVisualizerOpenAI do
       result = draw
       svg = result[%r{conversations/\S+/artifacts/j_[a-z0-9]+/concept_mindmap_\d+\.svg}]
       expect(svg).not_to be_nil
-      expect(scripts.first).to include("cd /monadic/data/#{File.dirname(svg)} || exit 1")
+      run = scripts.first
+      expect(run[:chdir]).to eq("/monadic/data/#{File.dirname(svg)}")
+      # A fixed script, given only the file's name; nothing is logged.
+      expect(run[:command]).to eq(["bash", "-c", described_class::CONCEPT_COMPILE, "bash", File.basename(svg, '.svg')])
+      expect(run[:container]).to eq("python")
+      expect(run[:log]).to be(false)
+      expect(run[:source]).to include('\\node {Test};')
       expect(Dir.children(File.join(@data, File.dirname(svg))).sort).to eq([File.basename(svg), File.basename(svg, '.svg') + '.tex'])
       expect(MonadicSharedTools::WorkbenchTools).to have_received(:show_file).with(svg, workbench)
       expect(result).to include('work screen', File.basename(svg, '.svg') + '.tex')
@@ -121,10 +128,10 @@ RSpec.describe ConceptVisualizerOpenAI do
     end
 
     it 'draws nothing without a chat' do
-      allow(app).to receive(:run_code)
+      allow(app).to receive(:send_command)
       result = app.generate_concept_diagram(diagram_type: 'mindmap', tikz_code: valid_tikz_code, title: 'Test')
       expect(result).to start_with('❌')
-      expect(app).not_to have_received(:run_code)
+      expect(app).not_to have_received(:send_command)
     end
 
     context 'with invalid inputs' do
@@ -144,7 +151,7 @@ RSpec.describe ConceptVisualizerOpenAI do
     it 'decodes HTML entities in tikz_code' do
       container
       draw('mindmap', "\\begin{tikzpicture}\n\\node {A &amp; B};\n\\end{tikzpicture}")
-      expect(scripts.first).to include('A & B')
+      expect(scripts.first[:source]).to include('A & B')
     end
   end
 

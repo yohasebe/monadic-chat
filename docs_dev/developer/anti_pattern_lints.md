@@ -9,7 +9,7 @@ Run a rule locally with `ruby scripts/lint/<script>.rb`, or through the rake tas
 | Script | Rake task | Fails when |
 |---|---|---|
 | `check_personal_paths.rb` | `lint:personal_paths` | A string literal contains a personal home path (`/Users/<name>/`, `/home/<name>/`, `C:\Users\<name>\`) in `app/` or the source folders of `docker/services/` (the Ruby `lib`, `scripts` and `public/js`, the Python scripts, and the extractor, embeddings and privacy services). Tests are excluded |
-| `check_shell_escape.rb` | `lint:shell_escape` | A shell string (`docker exec`, `bash -c`, `system("...")`) interpolates a value that is not escaped or known to be safe |
+| `check_shell_strings.rb` | `lint:shell_strings` | A command is built as a shell string from values (`Shellwords.escape`/`join`, backticks with interpolation, `system`/`Open3` with one string, an interpolated `bash -c`, a command line or code built with interpolation and passed to `send_command`/`run_code` and the like, `Monadic::Shell.bash`) under the Ruby `lib`, `scripts` and `apps`, outside `shell_strings.allow`, or an entry there matches nothing |
 | `check_xhr_pair.rb` | `lint:xhr_pair` | A route that depends on `request.xhr?` is called by a `fetch()` that does not send `X-Requested-With`, or the reverse |
 | `check_data_path_literals.rb` | `lint:data_path_literals` | `"/monadic/data"` is written outside the `Environment` helper and the allow-listed files |
 | `check_bare_ws_send.rb` | `lint:bare_ws_send` | `ws.send(...)` is called outside `monadic-ws.js` |
@@ -26,11 +26,12 @@ The workflow also runs the documentation, translation, model and tracked-path ch
 `lib/monadic/shell.rb` is the helper for calling the docker CLI from Ruby code.
 
 - Container names are symbols resolved through `CONTAINERS`.
-- `exec(container:, argv:, workdir:, env:, timeout:)` runs a program with an argument array. No shell is involved, so nothing needs escaping.
-- `bash(container:, body:, ...)` runs a shell body. Values spliced into the body must go through `Monadic::Shell.escape`.
+- `exec(container:, argv:, workdir:, env:, timeout:, stdin:, log:)` runs a program with an argument array. No shell is involved, so each value is one argument. Free text (a prompt, a cell's content) goes in `stdin:`, never in argv; `log: false` keeps a command whose arguments come from the user or a model out of the command log.
+- `run(argv:, ...)` runs an argument array on this side the same way.
+- `bash(container:, body:, ...)` runs a shell body. It is kept for the tools whose purpose is running a shell command (`run_bash_command`); nothing is spliced into a body.
 - `cp_to_container` and `cp_from_container` copy files.
 
-Use it instead of building `docker exec` strings; `lint:shell_escape` catches the string form.
+`send_command` (in `lib/monadic/app.rb`) takes the same argv (`command:` as an Array) with `chdir:`, `stdin:` and `log:`. A value that may start with `-` is passed as `--name=value` or after `--`. A bundled script that takes free text reads it from stdin: the Ruby generators and `tts_query.rb` take `--text-from-stdin` (a JSON object, `Monadic::Utils::StdinFields`), `jupyter_controller.py` reads a content or cells argument of `-` from stdin, and the music scripts take `--params=-`. `lint:shell_strings` catches the string form.
 
 ### `monadicFetch` (JavaScript)
 

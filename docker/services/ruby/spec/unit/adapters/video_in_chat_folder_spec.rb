@@ -33,8 +33,8 @@ RSpec.describe "Videos kept in the chat's folder", :no_api do
   # The generator: it saves a video in the folder it is given (or reports
   # nothing saved) and prints its JSON.
   def generator(host, name, saves: true)
-    allow(host).to receive(:send_command) do |command:, container:, &block|
-      args = Shellwords.split(command)
+    allow(host).to receive(:send_command) do |command:, container:, **_, &block|
+      args = ArgvOptions.words(command)
       commands << args
       out = args.include?("--out-dir") ? args[args.index("--out-dir") + 1] : @data
       File.binwrite(File.join(out, name), "MP4") if saves

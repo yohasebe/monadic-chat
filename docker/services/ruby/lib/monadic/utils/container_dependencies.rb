@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'shellwords'
+require 'open3'
 require_relative 'degradation_notifier'
 
 # Determines which Docker containers an app requires based on its MDSL settings.
@@ -210,8 +210,17 @@ module Monadic
       def container_running?(service)
         container_name = CONTAINER_NAMES[service]
         return false unless container_name
-        output = `docker ps --format '{{.Names}}' --filter "name=#{Shellwords.escape(container_name)}" 2>/dev/null`.strip
+        output = command_output("docker", "ps", "--format", "{{.Names}}", "--filter", "name=#{container_name}")
         output.include?(container_name)
+      end
+
+      # What a command (an argv, no shell) printed on stdout, stripped; its
+      # stderr is dropped. "" when it could not be run.
+      def command_output(*argv)
+        out, _status = Open3.capture2(*argv, err: File::NULL)
+        out.strip
+      rescue SystemCallError
+        ""
       end
 
       # Start a service via `monadic.sh ensure-service`.
@@ -233,7 +242,7 @@ module Monadic
         monadic_sh = find_monadic_sh
         return start_existing_container(service) unless monadic_sh
 
-        output = `bash #{Shellwords.escape(monadic_sh)} ensure-service #{service_name} 2>/dev/null`.strip
+        output = command_output("bash", monadic_sh, "ensure-service", service_name)
 
         case output
         when "STARTED"

@@ -90,7 +90,7 @@ RSpec.describe "Capability note and tools agree" do
   end
   # The commands the readers run in the Python container, for the files above.
   let(:reader_contract) do
-    ["pdf2txt.py /monadic/data/doc.pdf --format md --all-pages", "office2txt.py /monadic/data/doc.docx"]
+    [%w[pdf2txt.py /monadic/data/doc.pdf --format md --all-pages], %w[office2txt.py /monadic/data/doc.docx]]
   end
 
   before(:all) do
@@ -197,8 +197,9 @@ RSpec.describe "Capability note and tools agree" do
           mark = argv.index { |a| a.start_with?("MONADIC_RUN_ID=") }
           expect(mark).not_to be_nil
           argv.slice!(mark - 1, 2)
-          expect(argv.first(6)).to eq(["exec", "-w", "/monadic/data", "monadic-chat-python-container", "bash", "-c"])
-          argv[6].split("; ").last
+          # Each reader is an argv: no shell reads it.
+          expect(argv.first(4)).to eq(["exec", "-w", "/monadic/data", "monadic-chat-python-container"])
+          argv.drop(4)
         end
         expect(bodies).to eq(reader_contract), c["name"]
       end

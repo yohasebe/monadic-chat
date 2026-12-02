@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'cgi'
-require 'shellwords'
 
 # Shared Python Execution Tools for Monadic Chat
 # Provides code execution, bash commands, and environment inspection
@@ -132,8 +131,9 @@ module MonadicSharedTools
       job = code_run_folder(session, workbench)
       return NO_CHAT_FOLDER unless job
 
+      # The folder is the command's working directory, not part of its line.
       folder = File.join(Monadic::Utils::SharedPathGuard::CONTAINER_ROOT, job[:relative])
-      output = super(command: "cd #{Shellwords.escape(folder)} && #{command}")
+      output = bash_command_in(command, folder)
       output.to_s + run_folder_notice(job, workbench)
     end
 

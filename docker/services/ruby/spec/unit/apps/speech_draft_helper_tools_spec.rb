@@ -33,11 +33,12 @@ RSpec.describe SpeechDraftHelperOpenAI do
     allow(Monadic::Utils::Environment).to receive(:data_path).and_return(@data)
     allow(Monadic::Utils::Environment).to receive(:state_path).and_return(@state)
     allow(MonadicSharedTools::WorkbenchTools).to receive(:show_file).and_return('{"status":"shown_in_work_screen"}')
-    # The speech command: it writes the audio beside its text, named after it.
+    # The speech command: it writes the audio in the folder and under the
+    # name it is given.
     allow(app).to receive(:send_command) do |command:, **|
-      input = Shellwords.split(command)[1]
-      name = "#{File.basename(input, '.*')}.mp3"
-      File.binwrite(File.join(File.dirname(input), name), 'MP3')
+      option = ->(key) { command.find { |arg| arg.start_with?("--#{key}=") }.delete_prefix("--#{key}=") }
+      name = "#{option.call('name')}.mp3"
+      File.binwrite(File.join(option.call('out-dir'), name), 'MP3')
       "Text-to-speech audio MP3 saved to #{name}"
     end
   end

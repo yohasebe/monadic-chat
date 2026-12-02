@@ -20,7 +20,7 @@ RSpec.describe "MonadicSharedTools::WebAutomation screenshots and the work scree
 
       private
 
-      def send_command(command:, container:)
+      def send_command(command:, container:, **_)
         @mock_response || '{"success": true, "session_id": "wd-spec"}'
       end
     end

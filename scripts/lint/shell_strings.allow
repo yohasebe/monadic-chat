@@ -1,0 +1,8 @@
+# Shell strings the shell-string lint lets through. Every other command the
+# Ruby server (lib/, apps/) runs is an argv array, with free text on stdin.
+# Only a tool whose purpose is running a shell command (the model's own
+# command line) reaches bash, and the log line that shows an argv.
+#
+# One entry per line: path | text the line contains | why
+docker/services/ruby/lib/monadic/app.rb | Monadic::Shell.bash(container: container, body: command | capture_command: the one path to bash, taken only by a String command, which is the model's own command line (run_bash_command)
+docker/services/ruby/lib/monadic/shell.rb | Shellwords.join(argv.map(&:to_s)) | the command log shows an argv as one line; nothing runs it

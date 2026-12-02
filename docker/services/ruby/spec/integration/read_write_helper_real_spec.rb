@@ -24,7 +24,7 @@ RSpec.describe "ReadWriteHelper with real file operations", type: :integration d
       include MonadicHelper
       
       # We'll still need to handle send_command, but we'll use real files
-      def send_command(command:, container:, success: "", success_with_output: "")
+      def send_command(command:, container:, success: "", success_with_output: "", **_)
         # For testing, we'll simulate the command execution
         # In real usage, this would execute actual Python/Ruby scripts
         

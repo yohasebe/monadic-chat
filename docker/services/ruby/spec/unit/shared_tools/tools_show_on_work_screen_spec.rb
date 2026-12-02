@@ -28,11 +28,11 @@ RSpec.describe "Tools that show what they made in the work screen" do
       Class.new do
         include MonadicSharedTools::JupyterOperations
 
-        def send_command(command:, container:)
+        def send_command(command:, container:, **_)
           raise "not the Python container" unless container == "python"
 
-          if command.start_with?("jupyter_controller.py create ")
-            "Notebook created: #{Shellwords.split(command).last}_20260101_000000.ipynb"
+          if command.first(2) == ["jupyter_controller.py", "create"]
+            "Notebook created: #{command.last}_20260101_000000.ipynb"
           else
             "Cell updated."
           end

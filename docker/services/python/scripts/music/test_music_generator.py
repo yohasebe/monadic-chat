@@ -1,6 +1,11 @@
 """Unit tests for music_generator.py — chord/bass patterns, key detection, and backing tracks."""
 
+import json
+import os
 import re
+import subprocess
+import sys
+
 import pytest
 from music_generator import (
     _chord_pattern,
@@ -344,3 +349,24 @@ class TestBackingTrackIntegration:
         # The key signature carries the flats: B-flat is written B under K:Bb, never as A-sharp
         assert "K:Bb" in abc
         assert "^A" not in abc and "^a" not in abc
+
+
+class TestParamsFromStdin:
+    """--params=- reads the JSON parameters from stdin."""
+
+    SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "music_generator.py")
+
+    def run(self, params_arg, stdin):
+        done = subprocess.run([sys.executable, self.SCRIPT, "chord", params_arg],
+                              input=stdin, capture_output=True, text=True, check=False)
+        return done.returncode, json.loads(done.stdout)
+
+    def test_reads_the_parameters_from_stdin(self):
+        code, result = self.run("--params=-", json.dumps({"chord_name": "Cmaj7"}))
+        assert code == 0
+        assert result["success"]
+
+    def test_refuses_stdin_that_is_not_json(self):
+        code, result = self.run("--params=-", "$(touch PWNED)")
+        assert code == 1
+        assert not result["success"]

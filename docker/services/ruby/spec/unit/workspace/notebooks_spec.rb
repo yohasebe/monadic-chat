@@ -145,14 +145,14 @@ RSpec.describe 'The notebooks of a chat' do
 
       app.update_jupyter_cell(filename: 'analysis', index: 0, content: 'x', session: session, workbench: caller_for.(chat))
       app.delete_jupyter_cell(filename: '', index: 0, session: session, workbench: caller_for.(chat))
-      expect(app.commands.map { |c| Shellwords.split(c)[2] }).to eq([path, path])
+      expect(app.commands.map { |c| c[3] }).to eq([path, path])
     end
 
     it 'takes the chat the reply was asked in, not one the session moved to' do
       path = make(chat, 'analysis')
       moved = session.merge(Monadic::Workspace::Chats::SESSION_KEY => other_chat)
       app.update_jupyter_cell(filename: 'analysis', index: 0, content: 'x', session: moved, workbench: caller_for.(chat))
-      expect(Shellwords.split(app.commands.last)[2]).to eq(path)
+      expect(app.commands.last[3]).to eq(path)
     end
 
     it "refuses another chat's notebook and runs nothing" do
@@ -167,7 +167,7 @@ RSpec.describe 'The notebooks of a chat' do
       File.utime(Time.now - 60, Time.now - 60, File.join(@data, older))
       newer = make(chat, 'newer')
       app.delete_jupyter_cell(filename: '', index: 0, session: session, workbench: caller_for.(chat))
-      expect(Shellwords.split(app.commands.last)[2]).to eq(newer)
+      expect(app.commands.last[3]).to eq(newer)
     end
 
     it "lists the chat's notebooks" do

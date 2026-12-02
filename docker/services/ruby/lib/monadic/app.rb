@@ -99,6 +99,9 @@ class MonadicApp
   USER_SCRIPT_DIR = "/monadic/data/scripts"
   # shared volume between the containers
   SHARED_VOL = "/monadic/data"
+  # The bundled script folders of the Python container.
+  PYTHON_SCRIPT_DIRS = %w[/monadic/scripts /monadic/scripts/utilities /monadic/scripts/services
+                          /monadic/scripts/cli_tools /monadic/scripts/converters /monadic/scripts/music].freeze
 
 
   COMMAND_LOG_FILE = Monadic::Utils::Environment.command_log_file
@@ -280,15 +283,27 @@ class MonadicApp
     "<div class='json-container'>#{output}</div>"
   end
 
+  # Runs a command for a tool. command is an argv Array (program, then
+  # arguments): no shell reads it, so each value is one argument. A String
+  # is a command line read by bash, kept for the tools whose purpose is
+  # running the model's own command (run_bash_command); see
+  # scripts/lint/shell_strings.allow. chdir is the working directory in the
+  # container (the shared folder when not given); stdin is written to the
+  # command's stdin (free text goes there, never in argv); log: false keeps
+  # the command and its output out of the command log (arguments from the
+  # user or a model).
   def send_command(command:,
                    container: "python",
                    success: "Command has been executed.\n",
                    success_with_output: "Command has been executed with the following output: \n",
-                   timeout: nil
+                   timeout: nil,
+                   chdir: nil,
+                   stdin: nil,
+                   log: true
                   )
 
     command_env = {}
-    command_chdir = nil
+    command_chdir = chdir
     # The container the command runs in (nil: on this side).
     run_in = nil
     case container.to_s
@@ -309,25 +324,10 @@ class MonadicApp
       system_command = ruby_side[:argv]
       command_chdir = ruby_side[:chdir]
       command_env = ruby_side_env.merge("PATH" => ruby_side[:path])
-    when "python"
-      # Add all Python script directories to PATH. The user's scripts in the
-      # shared folder come last, after the system's: code a model runs can
-      # write there, and a python3 or bash it left must not stand in for the
-      # real ones (a script with its own name is still found).
-      python_script_dirs = [
-        "/monadic/scripts",
-        "/monadic/scripts/utilities",
-        "/monadic/scripts/services",
-        "/monadic/scripts/cli_tools",
-        "/monadic/scripts/converters",
-        "/monadic/scripts/music"
-      ].join(":")
-      # The bash body run in the container (passed to bash -c as one
-      # argument by Monadic::Shell).
-      system_command = "find #{USER_SCRIPT_DIR} -type f -exec chmod +x {} + 2>/dev/null; export PATH=\"#{python_script_dirs}:${PATH}:#{USER_SCRIPT_DIR}\"; #{command}"
-      run_in = :python
     else
-      # Another container of Monadic Chat: the bash body runs there.
+      # A container of Monadic Chat. An argv runs as it is (the image's PATH
+      # finds the bundled scripts before the user's); a command line runs
+      # in bash, after the user's scripts are made executable.
       run_in = Monadic::Shell::CONTAINERS.key?(container.to_s.to_sym) ? container.to_s.to_sym : nil
       unless run_in
         refused = "Unknown container: #{container}"
@@ -335,32 +335,38 @@ class MonadicApp
 
         return "Error occurred: #{refused}"
       end
-      system_command = "find #{USER_SCRIPT_DIR} -type f -exec chmod +x {} + 2>/dev/null; #{command}"
+      system_command = if command.is_a?(Array)
+                         command.map(&:to_s)
+                       else
+                         command_line_in(run_in, command)
+                       end
     end
 
+    # What the timeout is chosen by (the program and its arguments as words).
+    text = command.is_a?(Array) ? command.map(&:to_s).join(" ") : command.to_s
     # Use longer timeout for media generation (videos, images, and TTS can take several minutes)
     timeout_value = if timeout
                       timeout
-                    elsif command.include?("video_generator_gemini")
+                    elsif text.include?("video_generator_gemini")
                       # Extract --max-wait value from command if present, add 60s buffer
-                      max_wait_match = command.match(/--max-wait\s+(\d+)/)
+                      max_wait_match = text.match(/--max-wait[\s=](\d+)/)
                       max_wait = max_wait_match ? max_wait_match[1].to_i : 600
                       max_wait + 60  # buffer for script startup and download
-                    elsif command.include?("video_generator_grok")
+                    elsif text.include?("video_generator_grok")
                       600  # 10 minutes for Grok video generation
-                    elsif command.include?("image_generator_openai") || command.include?("image_generator_grok")
+                    elsif text.include?("image_generator_openai") || text.include?("image_generator_grok")
                       300  # 5 minutes for image generation
-                    elsif command.include?("tts_query")
+                    elsif text.include?("tts_query")
                       300  # 5 minutes for TTS (long texts take time, especially with Gemini)
-                    elsif command.include?("video_query")
+                    elsif text.include?("video_query")
                       480  # 8 minutes for video analysis (many frames with vision API)
-                    elsif command.include?("music_analyzer")
+                    elsif text.include?("music_analyzer")
                       180  # 3 minutes for audio analysis (librosa loading + processing)
                     else
                       120  # 2 minutes default
                     end
     stdout, stderr, status = self.capture_command(system_command, timeout: timeout_value, env: command_env, chdir: command_chdir,
-                                                                  container: run_in)
+                                                                  container: run_in, stdin: stdin, log: log)
     # What a command prints goes on to tool results and the model: the output
     # keeps everything but known secret values; the error text is redacted.
     stdout = Monadic::Utils::SecretRedactor.redact_values(stdout)
@@ -383,6 +389,18 @@ class MonadicApp
   rescue StandardError => e
     "Error occurred: #{Monadic::Utils::ErrorFormatter.scrub_identifiers(e.message)}"
   end
+
+  # A command line as bash runs it in a container: the user's scripts are
+  # made executable first; in the Python container the bundled script
+  # folders come first on PATH and the user's last (code a model runs can
+  # write there, and a python3 or bash it left must not stand in for the
+  # real ones).
+  def command_line_in(container, command)
+    line = "find #{USER_SCRIPT_DIR} -type f -exec chmod +x {} + 2>/dev/null; "
+    line += "export PATH=\"#{PYTHON_SCRIPT_DIRS.join(':')}:${PATH}:#{USER_SCRIPT_DIR}\"; " if container == :python
+    line + command.to_s
+  end
+  private :command_line_in
 
   # Truncate large command output to avoid bloating LLM context.
   # Keeps first and last lines with a notice in between.
@@ -563,8 +581,8 @@ class MonadicApp
     Time.now.to_s
   end
 
-  def capture_command(command, timeout: 120, env: {}, chdir: nil, container: nil)
-    self.class.capture_command(command, timeout: timeout, env: env, chdir: chdir, container: container)
+  def capture_command(command, timeout: 120, env: {}, chdir: nil, container: nil, stdin: nil, log: true)
+    self.class.capture_command(command, timeout: timeout, env: env, chdir: chdir, container: container, stdin: stdin, log: log)
   end
 
   # The scripts that come with Monadic Chat and run on the Ruby side.
@@ -573,7 +591,7 @@ class MonadicApp
   CREDENTIAL_ENV = Monadic::Utils::SecretReferences::CREDENTIAL_NAME
 
   # A Ruby-side command runs only a Ruby script that comes with Monadic Chat
-  # (`tts_query.rb ARGS...`), as `<this ruby> <its absolute path> ARGS...`,
+  # (`["tts_query.rb", ARGS...]`), as `<this ruby> <its absolute path> ARGS...`,
   # without a shell, from the shared folder, with a PATH of the bundled
   # scripts and the process's own absolute, non-shared directories.
   # Returns { argv:, chdir:, path: }, or { refused: reason } for anything else.
@@ -583,10 +601,15 @@ class MonadicApp
     shared = in_container ? SHARED_VOL : LOCAL_SHARED_VOL
     script_dirs = RUBY_SIDE_SCRIPT_DIRS.map { |d| File.expand_path(d, scripts) }
 
-    words = begin
-              Shellwords.split(command.to_s)
-            rescue ArgumentError
-              []
+    # An argv is taken as it is; a command line is split into its words.
+    words = if command.is_a?(Array)
+              command.map(&:to_s)
+            else
+              begin
+                Shellwords.split(command.to_s)
+              rescue ArgumentError
+                []
+              end
             end
     first = words.first.to_s
     unless first.end_with?(".rb") && !first.include?("/")
@@ -637,52 +660,53 @@ class MonadicApp
   # Runs a command and gives back [stdout, stderr, status]. With container:
   # it runs in that container (an Array as argv, a String as a bash body),
   # in chdir (a path in the container) or else the shared folder; without,
-  # on this side (an Array as argv, a String through sh, with env and
-  # chdir). It runs through Monadic::Shell: stopped when the calling
+  # on this side, as an argv Array only (with env and chdir). stdin is
+  # written to the command's stdin; log: false keeps it out of the command
+  # log. It runs through Monadic::Shell: stopped when the calling
   # thread is (Cancel) or when it runs over timeout, and then what it
   # started stops too, here and (as far as Docker answers) in the
   # container. A timeout comes back as TIMED_OUT with the reason as its
   # error text. The command log is written by Monadic::Shell.
-  def self.capture_command(command, timeout: 120, env: {}, chdir: nil, container: nil)
+  def self.capture_command(command, timeout: 120, env: {}, chdir: nil, container: nil, stdin: nil, log: true)
     return ["Error: command is required.", nil, 1] unless command
 
     require_relative 'shell'
     if container
       if command.is_a?(Array)
-        Monadic::Shell.exec(container: container, argv: command, workdir: chdir || SHARED_VOL, env: env, timeout: timeout)
+        Monadic::Shell.exec(container: container, argv: command, workdir: chdir || SHARED_VOL, env: env, timeout: timeout,
+                            stdin: stdin, log: log)
       else
-        Monadic::Shell.bash(container: container, body: command, workdir: chdir || SHARED_VOL, env: env, timeout: timeout)
+        Monadic::Shell.bash(container: container, body: command, workdir: chdir || SHARED_VOL, env: env, timeout: timeout, log: log)
       end
     else
-      argv = command.is_a?(Array) ? command : ["/bin/sh", "-c", command]
-      Monadic::Shell.run(argv: argv, env: env, chdir: chdir, timeout: timeout)
+      raise ArgumentError, "a command on this side is an argv array" unless command.is_a?(Array)
+
+      Monadic::Shell.run(argv: command, env: env, chdir: chdir, timeout: timeout, stdin: stdin, log: log)
     end
   rescue Monadic::Shell::TimedOut
     ["", "Command timed out after #{timeout} seconds. This may happen with complex syntax trees or when using high reasoning effort settings. Consider simplifying the input or reducing reasoning_effort.", TIMED_OUT]
   end
 
+  # The converter that reads a document, by its extension (the path is
+  # added last).
+  DOCUMENT_CONVERTERS = {
+    ".pdf" => %w[pdf2txt.py --format md],
+    ".docx" => %w[office2txt.py],
+    ".xlsx" => %w[office2txt.py],
+    ".pptx" => %w[office2txt.py]
+  }.freeze
+
   # The text of a document in the shared folder (relative, the path the
-  # ledger records for an attachment), read in the Python container.
+  # ledger records for an attachment), read in the Python container. The
+  # path is one argument, absolute (so never read as an option), and the
+  # command is not logged (it names the user's file).
   def self.doc2markdown(relative_path)
-    extension = File.extname(relative_path.to_s).downcase
     require_relative 'shell'
+    text = relative_path.to_s
+    path = text.start_with?("/") ? text : File.join(SHARED_VOL, text)
+    converter = DOCUMENT_CONVERTERS.fetch(File.extname(text).downcase, %w[content_fetcher.py])
 
-    # Safely escape the path to prevent command injection. The escape
-    # lives at the boundary so the bash body inside the container reads
-    # it as a single argv element regardless of spaces / quotes / shell
-    # metacharacters.
-    escaped_basename = Monadic::Shell.escape(relative_path.to_s)
-
-    body = case extension
-           when ".pdf"
-             "pdf2txt.py #{escaped_basename} --format md"
-           when ".docx", ".xlsx", ".pptx"
-             "office2txt.py #{escaped_basename}"
-           else
-             "content_fetcher.py #{escaped_basename}"
-           end
-
-    stdout, stderr, status = Monadic::Shell.bash(container: :python, body: body)
+    stdout, stderr, status = Monadic::Shell.exec(container: :python, argv: [*converter, path], log: false)
 
     if status.success?
       stdout

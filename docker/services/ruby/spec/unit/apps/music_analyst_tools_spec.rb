@@ -9,7 +9,7 @@ RSpec.describe MusicAnalystTools do
     Class.new do
       include MusicAnalystTools
       # Stand-in for the MonadicApp#send_command provided at runtime.
-      def send_command(command:, container:)
+      def send_command(command:, container:, **_)
         ''
       end
     end

@@ -2,16 +2,16 @@
 
 # Stands in for the docker CLI in the capability agreement check. Knows three
 # commands for the Python container: the running-state query, `exec ... true`
-# and `exec ... bash -c BODY` (an exec may carry the run's mark,
+# and `exec ... PROGRAM ARGS...` (an exec may carry the run's mark,
 # `-e MONADIC_RUN_ID=<32 hex>`, as a run with a time limit does). Anything
 # else exits 99 whatever the state.
 # Every call is logged (one JSON array per line) to MONADIC_TEST_DOCKER_LOG;
-# the spec checks each BODY against the command the reader should send. BODY
-# is never run.
+# the spec checks each argv against the command the reader should send. It is
+# never run.
 #
 # MONADIC_TEST_DOCKER_STATE (a JSON file) sets the answers:
 #   "container": "running" | "stopped" | "missing" | "restarting" | "no_daemon"
-#   "reader": { "status": 0, "stdout": "..." } for `bash -c`
+#   "reader": { "status": 0, "stdout": "..." } for a reader's argv
 require "json"
 
 File.open(ENV.fetch("MONADIC_TEST_DOCKER_LOG"), "a") { |f| f.puts(JSON.generate(ARGV)) }
@@ -27,7 +27,7 @@ args.slice!(mark - 1, 2) if mark && args[mark - 1] == "-e"
 kind = case args
        in ["inspect", "-f", "{{.State.Running}}", ^name] then :inspect
        in ["exec", "-w", "/monadic/data", ^name, "true"] then :exec_true
-       in ["exec", "-w", "/monadic/data", ^name, "bash", "-c", String] then :exec_bash
+       in ["exec", "-w", "/monadic/data", ^name, String, *] then :exec_reader
        else
          warn "fake docker: unexpected command #{ARGV.inspect}"
          exit 99

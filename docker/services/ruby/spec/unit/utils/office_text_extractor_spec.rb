@@ -23,7 +23,7 @@ RSpec.describe "Office Text Extraction" do
     Class.new do
       include MonadicHelper
 
-      def send_command(command:, container:, success: "", success_with_output: "")
+      def send_command(command:, container:, success: "", success_with_output: "", **_)
         @last_command = command
         @last_container = container
         output = @mock_response || ""
@@ -63,7 +63,7 @@ RSpec.describe "Office Text Extraction" do
         helper.fetch_text_from_office(file: docx_path)
 
         expect(helper.last_command).to include('office2txt.py')
-        expect(Shellwords.split(helper.last_command)).to eq(["office2txt.py", "/monadic/data/test_document.docx"])
+        expect(helper.last_command).to eq(["office2txt.py", "/monadic/data/test_document.docx"])
         expect(helper.last_container).to eq('python')
       end
 
@@ -103,7 +103,7 @@ RSpec.describe "Office Text Extraction" do
         helper.fetch_text_from_office(file: xlsx_path)
 
         expect(helper.last_command).to include('office2txt.py')
-        expect(Shellwords.split(helper.last_command)).to eq(["office2txt.py", "/monadic/data/test_spreadsheet.xlsx"])
+        expect(helper.last_command).to eq(["office2txt.py", "/monadic/data/test_spreadsheet.xlsx"])
       end
 
       it "extracts cell values as text" do
@@ -139,7 +139,7 @@ RSpec.describe "Office Text Extraction" do
         helper.fetch_text_from_office(file: pptx_path)
 
         expect(helper.last_command).to include('office2txt.py')
-        expect(Shellwords.split(helper.last_command)).to eq(["office2txt.py", "/monadic/data/test_presentation.pptx"])
+        expect(helper.last_command).to eq(["office2txt.py", "/monadic/data/test_presentation.pptx"])
       end
 
       it "extracts text from multiple slides" do
@@ -386,7 +386,7 @@ RSpec.describe "Office Text Extraction Integration", :integration do
     Class.new do
       include MonadicHelper
 
-      def send_command(command:, container:, success: "", success_with_output: "")
+      def send_command(command:, container:, success: "", success_with_output: "", **_)
         # Execute real Docker command
         docker_cmd = "docker exec monadic-chat-python-container python /monadic/scripts/converters/#{command}"
         stdout, _stderr, _status = Open3.capture3(docker_cmd)

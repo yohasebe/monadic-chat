@@ -7,6 +7,7 @@ $LOAD_PATH.unshift(File.expand_path('../../lib', __dir__)) if File.directory?(Fi
 require "http"
 require_relative "../../lib/monadic/utils/gemini_request"
 require_relative "../../lib/monadic/utils/shared_path_guard"
+require_relative "../../lib/monadic/utils/stdin_fields"
 require "json"
 require_relative "../../lib/monadic/utils/secret_references"
 require "net/http"
@@ -465,8 +466,11 @@ end
 # To list providers and voices:
 #   tts_query.rb --list
 #
-# To convert text to speech:
+# To convert text to speech, the text read from a file:
 #   tts_query.rb <textfile> --provider=<provider> --speed=<speed> --voice=<voice> --language=<language>
+# or the text (and the instructions) read from stdin as a JSON object
+# {"text": ..., "instructions": ...}, the audio saved in <dir> as <name>.<ext>:
+#   tts_query.rb --text-from-stdin --out-dir=<dir> --name=<name> --provider=<provider> ...
 
 # Check if --list option is specified
 
@@ -476,26 +480,44 @@ if ARGV.include?("--list")
   exit 0
 end
 
-# Get the text file path from command line arguments
-
-textpath = ARGV[0]
-
-# Validate text file
-
-unless textpath && File.exist?(textpath)
-  STDERR.puts "ERROR: Text file not found or not provided."
+def usage_error(message)
+  STDERR.puts "ERROR: #{message}"
   STDERR.puts "Usage:"
   STDERR.puts "  To list providers and voices:"
   STDERR.puts "    #{$PROGRAM_NAME} --list"
   STDERR.puts "  To convert text to speech:"
   STDERR.puts "    #{$PROGRAM_NAME} <textfile> --provider=<provider> --speed=<speed> --voice=<voice> --language=<language>"
+  STDERR.puts "    #{$PROGRAM_NAME} #{Monadic::Utils::StdinFields::FLAG} --out-dir=<dir> --name=<name> --provider=<provider> ..."
   exit 1
 end
 
-# Read the text content
+instructions = option_value("instructions") || ""
 
-# Read as a plain file of the shared folder, never through a link.
-text = Monadic::Utils::SharedPathGuard.read_file!(textpath, &:read).force_encoding("UTF-8")
+if ARGV.include?(Monadic::Utils::StdinFields::FLAG)
+  # The text and the instructions come on stdin; the audio goes in the
+  # folder of the shared folder the caller chose, under the name it gave.
+  begin
+    fields = Monadic::Utils::StdinFields.read($stdin, %w[text instructions])
+  rescue Monadic::Utils::StdinFields::Invalid => e
+    usage_error(e.message)
+  end
+  text = fields["text"].to_s
+  instructions = fields["instructions"] if fields.key?("instructions")
+  save_path = option_value("out-dir")
+  outfile = option_value("name")
+  usage_error("An output folder (--out-dir=) is required.") if save_path.to_s.empty?
+  usage_error("An output name (--name=) of letters, digits, '_' and '-' is required.") unless outfile.to_s.match?(/\A[A-Za-z0-9_-]+\z/)
+else
+  # Get the text file path from command line arguments
+  textpath = ARGV[0]
+  usage_error("Text file not found or not provided.") unless textpath && !textpath.start_with?("-") && File.exist?(textpath)
+
+  # Read as a plain file of the shared folder, never through a link.
+  text = Monadic::Utils::SharedPathGuard.read_file!(textpath, &:read).force_encoding("UTF-8")
+  # The audio goes beside its text, named after it.
+  save_path = File.dirname(textpath)
+  outfile = File.basename(textpath, ".*")
+end
 
 # Parse command line options with default values
 
@@ -504,8 +526,6 @@ speed = option_value("speed") || "1.0"
 voice = option_value("voice") || "alloy"
 # If language is not specified, "auto" is used by default
 language = option_value("language") || "auto"
-# How to speak (a style), for the providers that take one.
-instructions = option_value("instructions") || ""
 
 response_format = "mp3"
 
@@ -536,13 +556,6 @@ begin
     exit 1
   end
 
-  # The audio goes beside its text, in the folder of the shared folder the
-  # caller chose.
-  save_path = File.dirname(textpath)
-
-  # Create output filename from input filename
-  outfile = File.basename(textpath, ".*")
-  
   # Determine file extension based on provider and response
   file_extension = if (Monadic::Utils::TtsProvider.gemini?(provider)) && response.is_a?(Hash) && response[:mime_type]
     # Extract extension from mime type (e.g., "audio/wav" -> "wav")

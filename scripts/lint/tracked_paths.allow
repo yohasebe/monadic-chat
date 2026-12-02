@@ -44,7 +44,7 @@ rakelib/*.rake
 scripts/**/*.{rb,js,mjs,sh}
 scripts/generate_ui_figures.py
 scripts/generate_tray_icons.py
-scripts/lint/{tracked_paths,shared_writes}.allow
+scripts/lint/{tracked_paths,shared_writes,shell_strings}.allow
 
 # --- Electron app -----------------------------------------------------------
 app/**/*.{js,html}

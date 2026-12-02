@@ -12,7 +12,7 @@ module Monadic
         nil # No error by default
       end
 
-      def send_command(command:, container:)
+      def send_command(command:, container:, **_)
         "{}"
       end
     end

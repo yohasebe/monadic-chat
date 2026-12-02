@@ -8,29 +8,15 @@ require_relative 'utils/secret_redactor'
 module Monadic
   # Single point of coupling between Ruby code and the docker CLI.
   #
-  # The codebase has roughly a dozen callsites that build `docker exec`
-  # / `docker cp` strings by hand. Most of them are safe today, but the
-  # *form* — string interpolation in a shell heredoc — has produced
-  # real defects (the `fetch_webpage` URL injection and the
-  # `extract_frames.py` filename injection were both this pattern). The
-  # `lint:shell_escape` rule blocks new occurrences; this module is the
-  # canonical replacement for existing ones.
+  # Commands are argv arrays: no shell reads them, so a value (a path, a
+  # name, a setting, something a model or a page wrote) is one argument
+  # whatever it holds. Free text goes on stdin, never in argv. The
+  # shell-form (`bash`) is kept for the tools whose purpose is running a
+  # shell command (scripts/lint/shell_strings.allow names them);
+  # scripts/lint/check_shell_strings.rb keeps new shell strings out.
   #
-  # Three design choices keep the surface narrow:
-  #
-  #   1. Container names are symbols. The `CONTAINERS` map is the
-  #      single source of truth; renaming a container in compose.yml
-  #      means changing one Ruby line, not 12.
-  #
-  #   2. The argv-form (`exec`) takes an array of program + args. No
-  #      shell is involved at any level, so `Shellwords.escape` is not
-  #      needed and impossible to forget.
-  #
-  #   3. The shell-form (`bash`) takes a *body* string. Because the
-  #      whole body is a single argv element to docker exec, the docker
-  #      layer cannot mis-quote it. Callers that want to splice values
-  #      into the body must escape them with `Monadic::Shell.escape`;
-  #      the rule is local and visible.
+  # Container names are symbols; the `CONTAINERS` map is the single
+  # source of truth for them.
   #
   # The module returns Open3.capture3-style tuples so existing callers
   # that already destructure `(stdout, stderr, status)` work unchanged.
@@ -69,14 +55,17 @@ module Monadic
     # @param env [Hash{String=>String}] additional env vars (rare;
     #   normally callers configure env via the compose file)
     # @param timeout [Numeric, nil] passed through to Open3.capture3
+    # @param stdin [String, nil] bytes written to the command's stdin
+    #   (free text goes here, never in argv); never logged
     # @param log [Boolean] false for a command whose arguments and output
-    #   are the user's (an address, a page's text): the command log leaves
-    #   it out
+    #   are the user's or a model's (an address, a page's text, a prompt):
+    #   the command log leaves it out
     # @return [Array(String, String, Process::Status)]
-    def exec(container:, argv:, workdir: SHARED_VOLUME, env: {}, timeout: nil, log: true)
+    def exec(container:, argv:, workdir: SHARED_VOLUME, env: {}, timeout: nil, stdin: nil, log: true)
       raise ArgumentError, 'argv must be a non-empty array' unless argv.is_a?(Array) && !argv.empty?
       name = resolve_container(container)
       options = ['-w', workdir]
+      options.unshift('-i') if stdin
       env.each_pair { |k, v| options.concat(['-e', "#{k}=#{v}"]) }
       # A run with a time limit is marked, so that stopping it also stops
       # what it started in the container (see stop_in_container). The log
@@ -85,17 +74,18 @@ module Monadic
       mark = run_id ? ['-e', "#{RUN_ID_VAR}=#{run_id}"] : []
       command = argv.map(&:to_s)
       on_stop = run_id && -> { stop_in_container(name, run_id) }
-      capture(['docker', 'exec', *options, *mark, name, *command], timeout: timeout, on_stop: on_stop,
+      capture(['docker', 'exec', *options, *mark, name, *command], timeout: timeout, on_stop: on_stop, stdin: stdin,
                                                                      log_as: ['docker', 'exec', *options, name, *command], log: log)
     end
 
     # Runs argv on this side (not in a container), with env and chdir, the
     # same way: with a timeout it is stopped once it runs over (TimedOut),
     # and stopped with its whole process group when the calling thread is.
-    def run(argv:, env: {}, chdir: nil, timeout: nil)
+    # stdin and log as for exec.
+    def run(argv:, env: {}, chdir: nil, timeout: nil, stdin: nil, log: true)
       raise ArgumentError, 'argv must be a non-empty array' unless argv.is_a?(Array) && !argv.empty?
 
-      capture(argv.map(&:to_s), timeout: timeout, env: env, chdir: chdir)
+      capture(argv.map(&:to_s), timeout: timeout, env: env, chdir: chdir, stdin: stdin, log: log)
     end
 
     RUN_ID_VAR = 'MONADIC_RUN_ID'
@@ -327,18 +317,14 @@ module Monadic
       Process.clock_gettime(Process::CLOCK_MONOTONIC)
     end
 
-    # Run a `bash -c BODY` inside a container. The body is passed as a
-    # single argv element, so the docker / outer-shell layer cannot
-    # mis-quote it; the only escaping concern is *inside* the body, and
-    # is the caller's responsibility.
-    #
-    # When the body is built by interpolating user-controlled values,
-    # the caller must wrap each value in `Monadic::Shell.escape`. The
-    # `lint:shell_escape` rule enforces this for new code.
-    def bash(container:, body:, workdir: SHARED_VOLUME, env: {}, timeout: nil)
+    # Run a `bash -c BODY` inside a container, for the tools whose purpose
+    # is running a shell command (the model's own command line). The body is
+    # one argv element; nothing is spliced into it here. Every other command
+    # is an argv array (exec).
+    def bash(container:, body:, workdir: SHARED_VOLUME, env: {}, timeout: nil, log: true)
       raise ArgumentError, 'body must be a String' unless body.is_a?(String)
       exec(container: container, argv: ['bash', '-c', body],
-           workdir: workdir, env: env, timeout: timeout)
+           workdir: workdir, env: env, timeout: timeout, log: log)
     end
 
     # Copy a host file into the container at the given path. host_path
@@ -356,16 +342,7 @@ module Monadic
                host_path.to_s])
     end
 
-    # Convenience re-export so callers do not need to require shellwords
-    # separately. `Monadic::Shell.escape(value)` is the canonical way
-    # to make a string safe for interpolation into a `bash` body.
-    def escape(value)
-      Shellwords.escape(value.to_s)
-    end
-
-    # Resolve a container symbol to its full docker name. Public so
-    # callers that still need to construct shell strings by hand (e.g.
-    # legacy code awaiting migration) can stay aligned with the map.
+    # Resolve a container symbol to its full docker name.
     def resolve_container(name)
       CONTAINERS.fetch(name) do
         raise UnknownContainerError, "Unknown container: #{name.inspect} (allowed: #{CONTAINERS.keys.inspect})"
@@ -408,16 +385,17 @@ module Monadic
     # whole group is stopped, so a child it started cannot keep the output
     # open and hold the caller past the limit. Stopping `docker exec` ends the
     # client, not necessarily the process it started in the container.
-    # env and chdir apply to the command on this side; log_as is what the
-    # command log shows (argv when not given); log: false leaves it out.
-    def capture(argv, timeout: nil, on_stop: nil, env: {}, chdir: nil, log_as: nil, log: true)
+    # env and chdir apply to the command on this side; stdin is written to
+    # its stdin; log_as is what the command log shows (argv when not given);
+    # log: false leaves it out.
+    def capture(argv, timeout: nil, on_stop: nil, env: {}, chdir: nil, stdin: nil, log_as: nil, log: true)
       options = chdir ? { chdir: chdir } : {}
       # An environment is passed only when there is one (Open3 takes it first).
       leading = env.empty? ? [] : [env]
       stdout, stderr, status = if timeout
-                                 capture_with_timeout(argv, timeout, on_stop: on_stop, leading: leading, options: options)
+                                 capture_with_timeout(argv, timeout, on_stop: on_stop, leading: leading, options: options, stdin: stdin)
                                else
-                                 Open3.capture3(*leading, *argv, **options)
+                                 Open3.capture3(*leading, *argv, **(stdin ? options.merge(stdin_data: stdin) : options))
                                end
       log_invocation(log_as || argv, stdout, stderr) if log
       [stdout, stderr, status]
@@ -425,10 +403,11 @@ module Monadic
 
     READ_GRACE = 2 # seconds to collect output once the command has ended or been stopped
 
-    def capture_with_timeout(argv, timeout, on_stop: nil, leading: [], options: {})
+    def capture_with_timeout(argv, timeout, on_stop: nil, leading: [], options: {}, stdin: nil)
       deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
+      data = stdin
       Open3.popen3(*leading, *argv, pgroup: true, **options) do |stdin, out, err, wait|
-        result = run_to_end_or_stop(argv, timeout, deadline, stdin, out, err, wait)
+        result = run_to_end_or_stop(argv, timeout, deadline, stdin, out, err, wait, data)
         done = true
         result
       ensure
@@ -444,8 +423,8 @@ module Monadic
       end
     end
 
-    def run_to_end_or_stop(argv, timeout, deadline, stdin, out, err, wait)
-      stdin.close
+    def run_to_end_or_stop(argv, timeout, deadline, stdin, out, err, wait, data = nil)
+      writer = data ? Thread.new { write_all(stdin, data) } : stdin.close
       readers = [out, err].map { |io| Thread.new { read_all(io) } }
       finished = wait.join(timeout)
       # A child left running can hold the pipes open after the command
@@ -457,6 +436,7 @@ module Monadic
         wait.join(READ_GRACE)
         readers.each { |t| t.join(READ_GRACE) }
         [out, err].each { |io| io.close unless io.closed? }
+        writer.kill if writer.is_a?(Thread)
         raise TimedOut, "#{File.basename(argv.first.to_s)} did not finish within #{timeout} seconds"
       end
       [readers[0].value, readers[1].value, wait.value]

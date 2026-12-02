@@ -1606,7 +1606,7 @@ RSpec.describe Monadic::MCP::Conduit do
         expect(result[:files]).to match([a_string_matching(/#{MCP_RUN}x\.png\z/)])
       end
       expect(commands.size).to eq(2)
-      expect(commands).to all(include("--out-dir")).and all(include("/mcp/artifacts/j_"))
+      expect(commands.map { |argv| argv.grep(/\A--out-dir=/).join }).to all(include("/mcp/artifacts/j_"))
       expect(Dir.children(@conduit_data)).to eq(["mcp"])
     end
 

@@ -6,6 +6,7 @@ ABCJS in the browser handles rendering and MIDI playback via WebAudio synthesis.
 
 Usage:
     music_generator.py <action> --params '<JSON>'
+    music_generator.py <action> --params=- < params.json
 
 Actions:
     chord       - Play a single chord
@@ -1124,12 +1125,12 @@ ACTIONS = {
 def main():
     parser = argparse.ArgumentParser(description="Music Generator")
     parser.add_argument("action", choices=ACTIONS.keys(), help="Action to perform")
-    parser.add_argument("--params", required=True, help="JSON parameters")
+    parser.add_argument("--params", required=True, help='JSON parameters ("-": read them from stdin)')
 
     args = parser.parse_args()
 
     try:
-        params = json.loads(args.params)
+        params = json.loads(sys.stdin.read() if args.params == "-" else args.params)
     except json.JSONDecodeError as e:
         print(json.dumps({"success": False, "error": f"Invalid JSON params: {e}"}))
         sys.exit(1)

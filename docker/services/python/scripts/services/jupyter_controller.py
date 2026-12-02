@@ -238,8 +238,17 @@ def search_cells(notebook_path, keyword):
     results = [(i, cell['cell_type'], cell['source']) for i, cell in enumerate(nb['cells']) if keyword in cell['source']]
     return results
 
+def text_argument(value):
+    """The text an argument gives: "-" is the text on stdin (a caller passes
+    a cell's content or cells there, not as an argument)."""
+    return sys.stdin.read() if value == '-' else value
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Jupyter Notebook Controller")
+    parser = argparse.ArgumentParser(
+        description="Jupyter Notebook Controller",
+        epilog='A content, cells or JSON file argument of "-" is read from stdin. '
+               'Put "--" before the positional arguments when a name may start with "-".')
     subparsers = parser.add_subparsers(dest='command')
 
     create_parser = subparsers.add_parser('create', help='Create a new Jupyter notebook')
@@ -250,7 +259,7 @@ def main():
 
     add_parser = subparsers.add_parser('add', help='Add cells to a Jupyter notebook')
     add_parser.add_argument('filename', type=str, help='Name of the notebook file to add cells to')
-    add_parser.add_argument('cells', type=str, help='JSON string of cells to add')
+    add_parser.add_argument('cells', type=str, help='JSON string of cells to add ("-": read from stdin)')
 
     display_parser = subparsers.add_parser('display', help='Display the contents of a Jupyter notebook')
     display_parser.add_argument('filename', type=str, help='Name of the notebook file to display')
@@ -262,7 +271,7 @@ def main():
     update_parser = subparsers.add_parser('update', help='Update a cell in a Jupyter notebook')
     update_parser.add_argument('filename', type=str, help='Name of the notebook file to update a cell in')
     update_parser.add_argument('index', type=int, help='Index of the cell to update')
-    update_parser.add_argument('content', type=str, help='New content for the cell')
+    update_parser.add_argument('content', type=str, help='New content for the cell ("-": read from stdin)')
     update_parser.add_argument('cell_type', type=str, choices=['markdown', 'code'], help='Type of the cell (markdown or code)')
 
     search_parser = subparsers.add_parser('search', help='Search for a keyword in a Jupyter notebook')
@@ -271,7 +280,7 @@ def main():
 
     add_from_json_parser = subparsers.add_parser('add_from_json', help='Add cells to a Jupyter notebook from a JSON file')
     add_from_json_parser.add_argument('notebook_filename', type=str, help='Name of the notebook file to add cells to')
-    add_from_json_parser.add_argument('json_filename', type=str, help='Name of the JSON file containing cells to add')
+    add_from_json_parser.add_argument('json_filename', type=str, help='Name of the JSON file containing cells to add ("-": read the cells from stdin)')
 
     move_parser = subparsers.add_parser('move', help='Move a cell to another position')
     move_parser.add_argument('filename', type=str, help='Name of the notebook file')
@@ -281,7 +290,7 @@ def main():
     insert_parser = subparsers.add_parser('insert', help='Insert cells at a position')
     insert_parser.add_argument('filename', type=str, help='Name of the notebook file')
     insert_parser.add_argument('index', type=int, help='Index the first new cell takes')
-    insert_parser.add_argument('cells', type=str, help='JSON string of cells to insert')
+    insert_parser.add_argument('cells', type=str, help='JSON string of cells to insert ("-": read from stdin)')
 
     args = parser.parse_args()
 
@@ -298,7 +307,7 @@ def main():
                 else:
                     print(f"Moved cell {args.from_index} to position {args.to_index}")
             else:
-                count = insert_cells(notebook_path, args.index, json.loads(args.cells))
+                count = insert_cells(notebook_path, args.index, json.loads(text_argument(args.cells)))
                 print(f"Inserted {count} cell(s) at position {args.index}")
         except (OSError, ValueError, IndexError, NotebookChanged) as e:
             print(f"Error: {e}", file=sys.stderr)
@@ -337,7 +346,7 @@ def main():
         elif args.command == 'add':
             notebook_path = get_notebook_path(args.filename)
             if notebook_exists(notebook_path):
-                new_cells = json.loads(args.cells)
+                new_cells = json.loads(text_argument(args.cells))
                 add_cells_to_notebook(notebook_path, new_cells)
             else:
                 print(f"File {notebook_path} does not exist.")
@@ -359,7 +368,7 @@ def main():
         elif args.command == 'update':
             notebook_path = get_notebook_path(args.filename)
             if notebook_exists(notebook_path):
-                update_cell(notebook_path, args.index, args.content, args.cell_type)
+                update_cell(notebook_path, args.index, text_argument(args.content), args.cell_type)
             else:
                 print(f"File {notebook_path} does not exist.")
 
@@ -374,6 +383,12 @@ def main():
 
         elif args.command == 'add_from_json':
             notebook_path = get_notebook_path(args.notebook_filename)
+            if args.json_filename == '-':
+                if notebook_exists(notebook_path):
+                    add_cells_to_notebook(notebook_path, json.load(sys.stdin))
+                else:
+                    print(f"File {notebook_path} does not exist.")
+                return
             json_path = get_json_path(args.json_filename)
             if notebook_exists(notebook_path) and os.path.exists(json_path):
                 with open(json_path, 'r', encoding='utf-8') as f:

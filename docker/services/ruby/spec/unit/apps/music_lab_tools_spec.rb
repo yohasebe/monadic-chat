@@ -116,53 +116,31 @@ RSpec.describe 'MusicLabTools' do
     end
   end
 
-  describe '#build_music_command' do
+  describe 'the music generator command' do
     let(:instance) { MusicLabOpenAI.new }
 
-    it 'builds a correct CLI command for chord action' do
-      cmd = instance.send(:build_music_command, "chord", { "chord_name" => "Cmaj7" })
-      expect(cmd).to include("music_generator.py")
-      expect(cmd).to include("chord")
-      expect(cmd).to include("Cmaj7")
+    def sent_for(action, params)
+      sent = nil
+      allow(instance).to receive(:send_command) do |command:, container:, stdin: nil, log: true, **_|
+        sent = { command: command, container: container, stdin: stdin, log: log }
+        '{"success": false, "error": "stop"}'
+      end
+      instance.send(:run_music_action, action, params, nil, nil)
+      sent
     end
 
-    it 'builds a correct CLI command for scale action' do
-      cmd = instance.send(:build_music_command, "scale", { "scale_name" => "major", "root" => "C" })
-      expect(cmd).to include("music_generator.py")
-      expect(cmd).to include("scale")
-      expect(cmd).to include("major")
+    it 'runs the generator as an argv with the action as one argument and the parameters on stdin' do
+      sent = sent_for("chord", { "chord_name" => "F#dim7; $(id)" })
+      expect(sent[:command]).to eq(%w[python3 /monadic/scripts/music/music_generator.py chord --params=-])
+      expect(sent[:container]).to eq("python")
+      expect(JSON.parse(sent[:stdin])).to eq("chord_name" => "F#dim7; $(id)")
+      expect(sent[:log]).to be(false)
     end
 
-    it 'properly escapes JSON parameters' do
-      cmd = instance.send(:build_music_command, "chord", { "chord_name" => "F#dim7" })
-      # Shellwords.escape escapes # character, so check the escaped form
-      expect(cmd).to include("dim7")
-      expect(cmd).to include("music_generator.py")
-      expect(cmd).to include("--params")
-    end
-
-    it 'includes melody parameter in backing command when provided' do
-      params = { "chords" => ["Am", "G"], "melody" => "E5:1 D5:0.5 C5:0.5", "melody_instrument" => "strings" }
-      cmd = instance.send(:build_music_command, "backing", params)
-      expect(cmd).to include("backing")
-      expect(cmd).to include("melody")
-      expect(cmd).to include("E5:1")
-      expect(cmd).to include("strings")
-    end
-
-    it 'includes melody_style in backing command when provided' do
-      params = { "chords" => ["Dm7", "G7", "Cmaj7"], "melody_style" => "jazz" }
-      cmd = instance.send(:build_music_command, "backing", params)
-      expect(cmd).to include("backing")
-      expect(cmd).to include("melody_style")
-      expect(cmd).to include("jazz")
-    end
-
-    it 'includes melody_seed in backing command when provided' do
-      params = { "chords" => ["Am", "G"], "melody_style" => "lyrical", "melody_seed" => 42 }
-      cmd = instance.send(:build_music_command, "backing", params)
-      expect(cmd).to include("melody_seed")
-      expect(cmd).to include("42")
+    it 'passes the melody settings of a backing track on stdin' do
+      params = { "chords" => ["Am", "G"], "melody" => "E5:1 D5:0.5 C5:0.5", "melody_instrument" => "strings",
+                 "melody_style" => "jazz", "melody_seed" => 42 }
+      expect(JSON.parse(sent_for("backing", params)[:stdin])).to eq(params)
     end
   end
 
@@ -277,11 +255,13 @@ RSpec.describe 'MusicLabTools' do
     let(:session) { { parameters: {} } }
 
     it 'forwards melody and melody_instrument to the command' do
-      allow(instance).to receive(:send_command) do |command:, container:|
+      allow(instance).to receive(:send_command) do |command:, container:, stdin: nil, **_|
+        # What the script is given: its argv, then the parameters on its stdin.
+        sent = "#{command.join(' ')} #{stdin}"
         # Verify that the command includes melody params
-        expect(command).to include("melody")
-        expect(command).to include("E5:1")
-        expect(command).to include("vibraphone")
+        expect(sent).to include("melody")
+        expect(sent).to include("E5:1")
+        expect(sent).to include("vibraphone")
         '{"success": true, "abc": "X:1\nT:Test\nM:4/4\nL:1/8\nK:C\n| C2 |", "description": "Backing track with melody", "notes": ["C4"]}'
       end
 
@@ -307,9 +287,11 @@ RSpec.describe 'MusicLabTools' do
     let(:session) { { parameters: {} } }
 
     it 'forwards melody_style to the command' do
-      allow(instance).to receive(:send_command) do |command:, container:|
-        expect(command).to include("melody_style")
-        expect(command).to include("jazz")
+      allow(instance).to receive(:send_command) do |command:, container:, stdin: nil, **_|
+        # What the script is given: its argv, then the parameters on its stdin.
+        sent = "#{command.join(' ')} #{stdin}"
+        expect(sent).to include("melody_style")
+        expect(sent).to include("jazz")
         '{"success": true, "abc": "X:1\nT:Test\nM:4/4\nL:1/8\nK:C\n| C2 |", "description": "Backing track with algorithmic melody", "notes": ["C4"]}'
       end
 
@@ -322,9 +304,11 @@ RSpec.describe 'MusicLabTools' do
     end
 
     it 'forwards melody_seed to the command' do
-      allow(instance).to receive(:send_command) do |command:, container:|
-        expect(command).to include("melody_seed")
-        expect(command).to include("42")
+      allow(instance).to receive(:send_command) do |command:, container:, stdin: nil, **_|
+        # What the script is given: its argv, then the parameters on its stdin.
+        sent = "#{command.join(' ')} #{stdin}"
+        expect(sent).to include("melody_seed")
+        expect(sent).to include("42")
         '{"success": true, "abc": "X:1\nT:Test\nM:4/4\nL:1/8\nK:C\n| C2 |", "description": "Backing track", "notes": ["C4"]}'
       end
 
@@ -337,8 +321,10 @@ RSpec.describe 'MusicLabTools' do
     end
 
     it 'does not include melody_style when not provided' do
-      allow(instance).to receive(:send_command) do |command:, container:|
-        expect(command).not_to include("melody_style")
+      allow(instance).to receive(:send_command) do |command:, container:, stdin: nil, **_|
+        # What the script is given: its argv, then the parameters on its stdin.
+        sent = "#{command.join(' ')} #{stdin}"
+        expect(sent).not_to include("melody_style")
         '{"success": true, "abc": "X:1\nT:Test\nM:4/4\nL:1/8\nK:C\n| C2 |", "description": "Backing track", "notes": ["C4"]}'
       end
 
@@ -346,10 +332,12 @@ RSpec.describe 'MusicLabTools' do
     end
 
     it 'explicit melody takes priority over melody_style (both passed to Python)' do
-      allow(instance).to receive(:send_command) do |command:, container:|
+      allow(instance).to receive(:send_command) do |command:, container:, stdin: nil, **_|
+        # What the script is given: its argv, then the parameters on its stdin.
+        sent = "#{command.join(' ')} #{stdin}"
         # Both should be in the command; Python decides priority
-        expect(command).to include("melody")
-        expect(command).to include("E5:1")
+        expect(sent).to include("melody")
+        expect(sent).to include("E5:1")
         '{"success": true, "abc": "X:1\nT:Test\nM:4/4\nL:1/8\nK:C\n| C2 |", "description": "Backing track", "notes": ["C4"]}'
       end
 
@@ -393,8 +381,10 @@ RSpec.describe 'MusicLabTools' do
     end
 
     it 'prefixes bare filename with /monadic/data/' do
-      allow(instance).to receive(:send_command) do |command:, container:|
-        expect(command).to include("/monadic/data/song.mp3")
+      allow(instance).to receive(:send_command) do |command:, container:, stdin: nil, **_|
+        # What the script is given: its argv, then the parameters on its stdin.
+        sent = "#{command.join(' ')} #{stdin}"
+        expect(sent).to include("/monadic/data/song.mp3")
         '{"success": true, "file_type": "audio", "file_name": "song.mp3", "duration_seconds": 60, "tempo": {"bpm": 120}, "key": {"key": "C", "mode": "major", "confidence": 0.8}, "time_signature": {"beats_per_bar": 4, "note_value": 4}, "chords": [], "description": "Test"}'
       end
 
@@ -402,9 +392,11 @@ RSpec.describe 'MusicLabTools' do
     end
 
     it 'preserves full /monadic/data/ paths' do
-      allow(instance).to receive(:send_command) do |command:, container:|
-        expect(command).to include("/monadic/data/subdir/song.mp3")
-        expect(command).not_to include("/monadic/data//monadic/data/")
+      allow(instance).to receive(:send_command) do |command:, container:, stdin: nil, **_|
+        # What the script is given: its argv, then the parameters on its stdin.
+        sent = "#{command.join(' ')} #{stdin}"
+        expect(sent).to include("/monadic/data/subdir/song.mp3")
+        expect(sent).not_to include("/monadic/data//monadic/data/")
         '{"success": true, "file_type": "audio", "file_name": "song.mp3", "duration_seconds": 60, "tempo": {"bpm": 120}, "key": {"key": "C", "mode": "major", "confidence": 0.8}, "time_signature": {"beats_per_bar": 4, "note_value": 4}, "chords": [], "description": "Test"}'
       end
 
@@ -412,9 +404,11 @@ RSpec.describe 'MusicLabTools' do
     end
 
     it 'invokes music_analyzer.py via send_command' do
-      allow(instance).to receive(:send_command) do |command:, container:|
-        expect(command).to include("music_analyzer.py")
-        expect(command).to include("analyze")
+      allow(instance).to receive(:send_command) do |command:, container:, stdin: nil, **_|
+        # What the script is given: its argv, then the parameters on its stdin.
+        sent = "#{command.join(' ')} #{stdin}"
+        expect(sent).to include("music_analyzer.py")
+        expect(sent).to include("analyze")
         expect(container).to eq("python")
         '{"success": true, "file_type": "audio", "file_name": "test.mp3", "duration_seconds": 30, "tempo": {"bpm": 100}, "key": {"key": "A", "mode": "minor", "confidence": 0.7}, "time_signature": {"beats_per_bar": 4, "note_value": 4}, "chords": [], "description": "Test"}'
       end

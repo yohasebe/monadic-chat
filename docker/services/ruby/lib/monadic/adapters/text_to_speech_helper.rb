@@ -1,16 +1,13 @@
 require 'securerandom'
-require 'shellwords'
-require_relative '../utils/shared_path_guard'
+require_relative '../utils/stdin_fields'
 
 module MonadicHelper
   def list_providers_and_voices
-    command = "tts_query.rb --list"
-    send_command(command: command, container: "ruby")
+    send_command(command: ["tts_query.rb", "--list"], container: "ruby")
   end
 
-  # Speaks text into an audio file of the shared folder, named after the
-  # input and put beside it in out_dir (a run folder of a chat, or of the
-  # MCP server). Without one nothing is made.
+  # Speaks text into an audio file of the shared folder, put in out_dir (a
+  # run folder of a chat, or of the MCP server). Without one nothing is made.
   def text_to_speech(provider: "openai", text: "", speed: 1.0, voice_id: "alloy", language: "auto", instructions: "", out_dir: nil)
     return "Error occurred: there is no chat folder to keep the speech in." unless out_dir
 
@@ -27,37 +24,25 @@ module MonadicHelper
       end
     end
 
-    save_path = out_dir
-
     # Unique per call: Time.now.to_i has 1-second resolution, so concurrent
     # syntheses (e.g. parallel Conduit jobs) would otherwise collide on the
-    # same .md input and .mp3 output filename. The random suffix prevents that.
-    textfile = "#{Time.now.to_i}_#{SecureRandom.hex(4)}.md"
-    textpath = File.join(save_path, textfile)
+    # same output filename. The random suffix prevents that.
+    name = "#{Time.now.to_i}_#{SecureRandom.hex(4)}"
 
-    Monadic::Utils::SharedPathGuard.write_file!(textpath, text.to_s, replace: false)
-
-    # Every value can come from a model's tool call; each is escaped into a
-    # single argument so none of them is read by the shell.
+    # Every value can come from a model's tool call. The text and the
+    # instructions go on stdin; each setting is one --name=value argument
+    # (never read as another option); none of it is logged.
     command = [
       "tts_query.rb",
-      Shellwords.escape(textpath),
-      Shellwords.escape("--provider=#{provider}"),
-      Shellwords.escape("--speed=#{speed}"),
-      Shellwords.escape("--voice=#{voice_id}"),
-      Shellwords.escape("--language=#{language}"),
-      Shellwords.escape("--instructions=#{instructions}")
-    ].join(" ")
-    begin
-      send_command(command: command, container: "ruby")
-    ensure
-      # The text is only the command's input (the audio takes its name);
-      # it does not stay in the shared folder, whether the command worked.
-      begin
-        Monadic::Utils::SharedPathGuard.delete_file!(textpath)
-      rescue StandardError
-        nil
-      end
-    end
+      Monadic::Utils::StdinFields::FLAG,
+      "--out-dir=#{out_dir}",
+      "--name=#{name}",
+      "--provider=#{provider}",
+      "--speed=#{speed}",
+      "--voice=#{voice_id}",
+      "--language=#{language}"
+    ]
+    send_command(command: command, container: "ruby", log: false,
+                 stdin: Monadic::Utils::StdinFields.dump(text: text, instructions: instructions))
   end
 end

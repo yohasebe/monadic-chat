@@ -202,11 +202,14 @@ RSpec.describe "The work screen's drawers" do
 
       File.binwrite(path, original.sub('"x":1.0', '"x":5.0'))
       expect { restore(state) }.to refused("state_changed")
-      # The same bytes in another file put in its place.
-      File.delete(path)
+      # The same bytes in another file put in its place (the one before
+      # kept aside, so the new file cannot take its inode again).
+      aside = "#{path}.aside"
+      File.rename(path, aside)
       File.binwrite(path, original)
       expect { restore(state) }.to refused("state_changed")
       File.delete(path)
+      File.delete(aside)
       elsewhere = File.join(@data, "elsewhere.wb.json")
       File.binwrite(elsewhere, original)
       File.symlink(elsewhere, path)
@@ -390,7 +393,8 @@ RSpec.describe "The work screen's drawers" do
       next_turn!
       paths = states.map { |state| File.join(@data, board.item(state["id"]).dig("state", "path")) }
       bytes = File.binread(paths.last)
-      File.delete(paths.last)
+      aside = File.join(@data, "aside.wb.json")
+      File.rename(paths.last, aside)
       File.binwrite(paths.last, bytes)
       Monadic::Workbench::Retention.discard(chat, store: store)
       expect(paths.map { |path| File.exist?(path) }).to eq([false, true])

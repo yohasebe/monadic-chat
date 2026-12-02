@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import puppeteer from 'puppeteer';
+import { launchBrowser } from './launch-browser.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(here, '../../../docker/services/ruby/public');
@@ -135,7 +135,7 @@ const server = await serve();
 let browser = null;
 let failed = false;
 try {
-  browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+  browser = await launchBrowser();
   const base = `http://127.0.0.1:${server.address().port}/`;
   const out = {
     afterDrawn: await runCase(browser, base, [makePdf(1), makePdf(3)], false),

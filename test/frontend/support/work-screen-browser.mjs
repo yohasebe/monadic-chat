@@ -43,14 +43,26 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <script src="/js/monadic/work-screen.js"></script>
 </body></html>`;
 
+// The buttons the app's main process puts over the Web UI (app/main.js),
+// run as it runs them, on a page with the shared stylesheets.
+const MAIN = fs.readFileSync(path.join(here, '../../../app/main.js'), 'utf8');
+const FLOATING = MAIN.match(/const injectButtonJS = `([\s\S]*?)`;/)[1];
+const FLOATING_PAGE = `<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="/css/vendor-layers.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/buttons.css">
+<link rel="stylesheet" href="/vendor/css/all.min.css">
+</head><body><script>window.electronAPI = {};</script></body></html>`;
+
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
 
 function serve() {
   const server = http.createServer((req, res) => {
     const url = decodeURIComponent(req.url.split('?')[0]);
-    if (url === '/') {
+    const pages = { '/': PAGE, '/floating': FLOATING_PAGE };
+    if (pages[url]) {
       res.writeHead(200, { 'content-type': 'text/html' });
-      res.end(PAGE);
+      res.end(pages[url]);
       return;
     }
     const file = path.join(PUBLIC, url);
@@ -148,6 +160,46 @@ async function grip(page) {
   return out;
 }
 
+// The floating buttons moved by their grip: dragged, past the window's
+// edge, with the arrow keys and Home, and their place after a reload.
+async function floating(page, base) {
+  const load = async () => {
+    await page.goto(`${base}/floating`, { waitUntil: 'load' });
+    await page.evaluate((script) => (0, eval)(script), FLOATING);
+  };
+  const box = () => page.evaluate(() => {
+    const grip = document.querySelector('.btn-fab-grip');
+    const r = grip.parentElement.getBoundingClientRect();
+    return { right: window.innerWidth - r.right, bottom: window.innerHeight - r.bottom, left: r.left, top: r.top,
+             label: grip.getAttribute('aria-label'), groups: grip.parentElement.querySelectorAll(':scope > .btn-panel.btn-fab').length };
+  });
+  await page.evaluate(() => { try { localStorage.clear(); } catch (_) { /* nothing kept */ } });
+  await load();
+  const out = { start: await box() };
+  const grip = await (await page.$('.btn-fab-grip')).boundingBox();
+  const x = grip.x + grip.width / 2;
+  const y = grip.y + grip.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 200, y - 100, { steps: 5 });
+  await page.mouse.up();
+  out.dragged = await box();
+  await load();
+  out.reloaded = await box();
+  const again = await (await page.$('.btn-fab-grip')).boundingBox();
+  await page.mouse.move(again.x + 2, again.y + 2);
+  await page.mouse.down();
+  await page.mouse.move(-500, -500, { steps: 5 });
+  await page.mouse.up();
+  out.past = await box();
+  await page.focus('.btn-fab-grip');
+  await page.keyboard.press('ArrowDown');
+  out.key = await box();
+  await page.keyboard.press('Home');
+  out.home = await box();
+  return out;
+}
+
 const server = await serve();
 let browser = null;
 let failed = false;
@@ -157,6 +209,7 @@ try {
   await page.setViewport({ width: 1280, height: 800 });
   await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' });
   const out = { keys: await keys(page), grip: await grip(page) };
+  out.floating = await floating(page, `http://127.0.0.1:${server.address().port}`);
   process.stdout.write(`RESULT ${JSON.stringify(out)}\n`);
 } catch (e) {
   failed = true;

@@ -21,7 +21,7 @@ Monadic Chat supports two different browser modes for accessing its web interfac
 
 The internal browser mode runs within the Electron desktop application, providing a dedicated window with Monadic Chat-specific features.
 
-In internal browser mode, five buttons appear at the bottom-right corner (hover over each for its name):
+In internal browser mode, five buttons appear at the bottom-right corner (hover over each for its name). To move them off what they cover, drag the grip at their left, or press the arrow keys on it (Home puts them back in the corner); they stay where you put them, inside the window:
 - **Zoom In**: Increase the page zoom factor
 - **Zoom Out**: Decrease the page zoom factor
 - **Reset Zoom**: Reset page zoom to default

@@ -410,17 +410,74 @@ function openWebViewWindow(url, forceReload = false) {
           makeBtn('fa-solid fa-terminal', () => window.electronAPI.focusMainWindow(), 'Monadic Chat Console')
         ]));
 
+        // The grip moves the buttons where they cover nothing: dragged, or
+        // with the arrow keys (Shift: farther, Home: back to the corner).
+        // Their place (from the window's bottom right) is kept for the next
+        // page, and never leaves the window.
+        const PLACE_KEY = 'monadic.floatingTools.place';
+        const MARGIN = 10;
+        let place = { right: MARGIN, bottom: MARGIN };
+        try {
+          const kept = JSON.parse(window.localStorage.getItem(PLACE_KEY) || 'null');
+          if (kept && Number.isFinite(kept.right) && Number.isFinite(kept.bottom)) place = kept;
+        } catch (_) { /* not kept: the corner */ }
+        function keepPlace() {
+          try { window.localStorage.setItem(PLACE_KEY, JSON.stringify(place)); } catch (_) { /* the corner next time */ }
+        }
+        // The place drawn, inside the window at the page's zoom.
+        function putAt(next) {
+          const box = container.getBoundingClientRect();
+          const most = (size, own) => Math.max(0, size - own);
+          place = {
+            right: Math.round(Math.min(most(window.innerWidth, box.width), Math.max(0, next.right))),
+            bottom: Math.round(Math.min(most(window.innerHeight, box.height), Math.max(0, next.bottom)))
+          };
+          container.style.right = place.right + 'px';
+          container.style.bottom = place.bottom + 'px';
+        }
+        const grip = makeBtn('fa-solid fa-grip-vertical', () => {}, 'Move these buttons (drag, or the arrow keys)');
+        grip.classList.add('btn-fab-grip');
+        grip.style.cursor = 'move';
+        grip.style.touchAction = 'none';
+        grip.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          const from = { x: e.clientX, y: e.clientY, right: place.right, bottom: place.bottom };
+          if (grip.setPointerCapture) grip.setPointerCapture(e.pointerId);
+          const move = (ev) => putAt({ right: from.right - (ev.clientX - from.x), bottom: from.bottom - (ev.clientY - from.y) });
+          const stop = () => {
+            grip.removeEventListener('pointermove', move);
+            grip.removeEventListener('pointerup', stop);
+            grip.removeEventListener('pointercancel', stop);
+            keepPlace();
+          };
+          grip.addEventListener('pointermove', move);
+          grip.addEventListener('pointerup', stop);
+          grip.addEventListener('pointercancel', stop);
+        });
+        grip.addEventListener('keydown', (e) => {
+          const by = e.shiftKey ? 50 : 10;
+          const steps = { ArrowLeft: [by, 0], ArrowRight: [-by, 0], ArrowUp: [0, by], ArrowDown: [0, -by] };
+          if (e.key === 'Home') putAt({ right: MARGIN, bottom: MARGIN });
+          else if (steps[e.key]) putAt({ right: place.right + steps[e.key][0], bottom: place.bottom + steps[e.key][1] });
+          else return;
+          e.preventDefault();
+          keepPlace();
+        });
+        container.insertBefore(grip, container.firstChild);
+
         document.body.appendChild(container);
-        // Adjust overlay container on zoom change
+        putAt(place);
+        window.addEventListener('resize', () => putAt(place));
+        // Adjust overlay container on zoom change: the buttons keep their
+        // size on the screen, and their place stays inside the window.
         if (window.electronAPI && typeof window.electronAPI.onZoomChanged === 'function') {
           window.electronAPI.onZoomChanged((_event, factor) => {
             const scale = 1 / factor;
             // Use string concatenation to avoid nested template literals
             container.style.transform = 'scale(' + scale + ')';
             container.style.transformOrigin = 'bottom right';
-            const offset = 10 / factor;
-            container.style.right = offset + 'px';
-            container.style.bottom = offset + 'px';
+            putAt(place);
           });
         }
       })();

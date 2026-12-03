@@ -27,6 +27,7 @@
     - `Verify this response` is removed
     - The menu bar icon is the app's speech bubble: filled while Monadic Chat runs, outlined otherwise
     - Pages open in the browser as soon as they have loaded
+    - The zoom and console buttons at the bottom right of the app's window move by their grip and stay where you put them
     - A turn that only drew on the whiteboard or used the browser leaves the files on the desk where they are
   - New
     - A whiteboard on the work screen that you and the AI draw on; one is open at a time, a message's card shows it as its turn left it, and it opens again as it was left

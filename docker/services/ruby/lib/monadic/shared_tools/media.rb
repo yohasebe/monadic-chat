@@ -24,8 +24,63 @@ module MonadicSharedTools
     LABELS = { 'openai' => 'OpenAI', 'anthropic' => 'Claude', 'google' => 'Gemini', 'xai' => 'Grok' }.freeze
     NOT_HERE = "Error: this chat's provider cannot analyze video or audio."
     DEFAULT_QUESTION = 'Describe what happens in the video.'
+    # A time the model gives for start or end: seconds (90, 90.5), or
+    # minutes:seconds (1:30) or hours:minutes:seconds (1:02:03), each with
+    # at most three decimals.
+    SECONDS = /\A(\d{1,5})(?:\.(\d{1,3}))?\z/
+    CLOCK = /\A(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)(?:\.(\d{1,3}))?\z/
+    TIME_FORM = 'seconds (90) or minutes:seconds (1:30)'
+    # Said when a part was asked for and the chat's speech-to-text cannot
+    # give times.
+    UNTIMED_PART = 'a part is transcribed only with times, which this chat cannot make'
+
+    class BadPart < StandardError; end
 
     module_function
+
+    # The part of the file start and finish name (as the model gave them),
+    # as [start, end] seconds (end nil: to the end), or nil for the whole.
+    # Raises BadPart for a time that is not one, or a start not before the end.
+    def part(start, finish)
+      from = seconds(start, 'start')
+      to = seconds(finish, 'end')
+      return nil if to.nil? && (from.nil? || from.zero?)
+      raise BadPart, 'start must be before end' if to && (from || 0) >= to
+
+      [from || 0.0, to]
+    end
+
+    # A time given as seconds (a number, or text as SECONDS or CLOCK), in
+    # seconds; nil when not given.
+    def seconds(value, name)
+      return nil if value.nil? || (value.is_a?(String) && value.strip.empty?)
+      if value.is_a?(Numeric)
+        raise BadPart, "#{name} must be #{TIME_FORM}" unless value.real? && value.finite? && !value.negative?
+
+        return value.to_f
+      end
+
+      text = value.to_s.strip
+      if (m = SECONDS.match(text))
+        return "#{m[1]}.#{m[2] || 0}".to_f
+      end
+      m = CLOCK.match(text) or raise BadPart, "#{name} must be #{TIME_FORM}"
+      (m[1].to_i * 3600) + (m[2].to_i * 60) + "#{m[3]}.#{m[4] || 0}".to_f
+    end
+
+    # Refuses a part not within a file of duration seconds.
+    def check_part!(part, duration)
+      return unless part
+
+      start, finish = part
+      raise BadPart, "start is at or after the end of the file (#{clock(duration)})" if start >= duration
+      raise BadPart, "end is after the end of the file (#{clock(duration)})" if finish && finish > duration
+    end
+
+    # MM:SS (H:MM:SS from an hour on) of seconds, rounded down.
+    def clock(seconds)
+      Monadic::Utils::TimedTranscription.clock(seconds.floor)
+    end
 
     # The provider of the chat of session in app (an APPS key; the
     # session's app when not given), as ProviderCapabilities names it, or nil.
@@ -85,10 +140,17 @@ module MonadicSharedTools
       # item: the id of a video or audio item of the work screen, as the
       # observation names it; nothing else names a file here. question: what
       # to look for (video). detailed: the user asked for a detailed analysis.
-      def analyze_media(item: nil, question: nil, detailed: false, session: nil, workbench: nil)
+      # start, end: the part of the file to analyse (Media.part).
+      def analyze_media(item: nil, question: nil, detailed: false, start: nil, end: nil, session: nil, workbench: nil)
         started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
         provider = Monadic::Utils::ProviderCapabilities.normalize(settings['provider'] || settings[:provider])
         return Media::NOT_HERE unless Monadic::Utils::ProviderCapabilities.supports?(:video, provider)
+
+        part = begin
+          Media.part(start, binding.local_variable_get(:end))
+        rescue Media::BadPart => e
+          return "Error: #{e.message}."
+        end
 
         found = begin
           Monadic::Workbench::MediaItem.found(workbench, item.to_s.strip, kinds: %w[video audio], placed_by_user: true)
@@ -104,7 +166,8 @@ module MonadicSharedTools
         return resolution[:error] if resolution[:error]
 
         detailed = kind == 'video' && [true, 'true'].include?(detailed)
-        run = MediaRun.new(self, found.merge(item_id: item.to_s.strip), provider, workbench, session, detailed: detailed)
+        run = MediaRun.new(self, found.merge(item_id: item.to_s.strip), provider, workbench, session,
+                           detailed: detailed, part: part)
         answer = run.answer(question.to_s.strip.empty? ? nil : question.to_s.strip)
         Media.log(provider: provider, model: run.models.compact.join('+'), kind: kind, outcome: run.outcome,
                   started: started, reused: run.reused)
@@ -117,8 +180,9 @@ module MonadicSharedTools
     class MediaRun
       attr_reader :outcome, :reused
 
-      def initialize(app, found, provider, workbench, session, detailed:)
+      def initialize(app, found, provider, workbench, session, detailed:, part: nil)
         @app = app
+        @part = part
         @found = found
         @provider = provider
         @workbench = workbench
@@ -149,10 +213,12 @@ module MonadicSharedTools
       end
 
       # What the run folder's record must match to be used again: the same
-      # chat, file, provider and models, and for a video the same depth.
+      # chat, file, provider and models, for a video the same depth, and the
+      # same part (a run of the whole has none).
       def key
-        { 'chat_id' => @chat_id, 'sha256' => @found[:sha256], 'kind' => @found[:kind], 'provider' => @provider,
-          'vision_model' => vision_model, 'stt_model' => stt_model, 'detailed' => @detailed }
+        same = { 'chat_id' => @chat_id, 'sha256' => @found[:sha256], 'kind' => @found[:kind], 'provider' => @provider,
+                 'vision_model' => vision_model, 'stt_model' => stt_model, 'detailed' => @detailed }
+        @part ? same.merge('start' => @part[0], 'end' => @part[1]) : same
       end
 
       def answer(question)
@@ -171,9 +237,13 @@ module MonadicSharedTools
 
           @record = key.merge(made)
         end
-        video? ? video_answer(question) : audio_answer
+        answer = video? ? video_answer(question) : audio_answer
+        placed = place_on_desk
+        placed ? "#{answer}\n#{placed}" : answer
       rescue Monadic::Utils::VideoProbe::Rejected, Monadic::Utils::AudioProbe::Rejected => e
         "Error: #{e.message}"
+      rescue Media::BadPart => e
+        "Error: #{e.message}."
       rescue Monadic::Shell::TimedOut
         "Error: preparing the file took longer than #{VideoAnalyzeAgent::VIDEO_EXTRACT_TIMEOUT / 60} minutes."
       end
@@ -237,16 +307,18 @@ module MonadicSharedTools
         output = output_path
         return 'Error: the file or its run folder is outside the shared folder.' unless input && output
 
-        Monadic::Utils::VideoProbe.check!(input)
+        Media.check_part!(@part, Monadic::Utils::VideoProbe.check!(input)[:duration])
         frame_limit = VideoAnalyzeAgent::PROVIDER_FRAME_LIMITS.fetch(@provider)
-        _stdout, stderr, status = @app.send(:run_extractor, input, output, 1, frame_limit, @detailed)
-        return "Error: #{VideoAnalyzeAgent::OLD_PYTHON_IMAGE}" if stderr.to_s.include?('unrecognized arguments')
+        _stdout, stderr, status = @app.send(:run_extractor, input, output, 1, frame_limit, @detailed, part: @part)
+        if stderr.to_s.include?('unrecognized arguments')
+          return "Error: #{@part ? VideoAnalyzeAgent::OLD_PYTHON_PART : VideoAnalyzeAgent::OLD_PYTHON_IMAGE}"
+        end
 
         json = Monadic::Workspace::Jobs.outputs(@job, /\Aframes_[0-9_]+\.json\z/).first
         return 'Error: the frames could not be taken from the video.' unless status.success? && json
 
         @extracted = { json: json, audio: Monadic::Workspace::Jobs.outputs(@job, /\Aaudio_[0-9_]+\.mp3\z/).first,
-                       job: @job, input: input, output: output, chat_id: @chat_id }
+                       job: @job, input: input, output: output, chat_id: @chat_id, part: @part }
         @frames = @app.send(:read_frames_json, json)
         return "Error: #{@frames.delete_prefix('ERROR: ')}" if @frames.is_a?(String)
 
@@ -260,8 +332,14 @@ module MonadicSharedTools
         output = output_path
         return 'Error: the file or its run folder is outside the shared folder.' unless input && output
 
-        Monadic::Utils::AudioProbe.check!(input)
-        speech = timed_audio(input, output) || whole_audio
+        Media.check_part!(@part, Monadic::Utils::AudioProbe.check!(input)[:duration])
+        speech = timed_audio(input, output)
+        # A part is transcribed only with times: never the whole file instead.
+        if @part && (speech.nil? || speech[:old_image])
+          return "Error: #{speech ? VideoAnalyzeAgent::OLD_PYTHON_PART : "#{Media::UNTIMED_PART}."}"
+        end
+
+        speech = whole_audio if speech.nil? || speech[:old_image]
         @complete = !speech[:failed]
         { 'speech' => speech[:text] }
       end
@@ -273,9 +351,9 @@ module MonadicSharedTools
         chat = @chat_id
         session = @session
         result = @app.run_timed_audio(provider: @provider, model: model, input: input, job: @job, output: output,
-                                      language: AudioTranscriptionAgent.chat_language(@session),
+                                      language: AudioTranscriptionAgent.chat_language(@session), part: @part,
                                       cancelled: -> { session[Monadic::Workspace::Chats::SESSION_KEY] != chat })
-        return nil if result[:fallback]
+        return { old_image: true } if result[:fallback]
 
         { text: result[:text].to_s, failed: !complete_transcript?(result) }
       end
@@ -370,7 +448,7 @@ module MonadicSharedTools
         @outcome = @complete || @reused ? 'ok' : 'failed'
         keep_record unless @reused
         speech = Media.cut(@record['speech'].to_s, "#{@job[:relative]}/transcript.json")
-        ["Media: #{@found[:name]} (audio) — item #{item_id}",
+        ["Media: #{@found[:name]} (audio#{part_note}) — item #{item_id}",
          "Speech (#{Media.label(@provider)} #{stt_model}; each line starts with the time in the recording of the " \
          'speech it holds):',
          speech,
@@ -392,7 +470,7 @@ module MonadicSharedTools
                   end
         stt = stt_model ? "#{Media.label(@provider)} #{stt_model}" : Media.label(@provider)
         speech = Media.cut(@record['speech'].to_s, "#{@job[:relative]}/transcript.json")
-        ["Media: #{@found[:name]} (video#{duration}) — item #{item_id}",
+        ["Media: #{@found[:name]} (video#{duration}#{part_note}) — item #{item_id}",
          "Picture (#{Media.label(@provider)} #{vision_model}#{about}; the frames are excerpts: keep their times, " \
          'and add nothing between them):',
          picture,
@@ -418,6 +496,66 @@ module MonadicSharedTools
 
       def item_id
         @found[:item_id]
+      end
+
+      # The part analysed, as the header says it, or nothing for the whole.
+      def part_note
+        return '' unless @part
+
+        start, finish = @part
+        finish ? "; part #{Media.clock(start)}–#{Media.clock(finish.ceil)}" : "; part from #{Media.clock(start)}"
+      end
+
+      # The run's timed transcript as a Markdown file of its run folder, shown
+      # on the work screen as the AI's, and for a video the run's subtitles on
+      # its player. What the result says of the transcript, or nil when the
+      # run has no timed transcript.
+      def place_on_desk
+        attach_subtitles if video?
+        lines = @record['speech'].to_s.lines.map(&:strip).reject(&:empty?)
+        return nil unless lines.any? { |line| line.match?(TIMED_LINE) }
+
+        name = "#{transcript_stem} transcript.md"
+        path = File.join(@job[:relative], name)
+        unless Monadic::Workspace::Folders.real_path(path)
+          Monadic::Workbench::ChatOutput.keep(@job, name, transcript_markdown(lines))
+        end
+        if Monadic::Workbench::ChatOutput.show(path, @workbench)
+          "On the work screen: the transcript with its times is shown in the Files tab (#{path})."
+        else
+          "The transcript with its times was saved as #{path}, but the work screen could not show it."
+        end
+      rescue Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError
+        nil
+      end
+
+      # A line of a timed transcript ("[00:01–00:05] ...").
+      TIMED_LINE = /\A\[\d+:\d{2}(?::\d{2})?–\d+:\d{2}(?::\d{2})?\]/
+
+      # The file's name without its extension, as a name of the shared
+      # folder takes it.
+      def transcript_stem
+        stem = File.basename(@found[:name].to_s, '.*').gsub(/[^\p{L}\p{N} ._-]/, '_').strip[0, 80].to_s
+        stem.empty? || stem.start_with?('.') ? 'media' : stem
+      end
+
+      def transcript_markdown(lines)
+        title = "# Transcript of #{@found[:name].to_s.gsub(/[\r\n]/, ' ')}"
+        about = @part ? "Part #{part_note.delete_prefix('; part ')}. " : ''
+        note = "#{about}Each line starts with the time in the file of the speech it holds."
+        "#{([title, note] + lines).join("\n\n")}\n"
+      end
+
+      # The subtitles (WebVTT) the run kept in its run folder, on the video's
+      # player of the work screen.
+      def attach_subtitles
+        path = File.join(@job[:relative], 'transcript.vtt')
+        return unless Monadic::Workspace::Folders.real_path(path)
+
+        board = Monadic::Workbench::Board.existing(@chat_id) or return
+        return unless board.attach_subtitles(item_id, sha256: @found[:sha256], path: path)
+
+        Monadic::Workbench::Channel.changed(@chat_id)
       end
     end
   end

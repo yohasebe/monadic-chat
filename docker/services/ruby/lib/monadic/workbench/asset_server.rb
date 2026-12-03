@@ -5,8 +5,10 @@ require_relative 'board'
 require_relative 'view_tokens'
 require_relative 'whiteboard'
 require_relative '../workspace/chats'
+require_relative '../workspace/folders'
 require_relative '../workspace/shared_folder_preview'
 require_relative '../library/entry_text'
+require_relative '../utils/shared_path_guard'
 
 module Monadic
   module Workbench
@@ -31,7 +33,8 @@ module Monadic
     # "\n" line ends; x-workbench-truncated when cut), or 415 when that is
     # not text. A single byte range is served from the checked bytes (audio, video).
     # A :background token serves the picture under a whiteboard drawn on
-    # one (serve_background).
+    # one (serve_background); a :subtitles token, the subtitles of a video
+    # (serve_subtitles).
     class AssetServer
       PREFIX = '/workbench/asset/'
       HEADERS = {
@@ -91,6 +94,7 @@ module Monadic
         return serve_library(env, board, view) if board.item(view.item_id)&.fetch('kind', nil) == 'library'
         return serve_render(env, board, view) if view.purpose == :render
         return serve_background(env, board, view) if view.purpose == :background
+        return serve_subtitles(env, board, view) if view.purpose == :subtitles
 
         entry = board.file_entry(view.item_id, sha256: view.sha256)
         # A video or an audio file is served a range at a time from the file.
@@ -197,6 +201,35 @@ module Monadic
         plain(410, 'Gone')
       rescue WhiteboardBackground::Changed
         plain(409, 'Changed')
+      end
+
+      # The most bytes of subtitles served (a WebVTT file of a transcript of
+      # the longest media analysed is far smaller).
+      SUBTITLES_LIMIT = 2 * 1024 * 1024
+      # Where subtitles are kept: the run folder of an analysis in the
+      # chat's folder (Board#attach_subtitles).
+      SUBTITLES_PATH = %r{\A(?<folder>.+)/artifacts/j_[a-z0-9]{16}/transcript\.vtt\z}
+
+      # The subtitles of the video item at the version given: the WebVTT file
+      # the board names for it, read from the chat's own folder. 404 for an
+      # item without them (or a path outside the chat's folder), 410 when
+      # the file is gone, 413 when it is too large.
+      def serve_subtitles(env, board, view)
+        board.file_entry(view.item_id, sha256: view.sha256)
+        path = board.subtitles_of(view.item_id, sha256: view.sha256) or return plain(404, 'Not found')
+        folder = Monadic::Workspace::Folders.lookup({ Monadic::Workspace::Chats::SESSION_KEY => view.chat_id })
+        match = SUBTITLES_PATH.match(path)
+        return plain(404, 'Not found') unless folder && match && match[:folder] == folder[:relative_dir]
+
+        real = Monadic::Workspace::Folders.real_path(path) or return plain(410, 'Gone')
+        bytes = Monadic::Utils::SharedPathGuard.read_bytes!(real, limit: SUBTITLES_LIMIT)
+        return plain(413, 'Too large') unless bytes
+        return plain(404, 'Not found') unless bytes.start_with?('WEBVTT')
+
+        headers = HEADERS.merge('content-type' => 'text/vtt; charset=utf-8', 'content-length' => bytes.bytesize.to_s)
+        [200, headers, env['REQUEST_METHOD'] == 'HEAD' ? [] : [bytes]]
+      rescue Monadic::Utils::SharedPathGuard::InvalidPath, Monadic::Workspace::Ledger::Unreadable
+        plain(404, 'Not found')
       end
 
       # What a text item shows of its file (SharedFolderPreview.text_view),

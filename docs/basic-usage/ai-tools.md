@@ -73,7 +73,11 @@ The AI can analyze a video or an audio file you put on the work screen, when you
 
 Videos (MP4, M4V, MOV, WebM, MKV, AVI or MPEG, with a video track) up to 50 minutes long and 4096 pixels on each side, and recordings (MP3, M4A, WAV, OGG, Opus, FLAC, WebM or AAC) up to 50 minutes, are analyzed. The format must match the file extension; a file that does not meet these conditions is not analyzed, and the reason is given.
 
-An analysis sends one request with the frames (up to five in a detailed analysis) and the audio for speech-to-text, so it costs more than a reply. The AI runs it only when you ask, and a detailed analysis only when you ask for one. Asking again about the same file in the same chat uses the frames and the transcript already made; only a new question about the picture sends the frames again. The AI is given up to 40,000 characters of the transcript. The frames, the transcript (`transcript.json`) and subtitle files (WebVTT and SRT) are kept in the chat's folder (`conversations/` in the shared folder), like other files the chat made.
+- **On the work screen**: the transcript is put in **Files** as the AI's Markdown file, each line with its time, and a video's player shows it as subtitles.
+- **A part**: ask about a part of a file, for example "from 1:30 to 2:45", and only that part is analyzed; the times stay those of the whole file.
+- **The frame shown**: asked about what a video shows where you paused it, the AI looks at the one frame its player shows, as it looks at an image (with a model that takes images). Nothing else of the video is sent.
+
+An analysis sends one request with the frames (up to five in a detailed analysis) and the audio for speech-to-text, so it costs more than a reply. The AI runs it only when you ask, and a detailed analysis only when you ask for one. Asking again about the same file, or the same part of it, in the same chat uses the frames and the transcript already made; only a new question about the picture sends the frames again. The AI is given up to 40,000 characters of the transcript. The frames, the transcript (`transcript.json`) and subtitle files (WebVTT and SRT) are kept in the chat's folder (`conversations/` in the shared folder), like other files the chat made.
 
 It is not offered in a chat that hides words, in Live Conversation, in Translate, Voice Interpreter and Language Practice, or in an app whose `desk` block sets `media false` or `files false`. It needs an up-to-date Python container; with an older one, the AI says to rebuild it with **Actions → Build Python Container**.
 

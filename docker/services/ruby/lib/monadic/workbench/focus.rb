@@ -26,7 +26,8 @@ module Monadic
         'open_in_browser' => Area::BROWSER,
         'press_in_browser' => Area::BROWSER,
         'scroll_browser' => Area::BROWSER,
-        'browser_history' => Area::BROWSER
+        'browser_history' => Area::BROWSER,
+        'analyze_media' => Area::FILES
       }.freeze
       # The tools whose tab is that of the item they name.
       BY_ITEM = %w[show_on_workbench look_at_workbench].freeze
@@ -69,14 +70,15 @@ module Monadic
       end
 
       # Whether value is the result of work done: not a refusal or an
-      # error ("❌ …"), nor a Hash or JSON that says it failed or did nothing.
+      # error ("❌ …", "Error: …"), nor a Hash or JSON that says it failed or
+      # did nothing.
       def succeeded?(value)
         return true if value.is_a?(Look::Result)
         return false if value.nil?
         return hash_succeeded?(value) if value.is_a?(Hash)
 
         text = value.to_s.strip
-        return false if text.empty? || text.start_with?('❌')
+        return false if text.empty? || text.start_with?('❌', 'Error:')
         return true unless text.start_with?('{')
 
         hash_succeeded?(JSON.parse(text))

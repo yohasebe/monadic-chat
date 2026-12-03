@@ -398,7 +398,14 @@ module Monadic
           return seen(item, 'text', file['name'], file['path'], file['sha256'], **native) if native
 
           seen(item, 'text', file['name'], file['path'], file['sha256'], **document_text(board, item, file))
-        when 'audio', 'video'
+        when 'video'
+          # The frame the user's player shows now, only for the video the
+          # tab has open (a named one is not on a player of the tab).
+          raise Refused.new('not_shown', "#{NOT_PLAYED} #{media_note(caller)}") if named
+
+          seen(item, 'video', file['name'], file['path'], file['sha256'],
+               **video_frame(board, selection, caller, deadline))
+        when 'audio'
           raise Refused.new('unsupported_kind', media_refusal(file['preview'], caller))
         else
           raise Refused.new('unsupported_kind', "a #{file['preview']} file cannot be looked at yet")
@@ -419,18 +426,80 @@ module Monadic
       # PDF file is (the pages in view, its text, or the file as it is where
       # the model takes it); text as a text file is, an Office document given
       # as it is where the model takes it for the whole.
-      # Why an audio or a video file is not looked at, and what reads it in
-      # this chat: analyze_media while the chat offers it.
+      # Why an audio file is not looked at, and what reads it in this chat:
+      # analyze_media while the chat offers it.
       def media_refusal(kind, caller)
-        require_relative '../utils/progressive_tool_manager'
-        session = caller&.session
-        offered = session && !Monadic::Utils::ProgressiveToolManager.closed_tool_names(session).include?(MEDIA_TOOL)
-        if offered
+        if media_offered?(caller)
           "a #{kind} file cannot be looked at: #{MEDIA_TOOL} analyses it, on this chat's provider, " \
             'when the user asks about what it shows or says.'
         else
           "a #{kind} file cannot be looked at, and this chat does not analyse video or audio: tell the user so."
         end
+      end
+
+      # Whether the chat offers analyze_media.
+      def media_offered?(caller)
+        require_relative '../utils/progressive_tool_manager'
+        session = caller&.session
+        !!session && !Monadic::Utils::ProgressiveToolManager.closed_tool_names(session).include?(MEDIA_TOOL)
+      end
+
+      # What else reads a video in this chat, said after a look at one.
+      def media_note(caller)
+        if media_offered?(caller)
+          "To know what happens or is said in the video, #{MEDIA_TOOL} analyses it when the user asks."
+        else
+          'This chat does not analyse what happens or is said in a video.'
+        end
+      end
+
+      # Said when a video is not on the player of the tab that asked.
+      NOT_PLAYED = 'a video is looked at as the frame its player shows, and the user does not have this one open ' \
+                   'in the tab that sent the message.'
+      # The most seconds a player's time is taken as (beyond the longest
+      # video analysed).
+      VIDEO_SECONDS = 24 * 3600
+
+      # The frame the tab's player of the selected video shows now, as the
+      # tab draws it, and the player's time: { image:, position:, duration:,
+      # media_note: }. Refused when the tab gives no frame.
+      def video_frame(board, selection, caller, deadline)
+        item = selection.item
+        answer = Capture.request(tab: caller.tab, generation: caller.generation, chat_id: caller.chat_id,
+                                 request_id: caller.request_id, item_id: item['id'],
+                                 version: item.dig('file', 'sha256'), serial: selection.serial, wants: ['frame'],
+                                 deadline: deadline, valid: still(board, selection, caller))
+        image, note, = Pdf.image_of(answer)
+        position = seconds_of(answer['position'])
+        unless image && position
+          raise Refused.new('not_shown', "#{NOT_PLAYED} #{media_note(caller)}") if answer['image_note'] == 'not_in_view'
+
+          raise Refused.new(note == 'too_large' ? 'too_large' : 'no_picture',
+                            "the player gave no frame of the video now (#{note || 'no time'}); nothing was looked " \
+                            "at. #{media_note(caller)}")
+        end
+        { image: image, position: position, duration: seconds_of(answer['duration']), media_note: media_note(caller) }
+      rescue Capture::Failed => e
+        raise Refused.new(REASONS.include?(e.reason) ? e.reason : 'no_picture', e.message)
+      end
+
+      # A time the page gave in seconds, or nil.
+      def seconds_of(value)
+        value.is_a?(Numeric) && value.finite? && value.between?(0, VIDEO_SECONDS) ? value.to_f : nil
+      end
+
+      # Seconds down to a tenth, as the player's time is said.
+      def tenths(seconds)
+        (seconds * 10).floor / 10.0
+      end
+
+      # A player's time as MM:SS.s (H:MM:SS.s from an hour on).
+      def player_clock(seconds)
+        whole, tenth = (seconds * 10).floor.divmod(10)
+        hours, rest = whole.divmod(3600)
+        minutes, secs = rest.divmod(60)
+        clock = hours.positive? ? format('%d:%02d:%02d', hours, minutes, secs) : format('%02d:%02d', minutes, secs)
+        "#{clock}.#{tenth}"
       end
 
       def library_seen(board, selection, scope, item, caller, deadline, files: true)
@@ -764,6 +833,8 @@ module Monadic
           out['image'] = NO_IMAGE if seen[:image_withheld]
         elsif seen[:kind] == 'whiteboard'
           out.merge!(whiteboard_result(seen))
+        elsif seen[:kind] == 'video'
+          out.merge!(video_result(seen))
         elsif seen[:image_withheld]
           out['image'] = NO_IMAGE
           out['marked'] = image_marked(seen) if seen[:mark]
@@ -810,6 +881,17 @@ module Monadic
         end
         out['empty'] = true if seen[:shapes].empty?
         out
+      end
+
+      # What a look at a video gives: the time of the frame on its player,
+      # the frame (attached or withheld), and what reads the rest.
+      def video_result(seen)
+        about = "one frame of the video, at #{player_clock(seen[:position])}"
+        about += " of #{player_clock(seen[:duration])}" if seen[:duration]
+        about += " on the user's player (the player's time)"
+        { 'time_seconds' => tenths(seen[:position]),
+          'image' => seen[:image_withheld] ? NO_IMAGE : "A picture of #{about} is attached after this result.",
+          'note' => "It is one frame, not the video. #{seen[:media_note]}" }
       end
 
       # Said of an image the user drew on, attached with the drawing.
@@ -878,6 +960,7 @@ module Monadic
         return "The #{seen[:kind] == 'pdf' ? 'PDF' : 'document'} below is what #{TOOL} looked at: #{JSON.generate(about)}" if seen[:file]
 
         about['page'] = seen.dig(:pages, :first) if seen[:kind] == 'pdf'
+        about['time_seconds'] = tenths(seen[:position]) if seen[:kind] == 'video'
         "The image below is what #{TOOL} looked at: #{JSON.generate(about)}"
       end
     end

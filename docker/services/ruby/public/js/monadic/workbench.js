@@ -51,6 +51,8 @@
   // The address of the picture under each whiteboard (served for one drawn
   // on a picture).
   let backgrounds = {};
+  // The address of the subtitles of each video that has them.
+  let subtitles = {};
   // How each drawable text item is shown, by item and version: 'drawn'
   // (the default) or 'source' (its numbered lines).
   const modes = new Map();
@@ -1349,7 +1351,10 @@
     const url = assets[item.id];
     const had = others.get(item.id);
     const same = had && had.key === key;
-    if (same && !(had.failed && had.url !== url)) return had;
+    if (same && !(had.failed && had.url !== url)) {
+      if (had.media) subtitled(had, item);
+      return had;
+    }
     const drawn = { key: key, url: url, failed: false, node: null, retried: !!(same && had.retried), itemId: item.id };
     // A whiteboard not chosen is shown as drawn, to look at (choosing it
     // draws on it).
@@ -1515,8 +1520,11 @@
     const url = assets[item.id];
     const same = drawnBody && drawnBody.key === key;
     if (same && drawnBody.whiteboard) syncWhiteboard(drawnBody, item);
-    if (same && !(drawnBody.failed && drawnBody.url !== url)) return drawnBody;
-    const resumeAt = same && drawnBody.node && typeof drawnBody.node.currentTime === 'number' ? drawnBody.node.currentTime : 0;
+    if (same && !(drawnBody.failed && drawnBody.url !== url)) {
+      if (drawnBody.media) subtitled(drawnBody, item);
+      return drawnBody;
+    }
+    const resumeAt = same && drawnBody.media ? drawnBody.media.currentTime || 0 : 0;
     // A medium that failed again with a fresh address is not asked for again.
     const drawn = { key: key, url: url, failed: false, node: null, retried: !!(same && drawnBody.retried), itemId: item.id };
     drawn.node = body(item, drawn, resumeAt);
@@ -2041,6 +2049,8 @@
       media.addEventListener('loadedmetadata', () => { drawn.retried = false; });
       if (resumeAt > 0) media.addEventListener('loadedmetadata', () => { media.currentTime = resumeAt; }, { once: true });
       media.src = url;
+      drawn.media = media;
+      if (kind === 'video') subtitled(drawn, item);
       return kind === 'video' ? sizable(media, drawn) : media;
     }
     if (isWhiteboard(item) && window.WorkbenchWhiteboard) return whiteboardBody(item, drawn);
@@ -2052,6 +2062,23 @@
     img.addEventListener('error', () => failed(drawn, false));
     img.src = url;
     return kind === 'image' && window.WorkbenchPointer ? imageBody(img, drawn) : img;
+  }
+
+  // The subtitles made for the video (its address in subtitles) on its
+  // player, shown, once: a video drawn before they were made takes them
+  // when the board names them.
+  function subtitled(drawn, item) {
+    const media = drawn.media;
+    const url = subtitles[item.id];
+    if (!media || !url || drawn.subtitled) return;
+    const track = document.createElement('track');
+    track.kind = 'subtitles';
+    track.label = t('ui.workbench.transcriptTrack', 'Transcript');
+    track.default = true;
+    track.src = url;
+    media.appendChild(track);
+    if (track.track) track.track.mode = 'showing';
+    drawn.subtitled = true;
   }
 
   // Content in a frame whose lower right corner is dragged to show it
@@ -2832,6 +2859,7 @@
     assets = {};
     renders = {};
     backgrounds = {};
+    subtitles = {};
     modes.clear();
     scrolls.clear();
     selected = null;
@@ -2986,7 +3014,8 @@
       return report({ page: shown.page, pages: shown.pages, scale_percent: Math.round(shown.scale * 100) }, null);
     }
     if (kind === 'audio' || kind === 'video') {
-      const media = drawn.node;
+      const media = drawn.media;
+      if (!media) return report(null, 'unknown');
       const duration = Number.isFinite(media.duration) ? Math.round(media.duration) : null;
       return report({ position_seconds: Math.floor(media.currentTime || 0), duration_seconds: duration }, null);
     }
@@ -3997,6 +4026,29 @@
     return out;
   }
 
+  // The frame the video's player shows now, as an image, and the player's
+  // time and the video's length (seconds), for a look at the video. No
+  // frame while the player is not in view or has none to show yet.
+  function frameAnswer(drawn, now) {
+    const out = { range: null, note: now.note || null };
+    const media = drawn && drawn.media && drawn.media.tagName === 'VIDEO' ? drawn.media : null;
+    if (!media) return Object.assign(out, { image_note: 'failed' });
+    if (now.note === 'not_shown') return Object.assign(out, { image_note: 'not_in_view' });
+    if (media.readyState < 2 || !(media.videoWidth > 0 && media.videoHeight > 0)) {
+      return Object.assign(out, { image_note: 'drawing' });
+    }
+    let part;
+    try {
+      part = drawnPng(media, 0, 0, media.videoWidth, media.videoHeight);
+    } catch (_) {
+      part = { image_note: 'failed' };
+    }
+    return Object.assign(out, part, {
+      position: Number.isFinite(media.currentTime) ? media.currentTime : null,
+      duration: Number.isFinite(media.duration) ? media.duration : null
+    });
+  }
+
   // The answer to a capture (workbench_capture): what the pane shows now of
   // the item asked for, only while it is the selection the server has for
   // this tab (by its number) and no selection of this page is waiting for
@@ -4015,6 +4067,7 @@
     }
     const wants = Array.isArray(data.wants) ? data.wants : [];
     const drawn = drawnBody && drawnBody.key === drawKey(item) ? drawnBody : null;
+    if (wants.includes('frame')) return frameAnswer(drawn, now);
     if (drawn && drawn.pdf && now.range && Number.isInteger(now.range.page)) return pdfAnswer(data, drawn);
     if (drawn && drawn.image) return imageAnswer(data, drawn.image, item);
     if (drawn && drawn.whiteboard) return whiteboardAnswer(data, drawn);
@@ -4093,6 +4146,7 @@
     assets = data.assets || {};
     renders = data.renders || {};
     backgrounds = data.backgrounds || {};
+    subtitles = data.subtitles || {};
     const news = [];
     // A document whose versions are listed, while it is the one shown.
     const listed = selected ? itemById(selected) : null;

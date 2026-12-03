@@ -5940,6 +5940,29 @@ body.side-pane-resizing {
   outline: 2px solid var(--color-link);
   outline-offset: 2px;
 }
+/* The work screen's tabs sit at the top of the pane that scrolls, which
+   would cut a ring drawn outside them: theirs is drawn inside. */
+.workbench-tab:focus-visible {
+  outline-offset: -2px;
+}
+/* The links of a message's card to what it had on the work screen, as
+   the app's other links: colored, underlined on hover. */
+.workbench-open,
+.workbench-sent-open,
+.workbench-picture-open,
+.workbench-selection-open,
+.workbench-shown-open,
+.workbench-reading-open {
+  text-decoration: none;
+}
+.workbench-open:hover,
+.workbench-sent-open:hover,
+.workbench-picture-open:hover,
+.workbench-selection-open:hover,
+.workbench-shown-open:hover,
+.workbench-reading-open:hover {
+  text-decoration: underline;
+}
 /* The buttons under a work screen item (Save as, Reload, ...), apart. */
 .workbench-actions {
   display: flex;

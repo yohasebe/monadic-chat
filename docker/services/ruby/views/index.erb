@@ -664,15 +664,15 @@
             <%# Stays under the side column's bar while the work screen scrolls. %>
             <div class="workbench-head">
             <div class="workbench-put mb-2">
-              <%# The work screen's three tabs (workbench.js): the tooltip says what each holds. The tab in front goes with a message. %>
+              <%# The work screen's three tabs (workbench.js). The tab in front goes with a message. %>
               <div id="workbench-tabs" class="workbench-tabs rounded" role="tablist" aria-label="Work screen tabs" data-i18n-aria-label="ui.workbench.tabsLabel">
-                <button type="button" id="workbench-tab-files" class="workbench-tab" role="tab" aria-selected="true" aria-controls="workbench-view" title="Files you and the AI put on the work screen, the newest on top" data-i18n-title="ui.workbench.tabFilesHelp">
+                <button type="button" id="workbench-tab-files" class="workbench-tab" role="tab" aria-selected="true" aria-controls="workbench-view">
                   <i class="fa-solid fa-file-lines" aria-hidden="true"></i><span data-i18n="ui.workbench.tabFiles">Files</span><span class="workbench-tab-mark" hidden><span class="visually-hidden" data-i18n="ui.workbench.announceNew">Something new is in the work screen.</span></span>
                 </button>
-                <button type="button" id="workbench-tab-whiteboard" class="workbench-tab" role="tab" aria-selected="false" aria-controls="workbench-view" tabindex="-1" title="Open the chat's whiteboard here as it was left (a new one the first time), to draw on with the AI." data-i18n-title="ui.workbench.wbNewHelp">
+                <button type="button" id="workbench-tab-whiteboard" class="workbench-tab" role="tab" aria-selected="false" aria-controls="workbench-view" tabindex="-1">
                   <i class="fa-solid fa-chalkboard" aria-hidden="true"></i><span data-i18n="ui.workbench.wbNewShort">Whiteboard</span><span class="workbench-tab-mark" hidden><span class="visually-hidden" data-i18n="ui.workbench.announceNew">Something new is in the work screen.</span></span>
                 </button>
-                <button type="button" id="workbench-tab-browser" class="workbench-tab" role="tab" aria-selected="false" aria-controls="workbench-view" tabindex="-1" title="Open the chat's browser here, on the page it showed last" data-i18n-title="ui.workbench.browserHelp">
+                <button type="button" id="workbench-tab-browser" class="workbench-tab" role="tab" aria-selected="false" aria-controls="workbench-view" tabindex="-1">
                   <i class="fa-solid fa-globe" aria-hidden="true"></i><span data-i18n="ui.workbench.browserShort">Browser</span><span class="workbench-tab-busy" hidden><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><span class="visually-hidden" data-i18n="ui.workbench.browserStarting">Starting the browser…</span></span><span class="workbench-tab-mark" hidden><span class="visually-hidden" data-i18n="ui.workbench.announceNew">Something new is in the work screen.</span></span>
                 </button>
               </div>

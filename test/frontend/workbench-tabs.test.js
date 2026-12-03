@@ -339,8 +339,13 @@ describe('Work screen tabs', () => {
       expect(document.activeElement).toBe(tab('whiteboard'));
       tab('whiteboard').dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
       expect(inFront()).toBe('whiteboard');
-      // Taken away (or sent): the tabs move again, and the line goes.
+      // A source whose marks change while some remain keeps the line.
+      window.Workbench.marksChanged();
+      expect(notice().hidden).toBe(false);
+      // Taken away (or sent): the source says so and the line goes; the tabs move again.
       held = false;
+      window.Workbench.marksChanged();
+      expect(notice().hidden).toBe(true);
       tab('browser').click();
       expect(inFront()).toBe('browser');
       expect(notice().hidden).toBe(true);

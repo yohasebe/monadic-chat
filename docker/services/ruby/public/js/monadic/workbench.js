@@ -302,6 +302,12 @@
     return source ? source.area : null;
   }
 
+  // A source's marks changed (sent or taken off): the line saying why the
+  // tab stays goes once no marks hold it.
+  function marksChanged() {
+    if (!pendingMarksArea()) tellHeld(false);
+  }
+
   function heldElsewhere(area) {
     const held = pendingMarksArea();
     return !!held && held !== area;
@@ -5165,7 +5171,7 @@
   }
 
   window.Workbench = {
-    onView, expectResumed, onDrawer, registerMarks, pendingMarksArea, onWhiteboardRestore, attentionNow, speechStarted, showArea, browserStarting,
+    onView, expectResumed, onDrawer, registerMarks, pendingMarksArea, marksChanged, onWhiteboardRestore, attentionNow, speechStarted, showArea, browserStarting,
     shownArea: () => (tabsShown() ? shownArea : null), onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
     showAttachment, onAttachmentOpened, showOwn, putDataFiles, openInJupyter, onJupyterOpened, jupyterPath, shownAttachment: () => (local ? Object.assign({}, local) : null),
     textLines, rangeNow, pictureNow, drawPicture, onPicture, selectionNow, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,

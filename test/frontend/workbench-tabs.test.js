@@ -312,6 +312,90 @@ describe('Work screen tabs', () => {
     });
   });
 
+  describe('marks not yet sent', () => {
+    const HELD = 'There are marks on this tab. Send your message or remove the marks before moving to another tab.';
+    const notice = () => document.getElementById('workbench-held');
+    let held;
+
+    // Marks waiting on the Whiteboard tab, as a tab's own marks register.
+    function markWhiteboard() {
+      held = true;
+      window.Workbench.registerMarks('whiteboard', () => held);
+    }
+
+    test('keep their tab in front against a click and the keys, and say why, until they are taken away', () => {
+      view([OLD, BOARD]);
+      tab('whiteboard').click();
+      markWhiteboard();
+      expect(window.Workbench.pendingMarksArea()).toBe('whiteboard');
+      tab('files').click();
+      expect(inFront()).toBe('whiteboard');
+      expect(notice().hidden).toBe(false);
+      expect(notice().textContent).toBe(HELD);
+      expect(notice().getAttribute('role')).toBe('status');
+      tab('whiteboard').focus();
+      tab('whiteboard').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      expect(inFront()).toBe('whiteboard');
+      expect(document.activeElement).toBe(tab('whiteboard'));
+      tab('whiteboard').dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+      expect(inFront()).toBe('whiteboard');
+      // Taken away (or sent): the tabs move again, and the line goes.
+      held = false;
+      tab('browser').click();
+      expect(inFront()).toBe('browser');
+      expect(notice().hidden).toBe(true);
+    });
+
+    test("keep the AI's work from bringing another tab forward: that tab is only marked and announced", () => {
+      view([OLD, BOARD]);
+      tab('whiteboard').click();
+      window.Workbench.attentionNow();
+      markWhiteboard();
+      view([OLD, BOARD], { focus: { area: 'files', serial: 1 } });
+      expect(inFront()).toBe('whiteboard');
+      expect(tab('files').querySelector('.workbench-tab-mark').hidden).toBe(false);
+      expect(status()).toBe('The AI worked in the Files tab.');
+      expect(notice()).toBeNull();
+      // Without marks, the next focus brings its tab forward.
+      held = false;
+      view([OLD, BOARD], { focus: { area: 'files', serial: 2 } });
+      expect(inFront()).toBe('files');
+    });
+
+    test('keep an item of another tab from being chosen, and a dropped file from being put', () => {
+      window.monadicFetch = { postJson: jest.fn(() => new Promise(() => {})) };
+      view([OLD, BOARD]);
+      tab('whiteboard').click();
+      markWhiteboard();
+      window.Workbench.select('i_old');
+      expect(inFront()).toBe('whiteboard');
+      expect(selects().some((s) => s.item_id === 'i_old')).toBe(false);
+      const drop = new Event('drop', { bubbles: true, cancelable: true });
+      drop.dataTransfer = { types: ['Files'], files: [new File(['x'], 'x.txt')] };
+      document.getElementById('work-screen-pane').dispatchEvent(drop);
+      expect(inFront()).toBe('whiteboard');
+      expect(window.monadicFetch.postJson).not.toHaveBeenCalled();
+      expect(notice().hidden).toBe(false);
+    });
+
+    test("do not keep an earlier turn's desk from being looked at, by its tabs, and back to now the tab is theirs", () => {
+      require(js('monadic/workbench-turn.js'));
+      view([OLD, BOARD]);
+      tab('whiteboard').click();
+      markWhiteboard();
+      window.Workbench.showTurn('m_1', '2');
+      const request = sent.filter((s) => s.message === 'WORKBENCH_TURN_VIEW').pop().request;
+      window.Workbench.onTurnView({ type: 'workbench_turn_view', mid: 'm_1', chat_id: 'c_1', request: request, status: 'ok', by: 'user',
+                                    front: 'files', items: [], assets: {}, renders: {} });
+      expect(inFront()).toBe('files');
+      tab('browser').click();
+      expect(inFront()).toBe('browser');
+      expect(notice()).toBeNull();
+      window.Workbench.backToNow();
+      expect(inFront()).toBe('whiteboard');
+    });
+  });
+
   describe('an empty Files tab', () => {
     const area = () => document.querySelector('.workbench-place-body[data-place="desk"] > .workbench-place-drop');
 

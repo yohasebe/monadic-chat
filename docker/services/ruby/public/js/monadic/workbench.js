@@ -233,16 +233,24 @@
   // work). The tab opens what it holds: the file opened there last, or
   // the live whiteboard or browser (the first time in a chat, they are
   // opened).
+  // Whether the tab in front is now area: false when it could not come
+  // forward (marks waiting on another tab: the user is told why, the AI's
+  // work only marks the tab).
   function showArea(area, by) {
-    if (!tabsShown() || !AREAS.includes(area)) return;
+    if (!tabsShown() || !AREAS.includes(area)) return false;
     // An earlier turn's desk shown: its tab is chosen, the present one stays.
     if (past && past.area) {
-      if (by !== 'user') return;
+      if (by !== 'user') return false;
       past.area = area;
       drawTabs();
       if (window.WorkbenchTurn && typeof window.WorkbenchTurn.showArea === 'function') window.WorkbenchTurn.showArea(area);
-      return;
+      return true;
     }
+    if (area !== shownArea && heldElsewhere(area)) {
+      if (by !== 'focus') tellHeld(true);
+      return false;
+    }
+    tellHeld(false);
     if (by === 'user' && area !== shownArea) movedSinceSend = true;
     marked.delete(area);
     const was = shownArea;
@@ -265,6 +273,66 @@
     draw();
     askDrawers();
     openLive(area);
+    return true;
+  }
+
+  // ---- marks not yet sent hold their tab --------------------------------
+
+  // Sources of marks not yet sent, by tab: each a function telling whether
+  // its tab has some (the marks of the Files tab's images and PDFs are
+  // known here; another tab's marks register theirs).
+  const markSources = [];
+
+  function registerMarks(area, has) {
+    if (AREAS.includes(area) && typeof has === 'function') markSources.push({ area: area, has: has });
+  }
+
+  // The tab that has marks not yet sent, or null: until they go with a
+  // message or are taken off, no other tab comes forward.
+  function pendingMarksArea() {
+    const waiting = waitingMarks();
+    if (waiting.length > 0) return areaOf(itemById(waiting[0].itemId));
+    const source = markSources.find((s) => {
+      try {
+        return !!s.has();
+      } catch (_) {
+        return false;
+      }
+    });
+    return source ? source.area : null;
+  }
+
+  function heldElsewhere(area) {
+    const held = pendingMarksArea();
+    return !!held && held !== area;
+  }
+
+  // Whether a move of the user's to area is refused (and they are told).
+  function refusedFor(area) {
+    if (area === shownArea || !heldElsewhere(area)) return false;
+    tellHeld(true);
+    return true;
+  }
+
+  // The line under the tabs saying why the tab stays (shown when a move
+  // was refused, gone with the next move or once the marks are gone).
+  function tellHeld(on) {
+    let line = $id('workbench-held');
+    if (!on) {
+      if (line) line.hidden = true;
+      return;
+    }
+    const head = document.querySelector('#work-screen-pane .workbench-head');
+    if (!line && head) {
+      line = element('div', 'workbench-marks text-secondary mb-2');
+      line.id = 'workbench-held';
+      line.setAttribute('role', 'status');
+      head.appendChild(line);
+    }
+    if (!line) return;
+    line.hidden = false;
+    line.textContent = t('ui.workbench.marksHoldTab',
+      'There are marks on this tab. Send your message or remove the marks before moving to another tab.');
   }
 
   // The tab's live whiteboard or browser, opened the first time the tab
@@ -303,7 +371,7 @@
     const inFront = focus.area === shownArea && workPaneShown();
     if (inFront) return;
     const movedTab = focus.voice ? (!!focus.since && focus.since !== shownArea) : movedSinceSend;
-    if (!movedTab && !sideMovedSinceSend && !past) {
+    if (!movedTab && !sideMovedSinceSend && !past && !heldElsewhere(focus.area)) {
       showWorkPane();
       if (focus.area !== shownArea) showArea(focus.area, 'focus');
       return;
@@ -359,8 +427,7 @@
       if (!next) return;
       e.preventDefault();
       e.stopPropagation();
-      showArea(next, 'user');
-      const tab = tabOf(next);
+      const tab = tabOf(showArea(next, 'user') ? next : frontArea());
       if (tab) tab.focus();
     });
     drawTabs();
@@ -2593,7 +2660,11 @@
   function select(id, into) {
     if (id) clearLocal();
     const item = id ? rowItem(id) : null;
-    if (item && tabsShown() && areaOf(item) !== shownArea) showArea(areaOf(item), 'item');
+    if (item && tabsShown() && areaOf(item) !== shownArea) {
+      // An item of another tab is not chosen while marks hold this one.
+      if (!past && refusedFor(areaOf(item))) return;
+      showArea(areaOf(item), 'item');
+    }
     selected = item ? id : null;
     tellSelected();
     draw();
@@ -3103,6 +3174,7 @@
     if (handle && typeof handle.clearPointer === 'function') handle.clearPointer();
     if (drawn) drawn.pictures = new Map();
     draw();
+    if (!pendingMarksArea()) tellHeld(false);
   }
 
   // The erasures that go with the message the user sends now, or null.
@@ -3169,6 +3241,7 @@
     }
     drawn.pictures = pages;
     drawMarksLine();
+    if (!pendingMarksArea()) tellHeld(false);
   }
 
   // Each mark as the picture says it ({ id, rev, mark: its place on the
@@ -3251,6 +3324,7 @@
           if (picture.drawing) sentMarks.add(picture.drawing);
         });
         drawMarksLine();
+        if (!pendingMarksArea()) tellHeld(false);
       }
     };
   }
@@ -4341,6 +4415,7 @@
         depth = 0;
         dropping(false);
         // A file dropped on another tab brings the Files tab forward, here only.
+        if (!past && refusedFor('files')) return;
         showArea('files', 'drop');
         putFiles(e.dataTransfer.files);
       });
@@ -5090,7 +5165,7 @@
   }
 
   window.Workbench = {
-    onView, expectResumed, onDrawer, onWhiteboardRestore, attentionNow, speechStarted, showArea, browserStarting,
+    onView, expectResumed, onDrawer, registerMarks, pendingMarksArea, onWhiteboardRestore, attentionNow, speechStarted, showArea, browserStarting,
     shownArea: () => (tabsShown() ? shownArea : null), onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
     showAttachment, onAttachmentOpened, showOwn, putDataFiles, openInJupyter, onJupyterOpened, jupyterPath, shownAttachment: () => (local ? Object.assign({}, local) : null),
     textLines, rangeNow, pictureNow, drawPicture, onPicture, selectionNow, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,

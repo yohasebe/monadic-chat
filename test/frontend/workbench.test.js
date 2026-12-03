@@ -1495,6 +1495,22 @@ describe('Workbench', () => {
         expect(window.Workbench.picturesNow()).toBeNull();
       });
 
+      test('holds the Files tab while a mark waits to be sent, until it is sent or taken away', () => {
+        expect(window.Workbench.pendingMarksArea()).toBeNull();
+        pointerNow = { at: 1, by: 'user', shape: 'rect', color: 'cyan', x: 0.25, y: 0.5, w: 0.5, h: 0.25 };
+        markChanged();
+        expect(window.Workbench.pendingMarksArea()).toBe('files');
+        window.Workbench.picturesNow().sent();
+        expect(window.Workbench.pendingMarksArea()).toBeNull();
+        markSeq = 2;
+        pointerNow = Object.assign({}, pointerNow, { x: 0.1 });
+        markChanged();
+        expect(window.Workbench.pendingMarksArea()).toBe('files');
+        pointerNow = null;
+        markChanged();
+        expect(window.Workbench.pendingMarksArea()).toBeNull();
+      });
+
       test('sends the marked items on the desk in their order, at most four, and says which go when more are marked', () => {
         document.getElementById('work-screen-pane').insertAdjacentHTML('afterbegin', '<div class="workbench-head"></div>');
         const hooks = [];

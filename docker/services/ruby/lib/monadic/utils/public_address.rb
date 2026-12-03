@@ -107,6 +107,13 @@ module Monadic
         !host.nil? && public?(host)
       end
 
+      # Whether url names a host on the network that is not public (an
+      # address with no host, or none, names none).
+      def local_url?(url)
+        host = host_of(url)
+        !host.nil? && !public?(host)
+      end
+
       # Whether url names one of Monadic Chat's own hosts.
       def internal_url?(url)
         host = host_of(url)

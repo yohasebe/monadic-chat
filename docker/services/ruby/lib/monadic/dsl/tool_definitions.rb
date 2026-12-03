@@ -162,7 +162,9 @@ module MonadicDSL
     ANALYSIS_GROUP_CAPABILITIES = {
       image_analysis: :image,
       video_analysis: :video,
-      audio_transcription: :audio
+      audio_transcription: :audio,
+      # Video and audio both: every provider with audio has video.
+      media: :video
     }.freeze
 
     PROVIDER_WRAPPERS = {

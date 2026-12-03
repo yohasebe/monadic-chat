@@ -142,7 +142,7 @@ RSpec.describe "looking at the browser on the work screen" do
 
   it "is refused while the browser shows a local page the user opened, and nothing of it is taken" do
     open_browser
-    allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).with(chat).and_return(true)
+    allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).with(chat, any_args).and_return(true)
     expect(look.run(caller_for)).to include("(local_page)")
     expect(Monadic::WorkScreen::Snapshot).not_to have_received(:take)
   end

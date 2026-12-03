@@ -69,28 +69,6 @@ def scan_mdsl_files
     result[display_name] << provider_display
   end
 
-  # Special cases: apps with non-standard suffixes (e.g. _app, no provider suffix)
-  # These map to OpenAI or their own category
-  special_apps = {
-    "video_describer" => "video_describer_app.mdsl"
-  }
-  special_apps.each do |dirname, filename|
-    path = APPS_DIR.join(dirname, filename)
-    next unless path.exist?
-    content = File.read(path)
-    next if content.include?("disabled true")
-    display_name = nil
-    content.each_line do |line|
-      if line =~ /display_name\s+"([^"]+)"/
-        display_name = $1
-        break
-      end
-    end
-    display_name ||= dirname.split("_").map(&:capitalize).join(" ")
-    result[display_name] ||= Set.new
-    result[display_name] << "OpenAI"
-  end
-
   result
 end
 

@@ -2384,7 +2384,11 @@
     }
     el.replaceChildren();
     entries.forEach((entry) => {
-      const [key, fallback] = LOOK_STATES[entry.state];
+      // A look at the browser sent is the page the AI looked at again (the
+      // page the user marked went with their message).
+      const [key, fallback] = entry.kind === 'browser' && entry.state === 'sent'
+        ? ['lookSentBrowser', 'The page the AI looked at again, sent to the AI provider']
+        : LOOK_STATES[entry.state];
       const line = element('div', 'workbench-look-line');
       line.appendChild(element('i', 'fa-solid fa-eye me-1'));
       line.appendChild(document.createTextNode(`${t(`ui.workbench.${key}`, fallback)}: `));
@@ -4683,9 +4687,9 @@
       line.appendChild(element('i', 'fa-solid fa-crosshairs me-1'));
       const open = element('button', 'btn btn-link btn-sm p-0 align-baseline workbench-picture-open');
       open.type = 'button';
-      open.textContent = picture.kind === 'image'
-        ? t('ui.workbench.pictureSentImage', 'The work screen as sent (image)')
-        : t('ui.workbench.pictureSent', 'The work screen as sent (page {n})').replace('{n}', String(picture.page));
+      if (picture.kind === 'image') open.textContent = t('ui.workbench.pictureSentImage', 'The work screen as sent (image)');
+      else if (picture.kind === 'browser') open.textContent = t('ui.workbench.pictureSentBrowser', 'The work screen as sent (browser)');
+      else open.textContent = t('ui.workbench.pictureSent', 'The work screen as sent (page {n})').replace('{n}', String(picture.page));
       open.addEventListener('click', () => {
         if (typeof window.safeWsSend === 'function') window.safeWsSend({ message: 'WORKBENCH_PICTURE', picture_id: picture.id });
       });
@@ -5048,7 +5052,7 @@
     onView, expectResumed, onDrawer, onWhiteboardRestore, attentionNow, speechStarted, showArea, browserStarting,
     shownArea: () => (tabsShown() ? shownArea : null), onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
     showAttachment, onAttachmentOpened, showOwn, putDataFiles, openInJupyter, onJupyterOpened, jupyterPath, shownAttachment: () => (local ? Object.assign({}, local) : null),
-    textLines, rangeNow, pictureNow, drawPicture, onPicture, selectionNow, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,
+    textLines, rangeNow, pictureNow, takesImages, drawPicture, onPicture, selectionNow, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,
     showTurn, onTurnView, backToNow, turnShown: () => (past ? past.mid : null),
     // Something changed on the board elsewhere (a tool showed a file).
     onChanged: () => askView(true),

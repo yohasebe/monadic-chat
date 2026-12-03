@@ -118,9 +118,13 @@ module MonadicSharedTools
       end
 
       # Whether a page of chat's browser shows an address that is not
-      # public (one the user opened).
-      def local_page?(chat)
-        watcher(chat)&.local_page? || false
+      # public (one the user opened), or url, when given (the address a
+      # picture of the page was taken at), names a host that is not
+      # (PublicAddress.local_url?). The one rule of what is a local page.
+      def local_page?(chat, url = nil)
+        return true if watcher(chat)&.local_page?
+
+        !url.nil? && Monadic::Utils::PublicAddress.local_url?(url)
       end
 
       # For tests.

@@ -238,7 +238,7 @@ RSpec.configure do |config|
     allow(Monadic::Shell).to receive(:exec).and_wrap_original do |original, **kwargs|
       case Array(kwargs[:argv]).first
       when 'web_navigator.py' then ['{"success": false, "error": "No Selenium in unit specs."}', '', nil]
-      when 'webpage_fetcher.py', 'viewport_capturer.py' then ['', 'No Selenium in unit specs.', no_selenium]
+      when 'webpage_fetcher.py' then ['', 'No Selenium in unit specs.', no_selenium]
       else original.call(**kwargs)
       end
     end

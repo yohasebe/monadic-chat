@@ -290,7 +290,6 @@ module Monadic
         file_operations: "fa-folder",
         python_execution: "fa-terminal",
         web_search_tools: "fa-search",
-        web_automation: "fa-globe",
         jupyter_operations: "fa-book",
         file_reading: "fa-book-open",
         audio_transcription: "fa-microphone",

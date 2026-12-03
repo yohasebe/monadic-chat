@@ -193,7 +193,6 @@ RSpec.describe 'All Providers × All Apps Matrix', :api, :matrix do
   # These are skipped only if the required environment is not available
   SPECIAL_SETUP_APPS = %w[
     VideoDescriber
-    WebInsight
     VoiceChat
     VoiceInterpreter
   ].freeze

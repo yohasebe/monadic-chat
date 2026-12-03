@@ -42,7 +42,7 @@ RSpec.describe "The browser's page, kept by each chat" do
 
   after { owner.reset! }
 
-  # The chat's browser opens on url (as start_browser leaves it).
+  # The chat's browser opens on url (as start_on_page leaves it).
   def open_in(chat, url, session_id)
     epoch = owner.epoch(chat)
     owner.begin_start(chat, epoch)
@@ -73,9 +73,9 @@ RSpec.describe "The browser's page, kept by each chat" do
     end.new
     opener = double("page browser host")
     opened = Queue.new
-    allow(opener).to receive(:start_browser) { |url:| opened << url; { success: true } }
+    allow(opener).to receive(:start_on_page) { |url:| opened << url; { success: true } }
     allow(WebSocketHelper).to receive(:page_browser_host).and_return(double(new: opener))
-    allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
+    allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
     allow(Monadic::Workbench::UrlFile).to receive(:put).and_return(nil)
     allow(WebSocketHelper::WORKBENCH_LIVE).to receive(:call).and_return(1)
     Thread.current[:websocket_session_id] = "tab-1"

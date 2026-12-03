@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require_relative "../../../lib/monadic/shared_tools/web_automation"
+require_relative "../../../lib/monadic/shared_tools/page_opener"
 
 # Who acts on a chat's browser: its tools or the user from the work screen,
 # one at a time, and what the user pressed is let go before a tool acts.

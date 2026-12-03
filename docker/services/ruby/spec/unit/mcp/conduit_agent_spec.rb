@@ -18,7 +18,7 @@ RSpec.describe Monadic::MCP::ConduitAgent do
     it "rejects disallowed (execution/container) groups" do
       expect { described_class.normalize_groups(%w[python_execution]) }
         .to raise_error(ArgumentError, /not permitted/)
-      expect { described_class.normalize_groups(%w[web_automation]) }
+      expect { described_class.normalize_groups(%w[browser]) }
         .to raise_error(ArgumentError, /not permitted/)
     end
 
@@ -30,7 +30,7 @@ RSpec.describe Monadic::MCP::ConduitAgent do
 
   describe ".allowed_groups" do
     it "is read-only and excludes code/file/container power" do
-      excluded = %w[python_execution file_operations web_automation jupyter_operations
+      excluded = %w[python_execution file_operations browser jupyter_operations
                     app_creation parallel_python_execution]
       expect(described_class.allowed_groups & excluded).to be_empty
       expect(described_class.allowed_groups).to include("web_search_tools")

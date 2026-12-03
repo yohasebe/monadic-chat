@@ -55,7 +55,7 @@
 - いくつもの手順がある作業の計画を示す
 - 作業を始める前に、計画を利用者に見せて承認を得る
 
-**使っているアプリ**：ツールを使うアプリの多く。たとえば Code Interpreter、Coding Assistant、Research Assistant、Jupyter Notebook、Math Tutor、AutoForge（OpenAI、Grok）、Mermaid Grapher、DrawIO Grapher、Web Insight
+**使っているアプリ**：ツールを使うアプリの多く。たとえば Code Interpreter、Coding Assistant、Research Assistant、Jupyter Notebook、Math Tutor、AutoForge（OpenAI、Grok）、Mermaid Grapher、DrawIO Grapher
 
 #### Parallel Python Execution（1 ツール）
 - 互いに独立した 2〜5 個の Python のコードを並行して実行する
@@ -95,22 +95,6 @@
 **使っているアプリ**：Chat
 
 ### 条件のあるグループ
-
-#### Web Automation（16 ツール）
-**必要なもの**：Selenium と Python のコンテナ
-
-- Web ページを、画面の大きさのスクリーンショットとして撮る（端末のプリセットあり）
-- noVNC で見られる、操作できるブラウザーのセッションを動かす
-- 操作できるブラウザーで、移動、クリック、入力、スクロール、選択、キーの入力をする
-- ページの構造を調べ、候補の要素に印を付ける
-
-**使っているアプリ**：Web Insight、AutoForge、Research Assistant（OpenAI、Claude、Gemini、Grok）
-
-Selenium のコンテナは Monadic Chat とともに起動します。グループが表示されないときは、起動が終わるまで待ってください。Selenium のイメージがないときは、**アクション → すべてビルド** でダウンロードします。
-
-ブラウザーのセッションは、同時に 3 つまで開けます（たとえば、会話のブラウザーと図のプレビュー）。すべて使われているときは、新しいセッションを待たずに、数秒で断ります。
-
-操作できるブラウザーのセッションは会話ごとに一つで、同時に持てるのは二つの会話までです。会話のブラウザーは、**Reset** を押したとき、ほかのアプリに切り替えたとき、会話をインポートしたとき、履歴からほかの会話を続けたとき、そして 5 分使われなかったときに閉じます。
 
 #### Video Analysis（1 ツール）
 **必要なもの**：OpenAI、Anthropic、Gemini、xAI のどれかで動くアプリと、そのプロバイダーの API キー
@@ -213,8 +197,8 @@ app "MyCustomAppOpenAI" do
   # Import Python execution tools
   import_shared_tools :python_execution, visibility: "always"
 
-  # Import web automation tools (hidden until the model asks for them)
-  import_shared_tools :web_automation, visibility: "conditional"
+  # Import web search tools (hidden until the model asks for them)
+  import_shared_tools :web_search_tools, visibility: "conditional"
 end
 ```
 

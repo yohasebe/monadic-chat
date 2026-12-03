@@ -1902,7 +1902,7 @@ start_docker_compose() {
     if ! ${DOCKER} ps --format '{{.Names}}' | grep -q "^monadic-chat-selenium-container$"; then
       echo "[HTML]: <p data-i18n-key='console.seleniumStarting'>Starting Selenium container...</p>"
       eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile selenium up -d selenium_service"
-      # Ruby detects Selenium dynamically via WebAutomation.available? (TTL cache)
+      # Ruby detects Selenium dynamically via PageOpener.available? (TTL cache)
       # No restart needed — availability is checked on each tool invocation and UI load
     fi
   else
@@ -2412,7 +2412,7 @@ start-selenium)
     echo "[HTML]: <p data-i18n-key='console.seleniumStarting'>Starting Selenium container...</p>"
     eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile selenium up -d selenium_service"
 
-    # Ruby detects Selenium dynamically via WebAutomation.available? (TTL cache)
+    # Ruby detects Selenium dynamically via PageOpener.available? (TTL cache)
     # No restart needed — availability is checked on each tool invocation and UI load
 
     echo "[HTML]: <p data-i18n-key='console.seleniumStarted'><i class='fa-solid fa-circle-check' style='color: #22ad50;'></i>Selenium container started successfully.</p><hr />"

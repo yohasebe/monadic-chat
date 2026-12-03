@@ -37,7 +37,7 @@ module WebSocketHelper
   # browser tools' own start. Built when first used, since this file loads
   # before MonadicApp is defined.
   def self.page_browser_host
-    @page_browser_host ||= Class.new(MonadicApp) { include MonadicSharedTools::WebAutomation }
+    @page_browser_host ||= Class.new(MonadicApp) { include MonadicSharedTools::PageOpener }
   end
 
   # The user opens an address (http or https) on the work screen, in a
@@ -57,7 +57,7 @@ module WebSocketHelper
   # While the browser's services do not run, they are started (once: not
   # again while they start) and the page is told so (starting).
   private def handle_ws_workbench_browser(connection, session)
-    unless MonadicSharedTools::WebAutomation.available?
+    unless MonadicSharedTools::PageOpener.available?
       %i[python selenium].each do |service|
         next if Monadic::Utils::ContainerDependencies.starting?(service)
 
@@ -179,7 +179,7 @@ module WebSocketHelper
   # The address in the chat's browser (started when it is not running): the
   # answer for the page, with the browser's item on the board.
   private def workbench_open_in_browser(url, session)
-    unless MonadicSharedTools::WebAutomation.available?
+    unless MonadicSharedTools::PageOpener.available?
       %i[python selenium].each do |service|
         Monadic::Utils::ContainerDependencies.start_service_async(service, reason: 'opening a page on the work screen')
       end
@@ -190,7 +190,7 @@ module WebSocketHelper
     # The browser open in Now goes to the address (it stays the same one);
     # otherwise a browser is started there.
     host = WebSocketHelper.page_browser_host.new
-    result = MonadicSharedTools::WebAutomation.live_browser?(chat_id) ? host.browser_navigate(url: url) : host.start_browser(url: url)
+    result = MonadicSharedTools::PageOpener.live_browser?(chat_id) ? host.go_to_page(url: url) : host.start_on_page(url: url)
     opened = result.is_a?(Hash) && result[:success] == true
     # Monadic Chat's own services are not opened for anyone.
     return { 'success' => false, 'error' => 'internal_address' } if !opened && result.is_a?(Hash) && result[:error_code] == 'blocked_address'

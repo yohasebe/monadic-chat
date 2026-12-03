@@ -242,12 +242,12 @@ RSpec.describe "The work screen's tabs" do
       expect(board.focus_for(tab: "tab-1", generation: 1)["area"]).to eq("whiteboard")
       expect(focus.after_tool(caller, "draw_on_whiteboard", {}, "❌ Nothing was drawn: no.")).to be(false)
       expect(focus.after_tool(caller, "put_on_workbench", {}, '{"status":"written_not_shown"}')).to be(false)
-      expect(focus.after_tool(caller, "browser_navigate", {}, { success: false, error: "x" })).to be(false)
+      expect(focus.after_tool(caller, "open_in_browser", {}, { success: false, error: "x" })).to be(false)
       expect(focus.after_tool(caller, "show_on_workbench", { item: notes["id"] }, '{"status":"shown_in_work_screen"}')).to be(true)
       expect(board.focus_for(tab: "tab-1", generation: 1)["area"]).to eq("files")
       expect(focus.after_tool(caller, "look_at_workbench", {}, look::Result.new(observation_id: "x", text: "{}"))).to be(false)
       apps(browser: :off, whiteboard: :draw, files: true)
-      expect(focus.after_tool(caller, "browser_navigate", {}, { success: true })).to be(false)
+      expect(focus.after_tool(caller, "open_in_browser", {}, { success: true })).to be(false)
       expect(focus.after_tool(nil, "draw_on_whiteboard", {}, '{"status":"drawn"}')).to be(false)
     end
   end

@@ -61,7 +61,7 @@ module AutoForge
     private
 
     def execute_debug_script(html_path, options = {})
-      # Use send_command from MonadicApp (same as web_insight)
+      # Use send_command from MonadicApp
       # This handles Docker execution properly through the established pattern
 
       # Validate the real shared path before translating it to Python's mount.

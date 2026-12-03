@@ -55,7 +55,7 @@ These tools do not read, write or list other chats' folders.
 - Propose a plan for a task with several steps
 - The plan is shown to the user for approval before the work starts
 
-**Apps using this**: Most apps that use tools, for example Code Interpreter, Coding Assistant, Research Assistant, Jupyter Notebook, Math Tutor, AutoForge (OpenAI, Grok), Mermaid Grapher, DrawIO Grapher and Web Insight
+**Apps using this**: Most apps that use tools, for example Code Interpreter, Coding Assistant, Research Assistant, Jupyter Notebook, Math Tutor, AutoForge (OpenAI, Grok), Mermaid Grapher and DrawIO Grapher
 
 #### Parallel Python Execution (1 tool)
 - Execute 2-5 independent Python code snippets in parallel
@@ -95,22 +95,6 @@ These tools do not read, write or list other chats' folders.
 **Apps using this**: Chat
 
 ### Groups With Requirements
-
-#### Web Automation (16 tools)
-**Requires**: the Selenium and Python containers
-
-- Capture web pages as viewport-sized screenshots (with device presets)
-- Run an interactive browser session visible through noVNC
-- Navigate, click, type, scroll, select, and press keys in the interactive browser
-- Inspect the page structure and mark candidate elements
-
-**Apps using this**: Web Insight, AutoForge, Research Assistant (OpenAI, Claude, Gemini, Grok)
-
-The Selenium container starts with Monadic Chat. If the group is not shown, wait for startup to finish; if the Selenium image is missing, run **Actions → Build All** to download it.
-
-Up to three browser sessions can be open at once (for example a chat's browser beside a diagram preview). When all of them are in use, a request for another is refused after a few seconds instead of waiting.
-
-Each chat has its own interactive browser session, and up to two chats can have one at a time. A chat's browser is closed when you press **Reset**, switch to another app, import a conversation or continue another chat from the history, and when it has not been used for 5 minutes.
 
 #### Video Analysis (1 tool)
 **Requires**: an app on OpenAI, Anthropic, Gemini, or xAI, with that provider's API key
@@ -213,8 +197,8 @@ app "MyCustomAppOpenAI" do
   # Import Python execution tools
   import_shared_tools :python_execution, visibility: "always"
 
-  # Import web automation tools (hidden until the model asks for them)
-  import_shared_tools :web_automation, visibility: "conditional"
+  # Import web search tools (hidden until the model asks for them)
+  import_shared_tools :web_search_tools, visibility: "conditional"
 end
 ```
 

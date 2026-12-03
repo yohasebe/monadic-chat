@@ -31,7 +31,6 @@ The table below shows which apps are available for which AI model providers.
 | Syntax Tree | ✅ | ✅ | | | | |
 | Concept Visualizer | ✅ | ✅ | | | | |
 | Speech Draft Helper | ✅ | | | | | |
-| Web Insight | ✅ | ✅ | | ✅ | ✅ | |
 | Video Describer | ✅ | | | ✅ | ✅ | |
 | Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -117,13 +116,6 @@ Create diagrams from natural-language descriptions using Mermaid.js, Draw.io, RS
 - DrawIO Grapher
 - Syntax Tree
 - Concept Visualizer
-
-### Web & Media Analysis Apps
-
-Capture and interact with web pages through a controlled browser, and analyze the visual and auditory content of videos. See [Web & Media Analysis Apps](../apps/analysis-apps.md).
-
-- Web Insight
-- Video Describer
 
 ### Coding & Notebook Apps
 

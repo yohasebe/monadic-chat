@@ -15,7 +15,7 @@ Research Assistant has OpenAI, Claude, Gemini, Grok, Mistral, Cohere and DeepSee
 | DeepSeek | DeepSeek Search API (`websearch true`) | — | — |
 
 - "Progress tools": `load_research_progress`, `save_research_progress`, `add_finding`, `add_research_topics`, `add_search`, `add_sources`, `add_research_notes`, on Session State (`MonadicSessionState`).
-- All variants import `file_operations`, `python_execution`, `file_reading`, `planning` and `parallel_dispatch` (always visible), and `image_analysis` (conditional). `web_search_tools` (conditional) is imported by all but Gemini, DeepSeek and Mistral; `web_automation` (conditional) by OpenAI, Claude, Gemini and Grok.
+- All variants import `file_operations`, `python_execution`, `file_reading`, `planning` and `parallel_dispatch` (always visible), and `image_analysis` (conditional). `web_search_tools` (conditional) is imported by all but Gemini, DeepSeek and Mistral.
 - All variants set `context_size 30`. The Claude variant sets its own `context_management` (tool results are cleared from 50,000 input tokens).
 - The DeepSeek variant has a short system prompt that allows one call per tool per user message.
 

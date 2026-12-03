@@ -108,8 +108,8 @@ class StartTest(unittest.TestCase):
             return {}
         return wd
 
-    def args(self, no_picture=False):
-        return mock.Mock(url="https://example.com", headless="true", no_picture=no_picture)
+    def args(self):
+        return mock.Mock(url="https://example.com", headless="true")
 
     def test_a_failure_after_the_session_is_made_closes_it(self):
         with mock.patch.object(web_navigator, "_wd", side_effect=self.fake_wd(fail_on="/url")):
@@ -126,7 +126,6 @@ class StartTest(unittest.TestCase):
     def test_a_managed_start_closes_no_other_session(self):
         web_navigator.REQUESTED_SESSION = "old"
         with mock.patch.object(web_navigator, "_wd", side_effect=self.fake_wd()), \
-             mock.patch.object(web_navigator, "_take_screenshot", return_value="s.png"), \
              mock.patch.object(web_navigator, "_get_page_info", return_value={}):
             result = web_navigator.action_start(self.args())
         self.assertTrue(result["success"])
@@ -135,8 +134,8 @@ class StartTest(unittest.TestCase):
 
 
 class OpenPageTest(unittest.TestCase):
-    """Opening an address returns once WebDriver has loaded the page, with a
-    screenshot unless the caller asks for none."""
+    """Opening an address returns once WebDriver has loaded the page, with
+    its page information and no screenshot."""
 
     def setUp(self):
         self.calls = []
@@ -154,8 +153,8 @@ class OpenPageTest(unittest.TestCase):
             return {"value": {"sessionId": "new"}}
         return {"value": "url"}
 
-    def run_action(self, action, no_picture):
-        args = mock.Mock(url="https://example.com", headless="true", no_picture=no_picture)
+    def run_action(self, action):
+        args = mock.Mock(url="https://example.com", headless="true")
         with mock.patch.object(web_navigator, "_wd", side_effect=self.wd), \
              mock.patch.object(web_navigator, "_take_screenshot", return_value="s.png") as shot, \
              mock.patch.object(web_navigator, "_get_page_info", return_value={"title": "t"}), \
@@ -165,22 +164,55 @@ class OpenPageTest(unittest.TestCase):
         return result, shot
 
     def test_a_session_waits_for_the_page_load(self):
-        self.run_action(web_navigator.action_start, False)
+        self.run_action(web_navigator.action_start)
         self.assertEqual(self.caps["capabilities"]["alwaysMatch"]["pageLoadStrategy"], "normal")
 
-    def test_start_and_navigate_picture_the_page(self):
+    def test_start_and_navigate_take_no_screenshot_and_give_the_page_info(self):
         for action in (web_navigator.action_start, web_navigator.action_navigate):
-            result, shot = self.run_action(action, False)
-            self.assertEqual(result["screenshot"], "s.png")
-            self.assertEqual(result["page_info"], {"title": "t"})
-            shot.assert_called_once()
-
-    def test_no_picture_takes_no_screenshot_and_keeps_the_page_info(self):
-        for action in (web_navigator.action_start, web_navigator.action_navigate):
-            result, shot = self.run_action(action, True)
+            result, shot = self.run_action(action)
             self.assertNotIn("screenshot", result)
             self.assertEqual(result["page_info"], {"title": "t"})
             shot.assert_not_called()
+
+
+class PageInfoTest(unittest.TestCase):
+    """The page information is the address and the title, read without
+    running a script in the page."""
+
+    def test_only_the_address_and_title_are_read(self):
+        answers = {"/session/s1/url": {"value": "https://example.com/"}, "/session/s1/title": {"value": "Example"}}
+        with mock.patch.object(web_navigator, "_wd", side_effect=lambda path, **_: answers[path]) as wd:
+            info = web_navigator._get_page_info("s1")
+        self.assertEqual(info, {"url": "https://example.com/", "title": "Example"})
+        self.assertEqual(sorted(c.args[0] for c in wd.call_args_list), sorted(answers))
+
+
+class ActionChoiceTest(unittest.TestCase):
+    """Only the actions the server runs are accepted; any other is refused
+    by argparse before anything runs."""
+
+    KEPT = ["start", "navigate", "full_screenshot", "check_render_error", "page_text", "status", "stop"]
+
+    def test_the_actions_are_the_ones_kept(self):
+        self.assertEqual(sorted(web_navigator.ACTIONS), sorted(self.KEPT))
+        for action in self.KEPT:
+            self.assertEqual(web_navigator.parse_args(["--action", action]).action, action)
+
+    def test_an_unknown_action_is_refused_before_any_request(self):
+        for action in ["click", "type", "press_key", "select", "annotate_elements", "get_page_info",
+                       "screenshot", "scroll", "back", "forward", "extract_svg", "diagram_screenshot", "nope"]:
+            with mock.patch.object(web_navigator, "_wd") as wd, \
+                 mock.patch("sys.stderr"), \
+                 self.assertRaises(SystemExit) as raised:
+                web_navigator.parse_args(["--action", action])
+            self.assertEqual(raised.exception.code, 2, action)
+            wd.assert_not_called()
+
+    def test_the_options_of_the_removed_actions_are_refused(self):
+        for option in ["--selector", "--text", "--key", "--value", "--selectors", "--direction", "--amount", "--no-picture"]:
+            with mock.patch("sys.stderr"), self.assertRaises(SystemExit) as raised:
+                web_navigator.parse_args(["--action", "navigate", option, "x"])
+            self.assertEqual(raised.exception.code, 2, option)
 
 
 class StatusTest(unittest.TestCase):
@@ -214,7 +246,7 @@ class WindowTest(unittest.TestCase):
         web_navigator.REQUESTED_SESSION = "s1"
         result = {"success": True}
         with mock.patch.object(web_navigator, "_wd", return_value={"value": "TARGET1"}) as wd:
-            web_navigator._add_window("click", result)
+            web_navigator._add_window("navigate", result)
         self.assertEqual(result["window"], "TARGET1")
         self.assertEqual(wd.call_args.args[0], "/session/s1/window")
 
@@ -230,7 +262,7 @@ class WindowTest(unittest.TestCase):
         web_navigator.REQUESTED_SESSION = "s1"
         result = {"success": False}
         with mock.patch.object(web_navigator, "_wd", return_value={"value": "T2"}):
-            web_navigator._add_window("click", result)
+            web_navigator._add_window("navigate", result)
         self.assertEqual(result["window"], "T2")
 
     def test_a_window_that_cannot_be_read_is_reported_unknown(self):
@@ -240,12 +272,12 @@ class WindowTest(unittest.TestCase):
             result = {"success": True}
             kwargs = {"side_effect": answer} if isinstance(answer, Exception) else {"return_value": answer}
             with mock.patch.object(web_navigator, "_wd", **kwargs):
-                web_navigator._add_window("click", result)
+                web_navigator._add_window("navigate", result)
             self.assertIn("window", result)
             self.assertIsNone(result["window"])
 
     def test_nothing_is_added_unmanaged_for_stop_or_without_a_session(self):
-        for managed, action, result in [(False, "click", {"success": True}),
+        for managed, action, result in [(False, "navigate", {"success": True}),
                                         (True, "stop", {"success": True}),
                                         (True, "start", {"success": False})]:
             web_navigator.MANAGED = managed

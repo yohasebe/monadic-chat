@@ -97,7 +97,7 @@ services:
     # ordering is undesirable here because the embeddings container takes
     # ~30-60 seconds to load multilingual-e5-base on first start, and we
     # want the Ruby web UI reachable before that finishes.
-    # Python availability is checked dynamically by WebAutomation.available?
+    # Python availability is checked dynamically by PageOpener.available?
 
 secrets:
   rbsetup:

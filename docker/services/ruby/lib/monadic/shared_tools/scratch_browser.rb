@@ -9,7 +9,7 @@ module MonadicSharedTools
   module ScratchBrowser
     module_function
 
-    # Starts a session on url (no screenshot), in a browser slot of its own
+    # Starts a session on url, in a browser slot of its own
     # (BrowserOwner), and yields (run, start_output): run.call(args) runs a
     # web_navigator action (args, an Array) on that session and returns its
     # output; run is nil when the session did not start. The session is
@@ -22,7 +22,7 @@ module MonadicSharedTools
         session_id = nil
         shots = []
         begin
-          start_output = BrowserOwner.navigator(['--action', 'start', '--managed', '--url', url.to_s, '--no-picture'])
+          start_output = BrowserOwner.navigator(['--action', 'start', '--managed', '--url', url.to_s])
           shots.concat(screenshots_of(start_output))
           session_id = BrowserOwner.result_of(start_output)&.dig('session_id')
           name_session.call(session_id) if session_id

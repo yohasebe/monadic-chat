@@ -235,7 +235,7 @@ The `autonomy` feature controls how much confirmation the assistant seeks before
 | `"medium"` | Default behavior. The assistant follows standard confirmation patterns including the Plan-Approve-Execute protocol for multi-step tasks. |
 | `"low"` | Ask for explicit user confirmation before every action. Always use `propose_plan` for tasks with 2 or more steps. |
 
-When omitted, autonomy defaults to `"medium"` (no prompt injection). Web Insight uses `"high"` to enable smooth interactive browser sessions without repeated confirmation prompts.
+When omitted, autonomy defaults to `"medium"` (no prompt injection). AutoForge uses `"high"` to build and fix an application without repeated confirmation prompts.
 
 #### Work Screen (desk) :id=desk
 
@@ -286,7 +286,7 @@ import_shared_tools :file_operations, visibility: "always"
 import_shared_tools :python_execution, visibility: "always"
 
 # Import conditionally-available tool groups
-import_shared_tools :web_automation, visibility: "conditional"
+import_shared_tools :web_search_tools, visibility: "conditional"
 ```
 
 **Available Tool Groups**: Tool groups are defined in the shared tool registry (`lib/monadic/shared_tools/registry.rb`). See [Tool Groups](tool-groups.md) for the complete list of groups, the tools they contain, and their availability conditions.

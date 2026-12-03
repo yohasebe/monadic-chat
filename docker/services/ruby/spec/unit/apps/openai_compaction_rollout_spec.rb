@@ -80,13 +80,6 @@ RSpec.describe 'OpenAI Compaction rollout — integration' do
                      150_000
   end
 
-  describe 'Web Insight OpenAI' do
-    include_examples 'compaction-enabled openai app',
-                     'web_insight/web_insight_openai.mdsl',
-                     'WebInsightOpenAI',
-                     150_000
-  end
-
   # End-to-end verification of the `compaction false` / `context_management false`
   # opt-out sentinels. This covers the full pipeline:
   #   DSL method → AppState settings → class_def emit → @settings on loaded class.

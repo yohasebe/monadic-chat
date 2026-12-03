@@ -14,8 +14,8 @@ module MonadicSharedTools
   # Who may open a browser session on the Selenium node, so that no request
   # waits in Selenium's queue and no chat reaches another chat's page.
   #
-  # - A chat may keep one browser open (start_browser and the actions after
-  #   it). With two or more slots, one is left for short jobs: at most
+  # - A chat may keep one browser open (on its work screen, and the actions
+  #   on it). With two or more slots, one is left for short jobs: at most
   #   total - 1 chats keep one at a time (one chat when there is one slot).
   # - A short job (a diagram preview, a page capture or fetch, a check)
   #   opens a session of its own for the job.
@@ -114,7 +114,7 @@ module MonadicSharedTools
     end
 
     # The output of web_navigator.py with args (an Array), run in the Python
-    # container. What it saves (screenshots, SVGs) goes in the chat's
+    # container. What it saves (screenshots) goes in the chat's
     # capture folder (capture_dir); without a chat, in a folder of the
     # container's own, never the shared folder.
     # capture: false for a call that saves nothing (a status check), so it

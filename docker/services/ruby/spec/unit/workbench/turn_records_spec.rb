@@ -149,6 +149,31 @@ RSpec.describe Monadic::Workbench::TurnRecords do
     expect(view["assets"].keys).to eq([notes["id"]])
   end
 
+  it "serves a turn's picture to the connection it was given to, from the turn's chat only" do
+    chunk = ->(type, body) { [body.bytesize].pack("N") + type.b + body + [Zlib.crc32(type.b + body)].pack("N") }
+    png = "\x89PNG\r\n\x1A\n".b + chunk.call("IHDR", [2, 2, 8, 2, 0, 0, 0].pack("NNCCCCC")) +
+          chunk.call("IDAT", Zlib::Deflate.deflate("\x00".b + ("\x10" * 6).b + "\x00".b + ("\x10" * 6).b)) + chunk.call("IEND", "".b)
+    full = File.join(@data, "picture.png")
+    File.binwrite(full, png)
+    picture = open_file("picture.png")
+    Monadic::Workbench::Board.begin_reply(chat, first)
+    messages = [{ "mid" => "m_user", "role" => "user", "text" => "hi", "request_id" => first }]
+    view = channel.turn_view(session_with(messages), mid: "m_user", tab: "tab-1", generation: 1, live: live)
+    expect(view).to include("chat_id" => chat)
+    expect(view["items"].first).to include("id" => picture["id"], "now" => "same", "preview" => "image")
+    get = lambda do |server|
+      status, _headers, body = server.call({ "PATH_INFO" => view["assets"][picture["id"]], "REQUEST_METHOD" => "GET",
+                                             "HTTP_SEC_FETCH_SITE" => "same-origin" })
+      [status, body.join.b]
+    end
+    expect(get.call(Monadic::Workbench::AssetServer.new(->(_env) { [200, {}, []] }, live: live))).to eq([200, png])
+    # A connection made since (a reconnect, the app started again) is not given it.
+    expect(get.call(Monadic::Workbench::AssetServer.new(->(_env) { [200, {}, []] }, live: ->(_t) { 2 })).first).to eq(404)
+    # Another chat has no such turn.
+    other = { chat_id: Monadic::Workspace::Ids.generate(:chat), _ws_generation: 1, messages: messages }
+    expect(channel.turn_view(other, mid: "m_user", tab: "tab-1", generation: 1, live: live)).to include("status" => "none")
+  end
+
   it "is deleted with its card only: the other side's card keeps its own" do
     Monadic::Workbench::Board.begin_reply(chat, first)
     Monadic::Workbench::Board.end_reply(first)

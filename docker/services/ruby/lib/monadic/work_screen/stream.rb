@@ -93,10 +93,10 @@ module Monadic
       FRAME_LIMIT = 2_000_000
       MAX_WIDTH = 1280
       MAX_HEIGHT = 900
-      # Drawn frames the page may act on: the newest TRANSFORMS, and of
-      # those before the newest only the ones sent within TRANSFORM_AGE.
-      TRANSFORMS = 8
+      # Drawn frames the page may act on: the newest, and the ones sent
+      # within TRANSFORM_AGE (as many as are sent in that time are kept).
       TRANSFORM_AGE = 10
+      TRANSFORMS = (TRANSFORM_AGE / INTERVAL).ceil
       # Seconds a JavaScript dialog stays open, and characters of its text
       # shown.
       DIALOG_LIMIT = 30
@@ -575,8 +575,10 @@ module Monadic
 
         transform = transform_for(message['n'])
         unless transform
-          # A release on a frame no longer shown still lets go.
+          # A release on a frame no longer shown still lets go; a pointer
+          # only passing over one (no button held) is dropped unsaid.
           return end_operation(live, 'input_stale') if letting_go?(message)
+          return nil if hovering?(message)
 
           return refuse('input_stale', message)
         end
@@ -598,6 +600,11 @@ module Monadic
 
       def letting_go?(message)
         %w[mouse key].include?(message['type']) && message['action'] == 'up'
+      end
+
+      # A pointer moved with no button held: not something the user did.
+      def hovering?(message)
+        message['type'] == 'mouse' && message['action'] == 'move' && message['buttons'].to_i.zero?
       end
 
       def starts?(message)

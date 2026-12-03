@@ -5848,7 +5848,8 @@ body.side-pane-resizing {
    The strip is the same box as #config-summary beside it (background,
    border, height), so the tops of both columns line up. */
 #config-summary,
-.side-pane-tabs {
+.side-pane-tabs,
+.workbench-tabs {
   display: flex;
   align-items: stretch;
   min-height: var(--side-pane-tabs-height);
@@ -5886,8 +5887,6 @@ body.side-pane-resizing {
 /* The work screen's tabs (Files, Whiteboard, Browser), as the side
    column's are. */
 .workbench-tabs {
-  display: flex;
-  align-items: stretch;
   min-width: 0;
 }
 .workbench-tab {
@@ -5939,6 +5938,29 @@ body.side-pane-resizing {
 .workbench-tab:focus-visible {
   outline: 2px solid var(--color-link);
   outline-offset: 2px;
+}
+/* The work screen's tabs sit at the top of the pane that scrolls, which
+   would cut a ring drawn outside them: theirs is drawn inside. */
+.workbench-tab:focus-visible {
+  outline-offset: -2px;
+}
+/* The links of a message's card to what it had on the work screen, as
+   the app's other links: colored, underlined on hover. */
+.workbench-open,
+.workbench-sent-open,
+.workbench-picture-open,
+.workbench-selection-open,
+.workbench-shown-open,
+.workbench-reading-open {
+  text-decoration: none;
+}
+.workbench-open:hover,
+.workbench-sent-open:hover,
+.workbench-picture-open:hover,
+.workbench-selection-open:hover,
+.workbench-shown-open:hover,
+.workbench-reading-open:hover {
+  text-decoration: underline;
 }
 /* The buttons under a work screen item (Save as, Reload, ...), apart. */
 .workbench-actions {
@@ -6011,15 +6033,34 @@ body.side-pane-resizing {
   font-size: inherit;
   font-weight: normal;
 }
-.workbench-place-desk:not(.is-near-limit) > .workbench-place-head,
-.workbench-place-desk > .workbench-place-head .workbench-place-title {
+.workbench-place-desk:not(.is-near-limit):not(.has-title) > .workbench-place-head,
+.workbench-place-desk:not(.has-title) > .workbench-place-head .workbench-place-title,
+.workbench-place-desk > .workbench-place-head .workbench-place-title > i {
+  display: none;
+}
+/* The tab's name over the desk, as an item's name is over the item; not
+   while the browser's bar that waits for an address, named itself, is
+   shown. */
+.workbench-place.workbench-place-desk.has-title > .workbench-place-head {
+  box-sizing: content-box;
+  min-block-size: var(--btn-h-sm);
+  padding: var(--spacing-md) var(--spacing-md) 0;
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.workbench-place-desk.has-title .workbench-place-title {
+  margin-bottom: var(--spacing-xs);
+}
+.workbench-place-desk.has-title:has(> .workbench-place-body > .work-screen-new-browser:not([hidden]):not(.is-away)) > .workbench-place-head {
   display: none;
 }
 .workbench-place.is-empty > .workbench-place-head {
   color: var(--text-secondary);
 }
 /* Without its head, the desk's body keeps the same space above. */
-.workbench-place-desk:not(.is-near-limit) > .workbench-place-body {
+.workbench-place-desk:not(.is-near-limit):not(.has-title) > .workbench-place-body,
+.workbench-place-desk.has-title:has(> .workbench-place-body > .work-screen-new-browser:not([hidden]):not(.is-away)) > .workbench-place-body {
   padding-top: var(--spacing-md);
 }
 /* An empty desk: where to drop a file, in the middle of a dashed area. */
@@ -6040,23 +6081,27 @@ body.side-pane-resizing {
   font-size: 1.5rem;
   opacity: 0.6;
 }
-/* An empty Files tab: a drop area filling the desk, that also opens the
-   file picker (click, Enter or Space), framed in the accent while files
+/* An empty tab that does something (the Files tab's drop area, which also
+   opens the file picker; a closed whiteboard or browser, which it opens):
+   one area as wide as the desk and of a whiteboard's shape, pressed by
+   click, Enter or Space. The drop area is framed in the accent while files
    are dragged over the work screen. */
-.workbench-place-desk.is-empty:has(.workbench-place-drop) {
-  flex: 1 1 auto;
-}
-.workbench-place-body:has(> .workbench-place-drop) {
-  display: flex;
-  flex-direction: column;
-}
-.workbench-place-none.workbench-place-drop {
-  flex: 1 1 auto;
+.workbench-place-none.workbench-place-press {
+  aspect-ratio: 16 / 10;
+  min-height: 0;
   border: 2px dashed color-mix(in srgb, var(--pal-accent-mid) 60%, var(--border-color));
   cursor: pointer;
 }
-.workbench-place-drop:hover,
-.workbench-place-drop:focus-visible,
+.workbench-place-press[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.6;
+}
+.workbench-place-action {
+  color: var(--color-link);
+  font-weight: 600;
+}
+.workbench-place-press:not([aria-disabled="true"]):hover,
+.workbench-place-press:not([aria-disabled="true"]):focus-visible,
 #work-screen-pane.workbench-dropping .workbench-place-drop {
   border-color: var(--pal-accent-mid);
   background: color-mix(in srgb, var(--pal-accent-soft) 25%, transparent);
@@ -6283,11 +6328,10 @@ body.side-pane-resizing {
 .work-screen-new-browser.is-away {
   display: none;
 }
-/* One height for the work screen's controls: a group on its panel (the
-   tabs, a toolbar's btn-panel) is as tall as a small button or field
-   beside it (--group-h), and the controls in it fit inside its padding
+/* One height for the work screen's toolbars: a group on its panel (a
+   btn-panel) is as tall as a small button or field beside it
+   (--group-h), and the controls in it fit inside its padding
    (--group-item-h). */
-.workbench-tabs,
 #work-screen-pane .btn-panel {
   box-sizing: border-box;
   min-block-size: var(--group-h);
@@ -6295,7 +6339,6 @@ body.side-pane-resizing {
   gap: var(--group-pad);
   border-radius: var(--radius-container);
 }
-.workbench-tabs > .workbench-tab,
 #work-screen-pane .btn-panel > .btn,
 #work-screen-pane .btn-panel > * > .btn {
   box-sizing: border-box;
@@ -6306,11 +6349,6 @@ body.side-pane-resizing {
 #work-screen-pane .btn-panel > .btn.btn-icon,
 #work-screen-pane .btn-panel > * > .btn.btn-icon {
   min-inline-size: var(--group-item-h);
-}
-/* What opens an empty whiteboard or browser tab, under what it says. */
-.workbench-place-open {
-  display: block;
-  margin: var(--spacing-sm) auto 0;
 }
 .workbench-jump {
   display: inline-flex;
@@ -6329,6 +6367,13 @@ body.side-pane-resizing {
   margin-top: var(--spacing-lg);
   padding-top: var(--spacing-lg);
   border-top: var(--border-width) solid var(--border-light);
+}
+/* An item not shown (the bar that waits for a browser, while another tab
+   is in front) sets nothing apart. */
+.workbench-section:is([hidden], .is-away) + .workbench-section {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 /* What the turns before left is a little lighter than what is new. */
 .workbench-section.is-latest > .workbench-body,
@@ -7111,7 +7156,8 @@ body.side-pane-resizing {
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 12rem;
+  /* Of a whiteboard's shape, as an empty tab's area is. */
+  aspect-ratio: 16 / 10;
   padding: var(--spacing-md);
   border: var(--border-width) solid var(--border-light);
   border-radius: var(--radius-container);

@@ -79,6 +79,11 @@ module Monadic
       NOTE_SEVERAL_IMAGE = 'Work screen picture %<n>d attached to this message is the image%<named>s (work screen item %<item>s). ' \
                            'The user marked %<count>d parts of it, each translucent and numbered on the picture: ' \
                            '%<marks>s (as fractions of the image).'
+      # What the model is told of a message sent with pictures when it reads
+      # that message again in a later request, the pictures left out.
+      NOTE_EARLIER = 'This message was sent with %<what>s of the work screen, showing what the user marked or ' \
+                     'selected then. %<it>s not attached again here; the marks sent with a later message are ' \
+                     'that message\'s own.'
       MARK_TERM = 'mark %<number>d, a %<color>s %<shape>s at left %<x>d%%, top %<y>d%%, width %<w>d%%, height %<h>d%%'
       # The browser's frame the user froze and marked; page: the page it
       # shows, as a look tells it (browser_page).
@@ -172,6 +177,16 @@ module Monadic
                 name: name_for(item), mark_id: first['id'], mark_rev: first['rev'], position: index + 1,
                 rect: first['rect'], marks: marks, drawing: drawing)
           end
+        end
+
+        # What the model is told of message (one it reads again, its pictures
+        # left out) after its text, or nil when it was sent with none.
+        def earlier_note(message)
+          count = clean_all(message).size
+          return nil if count.zero?
+
+          what, it = count == 1 ? ['a picture', 'It is'] : ["#{count} pictures", 'They are']
+          format(NOTE_EARLIER, what: what, it: it)
         end
 
         # The references a message keeps of the pictures it was sent with,

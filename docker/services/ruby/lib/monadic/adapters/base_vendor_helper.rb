@@ -10,6 +10,7 @@ require_relative "../utils/privacy/words"
 require_relative "../workspace/request_context"
 require_relative "../workspace/stopped_replies"
 require_relative "../workbench/observation"
+require_relative "../workbench/picture"
 require_relative "../workbench/look"
 require_relative "../workbench/look/availability"
 require_relative "tool_run"
@@ -555,9 +556,14 @@ module BaseVendorHelper
   # msg with the pictures its request was sent with, when msg is the message
   # of that request: the pictures after its images, in order, and what each
   # is after its text. A new message (the session's keeps neither).
+  # Any other message sent with pictures says so after its text instead,
+  # its pictures left out (Workbench::Picture.earlier_note).
   def with_workbench_picture(msg)
     pictures = workbench_pictures_now
-    return msg unless !pictures.empty? && msg["request_id"] && msg["request_id"] == pictures.first.request_id
+    unless !pictures.empty? && msg["request_id"] && msg["request_id"] == pictures.first.request_id
+      note = Monadic::Workbench::Picture.earlier_note(msg)
+      return note ? msg.merge("text" => [msg["text"].to_s, note].reject(&:empty?).join("\n\n")) : msg
+    end
 
     msg.merge("images" => Array(msg["images"]) + pictures.map(&:image),
               "text" => ([msg["text"].to_s] + pictures.map(&:note)).reject(&:empty?).join("\n\n"))

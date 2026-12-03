@@ -49,6 +49,19 @@ describe('WorkbenchTurn', () => {
     expect(box.querySelector('.workbench-turn-away').textContent).toBe('2 put away then');
   });
 
+  test('lists a picture sent with the message that can no longer be read, as sent, without an image', () => {
+    const items = [
+      { id: 'sent_p1', kind: 'image', area: 'browser', place: 'current', by: 'user', sent: true, preview: 'image', now: 'same' },
+      { id: 'sent_p2', kind: 'image', area: 'browser', place: 'current', by: 'user', sent: true, now: 'gone' }
+    ];
+    window.WorkbenchTurn.show(box, { status: 'ok', by: 'agent', items: items, assets: { sent_p1: 'data:image/png;base64,AA==' } }, {});
+    const lost = box.querySelector('.workbench-turn-item[data-item="sent_p2"]');
+    expect(lost.querySelector('.workbench-turn-name').textContent.trim()).toBe('The picture sent with the message');
+    expect(lost.querySelector('.workbench-turn-state').textContent).toBe('This picture can no longer be read.');
+    expect(lost.querySelector('img')).toBeNull();
+    expect(box.querySelector('.workbench-turn-item[data-item="sent_p1"] img')).not.toBeNull();
+  });
+
   test('lists Now, Latest then Before, each newest first', () => {
     const items = [
       { id: 'i_c1', kind: 'file', preview: 'text', name: 'c1.txt', place: 'previous', by: 'user', now: 'same' },
@@ -95,7 +108,7 @@ describe('WorkbenchTurn', () => {
     }
   });
 
-  test('shows the open whiteboard of a turn as the image of its copy, no board where the turn sent none, and the board without an image for a turn that left it untouched', () => {
+  test('shows the open whiteboard of a turn as the image of its copy, labelled by the turn, no board where the turn sent none, and the board drawn from its file where no image was given', async () => {
     window.WorkbenchRender = { draw: jest.fn(() => ({ done: Promise.resolve(), dispose: jest.fn() })) };
     try {
       window.WorkbenchTurn.show(box, { status: 'ok', by: 'user', items: [
@@ -110,18 +123,23 @@ describe('WorkbenchTurn', () => {
       window.WorkbenchTurn.show(box, { status: 'ok', by: 'user', items: [], assets: {}, renders: {} }, {});
       expect(box.querySelector('.workbench-turn-item')).toBeNull();
 
-      // A turn that left the board untouched lists it without an image.
+      // A board with no picture given is drawn from its file, still at
+      // that version, and labelled by the turn, not by its file.
+      global.fetch = jest.fn(() => Promise.resolve({ ok: true, text: () => Promise.resolve('{"shapes":[]}') }));
       window.WorkbenchTurn.show(box, { status: 'ok', by: 'agent', items: [
         { id: 'i_wb', kind: 'file', render: 'whiteboard', preview: 'text', name: 'whiteboard-1.wb.json', place: 'current',
           by: 'user', now: 'same' }
-      ], assets: {}, renders: {} }, {});
+      ], assets: {}, renders: { i_wb: '/workbench/asset/board' } }, { turn: '3' });
       const listed = box.querySelectorAll('.workbench-turn-item');
       expect(listed).toHaveLength(1);
-      expect(listed[0].querySelector('.workbench-turn-name').textContent).toContain('whiteboard-1.wb.json');
-      expect(listed[0].querySelector('img, .workbench-rendered, pre')).toBeNull();
-      expect(window.WorkbenchRender.draw).not.toHaveBeenCalled();
+      expect(listed[0].querySelector('.workbench-turn-name').textContent.trim()).toBe('The whiteboard at T3');
+      expect(listed[0].querySelector('.workbench-rendered')).not.toBeNull();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(global.fetch).toHaveBeenCalledWith('/workbench/asset/board', expect.anything());
+      expect(window.WorkbenchRender.draw).toHaveBeenCalledWith(expect.anything(), 'whiteboard', '{"shapes":[]}', expect.anything());
     } finally {
       delete window.WorkbenchRender;
+      delete global.fetch;
     }
   });
 

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
+require 'base64'
 require 'json'
+require_relative 'area'
 require_relative 'board'
 require_relative 'turn_records'
 require_relative 'drawings'
@@ -9,6 +11,8 @@ require_relative 'view_tokens'
 require_relative 'artifact'
 require_relative 'asset_server'
 require_relative 'offer'
+require_relative 'picture'
+require_relative 'sent'
 require_relative '../workspace/chats'
 require_relative '../workspace/ids'
 require_relative '../workspace/attachments'
@@ -102,18 +106,24 @@ module Monadic
       end
 
       # The work screen as the turn of the message mid left it (TurnRecords),
-      # for this tab: 'status' ok, none (no record was kept for the turn) or
-      # not_found (no such message); 'by' (user or agent); 'items' as the
+      # for this tab, naming its chat (chat_id): 'status' ok, none (no
+      # record was kept for the turn) or not_found (no such message); 'by'
+      # (user or agent); 'items' as the
       # turn had them, each with 'now': same (on the board at that version),
       # changed or gone; and addresses for the items still the same (served
       # as they are now, which is how they were), or for an open item, of
-      # the picture the turn left of it. A view only: nothing is selected or
-      # approved.
+      # the picture the turn left of it; with them, the pictures of the
+      # browser the turn left that no item of its record names, and those
+      # the user's message of the turn was sent with (turn_pictures,
+      # sent_pictures: the Browser tab shows them); 'front', the tab shown
+      # first (the turn's 'attention' when its record has one, else its
+      # question's, else the Browser tab when pictures were sent, else
+      # front_area). A view only: nothing is selected or approved.
       def turn_view(session, mid:, tab:, generation:, live:)
         return nil unless live.call(tab) == generation
 
         chat_id = chat_id_of(session) or return nil
-        out = { 'type' => 'workbench_turn_view', 'mid' => mid }
+        out = { 'type' => 'workbench_turn_view', 'mid' => mid, 'chat_id' => chat_id }
         message = Array(session[:messages]).find { |m| m.is_a?(Hash) && m['mid'] == mid }
         return out.merge('status' => 'not_found') unless message
 
@@ -133,21 +143,20 @@ module Monadic
           # browser, is shown only as its own turn's board or browser.
           next if item['turn_copy'] || now.dig(item['id'], :turn_copy)
 
-          # The open whiteboard is shown by the copy the turn left of it,
-          # while that is an image on the board. A turn the board was not a
-          # topic of, or left blank (or whose copy is gone), lists the board
-          # without an image.
-          if item['render'] == 'whiteboard' && item['place'] == 'current' && !item['frozen']
-            listed = item.merge('now' => 'same')
-            next listed unless item['picture']
-
-            copy = board && now[board.turn_board_copy(item)]
-            next listed unless copy && copy[:status] == 'ok' && copy[:preview] == 'image'
-
-            addresses!(copy, binding, assets: assets, renders: renders, backgrounds: backgrounds)
-            url = assets.delete(copy[:id]) or next listed
-            assets[item['id']] = url
-            next item.merge('now' => 'same', 'preview' => 'image')
+          # The open whiteboard is shown by the picture of the board as the
+          # turn had it: the copy the turn left of it, or else a state kept
+          # of the same version, while that is an image on the board. With
+          # none, the board is drawn from its file while it is still at that
+          # version (below).
+          if item['render'] == 'whiteboard' && item['place'] == 'current' && !item['frozen'] && board
+            copy = now[board.turn_board_copy(item) || board.whiteboard_state_of(item['version'])]
+            if copy && copy[:status] == 'ok' && copy[:preview] == 'image'
+              addresses!(copy, binding, assets: assets, renders: renders, backgrounds: backgrounds)
+              if (url = assets.delete(copy[:id]))
+                assets[item['id']] = url
+                next item.merge('now' => 'same', 'preview' => 'image')
+              end
+            end
           end
 
           # An open browser the turn was about is shown by the picture the
@@ -170,8 +179,79 @@ module Monadic
           drawn = drawing_then(chat_id, item)
           item.merge('now' => state).merge(drawn ? { 'drawing' => drawn } : {})
         end
+        named = Array(record['items']).filter_map { |item| item['picture'] if item.is_a?(Hash) }
+        named += named.map { |id| board.repeated(id) } if board
+        items += turn_pictures(board, now, request_id, by, named, binding, assets) if board
+        # A reply shows too the pictures its question was sent with (what it
+        # answered), and comes first in the tab its question had in front
+        # when its own work brought none forward.
+        question, asked = by == 'user' ? [message, record] : question_of(session, chat_id, request_id)
+        sent = question ? sent_pictures(chat_id, question, asked || record, now, assets) : []
+        items += sent
+        attention = record['attention']
+        front = attention || asked&.dig('attention') || (sent.empty? ? front_area(items) : Area::BROWSER)
         out.merge('status' => 'ok', 'by' => by, 'at' => record['at'], 'items' => items, 'put_away' => record['put_away'],
-                  'assets' => assets, 'renders' => renders, 'backgrounds' => backgrounds)
+                  'assets' => assets, 'renders' => renders, 'backgrounds' => backgrounds,
+                  'front' => front).merge(attention ? { 'attention' => attention } : {})
+      end
+
+      # The user's message of request_id and its turn's record (nil when
+      # none was kept).
+      def question_of(session, chat_id, request_id)
+        question = Array(session[:messages]).find { |m| m.is_a?(Hash) && m['role'] == 'user' && m['request_id'] == request_id }
+        return [nil, nil] unless question
+
+        [question, TurnRecords.read(chat_id, request_id, 'user')]
+      end
+
+      # The pictures of the browser the turn of by (request_id) left that its
+      # record does not name (named), while each is an image on the board:
+      # each as the browser then, with its address.
+      def turn_pictures(board, now, request_id, by, named, binding, assets)
+        (board.turn_pictures(request_id, by) - named).filter_map do |id|
+          picture = now[id]
+          next unless picture && picture[:status] == 'ok' && picture[:preview] == 'image'
+
+          addresses!(picture, binding, assets: assets, renders: {}, backgrounds: {})
+          next unless assets[id]
+
+          { 'id' => id, 'kind' => 'browser', 'area' => Area::BROWSER, 'place' => 'current', 'by' => picture[:by],
+            'preview' => 'image', 'now' => 'same', 'name' => picture[:name] }.compact
+        end
+      end
+
+      # The pictures of the browser the user's message was sent with
+      # (Picture.references_of: a picture taken of an item whose Area, as
+      # the board or the turn's record has it, is the browser's, or that
+      # says it shows the browser), each as an image of its own (sent:
+      # true; now: gone when it can no longer be read). A file's is shown
+      # on its item, with the marks it had.
+      def sent_pictures(chat_id, message, record, now, assets)
+        recorded = Array(record['items']).select { |item| item.is_a?(Hash) }.to_h { |item| [item['id'], item] }
+        Picture.references_of(message).filter_map do |ref|
+          next unless sent_area(ref, now[ref['item_id']] || recorded[ref['item_id']]) == Area::BROWSER
+
+          id = "sent_#{ref['id']}"
+          sent = { 'id' => id, 'kind' => 'image', 'area' => Area::BROWSER, 'place' => 'current', 'by' => 'user', 'sent' => true }
+          # One that can no longer be read is listed as sent, without it.
+          bytes = Sent.picture_bytes(chat_id, ref) or next sent.merge('now' => 'gone')
+          assets[id] = "data:image/png;base64,#{Base64.strict_encode64(bytes)}"
+          sent.merge('preview' => 'image', 'now' => 'same')
+        end
+      end
+
+      def sent_area(ref, item)
+        area = item && (item[:area] || item['area'])
+        return area if Area::NAMES.include?(area)
+
+        ref['kind'] == 'browser' || ref['version'].to_s.start_with?('browser:', 'page:') ? Area::BROWSER : Area::FILES
+      end
+
+      # The tab a turn's desk is shown in first when its record names no
+      # attention: the first Area (in their order) that holds one of its
+      # items, else Files.
+      def front_area(items)
+        Area::NAMES.find { |area| items.any? { |item| item['area'] == area } } || Area::FILES
       end
 
       # The drawer of an area of the chat's board (obj['area']: whiteboard or

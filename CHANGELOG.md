@@ -31,6 +31,7 @@
     - Pages open in the browser as soon as they have loaded
     - The zoom and console buttons at the bottom right of the app's window move by their grip and stay where you put them
     - A turn that only drew on the whiteboard or used the browser leaves the files on the desk where they are
+    - While a tab of the work screen has marks not yet sent, the other tabs open only after you send your message or remove the marks
   - New
     - A whiteboard on the work screen that you and the AI draw on; one is open at a time, a message's card shows it as its turn left it, and it opens again as it was left
     - Point at a part of a PDF page or an image, at lines of a text file, or at selected PDF text, and send it with your message
@@ -56,6 +57,7 @@
     - In the dark theme, code blocks, switches, checkboxes and the arrows of lists to choose from are readable
     - The buttons that scroll the conversation stay clear of the message box
     - Music analysis reads m4a, AAC and WMA again, and reports an unknown tempo instead of 0 BPM
+    - The AI no longer takes the marks of a later message for those of an earlier one
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - An app's `desk` block takes `second_opinion` to leave the second opinion out

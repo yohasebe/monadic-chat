@@ -19,9 +19,12 @@ module Monadic
     #
     # A record: { 'request_id', 'by', 'at', 'items' (the desk: Now, Latest,
     # Before, in their order, each as the page draws it, with the marks
-    # shown on it then, and its Area), 'put_away' (how many were put away) }.
+    # shown on it then, and its Area), 'put_away' (how many were put away),
+    # and 'attention' (an Area name: for the user's turn the tab they had in
+    # front as they sent, for the reply's the tab the AI's work brought
+    # forward last), when there was one }.
     # A record kept before items had an area is read with each item's area
-    # taken from how it was drawn.
+    # taken from how it was drawn; one without an attention has none.
     module TurnRecords
       DIRNAME = 'turns'
       BY = %w[user agent].freeze
@@ -47,6 +50,7 @@ module Monadic
         return nil unless data.is_a?(Hash)
 
         Area.fill!(data['items']) if data['items'].is_a?(Array)
+        data.delete('attention') unless Area::NAMES.include?(data['attention'])
         data
       rescue JSON::ParserError, SystemCallError
         nil

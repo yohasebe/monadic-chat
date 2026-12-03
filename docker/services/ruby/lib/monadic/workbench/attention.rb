@@ -27,10 +27,16 @@ module Monadic
       # board for the tab's connection: a Fixed. Refused for anything but
       # one of the three areas.
       def accept(data, board:, tab:, generation:)
-        raise Refused, 'bad_area' unless data.is_a?(Hash) && data['area'].is_a?(String) && Area::NAMES.include?(data['area'])
+        area = area_of(data) or raise Refused, 'bad_area'
 
-        area = data['area']
         Fixed.new(area: area, item_id: item_of(data, board.selected_at(tab: tab, generation: generation), area))
+      end
+
+      # The tab's name the attention data (what the page sent) gives, or nil
+      # for anything but one of the three areas.
+      def area_of(data)
+        area = data.is_a?(Hash) ? data['area'] : nil
+        area.is_a?(String) && Area::NAMES.include?(area) ? area : nil
       end
 
       # The attention of a page that sends none: the area of the item its

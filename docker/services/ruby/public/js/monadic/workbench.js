@@ -199,21 +199,33 @@
 
   // The tabs as they are: the one in front selected (and reached by Tab),
   // a mark on those the AI worked in, the panel named by the one in front.
+  // While an earlier turn's desk is shown, the tabs choose its tab
+  // (past.area) and control its panel; the present tab is kept for later.
+  function frontArea() {
+    return past && past.area ? past.area : shownArea;
+  }
+
   function drawTabs() {
     if (!tabsShown()) return;
+    const front = frontArea();
+    const panel = past && past.area ? 'workbench-turn' : 'workbench-view';
     AREAS.forEach((area) => {
       const tab = tabOf(area);
       if (!tab) return;
-      const on = area === shownArea;
+      const on = area === front;
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.setAttribute('aria-controls', panel);
       tab.tabIndex = on ? 0 : -1;
       const mark = tab.querySelector('.workbench-tab-mark');
       if (mark) mark.hidden = !marked.has(area);
     });
     const view = $id('workbench-view');
     if (view) view.setAttribute('aria-labelledby', `workbench-tab-${shownArea}`);
+    const box = turnBox();
+    if (box) box.setAttribute('aria-labelledby', `workbench-tab-${front}`);
+    // An earlier turn's desk is only looked at: nothing is put on it.
     const put = $id('workbench-put');
-    if (put) put.hidden = shownArea !== 'files';
+    if (put) put.hidden = !!past || shownArea !== 'files';
   }
 
   // Brings the tab area forward. by: 'user' (a tab chosen), 'drop' (a
@@ -221,8 +233,24 @@
   // work). The tab opens what it holds: the file opened there last, or
   // the live whiteboard or browser (the first time in a chat, they are
   // opened).
+  // Whether the tab in front is now area: false when it could not come
+  // forward (marks waiting on another tab: the user is told why, the AI's
+  // work only marks the tab).
   function showArea(area, by) {
-    if (!tabsShown() || !AREAS.includes(area)) return;
+    if (!tabsShown() || !AREAS.includes(area)) return false;
+    // An earlier turn's desk shown: its tab is chosen, the present one stays.
+    if (past && past.area) {
+      if (by !== 'user') return false;
+      past.area = area;
+      drawTabs();
+      if (window.WorkbenchTurn && typeof window.WorkbenchTurn.showArea === 'function') window.WorkbenchTurn.showArea(area);
+      return true;
+    }
+    if (area !== shownArea && heldElsewhere(area)) {
+      if (by !== 'focus') tellHeld(true);
+      return false;
+    }
+    tellHeld(false);
     if (by === 'user' && area !== shownArea) movedSinceSend = true;
     marked.delete(area);
     const was = shownArea;
@@ -245,6 +273,72 @@
     draw();
     askDrawers();
     openLive(area);
+    return true;
+  }
+
+  // ---- marks not yet sent hold their tab --------------------------------
+
+  // Sources of marks not yet sent, by tab: each a function telling whether
+  // its tab has some (the marks of the Files tab's images and PDFs are
+  // known here; another tab's marks register theirs).
+  const markSources = [];
+
+  function registerMarks(area, has) {
+    if (AREAS.includes(area) && typeof has === 'function') markSources.push({ area: area, has: has });
+  }
+
+  // The tab that has marks not yet sent, or null: until they go with a
+  // message or are taken off, no other tab comes forward.
+  function pendingMarksArea() {
+    const waiting = waitingMarks();
+    if (waiting.length > 0) return areaOf(itemById(waiting[0].itemId));
+    const source = markSources.find((s) => {
+      try {
+        return !!s.has();
+      } catch (_) {
+        return false;
+      }
+    });
+    return source ? source.area : null;
+  }
+
+  // A source's marks changed (sent or taken off): the line saying why the
+  // tab stays goes once no marks hold it.
+  function marksChanged() {
+    if (!pendingMarksArea()) tellHeld(false);
+  }
+
+  function heldElsewhere(area) {
+    const held = pendingMarksArea();
+    return !!held && held !== area;
+  }
+
+  // Whether a move of the user's to area is refused (and they are told).
+  function refusedFor(area) {
+    if (area === shownArea || !heldElsewhere(area)) return false;
+    tellHeld(true);
+    return true;
+  }
+
+  // The line under the tabs saying why the tab stays (shown when a move
+  // was refused, gone with the next move or once the marks are gone).
+  function tellHeld(on) {
+    let line = $id('workbench-held');
+    if (!on) {
+      if (line) line.hidden = true;
+      return;
+    }
+    const head = document.querySelector('#work-screen-pane .workbench-head');
+    if (!line && head) {
+      line = element('div', 'workbench-marks text-secondary mb-2');
+      line.id = 'workbench-held';
+      line.setAttribute('role', 'status');
+      head.appendChild(line);
+    }
+    if (!line) return;
+    line.hidden = false;
+    line.textContent = t('ui.workbench.marksHoldTab',
+      'There are marks on this tab. Send your message or remove the marks before moving to another tab.');
   }
 
   // The tab's live whiteboard or browser, opened the first time the tab
@@ -283,7 +377,7 @@
     const inFront = focus.area === shownArea && workPaneShown();
     if (inFront) return;
     const movedTab = focus.voice ? (!!focus.since && focus.since !== shownArea) : movedSinceSend;
-    if (!movedTab && !sideMovedSinceSend && !past) {
+    if (!movedTab && !sideMovedSinceSend && !past && !heldElsewhere(focus.area)) {
       showWorkPane();
       if (focus.area !== shownArea) showArea(focus.area, 'focus');
       return;
@@ -323,14 +417,14 @@
       // The tab in front chosen again opens its whiteboard or browser when
       // none is open.
       $on(tab, 'click', () => {
-        const again = area === shownArea;
+        const again = !past && area === shownArea;
         showArea(area, 'user');
         if (again && area !== 'files' && !locked()) openAgain(area);
       });
       if (window.MonadicTip) window.MonadicTip.attach(tab, { delay: { show: 500, hide: 0 } });
     });
     $on(list, 'keydown', (e) => {
-      const at = AREAS.indexOf(shownArea);
+      const at = AREAS.indexOf(frontArea());
       let next = null;
       if (e.key === 'ArrowRight') next = AREAS[(at + 1) % AREAS.length];
       else if (e.key === 'ArrowLeft') next = AREAS[(at + AREAS.length - 1) % AREAS.length];
@@ -339,8 +433,7 @@
       if (!next) return;
       e.preventDefault();
       e.stopPropagation();
-      showArea(next, 'user');
-      const tab = tabOf(next);
+      const tab = tabOf(showArea(next, 'user') ? next : frontArea());
       if (tab) tab.focus();
     });
     drawTabs();
@@ -380,19 +473,23 @@
   // the drawer is named for what it keeps.
   function tabPlaces() {
     if (shownArea === 'whiteboard') {
-      return { stashName: t('ui.workbench.drawerStates', 'Whiteboard states'),
+      return { stashName: t('ui.workbench.drawerStates', 'Whiteboard states'), title: areaName('whiteboard'),
                empty: { text: t('ui.workbench.wbClosedNote', 'The whiteboard is not open.'), icon: 'fa-chalkboard',
                         action: { label: t('ui.workbench.wbOpenHere', 'Open the whiteboard'), run: () => newWhiteboard(),
                                   disabled: locked() } } };
     }
     if (shownArea === 'browser') {
-      return { stashName: t('ui.workbench.drawerPages', 'Pages'),
+      return { stashName: t('ui.workbench.drawerPages', 'Pages'), title: areaName('browser'),
                empty: { text: t('ui.workbench.browserClosedNote', 'The browser is not open.'), icon: 'fa-globe',
                         action: { label: t('ui.workbench.browserOpenHere', 'Open the browser'), run: () => openAgain('browser'),
                                   disabled: locked() } } };
     }
     // An empty Files tab is a drop area that also opens the file picker.
-    return { empty: { text: t('ui.workbench.dropOrChoose', 'Drop files here, or click to choose'), icon: 'fa-file-arrow-up',
+    // The tab's name is over its files as the whiteboard's and the
+    // browser's are over theirs (an empty whiteboard or browser tab has it
+    // over its area).
+    return { title: areaName('files'), titleAlways: true,
+             empty: { text: t('ui.workbench.dropOrChoose', 'Drop files here, or click to choose'), icon: 'fa-file-arrow-up',
                       drop: () => choosePutFiles() } };
   }
 
@@ -669,37 +766,47 @@
 
   // ---- an earlier turn's desk -----------------------------------------
 
-  // The turn shown from a card ({ mid, turn, request }), or null: the
-  // present desk is hidden meanwhile, so nothing of it is said to be in
-  // view and nothing of the past one goes with a message.
+  // The turn shown from a card of the chat shown ({ mid, turn, request,
+  // chat }), or null: the present desk is hidden meanwhile, so nothing of
+  // it is said to be in view and nothing of the past one goes with a
+  // message. It never outlives its chat's work screen: another chat (a new
+  // one, a reset, a load, one continued) and a connection's first view (a
+  // reload, a reconnect) go back to the present desk.
   let past = null;
   let turnRequest = 0;
 
   // Shows the work screen as the turn of the card mid left it (its number
   // turn, when known); the same card again goes back to now.
   function showTurn(mid, turn) {
-    if (!mid || typeof window.safeWsSend !== 'function') return;
+    if (!mid || !board || typeof window.safeWsSend !== 'function') return;
     if (past && past.mid === mid) {
       backToNow();
       return;
     }
     turnRequest += 1;
-    past = { mid: mid, turn: turn || null, request: turnRequest };
+    past = { mid: mid, turn: turn || null, request: turnRequest, chat: String(board.chat_id) };
     movedSinceSend = true;
+    drawTabs();
     window.safeWsSend({ message: 'WORKBENCH_TURN_VIEW', mid: mid, request: turnRequest });
     const lc = window.LayoutController;
     if (lc && typeof lc.setPane === 'function') lc.setPane('work');
   }
 
-  // The server's answer: drawn when it is for the turn asked last (a late
-  // answer for one asked before is let go).
+  // The server's answer: drawn when it is for the turn asked last, of the
+  // chat shown (a late answer for one asked before, or for another chat,
+  // is let go).
   function onTurnView(data) {
     if (!past || !data || data.request !== past.request || data.mid !== past.mid) return;
+    if (!board || String(data.chat_id) !== past.chat || String(board.chat_id) !== past.chat) return;
     const box = turnBox();
     if (!box || !window.WorkbenchTurn) return;
+    // Shown by the same tabs, first in the turn's front tab (its attention,
+    // or the first that held something), read only.
+    past.area = tabsShown() ? (AREAS.includes(data.front) ? data.front : 'files') : null;
     window.WorkbenchTurn.show(box, data, {
-      turn: past.turn, t: t, back: backToNow
+      turn: past.turn, t: t, back: backToNow, area: past.area, areaOf: areaOf, tag: tagOf
     });
+    drawTabs();
     box.hidden = false;
     markShownCard(past.mid);
     const view = $id('workbench-view');
@@ -708,14 +815,21 @@
   }
 
   function backToNow() {
+    dropPast();
+    drawTabs();
+    draw();
+  }
+
+  // The turn shown, if any, goes (its view emptied and hidden).
+  function dropPast() {
     past = null;
+    if (window.WorkbenchTurn && typeof window.WorkbenchTurn.forget === 'function') window.WorkbenchTurn.forget();
     const box = turnBox();
     if (box) {
       box.hidden = true;
       box.replaceChildren();
     }
     markShownCard(null);
-    draw();
   }
 
   function turnBox() {
@@ -1033,23 +1147,32 @@
     const bar = node.querySelector(':scope > .workbench-section-bar');
     const head = bar && bar.querySelector(':scope > .workbench-section-head');
     if (!head) return;
-    head.textContent = label(item);
+    // The whiteboard in its tab is named as the tab is (its file is named
+    // in its menu's export).
+    head.textContent = filling(item) && isWhiteboard(item) ? areaName('whiteboard') : label(item);
     node.classList.toggle('is-latest', placeOf(item) === 'latest');
     node.classList.toggle('is-previous', placeOf(item) === 'previous');
-    node.classList.toggle('is-folded', foldedHere().has(item.id));
+    const fixed = filling(item);
+    node.classList.toggle('is-folded', !fixed && foldedHere().has(item.id));
     // The item's place in the shared folder, shown on the pointer.
     if (item.path) head.title = item.path; else head.removeAttribute('title');
     head.setAttribute('aria-current', focused ? 'true' : 'false');
-    Array.from(bar.querySelectorAll(':scope > .workbench-grip, :scope > .workbench-item-tag, :scope > .workbench-section-moves'))
-      .forEach((el) => el.remove());
-    const grip = gripOf(item);
+    Array.from(bar.querySelectorAll(':scope > .workbench-grip, :scope > .workbench-fold, :scope > .workbench-item-tag, ' +
+      ':scope > .workbench-section-moves')).forEach((el) => el.remove());
+    const grip = fixed ? null : gripOf(item);
     if (grip) bar.insertBefore(grip, head);
-    bar.insertBefore(foldOf(item, node), head);
+    if (!fixed) bar.insertBefore(foldOf(item, node), head);
     const tag = tagOf(item);
     if (tag) bar.appendChild(tag);
     bar.appendChild(movesOf(item));
     const away = awayButton(item);
     if (away) bar.querySelector(':scope > .workbench-section-moves').appendChild(away);
+  }
+
+  // The whiteboard's and the browser's tabs show their one item filling
+  // the tab: it is neither dragged nor folded there.
+  function filling(item) {
+    return tabsShown() && areaOf(item) !== 'files';
   }
 
   // Items folded by the user (only their head shown), for each chat (by
@@ -2560,7 +2683,11 @@
   function select(id, into) {
     if (id) clearLocal();
     const item = id ? rowItem(id) : null;
-    if (item && tabsShown() && areaOf(item) !== shownArea) showArea(areaOf(item), 'item');
+    if (item && tabsShown() && areaOf(item) !== shownArea) {
+      // An item of another tab is not chosen while marks hold this one.
+      if (!past && refusedFor(areaOf(item))) return;
+      showArea(areaOf(item), 'item');
+    }
     selected = item ? id : null;
     tellSelected();
     draw();
@@ -2687,6 +2814,7 @@
     const lc = window.LayoutController;
     if (lc && typeof lc.setPane === 'function' && lc.selectedPane() === 'work') lc.setPane('settings');
     markUnseen(false);
+    dropPast();
     clearLocal();
     versionsOf = null;
     drawers.whiteboard = [];
@@ -3069,6 +3197,7 @@
     if (handle && typeof handle.clearPointer === 'function') handle.clearPointer();
     if (drawn) drawn.pictures = new Map();
     draw();
+    if (!pendingMarksArea()) tellHeld(false);
   }
 
   // The erasures that go with the message the user sends now, or null.
@@ -3135,6 +3264,7 @@
     }
     drawn.pictures = pages;
     drawMarksLine();
+    if (!pendingMarksArea()) tellHeld(false);
   }
 
   // Each mark as the picture says it ({ id, rev, mark: its place on the
@@ -3217,6 +3347,7 @@
           if (picture.drawing) sentMarks.add(picture.drawing);
         });
         drawMarksLine();
+        if (!pendingMarksArea()) tellHeld(false);
       }
     };
   }
@@ -3948,6 +4079,13 @@
         next.revision < board.revision) return;
     const switched = !!board && next.chat_id !== board.chat_id;
     if (switched) reset();
+    // A connection's first view (a reload, a reconnect: the turn's
+    // addresses were given to the connection before) and a board of
+    // another chat than the turn's show the present desk.
+    if (past && (data.initial || String(next.chat_id) !== past.chat)) {
+      dropPast();
+      drawTabs();
+    }
     const before = rowItems().map((item) => item.id);
     const versions = new Map(rowItems().map((item) => [item.id, item.version]));
     board = next;
@@ -4300,6 +4438,7 @@
         depth = 0;
         dropping(false);
         // A file dropped on another tab brings the Files tab forward, here only.
+        if (!past && refusedFor('files')) return;
         showArea('files', 'drop');
         putFiles(e.dataTransfer.files);
       });
@@ -5049,7 +5188,7 @@
   }
 
   window.Workbench = {
-    onView, expectResumed, onDrawer, onWhiteboardRestore, attentionNow, speechStarted, showArea, browserStarting,
+    onView, expectResumed, onDrawer, registerMarks, pendingMarksArea, marksChanged, onWhiteboardRestore, attentionNow, speechStarted, showArea, browserStarting,
     shownArea: () => (tabsShown() ? shownArea : null), onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
     showAttachment, onAttachmentOpened, showOwn, putDataFiles, openInJupyter, onJupyterOpened, jupyterPath, shownAttachment: () => (local ? Object.assign({}, local) : null),
     textLines, rangeNow, pictureNow, takesImages, drawPicture, onPicture, selectionNow, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,

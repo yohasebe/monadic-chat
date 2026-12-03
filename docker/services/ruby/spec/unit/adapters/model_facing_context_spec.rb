@@ -76,6 +76,60 @@ RSpec.describe BaseVendorHelper, '#model_facing_context' do
   end
 end
 
+# A message sent with pictures of the work screen carries them only in the
+# request that answers it; read again later, it says it had them instead.
+RSpec.describe BaseVendorHelper, '#model_facing_message with work screen pictures' do
+  subject(:helper) { Class.new { include BaseVendorHelper }.new }
+
+  let(:image_ref) do
+    { 'id' => "p_#{'a' * 20}", 'item_id' => 'i_one', 'version' => 'v1', 'kind' => 'image',
+      'mark' => { 'shape' => 'rect', 'color' => 'orange', 'x' => 0.1, 'y' => 0.2, 'w' => 0.3, 'h' => 0.1 } }
+  end
+  let(:page_ref) { { 'id' => "p_#{'b' * 20}", 'item_id' => 'i_two', 'version' => 'v1', 'page' => 2, 'pages' => 5, 'unmarked' => true } }
+  let(:picture) do
+    instance_double(Monadic::Workbench::Picture, request_id: 'q_current', chat_id: 'c_x', note: 'What the picture is.',
+                                                 image: { 'title' => 'work-screen.png', 'workbench_picture' => true })
+  end
+
+  def in_request(pictures)
+    context = Monadic::Workspace::RequestContext.new(chat_id: 'c_x', request_id: 'q_current', pictures: pictures)
+    Monadic::Workspace::RequestContext.with(context) { yield }
+  end
+
+  it 'says after the text of an earlier message that it was sent with a picture, which is not attached again' do
+    msg = { 'role' => 'user', 'text' => 'What is marked?', 'request_id' => 'q_earlier', 'workbench_pictures' => [image_ref] }
+
+    out = in_request([picture]) { helper.model_facing_message(msg) }
+
+    expect(out['text']).to eq("What is marked?\n\n#{format(Monadic::Workbench::Picture::NOTE_EARLIER, what: 'a picture', it: 'It is')}")
+    expect(out['images']).to be_nil
+    expect(msg['text']).to eq('What is marked?')
+  end
+
+  it 'counts the pictures of an earlier message, outside a request too' do
+    msg = { 'role' => 'user', 'text' => 'Compare', 'request_id' => 'q_earlier', 'workbench_pictures' => [image_ref, page_ref] }
+
+    out = helper.model_facing_message(msg)
+
+    expect(out['text']).to end_with(format(Monadic::Workbench::Picture::NOTE_EARLIER, what: '2 pictures', it: 'They are'))
+  end
+
+  it 'gives the message being answered its pictures and what each is, not the earlier note' do
+    msg = { 'role' => 'user', 'text' => 'What is marked?', 'request_id' => 'q_current', 'workbench_pictures' => [image_ref] }
+
+    out = in_request([picture]) { helper.model_facing_message(msg) }
+
+    expect(out['text']).to eq("What is marked?\n\nWhat the picture is.")
+    expect(out['images']).to eq([picture.image])
+  end
+
+  it 'adds nothing for a message whose pictures are not ones it can read' do
+    msg = { 'role' => 'user', 'text' => 'Hi', 'request_id' => 'q_earlier', 'workbench_pictures' => [{ 'id' => 'bad' }] }
+
+    expect(helper.model_facing_message(msg)).to equal(msg)
+  end
+end
+
 RSpec.describe BaseVendorHelper, '#user_turn_to_record?' do
   subject(:helper) { Class.new { include BaseVendorHelper }.new }
 

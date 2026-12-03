@@ -13,6 +13,8 @@ const js = (f) => path.join(__dirname, '../../docker/services/ruby/public/js', f
 describe('Work screen tabs', () => {
   let sent;
   let revision;
+  // The side tab in front (LayoutController).
+  let pane;
 
   const OLD = { id: 'i_old', kind: 'file', preview: 'text', area: 'files', place: 'latest', by: 'user', name: 'old.txt',
                 path: 'old.txt', sha256: 'a'.repeat(64), version: 'a'.repeat(64), status: 'ok' };
@@ -42,6 +44,10 @@ describe('Work screen tabs', () => {
   beforeEach(() => {
     jest.resetModules();
     document.body.innerHTML = `
+      <div id="side-pane-tabs" role="tablist">
+        <button type="button" id="side-tab-settings" role="tab" data-pane="settings">Menu</button>
+        <button type="button" id="side-tab-work" role="tab" data-pane="work">Work screen<span id="side-tab-work-new" hidden></span></button>
+      </div>
       <div id="work-screen-pane">
         <div class="workbench-head"><div class="workbench-put">
           <div id="workbench-tabs" role="tablist">
@@ -59,7 +65,14 @@ describe('Work screen tabs', () => {
       <textarea id="message"></textarea>`;
     sent = [];
     revision = 0;
-    window.LayoutController = { isMenuHidden: () => false, setMenuHidden: jest.fn(), selectedPane: () => 'work', setPane: jest.fn() };
+    pane = 'work';
+    window.LayoutController = { isMenuHidden: () => false, setMenuHidden: jest.fn(), selectedPane: () => pane,
+                                setPane: jest.fn((name) => { pane = name; }) };
+    // The side column's tabs, as layout-controller.js binds them.
+    document.getElementById('side-pane-tabs').addEventListener('click', (e) => {
+      const chosen = e.target.closest('[role="tab"]');
+      if (chosen) window.LayoutController.setPane(chosen.dataset.pane);
+    });
     window.WorkScreen = { refresh: jest.fn(), openBrowser: jest.fn() };
     window.safeWsSend = (payload) => sent.push(payload);
     window.SessionState = { getMessages: () => [] };
@@ -231,6 +244,65 @@ describe('Work screen tabs', () => {
       view([OLD, BOARD], { focus: { area: 'browser', serial: 2, voice: true, since: 'whiteboard' } });
       expect(inFront()).toBe('files');
       expect(tab('browser').querySelector('.workbench-tab-mark').hidden).toBe(false);
+    });
+
+    test('turns the side column to the work screen when the user stayed on another side tab', () => {
+      view([OLD, BOARD]);
+      pane = 'settings';
+      window.Workbench.attentionNow();
+      view([OLD, BOARD], { focus: { area: 'whiteboard', serial: 1 } });
+      expect(pane).toBe('work');
+      expect(inFront()).toBe('whiteboard');
+      // Its tab already in front: the work screen still comes forward.
+      pane = 'settings';
+      window.Workbench.attentionNow();
+      view([OLD, BOARD], { focus: { area: 'whiteboard', serial: 2 } });
+      expect(pane).toBe('work');
+    });
+
+    test('only marks when the user chose another side tab since sending', () => {
+      view([OLD, BOARD]);
+      window.Workbench.attentionNow();
+      document.getElementById('side-tab-settings').click();
+      expect(pane).toBe('settings');
+      view([OLD, BOARD], { focus: { area: 'whiteboard', serial: 1 } });
+      expect(pane).toBe('settings');
+      expect(inFront()).toBe('files');
+      expect(tab('whiteboard').querySelector('.workbench-tab-mark').hidden).toBe(false);
+      expect(document.getElementById('side-tab-work-new').hidden).toBe(false);
+      expect(status()).toBe('The AI worked in the Whiteboard tab.');
+      // Choosing the work screen itself is not such a move.
+      window.Workbench.attentionNow();
+      document.getElementById('side-tab-work').click();
+      view([OLD, BOARD], { focus: { area: 'whiteboard', serial: 2 } });
+      expect(inFront()).toBe('whiteboard');
+    });
+
+    test('in a voice turn, counts the side tabs chosen since the user began to speak', () => {
+      view([OLD, BOARD]);
+      document.getElementById('side-tab-settings').click();
+      window.Workbench.speechStarted();
+      view([OLD, BOARD], { focus: { area: 'whiteboard', serial: 1, voice: true, since: 'files' } });
+      expect(pane).toBe('work');
+      expect(inFront()).toBe('whiteboard');
+      window.Workbench.speechStarted();
+      document.getElementById('side-tab-settings').click();
+      view([OLD, BOARD], { focus: { area: 'browser', serial: 2, voice: true, since: 'whiteboard' } });
+      expect(pane).toBe('settings');
+      expect(inFront()).toBe('whiteboard');
+    });
+
+    test('never turns the side column in a first view, nor twice for one focus', () => {
+      view([OLD, BOARD]);
+      pane = 'settings';
+      view([OLD, BOARD], { initial: true, focus: { area: 'whiteboard', serial: 1 } });
+      expect(pane).toBe('settings');
+      view([OLD, BOARD], { focus: { area: 'whiteboard', serial: 1 } });
+      expect(pane).toBe('work');
+      // The same serial again (a view drawn once more) brings nothing.
+      pane = 'settings';
+      view([OLD, BOARD], { focus: { area: 'whiteboard', serial: 1 } });
+      expect(pane).toBe('settings');
     });
 
     test('does not take this tab for what the server selected in another', () => {

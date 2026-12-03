@@ -140,8 +140,16 @@
   // the chat's whiteboard, or the chat's browser, each with its drawer.
   // The tab in front when a message is sent is that message's attention
   // (attentionNow). The AI's work on a tab brings it forward once (the
-  // view's focus), unless the user moved to another tab or an earlier
-  // turn's card since sending: then the tab is only marked.
+  // view's focus), with the side column turned to the work screen, unless
+  // the user moved since sending: then the tab is only marked.
+  //
+  // What counts as the user's move since the turn began (a message sent,
+  // or in a voice turn speech begun): another work-screen tab chosen (a
+  // click, the arrow keys, Home or End), an earlier turn's card opened, or
+  // a side tab other than the work screen chosen. What does not: what the
+  // page does by itself (a tab or the work screen brought forward for the
+  // AI, the Files tab brought forward by a dropped file, the tab of an item
+  // the user opened).
   const AREAS = ['files', 'whiteboard', 'browser'];
   let shownArea = 'files';
   // The item opened last in each tab (the files' only: the whiteboard and
@@ -149,6 +157,9 @@
   const openedIn = new Map();
   // Whether the user moved to another tab or a turn's card since sending.
   let movedSinceSend = false;
+  // Whether the user chose a side tab other than the work screen since the
+  // turn began.
+  let sideMovedSinceSend = false;
   // The latest focus the server gave this connection that was taken.
   let focusSeen = 0;
   // The tabs marked for something the AI did there.
@@ -253,10 +264,14 @@
   }
 
   // The AI's work brought a tab forward (the view's focus): taken once per
-  // serial, never in a connection's first view; the tab comes to the front
-  // unless the user moved since sending (in a voice turn: since they began
-  // to speak, when the server fixed the tab in front, focus.since) or shows
-  // a turn's card, when it is only marked and announced.
+  // serial, never in a connection's first view (the server gives it only
+  // to the connection that asked, for work that succeeded in that turn).
+  // The side column turns to the work screen and the tab comes to the
+  // front, unless the user moved since the turn began (the moves counted
+  // above; in a voice turn the work-screen tab is judged from the one in
+  // front as they began to speak, focus.since) or shows a turn's card:
+  // then the tab is only marked (and the side tab, out of sight) and
+  // announced.
   function takeFocus(focus, initial) {
     if (initial) {
       focusSeen = 0;
@@ -264,14 +279,18 @@
     }
     if (!focus || typeof focus.serial !== 'number' || focus.serial <= focusSeen) return;
     focusSeen = focus.serial;
-    if (!tabsShown() || !AREAS.includes(focus.area) || focus.area === shownArea) return;
-    const moved = focus.voice ? (!!focus.since && focus.since !== shownArea) : movedSinceSend;
-    if (!moved && !past) {
-      showArea(focus.area, 'focus');
+    if (!tabsShown() || !AREAS.includes(focus.area)) return;
+    const inFront = focus.area === shownArea && workPaneShown();
+    if (inFront) return;
+    const movedTab = focus.voice ? (!!focus.since && focus.since !== shownArea) : movedSinceSend;
+    if (!movedTab && !sideMovedSinceSend && !past) {
+      showWorkPane();
+      if (focus.area !== shownArea) showArea(focus.area, 'focus');
       return;
     }
-    marked.add(focus.area);
+    if (focus.area !== shownArea) marked.add(focus.area);
     drawTabs();
+    if (!workPaneShown()) markUnseen(true);
     announce(t('ui.workbench.focusNotice', 'The AI worked in the {tab} tab.').replace('{tab}', areaName(focus.area)));
   }
 
@@ -282,6 +301,7 @@
   function attentionNow() {
     if (!tabsShown() || !board) return null;
     movedSinceSend = false;
+    sideMovedSinceSend = false;
     const item = !local && selected ? itemById(selected) : null;
     const attention = { area: shownArea, item_id: null };
     if (item && areaOf(item) === shownArea) {
@@ -324,6 +344,25 @@
       if (tab) tab.focus();
     });
     drawTabs();
+  }
+
+  // A side tab other than the work screen chosen by the user (a click, or
+  // Enter or Space on it), seen before the side column turns to it.
+  function wireSideTabs() {
+    const list = $id('side-pane-tabs');
+    if (!list) return;
+    list.addEventListener('click', (e) => {
+      const tab = e.target && e.target.closest ? e.target.closest('[role="tab"]') : null;
+      const lc = window.LayoutController;
+      const name = tab ? tab.getAttribute('data-pane') : null;
+      if (name && name !== 'work' && (!lc || lc.selectedPane() !== name)) sideMovedSinceSend = true;
+    }, true);
+  }
+
+  // A voice turn begins as the user begins to speak: their moves count
+  // from here (the server fixes the work-screen tab in front then).
+  function speechStarted() {
+    sideMovedSinceSend = false;
   }
 
   // A tab chosen again with nothing live in it: its whiteboard or browser
@@ -2654,6 +2693,7 @@
     marked.clear();
     focusSeen = 0;
     movedSinceSend = false;
+    sideMovedSinceSend = false;
     drawTabs();
     board = null;
     approvals = {};
@@ -4268,10 +4308,12 @@
     document.addEventListener('DOMContentLoaded', wirePut);
     document.addEventListener('DOMContentLoaded', wireJump);
     document.addEventListener('DOMContentLoaded', wireTabs);
+    document.addEventListener('DOMContentLoaded', wireSideTabs);
   } else {
     wirePut();
     wireJump();
     wireTabs();
+    wireSideTabs();
   }
 
   // ---- JupyterLab ------------------------------------------------------
@@ -5003,7 +5045,7 @@
   }
 
   window.Workbench = {
-    onView, expectResumed, onDrawer, onWhiteboardRestore, attentionNow, showArea, browserStarting,
+    onView, expectResumed, onDrawer, onWhiteboardRestore, attentionNow, speechStarted, showArea, browserStarting,
     shownArea: () => (tabsShown() ? shownArea : null), onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
     showAttachment, onAttachmentOpened, showOwn, putDataFiles, openInJupyter, onJupyterOpened, jupyterPath, shownAttachment: () => (local ? Object.assign({}, local) : null),
     textLines, rangeNow, pictureNow, drawPicture, onPicture, selectionNow, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,

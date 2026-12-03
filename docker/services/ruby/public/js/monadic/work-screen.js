@@ -611,7 +611,16 @@
     // Only what the user typed in it for this opening stays: an address
     // from before (an earlier opening, another chat) is never offered.
     if (mode === 'address' || (waiting && !typed)) newBrowser.address.value = '';
-    if (!waiting) newBrowser.address.focus({ preventScroll: false });
+    if (!waiting) focusAddress(newBrowser.address, true);
+  }
+
+  // The address bar takes the keys, unless they are on the work screen's
+  // tabs: the Browser tab opening its browser leaves them there, so the
+  // arrow keys go on moving between the tabs (a click in the bar takes them).
+  function focusAddress(field, scroll) {
+    var active = document.activeElement;
+    if (active && typeof active.closest === 'function' && active.closest('#workbench-tabs')) return;
+    field.focus({ preventScroll: !scroll });
   }
 
   // The tab is in another chat now: nothing of the chat before stays in
@@ -711,7 +720,7 @@
     // Being opened: the item that waits is shown.
     if (opening && newBrowserShown()) {
       if (typeof newBrowser.root.scrollIntoView === 'function') newBrowser.root.scrollIntoView({ block: 'nearest' });
-      newBrowser.address.focus({ preventScroll: true });
+      focusAddress(newBrowser.address, false);
       return;
     }
     var instance = deskBrowser();
@@ -719,7 +728,7 @@
     if (v) {
       var wb = workbench();
       if (wb && typeof wb.chooseBrowser === 'function') wb.chooseBrowser(instance);
-      v.address.focus({ preventScroll: false });
+      focusAddress(v.address, true);
       return;
     }
     if (typeof window.safeWsSend !== 'function') return;

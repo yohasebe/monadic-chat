@@ -91,6 +91,30 @@ describe('Work screen tabs', () => {
     expect(inFront()).toBe('files');
   });
 
+  test('keep the keys on the tabs while the Browser tab opens its browser (the address bar waits for a click)', () => {
+    view([OLD, BOARD]);
+    // The real browser item: its address bar would take the focus.
+    delete window.WorkScreen;
+    require(js('monadic/work-screen.js'));
+    const press = (key) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true }));
+    tab('files').focus();
+    press('ArrowRight');
+    press('ArrowRight');
+    expect(inFront()).toBe('browser');
+    expect(sent.filter((s) => s.message === 'WORKBENCH_BROWSER')).toHaveLength(1);
+    // The server keeps no page: the item waits for an address.
+    window.WorkScreen.onNoKeptPage();
+    expect(document.querySelector('.work-screen-live-address')).not.toBeNull();
+    expect(document.activeElement).toBe(tab('browser'));
+    press('ArrowLeft');
+    expect(inFront()).toBe('whiteboard');
+    expect(document.activeElement).toBe(tab('whiteboard'));
+    press('End');
+    press('Home');
+    expect(inFront()).toBe('files');
+    expect(document.activeElement).toBe(tab('files'));
+  });
+
   test('Files lists the files only, newest on top, tagged by who placed them and this turn', () => {
     view([OLD, BOARD, NEW]);
     expect(shown()).toEqual(['i_new', 'i_old']);

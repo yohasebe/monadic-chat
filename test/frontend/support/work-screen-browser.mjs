@@ -1,0 +1,127 @@
+// Drives the work screen in a headless browser with the real stylesheets,
+// the pane of views/index.erb and the scripts that run it (workbench.js,
+// workbench-places.js, work-screen.js), the server's messages stood in for
+// (run by work-screen-browser.test.js as a child process: puppeteer is an
+// ES module). Each case prints what it measured as one JSON line.
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { launchBrowser } from './launch-browser.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const PUBLIC = path.join(here, '../../../docker/services/ruby/public');
+const VIEW = fs.readFileSync(path.join(here, '../../../docker/services/ruby/views/index.erb'), 'utf8');
+const between = (from, to) => VIEW.slice(VIEW.indexOf(from), VIEW.indexOf(to, VIEW.indexOf(from))).replace(/<%#[\s\S]*?%>/g, '');
+const PANE = between('<div id="work-screen-pane"', '<div id="shared-files-pane"').replace('aria-labelledby="side-tab-work" hidden>', 'aria-labelledby="side-tab-work">');
+
+const PAGE = `<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="/css/vendor-layers.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/buttons.css">
+<link rel="stylesheet" href="/css/monadic.css">
+<link rel="stylesheet" href="/vendor/css/all.min.css">
+</head><body>
+<nav class="navbar fixed-top" style="height:65px"></nav>
+<div class="container-fluid pt-0 p-3" id="contents">
+  <div class="row g-3 mt-0 mb-0 row-no-bottom-margin">
+    <div id="main" class="order-md-1 scrollable"><div id="discourse"></div><textarea id="message"></textarea></div>
+    <div id="menu" class="order-md-2 scrollable">${PANE}</div>
+  </div>
+</div>
+<div id="workbench-status"></div>
+<script>
+  window.sent = [];
+  window.safeWsSend = (payload) => { window.sent.push(payload); return true; };
+  window.SessionState = { getMessages: () => [] };
+  window.setAlert = () => {};
+  window.LayoutController = { isMenuHidden: () => false, setMenuHidden: () => {}, selectedPane: () => 'work', setPane: () => {} };
+</script>
+<script src="/js/monadic/dom-helpers.js"></script>
+<script src="/js/monadic/workbench-places.js"></script>
+<script src="/js/monadic/workbench.js"></script>
+<script src="/js/monadic/work-screen.js"></script>
+</body></html>`;
+
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
+
+function serve() {
+  const server = http.createServer((req, res) => {
+    const url = decodeURIComponent(req.url.split('?')[0]);
+    if (url === '/') {
+      res.writeHead(200, { 'content-type': 'text/html' });
+      res.end(PAGE);
+      return;
+    }
+    const file = path.join(PUBLIC, url);
+    if (!file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
+}
+
+// A chat's work screen: a file and the open whiteboard on the desk.
+function board() {
+  const item = (fields) => Object.assign({ kind: 'file', preview: 'text', status: 'ok', by: 'user', sha256: 'a'.repeat(64), version: 'a'.repeat(64) }, fields);
+  const items = [
+    item({ id: 'i_file', area: 'files', place: 'current', name: 'notes.txt', path: 'notes.txt' }),
+    item({ id: 'i_wb', area: 'whiteboard', place: 'current', render: 'whiteboard', name: 'whiteboard-1.wb.json', path: 'whiteboard-1.wb.json' })
+  ];
+  window.Workbench.onView({ board: { board_id: 'b1', chat_id: 'c_1', revision: 1, items: items },
+    approvals: Object.fromEntries(items.map((i) => [i.id, `tok-${i.id}`])), assets: {}, selected: null });
+}
+
+// The arrow keys, Home and End on the tabs, pressed as the keyboard does
+// (to what has the focus), while the Browser tab opens its browser and the
+// server says no page is kept (the address bar is shown).
+async function keys(page) {
+  await page.evaluate(board);
+  await page.click('#workbench-tab-files');
+  const state = () => page.evaluate(() => ({
+    focus: document.activeElement ? document.activeElement.id || document.activeElement.className : null,
+    front: ['files', 'whiteboard', 'browser'].find((a) => document.getElementById(`workbench-tab-${a}`).getAttribute('aria-selected') === 'true')
+  }));
+  const out = { clicked: await state() };
+  await page.keyboard.press('ArrowRight');
+  out.right = await state();
+  await page.keyboard.press('ArrowRight');
+  await page.evaluate(() => window.WorkScreen.onNoKeptPage());
+  out.browser = await state();
+  out.address = await page.evaluate(() => !!document.querySelector('.work-screen-live-address'));
+  await page.keyboard.press('ArrowLeft');
+  out.left = await state();
+  await page.keyboard.press('End');
+  out.end = await state();
+  await page.keyboard.press('Home');
+  out.home = await state();
+  return out;
+}
+
+const server = await serve();
+let browser = null;
+let failed = false;
+try {
+  browser = await launchBrowser();
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
+  await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' });
+  const out = { keys: await keys(page) };
+  process.stdout.write(`RESULT ${JSON.stringify(out)}\n`);
+} catch (e) {
+  failed = true;
+  process.stderr.write(`${e.stack || e}\n`);
+} finally {
+  if (browser) {
+    try { await browser.close(); } catch (e) { failed = true; process.stderr.write(`browser close: ${e}\n`); }
+  }
+  try { await new Promise((resolve, reject) => server.close((e) => (e ? reject(e) : resolve()))); } catch (e) {
+    failed = true;
+    process.stderr.write(`server close: ${e}\n`);
+  }
+}
+process.exit(failed ? 1 : 0);

@@ -4,8 +4,8 @@ require 'spec_helper'
 
 # Guards the relay-fidelity guardrails added after the Music Analyst incident:
 # orchestrator LLMs were found embellishing or reinterpreting authoritative
-# tool/subagent results (measured audio features, web sources, video
-# analysis) when synthesizing the final answer. Each app below
+# tool/subagent results (measured audio features, web sources)
+# when synthesizing the final answer. Each app below
 # now carries an explicit faithful-relay section in its system prompt; these
 # examples pin the load-bearing phrases across ALL provider variants so a
 # future prompt edit can't silently drop the guardrail in one variant.
@@ -47,18 +47,6 @@ RSpec.describe 'Relay-fidelity prompt guardrails' do
           expect(content).to match(/quoted must be quoted exactly/i)
         end
       end
-    end
-  end
-
-  describe 'Video Describer' do
-    let(:content) do
-      File.read(File.join(apps_root, 'video_describer/video_describer_app.mdsl'))
-    end
-
-    it 'relays tool analysis without invented detail' do
-      expect(content).to match(/Present the analysis faithfully/i)
-      expect(content).to match(/do not add scenes, actions, or details it did not mention/i)
-      expect(content).to match(/never paraphrase, "clean up", or fill gaps/i)
     end
   end
 end

@@ -48,8 +48,9 @@ RSpec.describe Monadic::WorkScreen::Stream do
     attr_accessor :on_close
 
     # What Page.getLayoutMetrics answers (nil: a 1280 × 761 viewport).
+    # What Target.getTargetInfo answers (nil: nothing).
     class << self
-      attr_accessor :metrics
+      attr_accessor :metrics, :target_info
     end
 
     def initialize(url)
@@ -72,6 +73,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
           { 'cssVisualViewport' => { 'pageX' => 0, 'pageY' => 0, 'clientWidth' => 1280, 'clientHeight' => 761 },
             'contentSize' => { 'width' => 2560 }, 'cssContentSize' => { 'width' => 1280 } }
       when 'Page.captureScreenshot' then { 'data' => 'FIRST' }
+      when 'Target.getTargetInfo' then self.class.target_info ? { 'targetInfo' => self.class.target_info } : {}
       else {}
       end
     end
@@ -603,6 +605,197 @@ RSpec.describe Monadic::WorkScreen::Stream do
         wait_until { socket.of('state').last&.dig('state') == 'ended' }
       end
       expect(socket.of('frame')).to be_empty
+    end
+  end
+
+  # Freezing a frame to mark parts of it (Freeze).
+  describe 'a frame frozen for marking' do
+    let(:freeze) { Monadic::WorkScreen::Freeze }
+
+    before { freeze.reset! }
+    after do
+      freeze.reset!
+      FakeCdp.target_info = nil
+    end
+
+    def first_frame
+      socket.say(type: 'subscribe', browser: 1)
+      wait_until { socket.of('frame').size == 1 }
+      socket.of('frame').first
+    end
+
+    def answers(state) = socket.of('freeze').select { |m| m['state'] == state }
+
+    it 'holds the frame the stream sent, with the page\'s address and title then, and sends no frame meanwhile' do
+      FakeCdp.target_info = { 'url' => 'https://example.com/a?q=1', 'title' => 'Example' }
+      watching do
+        frame = first_frame
+        socket.say(type: 'frame-consumed', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        wait_until { answers('frozen').any? }
+        held = freeze.take('tab-1')
+        freeze.hold(held)
+        expect(held.to_h).to include(tab: 'tab-1', generation: 7, chat: 'chat-1', instance: 1, stream: frame['stream'],
+                                     n: frame['n'], jpeg: 'FIRST', url: 'https://example.com/a?q=1', title: 'Example')
+        cdps.first.frame('LATER')
+        sleep 0.4
+        expect(socket.of('frame').size).to eq(1)
+      end
+    end
+
+    it 'sends frames again once the page goes back to live, and lets go of the frame' do
+      watching do
+        frame = first_frame
+        socket.say(type: 'frame-consumed', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        wait_until { answers('frozen').any? }
+        socket.say(type: 'resume', stream: frame['stream'])
+        wait_until { freeze.take('tab-1').nil? }
+        cdps.first.frame('LATER')
+        wait_until { socket.of('frame').size == 2 }
+        expect(socket.of('frame').last['data']).to eq('LATER')
+      end
+    end
+
+    it 'refuses a frame it did not send, before any frame was sent' do
+      watching do
+        socket.say(type: 'subscribe', browser: 1)
+        wait_until { socket.of('state').any? { |s| s['state'] == 'live' } }
+        live = socket.of('state').find { |s| s['state'] == 'live' }
+        socket.say(type: 'freeze', stream: live['stream'], n: 999)
+        wait_until { answers('refused').any? }
+      end
+      expect(answers('refused').first['reason']).to eq('no_frame')
+      expect(freeze.take('tab-1')).to be_nil
+    end
+
+    it 'refuses while a reply of the chat runs' do
+      allow(MonadicSharedTools::BrowserOperator).to receive(:replying?).and_return(true)
+      watching do
+        frame = first_frame
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        wait_until { answers('refused').any? }
+      end
+      expect(answers('refused').first['reason']).to eq('replying')
+      expect(freeze.take('tab-1')).to be_nil
+    end
+
+    it 'refuses while the page loads' do
+      operator = MonadicSharedTools::BrowserOperator
+      operator.reset!
+      operator.enabled = true
+      watching do
+        frame = first_frame
+        cdps.first.event({ 'method' => 'Page.frameStartedLoading', 'sessionId' => 'S-W1', 'params' => { 'frameId' => 'W1' } })
+        wait_until { socket.of('loading').any? }
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        wait_until { answers('refused').any? }
+      end
+      expect(answers('refused').first['reason']).to eq('loading')
+      expect(freeze.take('tab-1')).to be_nil
+    ensure
+      operator.enabled = false
+      operator.reset!
+    end
+
+    it 'tells the page when the browser shows a page on a local or private network, and refuses to freeze it' do
+      local = false
+      allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).with('chat-1') { local }
+      watching do
+        frame = first_frame
+        local = true
+        wait_until { socket.of('local').any? }
+        expect(socket.of('local').last).to include('stream' => frame['stream'], 'local' => true)
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        wait_until { answers('refused').any? }
+        local = false
+        wait_until { socket.of('local').size == 2 }
+      end
+      expect(answers('refused').first['reason']).to eq('local_page')
+      expect(socket.of('local').last['local']).to be(false)
+      expect(freeze.take('tab-1')).to be_nil
+    end
+
+    it 'takes no input while the frame is frozen' do
+      operator = MonadicSharedTools::BrowserOperator
+      operator.reset!
+      operator.enabled = true
+      watching do
+        frame = first_frame
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        wait_until { answers('frozen').any? }
+        socket.say(type: 'mouse', stream: frame['stream'], n: frame['n'], action: 'down', x: 0.5, y: 0.5, clicks: 1,
+                   modifiers: 0, buttons: 1)
+        wait_until { socket.of('operation').any? }
+      end
+      expect(socket.of('operation').first).to include('state' => 'refused', 'reason' => 'frozen')
+    ensure
+      operator.enabled = false
+      operator.reset!
+    end
+
+    it 'takes no picture from the page: a freeze that carries one is no message of the page\'s' do
+      watching do
+        frame = first_frame
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], data: 'PAGE')
+        sleep 0.3
+      end
+      expect(freeze.take('tab-1')).to be_nil
+      expect(socket.of('freeze')).to be_empty
+    end
+
+    it 'tells the page and sends frames again when the frame is let go elsewhere (a reply began)' do
+      watching do
+        frame = first_frame
+        socket.say(type: 'frame-consumed', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        wait_until { answers('frozen').any? }
+        freeze.clear_chat('chat-1')
+        wait_until { answers('resumed').any? }
+        cdps.first.frame('LATER')
+        wait_until { socket.of('frame').size == 2 }
+      end
+    end
+
+    it 'keeps the stream through a reply when the frame on its way at the freeze is acknowledged' do
+      stub_const("#{described_class}::CONSUME_LIMIT", 0.3)
+      watching do
+        frame = first_frame
+        socket.say(type: 'frame-consumed', stream: frame['stream'], n: frame['n'])
+        cdps.first.frame('SECOND')
+        wait_until { socket.of('frame').size == 2 }
+        on_its_way = socket.of('frame').last
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        wait_until { answers('frozen').any? }
+        socket.say(type: 'frame-consumed', stream: on_its_way['stream'], n: on_its_way['n'])
+        sleep 0.4
+        freeze.clear_chat('chat-1')
+        wait_until { answers('resumed').any? }
+        cdps.first.frame('LATER')
+        wait_until { socket.of('frame').size == 3 }
+        expect(socket.of('frame').last['data']).to eq('LATER')
+        expect(socket.of('state').map { |m| m['state'] }).not_to include('ended')
+      end
+    end
+
+    it 'lets go of the frame when the stream stops' do
+      watching do
+        frame = first_frame
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        wait_until { answers('frozen').any? }
+        socket.say(type: 'unsubscribe')
+        wait_until { socket.of('state').last&.dig('state') == 'idle' }
+        expect(freeze.take('tab-1')).to be_nil
+      end
+    end
+
+    it 'lets go of the frame when the socket closes' do
+      watching do
+        frame = first_frame
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        wait_until { answers('frozen').any? }
+      end
+      expect(freeze.take('tab-1')).to be_nil
     end
   end
 end

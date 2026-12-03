@@ -62,5 +62,6 @@ app "LiveConversationGemini" do
 
   desk do
     second_opinion false
+    media false
   end
 end

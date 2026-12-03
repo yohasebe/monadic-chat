@@ -245,6 +245,16 @@ RSpec.describe MonadicSharedTools::BrowserGuard::Watcher do
       expect(browser.closed).to be(true)
     end
 
+    it "says a page is local by the address a picture of it was taken at, too" do
+      expect(guard.local_page?("chat", "http://192.168.1.10/admin")).to be(true)
+      expect(guard.local_page?("chat", "http://printer.localhost/")).to be(true)
+      expect(guard.local_page?("chat", "https://example.com/a")).to be(false)
+      # An address that names no host on the network names no local one.
+      expect(guard.local_page?("chat", "")).to be(false)
+      expect(guard.local_page?("chat", "about:blank")).to be(false)
+      expect(guard.local_page?("chat")).to be(false)
+    end
+
     it "holds the browser for whoever acts, and for the user while operating it" do
       expect(guard.actor("chat")).to be_nil
       guard.acting("chat", :agent) do

@@ -25,6 +25,7 @@ require_relative 'shared_tools/verification'
 require_relative 'shared_tools/parallel_dispatch'
 require_relative 'shared_tools/parallel_python_execution'
 require_relative 'shared_tools/library_search'
+require_relative 'shared_tools/media'
 require_relative 'utils/system_prompt_injector'
 require_relative 'workbench/desk'
 require_relative 'dsl/configurations'
@@ -300,8 +301,11 @@ module MonadicDSL
   # (Monadic::SecondOpinion). They are offered whatever the provider, as far
   # as the app's desk (`help`, `wikipedia`, `second_opinion`) and the
   # settings allow (Workbench::Desk, ProgressiveToolManager.closed_tool_names).
-  # Non-tool-capable models never receive them.
-  SOURCE_GROUPS = %i[manual wikipedia second_opinion].freeze
+  # The analysis of a video or audio file of the work screen (`media`) runs
+  # on the app's own provider, so it is added only for a provider that can
+  # run it (ANALYSIS_GROUP_CAPABILITIES). Non-tool-capable models never
+  # receive them.
+  SOURCE_GROUPS = %i[manual wikipedia second_opinion media].freeze
 
   # Adds group unless the app already has it or a tool of the same name
   # (its own tool is kept, and the group's methods are not mixed in over it).

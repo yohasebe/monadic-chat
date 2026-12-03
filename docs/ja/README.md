@@ -43,7 +43,7 @@ Monadic Chatの機能と組み込みアプリケーションの基本を学び�
 *   [Video Generator](/ja/apps/video-generator.md)
 *   [Music Generator](/ja/apps/music-generator.md)
 *   [図解・可視化アプリ](/ja/apps/diagram-apps.md)
-*   [Web・メディア分析アプリ](/ja/apps/analysis-apps.md)
+*   [Web閲覧アプリ](/ja/apps/analysis-apps.md)
 *   [書庫](/ja/apps/knowledge-base.md)
 *   [コーディング・ノートブックアプリ](/ja/apps/coding-apps.md)
 *   [Music Tutor と Music Analyst](/ja/apps/music-apps.md)

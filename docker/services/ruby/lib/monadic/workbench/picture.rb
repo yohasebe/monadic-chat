@@ -26,8 +26,12 @@ module Monadic
     # chat's folder of the workbench store (not the shared folder), and
     # removed with its message.
     #
+    # A picture of the chat's browser (kind 'browser') is not taken from the
+    # page: it is the frame the tab froze, the server's own, with the marks
+    # drawn on it there (BrowserMarks).
+    #
     # The message keeps a reference (reference): the item, version, page
-    # (of a PDF; an image's has kind 'image' instead) and the mark, never
+    # (of a PDF; an image's has kind 'image' instead, a browser's 'browser') and the mark, never
     # the bytes; and, once a request with it was handed to the provider,
     # the sha256 of the image kept as sent (Sent).
     class Picture
@@ -76,6 +80,22 @@ module Monadic
                            'The user marked %<count>d parts of it, each translucent and numbered on the picture: ' \
                            '%<marks>s (as fractions of the image).'
       MARK_TERM = 'mark %<number>d, a %<color>s %<shape>s at left %<x>d%%, top %<y>d%%, width %<w>d%%, height %<h>d%%'
+      # The browser's frame the user froze and marked; page: the page it
+      # shows, as a look tells it (browser_page).
+      NOTE_MARKED_BROWSER = 'Work screen picture %<n>d attached to this message is the browser on the work screen ' \
+                            '(work screen item %<item>s) as the user had it in view when marking it%<page>s. ' \
+                            'The user marked a part of it with a translucent %<color>s %<shape>s to point at it ' \
+                            '(left %<x>d%%, top %<y>d%%, width %<w>d%%, height %<h>d%% of the picture).'
+      NOTE_SEVERAL_BROWSER = 'Work screen picture %<n>d attached to this message is the browser on the work screen ' \
+                             '(work screen item %<item>s) as the user had it in view when marking it%<page>s. ' \
+                             'The user marked %<count>d parts of it, each translucent and numbered on the picture: ' \
+                             '%<marks>s (as fractions of the picture).'
+      # Said after either: the picture is what the user meant, so the browser
+      # need not be looked at again.
+      NOTE_BROWSER_AS_SENT = 'It is the browser as the user marked it when sending, so there is no need to look at ' \
+                             'the browser again unless the page may have changed since.'
+      # The kinds of picture that are no page of a PDF.
+      WHOLE_KINDS = %w[image browser].freeze
       # A mark's own id (the page's), and how many times it changed.
       MARK_ID = /\Am_[a-z0-9]{6,32}\z/
       REV_LIMIT = 1_000_000
@@ -86,7 +106,7 @@ module Monadic
       Refused = Pointing::Refused
 
       attr_reader :id, :chat_id, :request_id, :item_id, :version, :kind, :page, :pages, :mark, :bytes,
-                  :name, :mark_id, :mark_rev, :position, :rect, :mark_list, :drawing
+                  :name, :mark_id, :mark_rev, :position, :rect, :mark_list, :drawing, :address
 
       class << self
         # The picture the page sent with a message (data), checked against
@@ -198,7 +218,7 @@ module Monadic
           end
           several = several_of(value['marks'])
           out['marks'] = several if several
-          return out.merge('kind' => 'image').merge(marked) if value['kind'] == 'image'
+          return out.merge('kind' => value['kind']).merge(marked) if WHOLE_KINDS.include?(value['kind'])
 
           pages = Pointing.whole(value['pages'], PAGES_LIMIT) or return nil
           page = Pointing.whole(value['page'], pages) or return nil
@@ -314,21 +334,27 @@ module Monadic
         def png_of(value)
           raise Refused, 'bad_image' unless value.is_a?(String) && value.bytesize <= BASE64_LIMIT
 
-          bytes = Base64.strict_decode64(value)
-          raise Refused, 'bad_image' unless bytes.start_with?(PNG) && bytes.byteslice(12, 4) == 'IHDR'
+          png_bytes!(Base64.strict_decode64(value))
+        rescue ArgumentError
+          raise Refused, 'bad_image'
+        end
+
+        public
+
+        # bytes when they are a PNG of the size a picture may be, or Refused.
+        def png_bytes!(bytes)
+          raise Refused, 'bad_image' unless bytes.is_a?(String) && bytes.b.start_with?(PNG) && bytes.byteslice(12, 4) == 'IHDR'
 
           width, height = bytes.byteslice(16, 8).unpack('NN')
           raise Refused, 'bad_image' unless width.to_i.between?(1, SIDE_LIMIT) && height.to_i.between?(1, SIDE_LIMIT)
           raise Refused, 'bad_image' unless width * height <= PIXELS_LIMIT
 
           bytes
-        rescue ArgumentError
-          raise Refused, 'bad_image'
         end
       end
 
       def initialize(id:, chat_id:, request_id:, item_id:, version:, page:, pages:, mark:, bytes:, kind: 'pdf',
-                     name: nil, mark_id: nil, mark_rev: nil, position: 1, rect: nil, marks: nil, drawing: nil)
+                     name: nil, mark_id: nil, mark_rev: nil, position: 1, rect: nil, marks: nil, drawing: nil, address: nil)
         @id = id
         @chat_id = chat_id
         @request_id = request_id
@@ -347,6 +373,8 @@ module Monadic
         @mark_list = (marks || (mark_id ? [{ 'id' => mark_id, 'rev' => mark_rev, 'mark' => mark, 'rect' => rect }] : [])).freeze
         # The shapes the user drew on the image with this message, or nil.
         @drawing = drawing&.freeze
+        # The browser's page address, as a look tells it ('' for none).
+        @address = address&.freeze
         freeze
       end
 
@@ -379,7 +407,7 @@ module Monadic
                  elsif drawing then {}
                  else { 'unmarked' => true }
                  end
-        return out.merge('kind' => 'image').merge(marked) if kind == 'image'
+        return out.merge('kind' => kind).merge(marked) if WHOLE_KINDS.include?(kind)
 
         out.merge('page' => page, 'pages' => pages).merge(marked)
       end
@@ -400,6 +428,7 @@ module Monadic
       end
 
       def marks_note
+        return browser_note if kind == 'browser'
         return format(kind == 'image' ? NOTE_IMAGE_PLAIN : NOTE_PLAIN, page: page) unless mark
 
         if mark_id
@@ -413,6 +442,24 @@ module Monadic
         end
 
         format(kind == 'image' ? NOTE_IMAGE : NOTE, page: page, **mark_terms)
+      end
+
+      # The note of a browser's marked frame.
+      def browser_note
+        marked = if mark_list.size <= 1
+                   format(NOTE_MARKED_BROWSER, n: position, item: item_id, page: browser_page, **mark_terms)
+                 else
+                   format(NOTE_SEVERAL_BROWSER, n: position, item: item_id, page: browser_page, count: mark_list.size,
+                                                marks: several_terms)
+                 end
+        "#{marked} #{NOTE_BROWSER_AS_SENT}"
+      end
+
+      # The page the browser showed, by its title (name) and address.
+      def browser_page
+        return '' unless name
+
+        address.to_s.empty? ? %(, showing the page "#{name}") : %(, showing the page "#{name}" at #{address})
       end
 
       # The marks it carries as the board keeps them (where each is on the

@@ -184,30 +184,34 @@
         const empty = element('div', 'workbench-place-none');
         empty.dataset.text = said.text;
         empty.append(element('i', `fa-solid ${said.icon || 'fa-circle-info'}`), element('span', null, said.text));
-        // A drop area (said.drop: what choosing files runs): the whole note
-        // is a button, by click, Enter or Space.
-        if (said.drop) {
-          empty.classList.add('workbench-place-drop');
+        // A note that does something (said.drop: what choosing files runs;
+        // said.action: what opens the tab's whiteboard or browser) is a
+        // button as a whole, by click, Enter or Space; a drop area also
+        // takes files dropped on it.
+        const press = said.drop || (said.action && said.action.run);
+        if (press) {
+          empty.classList.add('workbench-place-press');
+          if (said.drop) {
+            empty.classList.add('workbench-place-drop');
+            empty.setAttribute('aria-label', said.text);
+          }
+          if (said.action) empty.appendChild(element('span', 'workbench-place-action', said.action.label));
           empty.setAttribute('role', 'button');
           empty.tabIndex = 0;
-          empty.setAttribute('aria-label', said.text);
-          empty.addEventListener('click', said.drop);
+          const run = () => {
+            if (empty.getAttribute('aria-disabled') !== 'true') press();
+          };
+          empty.addEventListener('click', run);
           empty.addEventListener('keydown', (e) => {
             if (e.key !== 'Enter' && e.key !== ' ') return;
             e.preventDefault();
-            said.drop();
+            run();
           });
-        }
-        if (said.action) {
-          const open = element('button', 'btn btn-sm btn-secondary workbench-place-open', said.action.label);
-          open.type = 'button';
-          open.addEventListener('click', said.action.run);
-          empty.appendChild(open);
         }
         desk.body.appendChild(empty);
       }
-      const opener = desk.body.querySelector(':scope > .workbench-place-none > .workbench-place-open');
-      if (opener) opener.disabled = !!(said.action && said.action.disabled);
+      const pressable = desk.body.querySelector(':scope > .workbench-place-press');
+      if (pressable && said.action) pressable.setAttribute('aria-disabled', said.action.disabled ? 'true' : 'false');
       // The drawer is named for the tab in front.
       const stashName = given.stashName || names.stash;
       regions.stash.name = stashName;

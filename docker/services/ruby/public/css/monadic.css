@@ -6062,23 +6062,33 @@ body.side-pane-resizing {
   font-size: 1.5rem;
   opacity: 0.6;
 }
-/* An empty Files tab: a drop area filling the desk, that also opens the
-   file picker (click, Enter or Space), framed in the accent while files
-   are dragged over the work screen. */
-.workbench-place-desk.is-empty:has(.workbench-place-drop) {
+/* An empty tab that does something (the Files tab's drop area, which also
+   opens the file picker; a closed whiteboard or browser, which it opens):
+   one area filling the desk, pressed by click, Enter or Space. The drop
+   area is framed in the accent while files are dragged over the work
+   screen. */
+.workbench-place-desk.is-empty:has(.workbench-place-press) {
   flex: 1 1 auto;
 }
-.workbench-place-body:has(> .workbench-place-drop) {
+.workbench-place-body:has(> .workbench-place-press) {
   display: flex;
   flex-direction: column;
 }
-.workbench-place-none.workbench-place-drop {
+.workbench-place-none.workbench-place-press {
   flex: 1 1 auto;
   border: 2px dashed color-mix(in srgb, var(--pal-accent-mid) 60%, var(--border-color));
   cursor: pointer;
 }
-.workbench-place-drop:hover,
-.workbench-place-drop:focus-visible,
+.workbench-place-press[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.6;
+}
+.workbench-place-action {
+  color: var(--color-link);
+  font-weight: 600;
+}
+.workbench-place-press:not([aria-disabled="true"]):hover,
+.workbench-place-press:not([aria-disabled="true"]):focus-visible,
 #work-screen-pane.workbench-dropping .workbench-place-drop {
   border-color: var(--pal-accent-mid);
   background: color-mix(in srgb, var(--pal-accent-soft) 25%, transparent);
@@ -6326,11 +6336,6 @@ body.side-pane-resizing {
 #work-screen-pane .btn-panel > .btn.btn-icon,
 #work-screen-pane .btn-panel > * > .btn.btn-icon {
   min-inline-size: var(--group-item-h);
-}
-/* What opens an empty whiteboard or browser tab, under what it says. */
-.workbench-place-open {
-  display: block;
-  margin: var(--spacing-sm) auto 0;
 }
 .workbench-jump {
   display: inline-flex;

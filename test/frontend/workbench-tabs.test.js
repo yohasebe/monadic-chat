@@ -155,10 +155,32 @@ describe('Work screen tabs', () => {
     tab('files').click();
     tab('whiteboard').click();
     expect(sent.filter((s) => s.message === 'WORKBENCH_WHITEBOARD_NEW')).toHaveLength(1);
-    const open = document.querySelector('.workbench-place-none .workbench-place-open');
-    expect(open.textContent).toBe('Open the whiteboard');
+    const open = document.querySelector('.workbench-place-body[data-place="desk"] > .workbench-place-press');
+    expect(open.getAttribute('role')).toBe('button');
+    expect(open.tabIndex).toBe(0);
+    expect(open.querySelector('.workbench-place-action').textContent).toBe('Open the whiteboard');
+    expect(open.classList.contains('workbench-place-drop')).toBe(false);
     open.click();
     expect(sent.filter((s) => s.message === 'WORKBENCH_WHITEBOARD_NEW')).toHaveLength(2);
+    open.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(sent.filter((s) => s.message === 'WORKBENCH_WHITEBOARD_NEW')).toHaveLength(3);
+  });
+
+  test("an empty Browser tab's area opens the browser, and does nothing while a reply runs", () => {
+    view([OLD]);
+    tab('browser').click();
+    expect(window.WorkScreen.openBrowser).toHaveBeenCalledTimes(1);
+    const open = () => document.querySelector('.workbench-place-body[data-place="desk"] > .workbench-place-press');
+    expect(open().getAttribute('aria-disabled')).toBe('false');
+    open().click();
+    expect(window.WorkScreen.openBrowser).toHaveBeenCalledTimes(2);
+    revision += 1;
+    window.Workbench.onView({ board: { board_id: 'b1', chat_id: 'c_1', revision: revision, items: [OLD], replying: true },
+                              approvals: { [OLD.id]: `tok-${OLD.id}` }, assets: {}, selected: null });
+    expect(open().getAttribute('aria-disabled')).toBe('true');
+    open().click();
+    open().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(window.WorkScreen.openBrowser).toHaveBeenCalledTimes(2);
   });
 
   test('the Browser tab starts the browser once per chat, with a spinner while its services start', () => {

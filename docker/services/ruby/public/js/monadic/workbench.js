@@ -746,6 +746,7 @@
   // The turn shown, if any, goes (its view emptied and hidden).
   function dropPast() {
     past = null;
+    if (window.WorkbenchTurn && typeof window.WorkbenchTurn.forget === 'function') window.WorkbenchTurn.forget();
     const box = turnBox();
     if (box) {
       box.hidden = true;

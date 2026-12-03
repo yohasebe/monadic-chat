@@ -20,6 +20,8 @@
  * - areaOf(item): the tab an item is in; tag(item): its tag (the present
  *   desk's), or null
  * WorkbenchTurn.showArea(area): the same turn in another tab.
+ * WorkbenchTurn.forget(): the turn shown goes (back to now, another chat,
+ *   a connection's first view).
  */
 (function (window) {
   'use strict';
@@ -253,5 +255,12 @@
     show(last.box, last.data, Object.assign({}, last.opts, { area: area }));
   }
 
-  window.WorkbenchTurn = { show, showArea };
+  // The turn shown goes: its addresses (given to the connection it was
+  // asked on) are not drawn again.
+  function forget() {
+    letGo();
+    last = null;
+  }
+
+  window.WorkbenchTurn = { show, showArea, forget };
 })(typeof window !== 'undefined' ? window : globalThis);

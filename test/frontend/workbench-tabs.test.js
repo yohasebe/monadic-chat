@@ -539,6 +539,18 @@ describe('Work screen tabs', () => {
       });
     });
 
+    test("its pictures are not drawn again once it went (their addresses were the connection's before)", () => {
+      view([OLD, NEW]);
+      openPast();
+      tab('whiteboard').click();
+      expect(turnBox().querySelector('img')).not.toBeNull();
+      view([OLD, NEW], { initial: true });
+      window.WorkbenchTurn.showArea('whiteboard');
+      expect(turnBox().querySelector('img')).toBeNull();
+      tab('whiteboard').click();
+      expect(turnBox().querySelector('img')).toBeNull();
+    });
+
     test("the AI's work meanwhile only marks its tab", () => {
       view([OLD, NEW, BOARD]);
       openPast();

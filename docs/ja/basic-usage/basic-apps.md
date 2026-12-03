@@ -31,7 +31,6 @@
 | Syntax Tree | ✅ | ✅ | | | | |
 | Concept Visualizer | ✅ | ✅ | | | | |
 | Speech Draft Helper | ✅ | | | | | |
-| Web Insight | ✅ | ✅ | | ✅ | ✅ | |
 | Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Jupyter Notebook | ✅ | ✅ | | ✅ | ✅ | |
@@ -116,12 +115,6 @@ Mermaid.js、Draw.io、RSyntaxTree、LaTeX/TikZ を使って自然言語の説�
 - DrawIO Grapher
 - Syntax Tree
 - Concept Visualizer
-
-### Web閲覧アプリ
-
-ブラウザ操作によるWebページのキャプチャ・インタラクションを行うアプリです。詳細は[Web閲覧アプリ](../apps/analysis-apps.md)を参照してください。
-
-- Web Insight
 
 ### コーディング・ノートブックアプリ
 

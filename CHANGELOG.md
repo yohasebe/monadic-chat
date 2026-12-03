@@ -17,6 +17,8 @@
     - `Anonymize` is offered in Chat
     - The Wikipedia and Monadic Chat Help apps are removed; chats made with them open in Chat
     - The Second Opinion app is removed; chats made with it open in Chat of the same provider
+    - The Web Insight app is removed; chats made with it open in Chat of the same provider
+    - The AI's earlier browser tools are removed: it no longer types into pages, chooses options in forms or takes screenshots of pages in several sizes
     - The Video Describer app is removed; chats made with it open in Chat of the same provider
     - Speech Draft Helper transcribes a recording you put on the work screen; put a file of the shared folder there to transcribe it
     - `Help Data` is shown in the Monadic Chat Info panel whatever app is selected
@@ -65,6 +67,7 @@
     - An app's `desk` block takes `browser :operate`, the default; `browser :look` leaves out the AI's steps on the browser
     - `${LAST_UPLOADED_IMAGE}` is removed: **delete `use :last_uploaded_image` from your MDSL**
     - `SecondOpinionAgent` is removed: **delete `include_modules "SecondOpinionAgent"` from your MDSL**
+    - The `web_automation` tool group is removed: **delete `import_shared_tools :web_automation` from your MDSL**
     - MCP: `monadic_search_kb`, `monadic_list_kb` and `monadic_import_kb` are `monadic_search_library`, `monadic_list_library` and `monadic_import_library`, and the `knowledge_base` argument is `library`
     - MDSL: `anonymize true` offers `Anonymize` in an app that works with text alone
     - An app's `state_notes` with `desk: true` shows its notes on the work screen

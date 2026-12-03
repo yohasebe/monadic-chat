@@ -39,9 +39,9 @@ RSpec.describe 'Opening an address on the work screen from the page' do
   end
 
   it 'opens an http or https address for the tab\'s chat, in a thread of its own' do
-    allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
+    allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
     seen = Queue.new
-    allow(opener).to receive(:start_browser) do |url:|
+    allow(opener).to receive(:start_on_page) do |url:|
       seen << [url, Thread.current[:rack_session], Thread.current[:websocket_session_id]]
       { success: true }
     end
@@ -53,8 +53,8 @@ RSpec.describe 'Opening an address on the work screen from the page' do
   end
 
   it 'refuses an address that is not http or https, or is too long, without starting anything' do
-    allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
-    expect(opener).not_to receive(:start_browser)
+    allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
+    expect(opener).not_to receive(:start_on_page)
 
     ['file:///etc/passwd', 'javascript:alert(1)', 'example.com', "https://example.com/#{'a' * 2000}"].each do |url|
       host.send(:handle_ws_workbench_open_url, nil, { 'url' => url }, session)
@@ -67,8 +67,8 @@ RSpec.describe 'Opening an address on the work screen from the page' do
     logged = []
     allow(Monadic::Utils::ExtraLogger).to receive(:enabled?).and_return(true)
     allow(Monadic::Utils::ExtraLogger).to receive(:log) { |message = nil, &block| logged << (block ? block.call : message).to_s }
-    allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
-    allow(opener).to receive(:start_browser).and_raise(RuntimeError, "failed at https://example.com/#{marker}")
+    allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
+    allow(opener).to receive(:start_on_page).and_raise(RuntimeError, "failed at https://example.com/#{marker}")
     answers = []
     ["javascript:#{marker}", "https://example.com/#{marker}#{'a' * 2000}", "https://example.com/#{marker}"].each do |url|
       host.send(:handle_ws_workbench_open_url, nil, { 'url' => url }, session)
@@ -85,13 +85,13 @@ RSpec.describe 'Opening an address on the work screen from the page' do
     before do
       allow(Monadic::Workbench::Board).to receive(:existing).with(session[:chat_id]).and_return(board)
       allow(Monadic::Workbench::Board).to receive(:for).with(session[:chat_id]).and_return(board)
-      allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
+      allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
     end
 
     it 'opens the page kept when the browser last closed, through the same checks, and says it was restored' do
       allow(board).to receive(:last_page).and_return({ 'url' => 'https://example.com/a?q=1', 'title' => 'A' })
       opened = Queue.new
-      allow(opener).to receive(:start_browser) { |url:| opened << url; { success: true } }
+      allow(opener).to receive(:start_on_page) { |url:| opened << url; { success: true } }
       host.send(:handle_ws_workbench_browser, nil, session)
       expect(answer).to eq('type' => 'workbench_open_url', 'restored' => true, 'success' => true)
       expect(opened.pop).to eq('https://example.com/a?q=1')
@@ -99,7 +99,7 @@ RSpec.describe 'Opening an address on the work screen from the page' do
     end
 
     it 'refuses a kept address that is not a web page, and says when none is kept' do
-      expect(opener).not_to receive(:start_browser)
+      expect(opener).not_to receive(:start_on_page)
       allow(board).to receive(:last_page).and_return({ 'url' => 'file:///etc/passwd' })
       host.send(:handle_ws_workbench_browser, nil, session)
       expect(answer).to include('success' => false, 'error' => 'invalid_url')
@@ -111,7 +111,7 @@ RSpec.describe 'Opening an address on the work screen from the page' do
     it 'is refused, like an address typed, while a reply runs' do
       allow(board).to receive(:last_page).and_return({ 'url' => 'https://example.com/' })
       allow(board).to receive(:reserve_slot).and_raise(Monadic::Workbench::Board::Refused, Monadic::Workbench::Board::BUSY)
-      expect(opener).not_to receive(:start_browser)
+      expect(opener).not_to receive(:start_on_page)
       host.send(:handle_ws_workbench_browser, nil, session)
       expect(answer).to include('success' => false, 'error' => 'replying')
     end
@@ -123,13 +123,13 @@ RSpec.describe 'Opening an address on the work screen from the page' do
     before do
       allow(Monadic::Workbench::Board).to receive(:existing).with(session[:chat_id]).and_return(board)
       allow(Monadic::Workbench::Board).to receive(:for).with(session[:chat_id]).and_return(board)
-      allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
+      allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
     end
 
     it 'opens the address kept with it as the user\'s own, checked again now, and never sends it back' do
       allow(board).to receive(:bookmark_href).with('i_page').and_return('https://example.com/a?q=kept')
       opened = Queue.new
-      allow(opener).to receive(:start_browser) do |url:|
+      allow(opener).to receive(:start_on_page) do |url:|
         opened << [url, Thread.current[:workbench_opener]]
         { success: true }
       end
@@ -143,7 +143,7 @@ RSpec.describe 'Opening an address on the work screen from the page' do
     end
 
     it 'says when no address is kept, and opens nothing' do
-      expect(opener).not_to receive(:start_browser)
+      expect(opener).not_to receive(:start_on_page)
       allow(board).to receive(:bookmark_href).and_return(nil)
       host.send(:handle_ws_workbench_bookmark_open, nil, { 'item_id' => 'i_page' }, session)
       expect(answer).to eq('type' => 'workbench_open_url', 'bookmark' => true, 'success' => false, 'error' => 'no_address')
@@ -153,10 +153,10 @@ RSpec.describe 'Opening an address on the work screen from the page' do
   end
 
   it 'starts the browser\'s containers and says so when the browser is not there yet' do
-    allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(false)
+    allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(false)
     started = []
     allow(Monadic::Utils::ContainerDependencies).to receive(:start_service_async) { |service, **| started << service }
-    expect(opener).not_to receive(:start_browser)
+    expect(opener).not_to receive(:start_on_page)
 
     host.send(:handle_ws_workbench_open_url, nil, { 'url' => 'https://example.com' }, session)
 
@@ -165,8 +165,8 @@ RSpec.describe 'Opening an address on the work screen from the page' do
   end
 
   it 'says the page did not open when the browser could not start' do
-    allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
-    allow(opener).to receive(:start_browser).and_return({ success: false, error: 'no' })
+    allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
+    allow(opener).to receive(:start_on_page).and_return({ success: false, error: 'no' })
 
     host.send(:handle_ws_workbench_open_url, nil, { 'url' => 'https://example.com' }, session)
 
@@ -176,7 +176,7 @@ RSpec.describe 'Opening an address on the work screen from the page' do
   it 'puts a PDF the address serves on the work screen as a file, for the tab, without the browser' do
     connected = session.merge(_ws_generation: 3)
     allow(WebSocketHelper::WORKBENCH_LIVE).to receive(:call).with('tab-open-url').and_return(3)
-    expect(opener).not_to receive(:start_browser)
+    expect(opener).not_to receive(:start_on_page)
     expect(Monadic::Workbench::UrlFile).to receive(:put)
       .with('https://example.com/paper.pdf', connected, tab: 'tab-open-url', generation: 3,
                                                       live: WebSocketHelper::WORKBENCH_LIVE)
@@ -188,7 +188,7 @@ RSpec.describe 'Opening an address on the work screen from the page' do
   end
 
   it 'says why a PDF was not put on the work screen, without the browser' do
-    expect(opener).not_to receive(:start_browser)
+    expect(opener).not_to receive(:start_on_page)
     allow(Monadic::Workbench::UrlFile).to receive(:put).and_raise(Monadic::Workbench::UrlFile::Failed.new('too_large'))
 
     host.send(:handle_ws_workbench_open_url, nil, { 'url' => 'https://example.com/big.pdf' }, session)
@@ -197,8 +197,8 @@ RSpec.describe 'Opening an address on the work screen from the page' do
   end
 
   it 'names the browser item of the board when the page opened' do
-    allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
-    allow(opener).to receive(:start_browser).and_return({ success: true })
+    allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
+    allow(opener).to receive(:start_on_page).and_return({ success: true })
     board = double('board', snapshot: { items: [{ id: 'i_file', kind: 'file' }, { id: 'i_browser', kind: 'browser' }] })
     allow(Monadic::Workbench::Board).to receive(:existing).with(session[:chat_id]).and_return(board)
 
@@ -208,8 +208,8 @@ RSpec.describe 'Opening an address on the work screen from the page' do
   end
 
   it 'takes the address for the tab before anything is fetched, and gives it back once the page opened' do
-    allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
-    allow(opener).to receive(:start_browser).and_return({ success: true })
+    allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
+    allow(opener).to receive(:start_on_page).and_return({ success: true })
     expect(slots).to receive(:reserve_slot)
       .with('url', origin: { actor: :user, source: :panel, tab: 'tab-open-url', generation: nil },
                    epoch: Monadic::Workspace::Chats.epoch(session[:chat_id]))
@@ -225,7 +225,7 @@ RSpec.describe 'Opening an address on the work screen from the page' do
     allow(slots).to receive(:reserve_slot)
       .and_raise(Monadic::Workbench::Board::Refused, Monadic::Workbench::Board::URL_USED)
     expect(Monadic::Workbench::UrlFile).not_to receive(:put)
-    expect(opener).not_to receive(:start_browser)
+    expect(opener).not_to receive(:start_on_page)
 
     host.send(:handle_ws_workbench_open_url, nil, { 'url' => 'https://example.com' }, session)
 
@@ -233,8 +233,8 @@ RSpec.describe 'Opening an address on the work screen from the page' do
   end
 
   it 'gives the turn\'s address back, by its reservation, when neither a file nor a page was placed' do
-    allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
-    allow(opener).to receive(:start_browser).and_return({ success: false, error: 'no' })
+    allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
+    allow(opener).to receive(:start_on_page).and_return({ success: false, error: 'no' })
     allow(Monadic::Workbench::UrlFile).to receive(:put).and_return(nil)
     expect(slots).to receive(:release_slot).with('url', 'slot-1')
 
@@ -253,13 +253,13 @@ RSpec.describe 'Opening an address on the work screen from the page' do
   end
 
   it 'takes the browser open in Now to the address instead of starting another, as the user\'s' do
-    allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
+    allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
     live = { id: 'i_browser', kind: 'browser', place: 'current', status: 'open' }
     board = double('board', snapshot: { items: [live] })
     allow(Monadic::Workbench::Board).to receive(:existing).with(session[:chat_id]).and_return(board)
     opener_seen = Queue.new
-    expect(opener).not_to receive(:start_browser)
-    allow(opener).to receive(:browser_navigate) do |url:|
+    expect(opener).not_to receive(:start_on_page)
+    allow(opener).to receive(:go_to_page) do |url:|
       opener_seen << [url, Thread.current[:workbench_opener]]
       { success: true }
     end
@@ -273,7 +273,7 @@ RSpec.describe 'Opening an address on the work screen from the page' do
   it 'starts the browser with the browser tools\' own start, on an app object' do
     allow(WebSocketHelper).to receive(:page_browser_host).and_call_original
     built = WebSocketHelper.page_browser_host
-    expect(built.ancestors).to include(MonadicApp, MonadicSharedTools::WebAutomation)
-    expect(built.new).to respond_to(:start_browser)
+    expect(built.ancestors).to include(MonadicApp, MonadicSharedTools::PageOpener)
+    expect(built.new).to respond_to(:start_on_page)
   end
 end

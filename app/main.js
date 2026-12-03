@@ -4953,7 +4953,7 @@ ipcMain.on('focus-main-window', () => {
 ipcMain.on('open-external', (_event, url) => {
   shell.openExternal(url).catch(err => console.error('Failed to open external link:', err));
 });
-// Open noVNC viewer window when requested by the webview (e.g., on start_browser tool execution)
+// Open noVNC viewer window when requested by the webview
 ipcMain.on('open-novnc', () => {
   openNoVNCWindow();
 });

@@ -24,7 +24,6 @@
     - [Video Generator](/apps/video-generator.md)
     - [Music Generator](/apps/music-generator.md)
     - [Diagram & Visualization Apps](/apps/diagram-apps.md)
-    - [Web Browsing App](/apps/analysis-apps.md)
     - [Library](/apps/knowledge-base.md)
     - [Coding & Notebook Apps](/apps/coding-apps.md)
     - [Music Tutor & Music Analyst](/apps/music-apps.md)

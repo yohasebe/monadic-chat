@@ -10,11 +10,12 @@ module Monadic
     module AppNames
       # Apps that were removed, each with the Chat its chats open in, without
       # the prompt they were saved with: it asks for tools Chat does not have.
-      # A Second Opinion or Video Describer chat opens in Chat of its provider
-      # (OpenAI for a provider that has no Chat).
+      # A Second Opinion, Web Insight or Video Describer chat opens in Chat of
+      # its provider (OpenAI for a provider that has no Chat).
       REMOVED = %w[MonadicHelpOpenAI WikipediaOpenAI Wikipedia SecondOpinionPerplexity
                    VideoDescriber VideoDescriberApp VideoDescriberOpenAI].to_h { |name| [name, "ChatOpenAI"] }.merge(
         %w[OpenAI Claude Gemini Grok Mistral DeepSeek Cohere Ollama].to_h { |provider| ["SecondOpinion#{provider}", "Chat#{provider}"] },
+        %w[WebInsight VisualWebExplorer].product(%w[OpenAI Claude Gemini Grok]).to_h { |app, provider| ["#{app}#{provider}", "Chat#{provider}"] },
         %w[Gemini Grok].to_h { |provider| ["VideoDescriber#{provider}", "Chat#{provider}"] }
       ).freeze
 

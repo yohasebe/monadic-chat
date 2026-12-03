@@ -17,9 +17,10 @@ module Monadic
         jupyter_operations
       ].freeze
 
-      # Tool groups that indicate Selenium container dependency
-      SELENIUM_TOOL_GROUPS = %i[
-        web_automation
+      # Tools of an app's own that run a browser in the Selenium container
+      # (AutoForge's debug_application)
+      SELENIUM_TOOLS = %w[
+        debug_application
       ].freeze
 
       # Compose service names for each logical service
@@ -95,13 +96,18 @@ module Monadic
           services << :python
         end
 
-        # Selenium: needed for web automation (always implies Python too)
-        if group_names.any? { |name| SELENIUM_TOOL_GROUPS.include?(name) }
+        # Selenium: needed for a tool that runs a browser (always implies Python too)
+        if tool_names(get.call(:tools)).any? { |name| SELENIUM_TOOLS.include?(name) }
           services << :selenium
           services << :python # Selenium operations run through Python
         end
 
         services
+      end
+
+      # The names of an app's tools (settings[:tools], in any provider's shape).
+      def tool_names(tools)
+        MonadicDSL.tool_entries(tools).filter_map { |tool| MonadicDSL.tool_name_of(tool) }
       end
 
       # Ensure all required services for an app are running.

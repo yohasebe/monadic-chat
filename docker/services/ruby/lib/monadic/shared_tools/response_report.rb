@@ -4,10 +4,10 @@ require 'json'
 require_relative '../utils/public_address'
 
 module MonadicSharedTools
-  # What a one-off browser (webpage_fetcher.py, viewport_capturer.py) says
-  # it received: every answer the page loaded (documents, frames, scripts,
-  # fetches, redirects, WebSocket handshakes), each with the address it came
-  # from (page_responses.py, one line on stderr). Judged by PublicAddress
+  # What a one-off browser (webpage_fetcher.py) says it received: every
+  # answer the page loaded (documents, frames, scripts, fetches, redirects,
+  # WebSocket handshakes), each with the address it came from
+  # (page_responses.py, one line on stderr). Judged by PublicAddress
   # alone: the page may be used only when there is exactly one report, on
   # stderr and none on stdout, and every answer on the network names a
   # public host and came from a public address. An answer that came from

@@ -67,37 +67,29 @@ RSpec.describe Monadic::Utils::ContainerDependencies do
     end
 
     context "apps that need Selenium container" do
-      it "detects selenium need from web_automation tool group" do
-        settings = {
-          "app_name" => "Web Insight",
-          "imported_tool_groups" => [{ "name" => :web_automation, "visibility" => "always" }]
-        }
-        result = described_class.required_services(settings)
-        expect(result).to include(:selenium)
-        expect(result).to include(:python) # Selenium always requires Python
-      end
-    end
-
-    context "apps with multiple container needs" do
-      it "returns python + selenium + base services for auto_forge" do
-        settings = {
-          "app_name" => "AutoForge",
-          "imported_tool_groups" => [{ "name" => :web_automation, "visibility" => "conditional" }]
-        }
-        result = described_class.required_services(settings)
-        expect(result).to include(:python, :selenium, :qdrant, :embeddings)
+      it "detects selenium need from a tool that runs a browser, in any provider's shape" do
+        [
+          [{ "type" => "function", "function" => { "name" => "debug_application" } }],
+          [{ "name" => "debug_application", "input_schema" => {} }],
+          { "function_declarations" => [{ "name" => "debug_application" }] }
+        ].each do |tools|
+          result = described_class.required_services({ "app_name" => "AutoForge", "tools" => tools })
+          expect(result).to include(:selenium, :python, :qdrant, :embeddings) # Selenium always requires Python
+        end
       end
 
-      it "returns python + selenium + base services for research_assistant" do
+      it "does not start Selenium for the browser on the work screen, which starts it when it opens a page" do
         settings = {
           "app_name" => "Research Assistant",
+          "tools" => [{ "name" => "fetch_web_content" }],
           "imported_tool_groups" => [
             { "name" => :python_execution, "visibility" => "always" },
-            { "name" => :web_automation, "visibility" => "conditional" }
+            { "name" => :browser, "visibility" => "always" }
           ]
         }
         result = described_class.required_services(settings)
-        expect(result).to include(:python, :selenium, :qdrant, :embeddings)
+        expect(result).to include(:python)
+        expect(result).not_to include(:selenium)
       end
     end
 
@@ -152,10 +144,10 @@ RSpec.describe Monadic::Utils::ContainerDependencies do
       expect(described_class).not_to have_received(:start_service)
     end
 
-    it "starts both Python and Selenium for web_automation apps" do
+    it "starts both Python and Selenium for an app with a tool that runs a browser" do
       settings = {
-        "app_name" => "Web Insight",
-        "imported_tool_groups" => [{ "name" => :web_automation, "visibility" => "always" }]
+        "app_name" => "AutoForge",
+        "tools" => [{ "name" => "debug_application" }]
       }
       allow(described_class).to receive(:container_running?).and_return(false)
       allow(described_class).to receive(:start_service).and_return(:started)

@@ -231,7 +231,7 @@ end
 | `"medium"` | 既定の動作です。いくつもの手順がある作業では、Plan-Approve-Execute の手順を含む、ふつうの確認を行います。 |
 | `"low"` | どの操作の前にも、利用者に確認を求めます。2 つ以上の手順がある作業では、必ず `propose_plan` を使います。 |
 
-省くと、`"medium"` になります（プロンプトには何も加えられません）。Web Insight は、ブラウザーの操作を確認なしで続けられるように `"high"` を使っています。
+省くと、`"medium"` になります（プロンプトには何も加えられません）。AutoForge は、アプリケーションを確認なしで作って直せるように `"high"` を使っています。
 
 #### 作業画面（desk） :id=desk
 
@@ -285,7 +285,7 @@ import_shared_tools :file_operations, visibility: "always"
 import_shared_tools :python_execution, visibility: "always"
 
 # Import conditionally-available tool groups
-import_shared_tools :web_automation, visibility: "conditional"
+import_shared_tools :web_search_tools, visibility: "conditional"
 ```
 
 **使えるツールグループ**：ツールグループは、共有ツールの登録簿（`lib/monadic/shared_tools/registry.rb`）で定義されています。グループの一覧、含まれるツール、使える条件は、[ツールグループ](tool-groups.md)を参照してください。

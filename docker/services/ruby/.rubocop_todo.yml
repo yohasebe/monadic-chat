@@ -38,7 +38,6 @@ Lint/IneffectiveAccessModifier:
 Lint/MissingSuper:
   Exclude:
     - 'lib/monadic/utils/help_embeddings.rb'
-    - 'scripts/diagnostics/test_web_insight.rb'
     - 'spec/unit/file_analysis_helper_real_spec.rb'
     - 'spec/unit/scripts/utilities/process_documentation_spec.rb'
 
@@ -119,7 +118,7 @@ Lint/UnreachableLoop:
 # This cop supports safe autocorrection (--autocorrect).
 Lint/UriRegexp:
   Exclude:
-    - 'lib/monadic/shared_tools/web_automation.rb'
+    - 'lib/monadic/shared_tools/page_opener.rb'
 
 # Offense count: 12
 # This cop supports safe autocorrection (--autocorrect).

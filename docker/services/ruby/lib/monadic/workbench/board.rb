@@ -114,7 +114,7 @@ module Monadic
       # The ids of the items looked at (a look's line names them).
       LOOKED = 'looked_items'
       # An open browser is not put away: it is closed.
-      BROWSER_STASH = 'an open browser is not put away: close it with stop_browser'
+      BROWSER_STASH = 'an open browser is not put away: the user closes it on the work screen'
       # What left a drawer (retire!) stays only for the cards of earlier
       # turns and the lines of earlier looks.
       LEFT_DRAWER = 'that item left its drawer and is kept only for earlier turns: it cannot be brought back'

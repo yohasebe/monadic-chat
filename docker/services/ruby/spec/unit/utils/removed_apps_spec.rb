@@ -98,6 +98,23 @@ RSpec.describe 'A chat of a removed app' do
       expect(session[:progressive_tools].keys).to eq(['ChatClaude'])
     end
 
+    it 'reads each Web Insight, under its current and its earlier name, as Chat of its provider, with that prompt' do
+      stub_const('APPS', chats)
+      %w[OpenAI Claude Gemini Grok].each do |provider|
+        chat = "Chat#{provider}"
+        %W[WebInsight#{provider} VisualWebExplorer#{provider}].each do |name|
+          expect(names.current(name)).to eq(chat), name
+          expect(names.with_former(chat)).to include(name)
+          params = { 'initial_prompt' => 'Use capture_viewport_screenshots on the page.' }
+          messages = [{ 'role' => 'system', 'text' => params['initial_prompt'] }]
+          expect(names.replace_removed_prompt!(name, params, messages)).to be(true), name
+          expect([params['initial_prompt'], messages.first['text']]).to eq(["Prompt of #{chat}."] * 2), name
+        end
+      end
+      expect(defined_apps).to include('ChatOpenAI', 'ChatClaude', 'ChatGemini', 'ChatGrok')
+      expect(defined_apps.grep(/\A(WebInsight|VisualWebExplorer)/)).to eq([])
+    end
+
     it 'gives the prompt of the app the chat opens as, in its parameters and system messages, for a removed app only' do
       stub_const('APPS', { 'ChatOpenAI' => double(settings: { 'initial_prompt' => chat_prompt }) })
       params = { 'initial_prompt' => old_prompt }

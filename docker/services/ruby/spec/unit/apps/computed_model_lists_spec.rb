@@ -35,8 +35,7 @@ RSpec.describe 'MDSL apps computing model lists from providerDefaults' do
 
   {
     'LanguagePracticeOpenAI' => 'language_practice/language_practice_openai.mdsl',
-    'VoiceInterpreterOpenAI' => 'voice_interpreter/voice_interpreter_openai.mdsl',
-    'WebInsightOpenAI' => 'web_insight/web_insight_openai.mdsl'
+    'VoiceInterpreterOpenAI' => 'voice_interpreter/voice_interpreter_openai.mdsl'
   }.each do |const_name, rel_path|
     context const_name do
       before { load_app(rel_path) }
@@ -122,8 +121,8 @@ RSpec.describe 'MDSL apps computing model lists from providerDefaults' do
   # The point of computing the list is that a new provider default reaches
   # these apps without anyone editing them.
   it 'tracks providerDefaults rather than a copy of it' do
-    load_app('web_insight/web_insight_openai.mdsl')
-    expect(settings_for('WebInsightOpenAI')[:models]).not_to be_empty
-    expect(openai_chat_models).to include(settings_for('WebInsightOpenAI')[:models].first)
+    load_app('language_practice/language_practice_openai.mdsl')
+    expect(settings_for('LanguagePracticeOpenAI')[:models]).not_to be_empty
+    expect(openai_chat_models).to include(settings_for('LanguagePracticeOpenAI')[:models].first)
   end
 end

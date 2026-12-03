@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
-require_relative "../../../lib/monadic/shared_tools/web_automation"
+require_relative "../../../lib/monadic/shared_tools/page_opener"
 
 # Who may open a browser session: each chat its own browser, short jobs a
 # slot of their own, admitted from what Selenium reports.
@@ -310,13 +310,14 @@ RSpec.describe MonadicSharedTools::BrowserOwner do
     end
   end
 
-  # The browser tools, through a fake Python container for every
-  # web_navigator command (BrowserOwner.navigator); one log.
-  describe 'the browser tools' do
+  # Opening a page in the chat's browser (PageOpener), through a fake
+  # Python container for every web_navigator command
+  # (BrowserOwner.navigator); one log.
+  describe 'opening a page' do
     let(:log) { [] }
     let(:app) do
       Class.new do
-        include MonadicSharedTools::WebAutomation
+        include MonadicSharedTools::PageOpener
         attr_accessor :on_action
 
         def check_selenium_or_error = nil
@@ -354,7 +355,7 @@ RSpec.describe MonadicSharedTools::BrowserOwner do
 
     it 'closes the old browser before a new start' do
       open_browser('a', 'wd-old')
-      app.start_browser(url: 'https://example.com')
+      app.start_on_page(url: 'https://example.com')
       stop = log.index { |c| c.include?('--action stop') && c.include?('wd-old') }
       start = log.index { |c| c.include?('--action start') }
       expect(stop).to be < start
@@ -363,43 +364,30 @@ RSpec.describe MonadicSharedTools::BrowserOwner do
 
     it "sends every action to the chat's own session, one command each" do
       open_browser('a', 'wd-a')
-      app.browser_navigate(url: 'https://example.com')
-      app.browser_back
+      app.go_to_page(url: 'https://example.com')
+      app.go_to_page(url: 'https://example.org')
       expect(log.size).to eq(2)
-      expect(log[0]).to include('--action navigate').and include('--managed --session-id wd-a')
-      expect(log[1]).to include('--action back').and include('--managed --session-id wd-a')
+      expect(log).to all(include('--action navigate').and(include('--managed --session-id wd-a')))
     end
 
     it 'does not hand back what an action saw after the chat was replaced' do
       open_browser('a', 'wd-a')
       app.on_action = -> { replace('a') }
-      result = app.browser_navigate(url: 'https://example.com')
+      result = app.go_to_page(url: 'https://example.com')
       expect(result[:error_code]).to eq('browser_replaced')
-    end
-
-    context 'when the close fails' do
-      let(:stop_reply) { '{"success": false}' }
-
-      it 'gives the browser up and says so' do
-        epoch = open_browser('a', 'wd-a')
-        result = app.stop_browser
-        expect(result[:success]).to be(false)
-        expect(owner.session_for('a', epoch)).to be_nil
-      end
     end
 
     it 'refuses work that began before the chat was replaced, even after the chat comes back' do
       open_browser('a', 'wd-a')
       replace('a') # the work's scope still holds the epoch it began in
-      expect(app.start_browser(url: 'https://example.com')[:error_code]).to eq('browser_replaced')
-      expect(app.browser_back[:error_code]).to eq('browser_replaced')
-      expect(app.stop_browser[:error_code]).to eq('browser_replaced')
+      expect(app.start_on_page(url: 'https://example.com')[:error_code]).to eq('browser_replaced')
+      expect(app.go_to_page(url: 'https://example.com')[:error_code]).to eq('browser_replaced')
       expect(log).to be_empty
     end
 
     it 'says so when Selenium cannot be asked' do
       allow(owner).to receive(:observe).and_return(nil)
-      expect(app.start_browser(url: 'https://example.com')[:error_code]).to eq('browser_unavailable')
+      expect(app.start_on_page(url: 'https://example.com')[:error_code]).to eq('browser_unavailable')
       expect(log).to be_empty
     end
   end

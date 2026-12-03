@@ -79,8 +79,8 @@ describe('applyAppCapabilityClasses (body-class SSOT)', () => {
     });
 
     it('library_search does not matter to it', () => {
-      window.apps = { WebInsightOpenAI: { library_save: true, library_search: false } };
-      applyAppCapabilityClasses('WebInsightOpenAI');
+      window.apps = { LiveConversationOpenAI: { library_save: true, library_search: false } };
+      applyAppCapabilityClasses('LiveConversationOpenAI');
       const cl = document.body.classList;
       expect(cl.contains('app-cap-kb-save')).toBe(true);
     });

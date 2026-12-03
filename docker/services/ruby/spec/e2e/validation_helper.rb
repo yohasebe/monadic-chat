@@ -182,7 +182,6 @@ module ValidationHelper
     # Check for indicators that screenshot was captured
     screenshot_patterns = [
       /screenshot.*captured|captured.*screenshot/i,  # Direct capture mentions
-      /create_viewport_screenshot|viewport_capturer/i,  # Tool names
       /visual.*capture|image.*capture/i,            # Visual capture
       /saved.*screenshot|screenshot.*saved/i,       # Save confirmation
       /scroll.*capture|capturing.*page/i,           # Scrolling capture

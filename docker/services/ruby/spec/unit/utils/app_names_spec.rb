@@ -28,7 +28,7 @@ RSpec.describe Monadic::Utils::AppNames do
   end
 
   it "lists an app with the names it took the place of" do
-    expect(described_class.with_former("ChatClaude")).to eq(%w[ChatClaude ChatPlusClaude SecondOpinionClaude])
+    expect(described_class.with_former("ChatClaude")).to eq(%w[ChatClaude ChatPlusClaude SecondOpinionClaude WebInsightClaude VisualWebExplorerClaude])
     expect(described_class.with_former("MathTutorClaude")).to eq(%w[MathTutorClaude])
   end
 

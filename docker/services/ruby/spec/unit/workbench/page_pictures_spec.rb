@@ -194,10 +194,10 @@ RSpec.describe Monadic::Workbench::PagePictures do
     expect(items.map { |item| [item[:kind], item.dig(:page, "title")] }).to eq([["file", "A"]])
   end
 
-  it "does not let the AI put an open browser away (it is closed with stop_browser)" do
+  it "does not let the AI put an open browser away (the user closes it)" do
     browser = open_browser
     expect { board.move(item_id: browser["id"], to: "stash", origin: { actor: :agent, request_id: "r_1" }, epoch: epoch) }
-      .to raise_error(Monadic::Workbench::Board::Refused, /stop_browser/)
+      .to raise_error(Monadic::Workbench::Board::Refused, /the user closes it/)
   end
 
   it "names the picture a turn left of the browser in that turn's record, and shows it on the turn's card" do

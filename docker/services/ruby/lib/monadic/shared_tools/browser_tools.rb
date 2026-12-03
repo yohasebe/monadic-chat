@@ -158,11 +158,11 @@ module MonadicSharedTools
       address.length <= ADDRESS_CHARS && address.match?(/\A#{URI::DEFAULT_PARSER.make_regexp(%w[http https])}\z/)
     end
 
-    # Opens address as the AI (the address bar's path: WebAutomation's
+    # Opens address as the AI (the address bar's path: PageOpener's
     # address refusal and guard), starting the browser's services when
     # they are not running.
     def open_page(address)
-      unless MonadicSharedTools::WebAutomation.available?
+      unless MonadicSharedTools::PageOpener.available?
         %i[python selenium].each do |service|
           Monadic::Utils::ContainerDependencies.start_service_async(service, reason: 'opening a page on the work screen')
         end

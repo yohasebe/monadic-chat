@@ -123,38 +123,6 @@
         "research_assistant"
       ]
     },
-    "web_automation": {
-      "module": "MonadicSharedTools::WebAutomation",
-      "visibility": "conditional",
-      "description": "Capture and interact with web pages using Selenium",
-      "tools": [
-        {
-          "name": "capture_viewport_screenshots",
-          "description": "Capture a web page as multiple viewport-sized screenshots"
-        },
-        {
-          "name": "list_captured_screenshots",
-          "description": "List all screenshots captured in current session"
-        },
-        {
-          "name": "get_viewport_presets",
-          "description": "Get available viewport preset dimensions"
-        },
-        {
-          "name": "capture_webpage_text",
-          "description": "Extract text content from a web page in Markdown format"
-        },
-        {
-          "name": "debug_application",
-          "description": "Debug a generated web application using Selenium"
-        }
-      ],
-      "used_by_apps": 2,
-      "apps": [
-        "auto_forge",
-        "web_insight"
-      ]
-    },
     "image_analysis": {
       "module": "MonadicSharedTools::ImageAnalysis",
       "visibility": "conditional",
@@ -243,9 +211,7 @@
         "grok",
         "openai"
       ],
-      "imported_tools": {
-        "web_automation": "conditional"
-      },
+      "imported_tools": {},
       "custom_tools": [
         {
           "name": "generate_application",
@@ -401,7 +367,6 @@
       "image_analysis": 16,
       "audio_transcription": 3,
       "video_analysis": 1,
-      "web_automation": 2,
       "jupyter_operations": 1,
       "app_creation": 0
     },

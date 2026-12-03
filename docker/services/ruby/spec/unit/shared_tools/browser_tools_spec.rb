@@ -210,7 +210,7 @@ RSpec.describe MonadicSharedTools::BrowserTools do
       readings.replace([view_of(link("Docs", href: "https://docs.example.com/x", newWindow: true))])
       opener = double(open_page: { success: true, page_info: { url: "https://docs.example.com/x?a=1", title: "Docs" } })
       tools.host = opener
-      allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
+      allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
       result = press("Docs")
       expect(opener).to have_received(:open_page).with("https://docs.example.com/x")
       expect(cdps.first.mouse("mousePressed")).to be_empty
@@ -380,13 +380,13 @@ RSpec.describe MonadicSharedTools::BrowserTools do
   describe "opening an address" do
     it "refuses what is not a web address and starts the browser's services when they are not running" do
       expect(tools.open("javascript:alert(1)", caller)[:error_code]).to eq("invalid_address")
-      allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(false)
+      allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(false)
       allow(Monadic::Utils::ContainerDependencies).to receive(:start_service_async)
       expect(tools.open("https://example.com/", caller)[:error_code]).to eq("browser_starting")
     end
 
     it "opens through the address bar's path and says only the address and title" do
-      allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
+      allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
       tools.host = double(open_page: { success: true, page_info: { url: "https://example.com/p?token=abc", title: "P" } })
       expect(tools.open("https://example.com/p?token=abc", caller))
         .to eq(success: true, address: "https://example.com/p", title: "P", note: described_class::LOOK_NOTE)

@@ -31,7 +31,7 @@ RSpec.describe MonadicSharedTools::ScratchBrowser do
   it 'runs the job on its own session and closes it' do
     described_class.with_session('file:///monadic/data/x.html') { |run, _| run.call(%w[--action full_screenshot]) }
     expect(commands.size).to eq(3)
-    expect(commands[0]).to eq(['--action', 'start', '--managed', '--url', 'file:///monadic/data/x.html', '--no-picture'])
+    expect(commands[0]).to eq(['--action', 'start', '--managed', '--url', 'file:///monadic/data/x.html'])
     expect(commands[1]).to eq(%w[--action full_screenshot --managed --session-id wd-job])
     expect(commands[2]).to eq(%w[--action stop --managed --session-id wd-job])
   end

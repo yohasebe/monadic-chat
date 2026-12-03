@@ -25,7 +25,7 @@ def create_driver():
     chrome_options.add_argument("--disable-web-security")
     chrome_options.add_argument("--enable-javascript")
 
-    # Connect to Selenium service (same as viewport_capturer.py)
+    # Connect to Selenium service
     driver = webdriver.Remote(
         command_executor='http://selenium_service:4444/wd/hub',
         options=chrome_options

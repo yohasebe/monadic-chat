@@ -396,6 +396,8 @@
     f.v.markSurface.hidden = true;
     if (f.v.pointing) f.v.pointing.clear();
     drawNav();
+    var wb = workbench();
+    if (wb && typeof wb.marksChanged === 'function') wb.marksChanged();
   }
 
   // The layer for marks lies exactly over the image as drawn.
@@ -1686,6 +1688,23 @@
   document.addEventListener('scroll', function() { releasePress(current()); }, true);
   window.addEventListener('resize', function() { releasePress(current()); });
 
+  // Marks drawn on the frame and not yet sent hold the Browser tab in
+  // front (the work screen's tabs ask when the user moves; none when the
+  // model takes no images, as no mark could go).
+  function marksPending() {
+    var f = frozen;
+    if (!f || !f.v.pointing || f.v.pointing.marks().length === 0) return false;
+    var wb = workbench();
+    return !(wb && typeof wb.takesImages === 'function' && !wb.takesImages());
+  }
+
+  function registerMarks() {
+    var wb = workbench();
+    if (wb && typeof wb.registerMarks === 'function') wb.registerMarks('browser', marksPending);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', registerMarks);
+  else registerMarks();
+
   window.WorkScreen = {
     refresh: refresh,
     view: view,
@@ -1694,6 +1713,7 @@
     openBrowser: openBrowser,
     onNoKeptPage: onNoKeptPage,
     marksNow: marksNow,
+    marksPending: marksPending,
     // The address the browser (instance) shows now, as the server said it
     // ('' when not known or not a web page).
     addressOf: function(instance) {

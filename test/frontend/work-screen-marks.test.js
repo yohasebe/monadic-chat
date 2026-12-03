@@ -95,7 +95,9 @@ describe('marking the browser on the work screen', () => {
       turnShown: () => null,
       takesImages: () => takesImages,
       chooseBrowser: jest.fn(),
-      onChanged: jest.fn()
+      onChanged: jest.fn(),
+      registerMarks: jest.fn(),
+      marksChanged: jest.fn()
     };
     window.safeWsSend = jest.fn();
     require(js('monadic/dom-helpers.js'));
@@ -312,6 +314,44 @@ describe('marking the browser on the work screen', () => {
       WS.refresh();
       expect(root().classList.contains('is-frozen')).toBe(false);
       expect(WS.marksNow()).toBeNull();
+    });
+  });
+
+  describe('holding the Browser tab while marks are not yet sent', () => {
+    const pending = () => {
+      const call = window.Workbench.registerMarks.mock.calls.find(([area]) => area === 'browser');
+      return call[1]();
+    };
+
+    test('tells the tabs it holds the Browser tab while a mark is drawn, and no longer once the marks go', async () => {
+      const socket = watching();
+      expect(pending()).toBe(false);
+      await drawn(socket);
+      point().click();
+      expect(root().classList.contains('is-frozen')).toBe(true);
+      expect(pending()).toBe(false);
+      point().click();
+      await frozenWithMark(socket);
+      expect(pending()).toBe(true);
+      backToLive().click();
+      expect(pending()).toBe(false);
+      expect(window.Workbench.marksChanged).toHaveBeenCalled();
+    });
+
+    test('lets go of the tab once the marks are sent', async () => {
+      const socket = watching();
+      await frozenWithMark(socket);
+      window.Workbench.marksChanged.mockClear();
+      WS.marksNow().sent();
+      expect(pending()).toBe(false);
+      expect(window.Workbench.marksChanged).toHaveBeenCalled();
+    });
+
+    test('holds nothing for a model that takes no images', async () => {
+      const socket = watching();
+      await frozenWithMark(socket);
+      takesImages = false;
+      expect(pending()).toBe(false);
     });
   });
 

@@ -103,8 +103,9 @@
     });
 
     // The line between the desk and the drawer: dragged up or down (or moved
-    // with the arrow keys) to make the drawer taller or shorter; its height
-    // stays while the page is.
+    // with the arrow keys), it moves the boundary between them (the drawer
+    // keeps to the bottom of the pane, the desk takes the rest); the
+    // drawer's height stays while the page is.
     function gripFor(root, words) {
       const grip = element('div', 'workbench-drawer-grip');
       grip.setAttribute('role', 'separator');

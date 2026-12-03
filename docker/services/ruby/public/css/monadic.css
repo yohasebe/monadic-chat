@@ -5951,9 +5951,10 @@ body.side-pane-resizing {
   display: none;
 }
 /* The work screen's present desk (workbench-places.js): Now and Latest
-   in one panel as tall as what is on it (scrolling within the height
-   when more is on it), and right under it the drawer of what was put
-   away, its head only while folded, at most a third of the height open.
+   in one panel taking the height the drawer leaves (scrolling within it
+   when more is on it), and at the bottom the drawer of what was put away,
+   its head only while folded, at most a third of the height open until
+   its top line is dragged: that line is the boundary between the two.
    Each scrolls on its own. */
 .workbench-place {
   display: flex;
@@ -5962,7 +5963,7 @@ body.side-pane-resizing {
   overflow: hidden;
 }
 .workbench-place-desk {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
 }
 .workbench-place-stash {
   flex: 0 1 auto;

@@ -487,7 +487,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
   describe "a page on a local or private address the user opened" do
     it "is neither pictured nor named when the turn ends" do
       open_browser
-      allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).with(chat).and_return(true)
+      allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).with(chat, any_args).and_return(true)
       shots << { png: png, url: "http://192.168.1.10/admin", title: "Router admin" }
       touch!
       user_turn!

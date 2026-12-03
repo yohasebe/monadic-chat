@@ -203,7 +203,7 @@ module Monadic
 
         # True when the STT model transcribes client-committed audio in a
         # realtime transcription session with turn detection off (one item
-        # per commit). Video Describer's timed transcript sends speech
+        # per commit). The timed transcript of video and audio sends speech
         # segments this way.
         def supports_segment_transcription?(model_name)
           get_model_property(model_name, "supports_segment_transcription") == true

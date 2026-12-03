@@ -39,7 +39,7 @@ RSpec.describe "Attachments of a request" do
 
   def upload(chat_id, name = "clip.mp4")
     head = "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom".b
-    attachments.accept!(chat_id: chat_id, app_name: "VideoDescriberOpenAI", purpose: "video",
+    attachments.accept!(chat_id: chat_id, app_name: "ChatOpenAI", purpose: "video",
                         original_name: name, source: StringIO.new(head + ("x" * 2000)), ledger: ledger)[:attachment_id]
   end
 
@@ -129,10 +129,9 @@ RSpec.describe "Attachments of a request" do
     end
   end
 
-  describe "the video and audio tools" do
+  describe "the audio tool" do
     let(:agent) do
       Class.new do
-        include VideoAnalyzeAgent
         include AudioTranscriptionAgent if defined?(AudioTranscriptionAgent)
         def settings = { "provider" => "openai" }
       end.new
@@ -143,29 +142,12 @@ RSpec.describe "Attachments of a request" do
       allow(Monadic::Utils::ProviderCapabilities).to receive(:resolve).and_return({ provider: "openai" })
     end
 
-    it "refuse an uploaded video that was not sent, by attachment_id and by an id in file (no command runs)" do
-      id = upload(chat)
-      session = { chat_id: chat, parameters: {} }
-      context = context_class.new(chat_id: chat, attachment_ids: [])
-      by_id = context_class.with(context) { agent.analyze_video(attachment_id: id, session: session) }
-      by_file = context_class.with(context) { agent.analyze_video(file: id, session: session) }
-      expect(by_id).to start_with("Error").and include("not attached to a message")
-      expect(by_file).to start_with("Error").and include("not attached to a message")
-    end
-
     it "refuse an audio attachment once the session has moved on" do
       id = upload(chat)
       context = context_class.new(chat_id: chat, attachment_ids: [id])
       moved = { chat_id: other_chat, parameters: {} }
       expect { context_class.with(context) { agent.resolve_audio_attachment(id, moved) } }
         .to raise_error(Monadic::Workspace::Attachments::Unusable) { |e| expect(e.reason).to eq(:chat_moved_on) }
-    end
-
-    it "refuse a video of the request's chat once the session has moved on to another chat" do
-      id = upload(chat)
-      context = context_class.new(chat_id: chat, attachment_ids: [id])
-      result = context_class.with(context) { agent.analyze_video(attachment_id: id, session: { chat_id: other_chat, parameters: {} }) }
-      expect(result).to start_with("Error").and include("ended")
     end
   end
 
@@ -274,7 +256,7 @@ RSpec.describe "Attachments with a sample message" do
     allow(Monadic::Workspace::Ledger).to receive(:default).and_return(ledger)
     allow(host).to receive(:send_or_broadcast) { |msg, *_| broadcasts << msg }
     allow(host).to receive(:send_error) { |msg, _id = nil, extra = {}| broadcasts << { "type" => "error", "content" => msg }.merge(extra).to_json }
-    allow(host).to receive(:get_session_params).and_return({ "app_name" => "VideoDescriberOpenAI" })
+    allow(host).to receive(:get_session_params).and_return({ "app_name" => "ChatOpenAI" })
     allow(host).to receive(:sync_session_state!)
   end
 
@@ -286,7 +268,7 @@ RSpec.describe "Attachments with a sample message" do
 
   def upload
     head = "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom".b
-    Monadic::Workspace::Attachments.accept!(chat_id: chat, app_name: "VideoDescriberOpenAI", purpose: "video",
+    Monadic::Workspace::Attachments.accept!(chat_id: chat, app_name: "ChatOpenAI", purpose: "video",
                                             original_name: "clip.mp4", source: StringIO.new(head + ("x" * 2000)), ledger: ledger)[:attachment_id]
   end
 
@@ -308,7 +290,7 @@ RSpec.describe "Attachments with a sample message" do
     user, assistant = session[:messages]
     expect(user["request_id"]).to match(/\Aq_[a-z0-9]{16}\z/)
     expect(user["request_snapshot"]).to include("request_id" => user["request_id"], "chat_id" => chat,
-                                               "app_name" => "VideoDescriberOpenAI", "input_values" => {})
+                                               "app_name" => "ChatOpenAI", "input_values" => {})
     expect(user["request_snapshot"]["attachments"]).to eq(user["attachments"])
     expect(assistant.keys).not_to include("request_id", "request_snapshot", "attachments")
     expect(Monadic::Utils::Privacy::LanguageDetector).to have_received(:detect_and_lock!).with("about the clip", session).once

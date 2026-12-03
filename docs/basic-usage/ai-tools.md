@@ -30,15 +30,16 @@ Every app offers the following, unless its [`desk` block](../advanced-topics/mon
 | The manual | Search Monadic Chat's manual and read its pages | On |
 | Wikipedia | Search Wikipedia and read its articles | On |
 | A second opinion | Offer a second opinion from another provider, asked when you press its button (see [A Second Opinion](#second-opinion)) | On |
+| Video and audio | Describe a video and transcribe the speech of a video or an audio file you put on the work screen, on the chat's own provider (see [Video and Audio](#video-audio)) | On |
 
-Among the built-in apps, Translate, Voice Interpreter and Language Practice let the AI only look at the browser and leave out the manual, Wikipedia and the second opinion; Image Generator, Video Generator, Music Generator, AutoForge and Live Conversation leave out the second opinion; the other apps offer everything in the table. Settings narrow this further for every app: Wikipedia is left out while **Wikipedia, in chats** is off, the second opinion while **Second opinion, in chats** is off, and the Library and web search follow their switches under **Sources the AI can use** (General). Apps add tools of their own, such as running code or drawing diagrams (see [Tool Groups](../advanced-topics/tool-groups.md)). A tool that is left out is not offered to the AI, and a call of it is refused.
+Among the built-in apps, Translate, Voice Interpreter and Language Practice let the AI only look at the browser and leave out the manual, Wikipedia, the second opinion and video and audio; Live Conversation leaves out the second opinion and video and audio; Image Generator, Video Generator, Music Generator and AutoForge leave out the second opinion; the other apps offer everything in the table. Video and audio is offered only by apps on OpenAI, Claude, Gemini and Grok, with the provider's API key. Settings narrow this further for every app: Wikipedia is left out while **Wikipedia, in chats** is off, the second opinion while **Second opinion, in chats** is off, and the Library and web search follow their switches under **Sources the AI can use** (General). Apps add tools of their own, such as running code or drawing diagrams (see [Tool Groups](../advanced-topics/tool-groups.md)). A tool that is left out is not offered to the AI, and a call of it is refused.
 
 ## In a Chat That Hides Words :id=hidden-words
 
 Once a chat hides words with [Anonymization](../advanced-topics/anonymization.md):
 
 - The work screen, reading aloud, voice input, the Library and Live Conversation are closed, and the chat is not kept in the history.
-- The AI is not offered the tools that read or write files, show items on the work screen, write documents or use the browser.
+- The AI is not offered the tools that read or write files, show items on the work screen, write documents, use the browser or analyze video and audio.
 - The manual and Wikipedia stay open. The manual is read on this computer; a Wikipedia search sends the placeholders, not the hidden words.
 - No second opinion is offered, and one offered before the chat hid a word can no longer be asked for.
 
@@ -56,6 +57,25 @@ The AI cannot type into a page, choose from a list or use the keyboard. It does 
 The AI's steps act in the same browser as yours, with the pages you signed in to there. While you operate the browser, its steps are refused until you stop. A short mark shows where the AI pressed, and the Browser tab comes to the front after each step. The AI is told the page's address (without the part after `?` or `#`) and title; to see the page, it looks at the browser. One reply takes at most 30 steps in the browser.
 
 In Live Conversation, the AI opens pages, presses links, scrolls and goes back and forward, but does not press buttons.
+
+## Video and Audio :id=video-audio
+
+The AI can analyze a video or an audio file you put on the work screen, when you ask about what it shows or says. Only a file you put there yourself is analyzed, not one the AI opened, downloaded or made. The file goes only to the chat's own provider.
+
+- **Video**: frames are taken to cover the scenes and visible changes, up to 50 (20 with Claude), and described with their times by the provider's default vision model. Brief events between the frames can be missed. For a video longer than 10 minutes, ask for a detailed or thorough analysis: it is described in up to 5 parts of up to 10 minutes, with 16 frames each, which takes longer and costs more.
+- **Speech**: the speech of a video or an audio file is transcribed with the provider's own speech-to-text (the chat's speech-to-text model when it is that provider's). Each line starts with its time in the file, for example `[01:02–01:06]`. Sounds other than speech are not transcribed.
+
+| Provider | Video | Audio |
+|----------|-------|-------|
+| OpenAI, Gemini, Grok | Frames described, speech transcribed | Speech transcribed |
+| Claude | Frames described; speech not transcribed (no speech-to-text) | Not analyzed |
+| Mistral, Cohere, DeepSeek, Ollama | Not offered | Not offered |
+
+Videos (MP4, M4V, MOV, WebM, MKV, AVI or MPEG, with a video track) up to 50 minutes long and 4096 pixels on each side, and recordings (MP3, M4A, WAV, OGG, Opus, FLAC, WebM or AAC) up to 50 minutes, are analyzed. The format must match the file extension; a file that does not meet these conditions is not analyzed, and the reason is given.
+
+An analysis sends one request with the frames (up to five in a detailed analysis) and the audio for speech-to-text, so it costs more than a reply. The AI runs it only when you ask, and a detailed analysis only when you ask for one. Asking again about the same file in the same chat uses the frames and the transcript already made; only a new question about the picture sends the frames again. The AI is given up to 40,000 characters of the transcript. The frames, the transcript (`transcript.json`) and subtitle files (WebVTT and SRT) are kept in the chat's folder (`conversations/` in the shared folder), like other files the chat made.
+
+It is not offered in a chat that hides words, in Live Conversation, in Translate, Voice Interpreter and Language Practice, or in an app whose `desk` block sets `media false` or `files false`. It needs an up-to-date Python container; with an older one, the AI says to rebuild it with **Actions → Build Python Container**.
 
 ## A Second Opinion :id=second-opinion
 

@@ -31,7 +31,6 @@
 | Syntax Tree | ✅ | ✅ | | | | |
 | Concept Visualizer | ✅ | ✅ | | | | |
 | Speech Draft Helper | ✅ | | | | | |
-| Video Describer | ✅ | | | ✅ | ✅ | |
 | Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Jupyter Notebook | ✅ | ✅ | | ✅ | ✅ | |

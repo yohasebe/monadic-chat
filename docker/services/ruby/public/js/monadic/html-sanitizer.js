@@ -40,7 +40,7 @@ var PURIFY_CONFIG = {
   ADD_TAGS: ['video', 'source', 'track', 'audio', 'semantics', 'annotation'],
   ADD_ATTR: [
     'controls', 'width', 'type', // video/source
-    'kind', 'srclang', 'label', 'default', // track (Video Describer subtitles)
+    'kind', 'srclang', 'label', 'default', // track (subtitles of videos in earlier chats)
     'data-mc-link',              // mc: citation links (data-* is default-allowed; explicit for clarity)
     'data-depth', 'data-key',    // Monadic JSON tree
     'encoding',                  // KaTeX <annotation encoding="application/x-tex">

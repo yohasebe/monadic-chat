@@ -1732,8 +1732,8 @@ const modelSpec = {
   // selectable until a replacement exists.
   // supports_segment_transcription: transcribes audio
   // appended and committed by the client in a realtime transcription session
-  // with turn detection off — one item per commit, usage in seconds. Video
-  // Describer's timed transcript relies on exactly that.
+  // with turn detection off — one item per commit, usage in seconds. The
+  // timed transcript of video and audio relies on exactly that.
   "gpt-transcribe": {
     "stt_capability": true,
     "supports_segment_transcription": true

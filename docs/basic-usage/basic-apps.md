@@ -31,7 +31,6 @@ The table below shows which apps are available for which AI model providers.
 | Syntax Tree | ✅ | ✅ | | | | |
 | Concept Visualizer | ✅ | ✅ | | | | |
 | Speech Draft Helper | ✅ | | | | | |
-| Video Describer | ✅ | | | ✅ | ✅ | |
 | Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Jupyter Notebook | ✅ | ✅ | | ✅ | ✅ | |

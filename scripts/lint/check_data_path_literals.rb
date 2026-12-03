@@ -37,7 +37,7 @@ SCAN_ROOTS = {
   'app' => 9,
   'docker/services/ruby/lib' => 164,
   'docker/services/ruby/scripts' => 10,
-  'docker/services/ruby/apps' => 152,
+  'docker/services/ruby/apps' => 144,
   'docker/services/ruby/public/js' => 72
 }.freeze
 SCANNED = Hash.new(0)

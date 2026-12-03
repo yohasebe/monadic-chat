@@ -354,12 +354,18 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       expect(look.run(caller_for(of: rack_like))).to be_a(look::Result)
     end
 
-    it "refuses audio and video, saying no other tool reads them and which apps take them" do
+    it "refuses audio and video, naming analyze_media only while the chat offers it" do
       wav = "RIFF".b + [36].pack("V") + "WAVEfmt ".b + [16, 1, 1, 8000, 16_000, 2, 16].pack("VvvVVvv") + "data".b + [0].pack("V")
       write("note.wav", wav)
       open_file("note.wav")
       result = look.run(caller_for)
-      expect(result).to include("(unsupported_kind)", "no other tool here reads it: tell the user so", "Speech Draft Helper")
+      expect(result).to include("(unsupported_kind)", "this chat does not analyse video or audio: tell the user so")
+      expect(result).not_to include("analyze_media")
+
+      stub_const("CONFIG", CONFIG.merge("OPENAI_API_KEY" => "sk-spec"))
+      stub_const("APPS", { "LookMediaSpec" => Struct.new(:settings).new({ provider: "openai" }) })
+      session[:parameters] = { "app_name" => "LookMediaSpec" }
+      expect(look.run(caller_for)).to include("(unsupported_kind)", "analyze_media analyses it")
     end
 
     it "refuses a scope it does not know, and a reply without a caller" do

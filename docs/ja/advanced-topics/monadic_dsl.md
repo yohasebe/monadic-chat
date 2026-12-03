@@ -245,6 +245,7 @@ desk do
   help       true    # Monadic Chat のマニュアル：search_manual、read_manual_page
   wikipedia  true    # Wikipedia：search_wikipedia、read_wikipedia_article
   second_opinion true  # ほかの提供元のセカンドオピニオン：offer_second_opinion、ask_second_opinion
+  media      true    # 利用者が作業画面に置いた動画・音声のファイル：analyze_media
 end
 ```
 
@@ -256,6 +257,7 @@ end
 | `help` | `true`、`false` | `true` |
 | `wikipedia` | `true`、`false` | `true` |
 | `second_opinion` | `true`、`false` | `true` |
+| `media` | `true`、`false` | `true` |
 
 ブロックを書かないアプリと空のブロックのアプリは既定のとおりです。書かない設定は既定のままです。
 
@@ -265,6 +267,7 @@ end
 - ターンが残したブラウザーのページは `browser`、ホワイトボードの控えは `whiteboard` に属します。画像になった後も同じです。
 - `help` は導入したヘルプのデータを読みます（[ヘルプシステム](help-system.md)を参照）。外には何も送りません。`wikipedia` は検索語と記事名を Wikipedia に送ります。設定の **Wikipedia（会話の中で）** がオフの間も外れます。語を伏せた会話では、伏せたまま送ります。
 - `second_opinion` は、キーを設定したほかの提供元のセカンドオピニオンを AI が提案できるようにします。求めるのは、利用者が返答の「セカンドオピニオンを求める」ボタンを押したときだけです。設定の **セカンドオピニオン（会話の中で）** がオフの間と、語を伏せた会話でも外れます。
+- `media` は、利用者が作業画面に置いた動画や音声のファイルを、アプリ自身の提供元で AI が分析できるようにします（[動画と音声](../basic-usage/ai-tools.md#video-audio)を参照）。`files` が `false` の間、動画と音声を分析できない提供元やキーのない提供元、語を伏せた会話でも外れます。
 - 設定は渡す道具を絞るだけです。語を伏せた会話では、ブロックの内容によらず作業画面を閉じたままにします。
 - 知らない設定、知らない値（文字列の `"true"` を含む）、同じ設定を違う値で 2 回書いたもの、ブロックのない `desk` は、アプリ名と設定を示すメッセージとともに、アプリを読み込みません。
 

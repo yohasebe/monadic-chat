@@ -152,11 +152,10 @@
           "description": "Transcribe audio files"
         }
       ],
-      "used_by_apps": 3,
+      "used_by_apps": 2,
       "apps": [
         "content_reader",
-        "speech_draft_helper",
-        "video_describer"
+        "speech_draft_helper"
       ]
     },
     "video_analysis": {
@@ -169,10 +168,8 @@
           "description": "Analyze video and generate description (multi-frame vision + audio transcription)"
         }
       ],
-      "used_by_apps": 1,
-      "apps": [
-        "video_describer"
-      ]
+      "used_by_apps": 0,
+      "apps": []
     },
     "jupyter_operations": {
       "module": "MonadicSharedTools::JupyterOperations",

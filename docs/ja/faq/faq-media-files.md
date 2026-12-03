@@ -10,7 +10,6 @@
 
 - Code Interpreter<br />PythonスクリプトやCSVを含むテキストファイル、PDF、Microsoft Officeファイル。音声など、そのほかのファイルは Python のコードで処理
 - 書庫<br />**書庫** のタブの **ファイルを読み込み** ボタンから PDF / Microsoft Office (.docx / .xlsx / .pptx) / Markdown / ソースコードファイルをインポート可能
-- Video Describer<br />動画ファイル（MP4、M4V、MOV、WebM、MKV、AVI）
 
 `Speech Input`ボタンをクリックして音声入力を行うこともできます。音声入力はSpeech-to-Text APIを使用しており、すべてのアプリで利用可能です。
 

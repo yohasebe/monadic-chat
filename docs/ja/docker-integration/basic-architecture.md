@@ -39,7 +39,7 @@ Monadic Chat のサーバーと Web 画面を動かします。どのアプリ�
 ### Python コンテナ（`monadic-chat-python-container`） :id=python-container
 アプリのための Python のコード、コマンドラインのツール、JupyterLab を動かします。
 - **ポート**：8889（JupyterLab）
-- **使うアプリ**：Code Interpreter、Jupyter Notebook、Research Assistant、Math Tutor、Video Describer、Concept Visualizer、Mermaid Grapher、Auto Forge、書庫のファイルの取り込み
+- **使うアプリ**：Code Interpreter、Jupyter Notebook、Research Assistant、Math Tutor、Concept Visualizer、Mermaid Grapher、Auto Forge、動画と音声の分析、書庫のファイルの取り込み
 - 追加のコンポーネント（LaTeX、Python のライブラリ、ImageMagick）は **アクション → インストールオプション** で加えます。[Python コンテナ](python-container.md)を参照してください。
 
 ### Selenium コンテナ（`monadic-chat-selenium-container`） :id=selenium-container
@@ -76,7 +76,7 @@ Monadic Chat のサーバーと Web 画面を動かします。どのアプリ�
 **Python コンテナ**：
 - コードの実行（Code Interpreter、Jupyter Notebook）
 - LaTeX による図（Concept Visualizer）
-- 動画の分析（Video Describer）
+- 動画と音声の分析（[動画と音声](../basic-usage/ai-tools.md#video-audio)を参照）
 - 書庫へのファイルの取り込み（PDF と Office のファイル）
 
 **Selenium コンテナ**：

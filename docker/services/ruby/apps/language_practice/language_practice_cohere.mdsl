@@ -136,5 +136,6 @@ app "LanguagePracticeCohere" do
     help false
     wikipedia false
     second_opinion false
+    media false
   end
 end

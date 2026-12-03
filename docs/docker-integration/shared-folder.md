@@ -72,7 +72,6 @@ The section is collapsed by default; expand it to view the list of variables and
 - **Image Generator**: Generated images (PNG; OpenAI can also save JPEG or WebP)
 - **Video Generator**: Generated videos (MP4)
 - **Jupyter Notebook**: Notebooks (`.ipynb`)
-- **Video Describer**: Frames extracted from a video (PNG, in a `frames_<timestamp>` folder) and its audio (MP3)
 - **Speech Draft Helper**: Speech audio (MP3; with Gemini, the format the API returns, usually WAV)
 - **Syntax Tree**: Syntax tree diagrams (SVG), and their LaTeX source when you ask for it
 - **Concept Visualizer**: Concept diagrams (SVG, with their LaTeX source)

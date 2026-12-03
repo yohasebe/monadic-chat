@@ -48,7 +48,7 @@ RSpec.describe 'Upgrading the workspace ledger' do
     "#{JSON.generate(
       'schema_version' => 1,
       'chats' => { chat => { 'workspace_id' => workspace, 'created_at' => '2026-10-11T01:00:00Z' } },
-      'workspaces' => { workspace => { 'chat_id' => chat, 'relative_dir' => dir, 'app_name' => 'VideoDescriberOpenAI',
+      'workspaces' => { workspace => { 'chat_id' => chat, 'relative_dir' => dir, 'app_name' => 'ChatOpenAI',
                                        'created_at' => '2026-10-11T01:00:00Z', 'kept' => 'unknown field' } },
       'attachments' => { attachment => record }
     )}\n"
@@ -184,11 +184,11 @@ RSpec.describe 'Upgrading the workspace ledger' do
     FileUtils.mkdir_p(data)
     attachments = Monadic::Workspace::Attachments
     head = "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom".b
-    attachments.accept!(chat_id: chat, app_name: 'VideoDescriberOpenAI', purpose: 'video', original_name: 'first.mp4',
+    attachments.accept!(chat_id: chat, app_name: 'ChatOpenAI', purpose: 'video', original_name: 'first.mp4',
                         source: StringIO.new(head + ('x' * 100)), ledger: ledger)
     allow(disk).to(receive(:sync_dir).and_wrap_original { |m, d| on_disk['attachments'].values.any? { |r| r['status'] == 'ready' && r['original_name'] == 'kept.mp4' } ? raise(Errno::EIO) : m.call(d) })
     expect do
-      attachments.accept!(chat_id: chat, app_name: 'VideoDescriberOpenAI', purpose: 'video', original_name: 'kept.mp4',
+      attachments.accept!(chat_id: chat, app_name: 'ChatOpenAI', purpose: 'video', original_name: 'kept.mp4',
                           source: StringIO.new(head + ('y' * 100)), ledger: ledger)
     end.to raise_error(attachments::Unusable) { |e| expect(e.reason).to eq(:unsettled) }
     record = on_disk['attachments'].values.find { |r| r['original_name'] == 'kept.mp4' }

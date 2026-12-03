@@ -6,9 +6,9 @@
   - Changes you may notice
     - Cohere and Mistral are no longer offered: their apps, voices and speech recognition are removed
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
-    - The work screen shows the desk of the present turn (`Now`, `Latest`), newest first, and a drawer of what was put away; a message's card shows the desk its turn left
+    - The work screen has three tabs, `Files`, `Whiteboard` and `Browser`, each with its drawer; `Files` shows the desk of the present turn (`Now`, `Latest`), newest first, and a message's card shows the desk its turn left
     - An item's × takes off what you placed in that turn (a file you put from your computer then, not yet sent, is moved to the chat's trash) and puts anything else away; the browser and the open whiteboard are closed wherever they are
-    - `Browser` (formerly `URL`) opens the chat's browser on the page it showed when it closed, and the whiteboard opens as it was left; the browser has an address bar, and its menu puts the main text of the page shown into the message box
+    - The `Browser` tab (formerly `URL`) starts the chat's browser the first time it is shown and opens it on the page it showed when it closed, and the `Whiteboard` tab opens the whiteboard as it was left; the browser has an address bar, and its menu puts the main text of the page shown into the message box
     - The Knowledge Base is called the Library; every app searches it, and a conversation is kept from the `Library` tab
     - Web search and the Library are no longer switches in each chat; turn them off under `Sources the AI can use` in Settings (General)
     - DeepSeek chats search the web with their own search; `TAVILY_API_KEY` is used only by Ollama chats and Live Conversation
@@ -29,15 +29,16 @@
     - `Verify this response` is removed
     - The menu bar icon is the app's speech bubble: filled while Monadic Chat runs, outlined otherwise
     - Pages open in the browser as soon as they have loaded
+    - The zoom and console buttons at the bottom right of the app's window move by their grip and stay where you put them
     - A turn that only drew on the whiteboard or used the browser leaves the files on the desk where they are
   - New
     - A whiteboard on the work screen that you and the AI draw on; one is open at a time, a message's card shows it as its turn left it, and it opens again as it was left
     - Point at a part of a PDF page or an image, at lines of a text file, or at selected PDF text, and send it with your message
     - Mark parts of the page the browser on the work screen shows, and send them with your message
     - Draw on an image on the work screen to point at a part or to guide an image edit
-    - The AI is told what changed on the work screen and can look at an item, bring it back or point at it
+    - The AI is told what changed on the work screen and which tab you have in front, and can look at an item, bring it back or point at it; its work on a tab brings that tab to the front
     - Open a web page on the work screen and operate it there (click, hover, scroll, type, paste, back and forward) while no reply runs; an open browser or whiteboard stays in `Now` across turns and leaves a picture only in a turn that used it, shown on that message's card
-    - The drawer keeps the whiteboard's states and the browser's pages (50 of each): restore the whiteboard to a state, or open a page again
+    - The `Whiteboard` and `Browser` tabs keep the whiteboard's states and the browser's pages in their drawers (50 of each): restore the whiteboard to a state, or open a page again
     - The work screen takes files from your computer, Word, Excel and PowerPoint documents, and video and audio up to 2 GB
     - Claude, Gemini and OpenAI models are given a whole PDF on the work screen as it is
     - The AI can use the work screen in Live Conversation

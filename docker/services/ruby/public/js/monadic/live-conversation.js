@@ -1067,6 +1067,7 @@
     if (!lcMode || !active) return;
     noteActivity();
     if (data.event === 'speech_started') {
+      if (window.Workbench && typeof window.Workbench.speechStarted === 'function') window.Workbench.speechStarted();
       setStatus(t('ui.messages.lcUserSpeaking', 'You are speaking…'));
     } else if (data.event === 'speech_stopped' && !assistantTalking) {
       setStatus(t('ui.messages.lcListening', 'Listening…'));

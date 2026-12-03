@@ -16,7 +16,13 @@ module Monadic
     # A tool that takes a workbench: argument gets one; a model cannot give
     # it (an argument of that name is dropped). nil when the reply has no
     # such context: the tool then refuses rather than save elsewhere.
-    Caller = Struct.new(:chat_id, :epoch, :request_id, :session, :tab, :generation, keyword_init: true) do
+    #
+    # attention: the tab of the work screen the user had in front when the
+    # turn began, as the model was told it (Attention), or nil. voice: a
+    # turn of a live voice conversation (its work is never a reply's that
+    # ended).
+    Caller = Struct.new(:chat_id, :epoch, :request_id, :session, :tab, :generation, :attention, :voice,
+                        keyword_init: true) do
       def self.current(session)
         scope = Monadic::Workspace::ChatScope.current
         request = Monadic::Workspace::RequestContext.current
@@ -24,7 +30,7 @@ module Monadic
         return nil unless session && session[Monadic::Workspace::Chats::SESSION_KEY] == scope.chat_id
 
         new(chat_id: scope.chat_id, epoch: scope.epoch, request_id: request.request_id, session: session,
-            tab: request.tab, generation: request.generation)
+            tab: request.tab, generation: request.generation, attention: request.observation&.attention)
       end
 
       # Who made an item on the workbench, for Board (the tab selects it).

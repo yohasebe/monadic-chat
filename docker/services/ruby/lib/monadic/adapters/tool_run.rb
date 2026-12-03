@@ -7,14 +7,15 @@ require_relative '../utils/progressive_tool_manager'
 require_relative '../utils/error_formatter'
 require_relative '../utils/tts_text_extractor'
 require_relative '../workbench/caller'
+require_relative '../workbench/focus'
 
 # One run of a tool the model called, the same for every provider. The
 # provider's helper reads the call from its API's response (name and
 # arguments) and writes the result in its API's format; what lies between
 # is here: the arguments as the tool takes them, the check that the tool
 # was offered, the call, its failure as a result, the reply's speech, the
-# count of repeated errors, the look, the HTML for the chat, the images
-# for the model.
+# count of repeated errors, the look, the tab of the work screen it
+# brings forward, the HTML for the chat, the images for the model.
 #
 # Tools run one after another, where the request runs: the guard and the
 # caller of the work screen belong to that place.
@@ -71,6 +72,8 @@ module ToolRun
       send_verification_notification(session, &block)
     end
     value = amend.call(value) if amend
+    # Work done on a tab of the work screen brings that tab before the user.
+    Monadic::Workbench::Focus.after_tool(Monadic::Workbench::Caller.current(session), function_name, given, value)
 
     speech_of(app, session, function_name, given, value)
     bind_workbench_look(value, call_id)

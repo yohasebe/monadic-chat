@@ -896,8 +896,9 @@ window.loadedApp = "Chat";
       }
 
       case "workbench_browser": {
-        // The Browser button, with no page kept: the work screen asks for an address.
-        if (window.WorkScreen && typeof window.WorkScreen.onNoKeptPage === 'function') window.WorkScreen.onNoKeptPage();
+        // The Browser tab, with no page kept (the work screen asks for an
+        // address) or with the browser's services starting.
+        if (window.WorkScreen && typeof window.WorkScreen.onNoKeptPage === 'function') window.WorkScreen.onNoKeptPage(data);
         break;
       }
 

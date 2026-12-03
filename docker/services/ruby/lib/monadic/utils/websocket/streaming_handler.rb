@@ -195,12 +195,15 @@ module WebSocketHelper
   # What the model is told of the work screen with a message the user sent
   # from this connection (Workbench::Observation), or nil. A failure here
   # never keeps the message from being sent.
-  private def workbench_observation(session, chat_id, request_id, reported)
+  # attention: what the page sent of the tab it had in front
+  # (workbench_attention; sent: whether it sent the field).
+  private def workbench_observation(session, chat_id, request_id, reported, attention, sent:)
     return nil unless Monadic::Workspace::Ids.valid?(:chat, chat_id)
 
     Monadic::Workbench::Observation.for_request(
       chat_id: chat_id, tab: Thread.current[:websocket_session_id], generation: session[:_ws_generation],
-      request_id: request_id, reported: reported, desk: Monadic::Workbench::Desk.for_session(session)
+      request_id: request_id, reported: reported, desk: Monadic::Workbench::Desk.for_session(session),
+      attention: attention, attention_sent: sent
     )
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[Workbench] No observation for the message: #{e.class}: #{e.message}" }
@@ -355,6 +358,10 @@ module WebSocketHelper
     # (workbench_range): it goes into what the model is told with a message
     # the user sent, and is never kept with the chat's parameters.
     reported_range = obj.delete("workbench_range")
+    # The tab of the work screen the user had in front (workbench_attention):
+    # the same, fixed with the message.
+    attention_sent = obj.key?("workbench_attention")
+    sent_attention = obj.delete("workbench_attention")
     # What a page from before "Show to the assistant" was taken out may
     # still send with a message: dropped, never kept with the chat's
     # parameters nor taken as part of the message.
@@ -499,11 +506,15 @@ module WebSocketHelper
     desk_turn_begins(chat_at_start, request_id, { pictures: pictures, erased: user_sent ? erased_marks : [] })
     # The request this answer runs under. What the model is told of the
     # work screen is read after the user's turn ended there.
+    observation = if user_sent
+                    workbench_observation(session, chat_at_start, request_id, reported_range, sent_attention,
+                                          sent: attention_sent)
+                  end
     request_context = Monadic::Workspace::RequestContext.new(
       chat_id: chat_at_start, request_id: request_id,
       attachment_ids: earlier_ids + Array(attachment_refs).map { |a| a["attachment_id"] },
       tab: ws_session_id, generation: session[:_ws_generation],
-      observation: (user_sent ? workbench_observation(session, chat_at_start, request_id, reported_range) : nil),
+      observation: observation,
       settings: turn_settings, parameters: session[:parameters],
       pictures: pictures, selection: selection
     )

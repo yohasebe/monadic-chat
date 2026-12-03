@@ -244,6 +244,12 @@ module Monadic
         # takes the next number, kept with it: a capture asked for one
         # selection is not answered for a later one of the same item.
         @selection_serial = 0
+        # The tab of the work screen each tab's connection shows
+        # (show_area!), and the tab the AI's work brought forward for it
+        # (focus!), numbered as selections are.
+        @shown_areas = {}
+        @focus = {}
+        @focus_serial = 0
         # Browsers the user took off: the same browser is not put back.
         @browsers_off = []
         # What a use of a file found (FileItem.read): changed or missing for
@@ -1186,10 +1192,95 @@ module Monadic
         end
       end
 
-      # The connection closed: what it selected is no longer kept for it.
+      # The connection closed: what it selected is no longer kept for it,
+      # nor the tab of the work screen it shows, nor a tab to bring forward.
       def drop_selection(tab, generation)
         @lock.synchronize do
-          @selected.delete(tab.to_s) if @selected.dig(tab.to_s, :generation) == generation
+          [@selected, @shown_areas, @focus].each do |held|
+            held.delete(tab.to_s) if held.dig(tab.to_s, :generation) == generation
+          end
+        end
+      end
+
+      # The tab of the work screen (an Area) the tab's connection shows now,
+      # as its page said (WORKBENCH_SELECT). Refused for another word, and
+      # for a connection that is no longer the tab's.
+      def show_area!(tab:, generation:, area:)
+        raise Refused, 'unknown area' unless Area::NAMES.include?(area)
+
+        @lock.synchronize do
+          raise Refused, 'not_allowed' unless live?(tab, generation)
+
+          @shown_areas[tab.to_s] = { generation: generation, area: area }
+          area
+        end
+      end
+
+      # The tab of the work screen the tab's connection last said it shows,
+      # or nil.
+      def shown_area(tab:, generation:)
+        @lock.synchronize do
+          held = @shown_areas[tab.to_s]
+          held && held[:generation] == generation && live?(tab, generation) ? held[:area] : nil
+        end
+      end
+
+      # What the tab's connection has selected, read together: { id:,
+      # serial:, version:, area: }, or nil.
+      def selected_at(tab:, generation:)
+        @lock.synchronize do
+          held = @selected[tab.to_s]
+          item = held && held[:generation] == generation && live?(tab, generation) && @data['items'][held[:item_id]]
+          item && { id: item['id'], serial: held[:serial], version: version_of(item), area: Area.of(item) }
+        end
+      end
+
+      # The AI's work on area succeeded for the reply request_id (or a live
+      # voice turn, voice): the tab's connection is to bring that tab of the
+      # work screen forward, once (focus_for). Nothing for a connection that
+      # is no longer the tab's, nor for a reply that is not the one running
+      # (a job that finished after its reply). A voice turn names the tab
+      # the user had in front as they began to speak (since): the page
+      # judges by it whether the user moved since. Returns whether it was
+      # taken.
+      def focus!(tab:, generation:, area:, request_id:, voice: false, since: nil)
+        return false unless Area::NAMES.include?(area) && tab && generation
+
+        @lock.synchronize do
+          next false unless live?(tab, generation) && (voice || (!@reply.nil? && @reply == request_id))
+
+          @focus_serial += 1
+          @focus[tab.to_s] = { generation: generation, area: area, serial: @focus_serial, voice: voice,
+                               since: Area::NAMES.include?(since) ? since : nil }
+          true
+        end
+      end
+
+      # The tab the AI's latest work brought forward for the tab's
+      # connection ({ 'area', 'serial' }, and for a voice turn 'voice' and
+      # 'since'; the page brings it forward once for each serial), or nil.
+      def focus_for(tab:, generation:)
+        @lock.synchronize do
+          held = @focus[tab.to_s]
+          next nil unless held && held[:generation] == generation && live?(tab, generation)
+
+          out = { 'area' => held[:area], 'serial' => held[:serial] }
+          if held[:voice]
+            out['voice'] = true
+            out['since'] = held[:since]
+          end
+          out
+        end
+      end
+
+      # The id of the item that stands for area itself: the open whiteboard,
+      # or the open browser; nil for files, or when none is open.
+      def live_item(area)
+        @lock.synchronize do
+          case area
+          when Area::WHITEBOARD then open_whiteboard(@data)&.fetch('id')
+          when Area::BROWSER then @data['items'].values.find { |item| browser_status(item) == 'open' }&.fetch('id')
+          end
         end
       end
 
@@ -1202,15 +1293,17 @@ module Monadic
 
       # The put-away items whose name holds query (any case), the newest
       # first: { items: [{ 'id', 'kind', 'name' }] (at most limit), total: }.
-      # With a block, only the items it takes (given each item's record).
-      # Neither what left a drawer nor a page on an address that is not
-      # public is among them.
-      def find_put_away(query, limit: 20)
+      # area: only those of that Area (the files put away, the whiteboard's
+      # states, the browser's pages). With a block, only the items it takes
+      # (given each item's record). Neither what left a drawer nor a page on
+      # an address that is not public is among them.
+      def find_put_away(query, limit: 20, area: nil)
         needle = query.to_s.strip.downcase
         found = @lock.synchronize do
           @data['items'].values.reverse.filter_map do |item|
             next unless item['place'] == 'stash'
             next if item['retired'] || local_page_item?(item)
+            next if area && Area.of(item) != area
             next if block_given? && !yield(item)
 
             name = name_of(item)

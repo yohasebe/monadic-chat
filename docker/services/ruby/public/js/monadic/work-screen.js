@@ -56,6 +56,11 @@
  * starting and the view going out of sight end it. What is typed is only
  * sent, never kept.
  *
+ * The work screen's Browser tab holds it: while another tab is in front,
+ * the socket is closed at once (the picture drawn last stays). The tab
+ * shown with no browser asks for one (WORKBENCH_BROWSER); while the
+ * browser's services start, the tab shows a spinner and asks again.
+ *
  * Marking: the toolbar has the pointer's buttons (workbench-pointer.js,
  * rectangles and ellipses). Pressing Point freezes the frame drawn: the operation
  * ends, the server is told (freeze, with the frame's stream and number) and
@@ -102,6 +107,10 @@
   var RESUBSCRIBE = ['chat', 'replaced', 'slow'];
   // Milliseconds a notice stays in the item.
   var NOTICE_MS = 5000;
+  // While the browser's services start, the Browser tab asks again after
+  // STARTING_WAIT_MS, at most STARTING_TRIES times.
+  var STARTING_WAIT_MS = 5000;
+  var STARTING_TRIES = 36;
   // The keys the server takes by name (lib/monadic/work_screen/input.rb KEYS).
   var KEYS = ['Enter', 'Tab', 'Backspace', 'Delete', 'ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown',
     'Home', 'End', 'PageUp', 'PageDown'];
@@ -750,7 +759,16 @@
     // Only what the user typed in it for this opening stays: an address
     // from before (an earlier opening, another chat) is never offered.
     if (mode === 'address' || (waiting && !typed)) newBrowser.address.value = '';
-    if (!waiting) newBrowser.address.focus({ preventScroll: false });
+    if (!waiting) focusAddress(newBrowser.address, true);
+  }
+
+  // The address bar takes the keys, unless they are on the work screen's
+  // tabs: the Browser tab opening its browser leaves them there, so the
+  // arrow keys go on moving between the tabs (a click in the bar takes them).
+  function focusAddress(field, scroll) {
+    var active = document.activeElement;
+    if (active && typeof active.closest === 'function' && active.closest('#workbench-tabs')) return;
+    field.focus({ preventScroll: !scroll });
   }
 
   // The tab is in another chat now: nothing of the chat before stays in
@@ -823,6 +841,7 @@
   // note of an empty desk is hidden; a drop on the desk still puts a file).
   function placeNewBrowser() {
     if (!newBrowser) return;
+    newBrowser.root.classList.toggle('is-away', !browserTabInFront());
     var desk = document.querySelector('#workbench-view .workbench-place-body[data-place="desk"]');
     if (desk) {
       if (desk.firstChild !== newBrowser.root) desk.insertBefore(newBrowser.root, desk.firstChild);
@@ -849,7 +868,7 @@
     // Being opened: the item that waits is shown.
     if (opening && newBrowserShown()) {
       if (typeof newBrowser.root.scrollIntoView === 'function') newBrowser.root.scrollIntoView({ block: 'nearest' });
-      newBrowser.address.focus({ preventScroll: true });
+      focusAddress(newBrowser.address, false);
       return;
     }
     var instance = deskBrowser();
@@ -857,7 +876,7 @@
     if (v) {
       var wb = workbench();
       if (wb && typeof wb.chooseBrowser === 'function') wb.chooseBrowser(instance);
-      v.address.focus({ preventScroll: false });
+      focusAddress(v.address, true);
       return;
     }
     if (typeof window.safeWsSend !== 'function') return;
@@ -865,9 +884,36 @@
     startOpening();
   }
 
-  function onNoKeptPage() {
+  // The answer to WORKBENCH_BROWSER that opened no page: no page is kept
+  // (an address bar to type one), or the browser's services are starting
+  // (data.starting): the Browser tab shows a spinner, and it is asked
+  // again while the tab is in front, until they run or STARTING_TRIES.
+  var startingTimer = null;
+  var startingTries = 0;
+  function onNoKeptPage(data) {
+    var wb = workbench();
+    if (data && data.starting) {
+      if (wb && typeof wb.browserStarting === 'function') wb.browserStarting(true);
+      if (startingTimer || startingTries >= STARTING_TRIES) return;
+      startingTries += 1;
+      startingTimer = setTimeout(function() {
+        startingTimer = null;
+        if (browserTabInFront() && typeof window.safeWsSend === 'function') window.safeWsSend({ message: 'WORKBENCH_BROWSER' });
+        else if (wb && typeof wb.browserStarting === 'function') wb.browserStarting(false);
+      }, STARTING_WAIT_MS);
+      return;
+    }
+    startingTries = 0;
+    if (wb && typeof wb.browserStarting === 'function') wb.browserStarting(false);
     finishOpening();
     showNewBrowser('address');
+  }
+
+  // Whether the work screen shows its Browser tab (or has no tabs).
+  function browserTabInFront() {
+    var wb = workbench();
+    var area = wb && typeof wb.shownArea === 'function' ? wb.shownArea() : null;
+    return area === null || area === 'browser';
   }
 
   // ---- hovering and the pointer's shape ------------------------------------
@@ -1090,7 +1136,9 @@
       newBrowser.address.disabled = locked();
     }
     drawNav();
-    if (visible()) {
+    if (!browserTabInFront()) {
+      close({ keep: true });
+    } else if (visible()) {
       cancelGrace();
       if (!socket && !unavailable) askPass();
       else if (socket && subscribed !== deskBrowser()) {

@@ -664,17 +664,23 @@
             <%# Stays under the side column's bar while the work screen scrolls. %>
             <div class="workbench-head">
             <div class="workbench-put mb-2">
-              <%# Short labels; the full name is the accessible name and the tooltip says what each does. %>
-              <button type="button" class="btn btn-sm btn-secondary btn-outline" id="workbench-put" title="Save a file from your computer in the chat's folder and show it here, for you and the AI to look at and point at. You can also drop files on the work screen." data-i18n-title="ui.workbench.putHelp" aria-label="Put a file" data-i18n-aria-label="ui.workbench.putFile">
-                <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i><span data-i18n="ui.workbench.putShort">File</span>
+              <%# The work screen's three tabs (workbench.js): the tooltip says what each holds. The tab in front goes with a message. %>
+              <div id="workbench-tabs" class="workbench-tabs rounded" role="tablist" aria-label="Work screen tabs" data-i18n-aria-label="ui.workbench.tabsLabel">
+                <button type="button" id="workbench-tab-files" class="workbench-tab" role="tab" aria-selected="true" aria-controls="workbench-view" title="Files you and the AI put on the work screen, the newest on top" data-i18n-title="ui.workbench.tabFilesHelp">
+                  <i class="fa-solid fa-file-lines" aria-hidden="true"></i><span data-i18n="ui.workbench.tabFiles">Files</span><span class="workbench-tab-mark" hidden><span class="visually-hidden" data-i18n="ui.workbench.announceNew">Something new is in the work screen.</span></span>
+                </button>
+                <button type="button" id="workbench-tab-whiteboard" class="workbench-tab" role="tab" aria-selected="false" aria-controls="workbench-view" tabindex="-1" title="Open the chat's whiteboard here as it was left (a new one the first time), to draw on with the AI." data-i18n-title="ui.workbench.wbNewHelp">
+                  <i class="fa-solid fa-chalkboard" aria-hidden="true"></i><span data-i18n="ui.workbench.wbNewShort">Whiteboard</span><span class="workbench-tab-mark" hidden><span class="visually-hidden" data-i18n="ui.workbench.announceNew">Something new is in the work screen.</span></span>
+                </button>
+                <button type="button" id="workbench-tab-browser" class="workbench-tab" role="tab" aria-selected="false" aria-controls="workbench-view" tabindex="-1" title="Open the chat's browser here, on the page it showed last" data-i18n-title="ui.workbench.browserHelp">
+                  <i class="fa-solid fa-globe" aria-hidden="true"></i><span data-i18n="ui.workbench.browserShort">Browser</span><span class="workbench-tab-busy" hidden><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><span class="visually-hidden" data-i18n="ui.workbench.browserStarting">Starting the browser…</span></span><span class="workbench-tab-mark" hidden><span class="visually-hidden" data-i18n="ui.workbench.announceNew">Something new is in the work screen.</span></span>
+                </button>
+              </div>
+              <%# A file from the computer, in the Files tab. %>
+              <button type="button" class="btn btn-sm btn-secondary btn-icon" id="workbench-put" title="Save a file from your computer in the chat's folder and show it here, for you and the AI to look at and point at. You can also drop files on the work screen." data-i18n-title="ui.workbench.putHelp" aria-label="Put a file" data-i18n-aria-label="ui.workbench.putFile">
+                <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
               </button>
               <input type="file" id="workbench-put-input" multiple hidden>
-              <button type="button" class="btn btn-sm btn-secondary btn-outline ms-1" id="workbench-new-whiteboard" title="Open the chat's whiteboard here as it was left (a new one the first time), to draw on with the AI." data-i18n-title="ui.workbench.wbNewHelp" aria-label="Whiteboard" data-i18n-aria-label="ui.workbench.wbNew">
-                <i class="fa-solid fa-chalkboard" aria-hidden="true"></i><span data-i18n="ui.workbench.wbNewShort">Whiteboard</span>
-              </button>
-              <button type="button" class="btn btn-sm btn-secondary btn-outline ms-1" id="workbench-browser" title="Open the chat's browser here, on the page it showed last" data-i18n-title="ui.workbench.browserHelp" aria-label="Browser" data-i18n-aria-label="ui.workbench.browserShort">
-                <i class="fa-solid fa-globe" aria-hidden="true"></i><span data-i18n="ui.workbench.browserShort">Browser</span>
-              </button>
               <%# To the top and the end of the work screen, while it is longer than the column (workbench.js). %>
               <span class="workbench-jump" hidden>
                 <button type="button" class="btn btn-sm btn-secondary btn-icon" id="workbench-top" title="To the top of the work screen" aria-label="To the top of the work screen" data-i18n-title="ui.workbench.toTop" data-i18n-aria-label="ui.workbench.toTop"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
@@ -683,8 +689,8 @@
             </div>
             <div class="workbench-drop-hint" aria-hidden="true" data-i18n="ui.workbench.dropHere">Drop to put it on the work screen</div>
             </div>
-            <%# The present desk and the drawer of what was put away (workbench-places.js, workbench.js). %>
-            <div id="workbench-view" class="workbench-view" hidden></div>
+            <%# The tab in front: its desk and its drawer (workbench-places.js, workbench.js). %>
+            <div id="workbench-view" class="workbench-view" role="tabpanel" aria-labelledby="workbench-tab-files" hidden></div>
             <%# An earlier turn's desk, shown from its card in the conversation (workbench-turn.js). %>
             <div id="workbench-turn" class="workbench-turn" hidden></div>
           </div>

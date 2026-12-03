@@ -114,10 +114,17 @@ module Monadic
 
       # Whether desk lets the AI read or use item.
       def allows?(desk, item)
-        case area_of(item)
-        when :browser then desk[:browser] != :off
-        when :whiteboard then desk[:whiteboard] != :off
-        else desk[:files] == true
+        area_allowed?(desk, area_of(item))
+      end
+
+      # Whether desk lets the AI read or use the items of area (an Area
+      # name, as a String or a Symbol).
+      def area_allowed?(desk, area)
+        case area.to_s
+        when Area::BROWSER then desk[:browser] != :off
+        when Area::WHITEBOARD then desk[:whiteboard] != :off
+        when Area::FILES then desk[:files] == true
+        else false
         end
       end
     end

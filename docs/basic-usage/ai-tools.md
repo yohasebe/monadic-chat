@@ -6,18 +6,17 @@ This page describes what the AI in a chat sees and can use. It is written for yo
 
 The sidebar beside the conversation has five tabs: **Menu** (the chat's settings and panels), **Work screen**, **Files** (the shared folder), **History** (the kept chats) and **Library**. The work screen is shared with the AI. The AI does not see the other tabs; it reaches files of the shared folder and the Library through its tools. See [Sidebar Panels](web-interface.md#info-panel).
 
-## The Work Screen and Its Layers :id=layers
+## The Work Screen, Its Tabs and Drawers :id=tabs
 
-The [work screen](web-interface.md#work-screen) is a desk you and the AI share. Its items are kept in layers by turn:
+The [work screen](web-interface.md#work-screen) is a desk you and the AI share. It has three tabs, one in front at a time:
 
-- **Now**: what was placed in the present turn. An open browser and an open whiteboard stay in Now from turn to turn.
-- **Latest**: what the last turn placed.
-- **Before**: what the turn before placed.
-- **The drawer**: what was put away, newest first.
+- **Files**: the files you and the AI put out, the newest on top. They are kept by turn: what was placed in the present turn (Now), what the last turn placed (Latest) and what the turn before placed (Before). When a turn that placed files ends, the files move down one step, and what was in Before is put away.
+- **Whiteboard**: the chat's whiteboard. One is open at a time, and it stays from turn to turn.
+- **Browser**: the browser the AI uses in the chat. It stays open from turn to turn until it closes.
 
-When a turn ends, the items move down one layer, and what was in Before is put away. An item in the drawer can be brought back. Each item shows who placed it (`You` or `AI`). The layers button on a message's card shows the desk as that turn left it.
+Each tab has its own drawer under its desk: **Files** keeps the files put away, **Whiteboard** the states the whiteboard was left in, and **Browser** the pages the browser was left on, each newest first. A file in the drawer can be brought back, a whiteboard state restored and a page opened again. Each file shows who placed it (`You` or `AI`). The layers button on a message's card shows the work screen as that turn left it.
 
-With each message, the AI is told what is on the work screen: the name, path and status of each item, the item your tab has chosen, what is in view, and what changed since the last message (who did what to which item). It is not told what the items show: when its answer depends on that, it looks at the item.
+With each message, the AI is told what is on the work screen: the name, path and status of each item (the whiteboard and the browser with their tab), the tab you had in front and, in **Files**, the file you had chosen there, what is in view, and what changed since the last message (who did what to which item). It is not told what the items show: when its answer depends on that, it looks at the item. When the AI works on a tab (draws on the whiteboard, uses the browser, shows or writes a file), that tab comes to the front.
 
 ## What Each App Offers :id=per-app
 

@@ -53,6 +53,7 @@
     - In the dark theme, code blocks, switches, checkboxes and the arrows of lists to choose from are readable
     - The buttons that scroll the conversation stay clear of the message box
     - Music analysis reads m4a, AAC and WMA again, and reports an unknown tempo instead of 0 BPM
+    - The AI no longer takes the marks of a later message for those of an earlier one
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - An app's `desk` block takes `second_opinion` to leave the second opinion out

@@ -222,7 +222,7 @@ module Monadic
         return plain(404, 'Not found') unless folder && match && match[:folder] == folder[:relative_dir]
 
         real = Monadic::Workspace::Folders.real_path(path) or return plain(410, 'Gone')
-        bytes = Monadic::Utils::SharedPathGuard.read_bytes!(real, limit: SUBTITLES_LIMIT)
+        bytes = Monadic::Utils::SharedPathGuard.read_bytes!(real, limit: SUBTITLES_LIMIT, strict: true)
         return plain(413, 'Too large') unless bytes
         return plain(404, 'Not found') unless bytes.start_with?('WEBVTT')
 

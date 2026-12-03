@@ -136,17 +136,9 @@ module VideoAnalyzeAgent
     frames = read_frames_json(json_file)
     return frames if frames.is_a?(String) # Error message
 
-    if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"] && !defined?(RSpec)
-      puts "[VideoAnalyzeAgent] Loaded frames from #{json_file}"
-    end
-
     # Step 3: The audio and the frames at the same time (see describe_and_transcribe).
     video_query = query || "Describe what happens in the video by analyzing the image data extracted from the video."
     description, transcript = describe_and_transcribe(video_query, frames, extracted, provider, session)
-
-    if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"] && !defined?(RSpec)
-      puts "[VideoAnalyzeAgent] Vision query result: #{description&.slice(0, 200).inspect}"
-    end
 
     # A failed frame analysis does not discard the transcript, and the other
     # way round.
@@ -159,9 +151,10 @@ module VideoAnalyzeAgent
   # The frames are described while the audio is transcribed: they do not wait
   # for each other, the app's model relates them afterwards by their video
   # times, and one failing does not hold up the other. Returns
-  # [description, transcript section].
-  def describe_and_transcribe(video_query, frames, extracted, provider, session)
-    audio = Thread.new { video_transcript_section(extracted, provider, session) }
+  # [description, transcript section]. A block given makes the audio side
+  # instead (its value is the second).
+  def describe_and_transcribe(video_query, frames, extracted, provider, session, &speech)
+    audio = Thread.new { speech ? speech.call : video_transcript_section(extracted, provider, session) }
     audio.report_on_exception = false
     description = begin
       if frames.is_a?(Hash) && frames["windows"]
@@ -190,23 +183,34 @@ module VideoAnalyzeAgent
 
   # The "Audio Transcript" part of the answer.
   def video_transcript_section(extracted, provider, session)
+    speech = video_speech(extracted, provider, session)
+    return "" if speech.nil? || speech[:moved_on]
+    return "\n\nAudio Transcript: Audio transcription is not supported by this provider." if speech[:unsupported]
+
+    subtitles = speech[:subtitles]
+    named = { vtt: "WebVTT", srt: "SRT" }
+    links = subtitles ? "\n\nSubtitles: #{subtitles.map { |kind, address| "#{address} (#{named[kind]})" }.join(', ')}" : ""
+    "\n\n---\n\nAudio Transcript:\n#{speech[:text]}#{links}"
+  end
+
+  # What was said in the video, on the provider's own speech-to-text: nil
+  # without an audio track; { unsupported: true } for a provider without
+  # one; { moved_on: true } when the chat ended first; otherwise { text:,
+  # failed: }, with subtitles: and document: for a timed transcript.
+  def video_speech(extracted, provider, session)
     audio_file = extracted[:audio]
-    return "" unless audio_file
+    return nil unless audio_file
 
     timed = timed_transcript(extracted, provider, session)
     if timed && !timed[:fallback]
-      subtitles = timed[:subtitles]
-      named = { vtt: "WebVTT", srt: "SRT" }
-      links = subtitles ? "\n\nSubtitles: #{subtitles.map { |kind, address| "#{address} (#{named[kind]})" }.join(', ')}" : ""
-      return "\n\n---\n\nAudio Transcript:\n#{timed[:text]}#{links}"
+      return { text: timed[:text], subtitles: timed[:subtitles], document: timed[:document],
+               failed: timed[:text].to_s.start_with?("Audio transcription failed") }
     end
 
-    unless Monadic::Utils::ProviderCapabilities.supports?(:audio, provider)
-      return "\n\nAudio Transcript: Audio transcription is not supported by this provider."
-    end
+    return { unsupported: true } unless Monadic::Utils::ProviderCapabilities.supports?(:audio, provider)
     # The chat may have ended (Reset) while the speech segmenter was tried:
     # the whole audio is not sent for a chat that is gone.
-    return "" if chat_moved_on?(extracted, session)
+    return { moved_on: true } if chat_moved_on?(extracted, session)
 
     stt_model = session&.dig(:parameters, "stt_model") ||
                 settings.dig(:agents, :speech_to_text) ||
@@ -222,13 +226,10 @@ module VideoAnalyzeAgent
       response_format: "text"
     )
 
-    if audio_description.to_s.start_with?("ERROR:", "Error:")
-      audio_description = "Audio transcription failed: #{audio_description}"
-    end
-
-    section = "\n\n---\n\nAudio Transcript:\n#{audio_description}"
-    section += "\n\n#{UNTIMED_NOTE}" if timed&.dig(:fallback)
-    section
+    failed = audio_description.to_s.start_with?("ERROR:", "Error:")
+    audio_description = "Audio transcription failed: #{audio_description}" if failed
+    audio_description = "#{audio_description}\n\n#{UNTIMED_NOTE}" if timed&.dig(:fallback)
+    { text: audio_description, failed: failed }
   end
 
   private
@@ -330,10 +331,6 @@ module VideoAnalyzeAgent
     split_res = "#{stdout}#{stderr}"
     return "Error: Failed to extract frames from video. Output: #{split_res}" unless status.success?
 
-    if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"] && !defined?(RSpec)
-      puts "[VideoAnalyzeAgent] extract_frames output: #{split_res.inspect}"
-    end
-
     json_file = split_res[/Base64-encoded frames saved to (.+\.json)/, 1]&.strip
     audio_file = split_res[/Audio extracted to (.+\.mp3)/, 1]&.strip
     return "Error: Failed to extract frames from video. Output: #{split_res}" if json_file.nil? || json_file.empty?
@@ -383,7 +380,7 @@ module VideoAnalyzeAgent
       input: extracted[:input], job: job, output: output, timeout: VIDEO_EXTRACT_TIMEOUT, language: language,
       cancelled: -> { session && session[Monadic::Workspace::Chats::SESSION_KEY] != owner_chat },
       transcribe_bytes: ->(wav) { transcribe_audio_bytes(provider, wav, "wav", model, language) }
-    ).run.slice(:text, :subtitles, :fallback)
+    ).run.slice(:text, :subtitles, :fallback, :document)
   end
 
   # The run folder for the transcript: the attachment's own, or for a video

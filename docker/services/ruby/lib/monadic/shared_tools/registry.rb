@@ -1438,6 +1438,38 @@ module MonadicSharedTools
           }
         ],
         default_hint: "Call request_tool(\"second_opinion\") to offer a second opinion from another provider."
+      },
+
+      # The analysis of a video or audio file the user put on the work
+      # screen, in every app whose desk allows it (Workbench::Desk `media`)
+      # and whose provider can run it with a key (Media.closed_tool_names).
+      media: {
+        module_name: 'MonadicSharedTools::Media::Tools',
+        tools: [
+          {
+            name: "analyze_media",
+            description: "Analyze a video or an audio file the user put on the work screen: a " \
+                         "video's frames are described and its speech transcribed; an audio file's speech is " \
+                         "transcribed, each line with its time. Call it only when the user asks about what the file " \
+                         "shows or says, and not again for a follow-up the earlier result answers: it sends the " \
+                         "file's frames and sound to this chat's provider and costs more than a reply. Present the " \
+                         "result faithfully: keep the times, keep transcript lines as they are, add nothing between " \
+                         "frames, and leave a part that was not described or transcribed as it is.",
+            parameters: [
+              { name: :item, type: "string",
+                description: "The id of the video or audio item, from the work screen observation. Only an item id " \
+                             "is taken, never a file name or path.", required: true },
+              { name: :question, type: "string",
+                description: "What to look for or answer in the video (default: what happens in it). An audio " \
+                             "file is transcribed whatever is asked.", required: false },
+              { name: :detailed, type: "boolean",
+                description: "true only when the user asks for a detailed or thorough analysis: a video longer " \
+                             "than ten minutes is then described in up to five parts, which takes longer and costs more.",
+                required: false }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"media\") to analyze a video or audio file on the work screen."
       }
     }
 

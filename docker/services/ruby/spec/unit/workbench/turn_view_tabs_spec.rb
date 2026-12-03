@@ -162,9 +162,28 @@ RSpec.describe "An earlier turn's desk by tabs" do
       expect(sent).to all(include("area" => "browser", "kind" => "image", "preview" => "image", "now" => "same", "by" => "user"))
       sent.each { |i| expect(shown["assets"][i["id"]]).to eq("data:image/png;base64,#{Base64.strict_encode64(png)}") }
       expect(shown).to include("front" => "browser")
-      # The reply's turn shows none of them.
+      # The reply's turn shows them too: they are what it answered.
       records.write(chat, request, "agent", { "items" => old_items, "put_away" => 0 }, store: store)
-      expect(view("m_reply")["items"].select { |i| i["sent"] }).to eq([])
+      expect(view("m_reply")["items"].select { |i| i["sent"] }.map { |i| i["id"] }).to eq(["sent_#{browser}", "sent_#{marked}"])
+    end
+
+    it "shows the reply's turn first in the tab its question had in front, when the AI brought none forward" do
+      browser = kept(picture_id)
+      messages.first["workbench_pictures"] = [{ "id" => browser, "item_id" => "i_live", "version" => "browser:1", "kind" => "browser" }]
+      board = [item("i_board", "current", "kind" => "file", "area" => "whiteboard")]
+      records.write(chat, request, "user", { "items" => board, "put_away" => 0, "attention" => "browser" }, store: store)
+      records.write(chat, request, "agent", { "items" => board, "put_away" => 0 }, store: store)
+      reply = view("m_reply")
+      expect(reply).to include("front" => "browser")
+      expect(reply).not_to have_key("attention")
+      expect(reply["items"]).to include(include("id" => "sent_#{browser}", "area" => "browser"))
+
+      # With no tab kept for the question, the pictures sent bring the Browser tab first.
+      records.write(chat, request, "user", { "items" => board, "put_away" => 0 }, store: store)
+      expect(view("m_reply")).to include("front" => "browser")
+      # The AI's own tab comes first.
+      records.write(chat, request, "agent", { "items" => board, "put_away" => 0, "attention" => "whiteboard" }, store: store)
+      expect(view("m_reply")).to include("front" => "whiteboard")
     end
 
     it "shows one in the Browser tab when the turn's record has no browser, and that tab first without an attention" do

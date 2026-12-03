@@ -114,10 +114,11 @@ module Monadic
       # as they are now, which is how they were), or for an open item, of
       # the picture the turn left of it; with them, the pictures of the
       # browser the turn left that no item of its record names, and those
-      # the user's message was sent with (turn_pictures, sent_pictures: the
-      # Browser tab shows them); 'front', the tab shown
-      # first (the turn's 'attention' when its record has one, front_area
-      # otherwise). A view only: nothing is selected or approved.
+      # the user's message of the turn was sent with (turn_pictures,
+      # sent_pictures: the Browser tab shows them); 'front', the tab shown
+      # first (the turn's 'attention' when its record has one, else its
+      # question's, else the Browser tab when pictures were sent, else
+      # front_area). A view only: nothing is selected or approved.
       def turn_view(session, mid:, tab:, generation:, live:)
         return nil unless live.call(tab) == generation
 
@@ -181,11 +182,26 @@ module Monadic
         named = Array(record['items']).filter_map { |item| item['picture'] if item.is_a?(Hash) }
         named += named.map { |id| board.repeated(id) } if board
         items += turn_pictures(board, now, request_id, by, named, binding, assets) if board
-        items += sent_pictures(chat_id, message, record, now, assets) if by == 'user'
+        # A reply shows too the pictures its question was sent with (what it
+        # answered), and comes first in the tab its question had in front
+        # when its own work brought none forward.
+        question, asked = by == 'user' ? [message, record] : question_of(session, chat_id, request_id)
+        sent = question ? sent_pictures(chat_id, question, asked || record, now, assets) : []
+        items += sent
         attention = record['attention']
+        front = attention || asked&.dig('attention') || (sent.empty? ? front_area(items) : Area::BROWSER)
         out.merge('status' => 'ok', 'by' => by, 'at' => record['at'], 'items' => items, 'put_away' => record['put_away'],
                   'assets' => assets, 'renders' => renders, 'backgrounds' => backgrounds,
-                  'front' => attention || front_area(items)).merge(attention ? { 'attention' => attention } : {})
+                  'front' => front).merge(attention ? { 'attention' => attention } : {})
+      end
+
+      # The user's message of request_id and its turn's record (nil when
+      # none was kept).
+      def question_of(session, chat_id, request_id)
+        question = Array(session[:messages]).find { |m| m.is_a?(Hash) && m['role'] == 'user' && m['request_id'] == request_id }
+        return [nil, nil] unless question
+
+        [question, TurnRecords.read(chat_id, request_id, 'user')]
       end
 
       # The pictures of the browser the turn of by (request_id) left that its

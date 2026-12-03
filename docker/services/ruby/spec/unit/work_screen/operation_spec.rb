@@ -298,6 +298,22 @@ RSpec.describe "Operating the work screen's browser" do
     expect(socket.operation('refused')).to be_empty
   end
 
+  it 'refuses an input on a frame still kept but sent longer ago than the age, unless it is the newest' do
+    stub_const('Monadic::WorkScreen::Stream::TRANSFORM_AGE', 0.3)
+    operating do
+      seen = next_frame(cdps.first)
+      newest = next_frame(cdps.first)
+      sleep 0.5
+      socket.say(mouse(seen, 'down'))
+      wait_until { socket.operation('refused').any? }
+      socket.say(mouse(newest, 'down'))
+      wait_until { cdps.first.inputs.size == 1 }
+      socket.say(mouse(newest, 'up'))
+      wait_until { cdps.first.inputs.size == 2 }
+    end
+    expect(socket.operation('refused').map { |m| m['reason'] }).to eq(['input_stale'])
+  end
+
   it 'drops a pointer passing over a frame no longer shown without a word, and refuses a press there' do
     operating do |frame|
       cdps.first.event('method' => 'Page.frameNavigated', 'sessionId' => 'S-W1',

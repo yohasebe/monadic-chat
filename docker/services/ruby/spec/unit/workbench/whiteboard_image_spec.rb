@@ -270,12 +270,42 @@ RSpec.describe "a whiteboard made an image" do
       view = turn_view("m_u", messages)
       expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same", "preview" => "image"))
       expect(view["assets"].keys).to eq([item["id"]])
-      # The reply left it untouched: its card lists the board without an image.
+      # The reply left it untouched: its card shows the board by the state
+      # kept of the same version.
       view = turn_view("m_a", messages)
-      expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same"))
-      expect(view["items"].first["preview"]).not_to eq("image")
-      expect(view["assets"]).to be_empty
-      expect(view["renders"]).to be_empty
+      expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same", "preview" => "image"))
+      expect(view["assets"].keys).to eq([item["id"]])
+    end
+
+    it "draws the board from its file when no picture of the turn's version is an image yet" do
+      item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
+      whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), app_name: "ChatOpenAI",
+                            origin: origin, epoch: epoch, data: { "shapes" => [rect] })
+      request = Monadic::Workspace::Ids.generate(:request)
+      board.begin_reply(request)
+      board.end_reply(request)
+      view = turn_view("m_a", [{ "mid" => "m_a", "role" => "assistant", "reply_to" => request }])
+      expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same", "render" => "whiteboard"))
+      expect(view["renders"].keys).to eq([item["id"]])
+    end
+
+    it "shows the picture of the turn's version once the board has changed since" do
+      item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
+      whiteboard.save(chat, item_id: item["id"], version: item.dig("file", "sha256"), app_name: "ChatOpenAI",
+                            origin: origin, epoch: epoch, data: { "shapes" => [rect] })
+      first = Monadic::Workspace::Ids.generate(:request)
+      board.begin_reply(first)
+      board.end_reply(first)
+      take(board.item(copies.first[:id]), png)
+      second = Monadic::Workspace::Ids.generate(:request)
+      board.begin_reply(second)
+      board.end_reply(second)
+      now = board.item(item["id"])
+      whiteboard.save(chat, item_id: item["id"], version: now.dig("file", "sha256"), app_name: "ChatOpenAI",
+                            origin: origin, epoch: epoch, data: { "shapes" => [rect.merge("w" => 20)] })
+      view = turn_view("m_a", [{ "mid" => "m_a", "role" => "assistant", "reply_to" => second }])
+      expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same", "preview" => "image"))
+      expect(view["assets"].keys).to eq([item["id"]])
     end
 
     it "shows the board on the card of a turn that looked at it without drawing, by the copy it left" do
@@ -305,7 +335,8 @@ RSpec.describe "a whiteboard made an image" do
       view = turn_view("m_a", [{ "mid" => "m_a", "role" => "assistant", "reply_to" => request }])
       expect(view["items"].map { |i| i["id"] }).to eq([item["id"]])
       expect(view["items"].first).not_to include("preview" => "image")
-      expect(view["assets"].to_h).not_to have_key(item["id"])
+      # Drawn from its file, still at that version.
+      expect(view["renders"].keys).to eq([item["id"]])
     end
 
     it "is shown on the desk once it is opened itself, or brought before the user by its id" do

@@ -754,6 +754,16 @@ module Monadic
         end
       end
 
+      # A state kept of a whiteboard at version (a turn's copy of it, not
+      # blank), the newest: its id, or nil.
+      def whiteboard_state_of(version)
+        return nil unless version.is_a?(String) && !version.empty?
+
+        @lock.synchronize do
+          @data['items'].values.reverse.find { |item| item['turn_copy'] == version && !item['blank'] }&.fetch('id')
+        end
+      end
+
       # The whiteboard open in Now ({ id, path }), or nil.
       def open_whiteboard_item
         @lock.synchronize do

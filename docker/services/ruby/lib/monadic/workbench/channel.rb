@@ -142,21 +142,20 @@ module Monadic
           # browser, is shown only as its own turn's board or browser.
           next if item['turn_copy'] || now.dig(item['id'], :turn_copy)
 
-          # The open whiteboard is shown by the copy the turn left of it,
-          # while that is an image on the board. A turn the board was not a
-          # topic of, or left blank (or whose copy is gone), lists the board
-          # without an image.
-          if item['render'] == 'whiteboard' && item['place'] == 'current' && !item['frozen']
-            listed = item.merge('now' => 'same')
-            next listed unless item['picture']
-
-            copy = board && now[board.turn_board_copy(item)]
-            next listed unless copy && copy[:status] == 'ok' && copy[:preview] == 'image'
-
-            addresses!(copy, binding, assets: assets, renders: renders, backgrounds: backgrounds)
-            url = assets.delete(copy[:id]) or next listed
-            assets[item['id']] = url
-            next item.merge('now' => 'same', 'preview' => 'image')
+          # The open whiteboard is shown by the picture of the board as the
+          # turn had it: the copy the turn left of it, or else a state kept
+          # of the same version, while that is an image on the board. With
+          # none, the board is drawn from its file while it is still at that
+          # version (below).
+          if item['render'] == 'whiteboard' && item['place'] == 'current' && !item['frozen'] && board
+            copy = now[board.turn_board_copy(item) || board.whiteboard_state_of(item['version'])]
+            if copy && copy[:status] == 'ok' && copy[:preview] == 'image'
+              addresses!(copy, binding, assets: assets, renders: renders, backgrounds: backgrounds)
+              if (url = assets.delete(copy[:id]))
+                assets[item['id']] = url
+                next item.merge('now' => 'same', 'preview' => 'image')
+              end
+            end
           end
 
           # An open browser the turn was about is shown by the picture the

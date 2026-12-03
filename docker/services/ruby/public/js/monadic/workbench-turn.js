@@ -115,14 +115,17 @@
     const bar = element('div', 'workbench-turn-bar');
     const name = element('span', 'workbench-turn-name');
     // A picture the user's message was sent with (sent), the browser then,
-    // or the item by its name.
+    // the open whiteboard by the turn, or the item by its name.
+    const board = openBoard(item);
     const label = item.sent ? say('ui.workbench.turnSentPicture', 'The picture sent with the message')
-      : item.kind === 'browser' ? say('ui.workbench.turnBrowser', 'The browser (open then)') : (item.name || item.kind || '');
-    name.append(element('i', `fa-solid ${iconOf(item)}`), document.createTextNode(` ${label}`));
+      : item.kind === 'browser' ? say('ui.workbench.turnBrowser', 'The browser (open then)')
+        : board ? boardLabel(opts.turn, say) : (item.name || item.kind || '');
+    name.append(element('i', `fa-solid ${board ? 'fa-chalkboard' : iconOf(item)}`), document.createTextNode(` ${label}`));
     bar.appendChild(name);
     // Who placed it and where it was then, tagged as the present desk tags
-    // its items (opts.tag), or else who placed it.
-    const tag = typeof opts.tag === 'function' ? opts.tag(item) : null;
+    // its items (opts.tag), or else who placed it (the open whiteboard: who
+    // placed it only, the turn being in its label).
+    const tag = !board && typeof opts.tag === 'function' ? opts.tag(item) : null;
     if (tag) {
       bar.appendChild(tag);
     } else {
@@ -181,6 +184,17 @@
         say('ui.workbench.turnMarks', '{n} marks then').replace('{n}', String(item.marks.length))));
     }
     return part;
+  }
+
+  // The whiteboard open in Now then (shown as a picture of the board).
+  function openBoard(item) {
+    return item.render === 'whiteboard' && item.place === 'current' && !item.frozen;
+  }
+
+  function boardLabel(turn, say) {
+    return turn
+      ? say('ui.workbench.turnWhiteboard', 'The whiteboard at T{turn}').replace('{turn}', String(turn))
+      : say('ui.workbench.turnWhiteboardNoNumber', 'The whiteboard at this turn');
   }
 
   // What an item still at that version holds, shown open in part: a

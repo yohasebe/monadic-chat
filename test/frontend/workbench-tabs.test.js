@@ -551,6 +551,16 @@ describe('Work screen tabs', () => {
       expect(turnBox().querySelector('img')).toBeNull();
     });
 
+    test("labels the turn's whiteboard by the turn and shows its picture, not a row of its file", () => {
+      view([OLD]);
+      openPast();
+      tab('whiteboard').click();
+      expect(turnBox().querySelector('.workbench-turn-name').textContent.trim()).toBe('The whiteboard at T2');
+      expect(turnBox().querySelector('.workbench-turn-name').textContent).not.toContain('wb.json');
+      expect(Array.from(turnBox().querySelectorAll('.workbench-item-tag')).map((n) => n.textContent)).toEqual(['You']);
+      expect(turnBox().querySelector('img').getAttribute('src')).toBe('/workbench/asset/copy');
+    });
+
     test("the AI's work meanwhile only marks its tab", () => {
       view([OLD, NEW, BOARD]);
       openPast();

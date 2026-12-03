@@ -500,6 +500,9 @@
     });
     at.fill({ current: of('current').length, latest: of('latest').length, previous: of('previous').length, stash: lists.stash.length },
       { limit: board && board.now_limit });
+    // The whiteboard's states and the browser's pages, with every drawing of
+    // the drawer (which hides an empty one).
+    drawDrawers();
     // The one chosen first: what was drawn for the one before is kept for
     // it among the others.
     if (focus && shownIds.has(focus.id)) drawFocus(focus, kept.get(focus.id) || sectionOf(focus.id));
@@ -3719,7 +3722,6 @@
     }
     if (news.length > 0) announce(news.join(' '));
     draw();
-    drawDrawers();
     askDrawers();
     paintBoardImages();
     if (resumedChat && next.chat_id === resumedChat) {

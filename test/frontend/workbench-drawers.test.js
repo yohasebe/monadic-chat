@@ -66,6 +66,22 @@ describe('Workbench drawers', () => {
     expect(asked()).toEqual(['whiteboard', 'browser', 'whiteboard', 'browser']);
   });
 
+  test('stay listed when the work screen is drawn again, as when an address is opened in the browser', () => {
+    const page = { id: 'i_page', kind: 'page', place: 'stash', area: 'browser', turn_copy: true, status: 'link', version: 'page:link' };
+    const browser = { id: 'i_browser', kind: 'browser', place: 'current', area: 'browser', instance: 1, status: 'ok', version: 'browser:1' };
+    view([browser, page]);
+    window.Workbench.onDrawer({ area: 'browser', status: 'ok', entries: [{ id: 'i_page', title: 'Docs', revisit: true }] });
+    const drawer = () => document.querySelector('.workbench-place-stash');
+    expect(rows()).toHaveLength(1);
+    expect(drawer().classList.contains('is-empty')).toBe(false);
+    // The browser chosen again for the page opened in it: the work screen
+    // is drawn again, and the drawer with it.
+    window.Workbench.select('i_browser');
+    window.Workbench.select(null);
+    expect(rows()).toHaveLength(1);
+    expect(drawer().classList.contains('is-empty')).toBe(false);
+  });
+
   test('restores the open whiteboard to a state by both ids and versions', () => {
     view([board, state]);
     window.Workbench.onDrawer({ type: 'workbench_drawer', area: 'whiteboard', status: 'ok',

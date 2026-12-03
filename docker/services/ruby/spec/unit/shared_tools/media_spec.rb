@@ -351,7 +351,6 @@ RSpec.describe MonadicSharedTools::Media do
         .and_return({ attachment_id: id, sha256: item.dig("file", "sha256"), path: File.join(@data, "clip.mp4"),
                       workspace_id: nil })
       expect(Monadic::Workspace::Publications).not_to receive(:create!).with(hash_including(kind: "attachment"))
-      expect(host).not_to receive(:publish_attachment)
       result = analyze(item["id"])
       expect(result).to include(vision_reply)
       expect(result).not_to include("Video for display", "<video", "/data/pub_")

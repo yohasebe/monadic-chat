@@ -28,6 +28,12 @@ RSpec.describe 'A chat of a removed app' do
       'SecondOpinionGrok' => 'ChatGrok', 'SecondOpinionMistral' => 'ChatMistral', 'SecondOpinionDeepSeek' => 'ChatDeepSeek',
       'SecondOpinionCohere' => 'ChatCohere', 'SecondOpinionOllama' => 'ChatOllama', 'SecondOpinionPerplexity' => 'ChatOpenAI' }
   end
+  let(:video_prompt) { 'You describe videos. Call analyze_video with the fps the user gives.' }
+  # Each name Video Describer had, and the Chat its chats open in.
+  let(:video_describers) do
+    { 'VideoDescriberApp' => 'ChatOpenAI', 'VideoDescriberOpenAI' => 'ChatOpenAI', 'VideoDescriber' => 'ChatOpenAI',
+      'VideoDescriberGemini' => 'ChatGemini', 'VideoDescriberGrok' => 'ChatGrok' }
+  end
   let(:defined_apps) do
     Dir.glob(File.expand_path('../../../apps/*/*.mdsl', __dir__)).flat_map { |f| File.read(f).scan(/^app "([^"]+)" do/) }.flatten
   end
@@ -61,6 +67,21 @@ RSpec.describe 'A chat of a removed app' do
         expect(params['initial_prompt']).to eq("Prompt of #{chat}."), name
         expect(messages.map { |m| m['text'] }).to eq(["Prompt of #{chat}.", 'Check this answer.']), name
       end
+    end
+
+    it 'reads each Video Describer as Chat of its provider and gives it the prompt of that Chat' do
+      stub_const('APPS', chats)
+      video_describers.each do |name, chat|
+        expect(names.current(name)).to eq(chat), name
+        expect(names.with_former(chat)).to include(name)
+        params = { 'initial_prompt' => video_prompt }
+        messages = [{ 'role' => 'system', 'text' => video_prompt }, { 'role' => 'user', 'text' => 'What happens here?' }]
+        expect(names.replace_removed_prompt!(name, params, messages)).to be(true), name
+        expect(params['initial_prompt']).to eq("Prompt of #{chat}."), name
+        expect(messages.map { |m| m['text'] }).to eq(["Prompt of #{chat}.", 'What happens here?']), name
+      end
+      expect(defined_apps).to include(*video_describers.values)
+      expect(defined_apps.grep(/\AVideoDescriber/)).to eq([])
     end
 
     it 'reads the state a Second Opinion chat keeps as the Chat of its provider' do
@@ -184,6 +205,20 @@ RSpec.describe 'A chat of a removed app' do
       end
     end
 
+    it 'lists a Video Describer chat under the Chat of its provider and opens it as that Chat, with its prompt' do
+      %w[VideoDescriberApp VideoDescriberGrok].each do |name|
+        chat = video_describers.fetch(name)
+        prompt = chat == 'ChatOpenAI' ? chat_prompt : "Prompt of #{chat}."
+        chat_id = keep(name, video_prompt)
+        expect(store.list(app_name: chat).map { |row| row['chat_id'] }).to include(chat_id), name
+
+        session = resume(chat_id)
+        expect(session[:parameters]).to include('app_name' => chat, 'initial_prompt' => prompt), name
+        expect(session[:messages].map { |m| m['app_name'] }.uniq).to eq([chat]), name
+        expect(session[:messages].to_json).not_to include('analyze_video')
+      end
+    end
+
     it 'keeps the prompt of a chat of a merged app' do
       session = resume(keep('ChatPlusOpenAI', 'my own prompt'))
       expect(session[:parameters]).to include('app_name' => 'ChatOpenAI', 'initial_prompt' => 'my own prompt')
@@ -222,6 +257,10 @@ RSpec.describe 'A chat of a removed app' do
           "chat_prompt" => APPS["ChatOpenAI"].settings["initial_prompt"],
           "claude_prompt" => APPS["ChatClaude"].settings["initial_prompt"],
           "gemini_prompt" => APPS["ChatGemini"].settings["initial_prompt"],
+          "grok_prompt" => APPS["ChatGrok"].settings["initial_prompt"],
+          "grok" => load_file.call({ "header" => { "app_name" => "VideoDescriberGrok" },
+                                     "messages" => [{ "role" => "system", "text" => "Call analyze_video." },
+                                                    { "role" => "user", "text" => "hello" }] }, "tab-grok"),
           "claude" => load_file.call({ "parameters" => { "app_name" => "SecondOpinionClaude", "initial_prompt" => opinion_prompt },
                                        "messages" => opinion_messages }, "tab-claude"),
           "gemini" => load_file.call({ "header" => { "app_name" => "SecondOpinionGemini" }, "messages" => opinion_messages }, "tab-gemini"),
@@ -235,7 +274,7 @@ RSpec.describe 'A chat of a removed app' do
       RUBY
     end
 
-    it 'opens as Chat, of the provider for Second Opinion, with its prompt, also from a file of the earlier privacy format' do
+    it 'opens as Chat, of the provider for Second Opinion and Video Describer, with its prompt, also from a file of the earlier privacy format' do
       root = File.expand_path('../../..', __dir__)
       out = Dir.mktmpdir('removed-app-load') do |home|
         stdout, stderr, status = Open3.capture3({ 'HOME' => home }, RbConfig.ruby, '-e', probe_script, chdir: root)
@@ -249,9 +288,9 @@ RSpec.describe 'A chat of a removed app' do
         expect(out[kind]).to include('reply_app' => 'ChatOpenAI', 'app' => 'ChatOpenAI', 'prompt' => chat_prompt), kind
         expect(out[kind]['messages']).to eq([['system', chat_prompt, 'ChatOpenAI'], ['user', 'hello', 'ChatOpenAI']]), kind
       end
-      { 'claude' => 'ChatClaude', 'gemini' => 'ChatGemini' }.each do |kind, chat|
+      { 'claude' => 'ChatClaude', 'gemini' => 'ChatGemini', 'grok' => 'ChatGrok' }.each do |kind, chat|
         prompt = out["#{kind}_prompt"]
-        expect(prompt).to be_a(String).and(satisfy { |text| !text.empty? && !text.include?('second_opinion_agent') })
+        expect(prompt).to be_a(String).and(satisfy { |text| !text.empty? && !text.match?(/second_opinion_agent|analyze_video/) })
         expect(out[kind]).to include('reply_app' => chat, 'app' => chat, 'prompt' => prompt), kind
         expect(out[kind]['messages']).to eq([['system', prompt, chat], ['user', 'hello', chat]]), kind
       end

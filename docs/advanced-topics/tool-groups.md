@@ -119,7 +119,7 @@ Each chat has its own interactive browser session, and up to two chats can have 
 - Describe the video from its frames
 - Frames are sent only to the app's own provider. The audio track is transcribed when that provider offers speech-to-text (OpenAI, Gemini, xAI); otherwise the description says that the audio was not transcribed
 
-**Apps using this**: Video Describer
+**Apps using this**: Apps that import it (none of the built-in apps)
 
 #### Web Search (4 tools)
 **Requires**: `TAVILY_API_KEY`

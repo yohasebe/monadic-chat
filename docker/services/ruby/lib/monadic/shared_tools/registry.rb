@@ -756,8 +756,7 @@ module MonadicSharedTools
           {
             name: "analyze_video",
             description: "Analyze video content and generate description using vision capabilities (image recognition + audio transcription). " \
-                         "Give item for a video on the work screen, attachment_id for a video attached to the message, " \
-                         "or file for a video placed in the shared folder.",
+                         "Give item for a video on the work screen, or file for a video placed in the shared folder.",
             parameters: [
               {
                 name: :item,
@@ -766,16 +765,9 @@ module MonadicSharedTools
                 required: false
               },
               {
-                name: :attachment_id,
-                type: "string",
-                description: "The attachment_id of a video attached to this chat (given in the message with the attachment). " \
-                             "Use this for attached videos.",
-                required: false
-              },
-              {
                 name: :file,
                 type: "string",
-                description: "The file name of a video placed in the shared folder. Only for videos not attached.",
+                description: "The file name of a video placed in the shared folder.",
                 required: false
               },
               {

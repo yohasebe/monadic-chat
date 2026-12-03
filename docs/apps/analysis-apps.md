@@ -1,6 +1,6 @@
-# Web & Media Analysis Apps
+# Web Browsing App
 
-Apps that analyze external content: interactive web browsing with screenshot capture, and video content description.
+An app that browses web pages, with screenshot capture and interactive browsing.
 
 ## Web Insight :id=web-insight
 
@@ -31,20 +31,3 @@ To operate the browser yourself, ask the AI to use a visible (non-headless) brow
 - `"Take mobile screenshots of https://example.com"` - Uses mobile viewport preset
 
 Web Insight is available with the providers marked in the [availability table](../basic-usage/basic-apps.md#app-availability).
-
-
-## Video Describer
-
-![Video Describer app icon](../assets/icons/video-describer.png ':size=40')
-
-Get a detailed description of a video. The app extracts frames and the audio from the video, and the AI describes what is seen and heard. Video Describer is available with OpenAI, Google Gemini, and xAI (Grok).
-
-**How to use**: put a video on the [work screen](../basic-usage/web-interface.md#work-screen), or place a video file in the shared folder and give its name. Give the frames per second (fps) to check. The answer plays the video.
-
-**Video files**: MP4, M4V, MOV, WebM, MKV, AVI, or MPEG, with a video track, up to 50 minutes long and 4096 pixels on each side. The format must match the file extension. A file that does not meet these conditions is not processed, and the reason is shown.
-
-**Frames**: frames are selected to cover the scenes and visible changes of the video, up to the number of images the provider accepts in one request, and the description says when things happen. Brief events between the selected frames can be missed. For a video longer than 10 minutes, ask for a detailed or thorough analysis: the video is described in up to 5 parts of up to 10 minutes each, so brief events are less likely to be missed. This takes longer and costs more. Parts that could not be described are reported as such.
-
-**Audio**: the speech is transcribed with the speech-to-text of the app's provider, and each line of the transcript starts with its time in the video, for example `[01:02–01:06]`. The description relates what is said to what is shown. The full transcript is shown in its own section. Sounds other than speech (music, applause, noise) are not transcribed. With xAI Grok, speech that mixes languages, such as English words in Japanese speech, may come back in another script or translated; use OpenAI or Google Gemini for such recordings. The transcript is saved in the chat's folder (`conversations/` in the shared folder) with subtitle files (WebVTT and SRT), and the video in the answer plays with the subtitles. The video and subtitles the answer plays are copies Monadic Chat keeps for the chat; after the chat's folder is moved to the trash, they are removed the next time Monadic Chat starts. If the picture of a video starts later than its audio, the times in the transcript differ from the player's time by that amount, and the answer says so.
-
-The detailed analysis and timed transcripts need an up-to-date Python container. If the container is older than the app, the answer says to rebuild it with **Actions → Build Python Container**.

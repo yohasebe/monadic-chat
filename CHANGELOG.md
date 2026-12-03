@@ -17,6 +17,7 @@
     - `Anonymize` is offered in Chat
     - The Wikipedia and Monadic Chat Help apps are removed; chats made with them open in Chat
     - The Second Opinion app is removed; chats made with it open in Chat of the same provider
+    - The Video Describer app is removed; chats made with it open in Chat of the same provider
     - Speech Draft Helper transcribes a recording you put on the work screen; put a file of the shared folder there to transcribe it
     - `Help Data` is shown in the Monadic Chat Info panel whatever app is selected
     - OpenAI text-to-speech uses OpenAI's audio model; chats set to the earlier OpenAI voices use it

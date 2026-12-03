@@ -11,7 +11,7 @@ require 'spec_helper'
 # `max_completion_tokens` long ago, but ad-hoc HTTP POSTs in Vision/Audio
 # agents (`video_analyze_agent`, `image_analysis_agent`) kept using the
 # legacy `max_tokens: 1000` hash literal because they bypass the helper.
-# That divergence stayed hidden until Video Describer started shipping
+# That divergence stayed hidden until video analysis started shipping
 # frames to gpt-5.4 (commit `8b8b7c9a` for the fix).
 #
 # Detection strategy: many agent files host *multiple* provider-specific

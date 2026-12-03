@@ -60,7 +60,7 @@ RUN uv pip install --no-cache \
 # above). midiutil and pretty_midi are in the optional librosa group below;
 # only the Music Lab pipeline uses them.
 
-# Speech detection for Video Describer's timed transcript
+# Speech detection for the timed transcript of video and audio
 # (scripts/converters/speech_segments.py): Silero VAD (MIT) on the CPU
 # runtime of onnxruntime. The model file is pinned by release tag and hash.
 RUN uv pip install --no-cache onnxruntime==1.31.0 && \

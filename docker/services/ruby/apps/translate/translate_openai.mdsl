@@ -151,6 +151,7 @@ app "TranslateOpenAI" do
   end
 
   desk do
+    browser :look
     help false
     wikipedia false
     second_opinion false

@@ -12,6 +12,7 @@ require_relative "../workbench/edit_inputs"
 require_relative "../workbench/sent"
 require_relative "../turn_state/form"
 require_relative "../second_opinion"
+require_relative "../browser_press"
 
 # Session state management routes
 # Export/import conversation state and session data
@@ -319,6 +320,10 @@ post "/load" do
           message_obj[Monadic::SecondOpinion::STATE_KEY] = offered if offered
           opinion = Monadic::SecondOpinion.clean_result(msg[Monadic::SecondOpinion::RESULT_KEY])
           message_obj[Monadic::SecondOpinion::RESULT_KEY] = opinion if opinion
+          # The button the AI offered to press on a reply (shown without
+          # its chip), and what became of it.
+          press = Monadic::BrowserPress.clean_state(msg[Monadic::BrowserPress::STATE_KEY])
+          message_obj[Monadic::BrowserPress::STATE_KEY] = press if press
           # What the reply changed in its app's state, taken as the file's
           # data; changes that do not fit are left out, and counted.
           if msg.key?("state_changes")

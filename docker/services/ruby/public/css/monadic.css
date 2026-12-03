@@ -5157,8 +5157,10 @@ body.chat-tainted #voice,
 body.chat-tainted #auto-speech-form,
 body.chat-tainted .func-play { display: none !important; }
 
-/* --- A second opinion on a reply (second-opinion.js) --------------------- */
-.second-opinion-bar {
+/* --- A second opinion on a reply (second-opinion.js), and a button of the
+   browser the AI offered to press (browser-press.js) ------------------------ */
+.second-opinion-bar,
+.browser-press-bar {
   margin-top: 0.5rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--border-light);
@@ -5167,7 +5169,8 @@ body.chat-tainted .func-play { display: none !important; }
   align-items: flex-start;
   row-gap: 0.4rem;
 }
-.second-opinion-detail { line-height: 1.5; }
+.second-opinion-detail,
+.browser-press-detail { line-height: 1.5; }
 .second-opinion-result {
   margin-top: 0.5rem;
   border: 1px solid var(--border-color);
@@ -7196,6 +7199,22 @@ body.side-pane-resizing {
 }
 .work-screen-image[hidden],
 .work-screen-live-empty[hidden],
+/* Where the AI pressed in the browser, for a moment (work-screen.js). */
+.work-screen-agent-press {
+  position: absolute;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 3px solid var(--accent-blue);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: work-screen-agent-press 0.6s ease-out;
+}
+@keyframes work-screen-agent-press {
+  from { transform: scale(0.3); }
+  to { transform: scale(1); }
+}
 .work-screen-live-chip[hidden] {
   display: none;
 }

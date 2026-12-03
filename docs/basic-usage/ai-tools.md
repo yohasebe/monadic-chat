@@ -24,23 +24,38 @@ Every app offers the following, unless its [`desk` block](../advanced-topics/mon
 
 | What | What the AI can do | Default |
 |------|--------------------|---------|
-| The browser | Look at the browser open on the work screen | On |
+| The browser | Open web pages in the browser on the work screen, press their links and, with your agreement, their buttons, scroll, go back and forward, and look at it (see [The Browser](#browser)) | On |
 | The whiteboard | Draw on the whiteboard and look at it | On |
 | Files | Show files, images, PDFs and Library items on the work screen; put them, point at them, look at them, put them away and find them | On |
 | The manual | Search Monadic Chat's manual and read its pages | On |
 | Wikipedia | Search Wikipedia and read its articles | On |
 | A second opinion | Offer a second opinion from another provider, asked when you press its button (see [A Second Opinion](#second-opinion)) | On |
 
-Among the built-in apps, Translate, Voice Interpreter and Language Practice leave out the manual, Wikipedia and the second opinion; Image Generator, Video Generator, Music Generator, AutoForge and Live Conversation leave out the second opinion; the other apps offer everything in the table. Settings narrow this further for every app: Wikipedia is left out while **Wikipedia, in chats** is off, the second opinion while **Second opinion, in chats** is off, and the Library and web search follow their switches under **Sources the AI can use** (General). Apps add tools of their own, such as running code or drawing diagrams (see [Tool Groups](../advanced-topics/tool-groups.md)). A tool that is left out is not offered to the AI, and a call of it is refused.
+Among the built-in apps, Translate, Voice Interpreter and Language Practice let the AI only look at the browser and leave out the manual, Wikipedia and the second opinion; Image Generator, Video Generator, Music Generator, AutoForge and Live Conversation leave out the second opinion; the other apps offer everything in the table. Settings narrow this further for every app: Wikipedia is left out while **Wikipedia, in chats** is off, the second opinion while **Second opinion, in chats** is off, and the Library and web search follow their switches under **Sources the AI can use** (General). Apps add tools of their own, such as running code or drawing diagrams (see [Tool Groups](../advanced-topics/tool-groups.md)). A tool that is left out is not offered to the AI, and a call of it is refused.
 
 ## In a Chat That Hides Words :id=hidden-words
 
 Once a chat hides words with [Anonymization](../advanced-topics/anonymization.md):
 
 - The work screen, reading aloud, voice input, the Library and Live Conversation are closed, and the chat is not kept in the history.
-- The AI is not offered the tools that read or write files, show items on the work screen or write documents.
+- The AI is not offered the tools that read or write files, show items on the work screen, write documents or use the browser.
 - The manual and Wikipedia stay open. The manual is read on this computer; a Wikipedia search sends the placeholders, not the hidden words.
 - No second opinion is offered, and one offered before the chat hid a word can no longer be asked for.
+
+## The Browser :id=browser
+
+The AI uses the browser on the work screen as you do, except that it does not type:
+
+- **Open a page**: it opens a web address there, starting the browser when none is open.
+- **Press a link**: it presses a link in view by its text, as the page shows it. A link that opens a new window opens in the same one.
+- **Press a button**: only with your agreement. Anything that is not a plain link is a button, including a form's submit button. The AI's reply then has a button, **Let the AI press "*text*"**. Pressing it sends your next message, and in the turn of that message the AI presses the button once, if the page still shows it in the same place. Typing "yes" does not agree, and any other message, a Reset or loading the page again takes the offer away.
+- **Scroll** the page, and go **back** and **forward** in the browser's history.
+
+The AI cannot type into a page, choose from a list or use the keyboard. It does not open or press anything that leads to a local or private network (such as `localhost` or `192.168.x.x`); you can open such a page from the address bar, and while it is shown the AI neither acts on the browser nor reads it. Its steps start no downloads and open no file chooser.
+
+The AI's steps act in the same browser as yours, with the pages you signed in to there. While you operate the browser, its steps are refused until you stop. A short mark shows where the AI pressed, and the Browser tab comes to the front after each step. The AI is told the page's address (without the part after `?` or `#`) and title; to see the page, it looks at the browser. One reply takes at most 30 steps in the browser.
+
+In Live Conversation, the AI opens pages, presses links, scrolls and goes back and forward, but does not press buttons.
 
 ## A Second Opinion :id=second-opinion
 

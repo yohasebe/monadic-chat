@@ -16,6 +16,7 @@ require_relative 'shared_tools/file_reading'
 require_relative 'shared_tools/jupyter_operations'
 require_relative 'shared_tools/web_automation'
 require_relative 'shared_tools/scratch_browser'
+require_relative 'shared_tools/browser_tools'
 require_relative 'shared_tools/audio_transcription'
 require_relative 'shared_tools/image_analysis'
 require_relative 'shared_tools/video_analysis'
@@ -297,11 +298,13 @@ module MonadicDSL
   # The groups every app has: the sources it can read (Monadic Chat's
   # manual and Wikipedia), which call no provider's API, and the second
   # opinion, which asks another provider only once the user agreed
-  # (Monadic::SecondOpinion). They are offered whatever the provider, as far
-  # as the app's desk (`help`, `wikipedia`, `second_opinion`) and the
-  # settings allow (Workbench::Desk, ProgressiveToolManager.closed_tool_names).
-  # Non-tool-capable models never receive them.
-  SOURCE_GROUPS = %i[manual wikipedia second_opinion].freeze
+  # (Monadic::SecondOpinion), and the work screen's browser
+  # (MonadicSharedTools::BrowserTools). They are offered whatever the
+  # provider, as far as the app's desk (`help`, `wikipedia`,
+  # `second_opinion`, `browser`) and the settings allow (Workbench::Desk,
+  # ProgressiveToolManager.closed_tool_names). Non-tool-capable models never
+  # receive them.
+  SOURCE_GROUPS = %i[manual wikipedia second_opinion browser].freeze
 
   # Adds group unless the app already has it or a tool of the same name
   # (its own tool is kept, and the group's methods are not mixed in over it).

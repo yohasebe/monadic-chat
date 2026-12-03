@@ -8,7 +8,9 @@ module Monadic
     # What an app lets the AI do with the work screen (its MDSL `desk`
     # block): the most it is offered. The user's own buttons do not depend
     # on it. Each setting governs a kind of item:
-    #   browser     :look (look at the browser the user opened) | :off
+    #   browser     :operate (look at the chat's browser, open addresses,
+    #               press links and buttons, scroll, go back and forward)
+    #               | :look (look at it only) | :off
     #   whiteboard  :draw (draw and look) | :look | :off
     #   files       true (files, images, PDFs, Library items: show, put,
     #               point, look, put away, find) | false
@@ -23,14 +25,14 @@ module Monadic
     # these, so the desk only narrows what is offered.
     module Desk
       VALUES = {
-        browser: %i[look off],
+        browser: %i[operate look off],
         whiteboard: %i[draw look off],
         files: [true, false],
         help: [true, false],
         wikipedia: [true, false],
         second_opinion: [true, false]
       }.freeze
-      DEFAULTS = { browser: :look, whiteboard: :draw, files: true, help: true, wikipedia: true,
+      DEFAULTS = { browser: :operate, whiteboard: :draw, files: true, help: true, wikipedia: true,
                    second_opinion: true }.freeze
       # The shared tool group (MonadicSharedTools::Registry) each source
       # setting governs.
@@ -89,6 +91,7 @@ module Monadic
 
         closed = Set.new
         closed << DRAW unless desk[:whiteboard] == :draw
+        closed.merge(group_tool_names(:browser)) unless desk[:browser] == :operate
         closed.merge(FILE_TOOLS) unless desk[:files]
         closed << LOOK unless desk[:browser] != :off || desk[:whiteboard] != :off || desk[:files]
         SOURCE_GROUPS.each { |key, group| closed.merge(group_tool_names(group)) unless desk[key] }

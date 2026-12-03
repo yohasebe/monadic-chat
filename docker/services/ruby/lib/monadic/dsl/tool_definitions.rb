@@ -327,7 +327,8 @@ module MonadicDSL
 
             define_tool spec.name, spec.description do
               spec.parameters.each do |param|
-                parameter param[:name], param[:type], param[:description], required: param[:required], items: param[:items]
+                parameter param[:name], param[:type], param[:description], required: param[:required], items: param[:items],
+                          enum: param[:enum]
               end
               visibility "always"
             end
@@ -350,7 +351,8 @@ module MonadicDSL
           define_tool spec.name, spec.description do
             # Add parameters
             spec.parameters.each do |param|
-              parameter param[:name], param[:type], param[:description], required: param[:required], items: param[:items]
+              parameter param[:name], param[:type], param[:description], required: param[:required], items: param[:items],
+                        enum: param[:enum]
             end
 
             # Set visibility

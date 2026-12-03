@@ -345,6 +345,23 @@ describe('WorkScreen', () => {
       expect(socket.of('frame-consumed')).toEqual([{ type: 'frame-consumed', stream: 1, n: 4 }]);
     });
 
+    test('marks for a moment where the AI pressed, over the drawn picture', async () => {
+      const socket = watching();
+      await drawn(socket);
+      clock();
+      const frame = image().parentNode;
+      frame.getBoundingClientRect = () => ({ left: 100, top: 50, width: 400, height: 300, right: 500, bottom: 350 });
+      WS.onChatEvent({ type: 'work_screen', event: 'agent_press', browser: 1, x: 0.5, y: 0.25 });
+      const mark = frame.querySelector('.work-screen-agent-press');
+      expect(mark.style.left).toBe('200px');
+      expect(mark.style.top).toBe('75px');
+      jest.advanceTimersByTime(1200);
+      expect(frame.querySelector('.work-screen-agent-press')).toBeNull();
+      WS.onChatEvent({ type: 'work_screen', event: 'agent_press', browser: 1, x: 2, y: 0.25 });
+      WS.onChatEvent({ type: 'work_screen', event: 'agent_press', browser: 9, x: 0.5, y: 0.5 });
+      expect(frame.querySelector('.work-screen-agent-press')).toBeNull();
+    });
+
     test('does not draw a frame of another stream', () => {
       const socket = watching(2);
       socket.receive({ type: 'frame', browser: 1, stream: 1, n: 1, data: 'QUJD' });

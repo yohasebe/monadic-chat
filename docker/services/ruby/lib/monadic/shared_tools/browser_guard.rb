@@ -123,6 +123,30 @@ module MonadicSharedTools
         watcher(chat)&.local_page? || false
       end
 
+      # Runs the block (an action on chat's browser, session) while the
+      # browser is watched, where it can be (required?): [code, value].
+      # code is nil when the action ran and no page was stopped; otherwise
+      # :unguarded (the browser could not be watched; the block did not run
+      # when value is nil), :local_page (the AI's action, while a page the
+      # user opened on an address that is not public is shown; the block
+      # did not run), or :blocked_address (a page was stopped while it
+      # ran, or the AI's action ended on such a page).
+      def guarded(chat, session, user: false)
+        if required?
+          return [:unguarded, nil] unless attach(chat, session)
+          return [:local_page, nil] if !user && local_page?(chat)
+        end
+
+        before = mark(chat)
+        value = yield
+        return [nil, value] unless required?
+
+        settled = settle(chat)
+        return [nil, value] if settled && !blocked_since?(chat, before) && (user || !local_page?(chat))
+
+        [settled ? :blocked_address : :unguarded, value]
+      end
+
       # For tests.
       def reset!
         watchers = @lock.synchronize do

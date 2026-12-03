@@ -173,6 +173,16 @@ The search tools of this group return results through Tavily. A provider's own w
 
 **Apps using this**: Every app, unless its `desk` sets `wikipedia false` (Translate, Voice Interpreter and Language Practice do)
 
+#### Browser (4 tools)
+**Requires**: the work screen (Selenium and Python containers, started when a page is opened)
+
+- Open a web page in the work screen's browser
+- Press a link by its text; press a button only after the user presses `Let the AI press …` on the reply
+- Scroll the page, and go back and forward in its history
+- Pages on a local or private network are not opened or pressed
+
+**Apps using this**: Every app, unless its `desk` sets `browser :look` or `browser :off` (Translate, Voice Interpreter and Language Practice set `:look`). See [The Browser](../basic-usage/ai-tools.md#browser)
+
 Groups that need a capability the provider lacks (image, video or audio input) are not added to apps on that provider.
 
 ## Understanding Tool Availability

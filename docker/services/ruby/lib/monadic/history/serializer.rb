@@ -13,6 +13,7 @@ require_relative '../workbench/look/record'
 require_relative '../workbench/edit_inputs'
 require_relative '../library/readings'
 require_relative '../turn_state/form'
+require_relative '../browser_press'
 
 module Monadic
   module History
@@ -111,6 +112,10 @@ module Monadic
         # What the reply drew on whiteboards (Workbench::Draw).
         drawn = Monadic::Workbench::Draw.clean(raw[Monadic::Workbench::Draw::KEY] || raw[:workbench_drawn])
         out[Monadic::Workbench::Draw::KEY] = drawn if drawn
+        # The button the AI offered to press on a reply, and what became of
+        # it (Monadic::BrowserPress; no id).
+        press = Monadic::BrowserPress.clean_state(raw[Monadic::BrowserPress::STATE_KEY] || raw[:browser_press])
+        out[Monadic::BrowserPress::STATE_KEY] = press if press && out['role'] == 'assistant'
         # What the reply changed in its app's state (Monadic::TurnState).
         key = Monadic::TurnState::Form::STATE_CHANGES_KEY
         changes = Monadic::TurnState::Form.clean_changes(raw[key] || raw[key.to_sym])

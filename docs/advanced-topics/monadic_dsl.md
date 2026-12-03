@@ -243,7 +243,7 @@ The `desk` block, written at the top level of the app, sets what the AI may do o
 
 ```ruby
 desk do
-  browser    :look   # :look (look at the browser the user opened) or :off
+  browser    :operate  # :operate (open pages, press links and, with the user's agreement, buttons, scroll, go back and forward, look), :look or :off
   whiteboard :draw   # :draw (draw and look), :look or :off
   files      true    # files, images, PDFs and Library items: show, put, point, look, put away, find
   help       true    # Monadic Chat's manual: search_manual, read_manual_page
@@ -254,7 +254,7 @@ end
 
 | Setting | Values | Default |
 |---------|--------|---------|
-| `browser` | `:look`, `:off` | `:look` |
+| `browser` | `:operate`, `:look`, `:off` | `:operate` |
 | `whiteboard` | `:draw`, `:look`, `:off` | `:draw` |
 | `files` | `true`, `false` | `true` |
 | `help` | `true`, `false` | `true` |
@@ -265,6 +265,7 @@ An app without the block, or with an empty block, has the defaults. A setting th
 
 - A tool the settings leave out is not offered to the model, in chats and in Live Conversation. A call of it is refused and nothing runs.
 - Items of a kind that is `:off` (or `false`) are counted by kind in what the AI is told of the work screen. Their names, addresses and changes are not told, and `look_at_workbench` and the other tools refuse them.
+- `browser :operate` offers `open_in_browser`, `press_in_browser`, `scroll_browser` and `browser_history` (see [What the AI Can Use](../basic-usage/ai-tools.md#browser)); `:look` offers only `look_at_workbench` on the browser.
 - The page a turn left of the browser belongs to `browser`, and a copy a turn left of the whiteboard to `whiteboard`, also once it is a picture.
 - `help` reads the installed Help data (see [Help System](help-system.md)); nothing is sent outside. `wikipedia` sends the search words and article titles to Wikipedia, and is also left out while **Wikipedia, in chats** is off in Settings. A chat that hides words sends them with the words hidden.
 - `second_opinion` lets the AI offer a second opinion from another provider with a key; it is asked only when the user presses `Ask … for a second opinion` on the reply. It is also left out while **Second opinion, in chats** is off in Settings, and in a chat that hides words.

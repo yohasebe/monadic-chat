@@ -119,7 +119,7 @@ Selenium のコンテナは Monadic Chat とともに起動します。グルー
 - フレームから動画を説明する
 - フレームはアプリ自身のプロバイダーにだけ送られる。そのプロバイダーに音声認識があれば（OpenAI、Gemini、xAI）、音声も文字に起こされる。なければ、音声は文字に起こしていないと説明に書かれる
 
-**使っているアプリ**：Video Describer
+**使っているアプリ**：これを取り込んだアプリ（組み込みのアプリにはない）
 
 #### Web Search（4 ツール）
 **必要なもの**：`TAVILY_API_KEY`
@@ -137,7 +137,7 @@ Selenium のコンテナは Monadic Chat とともに起動します。グルー
 - 音声認識で音声のファイルを文字に起こす
 - 音声はアプリ自身のプロバイダーにだけ送られる。ほかのプロバイダーのアプリには、このツールはない
 
-**使っているアプリ**：Speech Draft Helper
+**使っているアプリ**：これを取り込んだアプリ（組み込みのアプリにはない）
 
 #### Image Analysis（1 ツール）
 **必要なもの**：OpenAI、Anthropic、Gemini、xAI、DeepSeek のどれかで動くアプリと、そのプロバイダーの API キー
@@ -182,6 +182,15 @@ Selenium のコンテナは Monadic Chat とともに起動します。グルー
 - ローカルやプライベートなネットワークのページは、開くことも押すこともしない
 
 **使っているアプリ**：すべてのアプリ。ただし `desk` で `browser :look` または `browser :off` としたアプリを除く（Translate、Voice Interpreter、Language Practice は `:look`）。[ブラウザー](../basic-usage/ai-tools.md#browser)を参照
+
+#### Media（1 ツール）
+**必要なもの**：OpenAI、Anthropic、Gemini、xAI のどれかで動くアプリと、そのプロバイダーの API キー
+
+- 利用者が作業画面に置いた動画や音声のファイルを、項目の ID で指定して分析する
+- 動画はフレームから説明し、話し声を文字に起こす。音声のファイルは文字に起こす。文字起こしはプロバイダー自身の音声認識だけで行う（Anthropic ではしない）
+- ファイルはアプリ自身のプロバイダーにだけ送られる。[動画と音声](../basic-usage/ai-tools.md#video-audio)を参照
+
+**使っているアプリ**：これらのプロバイダーのすべてのアプリ。ただし `desk` で `media false` か `files false` としたアプリを除く（Translate、Voice Interpreter、Language Practice、Live Conversation は `media false`）
 
 プロバイダーにない能力（画像、動画、音声の入力）が要るグループは、そのプロバイダーのアプリには加わりません。
 

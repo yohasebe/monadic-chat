@@ -94,7 +94,7 @@ RSpec.describe VideoAnalyzeAgent do
       expect(agent).to have_received(:extract_from_shared_file).with("clip.mp4", 1, anything, false)
       allow(Monadic::Workbench::MediaItem).to receive(:resolve).and_raise(Monadic::Workbench::MediaItem::Refused, "that item is not video")
       expect(agent.analyze_video(item: "i_song", workbench: :wb)).to eq("Error: that item is not video")
-      expect(agent.analyze_video).to start_with("Error: item, attachment_id or file is required")
+      expect(agent.analyze_video).to start_with("Error: item or file is required")
     end
   end
 
@@ -147,12 +147,12 @@ RSpec.describe VideoAnalyzeAgent do
     context 'when file parameter is missing' do
       it 'returns error message for nil' do
         result = agent.analyze_video(file: nil)
-        expect(result).to eq("Error: item, attachment_id or file is required.")
+        expect(result).to eq("Error: item or file is required.")
       end
 
       it 'returns error message for empty string' do
         result = agent.analyze_video(file: "")
-        expect(result).to eq("Error: item, attachment_id or file is required.")
+        expect(result).to eq("Error: item or file is required.")
       end
     end
 
@@ -494,7 +494,7 @@ RSpec.describe VideoAnalyzeAgent do
 
   # A video attached to the chat: resolved through the ledger, run in a job
   # folder of its own, output found in that folder.
-  describe 'analyzing an attachment' do
+  describe 'analyzing a video the user put on the work screen' do
     around do |example|
       Dir.mktmpdir('video-attachment') do |dir|
         @data = File.join(dir, 'data')
@@ -524,10 +524,14 @@ RSpec.describe VideoAnalyzeAgent do
       allow(Monadic::Utils::Environment).to receive(:data_path).and_return(@data)
       allow(Monadic::Utils::Environment).to receive(:state_path).and_return(@state)
       allow(Monadic::Workspace::Ledger).to receive(:default).and_return(ledger)
-      # As when the attachments were sent with a message of this chat (the
-      # request's own checks are in request_attachments_spec.rb).
-      allow(Monadic::Workspace::RequestContext).to receive(:current)
-        .and_return(instance_double(Monadic::Workspace::RequestContext, chat_id: chat_id, allows?: true))
+      # The item stands for the attachment of this chat it holds (the work
+      # screen's own checks are in workbench/media_item_spec.rb).
+      allow(Monadic::Workbench::MediaItem).to receive(:resolve) do |_workbench, id, kinds:|
+        expect(kinds).to eq(%w[video])
+        { record: Monadic::Workspace::Attachments.resolve!(chat_id: chat_id, attachment_id: id, ledger: ledger) }
+      rescue Monadic::Workspace::Attachments::Unusable => e
+        raise Monadic::Workbench::MediaItem::Refused, e.message
+      end
       allow(Monadic::Utils::SharedPathGuard).to receive(:command_path).and_call_original
       allow(Monadic::Utils::VideoProbe).to receive(:check!).and_call_original
       allow(agent).to receive(:video_vision_openai).and_return('A deer crosses the road.')
@@ -554,13 +558,13 @@ RSpec.describe VideoAnalyzeAgent do
     end
 
     def attach(chat: chat_id)
-      Monadic::Workspace::Attachments.accept!(chat_id: chat, app_name: 'VideoDescriberOpenAI', purpose: 'video',
+      Monadic::Workspace::Attachments.accept!(chat_id: chat, app_name: 'ChatOpenAI', purpose: 'video',
                                               original_name: 'clip.mp4', source: StringIO.new(mp4), ledger: ledger)
     end
 
     it 'runs the extractor without a shell on the attached file, into a job folder, and reads what it wrote there' do
       record = attach
-      result = agent.analyze_video(attachment_id: record[:attachment_id], session: { chat_id: chat_id })
+      result = agent.analyze_video(item: record[:attachment_id], workbench: :wb, session: { chat_id: chat_id })
 
       expect(result).to include('A deer crosses the road.')
       expect(result).to include('Hello.')
@@ -574,68 +578,16 @@ RSpec.describe VideoAnalyzeAgent do
       expect(transcribed.first).to start_with(File.join(File.realpath(@data), call[:argv][3].delete_prefix('/monadic/data/')))
     end
 
-    def published_name(result)
-      result[%r{\AVideo for display: /data/(pub_[a-z0-9]{16}\.mp4)\n\n}, 1]
-    end
-
-    it 'publishes a checked copy of the attached video, kept where only the server writes, for the page to play' do
-      record = attach
-      result = agent.analyze_video(attachment_id: record[:attachment_id], session: { chat_id: chat_id })
-      name = published_name(result)
-      expect(name).not_to be_nil
-      publication = ledger.publication_named(name)
-      expect(publication).to include(status: 'ready', chat_id: chat_id, sha256: Digest::SHA256.hexdigest(mp4))
-      copy = File.join(@state, 'publications', publication[:publication_id], name)
-      expect(File.binread(copy)).to eq(mp4)
-      expect(Dir[File.join(File.realpath(@data), 'pub_*')]).to be_empty
-
-      # The copy is a copy: changing the attachment leaves it as it was.
-      File.binwrite(File.join(File.realpath(@data), record[:relative_path]), 'changed')
-      expect(File.binread(copy)).to eq(mp4)
-    end
-
-    it 'publishes once, and goes on without it when it cannot be published' do
-      record = attach
-      names = Array.new(2) { published_name(agent.analyze_video(attachment_id: record[:attachment_id], session: { chat_id: chat_id })) }
-      expect(names.uniq.size).to eq(1)
-      expect(ledger.publications.size).to eq(1)
-
-      allow(Monadic::Workspace::Ledger::Disk).to receive(:sync_dir).and_wrap_original do |m, dir|
-        raise Errno::ENOSPC if dir.include?('/publications/p_')
-
-        m.call(dir)
-      end
-      other = attach
-      result = agent.analyze_video(attachment_id: other[:attachment_id], session: { chat_id: chat_id })
-      expect(result).not_to include('Video for display')
-      expect(result).to include('A deer crosses the road.')
-      expect(ledger.publications.size).to eq(1)
-      expect(Dir.children(File.join(@state, 'publications')).size).to eq(1)
-    end
-
-    it 'takes an attachment id passed as the file name as the attachment' do
-      record = attach
-      result = agent.analyze_video(file: record[:attachment_id], session: { chat_id: chat_id })
-      expect(result).to include('A deer crosses the road.')
-      expect(calls.first[:argv][2]).to eq("/monadic/data/#{record[:relative_path]}")
-    end
-
     it 'gives each run its own folder' do
       record = attach
-      2.times { agent.analyze_video(attachment_id: record[:attachment_id], session: { chat_id: chat_id }) }
+      2.times { agent.analyze_video(item: record[:attachment_id], workbench: :wb, session: { chat_id: chat_id }) }
       expect(calls.map { |c| c[:argv][3] }.uniq.size).to eq(2)
     end
 
     it "refuses another chat's attachment before running anything" do
       record = attach(chat: Monadic::Workspace::Ids.generate(:chat))
-      result = agent.analyze_video(attachment_id: record[:attachment_id], session: { chat_id: chat_id })
+      result = agent.analyze_video(item: record[:attachment_id], workbench: :wb, session: { chat_id: chat_id })
       expect(result).to start_with('Error: No such attachment')
-      expect(calls).to be_empty
-    end
-
-    it 'refuses without a session to say which chat it is' do
-      record = attach
-      expect(agent.analyze_video(attachment_id: record[:attachment_id])).to start_with('Error:')
       expect(calls).to be_empty
     end
 
@@ -646,20 +598,20 @@ RSpec.describe VideoAnalyzeAgent do
         ['', "cv2.error: cannot open\n", double(success?: false)]
       end
       record = attach
-      result = agent.analyze_video(attachment_id: record[:attachment_id], session: { chat_id: chat_id })
+      result = agent.analyze_video(item: record[:attachment_id], workbench: :wb, session: { chat_id: chat_id })
       expect(result).to start_with('Error: Failed to extract frames from the video. cv2.error: cannot open')
     end
 
     it 'asks for mono audio at a constant bitrate' do
       record = attach
-      agent.analyze_video(attachment_id: record[:attachment_id], session: { chat_id: chat_id })
+      agent.analyze_video(item: record[:attachment_id], workbench: :wb, session: { chat_id: chat_id })
       expect(calls.first[:argv]).to include('--audio', '--audio-bitrate', '64k', '--audio-channels', '1')
     end
 
     it 'checks the video before decoding it, and stops when the check fails' do
       probe_answer['format']['duration'] = '3601.5'
       record = attach
-      result = agent.analyze_video(attachment_id: record[:attachment_id], session: { chat_id: chat_id })
+      result = agent.analyze_video(item: record[:attachment_id], workbench: :wb, session: { chat_id: chat_id })
       expect(result).to eq('Error: The video is 61 minutes long; videos up to 50 minutes can be analyzed.')
       expect(calls).to be_empty
     end
@@ -673,7 +625,7 @@ RSpec.describe VideoAnalyzeAgent do
         end
       end
       record = attach
-      result = agent.analyze_video(attachment_id: record[:attachment_id], session: { chat_id: chat_id })
+      result = agent.analyze_video(item: record[:attachment_id], workbench: :wb, session: { chat_id: chat_id })
       expect(result).to include('Rebuild it (Actions > Build Python Container)')
     end
 
@@ -709,7 +661,7 @@ RSpec.describe VideoAnalyzeAgent do
       end
 
       def analyze(session = { chat_id: chat_id })
-        agent.analyze_video(attachment_id: attach[:attachment_id], session: session)
+        agent.analyze_video(item: attach[:attachment_id], workbench: :wb, session: session)
       end
 
 
@@ -751,7 +703,7 @@ RSpec.describe VideoAnalyzeAgent do
       it 'keeps the transcript when the frame analysis fails' do
         allow(agent).to receive(:video_vision_query).and_return('ERROR: vision refused')
         result = analyze
-        expect(result).to match(%r{\AVideo for display: /data/pub_[a-z0-9]{16}\.mp4\n\nVideo analysis failed: ERROR: vision refused})
+        expect(result).to start_with('Video analysis failed: ERROR: vision refused')
         expect(result).to include("Audio Transcript:\n[00:01–00:03] Hello there.")
       end
 
@@ -810,7 +762,7 @@ RSpec.describe VideoAnalyzeAgent do
           File.binwrite(File.join(out, 'audio_20261009_120000.mp3'), 'ID3')
           ['', '', double(success?: true)]
         end
-        agent.analyze_video(attachment_id: record[:attachment_id], session: session)
+        agent.analyze_video(item: record[:attachment_id], workbench: :wb, session: session)
         expect(transcriber_args[:cancelled].call).to be(true)
       end
 
@@ -1012,7 +964,7 @@ RSpec.describe VideoAnalyzeAgent do
         [probe_answer.to_json, '', double(success?: true)]
       end
       record = attach
-      result = agent.analyze_video(attachment_id: record[:attachment_id], session: { chat_id: chat_id })
+      result = agent.analyze_video(item: record[:attachment_id], workbench: :wb, session: { chat_id: chat_id })
       expect(result).to include('took longer than 15 minutes')
     end
   end

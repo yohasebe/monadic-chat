@@ -8,12 +8,11 @@ require "tmpdir"
 require "rbconfig"
 
 # A video attached in the chat, end to end through the real app: a tab opens
-# its WebSocket, uploads to /attachments with its tab id, and Video Describer
-# analyzes the attachment. Booted from config.ru in a child process with its
-# own HOME, over real sockets. Only what needs Docker or a provider is played
-# here: the commands sent to the Python container, the vision call and the
-# transcription.
-RSpec.describe "Attaching a video and analyzing it" do
+# its WebSocket and uploads to /attachments with its tab id, and the
+# attachment is kept to that tab's chat. Booted from config.ru in a child
+# process with its own HOME, over real sockets. What needs Docker is played
+# here: the commands sent to the Python container.
+RSpec.describe "Attaching a video" do
   def app_root
     File.expand_path("../../..", __dir__)
   end
@@ -34,24 +33,16 @@ RSpec.describe "Attaching a video and analyzing it" do
     data = File.join(Dir.home, "monadic", "data")
     out = {}
 
-    # What the Python container would do: report the video, extract frames
-    # and audio into the folder it is given, and (an older image) lack the
-    # speech segmenter, so the untimed transcription is used.
+    # What the Python container would report about the video.
     probe_answer = { "streams" => [{ "codec_type" => "video", "codec_name" => "h264", "width" => 640, "height" => 360,
                                      "disposition" => { "attached_pic" => 0 } }, { "codec_type" => "audio", "codec_name" => "aac" }],
                      "format" => { "format_name" => "mov,mp4,m4a,3gp,3g2,mj2", "duration" => "12.0" } }.to_json
-    frames = { "schema_version" => 1, "duration_ms" => 12_000, "timestamp_source" => "container",
-               "frames" => [{ "frame_id" => "f0", "source_frame_index" => 0, "timestamp_ms" => 0, "image" => "iVBORw0KGgo=", "mime_type" => "image/png" }] }
     ok = Struct.new(:success?).new(true)
     failed = Struct.new(:success?).new(false)
     Monadic::Shell.define_singleton_method(:exec) do |container:, argv:, **|
       next [probe_answer, "", ok] if argv.first == "ffprobe"
-      next ["", "python: can't open file '#{argv[1]}': [Errno 2]", failed] if argv[1].to_s.end_with?("speech_segments.py")
 
-      dir = File.join(File.realpath(data), argv[3].delete_prefix("/monadic/data/"))
-      File.write(File.join(dir, "frames_20261010_000000_000001.json"), frames.to_json)
-      File.binwrite(File.join(dir, "audio_20261010_000000.mp3"), "ID3")
-      ["frames saved", "", ok]
+      ["", "not played here", failed]
     end
 
     mp4 = "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom".b + ("x" * 4000)
@@ -94,23 +85,6 @@ RSpec.describe "Attaching a video and analyzing it" do
       out["stored_in_chat_folder"] = record && File.file?(File.join(data, record[:relative_path])) &&
                                      record[:relative_path].start_with?("conversations/") && record[:relative_path].include?("/inputs/")
       out["usable_in_its_chat"] = usable.call(chat_a, id)
-
-      # Video Describer as the model would call it, with the id in `file`.
-      describer = APPS["VideoDescriberApp"]
-      describer.define_singleton_method(:video_vision_query) { |*_args, **_kw| "A deer crosses the road." }
-      describer.define_singleton_method(:audio_transcription_agent) { |**_kw| "Hello." }
-      # As when the attachment was sent with a message of this chat.
-      sent = Monadic::Workspace::RequestContext.new(chat_id: chat_a, attachment_ids: [id])
-      result = Monadic::Workspace::RequestContext.with(sent) do
-        describer.analyze_video(file: id, fps: 1, session: { chat_id: chat_a, parameters: {} })
-      end
-      out["analysis_head"] = result.lines.first.to_s.strip
-      out["analysis_has_description"] = result.include?("A deer crosses the road.")
-      # The copy the page plays is a publication in the state folder; nothing
-      # of that name is in the shared folder.
-      name = result.lines.first.to_s[%r{/data/(pub_[a-z0-9]{16}\.mp4)}, 1]
-      copy = name && Dir.glob(File.join(Monadic::Utils::Environment.state_path, "publications", "*", name)).first
-      out["public_copy_matches"] = !copy.nil? && File.binread(copy) == mp4 && !File.exist?(File.join(data, name))
 
       tab_b = open_tab.call("tab-b")
       out["other_tab"] = usable.call(chat_of.call("tab-b"), id)
@@ -181,12 +155,6 @@ RSpec.describe "Attaching a video and analyzing it" do
     expect(@result["upload"]).to eq("status" => 201, "has_id" => true, "name" => "clip.mp4")
     expect(@result["stored_in_chat_folder"]).to be(true)
     expect(@result["usable_in_its_chat"]).to eq("usable")
-  end
-
-  it "analyzes the attachment even when the model passes its id as the file name, and publishes a copy to play" do
-    expect(@result["analysis_head"]).to match(%r{\AVideo for display: /data/pub_[a-z0-9]{16}\.mp4\z})
-    expect(@result["analysis_has_description"]).to be(true)
-    expect(@result["public_copy_matches"]).to be(true)
   end
 
   it "keeps an attachment to its chat: not another tab's, and not after Reset" do

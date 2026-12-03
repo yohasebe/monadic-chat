@@ -5,9 +5,11 @@
  * and where it is (for a PDF, the page); the pointer gives its buttons, the
  * mark, and what is marked.
  *
- * WorkbenchPointer.attach({ surface, where, changed }) puts a layer over
- * surface (a positioned element) and returns a handle; changed(pointer), when
- * given, is called each time a mark is made, moved or taken away. A surface
+ * WorkbenchPointer.attach({ surface, where, changed, drawingChanged }) puts
+ * a layer over surface (a positioned element) and returns a handle;
+ * changed(pointer), when given, is called each time a mark is made, moved or
+ * taken away; drawingChanged(on), when given, is called as drawing starts
+ * and stops. A surface
  * holds several marks (at most 8 where() gives one place), numbered when
  * there are several; one is chosen (made last, or held last):
  * - controls: the pointer's buttons (point, the look, take the chosen one
@@ -21,6 +23,8 @@
  * - drop(ids): forgets marks sent and drawn now as earlier ones
  * - setPointable(flag): shows or hides the buttons (they are shown only
  *   where the chat's model takes images)
+ * - setEnabled(flag, why): whether a mark can be drawn now; when not, the
+ *   point button stays shown, disabled, and its tooltip says why
  * - escape(): stops drawing and closes the look's menu; true when there was
  *   either to stop
  * - clear(): stops drawing and takes every mark away
@@ -105,7 +109,7 @@
     return g;
   }
 
-  function attach({ surface, where, changed }) {
+  function attach({ surface, where, changed, drawingChanged }) {
     const tips = [];
     // The buttons: draw a mark (the next drag over the surface, in the
     // color of the mark), choose its look (shape and color), take it away.
@@ -171,6 +175,8 @@
     let pointerSeq = 0;
     let drawing = false;
     let pointable = false;
+    let enabled = true;
+    let disabledWhy = null;
     let look = savedLook();
     const nodes = new Map();
 
@@ -240,8 +246,12 @@
       showLook();
       unpoint.disabled = !(chosen && byId(chosen) && byId(chosen).at === where());
       const fullNow = full();
-      point.disabled = fullNow && !drawing;
-      if (fullNow && !drawing) {
+      point.disabled = (fullNow || !enabled) && !drawing;
+      if (!enabled && !drawing) {
+        const text = disabledWhy || POINT_HELP;
+        if (point.tip) point.tip.setText(text);
+        else point.title = text;
+      } else if (fullNow && !drawing) {
         const text = t('ui.workbench.pointFull', 'This page has as many marks as a picture takes. Take one away to mark another.');
         if (point.tip) point.tip.setText(text);
         else point.title = text;
@@ -289,7 +299,8 @@
     const POINT_HELP = point.help;
     const DRAWING_HELP = t('ui.workbench.pointDrawing', 'Drag over it to draw the mark. Press this again or Esc to stop.');
     function drawMode(on) {
-      drawing = !!on && pointable && !full();
+      const was = drawing;
+      drawing = !!on && pointable && enabled && !full();
       layer.classList.toggle('workbench-pointer-drawing', drawing);
       point.classList.toggle('active', drawing);
       point.setAttribute('aria-pressed', drawing ? 'true' : 'false');
@@ -299,6 +310,7 @@
       if (point.tip) point.tip.setText(help);
       else point.title = help;
       showPointer();
+      if (was !== drawing && typeof drawingChanged === 'function') drawingChanged(drawing);
     }
 
     function told() {
@@ -466,6 +478,13 @@
         controls.hidden = !pointable;
         if (!pointable) drawMode(false);
       },
+      setEnabled: (flag, why) => {
+        enabled = !!flag;
+        disabledWhy = enabled ? null : (why || null);
+        if (!enabled) drawMode(false);
+        else showPointer();
+      },
+      drawing: () => drawing,
       clear: () => {
         drawMode(false);
         openLook(false);

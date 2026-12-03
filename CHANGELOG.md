@@ -17,6 +17,8 @@
     - `Anonymize` is offered in Chat
     - The Wikipedia and Monadic Chat Help apps are removed; chats made with them open in Chat
     - The Second Opinion app is removed; chats made with it open in Chat of the same provider
+    - The Video Describer app is removed; chats made with it open in Chat of the same provider
+    - Speech Draft Helper transcribes a recording you put on the work screen; put a file of the shared folder there to transcribe it
     - `Help Data` is shown in the Monadic Chat Info panel whatever app is selected
     - OpenAI text-to-speech uses OpenAI's audio model; chats set to the earlier OpenAI voices use it
     - Chat keeps its notes for the AI in the chat's folder; apps whose notes are for you show them on the work screen
@@ -33,6 +35,7 @@
   - New
     - A whiteboard on the work screen that you and the AI draw on; one is open at a time, a message's card shows it as its turn left it, and it opens again as it was left
     - Point at a part of a PDF page or an image, at lines of a text file, or at selected PDF text, and send it with your message
+    - Mark parts of the page the browser on the work screen shows, and send them with your message
     - Draw on an image on the work screen to point at a part or to guide an image edit
     - The AI is told what changed on the work screen and which tab you have in front, and can look at an item, bring it back or point at it; its work on a tab brings that tab to the front
     - Open a web page on the work screen and operate it there (click, hover, scroll, type, paste, back and forward) while no reply runs; an open browser or whiteboard stays in `Now` across turns and leaves a picture only in a turn that used it, shown on that message's card
@@ -45,6 +48,7 @@
     - The AI can read Monadic Chat's manual and search and read Wikipedia in every app but Translate, Voice Interpreter and Language Practice; turn Wikipedia off under `Sources the AI can use` in Settings (General)
     - The AI can offer a second opinion from another provider you have a key for; press `Ask … for a second opinion` on its reply to send it, or turn it off under `Sources the AI can use` in Settings (General)
     - The AI can open pages in the work screen's browser, press their links, scroll and go back and forward in every app but Translate, Voice Interpreter and Language Practice; it presses a button only after you press `Let the AI press …` on its reply, and it never types into a page
+    - The AI can describe a video and transcribe a video's or recording's speech that you put on the work screen, in apps on OpenAI, Claude, Gemini and Grok, when you ask about it
   - Fixed
     - Grok apps send images with a message
     - Custom CA certificates set with `SSL_CERT_FILE` or `SSL_CERT_DIR` are used again

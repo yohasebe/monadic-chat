@@ -206,14 +206,9 @@ module Monadic
         # of what was pressed or typed, and nothing of a page on an address
         # that is not public (local: the browser shows one).
         def operated_browser(notice, local: false)
-          return { 'page' => 'local' } if local || local_address?(notice.url)
+          return { 'page' => 'local' } if local || Monadic::Utils::PublicAddress.local_url?(notice.url)
 
           { 'url' => WorkScreen::PageInfo.address(notice.url), 'title' => WorkScreen::PageInfo.title(notice.title) }
-        end
-
-        # Whether url names a host on the network that is not public.
-        def local_address?(url)
-          !Monadic::Utils::PublicAddress.host_of(url).nil? && !Monadic::Utils::PublicAddress.public_url?(url)
         end
 
         # What happened on the board since the last reply was told: the
@@ -277,7 +272,7 @@ module Monadic
         def shown_item(item, local: false)
           type = item[:preview] == 'file' ? clean(item[:content_type]) : nil
           url = item[:url] || item.dig(:page, 'url')
-          if local_address?(url) || (local && item[:kind] == 'browser')
+          if Monadic::Utils::PublicAddress.local_url?(url) || (local && item[:kind] == 'browser')
             return { 'id' => item[:id], 'kind' => kind_of(item), 'name' => clean(item[:kind]),
                      'status' => item[:status] }.compact
           end

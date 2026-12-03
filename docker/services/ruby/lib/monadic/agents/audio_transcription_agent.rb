@@ -108,7 +108,7 @@ module AudioTranscriptionAgent
     api_key = CONFIG[AUDIO_API_KEYS[provider]].to_s.strip
 
     if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
-      puts "[AudioTranscriptionAgent] Using provider: #{provider}, path: #{path}"
+      puts "[AudioTranscriptionAgent] Using provider: #{provider}"
     end
 
     # 5. Call provider-specific transcription API

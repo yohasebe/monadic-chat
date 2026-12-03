@@ -119,7 +119,7 @@ Each chat has its own interactive browser session, and up to two chats can have 
 - Describe the video from its frames
 - Frames are sent only to the app's own provider. The audio track is transcribed when that provider offers speech-to-text (OpenAI, Gemini, xAI); otherwise the description says that the audio was not transcribed
 
-**Apps using this**: Video Describer
+**Apps using this**: Apps that import it (none of the built-in apps)
 
 #### Web Search (4 tools)
 **Requires**: `TAVILY_API_KEY`
@@ -137,7 +137,7 @@ The search tools of this group return results through Tavily. A provider's own w
 - Transcribe audio files with speech-to-text
 - The audio is sent only to the app's own provider; apps on other providers do not offer this tool
 
-**Apps using this**: Speech Draft Helper
+**Apps using this**: Apps that import it (none of the built-in apps)
 
 #### Image Analysis (1 tool)
 **Requires**: an app on OpenAI, Anthropic, Gemini, xAI, or DeepSeek, with that provider's API key
@@ -182,6 +182,15 @@ The search tools of this group return results through Tavily. A provider's own w
 - Pages on a local or private network are not opened or pressed
 
 **Apps using this**: Every app, unless its `desk` sets `browser :look` or `browser :off` (Translate, Voice Interpreter and Language Practice set `:look`). See [The Browser](../basic-usage/ai-tools.md#browser)
+
+#### Media (1 tool)
+**Requires**: an app on OpenAI, Anthropic, Gemini, or xAI, with that provider's API key
+
+- Analyze a video or an audio file the user put on the work screen, named by its item id
+- Describe a video from its frames and transcribe its speech; transcribe an audio file. Speech is transcribed only with the provider's own speech-to-text (not on Anthropic)
+- The file goes only to the app's own provider. See [Video and Audio](../basic-usage/ai-tools.md#video-audio)
+
+**Apps using this**: Every app on those providers, unless its `desk` sets `media false` or `files false` (Translate, Voice Interpreter, Language Practice and Live Conversation set `media false`)
 
 Groups that need a capability the provider lacks (image, video or audio input) are not added to apps on that provider.
 

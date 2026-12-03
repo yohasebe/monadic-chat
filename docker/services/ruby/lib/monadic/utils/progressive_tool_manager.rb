@@ -37,7 +37,8 @@ module Monadic
         workbench: :work_screen,
         documents: :work_screen,
         second_opinion: :second_opinion,
-        browser: :work_screen
+        browser: :work_screen,
+        media: :work_screen
       }.freeze
 
       # The tools of the work screen's browser, offered only where the
@@ -53,8 +54,10 @@ module Monadic
       # the chat does not take, the Wikipedia tools while the setting is
       # off, the tools the app's desk does not offer (Workbench::Desk), and
       # the second opinion tools its setting, the providers with a key and
-      # the turn leave out (SecondOpinion.closed_tool_names), and the
-      # browser's tools where there is no work screen. The one set the tool
+      # the turn leave out (SecondOpinion.closed_tool_names), the browser's
+      # tools where there is no work screen, and the media analysis while
+      # the chat's provider cannot run it
+      # (MonadicSharedTools::Media.closed_tool_names). The one set the tool
       # list, a live conversation's tools and dispatch all read.
       def closed_tool_names(session, app: nil)
         groups = SINK_TOOL_GROUPS.reject { |_, sink| Monadic::Utils::Privacy::Taint.allows?(session, sink) }.keys
@@ -63,6 +66,8 @@ module Monadic
         desk = app ? Monadic::Workbench::Desk.for_app(app) : Monadic::Workbench::Desk.for_session(session)
         closed = Monadic::Workbench::Desk.closed_tool_names(desk)
         closed.merge(Monadic::SecondOpinion.closed_tool_names(session, app))
+        require_relative "../shared_tools/media"
+        closed.merge(MonadicSharedTools::Media.closed_tool_names(session, app))
         return closed if groups.empty?
 
         require_relative "../shared_tools/registry"

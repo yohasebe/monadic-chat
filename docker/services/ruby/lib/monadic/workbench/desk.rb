@@ -20,6 +20,9 @@ module Monadic
     #   wikipedia   true (search_wikipedia, read_wikipedia_article) | false
     # and a second opinion from another provider:
     #   second_opinion  true (offer_second_opinion, ask_second_opinion) | false
+    # and the analysis of a video or audio file of the Files area:
+    #   media       true (analyze_media) | false; closed too while files is
+    #               false
     # An app without the block has DEFAULTS. Tools closed for the chat
     # (ProgressiveToolManager.closed_tool_names) are read together with
     # these, so the desk only narrows what is offered.
@@ -30,13 +33,14 @@ module Monadic
         files: [true, false],
         help: [true, false],
         wikipedia: [true, false],
-        second_opinion: [true, false]
+        second_opinion: [true, false],
+        media: [true, false]
       }.freeze
       DEFAULTS = { browser: :operate, whiteboard: :draw, files: true, help: true, wikipedia: true,
-                   second_opinion: true }.freeze
+                   second_opinion: true, media: true }.freeze
       # The shared tool group (MonadicSharedTools::Registry) each source
       # setting governs.
-      SOURCE_GROUPS = { help: :manual, wikipedia: :wikipedia, second_opinion: :second_opinion }.freeze
+      SOURCE_GROUPS = { help: :manual, wikipedia: :wikipedia, second_opinion: :second_opinion, media: :media }.freeze
 
       DRAW = 'draw_on_whiteboard'
       LOOK = 'look_at_workbench'
@@ -95,6 +99,8 @@ module Monadic
         closed.merge(FILE_TOOLS) unless desk[:files]
         closed << LOOK unless desk[:browser] != :off || desk[:whiteboard] != :off || desk[:files]
         SOURCE_GROUPS.each { |key, group| closed.merge(group_tool_names(group)) unless desk[key] }
+        # A video or audio file is an item of the Files area.
+        closed.merge(group_tool_names(:media)) unless desk[:files]
         closed
       end
 

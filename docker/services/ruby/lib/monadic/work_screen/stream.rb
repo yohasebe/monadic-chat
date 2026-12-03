@@ -13,6 +13,8 @@ require_relative 'history'
 require_relative 'cursor'
 require_relative 'safeguards'
 require_relative 'page_info'
+require_relative 'freeze'
+require_relative '../shared_tools/browser_guard'
 require_relative '../shared_tools/browser_owner'
 require_relative '../workspace/chats'
 
@@ -66,6 +68,17 @@ module Monadic
     # DIALOG_LIMIT, when a reply begins or a tool reserves the browser, or
     # when the stream stops. Refusals name a fixed reason; nothing typed,
     # and no word of the browser's, is logged or sent back.
+    #
+    # Marking (freeze): the page may freeze a frame it drew (stream, n) to
+    # mark parts of it, while the page is not loading, no reply of the chat
+    # runs, no dialog is open and the browser shows no page on an address
+    # that is not public (the page is told whether it does: local). The frame is the stream's own (one of the
+    # last SENT_KEPT it sent, never one from the page), held in Freeze for
+    # the tab with the page's address and title as the browser says them
+    # then. While it is held no frame is sent and no input is taken; it is
+    # let go when the page goes back to live (resume), the stream stops, a
+    # reply begins, or the tab's next message takes it, and the page is
+    # told when it went otherwise than by its own resume.
     class Stream
       AUTH_LIMIT = 5
       INTERVAL = 0.125
@@ -100,6 +113,9 @@ module Monadic
       SCROLL_CHECK = 2
       # Seconds between reads of the pointer's shape.
       CURSOR_GAP = 0.1
+      # Frames sent that a freeze may name (the one drawn, and the one that
+      # may be on its way).
+      SENT_KEPT = 2
 
       # The stream the page may operate: its binding, number, CDP connection
       # and target, the relay, and whether the browser took the safeguards.
@@ -145,6 +161,9 @@ module Monadic
         @op = nil
         @dialog = nil
         @refused = {}
+        @shown = nil
+        @sent_frames = {}
+        @frozen = nil
       end
 
       def run
@@ -161,11 +180,14 @@ module Monadic
           when 'mouse', 'wheel', 'key', 'text', 'history' then input(message)
           when 'operation-end' then user_ends(message)
           when 'dialog-close' then dialog_close(message)
+          when 'freeze' then freeze(message)
+          when 'resume' then resume(message)
           else break # a second auth
           end
         end
       ensure
         stop_stream
+        let_go_frozen
         self.class.leave(@grant.tab, self) if @grant
         @writer&.stop
       end
@@ -210,7 +232,9 @@ module Monadic
         'text' => %w[stream n text],
         'history' => %w[stream n direction],
         'operation-end' => %w[stream],
-        'dialog-close' => %w[stream]
+        'dialog-close' => %w[stream],
+        'freeze' => %w[stream n],
+        'resume' => %w[stream]
       }.freeze
 
       # Only the page's messages, each with exactly its own fields.
@@ -366,10 +390,14 @@ module Monadic
         @cursor_point = nil
         @cursor_at = nil
         @cursor_world = nil
+        @sent_frames = {}
+        @local = false
         cdp = @connector.call(@cdp_url.call(binding.session))
         target = cdp.command('Target.attachToTarget', { targetId: binding.window, flatten: true })['sessionId']
         reason = check(binding)
         return reason if reason
+
+        @shown = { binding: binding, stream: stream, cdp: cdp }
 
         live = operable(binding, stream, cdp, target)
         send_state('live', binding: binding, stream: stream)
@@ -384,6 +412,8 @@ module Monadic
         check(binding) || :browser_gone
       ensure
         @current = nil if @current == stream
+        @shown = nil if @shown && @shown[:stream] == stream
+        let_go_frozen
         # A stop arriving meanwhile waits until what the user pressed is let
         # go and the connection is closed.
         Async::Task.current.defer_stop do
@@ -424,9 +454,12 @@ module Monadic
             return reason if reason
 
             watch_page(live, now) if live
+            watch_local(binding, stream)
           end
           return :slow if @outstanding && now - sent > CONSUME_LIMIT
-          next unless latest && @outstanding.nil? && now - sent >= INTERVAL
+
+          watch_frozen(binding, stream) if @frozen
+          next unless latest && @outstanding.nil? && @frozen.nil? && now - sent >= INTERVAL
 
           reason = check(binding)
           return reason if reason
@@ -435,6 +468,8 @@ module Monadic
           @outstanding = @frame
           sent = now
           remember(@frame, transform)
+          @sent_frames[@frame] = latest
+          @sent_frames.shift while @sent_frames.size > SENT_KEPT
           write({ type: 'frame', browser: binding.instance, stream: stream, n: @frame, data: latest },
                 stream: stream, binding: binding)
           latest = nil
@@ -527,6 +562,7 @@ module Monadic
       # An input from the page (a message valid? took).
       def input(message)
         return refuse('disabled', message) unless MonadicSharedTools::BrowserOperator.enabled?
+        return refuse('frozen', message) if Freeze.held?(@frozen)
 
         live = @live
         return refuse('not_live', message) unless live && message['stream'] == live.stream && @current == live.stream
@@ -845,6 +881,85 @@ module Monadic
       rescue StandardError
         @cursor_world = nil
         Cursor::DEFAULT
+      end
+
+      # The page froze the frame it drew (n) to mark parts of it: the
+      # stream's own frame is held for the tab (Freeze), with the address
+      # and title the browser says now; or the page is told why not.
+      def freeze(message)
+        shown = @shown
+        return freeze_refused('not_live', message) unless shown && message['stream'] == shown[:stream] && @current == shown[:stream]
+
+        binding = shown[:binding]
+        return freeze_refused('loading', message) if @loading
+        return freeze_refused('replying', message) if MonadicSharedTools::BrowserOperator.replying?(binding.chat)
+        return freeze_refused('dialog', message) if @dialog
+        return freeze_refused('local_page', message) if MonadicSharedTools::BrowserGuard.local_page?(binding.chat)
+        return freeze_refused('changed', message) if check(binding)
+
+        data = @sent_frames[message['n']] or return freeze_refused('no_frame', message)
+        end_operation(@live, 'marking') if @live && @op
+        info = page_info(shown[:cdp], binding)
+        # The stream may have stopped while the page was read.
+        return freeze_refused('not_live', message) unless @shown.equal?(shown) && @current == shown[:stream]
+
+        held = Freeze::Held.new(tab: @grant.tab, generation: @grant.generation, chat: binding.chat, epoch: binding.epoch,
+                                instance: binding.instance, stream: shown[:stream], n: message['n'], jpeg: data,
+                                url: info['url'], title: info['title'])
+        let_go_frozen
+        @frozen = Freeze.hold(held)
+        # A reply that began meanwhile lets go of it at once.
+        return watch_frozen(binding, shown[:stream]) if MonadicSharedTools::BrowserOperator.replying?(binding.chat)
+
+        write({ type: 'freeze', state: 'frozen', stream: shown[:stream], n: message['n'] })
+      end
+
+      # The page went back to live: its frame is let go.
+      def resume(message)
+        return unless @frozen && message['stream'] == @frozen.stream
+
+        let_go_frozen
+      end
+
+      # A frame held is let go when a reply of the chat runs; once let go
+      # otherwise than by the page's resume (its message took it, a reply
+      # began), the page is told, and frames are sent again.
+      def watch_frozen(binding, stream)
+        Freeze.release(@grant.tab, @frozen) if MonadicSharedTools::BrowserOperator.replying?(binding.chat)
+        return if Freeze.held?(@frozen)
+
+        @frozen = nil
+        write({ type: 'freeze', state: 'resumed', stream: stream }, stream: stream, binding: binding)
+      end
+
+      # The page is told when the browser starts or stops showing a page on
+      # an address that is not public (BrowserGuard.local_page?): no mark is
+      # made on one.
+      def watch_local(binding, stream)
+        local = MonadicSharedTools::BrowserGuard.local_page?(binding.chat)
+        return if local == @local
+
+        @local = local
+        write({ type: 'local', stream: stream, local: local }, stream: stream, binding: binding)
+      end
+
+      def let_go_frozen
+        return unless @frozen
+
+        Freeze.release(@grant.tab, @frozen)
+        @frozen = nil
+      end
+
+      def freeze_refused(reason, message)
+        write({ type: 'freeze', state: 'refused', reason: reason, stream: message['stream'] })
+      end
+
+      # The address and title of the window shown ({} when not read).
+      def page_info(cdp, binding)
+        info = cdp.command('Target.getTargetInfo', { targetId: binding.window }, timeout: Relay::COMMAND_LIMIT)['targetInfo']
+        info.is_a?(Hash) ? info : {}
+      rescue Cdp::Error
+        {}
       end
 
       def notice(live, reason)

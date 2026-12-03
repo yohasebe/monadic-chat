@@ -6814,8 +6814,8 @@ body.side-pane-resizing {
 .workbench-pointer-controls {
   position: relative;
 }
-/* The point button in the mark's color (set by workbench-pointer.js),
-   darker while a mark is being drawn. */
+/* The point button in the mark's color (set by workbench-pointer.js);
+   while a mark is being drawn, pressed as any active tool is. */
 .workbench-pointer-point.btn {
   --btn-bg: var(--mark-face, var(--tool-active-bg));
   --btn-fg: var(--mark-ink, var(--tool-active-fg));
@@ -6823,7 +6823,10 @@ body.side-pane-resizing {
   --btn-hover-fg: var(--btn-fg);
 }
 .workbench-pointer-point.btn.active {
-  --btn-bg: color-mix(in srgb, var(--mark-face, var(--tool-active-bg)) 65%, #000);
+  --btn-bg: var(--tool-active-bg);
+  --btn-fg: var(--tool-active-fg);
+  --btn-hover-bg: var(--tool-active-bg);
+  --btn-hover-fg: var(--tool-active-fg);
 }
 .workbench-pointer-look-menu {
   position: absolute;
@@ -7196,8 +7199,23 @@ body.side-pane-resizing {
 }
 .work-screen-image[hidden],
 .work-screen-live-empty[hidden],
-.work-screen-live-chip[hidden] {
+.work-screen-live-chip[hidden],
+.work-screen-mark-surface[hidden],
+.work-screen-live-bar > .work-screen-live-resume[hidden] {
   display: none;
+}
+/* Frozen for marking: the marks' layer lies exactly over the image as
+   drawn (work-screen.js places it); the image takes no pointer. */
+.work-screen-mark-surface {
+  position: absolute;
+  z-index: 3;
+}
+.work-screen-live.is-frozen .work-screen-image {
+  cursor: default;
+}
+.work-screen-live.is-frozen {
+  outline: 2px dashed var(--focus-outline);
+  outline-offset: 2px;
 }
 /* Says a click operates the browser, over the picture near the pointer. */
 .work-screen-live-chip {

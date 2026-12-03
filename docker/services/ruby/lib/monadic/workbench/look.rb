@@ -42,12 +42,9 @@ module Monadic
         put_away no_picture not_in_this_app local_page
       ].freeze
 
-      # The apps that take an audio or a video file on the work screen, named
-      # in the refusal of a look at one.
-      AV_APPS = {
-        'audio' => 'Speech Draft Helper, Music Analyst and Music Tutor',
-        'video' => 'Video Describer'
-      }.freeze
+      # The tool that analyses an audio or a video file of the work screen,
+      # named in the refusal of a look at one while the chat offers it.
+      MEDIA_TOOL = 'analyze_media'
 
       # Bytes of a text file read for scope whole, and characters returned.
       TEXT_WHOLE_BYTES = 1024 * 1024
@@ -402,8 +399,7 @@ module Monadic
 
           seen(item, 'text', file['name'], file['path'], file['sha256'], **document_text(board, item, file))
         when 'audio', 'video'
-          raise Refused.new('unsupported_kind', "a #{file['preview']} file cannot be looked at, and no other tool here " \
-                                                "reads it: tell the user so. #{AV_APPS[file['preview']]} take it.")
+          raise Refused.new('unsupported_kind', media_refusal(file['preview'], caller))
         else
           raise Refused.new('unsupported_kind', "a #{file['preview']} file cannot be looked at yet")
         end
@@ -423,6 +419,20 @@ module Monadic
       # PDF file is (the pages in view, its text, or the file as it is where
       # the model takes it); text as a text file is, an Office document given
       # as it is where the model takes it for the whole.
+      # Why an audio or a video file is not looked at, and what reads it in
+      # this chat: analyze_media while the chat offers it.
+      def media_refusal(kind, caller)
+        require_relative '../utils/progressive_tool_manager'
+        session = caller&.session
+        offered = session && !Monadic::Utils::ProgressiveToolManager.closed_tool_names(session).include?(MEDIA_TOOL)
+        if offered
+          "a #{kind} file cannot be looked at: #{MEDIA_TOOL} analyses it, on this chat's provider, " \
+            'when the user asks about what it shows or says.'
+        else
+          "a #{kind} file cannot be looked at, and this chat does not analyse video or audio: tell the user so."
+        end
+      end
+
       def library_seen(board, selection, scope, item, caller, deadline, files: true)
         record = board.library_entry(item['id'], version: item.dig('library', 'version'))
         held = nil

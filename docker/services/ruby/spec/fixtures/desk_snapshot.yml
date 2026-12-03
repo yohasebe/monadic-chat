@@ -27,7 +27,8 @@ AutoForgeClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: a698a25bc24e503678e006d7236e016bb0bd004398a4f832be593fe8234ba628
+  - analyze_media
+  definitions: 18782e00434d3b2b4d777c3bc2dcdefd2fcdecce3a99b2955f280bd91582ade9
   offered:
   - generate_application
   - validate_specification
@@ -175,7 +176,8 @@ AutoForgeGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: ddb6db3de21321f3da30554a3978d0926a0cdedd011ad80d076d35928b2374a4
+  - analyze_media
+  definitions: 3a1826fe397aafc8e4cb593e738af84c35378615406fa8d272224d618ebca5bb
   offered:
   - propose_plan
   - report_verification
@@ -329,7 +331,8 @@ AutoForgeOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 7dae90661c4712fb10a32b2ea80cdd3ab3920dc98b5b41e46bfb4677bcf8bcf5
+  - analyze_media
+  definitions: 96f2b42bdadbfea3a81fe07aefb13240387e5350bae0362c57fcbe4fed4d39c7
   offered:
   - propose_plan
   - report_verification
@@ -477,7 +480,8 @@ ChatClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: c95ea7b076c826ad5e9a302a5b1ff3bf296337e5946505237043951b579248cd
+  - analyze_media
+  definitions: 65a13a5eb7087a90b9a06f3fed7b14a9e3090552691ab813854e19f5b8e8f70f
   offered:
   - remove_from_context
   - clear_context
@@ -857,7 +861,8 @@ ChatGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 6e9fed653776d563f74c7426d2dc6c72d0e1e6376f26d61418c164cc5379fd39
+  - analyze_media
+  definitions: e7452140585f9b93a150571d218b4a46f0c37eae71653758b8b7a6eb0e55195f
   offered:
   - remove_from_context
   - clear_context
@@ -984,7 +989,8 @@ ChatGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: adafd26d365a4b24e3091be96e50b02b0f054ca7a97610a0daf4b12df90b2790
+  - analyze_media
+  definitions: 180f1711c3d9fdd714334f1ca1e909dfe5ac46ec94e72904ad626842f85094f1
   offered:
   - remove_from_context
   - clear_context
@@ -1363,7 +1369,8 @@ ChatOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: '0189f3e4b87ea497ce56f51e244bf54d8b4aa332d87773d556068c0343989a7c'
+  - analyze_media
+  definitions: fd0c64799f04973532b5f89081b073a64178fb774bfa185228d3763695c8625a
   offered:
   - remove_from_context
   - clear_context
@@ -1499,7 +1506,8 @@ CodeInterpreterClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 0f8a88f5cb7bf7d2109729e630991d446c94816081e32c97f7bfa4febd663e67
+  - analyze_media
+  definitions: bf5d8d94b3cded817ed5b1d1b49848bc018ecf8571165863f7900eb13ac5eb60
   offered:
   - run_code
   - run_bash_command
@@ -1982,7 +1990,8 @@ CodeInterpreterGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 7108b95e581b36661b4a08ea828b57a0412c9f365d6b4d1f62bed7ec80823f44
+  - analyze_media
+  definitions: 7878e855e990dc077a38bda1c67915a3796d1ea4b0b4f5b5ab172b94cdf23f4c
   offered:
   - run_code
   - run_bash_command
@@ -2146,7 +2155,8 @@ CodeInterpreterGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: f0aa83fca5c5a858d42ac739f20a136c6f85319feed7bdc8d7cac824bbc98683
+  - analyze_media
+  definitions: 38f1a913247210460c00f3972bf458dd7a329656a44d4373fee891d0c3215de0
   offered:
   - run_code
   - run_bash_command
@@ -2471,7 +2481,8 @@ CodeInterpreterOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: a167a682c6787bd6baa0514f14dc3e34f0304d4b655b265ca3afb663399e1a1b
+  - analyze_media
+  definitions: eaac4d8f100aaf4ec159cfc70b7ecef1b30bd510e8d37c7612f1c73ba45b45e4
   offered:
   - run_code
   - run_bash_command
@@ -2628,7 +2639,8 @@ CodingAssistantClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 81bd1fc6af83d9f45e15e17b5e6b5896f085daa29249448d38d1f72643fd014c
+  - analyze_media
+  definitions: 76a0f4715a28f93d8defa6337760487ca623fb1f8727b959a6f0c557efb0b78e
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -3004,7 +3016,8 @@ CodingAssistantGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: aaeec51524bcffae7f55b606230c1cdcc27bad9b88fedd4c68ead9810562fbeb
+  - analyze_media
+  definitions: 3d8897cef2a484c0bc7a54500dd6d6609400e4464739d7a01d6378315059dcf5
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -3131,7 +3144,8 @@ CodingAssistantGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: b99f517e0c41b85c9c86093ef905b8f56f8f52ca4b823e729d90937dfc8ae9a6
+  - analyze_media
+  definitions: e68f25d3010903ee9e64d1263a5f56d4c336ba4813f7860670fc08fcaaf1f540
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -3511,7 +3525,8 @@ CodingAssistantOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 6f70b0899ee29c3a41960c7ed7544b3f3bbd6c739309d5c09ebb9abdbe0c7fe6
+  - analyze_media
+  definitions: 14e75b7b31f37faf77649a3ef5dfa7862984be8d370fd81b819976dd79e72c62
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -3641,7 +3656,8 @@ ConceptVisualizerClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 40acaba37bdfd36640cbcdd7c962fb0c956ebe6e6817ee4bfd542f682fb983f9
+  - analyze_media
+  definitions: 954cb62d0ad2eb5b42e46ea393ac132b4d505f06ca0149a6e18ccbc1c5fbf061
   offered:
   - propose_plan
   - generate_concept_diagram
@@ -3772,7 +3788,8 @@ ConceptVisualizerOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: f7b298b274123bc2a4efd9cc5fd729a56efe7dc3b8a1dce1a897f5ddb937a127
+  - analyze_media
+  definitions: 2e17c6cc89072f69204ac7519416fe7c12dbae959621636c4260240c54181a29
   offered:
   - propose_plan
   - generate_concept_diagram
@@ -3901,7 +3918,8 @@ DocumentGeneratorClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 0f10edad8f8b166ba0d8b76a265014aaa1f0ff9c498cbd43ec47b7762b157e9e
+  - analyze_media
+  definitions: d73bf7bfb6e175f59dc7fd339b26cc5118d1dd946e22806a9966fc5b6118ca39
   offered:
   - propose_plan
   - read_file_from_shared_folder
@@ -4025,7 +4043,8 @@ DrawIOGrapherClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: d11ae4af04e40bf6a0abfdf40a45745d5239b3391dc33b5b37a6fe54b4e30beb
+  - analyze_media
+  definitions: e34e87adb08e1882ccd8827f1ea5a91ffee9528f74c5f63c73f12bb6052dea99
   offered:
   - propose_plan
   - preview_drawio
@@ -4155,7 +4174,8 @@ DrawIOGrapherGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 1d2fe21ec9dc449ec04f48813261209c5b68bfa9e11ba23e026c968ef6446971
+  - analyze_media
+  definitions: 108710302212456df81b6f90d4f6919f8b570ee651e42cfd1e6a0a9e73144f38
   offered:
   - propose_plan
   - preview_drawio
@@ -4286,7 +4306,8 @@ DrawIOGrapherGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: bfa7be3ec5ef10498615633ab640352cf11801b4ef21598b413a10afc9467805
+  - analyze_media
+  definitions: 144468cf69ca97df69a8a0fe9930a70dcfea3f8ec99b011a1a787fee0c7c3c36
   offered:
   - propose_plan
   - preview_drawio
@@ -4416,7 +4437,8 @@ DrawIOGrapherOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 0b28e4e7a37df5a613b77e7b72d400af09978959d21b4e0eda59ca83a34c75f6
+  - analyze_media
+  definitions: d17fae69b329d1c345b1a873b53f2e6a7d36bc205bd4b0c47967b1ceafa26c13
   offered:
   - propose_plan
   - preview_drawio
@@ -4546,7 +4568,8 @@ ImageGeneratorGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 101e0f8b5aa25afb2b5fd19484b699634b4b1e7ac83fb629be01680a0b123e08
+  - analyze_media
+  definitions: 67fa865218f993d1a63346c8e0cf98301912077305c80b669b62f2403350e496
   offered:
   - propose_plan
   - generate_image_with_gemini
@@ -4673,7 +4696,8 @@ ImageGeneratorGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: e1413e3e3ea370596b6ce23611947bc56aa9234b77415746c7044470964f166a
+  - analyze_media
+  definitions: 357a6ed215afe34313180ebf6c94acfca6b5ef8805899453106ee7377f92e8b5
   offered:
   - propose_plan
   - generate_image_with_grok
@@ -4799,7 +4823,8 @@ ImageGeneratorOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 1ec278bef214292505dfb1cd908c86159f1bd8b5a3daa5d96fc13c1cc3d6c0c0
+  - analyze_media
+  definitions: 621970cd55aba90ea3859fb4936283ee234a0208aa32926ed87686214e03d842
   offered:
   - propose_plan
   - generate_image_with_openai
@@ -4945,7 +4970,8 @@ JupyterNotebookClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: eed88e7a2eddb5ff2900bbc3b24327c16414725c4437891e80337ad29d41456f
+  - analyze_media
+  definitions: b96214a1d2521c53d38a6606d0a8ef7b5e9f6742f320e31572500f7020363128
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -5148,7 +5174,8 @@ JupyterNotebookGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 68f42b5e2aa27c2131ecfe9bb65c3b8290a4a92a8a311cf3c4dcbb1f2befb12d
+  - analyze_media
+  definitions: 72c40fe354b3ce937b22db53c6bc94d1398f1391326ba327e568e2116d4ed1e5
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -5356,7 +5383,8 @@ JupyterNotebookGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 31d63846f83a4690f442c9fbd17009b4070b10e50b59dd14e1697281426b3d3b
+  - analyze_media
+  definitions: 96736fd4336d1aeb692250fb688a0c82a088aa22faead0cabcd58c2b83171dde
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -5565,7 +5593,8 @@ JupyterNotebookOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 1ae232e01563fbaa83837e8ab66004368c78f5c0776c35d8b96ccf0b08b50744
+  - analyze_media
+  definitions: 89af62c032851b2b57d3f76203160f2fb86b6aa9fa84a704c145fdb357d01c69
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -5753,7 +5782,8 @@ LanguagePracticeClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: d4a47da4f7429a48a13ed90020c3befa7cfeb8291299fdef4f861c69f7dbac06
+  - analyze_media
+  definitions: 716b820d04326b00a8acd5c2a38d122663b50f61a9c84a79cd810e99d36eb740
   offered:
   - load_context
   - save_response
@@ -6109,7 +6139,8 @@ LanguagePracticeGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 3887483bb8e3a1d13233a91fd4555170d5375c86b86a7a6c8732f28574a13e19
+  - analyze_media
+  definitions: 8793fecf5e13d93dc402a40870672a17fcc649e2a44453cb543f9e24caa2983d
   offered:
   - load_context
   - save_response
@@ -6228,7 +6259,8 @@ LanguagePracticeGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 54dadb4a39e388a7b028f5e36d1c8cf2f1ff2c4e358217517bb58df093c8d1c9
+  - analyze_media
+  definitions: b197b3c90453e4a1a1c7279b300d44587556facd8ba834e43261f57296f0a8f5
   offered:
   - load_context
   - save_response
@@ -6583,7 +6615,8 @@ LanguagePracticeOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 29e78a2076e1d294f435c316064aa18215ef6e1c6993c2bc5862160ed1782821
+  - analyze_media
+  definitions: 1c869121be4217b2f7ac8fd3f957597db614fde48ebeccdc870d38d9a20fd0d1
   offered:
   - load_context
   - save_response
@@ -6696,7 +6729,8 @@ LiveConversationGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 297f03d8836520eb0315eca8c50b16a9a7c45fcbf4d58c87bf943f219aff5f13
+  - analyze_media
+  definitions: 48a9fe96d15d1402b4032141fbc01cca833063c1f81a7b6f3f7b3a4304602d1c
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6802,7 +6836,8 @@ LiveConversationGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 5c4699a5b68542dd26113dcb6eafead1bce5e694df2c075c0b7df278631184cd
+  - analyze_media
+  definitions: 412c389cd834bbb2fa4e89dc19428d4f0c6404979d558cefcb16daab12b8654a
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -6908,7 +6943,8 @@ LiveConversationOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 80f9774289be7c57d38cdafba5b5f924e4912cb5571b9fc1748859ce5b6e50f7
+  - analyze_media
+  definitions: 9142255a2f5be85972e476484d778ec29c6cdad52d0dbd800c0e5bde8cbd8395
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -7018,7 +7054,8 @@ MailComposerClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 120d59a2a9d13da5f824fdf325456debb8d673c361b42b0b111fe5b2774e7905
+  - analyze_media
+  definitions: 8bcaa826bb28d209df7afa9ec94818cd2e7f58d11a8b9c719f114a1ebed4b3bb
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -7383,7 +7420,8 @@ MailComposerGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: '08aa98fabd9fdba818eff3986709144ab0a7d6965f4b0f8363490320d538b596'
+  - analyze_media
+  definitions: 23f82bbd58a95eaf0e26bdd55d532559d2fe52183cf89932055f80d4ed4a8315
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -7505,7 +7543,8 @@ MailComposerGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: bd0cadffa5b31c1ec31f258f8afda0296b114e894023903aa809acb073f9fb6e
+  - analyze_media
+  definitions: 4fb72183ad2ffc72f2e01ecdfea0575333b58ab8256fc63668e731a4f1e9b95d
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -7869,7 +7908,8 @@ MailComposerOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: f0625cc6ed85a07dffd65e3c9b1f7f34c8747b2cec526c0a5d8fcc9d89067d89
+  - analyze_media
+  definitions: e320c31fa3235da08cb212bbc3b6a9f136f34a5fc909498d520a9f6e95541df7
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -8004,7 +8044,8 @@ MathTutorClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 88511350cdfbaae365bc00560ff3d107b56c5a08b1bee96433acc915e8c41279
+  - analyze_media
+  definitions: 26ce141e3d17dc53e84da5f3b24e9deb7d78c9b36614a5e7946cba4b1872f13b
   offered:
   - run_code
   - run_bash_command
@@ -8528,7 +8569,8 @@ MathTutorGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 8c8c7c72c8e1cf6c4c2bf974c3f41f9115920c17c17d297fabe86e385b22c192
+  - analyze_media
+  definitions: 63b55e46b37c5a221252030874b24b90ccab3883e8478af60d5ddaf497fc263a
   offered:
   - run_code
   - run_bash_command
@@ -8703,7 +8745,8 @@ MathTutorGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 2235199cdd2e000b808b0d137d78abd34c043a3db9a8da287b2fa7ebd7473b7f
+  - analyze_media
+  definitions: f87a4f9b7b4d2ac3e3b3bb9d06be228f7ac5a8c17104ac162c1c6475876d7930
   offered:
   - run_code
   - run_bash_command
@@ -9052,7 +9095,8 @@ MathTutorOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: b498fc1c8a745aa6a289b5606074dd63b1a26a715568831ab99bf8d6e2e86452
+  - analyze_media
+  definitions: b21d9c3a082dd33b9ce2979fa5f812ea86277418a6f36456e824c647ccfbf58f
   offered:
   - run_code
   - run_bash_command
@@ -9223,7 +9267,8 @@ MermaidGrapherClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 1be82795aa8e6559a9e35408ffbb13569643bfcda371e35302d49bcbfee2dec5
+  - analyze_media
+  definitions: 67fe38b3bbcb60d8eac92ae75f6ac160b2032c4bc46224c15860dce4b0af73f1
   offered:
   - search_web
   - fetch_web_content
@@ -9382,7 +9427,8 @@ MermaidGrapherGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 7d300e2809354447cba208997303a7ea2e630973e19cc26f29d1af3027a81d31
+  - analyze_media
+  definitions: 9b930c10cb7693331bc5e603c998096161725566e5f30d586b8fe51ec93fd97a
   offered:
   - search_web
   - fetch_web_content
@@ -9541,7 +9587,8 @@ MermaidGrapherGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 5a53e74bd33717f9d74384963a8014feb1cadc35ddf1d402ce403ef8579f22aa
+  - analyze_media
+  definitions: e89f4d85811583854a59028baa87e1877d08ba3358e20119c60028e9c6290665
   offered:
   - search_web
   - fetch_web_content
@@ -9699,7 +9746,8 @@ MermaidGrapherOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 99fbcfbc475de510707d416f560edda4522e6108a469ea0a13a68ebcc49c8f3b
+  - analyze_media
+  definitions: 49299bcc8545a75820f14665c4f6b6640f7a0f2be07a139b681c7fcf62515abf
   offered:
   - search_web
   - fetch_web_content
@@ -9850,7 +9898,8 @@ MusicAnalystGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 9ca905ab0a9ecb666c734fc51ca0f16ddc537471450dec61caba76e83ea08f6d
+  - analyze_media
+  definitions: '049d99df4dfb89fac42b4e2770da117ba65f57a23f0cdba5e3067497556d1f03'
   offered:
   - analyze_audio_features
   - critique_audio
@@ -9978,7 +10027,8 @@ MusicGeneratorGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 9248dd5e52e09d0e975a9196f2d1804c9873e1b418c670bb035e19867f4cca96
+  - analyze_media
+  definitions: 501869b6b02bb9975d5962247df2156c52987c9d2c86327b36359d6aeabd4357
   offered:
   - propose_plan
   - generate_music_with_lyria
@@ -10112,7 +10162,8 @@ MusicLabClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 30c7f98268a6a3ea12fbfe6d5c7e0e005f892cf617badeea2a4cc90997a81513
+  - analyze_media
+  definitions: 07d311f0e0272f0a1a8eb298218edf82b8856bc6b4ba515cdf801832410f700b
   offered:
   - play_chord
   - play_scale
@@ -10254,7 +10305,8 @@ MusicLabGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 1831e6afbe1ac7aa645dedc54888ddeca8fcefd43f93a333fc0791d8829976dc
+  - analyze_media
+  definitions: 3f4706fb4e4381d8714e72b299accc2e5dac0de5d0a461567a033f93f8927331
   offered:
   - play_chord
   - play_scale
@@ -10397,7 +10449,8 @@ MusicLabGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 86cd644f0e0f37cdfc615baabe4ba84c6a944c140b72b8e25cc3848366462c3b
+  - analyze_media
+  definitions: 167ed69fe0584d314528ea9338045139127a0c7376e31c4239c68eeab429e7a4
   offered:
   - play_chord
   - play_scale
@@ -10539,7 +10592,8 @@ MusicLabOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 0f8ca1fa953e6cead9a0f0b2169640d5014f23636a614e11073a3d8b7edfffa9
+  - analyze_media
+  definitions: 467a980de5e998701847cabdc0a7ee92d04b13ad9c0db67f647d23db7421168e
   offered:
   - play_chord
   - play_scale
@@ -10993,7 +11047,8 @@ NovelWriterOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 3850b8d69767a750165882e9732af5fa58a1f178a68ce7230fd4bdbf2f709bd8
+  - analyze_media
+  definitions: 6aa89e8e6e668d9da2ee46e233d3e8656f0912fe641f7be1bcb2bc60d37d4d5a
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11175,7 +11230,8 @@ ResearchAssistantClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 72eb3f6f1fd10db93281cfa0827e7305a049fa6fb4aed0c807dd40e9fe1733ed
+  - analyze_media
+  definitions: e52099283b54ab58c28abda2e7d3ca573bd3cf48a51c93fd3fae4ceaeb87cc29
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11795,7 +11851,8 @@ ResearchAssistantGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: e3e8aaa04c2c2388c58ed63f40f98509e224e046b1190af582a2d3d48ac49324
+  - analyze_media
+  definitions: 3e2544318084a807194e59a8d1c76556044f3a335b0bc6ff2ca96bf6bf45b9c1
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12051,7 +12108,8 @@ ResearchAssistantGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 5d13b8cf4a9b277f90cd528ad1588a2b5ec6079b8a24b332e8c0eff456374e1b
+  - analyze_media
+  definitions: 64eda33a74dfaa1d2833c6ef48849a86a6d80d7f87ac810f7ade1c90ecde1de7
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12504,7 +12562,8 @@ ResearchAssistantOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: eb7c2973deb04ff377c1e9a4a1be5d23ed1179882daf7d1f01211af05695cd6a
+  - analyze_media
+  definitions: 04113a3bef50212729311d35ab16d0aef34b1d4c256de9593d9403eceab6556e
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12721,9 +12780,8 @@ SpeechDraftHelperOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - analyze_audio
-  - request_tool
   - analyze_image
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -12744,14 +12802,14 @@ SpeechDraftHelperOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 9ef8d9c8db238cf91b9f743aca15d171b8dcf652d0d50c18b4cff4fc4b5e12ff
+  - analyze_media
+  definitions: 581c1a851260acf86af89d19c6a958355f76a288216a0086a982b85792c2286c
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - analyze_audio
-  - request_tool
   - analyze_image
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -12771,9 +12829,8 @@ SpeechDraftHelperOpenAI:
   - search_wikipedia
   - read_wikipedia_article
   offered_hiding_words:
-  - analyze_audio
-  - request_tool
   - analyze_image
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -12789,9 +12846,8 @@ SpeechDraftHelperOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - analyze_audio
-  - request_tool
   - analyze_image
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -12809,7 +12865,7 @@ SpeechDraftHelperOpenAI:
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
-  system_prompt: f21803797c605a5a897a3d8b18613b91014696b2480146a274ffff480eb0d678
+  system_prompt: ef1c42b3329f9770b09e11cf5c22d394bee3f9fbd8180d7fb9e70ef9fe948bed
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -12886,7 +12942,8 @@ SyntaxTreeClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 8ead747a90f7ce05f2110333bd11fe479b25ebfca1a347d6e3d05331dec72924
+  - analyze_media
+  definitions: 9876f10bc57247089940d2a79c6615d8541ce54425eab02ba0383471f80ab666
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -13013,7 +13070,8 @@ SyntaxTreeOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 222bf680c2411b9f67334d2ee4040a7990b4e1d744cf3502ec3101a7a8618063
+  - analyze_media
+  definitions: b94bbbcc651182e9f01d36ee2ef9689d60d87576f5787019e4ae215b420ab25a
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -13395,7 +13453,8 @@ TranslateOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 2a12a7d2fea5e646792972bf916706fd83e6bd047c912cfcd358d9ea596455c7
+  - analyze_media
+  definitions: 61939a8712566b6445014e7177d25cb892a503d68acda3f069ba842c2194c315
   offered:
   - load_translation_context
   - save_translation_context
@@ -13495,386 +13554,6 @@ TranslateOpenAI:
       - point_at_workbench
       - draw_on_whiteboard
       instructions: 9b8352a916fe8c6ce18e98eb47c7abbc7b6f8ae0e72bf846cd2384c948a51310
-VideoDescriberApp:
-  tools:
-  - analyze_video
-  - propose_plan
-  - library_search
-  - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - show_on_workbench
-  - put_on_workbench
-  - point_at_workbench
-  - draw_on_whiteboard
-  - look_at_workbench
-  - put_away_on_workbench
-  - find_on_workbench
-  - search_manual
-  - read_manual_page
-  - search_wikipedia
-  - read_wikipedia_article
-  - offer_second_opinion
-  - ask_second_opinion
-  definitions: 3938584721a3f29500163b077dc7eaa79605c6a73e7bf6f98dcc44390f481e60
-  offered:
-  - analyze_video
-  - propose_plan
-  - library_search
-  - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - show_on_workbench
-  - put_on_workbench
-  - point_at_workbench
-  - draw_on_whiteboard
-  - look_at_workbench
-  - put_away_on_workbench
-  - find_on_workbench
-  - search_manual
-  - read_manual_page
-  - search_wikipedia
-  - read_wikipedia_article
-  offered_hiding_words:
-  - analyze_video
-  - propose_plan
-  - library_search
-  - library_list
-  - request_tool
-  - search_manual
-  - read_manual_page
-  - search_wikipedia
-  - read_wikipedia_article
-  offered_without_images:
-  - analyze_video
-  - propose_plan
-  - library_search
-  - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - show_on_workbench
-  - put_on_workbench
-  - point_at_workbench
-  - draw_on_whiteboard
-  - put_away_on_workbench
-  - find_on_workbench
-  - search_manual
-  - read_manual_page
-  - search_wikipedia
-  - read_wikipedia_article
-  system_prompt: 93e238f4a876c26be752e0ddbbd9573ff54de715bc72b9bf419134e645e8f2b7
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
-  live:
-    openai/tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      - get_current_time
-      instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
-    openai/no_tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      instructions: 9b8352a916fe8c6ce18e98eb47c7abbc7b6f8ae0e72bf846cd2384c948a51310
-    gemini/tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      - get_current_time
-      instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
-    gemini/no_tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      instructions: 9b8352a916fe8c6ce18e98eb47c7abbc7b6f8ae0e72bf846cd2384c948a51310
-    grok/tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      - get_current_time
-      instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
-    grok/no_tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      instructions: 9b8352a916fe8c6ce18e98eb47c7abbc7b6f8ae0e72bf846cd2384c948a51310
-VideoDescriberGemini:
-  tools:
-  - analyze_video
-  - propose_plan
-  - library_search
-  - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - show_on_workbench
-  - put_on_workbench
-  - point_at_workbench
-  - draw_on_whiteboard
-  - look_at_workbench
-  - put_away_on_workbench
-  - find_on_workbench
-  - search_manual
-  - read_manual_page
-  - search_wikipedia
-  - read_wikipedia_article
-  - offer_second_opinion
-  - ask_second_opinion
-  definitions: 5a93a569c53cb3da57378ce22e9850f6914751cdd119999cb489110f907c22cb
-  offered:
-  - analyze_video
-  - propose_plan
-  - library_search
-  - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - show_on_workbench
-  - put_on_workbench
-  - point_at_workbench
-  - draw_on_whiteboard
-  - look_at_workbench
-  - put_away_on_workbench
-  - find_on_workbench
-  - search_manual
-  - read_manual_page
-  - search_wikipedia
-  - read_wikipedia_article
-  offered_hiding_words:
-  - analyze_video
-  - propose_plan
-  - library_search
-  - library_list
-  - request_tool
-  - search_manual
-  - read_manual_page
-  - search_wikipedia
-  - read_wikipedia_article
-  offered_without_images:
-  - analyze_video
-  - propose_plan
-  - library_search
-  - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - show_on_workbench
-  - put_on_workbench
-  - point_at_workbench
-  - draw_on_whiteboard
-  - put_away_on_workbench
-  - find_on_workbench
-  - search_manual
-  - read_manual_page
-  - search_wikipedia
-  - read_wikipedia_article
-  system_prompt: 93e238f4a876c26be752e0ddbbd9573ff54de715bc72b9bf419134e645e8f2b7
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
-  live:
-    openai/tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      - get_current_time
-      instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
-    openai/no_tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      instructions: 9b8352a916fe8c6ce18e98eb47c7abbc7b6f8ae0e72bf846cd2384c948a51310
-    gemini/tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      - get_current_time
-      instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
-    gemini/no_tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      instructions: 9b8352a916fe8c6ce18e98eb47c7abbc7b6f8ae0e72bf846cd2384c948a51310
-    grok/tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      - get_current_time
-      instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
-    grok/no_tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      instructions: 9b8352a916fe8c6ce18e98eb47c7abbc7b6f8ae0e72bf846cd2384c948a51310
-VideoDescriberGrok:
-  tools:
-  - analyze_video
-  - propose_plan
-  - library_search
-  - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - show_on_workbench
-  - put_on_workbench
-  - point_at_workbench
-  - draw_on_whiteboard
-  - look_at_workbench
-  - put_away_on_workbench
-  - find_on_workbench
-  - search_manual
-  - read_manual_page
-  - search_wikipedia
-  - read_wikipedia_article
-  - offer_second_opinion
-  - ask_second_opinion
-  definitions: fd164c97297e781544a5fbf917a14b8578845dd09f7291e1b5ed88d75647e02b
-  offered:
-  - analyze_video
-  - propose_plan
-  - library_search
-  - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - show_on_workbench
-  - put_on_workbench
-  - point_at_workbench
-  - draw_on_whiteboard
-  - put_away_on_workbench
-  - find_on_workbench
-  - search_manual
-  - read_manual_page
-  - search_wikipedia
-  - read_wikipedia_article
-  offered_hiding_words:
-  - analyze_video
-  - propose_plan
-  - library_search
-  - library_list
-  - request_tool
-  - search_manual
-  - read_manual_page
-  - search_wikipedia
-  - read_wikipedia_article
-  offered_without_images:
-  - analyze_video
-  - propose_plan
-  - library_search
-  - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - show_on_workbench
-  - put_on_workbench
-  - point_at_workbench
-  - draw_on_whiteboard
-  - put_away_on_workbench
-  - find_on_workbench
-  - search_manual
-  - read_manual_page
-  - search_wikipedia
-  - read_wikipedia_article
-  system_prompt: 93e238f4a876c26be752e0ddbbd9573ff54de715bc72b9bf419134e645e8f2b7
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
-  live:
-    openai/tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      - get_current_time
-      instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
-    openai/no_tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      instructions: 9b8352a916fe8c6ce18e98eb47c7abbc7b6f8ae0e72bf846cd2384c948a51310
-    gemini/tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      - get_current_time
-      instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
-    gemini/no_tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      instructions: 9b8352a916fe8c6ce18e98eb47c7abbc7b6f8ae0e72bf846cd2384c948a51310
-    grok/tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      - get_current_time
-      instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
-    grok/no_tools:
-      tools:
-      - look_at_workbench
-      - write_section
-      - put_on_workbench
-      - point_at_workbench
-      - draw_on_whiteboard
-      instructions: 9b8352a916fe8c6ce18e98eb47c7abbc7b6f8ae0e72bf846cd2384c948a51310
 VideoGeneratorGemini:
   tools:
   - propose_plan
@@ -13899,7 +13578,8 @@ VideoGeneratorGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: d0dee56c313f849617a3dc1415e22b313c34353558cc55d449c63c5e538a2701
+  - analyze_media
+  definitions: 2d0592b856187585510691839468fb489b4dc808f1d688f654ff0c22956b796b
   offered:
   - propose_plan
   - generate_video_with_gemini
@@ -14030,7 +13710,8 @@ VideoGeneratorGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: c261421cf7245a2123ab9281b1d1df6f899bbaff4cc885bb8908a4a58b7c0d92
+  - analyze_media
+  definitions: 3b9ccc651c04350fe4797c114958dc6a381c288a4628368b8f7f3a4f720519b6
   offered:
   - propose_plan
   - generate_video_with_grok_imagine
@@ -14157,7 +13838,8 @@ VoiceChatClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 90a4390d50d923f7859ec9ba75404e09cd650517ad764d2ed58ff7c2f11db58b
+  - analyze_media
+  definitions: 439105dc0ae47ef815bae00b6d4880066199321099d59d8cd0d465742eef949d
   offered:
   - library_search
   - library_list
@@ -14513,7 +14195,8 @@ VoiceChatGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: a9ad496c239ea6090dab7532a0f914f751520417443d406d469bd62ddbb0ddef
+  - analyze_media
+  definitions: dbeeea93a8f78c6b8b8ceefa864b449c598fbe1bb003b16c90afd590e05cad15
   offered:
   - library_search
   - library_list
@@ -14632,7 +14315,8 @@ VoiceChatGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: df7d8f25a4802101a419c6a913e1f9eaeb0a21af7c67f649a6cda9fcc6a64355
+  - analyze_media
+  definitions: 237da7f32d47758102c1ae3cb36fda54c60f88e93119c5bbcb98033e758215ba
   offered:
   - library_search
   - library_list
@@ -14987,7 +14671,8 @@ VoiceChatOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 2125d42e6e91178902899f0a8fbd954f559f2cf3d2d959abe890ba562b8ea005
+  - analyze_media
+  definitions: 103c58572015ff46aa11c286d929107e309a299efff169eb679847e18ef89826
   offered:
   - library_search
   - library_list
@@ -15228,7 +14913,8 @@ VoiceInterpreterOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 394a41c30c3047a694e829d053762bc17b1f25655b0e49632a372559d693c515
+  - analyze_media
+  definitions: b29e6998d041b4a0a3fedff9efc8cd296159191cd2f6a515ab7094ceebffdc09
   offered:
   - load_context
   - save_translation
@@ -15361,7 +15047,8 @@ WebInsightClaude:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 833b668483b2e8f457ab75aaa919fe11209ea4374b5bd899f274f49c9ad260e7
+  - analyze_media
+  definitions: 4df44c8b973ef00328cc994e8e4bd60c7a561afc2df5680296948d8d7ea71d9e
   offered:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -15548,7 +15235,8 @@ WebInsightGemini:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 437469416d0ffca47821468a5caed3dbbe44b99018f08f185682932a7fcf57b7
+  - analyze_media
+  definitions: 366eefc1d8ba0af7e31fee1f915848a0b23befee69afb0cf4cc1bf35429d0002
   offered:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -15735,7 +15423,8 @@ WebInsightGrok:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: 6fa56c815ff8f8e3e3a7e144a554f6af3f9dff406942f40519483c6cfe96cf78
+  - analyze_media
+  definitions: d0436e2629876b0aa283a5cb6b3972ddffa840a06bc03790ebc62014c621b002
   offered:
   - capture_viewport_screenshots
   - list_captured_screenshots
@@ -15921,7 +15610,8 @@ WebInsightOpenAI:
   - read_wikipedia_article
   - offer_second_opinion
   - ask_second_opinion
-  definitions: a88322444d50dd99edd32bbd1f45ff5dcd222493bd0acf905eb80ae2b78d34bf
+  - analyze_media
+  definitions: bda54fb534cd89e459e7863727dbbe2e67e83c07b65f95e45b12f611491aa487
   offered:
   - capture_viewport_screenshots
   - list_captured_screenshots

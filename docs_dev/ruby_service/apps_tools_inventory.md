@@ -66,7 +66,6 @@ Groups without a note are always visible. A provider list after a group or tool 
 | Speech Draft Helper | OpenAI | `file_operations`, `audio_transcription` (conditional), `image_analysis` (conditional) | `fetch_text_from_file`, `fetch_text_from_pdf`, `fetch_text_from_office`, `list_providers_and_voices`, `text_to_speech` |
 | Syntax Tree | OpenAI, Claude | `file_operations`, `planning` | `render_syntax_tree` |
 | Translate | OpenAI, Cohere, DeepSeek | — | `load_translation_context`, `save_translation_context`, `add_vocabulary_entry`, `clear_vocabulary` |
-| Video Describer | OpenAI, Gemini, Grok | `video_analysis`, `planning` | — |
 | Video Generator | Gemini, Grok | `planning` | `generate_video_with_gemini` (Gemini; `generate_video_with_veo` is accepted as its earlier name), `monadic_load_state`, `generate_video_with_grok_imagine` (Grok) |
 | Voice Chat | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | — | — |
 | Voice Interpreter | OpenAI, Cohere | — | `load_context`, `save_translation`, `set_target_language` |

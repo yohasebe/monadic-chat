@@ -137,8 +137,9 @@ module Monadic
         # opened) is neither pictured nor named.
         def take(chat, item_id, binding)
           board = Board.existing(chat) or return
-          shot = binding && !local_page?(chat) && snapshot(binding)
-          if shot && local_page?(chat, shot[:url])
+          guard = MonadicSharedTools::BrowserGuard
+          shot = binding && !guard.local_page?(chat) && snapshot(binding)
+          if shot && guard.local_page?(chat, shot[:url])
             board.page_unpictured(item_id)
             return
           end
@@ -159,11 +160,6 @@ module Monadic
         rescue Board::Refused, SystemCallError, Monadic::Utils::SharedPathGuard::InvalidPath => e
           log(e)
           board&.page_unpictured(item_id)
-        end
-
-        def local_page?(chat, url = nil)
-          MonadicSharedTools::BrowserGuard.local_page?(chat) ||
-            (!url.to_s.empty? && !Monadic::Utils::PublicAddress.public_url?(url))
         end
 
         # { png:, url:, title: } of the page now, its address and title as a

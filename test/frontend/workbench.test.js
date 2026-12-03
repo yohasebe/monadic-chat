@@ -179,6 +179,19 @@ describe('Workbench', () => {
     expect(el.querySelector('.workbench-look-note')).toBeNull();
   });
 
+  test('says a look at the browser sent is the page the AI looked at again, and other looks as before', () => {
+    const el = card('m-1');
+    window.Workbench.drawLooks('m-1', [
+      { id: 'look_1', kind: 'browser', name: 'Posts', state: 'sent' },
+      { id: 'look_2', kind: 'browser', name: 'Posts', state: 'unknown' },
+      { id: 'look_3', kind: 'image', name: 'shot.png', state: 'sent' }
+    ]);
+    const lines = el.querySelectorAll('.workbench-look-line');
+    expect(lines[0].textContent).toContain('The page the AI looked at again, sent to the AI provider: Posts');
+    expect(lines[1].textContent).toContain('whether it arrived is not known');
+    expect(lines[2].textContent).toContain('Sent to the AI provider from the work screen: shot.png');
+  });
+
   test('says which pages of a PDF a look read and which of its parts it gave', () => {
     const el = card('m-1');
     window.Workbench.drawLooks('m-1', [

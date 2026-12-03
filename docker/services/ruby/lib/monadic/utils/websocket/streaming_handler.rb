@@ -6,6 +6,7 @@ require_relative '../../second_opinion'
 require_relative '../../workbench/channel'
 require_relative '../../workbench/observation'
 require_relative '../../workbench/picture'
+require_relative '../../workbench/browser_marks'
 require_relative '../../workbench/selection'
 
 require_relative '../tts_provider'
@@ -218,7 +219,9 @@ module WebSocketHelper
   # known to take no images, or when the board does not have what the page
   # pictured, nor the selected item's for an app whose desk leaves files
   # out (Workbench::Desk). A failure here never keeps the message from being sent.
-  private def workbench_pictures(session, obj, chat_id, request_id, marked, single)
+  # browser: the marks on the browser's frozen frame (BrowserMarks), whose
+  # picture comes after the others, while a message takes one more.
+  private def workbench_pictures(session, obj, chat_id, request_id, marked, single, browser = nil)
     return [] unless Monadic::Workspace::Ids.valid?(:chat, chat_id)
 
     app_settings = defined?(APPS) && APPS[obj["app_name"]] ? APPS[obj["app_name"]].settings : {}
@@ -228,8 +231,14 @@ module WebSocketHelper
     return [] if model && !Monadic::Utils::ModelSpec.vision_capability?(model)
 
     connection = { tab: Thread.current[:websocket_session_id], generation: session[:_ws_generation] }
-    return Monadic::Workbench::Picture.accept_marked(marked, chat_id: chat_id, request_id: request_id, **connection) if marked
-    return [] unless single && Monadic::Workbench::Desk.for_app(obj["app_name"])[:files]
+    desk = Monadic::Workbench::Desk.for_app(obj["app_name"])
+    if marked || browser
+      pictures = marked ? Monadic::Workbench::Picture.accept_marked(marked, chat_id: chat_id, request_id: request_id, **connection) : []
+      return pictures unless browser && pictures.size < Monadic::Workbench::Picture::PER_MESSAGE
+
+      return pictures + [workbench_browser_picture(browser, chat_id, request_id, connection, pictures.size + 1, desk)].compact
+    end
+    return [] unless single && desk[:files]
 
     provider = Monadic::Workbench::Look::Availability.transport_of(app_settings["provider"] || app_settings[:provider])
     unmarked = Monadic::Workbench::Look::Availability.by_message?(provider: provider, model: model)
@@ -240,6 +249,16 @@ module WebSocketHelper
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[Workbench] Pictures not taken: #{e.class}" }
     []
+  end
+
+  # The picture of the browser's frozen frame with the user's marks, or nil
+  # (only why is logged).
+  private def workbench_browser_picture(data, chat_id, request_id, connection, position, desk)
+    Monadic::Workbench::BrowserMarks.accept(data, chat_id: chat_id, request_id: request_id, position: position, desk: desk,
+                                                  **connection)
+  rescue Monadic::Workbench::BrowserMarks::Refused => e
+    Monadic::Utils::ExtraLogger.log { "[Workbench] Browser marks not taken: #{e.reason}" }
+    nil
   end
 
   # The erasures the page sent ([{ item_id, version, targets: [[mark id,
@@ -356,6 +375,9 @@ module WebSocketHelper
     sent_picture = obj.delete("workbench_picture")
     # The pictures of the items the user marked (workbench_pictures): the same.
     sent_pictures = obj.delete("workbench_pictures")
+    # The marks on the browser's frame the user froze (workbench_browser_marks):
+    # numbers only; the picture is the server's own frame.
+    sent_browser_marks = obj.delete("workbench_browser_marks")
     # The marks the user erased since the last message (workbench_erase):
     # recorded with this message's turn, never kept with the parameters.
     erased_marks = workbench_erased(obj.delete("workbench_erase"))
@@ -373,11 +395,13 @@ module WebSocketHelper
     # The user's own message: text, or attached files only (video or audio
     # as attachments, images and PDFs as images).
     user_sent = !obj["message"].to_s.empty? || !Array(attachment_refs).empty? || !Array(obj["images"]).empty?
-    pictures = if user_sent && (sent_pictures || sent_picture)
-                 workbench_pictures(session, obj, chat_at_start, request_id, sent_pictures, sent_picture)
+    pictures = if user_sent && (sent_pictures || sent_picture || sent_browser_marks)
+                 workbench_pictures(session, obj, chat_at_start, request_id, sent_pictures, sent_picture, sent_browser_marks)
                else
                  []
                end
+    # The frame the tab froze goes with this message or not at all.
+    Monadic::WorkScreen::Freeze.release(ws_session_id)
     selection = user_sent && sent_selection ? workbench_selection(session, chat_at_start, request_id, sent_selection) : nil
     # The settings the message was sent with, read before they are merged
     # into the session's parameters.
@@ -477,6 +501,8 @@ module WebSocketHelper
     # operate the chat's browser: an operation is ended, and what was
     # pressed is let go before any tool of the reply acts.
     MonadicSharedTools::BrowserOperator.reply_begins(chat_at_start, request_id)
+    # No frame of the chat's browser stays frozen while a reply runs.
+    Monadic::WorkScreen::Freeze.clear_chat(chat_at_start)
     reply_running(request_id, ws_session_id)
     # The user's turn ends on the work screen and the reply's opens (its
     # end is the reply's end, finish_reply).

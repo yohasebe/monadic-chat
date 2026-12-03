@@ -39,7 +39,7 @@ Runs the Monadic Chat server and the web interface. Every app needs it.
 ### Python Container (`monadic-chat-python-container`) :id=python-container
 Runs Python code, command-line tools, and JupyterLab for the apps.
 - **Port**: 8889 (JupyterLab)
-- **Used by**: Code Interpreter, Jupyter Notebook, Research Assistant, Math Tutor, Video Describer, Concept Visualizer, Mermaid Grapher, Web Insight, Auto Forge, and Library file imports
+- **Used by**: Code Interpreter, Jupyter Notebook, Research Assistant, Math Tutor, Concept Visualizer, Mermaid Grapher, Web Insight, Auto Forge, video and audio analysis, and Library file imports
 - Optional components (LaTeX, extra Python libraries, ImageMagick) are added with **Actions → Install Options**. See [Python Container](python-container.md).
 
 ### Selenium Container (`monadic-chat-selenium-container`) :id=selenium-container
@@ -76,7 +76,7 @@ These apps use only the Ruby container (plus Qdrant and Embeddings, which always
 **Python Container**:
 - Code execution (Code Interpreter, Jupyter Notebook)
 - Diagrams with LaTeX (Concept Visualizer)
-- Video analysis (Video Describer)
+- Video and audio analysis (see [Video and Audio](../basic-usage/ai-tools.md#video-audio))
 - Library file imports (PDF and Office files)
 
 **Selenium Container**:

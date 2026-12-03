@@ -174,7 +174,9 @@ module Monadic
       # The drawer of an area of the chat's board (obj['area']: whiteboard or
       # browser) as Board#drawer lists it, for this tab while it is the
       # tab's connection; the page shows each entry by the item of the
-      # board view it names. No full address is in it.
+      # board view it names, a whiteboard state by the message of the turn
+      # that left it (mid, while that message is in the conversation). No
+      # full address is in it.
       def drawer(obj, session, tab:, generation:, live:)
         area = Board::DRAWERS.find { |name| name == obj['area'] }
         out = { 'type' => 'workbench_drawer', 'area' => area }
@@ -182,7 +184,21 @@ module Monadic
 
         chat_id = chat_id_of(session)
         board = Monadic::Workspace::Ids.valid?(:chat, chat_id) && Board.existing(chat_id)
-        out.merge('status' => 'ok', 'entries' => board ? board.drawer(area) : [])
+        entries = board ? board.drawer(area) : []
+        entries.each { |entry| turn_message!(entry, session) }
+        out.merge('status' => 'ok', 'entries' => entries)
+      end
+
+      # The entry's turn (its request, and who took it) as the mid of the
+      # message whose card shows that turn: the user's message of the
+      # request, or the reply to it.
+      def turn_message!(entry, session)
+        turn = entry.delete('turn')
+        return unless turn.is_a?(Hash) && turn['request_id']
+
+        role, key = turn['by'] == 'user' ? %w[user request_id] : %w[assistant reply_to]
+        message = Array(session[:messages]).find { |m| m.is_a?(Hash) && m['role'] == role && m[key] == turn['request_id'] }
+        entry['mid'] = message['mid'] if message && message['mid'].is_a?(String)
       end
 
       # What was drawn on an item at a turn (its record's digests), with the

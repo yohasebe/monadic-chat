@@ -4611,8 +4611,9 @@
   // ---- the whiteboard's and the browser's drawers ---------------------
 
   // The states the whiteboard was left in and the pages the browser was
-  // left on (WORKBENCH_DRAWER), listed under what was put away: a state
-  // restores the open whiteboard, a page opens again in the browser.
+  // left on (WORKBENCH_DRAWER), listed in the drawer under what was put
+  // away (found by name as those are): a state restores the open
+  // whiteboard, a page opens again in the browser.
   const drawers = { whiteboard: [], browser: [] };
   let drawersAsked = null;
 
@@ -4639,14 +4640,17 @@
     drawDrawers();
   }
 
-  function drawerRow(icon, name, action, label, title) {
+  // A row of the drawer: its name (tip: what else names it, as a file
+  // name or an address) and its button.
+  function drawerRow(icon, name, action, label, title, tip) {
     const row = element('div', 'workbench-stash-row workbench-drawer-row');
     const shown = element('span', 'workbench-stash-open');
     shown.appendChild(element('i', `fa-solid ${icon} me-1`));
     shown.appendChild(element('span', 'workbench-stash-name', name));
+    if (tip && tip !== name) shown.title = tip;
     row.appendChild(shown);
     if (action) {
-      const go = button(label, 'btn-secondary workbench-drawer-action', action);
+      const go = button(label, 'btn-secondary btn-outline workbench-drawer-action', action);
       if (title) go.title = title;
       go.disabled = locked();
       row.appendChild(go);
@@ -4655,27 +4659,35 @@
   }
 
   function drawDrawers() {
-    const root = places && places.regions.stash.root;
-    if (!root) return;
-    let box = root.querySelector(':scope > .workbench-drawers');
-    if (!box) {
-      box = element('div', 'workbench-drawers');
-      root.appendChild(box);
-    }
-    box.replaceChildren();
+    const stash = places && places.regions.stash;
+    if (!stash) return;
+    stash.body.querySelectorAll(':scope > .workbench-drawer-head, :scope > .workbench-drawer-row').forEach((node) => node.remove());
+    const rows = [];
     const states = drawers.whiteboard.filter((entry) => entry.state_version);
     if (states.length > 0) {
-      box.appendChild(element('div', 'workbench-drawer-head', t('ui.workbench.drawerStates', 'Whiteboard states')));
-      states.forEach((entry) => box.appendChild(drawerRow('fa-chalkboard', entry.name || '', () => restoreState(entry),
+      rows.push(element('div', 'workbench-drawer-head', t('ui.workbench.drawerStates', 'Whiteboard states')));
+      states.forEach((entry) => rows.push(drawerRow('fa-chalkboard', stateName(entry), () => restoreState(entry),
         t('ui.workbench.restoreState', 'Restore'),
-        t('ui.workbench.restoreStateTitle', 'Make the open whiteboard this state (the whiteboard as it is now is kept here first)'))));
+        t('ui.workbench.restoreStateTitle', 'Make the open whiteboard this state (the whiteboard as it is now is kept here first)'),
+        entry.name)));
     }
     if (drawers.browser.length > 0) {
-      box.appendChild(element('div', 'workbench-drawer-head', t('ui.workbench.drawerPages', 'Pages')));
-      drawers.browser.forEach((entry) => box.appendChild(drawerRow('fa-globe', entry.title || entry.url || '',
-        entry.revisit ? () => openPage(entry) : null, t('ui.workbench.openPage', 'Open'), entry.url || '')));
+      rows.push(element('div', 'workbench-drawer-head', t('ui.workbench.drawerPages', 'Pages')));
+      drawers.browser.forEach((entry) => rows.push(drawerRow('fa-globe', entry.title || entry.url || '',
+        entry.revisit ? () => openPage(entry) : null, t('ui.workbench.openPage', 'Open'), entry.url || '', entry.url)));
     }
-    if (box.childElementCount > 0) root.classList.remove('is-empty');
+    stash.body.append(...rows);
+    places.fillStash(stash.body.querySelectorAll(':scope > .workbench-stash-row, :scope > .workbench-section').length);
+  }
+
+  // A state by the turn that left it ("Whiteboard, T5": the number its
+  // message's card shows), or the whiteboard's name when that message is
+  // not in the conversation.
+  function stateName(entry) {
+    const card = entry.mid ? $id(entry.mid) : null;
+    const turn = card ? card.getAttribute('data-turn') : null;
+    const name = t('ui.workbench.wbNewShort', 'Whiteboard');
+    return turn ? t('ui.workbench.stateOfTurn', '{name}, T{turn}').replace('{name}', name).replace('{turn}', turn) : name;
   }
 
   // The open whiteboard (in Now, not kept as it was), or null.

@@ -33,7 +33,7 @@ describe('Workbench drawers', () => {
   }
 
   const asked = () => sent.filter((s) => s.message === 'WORKBENCH_DRAWER').map((s) => s.area);
-  const rows = () => Array.from(document.querySelectorAll('.workbench-drawers .workbench-drawer-row'));
+  const rows = () => Array.from(document.querySelectorAll('.workbench-place-stash .workbench-drawer-row'));
 
   beforeEach(() => {
     jest.resetModules();
@@ -87,7 +87,7 @@ describe('Workbench drawers', () => {
     window.Workbench.onDrawer({ type: 'workbench_drawer', area: 'whiteboard', status: 'ok',
       entries: [{ id: 'i_state', name: 'whiteboard-1-t1.wb.json', state_version: 'c'.repeat(64) },
         { id: 'i_old', name: 'whiteboard-1-t0.png' }] });
-    expect(rows().map((row) => row.textContent)).toEqual(['whiteboard-1-t1.wb.jsonRestore']);
+    expect(rows().map((row) => row.textContent)).toEqual(['WhiteboardRestore']);
     rows()[0].querySelector('button').click();
     expect(sent.filter((s) => s.message === 'WORKBENCH_WHITEBOARD_RESTORE')).toEqual([{
       message: 'WORKBENCH_WHITEBOARD_RESTORE', item_id: 'i_board', version: 'b'.repeat(64), state_id: 'i_state',
@@ -95,6 +95,28 @@ describe('Workbench drawers', () => {
     }]);
     window.Workbench.onWhiteboardRestore({ status: 'refused', reason: 'state_changed' });
     expect(window.setAlert).toHaveBeenCalledWith('The whiteboard was not restored.', 'warning');
+  });
+
+  test('names each state by the turn that left it, its file in its tip, with a quiet button; found by name', () => {
+    document.getElementById('discourse').innerHTML = '<div class="card" id="m_5" data-turn="5"></div>';
+    view([board, state, file]);
+    window.Workbench.onDrawer({ area: 'whiteboard', status: 'ok', entries: [
+      { id: 'i_state', name: 'whiteboard-1-t2.png', state_version: 'c'.repeat(64), mid: 'm_5' },
+      { id: 'i_gone', name: 'whiteboard-1-t1.png', state_version: 'e'.repeat(64), mid: 'm_deleted' }
+    ] });
+    window.Workbench.onDrawer({ area: 'browser', status: 'ok', entries: [{ id: 'i_page', title: 'Docs', url: 'https://example.com/docs', revisit: true }] });
+    const name = (row) => row.querySelector('.workbench-stash-name').textContent;
+    expect(rows().map(name)).toEqual(['Whiteboard, T5', 'Whiteboard', 'Docs']);
+    expect(rows()[0].querySelector('.workbench-stash-open').title).toBe('whiteboard-1-t2.png');
+    expect(rows()[2].querySelector('.workbench-stash-open').title).toBe('https://example.com/docs');
+    expect(Array.from(rows()[0].querySelector('button').classList)).toEqual(expect.arrayContaining(['btn-sm', 'btn-secondary', 'btn-outline']));
+    // In the drawer's list with what was put away: counted, and found by name.
+    const drawer = document.querySelector('.workbench-place-stash');
+    expect(drawer.querySelector('.workbench-place-count').textContent).toBe('4');
+    const filter = drawer.querySelector('.workbench-stash-filter');
+    filter.value = 't5';
+    filter.dispatchEvent(new Event('input'));
+    expect(rows().filter((row) => !row.hidden).map(name)).toEqual(['Whiteboard, T5']);
   });
 
   test('restores nothing without an open whiteboard, or while a reply runs', () => {

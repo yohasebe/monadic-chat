@@ -1582,7 +1582,11 @@ module Monadic
           links[item['id']] = picture[:item_id]
         end
         changed.each do |item|
-          copy = board_copy_of!(data, item) || same_copy(data, item)
+          fresh = board_copy_of!(data, item)
+          # The turn that left the state (its request, who took it): the
+          # drawer names the state by that turn's message.
+          data['items'][fresh]['turn'] = { 'request_id' => request_id, 'by' => by } if fresh && request_id
+          copy = fresh || same_copy(data, item)
           links[item['id']] = copy if copy
         end
         looked.each do |item|
@@ -1800,10 +1804,12 @@ module Monadic
         files.uniq { |file| file['path'] }
       end
 
-      # A whiteboard state as its drawer lists it.
+      # A whiteboard state as its drawer lists it (turn: the turn that left
+      # it, for Channel.drawer to name by its message; none for the state a
+      # restore keeps of the board).
       def state_entry(item)
         { 'id' => item['id'], 'name' => name_of(item), 'by' => item['by'], 'blank' => item['blank'] ? true : nil,
-          'state_version' => item.dig('state', 'sha256') }.compact
+          'state_version' => item.dig('state', 'sha256'), 'turn' => deep_dup(item['turn']) }.compact
       end
 
       # A browser page as its drawer lists it: its title and address as a

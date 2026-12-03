@@ -109,6 +109,24 @@ RSpec.describe "The work screen's drawers" do
       expect(record["items"]).to include(include("id" => live["id"], "picture" => states.first["id"]))
     end
 
+    it "names a state by the message of the turn that left it, and none for the board a restore kept" do
+      open_board
+      draw(1)
+      request = next_turn!
+      draw(1, 2)
+      restore(states.first)
+      session = { chat_id: chat, messages: [{ "mid" => "m_user", "role" => "user", "request_id" => request },
+                                            { "mid" => "m_reply", "role" => "assistant", "reply_to" => request }] }
+      listed = Monadic::Workbench::Channel.drawer({ "area" => "whiteboard" }, session, tab: "tab-1", generation: 1, live: ->(_t) { 1 })
+      # Drawn before the message: the user's turn left it.
+      expect(listed["entries"].map { |e| e["mid"] }).to eq([nil, "m_user"])
+      expect(listed["entries"]).to all(satisfy { |e| !e.key?("turn") })
+      # Its message deleted: the state is listed without one.
+      session[:messages].shift
+      listed = Monadic::Workbench::Channel.drawer({ "area" => "whiteboard" }, session, tab: "tab-1", generation: 1, live: ->(_t) { 1 })
+      expect(listed["entries"].map { |e| e["mid"] }).to eq([nil, nil])
+    end
+
     it "restores the open board to a state, keeping the board as it was as a state first, as a change at a new version" do
       open_board
       draw(1)

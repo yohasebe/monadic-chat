@@ -11,6 +11,7 @@
  * - places.regions[name] (desk, stash): { root, head, body, title, count, name }
  * - places.fill(counts, info): counts { current: n, latest: n, previous: n, stash: n };
  *   info { limit }
+ * - places.fillStash(away): the drawer's count (away rows), hidden with none, narrowed by its box
  * - places.regionOf(node): the region a node is in, or null
  * WorkbenchPlaces.regionOf(place): the region an item of a place is shown
  * in (desk, stash), or null (Before is not shown).
@@ -176,6 +177,12 @@
         desk.body.appendChild(empty);
       }
       if (now + latest > 0 && note) note.remove();
+      fillStash(away);
+    }
+
+    // The drawer holds away rows: their number, the drawer hidden with
+    // none, and what was typed in its box applied to them.
+    function fillStash(away) {
       regions.stash.count.textContent = String(away);
       regions.stash.root.classList.toggle('is-empty', away === 0);
       narrow(regions.stash.body, regions.stash.filter.value);
@@ -187,7 +194,7 @@
     }
 
     setOpen(storedOpen());
-    return { regions, fill, regionOf };
+    return { regions, fill, fillStash, regionOf };
   }
 
   window.WorkbenchPlaces = { PLACES, build, regionOf: (place) => REGIONS[place] || null };

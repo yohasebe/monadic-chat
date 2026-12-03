@@ -689,22 +689,25 @@
 
   // ---- an earlier turn's desk -----------------------------------------
 
-  // The turn shown from a card ({ mid, turn, request }), or null: the
-  // present desk is hidden meanwhile, so nothing of it is said to be in
-  // view and nothing of the past one goes with a message.
+  // The turn shown from a card of the chat shown ({ mid, turn, request,
+  // chat }), or null: the present desk is hidden meanwhile, so nothing of
+  // it is said to be in view and nothing of the past one goes with a
+  // message. It never outlives its chat's work screen: another chat (a new
+  // one, a reset, a load, one continued) and a connection's first view (a
+  // reload, a reconnect) go back to the present desk.
   let past = null;
   let turnRequest = 0;
 
   // Shows the work screen as the turn of the card mid left it (its number
   // turn, when known); the same card again goes back to now.
   function showTurn(mid, turn) {
-    if (!mid || typeof window.safeWsSend !== 'function') return;
+    if (!mid || !board || typeof window.safeWsSend !== 'function') return;
     if (past && past.mid === mid) {
       backToNow();
       return;
     }
     turnRequest += 1;
-    past = { mid: mid, turn: turn || null, request: turnRequest };
+    past = { mid: mid, turn: turn || null, request: turnRequest, chat: String(board.chat_id) };
     movedSinceSend = true;
     drawTabs();
     window.safeWsSend({ message: 'WORKBENCH_TURN_VIEW', mid: mid, request: turnRequest });
@@ -712,10 +715,12 @@
     if (lc && typeof lc.setPane === 'function') lc.setPane('work');
   }
 
-  // The server's answer: drawn when it is for the turn asked last (a late
-  // answer for one asked before is let go).
+  // The server's answer: drawn when it is for the turn asked last, of the
+  // chat shown (a late answer for one asked before, or for another chat,
+  // is let go).
   function onTurnView(data) {
     if (!past || !data || data.request !== past.request || data.mid !== past.mid) return;
+    if (!board || String(data.chat_id) !== past.chat || String(board.chat_id) !== past.chat) return;
     const box = turnBox();
     if (!box || !window.WorkbenchTurn) return;
     // Shown by the same tabs, first in the turn's front tab (its attention,
@@ -733,6 +738,13 @@
   }
 
   function backToNow() {
+    dropPast();
+    drawTabs();
+    draw();
+  }
+
+  // The turn shown, if any, goes (its view emptied and hidden).
+  function dropPast() {
     past = null;
     const box = turnBox();
     if (box) {
@@ -740,8 +752,6 @@
       box.replaceChildren();
     }
     markShownCard(null);
-    drawTabs();
-    draw();
   }
 
   function turnBox() {
@@ -2709,6 +2719,7 @@
     const lc = window.LayoutController;
     if (lc && typeof lc.setPane === 'function' && lc.selectedPane() === 'work') lc.setPane('settings');
     markUnseen(false);
+    dropPast();
     clearLocal();
     versionsOf = null;
     drawers.whiteboard = [];
@@ -3970,6 +3981,13 @@
         next.revision < board.revision) return;
     const switched = !!board && next.chat_id !== board.chat_id;
     if (switched) reset();
+    // A connection's first view (a reload, a reconnect: the turn's
+    // addresses were given to the connection before) and a board of
+    // another chat than the turn's show the present desk.
+    if (past && (data.initial || String(next.chat_id) !== past.chat)) {
+      dropPast();
+      drawTabs();
+    }
     const before = rowItems().map((item) => item.id);
     const versions = new Map(rowItems().map((item) => [item.id, item.version]));
     board = next;

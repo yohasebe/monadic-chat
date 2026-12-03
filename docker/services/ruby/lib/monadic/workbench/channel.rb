@@ -106,8 +106,9 @@ module Monadic
       end
 
       # The work screen as the turn of the message mid left it (TurnRecords),
-      # for this tab: 'status' ok, none (no record was kept for the turn) or
-      # not_found (no such message); 'by' (user or agent); 'items' as the
+      # for this tab, naming its chat (chat_id): 'status' ok, none (no
+      # record was kept for the turn) or not_found (no such message); 'by'
+      # (user or agent); 'items' as the
       # turn had them, each with 'now': same (on the board at that version),
       # changed or gone; and addresses for the items still the same (served
       # as they are now, which is how they were), or for an open item, of
@@ -121,7 +122,7 @@ module Monadic
         return nil unless live.call(tab) == generation
 
         chat_id = chat_id_of(session) or return nil
-        out = { 'type' => 'workbench_turn_view', 'mid' => mid }
+        out = { 'type' => 'workbench_turn_view', 'mid' => mid, 'chat_id' => chat_id }
         message = Array(session[:messages]).find { |m| m.is_a?(Hash) && m['mid'] == mid }
         return out.merge('status' => 'not_found') unless message
 

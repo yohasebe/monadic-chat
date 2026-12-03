@@ -394,7 +394,7 @@ describe('Work screen tabs', () => {
 
     function openPast(data = PAST) {
       window.Workbench.showTurn('m_1', '2');
-      window.Workbench.onTurnView(Object.assign({}, data, { request: sent.filter((s) => s.message === 'WORKBENCH_TURN_VIEW').pop().request }));
+      window.Workbench.onTurnView(Object.assign({ chat_id: 'c_1' }, data, { request: sent.filter((s) => s.message === 'WORKBENCH_TURN_VIEW').pop().request }));
     }
 
     beforeEach(() => {
@@ -496,6 +496,47 @@ describe('Work screen tabs', () => {
       openPast();
       tab('whiteboard').click();
       expect(window.Workbench.attentionNow()).toEqual({ area: 'files', item_id: null });
+    });
+
+    describe('never outlives its chat', () => {
+      const present = () => {
+        expect(turnBox().hidden).toBe(true);
+        expect(pastItems()).toEqual([]);
+        expect(document.getElementById('workbench-view').hidden).toBe(false);
+        expect(window.Workbench.turnShown()).toBeNull();
+      };
+
+      test('another chat (a new one, a reset, a load, one continued) shows the present desk', () => {
+        view([OLD, NEW]);
+        openPast();
+        expect(window.Workbench.turnShown()).toBe('m_1');
+        revision += 1;
+        window.Workbench.onView({ board: { board_id: 'b2', chat_id: 'c_2', revision: revision, items: [] }, approvals: {}, assets: {} });
+        present();
+        expect(inFront()).toBe('files');
+        expect(tab('files').getAttribute('aria-controls')).toBe('workbench-view');
+      });
+
+      test("a connection's first view (a reload, a reconnect) shows the present desk, also of the same chat", () => {
+        view([OLD, NEW]);
+        openPast();
+        view([OLD, NEW], { initial: true });
+        present();
+        expect(shown()).toEqual(['i_new', 'i_old']);
+      });
+
+      test("an answer for another chat, or one that came after the chat changed, is let go", () => {
+        view([OLD, NEW]);
+        window.Workbench.showTurn('m_1', '2');
+        const request = sent.filter((s) => s.message === 'WORKBENCH_TURN_VIEW').pop().request;
+        window.Workbench.onTurnView(Object.assign({}, PAST, { request: request, chat_id: 'c_other' }));
+        expect(pastItems()).toEqual([]);
+        expect(turnBox().hidden).toBe(true);
+        revision += 1;
+        window.Workbench.onView({ board: { board_id: 'b2', chat_id: 'c_2', revision: revision, items: [] }, approvals: {}, assets: {} });
+        window.Workbench.onTurnView(Object.assign({}, PAST, { request: request }));
+        present();
+      });
     });
 
     test("the AI's work meanwhile only marks its tab", () => {

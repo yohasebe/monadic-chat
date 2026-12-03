@@ -731,7 +731,7 @@ describe('Workbench', () => {
         view([browser()]);
         window.WorkScreen.refresh.mockClear();
         window.Workbench.showTurn('m_9', '4');
-        window.Workbench.onTurnView({ type: 'workbench_turn_view', mid: 'm_9', request: 1, status: 'ok', by: 'user', items: [] });
+        window.Workbench.onTurnView({ type: 'workbench_turn_view', chat_id: 'c_1', mid: 'm_9', request: 1, status: 'ok', by: 'user', items: [] });
         expect(document.getElementById('workbench-view').hidden).toBe(true);
         expect(window.Workbench.turnShown()).toBe('m_9');
         expect(window.WorkScreen.refresh).toHaveBeenCalled();
@@ -2769,7 +2769,7 @@ describe('Workbench', () => {
     afterEach(() => { delete window.WorkbenchTurn; });
 
     const turnAsk = () => sent.filter((x) => x.payload.message === 'WORKBENCH_TURN_VIEW').map((x) => x.payload);
-    const answer = (request, extra = {}) => window.Workbench.onTurnView(Object.assign({ type: 'workbench_turn_view', mid: 'm_9', request,
+    const answer = (request, extra = {}) => window.Workbench.onTurnView(Object.assign({ type: 'workbench_turn_view', chat_id: 'c_1', mid: 'm_9', request,
       status: 'ok', by: 'user', items: [{ id: 'i_1', kind: 'image', name: 'a.png', place: 'latest', by: 'agent', now: 'same' }],
       assets: {} }, extra));
 
@@ -2798,7 +2798,7 @@ describe('Workbench', () => {
       document.getElementById('discourse').insertAdjacentHTML('beforeend', '<div class="card" id="m_8" data-turn="3"></div>');
       window.Workbench.showTurn('m_8', '3');
       window.Workbench.showTurn('m_9', '4');
-      window.Workbench.onTurnView({ type: 'workbench_turn_view', mid: 'm_8', request: 1, status: 'ok', by: 'user', items: [] });
+      window.Workbench.onTurnView({ type: 'workbench_turn_view', chat_id: 'c_1', mid: 'm_8', request: 1, status: 'ok', by: 'user', items: [] });
       expect(document.getElementById('workbench-turn').hidden).toBe(true);
       answer(2);
       expect(document.getElementById('workbench-turn').hidden).toBe(false);

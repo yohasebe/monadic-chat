@@ -166,6 +166,17 @@ describe('Work screen tabs', () => {
     expect(sent.filter((s) => s.message === 'WORKBENCH_WHITEBOARD_NEW')).toHaveLength(3);
   });
 
+  test("the whiteboard in its tab is neither dragged nor folded; a file in Files is", () => {
+    view([NEW, BOARD]);
+    const bar = (id) => document.querySelector(`.workbench-section[data-item="${id}"] > .workbench-section-bar`);
+    expect(bar(NEW.id).querySelector('.workbench-grip')).not.toBeNull();
+    expect(bar(NEW.id).querySelector('.workbench-fold')).not.toBeNull();
+    tab('whiteboard').click();
+    expect(bar(BOARD.id).querySelector('.workbench-grip')).toBeNull();
+    expect(bar(BOARD.id).querySelector('.workbench-fold')).toBeNull();
+    expect(document.querySelector(`.workbench-section[data-item="${BOARD.id}"]`).classList.contains('is-folded')).toBe(false);
+  });
+
   test("an empty Browser tab's area opens the browser, and does nothing while a reply runs", () => {
     view([OLD]);
     tab('browser').click();

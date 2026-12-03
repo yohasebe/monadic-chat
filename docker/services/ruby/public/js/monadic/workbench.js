@@ -1146,20 +1146,27 @@
     head.textContent = label(item);
     node.classList.toggle('is-latest', placeOf(item) === 'latest');
     node.classList.toggle('is-previous', placeOf(item) === 'previous');
-    node.classList.toggle('is-folded', foldedHere().has(item.id));
+    const fixed = filling(item);
+    node.classList.toggle('is-folded', !fixed && foldedHere().has(item.id));
     // The item's place in the shared folder, shown on the pointer.
     if (item.path) head.title = item.path; else head.removeAttribute('title');
     head.setAttribute('aria-current', focused ? 'true' : 'false');
-    Array.from(bar.querySelectorAll(':scope > .workbench-grip, :scope > .workbench-item-tag, :scope > .workbench-section-moves'))
-      .forEach((el) => el.remove());
-    const grip = gripOf(item);
+    Array.from(bar.querySelectorAll(':scope > .workbench-grip, :scope > .workbench-fold, :scope > .workbench-item-tag, ' +
+      ':scope > .workbench-section-moves')).forEach((el) => el.remove());
+    const grip = fixed ? null : gripOf(item);
     if (grip) bar.insertBefore(grip, head);
-    bar.insertBefore(foldOf(item, node), head);
+    if (!fixed) bar.insertBefore(foldOf(item, node), head);
     const tag = tagOf(item);
     if (tag) bar.appendChild(tag);
     bar.appendChild(movesOf(item));
     const away = awayButton(item);
     if (away) bar.querySelector(':scope > .workbench-section-moves').appendChild(away);
+  }
+
+  // The whiteboard's and the browser's tabs show their one item filling
+  // the tab: it is neither dragged nor folded there.
+  function filling(item) {
+    return tabsShown() && areaOf(item) !== 'files';
   }
 
   // Items folded by the user (only their head shown), for each chat (by

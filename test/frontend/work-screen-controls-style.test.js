@@ -47,6 +47,11 @@ describe("the work screen's controls", () => {
     expect(monadic).not.toMatch(/\.workbench-tabs > \.workbench-tab[^{]*\{[^}]*block-size/);
   });
 
+  test('an item not shown sets nothing apart from the one after it', () => {
+    // The selector holds a comma inside :is(), so it is read as written.
+    expect(monadic).toMatch(/\.workbench-section:is\(\[hidden\], \.is-away\) \+ \.workbench-section \{\s*margin-top: 0;\s*padding-top: 0;\s*border-top: 0;\s*\}/);
+  });
+
   test('stand-alone small controls are the group height', () => {
     expect(fs.readFileSync(path.join(CSS, 'buttons.css'), 'utf8')).toMatch(/\.btn\.btn-sm \{\s*min-block-size: var\(--btn-h-sm\);/);
     expect(monadic).toMatch(/\.form-control-sm, \.form-select-sm \{ min-height: var\(--btn-h-sm\); \}/);

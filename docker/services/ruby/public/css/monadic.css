@@ -6349,6 +6349,13 @@ body.side-pane-resizing {
   padding-top: var(--spacing-lg);
   border-top: var(--border-width) solid var(--border-light);
 }
+/* An item not shown (the bar that waits for a browser, while another tab
+   is in front) sets nothing apart. */
+.workbench-section:is([hidden], .is-away) + .workbench-section {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
 /* What the turns before left is a little lighter than what is new. */
 .workbench-section.is-latest > .workbench-body,
 .workbench-section.is-previous > .workbench-body {

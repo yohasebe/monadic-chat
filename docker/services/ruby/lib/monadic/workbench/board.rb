@@ -667,6 +667,15 @@ module Monadic
         end
       end
 
+      # The ids of the pictures of the browser the turn of by (request_id)
+      # left, as a turn's work screen shows them in its Browser tab.
+      def turn_pictures(request_id, by)
+        turn = { 'request_id' => request_id, 'by' => by }
+        @lock.synchronize do
+          @data['items'].values.select { |item| item['turn'] == turn && Area.of(item) == Area::BROWSER }.map { |item| item['id'] }
+        end
+      end
+
       # The address to open the browser's page item_id (a page in the
       # browser's drawer) again, in full but for its user information; nil
       # when none was kept. The picture is not needed.
@@ -1685,6 +1694,9 @@ module Monadic
         copies.each { |item| item['place'] = 'stash' }
         used.each do |item|
           picture = page_of!(data, item)
+          # The turn that left it: a turn's work screen shows it in its
+          # Browser tab (turn_pictures).
+          data['items'][picture[:item_id]]['turn'] = { 'request_id' => request_id, 'by' => by } if request_id
           pictures << picture
           links[item['id']] = picture[:item_id]
         end

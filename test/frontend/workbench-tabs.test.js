@@ -460,6 +460,21 @@ describe('Work screen tabs', () => {
       expect(turnBox().querySelector('.workbench-turn-none').textContent).toBe('Nothing was in this tab.');
     });
 
+    test("shows in its Browser tab the picture of the browser the user's message was sent with", () => {
+      view([OLD]);
+      const picture = { id: 'sent_p_1', kind: 'image', area: 'browser', place: 'current', by: 'user', preview: 'image',
+                        now: 'same', sent: true };
+      openPast(Object.assign({}, PAST, { items: PAST.items.slice(0, 2).concat([picture]),
+                                         assets: { sent_p_1: 'data:image/png;base64,AAAA' } }));
+      expect(inFront()).toBe('browser');
+      expect(pastItems()).toEqual(['sent_p_1']);
+      expect(turnBox().querySelector('.workbench-turn-none')).toBeNull();
+      expect(turnBox().querySelector('.workbench-turn-name').textContent.trim()).toBe('The picture sent with the message');
+      expect(turnBox().querySelector('img').getAttribute('src')).toBe('data:image/png;base64,AAAA');
+      tab('files').click();
+      expect(pastItems()).toEqual(['p_notes', 'p_old']);
+    });
+
     test('back to now shows the present desk in the tab it was in, and the tabs choose it again', () => {
       view([OLD, NEW, BOARD]);
       tab('whiteboard').click();

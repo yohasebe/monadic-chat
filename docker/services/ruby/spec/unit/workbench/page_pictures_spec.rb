@@ -96,6 +96,31 @@ RSpec.describe Monadic::Workbench::PagePictures do
     expect(described_class.taking?(chat)).to be(false)
   end
 
+  it "shows the picture a turn left in that turn's Browser tab, once, whether or not its record names the browser" do
+    open_browser
+    shots << { png: png, url: "https://example.com/a", title: "A" }
+    touch!
+    request = user_turn!
+    page = items.find { |item| item[:kind] == "file" }
+    expect(board.turn_pictures(request, "user")).to eq([page[:id]])
+    expect(board.turn_pictures(request, "agent")).to eq([])
+    session = { chat_id: chat, _ws_generation: 1, messages: [{ "mid" => "m_user", "role" => "user", "request_id" => request }] }
+    view = -> { Monadic::Workbench::Channel.turn_view(session, mid: "m_user", tab: "tab-1", generation: 1, live: ->(_t) { 1 }) }
+    shown = view.call["items"].select { |item| item["area"] == "browser" }
+    expect(shown.size).to eq(1)
+    expect(shown.first).to include("kind" => "browser", "preview" => "image", "now" => "same")
+    expect(view.call["assets"][shown.first["id"]]).to be_a(String)
+
+    # A record that does not name the browser (it was not on the desk).
+    record = Monadic::Workbench::TurnRecords.read(chat, request, "user")
+    Monadic::Workbench::TurnRecords.write(chat, request, "user", record.merge("items" => []))
+    shown = view.call["items"]
+    expect(shown).to contain_exactly(include("id" => page[:id], "kind" => "browser", "area" => "browser",
+                                             "preview" => "image", "now" => "same", "name" => page[:name]))
+    expect(view.call["assets"][page[:id]]).to be_a(String)
+    expect(view.call["front"]).to eq("browser")
+  end
+
   it "leaves nothing for a turn the open browser was not a topic of, and does not move the layers for it" do
     browser = open_browser
     shots << { png: png, url: "https://example.com/a", title: "A" }

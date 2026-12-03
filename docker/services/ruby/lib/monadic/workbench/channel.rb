@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
+require 'base64'
 require 'json'
+require_relative 'area'
 require_relative 'board'
 require_relative 'turn_records'
 require_relative 'drawings'
@@ -9,6 +11,8 @@ require_relative 'view_tokens'
 require_relative 'artifact'
 require_relative 'asset_server'
 require_relative 'offer'
+require_relative 'picture'
+require_relative 'sent'
 require_relative '../workspace/chats'
 require_relative '../workspace/ids'
 require_relative '../workspace/attachments'
@@ -107,9 +111,12 @@ module Monadic
       # turn had them, each with 'now': same (on the board at that version),
       # changed or gone; and addresses for the items still the same (served
       # as they are now, which is how they were), or for an open item, of
-      # the picture the turn left of it; 'front', the tab shown first (the
-      # turn's 'attention' when its record has one, front_area otherwise).
-      # A view only: nothing is selected or approved.
+      # the picture the turn left of it; with them, the pictures of the
+      # browser the turn left that no item of its record names, and those
+      # the user's message was sent with (turn_pictures, sent_pictures: the
+      # Browser tab shows them); 'front', the tab shown
+      # first (the turn's 'attention' when its record has one, front_area
+      # otherwise). A view only: nothing is selected or approved.
       def turn_view(session, mid:, tab:, generation:, live:)
         return nil unless live.call(tab) == generation
 
@@ -171,10 +178,55 @@ module Monadic
           drawn = drawing_then(chat_id, item)
           item.merge('now' => state).merge(drawn ? { 'drawing' => drawn } : {})
         end
+        named = Array(record['items']).filter_map { |item| item['picture'] if item.is_a?(Hash) }
+        named += named.map { |id| board.repeated(id) } if board
+        items += turn_pictures(board, now, request_id, by, named, binding, assets) if board
+        items += sent_pictures(chat_id, message, record, now, assets) if by == 'user'
         attention = record['attention']
         out.merge('status' => 'ok', 'by' => by, 'at' => record['at'], 'items' => items, 'put_away' => record['put_away'],
                   'assets' => assets, 'renders' => renders, 'backgrounds' => backgrounds,
                   'front' => attention || front_area(items)).merge(attention ? { 'attention' => attention } : {})
+      end
+
+      # The pictures of the browser the turn of by (request_id) left that its
+      # record does not name (named), while each is an image on the board:
+      # each as the browser then, with its address.
+      def turn_pictures(board, now, request_id, by, named, binding, assets)
+        (board.turn_pictures(request_id, by) - named).filter_map do |id|
+          picture = now[id]
+          next unless picture && picture[:status] == 'ok' && picture[:preview] == 'image'
+
+          addresses!(picture, binding, assets: assets, renders: {}, backgrounds: {})
+          next unless assets[id]
+
+          { 'id' => id, 'kind' => 'browser', 'area' => Area::BROWSER, 'place' => 'current', 'by' => picture[:by],
+            'preview' => 'image', 'now' => 'same', 'name' => picture[:name] }.compact
+        end
+      end
+
+      # The pictures of the browser the user's message was sent with
+      # (Picture.references_of: a picture taken of an item whose Area, as
+      # the board or the turn's record has it, is the browser's, or that
+      # says it shows the browser), each as an image of its own (sent:
+      # true). A file's is shown on its item, with the marks it had.
+      def sent_pictures(chat_id, message, record, now, assets)
+        recorded = Array(record['items']).select { |item| item.is_a?(Hash) }.to_h { |item| [item['id'], item] }
+        Picture.references_of(message).filter_map do |ref|
+          next unless sent_area(ref, now[ref['item_id']] || recorded[ref['item_id']]) == Area::BROWSER
+
+          bytes = Sent.picture_bytes(chat_id, ref) or next
+          id = "sent_#{ref['id']}"
+          assets[id] = "data:image/png;base64,#{Base64.strict_encode64(bytes)}"
+          { 'id' => id, 'kind' => 'image', 'area' => Area::BROWSER, 'place' => 'current', 'by' => 'user',
+            'preview' => 'image', 'now' => 'same', 'sent' => true }
+        end
+      end
+
+      def sent_area(ref, item)
+        area = item && (item[:area] || item['area'])
+        return area if Area::NAMES.include?(area)
+
+        ref['kind'] == 'browser' || ref['version'].to_s.start_with?('browser:', 'page:') ? Area::BROWSER : Area::FILES
       end
 
       # The tab a turn's desk is shown in first when its record names no

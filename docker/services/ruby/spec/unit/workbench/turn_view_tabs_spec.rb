@@ -132,6 +132,50 @@ RSpec.describe "An earlier turn's desk by tabs" do
     expect(records.read(chat, other, "user", store: store)).not_to have_key("attention")
   end
 
+  describe "the pictures of the browser the user's message was sent with" do
+    def png = "\x89PNG\r\n\x1A\n".b + [13].pack("N") + "IHDR".b + [4, 3].pack("NN") + "\x08\x02\x00\x00\x00".b
+
+    def picture_id = "p_#{SecureRandom.hex(10)}"
+
+    # A picture kept with the chat's work screen, as a message keeps it.
+    def kept(id)
+      dir = File.join(store.chat_dir(chat, make: true), Monadic::Workbench::Picture::DIRNAME)
+      FileUtils.mkdir_p(dir)
+      File.binwrite(File.join(dir, "#{id}.png"), png)
+      id
+    end
+
+    it "shows each in the Browser tab as a picture of its own, and a file's only on its item" do
+      browser = kept(picture_id)
+      marked = kept(picture_id)
+      file = kept(picture_id)
+      messages.first["workbench_pictures"] = [
+        { "id" => browser, "item_id" => "i_browser", "version" => "v_i_browser", "kind" => "image", "unmarked" => true },
+        { "id" => marked, "item_id" => "i_gone", "version" => "browser:3", "kind" => "browser", "mark" => { "shape" => "rect" } },
+        { "id" => file, "item_id" => "i_notes", "version" => "v_i_notes", "kind" => "image", "unmarked" => true },
+        { "id" => picture_id, "item_id" => "i_browser", "version" => "v_i_browser", "kind" => "image", "unmarked" => true }
+      ]
+      records.write(chat, request, "user", { "items" => old_items, "put_away" => 0, "attention" => "browser" }, store: store)
+      shown = view
+      sent = shown["items"].select { |i| i["sent"] }
+      expect(sent.map { |i| i["id"] }).to eq(["sent_#{browser}", "sent_#{marked}"])
+      expect(sent).to all(include("area" => "browser", "kind" => "image", "preview" => "image", "now" => "same", "by" => "user"))
+      sent.each { |i| expect(shown["assets"][i["id"]]).to eq("data:image/png;base64,#{Base64.strict_encode64(png)}") }
+      expect(shown).to include("front" => "browser")
+      # The reply's turn shows none of them.
+      records.write(chat, request, "agent", { "items" => old_items, "put_away" => 0 }, store: store)
+      expect(view("m_reply")["items"].select { |i| i["sent"] }).to eq([])
+    end
+
+    it "shows one in the Browser tab when the turn's record has no browser, and that tab first without an attention" do
+      browser = kept(picture_id)
+      messages.first["workbench_pictures"] = [{ "id" => browser, "item_id" => "i_live", "version" => "browser:1", "kind" => "browser" }]
+      records.write(chat, request, "user", { "items" => [], "put_away" => 0 }, store: store)
+      expect(view["items"]).to contain_exactly(include("id" => "sent_#{browser}", "area" => "browser"))
+      expect(view).to include("front" => "browser")
+    end
+  end
+
   it "keeps on the reply's turn the tab the AI's work brought forward last, and none when it brought none" do
     board = open_notes
     Monadic::Workbench::Board.begin_reply(chat, request, attention: "files")

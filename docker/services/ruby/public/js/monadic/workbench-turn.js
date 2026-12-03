@@ -12,7 +12,8 @@
  * drawn, a video or a sound to play.
  *
  * WorkbenchTurn.show(box, data, { turn, back, t, area, areaOf, tag }):
- * - data: the server's answer ({ status, by, items, assets, renders, put_away, front })
+ * - data: the server's answer ({ status, by, items, assets, renders, put_away, front }); an
+ *   item with sent: true is a picture the user's message was sent with
  * - turn: the card's turn number (or null)
  * - back(): going back to the present desk
  * - area: the tab shown (null: every item, for a page without tabs)
@@ -111,7 +112,10 @@
     part.dataset.item = item.id;
     const bar = element('div', 'workbench-turn-bar');
     const name = element('span', 'workbench-turn-name');
-    const label = item.kind === 'browser' ? say('ui.workbench.turnBrowser', 'The browser (open then)') : (item.name || item.kind || '');
+    // A picture the user's message was sent with (sent), the browser then,
+    // or the item by its name.
+    const label = item.sent ? say('ui.workbench.turnSentPicture', 'The picture sent with the message')
+      : item.kind === 'browser' ? say('ui.workbench.turnBrowser', 'The browser (open then)') : (item.name || item.kind || '');
     name.append(element('i', `fa-solid ${iconOf(item)}`), document.createTextNode(` ${label}`));
     bar.appendChild(name);
     // Who placed it and where it was then, tagged as the present desk tags

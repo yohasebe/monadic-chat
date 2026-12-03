@@ -142,6 +142,17 @@ module Monadic
         nil
       end
 
+      # The bytes of the picture of the work screen a message names (its
+      # reference, Picture.references_of): as kept with the chat's work
+      # screen, or, as it was sent, in its folder (a chat taken from a file
+      # has only that); nil when neither is there.
+      def picture_bytes(chat_id, reference)
+        return nil unless chat_id && reference.is_a?(Hash)
+
+        bytes = reference['id'].is_a?(String) ? Picture.read(chat_id, reference['id']) : nil
+        bytes || (reference['sha256'].is_a?(String) ? read(chat_id, reference['sha256']) : nil)
+      end
+
       # The sha256 of every image the messages name as sent (a look's image
       # that left, whatever came back; the picture of the work screen a
       # message went with).

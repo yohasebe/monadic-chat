@@ -217,11 +217,7 @@ module WebSocketHelper
 
       Monadic::Workbench::Picture.references_of(m).find { |ref| ref['id'] == id }
     end.first
-    # Kept with the chat's workbench, or, as it was sent, in its folder (a
-    # chat taken from a file has only that).
-    sha256 = named && named['sha256']
-    bytes = named && chat_id ? Monadic::Workbench::Picture.read(chat_id, id) : nil
-    bytes ||= Monadic::Workbench::Sent.read(chat_id, sha256) if chat_id && sha256
+    bytes = named && Monadic::Workbench::Sent.picture_bytes(chat_id, named)
     return send_to_client(connection, reply.merge('found' => false)) unless bytes
 
     send_to_client(connection, reply.merge('found' => true, 'data' => "data:image/png;base64,#{Base64.strict_encode64(bytes)}"))

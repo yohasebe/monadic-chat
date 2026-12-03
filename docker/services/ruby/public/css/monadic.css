@@ -5848,7 +5848,8 @@ body.side-pane-resizing {
    The strip is the same box as #config-summary beside it (background,
    border, height), so the tops of both columns line up. */
 #config-summary,
-.side-pane-tabs {
+.side-pane-tabs,
+.workbench-tabs {
   display: flex;
   align-items: stretch;
   min-height: var(--side-pane-tabs-height);
@@ -5886,8 +5887,6 @@ body.side-pane-resizing {
 /* The work screen's tabs (Files, Whiteboard, Browser), as the side
    column's are. */
 .workbench-tabs {
-  display: flex;
-  align-items: stretch;
   min-width: 0;
 }
 .workbench-tab {
@@ -6306,11 +6305,10 @@ body.side-pane-resizing {
 .work-screen-new-browser.is-away {
   display: none;
 }
-/* One height for the work screen's controls: a group on its panel (the
-   tabs, a toolbar's btn-panel) is as tall as a small button or field
-   beside it (--group-h), and the controls in it fit inside its padding
+/* One height for the work screen's toolbars: a group on its panel (a
+   btn-panel) is as tall as a small button or field beside it
+   (--group-h), and the controls in it fit inside its padding
    (--group-item-h). */
-.workbench-tabs,
 #work-screen-pane .btn-panel {
   box-sizing: border-box;
   min-block-size: var(--group-h);
@@ -6318,7 +6316,6 @@ body.side-pane-resizing {
   gap: var(--group-pad);
   border-radius: var(--radius-container);
 }
-.workbench-tabs > .workbench-tab,
 #work-screen-pane .btn-panel > .btn,
 #work-screen-pane .btn-panel > * > .btn {
   box-sizing: border-box;

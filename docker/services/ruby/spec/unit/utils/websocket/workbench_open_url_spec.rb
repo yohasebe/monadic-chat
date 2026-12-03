@@ -117,6 +117,41 @@ RSpec.describe 'Opening an address on the work screen from the page' do
     end
   end
 
+  describe 'a page of the browser\'s drawer' do
+    let(:board) { double('board', reserve_slot: 'slot-1', release_slot: nil, snapshot: { items: [] }) }
+
+    before do
+      allow(Monadic::Workbench::Board).to receive(:existing).with(session[:chat_id]).and_return(board)
+      allow(Monadic::Workbench::Board).to receive(:for).with(session[:chat_id]).and_return(board)
+      allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(true)
+    end
+
+    it 'opens the address kept with it as the user\'s own, checked again now, and never sends it back' do
+      allow(board).to receive(:bookmark_href).with('i_page').and_return('https://example.com/a?q=kept')
+      opened = Queue.new
+      allow(opener).to receive(:start_browser) do |url:|
+        opened << [url, Thread.current[:workbench_opener]]
+        { success: true }
+      end
+      host.send(:handle_ws_workbench_bookmark_open, nil, { 'item_id' => 'i_page' }, session)
+      reply = answer
+      expect(reply).to eq('type' => 'workbench_open_url', 'bookmark' => true, 'success' => true)
+      url, opener_mark = opened.pop
+      expect(url).to eq('https://example.com/a?q=kept')
+      expect(opener_mark).to include(tab: 'tab-open-url')
+      expect(JSON.generate(reply)).not_to include('q=kept')
+    end
+
+    it 'says when no address is kept, and opens nothing' do
+      expect(opener).not_to receive(:start_browser)
+      allow(board).to receive(:bookmark_href).and_return(nil)
+      host.send(:handle_ws_workbench_bookmark_open, nil, { 'item_id' => 'i_page' }, session)
+      expect(answer).to eq('type' => 'workbench_open_url', 'bookmark' => true, 'success' => false, 'error' => 'no_address')
+      host.send(:handle_ws_workbench_bookmark_open, nil, { 'item_id' => %w[i_page] }, session)
+      expect(answer).to include('error' => 'no_address')
+    end
+  end
+
   it 'starts the browser\'s containers and says so when the browser is not there yet' do
     allow(MonadicSharedTools::WebAutomation).to receive(:available?).and_return(false)
     started = []

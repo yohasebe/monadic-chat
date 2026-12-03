@@ -870,7 +870,7 @@ window.loadedApp = "Chat";
                        too_large: 'ui.workbench.putTooLarge', unreachable: 'ui.modals.openUrlUnreachable',
                        internal_address: 'ui.modals.openUrlInternal',
                        url_used: 'ui.workbench.urlUsed', now_full: 'ui.workbench.nowFull',
-                       replying: 'ui.workbench.replyingLock' };
+                       replying: 'ui.workbench.replyingLock', no_address: 'ui.workbench.pageNoAddress' };
         const failure = data.success ? null : say(keys[data.error] || 'ui.modals.openUrlFailed');
         // The wait shown when the address was sent ends unless the browser
         // loads it (an address that did not open says why there).
@@ -975,6 +975,18 @@ window.loadedApp = "Chat";
       // The answer to a new whiteboard or a save of one.
       case "workbench_whiteboard": {
         if (window.Workbench && typeof window.Workbench.onWhiteboard === 'function') window.Workbench.onWhiteboard(data);
+        break;
+      }
+
+      // The states of the whiteboard's drawer, or the pages of the browser's.
+      case "workbench_drawer": {
+        if (window.Workbench && typeof window.Workbench.onDrawer === 'function') window.Workbench.onDrawer(data);
+        break;
+      }
+
+      // The answer to restoring the whiteboard to a state of its drawer.
+      case "workbench_whiteboard_restore": {
+        if (window.Workbench && typeof window.Workbench.onWhiteboardRestore === 'function') window.Workbench.onWhiteboardRestore(data);
         break;
       }
 

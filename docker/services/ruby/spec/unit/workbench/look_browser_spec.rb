@@ -90,6 +90,8 @@ RSpec.describe "looking at the browser on the work screen" do
     board.begin_reply(request_id)
     page = board.snapshot[:items].find { |item| item[:kind] == "page" }
     board.page_unpictured(page[:id], url: "https://example.com/a", title: "A")
+    # In the browser's drawer: brought onto the desk to be looked at.
+    board.bring(item_id: page[:id], origin: { actor: :agent, request_id: request_id }, epoch: Monadic::Workspace::Chats.epoch(chat))
     board.select(tab: "tab-1", generation: 1, item_id: page[:id])
 
     expect(look.run(caller_for)).to include("(no_picture)")

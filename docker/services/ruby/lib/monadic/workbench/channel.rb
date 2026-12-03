@@ -31,7 +31,8 @@ module Monadic
     module Channel
       # The reasons the page tells apart, for the board's refusals.
       REFUSALS = { Board::BUSY => 'replying', Board::FULL => 'now_full', Board::WHITEBOARD_USED => 'whiteboard_used', Board::URL_USED => 'url_used',
-                   Board::WHITEBOARD_OPEN => 'whiteboard_open', Board::FROZEN => 'whiteboard_frozen' }.freeze
+                   Board::WHITEBOARD_OPEN => 'whiteboard_open', Board::FROZEN => 'whiteboard_frozen',
+                   Board::LEFT_DRAWER => 'left_drawer' }.freeze
 
       module_function
 
@@ -168,6 +169,36 @@ module Monadic
         end
         out.merge('status' => 'ok', 'by' => by, 'at' => record['at'], 'items' => items, 'put_away' => record['put_away'],
                   'assets' => assets, 'renders' => renders, 'backgrounds' => backgrounds)
+      end
+
+      # The drawer of an area of the chat's board (obj['area']: whiteboard or
+      # browser) as Board#drawer lists it, for this tab while it is the
+      # tab's connection; the page shows each entry by the item of the
+      # board view it names, a whiteboard state by the message of the turn
+      # that left it (mid, while that message is in the conversation). No
+      # full address is in it.
+      def drawer(obj, session, tab:, generation:, live:)
+        area = Board::DRAWERS.find { |name| name == obj['area'] }
+        out = { 'type' => 'workbench_drawer', 'area' => area }
+        return out.merge('status' => 'refused', 'reason' => 'not_allowed') unless area && live.call(tab) == generation
+
+        chat_id = chat_id_of(session)
+        board = Monadic::Workspace::Ids.valid?(:chat, chat_id) && Board.existing(chat_id)
+        entries = board ? board.drawer(area) : []
+        entries.each { |entry| turn_message!(entry, session) }
+        out.merge('status' => 'ok', 'entries' => entries)
+      end
+
+      # The entry's turn (its request, and who took it) as the mid of the
+      # message whose card shows that turn: the user's message of the
+      # request, or the reply to it.
+      def turn_message!(entry, session)
+        turn = entry.delete('turn')
+        return unless turn.is_a?(Hash) && turn['request_id']
+
+        role, key = turn['by'] == 'user' ? %w[user request_id] : %w[assistant reply_to]
+        message = Array(session[:messages]).find { |m| m.is_a?(Hash) && m['role'] == role && m[key] == turn['request_id'] }
+        entry['mid'] = message['mid'] if message && message['mid'].is_a?(String)
       end
 
       # What was drawn on an item at a turn (its record's digests), with the

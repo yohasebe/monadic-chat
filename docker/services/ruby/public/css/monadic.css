@@ -3088,6 +3088,11 @@ img.base64-image,
   margin-top: 1.5rem !important;
 }
 
+/* A work-screen place's head sits at its top, under the drawer's grip too. */
+#work-screen-pane .workbench-place > h5.workbench-place-head {
+  margin-top: 0 !important;
+}
+
 /* Softer message card styling */
 .card {
   border-color: #e2e8f0;
@@ -6026,6 +6031,11 @@ body.side-pane-resizing {
 .workbench-place.is-folded > .workbench-place-body,
 .workbench-place.is-folded > .workbench-stash-filter {
   display: none;
+}
+/* The whiteboard's states and the browser's pages, under what was put away. */
+.workbench-drawer-head {
+  padding: var(--spacing-sm) 0;
+  color: var(--text-secondary);
 }
 .workbench-stash-filter {
   flex: 0 0 auto;

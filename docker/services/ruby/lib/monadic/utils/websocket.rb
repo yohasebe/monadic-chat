@@ -295,6 +295,12 @@ module WebSocketHelper
           handle_ws_workbench_whiteboard(connection, obj, session)
         when "WORKBENCH_WHITEBOARD_IMAGE"
           handle_ws_workbench_whiteboard_image(connection, obj, session)
+        when "WORKBENCH_WHITEBOARD_RESTORE"
+          handle_ws_workbench_whiteboard_restore(connection, obj, session)
+        when "WORKBENCH_DRAWER"
+          handle_ws_workbench_drawer(connection, obj, session)
+        when "WORKBENCH_BOOKMARK_OPEN"
+          handle_ws_workbench_bookmark_open(connection, obj, session)
         when "WORKBENCH_TURN_VIEW"
           handle_ws_workbench_turn_view(connection, obj, session)
         when "JUPYTER_OPEN"

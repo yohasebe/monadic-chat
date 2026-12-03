@@ -91,7 +91,7 @@ RSpec.describe "a whiteboard made an image" do
     item = left_now
     version = item.dig("file", "sha256")
     expect(board.image_pending(item["id"])).to eq(version)
-    expect(board.snapshot[:items].find { |i| i[:id] == item["id"] }).to include(frozen: true, image_pending: version, place: "latest")
+    expect(board.snapshot[:items].find { |i| i[:id] == item["id"] }).to include(frozen: true, image_pending: version, place: "stash")
 
     first = png(salt: 1)
     made = take(item, first)
@@ -154,7 +154,7 @@ RSpec.describe "a whiteboard made an image" do
     expect(File).to exist(file)
   end
 
-  it "gives each turn's copy and its image a name of its own, turn after turn" do
+  it "gives each turn's copy and its image a name of its own, turn after turn, and keeps each copy as a state" do
     item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
     paths = Array.new(25) do |k|
       current = board.item(item["id"])
@@ -167,10 +167,10 @@ RSpec.describe "a whiteboard made an image" do
     end
     expect(paths.uniq.size).to eq(25)
     expect(paths.last).to end_with("whiteboard-1-t25.png")
-    expect(Dir.glob(File.join(@data, "**", "*-t*.wb.json"))).to be_empty
+    expect(Dir.glob(File.join(@data, "**", "*-t*.wb.json")).size).to eq(25)
   end
 
-  it "makes the copy of a board drawn on a picture an image of its sheet, and lets the copy go" do
+  it "makes the copy of a board drawn on a picture an image of its sheet, and keeps the copy as the state" do
     item = left_now(background: { "sha256" => "a" * 64, "content_type" => "image/png", "pixel_width" => 300,
                                   "pixel_height" => 400, "orientation" => 1 })
     copy = File.join(@data, item.dig("file", "path"))
@@ -180,7 +180,8 @@ RSpec.describe "a whiteboard made an image" do
 
     made = take(item, png(1200, 1600))
     expect(made.dig("file", "path")).to end_with("/whiteboards/whiteboard-1-t1.png")
-    expect(File).not_to exist(copy)
+    expect(File).to exist(copy)
+    expect(made.dig("state", "path")).to eq(item.dig("file", "path"))
   end
 
   it "keeps the image's text as sent through what every message of a page goes through" do
@@ -231,6 +232,8 @@ RSpec.describe "a whiteboard made an image" do
 
   it "edits nothing from a board waiting for its image" do
     item = left_now
+    # In the whiteboard's drawer: brought onto the desk to be used.
+    board.bring(item_id: item["id"], origin: origin.merge(actor: :agent, request_id: nil), epoch: epoch)
     caller = Monadic::Workbench::Caller.new(chat_id: chat, epoch: epoch, request_id: Monadic::Workspace::Ids.generate(:request),
                                             session: {}, tab: "tab-1", generation: 1)
     expect do
@@ -292,14 +295,13 @@ RSpec.describe "a whiteboard made an image" do
       expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same", "preview" => "image"))
     end
 
-    it "lists the board without an image on the card of a turn whose board was blank, though a copy was made" do
+    it "lists the board without an image on the card of a turn that only looked at a blank board, and keeps no state of it" do
       item = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
       request = Monadic::Workspace::Ids.generate(:request)
       board.begin_reply(request)
       board.looked_at!(item["id"])
       board.end_reply(request)
-      expect(copies.size).to eq(1)
-      take(board.item(copies.first[:id]), png)
+      expect(copies).to be_empty
       view = turn_view("m_a", [{ "mid" => "m_a", "role" => "assistant", "reply_to" => request }])
       expect(view["items"].map { |i| i["id"] }).to eq([item["id"]])
       expect(view["items"].first).not_to include("preview" => "image")

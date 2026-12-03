@@ -15,7 +15,9 @@ require_relative 'turn_records'
 require_relative 'drawings'
 require_relative 'page_pictures'
 require_relative 'upload_copy'
+require_relative 'drawer_trash'
 require_relative '../utils/shared_path_guard'
+require_relative '../utils/public_address'
 require_relative '../library/file_importer'
 require_relative '../library/entry_text'
 require_relative '../workspace/chats'
@@ -99,10 +101,23 @@ module Monadic
       EVENT_LIMIT = 30
       # Why an item was taken off when nobody chose to: a deleted turn.
       SYSTEM_REMOVALS = %w[turn_deleted browser_closed].freeze
-      # Names tried for a copy of a whiteboard as a turn left it.
+      # The numbers a copy of a whiteboard as a turn left it takes in its
+      # name (-t<k>): after the last one the free ones from the first are
+      # taken again (a copy that left the drawer frees its number).
       BOARD_COPIES = 9999
+      # Whiteboard states and browser pages a drawer keeps at most (each);
+      # older ones leave it (retire!), and their files go to the chat's
+      # trash once nothing refers to them (sweep_retired!).
+      DRAWER_LIMIT = 50
+      # The areas with a drawer of their own, besides the files put away.
+      DRAWERS = [Area::WHITEBOARD, Area::BROWSER].freeze
+      # The ids of the items looked at (a look's line names them).
+      LOOKED = 'looked_items'
       # An open browser is not put away: it is closed.
       BROWSER_STASH = 'an open browser is not put away: close it with stop_browser'
+      # What left a drawer (retire!) stays only for the cards of earlier
+      # turns and the lines of earlier looks.
+      LEFT_DRAWER = 'that item left its drawer and is kept only for earlier turns: it cannot be brought back'
 
       class Refused < StandardError; end
 
@@ -203,6 +218,15 @@ module Monadic
         # layer). A selection counts only for that connection; without it
         # (tests, no socket) every selection counts.
         attr_accessor :live
+
+        # How what left a drawer is swept (Board#sweep_retired!): on a
+        # thread of its own, as it reads the chat's turn records (tests run
+        # it in place).
+        attr_writer :sweeper
+
+        def sweeper
+          @sweeper ||= ->(&work) { Thread.new(&work).report_on_exception = false }
+        end
       end
 
       attr_reader :chat_id
@@ -293,6 +317,7 @@ module Monadic
           nil
         end
         PagePictures.take_later(@chat_id, pictures)
+        sweep_later
       end
 
       # The reply request_id ended: its turn ends. Returns whether the desk
@@ -313,7 +338,20 @@ module Monadic
           turn_record!(request_id, 'agent', desk, links)
         end
         PagePictures.take_later(@chat_id, pictures)
+        sweep_later
         changed
+      end
+
+      # What left a drawer is swept (sweep_retired!) after the turn's record
+      # is written, when there is any.
+      def sweep_later
+        return unless @lock.synchronize { @data['items'].each_value.any? { |item| item['retired'] } }
+
+        self.class.sweeper.call do
+          sweep_retired!
+        rescue StandardError => e
+          Monadic::Utils::ExtraLogger.log { "[Workbench] drawer not swept: #{e.class}" } if defined?(Monadic::Utils::ExtraLogger)
+        end
       end
 
       # Something of kind (SLOTS: a whiteboard, an address) is about to be
@@ -355,8 +393,11 @@ module Monadic
       # restore writes the file back as it was: when the new version cannot
       # be taken, the item takes the file put back (the write is refused),
       # so it never keeps one version while its file holds another.
+      # restored: the board takes a kept state (restore_whiteboard): what
+      # was marked or drawn on that version before is not shown on it again,
+      # and the state is the board's last copy while it stays as written.
       # Returns the item.
-      def write_whiteboard(item_id, origin:, epoch:, restore:, event: nil, topic: false)
+      def write_whiteboard(item_id, origin:, epoch:, restore:, event: nil, topic: false, restored: nil)
         failed = nil
         item = change do |data|
           check_epoch!(epoch)
@@ -377,9 +418,10 @@ module Monadic
           @texts.delete(item['id'])
           next if failed
 
-          # Drawn on in this turn (a topic of it).
-          item['touched'] = true if event || topic
+          # Changed in this turn (a topic of it: the turn leaves a state).
+          item['changed'] = true if event || topic
           record!(data, event.merge('item_id' => item['id']), origin) if event
+          after_restore!(data, item, restored) if restored
           deep_dup(item)
         end
         raise failed if failed
@@ -462,23 +504,27 @@ module Monadic
 
       # A picture taken as a turn ended (digest: of its image) that shows what
       # the last kept one of the same browser showed when the picture was
-      # asked for: its page item goes, so the same page is not kept again.
-      # Returns whether it went.
+      # asked for: its page item goes, so the same page is not kept again,
+      # and the turn that asked for it shows the earlier one. On another
+      # address (href) the page is a bookmark of its own that shares the
+      # earlier picture. Returns whether no picture is to be kept for it
+      # (false also when the earlier one is no longer on the board).
       def page_repeats!(item_id, digest)
         change do |data|
           item = data['items'][item_id.to_s]
           next false unless item && pending_page?(item)
-
           next false unless item.dig('page', 'last') == digest
 
-          data['items'].delete(item['id'])
-          # The turn that asked for it shows the earlier picture (as long as
-          # that is on the board).
           earlier = data['items'][item.dig('page', 'last_item')]
-          if earlier
+          next false unless earlier && earlier['kind'] == 'file' && earlier['page'].is_a?(Hash)
+
+          if earlier['href'] == item['href']
+            data['items'].delete(item['id'])
             (earlier['repeats'] ||= []) << item['id']
-            # The earlier picture is this turn's too: it stays in sight.
-            earlier['place'] = item['place'] if earlier['place'] == 'previous'
+          else
+            item['kind'] = 'file'
+            item['file'] = deep_dup(earlier['file'])
+            item['page'] = item['page'].slice('url', 'title')
           end
           true
         end
@@ -546,12 +592,109 @@ module Monadic
         @lock.synchronize { Array(@data['closed_boards']).dup }
       end
 
+      # What the drawer of area (a DRAWERS one) holds, the newest first, at
+      # most DRAWER_LIMIT: for the whiteboard its states (state_version:
+      # the version a restore names, nil for one that cannot be restored),
+      # for the browser its pages (title and address as shown, whether a
+      # picture and an address to open it again are kept). No full address.
+      def drawer(area)
+        raise Refused, 'unknown area' unless DRAWERS.include?(area)
+
+        @lock.synchronize do
+          @data['items'].values.reverse.select { |item| in_drawer?(item, area) }.first(DRAWER_LIMIT).map do |item|
+            area == Area::WHITEBOARD ? state_entry(item) : bookmark_entry(item)
+          end
+        end
+      end
+
+      # The kept state of a whiteboard state item_id in the drawer, at
+      # version ({ 'path', 'sha256', 'dev', 'ino' }). Refused 'not_kept' for
+      # an item that keeps none, 'stale' for another version.
+      def whiteboard_state(item_id, version:)
+        @lock.synchronize do
+          item = @data['items'][item_id.to_s]
+          state = item && in_drawer?(item, Area::WHITEBOARD) ? item['state'] : nil
+          raise Refused, 'not_kept' unless state.is_a?(Hash)
+          raise Refused, 'stale' unless state['sha256'] == version.to_s
+
+          deep_dup(state)
+        end
+      end
+
+      # The open whiteboard board_id, at version, is kept as a state in its
+      # drawer before a restore writes over it (none is made when its last
+      # state is that version). Returns that state's id. Refused (nothing
+      # kept, the board left as it is) when it is not the open board at
+      # version, for the user while a reply runs, and 'not_saved' when no
+      # copy could be written.
+      def keep_whiteboard_state!(board_id, version:, origin:, epoch:)
+        change do |data|
+          check_epoch!(epoch)
+          raise Refused, BUSY if user?(origin) && @reply
+
+          board = data['items'][board_id.to_s]
+          raise Refused, FROZEN unless board && editable_whiteboard?(board)
+          raise Refused, 'changed' unless board.dig('file', 'sha256') == version.to_s
+
+          kept = data['items'][board['picture_id'].to_s]
+          next kept['id'] if board['pictured'] == version.to_s && kept&.dig('state', 'sha256') == version.to_s
+
+          # A last copy that keeps no state (made before states were kept)
+          # does not stand for one.
+          board.delete('pictured')
+          copy = board_copy_of!(data, board) or raise Refused, 'not_saved'
+          retire!(data)
+          copy
+        end
+      end
+
+      # The address to open the browser's page item_id (a page in the
+      # browser's drawer) again, in full but for its user information; nil
+      # when none was kept. The picture is not needed.
+      def bookmark_href(item_id)
+        @lock.synchronize do
+          item = @data['items'][item_id.to_s]
+          item && in_drawer?(item, Area::BROWSER) ? item['href'] : nil
+        end
+      end
+
+      # Takes off the items that left a drawer (retire!) and that no turn's
+      # record (references: the ids TurnRecords.references gives) or item
+      # on the board names, and moves the files only they named to the
+      # chat's trash (DrawerTrash: when each is still the file written).
+      # Returns how many files were moved.
+      def sweep_retired!(references: nil)
+        return 0 unless @lock.synchronize { @data['items'].each_value.any? { |item| item['retired'] } }
+
+        references ||= TurnRecords.references(@chat_id, store: @store)
+        return 0 unless references
+
+        files = change do |data|
+          gone = data['items'].values.select do |item|
+            item['retired'] && item['place'] == 'stash' && !referenced?(data, item, references)
+          end
+          gone.each { |item| data['items'].delete(item['id']) }
+          data[LOOKED]&.select! { |id| data['items'].key?(id) }
+          left = data['items'].values
+          gone.flat_map { |item| files_of(item) }.uniq { |file| file['path'] }
+              .reject { |file| left.any? { |item| files_of(item).any? { |other| other['path'] == file['path'] } } }
+        end
+        DrawerTrash.move(@chat_id, files)
+      end
+
       # The AI looked at item_id in this turn: an open item it looked at is
       # a topic of the turn (a picture of it is kept as the turn ends).
+      # Looking at the open whiteboard leaves no new state: its turn shows
+      # the state the board is in (its last copy).
       def looked_at!(item_id)
         change do |data|
           item = data['items'][item_id.to_s]
-          item['touched'] = true if item && (item['kind'] == 'browser' || editable_whiteboard?(item))
+          item['touched'] = true if item && item['kind'] == 'browser'
+          item['looked'] = true if item && editable_whiteboard?(item)
+          # A look's line under the reply names the item: kept as named
+          # (referenced?) while it is on the board.
+          looks = (data[LOOKED] ||= [])
+          looks << item['id'] if item && !looks.include?(item['id'])
           nil
         end
       end
@@ -660,8 +803,10 @@ module Monadic
         return nil unless data
 
         told = data['told'].to_i
+        kept = data['items'].values.reject { |item| item['retired'] }
         { epoch: Monadic::Workspace::Chats.epoch(@chat_id), selected: selected, text: text,
-          items: data['items'].values.map { |item| public_item(item) }, layers: public_layers(data),
+          items: kept.map { |item| public_item(item) }, layers: public_layers(data),
+          drawers: DRAWERS.to_h { |area| [area, kept.count { |item| in_drawer?(item, area) }] },
           events: Array(data['events']).select { |e| e['seq'].to_i > told },
           events_tail: data['event_seq'].to_i, events_lost: data['events_lost'].to_i > told }
       end
@@ -759,7 +904,11 @@ module Monadic
           check_epoch!(epoch)
           raise Refused, 'not_allowed' if origin[:actor].to_s == 'user' && !live?(origin[:tab], origin[:generation])
 
-          found = data['items'].values.find { |item| item['kind'] == 'file' && item.dig('file', 'path') == entry['path'] }
+          # One that left a drawer stays as the cards have it: the file
+          # opened again is an item of its own.
+          found = data['items'].values.find do |item|
+            item['kind'] == 'file' && item.dig('file', 'path') == entry['path'] && !item['retired']
+          end
           if found
             # What is seen of the file now is taken (the same bytes saved
             # again, or new ones), and what a use found before is dropped.
@@ -875,6 +1024,8 @@ module Monadic
         change do |data|
           check_epoch!(epoch)
           item = data['items'][item_id.to_s] or raise Refused, 'that item is not on the work screen now'
+          raise Refused, LEFT_DRAWER if item['retired']
+
           opened!(item)
           into_current!(data, item, origin) unless late?(origin)
           select_for_origin(origin, item['id'])
@@ -1052,11 +1203,14 @@ module Monadic
       # The put-away items whose name holds query (any case), the newest
       # first: { items: [{ 'id', 'kind', 'name' }] (at most limit), total: }.
       # With a block, only the items it takes (given each item's record).
+      # Neither what left a drawer nor a page on an address that is not
+      # public is among them.
       def find_put_away(query, limit: 20)
         needle = query.to_s.strip.downcase
         found = @lock.synchronize do
           @data['items'].values.reverse.filter_map do |item|
             next unless item['place'] == 'stash'
+            next if item['retired'] || local_page_item?(item)
             next if block_given? && !yield(item)
 
             name = name_of(item)
@@ -1321,6 +1475,7 @@ module Monadic
       # full.
       def into_current!(data, item, origin)
         return if item['place'] == 'current'
+        raise Refused, LEFT_DRAWER if item['retired']
         raise Refused, BUSY if user?(origin) && @reply
         raise Refused, FULL if count_in(data, 'current') >= NOW_LIMIT
 
@@ -1387,49 +1542,72 @@ module Monadic
         end
       end
 
-      # The turn of by (request_id) ends: when current holds anything, the
-      # layers move down one. Returns whether they moved.
-      # The chat's open browser in current stays there. When it was a topic
-      # of the turn (acted on, looked at), a page item for the page it shows
-      # goes down instead (pictures: its picture to take, held in
-      # PagePictures before the lock is let go); left untouched, it leaves
-      # nothing, and alone in current it does not move the layers.
-      # The open whiteboard stays as well; when it was drawn on or looked at,
-      # a copy of it as the turn left it goes down (a board kept as it
-      # was, which the page makes an image of). links: each open item's id
-      # => the picture the turn left of it.
+      # The turn of by (request_id) ends: the layers move down one, the
+      # files' and the others' (pages and whiteboards kept as they were)
+      # apart, each when its current holds anything, so that a turn that
+      # only drew on the whiteboard or used the browser leaves the files
+      # where they are. The layers' record (who placed latest) follows the
+      # files. Returns whether anything moved or was kept.
+      # The chat's open browser and open whiteboard stay in current. A
+      # browser that was a topic of the turn (acted on, looked at) leaves a
+      # page item for the page it shows, in the browser's drawer (pictures:
+      # its picture to take, held in PagePictures before the lock is let
+      # go). A whiteboard changed in the turn leaves a copy of itself as the
+      # turn left it, a state in the whiteboard's drawer (the page makes an
+      # image of it); one only looked at leaves none, its turn showing the
+      # state it is in. links: each open item's id => the picture the turn
+      # left of it.
       def shift!(data, by, request_id, pictures = [], links = {})
-        live = data['items'].values.select do |item|
-          item['place'] == 'current' && (browser_status(item) == 'open' || editable_whiteboard?(item))
-        end
-        topics = live.select { |item| item['touched'] }
-        live.each { |item| item.delete('touched') }
-        return false unless topics.any? || data['items'].values.any? { |item| item['place'] == 'current' && !live.include?(item) }
+        live = data['items'].values.select { |item| item['place'] == 'current' && open_item?(item) }
+        # touched on a board: drawn on, as a manifest kept before 'changed'.
+        changed = live.select { |item| whiteboard?(item) && (item['changed'] || item['touched']) }
+        looked = live.select { |item| whiteboard?(item) && item['looked'] } - changed
+        used = live.select { |item| item['kind'] == 'browser' && item['touched'] }
+        live.each { |item| %w[touched changed looked].each { |key| item.delete(key) } }
+        # The turns' copies left on the desk by a board kept before they went
+        # to their drawers go there.
+        copies, rest = (data['items'].values - live).partition { |item| hidden_copy?(item) }
+        files, others = rest.partition { |item| Area.of(item) == Area::FILES }
+        files_move = files.any? { |item| item['place'] == 'current' }
+        others_move = others.any? { |item| item['place'] == 'current' }
+        return false unless files_move || others_move || changed.any? || looked.any? || used.any?
 
         down = { 'current' => 'latest', 'latest' => 'previous', 'previous' => 'stash' }
-        data['items'].each_value do |item|
-          item['place'] = down.fetch(item['place'], item['place']) unless live.include?(item)
+        files.each { |item| item['place'] = down.fetch(item['place'], item['place']) } if files_move
+        others.each { |item| item['place'] = down.fetch(item['place'], item['place']) } if others_move
+        copies.each { |item| item['place'] = 'stash' }
+        used.each do |item|
+          picture = page_of!(data, item)
+          pictures << picture
+          links[item['id']] = picture[:item_id]
         end
-        topics.each do |item|
-          if item['kind'] == 'browser'
-            picture = page_of!(data, item)
-            pictures << picture
-            links[item['id']] = picture[:item_id]
-          elsif (copy = board_copy_of!(data, item))
-            links[item['id']] = copy
-          elsif (copy = same_copy(data, item))
-            links[item['id']] = copy
-            # The same board as its last copy: that copy is this turn's too.
-            data['items'][copy]['place'] = 'latest' if data['items'][copy]['place'] == 'previous'
-          end
+        changed.each do |item|
+          fresh = board_copy_of!(data, item)
+          # The turn that left the state (its request, who took it): the
+          # drawer names the state by that turn's message.
+          data['items'][fresh]['turn'] = { 'request_id' => request_id, 'by' => by } if fresh && request_id
+          copy = fresh || same_copy(data, item)
+          links[item['id']] = copy if copy
+        end
+        looked.each do |item|
+          copy = same_copy(data, item)
+          links[item['id']] = copy if copy
         end
         freeze_left!(data)
-        layers = (data['layers'] ||= {})
-        layers['previous'] = layers['latest']
-        layers['latest'] = { 'by' => by, 'request_id' => request_id }
-        layers.compact!
+        if files_move
+          layers = (data['layers'] ||= {})
+          layers['previous'] = layers['latest']
+          layers['latest'] = { 'by' => by, 'request_id' => request_id }
+          layers.compact!
+        end
+        retire!(data)
         record!(data, { 'kind' => 'turn_ended' }, { actor: by })
         true
+      end
+
+      # The chat's open browser or open whiteboard (in current).
+      def open_item?(item)
+        browser_status(item) == 'open' || editable_whiteboard?(item)
       end
 
       # The layer of the AI's reply request_id that ended (its items there
@@ -1440,7 +1618,10 @@ module Monadic
         found = LAYERS.find { |layer| layers.dig(layer, 'by') == 'agent' && layers.dig(layer, 'request_id') == request_id }
         return found if found
 
+        # The files' layers only (shift!).
         data['items'].each_value do |item|
+          next unless Area.of(item) == Area::FILES
+
           item['place'] = { 'latest' => 'previous', 'previous' => 'stash' }.fetch(item['place'], item['place'])
         end
         freeze_left!(data)
@@ -1464,9 +1645,11 @@ module Monadic
         (origin && (origin[:actor] || origin['actor'])).to_s == 'user' ? 'user' : 'agent'
       end
 
-      # The page item for browser as the turn leaves it, in latest, with
-      # its picture to take ({ item_id:, binding: }). It is placed by whoever
-      # placed the browser.
+      # The page item for browser as the turn leaves it, in the browser's
+      # drawer, with its picture to take ({ item_id:, binding: }). It is
+      # placed by whoever placed the browser. It keeps the address the page
+      # had in full but for its user information (href), to open it again
+      # (bookmark_href); never in a view.
       def page_of!(data, browser)
         item_id = "i_#{SecureRandom.hex(10)}"
         binding = PagePictures.binding_for(@chat_id)
@@ -1479,15 +1662,18 @@ module Monadic
         # A turn's picture of the open browser, as a board's copy is
         # (hidden_copy?): the browser itself is on the desk.
         data['items'][item_id] = { 'id' => item_id, 'kind' => 'page', 'origin' => { 'actor' => placer, 'source' => 'browser' },
-                                   'mid' => nil, 'page' => page, 'place' => 'latest', 'by' => placer, 'turn_copy' => true }
+                                   'mid' => nil, 'page' => page, 'place' => 'stash', 'by' => placer, 'turn_copy' => true,
+                                   'href' => browser.dig('browser', 'href') }.compact
         PagePictures.hold(@chat_id)
         { item_id: item_id, binding: binding }
       end
 
-      # A copy of the open whiteboard board as it is now, in latest, kept as
-      # it was (frozen: the page makes an image of a plain one), placed by
-      # whoever placed the board. Its id, or nil when the board is as the
-      # last copy kept it or cannot be copied.
+      # A copy of the open whiteboard board as it is now, a state in the
+      # whiteboard's drawer, kept as it was (frozen: the page makes an image
+      # of a plain one), placed by whoever placed the board. Its file stays
+      # after the image is made, to restore the board to (state: its path,
+      # version, device and inode, as written). Its id, or nil when the
+      # board is as the last copy kept it or cannot be copied.
       def board_copy_of!(data, board)
         version = board.dig('file', 'sha256')
         return nil if version.nil? || board['pictured'] == version
@@ -1498,27 +1684,18 @@ module Monadic
         base = File.basename(path).delete_suffix(Whiteboard::EXTENSION)
         bytes = Monadic::Utils::SharedPathGuard.read_bytes!(File.join(root, path), limit: Whiteboard::BYTES_LIMIT, strict: true)
         return nil unless bytes
-        # Each copy takes a number after the board's last, so that its name
-        # (and its image's) is never given again.
-        number = ((board['copies'].to_i + 1)..BOARD_COPIES).find do |k|
-          Monadic::Utils::SharedPathGuard.write_file!(File.join(dir, "#{base}-t#{k}#{Whiteboard::EXTENSION}"), bytes,
-                                                      mode: 'w', replace: false, strict: true)
-          true
-        rescue Errno::EEXIST
-          false
-        end
-        return nil unless number
 
-        board['copies'] = number
-        name = "#{base}-t#{number}#{Whiteboard::EXTENSION}"
-        entry = FileItem.entry_for(File.join(File.dirname(path), name), wait: 0)
+        number = copy_number!(data, board, dir, base, bytes) or return nil
+        relative = File.join(File.dirname(path), "#{base}-t#{number}#{Whiteboard::EXTENSION}")
+        state = written_state(root, relative, bytes) or return nil
+        entry = FileItem.entry_for(relative, wait: 0)
 
         item_id = "i_#{SecureRandom.hex(10)}"
         data['items'][item_id] = { 'id' => item_id, 'kind' => 'file', 'mid' => nil,
                                    'origin' => { 'actor' => board['by'] || 'user', 'source' => 'whiteboard' },
                                    'file' => entry,
-                                   'place' => 'latest', 'by' => board['by'] || 'user', 'frozen' => true,
-                                   'turn_copy' => entry['sha256'] }
+                                   'place' => 'stash', 'by' => board['by'] || 'user', 'frozen' => true,
+                                   'turn_copy' => entry['sha256'], 'state' => state }
         # A copy of a board with nothing on it is not shown on its turn's card.
         data['items'][item_id]['blank'] = true if Whiteboard.blank?(bytes)
         board['pictured'] = version
@@ -1529,14 +1706,146 @@ module Monadic
         nil
       end
 
+      # Writes bytes as the next copy of the board (dir, base): the number
+      # after its last, or, past BOARD_COPIES, the first free one from the
+      # start that no item names and no file of the folder has (its copy and
+      # image gone). The marks kept for a name taken again go. Returns the
+      # number, or nil.
+      def copy_number!(data, board, dir, base, bytes)
+        last = board['copies'].to_i.clamp(0, BOARD_COPIES)
+        present = nil
+        ((last + 1)..BOARD_COPIES).chain(1..last).find do |k|
+          stem = /\A#{Regexp.escape("#{base}-t#{k}")}(?:#{Regexp.escape(Whiteboard::EXTENSION)}|(?:-\d+)?\.png)\z/
+          again = k <= last
+          present ||= Dir.children(dir) if again
+          next false if again && (named?(data, stem) || present.any? { |name| name.match?(stem) })
+
+          Monadic::Utils::SharedPathGuard.write_file!(File.join(dir, "#{base}-t#{k}#{Whiteboard::EXTENSION}"), bytes,
+                                                      mode: 'w', replace: false, strict: true)
+          board['copies'] = k
+          data.fetch(Marks::KEY, {}).delete_if { |origin, _| File.basename(origin).match?(stem) } if again
+          true
+        rescue Errno::EEXIST
+          false
+        end
+      end
+
+      # Whether an item of data names a file whose name matches stem (its
+      # file, the board its image was made from, or its kept state).
+      def named?(data, stem)
+        data['items'].values.any? do |item|
+          [item.dig('file', 'path'), item.dig('board_source', 'path'), item.dig('state', 'path')].compact
+                                                                                               .any? { |path| File.basename(path).match?(stem) }
+        end
+      end
+
+      # What a copy written at relative (bytes) is, read back as it is
+      # there now (never through a link): { path, sha256, dev, ino }, or nil
+      # when it is not those bytes.
+      def written_state(root, relative, bytes)
+        Monadic::Utils::SharedPathGuard.read_file!(File.join(root, relative), strict: true) do |file|
+          stat = file.stat
+          read = file.read(Whiteboard::BYTES_LIMIT + 1).to_s
+          next nil unless stat.file? && read == bytes
+
+          { 'path' => relative, 'sha256' => Digest::SHA256.hexdigest(read), 'dev' => stat.dev, 'ino' => stat.ino }
+        end
+      end
+
       # The last copy of board, while the board is as it kept it.
       def same_copy(data, board)
         id = board['picture_id']
         id if board['pictured'] == board.dig('file', 'sha256') && data['items'].key?(id)
       end
 
+      # Whether item is in the drawer of area: put away, of that area, and
+      # not one that left the drawer.
+      def in_drawer?(item, area)
+        item['place'] == 'stash' && !item['retired'] && Area.of(item) == area
+      end
+
+      # The drawers keep DRAWER_LIMIT of what turns left in them (states
+      # and pages) each: the oldest put away leave them (retired: still on
+      # the board for the turns' cards, swept later). Returns whether any
+      # left.
+      def retire!(data)
+        DRAWERS.sum do |area|
+          made = data['items'].values.select { |item| !item['turn_copy'].nil? && !item['retired'] && Area.of(item) == area }
+          over = made.size - DRAWER_LIMIT
+          next 0 unless over.positive?
+
+          made.select { |item| item['place'] == 'stash' }.first(over).each { |item| item['retired'] = true }.size
+        end.positive?
+      end
+
+      # Whether a turn's record (references) or the board still names item:
+      # by its id, by a picture it repeats, as an open item's last copy or
+      # picture.
+      def referenced?(data, item, references)
+        ids = [item['id'], *Array(item['repeats'])]
+        return true if ids.any? { |id| references.include?(id) || Array(data[LOOKED]).include?(id) }
+
+        data['items'].values.any? do |other|
+          other['picture_id'] == item['id'] || other.dig('browser', 'pictured_item') == item['id'] ||
+            other.dig('page', 'last_item') == item['id']
+        end
+      end
+
+      # The files a state or page item was the board's own record of, each
+      # as written ({ 'path', 'sha256', 'ino' and, for a state, 'dev' }):
+      # its kept state, and its image.
+      def files_of(item)
+        return [] if item['turn_copy'].nil?
+
+        files = []
+        files << item['state'].slice('path', 'sha256', 'dev', 'ino') if item['state'].is_a?(Hash)
+        entry = item['file']
+        files << entry.slice('path', 'sha256', 'ino') if item['kind'] == 'file' && entry.is_a?(Hash) && entry['path']
+        files.uniq { |file| file['path'] }
+      end
+
+      # A whiteboard state as its drawer lists it (turn: the turn that left
+      # it, for Channel.drawer to name by its message; none for the state a
+      # restore keeps of the board).
+      def state_entry(item)
+        { 'id' => item['id'], 'name' => name_of(item), 'by' => item['by'], 'blank' => item['blank'] ? true : nil,
+          'state_version' => item.dig('state', 'sha256'), 'turn' => deep_dup(item['turn']) }.compact
+      end
+
+      # A browser page as its drawer lists it: its title and address as a
+      # look gives them (made so when the page was noted), never in full.
+      def bookmark_entry(item)
+        page = item['page'] || {}
+        { 'id' => item['id'], 'title' => page['title'], 'url' => page['url'], 'by' => item['by'],
+          'picture' => item['kind'] == 'file', 'revisit' => !item['href'].nil? }.compact
+      end
+
+      # After a restore (write_whiteboard's restored: the state's id): what
+      # was marked or drawn on the board at the version it takes is not
+      # shown again, and the state is its last copy while the board is as
+      # it was written.
+      def after_restore!(data, item, state_id)
+        version = item.dig('file', 'sha256')
+        origin = Marks.origin_of(item)
+        Marks.hide!(data, origin, version, "restore-#{SecureRandom.hex(6)}") if origin
+        state = data['items'][state_id.to_s]
+        return unless state && state.dig('state', 'sha256') == version
+
+        item['pictured'] = version
+        item['picture_id'] = state['id']
+      end
+
       def pending_page?(item)
         item['kind'] == 'page' && item.dig('page', 'status') == 'pending'
+      end
+
+      # A page of the browser (a picture, or a link) on an address that is
+      # not public: not named to the AI.
+      def local_page_item?(item)
+        return false unless Area.of(item) == Area::BROWSER
+
+        address = item['href'] || item.dig('page', 'url') || item.dig('browser', 'url')
+        !Monadic::Utils::PublicAddress.host_of(address).nil? && !Monadic::Utils::PublicAddress.public_url?(address)
       end
 
       # A whiteboard (a board file of the work screen).
@@ -1609,8 +1918,10 @@ module Monadic
           view = desk_item(data, item)
           view[:drawing] ? view.merge(drawing: { digests: view[:drawing][:digests] }) : view
         end
-        { 'items' => JSON.parse(JSON.generate(items)),
-          'put_away' => data['items'].values.count { |item| item['place'] == 'stash' } }
+        # Put away as the drawer shows them: not the turns' copies of the
+        # open board and browser (their drawers), nor what left a drawer.
+        put_away = data['items'].values.count { |item| item['place'] == 'stash' && !item['retired'] && !hidden_copy?(item) }
+        { 'items' => JSON.parse(JSON.generate(items)), 'put_away' => put_away }
       end
 
       # The turn's desk (turn_desk) kept for its card, each open item that

@@ -500,6 +500,9 @@
     });
     at.fill({ current: of('current').length, latest: of('latest').length, previous: of('previous').length, stash: lists.stash.length },
       { limit: board && board.now_limit });
+    // The whiteboard's states and the browser's pages, with every drawing of
+    // the drawer (which hides an empty one).
+    drawDrawers();
     // The one chosen first: what was drawn for the one before is kept for
     // it among the others.
     if (focus && shownIds.has(focus.id)) drawFocus(focus, kept.get(focus.id) || sectionOf(focus.id));
@@ -2394,6 +2397,9 @@
     markUnseen(false);
     clearLocal();
     versionsOf = null;
+    drawers.whiteboard = [];
+    drawers.browser = [];
+    drawersAsked = null;
     board = null;
     approvals = {};
     assets = {};
@@ -3720,6 +3726,7 @@
     }
     if (news.length > 0) announce(news.join(' '));
     draw();
+    askDrawers();
     paintBoardImages();
     if (resumedChat && next.chat_id === resumedChat) {
       resumedChat = null;
@@ -4605,8 +4612,128 @@
     drawNote(mid);
   }
 
+  // ---- the whiteboard's and the browser's drawers ---------------------
+
+  // The states the whiteboard was left in and the pages the browser was
+  // left on (WORKBENCH_DRAWER), listed in the drawer under what was put
+  // away (found by name as those are): a state restores the open
+  // whiteboard, a page opens again in the browser.
+  const drawers = { whiteboard: [], browser: [] };
+  let drawersAsked = null;
+
+  // Asked for once per revision of the board, while something is put away
+  // of the whiteboard or the browser.
+  function askDrawers() {
+    if (!board || typeof window.safeWsSend !== 'function') return;
+    const kept = items().some((item) => placeOf(item) === 'stash' && Object.prototype.hasOwnProperty.call(drawers, item.area));
+    if (!kept) {
+      drawers.whiteboard = [];
+      drawers.browser = [];
+      drawDrawers();
+      return;
+    }
+    const key = `${board.chat_id}:${board.board_id}:${board.revision}`;
+    if (key === drawersAsked) return;
+    drawersAsked = key;
+    Object.keys(drawers).forEach((area) => window.safeWsSend({ message: 'WORKBENCH_DRAWER', area: area }));
+  }
+
+  function onDrawer(data) {
+    if (!data || data.status !== 'ok' || !Object.prototype.hasOwnProperty.call(drawers, data.area)) return;
+    drawers[data.area] = Array.isArray(data.entries) ? data.entries : [];
+    drawDrawers();
+  }
+
+  // A row of the drawer: its name (tip: what else names it, as a file
+  // name or an address) and its button.
+  function drawerRow(icon, name, action, label, title, tip) {
+    const row = element('div', 'workbench-stash-row workbench-drawer-row');
+    const shown = element('span', 'workbench-stash-open');
+    shown.appendChild(element('i', `fa-solid ${icon} me-1`));
+    shown.appendChild(element('span', 'workbench-stash-name', name));
+    if (tip && tip !== name) shown.title = tip;
+    row.appendChild(shown);
+    if (action) {
+      const go = button(label, 'btn-secondary btn-outline workbench-drawer-action', action);
+      if (title) go.title = title;
+      go.disabled = locked();
+      row.appendChild(go);
+    }
+    return row;
+  }
+
+  function drawDrawers() {
+    const stash = places && places.regions.stash;
+    if (!stash) return;
+    stash.body.querySelectorAll(':scope > .workbench-drawer-head, :scope > .workbench-drawer-row').forEach((node) => node.remove());
+    const rows = [];
+    const states = drawers.whiteboard.filter((entry) => entry.state_version);
+    if (states.length > 0) {
+      rows.push(element('div', 'workbench-drawer-head', t('ui.workbench.drawerStates', 'Whiteboard states')));
+      states.forEach((entry) => rows.push(drawerRow('fa-chalkboard', stateName(entry), () => restoreState(entry),
+        t('ui.workbench.restoreState', 'Restore'),
+        t('ui.workbench.restoreStateTitle', 'Make the open whiteboard this state (the whiteboard as it is now is kept here first)'),
+        entry.name)));
+    }
+    if (drawers.browser.length > 0) {
+      rows.push(element('div', 'workbench-drawer-head', t('ui.workbench.drawerPages', 'Pages')));
+      drawers.browser.forEach((entry) => rows.push(drawerRow('fa-globe', entry.title || entry.url || '',
+        entry.revisit ? () => openPage(entry) : null, t('ui.workbench.openPage', 'Open'), entry.url || '', entry.url)));
+    }
+    stash.body.append(...rows);
+    places.fillStash(stash.body.querySelectorAll(':scope > .workbench-stash-row, :scope > .workbench-section').length);
+  }
+
+  // A state by the turn that left it ("Whiteboard, T5": the number its
+  // message's card shows), or the whiteboard's name when that message is
+  // not in the conversation.
+  function stateName(entry) {
+    const card = entry.mid ? $id(entry.mid) : null;
+    const turn = card ? card.getAttribute('data-turn') : null;
+    const name = t('ui.workbench.wbNewShort', 'Whiteboard');
+    return turn ? t('ui.workbench.stateOfTurn', '{name}, T{turn}').replace('{name}', name).replace('{turn}', turn) : name;
+  }
+
+  // The open whiteboard (in Now, not kept as it was), or null.
+  function openBoard() {
+    return items().find((item) => item.render === 'whiteboard' && placeOf(item) === 'current' && !item.frozen) || null;
+  }
+
+  function restoreState(entry) {
+    if (locked()) {
+      warn(lockText());
+      return;
+    }
+    const open = openBoard();
+    if (!open) {
+      warn(t('ui.workbench.restoreNoBoard', 'Open the whiteboard to restore a state to it.'));
+      return;
+    }
+    // What was drawn goes first: the board is restored from what is saved.
+    if (afterWhiteboardSaves(() => restoreState(entry))) return;
+    window.safeWsSend({ message: 'WORKBENCH_WHITEBOARD_RESTORE', item_id: open.id, version: open.version,
+      state_id: entry.id, state_version: entry.state_version });
+  }
+
+  function onWhiteboardRestore(data) {
+    if (!data) return;
+    if (data.status === 'restored') {
+      announce(t('ui.workbench.restored', 'The whiteboard was restored.'));
+      return;
+    }
+    if (data.reason === 'replying') warn(lockText());
+    else warn(t('ui.workbench.restoreFailed', 'The whiteboard was not restored.'));
+  }
+
+  // A page of the drawer opens again in the browser; the server keeps its
+  // address and checks it as one the user types.
+  function openPage(entry) {
+    if (typeof window.safeWsSend !== 'function') return;
+    window.safeWsSend({ message: 'WORKBENCH_BOOKMARK_OPEN', item_id: entry.id });
+  }
+
   window.Workbench = {
-    onView, expectResumed, onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
+    onView, expectResumed, onDrawer, onWhiteboardRestore, onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
     showAttachment, onAttachmentOpened, showOwn, putDataFiles, openInJupyter, onJupyterOpened, jupyterPath, shownAttachment: () => (local ? Object.assign({}, local) : null),
     textLines, rangeNow, pictureNow, takesImages, drawPicture, onPicture, selectionNow, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,
     showTurn, onTurnView, backToNow, turnShown: () => (past ? past.mid : null),

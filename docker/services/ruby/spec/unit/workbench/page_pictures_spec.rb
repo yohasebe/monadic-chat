@@ -81,7 +81,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
     request
   end
 
-  it "keeps the open browser in Now and puts the page the turn left down with it, as a picture in the chat's folder" do
+  it "keeps the open browser in Now and puts the page the turn left in its drawer, as a picture in the chat's folder" do
     browser = open_browser
     shots << { png: png, url: "https://user:pw@example.com/search?q=secret#top", title: "Results\nof the search" }
     touch!
@@ -89,7 +89,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
 
     expect(items.find { |item| item[:id] == browser["id"] }).to include(kind: "browser", place: "current", status: "open")
     page = items.find { |item| item[:kind] == "file" }
-    expect(page).to include(place: "latest", by: "user", preview: "image", page: { "url" => "https://example.com/search",
+    expect(page).to include(place: "stash", by: "user", preview: "image", page: { "url" => "https://example.com/search",
                                                                                  "title" => "Results of the search" })
     expect(page[:path]).to match(%r{/pages/page-1\.png\z})
     expect(File.binread(File.join(@data, page[:path]))).to eq(png)
@@ -104,7 +104,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
     board.end_reply(request)
     user_turn!
 
-    expect(items.map { |item| [item[:kind], item[:place]] }).to eq([%w[browser current], %w[file latest]])
+    expect(items.map { |item| [item[:kind], item[:place]] }).to eq([%w[browser current], %w[file stash]])
     expect(items.find { |item| item[:id] == browser["id"] }).to include(status: "open")
     expect(Monadic::WorkScreen::Snapshot).to have_received(:take).once
   end
@@ -200,7 +200,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
     touch!
     board.end_reply(request)
     expect(items.count { |item| item[:kind] == "file" }).to eq(1)
-    expect(items.find { |item| item[:id] == picture[:id] }).to include(place: "latest")
+    expect(items.find { |item| item[:id] == picture[:id] }).to include(place: "stash")
 
     session = { chat_id: chat, _ws_generation: 1, messages: [{ "mid" => "m_a", "role" => "assistant", "reply_to" => request }] }
     view = Monadic::Workbench::Channel.turn_view(session, mid: "m_a", tab: "tab-1", generation: 1, live: ->(_t) { 1 })
@@ -217,7 +217,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
 
     def pictures = items.select { |item| item[:turn_copy] }
 
-    it "is not shown on the desk, is still told to the AI, and shows the browser on its own turn's card only" do
+    it "is not shown on the desk, is counted to the AI as a bookmark, and shows the browser on its own turn's card only" do
       browser = open_browser
       shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png(1280, 801), url: "https://example.com/b", title: "B" }
       touch!
@@ -225,11 +225,15 @@ RSpec.describe Monadic::Workbench::PagePictures do
       touch!
       board.end_reply(first)
       expect(pictures.map { |item| [item[:kind], item.dig(:page, "title"), item[:place]] })
-        .to eq([%w[file A previous], %w[file B latest]])
+        .to eq([%w[file A stash], %w[file B stash]])
       expect(items.find { |item| item[:id] == browser["id"] }).to include(place: "current").and(satisfy { |item| !item.key?(:turn_copy) })
 
       told = Monadic::Workbench::Observation.for_request(chat_id: chat, tab: "tab-1", generation: 1, request_id: "r_1").render
-      expect(told).to include("page-1.png", "page-2.png")
+      expect(told).to include('"bookmarks":2')
+      screen = JSON.parse(told[/^\{.*\}$/])["work_screen"]
+      # Only the open browser is on the desk; the pages are not put-away files.
+      expect(screen["items"].map { |item| item["kind"] }).to eq(["browser"])
+      expect(screen).not_to have_key("put_away")
 
       # The reply's card: the browser as the reply left it, not the picture
       # the user's turn left (on the desk then).
@@ -273,7 +277,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
     touch!
     user_turn!
 
-    expect(items.map { |item| [item[:kind], item[:place]] }).to eq([%w[browser current], %w[page latest]])
+    expect(items.map { |item| [item[:kind], item[:place]] }).to eq([%w[browser current], %w[page stash]])
     expect(items.last).to include(kind: "page", status: "link", version: "page:link")
   end
 
@@ -296,7 +300,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
                                                      "url" => "https://example.com/a"))
   end
 
-  it "leaves a picture of each turn, each placed by whoever placed the browser: the reply's goes into Latest and the user's moves to Before" do
+  it "leaves a picture of each turn in the browser's drawer, each placed by whoever placed the browser" do
     open_browser
     shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png(1280, 801), url: "https://example.com/b", title: "B" }
     touch!
@@ -306,12 +310,12 @@ RSpec.describe Monadic::Workbench::PagePictures do
 
     pages = items.select { |item| item[:kind] == "file" }
     expect(pages.map { |item| [item.dig(:page, "title"), item[:place], item[:by]] })
-      .to eq([["A", "previous", "user"], ["B", "latest", "user"]])
+      .to eq([["A", "stash", "user"], ["B", "stash", "user"]])
     expect(pages.map { |item| File.basename(item[:path]) }).to eq(%w[page-1.png page-2.png])
     expect(items.count { |item| item[:kind] == "browser" && item[:place] == "current" }).to eq(1)
   end
 
-  it "keeps no second picture of a turn that left the browser showing what the turn before left, and keeps the first in sight" do
+  it "keeps no second picture of a turn that left the browser showing what the turn before left, at the same address" do
     open_browser
     shots << { png: png, url: "https://example.com/a", title: "A" } << { png: png, url: "https://example.com/a", title: "A" }
     touch!
@@ -320,7 +324,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
     board.end_reply(request)
 
     pages = items.select { |item| %w[file page].include?(item[:kind]) }
-    expect(pages.map { |item| [item.dig(:page, "title"), item[:place]] }).to eq([%w[A latest]])
+    expect(pages.map { |item| [item.dig(:page, "title"), item[:place]] }).to eq([%w[A stash]])
     expect(Dir.children(File.join(@data, File.dirname(pages.first[:path])))).to eq(%w[page-1.png])
     expect(described_class.taking?(chat)).to be(false)
   end

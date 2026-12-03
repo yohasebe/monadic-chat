@@ -106,6 +106,20 @@ module Monadic
         end
       end
 
+      # Nothing marked or drawn on version of origin is shown from now on
+      # (a whiteboard restored to a state whose version had some): every
+      # mark and drawing shown there is erased, as request_id's, which no
+      # message deletes.
+      def hide!(data, origin, version, request_id)
+        ops = ops_of(data, origin, version)
+        return if ops.empty?
+
+        targets = replay(ops).values.map { |mark| [mark['id'], mark['rev']] }
+        digests = drawn(data, origin, version)
+        ops << { 'kind' => 'erase', 'request_id' => request_id, 'targets' => targets } unless targets.empty?
+        ops << { 'kind' => 'erase_drawing', 'request_id' => request_id, 'digests' => digests } unless digests.empty?
+      end
+
       # Whether the message request_id recorded anything of the marks.
       def recorded?(data, request_id)
         (data[KEY] || {}).each_value.any? do |versions|

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'base64'
+require 'digest'
 require 'json'
 require 'zlib'
 require_relative 'board'
@@ -293,6 +294,105 @@ module Monadic
         raise Refused, e.message
       end
 
+      # The open board item_id (at version) restored to the state state_id
+      # of its drawer (at state_version), under the chat's whiteboard lock:
+      # the state's copy is read from where the board recorded it (never
+      # through a link, the same device, inode and bytes) and taken as a
+      # save takes a board (clean, with the picture under it there); the
+      # board as it is now is kept as a state first (Board#keep_whiteboard_state!);
+      # then the copy is written in its place (a new version, told as a
+      # change). Refused, the board left as it is, for another version of
+      # either, a state that keeps no copy or whose copy changed
+      # ('state_changed'), a picture under it that is gone
+      # ('background_missing'), and when the board could not be kept first
+      # ('not_saved'). Returns the item.
+      def restore(chat_id, item_id:, version:, state_id:, state_version:, app_name:, origin:, epoch:)
+        board = Board.existing(chat_id) or raise Refused, 'no work screen'
+        folder, dir = folder_of(chat_id, app_name)
+        lock_for(chat_id).synchronize do
+          live = board.item(item_id.to_s) or raise Refused, 'stale'
+          path = live.dig('file', 'path').to_s
+          raise Refused, 'not a whiteboard of this chat' unless own?(folder, path)
+          raise Refused, 'changed' unless live.dig('file', 'sha256') == version.to_s
+
+          state = board.whiteboard_state(state_id.to_s, version: state_version.to_s)
+          raise Refused, 'not a whiteboard of this chat' unless own?(folder, state['path'])
+
+          data = parse(state_bytes(state))
+          background = background_of(data)
+          board_data = clean(data, background: background)
+          picture_there!(path, background) if background
+          kept_bytes = board.file_read(item_id.to_s, sha256: version.to_s)[:bytes]
+          board.keep_whiteboard_state!(item_id.to_s, version: version.to_s, origin: origin, epoch: epoch)
+          name = File.basename(path).delete_suffix(EXTENSION)
+          item = board.write_whiteboard(item_id.to_s, origin: origin, epoch: epoch, restore: -> { put(dir, name, kept_bytes) },
+                                                      event: { 'kind' => 'restored' }, restored: state_id.to_s) do
+            write(dir, name, board_data)
+          end
+          Channel.changed(chat_id)
+          item
+        end
+      rescue Board::Refused => e
+        raise Refused, e.message
+      rescue Artifact::Changed
+        raise Refused, 'changed'
+      rescue Artifact::NotAllowed
+        raise Refused, 'not a whiteboard of this chat'
+      rescue FileItem::Busy
+        raise Refused, 'busy'
+      end
+
+      # The bytes of a kept state (Board#whiteboard_state), when its file is
+      # still the one written: a plain file, reached with no link, of the
+      # device, inode and sha256 recorded. Refused 'state_changed' otherwise.
+      def state_bytes(state)
+        root = File.realpath(Monadic::Utils::Environment.data_path)
+        Monadic::Utils::SharedPathGuard.read_file!(File.join(root, state['path'].to_s), strict: true) do |file|
+          stat = file.stat
+          unless stat.file? && stat.dev == state['dev'] && stat.ino == state['ino'] && stat.size <= BYTES_LIMIT
+            raise Refused, 'state_changed'
+          end
+
+          bytes = file.read(BYTES_LIMIT + 1).to_s
+          raise Refused, 'state_changed' unless Digest::SHA256.hexdigest(bytes) == state['sha256']
+
+          bytes
+        end
+      rescue SystemCallError, IOError, Monadic::Utils::SharedPathGuard::InvalidPath
+        raise Refused, 'state_changed'
+      end
+
+      # The picture a restored state is drawn on is there beside the board
+      # (WhiteboardBackground.read); Refused 'background_missing' otherwise.
+      def picture_there!(board_path, background)
+        WhiteboardBackground.read(board_path, background)
+      rescue WhiteboardBackground::Missing, WhiteboardBackground::Changed
+        raise Refused, 'background_missing'
+      end
+
+      # The copies the chat's whiteboard states kept (Board: each item's
+      # state record) go with its workbench (Retention.discard): each only
+      # while it is the file written. The chat's folder is looked up, never
+      # made.
+      def discard_states(chat_id, states)
+        return if Array(states).empty?
+
+        record = Monadic::Workspace::Ledger.default.workspace_for_chat(chat_id)
+        return unless record
+
+        root = File.realpath(Monadic::Utils::Environment.data_path)
+        lock_for(chat_id).synchronize do
+          Array(states).each do |state|
+            next unless state.is_a?(Hash) && own?(record[:relative_dir], state['path'])
+
+            state_bytes(state)
+            Monadic::Utils::SharedPathGuard.delete_file!(File.join(root, state['path']))
+          rescue Refused, SystemCallError, Monadic::Utils::SharedPathGuard::InvalidPath => e
+            Monadic::Utils::ExtraLogger.log { "[Workbench] whiteboard state not deleted: #{e.class}" } if defined?(Monadic::Utils::ExtraLogger)
+          end
+        end
+      end
+
       # The image a page painted of the board item_id at version (base64 PNG
       # text), once it waits for one: checked (a whole PNG of the board's
       # sheet size) and kept beside the board as <its name>.png (the first
@@ -324,7 +424,8 @@ module Monadic
         rescue Errno::EEXIST
           nil
         end
-        discard(chat_id, path, app_name: app_name) if item['turn_copy'] == version.to_s
+        # A copy kept as a state stays, to restore the board to.
+        discard(chat_id, path, app_name: app_name) if item['turn_copy'] == version.to_s && !item['state']
         Channel.changed(chat_id)
         made
       rescue Board::Refused => e

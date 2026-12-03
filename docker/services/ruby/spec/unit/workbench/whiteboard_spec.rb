@@ -89,7 +89,8 @@ RSpec.describe Monadic::Workbench::Whiteboard do
     expect(board.item(item["id"])).to include("place" => "current")
     expect(board.item(item["id"])).not_to have_key("frozen")
     copy = board.snapshot[:items].find { |i| i[:id] != item["id"] }
-    expect(copy).to include(frozen: true, place: "latest", by: "user")
+    # In the whiteboard's drawer, a state of it.
+    expect(copy).to include(frozen: true, place: "stash", by: "user")
     expect(copy[:path]).to end_with("/whiteboards/whiteboard-1-t1.wb.json")
     expect(JSON.parse(File.read(File.join(@data, copy[:path])))["shapes"].size).to eq(4)
     saved = save(board.item(item["id"]), { "shapes" => shapes.first(1) })
@@ -174,7 +175,9 @@ RSpec.describe Monadic::Workbench::Whiteboard do
     board.end_reply(request)
     record = Monadic::Workbench::TurnRecords.read(chat, request, "agent")
     expect(record["items"]).to include(include("id" => item["id"], "picture" => copy[:id]))
-    expect(board.item(copy[:id])).to include("place" => "latest")
+    # The look kept no new state: the drawer holds the one copy.
+    expect(board.item(copy[:id])).to include("place" => "stash")
+    expect(board.drawer("whiteboard").map { |e| e["id"] }).to eq([copy[:id]])
   end
 
   it "shows a reply a restart stopped the copy of the board it drew on" do

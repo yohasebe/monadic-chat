@@ -250,6 +250,19 @@ describe('marking the browser on the work screen', () => {
       expect(socket.of('frame-consumed').pop()).toEqual({ type: 'frame-consumed', stream: 1, n: 5 });
     });
 
+    test('acknowledges a frame that finished decoding after Point froze the view, without drawing it', async () => {
+      const socket = watching();
+      await drawn(socket);
+      socket.receive({ type: 'frame', browser: 1, stream: 1, n: 5, data: 'REVG' });
+      const decoding = FakeImage.pending[FakeImage.pending.length - 1];
+      point().click();
+      decoding.finish();
+      await flush();
+      expect(socket.of('frame-consumed').pop()).toEqual({ type: 'frame-consumed', stream: 1, n: 5 });
+      expect(image().src).toBe('data:image/jpeg;base64,QUJD');
+      expect(image().hidden).toBe(false);
+    });
+
     test('takes no input on the frozen frame', async () => {
       const socket = watching();
       await drawn(socket);

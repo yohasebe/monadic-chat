@@ -1239,7 +1239,13 @@
     var decoded = new Image();
     decoded.src = 'data:image/jpeg;base64,' + message.data;
     decoded.decode().then(function() {
-      if (conn !== socket || shown !== shownSerial || message.stream !== stream || frozen) return;
+      if (conn !== socket || shown !== shownSerial || message.stream !== stream) return;
+      // Frozen while it decoded: not drawn, only acknowledged (the server
+      // sends no other frame until it is, and ends a stream left waiting).
+      if (frozen) {
+        send({ type: 'frame-consumed', stream: message.stream, n: message.n });
+        return;
+      }
       var v = current();
       if (!v) return;
       v.image.src = decoded.src;

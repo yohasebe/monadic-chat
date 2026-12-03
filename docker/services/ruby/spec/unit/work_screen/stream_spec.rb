@@ -757,6 +757,27 @@ RSpec.describe Monadic::WorkScreen::Stream do
       end
     end
 
+    it 'keeps the stream through a reply when the frame on its way at the freeze is acknowledged' do
+      stub_const("#{described_class}::CONSUME_LIMIT", 0.3)
+      watching do
+        frame = first_frame
+        socket.say(type: 'frame-consumed', stream: frame['stream'], n: frame['n'])
+        cdps.first.frame('SECOND')
+        wait_until { socket.of('frame').size == 2 }
+        on_its_way = socket.of('frame').last
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        wait_until { answers('frozen').any? }
+        socket.say(type: 'frame-consumed', stream: on_its_way['stream'], n: on_its_way['n'])
+        sleep 0.4
+        freeze.clear_chat('chat-1')
+        wait_until { answers('resumed').any? }
+        cdps.first.frame('LATER')
+        wait_until { socket.of('frame').size == 3 }
+        expect(socket.of('frame').last['data']).to eq('LATER')
+        expect(socket.of('state').map { |m| m['state'] }).not_to include('ended')
+      end
+    end
+
     it 'lets go of the frame when the stream stops' do
       watching do
         frame = first_frame

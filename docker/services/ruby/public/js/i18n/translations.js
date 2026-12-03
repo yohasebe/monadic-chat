@@ -229,6 +229,14 @@ const webUITranslations = {
         busy: "Help data is busy. Check its status and retry if needed.",
         startFailed: "Could not start installation. Check the service and retry."
       },
+      browserPress: {
+        ask: "Let the AI press \"{text}\"",
+        message: "Press \"{text}\".",
+        detail: "A button on the page in the work screen's browser. Nothing is pressed unless you agree.",
+        offered: "The AI offered to press \"{text}\".",
+        accepted: "You let the AI press \"{text}\".",
+        declined: "The AI did not press \"{text}\"."
+      },
       secondOpinion: {
         ask: "Ask {provider} ({model}) for a second opinion",
         message: "Ask {provider} for a second opinion.",
@@ -919,6 +927,14 @@ const webUITranslations = {
         busy: "ヘルプデータは処理中です。状態を確認し、必要に応じて再試行してください。",
         startFailed: "インストールを開始できませんでした。サービスを確認して再試行してください。"
       },
+      browserPress: {
+        ask: "AI に「{text}」を押させる",
+        message: "「{text}」を押してください。",
+        detail: "作業画面のブラウザーに表示されているページのボタンです。同意しない限り押されません。",
+        offered: "AI が「{text}」を押すことを提案しました。",
+        accepted: "AI に「{text}」を押させました。",
+        declined: "AI は「{text}」を押しませんでした。"
+      },
       secondOpinion: {
         ask: "{provider}（{model}）にセカンドオピニオンを求める",
         message: "{provider} にセカンドオピニオンを求めてください。",
@@ -1608,6 +1624,14 @@ const webUITranslations = {
         completed: "已完成",
         busy: "帮助数据正忙。请检查状态并在需要时重试。",
         startFailed: "无法开始安装。请检查服务后重试。"
+      },
+      browserPress: {
+        ask: "让 AI 按下“{text}”",
+        message: "请按下“{text}”。",
+        detail: "工作屏幕浏览器中页面上的按钮。未经你同意不会按下。",
+        offered: "AI 提议按下“{text}”。",
+        accepted: "你让 AI 按下了“{text}”。",
+        declined: "AI 没有按下“{text}”。"
       },
       secondOpinion: {
         ask: "请 {provider}（{model}）提供第二意见",
@@ -2301,6 +2325,14 @@ const webUITranslations = {
         busy: "도움말 데이터가 처리 중입니다. 상태를 확인하고 필요하면 다시 시도하세요.",
         startFailed: "설치를 시작할 수 없습니다. 서비스를 확인하고 다시 시도하세요."
       },
+      browserPress: {
+        ask: "AI가 \"{text}\"을(를) 누르게 하기",
+        message: "\"{text}\"을(를) 눌러 주세요.",
+        detail: "작업 화면 브라우저에 표시된 페이지의 버튼입니다. 동의하지 않으면 누르지 않습니다.",
+        offered: "AI가 \"{text}\"을(를) 누르겠다고 제안했습니다.",
+        accepted: "AI가 \"{text}\"을(를) 누르게 했습니다.",
+        declined: "AI는 \"{text}\"을(를) 누르지 않았습니다."
+      },
       secondOpinion: {
         ask: "{provider}({model})에게 세컨드 오피니언 요청",
         message: "{provider}에게 세컨드 오피니언을 요청해 주세요.",
@@ -2990,6 +3022,14 @@ const webUITranslations = {
         completed: "Completado",
         busy: "Los datos de ayuda están ocupados. Comprueba el estado y vuelve a intentarlo si es necesario.",
         startFailed: "No se pudo iniciar la instalación. Comprueba el servicio y vuelve a intentarlo."
+      },
+      browserPress: {
+        ask: "Dejar que la IA pulse «{text}»",
+        message: "Pulsa «{text}».",
+        detail: "Un botón de la página en el navegador de la pantalla de trabajo. No se pulsa nada si no lo aceptas.",
+        offered: "La IA propuso pulsar «{text}».",
+        accepted: "Dejaste que la IA pulsara «{text}».",
+        declined: "La IA no pulsó «{text}»."
       },
       secondOpinion: {
         ask: "Pedir una segunda opinión a {provider} ({model})",
@@ -3681,6 +3721,14 @@ const webUITranslations = {
         busy: "Les données d'aide sont occupées. Vérifiez leur état et réessayez si nécessaire.",
         startFailed: "Impossible de démarrer l'installation. Vérifiez le service et réessayez."
       },
+      browserPress: {
+        ask: "Laisser l'IA appuyer sur « {text} »",
+        message: "Appuie sur « {text} ».",
+        detail: "Un bouton de la page dans le navigateur de l'écran de travail. Rien n'est pressé sans ton accord.",
+        offered: "L'IA a proposé d'appuyer sur « {text} ».",
+        accepted: "Tu as laissé l'IA appuyer sur « {text} ».",
+        declined: "L'IA n'a pas appuyé sur « {text} »."
+      },
       secondOpinion: {
         ask: "Demander un second avis à {provider} ({model})",
         message: "Demande un second avis à {provider}.",
@@ -4370,6 +4418,14 @@ const webUITranslations = {
         completed: "Abgeschlossen",
         busy: "Die Hilfedaten werden gerade verarbeitet. Prüfen Sie den Status und versuchen Sie es bei Bedarf erneut.",
         startFailed: "Die Installation konnte nicht gestartet werden. Prüfen Sie den Dienst und versuchen Sie es erneut."
+      },
+      browserPress: {
+        ask: "Die KI „{text}“ drücken lassen",
+        message: "Drücke „{text}“.",
+        detail: "Eine Schaltfläche der Seite im Browser des Arbeitsbildschirms. Ohne deine Zustimmung wird nichts gedrückt.",
+        offered: "Die KI hat angeboten, „{text}“ zu drücken.",
+        accepted: "Du hast die KI „{text}“ drücken lassen.",
+        declined: "Die KI hat „{text}“ nicht gedrückt."
       },
       secondOpinion: {
         ask: "{provider} ({model}) um eine zweite Meinung bitten",

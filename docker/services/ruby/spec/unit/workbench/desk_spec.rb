@@ -51,7 +51,7 @@ RSpec.describe "The desk an app gives the AI" do
     it "makes the same app when it is left out, empty, or writes the defaults" do
       plain = app_with("DeskSpecPlain")
       empty = app_with("DeskSpecEmpty") { desk {} }
-      written = app_with("DeskSpecWritten") { desk { browser :look; whiteboard :draw; files true } }
+      written = app_with("DeskSpecWritten") { desk { browser :operate; whiteboard :draw; files true } }
 
       [empty, written].each do |state|
         expect(state.settings).not_to have_key(:desk)
@@ -76,7 +76,7 @@ RSpec.describe "The desk an app gives the AI" do
     end
 
     {
-      "a value it does not take" => [proc { desk { browser :operat } }, /DeskSpecBad.*desk browser must be one of :look, :off/],
+      "a value it does not take" => [proc { desk { browser :operat } }, /DeskSpecBad.*desk browser must be one of :operate, :look, :off/],
       "a setting it does not have" => [proc { desk { printer :on } }, /DeskSpecBad.*desk has no setting 'printer'/],
       "true written as a string" => [proc { desk { files "true" } }, /DeskSpecBad.*desk files must be one of true, false/],
       "a setting written twice with different values" =>
@@ -94,14 +94,17 @@ RSpec.describe "The desk an app gives the AI" do
 
     # These apps name no provider, so no provider can give them a second
     # opinion (SecondOpinion::Targets) nor analyse their media: those tools
-    # are closed too.
+    # are closed too. The browser's tools are closed where there is no
+    # work screen (here).
     it "computes one set of the tools the desk leaves out" do
       expect(manager.closed_tool_names(chat_session("DeskApp"))).to contain_exactly(
         "draw_on_whiteboard", "show_on_workbench", "put_on_workbench", "point_at_workbench",
-        "put_away_on_workbench", "find_on_workbench", "offer_second_opinion", "ask_second_opinion", "analyze_media"
+        "put_away_on_workbench", "find_on_workbench", "offer_second_opinion", "ask_second_opinion", "analyze_media",
+        *MonadicSharedTools::BrowserTools::NAMES
       )
       expect(manager.closed_tool_names(chat_session("PlainApp")))
-        .to contain_exactly("offer_second_opinion", "ask_second_opinion", "analyze_media")
+        .to contain_exactly("offer_second_opinion", "ask_second_opinion", "analyze_media",
+                            *MonadicSharedTools::BrowserTools::NAMES)
       expect(manager.closed_tool_names(chat_session("PlainApp"), app: "DeskApp"))
         .to eq(manager.closed_tool_names(chat_session("DeskApp")))
     end
@@ -154,6 +157,7 @@ RSpec.describe "The desk an app gives the AI" do
     end
 
     it "tells a live conversation only of the work screen tools it is offered" do
+      allow(Monadic::WorkScreen).to receive(:available?).and_return(true)
       host = Class.new { include WebSocketHelper }.new
       session = chat_session("DeskApp")
       host.define_singleton_method(:session) { session }

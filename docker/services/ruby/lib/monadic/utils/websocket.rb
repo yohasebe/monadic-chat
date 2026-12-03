@@ -335,8 +335,9 @@ module WebSocketHelper
           # client-side, so this is a no-op there — it exists for the import
           # / stray-tab paths.
           teardown_sts_session(session)
-          # A page loaded again shows no Ask chip: the chat's offer goes.
+          # A page loaded again shows no Ask chip: the chat's offers go.
           Monadic::SecondOpinion.decline(session)
+          Monadic::BrowserPress.decline(session[Monadic::Workspace::Chats::SESSION_KEY], session[:messages])
           handle_load_message(connection)
         when "DELETE"
           handle_delete_message(connection, obj)
@@ -460,8 +461,9 @@ module WebSocketHelper
         end
         if chat_token(session) != chat_before
           send_word_table(connection, session)
-          # The chat the tab left keeps no second opinion offer.
+          # The chat the tab left keeps no second opinion or press offer.
           Monadic::SecondOpinion::Offers.decline(chat_id_before) if chat_id_before
+          Monadic::BrowserPress.decline(chat_id_before)
         end
       end # end while
     end

@@ -187,20 +187,16 @@ module WebSocketHelper
     end
 
     chat_id = Monadic::Workbench::Channel.chat_id_of(session)
-    board = Monadic::Workspace::Ids.valid?(:chat, chat_id) && Monadic::Workbench::Board.existing(chat_id)
     # The browser open in Now goes to the address (it stays the same one);
     # otherwise a browser is started there.
-    live = board && board.snapshot[:items].find do |item|
-      item[:kind] == 'browser' && item[:place] == 'current' && item[:status] == 'open'
-    end
     host = WebSocketHelper.page_browser_host.new
-    result = live ? host.browser_navigate(url: url) : host.start_browser(url: url)
+    result = MonadicSharedTools::WebAutomation.live_browser?(chat_id) ? host.browser_navigate(url: url) : host.start_browser(url: url)
     opened = result.is_a?(Hash) && result[:success] == true
     # Monadic Chat's own services are not opened for anyone.
     return { 'success' => false, 'error' => 'internal_address' } if !opened && result.is_a?(Hash) && result[:error_code] == 'blocked_address'
     return { 'success' => false, 'error' => 'open_failed' } unless opened
 
-    board ||= Monadic::Workspace::Ids.valid?(:chat, chat_id) && Monadic::Workbench::Board.existing(chat_id)
+    board = Monadic::Workspace::Ids.valid?(:chat, chat_id) && Monadic::Workbench::Board.existing(chat_id)
     browser = board && board.snapshot[:items].reverse.find { |item| item[:kind] == 'browser' }
     { 'success' => true, 'item_id' => browser && browser[:id] }.compact
   end

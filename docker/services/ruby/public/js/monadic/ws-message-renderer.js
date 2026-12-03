@@ -189,6 +189,8 @@ function handlePastMessages(data) {
         // The second opinion offered on it (no Ask button) and the
         // evaluator's text given in its turn.
         if (window.SecondOpinion) window.SecondOpinion.renderMessage(msg);
+        // The button the AI offered to press on it, as text (no chip).
+        if (window.BrowserPress) window.BrowserPress.renderMessage(msg);
         if (window.MarkdownRenderer) {
           window.MarkdownRenderer.applyRenderers(assistantCard[0] || assistantCard);
         }

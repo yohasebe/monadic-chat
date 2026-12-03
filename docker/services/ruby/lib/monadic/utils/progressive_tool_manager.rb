@@ -37,8 +37,14 @@ module Monadic
         workbench: :work_screen,
         documents: :work_screen,
         second_opinion: :second_opinion,
+        browser: :work_screen,
         media: :work_screen
       }.freeze
+
+      # The tools of the work screen's browser, offered only where the
+      # work screen is (WorkScreen.available?: the server runs in its
+      # container).
+      BROWSER_GROUP = :browser
 
       # The Wikipedia tools follow the setting (WikipediaSetting.on?).
       WIKIPEDIA_GROUP = :wikipedia
@@ -48,13 +54,15 @@ module Monadic
       # the chat does not take, the Wikipedia tools while the setting is
       # off, the tools the app's desk does not offer (Workbench::Desk), and
       # the second opinion tools its setting, the providers with a key and
-      # the turn leave out (SecondOpinion.closed_tool_names), and the media
-      # analysis while the chat's provider cannot run it
+      # the turn leave out (SecondOpinion.closed_tool_names), the browser's
+      # tools where there is no work screen, and the media analysis while
+      # the chat's provider cannot run it
       # (MonadicSharedTools::Media.closed_tool_names). The one set the tool
       # list, a live conversation's tools and dispatch all read.
       def closed_tool_names(session, app: nil)
         groups = SINK_TOOL_GROUPS.reject { |_, sink| Monadic::Utils::Privacy::Taint.allows?(session, sink) }.keys
         groups << WIKIPEDIA_GROUP unless Monadic::WikipediaSetting.on?
+        groups << BROWSER_GROUP unless work_screen_available?
         desk = app ? Monadic::Workbench::Desk.for_app(app) : Monadic::Workbench::Desk.for_session(session)
         closed = Monadic::Workbench::Desk.closed_tool_names(desk)
         closed.merge(Monadic::SecondOpinion.closed_tool_names(session, app))
@@ -66,6 +74,10 @@ module Monadic
         groups.each_with_object(closed) do |group, names|
           MonadicSharedTools::Registry::TOOL_GROUPS.fetch(group)[:tools].each { |tool| names << tool[:name].to_s }
         end
+      end
+
+      def work_screen_available?
+        defined?(Monadic::WorkScreen) && Monadic::WorkScreen.respond_to?(:available?) && Monadic::WorkScreen.available?
       end
 
       def drop_closed_tools(tools, session, app: nil)

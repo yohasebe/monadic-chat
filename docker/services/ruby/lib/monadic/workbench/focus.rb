@@ -32,12 +32,16 @@ module Monadic
         'browser_select' => Area::BROWSER,
         'browser_back' => Area::BROWSER,
         'browser_forward' => Area::BROWSER,
-        'annotate_elements' => Area::BROWSER
+        'annotate_elements' => Area::BROWSER,
+        'open_in_browser' => Area::BROWSER,
+        'press_in_browser' => Area::BROWSER,
+        'scroll_browser' => Area::BROWSER,
+        'browser_history' => Area::BROWSER
       }.freeze
       # The tools whose tab is that of the item they name.
       BY_ITEM = %w[show_on_workbench look_at_workbench].freeze
       # What a result that did nothing on the work screen says.
-      NOT_DONE = %w[written_not_shown].freeze
+      NOT_DONE = %w[written_not_shown press_offered].freeze
 
       module_function
 

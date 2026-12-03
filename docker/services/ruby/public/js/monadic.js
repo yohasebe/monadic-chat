@@ -2677,6 +2677,9 @@ document.addEventListener("DOMContentLoaded", function () {
       // any other message declines the offer, so no chip stays usable.
       const secondOpinion = window.SecondOpinion ? window.SecondOpinion.takeAccept() : null;
       if (window.SecondOpinion) window.SecondOpinion.closeChips();
+      // The same for the button the AI offered to press in the browser.
+      const browserPress = window.BrowserPress ? window.BrowserPress.takeAccept() : null;
+      if (window.BrowserPress) window.BrowserPress.closeChips();
       reconnect_websocket(ws, function (_ws) {
         // A message carries no images of its own (they go on the work
         // screen): the empty list replaces any the server kept from an
@@ -2703,6 +2706,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (attention) extra.workbench_attention = attention;
         if (erasures) extra.workbench_erase = erasures.data;
         if (secondOpinion) extra.second_opinion_accept = secondOpinion.id;
+        if (browserPress) extra.browser_press_accept = browserPress.id;
         const outgoing = Object.keys(extra).length > 0 ? Object.assign({}, params, extra) : params;
         const sendResult = window.BackgroundReply ? window.BackgroundReply.sendReply(outgoing) : window.safeWsSend(outgoing);
         // Not sent: the text stays for the retry.
@@ -2719,7 +2723,7 @@ document.addEventListener("DOMContentLoaded", function () {
           WorkflowViewer.setStage('input');
         }
         // What was typed before Ask was pressed comes back.
-        { const el = $id("message"); if (el) { el.style.height = "96px"; el.value = secondOpinion ? (secondOpinion.draft || "") : ""; } }
+        { const el = $id("message"); if (el) { el.style.height = "96px"; el.value = secondOpinion ? (secondOpinion.draft || "") : (browserPress ? (browserPress.draft || "") : ""); } }
       });
     }
     // The role goes back to "user" only once the message has been sent (in

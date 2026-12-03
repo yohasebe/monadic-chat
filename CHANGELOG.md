@@ -47,6 +47,7 @@
     - The Library's export includes its original files
     - The AI can read Monadic Chat's manual and search and read Wikipedia in every app but Translate, Voice Interpreter and Language Practice; turn Wikipedia off under `Sources the AI can use` in Settings (General)
     - The AI can offer a second opinion from another provider you have a key for; press `Ask … for a second opinion` on its reply to send it, or turn it off under `Sources the AI can use` in Settings (General)
+    - The AI can open pages in the work screen's browser, press their links, scroll and go back and forward in every app but Translate, Voice Interpreter and Language Practice; it presses a button only after you press `Let the AI press …` on its reply, and it never types into a page
     - The AI can describe a video and transcribe a video's or recording's speech that you put on the work screen, in apps on OpenAI, Claude, Gemini and Grok, when you ask about it
   - Fixed
     - Grok apps send images with a message
@@ -61,6 +62,7 @@
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - An app's `desk` block takes `second_opinion` to leave the second opinion out
+    - An app's `desk` block takes `browser :operate`, the default; `browser :look` leaves out the AI's steps on the browser
     - `${LAST_UPLOADED_IMAGE}` is removed: **delete `use :last_uploaded_image` from your MDSL**
     - `SecondOpinionAgent` is removed: **delete `include_modules "SecondOpinionAgent"` from your MDSL**
     - MCP: `monadic_search_kb`, `monadic_list_kb` and `monadic_import_kb` are `monadic_search_library`, `monadic_list_library` and `monadic_import_library`, and the `knowledge_base` argument is `library`

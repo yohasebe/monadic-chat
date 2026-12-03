@@ -628,6 +628,27 @@ module MonadicSharedTools
       response
     end
 
+    # Opens url in the chat's browser on the work screen, as the address
+    # bar there does and as open_in_browser does: the browser open in Now
+    # goes to it; otherwise a browser is started there. The navigator's
+    # result (success, page_info, window), or a refusal; no screenshot is
+    # taken.
+    def open_page(url)
+      @browser_no_picture = true
+      chat, = BrowserOwner.current_work
+      return browser_state_error(:no_chat) unless chat
+
+      WebAutomation.live_browser?(chat) ? browser_navigate(url: url) : start_browser(url: url)
+    end
+
+    # Whether the chat's browser is open in Now on its work screen.
+    def self.live_browser?(chat)
+      board = Monadic::Workspace::Ids.valid?(:chat, chat) && Monadic::Workbench::Board.existing(chat)
+      !!(board && board.snapshot[:items].find do |item|
+        item[:kind] == 'browser' && item[:place] == 'current' && item[:status] == 'open'
+      end)
+    end
+
     def browser_navigate(url:)
       if limit_error = browser_action_guard!("navigate")
         return limit_error
@@ -981,24 +1002,17 @@ module MonadicSharedTools
     # gives nothing of it (what it saved is removed). The user's opening
     # takes no screenshot: no one sees it.
     def guarded_navigation(chat, session_id, action_args)
-      guard = MonadicSharedTools::BrowserGuard
       user = Thread.current[:workbench_opener]
-      if guard.required?
-        return address_error(:unguarded) unless guard.attach(chat, session_id)
-        return address_error(:local_page) if !user && guard.local_page?(chat)
-      end
-
-      mark = guard.mark(chat)
       args = [*action_args, '--managed', '--session-id', session_id]
-      args << '--no-picture' if user
-      result = navigator_result(BrowserOwner.navigator(args), chat)
-      return result unless guard.required?
-
-      settled = guard.settle(chat)
-      return result if settled && !guard.blocked_since?(chat, mark) && (user || !guard.local_page?(chat))
+      args << '--no-picture' if user || @browser_no_picture
+      code, result = MonadicSharedTools::BrowserGuard.guarded(chat, session_id, user: !!user) do
+        navigator_result(BrowserOwner.navigator(args), chat)
+      end
+      return result unless code
+      return address_error(code) unless result
 
       discard_captures(result)
-      address_error(settled ? :blocked_address : :unguarded).merge(window: result[:window])
+      address_error(code).merge(window: result[:window])
     end
 
     # Removes what a navigator action saved (its screenshots and SVGs).

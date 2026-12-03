@@ -1719,11 +1719,33 @@
     });
   }
 
+  // Where the AI pressed in the browser (agent_press: x and y as fractions
+  // of the viewport): a short mark over the picture, gone after
+  // PRESS_MARK_MS. Nothing when that browser is not drawn.
+  var PRESS_MARK_MS = 1200;
+  function markPress(message) {
+    var v = views.get(message.browser);
+    if (!v || v.image.hidden || !(message.x >= 0 && message.x <= 1 && message.y >= 0 && message.y <= 1)) return;
+    var area = areaOf(v.image);
+    if (!area) return;
+    var box = v.frame.getBoundingClientRect();
+    var dot = el('div', 'work-screen-agent-press');
+    dot.setAttribute('aria-hidden', 'true');
+    dot.style.left = (area.left - box.left + message.x * area.width) + 'px';
+    dot.style.top = (area.top - box.top + message.y * area.height) + 'px';
+    v.frame.appendChild(dot);
+    setTimeout(function() { dot.remove(); }, PRESS_MARK_MS);
+  }
+
   // A message for the work screen on the chat socket. The browser is an
   // item of the workbench, brought forward there for the tab that opened
   // it (workbench.js), which then subscribes to it; when the work screen
   // was full, the user is told.
   function onChatEvent(message) {
+    if (message.event === 'agent_press') {
+      markPress(message);
+      return;
+    }
     if (message.event !== 'browser_opened') return;
     var wb = workbench();
     if (message.workbench === 'full' && wb && typeof wb.onBrowserFull === 'function') wb.onBrowserFull();

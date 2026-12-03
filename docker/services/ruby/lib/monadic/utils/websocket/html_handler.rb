@@ -17,6 +17,7 @@ require_relative '../../workbench/made'
 require_relative '../../workbench/draw'
 require_relative '../../workbench/observation'
 require_relative '../../second_opinion'
+require_relative '../../browser_press'
 
 module WebSocketHelper
   # Maximum number of tool HTML fragments kept per response cycle.
@@ -272,6 +273,9 @@ module WebSocketHelper
           # offer made while it was written, tied to it: the page gets the
           # Ask chip once the reply is kept.
           second_opinion_offer = second_opinion_of_reply(session, request_id, new_data)
+          # A button of the browser the AI offered to press while it was
+          # written: the page gets the chip once the reply is kept.
+          browser_press_offer = browser_press_of_reply(session, request_id, new_data)
 
           # Get session ID for targeted broadcasting
           ws_session_id = Thread.current[:websocket_session_id]
@@ -286,6 +290,7 @@ module WebSocketHelper
           session[:messages] << new_data
           sync_session_state!
           send_or_broadcast(second_opinion_offer.to_json, ws_session_id) if second_opinion_offer
+          send_or_broadcast(browser_press_offer.to_json, ws_session_id) if browser_press_offer
           # The images this chat sent passed the mark where its export nears
           # what a file may hold: the user is told, once.
           crossing = Monadic::Workbench::Sent.take_crossing(session[Monadic::Workspace::Chats::SESSION_KEY])
@@ -339,6 +344,16 @@ module WebSocketHelper
                                                request_id: request_id, reply: new_data, messages: session[:messages])
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[SecondOpinion] The reply's offer was not kept: #{e.class}" }
+    nil
+  end
+
+  # BrowserPress.reply_kept for the reply new_data of request_id; a failure
+  # here never keeps the reply from being shown.
+  private def browser_press_of_reply(session, request_id, new_data)
+    Monadic::BrowserPress.reply_kept(chat_id: session[Monadic::Workspace::Chats::SESSION_KEY],
+                                     request_id: request_id, reply: new_data)
+  rescue StandardError => e
+    Monadic::Utils::ExtraLogger.log { "[BrowserPress] The reply's offer was not kept: #{e.class}" }
     nil
   end
 

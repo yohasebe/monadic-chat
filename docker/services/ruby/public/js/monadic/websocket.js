@@ -675,6 +675,12 @@ window.loadedApp = "Chat";
         break;
       }
 
+      case "browser_press_offer": {
+        // The AI offered to press a button of the browser: the chip.
+        if (window.BrowserPress) window.BrowserPress.renderOffer(data);
+        break;
+      }
+
       case "privacy_export_data": {
         const wph3 = window.WsPrivacyHandler;
         if (wph3 && typeof wph3.handleExportData === 'function') {

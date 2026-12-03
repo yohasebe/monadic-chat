@@ -173,6 +173,16 @@ Selenium のコンテナは Monadic Chat とともに起動します。グルー
 
 **使っているアプリ**：すべてのアプリ。ただし `desk` で `wikipedia false` としたアプリを除く（Translate、Voice Interpreter、Language Practice）
 
+#### ブラウザー（4 ツール）
+**必要なもの**：作業画面（Selenium と Python のコンテナ。ページを開くときに起動します）
+
+- 作業画面のブラウザーで Web ページを開く
+- リンクを文字で押す。ボタンは、利用者が返答の「AI に「…」を押させる」を押したときだけ押す
+- ページをスクロールし、履歴で戻る・進む
+- ローカルやプライベートなネットワークのページは、開くことも押すこともしない
+
+**使っているアプリ**：すべてのアプリ。ただし `desk` で `browser :look` または `browser :off` としたアプリを除く（Translate、Voice Interpreter、Language Practice は `:look`）。[ブラウザー](../basic-usage/ai-tools.md#browser)を参照
+
 #### Media（1 ツール）
 **必要なもの**：OpenAI、Anthropic、Gemini、xAI のどれかで動くアプリと、そのプロバイダーの API キー
 

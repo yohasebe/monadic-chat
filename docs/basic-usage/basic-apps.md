@@ -32,7 +32,6 @@ The table below shows which apps are available for which AI model providers.
 | Concept Visualizer | ✅ | ✅ | | | | |
 | Speech Draft Helper | ✅ | | | | | |
 | Web Insight | ✅ | ✅ | | ✅ | ✅ | |
-| Video Describer | ✅ | | | ✅ | ✅ | |
 | Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Jupyter Notebook | ✅ | ✅ | | ✅ | ✅ | |
@@ -118,12 +117,11 @@ Create diagrams from natural-language descriptions using Mermaid.js, Draw.io, RS
 - Syntax Tree
 - Concept Visualizer
 
-### Web & Media Analysis Apps
+### Web Browsing App
 
-Capture and interact with web pages through a controlled browser, and analyze the visual and auditory content of videos. See [Web & Media Analysis Apps](../apps/analysis-apps.md).
+Capture and interact with web pages through a controlled browser. See [Web Browsing App](../apps/analysis-apps.md).
 
 - Web Insight
-- Video Describer
 
 ### Coding & Notebook Apps
 

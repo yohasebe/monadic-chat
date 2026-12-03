@@ -262,11 +262,10 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
                              end
           
           # Skip validation for apps with non-standard naming (like single-provider apps)
-          # Also skip legacy apps and model-specific apps (e.g., Gemini3Preview for Gemini 3 Pro Preview)
-          legacy_apps = ["VideoDescriberApp"]
+          # Also skip model-specific apps (e.g., Gemini3Preview for Gemini 3 Pro Preview)
           model_specific_patterns = ["Gemini3Preview"]  # Model version-specific app names
           is_model_specific = model_specific_patterns.any? { |pattern| app_id.include?(pattern) }
-          unless expected_suffixes.any? { |suffix| app_id.end_with?(suffix) } || app_id.include?(" ") || legacy_apps.include?(app_id) || is_model_specific
+          unless expected_suffixes.any? { |suffix| app_id.end_with?(suffix) } || app_id.include?(" ") || is_model_specific
             issues << "#{file}: App ID '#{app_id}' should end with one of #{expected_suffixes.join(', ')} for provider '#{provider}'"
           end
         end
@@ -461,7 +460,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
       auto_discovery_apps = %w[
         code_interpreter jupyter_notebook chat language_practice
         research_assistant speech_draft_helper
-        video_describer drawio_grapher mermaid_grapher novel_writer
+        drawio_grapher mermaid_grapher novel_writer
         math_tutor image_generator video_generator
       ]
       

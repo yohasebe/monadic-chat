@@ -69,7 +69,7 @@ RSpec.describe "File Naming Conventions" do
         
         # Some apps may not follow this pattern (e.g., mermaid_grapher.mdsl)
         # gemini3_preview is a special case for Gemini 3 Pro Preview model-specific app
-        exceptions = %w[mermaid_grapher video_describer_app]
+        exceptions = %w[mermaid_grapher]
         is_exception = exceptions.any? { |ex| basename.include?(ex) }
         
         unless has_valid_suffix || is_exception
@@ -108,7 +108,7 @@ RSpec.describe "File Naming Conventions" do
 
         # Skip exceptions (including apps with spaces in identifier)
         # Gemini3Preview is a model-specific app name for Gemini 3 Pro Preview
-        exceptions = %w[MermaidGrapher VideoDescriber Gemini3Preview]
+        exceptions = %w[MermaidGrapher Gemini3Preview]
         is_exception = exceptions.any? { |ex| app_identifier.include?(ex) } || app_identifier.include?(" ")
         next if is_exception
 
@@ -165,7 +165,7 @@ RSpec.describe "File Naming Conventions" do
         group = group_match[1]
         
         # Skip exceptions
-        exceptions = %w[MermaidGrapher VideoDescriber]
+        exceptions = %w[MermaidGrapher]
         is_exception = exceptions.any? { |ex| app_identifier.include?(ex) }
         next if is_exception
         
@@ -229,7 +229,7 @@ RSpec.describe "File Naming Conventions" do
         app_identifier = app_match[1]
         
         # Skip special cases with spaces or special naming
-        special_cases = ["Mermaid Grapher", "VideoDescriber"]
+        special_cases = ["Mermaid Grapher"]
         next if special_cases.include?(app_identifier)
         
         # Convert CamelCase app identifier to snake_case for comparison
@@ -237,7 +237,7 @@ RSpec.describe "File Naming Conventions" do
                                         .gsub(/([a-z\d])([A-Z])/, '\1_\2')
                                         .downcase
         
-        # Allow for some flexibility in naming (e.g., VideoDescriber vs video_describer_app)
+        # Allow for some flexibility in naming (e.g., a file named after the first word of its app)
         unless basename == expected_basename || basename.start_with?(expected_basename.split('_')[0])
           fail "File name '#{basename}.mdsl' doesn't match app identifier '#{app_identifier}'"
         end
@@ -285,7 +285,7 @@ RSpec.describe "File Naming Conventions" do
         provider = provider_match[1]
         
         # Skip exceptions (including apps with spaces in identifier)
-        exceptions = %w[MermaidGrapher VideoDescriber]
+        exceptions = %w[MermaidGrapher]
         is_exception = exceptions.any? { |ex| app_identifier.include?(ex) } || app_identifier.include?(" ")
         next if is_exception
         

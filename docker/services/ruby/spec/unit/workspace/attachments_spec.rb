@@ -41,7 +41,7 @@ RSpec.describe 'Attachments' do
   end
 
   def accept(name: 'clip.mp4', source: video, chat: chat_id, purpose: 'video')
-    attachments.accept!(chat_id: chat, app_name: 'VideoDescriberOpenAI', purpose: purpose,
+    attachments.accept!(chat_id: chat, app_name: 'ChatOpenAI', purpose: purpose,
                         original_name: name, source: source, ledger: ledger)
   end
 
@@ -419,10 +419,10 @@ RSpec.describe 'Attachments' do
     end
 
     it 'fixes the chat and app of the tab for the route' do
-      states['t1'] = { chat_id: chat_id, parameters: { 'app_name' => 'VideoDescriberOpenAI' } }
+      states['t1'] = { chat_id: chat_id, parameters: { 'app_name' => 'ChatOpenAI' } }
       context.call(env_for)
       expect(reached.first[Monadic::Workspace::UploadContext::CHAT_KEY]).to eq(chat_id)
-      expect(reached.first[Monadic::Workspace::UploadContext::APP_KEY]).to eq('VideoDescriberOpenAI')
+      expect(reached.first[Monadic::Workspace::UploadContext::APP_KEY]).to eq('ChatOpenAI')
     end
   end
 
@@ -449,7 +449,7 @@ RSpec.describe 'Attachments' do
     end
 
     before do
-      states['t1'] = { chat_id: chat_id, parameters: { 'app_name' => 'VideoDescriberOpenAI' } }
+      states['t1'] = { chat_id: chat_id, parameters: { 'app_name' => 'ChatOpenAI' } }
       header 'Host', 'localhost:4567'
       header 'Origin', 'http://localhost:4567'
     end

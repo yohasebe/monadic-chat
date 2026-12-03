@@ -137,7 +137,7 @@ describeFn('model-output sanitization pipeline (golden + XSS)', () => {
       expect(source.getAttribute('type')).toBe('video/mp4');
     });
 
-    test('Video Describer: video with a subtitle track survives, as the model writes it in markdown', () => {
+    test('a video with a subtitle track, as an earlier chat holds it in markdown, survives', () => {
       const text = '### Original Video:\n\n<video class="to_analyze" src="/data/pub_a.mp4" width="100%" controls>' +
         '<track kind="subtitles" src="/data/pub_j.vtt" srclang="ja" label="Transcript" default></video>';
       const doc = toDoc(renderSanitized(text));

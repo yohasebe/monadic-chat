@@ -167,10 +167,10 @@ RSpec.describe 'Per-chat workspaces' do
 
     it 'creates the folder on first need, named for people and recorded for the server' do
       session = {}
-      result = folders.ensure!(session, app_name: 'VideoDescriberOpenAI', ledger: ledger, now: now)
+      result = folders.ensure!(session, app_name: 'CodeInterpreterOpenAI', ledger: ledger, now: now)
 
       expect(result[:status]).to eq(:ready)
-      expect(result[:relative_dir]).to match(%r{\Aconversations/20261009-101530_video-describer-open-ai_w_[a-z0-9]{16}\z})
+      expect(result[:relative_dir]).to match(%r{\Aconversations/20261009-101530_code-interpreter-open-ai_w_[a-z0-9]{16}\z})
       expect(result[:relative_dir]).to end_with(result[:workspace_id])
       %w[inputs work artifacts].each do |sub|
         expect(File.directory?(File.join(result[:path], sub))).to be(true), sub
@@ -271,7 +271,7 @@ RSpec.describe 'Per-chat workspaces' do
       host.send(:handle_ws_update_params, nil, { 'params' => { 'app_name' => 'ChatOpenAI', 'temperature' => 0.5 } }, session)
       expect(session[:chat_id]).to eq(before_id)
 
-      host.send(:handle_ws_update_params, nil, { 'params' => { 'app_name' => 'VideoDescriberOpenAI' } }, session)
+      host.send(:handle_ws_update_params, nil, { 'params' => { 'app_name' => 'CodeInterpreterOpenAI' } }, session)
       expect(session[:chat_id]).not_to eq(before_id)
     end
   end

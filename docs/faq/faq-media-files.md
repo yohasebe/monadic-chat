@@ -10,7 +10,6 @@ The following basic apps support file reading:
 
 - Code Interpreter<br />Text files including Python scripts and CSV, PDF and Microsoft Office files; other files, such as audio, through Python code
 - Library<br />Imports PDFs, Microsoft Office files (.docx / .xlsx / .pptx), Markdown, and source-code files via the **Import file** button of the **Library** tab
-- Video Describer<br />Video files (MP4, M4V, MOV, WebM, MKV, AVI)
 
 You can also click the `Speech Input` button to use voice input. Speech input uses the Speech-to-Text API and is available in all apps.
 

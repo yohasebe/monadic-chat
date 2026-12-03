@@ -37,7 +37,7 @@ module WebSocketHelper
     end
     format = obj["format"] || "webm"
 
-    # Store stt_model in session for use by other components (e.g., Video Describer)
+    # Store stt_model in session for use by other components (e.g., the timed transcript of video and audio)
     session[:parameters] ||= {}
     session[:parameters]["stt_model"] = model
 

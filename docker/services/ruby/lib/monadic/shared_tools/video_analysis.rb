@@ -22,13 +22,9 @@ module MonadicSharedTools
                 type: "string",
                 description: "The id of a video on the work screen (from the work screen observation)."
               },
-              attachment_id: {
-                type: "string",
-                description: "The attachment_id of a video the user attached to this chat (use this when one is given)"
-              },
               file: {
                 type: "string",
-                description: "The name of a video file in the shared folder (only when no attachment_id is given)"
+                description: "The name of a video file in the shared folder"
               },
               fps: {
                 type: "integer",

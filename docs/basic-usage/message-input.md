@@ -30,7 +30,7 @@ The message box is for what you say to the AI. Files you want to look at togethe
 
 - **Images**: the AI looks at the image as it is. To point at a part of it, mark it on the work screen before you send.
 - **PDFs and documents**: the AI reads their text; with models that read files, a whole PDF (or, with OpenAI, a Word, Excel or PowerPoint document) is given as it is.
-- **Audio, video and MIDI** (up to 2 GB each): apps that analyze them take the file on the work screen, such as Video Describer, Speech Draft Helper, Music Tutor and Music Analyst.
+- **Audio, video and MIDI** (up to 2 GB each): the AI describes a video and transcribes speech on the work screen when you ask (see [Video and Audio](ai-tools.md#video-audio)), and apps that analyze music, such as Music Tutor and Music Analyst, take the file on the work screen.
 - **Images for a new image, video or music**: image generators edit the image on the work screen, and Video Generator and Music Generator start from the images you ask them to use.
 
 A model that reads images but cannot use tools cannot look at the work screen itself: with each message, it is given the image or the part of the PDF page you have in view of the item you chose.

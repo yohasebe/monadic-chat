@@ -32,7 +32,6 @@
 | Concept Visualizer | ✅ | ✅ | | | | |
 | Speech Draft Helper | ✅ | | | | | |
 | Web Insight | ✅ | ✅ | | ✅ | ✅ | |
-| Video Describer | ✅ | | | ✅ | ✅ | |
 | Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Jupyter Notebook | ✅ | ✅ | | ✅ | ✅ | |
@@ -118,12 +117,11 @@ Mermaid.js、Draw.io、RSyntaxTree、LaTeX/TikZ を使って自然言語の説�
 - Syntax Tree
 - Concept Visualizer
 
-### Web・メディア分析アプリ
+### Web閲覧アプリ
 
-ブラウザ操作によるWebページのキャプチャ・インタラクションや、動画の映像・音声内容の分析を行うアプリです。詳細は[Web・メディア分析アプリ](../apps/analysis-apps.md)を参照してください。
+ブラウザ操作によるWebページのキャプチャ・インタラクションを行うアプリです。詳細は[Web閲覧アプリ](../apps/analysis-apps.md)を参照してください。
 
 - Web Insight
-- Video Describer
 
 ### コーディング・ノートブックアプリ
 

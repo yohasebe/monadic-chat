@@ -171,6 +171,10 @@
       desk.count.textContent = given.limit ? `${now} / ${given.limit}` : '';
       desk.root.classList.toggle('is-near-limit', !!given.limit && now >= given.limit - 2);
       desk.root.classList.toggle('is-empty', now + latest === 0);
+      // The tab's name over the desk (given.title): always (titleAlways), or
+      // while nothing is on it.
+      desk.root.classList.toggle('has-title', !!given.title && (!!given.titleAlways || now + latest === 0));
+      desk.title.lastChild.textContent = ` ${given.title || names.desk}`;
       // An empty desk says how things come onto it (given.empty: what the
       // tab in front says, and a button that opens what it holds).
       const said = given.empty || { text: say('ui.workbench.placeEmpty', 'Drop a file here, or use the buttons above'),

@@ -6033,15 +6033,34 @@ body.side-pane-resizing {
   font-size: inherit;
   font-weight: normal;
 }
-.workbench-place-desk:not(.is-near-limit) > .workbench-place-head,
-.workbench-place-desk > .workbench-place-head .workbench-place-title {
+.workbench-place-desk:not(.is-near-limit):not(.has-title) > .workbench-place-head,
+.workbench-place-desk:not(.has-title) > .workbench-place-head .workbench-place-title,
+.workbench-place-desk > .workbench-place-head .workbench-place-title > i {
+  display: none;
+}
+/* The tab's name over the desk, as an item's name is over the item; not
+   while the browser's bar that waits for an address, named itself, is
+   shown. */
+.workbench-place.workbench-place-desk.has-title > .workbench-place-head {
+  box-sizing: content-box;
+  min-block-size: var(--btn-h-sm);
+  padding: var(--spacing-md) var(--spacing-md) 0;
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.workbench-place-desk.has-title .workbench-place-title {
+  margin-bottom: var(--spacing-xs);
+}
+.workbench-place-desk.has-title:has(> .workbench-place-body > .work-screen-new-browser:not([hidden]):not(.is-away)) > .workbench-place-head {
   display: none;
 }
 .workbench-place.is-empty > .workbench-place-head {
   color: var(--text-secondary);
 }
 /* Without its head, the desk's body keeps the same space above. */
-.workbench-place-desk:not(.is-near-limit) > .workbench-place-body {
+.workbench-place-desk:not(.is-near-limit):not(.has-title) > .workbench-place-body,
+.workbench-place-desk.has-title:has(> .workbench-place-body > .work-screen-new-browser:not([hidden]):not(.is-away)) > .workbench-place-body {
   padding-top: var(--spacing-md);
 }
 /* An empty desk: where to drop a file, in the middle of a dashed area. */

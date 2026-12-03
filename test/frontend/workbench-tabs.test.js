@@ -166,6 +166,20 @@ describe('Work screen tabs', () => {
     expect(sent.filter((s) => s.message === 'WORKBENCH_WHITEBOARD_NEW')).toHaveLength(3);
   });
 
+  test('each tab is named over its desk: Files always, the whiteboard by its item, an empty tab over its area', () => {
+    const desk = () => document.querySelector('.workbench-place-desk');
+    const named = () => desk().querySelector('.workbench-place-title').textContent.trim();
+    view([NEW, BOARD]);
+    expect(desk().classList.contains('has-title')).toBe(true);
+    expect(named()).toBe('Files');
+    tab('whiteboard').click();
+    expect(desk().classList.contains('has-title')).toBe(false);
+    expect(document.querySelector(`.workbench-section[data-item="${BOARD.id}"] .workbench-section-head`).textContent).toBe('Whiteboard');
+    view([NEW]);
+    expect(desk().classList.contains('has-title')).toBe(true);
+    expect(named()).toBe('Whiteboard');
+  });
+
   test("the whiteboard in its tab is neither dragged nor folded; a file in Files is", () => {
     view([NEW, BOARD]);
     const bar = (id) => document.querySelector(`.workbench-section[data-item="${id}"] > .workbench-section-bar`);

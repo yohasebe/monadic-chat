@@ -473,19 +473,23 @@
   // the drawer is named for what it keeps.
   function tabPlaces() {
     if (shownArea === 'whiteboard') {
-      return { stashName: t('ui.workbench.drawerStates', 'Whiteboard states'),
+      return { stashName: t('ui.workbench.drawerStates', 'Whiteboard states'), title: areaName('whiteboard'),
                empty: { text: t('ui.workbench.wbClosedNote', 'The whiteboard is not open.'), icon: 'fa-chalkboard',
                         action: { label: t('ui.workbench.wbOpenHere', 'Open the whiteboard'), run: () => newWhiteboard(),
                                   disabled: locked() } } };
     }
     if (shownArea === 'browser') {
-      return { stashName: t('ui.workbench.drawerPages', 'Pages'),
+      return { stashName: t('ui.workbench.drawerPages', 'Pages'), title: areaName('browser'),
                empty: { text: t('ui.workbench.browserClosedNote', 'The browser is not open.'), icon: 'fa-globe',
                         action: { label: t('ui.workbench.browserOpenHere', 'Open the browser'), run: () => openAgain('browser'),
                                   disabled: locked() } } };
     }
     // An empty Files tab is a drop area that also opens the file picker.
-    return { empty: { text: t('ui.workbench.dropOrChoose', 'Drop files here, or click to choose'), icon: 'fa-file-arrow-up',
+    // The tab's name is over its files as the whiteboard's and the
+    // browser's are over theirs (an empty whiteboard or browser tab has it
+    // over its area).
+    return { title: areaName('files'), titleAlways: true,
+             empty: { text: t('ui.workbench.dropOrChoose', 'Drop files here, or click to choose'), icon: 'fa-file-arrow-up',
                       drop: () => choosePutFiles() } };
   }
 
@@ -1143,7 +1147,9 @@
     const bar = node.querySelector(':scope > .workbench-section-bar');
     const head = bar && bar.querySelector(':scope > .workbench-section-head');
     if (!head) return;
-    head.textContent = label(item);
+    // The whiteboard in its tab is named as the tab is (its file is named
+    // in its menu's export).
+    head.textContent = filling(item) && isWhiteboard(item) ? areaName('whiteboard') : label(item);
     node.classList.toggle('is-latest', placeOf(item) === 'latest');
     node.classList.toggle('is-previous', placeOf(item) === 'previous');
     const fixed = filling(item);

@@ -61,7 +61,7 @@ app "SpeechDraftHelperOpenAI" do
 
       ## Image and Audio Analysis
       - Use `analyze_image` when the user asks about an image
-      - Use `analyze_audio` when the user provides an audio file: for a file on the work screen, pass its id from the work screen observation as `item`; for a file attached to the message ("Attached audio: NAME (attachment_id: ID)"), pass `attachment_id`; for a file placed in the shared folder, pass its name as `audio`. Each line of the transcript starts with the time in the recording; keep those times when you quote it, and give the subtitle links as they are returned.
+      - Use `analyze_media` when the user asks about a recording they put on the work screen: pass its id from the work screen observation as `item`. Each line of the transcript starts with the time in the recording; keep those times when you quote it.
 
       ## Text-to-Speech (Recommended)
       When the user requests audio generation:
@@ -110,9 +110,6 @@ app "SpeechDraftHelperOpenAI" do
   tools do
     # Import shared file operations tools (always visible - Phase 1)
     import_shared_tools :file_operations, visibility: "always"
-
-    # Import audio transcription tools (conditional - requires OpenAI or Gemini API key)
-    import_shared_tools :audio_transcription, visibility: "conditional"
 
     # Import shared image analysis tools (conditional - requires any vision provider API key)
     import_shared_tools :image_analysis, visibility: "conditional"

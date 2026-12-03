@@ -207,6 +207,32 @@ class VideoFramesTest(unittest.TestCase):
         document, _ = self.extract(frames, sample_fps=1, limit=50, window_seconds=5, window_frames=2)
         self.assertTrue(all(len(w["frame_ids"]) == 2 for w in document["windows"]))
 
+    def test_frames_only_from_the_part(self):
+        frames = [self.blank(i % 2 * 255) for i in range(60)]  # 6.0 s, a change every frame
+        document, _ = self.extract(frames, limit=50, start=2, end=4)
+        times = [f["timestamp_ms"] for f in document["frames"]]
+        self.assertTrue(times)
+        self.assertTrue(all(2000 <= t <= 4000 for t in times), times)
+        self.assertEqual(document["range_ms"], [2000, 4000])
+        self.assertAlmostEqual(document["duration_ms"], 6000, delta=1)
+
+    def test_windows_cover_the_part(self):
+        frames = [self.blank(i // 10 % 2 * 255) for i in range(121)]
+        document, _ = self.extract(frames, sample_fps=1, limit=5, window_seconds=5, start=2, end=12)
+        windows = document["windows"]
+        self.assertEqual(len(windows), 2)
+        self.assertEqual(windows[0]["start_ms"], 2000)
+        self.assertEqual(windows[-1]["end_ms"], 12000)
+        self.assertTrue(all(f["timestamp_ms"] >= 2000 for f in document["frames"]))
+
+    def test_rejects_a_part_outside_the_video_or_ending_first(self):
+        with self.assertRaisesRegex(ValueError, "outside the video"):
+            self.extract([self.blank()] * 20, start=5)
+        with self.assertRaisesRegex(ValueError, "outside the video"):
+            self.extract([self.blank()] * 20, end=9)
+        with self.assertRaisesRegex(ValueError, "start before it ends"):
+            video_frames.extract_frames("unused", ".", "png", 3, 1, True, 160, start=3, end=2)
+
     def test_rejects_a_window_that_is_not_positive(self):
         with self.assertRaisesRegex(ValueError, "Window length"):
             video_frames.extract_frames("unused", ".", "png", 3, 1, True, 160, window_seconds=0)
@@ -249,6 +275,20 @@ class AudioExtractionTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="audio-") as directory:
             video_frames.extract_audio(str(self.source(directory)), directory)
             self.assertEqual(self.audio_stream(next(Path(directory).glob("audio_*.mp3")))["channels"], 2)
+
+    def test_audio_of_the_part_only(self):
+        with tempfile.TemporaryDirectory(prefix="audio-") as directory:
+            video_frames.extract_audio(str(self.source(directory)), directory, "64k", 1, start=1, end=3)
+            audio = next(Path(directory).glob("audio_*.mp3"))
+            out = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_entries", "format=duration",
+                                  str(audio)], capture_output=True, text=True, check=True)
+            self.assertAlmostEqual(float(json.loads(out.stdout)["format"]["duration"]), 2.0, delta=0.1)
+
+    def test_rejects_a_part_that_ends_before_it_starts(self):
+        result = subprocess.run(["python", str(SCRIPT), "in.mp4", ".", "--start", "5", "--end", "2"],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--start must be before --end", result.stderr)
 
     def test_rejects_a_malformed_bitrate(self):
         result = subprocess.run(["python", str(SCRIPT), "in.mp4", ".", "--audio", "--audio-bitrate", "64k; rm -rf /"],

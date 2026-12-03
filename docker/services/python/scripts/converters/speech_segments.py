@@ -10,6 +10,7 @@ Writes two files into the output directory:
 import argparse
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -225,9 +226,11 @@ def choose_cut(probs, start, limit):
     return limit, "max_duration"
 
 
-def build_segments(probs, total):
-    """Turn per-frame probabilities into non-overlapping segments of at most MAX_SAMPLES."""
-    regions = [(a * STEP, min(total, b * STEP)) for a, b in speech_runs(probs)]
+def build_segments(probs, total, low=0, high=None):
+    """Turn per-frame probabilities into non-overlapping segments of at most MAX_SAMPLES,
+    all within samples low..high (the whole audio when not given)."""
+    high = total if high is None else high
+    regions = [(max(low, a * STEP), min(high, b * STEP)) for a, b in speech_runs(probs)]
     regions = [(a, b) for a, b in regions if b > a]
     utterances = []
     for a, b in regions:
@@ -248,8 +251,8 @@ def build_segments(probs, total):
             groups.append(list(utterance))
     segments, prev_end = [], 0
     for gi, group in enumerate(groups):
-        start = max(group[0][0] - MARGIN, prev_end, 0)
-        end = min(group[-1][1] + MARGIN, total)
+        start = max(group[0][0] - MARGIN, prev_end, low)
+        end = min(group[-1][1] + MARGIN, high)
         if gi + 1 < len(groups):
             end = min(end, groups[gi + 1][0][0] - MARGIN)
         start_reason = "speech_onset"
@@ -263,6 +266,15 @@ def build_segments(probs, total):
     for i, seg in enumerate(segments, 1):
         seg["segment_id"] = f"seg{i:06d}"
     return segments, regions
+
+
+def sample_range(start, end, total):
+    """Samples (low, high) of the part from start to end seconds (None: the beginning, the end)."""
+    low = 0 if start is None else int(round(start * RATE))
+    high = total if end is None else int(round(end * RATE))
+    if low < 0 or high > total or low >= high:
+        raise ValueError("The part must start before it ends, within the audio")
+    return low, high
 
 
 def segment(start, end, group, start_reason, end_reason):
@@ -307,7 +319,8 @@ def document(status, total, origin_s, segments=(), regions=(), detector=None, so
     }
 
 
-def analyze(video_path, output_dir, model_path, timeline="video", audio_stream=None):
+def analyze(video_path, output_dir, model_path, timeline="video", audio_stream=None, start=None, end=None):
+    """start/end: the part to segment, in seconds on the timeline (the whole audio when not given)."""
     os.makedirs(output_dir, exist_ok=True)
     source = None
     stream = 0
@@ -333,6 +346,7 @@ def analyze(video_path, output_dir, model_path, timeline="video", audio_stream=N
     else:
         origin, duration, has_audio = probe(video_path)
     total = int(round(duration * RATE))
+    low, high = sample_range(start, end, total)
     if not has_audio:
         doc = document("absent", total, origin)
     else:
@@ -341,7 +355,7 @@ def analyze(video_path, output_dir, model_path, timeline="video", audio_stream=N
         pcm_path = os.path.join(output_dir, "audio_24k.pcm")
         normalize_audio(video_path, pcm_path, origin, total, stream)
         probs = speech_probabilities(pcm_path, model_path)
-        segments, regions = build_segments(probs, total)
+        segments, regions = build_segments(probs, total, low, high)
         import onnxruntime
         detector = {"name": "silero_onnx", "model_sha256": sha256(model_path),
                     "analysis_sample_rate_hz": DETECT_RATE, "frame_samples": STEP,
@@ -349,6 +363,8 @@ def analyze(video_path, output_dir, model_path, timeline="video", audio_stream=N
                     "onnxruntime": onnxruntime.__version__, "numpy": np.__version__}
         doc = document("complete" if segments else "no_speech_detected", total, origin, segments, regions, detector,
                        source)
+    if start is not None or end is not None:
+        doc["range_samples"] = [low, high]
     path = os.path.join(output_dir, "segments.json")
     with open(path, "w") as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
@@ -364,9 +380,15 @@ def main():
                         help="video: sample 0 is the first video frame; audio: the first sample the track plays")
     parser.add_argument("--audio-stream", type=int, default=None,
                         help="audio track (0-based, audio tracks only) for --timeline audio")
+    parser.add_argument("--start", type=float, default=None, help="segment from this second of the timeline")
+    parser.add_argument("--end", type=float, default=None, help="segment up to this second of the timeline")
     args = parser.parse_args()
+    for value in (args.start, args.end):
+        if value is not None and not math.isfinite(value):
+            parser.error("--start and --end must be numbers of seconds")
     try:
-        path, doc = analyze(args.video_path, args.output_dir, args.model, args.timeline, args.audio_stream)
+        path, doc = analyze(args.video_path, args.output_dir, args.model, args.timeline, args.audio_stream,
+                            args.start, args.end)
     except (subprocess.CalledProcessError, ValueError, FileNotFoundError, RuntimeError) as e:
         detail = e.stderr.strip() if isinstance(e, subprocess.CalledProcessError) and e.stderr else str(e)
         print(f"Error: {detail}", file=sys.stderr)

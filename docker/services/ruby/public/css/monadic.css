@@ -6064,18 +6064,12 @@ body.side-pane-resizing {
 }
 /* An empty tab that does something (the Files tab's drop area, which also
    opens the file picker; a closed whiteboard or browser, which it opens):
-   one area filling the desk, pressed by click, Enter or Space. The drop
-   area is framed in the accent while files are dragged over the work
-   screen. */
-.workbench-place-desk.is-empty:has(.workbench-place-press) {
-  flex: 1 1 auto;
-}
-.workbench-place-body:has(> .workbench-place-press) {
-  display: flex;
-  flex-direction: column;
-}
+   one area as wide as the desk and of a whiteboard's shape, pressed by
+   click, Enter or Space. The drop area is framed in the accent while files
+   are dragged over the work screen. */
 .workbench-place-none.workbench-place-press {
-  flex: 1 1 auto;
+  aspect-ratio: 16 / 10;
+  min-height: 0;
   border: 2px dashed color-mix(in srgb, var(--pal-accent-mid) 60%, var(--border-color));
   cursor: pointer;
 }
@@ -7133,7 +7127,8 @@ body.side-pane-resizing {
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 12rem;
+  /* Of a whiteboard's shape, as an empty tab's area is. */
+  aspect-ratio: 16 / 10;
   padding: var(--spacing-md);
   border: var(--border-width) solid var(--border-light);
   border-radius: var(--radius-container);

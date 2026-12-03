@@ -152,8 +152,7 @@ RSpec.describe "An earlier turn's desk by tabs" do
       messages.first["workbench_pictures"] = [
         { "id" => browser, "item_id" => "i_browser", "version" => "v_i_browser", "kind" => "image", "unmarked" => true },
         { "id" => marked, "item_id" => "i_gone", "version" => "browser:3", "kind" => "browser", "mark" => { "shape" => "rect" } },
-        { "id" => file, "item_id" => "i_notes", "version" => "v_i_notes", "kind" => "image", "unmarked" => true },
-        { "id" => picture_id, "item_id" => "i_browser", "version" => "v_i_browser", "kind" => "image", "unmarked" => true }
+        { "id" => file, "item_id" => "i_notes", "version" => "v_i_notes", "kind" => "image", "unmarked" => true }
       ]
       records.write(chat, request, "user", { "items" => old_items, "put_away" => 0, "attention" => "browser" }, store: store)
       shown = view
@@ -165,6 +164,24 @@ RSpec.describe "An earlier turn's desk by tabs" do
       # The reply's turn shows them too: they are what it answered.
       records.write(chat, request, "agent", { "items" => old_items, "put_away" => 0 }, store: store)
       expect(view("m_reply")["items"].select { |i| i["sent"] }.map { |i| i["id"] }).to eq(["sent_#{browser}", "sent_#{marked}"])
+    end
+
+    it "lists one that can no longer be read as sent, without a picture, on the question's and the reply's turn" do
+      browser = kept(picture_id)
+      lost = picture_id
+      messages.first["workbench_pictures"] = [
+        { "id" => browser, "item_id" => "i_live", "version" => "browser:1", "kind" => "browser" },
+        { "id" => lost, "item_id" => "i_live", "version" => "browser:2", "kind" => "browser", "mark" => { "shape" => "rect" } }
+      ]
+      records.write(chat, request, "user", { "items" => [], "put_away" => 0 }, store: store)
+      records.write(chat, request, "agent", { "items" => [], "put_away" => 0 }, store: store)
+      [view, view("m_reply")].each do |shown|
+        expect(shown["items"].map { |i| i["id"] }).to eq(["sent_#{browser}", "sent_#{lost}"])
+        expect(shown["items"].last).to include("sent" => true, "area" => "browser", "now" => "gone", "by" => "user")
+        expect(shown["items"].last).not_to have_key("preview")
+        expect(shown["assets"]).not_to have_key("sent_#{lost}")
+        expect(shown).to include("front" => "browser")
+      end
     end
 
     it "shows the reply's turn first in the tab its question had in front, when the AI brought none forward" do

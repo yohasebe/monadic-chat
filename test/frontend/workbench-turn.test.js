@@ -49,6 +49,19 @@ describe('WorkbenchTurn', () => {
     expect(box.querySelector('.workbench-turn-away').textContent).toBe('2 put away then');
   });
 
+  test('lists a picture sent with the message that can no longer be read, as sent, without an image', () => {
+    const items = [
+      { id: 'sent_p1', kind: 'image', area: 'browser', place: 'current', by: 'user', sent: true, preview: 'image', now: 'same' },
+      { id: 'sent_p2', kind: 'image', area: 'browser', place: 'current', by: 'user', sent: true, now: 'gone' }
+    ];
+    window.WorkbenchTurn.show(box, { status: 'ok', by: 'agent', items: items, assets: { sent_p1: 'data:image/png;base64,AA==' } }, {});
+    const lost = box.querySelector('.workbench-turn-item[data-item="sent_p2"]');
+    expect(lost.querySelector('.workbench-turn-name').textContent.trim()).toBe('The picture sent with the message');
+    expect(lost.querySelector('.workbench-turn-state').textContent).toBe('This picture can no longer be read.');
+    expect(lost.querySelector('img')).toBeNull();
+    expect(box.querySelector('.workbench-turn-item[data-item="sent_p1"] img')).not.toBeNull();
+  });
+
   test('lists Now, Latest then Before, each newest first', () => {
     const items = [
       { id: 'i_c1', kind: 'file', preview: 'text', name: 'c1.txt', place: 'previous', by: 'user', now: 'same' },

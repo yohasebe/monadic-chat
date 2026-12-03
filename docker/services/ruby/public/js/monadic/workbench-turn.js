@@ -147,8 +147,11 @@
       part.appendChild(element('div', 'workbench-turn-state text-secondary',
         say('ui.workbench.turnChanged', 'Changed since this turn: shown as it is now in the present work screen.')));
     } else if (item.now === 'gone') {
-      part.appendChild(element('div', 'workbench-turn-state text-secondary',
-        say('ui.workbench.turnGone', 'No longer on the work screen.')));
+      // A picture sent with the message that can no longer be read is
+      // listed as sent, without it.
+      part.appendChild(element('div', 'workbench-turn-state text-secondary', item.sent
+        ? say('ui.workbench.turnSentUnreadable', 'This picture can no longer be read.')
+        : say('ui.workbench.turnGone', 'No longer on the work screen.')));
     }
     const url = item.now === 'same' && data.assets ? data.assets[item.id] : null;
     if (url && (item.kind === 'image' || item.preview === 'image')) {

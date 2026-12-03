@@ -224,17 +224,19 @@ module Monadic
       # (Picture.references_of: a picture taken of an item whose Area, as
       # the board or the turn's record has it, is the browser's, or that
       # says it shows the browser), each as an image of its own (sent:
-      # true). A file's is shown on its item, with the marks it had.
+      # true; now: gone when it can no longer be read). A file's is shown
+      # on its item, with the marks it had.
       def sent_pictures(chat_id, message, record, now, assets)
         recorded = Array(record['items']).select { |item| item.is_a?(Hash) }.to_h { |item| [item['id'], item] }
         Picture.references_of(message).filter_map do |ref|
           next unless sent_area(ref, now[ref['item_id']] || recorded[ref['item_id']]) == Area::BROWSER
 
-          bytes = Sent.picture_bytes(chat_id, ref) or next
           id = "sent_#{ref['id']}"
+          sent = { 'id' => id, 'kind' => 'image', 'area' => Area::BROWSER, 'place' => 'current', 'by' => 'user', 'sent' => true }
+          # One that can no longer be read is listed as sent, without it.
+          bytes = Sent.picture_bytes(chat_id, ref) or next sent.merge('now' => 'gone')
           assets[id] = "data:image/png;base64,#{Base64.strict_encode64(bytes)}"
-          { 'id' => id, 'kind' => 'image', 'area' => Area::BROWSER, 'place' => 'current', 'by' => 'user',
-            'preview' => 'image', 'now' => 'same', 'sent' => true }
+          sent.merge('preview' => 'image', 'now' => 'same')
         end
       end
 

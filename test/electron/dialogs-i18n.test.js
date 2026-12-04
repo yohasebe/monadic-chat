@@ -68,7 +68,7 @@ describe('desktop app dialogs', () => {
   });
 
   test.each(SOURCES)('no message %s writes to the main window is in English', (file, src) => {
-    const calls = [...src.matchAll(/(?:writeToScreen|noticeInMainWindow|send\('command-output',|runCommand)\(?/g)].map((m) => {
+    const calls = [...src.matchAll(/(?:writeToScreen|send(?:ToConsole)?\('command-output',|runCommand)\(?/g)].map((m) => {
       let depth = 0; let i = src.indexOf('(', m.index);
       do { depth += { '(': 1, ')': -1 }[src[i]] || 0; i += 1; } while (depth > 0);
       return src.slice(m.index, i);
@@ -89,7 +89,7 @@ describe('desktop app dialogs', () => {
     beforeEach(() => {
       updater._resetForTests();
       showMessageBox.mockClear();
-      updater.init({ dockerManager: {}, getMainWindow: () => mainWindow, log: { warn: jest.fn() } });
+      updater.init({ dockerManager: {}, getMainWindow: () => mainWindow, sendToConsole: jest.fn(), log: { warn: jest.fn() } });
       i18n.setLanguage('ja');
     });
 

@@ -53,6 +53,7 @@ function makeDeps(overrides = {}) {
       runCommand: jest.fn(() => Promise.resolve())
     },
     getMainWindow: () => mainWindow,
+    sendToConsole: jest.fn(),
     log: { warn: jest.fn() }
   }, overrides);
 }
@@ -167,11 +168,7 @@ describe('app/updater.js — download progress (structured event, no log lines)'
     updater._resetForTests();
     Object.keys(autoUpdaterEvents).forEach(k => delete autoUpdaterEvents[k]);
     sent = [];
-    const mainWindow = {
-      isDestroyed: () => false,
-      webContents: { send: (channel, payload) => sent.push({ channel, payload }) }
-    };
-    deps = makeDeps({ getMainWindow: () => mainWindow });
+    deps = makeDeps({ sendToConsole: (channel, payload) => sent.push({ channel, payload }) });
     updater.init(deps);
   });
 
@@ -240,7 +237,8 @@ describe('app/updater.js — single "Stopping Docker" notice', () => {
       getMainWindow: () => ({
         isDestroyed: () => false,
         webContents: { send: (channel, payload) => sent.push({ channel, payload }) }
-      })
+      }),
+      sendToConsole: (channel, payload) => sent.push({ channel, payload })
     });
     return { deps, sent };
   }

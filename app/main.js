@@ -27,6 +27,7 @@ const { keepWarnings, createLineBuffer, versionsIn, translateConsole } = require
 const designTokens = require('./design_tokens');
 const { createThemeSync } = require('./theme_sync');
 const { createFitHandler } = require('./fit_window');
+const { createConsoleHistory, isReloadInput } = require('./console_history');
 
 // Splash window for updates
 let updateSplashWindow = null;
@@ -889,7 +890,7 @@ class DockerManager {
   async ensureDockerDesktopRunning() {
     const runtime = await this.runtimeInfo();
     if (runtime && runtime.refused) {
-      noticeInMainWindow(formatMessage('warning', 'messages.dockerRefused', { reason: runtime.refused }) + '<hr />');
+      writeToScreen(formatMessage('warning', 'messages.dockerRefused', { reason: runtime.refused }) + '<hr />');
       return;
     }
     if (runtime && runtime.answers === '1' && runtime.engine) {
@@ -908,12 +909,12 @@ class DockerManager {
       // Starting Docker cannot help: it is running, but not for this user.
       // Shown in the main window rather than a modal dialog, which would
       // cover the window at startup.
-      noticeInMainWindow(formatMessage('warning', this.dockerUnavailableMessageKey()) + '<hr />');
+      writeToScreen(formatMessage('warning', this.dockerUnavailableMessageKey()) + '<hr />');
       return;
     }
     if (!st && runtime && runtime.desktop !== '1') {
       // Another engine is chosen: its owner starts it.
-      noticeInMainWindow(formatMessage('warning', this.dockerUnavailableMessageKey()) + '<hr />');
+      writeToScreen(formatMessage('warning', this.dockerUnavailableMessageKey()) + '<hr />');
       return;
     }
     if (!st) {
@@ -927,7 +928,7 @@ class DockerManager {
         .catch(error => {
           console.error('Failed to start Docker Desktop:', error);
           if (process.platform === 'linux') {
-            noticeInMainWindow(formatMessage('warning', this.dockerUnavailableMessageKey()) + '<hr />');
+            writeToScreen(formatMessage('warning', this.dockerUnavailableMessageKey()) + '<hr />');
           } else {
             dialog.showErrorBox(i18n.t('dialogs.error'), i18n.t('dialogs.dockerStartFailed'));
           }
@@ -1056,7 +1057,7 @@ class DockerManager {
               const key = done ? (bytes ? 'messages.pullDone' : 'messages.pullDoneNoSize')
                 : (bytes ? 'messages.pullProgress' : 'messages.pullProgressNoSize');
               if (mainWindow && !mainWindow.isDestroyed()) {
-                mainWindow.webContents.send('pull-progress', { done, text: i18n.t(key, { size }) });
+                sendToConsole('pull-progress', { done, text: i18n.t(key, { size }) });
               }
               if (done) pulls.reset();
             };
@@ -1124,7 +1125,7 @@ class DockerManager {
                     const icon = buildTracker.status === 'success' ? '<i class="fa-solid fa-circle-check" style="color:#22ad50;"></i>' : '<i class="fa-solid fa-circle-exclamation" style="color:#DC4C64;"></i>';
                     const runDir = buildTracker.runDir ? buildTracker.runDir : '';
                     const result = i18n.t(buildTracker.status === 'success' ? 'messages.pythonBuildSucceeded' : 'messages.pythonBuildFailed');
-                    mainWindow.webContents.send('command-output', `[HTML]: <p>${icon} ${result} ${runDir ? i18n.t('messages.buildLogsLabel') + ' ' + runDir : ''}</p>`);
+                    sendToConsole('command-output', `[HTML]: <p>${icon} ${result} ${runDir ? i18n.t('messages.buildLogsLabel') + ' ' + runDir : ''}</p>`);
                   }
                 }
               }
@@ -1151,7 +1152,7 @@ class DockerManager {
                       setTimeout(() => {
                         // Show the address and mark the server as started
                         if (mainWindow && !mainWindow.isDestroyed()) {
-                          mainWindow.webContents.send('display-network-url', {
+                          sendToConsole('display-network-url', {
                             localIP: '127.0.0.1'
                           });
                         }
@@ -1381,7 +1382,7 @@ function checkForUpdatesManual(showDialog = false) {
                 // forwarded to the renderer, and the "update-downloaded"
                 // handler in updater.js prompts the user to restart.
                 if (mainWindow && !mainWindow.isDestroyed()) {
-                  mainWindow.webContents.send('command-output',
+                  sendToConsole('command-output',
                     formatMessage('info', 'messages.downloadingUpdate', { version: latestVersion }));
                 }
                 updater.downloadUpdate().catch((err) => {
@@ -1399,7 +1400,7 @@ function checkForUpdatesManual(showDialog = false) {
               lastUpdateCheckResult = injectUpdateButton(
                 formatMessage('warning', 'messages.newVersionAvailable', { version: latestVersion, current: currentVersion }),
                 i18n.t('messages.downloadAndInstall'));
-              mainWindow.webContents.send('command-output', lastUpdateCheckResult);
+              sendToConsole('command-output', lastUpdateCheckResult);
             }
           }
         } else {
@@ -1416,7 +1417,7 @@ function checkForUpdatesManual(showDialog = false) {
             // Display up-to-date message in main window only on startup
             if (mainWindow && !mainWindow.isDestroyed()) {
               lastUpdateCheckResult = formatMessage('success', 'messages.usingLatestVersion', { version: currentVersion });
-              mainWindow.webContents.send('command-output', lastUpdateCheckResult);
+              sendToConsole('command-output', lastUpdateCheckResult);
             }
           }
         }
@@ -1428,7 +1429,7 @@ function checkForUpdatesManual(showDialog = false) {
           // Display error in main window only on startup
           if (mainWindow && !mainWindow.isDestroyed()) {
             lastUpdateCheckResult = formatMessage('info', 'messages.failedToRetrieveVersion');
-            mainWindow.webContents.send('command-output', lastUpdateCheckResult);
+            sendToConsole('command-output', lastUpdateCheckResult);
           }
         }
       }
@@ -1443,7 +1444,7 @@ function checkForUpdatesManual(showDialog = false) {
       // connection; repeating it here would only add noise.
       if (startupOffline) return;
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('command-output',
+        sendToConsole('command-output',
           formatMessage('info', 'messages.failedToCheckUpdates'));
       }
     }
@@ -1483,16 +1484,15 @@ let isQuittingDialogShown = false;
 // running (local models, the UI and settings work offline); the main window
 // explains what needs a network once it has loaded.
 let startupOffline = false;
-// Notices written to the main window before its page has loaded would be
-// lost, so they wait here until did-finish-load flushes them.
+// The console's messages and state are kept here; a page that has not
+// loaded yet is given them all when it has (did-finish-load).
 let mainWindowLoaded = false;
-const pendingMainWindowNotices = [];
+const consoleHistory = createConsoleHistory({ limit: 500 });
 
-function noticeInMainWindow(html) {
+function sendToConsole(channel, ...args) {
+  consoleHistory.record(channel, ...args);
   if (mainWindow && !mainWindow.isDestroyed() && mainWindowLoaded) {
-    writeToScreen(html);
-  } else {
-    pendingMainWindowNotices.push(html);
+    mainWindow.webContents.send(channel, ...args);
   }
 }
 
@@ -1729,7 +1729,7 @@ function initializeApp() {
     // Display a notification to the user that the update has been applied
     setTimeout(() => {
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('command-output', `
+        sendToConsole('command-output', `
           [HTML]: <div class="msg-update-done" style="margin: 10px 0; padding: 10px; border-left: 4px solid #4caf50; border-radius: 4px;">
             <p style="margin: 0; font-weight: bold;">
               <i class="fa-solid fa-check-circle" style="color:#4caf50;"></i> 
@@ -1875,7 +1875,7 @@ function initializeApp() {
                 // Send reset display command after stop is complete
                 if (mainWindow && !mainWindow.isDestroyed()) {
                   // Send the last update check result along with reset command
-                  mainWindow.webContents.send('reset-display-to-initial', lastUpdateCheckResult);
+                  sendToConsole('reset-display-to-initial', lastUpdateCheckResult);
                 }
               });
             break;
@@ -2395,7 +2395,7 @@ function fetchWithRetry(url, options = {}, retries = 30, delay = 2000, timeout =
       // Only send to UI if English is selected (for other languages, these are intentionally hidden)
       const currentLang = i18n.currentLanguage || 'en';
       if (currentLang === 'en' && mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('command-output', attemptMessage);
+        sendToConsole('command-output', attemptMessage);
       }
       
       if (attempt <= retries) {
@@ -2413,7 +2413,7 @@ function fetchWithRetry(url, options = {}, retries = 30, delay = 2000, timeout =
           if (statusMessage) {
             console.log(statusMessage);
             if (mainWindow && !mainWindow.isDestroyed()) {
-              mainWindow.webContents.send('command-output', statusMessage);
+              sendToConsole('command-output', statusMessage);
             }
           }
         }
@@ -2422,7 +2422,7 @@ function fetchWithRetry(url, options = {}, retries = 30, delay = 2000, timeout =
         console.log(retryMessage);
         // Only send to UI if English is selected (for other languages, these are intentionally hidden)
         if (currentLang === 'en' && mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.webContents.send('command-output', retryMessage);
+          sendToConsole('command-output', retryMessage);
         }
         await new Promise(resolve => setTimeout(resolve, delay));
         return attemptFetch(attempt + 1);
@@ -2587,7 +2587,7 @@ function updateContextMenu(disableControls = false) {
     tray.setContextMenu(contextMenu);
 
     if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('update-controls', { status: currentStatus, disableControls });
+      sendToConsole('update-controls', { status: currentStatus, disableControls });
     }
     updateApplicationMenu();
   }
@@ -3038,8 +3038,12 @@ function updateApplicationMenu() {
         },
         { type: 'separator' },
         {
-          role: 'reload',
-          accelerator: process.platform === 'darwin' ? 'Cmd+R' : 'Ctrl+R'
+          // Reloads the focused window, except the console (see isReloadInput)
+          label: i18n.t('menu.reload'),
+          accelerator: process.platform === 'darwin' ? 'Cmd+R' : 'Ctrl+R',
+          click: (_item, win) => {
+            if (win && win !== mainWindow && win.webContents) win.webContents.reload();
+          }
         },
         // Only show DevTools option in development mode
         ...(app.isPackaged ? [] : [{
@@ -3144,10 +3148,8 @@ function formatMessage(type, messageKey, params = {}) {
 
 // Send a message to the renderer process to write to the screen
 function writeToScreen(text) {
-  if (mainWindow) {
-    // No additional preprocessing needed - the renderer will handle HTML tags correctly
-    mainWindow.webContents.send('command-output', text);
-  }
+  // No additional preprocessing needed - the renderer will handle HTML tags correctly
+  sendToConsole('command-output', text);
 }
 
 // The console's first message: how to start (whether the container engine
@@ -3174,10 +3176,8 @@ function updateStatusIndicator(status) {
   const translatedStatus = translateStatus(status);
   statusMenuItem.label = translatedStatus;
   
-  if (mainWindow) {
-    // Send both the original status and translated version
-    mainWindow.webContents.send('update-status-indicator', status, translatedStatus);
-  }
+  // Send both the original status and translated version
+  sendToConsole('update-status-indicator', status, translatedStatus);
   // Also update the settings window if open
   if (settingsWindow && !settingsWindow.isDestroyed()) {
     settingsWindow.webContents.send('update-status-indicator', status, translatedStatus);
@@ -3281,14 +3281,12 @@ function createMainWindow() {
   // Ensure initial messages are sent after the window loads
   mainWindow.webContents.once('did-finish-load', () => {
     // Send initial status and version
-    mainWindow.webContents.send('update-status-indicator', currentStatus);
-    mainWindow.webContents.send('update-version', app.getVersion());
+    sendToConsole('update-status-indicator', currentStatus);
+    sendToConsole('update-version', app.getVersion());
 
     if (startupOffline) {
       writeToScreen(formatMessage('warning', 'messages.noInternetAtStartup') + '<hr />');
     }
-    mainWindowLoaded = true;
-    pendingMainWindowNotices.splice(0).forEach(html => writeToScreen(html));
     sendEngineName();
     
     // Send interface language to Web UI
@@ -3327,8 +3325,25 @@ function createMainWindow() {
     }
   });
 
+  // Every load of the console page (the first one, or one more if it
+  // happens anyway) gets the messages and state kept so far; later ones are
+  // sent as they come. Registered after the handler above, so what that
+  // writes is in the first restore.
+  mainWindow.webContents.on('did-navigate', () => {
+    mainWindowLoaded = false;
+  });
+  mainWindow.webContents.on('did-finish-load', () => {
+    mainWindow.webContents.send('console-restore', consoleHistory.snapshot());
+    mainWindowLoaded = true;
+  });
+
   // Register standard keyboard shortcuts
   mainWindow.webContents.on('before-input-event', (event, input) => {
+    // The console does not reload: its page shows what main keeps.
+    if (isReloadInput(input)) {
+      event.preventDefault();
+      return;
+    }
     // For Cmd+C / Ctrl+C (Copy)
     if ((input.meta || input.control) && input.key === 'c') {
       mainWindow.webContents.copy();
@@ -4318,7 +4333,7 @@ ipcMain.on('check-for-updates-from-settings', () => {
 // dialog's "Download & Install" branch (progress feedback + fallback dialog).
 ipcMain.on('start-update-download', () => {
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('command-output',
+    sendToConsole('command-output',
       formatMessage('info', 'messages.downloadingUpdate', { version: lastKnownLatestVersion || '' }));
   }
   updater.downloadUpdate().catch((err) => {
@@ -4541,7 +4556,7 @@ ipcMain.handle('save-settings', (event, data) => {
     // If language changed, clear messages and show initial message in new language
     if (languageChanged && mainWindow && !mainWindow.isDestroyed()) {
       // Clear the messages area
-      mainWindow.webContents.send('clear-messages');
+      sendToConsole('clear-messages');
       
       // Re-send the initial message in the new language
       writeToScreen(openingMessageHtml());
@@ -4617,6 +4632,7 @@ app.whenReady().then(async () => {
   updater.init({
     dockerManager,
     getMainWindow: () => mainWindow,
+    sendToConsole,
     log: console
   });
 
@@ -4991,9 +5007,7 @@ function noteEngineName(runtime) {
 }
 
 function sendEngineName() {
-  if (engineName && mainWindow && !mainWindow.isDestroyed() && mainWindowLoaded) {
-    mainWindow.webContents.send('engine-name', engineName);
-  }
+  if (engineName) sendToConsole('engine-name', engineName);
 }
 async function updateDockerStatus() {
   const now = Date.now();
@@ -5005,7 +5019,7 @@ async function updateDockerStatus() {
   
   // Check Docker status
   if (dockerMissing && mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('docker-desktop-status-update', 'not-installed');
+    sendToConsole('docker-desktop-status-update', 'not-installed');
     if (dockerMissingNoticePending && !mainWindow.webContents.isLoading()) showDockerMissingNotice();
   }
   if (dockerInstalled) {
@@ -5026,7 +5040,7 @@ async function updateDockerStatus() {
     }
     if (mainWindow && !mainWindow.isDestroyed()) {
       // Pass Docker status to UI (running or not)
-      mainWindow.webContents.send('docker-desktop-status-update', status);
+      sendToConsole('docker-desktop-status-update', status);
       sendEngineName();
       // if status is false, meaning Docker Desktop is not running,
       // update the context menu and buttons only if the current status is not "Stopped"

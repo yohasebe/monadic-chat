@@ -349,8 +349,9 @@ function updateMonadicChatStatusUI(status) {
 // Track if we're in startup phase
 let inStartupPhase = false;
 
-// Function to write to the screen
-function writeToScreen(text) {
+// Function to write to the screen; `at` is when main sent it (a restore
+// passes the time it was first shown).
+function writeToScreen(text, at = Date.now()) {
   try {
     // Mark startup phase when we see the preparing message
     if (text.includes("Monadic Chat preparing")) {
@@ -417,7 +418,7 @@ function writeToScreen(text) {
       logOutputElement.textContent = '';
       logLines = 0;
       // Add stop message to messages area with timestamp
-      const timestamp = new Date().toLocaleTimeString();
+      const timestamp = new Date(at).toLocaleTimeString();
       const stopMessage = desktopText('messages.systemStopped', { time: timestamp }) || `System stopped at ${timestamp}`;
       // data-i18n-* lets a language change translate it again, like main's messages.
       htmlOutputElement.innerHTML += `<p class="msg-stopped" data-i18n-key="messages.systemStopped" data-i18n-params='${JSON.stringify({ time: timestamp })}'><i class="fa-solid fa-circle-stop"></i> ${stopMessage}</p>\n`;
@@ -550,6 +551,186 @@ function writeToScreen(text) {
   }
 }
 
+// Image downloads: one line, updated in place until the download ends.
+function showPullProgress(data) {
+  if (!data || typeof data.text !== 'string') return;
+  let line = document.getElementById('pull-progress-line');
+  if (!line) {
+    line = document.createElement('p');
+    line.id = 'pull-progress-line';
+    htmlOutputElement.appendChild(line);
+    htmlMessageCount += 1;
+  }
+  line.textContent = data.text;
+  if (data.done) line.removeAttribute('id');
+  htmlOutputElement.scrollTop = htmlOutputElement.scrollHeight;
+}
+
+function setEngineName(name) {
+  // The characters main.js keeps in an engine or context name.
+  if (typeof name !== 'string' || !/^[\w .,:()/@+-]{1,128}$/.test(name)) return;
+  engineName = name;
+  const label = document.getElementById('dockerLabel');
+  if (label) drawEngineLabel(label);
+}
+
+// Disable Start/Restart while an app update download/staging is in flight,
+// and restore the normal controls if the user defers ("Later").
+function applyUpdateBusy(busy) {
+  updateInProgress = !!busy;
+  // Re-apply the current status so the guard takes effect immediately.
+  updateMonadicChatStatusUI(currentStatus);
+  // Keep the inline "Download & Install" button in sync: disabled while a
+  // download is in flight, re-enabled if it errors (busy=false) so the user
+  // can retry.
+  if (window.MonadicUpdateUI && typeof window.MonadicUpdateUI.setUpdateButtonsBusy === 'function') {
+    window.MonadicUpdateUI.setUpdateButtonsBusy(htmlOutputElement, !!busy);
+  }
+}
+
+// Handle controls update from main process
+function applyControls(data) {
+  const { status, disableControls } = data;
+  if (disableControls) {
+    // Disable all controls during operations
+    const buttons = {
+      start: document.getElementById('start'),
+      stop: document.getElementById('stop'),
+      restart: document.getElementById('restart'),
+      browser: document.getElementById('browser')
+    };
+    Object.values(buttons).forEach(button => button.disabled = true);
+  } else {
+    // Update controls based on status
+    updateMonadicChatStatusUI(status);
+  }
+}
+
+// Show the server's address once per start
+function showNetworkUrl(data) {
+  if (!networkUrlDisplayed && data && data.localIP) {
+    // Don't hide startup animation here - let it complete naturally
+
+    const networkUrl = `http://${data.localIP}:4567`;
+    const availableAt = desktopText('messages.systemAvailableAt') || 'System available at';
+    const copied = escapeHTML(desktopText('messages.addressCopied') || 'Copied');
+    const urlMessage = `<p><i class="fa-solid fa-laptop" style="color:#66ccff;"></i> <span data-i18n-key="messages.systemAvailableAt">${availableAt}</span>: <span class="network-url" onclick="navigator.clipboard.writeText('${networkUrl}').then(() => { this.textContent = '✓ ${copied}'; setTimeout(() => { this.innerHTML = '${networkUrl}'; }, 1000); })" style="cursor:pointer; text-decoration:underline; color:#66ccff;">${networkUrl}</span></p>`;
+
+    // Write directly to HTML output instead of going through writeToScreen
+    htmlOutputElement.innerHTML += urlMessage + '\n';
+    htmlMessageCount++;
+
+    // Limit HTML messages to prevent memory issues
+    if (htmlMessageCount > htmlMaxMessages) {
+      const messages = htmlOutputElement.children;
+      const messagesToRemove = htmlMessageCount - htmlMaxMessages;
+      for (let j = 0; j < messagesToRemove && messages.length > 0; j++) {
+        messages[0].remove();
+      }
+      htmlMessageCount = htmlMaxMessages;
+    }
+
+    htmlOutputElement.scrollTop = htmlOutputElement.scrollHeight;
+    networkUrlDisplayed = true;
+
+    // Mark server as fully started when network URL is displayed
+    serverStarted = true;
+
+    // Update status indicator if status is Ready or Finalizing
+    const statusElement = document.getElementById('status');
+    if (statusElement && (statusElement.dataset.status === "Finalizing" || currentStatus === 'Ready' || statusElement.dataset.status === "Starting" || statusElement.dataset.status === "Started")) {
+      console.log("Network URL displayed - updating status to Started");
+      setStatusLabel(statusElement, "Started");
+      statusElement.classList.remove('inactive');
+      statusElement.classList.remove('blinking'); // Stop blinking when started
+      statusElement.classList.add('active');
+    }
+  }
+}
+
+// Auto-update download progress: update a SINGLE in-place line + bar (see
+// app/update-ui.js) instead of appending one line per milestone.
+function showDownloadProgress(progress) {
+  if (window.MonadicUpdateUI) window.MonadicUpdateUI.renderDownloadProgress(htmlOutputElement, progress);
+}
+
+// Clear both message areas
+function clearMessages() {
+  htmlOutputElement.innerHTML = '';
+  logOutputElement.textContent = '';
+  logLines = 0;
+  htmlMessageCount = 0;
+}
+
+function resetDisplay(lastUpdateResult) {
+  clearMessages();
+
+  // Reset flags
+  networkUrlDisplayed = false;
+  serverStarted = false;
+  inStartupPhase = false;
+
+  // Show the initial message.
+  const pressStart = desktopText('messages.pressStartButton')
+    || 'Press <b>start</b> button to initialize the server.';
+  const initialMessage = `
+      <p><b>Monadic Chat</b></p>
+      <p>${pressStart}</p>
+      <hr />`;
+
+  htmlOutputElement.innerHTML = initialMessage;
+  htmlMessageCount = 3; // Count initial messages (title, start instruction, hr)
+
+  // Show the last update check result if available
+  if (lastUpdateResult) {
+    // Remove [HTML]: prefix if present
+    let updateMessage = lastUpdateResult;
+    if (updateMessage.startsWith('[HTML]: ')) {
+      updateMessage = updateMessage.substring(8);
+    }
+    htmlOutputElement.innerHTML += updateMessage;
+    htmlMessageCount++; // Count the update message
+  }
+}
+
+// The messages main keeps for the console, by channel: a restore replays
+// them through the same functions the live ones use.
+const consoleMessageHandlers = {
+  'command-output': (args, at) => writeToScreen(args[0], at),
+  'display-network-url': (args) => showNetworkUrl(args[0]),
+  'pull-progress': (args) => showPullProgress(args[0]),
+  'update-download-progress': (args) => showDownloadProgress(args[0]),
+  'reset-display-to-initial': (args) => resetDisplay(args[0])
+};
+
+// Show what main has kept: the recent messages in order, then its current
+// state (version, engine, statuses and which buttons work).
+function restoreConsole(snapshot) {
+  if (!snapshot) return;
+  const entries = Array.isArray(snapshot.entries) ? snapshot.entries : [];
+  const state = snapshot.state || {};
+  clearMessages();
+  networkUrlDisplayed = false;
+  serverStarted = false;
+  inStartupPhase = false;
+  entries.forEach((entry) => {
+    const handler = entry && consoleMessageHandlers[entry.channel];
+    if (handler) handler(entry.args || [], entry.at);
+  });
+
+  if (typeof state.version === 'string') document.getElementById('version').textContent = state.version;
+  if (state.engineName !== undefined) setEngineName(state.engineName);
+  if (state.dockerStatus !== undefined) updateDockerStatusUI(state.dockerStatus);
+  // Whether the address was shown for the server now running, even if that
+  // line has left the kept messages.
+  serverStarted = !!state.serverStarted;
+  networkUrlDisplayed = networkUrlDisplayed || serverStarted;
+  if (typeof state.status === 'string') currentStatus = state.status;
+  // Applies the status with the update guard.
+  applyUpdateBusy(state.updateBusy);
+  if (state.controls && state.controls.disableControls) applyControls(state.controls);
+}
+
 // Initialize event listeners when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
   addCopyToClipboardListener();
@@ -572,30 +753,11 @@ document.addEventListener('DOMContentLoaded', () => {
   window.electronAPI.onUpdateDockerStatusIndicator((_event, isRunning) => {
     updateDockerStatusUI(isRunning); 
   });
-  // Image downloads: one line, updated in place until the download ends.
   if (window.electronAPI.onPullProgress) {
-    window.electronAPI.onPullProgress((_event, data) => {
-      if (!data || typeof data.text !== 'string') return;
-      let line = document.getElementById('pull-progress-line');
-      if (!line) {
-        line = document.createElement('p');
-        line.id = 'pull-progress-line';
-        htmlOutputElement.appendChild(line);
-        htmlMessageCount += 1;
-      }
-      line.textContent = data.text;
-      if (data.done) line.removeAttribute('id');
-      htmlOutputElement.scrollTop = htmlOutputElement.scrollHeight;
-    });
+    window.electronAPI.onPullProgress((_event, data) => showPullProgress(data));
   }
   if (window.electronAPI.onEngineName) {
-    window.electronAPI.onEngineName((_event, name) => {
-      // The characters main.js keeps in an engine or context name.
-      if (typeof name !== 'string' || !/^[\w .,:()/@+-]{1,128}$/.test(name)) return;
-      engineName = name;
-      const label = document.getElementById('dockerLabel');
-      if (label) drawEngineLabel(label);
-    });
+    window.electronAPI.onEngineName((_event, name) => setEngineName(name));
   }
 
   // Update Monadic Chat status 
@@ -604,37 +766,10 @@ document.addEventListener('DOMContentLoaded', () => {
     updateMonadicChatStatusUI(status);
   });
 
-  // Disable Start/Restart while an app update download/staging is in flight,
-  // and restore the normal controls if the user defers ("Later").
-  window.electronAPI.onUpdateBusy((_event, busy) => {
-    updateInProgress = !!busy;
-    // Re-apply the current status so the guard takes effect immediately.
-    updateMonadicChatStatusUI(currentStatus);
-    // Keep the inline "Download & Install" button in sync: disabled while a
-    // download is in flight, re-enabled if it errors (busy=false) so the user
-    // can retry.
-    if (window.MonadicUpdateUI && typeof window.MonadicUpdateUI.setUpdateButtonsBusy === 'function') {
-      window.MonadicUpdateUI.setUpdateButtonsBusy(htmlOutputElement, !!busy);
-    }
-  });
+  window.electronAPI.onUpdateBusy((_event, busy) => applyUpdateBusy(busy));
 
   // Handle controls update from main process
-  window.electronAPI.onUpdateControls((_event, data) => {
-    const { status, disableControls } = data;
-    if (disableControls) {
-      // Disable all controls during operations
-      const buttons = {
-        start: document.getElementById('start'),
-        stop: document.getElementById('stop'),
-        restart: document.getElementById('restart'),
-        browser: document.getElementById('browser')
-      };
-      Object.values(buttons).forEach(button => button.disabled = true);
-    } else {
-      // Update controls based on status
-      updateMonadicChatStatusUI(status);
-    }
-  });
+  window.electronAPI.onUpdateControls((_event, data) => applyControls(data));
 
   // Enable browser button when server is ready
   window.electronAPI.onServerReady(() => {
@@ -642,46 +777,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   
   // Listen for network URL display command
-  window.electronAPI.onDisplayNetworkUrl((_event, data) => {
-    if (!networkUrlDisplayed && data && data.localIP) {
-      // Don't hide startup animation here - let it complete naturally
-
-      const networkUrl = `http://${data.localIP}:4567`;
-      const availableAt = desktopText('messages.systemAvailableAt') || 'System available at';
-      const copied = escapeHTML(desktopText('messages.addressCopied') || 'Copied');
-      const urlMessage = `<p><i class="fa-solid fa-laptop" style="color:#66ccff;"></i> <span data-i18n-key="messages.systemAvailableAt">${availableAt}</span>: <span class="network-url" onclick="navigator.clipboard.writeText('${networkUrl}').then(() => { this.textContent = '✓ ${copied}'; setTimeout(() => { this.innerHTML = '${networkUrl}'; }, 1000); })" style="cursor:pointer; text-decoration:underline; color:#66ccff;">${networkUrl}</span></p>`;
-
-      // Write directly to HTML output instead of going through writeToScreen
-      htmlOutputElement.innerHTML += urlMessage + '\n';
-      htmlMessageCount++;
-      
-      // Limit HTML messages to prevent memory issues
-      if (htmlMessageCount > htmlMaxMessages) {
-        const messages = htmlOutputElement.children;
-        const messagesToRemove = htmlMessageCount - htmlMaxMessages;
-        for (let j = 0; j < messagesToRemove && messages.length > 0; j++) {
-          messages[0].remove();
-        }
-        htmlMessageCount = htmlMaxMessages;
-      }
-      
-      htmlOutputElement.scrollTop = htmlOutputElement.scrollHeight;
-      networkUrlDisplayed = true;
-      
-      // Mark server as fully started when network URL is displayed
-      serverStarted = true;
-      
-      // Update status indicator if status is Ready or Finalizing
-      const statusElement = document.getElementById('status');
-      if (statusElement && (statusElement.dataset.status === "Finalizing" || currentStatus === 'Ready' || statusElement.dataset.status === "Starting" || statusElement.dataset.status === "Started")) {
-        console.log("Network URL displayed - updating status to Started");
-        setStatusLabel(statusElement, "Started");
-        statusElement.classList.remove('inactive');
-        statusElement.classList.remove('blinking'); // Stop blinking when started
-        statusElement.classList.add('active');
-      }
-    }
-  });
+  window.electronAPI.onDisplayNetworkUrl((_event, data) => showNetworkUrl(data));
 
   window.electronAPI.onDisableUI(() => {
     const buttons = {
@@ -697,12 +793,8 @@ document.addEventListener('DOMContentLoaded', () => {
     writeToScreen(output);
   });
 
-  // Auto-update download progress: update a SINGLE in-place line + bar (see
-  // app/update-ui.js) instead of appending one line per milestone.
-  if (window.electronAPI.onUpdateDownloadProgress && window.MonadicUpdateUI) {
-    window.electronAPI.onUpdateDownloadProgress((_event, progress) => {
-      window.MonadicUpdateUI.renderDownloadProgress(htmlOutputElement, progress);
-    });
+  if (window.electronAPI.onUpdateDownloadProgress) {
+    window.electronAPI.onUpdateDownloadProgress((_event, progress) => showDownloadProgress(progress));
   }
   // Wire the "Download & Install" button embedded in the update-available
   // message to the existing check-for-updates flow.
@@ -711,49 +803,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Handle clear messages command
-  window.electronAPI.onClearMessages((_event) => {
-    // Clear both message areas
-    htmlOutputElement.innerHTML = '';
-    logOutputElement.textContent = '';
-    logLines = 0;
-    htmlMessageCount = 0;
-  });
-  
+  window.electronAPI.onClearMessages(() => clearMessages());
+
   // Handle reset display command
-  window.electronAPI.onResetDisplay((_event, lastUpdateResult) => {
-    // Clear both message areas
-    htmlOutputElement.innerHTML = '';
-    logOutputElement.textContent = '';
-    logLines = 0;
-    htmlMessageCount = 0; // Reset HTML message count
-    
-    // Reset flags
-    networkUrlDisplayed = false;
-    serverStarted = false;
-    inStartupPhase = false;
-    
-    // Show the initial message.
-    const pressStart = desktopText('messages.pressStartButton')
-      || 'Press <b>start</b> button to initialize the server.';
-    const initialMessage = `
-        <p><b>Monadic Chat</b></p>
-        <p>${pressStart}</p>
-        <hr />`;
-    
-    htmlOutputElement.innerHTML = initialMessage;
-    htmlMessageCount = 3; // Count initial messages (title, start instruction, hr)
-    
-    // Show the last update check result if available
-    if (lastUpdateResult) {
-      // Remove [HTML]: prefix if present
-      let updateMessage = lastUpdateResult;
-      if (updateMessage.startsWith('[HTML]: ')) {
-        updateMessage = updateMessage.substring(8);
-      }
-      htmlOutputElement.innerHTML += updateMessage;
-      htmlMessageCount++; // Count the update message
-    }
-  });
+  window.electronAPI.onResetDisplay((_event, lastUpdateResult) => resetDisplay(lastUpdateResult));
+
+  // On each load main sends what the console has shown so far and its state.
+  if (window.electronAPI.onConsoleRestore) {
+    window.electronAPI.onConsoleRestore((_event, snapshot) => restoreConsole(snapshot));
+  }
 
   // Initialize Web UI translations if available
   if (window.webUIi18n) {

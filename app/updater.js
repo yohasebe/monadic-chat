@@ -36,7 +36,7 @@ let downloadInProgress = false;
 let installInProgress = false;
 
 function init(injected) {
-  deps = injected; // { dockerManager, getMainWindow, log }
+  deps = injected; // { dockerManager, getMainWindow, sendToConsole, log }
 
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = false;
@@ -46,15 +46,12 @@ function init(injected) {
   }
 
   autoUpdater.on('download-progress', (progress) => {
-    const mainWindow = deps.getMainWindow();
-    if (!mainWindow || mainWindow.isDestroyed()) return;
-
     // Structured event (every tick). The renderer subscribes via
     // electronAPI.onUpdateDownloadProgress and updates a SINGLE in-place line
     // with a <progress> bar (see app/update-ui.js), rather than appending a
     // new command-output line per milestone — so the console shows one line
     // whose percentage and bar advance.
-    mainWindow.webContents.send('update-download-progress', {
+    deps.sendToConsole('update-download-progress', {
       percent: Math.round(progress.percent),
       bytesPerSecond: progress.bytesPerSecond,
       transferred: progress.transferred,
@@ -132,10 +129,7 @@ function init(injected) {
 // can keep Start/Restart disabled — starting the server underneath an imminent
 // relaunch would race the update.
 function setUpdateBusy(busy) {
-  const w = deps.getMainWindow();
-  if (w && !w.isDestroyed()) {
-    w.webContents.send('update-busy', busy);
-  }
+  deps.sendToConsole('update-busy', busy);
 }
 
 async function downloadUpdate() {

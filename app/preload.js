@@ -29,6 +29,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Listen for clear messages command
   onClearMessages: (callback) => ipcRenderer.on('clear-messages', callback),
 
+  // Listen for the console's kept messages and state, sent on each page load
+  onConsoleRestore: (callback) => ipcRenderer.on('console-restore', callback),
+
   // Send a command to the main process
   sendCommand: (command) => ipcRenderer.send('command', command),
 

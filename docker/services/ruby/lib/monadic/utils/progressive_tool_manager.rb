@@ -175,7 +175,7 @@ module Monadic
         tools_array = default_tools.dup
 
         state = ensure_state(session, app_name)
-        scan_for_unlock_requests(session, metadata, state)
+        scan_for_unlock_requests(session, app_name, metadata, state)
         apply_event_unlocks(metadata, state)
 
         allowed_names = Set.new(Array(metadata[:always_visible]).map(&:to_s))
@@ -224,18 +224,8 @@ module Monadic
         metadata = deep_symbolize(metadata)
         state = ensure_state(session, app_name)
 
-        unlockable = extract_unlockable(metadata)
-        conditional_names = Set.new(Array(metadata[:conditional]).map do |entry|
-          entry.is_a?(Hash) ? deep_symbolize(entry)[:name].to_s : nil
-        end.compact)
-
         content.scan(REQUEST_TOOL_REGEX) do |match|
-          request_key = Array(match).first.to_s
-          targets = Array(unlockable[request_key]).dup
-          targets << request_key if conditional_names.include?(request_key)
-          targets.uniq.each do |tool_name|
-            state[:unlocked] << tool_name unless state[:unlocked].include?(tool_name)
-          end
+          unlock!(state, unlock_targets(session, app_name, metadata, Array(match).first))
         end
       end
 
@@ -276,13 +266,15 @@ module Monadic
         return [] unless metadata.is_a?(Hash)
 
         metadata = deep_symbolize(metadata)
-        state = ensure_state(session, app_name)
+        unlock!(ensure_state(session, app_name), unlock_targets(session, app_name, metadata, request_key))
+      end
 
-        mapping = extract_unlockable(metadata)
-        conditional_names = Set.new(Array(metadata[:conditional]).map do |entry|
-          entry.is_a?(Hash) ? deep_symbolize(entry)[:name].to_s : nil
-        end.compact)
-
+      # The tools a request for key (a group name or a conditional tool's
+      # name) may unlock now, however the request came (a request_tool call,
+      # or request_tool(...) written in a reply or a kept message): none of
+      # a group its setting governs (web search while it is off, the
+      # Library always), and none closed for this chat (closed_tool_names).
+      def unlock_targets(session, app_name, metadata, request_key)
         key = request_key.to_s
 
         # Refuse to unlock a UI-toggle-gated group (web search) while its toggle
@@ -295,19 +287,27 @@ module Monadic
         # The Library's group follows the setting, not request_tool.
         return [] if key == LIBRARY_GROUP || group_tool_names(metadata, LIBRARY_GROUP).include?(key)
 
-        targets = Array(mapping[key]).dup
+        conditional_names = Array(metadata[:conditional]).filter_map do |entry|
+          entry.is_a?(Hash) ? deep_symbolize(entry)[:name].to_s : nil
+        end
+        targets = Array(extract_unlockable(metadata)[key]).dup
         targets << key if conditional_names.include?(key)
         # A tool closed for this chat is not unlocked.
-        targets -= closed_tool_names(session, app: app_name).to_a
+        targets.uniq - closed_tool_names(session, app: app_name).to_a
+      end
 
-        newly = []
-        targets.uniq.each do |tool_name|
+      private_class_method :unlock_targets
+
+      # Marks names unlocked in state; those that were not already.
+      def unlock!(state, names)
+        names.each_with_object([]) do |tool_name, newly|
           next if state[:unlocked].include?(tool_name)
+
           state[:unlocked] << tool_name
           newly << tool_name
         end
-        newly
       end
+      private_class_method :unlock!
 
       # Execute the request_tool meta-tool for any provider. request_tool has no
       # Ruby method: it exists only to let the model unlock a skill (group or
@@ -396,9 +396,9 @@ module Monadic
 
         lines = []
         groups.each do |key, group|
-          next if group[:names].all? { |n| unlocked.include?(n) }
-          # A group whose tools are all closed for this chat is not offered.
-          next if group[:names].all? { |n| closed.include?(n) }
+          # Listed while a tool of the group can still be unlocked: not yet
+          # unlocked, and not closed for this chat.
+          next if group[:names].all? { |n| unlocked.include?(n) || closed.include?(n) }
           # Don't advertise a UI-toggle-gated group (web search) while its
           # toggle is off — the model must not be told to request it.
           next if websearch_off && key.to_s == WEBSEARCH_GROUP
@@ -521,15 +521,10 @@ module Monadic
         state
       end
 
-      def scan_for_unlock_requests(session, metadata, state)
+      def scan_for_unlock_requests(session, app_name, metadata, state)
         messages = Array(session[:messages])
         start_index = state[:scanned_count]
         return if start_index >= messages.length
-
-        unlockable = extract_unlockable(metadata)
-        conditional_names = Set.new(Array(metadata[:conditional]).map do |entry|
-          entry.is_a?(Hash) ? deep_symbolize(entry)[:name].to_s : nil
-        end.compact)
 
         messages[start_index..-1].each do |msg|
           next unless msg.is_a?(Hash)
@@ -537,12 +532,7 @@ module Monadic
           next unless text.is_a?(String) && !text.empty?
 
           text.scan(REQUEST_TOOL_REGEX) do |match|
-            request_key = Array(match).first.to_s
-            targets = Array(unlockable[request_key]).dup
-            targets << request_key if conditional_names.include?(request_key)
-            targets.uniq.each do |tool_name|
-              state[:unlocked] << tool_name unless state[:unlocked].include?(tool_name)
-            end
+            unlock!(state, unlock_targets(session, app_name, metadata, Array(match).first))
           end
         end
 

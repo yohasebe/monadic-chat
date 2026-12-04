@@ -29,7 +29,7 @@ RSpec.describe DrawIOGrapher do
   let(:workbench) { Struct.new(:chat_id).new(chat) }
   let(:diagram) do
     '<mxfile><diagram id="d" name="Page-1"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>' \
-      '</root></mxGraphModel></diagram></mxfile>'
+      '<mxCell id="2" value="A" vertex="1" parent="1"/></root></mxGraphModel></diagram></mxfile>'
   end
 
   it "keeps the diagram in the chat's folder, shows it, and tells the model to say only where it is" do
@@ -46,6 +46,17 @@ RSpec.describe DrawIOGrapher do
     result = app.preview_drawio(content: '<mxCell id="2" value="A" vertex="1" parent="1"/>', workbench: workbench)
     path = result[%r{conversations/\S+/diagram\.drawio}]
     expect(File.read(File.join(@data, path))).to include('<mxfile', 'value="A"')
+  end
+
+  it 'keeps nothing and asks for the diagram again when no cell of a diagram can be read' do
+    empty = '<mxfile><diagram id="d" name="Page-1"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>' \
+            '</root></mxGraphModel></diagram></mxfile>'
+    [empty, 'a flowchart of the sign-up steps', '<mxfile/>'].each do |content|
+      result = app.preview_drawio(content: content, filename: 'x', workbench: workbench)
+      expect(result).to start_with('❌ No diagram could be read'), content
+    end
+    expect(Dir.exist?(File.join(@data, 'conversations'))).to be false
+    expect(MonadicSharedTools::WorkbenchTools).not_to have_received(:show_file)
   end
 
   it 'refuses a file name with a folder in it, and keeps nothing without a chat' do

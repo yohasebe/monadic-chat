@@ -14,9 +14,12 @@ module DrawIOGrapher
     filename = "#{filename}.drawio" unless filename.end_with?(".drawio")
     app = workbench&.session&.dig(:parameters, "app_name")
     place = Monadic::Workspace::ChatFiles.for_write(filename, caller: workbench, app_name: app.to_s.empty? ? self.class.name : app)
+    xml = drawio_with_cells(content)
+    return NO_DIAGRAM unless xml
+
     guard = Monadic::Utils::SharedPathGuard
     guard.mkdir_p!(File.dirname(place.full), strict: true)
-    guard.write_file!(place.full, validate_and_repair_drawio_xml(content), strict: true)
+    guard.write_file!(place.full, xml, strict: true)
     return "❌ The file could not be verified at #{place.relative}." unless guard.file_stat(place.full)&.size.to_i.positive?
 
     "The file has been saved successfully to the shared folder as #{place.relative}."

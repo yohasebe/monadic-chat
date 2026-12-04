@@ -36,11 +36,14 @@ module MonadicSharedTools
         return "❌ The filename must be a plain name, without a folder" if name.include?("/") || name.include?("\\") || name.start_with?(".")
 
         name = "#{name}.drawio" unless name.end_with?(".drawio")
+        xml = drawio_with_cells(content)
+        return NO_DIAGRAM unless xml
+
         app_name = (session && session.dig(:parameters, "app_name")) || self.class.name
         job = Monadic::Workbench::ChatOutput.run_folder(session: session, workbench: workbench, app_name: app_name)
         return "❌ The diagram could not be kept: there is no chat folder to keep it in." unless job
 
-        path = Monadic::Workbench::ChatOutput.keep(job, name, validate_and_repair_drawio_xml(content))
+        path = Monadic::Workbench::ChatOutput.keep(job, name, xml)
         shown = Monadic::Workbench::ChatOutput.show(path, workbench)
         Monadic::Workbench::ChatOutput.said("The diagram", path, shown: shown)
       rescue Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError, ArgumentError
@@ -49,6 +52,20 @@ module MonadicSharedTools
       end
 
       private
+
+      NO_DIAGRAM = '❌ No diagram could be read from the XML: it holds no cell beside the two root cells. ' \
+                   'Send the whole diagram again as uncompressed draw.io XML.'
+
+      # The checked and repaired XML, or nil when nothing of a diagram is
+      # in it (no mxCell beside the two root cells), as when the repair
+      # could keep none of what was sent.
+      def drawio_with_cells(content)
+        xml = validate_and_repair_drawio_xml(content)
+        cells = Nokogiri::XML(xml).xpath('//mxCell').reject { |cell| %w[0 1].include?(cell['id'].to_s) }
+        cells.empty? ? nil : xml
+      rescue Nokogiri::XML::SyntaxError
+        nil
+      end
 
       # Validate and repair Draw.io XML content
       def validate_and_repair_drawio_xml(content)

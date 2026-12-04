@@ -294,7 +294,7 @@ RSpec.describe 'Tool input boundaries' do
         expect(File.read(File.join(@root, result[:saved_as]))).to eq('literal')
       end
       shell_names('.drawio').each do |name|
-        said = drawio.write_drawio_file(content: '<mxfile/>', filename: name)
+        said = drawio.write_drawio_file(content: '<mxCell id="2" value="A" vertex="1" parent="1"/>', filename: name)
         next expect(said).to(start_with('❌')) if name.include?("\n")
 
         expect(said).to include('saved successfully')
@@ -308,7 +308,7 @@ RSpec.describe 'Tool input boundaries' do
       it "#{method}: refuses external paths and never starts a preview" do
         allow(drawio).to receive(:send_command) { raise 'Unexpected preview command' }
         outside_inputs('.drawio').each do |path|
-          said = drawio.public_send(method, content: '<mxfile/>', filename: path)
+          said = drawio.public_send(method, content: '<mxCell id="2" value="A" vertex="1" parent="1"/>', filename: path)
           # Refused, or kept in this chat's work folder: never where the path points.
           expect(said.start_with?('❌') || said.match?(%r{as conversations/[^/]+/work/})).to be(true), path
         end
@@ -319,10 +319,10 @@ RSpec.describe 'Tool input boundaries' do
 
     it 'writes legitimate diagrams and never returns backtraces on write failure' do
       FileUtils.mkdir_p(File.join(@root, '日本語 folder'))
-      result = drawio.write_drawio_file(content: '<mxfile/>', filename: '日本語 folder/space name')
+      result = drawio.write_drawio_file(content: '<mxCell id="2" value="A" vertex="1" parent="1"/>', filename: '日本語 folder/space name')
       expect(result).to include('saved successfully')
       allow(Monadic::Utils::SharedPathGuard).to receive(:write_file!).and_raise(Errno::EACCES, 'private diagnostic')
-      result = drawio.write_drawio_file(content: '<mxfile/>', filename: 'denied')
+      result = drawio.write_drawio_file(content: '<mxCell id="2" value="A" vertex="1" parent="1"/>', filename: 'denied')
       expect(result).to start_with('❌')
       expect(result).not_to match(/Backtrace|private diagnostic|\.rb:/)
     end

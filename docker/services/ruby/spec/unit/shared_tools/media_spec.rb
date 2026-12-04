@@ -554,6 +554,15 @@ RSpec.describe MonadicSharedTools::Media do
       expect(runs(VideoAnalyzeAgent::EXTRACT_SCRIPT).size).to eq(2)
     end
 
+    it "runs the whole file after a run of a part" do
+      item = put("clip.mp4", mp4)["id"]
+      analyze(item, start: 1, end: 2)
+      expect(analyze(item)).to include("Media: clip.mp4 (video, 00:03)")
+      analyze(item)
+      expect(transcriptions.size).to eq(2)
+      expect(runs(VideoAnalyzeAgent::EXTRACT_SCRIPT).size).to eq(2)
+    end
+
     context "with a Python container that takes no part" do
       let(:old_scripts) { true }
 

@@ -216,9 +216,9 @@ module MonadicSharedTools
       # chat, file, provider and models, for a video the same depth, and the
       # same part (a run of the whole has none).
       def key
-        same = { 'chat_id' => @chat_id, 'sha256' => @found[:sha256], 'kind' => @found[:kind], 'provider' => @provider,
-                 'vision_model' => vision_model, 'stt_model' => stt_model, 'detailed' => @detailed }
-        @part ? same.merge('start' => @part[0], 'end' => @part[1]) : same
+        { 'chat_id' => @chat_id, 'sha256' => @found[:sha256], 'kind' => @found[:kind], 'provider' => @provider,
+          'vision_model' => vision_model, 'stt_model' => stt_model, 'detailed' => @detailed,
+          'start' => @part&.first, 'end' => @part&.last }
       end
 
       def answer(question)
@@ -264,7 +264,7 @@ module MonadicSharedTools
         Dir.children(local).grep(/\Aj_[a-z0-9]{16}\z/).sort.reverse_each do |job_id|
           relative = File.join(artifacts, job_id)
           record = read_record(relative)
-          next unless record && record.slice(*key.keys) == key
+          next unless record && key.all? { |name, value| record[name] == value }
 
           path = Monadic::Workspace::Folders.real_path(relative, :directory)
           return { job: { job_id: job_id, path: path, relative: relative }, record: record } if path

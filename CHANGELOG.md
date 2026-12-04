@@ -64,6 +64,7 @@
     - Music analysis reads m4a, AAC and WMA again, and reports an unknown tempo instead of 0 BPM
     - The AI no longer takes the marks of a later message for those of an earlier one
     - A diagram compiled with LaTeX reads only files of its own folder
+    - Concept Visualizer draws shadings, blended fills and the links of mind maps
     - The console window no longer reloads with `Cmd+R`, `Ctrl+R` or `F5`, and keeps its messages, statuses and buttons when its page loads again
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out

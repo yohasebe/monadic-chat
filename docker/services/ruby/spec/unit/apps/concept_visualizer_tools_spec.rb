@@ -143,6 +143,19 @@ RSpec.describe ConceptVisualizerOpenAI do
         expect(compiles).to eq(['latex -no-shell-escape -interaction=nonstopmode "$tex_file" 2>&1 | tee ${tex_file%.tex}_compile.log'])
         expect(script).not_to match(/shell-escape(?<!-no-shell-escape)|enable-write18|--shell-restricted/)
       end
+
+      it 'converts every DVI without PostScript specials' do
+        conversions = commands.grep(/(\A|[;&|]\s*)dvisvgm\s/)
+        expect(conversions).to eq(['dvisvgm --no-specials=ps --bbox=min --precision=3 ${base}.dvi -o ${base}.svg 2>&1'])
+        expect(commands.grep(/(\A|[;&|]\s*)(dvips|dvipdfmx?|ps2pdf|gs)\s/)).to be_empty
+      end
+
+      it "draws with PGF's dvisvgm driver, in every language" do
+        %w[english japanese chinese korean].each do |language|
+          latex = app.send(:generate_complete_latex, valid_tikz_code, language, 'flowchart')
+          expect(latex).to start_with('\\documentclass[dvisvgm,tikz,border=10pt]{standalone}'), language
+        end
+      end
     end
 
     it 'names the files by the diagram type, in plain characters' do

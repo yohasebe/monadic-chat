@@ -19,7 +19,9 @@ module MonadicSharedTools
       # Compiles $1.tex (written beside it) in the working directory into
       # $1.svg with latex and dvisvgm. A fixed script: the name is its first
       # argument, nothing is spliced into it. LaTeX is confined to the
-      # working directory and runs no command.
+      # working directory and runs no command; dvisvgm draws from PGF's
+      # own specials (the document's dvisvgm driver) and takes no
+      # PostScript special, which can read a file.
       CONCEPT_COMPILE = <<~'BASH'
         base="$1"
 
@@ -170,7 +172,7 @@ module MonadicSharedTools
             # Set encoding to UTF-8 for proper character handling
             export LANG=en_US.UTF-8
             export LC_ALL=en_US.UTF-8
-            dvisvgm --bbox=min --precision=3 ${base}.dvi -o ${base}.svg 2>&1
+            dvisvgm --no-specials=ps --bbox=min --precision=3 ${base}.dvi -o ${base}.svg 2>&1
 
             # Check if SVG was created and has content
             if [ -f ${base}.svg ] && [ -s ${base}.svg ]; then
@@ -303,9 +305,9 @@ module MonadicSharedTools
     
         if needs_cjk
           # LaTeX with CJK support
-          # Remove dvips driver option for better SVG compatibility
+          # PGF's dvisvgm driver: drawn without PostScript specials
           <<~LATEX
-            \\documentclass[tikz,border=10pt]{standalone}
+            \\documentclass[dvisvgm,tikz,border=10pt]{standalone}
             \\usepackage{CJKutf8}
             \\usepackage{tikz}
             #{tikz_libraries}
@@ -319,7 +321,7 @@ module MonadicSharedTools
         else
           # Standard LaTeX for non-CJK languages
           <<~LATEX
-            \\documentclass[tikz,border=10pt]{standalone}
+            \\documentclass[dvisvgm,tikz,border=10pt]{standalone}
             \\usepackage{tikz}
             #{tikz_libraries}
             \\usepackage{xcolor}

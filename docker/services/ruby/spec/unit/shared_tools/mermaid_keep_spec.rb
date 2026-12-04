@@ -53,6 +53,8 @@ RSpec.describe MonadicSharedTools::Mermaid::Tools do
     allow(MonadicSharedTools::WorkbenchTools).to receive(:show_file).and_return('{"status":"shown_in_work_screen"}')
     allow(Monadic::Utils::ContainerDependencies).to receive(:start_service_async)
     allow(tools).to receive(:sleep)
+    # The check page carries the app's Mermaid; a stand-in keeps this spec off the built assets.
+    allow(described_class).to receive(:library).and_return("window.mermaid = { initialize: function () {} };")
     tools.render_error = drawn
   end
 

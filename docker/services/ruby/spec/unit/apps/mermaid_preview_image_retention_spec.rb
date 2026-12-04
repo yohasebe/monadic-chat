@@ -41,6 +41,8 @@ RSpec.describe "MermaidGrapherTools#preview_mermaid preview image retention" do
   end
 
   before do
+    # The check page carries the app's Mermaid; a stand-in keeps this spec off the built assets.
+    allow(MonadicSharedTools::Mermaid::Tools).to receive(:library).and_return("window.mermaid = { initialize: function () {} };")
     # The preview's browser commands go to the same stand-in.
     owner = MonadicSharedTools::BrowserOwner
     owner.reset!

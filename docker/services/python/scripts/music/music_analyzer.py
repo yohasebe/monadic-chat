@@ -344,9 +344,18 @@ def estimate_time_signature(y, sr):
         return 4, 4
 
 
-# Formats soundfile does not read: decoded by ffmpeg first.
-FFMPEG_EXTS = {".m4a", ".aac", ".wma"}
+# Formats soundfile does not read: decoded by ffmpeg first, each as the
+# container format its extension names.
+FFMPEG_FORMATS = {".m4a": "mov", ".aac": "aac", ".wma": "asf"}
+FFMPEG_EXTS = set(FFMPEG_FORMATS)
 FFMPEG_TIMEOUT = 120
+
+
+def ffmpeg_input(file_path, ext):
+    """The arguments that give ffmpeg or ffprobe the file: read as the
+    format of its extension, never as what its content looks like (a
+    playlist names other files and addresses), and from files only."""
+    return ["-protocol_whitelist", "file,pipe", "-f", FFMPEG_FORMATS[ext], "-i", file_path]
 
 
 def load_audio(file_path, ext):
@@ -358,13 +367,13 @@ def load_audio(file_path, ext):
         return librosa.load(file_path, sr=22050, mono=True, duration=MAX_ANALYSIS_DURATION)
     import io
     import subprocess
-    import soundfile
     done = subprocess.run(
-        ["ffmpeg", "-nostdin", "-v", "error", "-i", file_path, "-t", str(MAX_ANALYSIS_DURATION),
+        ["ffmpeg", "-nostdin", "-v", "error", *ffmpeg_input(file_path, ext), "-t", str(MAX_ANALYSIS_DURATION),
          "-ac", "1", "-ar", "22050", "-f", "wav", "pipe:1"],
         capture_output=True, timeout=FFMPEG_TIMEOUT, check=False)
     if done.returncode != 0 or not done.stdout:
         raise RuntimeError("ffmpeg could not decode the file")
+    import soundfile
     y, sr = soundfile.read(io.BytesIO(done.stdout), dtype="float32")
     return y, sr
 
@@ -377,7 +386,8 @@ def audio_duration(file_path, ext):
         return librosa.get_duration(path=file_path)
     import subprocess
     done = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", file_path],
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1",
+         *ffmpeg_input(file_path, ext)],
         capture_output=True, text=True, timeout=FFMPEG_TIMEOUT, check=False)
     try:
         return float(done.stdout.strip())

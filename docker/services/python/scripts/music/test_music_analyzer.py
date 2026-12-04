@@ -3,7 +3,7 @@
 import json
 import numpy as np
 import pytest
-from music_analyzer import _tempo_bpm, _track_name, to_json
+from music_analyzer import FFMPEG_EXTS, _tempo_bpm, _track_name, audio_duration, ffmpeg_input, load_audio, to_json
 
 
 def test_numpy_numbers_are_printed_as_plain_numbers():
@@ -48,3 +48,33 @@ def test_a_tempo_found_is_kept_to_one_decimal():
 
 def test_no_steady_beat_gives_no_tempo():
     assert _tempo_bpm(np.float64(0.0)) is None
+
+
+def test_ffmpeg_reads_a_file_as_the_format_of_its_extension_and_from_files_only():
+    for ext, fmt in {".m4a": "mov", ".aac": "aac", ".wma": "asf"}.items():
+        assert ffmpeg_input("/data/take" + ext, ext) == [
+            "-protocol_whitelist", "file,pipe", "-f", fmt, "-i", "/data/take" + ext]
+    assert FFMPEG_EXTS == {".m4a", ".aac", ".wma"}
+
+
+def test_every_ffmpeg_and_ffprobe_run_is_given_the_file_that_way(monkeypatch):
+    import subprocess
+    runs = []
+
+    def run(command, **_kwargs):
+        runs.append(command)
+        return subprocess.CompletedProcess(command, 1, stdout=b"", stderr=b"")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(RuntimeError):
+        load_audio("/data/take.m4a", ".m4a")
+    monkeypatch.setattr(subprocess, "run", lambda command, **_k: runs.append(command) or subprocess.CompletedProcess(
+        command, 0, stdout="", stderr=""))
+    assert audio_duration("/data/take.wma", ".wma") == 0.0
+
+    assert [command[0] for command in runs] == ["ffmpeg", "ffprobe"]
+    for command, (path, ext) in zip(runs, [("/data/take.m4a", ".m4a"), ("/data/take.wma", ".wma")]):
+        given = ffmpeg_input(path, ext)
+        assert command.count("-i") == 1
+        start = command.index("-protocol_whitelist")
+        assert command[start:start + len(given)] == given

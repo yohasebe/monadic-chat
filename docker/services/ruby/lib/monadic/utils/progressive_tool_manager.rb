@@ -40,7 +40,8 @@ module Monadic
         browser: :work_screen,
         media: :work_screen,
         drawio: :work_screen,
-        mermaid: :work_screen
+        mermaid: :work_screen,
+        syntax_tree: :work_screen
       }.freeze
 
       # The tools of the work screen's browser, offered only where the

@@ -50,7 +50,7 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
     },
     'syntax_tree' => {
       mdsl_patterns: ['syntax_tree_*.mdsl'],
-      ruby_patterns: ['syntax_tree_tools.rb'],
+      ruby_patterns: ['../../lib/monadic/shared_tools/syntax_tree.rb'],
       expected_tools: %w[render_syntax_tree]
     },
     'language_practice' => {

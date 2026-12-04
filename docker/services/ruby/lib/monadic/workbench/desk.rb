@@ -24,9 +24,9 @@ module Monadic
     #   media       true (analyze_media) | false; closed too while files is
     #               false
     # and an editable diagram made as a file of the Files area:
-    #   diagrams    true (preview_drawio and preview_mermaid, in an app
-    #               that imports their groups) | false; closed too while
-    #               files is false
+    #   diagrams    true (preview_drawio, preview_mermaid and
+    #               render_syntax_tree, in an app that imports their
+    #               groups) | false; closed too while files is false
     # An app without the block has DEFAULTS. Tools closed for the chat
     # (ProgressiveToolManager.closed_tool_names) are read together with
     # these, so the desk only narrows what is offered.
@@ -46,9 +46,9 @@ module Monadic
       # The shared tool groups (MonadicSharedTools::Registry) each source
       # setting governs.
       SOURCE_GROUPS = { help: %i[manual], wikipedia: %i[wikipedia], second_opinion: %i[second_opinion],
-                        media: %i[media], diagrams: %i[drawio mermaid] }.freeze
+                        media: %i[media], diagrams: %i[drawio mermaid syntax_tree] }.freeze
       # The groups whose results are files of the Files area.
-      FILE_GROUPS = %i[media drawio mermaid].freeze
+      FILE_GROUPS = %i[media drawio mermaid syntax_tree].freeze
 
       DRAW = 'draw_on_whiteboard'
       LOOK = 'look_at_workbench'

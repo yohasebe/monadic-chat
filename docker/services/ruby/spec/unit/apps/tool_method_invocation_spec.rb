@@ -236,6 +236,8 @@ RSpec.describe 'Tool Method Invocation Validation' do
         # Find corresponding Ruby file
         app_dir = File.dirname(mdsl_file)
         ruby_files = Dir.glob(File.join(app_dir, '*.rb'))
+        # A tool's method can be in a shared tools module the app includes
+        ruby_files += Dir.glob(File.expand_path('../../../lib/monadic/shared_tools/*.rb', __dir__))
 
         mdsl_tools.each do |tool_name|
           # Skip standard tools that are provided by helpers/shared modules
@@ -260,7 +262,6 @@ RSpec.describe 'Tool Method Invocation Validation' do
             save_context get_context update_context remove_from_context clear_context
             openai_code_agent claude_code_agent grok_code_agent
             parallel_run_code
-            preview_drawio
           ]
 
           next if standard_tools.include?(tool_name)

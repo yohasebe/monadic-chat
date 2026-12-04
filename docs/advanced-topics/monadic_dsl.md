@@ -250,7 +250,7 @@ desk do
   wikipedia  true    # Wikipedia: search_wikipedia, read_wikipedia_article
   second_opinion true  # a second opinion from another provider: offer_second_opinion, ask_second_opinion
   media      true    # a video or audio file the user put on the work screen: analyze_media
-  diagrams   true    # a diagram kept as a file: preview_drawio and preview_mermaid, in an app that has the tools
+  diagrams   true    # a diagram kept as a file: preview_drawio, preview_mermaid and render_syntax_tree, in an app that has the tools
 end
 ```
 
@@ -274,7 +274,7 @@ An app without the block, or with an empty block, has the defaults. A setting th
 - `help` reads the installed Help data (see [Help System](help-system.md)); nothing is sent outside. `wikipedia` sends the search words and article titles to Wikipedia, and is also left out while **Wikipedia, in chats** is off in Settings. A chat that hides words sends them with the words hidden.
 - `second_opinion` lets the AI offer a second opinion from another provider with a key; it is asked only when the user presses `Ask … for a second opinion` on the reply. It is also left out while **Second opinion, in chats** is off in Settings, and in a chat that hides words.
 - `media` lets the AI analyze a video or an audio file the user put on the work screen, on the app's own provider (see [Video and Audio](../basic-usage/ai-tools.md#video-audio)). It is also left out while `files` is `false`, for a provider that cannot analyze video and audio or has no key, and in a chat that hides words.
-- `diagrams` lets the AI make a draw.io or a Mermaid diagram in an app that has the tools (see [Diagrams](../basic-usage/ai-tools.md#diagrams)). It is also left out while `files` is `false` and in a chat that hides words.
+- `diagrams` lets the AI make a draw.io diagram, a Mermaid diagram or a syntax tree in an app that has the tools (see [Diagrams](../basic-usage/ai-tools.md#diagrams)). It is also left out while `files` is `false` and in a chat that hides words.
 - The settings only narrow what is offered. A chat that hides words keeps the work screen closed whatever the block says.
 - An unknown setting, an unknown value (including `"true"` as a string), a setting written twice with different values, or `desk` without a block stops the app from loading, with a message that names the app and the setting.
 

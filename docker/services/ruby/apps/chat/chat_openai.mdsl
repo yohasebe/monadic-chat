@@ -74,7 +74,7 @@ app "ChatOpenAI" do
     import_shared_tools :session_context, visibility: "internal", offer: %w[remove_from_context clear_context]
     # Import shared file operations tools
     import_shared_tools :file_operations, visibility: "always"
-    # A diagram (draw.io to edit, or Mermaid), opened when the conversation asks for one
-    reachable_skills :drawio, :mermaid
+    # A diagram (draw.io to edit, Mermaid, or a sentence's syntax tree), opened when the conversation asks for one
+    reachable_skills :drawio, :mermaid, :syntax_tree
   end
 end

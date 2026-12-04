@@ -130,6 +130,8 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
         
         # Look for Ruby implementation files in the same directory
         ruby_files = Dir.glob(File.join(app_dir, "*.rb"))
+        # A tool's method can be in a shared tools module the app includes
+        shared_files = Dir.glob(File.expand_path("../../lib/monadic/shared_tools/*.rb", __dir__))
         
         # If no Ruby files, check if tools are provided by included agents
         if ruby_files.empty?
@@ -148,7 +150,6 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
           delete_jupyter_cell update_jupyter_cell get_jupyter_cells_with_results execute_and_fix_jupyter_cells
           list_jupyter_notebooks create_and_populate_jupyter_notebook
           clear_jupyter_outputs move_jupyter_cell insert_jupyter_cells
-          preview_drawio
           websearch_agent list_providers_and_voices text_to_speech
           generate_video_with_gemini generate_video_with_veo generate_image_with_imagen generate_music_with_lyria
           validate_mermaid_syntax analyze_mermaid_error preview_mermaid fetch_mermaid_docs
@@ -163,7 +164,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
         tools_to_check.each do |tool_name|
           ruby_implementation_found = false
           
-          ruby_files.each do |ruby_file|
+          (ruby_files + shared_files).each do |ruby_file|
             ruby_content = File.read(ruby_file)
             
             # Check for direct method implementation

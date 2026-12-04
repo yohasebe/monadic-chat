@@ -85,5 +85,5 @@ docker/services/ruby/lib/monadic/library/originals.rb | FileUtils.mkdir_p(dir, m
 docker/services/ruby/lib/monadic/library/originals.rb | File.open(part, File::WRONLY | library | an original being kept, made new beside its target (Library folder)
 docker/services/ruby/lib/monadic/library/originals.rb | File.rename(part, target) | library | puts a checked original in place (Library folder)
 docker/services/ruby/lib/monadic/library/originals.rb | File.delete(part) if File.exist?(part) | library | removes the part file a keep left (Library folder)
-docker/services/ruby/apps/syntax_tree/syntax_tree_tools.rb | File.write(input, notation) | system-temp | the notation given to RSyntaxTree, in a work folder of its own (Dir.mktmpdir)
+docker/services/ruby/lib/monadic/shared_tools/syntax_tree.rb | File.write(input, notation) | system-temp | the notation given to RSyntaxTree, in a work folder of its own (Dir.mktmpdir)
 docker/services/ruby/scripts/cli_tools/tts_query.rb | File.binwrite(input, mp3) | system-temp | the speech given to ffmpeg to change its speed, in a work folder of its own (Dir.mktmpdir)

@@ -8,8 +8,8 @@ require_relative "../../../lib/monadic/utils/websocket"
 require_relative "../../../lib/monadic/workspace"
 require_relative "../../../lib/monadic/utils/privacy/taint"
 
-# The diagram groups (draw.io and Mermaid): Chat on OpenAI, Claude, Gemini
-# and Grok can open each when a diagram is asked for. Until then neither
+# The diagram groups (draw.io, Mermaid and the syntax tree): Chat on the
+# providers of each can open it when a diagram is asked for. Until then neither
 # the tool nor how to write the diagram is sent; a chat whose desk or state
 # closes them is not told of them, cannot open them, and cannot run them
 # even when they were opened before.
@@ -18,9 +18,13 @@ RSpec.describe "The diagram tools in Chat" do
   let(:guard) { Monadic::Utils::ToolDispatchGuard }
   let(:words) { Monadic::Utils::Privacy::Words }
   let(:taint) { Monadic::Utils::Privacy::Taint }
+  CHATS = %w[ChatOpenAI ChatClaude ChatGemini ChatGrok ChatMistral ChatCohere ChatDeepSeek ChatOllama].freeze
+  FOUR = %w[ChatOpenAI ChatClaude ChatGemini ChatGrok].freeze
   GROUPS = {
-    "drawio" => { tool: "preview_drawio", says: "Never base64 or compressed" },
-    "mermaid" => { tool: "preview_mermaid", says: "sankey-beta diagram is lines of" }
+    "drawio" => { tool: "preview_drawio", says: "Never base64 or compressed", apps: FOUR },
+    "mermaid" => { tool: "preview_mermaid", says: "sankey-beta diagram is lines of", apps: FOUR },
+    "syntax_tree" => { tool: "render_syntax_tree", says: "join words with <> to keep them one plain leaf",
+                       apps: %w[ChatOpenAI ChatClaude] }
   }.freeze
 
   before(:all) { TestAppLoader.load_all_apps }
@@ -68,7 +72,7 @@ RSpec.describe "The diagram tools in Chat" do
   GROUPS.each do |group, about|
     tool = about[:tool]
 
-    %w[ChatOpenAI ChatClaude ChatGemini ChatGrok].each do |app|
+    about[:apps].each do |app|
       it "#{group} is opened by #{app} when asked for, and not sent before" do
         settings = register(app)
         session = chat_session(app)
@@ -88,7 +92,7 @@ RSpec.describe "The diagram tools in Chat" do
     end
 
     it "#{group} is not in Chat on the other providers" do
-      %w[ChatMistral ChatCohere ChatDeepSeek ChatOllama].each do |app|
+      (CHATS - about[:apps]).each do |app|
         expect(settings_of(app)[:tools].to_s).not_to include(tool), app
       end
     end
@@ -125,6 +129,13 @@ RSpec.describe "The diagram tools in Chat" do
     expect(DrawIOGrapherOpenAI.new).to respond_to(:preview_drawio, :write_drawio_file)
     expect(ChatOpenAI.new).to respond_to(:preview_drawio)
     expect(ChatOpenAI.new).not_to respond_to(:write_drawio_file)
+  end
+
+  it "keeps the Syntax Tree app's own tool as it was" do
+    %w[SyntaxTreeOpenAI SyntaxTreeClaude].each do |app|
+      names = guard.offered_names(entries(settings_of(app)[:tools])).to_a
+      expect(names).to include("render_syntax_tree"), app
+    end
   end
 
   it "keeps the Mermaid Grapher app's own tools as they were" do

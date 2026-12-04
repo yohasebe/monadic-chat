@@ -191,7 +191,7 @@ end
 
 RSpec.describe SyntaxTreeClaude do
   it 'uses the same implementation as SyntaxTreeOpenAI' do
-    expect(described_class.instance_method(:render_syntax_tree).owner).to eq(SyntaxTreeTools)
-    expect(SyntaxTreeOpenAI.instance_method(:render_syntax_tree).owner).to eq(SyntaxTreeTools)
+    expect(described_class.instance_method(:render_syntax_tree).owner).to eq(MonadicSharedTools::SyntaxTree::Tools)
+    expect(SyntaxTreeOpenAI.instance_method(:render_syntax_tree).owner).to eq(MonadicSharedTools::SyntaxTree::Tools)
   end
 end

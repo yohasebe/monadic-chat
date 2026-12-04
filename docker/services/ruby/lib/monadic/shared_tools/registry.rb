@@ -1380,6 +1380,47 @@ module MonadicSharedTools
           }
         ],
         default_hint: "Call request_tool(\"mermaid\") to make or change a Mermaid diagram, checked and shown on the work screen."
+      },
+
+      # The syntax tree of a sentence, drawn with RSyntaxTree and shown on
+      # the work screen, in the apps that import the group and whose desk
+      # allows it (Workbench::Desk `diagrams`). The notation is said here,
+      # so a chat reads it only once the group is open.
+      syntax_tree: {
+        module_name: 'MonadicSharedTools::SyntaxTree::Tools',
+        tools: [
+          {
+            name: "render_syntax_tree",
+            description: "Draw the syntax tree of a sentence, in any language: checks the labeled bracket notation, " \
+                         "draws the tree as an SVG file in this chat's folder and shows it on the work screen. Call " \
+                         "it when the user asks for the syntax tree or parse tree of a sentence. Analyze the " \
+                         "sentence as a syntactician would, with binary branching: every node has two children, " \
+                         "or one; use bar levels such as V' to keep it so. If it says what is wrong in the " \
+                         "notation, fix that and call it once more. After it succeeds, say in a few sentences " \
+                         "which analysis you chose and why, and show the indented notation it returns in a text " \
+                         "code block; the drawing is on the work screen.",
+            parameters: [
+              { name: :bracket_notation, type: "string",
+                description: "RSyntaxTree notation. Each label follows its opening bracket, then its children: " \
+                             "[S [NP [Det The] [N cat]] [VP [V sat]]]. A leaf of several words is drawn under a " \
+                             "triangle ([PP with the hat]); join words with <> to keep them one plain leaf " \
+                             "([V was<>raced]), never with underscores (x_i_ is x with the subscript i). Movement: " \
+                             "+N on the moved element and on its trace, with the same number, and +>N on the " \
+                             "landing site ([DP What+>1] ... [DP t+1]). A null head is ∅; a trace is t or a " \
+                             "struck-out copy ~word~. A bar level is an apostrophe right after the letter (V'). In " \
+                             "a label, *x* is italic and **x** bold. Write ⟨ and ⟩ for angle brackets, and a " \
+                             "backslash before a character to keep it as it is.",
+                required: true },
+              { name: :language, type: "string",
+                description: "The language of the sentence (a language written right to left is drawn mirrored)",
+                required: true },
+              { name: :tikz, type: "boolean",
+                description: "Also keep the LaTeX (forest) source of the tree; only when the user asks for it",
+                required: false }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"syntax_tree\") to draw the syntax tree of a sentence on the work screen."
       }
     }
 

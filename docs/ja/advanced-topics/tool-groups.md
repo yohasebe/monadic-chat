@@ -192,6 +192,14 @@
 
 **使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `diagrams false` か `files false` としたアプリを除く。[図](../basic-usage/ai-tools.md#diagrams)を参照
 
+#### Syntax Tree（1 ツール）
+**必要なもの**：OpenAI か Anthropic の Chat
+
+- 文の統語樹の括弧の記法を確かめ、RSyntaxTree で SVG のファイルとして会話のフォルダに描き、作業画面に表示する。求められたときは LaTeX（forest）のソースも残す
+- 利用者が統語樹を頼んだときに `request_tool("syntax_tree")` で開く。記法はツールの説明にあり、グループを開いた後にだけ送られる
+
+**使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `diagrams false` か `files false` としたアプリを除く。[図](../basic-usage/ai-tools.md#diagrams)を参照
+
 プロバイダーにない能力（画像、動画、音声の入力）が要るグループは、そのプロバイダーのアプリには加わりません。
 
 ## ツールの利用可否について

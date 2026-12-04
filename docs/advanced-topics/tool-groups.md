@@ -192,6 +192,14 @@ The search tools of this group return results through Tavily. A provider's own w
 
 **Apps using this**: Chat on those providers, unless a `desk` sets `diagrams false` or `files false`. See [Diagrams](../basic-usage/ai-tools.md#diagrams)
 
+#### Syntax Tree (1 tool)
+**Requires**: Chat on OpenAI or Anthropic
+
+- Check the labeled bracket notation of a sentence's syntax tree, draw it with RSyntaxTree as an SVG file in the chat's folder and show it on the work screen; optionally keep its LaTeX (forest) source
+- Opened with `request_tool("syntax_tree")` when the user asks for a syntax tree; the notation is in the tool's description, so it is sent only once the group is open
+
+**Apps using this**: Chat on those providers, unless a `desk` sets `diagrams false` or `files false`. See [Diagrams](../basic-usage/ai-tools.md#diagrams)
+
 Groups that need a capability the provider lacks (image, video or audio input) are not added to apps on that provider.
 
 ## Understanding Tool Availability

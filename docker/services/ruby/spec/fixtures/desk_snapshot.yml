@@ -575,6 +575,7 @@ ChatClaude:
   - preview_drawio
   - request_tool
   - preview_mermaid
+  - render_syntax_tree
   - library_search
   - library_list
   - show_on_workbench
@@ -595,7 +596,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 96a3966974b329007ad0f783c18052ec787d34761db559f530183c7ff408de84
+  definitions: a9499afe2d5045bb8d649c9f7326f1a5b4706ffc141d95c8939e75bb7cc28cb7
   offered:
   - remove_from_context
   - clear_context
@@ -605,6 +606,7 @@ ChatClaude:
   - preview_drawio
   - request_tool
   - preview_mermaid
+  - render_syntax_tree
   - library_search
   - library_list
   - show_on_workbench
@@ -640,6 +642,7 @@ ChatClaude:
   - preview_drawio
   - request_tool
   - preview_mermaid
+  - render_syntax_tree
   - library_search
   - library_list
   - show_on_workbench
@@ -1734,6 +1737,7 @@ ChatOpenAI:
   - preview_drawio
   - request_tool
   - preview_mermaid
+  - render_syntax_tree
   - library_search
   - library_list
   - show_on_workbench
@@ -1754,7 +1758,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 4cfee5d1d04f03802b9bfd6749b2dba5e4d219d18a7863659a68a1f434e6cd0b
+  definitions: 2e9582966a7fdd0d4fdf36bace6205bbab8951e369d347b68e89533d9b5a2863
   offered:
   - remove_from_context
   - clear_context
@@ -1764,6 +1768,7 @@ ChatOpenAI:
   - preview_drawio
   - request_tool
   - preview_mermaid
+  - render_syntax_tree
   - library_search
   - library_list
   - show_on_workbench
@@ -1800,6 +1805,7 @@ ChatOpenAI:
   - preview_drawio
   - request_tool
   - preview_mermaid
+  - render_syntax_tree
   - library_search
   - library_list
   - show_on_workbench
@@ -15610,7 +15616,6 @@ SyntaxTreeClaude:
   - browser_history
   offered_hiding_words:
   - propose_plan
-  - render_syntax_tree
   - library_search
   - library_list
   - request_tool
@@ -15774,7 +15779,6 @@ SyntaxTreeOpenAI:
   - browser_history
   offered_hiding_words:
   - propose_plan
-  - render_syntax_tree
   - library_search
   - library_list
   - request_tool

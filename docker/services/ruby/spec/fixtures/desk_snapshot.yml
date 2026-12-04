@@ -576,6 +576,7 @@ ChatClaude:
   - request_tool
   - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
   - library_search
   - library_list
   - show_on_workbench
@@ -596,7 +597,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a9499afe2d5045bb8d649c9f7326f1a5b4706ffc141d95c8939e75bb7cc28cb7
+  definitions: 8f3db88dbec56777c065d300ec0d7c4ac5399bb34a627b2361a1c1e1974f11e7
   offered:
   - remove_from_context
   - clear_context
@@ -607,6 +608,7 @@ ChatClaude:
   - request_tool
   - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
   - library_search
   - library_list
   - show_on_workbench
@@ -643,6 +645,7 @@ ChatClaude:
   - request_tool
   - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
   - library_search
   - library_list
   - show_on_workbench
@@ -1738,6 +1741,7 @@ ChatOpenAI:
   - request_tool
   - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
   - library_search
   - library_list
   - show_on_workbench
@@ -1758,7 +1762,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 2e9582966a7fdd0d4fdf36bace6205bbab8951e369d347b68e89533d9b5a2863
+  definitions: 731136061a2834f7439383cc675d86c1c8b7f772b09e48f5dbd6d497af55983a
   offered:
   - remove_from_context
   - clear_context
@@ -1769,6 +1773,7 @@ ChatOpenAI:
   - request_tool
   - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
   - library_search
   - library_list
   - show_on_workbench
@@ -1806,6 +1811,7 @@ ChatOpenAI:
   - request_tool
   - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
   - library_search
   - library_list
   - show_on_workbench
@@ -4655,7 +4661,6 @@ ConceptVisualizerClaude:
   - browser_history
   offered_hiding_words:
   - propose_plan
-  - generate_concept_diagram
   - list_diagram_examples
   - library_search
   - library_list
@@ -4823,7 +4828,6 @@ ConceptVisualizerOpenAI:
   - browser_history
   offered_hiding_words:
   - propose_plan
-  - generate_concept_diagram
   - list_diagram_examples
   - library_search
   - library_list

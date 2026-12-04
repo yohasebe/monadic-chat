@@ -62,6 +62,8 @@ RSpec.describe "What each app offers the model of the work screen" do
     allow(Monadic::Library::InChats).to receive(:on?).and_return(false)
     allow(Monadic::WebSearchSetting).to receive(:on?).and_return(false)
     allow(Monadic::WikipediaSetting).to receive(:on?).and_return(true)
+    # As with a Python container built with LaTeX.
+    allow(MonadicSharedTools::Tikz).to receive(:installed?).and_return(true)
     # As in the Ruby container, where the work screen and the browser's tools are.
     allow(Monadic::WorkScreen).to receive(:available?).and_return(true)
     @live = Monadic::Workbench::Board.live

@@ -200,6 +200,14 @@ The search tools of this group return results through Tavily. A provider's own w
 
 **Apps using this**: Chat on those providers, unless a `desk` sets `diagrams false` or `files false`. See [Diagrams](../basic-usage/ai-tools.md#diagrams)
 
+#### TikZ (1 tool)
+**Requires**: Chat on OpenAI or Anthropic; a Python container built with LaTeX (started when a diagram is compiled)
+
+- Compile TikZ code in the Python container, keep the SVG and its LaTeX source in the chat's folder and show the SVG on the work screen
+- Opened with `request_tool("tikz")` when the user asks for such a diagram; how to write the code is in the tool's description, so it is sent only once the group is open
+
+**Apps using this**: Chat on those providers, unless a `desk` sets `diagrams false` or `files false`. See [Diagrams](../basic-usage/ai-tools.md#diagrams)
+
 Groups that need a capability the provider lacks (image, video or audio input) are not added to apps on that provider.
 
 ## Understanding Tool Availability

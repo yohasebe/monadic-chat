@@ -1421,6 +1421,43 @@ module MonadicSharedTools
           }
         ],
         default_hint: "Call request_tool(\"syntax_tree\") to draw the syntax tree of a sentence on the work screen."
+      },
+
+      # A diagram compiled from TikZ in the Python container and shown on
+      # the work screen, in the apps that import the group and whose desk
+      # allows it (Workbench::Desk `diagrams`), while the container has
+      # LaTeX (MonadicSharedTools::Tikz.installed?). How to write the code
+      # is said here, so a chat reads it only once the group is open.
+      tikz: {
+        module_name: 'MonadicSharedTools::Tikz::Tools',
+        tools: [
+          {
+            name: "generate_concept_diagram",
+            description: "Make a diagram with LaTeX/TikZ, for one that needs exact layout or drawing: a mind map " \
+                         "or concept map, a Venn diagram, a timeline, a scientific figure, a 3D plot. Compiles the " \
+                         "TikZ in the Python container, keeps the SVG and its LaTeX source in this chat's folder " \
+                         "and shows the SVG on the work screen; this can take a few minutes. For a flowchart or a " \
+                         "sequence, class or ER diagram, a Mermaid or draw.io diagram is quicker. If it returns " \
+                         "an error, read the LaTeX log in it, correct the code and call it once more; if it says " \
+                         "the container is starting, call it again once. After it succeeds, say in a sentence or " \
+                         "two what the diagram shows and that it is on the work screen, with the path it " \
+                         "returned, without the TikZ code.",
+            parameters: [
+              { name: :diagram_type, type: "string",
+                description: "Type of diagram (mindmap, flowchart, network, timeline, venn, etc.)", required: true },
+              { name: :tikz_code, type: "string",
+                description: "Only the TikZ code, from \\begin{tikzpicture} to \\end{tikzpicture}, with no " \
+                             "\\documentclass or \\begin{document}: the document, the fonts for the language and " \
+                             "the TikZ libraries are added. Plain text, without HTML entities.",
+                required: true },
+              { name: :title, type: "string", description: "Title or description of the diagram", required: true },
+              { name: :language, type: "string", description: "Language of the content (for font selection)",
+                required: false }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"tikz\") to make a LaTeX/TikZ diagram (a mind map, Venn diagram, scientific " \
+                      "or 3D figure) on the work screen."
       }
     }
 

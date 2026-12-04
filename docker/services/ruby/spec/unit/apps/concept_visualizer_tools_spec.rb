@@ -67,6 +67,21 @@ RSpec.describe ConceptVisualizerOpenAI do
       allow(Monadic::Utils::Environment).to receive(:data_path).and_return(@data)
       allow(Monadic::Utils::Environment).to receive(:state_path).and_return(@state)
       allow(MonadicSharedTools::WorkbenchTools).to receive(:show_file).and_return('{"status":"shown_in_work_screen"}')
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).with(:python).and_return(true)
+      allow(Monadic::Utils::ContainerDependencies).to receive(:start_service_async)
+    end
+
+    it 'starts the Python container when it is not running, keeps nothing, and asks to be called again' do
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).with(:python).and_return(false)
+      allow(app).to receive(:send_command)
+
+      result = app.generate_concept_diagram(diagram_type: 'mindmap', tikz_code: valid_tikz_code, title: 'T',
+                                            workbench: workbench)
+
+      expect(result).to start_with('❌').and include('starting', 'again')
+      expect(Monadic::Utils::ContainerDependencies).to have_received(:start_service_async).with(:python, anything)
+      expect(app).not_to have_received(:send_command)
+      expect(Dir.exist?(File.join(@data, 'conversations'))).to be false
     end
 
     # The container: it runs the fixed compile script in the folder it is

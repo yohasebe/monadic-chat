@@ -88,10 +88,11 @@ OpenAI、Claude、Gemini、Grok の Chat では、図を頼むと、作業画面
 - **draw.io の図**（`.drawio`）：編集できる図を頼んだときに作ります。たとえば「この登録の流れを、編集できる図にして」と頼みます。ファイルは draw.io で開けます。
 - **Mermaid の図**（`.mmd`）：たとえば「このやり取りをシーケンス図にして」と頼みます。表示する前に、Selenium コンテナのブラウザーでコードを描いて確かめます。Mermaid がエラーを返したら、AI がコードを直してやり直します。AI は描いた図の画像を見て確かめます。最初の図は、そのブラウザーが起動する間、少し時間がかかることがあります。
 - **統語樹**（`.svg`）：OpenAI と Claude の Chat で使えます。たとえば「『The cat sat on the mat』の統語樹を描いて」と頼みます。AI がどの言語の文でも分析し、括弧の記法から樹を描きます。記法は返答にも表示されます。
+- **LaTeX/TikZ の図**（`.svg` と、そのソースの `.tex`）：OpenAI と Claude の Chat で使えます。正確な配置や描画が要る図（マインドマップ、ベン図、年表、科学の図、3D の図）に向きます。Python コンテナでコンパイルするので、数分かかることがあります。Python コンテナを LaTeX 付きでビルドしたとき（**アクション → インストールオプション**）だけ使えます。
 
-図を直すときは、変えたい所を伝えます（「登録の後に、メール確認の箱を足して」）。AI は作業画面の図（統語樹では、会話にある記法）を読み、変更を入れた新しいファイルを作ります。前のファイルは残ります。
+図を直すときは、変えたい所を伝えます（「登録の後に、メール確認の箱を足して」）。AI は作業画面の図（統語樹と TikZ の図では、会話にあるソース）を読み、変更を入れた新しいファイルを作ります。前のファイルは残ります。
 
-これらの道具は、図を頼んだときだけ開きます。語を伏せている会話と、`desk` ブロックで `diagrams false` または `files false` としているアプリでは使えません。[Mermaid Grapher](../apps/diagram-apps.md#mermaid-grapher)、[DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher)、[Syntax Tree](../apps/diagram-apps.md#syntax-tree) は、同じ図を専用のアプリとして作ります。
+これらの道具は、図を頼んだときだけ開きます。語を伏せている会話と、`desk` ブロックで `diagrams false` または `files false` としているアプリでは使えません。[Mermaid Grapher](../apps/diagram-apps.md#mermaid-grapher)、[DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher)、[Syntax Tree](../apps/diagram-apps.md#syntax-tree)、[Concept Visualizer](../apps/diagram-apps.md#concept-visualizer) は、同じ図を専用のアプリとして作ります。
 
 ## セカンドオピニオン :id=second-opinion
 

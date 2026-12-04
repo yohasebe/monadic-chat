@@ -1471,10 +1471,11 @@ module MonadicSharedTools
           {
             name: "measure_music",
             description: "Measure the tempo, key, time signature, chords and sections of an audio or MIDI file " \
-                         "that is on the work screen, by signal processing on this computer: nothing of the file " \
-                         "is sent out. Call it when the user asks about those features of a file there. Give the " \
-                         "values as estimates, as they are returned; it does not judge the performance or " \
-                         "transcribe speech. If it says the container is starting, call it again once.",
+                         "that is on the work screen, by signal processing on this computer: the audio or MIDI " \
+                         "bytes stay local, and the measured values and a MIDI file's track names are returned to " \
+                         "you. Call it when the user asks about those features of a file there. Give the values " \
+                         "as estimates, as they are returned; it does not judge the performance or transcribe " \
+                         "speech. If it says the container is starting, call it again once.",
             parameters: [
               { name: :item, type: "string",
                 description: "The id of the audio or MIDI item, from the work screen observation. Only an item id " \

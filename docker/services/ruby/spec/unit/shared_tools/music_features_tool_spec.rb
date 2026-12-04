@@ -49,12 +49,14 @@ RSpec.describe MonadicSharedTools::MusicFeatures::Tools do
     expect(tool.commands).to be_nil
   end
 
-  it "says why an item that is not read was not measured, and runs nothing" do
+  it "says why an item that is not read was not measured, and starts and runs nothing" do
+    allow(deps).to receive(:container_running?).with(:python).and_return(false)
     allow(Monadic::Workbench::MediaItem).to receive(:resolve)
       .and_raise(Monadic::Workbench::MediaItem::Refused, Monadic::Workbench::MediaItem::NOT_ON_SCREEN)
 
     expect(tool.measure_music(item: item, workbench: workbench))
       .to eq("❌ The music was not measured: #{Monadic::Workbench::MediaItem::NOT_ON_SCREEN}")
+    expect(deps).not_to have_received(:start_service_async)
     expect(tool.commands).to be_nil
   end
 
@@ -72,7 +74,6 @@ RSpec.describe MonadicSharedTools::MusicFeatures::Tools do
 
     expect(tool.measure_music(item: item, workbench: workbench)).to start_with("❌").and include("starting", "again")
     expect(deps).to have_received(:start_service_async).with(:python, anything)
-    expect(Monadic::Workbench::MediaItem).not_to have_received(:resolve)
     expect(tool.commands).to be_nil
   end
 end

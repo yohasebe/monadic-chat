@@ -19,13 +19,13 @@ module MonadicSharedTools
       def measure_music(item:, session: nil, workbench: nil)
         return "❌ Give the id of an audio or MIDI file on the work screen." if item.to_s.strip.empty?
 
+        file = music_file(item: item, session: session, workbench: workbench)
+        return "❌ The music was not measured: #{file[:error]}" if file[:error]
+
         unless Monadic::Utils::ContainerDependencies.container_running?(:python)
           Monadic::Utils::ContainerDependencies.start_service_async(:python, reason: "measuring music")
           return PYTHON_STARTING
         end
-
-        file = music_file(item: item, session: session, workbench: workbench)
-        return "❌ The music was not measured: #{file[:error]}" if file[:error]
 
         result = measure_music_features(file)
         return result["error"] if result["package_needed"]

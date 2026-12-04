@@ -176,6 +176,14 @@
 
 **使っているアプリ**：これらのプロバイダーのすべてのアプリ。ただし `desk` で `media false` か `files false` としたアプリを除く（Translate、Voice Interpreter、Language Practice、Live Conversation は `media false`）
 
+#### Music Features（1 ツール）
+**必要なもの**：OpenAI、Anthropic、Gemini、xAI のどれかの Chat。Music Analysis パッケージ付きでビルドした Python コンテナ（ファイルを計測するときに起動します）
+
+- 作業画面の音声や MIDI のファイルを項目の ID で指定し、テンポ、調、拍子、和音、区切りを Python コンテナで計測する。ファイルはこのコンピューターに残り、計測した値がモデルに渡る
+- 利用者がこれらの特徴を尋ねたときに `request_tool("music_features")` で開く
+
+**使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `media false` か `files false` としたアプリを除く。[動画と音声](../basic-usage/ai-tools.md#video-audio)を参照
+
 #### Draw.io（1 ツール）
 **必要なもの**：OpenAI、Anthropic、Gemini、xAI のどれかの Chat
 

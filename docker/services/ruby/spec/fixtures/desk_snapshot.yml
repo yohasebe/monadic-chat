@@ -577,6 +577,7 @@ ChatClaude:
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
+  - measure_music
   - library_search
   - library_list
   - show_on_workbench
@@ -597,7 +598,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 8f3db88dbec56777c065d300ec0d7c4ac5399bb34a627b2361a1c1e1974f11e7
+  definitions: 6c02ed66e5a5bdb443af5053bbd61a3caadf4a3f3fa9270ded24575f395ff46a
   offered:
   - remove_from_context
   - clear_context
@@ -609,6 +610,7 @@ ChatClaude:
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
+  - measure_music
   - library_search
   - library_list
   - show_on_workbench
@@ -646,6 +648,7 @@ ChatClaude:
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
+  - measure_music
   - library_search
   - library_list
   - show_on_workbench
@@ -1076,6 +1079,7 @@ ChatGemini:
   - preview_drawio
   - request_tool
   - preview_mermaid
+  - measure_music
   - library_search
   - library_list
   - show_on_workbench
@@ -1096,7 +1100,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: eb344cadab87e9a130827509ac180073e020435a6376c3bb9a031fc0e0995e3e
+  definitions: 1b62b79f19983caddcbe2d93ea880b316f4656f68538bcd95a82add05cd877bb
   offered:
   - remove_from_context
   - clear_context
@@ -1106,6 +1110,7 @@ ChatGemini:
   - preview_drawio
   - request_tool
   - preview_mermaid
+  - measure_music
   - library_search
   - library_list
   - show_on_workbench
@@ -1142,6 +1147,7 @@ ChatGemini:
   - preview_drawio
   - request_tool
   - preview_mermaid
+  - measure_music
   - library_search
   - library_list
   - show_on_workbench
@@ -1246,6 +1252,7 @@ ChatGrok:
   - preview_drawio
   - request_tool
   - preview_mermaid
+  - measure_music
   - library_search
   - library_list
   - show_on_workbench
@@ -1266,7 +1273,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 543617866a46257aa4336354ab7ce320eccab5021cd381aee9f0b66419561fee
+  definitions: 65fd1acfb00b225d71dc2b167ae725369bff32cc9f905be5077e9019d4619746
   offered:
   - remove_from_context
   - clear_context
@@ -1276,6 +1283,7 @@ ChatGrok:
   - preview_drawio
   - request_tool
   - preview_mermaid
+  - measure_music
   - library_search
   - library_list
   - show_on_workbench
@@ -1311,6 +1319,7 @@ ChatGrok:
   - preview_drawio
   - request_tool
   - preview_mermaid
+  - measure_music
   - library_search
   - library_list
   - show_on_workbench
@@ -1742,6 +1751,7 @@ ChatOpenAI:
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
+  - measure_music
   - library_search
   - library_list
   - show_on_workbench
@@ -1762,7 +1772,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 731136061a2834f7439383cc675d86c1c8b7f772b09e48f5dbd6d497af55983a
+  definitions: b922771d291e667e2a846c474ac8513ed8ef4f8f3cfb0caf4335814e5b732eb7
   offered:
   - remove_from_context
   - clear_context
@@ -1774,6 +1784,7 @@ ChatOpenAI:
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
+  - measure_music
   - library_search
   - library_list
   - show_on_workbench
@@ -1812,6 +1823,7 @@ ChatOpenAI:
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
+  - measure_music
   - library_search
   - library_list
   - show_on_workbench

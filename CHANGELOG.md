@@ -52,6 +52,7 @@
     - The AI can open pages in the work screen's browser, press their links, scroll and go back and forward in every app but Translate, Voice Interpreter and Language Practice; it presses a button only after you press `Let the AI press …` on its reply, and it never types into a page
     - The AI can describe a video and transcribe a video's or recording's speech that you put on the work screen, in apps on OpenAI, Claude, Gemini and Grok, when you ask about it
     - Chat on OpenAI, Claude, Gemini and Grok makes a draw.io diagram you can edit or a Mermaid diagram on the work screen when you ask for one, and changes it when you say what to change; Chat on OpenAI and Claude also draws a sentence's syntax tree and, with LaTeX installed, LaTeX/TikZ diagrams
+    - Chat on OpenAI, Claude, Gemini and Grok measures the tempo, key and chords of an audio or MIDI file on the work screen, with the Music Analysis package installed
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
     - Grok apps send images with a message

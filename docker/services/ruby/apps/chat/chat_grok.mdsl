@@ -83,5 +83,7 @@ app "ChatGrok" do
     import_shared_tools :file_operations, visibility: "always"
     # A diagram (draw.io to edit, or Mermaid), opened when the conversation asks for one
     reachable_skills :drawio, :mermaid
+    # The tempo, key and chords of an audio or MIDI file on the work screen, measured on this computer
+    reachable_skills :music_features
   end
 end

@@ -18,9 +18,15 @@ module MonadicSharedTools
 
       # Compiles $1.tex (written beside it) in the working directory into
       # $1.svg with latex and dvisvgm. A fixed script: the name is its first
-      # argument, nothing is spliced into it.
+      # argument, nothing is spliced into it. LaTeX is confined to the
+      # working directory and runs no command.
       CONCEPT_COMPILE = <<~'BASH'
         base="$1"
+
+        # The source is written by a model: it reads and writes only this
+        # folder and the TeX tree (no absolute path, no .., no hidden
+        # file), and runs no command.
+        export openin_any=p openout_any=p
 
         # Check if LaTeX is available
         if ! command -v latex >/dev/null 2>&1; then
@@ -69,7 +75,7 @@ module MonadicSharedTools
           local tex_file=$1
           local attempt=$2
           echo "Compilation attempt $attempt..."
-          latex -interaction=nonstopmode "$tex_file" 2>&1 | tee ${tex_file%.tex}_compile.log
+          latex -no-shell-escape -interaction=nonstopmode "$tex_file" 2>&1 | tee ${tex_file%.tex}_compile.log
           return $?
         }
 

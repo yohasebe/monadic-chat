@@ -125,6 +125,26 @@ RSpec.describe ConceptVisualizerOpenAI do
       expect(Dir.children(@data)).to eq(['conversations'])
     end
 
+    # The source is written by a model, and the container holds every
+    # chat's folder: LaTeX reads and writes only its working directory and
+    # the TeX tree, and runs no command.
+    describe 'the compile script' do
+      let(:script) { described_class::CONCEPT_COMPILE }
+      let(:commands) { script.lines.map(&:strip).reject { |line| line.empty? || line.start_with?('#', 'echo ') } }
+
+      it 'confines what LaTeX reads and writes before anything else runs' do
+        expect(commands[0]).to eq('base="$1"')
+        expect(commands[1]).to eq('export openin_any=p openout_any=p')
+        expect(script.scan(/openin_any|openout_any/).size).to eq(2)
+      end
+
+      it 'runs every compile without shell escape' do
+        compiles = commands.grep(/(\A|[;&|]\s*)(pdf|xe|lua|u?p)?latex\s/)
+        expect(compiles).to eq(['latex -no-shell-escape -interaction=nonstopmode "$tex_file" 2>&1 | tee ${tex_file%.tex}_compile.log'])
+        expect(script).not_to match(/shell-escape(?<!-no-shell-escape)|enable-write18|--shell-restricted/)
+      end
+    end
+
     it 'names the files by the diagram type, in plain characters' do
       container
       expect(draw('Mind Map!')).to match(/concept_mind_map__\d+\.svg/)

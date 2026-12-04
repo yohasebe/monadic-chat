@@ -176,6 +176,14 @@ The search tools of this group return results through Tavily. A provider's own w
 
 **Apps using this**: Every app on those providers, unless its `desk` sets `media false` or `files false` (Translate, Voice Interpreter, Language Practice and Live Conversation set `media false`)
 
+#### Draw.io (1 tool)
+**Requires**: Chat on OpenAI, Anthropic, Gemini, or xAI
+
+- Check a draw.io diagram's XML, repairing what it can, keep it as a `.drawio` file in the chat's folder and show it on the work screen
+- Opened with `request_tool("drawio")` when the user asks for an editable diagram; how to write the XML is in the tool's description, so it is sent only once the group is open
+
+**Apps using this**: Chat on those providers, unless a `desk` sets `diagrams false` or `files false`. See [Editable Diagrams](../basic-usage/ai-tools.md#diagrams)
+
 Groups that need a capability the provider lacks (image, video or audio input) are not added to apps on that provider.
 
 ## Understanding Tool Availability

@@ -1312,6 +1312,40 @@ module MonadicSharedTools
           }
         ],
         default_hint: "Call request_tool(\"media\") to analyze a video or audio file on the work screen."
+      },
+
+      # An editable draw.io diagram on the work screen, in the apps that
+      # import the group and whose desk allows it (Workbench::Desk
+      # `diagrams`). How to write the XML is said here, so a chat reads it
+      # only once the group is open.
+      drawio: {
+        module_name: 'MonadicSharedTools::Drawio::Tools',
+        tools: [
+          {
+            name: "preview_drawio",
+            description: "Make or change an editable draw.io diagram (a flowchart, UML, ER, network or org chart, " \
+                         "mind map and the like): checks the XML, repairing what it can, keeps it as a .drawio " \
+                         "file in this chat's folder and shows it on the work screen, where the user sees it drawn " \
+                         "and can open it in draw.io. Call it only when the user asks for a diagram they can edit, " \
+                         "once per diagram. After it succeeds, call no more tools: say in a sentence or two what " \
+                         "the diagram shows and that it is on the work screen, without the XML. If it returns an " \
+                         "error, correct the XML and call it once more. To change a diagram that is on the work " \
+                         "screen, look at that item first to read its XML, then send the whole changed XML under " \
+                         "the same file name; the earlier file is kept.",
+            parameters: [
+              { name: :content, type: "string",
+                description: "The whole diagram as uncompressed draw.io XML with real line breaks: the XML " \
+                             "declaration, then <mxfile> holding one <diagram id=\"...\" name=\"...\"> holding " \
+                             "<mxGraphModel><root> with <mxCell id=\"0\"/>, <mxCell id=\"1\" parent=\"0\"/> " \
+                             "and the diagram's cells. Never base64 or compressed content. Every mxCell has an " \
+                             "id; every mxGeometry has x, y, width and height; escape &, < and > in values.",
+                required: true },
+              { name: :filename, type: "string",
+                description: "A short file name, without a folder or extension", required: false }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"drawio\") to make or change an editable draw.io diagram on the work screen."
       }
     }
 

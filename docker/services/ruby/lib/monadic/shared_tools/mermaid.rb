@@ -121,7 +121,7 @@ module MonadicSharedTools
         preview_name = screenshot_filename.delete_suffix(".png")
         shared_volume = Monadic::Utils::Environment.shared_volume
         html_path = File.join(shared_volume, html_filename)
-        Monadic::Utils::SharedPathGuard.write_file!(html_path, build_mermaid_html(sanitized_code), strict: true)
+        Monadic::Utils::SharedPathGuard.write_file!(html_path, mermaid_page(sanitized_code), strict: true)
 
         # 3. A browser session of its own for this preview (ScratchBrowser)
         file_url = "file:///monadic/data/#{html_filename}"
@@ -384,33 +384,56 @@ module MonadicSharedTools
         { success: false, error: "Failed to parse response: #{e.message}" }
       end
 
-      # Build HTML page for Mermaid rendering
-      def build_mermaid_html(code)
-        <<~HTML
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta charset="utf-8">
-            <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
-            <style>
-              html, body {
-                margin: 0;
-                padding: 20px;
-                background: white;
-              }
-              .mermaid {
-                display: inline-block;
-              }
-            </style>
-          </head>
-          <body>
-            <div class="mermaid">
-        #{escape_mermaid_code_for_html(code)}
-            </div>
-            <script>mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });</script>
-          </body>
-          </html>
-        HTML
+      # The Mermaid library the app carries (the one the work screen draws
+      # with), read once.
+      LIBRARY_PATH = File.expand_path('../../../public/vendor/js/mermaid.min.js', __dir__)
+      # What the check page may load: nothing. Its scripts and styles are in
+      # the page itself (the work screen's diagram frame has the same policy).
+      PAGE_POLICY = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; " \
+                    "font-src 'none'; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+      # The longest diagram drawn, and Mermaid's settings: those of the work
+      # screen's diagram frame (workbench-render.js).
+      DIAGRAM_CHARS = 50_000
+      MERMAID_SETTINGS = "startOnLoad: true, securityLevel: 'strict', theme: 'default', " \
+                         "maxTextSize: #{DIAGRAM_CHARS}, maxEdges: 500"
+      SETTINGS_INSIDE = 'Settings inside a diagram (%%{init: ...}%% or front matter) are not taken. Remove them.'
+
+      def self.library
+        @library ||= File.read(LIBRARY_PATH).gsub(%r{</script}i, '<\\/script')
+      end
+
+      # The page that draws code to check it: Mermaid from the app's own
+      # copy, inside the page, which loads nothing from anywhere. error_box:
+      # a place where what Mermaid reports is written, and a dark page (the
+      # syntax check reads it).
+      def mermaid_page(code, error_box: false)
+        style = if error_box
+                  'body { background: #1e1e1e; display: flex; justify-content: center; align-items: center; ' \
+                    'min-height: 100vh; margin: 0; } ' \
+                    '#error { color: red; font-family: monospace; white-space: pre-wrap; padding: 20px; } ' \
+                    '.mermaid { background: white; padding: 20px; border-radius: 8px; }'
+                else
+                  'html, body { margin: 0; padding: 20px; background: white; } .mermaid { display: inline-block; }'
+                end
+        report = if error_box
+                   "window.addEventListener('error', function (e) { " \
+                     "document.getElementById('error').textContent = 'Error: ' + e.message; });\n" \
+                     "mermaid.parseError = function (err) { " \
+                     "document.getElementById('error').textContent = " \
+                     "'Mermaid Error: ' + ((err && (err.str || err.message)) || err); };\n"
+                 else
+                   ''
+                 end
+        [
+          '<!DOCTYPE html>', '<html>', '<head>', '<meta charset="utf-8">',
+          %(<meta http-equiv="Content-Security-Policy" content="#{PAGE_POLICY}">),
+          "<style>#{style}</style>", '</head>', '<body>',
+          (error_box ? '<div id="error"></div>' : nil),
+          '<div class="mermaid">', escape_mermaid_code_for_html(code), '</div>',
+          "<script>#{Tools.library}</script>",
+          "<script>#{report}mermaid.initialize({ #{MERMAID_SETTINGS} });</script>",
+          '</body>', '</html>'
+        ].compact.join("\n")
       end
 
       # Build error response for preview failures
@@ -528,7 +551,12 @@ module MonadicSharedTools
 
       def run_full_validation(code, source: nil)
         puts "[DEBUG run_full_validation] Starting validation, source: #{source}" if ENV['DEBUG']
-        result = begin
+        result = if settings_inside?(code)
+          build_validation_payload(valid: false, errors: [SETTINGS_INSIDE])
+        elsif code.length > DIAGRAM_CHARS
+          build_validation_payload(valid: false, errors: ['The diagram is too long to draw.'])
+        end
+        result ||= begin
           if source == :preview_tool
             # Static validation only: a preview tests rendering itself.
             puts "[DEBUG run_full_validation] Using static validation" if ENV['DEBUG']
@@ -555,6 +583,12 @@ module MonadicSharedTools
         result
       end
 
+      # Front matter or a %%{...}%% directive in the code: Mermaid's own
+      # settings, which the work screen's drawing refuses too.
+      def settings_inside?(code)
+        code.match?(/\A\s*---/) || code.include?('%%{')
+      end
+
       def escape_mermaid_code_for_html(code)
         return '' if code.nil?
 
@@ -576,60 +610,7 @@ module MonadicSharedTools
 
         html_path = File.join(shared_volume, html_filename)
 
-        # Create HTML with Mermaid.js
-        html_content = <<~HTML
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta charset="utf-8">
-            <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
-            <style>
-              body {
-                background: #1e1e1e;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                min-height: 100vh;
-                margin: 0;
-              }
-              #error {
-                color: red;
-                font-family: monospace;
-                white-space: pre-wrap;
-                padding: 20px;
-              }
-              .mermaid {
-                background: white;
-                padding: 20px;
-                border-radius: 8px;
-              }
-            </style>
-          </head>
-          <body>
-            <div id="error"></div>
-            <div class="mermaid">
-    #{escape_mermaid_code_for_html(code)}
-            </div>
-            <script>
-              mermaid.initialize({
-                startOnLoad: true,
-                theme: 'default',
-                securityLevel: 'loose'
-              });
-
-              // Capture any errors
-              window.addEventListener('error', function(e) {
-                document.getElementById('error').textContent = 'Error: ' + e.message;
-              });
-
-              // Also catch mermaid specific errors
-              mermaid.parseError = function(err, hash) {
-                document.getElementById('error').textContent = 'Mermaid Error: ' + err;
-              };
-            </script>
-          </body>
-          </html>
-        HTML
+        html_content = mermaid_page(code, error_box: true)
 
         # Write HTML file
         Monadic::Utils::SharedPathGuard.write_file!(html_path, html_content, strict: true)

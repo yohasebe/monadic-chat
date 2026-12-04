@@ -81,6 +81,14 @@ An analysis sends one request with the frames (up to five in a detailed analysis
 
 The analysis is not offered in a chat that hides words, in Live Conversation, in Translate, Voice Interpreter and Language Practice, or in an app whose `desk` block sets `media false` or `files false`; the frame shown can be looked at wherever the AI can look at the work screen, Live Conversation included. The analysis needs an up-to-date Python container; with an older one, the AI says to rebuild it with **Actions → Build Python Container**.
 
+## Editable Diagrams :id=diagrams
+
+In Chat on OpenAI, Claude, Gemini and Grok, ask for a diagram you can edit, for example "Make an editable diagram of this sign-up flow". The AI writes it as a draw.io diagram, and the work screen shows it drawn. The diagram is a `.drawio` file in the chat's folder, which you can open in draw.io.
+
+To change it, say what to change ("add a box for email confirmation after Sign up"). The AI reads the diagram on the work screen and makes a new file with the change; the earlier file is kept.
+
+The tool is opened only when you ask for such a diagram. It is not offered in a chat that hides words, or in an app whose `desk` block sets `diagrams false` or `files false`. [DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher) makes the same diagrams as an app of its own.
+
 ## A Second Opinion :id=second-opinion
 
 The AI can offer a second opinion on its answer from another provider you have an API key for. The other provider checks the answer and comments on it; its text is shown on the reply's card as it came, headed by the provider and model.

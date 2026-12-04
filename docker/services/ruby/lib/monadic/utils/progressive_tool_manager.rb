@@ -38,7 +38,8 @@ module Monadic
         documents: :work_screen,
         second_opinion: :second_opinion,
         browser: :work_screen,
-        media: :work_screen
+        media: :work_screen,
+        drawio: :work_screen
       }.freeze
 
       # The tools of the work screen's browser, offered only where the
@@ -278,6 +279,8 @@ module Monadic
 
         targets = Array(mapping[key]).dup
         targets << key if conditional_names.include?(key)
+        # A tool closed for this chat is not unlocked.
+        targets -= closed_tool_names(session, app: app_name).to_a
 
         newly = []
         targets.uniq.each do |tool_name|
@@ -371,10 +374,13 @@ module Monadic
         end
 
         websearch_off = websearch_disabled?(session)
+        closed = closed_tool_names(session, app: app_name)
 
         lines = []
         groups.each do |key, group|
           next if group[:names].all? { |n| unlocked.include?(n) }
+          # A group whose tools are all closed for this chat is not offered.
+          next if group[:names].all? { |n| closed.include?(n) }
           # Don't advertise a UI-toggle-gated group (web search) while its
           # toggle is off — the model must not be told to request it.
           next if websearch_off && key.to_s == WEBSEARCH_GROUP

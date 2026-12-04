@@ -51,6 +51,7 @@
     - The AI can offer a second opinion from another provider you have a key for; press `Ask … for a second opinion` on its reply to send it, or turn it off under `Sources the AI can use` in Settings (General)
     - The AI can open pages in the work screen's browser, press their links, scroll and go back and forward in every app but Translate, Voice Interpreter and Language Practice; it presses a button only after you press `Let the AI press …` on its reply, and it never types into a page
     - The AI can describe a video and transcribe a video's or recording's speech that you put on the work screen, in apps on OpenAI, Claude, Gemini and Grok, when you ask about it
+    - Chat on OpenAI, Claude, Gemini and Grok makes an editable draw.io diagram on the work screen when you ask for one, and changes it when you say what to change
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
     - Grok apps send images with a message
@@ -66,6 +67,7 @@
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - An app's `desk` block takes `second_opinion` to leave the second opinion out
+    - An app's `desk` block takes `diagrams` to leave editable diagrams out
     - An app's `desk` block takes `browser :operate`, the default; `browser :look` leaves out the AI's steps on the browser
     - `${LAST_UPLOADED_IMAGE}` is removed: **delete `use :last_uploaded_image` from your MDSL**
     - `SecondOpinionAgent` is removed: **delete `include_modules "SecondOpinionAgent"` from your MDSL**

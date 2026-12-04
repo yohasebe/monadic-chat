@@ -23,6 +23,9 @@ module Monadic
     # and the analysis of a video or audio file of the Files area:
     #   media       true (analyze_media) | false; closed too while files is
     #               false
+    # and an editable diagram made as a file of the Files area:
+    #   diagrams    true (preview_drawio, in an app that imports the
+    #               group) | false; closed too while files is false
     # An app without the block has DEFAULTS. Tools closed for the chat
     # (ProgressiveToolManager.closed_tool_names) are read together with
     # these, so the desk only narrows what is offered.
@@ -34,13 +37,17 @@ module Monadic
         help: [true, false],
         wikipedia: [true, false],
         second_opinion: [true, false],
-        media: [true, false]
+        media: [true, false],
+        diagrams: [true, false]
       }.freeze
       DEFAULTS = { browser: :operate, whiteboard: :draw, files: true, help: true, wikipedia: true,
-                   second_opinion: true, media: true }.freeze
+                   second_opinion: true, media: true, diagrams: true }.freeze
       # The shared tool group (MonadicSharedTools::Registry) each source
       # setting governs.
-      SOURCE_GROUPS = { help: :manual, wikipedia: :wikipedia, second_opinion: :second_opinion, media: :media }.freeze
+      SOURCE_GROUPS = { help: :manual, wikipedia: :wikipedia, second_opinion: :second_opinion, media: :media,
+                        diagrams: :drawio }.freeze
+      # The groups whose results are files of the Files area.
+      FILE_GROUPS = %i[media drawio].freeze
 
       DRAW = 'draw_on_whiteboard'
       LOOK = 'look_at_workbench'
@@ -99,8 +106,7 @@ module Monadic
         closed.merge(FILE_TOOLS) unless desk[:files]
         closed << LOOK unless desk[:browser] != :off || desk[:whiteboard] != :off || desk[:files]
         SOURCE_GROUPS.each { |key, group| closed.merge(group_tool_names(group)) unless desk[key] }
-        # A video or audio file is an item of the Files area.
-        closed.merge(group_tool_names(:media)) unless desk[:files]
+        FILE_GROUPS.each { |group| closed.merge(group_tool_names(group)) } unless desk[:files]
         closed
       end
 

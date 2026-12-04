@@ -260,6 +260,7 @@ RSpec.describe 'Tool Method Invocation Validation' do
             save_context get_context update_context remove_from_context clear_context
             openai_code_agent claude_code_agent grok_code_agent
             parallel_run_code
+            preview_drawio
           ]
 
           next if standard_tools.include?(tool_name)

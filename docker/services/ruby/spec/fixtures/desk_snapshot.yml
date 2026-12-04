@@ -572,9 +572,10 @@ ChatClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -593,16 +594,17 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a561c5d6cecde72f51ae7e67e3092900356afde85e35364311ca325155bcbe6b
+  definitions: bca19018f2c6160a47ee886e6db75d37d62ec7f273f2f7001c8e721f82ee43be
   offered:
   - remove_from_context
   - clear_context
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -620,9 +622,9 @@ ChatClaude:
   offered_hiding_words:
   - remove_from_context
   - clear_context
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -633,9 +635,10 @@ ChatClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1061,9 +1064,10 @@ ChatGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1082,16 +1086,17 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c05625a1bd98d63d4f67933b133b8ddbd0937c15ee6b5f7738cc3289cfdcb085
+  definitions: de129f4047374a3dad08f264cfd71eb385eb938c0acf18507c010b04b2711ca3
   offered:
   - remove_from_context
   - clear_context
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1110,9 +1115,9 @@ ChatGemini:
   offered_hiding_words:
   - remove_from_context
   - clear_context
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -1123,9 +1128,10 @@ ChatGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1225,9 +1231,10 @@ ChatGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1246,16 +1253,17 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3ae80ea1d7b476600ac61ebe06a94b9a4e5c9c48fef46188914d18ac54e53456
+  definitions: 5d698427ed6b37c7c62d8a0d30a89f5bad3ea31a79888036ce5f83c94045bf95
   offered:
   - remove_from_context
   - clear_context
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1273,9 +1281,9 @@ ChatGrok:
   offered_hiding_words:
   - remove_from_context
   - clear_context
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -1286,9 +1294,10 @@ ChatGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1713,9 +1722,10 @@ ChatOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1734,16 +1744,17 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 877973a0a19f081b68549b73c3300f2f412f72fa81570dff92fb5809c4f907e0
+  definitions: cb2c06ef51afc29bd08ebe2e70b04b546a334a6a5cccb0765d3dfb344fd62970
   offered:
   - remove_from_context
   - clear_context
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1762,9 +1773,9 @@ ChatOpenAI:
   offered_hiding_words:
   - remove_from_context
   - clear_context
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -1775,9 +1786,10 @@ ChatOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5119,7 +5131,6 @@ DrawIOGrapherClaude:
   - browser_history
   offered_hiding_words:
   - propose_plan
-  - preview_drawio
   - write_drawio_file
   - library_search
   - library_list
@@ -5287,7 +5298,6 @@ DrawIOGrapherGemini:
   - browser_history
   offered_hiding_words:
   - propose_plan
-  - preview_drawio
   - write_drawio_file
   - library_search
   - library_list
@@ -5454,7 +5464,6 @@ DrawIOGrapherGrok:
   - browser_history
   offered_hiding_words:
   - propose_plan
-  - preview_drawio
   - write_drawio_file
   - library_search
   - library_list
@@ -5622,7 +5631,6 @@ DrawIOGrapherOpenAI:
   - browser_history
   offered_hiding_words:
   - propose_plan
-  - preview_drawio
   - write_drawio_file
   - library_search
   - library_list

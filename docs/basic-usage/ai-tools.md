@@ -79,7 +79,7 @@ Videos (MP4, M4V, MOV, WebM, MKV, AVI or MPEG, with a video track) up to 50 minu
 
 An analysis sends one request with the frames (up to five in a detailed analysis) and the audio for speech-to-text, so it costs more than a reply. The AI runs it only when you ask, and a detailed analysis only when you ask for one. Asking again about the same file, or the same part of it, in the same chat uses the frames and the transcript already made; only a new question about the picture sends the frames again. The AI is given up to 40,000 characters of the transcript. The frames, the transcript (`transcript.json`) and subtitle files (WebVTT and SRT) are kept in the chat's folder (`conversations/` in the shared folder), like other files the chat made.
 
-It is not offered in a chat that hides words, in Live Conversation, in Translate, Voice Interpreter and Language Practice, or in an app whose `desk` block sets `media false` or `files false`. It needs an up-to-date Python container; with an older one, the AI says to rebuild it with **Actions → Build Python Container**.
+The analysis is not offered in a chat that hides words, in Live Conversation, in Translate, Voice Interpreter and Language Practice, or in an app whose `desk` block sets `media false` or `files false`; the frame shown can be looked at wherever the AI can look at the work screen, Live Conversation included. The analysis needs an up-to-date Python container; with an older one, the AI says to rebuild it with **Actions → Build Python Container**.
 
 ## A Second Opinion :id=second-opinion
 

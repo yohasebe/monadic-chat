@@ -30,7 +30,7 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
     },
     'mermaid_grapher' => {
       mdsl_patterns: ['mermaid_grapher*.mdsl'],
-      ruby_patterns: ['mermaid_grapher*_tools.rb'],
+      ruby_patterns: ['../../lib/monadic/shared_tools/mermaid.rb'],
       expected_tools: %w[preview_mermaid]
     },
     'math_tutor' => {

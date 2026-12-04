@@ -182,7 +182,15 @@ The search tools of this group return results through Tavily. A provider's own w
 - Check a draw.io diagram's XML, repairing what it can, keep it as a `.drawio` file in the chat's folder and show it on the work screen
 - Opened with `request_tool("drawio")` when the user asks for an editable diagram; how to write the XML is in the tool's description, so it is sent only once the group is open
 
-**Apps using this**: Chat on those providers, unless a `desk` sets `diagrams false` or `files false`. See [Editable Diagrams](../basic-usage/ai-tools.md#diagrams)
+**Apps using this**: Chat on those providers, unless a `desk` sets `diagrams false` or `files false`. See [Diagrams](../basic-usage/ai-tools.md#diagrams)
+
+#### Mermaid (1 tool)
+**Requires**: Chat on OpenAI, Anthropic, Gemini, or xAI; the Selenium and Python containers, started when a diagram is checked
+
+- Draw Mermaid code in a browser to check it; when it draws, keep it as a `.mmd` file in the chat's folder and show it on the work screen. The model is given an image of the drawing
+- Opened with `request_tool("mermaid")` when the user asks for a diagram; how to write the code is in the tool's description, so it is sent only once the group is open
+
+**Apps using this**: Chat on those providers, unless a `desk` sets `diagrams false` or `files false`. See [Diagrams](../basic-usage/ai-tools.md#diagrams)
 
 Groups that need a capability the provider lacks (image, video or audio input) are not added to apps on that provider.
 

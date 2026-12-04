@@ -81,13 +81,16 @@ An analysis sends one request with the frames (up to five in a detailed analysis
 
 The analysis is not offered in a chat that hides words, in Live Conversation, in Translate, Voice Interpreter and Language Practice, or in an app whose `desk` block sets `media false` or `files false`; the frame shown can be looked at wherever the AI can look at the work screen, Live Conversation included. The analysis needs an up-to-date Python container; with an older one, the AI says to rebuild it with **Actions → Build Python Container**.
 
-## Editable Diagrams :id=diagrams
+## Diagrams :id=diagrams
 
-In Chat on OpenAI, Claude, Gemini and Grok, ask for a diagram you can edit, for example "Make an editable diagram of this sign-up flow". The AI writes it as a draw.io diagram, and the work screen shows it drawn. The diagram is a `.drawio` file in the chat's folder, which you can open in draw.io.
+In Chat on OpenAI, Claude, Gemini and Grok, ask for a diagram, and the work screen shows it drawn. The AI makes one of two kinds, each a file in the chat's folder:
 
-To change it, say what to change ("add a box for email confirmation after Sign up"). The AI reads the diagram on the work screen and makes a new file with the change; the earlier file is kept.
+- **A draw.io diagram** (`.drawio`), when you ask for a diagram you can edit, for example "Make an editable diagram of this sign-up flow". You can open the file in draw.io.
+- **A Mermaid diagram** (`.mmd`), for example "Draw a sequence diagram of this exchange". Before it is shown, the code is drawn in a browser in the Selenium container; when Mermaid reports an error, the AI corrects the code and tries again. The AI looks at an image of the drawing to check it. The first diagram can take a moment while that browser starts.
 
-The tool is opened only when you ask for such a diagram. It is not offered in a chat that hides words, or in an app whose `desk` block sets `diagrams false` or `files false`. [DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher) makes the same diagrams as an app of its own.
+To change a diagram, say what to change ("add a box for email confirmation after Sign up"). The AI reads the diagram on the work screen and makes a new file with the change; the earlier file is kept.
+
+The tools are opened only when you ask for a diagram. They are not offered in a chat that hides words, or in an app whose `desk` block sets `diagrams false` or `files false`. [Mermaid Grapher](../apps/diagram-apps.md#mermaid-grapher) and [DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher) make the same diagrams as apps of their own.
 
 ## A Second Opinion :id=second-opinion
 

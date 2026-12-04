@@ -86,7 +86,7 @@ app "ChatClaude" do
     import_shared_tools :session_context, visibility: "internal", offer: %w[remove_from_context clear_context]
     # Import shared file operations tools
     import_shared_tools :file_operations, visibility: "always"
-    # An editable draw.io diagram, opened when the conversation asks for one
-    reachable_skills :drawio
+    # A diagram (draw.io to edit, or Mermaid), opened when the conversation asks for one
+    reachable_skills :drawio, :mermaid
   end
 end

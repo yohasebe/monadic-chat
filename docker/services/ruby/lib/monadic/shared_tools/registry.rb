@@ -1346,6 +1346,40 @@ module MonadicSharedTools
           }
         ],
         default_hint: "Call request_tool(\"drawio\") to make or change an editable draw.io diagram on the work screen."
+      },
+
+      # A Mermaid diagram checked by drawing it and shown on the work
+      # screen, in the apps that import the group and whose desk allows it
+      # (Workbench::Desk `diagrams`). How to write the code is said here,
+      # so a chat reads it only once the group is open.
+      mermaid: {
+        module_name: 'MonadicSharedTools::Mermaid::Tools',
+        tools: [
+          {
+            name: "preview_mermaid",
+            description: "Make or change a Mermaid diagram (a flowchart, sequence, class, state or ER diagram, a " \
+                         "Gantt or pie chart, a mind map and the like): draws the code in a browser to check it " \
+                         "and, when it draws, keeps it as a .mmd file in this chat's folder and shows it on the " \
+                         "work screen; an image of the drawing follows for you to check. If it returns an error, " \
+                         "correct the code and call it once more; if it says the browser is starting, call it " \
+                         "again once. After it succeeds, call no more tools: say in a sentence or two what the " \
+                         "diagram shows and that it is on the work screen, without the code. To change a diagram " \
+                         "that is on the work screen, look at that item first to read its code, then send the " \
+                         "whole changed code under the same file name; the earlier file is kept.",
+            parameters: [
+              { name: :code, type: "string",
+                description: "The Mermaid code, starting with the diagram type (flowchart TD, sequenceDiagram, " \
+                             "classDiagram, stateDiagram-v2, erDiagram, gantt, pie, mindmap and others). Ids are " \
+                             "alphanumeric, without spaces; a label with spaces or special characters is in double " \
+                             "quotes; indent with spaces; write no %%{init}%% settings or front matter. A " \
+                             "sankey-beta diagram is lines of source,target,value, not arrows.",
+                required: true },
+              { name: :filename, type: "string",
+                description: "A short file name, without a folder or extension", required: true }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"mermaid\") to make or change a Mermaid diagram, checked and shown on the work screen."
       }
     }
 

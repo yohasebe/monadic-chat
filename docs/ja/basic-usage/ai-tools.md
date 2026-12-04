@@ -81,13 +81,16 @@ Live Conversation では、AI はページを開き、リンクを押し、ス�
 
 分析は、語を伏せている会話、Live Conversation、Translate・Voice Interpreter・Language Practice、`desk` ブロックで `media false` または `files false` としているアプリでは使えません。止めたところのフレームは、AI が作業画面を見られるところならどこでも見られます（Live Conversation も含みます）。分析には最新の Python コンテナが必要です。コンテナが古いときは、**アクション → Pythonコンテナをビルド** で作り直すよう AI が伝えます。
 
-## 編集できる図 :id=diagrams
+## 図 :id=diagrams
 
-OpenAI、Claude、Gemini、Grok の Chat では、編集できる図を頼めます。たとえば「この登録の流れを、編集できる図にして」と頼みます。AI が draw.io の図として書き、作業画面に図が表示されます。図は会話のフォルダにある `.drawio` のファイルで、draw.io で開けます。
+OpenAI、Claude、Gemini、Grok の Chat では、図を頼むと、作業画面に図が表示されます。AI が作る図は 2 種類で、どちらも会話のフォルダのファイルになります。
 
-直すときは、変えたい所を伝えます（「登録の後に、メール確認の箱を足して」）。AI は作業画面の図を読み、変更を入れた新しいファイルを作ります。前のファイルは残ります。
+- **draw.io の図**（`.drawio`）：編集できる図を頼んだときに作ります。たとえば「この登録の流れを、編集できる図にして」と頼みます。ファイルは draw.io で開けます。
+- **Mermaid の図**（`.mmd`）：たとえば「このやり取りをシーケンス図にして」と頼みます。表示する前に、Selenium コンテナのブラウザーでコードを描いて確かめます。Mermaid がエラーを返したら、AI がコードを直してやり直します。AI は描いた図の画像を見て確かめます。最初の図は、そのブラウザーが起動する間、少し時間がかかることがあります。
 
-この道具は、そのような図を頼んだときだけ開きます。語を伏せている会話と、`desk` ブロックで `diagrams false` または `files false` としているアプリでは使えません。[DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher) は、同じ図を専用のアプリとして作ります。
+図を直すときは、変えたい所を伝えます（「登録の後に、メール確認の箱を足して」）。AI は作業画面の図を読み、変更を入れた新しいファイルを作ります。前のファイルは残ります。
+
+これらの道具は、図を頼んだときだけ開きます。語を伏せている会話と、`desk` ブロックで `diagrams false` または `files false` としているアプリでは使えません。[Mermaid Grapher](../apps/diagram-apps.md#mermaid-grapher) と [DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher) は、同じ図を専用のアプリとして作ります。
 
 ## セカンドオピニオン :id=second-opinion
 

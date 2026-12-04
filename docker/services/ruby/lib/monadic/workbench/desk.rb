@@ -24,8 +24,9 @@ module Monadic
     #   media       true (analyze_media) | false; closed too while files is
     #               false
     # and an editable diagram made as a file of the Files area:
-    #   diagrams    true (preview_drawio, in an app that imports the
-    #               group) | false; closed too while files is false
+    #   diagrams    true (preview_drawio and preview_mermaid, in an app
+    #               that imports their groups) | false; closed too while
+    #               files is false
     # An app without the block has DEFAULTS. Tools closed for the chat
     # (ProgressiveToolManager.closed_tool_names) are read together with
     # these, so the desk only narrows what is offered.
@@ -42,12 +43,12 @@ module Monadic
       }.freeze
       DEFAULTS = { browser: :operate, whiteboard: :draw, files: true, help: true, wikipedia: true,
                    second_opinion: true, media: true, diagrams: true }.freeze
-      # The shared tool group (MonadicSharedTools::Registry) each source
+      # The shared tool groups (MonadicSharedTools::Registry) each source
       # setting governs.
-      SOURCE_GROUPS = { help: :manual, wikipedia: :wikipedia, second_opinion: :second_opinion, media: :media,
-                        diagrams: :drawio }.freeze
+      SOURCE_GROUPS = { help: %i[manual], wikipedia: %i[wikipedia], second_opinion: %i[second_opinion],
+                        media: %i[media], diagrams: %i[drawio mermaid] }.freeze
       # The groups whose results are files of the Files area.
-      FILE_GROUPS = %i[media drawio].freeze
+      FILE_GROUPS = %i[media drawio mermaid].freeze
 
       DRAW = 'draw_on_whiteboard'
       LOOK = 'look_at_workbench'
@@ -105,7 +106,7 @@ module Monadic
         closed.merge(group_tool_names(:browser)) unless desk[:browser] == :operate
         closed.merge(FILE_TOOLS) unless desk[:files]
         closed << LOOK unless desk[:browser] != :off || desk[:whiteboard] != :off || desk[:files]
-        SOURCE_GROUPS.each { |key, group| closed.merge(group_tool_names(group)) unless desk[key] }
+        SOURCE_GROUPS.each { |key, groups| groups.each { |group| closed.merge(group_tool_names(group)) } unless desk[key] }
         FILE_GROUPS.each { |group| closed.merge(group_tool_names(group)) } unless desk[:files]
         closed
       end

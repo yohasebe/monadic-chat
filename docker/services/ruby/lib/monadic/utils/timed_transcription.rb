@@ -36,9 +36,11 @@ module Monadic
       # run belongs to has ended. timeline: :video (sample 0 is the first
       # video frame, as the frames are timed) or :audio (the first sample the
       # audio track plays; audio_stream picks the track, else the default one).
+      # part: [start, end] seconds on that timeline (end nil: to the end), for
+      # the speech of that part only; nil for the whole.
       def initialize(provider:, model:, api_key:, input:, job:, output:, cancelled:, transcribe_bytes: nil,
                      api_key_name: "the API key", timeout: 900, timeline: :video, audio_stream: nil, language: nil,
-                     on_attempt: nil)
+                     on_attempt: nil, part: nil)
         raise ArgumentError, "no timed transcription for #{provider.inspect}" unless PROVIDERS.include?(provider)
         if provider != "openai" && !transcribe_bytes.respond_to?(:call)
           raise ArgumentError, "#{provider} needs transcribe_bytes (its own speech-to-text)"
@@ -59,6 +61,7 @@ module Monadic
         @cancelled = cancelled
         @transcribe_bytes = transcribe_bytes
         @timeout = timeout
+        @part = part
       end
 
       # { fallback: true } when the Python container is too old for this (the
@@ -110,7 +113,8 @@ module Monadic
       def self.old_python_image?(stderr)
         text = stderr.to_s
         text.include?("can't open file") || text.include?("No module named 'onnxruntime'") ||
-          text.include?("Speech detection model not found") || text.include?("unrecognized arguments: --timeline")
+          text.include?("Speech detection model not found") ||
+          text.match?(/unrecognized arguments: --(?:timeline|start|end)\b/)
       end
 
       # One line per segment: "[start–end] text", in whole seconds.
@@ -157,16 +161,27 @@ module Monadic
         hours.positive? ? format("%d:%02d:%02d", hours, minutes, secs) : format("%02d:%02d", minutes, secs)
       end
 
+      # The arguments that name a part ([start, end] seconds, end nil: to
+      # the end) to the Python scripts; none for the whole.
+      def self.part_args(part)
+        return [] unless part
+
+        start, finish = part
+        ["--start", format("%.3f", start)] + (finish ? ["--end", format("%.3f", finish)] : [])
+      end
+
       private
 
       # The video way keeps the command it always had; the audio way names its
-      # clock (and track), which an older script refuses (old_python_image?).
+      # clock (and track), and a part its bounds, which an older script
+      # refuses (old_python_image?).
       def segmenter_argv
         argv = ["python", SEGMENT_SCRIPT, @input, @output]
-        return argv unless @timeline == :audio
-
-        argv += ["--timeline", "audio"]
-        @audio_stream.nil? ? argv : argv + ["--audio-stream", @audio_stream.to_i.to_s]
+        if @timeline == :audio
+          argv += ["--timeline", "audio"]
+          argv += ["--audio-stream", @audio_stream.to_i.to_s] unless @audio_stream.nil?
+        end
+        argv + self.class.part_args(@part)
       end
 
       def transcriber(doc, pcm_path)

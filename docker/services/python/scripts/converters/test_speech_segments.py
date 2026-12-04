@@ -113,6 +113,32 @@ class SegmentationTest(unittest.TestCase):
         self.assertEqual(segments[0]["end_reason"], "low_speech")
         self.assertTrue(28 <= segments[0]["end_sample"] / seg.RATE <= 28.3)
 
+    def test_a_part_gets_only_the_speech_within_it(self):
+        p = probs(12, [(2, 4), (7, 8)])
+        total = len(p) * seg.STEP
+        low, high = seg.sample_range(5, 12, total)
+        segments, regions = seg.build_segments(p, total, low, high)
+        self.assertEqual(len(segments), 1)
+        self.assertTrue(all(low <= a and b <= high for a, b in regions))
+        self.assertGreaterEqual(segments[0]["start_sample"], low)
+        self.assertAlmostEqual(segments[0]["speech_regions"][0]["start_sample"] / seg.RATE, 7, delta=0.05)
+
+    def test_speech_across_the_part_is_cut_at_its_bounds(self):
+        p = probs(12, [(2, 6), (9, 11)])
+        total = len(p) * seg.STEP
+        low, high = seg.sample_range(4, 10, total)
+        segments, _ = seg.build_segments(p, total, low, high)
+        self.assert_bounded(segments, total)
+        self.assertGreaterEqual(segments[0]["start_sample"], low)
+        self.assertLessEqual(segments[-1]["end_sample"], high)
+
+    def test_a_part_must_start_before_it_ends_within_the_audio(self):
+        total = 10 * seg.RATE
+        self.assertEqual(seg.sample_range(None, None, total), (0, total))
+        for start, end in [(5, 5), (6, 2), (-1, 3), (2, 11)]:
+            with self.assertRaisesRegex(ValueError, "start before it ends"):
+                seg.sample_range(start, end, total)
+
     def test_random_probabilities_keep_every_invariant(self):
         rng = np.random.default_rng(3)
         for _ in range(30):

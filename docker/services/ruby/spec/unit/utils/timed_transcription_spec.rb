@@ -50,10 +50,10 @@ RSpec.describe Monadic::Utils::TimedTranscription do
     end
   end
 
-  def transcription(transcribe:, cancelled: -> { false })
+  def transcription(transcribe:, cancelled: -> { false }, part: nil)
     described_class.new(provider: "xai", model: "grok-stt", api_key: "k", input: "/monadic/data/in.mp3",
                         job: job, output: "/monadic/data/#{job[:relative]}", cancelled: cancelled,
-                        transcribe_bytes: transcribe)
+                        transcribe_bytes: transcribe, part: part)
   end
 
   def saved
@@ -159,6 +159,24 @@ RSpec.describe Monadic::Utils::TimedTranscription do
 
   it "takes a script that does not know the audio clock for an old Python container" do
     expect(described_class.old_python_image?("speech_segments.py: error: unrecognized arguments: --timeline audio")).to be(true)
+  end
+
+  it "asks the segmenter for a part by its bounds in seconds, and takes a script that does not know them as old" do
+    seen = []
+    allow(Monadic::Shell).to receive(:exec) do |argv:, **|
+      seen << argv
+      ["", "", double(success?: false)]
+    end
+    transcription(transcribe: ->(_wav) { "" }, part: [60, 90.25]).run
+    described_class.new(provider: "xai", model: "m", api_key: "k", input: "/monadic/data/a.mp3", job: job,
+                        output: "/out", cancelled: -> { false }, timeline: :audio, part: [1.5, nil],
+                        transcribe_bytes: ->(_wav) { "" }).run
+    expect(seen[0].last(4)).to eq(["--start", "60.000", "--end", "90.250"])
+    expect(seen[1].last(4)).to eq(["--timeline", "audio", "--start", "1.500"])
+    %w[--start --end].each do |flag|
+      expect(described_class.old_python_image?("error: unrecognized arguments: #{flag} 1.000")).to be(true)
+    end
+    expect(described_class.old_python_image?("error: unrecognized arguments: --started")).to be(false)
   end
 
   it "says what the times count from for an audio track that starts later" do

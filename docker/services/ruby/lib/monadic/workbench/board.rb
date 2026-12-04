@@ -1088,6 +1088,30 @@ module Monadic
         entry
       end
 
+      # The subtitles made for the video item item_id at the version sha256:
+      # a WebVTT file of the chat's folder (path, in the shared folder) its
+      # player shows. Returns whether the item took them (a video at that
+      # version).
+      def attach_subtitles(item_id, sha256:, path:)
+        change do |data|
+          item = data['items'][item_id.to_s]
+          next false unless item && item['kind'] == 'file' && item.dig('file', 'preview') == 'video' &&
+                            item.dig('file', 'sha256') == sha256
+
+          item['subtitles'] = { 'sha256' => sha256, 'path' => path.to_s }
+          true
+        end
+      end
+
+      # The path of the subtitles of the video item item_id at the version
+      # sha256, or nil.
+      def subtitles_of(item_id, sha256:)
+        @lock.synchronize do
+          item = @data.dig('items', item_id.to_s)
+          subtitled?(item) && item.dig('file', 'sha256') == sha256 ? item.dig('subtitles', 'path') : nil
+        end
+      end
+
       # A use of the file item found it changed or missing (status) at the
       # version sha256: views say so until it is opened again.
       def mark(item_id, sha256:, status:)
@@ -2279,6 +2303,12 @@ module Monadic
         FileItem.status(item['file'])
       end
 
+      # A video item with subtitles made for its present version.
+      def subtitled?(item)
+        !item.nil? && item.dig('file', 'preview') == 'video' && item['subtitles'].is_a?(Hash) &&
+          item.dig('subtitles', 'sha256') == item.dig('file', 'sha256')
+      end
+
       def public_file(item)
         entry = item['file']
         view = {
@@ -2299,7 +2329,9 @@ module Monadic
           # A copy of the open board, or a picture of the open browser, a
           # turn left: kept and looked at, but not shown on the desk (its
           # turn's card shows it), unless it was opened itself.
-          turn_copy: (true if hidden_copy?(item))
+          turn_copy: (true if hidden_copy?(item)),
+          # A video whose player shows the subtitles made for this version.
+          subtitles: (true if subtitled?(item))
         }
         # A page of the chat's browser as a turn left it: its address and title.
         item['page'] ? view.merge(page: item['page']) : view

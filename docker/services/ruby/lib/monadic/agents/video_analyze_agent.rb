@@ -78,6 +78,10 @@ module VideoAnalyzeAgent
   AUDIO_ARGS = ["--audio", "--audio-bitrate", "64k", "--audio-channels", "1"].freeze
   OLD_PYTHON_IMAGE = "The Python container predates this version of Monadic Chat and cannot prepare the video. " \
                      "Rebuild it (Actions > Build Python Container) and try again."
+  # Said when a part of a file was asked for and the Python container
+  # cannot take one.
+  OLD_PYTHON_PART = "The Python container predates this version of Monadic Chat and cannot take a part of a file. " \
+                    "Rebuild it (Actions > Build Python Container) and try again."
   # Finds speech in the attached video's audio and cuts it into segments of
   # at most 30 seconds, with times on the video's clock (Python container).
   SEGMENT_SCRIPT = Monadic::Utils::TimedTranscription::SEGMENT_SCRIPT
@@ -191,6 +195,11 @@ module VideoAnalyzeAgent
       return { text: timed[:text], subtitles: timed[:subtitles], document: timed[:document],
                failed: timed[:text].to_s.start_with?("Audio transcription failed") }
     end
+    # A part is transcribed only with times: never the whole audio instead.
+    if extracted[:part]
+      reason = timed&.dig(:fallback) ? OLD_PYTHON_PART : "a part is transcribed only with times, which this chat cannot make."
+      return { text: "(Not transcribed: #{reason})", failed: true }
+    end
 
     return { unsupported: true } unless Monadic::Utils::ProviderCapabilities.supports?(:audio, provider)
     # The chat may have ended (Reset) while the speech segmenter was tried:
@@ -296,10 +305,12 @@ module VideoAnalyzeAgent
   # The extractor in the Python container: no shell, the script by its
   # absolute path (scripts in the shared folder come first on PATH there, so
   # a file named like it must not run instead), and a time limit long enough
-  # for the longest video VideoProbe accepts.
-  def run_extractor(input, output, fps, frame_limit, detailed = false)
+  # for the longest video VideoProbe accepts. part: [start, end] seconds of
+  # the video (end nil: to its end), or nil for the whole.
+  def run_extractor(input, output, fps, frame_limit, detailed = false, part: nil)
     argv = ["python", EXTRACT_SCRIPT, input, output, "--fps", fps.to_s, "--format", "png",
-            "--frames", frame_limit.to_s, "--json", *AUDIO_ARGS]
+            "--frames", frame_limit.to_s, "--json", *AUDIO_ARGS,
+            *Monadic::Utils::TimedTranscription.part_args(part)]
     if detailed
       argv += ["--window-seconds", DETAILED_WINDOW_SECONDS.to_s, "--max-windows", DETAILED_MAX_WINDOWS.to_s,
                "--window-frames", [DETAILED_WINDOW_FRAMES, frame_limit].min.to_s]
@@ -331,6 +342,7 @@ module VideoAnalyzeAgent
     Monadic::Utils::TimedTranscription.new(
       provider: provider, model: model, api_key: CONFIG[key_name], api_key_name: key_name,
       input: extracted[:input], job: job, output: output, timeout: VIDEO_EXTRACT_TIMEOUT, language: language,
+      part: extracted[:part],
       cancelled: -> { session && session[Monadic::Workspace::Chats::SESSION_KEY] != owner_chat },
       transcribe_bytes: ->(wav) { transcribe_audio_bytes(provider, wav, "wav", model, language) }
     ).run.slice(:text, :subtitles, :fallback, :document)

@@ -90,13 +90,14 @@ def select_frames(candidates, limit):
     return [candidates[i] for i in sorted(chosen)]
 
 
-def plan_windows(duration_ms, window_ms, max_windows):
-    """Equal windows covering the whole video, each at most `window_ms` long,
-    and at most `max_windows` of them: past that, a longer video gets longer
-    windows rather than more of them."""
+def plan_windows(duration_ms, window_ms, max_windows, start_ms=0):
+    """Equal windows covering the whole video (or the part of it from
+    `start_ms`, `duration_ms` long), each at most `window_ms` long, and at
+    most `max_windows` of them: past that, a longer video gets longer windows
+    rather than more of them."""
     count = max(1, min(math.ceil(duration_ms / window_ms), max_windows))
     length = duration_ms / count
-    return [(round(i * length, 3), round(duration_ms if i == count - 1 else (i + 1) * length, 3))
+    return [(round(start_ms + i * length, 3), round(start_ms + (duration_ms if i == count - 1 else (i + 1) * length), 3))
             for i in range(count)]
 
 
@@ -128,24 +129,34 @@ def fit_within(width, height, longest):
 
 
 def extract_frames(video_path, output_dir, output_format, frame_limit, fps, output_json, resize_width,
-                   window_seconds=None, max_windows=5, window_frames=None):
+                   window_seconds=None, max_windows=5, window_frames=None, start=None, end=None):
     """With `window_seconds`, a video longer than one window is split into
     windows (see plan_windows), and each window gets `window_frames` frames
-    (`frame_limit` when not given); a shorter video is handled as without it."""
+    (`frame_limit` when not given); a shorter video is handled as without it.
+    With `start`/`end` (seconds on the video's clock), frames are taken from
+    that part only, and the windows cover that part."""
     if fps <= 0 or not math.isfinite(fps) or resize_width < 8 or (frame_limit is not None and frame_limit < 1):
         raise ValueError("FPS, width and frame limit must be positive (width >= 8)")
     if window_seconds is not None and (not math.isfinite(window_seconds) or window_seconds <= 0 or max_windows < 1
                                        or (window_frames is not None and window_frames < 1)):
         raise ValueError("Window length, window count and frames per window must be positive")
+    if any(v is not None and (not math.isfinite(v) or v < 0) for v in (start, end)) or \
+            (start is not None and end is not None and start >= end):
+        raise ValueError("The part must start before it ends, at zero or later")
     video = cv2.VideoCapture(video_path)
     if not video.isOpened():
         print(f"Error: Could not open video {video_path}")
         return
     try:
         times, duration, origin = probe_timeline(video_path)
+        first_ms = 0.0 if start is None else start * 1000
+        last_ms = duration if end is None else end * 1000
+        if last_ms > duration or first_ms >= duration:
+            raise ValueError("The part is outside the video")
         candidates = []
         previous = anchor = previous_item = None
-        anchor_time = next_sample = 0.0
+        anchor_time = 0.0
+        next_sample = first_ms
         index = 0
         while True:
             success, frame = video.read()
@@ -154,7 +165,8 @@ def extract_frames(video_path, output_dir, output_format, frame_limit, fps, outp
             if index >= len(times):
                 raise ValueError("Decoded frame count does not match presentation timestamps")
             time = times[index]
-            if time >= next_sample or index == len(times) - 1:
+            inside = first_ms <= time <= last_ms
+            if inside and (time >= next_sample or index == len(times) - 1):
                 features = frame_features(frame)
                 adjacent = feature_difference(features, previous) if previous is not None else 1.0
                 cumulative = feature_difference(features, anchor) if anchor is not None else 1.0
@@ -176,9 +188,13 @@ def extract_frames(video_path, output_dir, output_format, frame_limit, fps, outp
     finally:
         video.release()
 
+    if not candidates:
+        raise ValueError("No frame of the video is in the part")
     windows = None
-    if window_seconds is not None and duration > window_seconds * 1000:
-        selected, windows = select_in_windows(candidates, plan_windows(duration, window_seconds * 1000, max_windows),
+    span = last_ms - first_ms
+    if window_seconds is not None and span > window_seconds * 1000:
+        selected, windows = select_in_windows(candidates, plan_windows(span, window_seconds * 1000, max_windows,
+                                                                       first_ms),
                                               window_frames or frame_limit)
     else:
         selected = select_frames(candidates, frame_limit)
@@ -216,12 +232,14 @@ def extract_frames(video_path, output_dir, output_format, frame_limit, fps, outp
                     "frames": output_frames}
         if windows is not None:
             document["windows"] = windows
+        if start is not None or end is not None:
+            document["range_ms"] = [round(first_ms, 3), round(last_ms, 3)]
         json_filename = os.path.join(output_dir, f"frames_{timestamp}.json")
         with open(json_filename, "w") as json_file:
             json.dump(document, json_file, allow_nan=False)
         print(f"Base64-encoded frames saved to {json_filename}")
 
-def extract_audio(video_path, output_dir, bitrate=None, channels=None):
+def extract_audio(video_path, output_dir, bitrate=None, channels=None, start=None, end=None):
     # Extract the audio track to MP3 by invoking system ffmpeg directly.
     # ffmpeg is provided by the python container's apt layer; calling it
     # via subprocess removes the need for moviepy + imageio-ffmpeg, which
@@ -234,10 +252,12 @@ def extract_audio(video_path, output_dir, bitrate=None, channels=None):
     # service's size limit will hold. Without them, variable high quality.
     quality = ["-b:a", bitrate] if bitrate else ["-q:a", "2"]
     layout = ["-ac", str(channels)] if channels else []
+    # The part asked for (seconds of the input), when not the whole.
+    part = (["-ss", f"{start:.3f}"] if start is not None else []) + (["-to", f"{end:.3f}"] if end is not None else [])
     result = subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error",
-            "-i", video_path,
+            "-i", video_path, *part,
             "-vn", "-acodec", "libmp3lame", *quality, *layout,
             audio_filename,
         ],
@@ -269,17 +289,26 @@ def main():
                         help="Constant audio bitrate such as 64k (default: variable high quality).")
     parser.add_argument("--audio-channels", type=int, choices=[1, 2], default=None,
                         help="Audio channels: 1 for mono, 2 for stereo (default: as in the source).")
+    parser.add_argument("--start", type=float, default=None,
+                        help="Take frames and audio from this second of the video (default: its beginning).")
+    parser.add_argument("--end", type=float, default=None,
+                        help="Take frames and audio up to this second of the video (default: its end).")
 
     args = parser.parse_args()
+    for value in (args.start, args.end):
+        if value is not None and (not math.isfinite(value) or value < 0):
+            parser.error("--start and --end must be seconds, zero or more")
+    if args.start is not None and args.end is not None and args.start >= args.end:
+        parser.error("--start must be before --end")
 
     extract_frames(args.video_path, args.output_dir, args.format, args.frames, args.fps, args.json, args.width,
-                   args.window_seconds, args.max_windows, args.window_frames)
+                   args.window_seconds, args.max_windows, args.window_frames, args.start, args.end)
 
     if args.audio_bitrate is not None and not re.fullmatch(r"[1-9][0-9]{0,2}k", args.audio_bitrate):
         parser.error("--audio-bitrate must look like 64k")
 
     if args.audio:
-        extract_audio(args.video_path, args.output_dir, args.audio_bitrate, args.audio_channels)
+        extract_audio(args.video_path, args.output_dir, args.audio_bitrate, args.audio_channels, args.start, args.end)
 
 if __name__ == "__main__":
     main()

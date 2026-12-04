@@ -47,6 +47,7 @@ RSpec.describe MonadicSharedTools::Media do
   let(:transcriptions) { [] }
   let(:vision_reply) { "At 00:00 a deer crosses the road." }
   let(:spoken) { "Hello there." }
+  let(:old_scripts) { false }
 
   let(:frames_json) do
     { "schema_version" => 1, "duration_ms" => 3000, "timestamp_source" => "container",
@@ -135,6 +136,10 @@ RSpec.describe MonadicSharedTools::Media do
     # segmenter, each writing into the folder it is given.
     allow(Monadic::Shell).to receive(:exec) do |container:, argv:, **|
       commands << argv
+      # Scripts of a Python container made before a part could be asked for.
+      if old_scripts && (argv.include?("--start") || argv.include?("--end"))
+        next ["", "usage: x\nerror: unrecognized arguments: --start 1.000", double(success?: false)]
+      end
       if argv.first == "ffprobe"
         audio = argv.last.end_with?(".mp3")
         answer = if audio
@@ -409,6 +414,158 @@ RSpec.describe MonadicSharedTools::Media do
       analyze(item)
       analyze(item)
       expect(transcriptions.size).to eq(2)
+    end
+  end
+
+  describe "what it puts on the work screen" do
+    def board
+      Monadic::Workbench::Board.for(chat, store: store)
+    end
+
+    def transcript_items
+      board.snapshot[:items].select { |i| i[:path].to_s.end_with?(" transcript.md") }
+    end
+
+    it "shows the timed transcript as the AI's Markdown item in the Files area" do
+      result = analyze(put("clip.mp4", mp4)["id"])
+      item = transcript_items.first
+      expect(item).to include(by: "agent", area: Monadic::Workbench::Area::FILES, name: "clip transcript.md")
+      expect(item[:path]).to match(%r{\Aconversations/[^/]+/artifacts/j_[a-z0-9]{16}/clip transcript\.md\z})
+      text = File.read(File.join(@data, item[:path]))
+      expect(text).to start_with("# Transcript of clip.mp4\n\n")
+      expect(text).to include("\n\n[00:01–00:03] #{spoken}\n")
+      expect(result).to include("On the work screen: the transcript with its times is shown in the Files tab (#{item[:path]}).")
+    end
+
+    it "shows an audio file's transcript, and the same item again for a run used again" do
+      item = put("talk.mp3", mp3)["id"]
+      analyze(item)
+      analyze(item)
+      expect(transcript_items.map { |i| i[:name] }).to eq(["talk transcript.md"])
+    end
+
+    it "shows no transcript where the speech was not transcribed" do
+      result = host_for("anthropic").analyze_media(item: put("clip.mp4", mp4)["id"], session: session, workbench: caller_for)
+      expect(transcript_items).to be_empty
+      expect(result).not_to include("On the work screen")
+    end
+
+    it "brings the Files tab forward after a run, and nothing after an error" do
+      focus = Monadic::Workbench::Focus
+      expect(focus.area_for(board, tool_name, {})).to eq(Monadic::Workbench::Area::FILES)
+      expect(focus.succeeded?(analyze(put("clip.mp4", mp4)["id"]))).to be(true)
+      expect(focus.succeeded?(analyze("i_00000000000000000000"))).to be(false)
+    end
+
+    def tool_name = described_class::TOOL
+
+    context "with the subtitles kept" do
+      before do
+        allow(Monadic::Workspace::Artifacts).to receive(:store!).and_return({ artifact_id: "art_1" })
+        allow(Monadic::Workspace::Publications).to receive(:create!).and_return({ name: "pub_1" })
+      end
+
+      it "puts the run's subtitles on the video's player, for its version" do
+        video = put("clip.mp4", mp4)
+        analyze(video["id"])
+        path = board.subtitles_of(video["id"], sha256: video.dig("file", "sha256"))
+        expect(path).to match(%r{\Aconversations/[^/]+/artifacts/j_[a-z0-9]{16}/transcript\.vtt\z})
+        expect(File.read(File.join(@data, path))).to start_with("WEBVTT")
+        expect(board.snapshot[:items].find { |i| i[:id] == video["id"] }[:subtitles]).to be(true)
+
+        File.binwrite(File.join(@data, "clip.mp4"), mp4 + "more")
+        changed, = board.add_file(path: "clip.mp4", origin: user, epoch: Monadic::Workspace::Chats.epoch(chat))
+        expect(board.subtitles_of(video["id"], sha256: changed.dig("file", "sha256"))).to be_nil
+        expect(board.snapshot[:items].find { |i| i[:id] == video["id"] }[:subtitles]).to be_nil
+      end
+
+      it "puts no subtitles on an audio item" do
+        audio = put("talk.mp3", mp3)
+        analyze(audio["id"])
+        expect(board.subtitles_of(audio["id"], sha256: audio.dig("file", "sha256"))).to be_nil
+      end
+    end
+  end
+
+  describe "a part of the file" do
+    def runs(script)
+      commands.select { |argv| argv[1] == script }
+    end
+
+    it "takes seconds or minutes:seconds and gives the part to both scripts" do
+      result = analyze(put("clip.mp4", mp4)["id"], start: "0:01", end: 2)
+      expect(runs(VideoAnalyzeAgent::EXTRACT_SCRIPT).first).to include("--start", "1.000", "--end", "2.000")
+      expect(runs(VideoAnalyzeAgent::SEGMENT_SCRIPT).first.last(4)).to eq(["--start", "1.000", "--end", "2.000"])
+      expect(result).to include("Media: clip.mp4 (video, 00:03; part 00:01–00:02)")
+    end
+
+    it "gives an audio file's part to the speech segmenter, from a start to the end" do
+      result = analyze(put("talk.mp3", mp3)["id"], start: "30.5")
+      expect(runs(VideoAnalyzeAgent::SEGMENT_SCRIPT).first).to include("--timeline", "audio")
+      expect(runs(VideoAnalyzeAgent::SEGMENT_SCRIPT).first.last(2)).to eq(["--start", "30.500"])
+      expect(result).to include("Media: talk.mp3 (audio; part from 00:30)")
+    end
+
+    it "reads seconds, minutes:seconds and hours:minutes:seconds" do
+      expect(described_class.part(90, nil)).to eq([90.0, nil])
+      expect(described_class.part("1:30", "2:05.5")).to eq([90.0, 125.5])
+      expect(described_class.part(nil, "1:02:03")).to eq([0.0, 3723.0])
+    end
+
+    it "takes the whole file for no part, a start at zero, or empty times" do
+      [{}, { start: 0 }, { start: "", end: "" }].each do |part|
+        commands.clear
+        analyze(put("clip.mp4", mp4)["id"], **part)
+        runs(VideoAnalyzeAgent::EXTRACT_SCRIPT).each { |argv| expect(argv).not_to include("--start", "--end") }
+      end
+    end
+
+    it "refuses times that are not times, or a start not before the end, before reading anything" do
+      item = put("clip.mp4", mp4)["id"]
+      {
+        { start: "abc" } => "Error: start must be seconds (90) or minutes:seconds (1:30).",
+        { end: "1:75" } => "Error: end must be seconds (90) or minutes:seconds (1:30).",
+        { start: -5 } => "Error: start must be seconds (90) or minutes:seconds (1:30).",
+        { start: Float::NAN } => "Error: start must be seconds (90) or minutes:seconds (1:30).",
+        { start: "1; rm -rf /" } => "Error: start must be seconds (90) or minutes:seconds (1:30).",
+        { start: "--end" } => "Error: start must be seconds (90) or minutes:seconds (1:30).",
+        { start: true } => "Error: start must be seconds (90) or minutes:seconds (1:30).",
+        { start: "2", end: "1" } => "Error: start must be before end.",
+        { start: "1:00", end: "60" } => "Error: start must be before end."
+      }.each do |part, said|
+        expect(analyze(item, **part)).to eq(said), part.inspect
+      end
+      expect(commands).to be_empty
+    end
+
+    it "refuses a part outside the file, by its length, before taking frames" do
+      item = put("clip.mp4", mp4)["id"]
+      expect(analyze(item, start: 1, end: 4)).to eq("Error: end is after the end of the file (00:03).")
+      expect(analyze(item, start: 3)).to eq("Error: start is at or after the end of the file (00:03).")
+      expect(commands.map(&:first).uniq).to eq(["ffprobe"])
+    end
+
+    it "keeps a run of a part apart from a run of the whole" do
+      item = put("clip.mp4", mp4)["id"]
+      analyze(item)
+      analyze(item, start: 1, end: 2)
+      analyze(item, start: 1, end: 2)
+      expect(transcriptions.size).to eq(2)
+      expect(runs(VideoAnalyzeAgent::EXTRACT_SCRIPT).size).to eq(2)
+    end
+
+    context "with a Python container that takes no part" do
+      let(:old_scripts) { true }
+
+      it "says the container needs a rebuild for a video" do
+        expect(analyze(put("clip.mp4", mp4)["id"], start: 1)).to eq("Error: #{VideoAnalyzeAgent::OLD_PYTHON_PART}")
+      end
+
+      it "says the container needs a rebuild for an audio file, and never transcribes the whole file instead" do
+        expect(host).not_to receive(:audio_transcription_agent)
+        expect(analyze(put("talk.mp3", mp3)["id"], start: 1)).to eq("Error: #{VideoAnalyzeAgent::OLD_PYTHON_PART}")
+        expect(transcriptions).to be_empty
+      end
     end
   end
 

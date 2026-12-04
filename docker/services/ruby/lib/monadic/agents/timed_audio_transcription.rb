@@ -100,11 +100,13 @@ module AudioTranscriptionAgent
 
   # The run itself, for any caller that has made the run folder (a chat's, or
   # one outside any chat for the MCP server). Sends only to `provider`.
-  def run_timed_audio(provider:, model:, input:, job:, output:, language: nil, cancelled: -> { false }, on_attempt: nil)
+  # part: [start, end] seconds of the recording, or nil for the whole.
+  def run_timed_audio(provider:, model:, input:, job:, output:, language: nil, cancelled: -> { false }, on_attempt: nil,
+                      part: nil)
     Monadic::Utils::TimedTranscription.new(
       provider: provider, model: model, api_key: CONFIG[AUDIO_API_KEYS[provider]],
       api_key_name: AUDIO_API_KEYS[provider], input: input, job: job, output: output,
-      timeline: :audio, language: language, cancelled: cancelled, on_attempt: on_attempt,
+      timeline: :audio, language: language, cancelled: cancelled, on_attempt: on_attempt, part: part,
       transcribe_bytes: ->(wav) { transcribe_audio_bytes(provider, wav, "wav", model, language) }
     ).run
   end

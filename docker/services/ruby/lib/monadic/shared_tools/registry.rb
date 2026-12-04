@@ -1288,7 +1288,8 @@ module MonadicSharedTools
                          "shows or says, and not again for a follow-up the earlier result answers: it sends the " \
                          "file's frames and sound to this chat's provider and costs more than a reply. Present the " \
                          "result faithfully: keep the times, keep transcript lines as they are, add nothing between " \
-                         "frames, and leave a part that was not described or transcribed as it is.",
+                         "frames, and leave a part that was not described or transcribed as it is. The timed " \
+                         "transcript is put on the work screen, and a video's subtitles on its player.",
             parameters: [
               { name: :item, type: "string",
                 description: "The id of the video or audio item, from the work screen observation. Only an item id " \
@@ -1299,7 +1300,14 @@ module MonadicSharedTools
               { name: :detailed, type: "boolean",
                 description: "true only when the user asks for a detailed or thorough analysis: a video longer " \
                              "than ten minutes is then described in up to five parts, which takes longer and costs more.",
-                required: false }
+                required: false },
+              { name: :start, type: "string",
+                description: "Only when the user asks about a part of the file: where the part starts, in seconds " \
+                             "(90) or minutes:seconds (1:30), on the file's clock. Default: the beginning.",
+                required: false },
+              { name: :end, type: "string",
+                description: "Only when the user asks about a part of the file: where the part ends, in seconds " \
+                             "(150) or minutes:seconds (2:30). Default: the end.", required: false }
             ]
           }
         ],

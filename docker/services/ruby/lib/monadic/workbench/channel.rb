@@ -58,7 +58,8 @@ module Monadic
         # is new) lets it go.
         unless board
           return { 'type' => 'workbench', 'board' => empty_board(chat_id), 'approvals' => {}, 'assets' => {},
-                   'renders' => {}, 'backgrounds' => {}, 'selected' => nil, 'initial' => initial }.compact
+                   'renders' => {}, 'backgrounds' => {}, 'subtitles' => {}, 'selected' => nil,
+                   'initial' => initial }.compact
         end
 
         # The selection is read before the items: an item it names was on
@@ -70,26 +71,28 @@ module Monadic
         assets = {}
         renders = {}
         backgrounds = {}
+        subtitles = {}
         snapshot[:items].each do |item|
           next unless item[:version]
 
           binding = { tab: tab, generation: generation, chat_id: chat_id, epoch: snapshot[:epoch] }
           approvals[item[:id]] = Approvals.issue(**binding, item_id: item[:id], sha256: item[:version])
-          addresses!(item, binding, assets: assets, renders: renders, backgrounds: backgrounds)
+          addresses!(item, binding, assets: assets, renders: renders, backgrounds: backgrounds, subtitles: subtitles)
         end
         # The tab the AI's work brought forward, never in a connection's
         # first view (a reload or a reconnect brings nothing forward).
         focus = initial ? nil : board.focus_for(tab: tab, generation: generation)
         { 'type' => 'workbench', 'board' => snapshot, 'approvals' => approvals, 'assets' => assets,
-          'renders' => renders, 'backgrounds' => backgrounds, 'selected' => selected, 'selection_serial' => serial, 'selection_quiet' => quiet || nil,
+          'renders' => renders, 'backgrounds' => backgrounds, 'subtitles' => subtitles, 'selected' => selected, 'selection_serial' => serial, 'selection_quiet' => quiet || nil,
           'focus' => focus, 'initial' => initial }.compact
       end
 
       # The addresses the page shows item (a board's, as the snapshot gives
       # it) from, for binding: its asset, its whole text to render, and the
-      # picture under a whiteboard. None for a file the work screen only
-      # holds, or one that cannot be shown.
-      def addresses!(item, binding, assets:, renders:, backgrounds:)
+      # picture under a whiteboard, and the subtitles of a video (subtitles:
+      # nil leaves them out). None for a file the work screen only holds, or
+      # one that cannot be shown.
+      def addresses!(item, binding, assets:, renders:, backgrounds:, subtitles: nil)
         return if item[:status] != 'ok' || !item[:sha256] || item[:preview] == 'file'
 
         source = %w[file library].include?(item[:kind]) ? { item_id: item[:id] } : { artifact_id: item[:artifact_id] }
@@ -98,6 +101,10 @@ module Monadic
         if item[:render] == 'whiteboard'
           backgrounds[item[:id]] = AssetServer::PREFIX + ViewTokens.issue(**binding, **source, sha256: item[:sha256],
                                                                                             purpose: :background)
+        end
+        if subtitles && item[:subtitles]
+          subtitles[item[:id]] = AssetServer::PREFIX + ViewTokens.issue(**binding, **source, sha256: item[:sha256],
+                                                                                          purpose: :subtitles)
         end
         return unless item[:render] && item[:size].to_i <= Monadic::Workspace::SharedFolderPreview::RENDER_LIMIT
 

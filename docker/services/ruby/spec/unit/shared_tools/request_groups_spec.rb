@@ -8,12 +8,13 @@ require_relative "../../../lib/monadic/utils/websocket"
 require_relative "../../../lib/monadic/workspace"
 require_relative "../../../lib/monadic/utils/privacy/taint"
 
-# The diagram groups (draw.io, Mermaid, the syntax tree and TikZ): Chat on the
-# providers of each can open it when a diagram is asked for. Until then neither
+# The groups Chat opens on request (the diagrams: draw.io, Mermaid, the
+# syntax tree and TikZ; and the measured features of music): Chat on the
+# providers of each can open it when it is asked for. Until then neither
 # the tool nor how to write the diagram is sent; a chat whose desk or state
 # closes them is not told of them, cannot open them, and cannot run them
 # even when they were opened before.
-RSpec.describe "The diagram tools in Chat" do
+RSpec.describe "The tools Chat opens on request" do
   let(:manager) { Monadic::Utils::ProgressiveToolManager }
   let(:guard) { Monadic::Utils::ToolDispatchGuard }
   let(:words) { Monadic::Utils::Privacy::Words }
@@ -26,13 +27,18 @@ RSpec.describe "The diagram tools in Chat" do
     "syntax_tree" => { tool: "render_syntax_tree", says: "join words with <> to keep them one plain leaf",
                        apps: %w[ChatOpenAI ChatClaude] },
     "tikz" => { tool: "generate_concept_diagram", says: "the fonts for the language and the TikZ libraries are added",
-                apps: %w[ChatOpenAI ChatClaude] }
+                apps: %w[ChatOpenAI ChatClaude] },
+    "music_features" => { tool: "measure_music", says: "Give the values as estimates, as they are returned",
+                          apps: FOUR, desk: :media }
   }.freeze
 
   before(:all) { TestAppLoader.load_all_apps }
 
-  # As with a Python container built with LaTeX.
-  before { allow(MonadicSharedTools::Tikz).to receive(:installed?).and_return(true) }
+  # As with a Python container built with LaTeX and the Music Analysis package.
+  before do
+    allow(MonadicSharedTools::Tikz).to receive(:installed?).and_return(true)
+    allow(Monadic::Utils::MusicFeatures).to receive(:package_enabled?).and_return(true)
+  end
 
   after do
     words::LOCK.synchronize { words::TABLES.clear }
@@ -102,8 +108,8 @@ RSpec.describe "The diagram tools in Chat" do
       end
     end
 
-    it "#{group} is not offered, opened or run in an app whose desk leaves diagrams or files out" do
-      [{ diagrams: false }, { files: false }].each do |desk|
+    it "#{group} is not offered, opened or run in an app whose desk leaves its setting or files out" do
+      [{ about.fetch(:desk, :diagrams) => false }, { files: false }].each do |desk|
         settings = register("ChatOpenAI", desk: desk)
         session = chat_session("ChatOpenAI")
 
@@ -146,6 +152,24 @@ RSpec.describe "The diagram tools in Chat" do
     expect(offered("ChatOpenAI", session, settings)).not_to include("generate_concept_diagram")
     guard.record!(session, "ChatOpenAI", [{ "type" => "function", "function" => { "name" => "generate_concept_diagram" } }])
     expect(guard.refusal(session, "ChatOpenAI", "generate_concept_diagram")).to start_with("❌")
+  end
+
+  it "music_features is not offered, opened or run while the Python container has no Music Analysis package" do
+    allow(Monadic::Utils::MusicFeatures).to receive(:package_enabled?).and_return(false)
+    settings = register("ChatOpenAI")
+    session = chat_session("ChatOpenAI")
+
+    expect(menu("ChatOpenAI", session, settings)).not_to include("music_features")
+    expect(open!("ChatOpenAI", session, settings, "music_features")).to start_with("Nothing to unlock")
+    expect(offered("ChatOpenAI", session, settings)).not_to include("measure_music")
+    guard.record!(session, "ChatOpenAI", [{ "type" => "function", "function" => { "name" => "measure_music" } }])
+    expect(guard.refusal(session, "ChatOpenAI", "measure_music")).to start_with("❌")
+  end
+
+  it "keeps the Music Analyst app's own tools as they were" do
+    names = guard.offered_names(entries(settings_of("MusicAnalystGemini")[:tools])).to_a
+    expect(names).to include("analyze_audio_features", "critique_audio")
+    expect(names).not_to include("measure_music")
   end
 
   it "keeps the Concept Visualizer app's own tools as they were" do

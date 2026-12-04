@@ -88,5 +88,7 @@ app "ChatClaude" do
     import_shared_tools :file_operations, visibility: "always"
     # A diagram (draw.io to edit, Mermaid, a sentence's syntax tree, or LaTeX/TikZ), opened when the conversation asks for one
     reachable_skills :drawio, :mermaid, :syntax_tree, :tikz
+    # The tempo, key and chords of an audio or MIDI file on the work screen, measured on this computer
+    reachable_skills :music_features
   end
 end

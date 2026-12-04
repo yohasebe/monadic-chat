@@ -1458,6 +1458,32 @@ module MonadicSharedTools
         ],
         default_hint: "Call request_tool(\"tikz\") to make a LaTeX/TikZ diagram (a mind map, Venn diagram, scientific " \
                       "or 3D figure) on the work screen."
+      },
+
+      # The features measured from an audio or MIDI file of the work
+      # screen, on this computer, in the apps that import the group and
+      # whose desk allows it (Workbench::Desk `media`), while the Python
+      # container has the Music Analysis package
+      # (Monadic::Utils::MusicFeatures.package_enabled?).
+      music_features: {
+        module_name: 'MonadicSharedTools::MusicFeatures::Tools',
+        tools: [
+          {
+            name: "measure_music",
+            description: "Measure the tempo, key, time signature, chords and sections of an audio or MIDI file " \
+                         "that is on the work screen, by signal processing on this computer: nothing of the file " \
+                         "is sent out. Call it when the user asks about those features of a file there. Give the " \
+                         "values as estimates, as they are returned; it does not judge the performance or " \
+                         "transcribe speech. If it says the container is starting, call it again once.",
+            parameters: [
+              { name: :item, type: "string",
+                description: "The id of the audio or MIDI item, from the work screen observation. Only an item id " \
+                             "is taken, never a file name or path.", required: true }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"music_features\") to measure the tempo, key and chords of an audio or " \
+                      "MIDI file on the work screen."
       }
     }
 

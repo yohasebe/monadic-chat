@@ -249,7 +249,7 @@ desk do
   help       true    # Monadic Chat's manual: search_manual, read_manual_page
   wikipedia  true    # Wikipedia: search_wikipedia, read_wikipedia_article
   second_opinion true  # a second opinion from another provider: offer_second_opinion, ask_second_opinion
-  media      true    # a video or audio file the user put on the work screen: analyze_media
+  media      true    # a video or audio file the user put on the work screen: analyze_media; measure_music in an app that has the tool
   diagrams   true    # a diagram kept as a file: preview_drawio, preview_mermaid, render_syntax_tree and generate_concept_diagram, in an app that has the tools
 end
 ```

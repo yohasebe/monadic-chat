@@ -42,7 +42,8 @@ module Monadic
         drawio: :work_screen,
         mermaid: :work_screen,
         syntax_tree: :work_screen,
-        tikz: :work_screen
+        tikz: :work_screen,
+        music_features: :work_screen
       }.freeze
 
       # The tools of the work screen's browser, offered only where the
@@ -57,6 +58,10 @@ module Monadic
       # (MonadicSharedTools::Tikz.installed?).
       TIKZ_GROUP = :tikz
 
+      # Measuring music needs the Music Analysis package there
+      # (Monadic::Utils::MusicFeatures.package_enabled?).
+      MUSIC_FEATURES_GROUP = :music_features
+
       # The tools not offered to the chat of session in app (an APPS key;
       # the session's app when not given): those of the groups whose sink
       # the chat does not take, the Wikipedia tools while the setting is
@@ -66,7 +71,8 @@ module Monadic
       # tools where there is no work screen, and the media analysis while
       # the chat's provider cannot run it
       # (MonadicSharedTools::Media.closed_tool_names), and the TikZ tool
-      # while the Python container has no LaTeX. The one set the tool
+      # while the Python container has no LaTeX, and the music measuring
+      # tool while it has no Music Analysis package. The one set the tool
       # list, a live conversation's tools and dispatch all read.
       def closed_tool_names(session, app: nil)
         groups = SINK_TOOL_GROUPS.reject { |_, sink| Monadic::Utils::Privacy::Taint.allows?(session, sink) }.keys
@@ -74,6 +80,8 @@ module Monadic
         groups << BROWSER_GROUP unless work_screen_available?
         require_relative "../shared_tools/tikz"
         groups << TIKZ_GROUP unless MonadicSharedTools::Tikz.installed?
+        require_relative "music_features"
+        groups << MUSIC_FEATURES_GROUP unless Monadic::Utils::MusicFeatures.package_enabled?
         desk = app ? Monadic::Workbench::Desk.for_app(app) : Monadic::Workbench::Desk.for_session(session)
         closed = Monadic::Workbench::Desk.closed_tool_names(desk)
         closed.merge(Monadic::SecondOpinion.closed_tool_names(session, app))

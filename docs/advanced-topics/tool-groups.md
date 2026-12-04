@@ -176,6 +176,14 @@ The search tools of this group return results through Tavily. A provider's own w
 
 **Apps using this**: Every app on those providers, unless its `desk` sets `media false` or `files false` (Translate, Voice Interpreter, Language Practice and Live Conversation set `media false`)
 
+#### Music Features (1 tool)
+**Requires**: Chat on OpenAI, Anthropic, Gemini, or xAI; a Python container built with the Music Analysis package (started when a file is measured)
+
+- Measure the tempo, key, time signature, chords and sections of an audio or MIDI file on the work screen, named by its item id, in the Python container; nothing of the file is sent out
+- Opened with `request_tool("music_features")` when the user asks about those features
+
+**Apps using this**: Chat on those providers, unless a `desk` sets `media false` or `files false`. See [Video and Audio](../basic-usage/ai-tools.md#video-audio)
+
 #### Draw.io (1 tool)
 **Requires**: Chat on OpenAI, Anthropic, Gemini, or xAI
 

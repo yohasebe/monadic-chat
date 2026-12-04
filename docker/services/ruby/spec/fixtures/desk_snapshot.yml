@@ -574,6 +574,7 @@ ChatClaude:
   - list_files_in_shared_folder
   - preview_drawio
   - request_tool
+  - preview_mermaid
   - library_search
   - library_list
   - show_on_workbench
@@ -594,7 +595,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: bca19018f2c6160a47ee886e6db75d37d62ec7f273f2f7001c8e721f82ee43be
+  definitions: 96a3966974b329007ad0f783c18052ec787d34761db559f530183c7ff408de84
   offered:
   - remove_from_context
   - clear_context
@@ -603,6 +604,7 @@ ChatClaude:
   - list_files_in_shared_folder
   - preview_drawio
   - request_tool
+  - preview_mermaid
   - library_search
   - library_list
   - show_on_workbench
@@ -637,6 +639,7 @@ ChatClaude:
   - list_files_in_shared_folder
   - preview_drawio
   - request_tool
+  - preview_mermaid
   - library_search
   - library_list
   - show_on_workbench
@@ -1066,6 +1069,7 @@ ChatGemini:
   - list_files_in_shared_folder
   - preview_drawio
   - request_tool
+  - preview_mermaid
   - library_search
   - library_list
   - show_on_workbench
@@ -1086,7 +1090,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: de129f4047374a3dad08f264cfd71eb385eb938c0acf18507c010b04b2711ca3
+  definitions: eb344cadab87e9a130827509ac180073e020435a6376c3bb9a031fc0e0995e3e
   offered:
   - remove_from_context
   - clear_context
@@ -1095,6 +1099,7 @@ ChatGemini:
   - list_files_in_shared_folder
   - preview_drawio
   - request_tool
+  - preview_mermaid
   - library_search
   - library_list
   - show_on_workbench
@@ -1130,6 +1135,7 @@ ChatGemini:
   - list_files_in_shared_folder
   - preview_drawio
   - request_tool
+  - preview_mermaid
   - library_search
   - library_list
   - show_on_workbench
@@ -1233,6 +1239,7 @@ ChatGrok:
   - list_files_in_shared_folder
   - preview_drawio
   - request_tool
+  - preview_mermaid
   - library_search
   - library_list
   - show_on_workbench
@@ -1253,7 +1260,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 5d698427ed6b37c7c62d8a0d30a89f5bad3ea31a79888036ce5f83c94045bf95
+  definitions: 543617866a46257aa4336354ab7ce320eccab5021cd381aee9f0b66419561fee
   offered:
   - remove_from_context
   - clear_context
@@ -1262,6 +1269,7 @@ ChatGrok:
   - list_files_in_shared_folder
   - preview_drawio
   - request_tool
+  - preview_mermaid
   - library_search
   - library_list
   - show_on_workbench
@@ -1296,6 +1304,7 @@ ChatGrok:
   - list_files_in_shared_folder
   - preview_drawio
   - request_tool
+  - preview_mermaid
   - library_search
   - library_list
   - show_on_workbench
@@ -1724,6 +1733,7 @@ ChatOpenAI:
   - list_files_in_shared_folder
   - preview_drawio
   - request_tool
+  - preview_mermaid
   - library_search
   - library_list
   - show_on_workbench
@@ -1744,7 +1754,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cb2c06ef51afc29bd08ebe2e70b04b546a334a6a5cccb0765d3dfb344fd62970
+  definitions: 4cfee5d1d04f03802b9bfd6749b2dba5e4d219d18a7863659a68a1f434e6cd0b
   offered:
   - remove_from_context
   - clear_context
@@ -1753,6 +1763,7 @@ ChatOpenAI:
   - list_files_in_shared_folder
   - preview_drawio
   - request_tool
+  - preview_mermaid
   - library_search
   - library_list
   - show_on_workbench
@@ -1788,6 +1799,7 @@ ChatOpenAI:
   - list_files_in_shared_folder
   - preview_drawio
   - request_tool
+  - preview_mermaid
   - library_search
   - library_list
   - show_on_workbench
@@ -11442,7 +11454,6 @@ MermaidGrapherClaude:
   - propose_plan
   - report_verification
   - validate_mermaid_syntax
-  - preview_mermaid
   - analyze_mermaid_error
   - fetch_mermaid_docs
   - library_search
@@ -11638,7 +11649,6 @@ MermaidGrapherGemini:
   - propose_plan
   - report_verification
   - validate_mermaid_syntax
-  - preview_mermaid
   - analyze_mermaid_error
   - fetch_mermaid_docs
   - library_search
@@ -11833,7 +11843,6 @@ MermaidGrapherGrok:
   - propose_plan
   - report_verification
   - validate_mermaid_syntax
-  - preview_mermaid
   - analyze_mermaid_error
   - fetch_mermaid_docs
   - library_search
@@ -12029,7 +12038,6 @@ MermaidGrapherOpenAI:
   - propose_plan
   - report_verification
   - validate_mermaid_syntax
-  - preview_mermaid
   - analyze_mermaid_error
   - fetch_mermaid_docs
   - library_search

@@ -182,7 +182,15 @@
 - draw.io の図の XML を確かめて直し、会話のフォルダに `.drawio` のファイルとして残して、作業画面に表示する
 - 利用者が編集できる図を頼んだときに `request_tool("drawio")` で開く。XML の書き方はツールの説明にあり、グループを開いた後にだけ送られる
 
-**使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `diagrams false` か `files false` としたアプリを除く。[編集できる図](../basic-usage/ai-tools.md#diagrams)を参照
+**使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `diagrams false` か `files false` としたアプリを除く。[図](../basic-usage/ai-tools.md#diagrams)を参照
+
+#### Mermaid（1 ツール）
+**必要なもの**：OpenAI、Anthropic、Gemini、xAI のどれかの Chat。Selenium と Python のコンテナ（図を確かめるときに起動します）
+
+- Mermaid のコードをブラウザーで描いて確かめる。描けたら、会話のフォルダに `.mmd` のファイルとして残して、作業画面に表示する。モデルには描いた図の画像を渡す
+- 利用者が図を頼んだときに `request_tool("mermaid")` で開く。コードの書き方はツールの説明にあり、グループを開いた後にだけ送られる
+
+**使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `diagrams false` か `files false` としたアプリを除く。[図](../basic-usage/ai-tools.md#diagrams)を参照
 
 プロバイダーにない能力（画像、動画、音声の入力）が要るグループは、そのプロバイダーのアプリには加わりません。
 

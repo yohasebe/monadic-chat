@@ -39,7 +39,8 @@ module Monadic
         second_opinion: :second_opinion,
         browser: :work_screen,
         media: :work_screen,
-        drawio: :work_screen
+        drawio: :work_screen,
+        mermaid: :work_screen
       }.freeze
 
       # The tools of the work screen's browser, offered only where the

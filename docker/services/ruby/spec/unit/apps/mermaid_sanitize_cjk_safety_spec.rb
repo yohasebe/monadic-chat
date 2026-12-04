@@ -61,7 +61,7 @@ RSpec.describe "MermaidGrapherTools#sanitize_mermaid_code CJK safety" do
   # every label shape. Mirrors the grep-walk invariant pattern used elsewhere.
   describe "source does not fold CJK code points" do
     source = File.read(
-      File.expand_path("../../../apps/mermaid_grapher/mermaid_grapher_tools.rb", __dir__)
+      File.expand_path("../../../lib/monadic/shared_tools/mermaid.rb", __dir__)
     )
     # Inspect the punctuation-folding gsub rules (lines that map a character
     # class onto an ASCII dash/quote). In this file they use literal dash/quote

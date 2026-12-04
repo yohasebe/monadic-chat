@@ -116,6 +116,19 @@ RSpec.describe Monadic::Utils::ProgressiveToolManager do
       expect(lines).to eq([image_hint])
     end
 
+    it "drops a group whose tools are each unlocked or closed, and keeps one with a tool still to unlock" do
+      allow(described_class).to receive(:closed_tool_names).and_return(Set.new(web_tools.drop(1)))
+      lines = described_class.skill_menu(app_settings: app_settings, session: session, app_name: app_name)
+      expect(lines).to contain_exactly(web_hint, image_hint)
+
+      newly = described_class.unlock_request(
+        session: session, app_name: app_name, app_settings: app_settings, request_key: "web_search_tools"
+      )
+      expect(newly).to eq([web_tools.first])
+      lines = described_class.skill_menu(app_settings: app_settings, session: session, app_name: app_name)
+      expect(lines).to eq([image_hint])
+    end
+
     it "prefixes request_tool(...) onto a hint that omits it (422 guard)" do
       bad_settings = {
         "progressive_tools" => {

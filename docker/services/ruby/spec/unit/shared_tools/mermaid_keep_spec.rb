@@ -80,6 +80,44 @@ RSpec.describe MonadicSharedTools::Mermaid::Tools do
     expect(kept_files).to be_empty
   end
 
+  # Drawn, kept and shown are told apart: a diagram asked for as a file that
+  # could not be kept is not a success, and is not drawn again.
+  {
+    "there is no chat folder to keep it in" => [:run_folder, { and_return: nil }],
+    "the file could not be written" => [:keep, { and_raise: Errno::ENOSPC }]
+  }.each do |reason, (method, outcome)|
+    it "is not a success when #{reason}, and asks for the code in the reply instead" do
+      stub = allow(Monadic::Workbench::ChatOutput).to receive(method)
+      outcome.key?(:and_raise) ? stub.and_raise(outcome[:and_raise]) : stub.and_return(outcome[:and_return])
+      result = JSON.parse(tools.preview_mermaid(code: code, filename: "x", workbench: workbench))
+
+      expect(result["success"]).to be false
+      expect(result["error"]).to include("The diagram drew", reason, "Do not call preview_mermaid again", "Mermaid code block")
+      expect(result).not_to have_key("_image")
+      expect(kept_files).to be_empty
+    end
+  end
+
+  it "says so when the file is kept but the work screen does not show it" do
+    allow(Monadic::Workbench::ChatOutput).to receive(:show).and_return(false)
+    result = tools.preview_mermaid(code: code, filename: "x", workbench: workbench)
+
+    expect(result[:success]).to be true
+    expect(result[:message]).to include("was saved as", "could not show it")
+    expect(kept_files.size).to eq(1)
+  end
+
+  it "keeps the file and gives no image when the image of the drawing cannot be made" do
+    allow(Monadic::Utils::SharedPathGuard).to receive(:copy_file!).and_raise(Errno::EIO)
+    result = tools.preview_mermaid(code: code, filename: "x", workbench: workbench)
+
+    expect(result[:success]).to be true
+    expect(result).not_to have_key(:_image)
+    expect(result).not_to have_key(:filename)
+    expect(kept_files.size).to eq(1)
+    expect(tools.preview_mermaid(code: code, workbench: workbench)[:message]).to include("no image of it could be made")
+  end
+
   it "only checks without a file name" do
     result = tools.preview_mermaid(code: code, workbench: workbench)
 

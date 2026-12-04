@@ -1284,7 +1284,8 @@ module MonadicSharedTools
             name: "analyze_media",
             description: "Analyze a video or an audio file the user put on the work screen: a " \
                          "video's frames are described and its speech transcribed; an audio file's speech is " \
-                         "transcribed, each line with its time. Call it only when the user asks about what the file " \
+                         "transcribed, each line with its time; music is not measured (no tempo, key or chords). " \
+                         "Call it only when the user asks about what the file " \
                          "shows or says, and not again for a follow-up the earlier result answers: it sends the " \
                          "file's frames and sound to this chat's provider and costs more than a reply. Present the " \
                          "result faithfully: keep the times, keep transcript lines as they are, add nothing between " \
@@ -1323,15 +1324,15 @@ module MonadicSharedTools
         tools: [
           {
             name: "preview_drawio",
-            description: "Make or change an editable draw.io diagram (a flowchart, UML, ER, network or org chart, " \
-                         "mind map and the like): checks the XML, repairing what it can, keeps it as a .drawio " \
-                         "file in this chat's folder and shows it on the work screen, where the user sees it drawn " \
-                         "and can open it in draw.io. Call it only when the user asks for a diagram they can edit, " \
-                         "once per diagram. After it succeeds, call no more tools: say in a sentence or two what " \
-                         "the diagram shows and that it is on the work screen, without the XML. If it returns an " \
-                         "error, correct the XML and call it once more. To change a diagram that is on the work " \
-                         "screen, look at that item first to read its XML, then send the whole changed XML under " \
-                         "the same file name; the earlier file is kept.",
+            description: "Use draw.io when the user wants to move and edit the shapes and connectors of a " \
+                         "diagram in a diagram editor, or asks for a .drawio file. Checks the XML, repairing what " \
+                         "it can, keeps it as a .drawio file in this chat's folder and shows it on the work " \
+                         "screen, where the user sees it drawn and can open it in draw.io. Once it is saved, do " \
+                         "not make the same diagram again; go on with whatever else was asked, and say in a " \
+                         "sentence or two what the diagram shows and that it is on the work screen, without the " \
+                         "XML. If it returns an error, correct the XML and call it once more. To change a diagram " \
+                         "that is on the work screen, look at that item first to read its XML, then send the " \
+                         "whole changed XML under the same file name; the earlier file is kept.",
             parameters: [
               { name: :content, type: "string",
                 description: "The whole diagram as uncompressed draw.io XML with real line breaks: the XML " \
@@ -1345,7 +1346,8 @@ module MonadicSharedTools
             ]
           }
         ],
-        default_hint: "Call request_tool(\"drawio\") to make or change an editable draw.io diagram on the work screen."
+        default_hint: "Call request_tool(\"drawio\") when the user wants a diagram to edit in a diagram editor, or a " \
+                      ".drawio file."
       },
 
       # A Mermaid diagram checked by drawing it and shown on the work
@@ -1357,15 +1359,16 @@ module MonadicSharedTools
         tools: [
           {
             name: "preview_mermaid",
-            description: "Make or change a Mermaid diagram (a flowchart, sequence, class, state or ER diagram, a " \
-                         "Gantt or pie chart, a mind map and the like): draws the code in a browser to check it " \
-                         "and, when it draws, keeps it as a .mmd file in this chat's folder and shows it on the " \
-                         "work screen; an image of the drawing follows for you to check. If it returns an error, " \
-                         "correct the code and call it once more; if it says the browser is starting, call it " \
-                         "again once. After it succeeds, call no more tools: say in a sentence or two what the " \
-                         "diagram shows and that it is on the work screen, without the code. To change a diagram " \
-                         "that is on the work screen, look at that item first to read its code, then send the " \
-                         "whole changed code under the same file name; the earlier file is kept.",
+            description: "Use Mermaid for a diagram defined in text (a flowchart, a sequence diagram and the " \
+                         "like), or to revise a .mmd file. Draws the code in a browser to check it and, when it " \
+                         "draws, keeps it as a .mmd file in this chat's folder and shows it on the work screen; " \
+                         "an image of the drawing follows for you to check. If it returns an error, correct the " \
+                         "code and call it once more; if it says the browser is starting, call it again once. " \
+                         "Once it is saved, do not make the same diagram again; go on with whatever else was " \
+                         "asked, and say in a sentence or two what the diagram shows and that it is on the work " \
+                         "screen, without the code. To change a diagram that is on the work screen, look at that " \
+                         "item first to read its code, then send the whole changed code under the same file " \
+                         "name; the earlier file is kept.",
             parameters: [
               { name: :code, type: "string",
                 description: "The Mermaid code, starting with the diagram type (flowchart TD, sequenceDiagram, " \
@@ -1379,7 +1382,8 @@ module MonadicSharedTools
             ]
           }
         ],
-        default_hint: "Call request_tool(\"mermaid\") to make or change a Mermaid diagram, checked and shown on the work screen."
+        default_hint: "Call request_tool(\"mermaid\") for a diagram defined in text (a flowchart, a sequence diagram " \
+                      "and the like), or to revise a .mmd file."
       },
 
       # The syntax tree of a sentence, drawn with RSyntaxTree and shown on
@@ -1391,13 +1395,13 @@ module MonadicSharedTools
         tools: [
           {
             name: "render_syntax_tree",
-            description: "Draw the syntax tree of a sentence, in any language: checks the labeled bracket notation, " \
-                         "draws the tree as an SVG file in this chat's folder and shows it on the work screen. Call " \
-                         "it when the user asks for the syntax tree or parse tree of a sentence. Analyze the " \
-                         "sentence as a syntactician would, with binary branching: every node has two children, " \
-                         "or one; use bar levels such as V' to keep it so. If it says what is wrong in the " \
-                         "notation, fix that and call it once more. After it succeeds, say in a few sentences " \
-                         "which analysis you chose and why, and show the indented notation it returns in a text " \
+            description: "Use this for the linguistic parse tree of a sentence, in any language: checks the " \
+                         "labeled bracket notation, draws the tree as an SVG file in this chat's folder and shows " \
+                         "it on the work screen. An analysis the user gives is drawn as they give it. An " \
+                         "analysis of your own is a syntactician's, with binary branching: every node has two " \
+                         "children, or one; use bar levels such as V' to keep it so. If it says what is wrong in " \
+                         "the notation, fix that and call it once more. After it succeeds, say in a few sentences " \
+                         "which analysis was drawn and why, and show the indented notation it returns in a text " \
                          "code block; the drawing is on the work screen.",
             parameters: [
               { name: :bracket_notation, type: "string",
@@ -1420,7 +1424,7 @@ module MonadicSharedTools
             ]
           }
         ],
-        default_hint: "Call request_tool(\"syntax_tree\") to draw the syntax tree of a sentence on the work screen."
+        default_hint: "Call request_tool(\"syntax_tree\") for the linguistic parse tree of a sentence."
       },
 
       # A diagram compiled from TikZ in the Python container and shown on
@@ -1433,15 +1437,14 @@ module MonadicSharedTools
         tools: [
           {
             name: "generate_concept_diagram",
-            description: "Make a diagram with LaTeX/TikZ, for one that needs exact layout or drawing: a mind map " \
-                         "or concept map, a Venn diagram, a timeline, a scientific figure, a 3D plot. Compiles the " \
-                         "TikZ in the Python container, keeps the SVG and its LaTeX source in this chat's folder " \
-                         "and shows the SVG on the work screen; this can take a few minutes. For a flowchart or a " \
-                         "sequence, class or ER diagram, a Mermaid or draw.io diagram is quicker. If it returns " \
-                         "an error, read the LaTeX log in it, correct the code and call it once more; if it says " \
-                         "the container is starting, call it again once. After it succeeds, say in a sentence or " \
-                         "two what the diagram shows and that it is on the work screen, with the path it " \
-                         "returned, without the TikZ code.",
+            description: "Use TikZ when exact geometric placement, mathematical notation, or the LaTeX source " \
+                         "is part of the figure that was asked for. Compiles the TikZ in the Python container, " \
+                         "keeps the SVG and its LaTeX source in this chat's folder and shows the SVG on the work " \
+                         "screen; this can take a few minutes. If it returns an error, read the LaTeX log in it, " \
+                         "correct the code and call it once more; if it says the container is starting, call it " \
+                         "again once. Once it is saved, do not make the same figure again; go on with whatever " \
+                         "else was asked, and say in a sentence or two what the figure shows and that it is on " \
+                         "the work screen, with the path it returned, without the TikZ code.",
             parameters: [
               { name: :diagram_type, type: "string",
                 description: "Type of diagram (mindmap, flowchart, network, timeline, venn, etc.)", required: true },
@@ -1456,8 +1459,8 @@ module MonadicSharedTools
             ]
           }
         ],
-        default_hint: "Call request_tool(\"tikz\") to make a LaTeX/TikZ diagram (a mind map, Venn diagram, scientific " \
-                      "or 3D figure) on the work screen."
+        default_hint: "Call request_tool(\"tikz\") when exact geometric placement, mathematical notation, or the " \
+                      "LaTeX source is part of the figure asked for."
       },
 
       # The features measured from an audio or MIDI file of the work
@@ -1483,8 +1486,8 @@ module MonadicSharedTools
             ]
           }
         ],
-        default_hint: "Call request_tool(\"music_features\") to measure the tempo, key and chords of an audio or " \
-                      "MIDI file on the work screen."
+        default_hint: "Call request_tool(\"music_features\") to measure tempo, key, meter and chords on this " \
+                      "computer from an audio or MIDI item of the work screen."
       }
     }
 

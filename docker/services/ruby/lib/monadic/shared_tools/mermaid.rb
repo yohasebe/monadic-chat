@@ -160,15 +160,9 @@ module MonadicSharedTools
               # No gallery_html — Mermaid diagrams are rendered as SVG directly by
               # the client-side MarkdownRenderer. Instead, inject via _image so the
               # LLM can verify the rendered diagram without showing it to the user.
-              kept = keep_mermaid(name[:name], sanitized_code, session, workbench)
-              {
-                success: true,
-                filename: image_files.first,
-                tile_count: image_files.size,
-                message: kept || "Preview captured as #{image_files.size} tiled images. The diagram is rendered as SVG in the chat.",
-                validated_code: sanitized_code,
-                _image: image_files
-              }
+              drawn_result(name[:name], sanitized_code, session, workbench,
+                           "Preview captured as #{image_files.size} tiled images. The diagram is rendered as SVG in the chat.",
+                           filename: image_files.first, tile_count: image_files.size, _image: image_files)
             else
               format_tool_response(build_preview_payload(
                 success: false,
@@ -180,18 +174,23 @@ module MonadicSharedTools
             # Single image mode: diagram fits in one capture
             src = File.join(shared_volume, scratch, File.basename(ss_result[:screenshot].to_s))
             dst = File.join(shared_volume, screenshot_filename)
-            (Monadic::Utils::SharedPathGuard.copy_file!(src, dst) rescue nil)
+            copied = begin
+              Monadic::Utils::SharedPathGuard.copy_file!(src, dst)
+              true
+            rescue Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError, IOError
+              false
+            end
 
             # No gallery_html: the screenshot is for the model to check the
             # drawing (_image), not shown to the user.
-            kept = keep_mermaid(name[:name], sanitized_code, session, workbench)
-            {
-              success: true,
-              filename: screenshot_filename,
-              message: kept || "The diagram passed the preview; the image of it follows for you to check.",
-              validated_code: sanitized_code,
-              _image: screenshot_filename
-            }
+            if copied
+              drawn_result(name[:name], sanitized_code, session, workbench,
+                           "The diagram passed the preview; the image of it follows for you to check.",
+                           filename: screenshot_filename, _image: screenshot_filename)
+            else
+              drawn_result(name[:name], sanitized_code, session, workbench,
+                           "The diagram passed the preview; no image of it could be made for you to check.")
+            end
           else
             format_tool_response(build_preview_payload(
               success: false,
@@ -326,21 +325,40 @@ module MonadicSharedTools
         { name: name.end_with?('.mmd') ? name : "#{name}.mmd" }
       end
 
+      NOT_KEPT = 'The diagram drew, but its file could not be kept (%s). Do not call preview_mermaid again ' \
+                 'for it: show the code in your reply as a Mermaid code block, which the chat draws.'
+
+      # What a preview that drew gives back (images: what the model is given
+      # to check it by). With a name, the code is kept and shown first: a
+      # diagram that was asked for as a file and could not be kept is not a
+      # success, and says so instead of asking for it to be drawn again.
+      def drawn_result(name, code, session, workbench, checked, **images)
+        kept = keep_mermaid(name, code, session, workbench)
+        if kept && kept[:error]
+          return format_tool_response(build_preview_payload(success: false, error: format(NOT_KEPT, kept[:error]),
+                                                            validated_code: code, next_action: 'show_code_in_reply'))
+        end
+
+        { success: true, message: kept ? kept[:message] : checked, validated_code: code }.merge(images)
+      end
+
       # Keeps the checked code as name in a run folder of the chat's folder
-      # and shows it on the work screen. What the model is told of it, or
-      # nil when no name was given.
+      # and shows it on the work screen: { message: } (what the model is
+      # told of the file, shown or not), { error: } (why it was not kept),
+      # or nil when no name was given.
       def keep_mermaid(name, code, session, workbench)
         return nil unless name
 
         app_name = (session && session.dig(:parameters, 'app_name')) || self.class.name
         job = Monadic::Workbench::ChatOutput.run_folder(session: session, workbench: workbench, app_name: app_name)
-        return 'The diagram passed the check, but there is no chat folder to keep it in.' unless job
+        return { error: 'there is no chat folder to keep it in' } unless job
 
         path = Monadic::Workbench::ChatOutput.keep(job, name, "#{code}\n")
-        Monadic::Workbench::ChatOutput.said('The diagram', path, shown: Monadic::Workbench::ChatOutput.show(path, workbench))
+        shown = Monadic::Workbench::ChatOutput.show(path, workbench)
+        { message: Monadic::Workbench::ChatOutput.said('The diagram', path, shown: shown) }
       rescue Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError, ArgumentError
         Monadic::Workbench::ChatOutput.drop_if_empty(job)
-        'The diagram passed the check, but the file could not be kept.'
+        { error: 'the file could not be written' }
       end
 
       # Copy tiled screenshot files to stable filenames and return the list

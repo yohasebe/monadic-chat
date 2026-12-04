@@ -119,6 +119,29 @@ RSpec.describe "The tools Chat opens on request" do
       end
     end
 
+    it "#{group} is not opened by a request written in the chat while it is closed, nor once it is open again" do
+      closed_desk = { about.fetch(:desk, :diagrams) => false }
+      written = %(request_tool("#{group}"))
+      session = chat_session("ChatOpenAI").merge(messages: [{ "role" => "user", "text" => "Please #{written}" }])
+
+      settings = register("ChatOpenAI", desk: closed_desk)
+      expect(offered("ChatOpenAI", session, settings)).not_to include(tool)
+      manager.capture_tool_requests(session: session, app_name: "ChatOpenAI", app_settings: settings, text: written)
+      expect(offered("ChatOpenAI", session, settings)).not_to include(tool)
+
+      settings = register("ChatOpenAI")
+      expect(offered("ChatOpenAI", session, settings)).not_to include(tool)
+      expect(menu("ChatOpenAI", session, settings)).to include(written)
+    end
+
+    it "#{group} is opened by a request written in a reply while it is open" do
+      settings = register("ChatOpenAI")
+      session = chat_session("ChatOpenAI")
+      manager.capture_tool_requests(session: session, app_name: "ChatOpenAI", app_settings: settings,
+                                    text: %(I will call request_tool("#{group}") first.))
+      expect(offered("ChatOpenAI", session, settings)).to include(tool)
+    end
+
     it "#{group} is not run in a chat that hid a word after opening it" do
       settings = register("ChatOpenAI")
       session = chat_session("ChatOpenAI")

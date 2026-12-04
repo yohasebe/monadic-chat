@@ -84,5 +84,7 @@ app "ChatGemini" do
     reachable_skills :drawio, :mermaid
     # The tempo, key and chords of an audio or MIDI file on the work screen, measured on this computer
     reachable_skills :music_features
+    # Gemini's critique of a recording on the work screen (the audio is sent to Gemini)
+    reachable_skills :music_critique
   end
 end

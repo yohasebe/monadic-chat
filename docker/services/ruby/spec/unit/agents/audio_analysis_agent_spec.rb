@@ -55,7 +55,7 @@ RSpec.describe AudioAnalysisAgent do
         allow(described_class).to receive(:post_and_parse) do |uri, body|
           captured[:uri] = uri
           captured[:body] = body
-          "Great expressive performance."
+          described_class::Result.new(:done, "Great expressive performance.")
         end
 
         result = described_class.analyze(audio_path: audio_path, prompt: "Critique it.", model: "gemini-3.6-flash")
@@ -96,7 +96,96 @@ RSpec.describe AudioAnalysisAgent do
     end
   end
 
+  # A request that may have reached Gemini is never sent a second time: it
+  # could be billed twice. Only a connection that was not made is tried again.
+  describe '.request' do
+    let(:client) { double('client') }
+    let(:sent) { [] }
+
+    before do
+      allow(HTTP).to receive(:headers).and_return(client)
+      allow(client).to receive(:timeout).and_return(client)
+      allow(described_class).to receive(:sleep)
+    end
+
+    def answer(status, body)
+      double('response', status: double(success?: status == 200, to_s: status.to_s), body: body)
+    end
+
+    def ask
+      described_class.request(audio_path: audio_path, prompt: "Critique it.", model: "gemini-3.6-flash")
+    end
+
+    it 'gives the analysis of a request that was answered' do
+      allow(client).to receive(:post) { |*| sent << 1; answer(200, '{"candidates":[{"content":{"parts":[{"text":"Lively."}]}}]}') }
+
+      expect(ask).to have_attributes(status: :done, text: "Lively.")
+      expect(sent.size).to eq(1)
+    end
+
+    it 'does not send again when the answer was lost after sending' do
+      [HTTP::TimeoutError.new("read timed out"), HTTP::ConnectionError.new("error reading from socket")].each do |error|
+        sent.clear
+        allow(client).to receive(:post) { |*| sent << 1; raise error }
+
+        expect(ask).to have_attributes(status: :unknown)
+        expect(sent.size).to eq(1)
+      end
+    end
+
+    it 'tries once more when the connection was not made, then says nothing was sent' do
+      allow(client).to receive(:post) { |*| sent << 1; raise HTTP::ConnectTimeoutError, "connect timed out" }
+
+      expect(ask).to have_attributes(status: :not_sent)
+      expect(sent.size).to eq(2)
+    end
+
+    it 'says Gemini refused, and does not send again, for an error answer or an empty one' do
+      { answer(500, '{"error":{"message":"overloaded"}}') => "overloaded", answer(200, '{"candidates":[]}') => "Empty" }
+        .each do |response, said|
+        sent.clear
+        allow(client).to receive(:post) { |*| sent << 1; response }
+
+        expect(ask).to have_attributes(status: :refused, text: a_string_including(said))
+        expect(sent.size).to eq(1)
+      end
+    end
+
+    it 'sends nothing without a key or a file' do
+      allow(client).to receive(:post) { |*| sent << 1 }
+      missing = described_class.request(audio_path: File.join(@root, "none.mp3"), prompt: "x", model: "m")
+      stub_const("CONFIG", {})
+
+      expect([missing.status, ask.status]).to eq(%i[not_sent not_sent])
+      expect(sent).to be_empty
+    end
+
+    it 'says the same to a caller that takes a String' do
+      allow(client).to receive(:post) { |*| raise HTTP::TimeoutError, "read timed out" }
+      expect(described_class.analyze(audio_path: audio_path, prompt: "x", model: "m")).to start_with("ERROR: Gemini request failed")
+    end
+  end
+
   describe '.prepare_audio' do
+    it 'gives ffmpeg a large file as the format of its extension, from files only' do
+      runs = []
+      allow(File).to receive(:size).and_call_original
+      allow(File).to receive(:size).with("/x/long.m4a").and_return(described_class::COMPRESS_THRESHOLD_BYTES)
+      allow(described_class).to receive(:system) { |*command| runs << command; false }
+
+      described_class.prepare_audio("/x/long.m4a")
+
+      expect(runs.size).to eq(1)
+      expect(runs.first.first(8)).to eq(["ffmpeg", "-y", "-protocol_whitelist", "file,pipe", "-f", "mov", "-i", "/x/long.m4a"])
+      expect(runs.first.count("-i")).to eq(1)
+    end
+
+    it 'does not run ffmpeg on a file whose extension it knows no format for' do
+      allow(File).to receive(:size).with("/x/long.xyz").and_return(described_class::COMPRESS_THRESHOLD_BYTES)
+      expect(described_class).not_to receive(:system)
+      expect(described_class.prepare_audio("/x/long.xyz").first).to eq("/x/long.xyz")
+    end
+
     it 'passes small files through without compression' do
       allow(File).to receive(:size).with("/x/small.wav").and_return(1024)
       path, mime, cleanup = described_class.prepare_audio("/x/small.wav")

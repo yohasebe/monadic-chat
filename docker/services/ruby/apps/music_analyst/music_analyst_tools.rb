@@ -2,8 +2,8 @@
 
 require "json"
 require_relative "../../lib/monadic/utils/environment"
-require_relative "../../lib/monadic/agents/audio_analysis_agent"
 require_relative "../../lib/monadic/shared_tools/music_features"
+require_relative "../../lib/monadic/shared_tools/music_critique"
 
 # Tools for the Music Analyst app: two complementary lenses on an uploaded
 # audio file.
@@ -15,13 +15,7 @@ require_relative "../../lib/monadic/shared_tools/music_features"
 # included into the Gemini variant — Provider Independence is preserved.
 module MusicAnalystTools
   include MonadicSharedTools::MusicFeatures::Tools
-
-  # Fallback Gemini model for qualitative critique when the SSOT default is
-  # unavailable. Must support audio input; gemini-3.8-flash does.
-  CRITIQUE_MODEL_FALLBACK = "gemini-3.8-flash"
-
-  # critique_audio is for real audio only; MIDI has no waveform to "listen" to.
-  CRITIQUE_AUDIO_EXTS = %w[mp3 mpeg m4a mp4 wav ogg flac].freeze
+  include MonadicSharedTools::MusicCritique::Tools
 
   # The measured lens: features estimated by signal processing.
   def analyze_audio_features(file_path: nil, attachment_id: nil, session: nil, workbench: nil, item: nil)
@@ -52,58 +46,6 @@ module MusicAnalystTools
     AudioAnalysisAgent.analyze(audio_path: file[:absolute], prompt: build_critique_prompt(focus), model: critique_model)
   rescue StandardError => e
     "❌ Audio critique failed: #{e.message}"
-  end
-
-  private
-
-  # Resolve the audio-capable Gemini model from the SSOT (providerDefaults),
-  # falling back to a known-good model, as the agents do (ModelSpec accessor
-  # + hardcoded fallback).
-  def critique_model
-    if defined?(Monadic::Utils::ModelSpec)
-      Monadic::Utils::ModelSpec.default_audio_model("gemini") || CRITIQUE_MODEL_FALLBACK
-    else
-      CRITIQUE_MODEL_FALLBACK
-    end
-  rescue StandardError
-    CRITIQUE_MODEL_FALLBACK
-  end
-
-  def build_critique_prompt(focus)
-    prompt = <<~PROMPT
-      You are an expert music critic and performance analyst. Listen to the audio and write an interpretive, qualitative critique of the MUSIC and PERFORMANCE.
-
-      Cover, as applicable:
-      - Overall character, mood, and emotional arc
-      - A *tentative* sense of genre / style (hedged, never a firm label — see below) and the instruments you can clearly identify by ear
-      - Performance qualities: expression, dynamics, phrasing, articulation, timing/groove, energy, and ensemble interplay
-      - Notable strengths and any weaknesses
-      - A concise overall evaluation
-
-      Honesty about limits (mention these only if relevant or asked):
-      - Do NOT assess audio fidelity, mix/mastering, stereo imaging, or the quality of the production — the audio reaches you as roughly 16 kHz mono and is unsuitable for ANY sound-quality or production judgement. Comment on the playing, never on the recording.
-      - Do NOT state exact BPM, key, or pitch in Hz/cents as measured facts; those come from the objective feature-analysis tool. You may describe tempo and tonality impressionistically (e.g. "a relaxed, moderate tempo").
-      - Describe only what you can actually hear in this recording. Do NOT invent details — do not name techniques or events that are not actually present. When an observation is uncertain, hedge it ("seems to", "possibly") or leave it out rather than stating it with confidence. You may point to specific passages or moments, but only when you are confident they are accurate.
-
-      Instrumentation — be especially careful, because confident mistakes here are the most common and the most damaging:
-      - Name an instrument ONLY when you can clearly and directly hear it in THIS recording. Do NOT infer instruments from the genre, the style, or what a "typical" or "standard" ensemble for this kind of music would include. Convention is not evidence.
-      - When you are unsure what an instrument is, describe the SOUND instead of committing to a name — its register, timbre, and role (e.g. "a low, sustained bass-register part", "a bright plucked-string lead", "drums/percussion") — or simply leave it out. Never upgrade an uncertain impression into a definite instrument name.
-      - Prefer under-counting to over-counting: do not assemble a fuller band than you can actually hear. Listing only the parts you are sure of is correct; if useful, you may add that other parts could be present but cannot be confirmed by ear. Missing a faint part is far better than inventing one that is not there.
-      - The same caution applies to effects and signal processing (wah, envelope filter, delay, chorus, etc.): do not assert their use. Textures produced by playing technique alone — fluid legato runs, bends, vibrato, picking dynamics — can closely resemble a filter sweep or other processing. When unsure, describe the texture itself instead of naming an effect, or hedge the attribution explicitly.
-
-      Candor and balance — a critique that only praises is incomplete:
-      - Always include BOTH notable strengths AND concrete weaknesses, each grounded in something you actually heard (a specific passage, tendency, or moment). If you genuinely find no weakness worth noting, say so explicitly — do not pad the critique with extra praise instead.
-      - When you notice instability — timing that rushes or drags, pitch that drifts, uneven articulation, blurred runs — point it out plainly and concretely. A real flaw named precisely is more valuable to the performer than tact; never soften a real observation into a compliment.
-
-      Genre, style, and other interpretive labels — calibrate your confidence:
-      - Genre/style is an INFERENCE, not something you can hear directly. Do NOT commit to a single definitive label. Offer it tentatively — hedge it ("feels like", "leans toward", "has the energy of") or give two plausible candidates — never state one genre as a fact.
-      - Impressionistic descriptions of the feel are welcome and encouraged ("a bluesy, hard-driving feel", "a relaxed, swung groove"); taxonomic pronouncements ("this is funk-rock") are not. The same caution applies to era, influences, and the performer's intent — these are guesses, so mark them as guesses.
-      - Keep what you HEAR separate from what you INFER. Be specific and confident about the audible performance — articulation, dynamics, phrasing, timing/groove, energy, ensemble interplay; those you can defend. Be explicitly tentative about anything derived from it (genre, era, influences). Vivid, concrete description of the playing is the goal — calibrate the labels, do not flatten the prose.
-
-      Write clear prose, not a filled-in form. Respond in the user's language.
-    PROMPT
-    prompt += "\nAdditional focus requested by the user: #{focus}\n" if focus && !focus.to_s.strip.empty?
-    prompt
   end
 end
 

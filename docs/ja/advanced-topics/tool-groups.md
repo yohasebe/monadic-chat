@@ -184,6 +184,15 @@
 
 **使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `media false` か `files false` としたアプリを除く。[動画と音声](../basic-usage/ai-tools.md#video-audio)を参照
 
+#### Music Critique（1 ツール）
+**必要なもの**：Gemini の Chat と、Gemini の API キー
+
+- 利用者が作業画面に置いた録音を項目の ID で指定して Gemini に送り、音楽と演奏の講評を得る
+- 録音を送るのは 1 回。同じ会話で同じ録音と観点について作った講評は、そのまま返す。応答が失われた要求は、同じ返答の中ではもう一度送らない
+- 利用者が講評を頼んだときに `request_tool("music_critique")` で開く
+
+**使っているアプリ**：Gemini の Chat。ただし `desk` で `media false` か `files false` としたアプリを除く。[動画と音声](../basic-usage/ai-tools.md#video-audio)を参照
+
 #### Draw.io（1 ツール）
 **必要なもの**：OpenAI、Anthropic、Gemini、xAI のどれかの Chat
 

@@ -67,6 +67,21 @@ RSpec.describe ConceptVisualizerOpenAI do
       allow(Monadic::Utils::Environment).to receive(:data_path).and_return(@data)
       allow(Monadic::Utils::Environment).to receive(:state_path).and_return(@state)
       allow(MonadicSharedTools::WorkbenchTools).to receive(:show_file).and_return('{"status":"shown_in_work_screen"}')
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).with(:python).and_return(true)
+      allow(Monadic::Utils::ContainerDependencies).to receive(:start_service_async)
+    end
+
+    it 'starts the Python container when it is not running, keeps nothing, and asks to be called again' do
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).with(:python).and_return(false)
+      allow(app).to receive(:send_command)
+
+      result = app.generate_concept_diagram(diagram_type: 'mindmap', tikz_code: valid_tikz_code, title: 'T',
+                                            workbench: workbench)
+
+      expect(result).to start_with('❌').and include('starting', 'again')
+      expect(Monadic::Utils::ContainerDependencies).to have_received(:start_service_async).with(:python, anything)
+      expect(app).not_to have_received(:send_command)
+      expect(Dir.exist?(File.join(@data, 'conversations'))).to be false
     end
 
     # The container: it runs the fixed compile script in the folder it is
@@ -108,6 +123,39 @@ RSpec.describe ConceptVisualizerOpenAI do
       expect(MonadicSharedTools::WorkbenchTools).to have_received(:show_file).with(svg, workbench)
       expect(result).to include('work screen', File.basename(svg, '.svg') + '.tex')
       expect(Dir.children(@data)).to eq(['conversations'])
+    end
+
+    # The source is written by a model, and the container holds every
+    # chat's folder: LaTeX reads and writes only its working directory and
+    # the TeX tree, and runs no command.
+    describe 'the compile script' do
+      let(:script) { described_class::CONCEPT_COMPILE }
+      let(:commands) { script.lines.map(&:strip).reject { |line| line.empty? || line.start_with?('#', 'echo ') } }
+
+      it 'confines what LaTeX reads and writes before anything else runs' do
+        expect(commands[0]).to eq('base="$1"')
+        expect(commands[1]).to eq('export openin_any=p openout_any=p')
+        expect(script.scan(/openin_any|openout_any/).size).to eq(2)
+      end
+
+      it 'runs every compile without shell escape' do
+        compiles = commands.grep(/(\A|[;&|]\s*)(pdf|xe|lua|u?p)?latex\s/)
+        expect(compiles).to eq(['latex -no-shell-escape -interaction=nonstopmode "$tex_file" 2>&1 | tee ${tex_file%.tex}_compile.log'])
+        expect(script).not_to match(/shell-escape(?<!-no-shell-escape)|enable-write18|--shell-restricted/)
+      end
+
+      it 'converts every DVI without PostScript specials' do
+        conversions = commands.grep(/(\A|[;&|]\s*)dvisvgm\s/)
+        expect(conversions).to eq(['dvisvgm --no-specials=ps --bbox=min --precision=3 ${base}.dvi -o ${base}.svg 2>&1'])
+        expect(commands.grep(/(\A|[;&|]\s*)(dvips|dvipdfmx?|ps2pdf|gs)\s/)).to be_empty
+      end
+
+      it "draws with PGF's dvisvgm driver, in every language" do
+        %w[english japanese chinese korean].each do |language|
+          latex = app.send(:generate_complete_latex, valid_tikz_code, language, 'flowchart')
+          expect(latex).to start_with('\\documentclass[dvisvgm,tikz,border=10pt]{standalone}'), language
+        end
+      end
     end
 
     it 'names the files by the diagram type, in plain characters' do

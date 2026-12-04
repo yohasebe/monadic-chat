@@ -200,6 +200,14 @@
 
 **使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `diagrams false` か `files false` としたアプリを除く。[図](../basic-usage/ai-tools.md#diagrams)を参照
 
+#### TikZ（1 ツール）
+**必要なもの**：OpenAI か Anthropic の Chat。LaTeX 付きでビルドした Python コンテナ（図をコンパイルするときに起動します）
+
+- TikZ のコードを Python コンテナでコンパイルし、SVG と LaTeX のソースを会話のフォルダに残して、SVG を作業画面に表示する
+- 利用者がそのような図を頼んだときに `request_tool("tikz")` で開く。コードの書き方はツールの説明にあり、グループを開いた後にだけ送られる
+
+**使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `diagrams false` か `files false` としたアプリを除く。[図](../basic-usage/ai-tools.md#diagrams)を参照
+
 プロバイダーにない能力（画像、動画、音声の入力）が要るグループは、そのプロバイダーのアプリには加わりません。
 
 ## ツールの利用可否について

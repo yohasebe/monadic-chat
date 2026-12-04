@@ -8,7 +8,7 @@ require_relative "../../../lib/monadic/utils/websocket"
 require_relative "../../../lib/monadic/workspace"
 require_relative "../../../lib/monadic/utils/privacy/taint"
 
-# The diagram groups (draw.io, Mermaid and the syntax tree): Chat on the
+# The diagram groups (draw.io, Mermaid, the syntax tree and TikZ): Chat on the
 # providers of each can open it when a diagram is asked for. Until then neither
 # the tool nor how to write the diagram is sent; a chat whose desk or state
 # closes them is not told of them, cannot open them, and cannot run them
@@ -24,10 +24,15 @@ RSpec.describe "The diagram tools in Chat" do
     "drawio" => { tool: "preview_drawio", says: "Never base64 or compressed", apps: FOUR },
     "mermaid" => { tool: "preview_mermaid", says: "sankey-beta diagram is lines of", apps: FOUR },
     "syntax_tree" => { tool: "render_syntax_tree", says: "join words with <> to keep them one plain leaf",
-                       apps: %w[ChatOpenAI ChatClaude] }
+                       apps: %w[ChatOpenAI ChatClaude] },
+    "tikz" => { tool: "generate_concept_diagram", says: "the fonts for the language and the TikZ libraries are added",
+                apps: %w[ChatOpenAI ChatClaude] }
   }.freeze
 
   before(:all) { TestAppLoader.load_all_apps }
+
+  # As with a Python container built with LaTeX.
+  before { allow(MonadicSharedTools::Tikz).to receive(:installed?).and_return(true) }
 
   after do
     words::LOCK.synchronize { words::TABLES.clear }
@@ -129,6 +134,24 @@ RSpec.describe "The diagram tools in Chat" do
     expect(DrawIOGrapherOpenAI.new).to respond_to(:preview_drawio, :write_drawio_file)
     expect(ChatOpenAI.new).to respond_to(:preview_drawio)
     expect(ChatOpenAI.new).not_to respond_to(:write_drawio_file)
+  end
+
+  it "tikz is not offered, opened or run while the Python container has no LaTeX" do
+    allow(MonadicSharedTools::Tikz).to receive(:installed?).and_return(false)
+    settings = register("ChatOpenAI")
+    session = chat_session("ChatOpenAI")
+
+    expect(menu("ChatOpenAI", session, settings)).not_to include("tikz")
+    expect(open!("ChatOpenAI", session, settings, "tikz")).to start_with("Nothing to unlock")
+    expect(offered("ChatOpenAI", session, settings)).not_to include("generate_concept_diagram")
+    guard.record!(session, "ChatOpenAI", [{ "type" => "function", "function" => { "name" => "generate_concept_diagram" } }])
+    expect(guard.refusal(session, "ChatOpenAI", "generate_concept_diagram")).to start_with("❌")
+  end
+
+  it "keeps the Concept Visualizer app's own tools as they were" do
+    names = guard.offered_names(entries(settings_of("ConceptVisualizerOpenAI")[:tools])).to_a
+    expect(names).to include("generate_concept_diagram", "list_diagram_examples")
+    expect(ChatOpenAI.new).not_to respond_to(:list_diagram_examples)
   end
 
   it "keeps the Syntax Tree app's own tool as it was" do

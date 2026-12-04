@@ -90,7 +90,11 @@ RSpec.describe "The desk an app gives the AI" do
   end
 
   describe "the tools offered and run" do
-    before { apps(DeskApp: { browser: :off, whiteboard: :look, files: false }, PlainApp: nil) }
+    before do
+      apps(DeskApp: { browser: :off, whiteboard: :look, files: false }, PlainApp: nil)
+      # As with a Python container built with LaTeX.
+      allow(MonadicSharedTools::Tikz).to receive(:installed?).and_return(true)
+    end
 
     # These apps name no provider, so no provider can give them a second
     # opinion (SecondOpinion::Targets) nor analyse their media: those tools
@@ -100,7 +104,8 @@ RSpec.describe "The desk an app gives the AI" do
       expect(manager.closed_tool_names(chat_session("DeskApp"))).to contain_exactly(
         "draw_on_whiteboard", "show_on_workbench", "put_on_workbench", "point_at_workbench",
         "put_away_on_workbench", "find_on_workbench", "offer_second_opinion", "ask_second_opinion", "analyze_media",
-        "preview_drawio", "preview_mermaid", "render_syntax_tree", *MonadicSharedTools::BrowserTools::NAMES
+        "preview_drawio", "preview_mermaid", "render_syntax_tree", "generate_concept_diagram",
+        *MonadicSharedTools::BrowserTools::NAMES
       )
       expect(manager.closed_tool_names(chat_session("PlainApp")))
         .to contain_exactly("offer_second_opinion", "ask_second_opinion", "analyze_media",

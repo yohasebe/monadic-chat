@@ -41,7 +41,8 @@ module Monadic
         media: :work_screen,
         drawio: :work_screen,
         mermaid: :work_screen,
-        syntax_tree: :work_screen
+        syntax_tree: :work_screen,
+        tikz: :work_screen
       }.freeze
 
       # The tools of the work screen's browser, offered only where the
@@ -52,6 +53,10 @@ module Monadic
       # The Wikipedia tools follow the setting (WikipediaSetting.on?).
       WIKIPEDIA_GROUP = :wikipedia
 
+      # The TikZ tool needs LaTeX in the Python container
+      # (MonadicSharedTools::Tikz.installed?).
+      TIKZ_GROUP = :tikz
+
       # The tools not offered to the chat of session in app (an APPS key;
       # the session's app when not given): those of the groups whose sink
       # the chat does not take, the Wikipedia tools while the setting is
@@ -60,12 +65,15 @@ module Monadic
       # the turn leave out (SecondOpinion.closed_tool_names), the browser's
       # tools where there is no work screen, and the media analysis while
       # the chat's provider cannot run it
-      # (MonadicSharedTools::Media.closed_tool_names). The one set the tool
+      # (MonadicSharedTools::Media.closed_tool_names), and the TikZ tool
+      # while the Python container has no LaTeX. The one set the tool
       # list, a live conversation's tools and dispatch all read.
       def closed_tool_names(session, app: nil)
         groups = SINK_TOOL_GROUPS.reject { |_, sink| Monadic::Utils::Privacy::Taint.allows?(session, sink) }.keys
         groups << WIKIPEDIA_GROUP unless Monadic::WikipediaSetting.on?
         groups << BROWSER_GROUP unless work_screen_available?
+        require_relative "../shared_tools/tikz"
+        groups << TIKZ_GROUP unless MonadicSharedTools::Tikz.installed?
         desk = app ? Monadic::Workbench::Desk.for_app(app) : Monadic::Workbench::Desk.for_session(session)
         closed = Monadic::Workbench::Desk.closed_tool_names(desk)
         closed.merge(Monadic::SecondOpinion.closed_tool_names(session, app))

@@ -88,10 +88,11 @@ In Chat on OpenAI, Claude, Gemini and Grok, ask for a diagram, and the work scre
 - **A draw.io diagram** (`.drawio`), when you ask for a diagram you can edit, for example "Make an editable diagram of this sign-up flow". You can open the file in draw.io.
 - **A Mermaid diagram** (`.mmd`), for example "Draw a sequence diagram of this exchange". Before it is shown, the code is drawn in a browser in the Selenium container; when Mermaid reports an error, the AI corrects the code and tries again. The AI looks at an image of the drawing to check it. The first diagram can take a moment while that browser starts.
 - **A syntax tree** (`.svg`), in Chat on OpenAI and Claude, for example "Draw the syntax tree of 'The cat sat on the mat'". The AI analyzes the sentence, in any language, and the tree is drawn from its bracket notation, which the reply also shows.
+- **A LaTeX/TikZ diagram** (`.svg`, with its `.tex` source), in Chat on OpenAI and Claude, for a diagram that needs exact layout or drawing: a mind map, a Venn diagram, a timeline, a scientific or 3D figure. It is compiled in the Python container, which can take a few minutes, and is offered only when that container was built with LaTeX (**Actions → Install Options**).
 
-To change a diagram, say what to change ("add a box for email confirmation after Sign up"). The AI reads the diagram on the work screen (for a syntax tree, the notation in the chat) and makes a new file with the change; the earlier file is kept.
+To change a diagram, say what to change ("add a box for email confirmation after Sign up"). The AI reads the diagram on the work screen (for a syntax tree or a TikZ diagram, its source in the chat) and makes a new file with the change; the earlier file is kept.
 
-The tools are opened only when you ask for a diagram. They are not offered in a chat that hides words, or in an app whose `desk` block sets `diagrams false` or `files false`. [Mermaid Grapher](../apps/diagram-apps.md#mermaid-grapher), [DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher) and [Syntax Tree](../apps/diagram-apps.md#syntax-tree) make the same diagrams as apps of their own.
+The tools are opened only when you ask for a diagram. They are not offered in a chat that hides words, or in an app whose `desk` block sets `diagrams false` or `files false`. [Mermaid Grapher](../apps/diagram-apps.md#mermaid-grapher), [DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher), [Syntax Tree](../apps/diagram-apps.md#syntax-tree) and [Concept Visualizer](../apps/diagram-apps.md#concept-visualizer) make the same diagrams as apps of their own.
 
 ## A Second Opinion :id=second-opinion
 

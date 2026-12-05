@@ -85,5 +85,7 @@ app "ChatGrok" do
     reachable_skills :drawio, :mermaid
     # The tempo, key and chords of an audio or MIDI file on the work screen, measured on this computer
     reachable_skills :music_features
+    # A new image from a description, made by xAI's image model once the user agrees with the button on the reply
+    reachable_skills :image_creation_xai
   end
 end

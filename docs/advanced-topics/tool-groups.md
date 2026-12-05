@@ -195,14 +195,14 @@ The search tools of this group return results through Tavily. A provider's own w
 **Apps using this**: Chat on Gemini, unless a `desk` sets `media false` or `files false`. See [Video and Audio](../basic-usage/ai-tools.md#video-audio)
 
 #### Image Creation (1 tool)
-**Requires**: Chat on OpenAI
+**Requires**: Chat on OpenAI or xAI
 
-- Have OpenAI's image model make one new image from a description and show it on the work screen
-- The description goes to the image model only when the user agrees: the first call sends nothing and puts a button on the reply, which shows the description, the size, OpenAI and the model; the call in the turn of the user's next message, sent with that button, makes the image the button showed
-- One agreement makes one request; a request that fails is not sent again
-- Opened with `request_tool("image_creation")` when the user asks for a picture
+- Have the image model of the chat's own provider make one new image from a description and show it on the work screen
+- The description goes to the image model only when the user agrees: the first call sends nothing and puts a button on the reply, which shows the description, the size (OpenAI) or the proportions (xAI), the provider and the model; the call in the turn of the user's next message, sent with that button, makes the image the button showed
+- One agreement makes one request; a request that fails is not sent again, to that model or to another
+- Opened with `request_tool("image_creation")` on OpenAI and `request_tool("image_creation_xai")` on xAI when the user asks for a picture
 
-**Apps using this**: Chat on OpenAI, unless a `desk` sets `files false`. See [Images](../basic-usage/ai-tools.md#images)
+**Apps using this**: Chat on OpenAI and on xAI, unless a `desk` sets `files false`. See [Images](../basic-usage/ai-tools.md#images)
 
 #### Speech File (1 tool)
 **Requires**: Chat on OpenAI

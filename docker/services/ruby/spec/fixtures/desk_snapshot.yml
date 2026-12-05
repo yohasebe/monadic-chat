@@ -1256,6 +1256,7 @@ ChatGrok:
   - request_tool
   - preview_mermaid
   - measure_music
+  - create_image
   - library_search
   - library_list
   - show_on_workbench
@@ -1276,7 +1277,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3c5b198278cee0e7098f82b389a923274d96ed46b23fb737292fd31de62eb224
+  definitions: b23a981c2356e423c9b28d25fe5f9765bdf8dd93416b460bdfbd493f741aaf9a
   offered:
   - remove_from_context
   - clear_context
@@ -1287,6 +1288,7 @@ ChatGrok:
   - request_tool
   - preview_mermaid
   - measure_music
+  - create_image
   - library_search
   - library_list
   - show_on_workbench
@@ -1323,6 +1325,7 @@ ChatGrok:
   - request_tool
   - preview_mermaid
   - measure_music
+  - create_image
   - library_search
   - library_list
   - show_on_workbench

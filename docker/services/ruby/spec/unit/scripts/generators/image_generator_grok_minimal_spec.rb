@@ -109,6 +109,62 @@ RSpec.describe "image_generator_grok.rb" do
       expect(HTTP).not_to receive(:headers)
       expect(script.generate_image("x", quality: "xhigh")[:message]).to include("Invalid quality")
     end
+
+    # A caller that promised one request (--tries=1) gets one: none after
+    # an answer that was an error (with the default model in place of the
+    # one asked for), and none after a failure while the answer was read.
+    describe "the requests it may send" do
+      let(:refused) { double("response", status: double(success?: false), body: '{"error":{"message":"no such model"}}') }
+      let(:broken) { double("response", status: double(success?: true), body: "not json") }
+
+      before do
+        allow(script).to receive(:default_grok_image_model).and_return("default-image-model")
+        allow(script).to receive(:sleep)
+        allow($stdout).to receive(:puts)
+      end
+
+      let(:posts) { [] }
+
+      # Every request is answered with answer; posts holds the model of each.
+      def answering(answer)
+        allow(client).to receive(:post) do |_url, json:|
+          posts << json[:model]
+          answer
+        end
+      end
+
+      it "takes the count from the command line" do
+        expect(script.parse_options(["-p", "x", "--tries=1"])[:tries]).to eq(1)
+        expect(script.parse_options(["-p", "x"])[:tries]).to be_nil
+      end
+
+      it "asks the default model once more when the model asked for was refused, unless one request was promised" do
+        answering(refused)
+        script.generate_image("x", model: "other-image-model")
+        expect(posts).to eq(%w[other-image-model default-image-model])
+      end
+
+      it "asks no other model when one request was promised" do
+        answering(refused)
+        result = script.generate_image("x", model: "other-image-model", tries: 1)
+        expect(posts).to eq(%w[other-image-model])
+        expect(result[:success]).to be(false)
+      end
+
+      it "sends again after a failure while the answer is read, as many times as it may" do
+        answering(broken)
+        script.generate_image("x", model: "default-image-model")
+        expect(posts.size).to eq(3)
+      end
+
+      it "sends once when one request was promised, and twice when two were" do
+        answering(broken)
+        expect(script.generate_image("x", model: "default-image-model", tries: 1)[:success]).to be(false)
+        expect(posts.size).to eq(1)
+        script.generate_image("x", model: "default-image-model", tries: 2)
+        expect(posts.size).to eq(3)
+      end
+    end
   end
 
   describe "image model resolution" do

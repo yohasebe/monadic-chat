@@ -118,6 +118,10 @@ def parse_options(argv)
       options[:model] = model
     end
 
+    opts.on("--tries COUNT", Integer, "How many requests may be sent (1: none is sent again, with this model or another)") do |count|
+      options[:tries] = count
+    end
+
     opts.on("--out-dir DIR", "Job folder the server made to receive the image (instead of the shared folder)") do |dir|
       options[:out_dir] = dir
     end
@@ -175,8 +179,11 @@ def encode_inputs(images, job_inputs, out_dir)
   encoded
 end
 
+# tries: how many requests may be sent in all (1: none is sent again after a
+# failure, with this model or with another); nil leaves both as they are.
 def generate_image(prompt, operation: "generate", aspect_ratio: nil, quality: nil, images: [], model: nil, num_retrials: 3,
-                   job_inputs: [], out_dir: nil, encoded: nil)
+                   job_inputs: [], out_dir: nil, encoded: nil, tries: nil)
+  num_retrials = [tries.to_i, 1].max if tries
   if images.size + Array(job_inputs).size > 5
     return { original_prompt: prompt, success: false, message: "❌ Maximum 5 images allowed for xAI edit API." }
   end
@@ -286,7 +293,7 @@ def generate_image(prompt, operation: "generate", aspect_ratio: nil, quality: ni
     # error. Retry once with the default so a bad choice degrades to a working
     # image. The model != fallback guard also stops the retry from recursing.
     fallback = default_grok_image_model
-    if fallback && model != fallback
+    if fallback && model != fallback && tries.nil?
       warn "Image model #{model.inspect} failed (#{error_msg}); retrying with #{fallback.inspect}" if ENV["EXTRA_LOGGING"]
       retried = generate_image(prompt, operation: operation, aspect_ratio: aspect_ratio, quality: quality,
                                images: images, model: fallback, num_retrials: 0,
@@ -310,7 +317,7 @@ rescue StandardError => e
     sleep 1
     return generate_image(prompt, operation: operation, aspect_ratio: aspect_ratio, quality: quality, images: images,
                           model: model, num_retrials: num_retrials, job_inputs: job_inputs, out_dir: out_dir,
-                          encoded: encoded)
+                          encoded: encoded, tries: (num_retrials if tries))
   else
     return { original_prompt: prompt, success: false, message: "Error: Image operation failed after multiple attempts." }
   end
@@ -325,7 +332,7 @@ if __FILE__ == $PROGRAM_NAME
 
   res = generate_image(options[:prompt], operation: options[:operation], aspect_ratio: options[:aspect_ratio], quality: options[:quality],
                        images: options[:images], model: resolve_grok_image_model(options[:model]),
-                       job_inputs: Array(options[:job_inputs]), out_dir: options[:out_dir])
+                       job_inputs: Array(options[:job_inputs]), out_dir: options[:out_dir], tries: options[:tries])
   res[:posted] = true if POSTED[:value] && res.is_a?(Hash)
   puts JSON.pretty_generate(res)
 end

@@ -79,11 +79,19 @@ module Monadic
       # unused; one that comes after finds what the caller does already
       # allowed. Called where the offer is marked as used (Store#use!).
       def admit?(offer, connection, chat_id, request_id)
+        connection.of?(offer) && going?(connection, chat_id, request_id)
+      end
+
+      # Whether the reply of the turn of request_id in chat_id is being
+      # written through connection, which is still the tab's, and is
+      # running and not cancelled: what a call that sends more than once
+      # for one offer asks before each request after the first.
+      def going?(connection, chat_id, request_id)
         reply = Connections.reply.call(request_id)
         return false unless reply && reply.request_id == request_id && reply.chat_id == chat_id &&
                             reply.tab == connection.tab && reply.generation == connection.generation
 
-        connection.of?(offer) && live?(connection, chat_id) { reply.admit_write }
+        live?(connection, chat_id) { reply.admit_write }
       end
     end
   end

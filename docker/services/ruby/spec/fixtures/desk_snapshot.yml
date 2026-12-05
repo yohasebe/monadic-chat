@@ -1756,6 +1756,7 @@ ChatOpenAI:
   - generate_concept_diagram
   - measure_music
   - create_image
+  - make_speech_file
   - library_search
   - library_list
   - show_on_workbench
@@ -1776,7 +1777,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d3d0ff55cd687bd892327c372462fb3dc4b76b0f3ecf90016551c03b65e1a5d3
+  definitions: 77ebe51f76d810786278e809c2775827cc7b0be6a6b7c2ba5850055919f08045
   offered:
   - remove_from_context
   - clear_context
@@ -1790,6 +1791,7 @@ ChatOpenAI:
   - generate_concept_diagram
   - measure_music
   - create_image
+  - make_speech_file
   - library_search
   - library_list
   - show_on_workbench
@@ -1830,6 +1832,7 @@ ChatOpenAI:
   - generate_concept_diagram
   - measure_music
   - create_image
+  - make_speech_file
   - library_search
   - library_list
   - show_on_workbench

@@ -50,7 +50,7 @@ module Monadic
       SOURCE_GROUPS = { help: %i[manual], wikipedia: %i[wikipedia], second_opinion: %i[second_opinion],
                         media: %i[media music_features music_critique], diagrams: %i[drawio mermaid syntax_tree tikz] }.freeze
       # The groups whose results are files of the Files area.
-      FILE_GROUPS = %i[media music_features music_critique drawio mermaid syntax_tree tikz image_creation].freeze
+      FILE_GROUPS = %i[media music_features music_critique drawio mermaid syntax_tree tikz image_creation speech_file].freeze
 
       DRAW = 'draw_on_whiteboard'
       LOOK = 'look_at_workbench'

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'base64'
+require 'http'
 require 'json'
 
 module Monadic
@@ -30,6 +31,8 @@ module Monadic
       # Tries for a part read otherwise (the first one and one more).
       TRIES = 2
       TIMEOUT = 120
+      OPEN_TIMEOUT = 10
+      WRITE_TIMEOUT = 60
 
       # Why a part was not read: a fixed code, never the provider's words.
       REASONS = %w[mismatch cut no_audio bad_response unauthorized rate_limited api_error unreachable].freeze
@@ -50,6 +53,16 @@ module Monadic
           'messages' => [{ 'role' => 'system', 'content' => system },
                          { 'role' => 'user', 'content' => "#{LABEL}\n#{part}" }]
         }
+      end
+
+      # The post of speak and once that sends a body with api_key.
+      def post_with(api_key)
+        lambda do |body|
+          res = HTTP.headers('Content-Type' => 'application/json', 'Authorization' => "Bearer #{api_key}")
+                    .timeout(connect: OPEN_TIMEOUT, write: WRITE_TIMEOUT, read: TIMEOUT)
+                    .post(ENDPOINT, json: body)
+          [res.status.code, res.body.to_s]
+        end
       end
 
       # { audio: bytes } of part read as written, or { reason: } (REASONS).

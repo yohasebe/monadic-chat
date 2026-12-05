@@ -24,7 +24,7 @@ module Monadic
     # while the reply of its turn is running (Consent::Connections).
     #
     # The offers go through Consent::Store, one per chat. The reply keeps
-    # the offer as STATE_KEY ({ kind, subject, to, model, about, state }, no
+    # the offer as STATE_KEY ({ kind, its parts (CHARS), state }, no
     # id):
     # offered, then accepted or declined; a reply shown again (a reload,
     # the history, a file) shows it as text, without the button.
@@ -38,22 +38,27 @@ module Monadic
       # The kinds of offer, and the tool that makes and runs each.
       KINDS = {
         'music_critique' => 'critique_music',
-        'image_creation' => 'create_image'
+        'image_creation' => 'create_image',
+        'speech_file' => 'make_speech_file'
       }.freeze
       # The longest of each part the button shows.
-      CHARS = { 'subject' => 200, 'to' => 80, 'model' => 80, 'about' => 1000 }.freeze
+      CHARS = { 'subject' => 200, 'to' => 80, 'model' => 80, 'about' => 1000,
+                'voice' => 40, 'characters' => 12, 'requests' => 6 }.freeze
       # The parts every offer shows, and those it may.
       REQUIRED = %w[subject to].freeze
-      OPTIONAL = %w[model about].freeze
+      OPTIONAL = %w[model about voice characters requests].freeze
 
       # What is offered, as the user is shown it and as the tool must be
       # called to run it: its kind, what the button names (subject: a file's
       # name, a few words), where it goes (to: a provider's name; model:
       # the model there), what the user asked of it (about: a focus, a few
-      # words; may be empty), and what a call must be of to be the one
+      # words; may be empty), for a text read aloud its voice, its length
+      # (characters) and how many requests it takes at most (requests, both
+      # as digits), and what a call must be of to be the one
       # agreed to (match, kept on the server). The tool makes all of them
       # from the one thing it checked, so that what is shown is what runs.
-      Target = Struct.new(:kind, :subject, :to, :model, :about, :match, keyword_init: true) do
+      Target = Struct.new(:kind, :subject, :to, :model, :about, :voice, :characters, :requests, :match,
+                          keyword_init: true) do
         def same?(other)
           other && kind == other.kind && match == other.match
         end
@@ -155,6 +160,17 @@ module Monadic
         STORE.use!(chat_id, request_id) do |offer|
           offer.target.same?(target) && current?(offer) && Connections.admit?(offer, connection, chat_id, request_id)
         end
+      end
+
+      # Whether the call that took offer for the turn of request_id may
+      # send again for it: the chat is as it was when the offer was made,
+      # the offer is of the caller's connection (tab, generation), which is
+      # still the tab's, and the reply is running and not cancelled. For a
+      # tool that sends more than once for one agreement, asked before
+      # each request after the first.
+      def going?(offer, request_id, tab:, generation:)
+        connection = Connections.of(tab, generation)
+        current?(offer) && connection.of?(offer) && Connections.going?(connection, offer.chat_id, request_id)
       end
 
       # Whether offer's chat is still as it was when the offer was made.

@@ -104,6 +104,16 @@ Each image needs its own agreement: asking for another one brings a new button. 
 
 The tool is opened only when you ask for a picture. It is not offered in a chat that hides words, in a voice conversation, or in an app whose `desk` block sets `files false`. To edit an image or to choose among image models, use the Image Generator app.
 
+## Speech Files :id=speech-files
+
+In Chat on OpenAI, ask for an audio file of a text file on the work screen ("Make an audio file of talk.md"), and the AI offers to have OpenAI's audio model read it aloud. Its reply shows a button with the file's name, its length, the voice, the model and the largest number of requests it takes. Nothing is sent until you press the button; pressing it sends the text in parts, each in a request of its own, and the audio appears on the work screen as one MP3 file in the chat's folder.
+
+The file is a `.txt` or `.md` file of at most 10,000 characters, read as it is written. To have a reply or a passage read, ask the AI to put it on the work screen as a text file first. To choose a voice, name it when you ask.
+
+A part is asked for once. If a part is not read as written, or you stop the answer, the parts after it are not sent and no file is made; asking again starts from the beginning with a new button. A file made earlier in the chat from the same text and voice is shown again without sending anything.
+
+The tool is opened only when you ask for an audio file of a text. It is not offered in a chat that hides words, in a voice conversation, or in an app whose `desk` block sets `files false`.
+
 ## A Second Opinion :id=second-opinion
 
 The AI can offer a second opinion on its answer from another provider you have an API key for. The other provider checks the answer and comments on it; its text is shown on the reply's card as it came, headed by the provider and model.

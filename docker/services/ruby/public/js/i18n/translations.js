@@ -248,6 +248,14 @@ const webUITranslations = {
           offered: "The AI offered to ask {to} for a critique of \"{subject}\".",
           accepted: "You asked {to} for a critique of \"{subject}\".",
           declined: "{to} was not asked for a critique of \"{subject}\"."
+        },
+        speech_file: {
+          ask: "Have {to} read \"{subject}\" aloud",
+          message: "Have {to} read \"{subject}\" aloud.",
+          detail: "The text of the file ({characters} characters) is sent to {to} ({model}) in at most {requests} requests and read in the voice {voice} into one audio file. Nothing is sent unless you agree.",
+          offered: "The AI offered to have {to} read \"{subject}\" aloud.",
+          accepted: "You had {to} read \"{subject}\" aloud.",
+          declined: "{to} was not asked to read \"{subject}\" aloud."
         }
       },
       browserPress: {
@@ -967,6 +975,14 @@ const webUITranslations = {
           offered: "AI が、{to} に「{subject}」の講評を頼むことを提案しました。",
           accepted: "{to} に「{subject}」の講評を頼みました。",
           declined: "{to} に「{subject}」の講評は頼みませんでした。"
+        },
+        speech_file: {
+          ask: "{to} に「{subject}」を読み上げさせる",
+          message: "{to} に「{subject}」を読み上げさせてください。",
+          detail: "ファイルの文（{characters} 文字）が、最大 {requests} 回の要求で {to}（{model}）に送られ、声 {voice} で 1 つの音声ファイルになります。同意しない限り送られません。",
+          offered: "AI が、{to} に「{subject}」を読み上げさせることを提案しました。",
+          accepted: "{to} に「{subject}」を読み上げさせました。",
+          declined: "{to} に「{subject}」は読み上げさせませんでした。"
         }
       },
       browserPress: {
@@ -1686,6 +1702,14 @@ const webUITranslations = {
           offered: "AI 提议请 {to} 点评“{subject}”。",
           accepted: "您已请 {to} 点评“{subject}”。",
           declined: "未请 {to} 点评“{subject}”。"
+        },
+        speech_file: {
+          ask: "让 {to} 朗读“{subject}”",
+          message: "请让 {to} 朗读“{subject}”。",
+          detail: "文件的文本（{characters} 个字符）最多分 {requests} 次请求发送给 {to}（{model}），并以 {voice} 的声音朗读成一个音频文件。未经您同意不会发送。",
+          offered: "AI 提议让 {to} 朗读“{subject}”。",
+          accepted: "您已让 {to} 朗读“{subject}”。",
+          declined: "未让 {to} 朗读“{subject}”。"
         }
       },
       browserPress: {
@@ -2407,6 +2431,14 @@ const webUITranslations = {
           offered: "AI가 {to}에 \"{subject}\"의 강평을 요청하자고 제안했습니다.",
           accepted: "{to}에 \"{subject}\"의 강평을 요청했습니다.",
           declined: "{to}에 \"{subject}\"의 강평을 요청하지 않았습니다."
+        },
+        speech_file: {
+          ask: "{to}에 \"{subject}\"을(를) 읽게 하기",
+          message: "{to}에 \"{subject}\"을(를) 읽게 해 주세요.",
+          detail: "파일의 글({characters}자)이 최대 {requests}번의 요청으로 {to}({model})에 전송되어, {voice} 목소리로 오디오 파일 하나가 됩니다. 동의하지 않으면 전송되지 않습니다.",
+          offered: "AI가 {to}에 \"{subject}\"을(를) 읽게 하자고 제안했습니다.",
+          accepted: "{to}에 \"{subject}\"을(를) 읽게 했습니다.",
+          declined: "{to}에 \"{subject}\"을(를) 읽게 하지 않았습니다."
         }
       },
       browserPress: {
@@ -3126,6 +3158,14 @@ const webUITranslations = {
           offered: "La IA propuso pedir a {to} una crítica de «{subject}».",
           accepted: "Pidió a {to} una crítica de «{subject}».",
           declined: "No se pidió a {to} una crítica de «{subject}»."
+        },
+        speech_file: {
+          ask: "Hacer que {to} lea «{subject}» en voz alta",
+          message: "Haz que {to} lea «{subject}» en voz alta.",
+          detail: "El texto del archivo ({characters} caracteres) se envía a {to} ({model}) en un máximo de {requests} solicitudes y se lee con la voz {voice} en un solo archivo de audio. No se envía nada sin tu acuerdo.",
+          offered: "La IA propuso que {to} leyera «{subject}» en voz alta.",
+          accepted: "Hiciste que {to} leyera «{subject}» en voz alta.",
+          declined: "No se pidió a {to} que leyera «{subject}» en voz alta."
         }
       },
       browserPress: {
@@ -3845,6 +3885,14 @@ const webUITranslations = {
           offered: "L’IA a proposé de demander à {to} une critique de « {subject} ».",
           accepted: "Vous avez demandé à {to} une critique de « {subject} ».",
           declined: "Aucune critique de « {subject} » n’a été demandée à {to}."
+        },
+        speech_file: {
+          ask: "Faire lire « {subject} » à voix haute par {to}",
+          message: "Fais lire « {subject} » à voix haute par {to}.",
+          detail: "Le texte du fichier ({characters} caractères) est envoyé à {to} ({model}) en {requests} requêtes au plus et lu avec la voix {voice} dans un seul fichier audio. Rien n'est envoyé sans votre accord.",
+          offered: "L'IA a proposé de faire lire « {subject} » à voix haute par {to}.",
+          accepted: "Vous avez fait lire « {subject} » à voix haute par {to}.",
+          declined: "{to} n'a pas été chargé de lire « {subject} » à voix haute."
         }
       },
       browserPress: {
@@ -4564,6 +4612,14 @@ const webUITranslations = {
           offered: "Die KI hat vorgeschlagen, {to} um eine Kritik von „{subject}“ zu bitten.",
           accepted: "Sie haben {to} um eine Kritik von „{subject}“ gebeten.",
           declined: "{to} wurde nicht um eine Kritik von „{subject}“ gebeten."
+        },
+        speech_file: {
+          ask: "„{subject}“ von {to} vorlesen lassen",
+          message: "Lass „{subject}“ von {to} vorlesen.",
+          detail: "Der Text der Datei ({characters} Zeichen) wird in höchstens {requests} Anfragen an {to} ({model}) gesendet und mit der Stimme {voice} in eine Audiodatei gelesen. Ohne Ihre Zustimmung wird nichts gesendet.",
+          offered: "Die KI hat angeboten, „{subject}“ von {to} vorlesen zu lassen.",
+          accepted: "Sie haben „{subject}“ von {to} vorlesen lassen.",
+          declined: "{to} wurde nicht gebeten, „{subject}“ vorzulesen."
         }
       },
       browserPress: {

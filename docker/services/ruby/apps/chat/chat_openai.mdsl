@@ -80,5 +80,7 @@ app "ChatOpenAI" do
     reachable_skills :music_features
     # A new image from a description, made by OpenAI's image model once the user agrees with the button on the reply
     reachable_skills :image_creation
+    # A text file of the work screen read aloud into an audio file by OpenAI's audio model once the user agrees with the button on the reply
+    reachable_skills :speech_file
   end
 end

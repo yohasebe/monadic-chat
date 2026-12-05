@@ -34,7 +34,9 @@ RSpec.describe "The tools Chat opens on request" do
     "music_critique" => { tool: "critique_music", says: "only when the user agrees: the first call sends nothing",
                           apps: %w[ChatGemini], desk: :media },
     "image_creation" => { tool: "create_image", says: "the image is made from the description they agreed to",
-                          apps: %w[ChatOpenAI], desk: :files }
+                          apps: %w[ChatOpenAI], desk: :files },
+    "speech_file" => { tool: "make_speech_file", says: "how many requests it",
+                       apps: %w[ChatOpenAI], desk: :files }
   }.freeze
 
   before(:all) { TestAppLoader.load_all_apps }

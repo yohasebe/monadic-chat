@@ -21,9 +21,9 @@ module Monadic
     # and a second opinion from another provider:
     #   second_opinion  true (offer_second_opinion, ask_second_opinion) | false
     # and the analysis of a video or audio file of the Files area:
-    #   media       true (analyze_media, and measure_music in an app that
-    #               imports its group) | false; closed too while files is
-    #               false
+    #   media       true (analyze_media, and measure_music and
+    #               critique_music in an app that imports their groups) |
+    #               false; closed too while files is false
     # and an editable diagram made as a file of the Files area:
     #   diagrams    true (preview_drawio, preview_mermaid,
     #               render_syntax_tree and generate_concept_diagram, in an
@@ -48,9 +48,9 @@ module Monadic
       # The shared tool groups (MonadicSharedTools::Registry) each source
       # setting governs.
       SOURCE_GROUPS = { help: %i[manual], wikipedia: %i[wikipedia], second_opinion: %i[second_opinion],
-                        media: %i[media music_features], diagrams: %i[drawio mermaid syntax_tree tikz] }.freeze
+                        media: %i[media music_features music_critique], diagrams: %i[drawio mermaid syntax_tree tikz] }.freeze
       # The groups whose results are files of the Files area.
-      FILE_GROUPS = %i[media music_features drawio mermaid syntax_tree tikz].freeze
+      FILE_GROUPS = %i[media music_features music_critique drawio mermaid syntax_tree tikz].freeze
 
       DRAW = 'draw_on_whiteboard'
       LOOK = 'look_at_workbench'

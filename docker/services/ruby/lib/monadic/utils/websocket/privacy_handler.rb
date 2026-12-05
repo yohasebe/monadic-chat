@@ -18,6 +18,7 @@ require_relative '../privacy/outbound'
 require_relative '../privacy/taint'
 require_relative '../../second_opinion'
 require_relative '../../browser_press'
+require_relative '../../consent/tool_offers'
 require_relative '../../workbench/record'
 require_relative '../../workbench/shown'
 require_relative '../../workbench/made'
@@ -293,7 +294,7 @@ module WebSocketHelper
     thinking tokens images image
     interrupted tools_used verify artifacts workbench_looks workbench_shown workbench_made workbench_revisions
     workbench_picture workbench_pictures workbench_edit_inputs library_readings state_changes
-    second_opinion second_opinion_result browser_press
+    second_opinion second_opinion_result browser_press tool_offer
   ].freeze
 
   # Reduce messages to the shared-export schema. Anything not named above is
@@ -334,6 +335,9 @@ module WebSocketHelper
       # The button the AI offered to press on a reply, and what became of it.
       press = Monadic::BrowserPress.clean_state(kept.delete(Monadic::BrowserPress::STATE_KEY))
       kept = kept.merge(Monadic::BrowserPress::STATE_KEY => press) if press
+      # A tool's offer on a reply, and what became of it.
+      tool_offer = Monadic::Consent::ToolOffers.clean_state(kept.delete(Monadic::Consent::ToolOffers::STATE_KEY))
+      kept = kept.merge(Monadic::Consent::ToolOffers::STATE_KEY => tool_offer) if tool_offer
       changes = Monadic::TurnState::Form.clean_changes(kept.delete('state_changes') || kept.delete(:state_changes))
       changes ? kept.merge('state_changes' => changes) : kept
     end

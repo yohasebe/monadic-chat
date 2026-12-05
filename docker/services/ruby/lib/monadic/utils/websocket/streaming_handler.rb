@@ -4,6 +4,7 @@ require_relative '../../workspace'
 require_relative '../privacy/outbound'
 require_relative '../../second_opinion'
 require_relative '../../browser_press'
+require_relative '../../consent/tool_offers'
 require_relative '../../workbench/channel'
 require_relative '../../workbench/observation'
 require_relative '../../workbench/picture'
@@ -190,6 +191,31 @@ module WebSocketHelper
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[SecondOpinion] The offer was not checked: #{e.class}" }
     Monadic::SecondOpinion::Offers.decline(chat_id)
+    nil
+  end
+
+  # Given a tool's name, whether the app of session's chat has it and it is
+  # not closed for the chat now.
+  private def tools_the_chat_may_run(session)
+    closed = Monadic::Utils::ProgressiveToolManager.closed_tool_names(session)
+    params = session[:parameters]
+    app = defined?(APPS) && params.respond_to?(:[]) ? APPS[(params["app_name"] || params[:app_name]).to_s] : nil
+    settings = app.respond_to?(:settings) ? app.settings : nil
+    tools = settings.respond_to?(:[]) ? (settings[:tools] || settings["tools"]) : nil
+    has = Monadic::Utils::ToolDispatchGuard.offered_names(tools || [])
+    ->(tool) { has.include?(tool.to_s) && !closed.include?(tool.to_s) }
+  end
+
+  # A user message about to be kept (message) under request_id, with the
+  # offer id it came with (tool_offer_accept, or nil): the chat's offer of a
+  # tool that costs is accepted or taken away (Consent::ToolOffers.receive).
+  # The only place an acceptance is read, as for a second opinion.
+  private def tool_offer_received(session, chat_id, offer_id, request_id, message)
+    Monadic::Consent::ToolOffers.receive(session, chat_id: chat_id, offer_id: offer_id, request_id: request_id,
+                                                  message: message, available: tools_the_chat_may_run(session))
+  rescue StandardError => e
+    Monadic::Utils::ExtraLogger.log { "[ToolOffers] The offer was not checked: #{e.class}" }
+    Monadic::Consent::ToolOffers.decline(chat_id, session[:messages])
     nil
   end
 
@@ -410,6 +436,9 @@ module WebSocketHelper
     # The button the user let the AI press, by pressing the chip on the
     # reply (browser_press_accept, an offer's id): the same.
     browser_press_accept = obj.delete(Monadic::BrowserPress::FIELD)
+    # A tool's offer the user agreed to, by pressing the button on the
+    # reply (tool_offer_accept, an offer's id): the same.
+    tool_offer_accept = obj.delete(Monadic::Consent::ToolOffers::FIELD)
     request_id = Monadic::Workspace::Ids.generate(:request)
     # The user's own message: text, or attached files only (video or audio
     # as attachments, images and PDFs as images).
@@ -470,6 +499,7 @@ module WebSocketHelper
       # taken away, before the message's request is built.
       second_opinion_received(session, chat_at_start, second_opinion_accept, request_id, user_message_data)
       browser_press_received(session, chat_at_start, browser_press_accept, request_id, user_message_data)
+      tool_offer_received(session, chat_at_start, tool_offer_accept, request_id, user_message_data)
       session[:messages] << user_message_data
       sync_session_state!
       # The model this request is sent with, for the notes kept after its
@@ -485,6 +515,7 @@ module WebSocketHelper
       # A turn the user did not send takes the chat's offers away.
       Monadic::SecondOpinion.decline(session, chat_at_start)
       Monadic::BrowserPress.decline(chat_at_start, session[:messages])
+      Monadic::Consent::ToolOffers.decline(chat_at_start, session[:messages])
     end
 
     # Extract TTS parameters if auto_speech is enabled

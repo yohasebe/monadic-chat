@@ -130,6 +130,7 @@ require_relative '../agents/video_analyze_agent'
 require_relative '../agents/audio_transcription_agent'
 require_relative '../workbench/media_item'
 require_relative '../workbench/chat_output'
+require_relative '../workbench/run_record'
 require_relative '../utils/audio_probe'
 
 module MonadicSharedTools
@@ -251,44 +252,15 @@ module MonadicSharedTools
       private
 
       # The run of an earlier call that this one can use: a run folder of
-      # this chat's own folder whose record matches key. None in another
-      # chat's folder is ever read.
+      # this chat's own folder whose record matches key.
       def reusable
-        folder = Monadic::Workspace::Folders.lookup({ Monadic::Workspace::Chats::SESSION_KEY => @chat_id })
-        return nil unless folder && folder[:status] == :ready
-
-        artifacts = File.join(folder[:relative_dir], 'artifacts')
-        local = Monadic::Workspace::Folders.real_path(artifacts, :directory)
-        return nil unless local
-
-        Dir.children(local).grep(/\Aj_[a-z0-9]{16}\z/).sort.reverse_each do |job_id|
-          relative = File.join(artifacts, job_id)
-          record = read_record(relative)
-          next unless record && key.all? { |name, value| record[name] == value }
-
-          path = Monadic::Workspace::Folders.real_path(relative, :directory)
-          return { job: { job_id: job_id, path: path, relative: relative }, record: record } if path
-        end
-        nil
-      rescue SystemCallError, Monadic::Workspace::Ledger::Unreadable
-        nil
-      end
-
-      def read_record(relative)
-        path = Monadic::Workspace::Folders.real_path(File.join(relative, Media::RECORD))
-        path ? JSON.parse(Monadic::Utils::SharedPathGuard.read_bytes!(path)) : nil
-      rescue JSON::ParserError, SystemCallError, Monadic::Utils::SharedPathGuard::InvalidPath
-        nil
+        Monadic::Workbench::RunRecord.find(@chat_id, Media::RECORD, key)
       end
 
       # Kept only for a run whose every part ended well, so that a failed
       # or stopped one is made again.
       def keep_record
-        return unless @complete
-
-        Monadic::Utils::SharedPathGuard.write_file!(File.join(@job[:path], Media::RECORD), JSON.pretty_generate(@record))
-      rescue Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError, IOError
-        nil
+        Monadic::Workbench::RunRecord.write(@job, Media::RECORD, @record) if @complete
       end
 
       def input_path

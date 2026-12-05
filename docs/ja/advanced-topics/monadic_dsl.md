@@ -245,7 +245,7 @@ desk do
   help       true    # Monadic Chat のマニュアル：search_manual、read_manual_page
   wikipedia  true    # Wikipedia：search_wikipedia、read_wikipedia_article
   second_opinion true  # ほかの提供元のセカンドオピニオン：offer_second_opinion、ask_second_opinion
-  media      true    # 利用者が作業画面に置いた動画・音声のファイル：analyze_media。measure_music（この道具を持つアプリで）
+  media      true    # 利用者が作業画面に置いた動画・音声のファイル：analyze_media。measure_music と critique_music（この道具を持つアプリで）
   diagrams   true    # ファイルとして残す図：preview_drawio、preview_mermaid、render_syntax_tree、generate_concept_diagram（この道具を持つアプリで）
 end
 ```

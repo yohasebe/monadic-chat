@@ -229,6 +229,17 @@ const webUITranslations = {
         busy: "Help data is busy. Check its status and retry if needed.",
         startFailed: "Could not start installation. Check the service and retry."
       },
+      toolOffer: {
+        music_critique: {
+          ask: "Ask {to} for a critique of \"{subject}\"",
+          message: "Ask {to} for a critique of \"{subject}\".",
+          detail: "The recording is sent to {to} ({model}), which uses its API beyond this reply. Nothing is sent unless you agree.",
+          about: "Asked about: {about}",
+          offered: "The AI offered to ask {to} for a critique of \"{subject}\".",
+          accepted: "You asked {to} for a critique of \"{subject}\".",
+          declined: "{to} was not asked for a critique of \"{subject}\"."
+        }
+      },
       browserPress: {
         ask: "Let the AI press \"{text}\"",
         message: "Press \"{text}\".",
@@ -927,6 +938,17 @@ const webUITranslations = {
         busy: "ヘルプデータは処理中です。状態を確認し、必要に応じて再試行してください。",
         startFailed: "インストールを開始できませんでした。サービスを確認して再試行してください。"
       },
+      toolOffer: {
+        music_critique: {
+          ask: "{to} に「{subject}」の講評を頼む",
+          message: "{to} に「{subject}」の講評を頼んでください。",
+          detail: "録音が {to}（{model}）に送られ、この返答とは別に {to} の API を使います。同意しない限り送られません。",
+          about: "頼む内容：{about}",
+          offered: "AI が、{to} に「{subject}」の講評を頼むことを提案しました。",
+          accepted: "{to} に「{subject}」の講評を頼みました。",
+          declined: "{to} に「{subject}」の講評は頼みませんでした。"
+        }
+      },
       browserPress: {
         ask: "AI に「{text}」を押させる",
         message: "「{text}」を押してください。",
@@ -1624,6 +1646,17 @@ const webUITranslations = {
         completed: "已完成",
         busy: "帮助数据正忙。请检查状态并在需要时重试。",
         startFailed: "无法开始安装。请检查服务后重试。"
+      },
+      toolOffer: {
+        music_critique: {
+          ask: "请 {to} 点评“{subject}”",
+          message: "请让 {to} 点评“{subject}”。",
+          detail: "录音会发送给 {to}（{model}），并在本次回复之外使用 {to} 的 API。未经您同意不会发送。",
+          about: "询问内容：{about}",
+          offered: "AI 提议请 {to} 点评“{subject}”。",
+          accepted: "您已请 {to} 点评“{subject}”。",
+          declined: "未请 {to} 点评“{subject}”。"
+        }
       },
       browserPress: {
         ask: "让 AI 按下“{text}”",
@@ -2325,6 +2358,17 @@ const webUITranslations = {
         busy: "도움말 데이터가 처리 중입니다. 상태를 확인하고 필요하면 다시 시도하세요.",
         startFailed: "설치를 시작할 수 없습니다. 서비스를 확인하고 다시 시도하세요."
       },
+      toolOffer: {
+        music_critique: {
+          ask: "{to}에 \"{subject}\"의 강평 요청",
+          message: "{to}에 \"{subject}\"의 강평을 요청해 주세요.",
+          detail: "녹음이 {to}({model})에 전송되며, 이 답변과 별도로 {to}의 API를 사용합니다. 동의하지 않으면 전송되지 않습니다.",
+          about: "요청 내용: {about}",
+          offered: "AI가 {to}에 \"{subject}\"의 강평을 요청하자고 제안했습니다.",
+          accepted: "{to}에 \"{subject}\"의 강평을 요청했습니다.",
+          declined: "{to}에 \"{subject}\"의 강평을 요청하지 않았습니다."
+        }
+      },
       browserPress: {
         ask: "AI가 \"{text}\"을(를) 누르게 하기",
         message: "\"{text}\"을(를) 눌러 주세요.",
@@ -3022,6 +3066,17 @@ const webUITranslations = {
         completed: "Completado",
         busy: "Los datos de ayuda están ocupados. Comprueba el estado y vuelve a intentarlo si es necesario.",
         startFailed: "No se pudo iniciar la instalación. Comprueba el servicio y vuelve a intentarlo."
+      },
+      toolOffer: {
+        music_critique: {
+          ask: "Pedir a {to} una crítica de «{subject}»",
+          message: "Pide a {to} una crítica de «{subject}».",
+          detail: "La grabación se envía a {to} ({model}), que usa su API además de esta respuesta. No se envía nada si no lo acepta.",
+          about: "Se pregunta por: {about}",
+          offered: "La IA propuso pedir a {to} una crítica de «{subject}».",
+          accepted: "Pidió a {to} una crítica de «{subject}».",
+          declined: "No se pidió a {to} una crítica de «{subject}»."
+        }
       },
       browserPress: {
         ask: "Dejar que la IA pulse «{text}»",
@@ -3721,6 +3776,17 @@ const webUITranslations = {
         busy: "Les données d'aide sont occupées. Vérifiez leur état et réessayez si nécessaire.",
         startFailed: "Impossible de démarrer l'installation. Vérifiez le service et réessayez."
       },
+      toolOffer: {
+        music_critique: {
+          ask: "Demander à {to} une critique de « {subject} »",
+          message: "Demande à {to} une critique de « {subject} ».",
+          detail: "L’enregistrement est envoyé à {to} ({model}), qui utilise son API en plus de cette réponse. Rien n’est envoyé sans votre accord.",
+          about: "Question posée : {about}",
+          offered: "L’IA a proposé de demander à {to} une critique de « {subject} ».",
+          accepted: "Vous avez demandé à {to} une critique de « {subject} ».",
+          declined: "Aucune critique de « {subject} » n’a été demandée à {to}."
+        }
+      },
       browserPress: {
         ask: "Laisser l'IA appuyer sur « {text} »",
         message: "Appuie sur « {text} ».",
@@ -4418,6 +4484,17 @@ const webUITranslations = {
         completed: "Abgeschlossen",
         busy: "Die Hilfedaten werden gerade verarbeitet. Prüfen Sie den Status und versuchen Sie es bei Bedarf erneut.",
         startFailed: "Die Installation konnte nicht gestartet werden. Prüfen Sie den Dienst und versuchen Sie es erneut."
+      },
+      toolOffer: {
+        music_critique: {
+          ask: "{to} um eine Kritik von „{subject}“ bitten",
+          message: "Bitte {to} um eine Kritik von „{subject}“.",
+          detail: "Die Aufnahme wird an {to} ({model}) gesendet; dabei wird dessen API über diese Antwort hinaus genutzt. Ohne Ihre Zustimmung wird nichts gesendet.",
+          about: "Gefragt wird nach: {about}",
+          offered: "Die KI hat vorgeschlagen, {to} um eine Kritik von „{subject}“ zu bitten.",
+          accepted: "Sie haben {to} um eine Kritik von „{subject}“ gebeten.",
+          declined: "{to} wurde nicht um eine Kritik von „{subject}“ gebeten."
+        }
       },
       browserPress: {
         ask: "Die KI „{text}“ drücken lassen",

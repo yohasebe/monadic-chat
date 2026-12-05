@@ -2680,6 +2680,9 @@ document.addEventListener("DOMContentLoaded", function () {
       // The same for the button the AI offered to press in the browser.
       const browserPress = window.BrowserPress ? window.BrowserPress.takeAccept() : null;
       if (window.BrowserPress) window.BrowserPress.closeChips();
+      // The same for a tool that costs, which the AI offered to run.
+      const toolOffer = window.ToolOffer ? window.ToolOffer.takeAccept(userMessageText) : null;
+      if (window.ToolOffer) window.ToolOffer.closeChips();
       reconnect_websocket(ws, function (_ws) {
         // A message carries no images of its own (they go on the work
         // screen): the empty list replaces any the server kept from an
@@ -2707,11 +2710,14 @@ document.addEventListener("DOMContentLoaded", function () {
         if (erasures) extra.workbench_erase = erasures.data;
         if (secondOpinion) extra.second_opinion_accept = secondOpinion.id;
         if (browserPress) extra.browser_press_accept = browserPress.id;
+        if (toolOffer) extra.tool_offer_accept = toolOffer.id;
         const outgoing = Object.keys(extra).length > 0 ? Object.assign({}, params, extra) : params;
         const sendResult = window.BackgroundReply ? window.BackgroundReply.sendReply(outgoing) : window.safeWsSend(outgoing);
         // Not sent: the text stays for the retry.
         if (!(sendResult && sendResult.sent)) {
           restoreAfterUnsentMessage();
+          // A tool's offer is not agreed to by a retry: its button is back.
+          if (toolOffer) toolOffer.unsent();
           return;
         }
         if (pictures) pictures.sent();
@@ -2723,7 +2729,7 @@ document.addEventListener("DOMContentLoaded", function () {
           WorkflowViewer.setStage('input');
         }
         // What was typed before Ask was pressed comes back.
-        { const el = $id("message"); if (el) { el.style.height = "96px"; el.value = secondOpinion ? (secondOpinion.draft || "") : (browserPress ? (browserPress.draft || "") : ""); } }
+        { const el = $id("message"); if (el) { el.style.height = "96px"; const accepted = secondOpinion || browserPress || toolOffer; el.value = accepted ? (accepted.draft || "") : ""; } }
       });
     }
     // The role goes back to "user" only once the message has been sent (in

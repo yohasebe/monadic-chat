@@ -43,7 +43,8 @@ module Monadic
         mermaid: :work_screen,
         syntax_tree: :work_screen,
         tikz: :work_screen,
-        music_features: :work_screen
+        music_features: :work_screen,
+        music_critique: :work_screen
       }.freeze
 
       # The tools of the work screen's browser, offered only where the

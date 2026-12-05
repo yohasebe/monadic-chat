@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "digest"
 require "base64"
 require "http"
 require "json"
@@ -22,7 +23,21 @@ module AudioAnalysisAgent
   ANALYSIS_CONNECT_TIMEOUT = 10
   ANALYSIS_READ_TIMEOUT = 240   # music files can be long
   ANALYSIS_WRITE_TIMEOUT = 60
-  ANALYSIS_MAX_RETRIES = 1
+  # A request is sent again only when the connection was not made: once it
+  # may have reached Gemini, a second one could be billed twice.
+  CONNECT_RETRIES = 1
+
+  # How a request ended: :done (text: the analysis), :not_sent (nothing
+  # reached Gemini), :refused (Gemini turned the request down), :empty
+  # (Gemini answered without an analysis) or :unknown (it was sent, and
+  # whether it was taken is not known: the answer was lost, or Gemini failed
+  # on its side); text says why for all but the first.
+  Result = Struct.new(:status, :text) do
+    def done? = status == :done
+
+    # As the tools that take a String say it.
+    def to_s = done? ? text : "ERROR: #{text}"
+  end
 
   # Gemini downsamples audio to 16 kHz mono regardless of input, so files above
   # this size are pre-compressed to mp3 16 kHz mono — shrinking the inline_data
@@ -42,6 +57,14 @@ module AudioAnalysisAgent
     "flac" => "audio/flac"
   }.freeze
 
+  # The container format ffmpeg reads each kind of file as: that of its
+  # extension, never what its content looks like (a playlist names other
+  # files and addresses), and from files only.
+  FFMPEG_FORMATS = {
+    "mp3" => "mp3", "mpeg" => "mp3", "m4a" => "mov", "mp4" => "mov",
+    "wav" => "wav", "ogg" => "ogg", "flac" => "flac"
+  }.freeze
+
   module_function
 
   # @param audio_path [String] absolute path to an audio file (Ruby-process local)
@@ -49,27 +72,40 @@ module AudioAnalysisAgent
   # @param model [String] Gemini model id (must support audio input)
   # @return [String] Gemini's qualitative analysis text, or "ERROR: ..."
   def analyze(audio_path:, prompt:, model:)
-    api_key = defined?(CONFIG) ? CONFIG["GEMINI_API_KEY"] : ENV.fetch("GEMINI_API_KEY", nil)
-    return "ERROR: GEMINI_API_KEY not configured" if api_key.nil? || api_key.to_s.empty?
-    # The file is read once, as a plain file of the shared folder (never
-    # through a link), into a copy outside it; the size check, ffmpeg and the
-    # read below all work on that copy.
-    Monadic::Utils::SharedPathGuard.with_local_copy!(audio_path) do |local|
-      analyze_local(local, File.extname(audio_path), prompt, model, api_key)
-    end
-  rescue Monadic::Utils::SharedPathGuard::InvalidPath, Errno::ENOENT
-    "ERROR: Audio file not found: #{File.basename(audio_path.to_s)}"
+    request(audio_path: audio_path, prompt: prompt, model: model).to_s
   rescue StandardError => e
     "ERROR: Audio analysis failed: #{e.message}"
   end
 
-  def analyze_local(local, ext, prompt, model, api_key)
+  # analyze, with how the request ended (Result). sha256: what the file
+  # must be (its digest), when the caller checked one; a file that is no
+  # longer that is not sent. before_send: called once the copy to send is
+  # ready, just before it goes; nothing is sent unless it returns true.
+  def request(audio_path:, prompt:, model:, sha256: nil, before_send: nil)
+    api_key = defined?(CONFIG) ? CONFIG["GEMINI_API_KEY"] : ENV.fetch("GEMINI_API_KEY", nil)
+    return Result.new(:not_sent, "GEMINI_API_KEY not configured") if api_key.nil? || api_key.to_s.empty?
+    # The file is read once, as a plain file of the shared folder (never
+    # through a link), into a copy outside it; the size check, ffmpeg and the
+    # read below all work on that copy.
+    Monadic::Utils::SharedPathGuard.with_local_copy!(audio_path) do |local|
+      if sha256 && Digest::SHA256.file(local).hexdigest != sha256
+        next Result.new(:not_sent, "The audio file changed since it was checked")
+      end
+
+      analyze_local(local, File.extname(audio_path), prompt, model, api_key, before_send)
+    end
+  rescue Monadic::Utils::SharedPathGuard::InvalidPath, Errno::ENOENT
+    Result.new(:not_sent, "Audio file not found: #{File.basename(audio_path.to_s)}")
+  end
+
+  def analyze_local(local, ext, prompt, model, api_key, before_send = nil)
     send_path, mime_type, cleanup = prepare_audio(local, ext)
     begin
       size = File.size(send_path)
       if size > MAX_INLINE_BYTES
-        return "ERROR: Audio is too large to analyze (#{(size / 1_048_576.0).round(1)}MB after compression; " \
-               "limit ~#{MAX_INLINE_BYTES / (1024 * 1024)}MB). Please upload a shorter clip or a compressed mp3."
+        return Result.new(:not_sent, "Audio is too large to analyze (#{(size / 1_048_576.0).round(1)}MB after " \
+                                     "compression; limit ~#{MAX_INLINE_BYTES / (1024 * 1024)}MB). Please upload a " \
+                                     "shorter clip or a compressed mp3.")
       end
       base64_data = Base64.strict_encode64(File.binread(send_path))
       uri = "https://generativelanguage.googleapis.com/v1beta/models/#{model}:generateContent"
@@ -88,12 +124,12 @@ module AudioAnalysisAgent
           ]
         }]
       }
+      return Result.new(:not_sent, "The request was not agreed to") if before_send && !before_send.call
+
       post_and_parse(uri, body, api_key)
     ensure
       cleanup&.call
     end
-  rescue StandardError => e
-    "ERROR: Audio analysis failed: #{e.message}"
   end
 
   # Compress large files to mp3 16 kHz mono via ffmpeg (mirrors the proven
@@ -102,12 +138,13 @@ module AudioAnalysisAgent
   def prepare_audio(audio_path, original_ext = File.extname(audio_path))
     ext = original_ext.delete_prefix(".").downcase
     mime = AUDIO_MIME_TYPES[ext] || "audio/mpeg"
-    return [audio_path, mime, nil] if File.size(audio_path) < COMPRESS_THRESHOLD_BYTES
+    format = FFMPEG_FORMATS[ext]
+    return [audio_path, mime, nil] if File.size(audio_path) < COMPRESS_THRESHOLD_BYTES || format.nil?
 
     tmp = Tempfile.new(["music_analyst", ".mp3"])
     tmp.close
-    ok = system("ffmpeg", "-y", "-i", audio_path, "-ar", "16000", "-ac", "1", "-b:a", "64k", tmp.path,
-                %i[out err] => File::NULL)
+    ok = system("ffmpeg", "-y", "-protocol_whitelist", "file,pipe", "-f", format, "-i", audio_path,
+                "-ar", "16000", "-ac", "1", "-b:a", "64k", tmp.path, %i[out err] => File::NULL)
     if ok && File.size?(tmp.path)
       [tmp.path, "audio/mpeg", -> { tmp.unlink rescue nil }]
     else
@@ -117,26 +154,33 @@ module AudioAnalysisAgent
   end
 
   def post_and_parse(uri, body, api_key)
-    retries = 0
+    attempts = 0
     begin
       res = HTTP.headers("Content-Type" => "application/json", "x-goog-api-key" => api_key)
                .timeout(connect: ANALYSIS_CONNECT_TIMEOUT, write: ANALYSIS_WRITE_TIMEOUT, read: ANALYSIS_READ_TIMEOUT)
                .post(uri, json: Monadic::Utils::GeminiRequest.without_storage(body))
-    rescue HTTP::Error, HTTP::TimeoutError => e
-      if retries < ANALYSIS_MAX_RETRIES
-        retries += 1
+    rescue HTTP::ConnectTimeoutError => e
+      if attempts < CONNECT_RETRIES
+        attempts += 1
         sleep 1
         retry
       end
-      return "ERROR: Gemini request failed: #{e.message}"
+      return Result.new(:not_sent, "Gemini could not be reached: #{e.message}")
+    rescue HTTP::Error => e
+      return Result.new(:unknown, "Gemini request failed: #{e.message}")
     end
 
     unless res.status.success?
       error = JSON.parse(res.body.to_s) rescue {}
-      return "ERROR: Gemini API error (#{res.status}): #{error.dig('error', 'message') || res.body.to_s}"
+      # A failure on Gemini's side says nothing of whether the request was
+      # taken.
+      status = res.status.server_error? ? :unknown : :refused
+      return Result.new(status, "Gemini API error (#{res.status}): #{error.dig('error', 'message') || res.body.to_s}")
     end
 
-    parsed = JSON.parse(res.body.to_s)
-    parsed.dig("candidates", 0, "content", "parts", 0, "text") || "ERROR: Empty response from Gemini"
+    text = JSON.parse(res.body.to_s).dig("candidates", 0, "content", "parts", 0, "text")
+    text.to_s.strip.empty? ? Result.new(:empty, "Gemini answered without an analysis") : Result.new(:done, text)
+  rescue JSON::ParserError, HTTP::Error
+    Result.new(:unknown, "Gemini's answer could not be read")
   end
 end

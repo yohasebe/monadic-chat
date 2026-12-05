@@ -18,6 +18,7 @@ require_relative '../../workbench/draw'
 require_relative '../../workbench/observation'
 require_relative '../../second_opinion'
 require_relative '../../browser_press'
+require_relative '../../consent/tool_offers'
 
 module WebSocketHelper
   # Maximum number of tool HTML fragments kept per response cycle.
@@ -276,6 +277,9 @@ module WebSocketHelper
           # A button of the browser the AI offered to press while it was
           # written: the page gets the chip once the reply is kept.
           browser_press_offer = browser_press_of_reply(session, request_id, new_data)
+          # A tool's offer made while it was written, which waits for the
+          # user's agreement: the page gets the button once the reply is kept.
+          tool_offer = tool_offer_of_reply(session, request_id, new_data)
 
           # Get session ID for targeted broadcasting
           ws_session_id = Thread.current[:websocket_session_id]
@@ -291,6 +295,10 @@ module WebSocketHelper
           sync_session_state!
           send_or_broadcast(second_opinion_offer.to_json, ws_session_id) if second_opinion_offer
           send_or_broadcast(browser_press_offer.to_json, ws_session_id) if browser_press_offer
+          # The offer's id goes to the page of the chat it was made in only:
+          # with no connection to name, it is not sent (the reply keeps the
+          # offer as text).
+          send_or_broadcast(tool_offer.to_json, ws_session_id) if tool_offer && ws_session_id
           # The images this chat sent passed the mark where its export nears
           # what a file may hold: the user is told, once.
           crossing = Monadic::Workbench::Sent.take_crossing(session[Monadic::Workspace::Chats::SESSION_KEY])
@@ -354,6 +362,16 @@ module WebSocketHelper
                                      request_id: request_id, reply: new_data)
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[BrowserPress] The reply's offer was not kept: #{e.class}" }
+    nil
+  end
+
+  # Consent::ToolOffers.reply_kept for the reply new_data of request_id; a
+  # failure here never keeps the reply from being shown.
+  private def tool_offer_of_reply(session, request_id, new_data)
+    Monadic::Consent::ToolOffers.reply_kept(chat_id: session[Monadic::Workspace::Chats::SESSION_KEY],
+                                            request_id: request_id, reply: new_data)
+  rescue StandardError => e
+    Monadic::Utils::ExtraLogger.log { "[ToolOffers] The reply's offer was not kept: #{e.class}" }
     nil
   end
 

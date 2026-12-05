@@ -255,7 +255,7 @@ RSpec.describe "A second opinion in a chat" do
         .to contain_exactly("monadic/utils/websocket/streaming_handler.rb")
       expect(sources.select { |_, text| text.match?(/SecondOpinion\.receive\(/) }.keys)
         .to contain_exactly("monadic/utils/websocket/streaming_handler.rb")
-      expect(sources.select { |_, text| text.match?(/Offers\.receive\(/) }.keys).to contain_exactly("monadic/second_opinion.rb")
+      expect(sources.select { |_, text| text.match?(/(?<!Tool)Offers\.receive\(/) }.keys).to contain_exactly("monadic/second_opinion.rb")
       expect(sources.fetch("monadic/mcp/conduit.rb")).not_to include("Offers")
     end
 

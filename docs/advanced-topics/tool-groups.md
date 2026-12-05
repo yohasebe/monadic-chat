@@ -184,6 +184,16 @@ The search tools of this group return results through Tavily. A provider's own w
 
 **Apps using this**: Chat on those providers, unless a `desk` sets `media false` or `files false`. See [Video and Audio](../basic-usage/ai-tools.md#video-audio)
 
+#### Music Critique (1 tool)
+**Requires**: Chat on Gemini, with the Gemini API key
+
+- Send a recording the user put on the work screen, named by its item id, to Gemini for an interpretive critique of the music and the performance
+- The recording goes to Gemini only when the user agrees: the first call sends nothing and puts a button on the reply, which names the recording, Gemini, the model and the focus; the call in the turn of the user's next message, sent with that button, asks Gemini
+- One agreement asks Gemini at most once. A critique made earlier in the chat for the same recording and focus is given again without asking
+- Opened with `request_tool("music_critique")` when the user asks for a critique
+
+**Apps using this**: Chat on Gemini, unless a `desk` sets `media false` or `files false`. See [Video and Audio](../basic-usage/ai-tools.md#video-audio)
+
 #### Draw.io (1 tool)
 **Requires**: Chat on OpenAI, Anthropic, Gemini, or xAI
 

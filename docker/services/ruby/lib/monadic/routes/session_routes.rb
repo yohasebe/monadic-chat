@@ -13,6 +13,7 @@ require_relative "../workbench/sent"
 require_relative "../turn_state/form"
 require_relative "../second_opinion"
 require_relative "../browser_press"
+require_relative "../consent/tool_offers"
 
 # Session state management routes
 # Export/import conversation state and session data
@@ -324,6 +325,10 @@ post "/load" do
           # its chip), and what became of it.
           press = Monadic::BrowserPress.clean_state(msg[Monadic::BrowserPress::STATE_KEY])
           message_obj[Monadic::BrowserPress::STATE_KEY] = press if press
+          # A tool's offer on a reply (shown without its button), and what
+          # became of it.
+          tool_offer = Monadic::Consent::ToolOffers.clean_state(msg[Monadic::Consent::ToolOffers::STATE_KEY])
+          message_obj[Monadic::Consent::ToolOffers::STATE_KEY] = tool_offer if tool_offer
           # What the reply changed in its app's state, taken as the file's
           # data; changes that do not fit are left out, and counted.
           if msg.key?("state_changes")

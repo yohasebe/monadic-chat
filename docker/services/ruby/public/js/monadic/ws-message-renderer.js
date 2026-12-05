@@ -191,6 +191,9 @@ function handlePastMessages(data) {
         if (window.SecondOpinion) window.SecondOpinion.renderMessage(msg);
         // The button the AI offered to press on it, as text (no chip).
         if (window.BrowserPress) window.BrowserPress.renderMessage(msg);
+        // A tool's offer that waited for the user's agreement on it, as
+        // text (no button).
+        if (window.ToolOffer) window.ToolOffer.renderMessage(msg);
         if (window.MarkdownRenderer) {
           window.MarkdownRenderer.applyRenderers(assistantCard[0] || assistantCard);
         }

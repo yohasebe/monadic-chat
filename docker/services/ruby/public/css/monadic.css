@@ -5157,10 +5157,12 @@ body.chat-tainted #voice,
 body.chat-tainted #auto-speech-form,
 body.chat-tainted .func-play { display: none !important; }
 
-/* --- A second opinion on a reply (second-opinion.js), and a button of the
-   browser the AI offered to press (browser-press.js) ------------------------ */
+/* --- A second opinion on a reply (second-opinion.js), a button of the
+   browser the AI offered to press (browser-press.js), and a tool that costs
+   which the AI offered to run (tool-offer.js) ------------------------------- */
 .second-opinion-bar,
-.browser-press-bar {
+.browser-press-bar,
+.tool-offer-bar {
   margin-top: 0.5rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--border-light);
@@ -5170,7 +5172,8 @@ body.chat-tainted .func-play { display: none !important; }
   row-gap: 0.4rem;
 }
 .second-opinion-detail,
-.browser-press-detail { line-height: 1.5; }
+.browser-press-detail,
+.tool-offer-detail { line-height: 1.5; }
 .second-opinion-result {
   margin-top: 0.5rem;
   border: 1px solid var(--border-color);

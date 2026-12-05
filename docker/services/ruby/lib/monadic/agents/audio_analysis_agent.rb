@@ -170,17 +170,37 @@ module AudioAnalysisAgent
       return Result.new(:unknown, "Gemini request failed: #{e.message}")
     end
 
+    body = res.body.to_s
     unless res.status.success?
-      error = JSON.parse(res.body.to_s) rescue {}
       # A failure on Gemini's side says nothing of whether the request was
-      # taken.
+      # taken, whatever its body is.
       status = res.status.server_error? ? :unknown : :refused
-      return Result.new(status, "Gemini API error (#{res.status}): #{error.dig('error', 'message') || res.body.to_s}")
+      return Result.new(status, "Gemini API error (#{res.status}): #{error_said(body)}")
     end
+    return Result.new(:empty, "Gemini answered without an analysis") if body.strip.empty?
 
-    text = JSON.parse(res.body.to_s).dig("candidates", 0, "content", "parts", 0, "text")
-    text.to_s.strip.empty? ? Result.new(:empty, "Gemini answered without an analysis") : Result.new(:done, text)
+    text = answer_text(JSON.parse(body))
+    text.empty? ? Result.new(:empty, "Gemini answered without an analysis") : Result.new(:done, text)
   rescue JSON::ParserError, HTTP::Error
     Result.new(:unknown, "Gemini's answer could not be read")
+  end
+
+  # What an error answer says, whatever its shape.
+  def error_said(body)
+    error = JSON.parse(body)
+    said = error.is_a?(Hash) && error["error"].is_a?(Hash) ? error["error"]["message"] : nil
+    said.is_a?(String) && !said.empty? ? said : body
+  rescue JSON::ParserError
+    body
+  end
+
+  # The text of the first candidate's answer, all of its parts in order
+  # (thoughts left out).
+  def answer_text(answer)
+    parts = answer.is_a?(Hash) ? answer.dig("candidates", 0, "content", "parts") : nil
+    Array(parts).filter_map { |part| part["text"] if part.is_a?(Hash) && !part["thought"] && part["text"].is_a?(String) }
+                .join.strip
+  rescue TypeError
+    ""
   end
 end

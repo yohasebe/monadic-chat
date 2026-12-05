@@ -120,9 +120,17 @@ RSpec.describe "The message that agrees to a tool's offer" do
     expect(sources.select { |_, text| text.match?(/ToolOffers\.receive\(/) }.keys)
       .to contain_exactly("monadic/utils/websocket/streaming_handler.rb")
     expect(sources.select { |_, text| text.match?(/ToolOffers\.take\(|critique_offers\.take\(/) }.keys)
-      .to contain_exactly("monadic/shared_tools/music_critique.rb")
+      .to contain_exactly("monadic/shared_tools/image_creation.rb", "monadic/shared_tools/music_critique.rb")
     expect(sources.fetch("monadic/mcp/conduit.rb")).not_to include("ToolOffers")
     expect(sources.fetch("monadic/utils/websocket/sts_stream_handler.rb")).not_to include("ToolOffers")
+  end
+
+  it "is not accepted from a message that names another kind of offer too" do
+    seen = []
+    send_message({ "message" => "Ask Gemini.", "tool_offer_accept" => @offer.id,
+                   "browser_press_accept" => "bp_#{'a' * 32}" }, seen)
+    expect(seen).to eq([nil])
+    expect(session[:messages].find { |m| m["mid"] == "r1" }["tool_offer"]["state"]).to eq("declined")
   end
 
   it "takes only a string as the field" do

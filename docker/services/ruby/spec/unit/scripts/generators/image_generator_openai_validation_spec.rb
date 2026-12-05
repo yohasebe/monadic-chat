@@ -191,6 +191,43 @@ RSpec.describe "image_generator_openai request validation" do
     end
   end
 
+  # A caller that promised one request (--tries=1) gets one, whatever the
+  # failure: a request that may have been taken is not sent again.
+  describe "how many requests a failing run sends" do
+    def posts_of(failure, **options)
+      count = 0
+      recorder = Object.new
+      recorder.define_singleton_method(:headers) { |_| self }
+      recorder.define_singleton_method(:post) do |_url, **_kw|
+        count += 1
+        failure.call
+      end
+      allow(Monadic::Utils::HttpClient).to receive(:generation).and_return(recorder)
+      allow(script).to receive(:get_api_key).and_return("sk-test")
+      allow(script).to receive(:sleep)
+      allow(script).to receive(:puts)
+
+      model = script.singleton_class.const_get(:ALLOWED_IMAGE_MODELS).first
+      result = script.generate_image({ operation: "generate", model: model, prompt: "x" }.merge(options))
+      [count, result[:success]]
+    end
+
+    let(:lost) { -> { raise "the answer was lost" } }
+    let(:busy) do
+      -> { Struct.new(:status, :body).new(Struct.new(:to_i, :success?).new(503, false), '{"error":{"message":"busy"}}') }
+    end
+
+    it "sends one when told one may be sent" do
+      expect(posts_of(lost, tries: 1)).to eq([1, false])
+      expect(posts_of(busy, tries: 1)).to eq([1, false])
+    end
+
+    it "sends again, as before, when not told" do
+      expect(posts_of(lost)).to eq([4, false])
+      expect(posts_of(busy)).to eq([4, false])
+    end
+  end
+
   describe "what reaches the request body" do
     # Validation deciding a pairing is allowed is not the same as that value
     # arriving intact. Quality travels through three assemblies — the generate

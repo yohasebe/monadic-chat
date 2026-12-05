@@ -79,11 +79,51 @@ describe('the button that agrees to a tool that costs', () => {
     button.click();
     const taken = ToolOffer.takeAccept($id('message').value);
     taken.unsent();
+    const again = document.querySelector('.tool-offer-ask');
 
     expect($id('message').value).toBe('half a thought');
-    expect(button.disabled).toBe(false);
-    expect(document.activeElement).toBe(button);
+    expect(button.isConnected).toBe(false);
+    expect(again.disabled).toBe(false);
+    expect(document.activeElement).toBe(again);
     expect(ToolOffer.takeAccept('Ask Gemini for a critique of "take.mp3".')).toBeNull();
+  });
+
+  it('shows on the reply that the user agreed once its message is sent', () => {
+    page();
+    ToolOffer.renderOffer(offer);
+    $id('send').replaceWith($id('send').cloneNode(true));
+    document.querySelector('.tool-offer-ask').click();
+    ToolOffer.takeAccept($id('message').value).sent();
+    const bar = document.querySelector('#r1 .tool-offer-bar');
+
+    expect(bar.querySelector('button')).toBeNull();
+    expect(bar.textContent).toBe('You asked Gemini for a critique of "take.mp3".');
+  });
+
+  it('gives the draft and the button back when the server did not take its message, once', () => {
+    page();
+    $id('message').value = 'half a thought';
+    ToolOffer.renderOffer(offer);
+    $id('send').replaceWith($id('send').cloneNode(true));
+    document.querySelector('.tool-offer-ask').click();
+    ToolOffer.takeAccept($id('message').value).sent();
+
+    expect(ToolOffer.reopen()).toBe(true);
+    expect($id('message').value).toBe('half a thought');
+    expect(document.querySelector('.tool-offer-ask').disabled).toBe(false);
+    expect(ToolOffer.reopen()).toBe(false);
+  });
+
+  it('gives nothing back for a later message that agreed to nothing', () => {
+    page();
+    ToolOffer.renderOffer(offer);
+    $id('send').replaceWith($id('send').cloneNode(true));
+    document.querySelector('.tool-offer-ask').click();
+    ToolOffer.takeAccept($id('message').value).sent();
+    ToolOffer.takeAccept('Thanks.');
+
+    expect(ToolOffer.reopen()).toBe(false);
+    expect(document.querySelector('.tool-offer-ask')).toBeNull();
   });
 
   it("sends the user's next message with the offer's id, once, and gives the draft back", () => {

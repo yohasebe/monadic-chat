@@ -66,7 +66,8 @@ module MonadicSharedTools
         made_from = { "chat_id" => workbench.chat_id, "sha256" => found[:sha256], "provider" => "gemini",
                       "model" => model, "focus" => focus }
         target = Monadic::Consent::ToolOffers::Target.new(kind: MusicCritique::KIND, subject: found[:name], to: "Gemini",
-                                                          model: model, about: focus, match: made_from)
+                                                          model: model, about: focus,
+                                                          match: made_from.merge("item" => item.to_s))
         earlier = Monadic::Workbench::RunRecord.find(workbench.chat_id, MusicCritique::RECORD, made_from)
         if earlier
           # An agreement to this very critique has nothing left to send.

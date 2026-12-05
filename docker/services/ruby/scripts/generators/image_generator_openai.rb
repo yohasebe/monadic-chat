@@ -182,6 +182,10 @@ if __FILE__ == $PROGRAM_NAME
       options[:job_inputs] << path
     end
 
+    opts.on("--tries COUNT", Integer, "How many requests may be sent (1: none is sent again after a failure)") do |count|
+      options[:tries] = count
+    end
+
     opts.on("--verbose", "Enable verbose output") do
       options[:verbose] = true
     end
@@ -275,7 +279,13 @@ rescue Monadic::Workbench::JobOutput::Refused, ArgumentError => e
   { operation: options[:operation], success: false, message: "Invalid input image: #{e.message}" }
 end
 
-def generate_image(options, num_retrials = 3)
+# How many more requests may follow the first: 3 unless the caller said how
+# many may be sent in all (options[:tries]; 1 sends none again).
+def retrials_of(options)
+  options[:tries] ? [options[:tries].to_i - 1, 0].max : 3
+end
+
+def generate_image(options, num_retrials = retrials_of(options))
   if (problem = image_request_problem(options))
     return { operation: options[:operation], model: options[:model],
              original_prompt: options[:prompt], success: false, message: problem }

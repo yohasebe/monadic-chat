@@ -439,6 +439,11 @@ module WebSocketHelper
     # A tool's offer the user agreed to, by pressing the button on the
     # reply (tool_offer_accept, an offer's id): the same.
     tool_offer_accept = obj.delete(Monadic::Consent::ToolOffers::FIELD)
+    # One message agrees to one thing: a message that names more than one
+    # offer agrees to none.
+    if [second_opinion_accept, browser_press_accept, tool_offer_accept].compact.size > 1
+      second_opinion_accept = browser_press_accept = tool_offer_accept = nil
+    end
     request_id = Monadic::Workspace::Ids.generate(:request)
     # The user's own message: text, or attached files only (video or audio
     # as attachments, images and PDFs as images).

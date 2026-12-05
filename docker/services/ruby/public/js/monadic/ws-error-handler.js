@@ -23,6 +23,9 @@ function handleError(data) {
     const busyMsgEl = $id("message");
     if (busyMsgEl && pending) busyMsgEl.value = pending.text;
     window.pendingSend = null;
+    // A tool's offer the message agreed to is still open: its button and
+    // what was typed before it was pressed are back.
+    if (window.ToolOffer) window.ToolOffer.reopen();
     setAlert(getTranslation('ui.messages.answerStillRunning', 'The previous answer is still running. Send again when it has finished, or stop it first.'), 'warning');
     return;
   }

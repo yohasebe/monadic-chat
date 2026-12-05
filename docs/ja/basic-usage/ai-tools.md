@@ -96,6 +96,14 @@ OpenAI、Claude、Gemini、Grok の Chat では、図を頼むと、作業画面
 
 これらの道具は、図を頼んだときだけ開きます。語を伏せている会話と、`desk` ブロックで `diagrams false` または `files false` としているアプリでは使えません。[Mermaid Grapher](../apps/diagram-apps.md#mermaid-grapher)、[DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher)、[Syntax Tree](../apps/diagram-apps.md#syntax-tree)、[Concept Visualizer](../apps/diagram-apps.md#concept-visualizer) は、同じ図を専用のアプリとして作ります。
 
+## 画像 :id=images
+
+OpenAI の Chat で絵を頼むと（「雪の中の赤いキツネの画像を作って」）、AI は OpenAI の画像のモデルに作らせることを提案します。返答に、説明、サイズ、モデルを示したボタンが出ます。ボタンを押すまでは何も送られません。押すと、説明が返答とは別の要求として送られ、画像が会話フォルダのファイルとして作業画面に表示されます。
+
+画像 1 枚ごとに同意が要ります。もう 1 枚頼むと、新しいボタンが出ます。失敗した要求は送り直されません。やり直すときは、もう一度頼んでください。
+
+この道具は、絵を頼んだときにだけ開きます。語を伏せている会話、音声の会話、`desk` ブロックで `files false` としたアプリでは使えません。画像を編集するときや、画像のモデルを選ぶときは、Image Generator アプリを使ってください。
+
 ## セカンドオピニオン :id=second-opinion
 
 AI は、自分の回答について、API キーを設定したほかの提供元のセカンドオピニオンを提案できます。ほかの提供元が回答を確かめて意見を述べ、その文は届いたままの形で、提供元とモデルを見出しにして返答のカードに表示されます。

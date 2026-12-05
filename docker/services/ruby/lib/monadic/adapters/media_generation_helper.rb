@@ -10,9 +10,11 @@ module MonadicHelper
   def generate_image_with_openai(operation:, model:, prompt: nil, images: nil,
                      n: 1, size: "1024x1024", quality: nil,
                      output_format: nil, background: nil, output_compression: nil, input_fidelity: nil,
-                     out_dir: nil, job_inputs: [])
+                     out_dir: nil, job_inputs: [], tries: nil)
     return JSON.generate({ success: false, message: "There is no chat folder to keep the image in." }) unless out_dir
 
+    # tries: how many requests the run may send (1: none is sent again
+    # after a failure); nil leaves it to the generator.
     # Each value is one --name=value argument (never read as another
     # option); the prompt goes on stdin (generator_command).
     # The run writes in the job folder the server made
@@ -20,7 +22,7 @@ module MonadicHelper
     options = { "operation" => operation, "model" => model, "count" => n.to_i, "size" => size, "quality" => quality,
                 "format" => output_format, "background" => background,
                 "compression" => (output_compression.to_i if output_compression && output_compression.to_i > 0),
-                "fidelity" => input_fidelity, "out-dir" => out_dir }
+                "fidelity" => input_fidelity, "out-dir" => out_dir, "tries" => tries }
     argv = generator_command("image_generator_openai.rb", options, "job-input" => job_inputs, "image" => images)
 
     Monadic::Utils::ProgressBroadcaster.with_progress(

@@ -120,6 +120,18 @@ RSpec.describe Monadic::Consent::ToolOffers do
     expect(reply["tool_offer"]["state"]).to eq("accepted")
   end
 
+  it "is neither agreed to nor used once its chat was taken up again from the history" do
+    offer = offered
+    Monadic::Workspace::Chats.renew_epoch!(chat)
+    expect(agree(offer.id)).to be_nil
+    expect(reply["tool_offer"]["state"]).to eq("declined")
+
+    offer = start_over
+    agree(offer.id)
+    Monadic::Workspace::Chats.renew_epoch!(chat)
+    expect(offers.take(chat, "q2", target)).to be_nil
+  end
+
   it "leaves out a part the offer does not have" do
     plain = offers::Target.new(kind: "music_critique", subject: "take.mp3", to: "Gemini", match: {})
     expect(plain.chip).to eq("kind" => "music_critique", "subject" => "take.mp3", "to" => "Gemini")
@@ -156,13 +168,13 @@ RSpec.describe Monadic::Consent::ToolOffers do
     [
       good.merge("kind" => "format_disk"), good.merge("state" => "used"), good.merge("subject" => ""),
       good.merge("subject" => "x" * 201), good.merge("to" => 7), good.merge("to" => "x" * 81),
-      good.merge("model" => ""), good.merge("about" => "x" * 301), good.merge("model" => ["m"]), "text", nil
+      good.merge("model" => ""), good.merge("about" => "x" * 1001), good.merge("model" => ["m"]), "text", nil
     ].each { |value| expect(offers.clean_state(value)).to be_nil }
   end
 
   it "cuts what the button names" do
     long = offers::Target.new(kind: "music_critique", subject: "s" * 500, to: "t" * 500, model: "m" * 500,
-                              about: "a" * 500, match: {})
-    expect(long.chip.values_at("subject", "to", "model", "about").map(&:length)).to eq([200, 80, 80, 300])
+                              about: "a" * 1500, match: {})
+    expect(long.chip.values_at("subject", "to", "model", "about").map(&:length)).to eq([200, 80, 80, 1000])
   end
 end

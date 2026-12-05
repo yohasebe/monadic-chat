@@ -167,9 +167,8 @@
   }
 
   // The offer the message being sent (its text) accepts, once: only the
-  // message the button wrote. unsent gives the draft and the button back
-  // when that message could not be sent; sent shows on the reply that the
-  // user agreed.
+  // message the button wrote. sent keeps the offer until the server says
+  // what became of it (settled) or did not take the message (reopen).
   function takeAccept(sending) {
     const taken = pending;
     pending = null;
@@ -178,12 +177,24 @@
     return {
       id: taken.id,
       draft: taken.draft,
-      unsent: function () { giveBack(taken); },
-      sent: function () {
-        last = taken;
-        renderState(taken.data.mid, Object.assign({}, taken.data, { state: 'accepted' }));
-      }
+      sent: function () { last = taken; }
     };
+  }
+
+  // The server took a message and says what became of the offer on the
+  // reply data.mid ({ mid, state, kind, subject, to, ... }): the reply
+  // shows it, without a button.
+  function settled(data) {
+    if (!data || !data.mid) return;
+    if (last && last.data.mid === data.mid) last = null;
+    renderState(data.mid, data);
+  }
+
+  // What the user is told when a button of a reply was pressed while the
+  // page was not connected: the offer was of the connection that is gone.
+  function notConnected() {
+    const fallback = 'Not sent: the page was not connected. Ask the AI again.';
+    return (typeof getTranslation === 'function') ? getTranslation('ui.toolOffer.notConnected', fallback) : fallback;
   }
 
   // The server did not take the last message (an answer was still
@@ -197,7 +208,7 @@
     return true;
   }
 
-  const api = { renderOffer, renderState, renderMessage, takeAccept, closeChips, reopen, KINDS };
+  const api = { renderOffer, renderState, renderMessage, takeAccept, closeChips, reopen, settled, notConnected, KINDS };
   if (typeof window !== 'undefined') window.ToolOffer = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

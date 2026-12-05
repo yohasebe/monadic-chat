@@ -3,6 +3,7 @@
 require "spec_helper"
 require_relative "../../../lib/monadic/shared_tools/image_creation"
 require_relative "../../../lib/monadic/workspace"
+require_relative "../../support/tool_offer_connection"
 
 # create_image has the chat's provider make a new image, only with the
 # user's agreement: a call offers, the user's next message agrees, and the
@@ -29,6 +30,8 @@ RSpec.describe MonadicSharedTools::ImageCreation::Tools do
   let(:chat) { Monadic::Workspace::Ids.generate(:chat) }
   let(:session) { { Monadic::Workspace::Chats::SESSION_KEY => chat, messages: [] } }
 
+  include ToolOfferConnection
+
   before do
     offers.clear!
     @turn = 0
@@ -42,7 +45,7 @@ RSpec.describe MonadicSharedTools::ImageCreation::Tools do
   after { offers.clear! }
 
   def desk(turn, voice: false)
-    Struct.new(:chat_id, :request_id, :voice).new(chat, turn, voice)
+    Struct.new(:chat_id, :request_id, :voice, :tab, :generation).new(chat, turn, voice, ToolOfferConnection::TAB, @offer_generation)
   end
 
   def create(turn, voice: false, **given)
@@ -59,7 +62,8 @@ RSpec.describe MonadicSharedTools::ImageCreation::Tools do
     shown = offers.reply_kept(chat_id: chat, request_id: asked, reply: reply)
     session[:messages] << reply
     offers.receive(session, chat_id: chat, offer_id: agreed ? shown&.fetch("offer_id") : nil, request_id: following,
-                            message: { "mid" => "u#{@turn}", "role" => "user" }, available: ->(_tool) { true })
+                            message: { "mid" => "u#{@turn}", "role" => "user" }, available: ->(_tool) { true },
+                            tab: ToolOfferConnection::TAB, generation: @offer_generation)
     session[:messages] << { "mid" => "u#{@turn}", "role" => "user" }
     [following, said, shown, reply]
   end
@@ -123,14 +127,36 @@ RSpec.describe MonadicSharedTools::ImageCreation::Tools do
     expect(sent).to be_empty
   end
 
+  it "makes no image once the reply was cancelled or the page connected again, and none after either" do
+    turn, = offered_then
+    cancel_reply!(turn)
+    expect(create(turn, prompt: "A red fox in the snow")).to eq(texts::ALREADY)
+
+    turn, = offered_then
+    reconnect!
+    expect(create(turn, prompt: "A red fox in the snow")).to eq(texts::ALREADY)
+    expect(sent).to be_empty
+  end
+
+  it "offers nothing while the page of the chat is not connected" do
+    reconnect!
+    said = tool.create_image(workbench: Struct.new(:chat_id, :request_id, :voice, :tab, :generation)
+                                              .new(chat, "q1", false, ToolOfferConnection::TAB, 1),
+                             prompt: "A red fox in the snow")
+
+    expect(said).to eq(offers::NO_PAGE)
+    expect(offers.reply_kept(chat_id: chat, request_id: "q1", reply: { "mid" => "r1" })).to be_nil
+  end
+
   it "does not make an image on an agreement to something else" do
     other = offers::Target.new(kind: "music_critique", subject: "take.mp3", to: "Gemini", model: "m", match: { "x" => 1 })
-    offers.offer(chat_id: chat, request_id: "q0", target: other)
+    offers.offer(chat_id: chat, request_id: "q0", target: other, tab: ToolOfferConnection::TAB, generation: 1)
     reply = { "mid" => "r0", "role" => "assistant" }
     shown = offers.reply_kept(chat_id: chat, request_id: "q0", reply: reply)
     session[:messages] << reply
     offers.receive(session, chat_id: chat, offer_id: shown["offer_id"], request_id: "q1",
-                            message: { "mid" => "u0", "role" => "user" }, available: ->(_tool) { true })
+                            message: { "mid" => "u0", "role" => "user" }, available: ->(_tool) { true },
+                            tab: ToolOfferConnection::TAB, generation: 1)
 
     expect(create("q1", prompt: "A red fox in the snow")).to eq(texts::ANOTHER)
     expect(offers.accepted(chat, "q1")&.target).to eq(other)

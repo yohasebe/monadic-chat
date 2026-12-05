@@ -55,8 +55,9 @@ module MonadicSharedTools
         target = image_target(prompt, size, quality)
         return target if target.is_a?(String)
 
-        offers.offer(chat_id: workbench.chat_id, request_id: workbench.request_id, target: target)
-        ImageCreation::OFFERED
+        made = offers.offer(chat_id: workbench.chat_id, request_id: workbench.request_id, target: target,
+                            tab: workbench.tab, generation: workbench.generation)
+        made ? ImageCreation::OFFERED : offers::NO_PAGE
       rescue StandardError => e
         "❌ Image generation failed: #{e.message}"
       end
@@ -83,12 +84,15 @@ module MonadicSharedTools
                                                  to: ImageCreation::TO, model: model, about: prompt, match: made)
       end
 
-      # The image of the offer the user agreed to, made with one request.
+      # The image of the offer the user agreed to, made with one request:
+      # the agreement is taken when the request is about to be made.
       def image_agreed_to(agreed, workbench)
         made = agreed.target.match
-        return ImageCreation::ALREADY unless Monadic::Consent::ToolOffers.take(workbench.chat_id, workbench.request_id, agreed.target)
-
         Monadic::Workbench::ImageTool.run_job(workbench) do |out_dir, inputs|
+          taken = Monadic::Consent::ToolOffers.take(workbench.chat_id, workbench.request_id, agreed.target,
+                                                    tab: workbench.tab, generation: workbench.generation)
+          next ImageCreation::ALREADY unless taken
+
           generate_image_with_openai(operation: "generate", model: made["model"], prompt: made["prompt"], n: 1,
                                      size: made["size"], quality: made["quality"], output_format: "png",
                                      out_dir: out_dir, job_inputs: inputs, tries: 1)

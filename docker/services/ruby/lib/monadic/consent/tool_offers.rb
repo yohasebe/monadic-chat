@@ -2,6 +2,7 @@
 
 require 'securerandom'
 require_relative 'store'
+require_relative 'connections'
 require_relative '../workspace/chats'
 
 module Monadic
@@ -18,6 +19,9 @@ module Monadic
     # One agreement is one run: take gives the offer to one caller only, so
     # a tool that sends when it took the offer sends once, whatever calls
     # it again in the turn.
+    #
+    # An offer belongs to the connection it was made on, and is taken
+    # while the reply of its turn is running (Consent::Connections).
     #
     # The offers go through Consent::Store, one per chat. The reply keeps
     # the offer as STATE_KEY ({ kind, subject, to, model, about, state }, no
@@ -63,19 +67,26 @@ module Monadic
 
       # epoch: the chat's epoch (Workspace::Chats) when the offer was made;
       # an offer of a chat that was since taken up again from the history
-      # is neither agreed to nor used.
+      # is neither agreed to nor used. tab, generation: the connection it
+      # was made on.
       Offer = Struct.new(:id, :chat_id, :request_id, :mid, :state, :accepted_request_id, :accepted_mid, :accepted_at,
-                         :target, :epoch, keyword_init: true)
+                         :target, :epoch, :tab, :generation, keyword_init: true)
+
+      # What a tool tells the model when its offer could not be made.
+      NO_PAGE = "❌ Nothing was sent, and the user could not be asked: the page of this chat is not connected now. " \
+                "Tell the user; they can ask again."
 
       module_function
 
       # The offer of target, made while the reply of request_id in chat_id
-      # is written.
-      def offer(chat_id:, request_id:, target:)
+      # is written, on the connection tab, generation. nil when that is not
+      # the tab's connection now: nothing is kept.
+      def offer(chat_id:, request_id:, target:, tab:, generation:)
         raise ArgumentError, "unknown kind of offer: #{target.kind}" unless KINDS.key?(target.kind)
 
-        STORE.put(Offer.new(id: "to_#{SecureRandom.hex(16)}", chat_id: chat_id, request_id: request_id, target: target,
-                            epoch: Monadic::Workspace::Chats.epoch(chat_id)))
+        made = Offer.new(id: "to_#{SecureRandom.hex(16)}", chat_id: chat_id, request_id: request_id, target: target,
+                         epoch: Monadic::Workspace::Chats.epoch(chat_id), tab: tab, generation: generation)
+        STORE.put(made) { Connections.live?(Connections.of(tab, generation), chat_id) }
       end
 
       # The reply of request_id, about to be sent and kept: the offer made
@@ -91,31 +102,59 @@ module Monadic
         { 'type' => 'tool_offer', 'mid' => offer.mid, 'offer_id' => offer.id }.merge(offer.target.chip)
       end
 
+      # The page's message for the button (sent, as reply_kept gave it),
+      # given to the block with the tab and the generation of the offer's
+      # connection: the block writes it there and says whether it did. An
+      # offer whose button could not be written is taken away, and its
+      # reply among messages keeps "declined".
+      def deliver(chat_id, sent, messages)
+        return false unless sent.is_a?(Hash)
+
+        outcome = Connections.deliver(STORE, chat_id, sent['offer_id']) { |tab, generation| yield(tab, generation) }
+        mark(Array(messages), outcome, 'declined') if outcome && outcome != :written
+        outcome == :written
+      end
+
       # A user message of the chat of session, about to be kept (message, a
-      # Hash with its mid) and answered under request_id; offer_id: what it
-      # came with in FIELD, or nil. The chat's offer is accepted when it is
-      # pending, offer_id is its id, the message is the first after its
-      # reply, and the chat may still run its tool (available: given the
-      # tool's name, whether the chat's app has it and it is not closed);
-      # taken away otherwise. Returns the offer accepted, or nil. The reply
-      # the offer was tied to keeps which.
-      def receive(session, chat_id:, offer_id:, request_id:, message:, available:)
+      # Hash with its mid) and answered under request_id, that came through
+      # the connection tab, generation; offer_id: what it came with in
+      # FIELD, or nil. The chat's offer is accepted when it is pending,
+      # offer_id is its id, the message is the first after its reply, it
+      # came through the offer's connection, and the chat may still run its
+      # tool (available: given the tool's name, whether the chat's app has
+      # it and it is not closed); taken away otherwise. A message of a
+      # connection that is not the tab's now changes nothing. Returns the
+      # offer accepted, or nil. The reply the offer was tied to keeps
+      # which; the block, when given, is told of an offer that was closed
+      # (the offer, and "accepted" or "declined").
+      def receive(session, chat_id:, offer_id:, request_id:, message:, available:, tab:, generation:)
+        connection = Connections.of(tab, generation)
         offer_id = nil unless offer_id.is_a?(String)
         messages = Array(session[:messages])
         decision = STORE.receive(chat_id: chat_id, offer_id: offer_id, request_id: request_id, user_mid: message['mid'],
-                                 messages: messages) do |offer|
-          session[Monadic::Workspace::Chats::SESSION_KEY] == offer.chat_id && current?(offer) &&
+                                 messages: messages, guard: -> { Connections.live?(connection, chat_id) }) do |offer|
+          session[Monadic::Workspace::Chats::SESSION_KEY] == offer.chat_id && current?(offer) && connection.of?(offer) &&
             available.call(KINDS[offer.target.kind])
         end
-        mark(messages, decision.closed, decision.accepted ? 'accepted' : 'declined') if decision.closed
+        if decision.closed
+          state = decision.accepted ? 'accepted' : 'declined'
+          mark(messages, decision.closed, state)
+          yield(decision.closed, state) if block_given?
+        end
         decision.accepted
       end
 
       # The offer accepted for request_id in chat_id that is of target (the
-      # same kind and the same thing), marked as used: given once. nil
-      # otherwise.
-      def take(chat_id, request_id, target)
-        STORE.use!(chat_id, request_id) { |offer| offer.target.same?(target) && current?(offer) }
+      # same kind and the same thing), marked as used: given once, to a
+      # call of the offer's connection while that is still the tab's and
+      # the reply of request_id is running and not cancelled. nil
+      # otherwise. A Cancel that comes first leaves the offer unused; one
+      # that comes after finds what the caller sends already allowed.
+      def take(chat_id, request_id, target, tab:, generation:)
+        connection = Connections.of(tab, generation)
+        STORE.use!(chat_id, request_id) do |offer|
+          offer.target.same?(target) && current?(offer) && Connections.admit?(offer, connection, chat_id, request_id)
+        end
       end
 
       # Whether offer's chat is still as it was when the offer was made.
@@ -135,9 +174,14 @@ module Monadic
 
       # Takes the chat's offer away. Its reply among messages (when given)
       # keeps "declined" when the user had not agreed to it; one they
-      # agreed to stays "accepted", run or not.
-      def decline(chat_id, messages = nil)
-        offer = chat_id && STORE.decline(chat_id)
+      # agreed to stays "accepted", run or not. by: the connection (tab,
+      # generation) that asks, when one does: a connection that is not the
+      # tab's now takes nothing away. of: a connection (tab, generation)
+      # whose own offer only is taken away.
+      def decline(chat_id, messages = nil, by: nil, of: nil)
+        offer = chat_id && STORE.decline(chat_id) do |kept|
+          Connections.may_decline?(kept, chat_id, by: by && Connections.of(*by), of: of && Connections.of(*of))
+        end
         mark(Array(messages), offer, 'declined') if offer && messages && %i[made pending].include?(offer.state)
         offer
       end

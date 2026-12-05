@@ -30,6 +30,12 @@ module WebSocketHelper
     WebSocketHelper.send_to_connection(tab, generation, json, chat_id: chat_id)
   end
   Monadic::Workbench::Point.transport = Monadic::Workbench::Capture.transport
+  # An offer that waits for the user's agreement belongs to the connection
+  # it was made on, and is used while the reply of its turn is running.
+  Monadic::Consent::Connections.live = lambda do |tab, generation, chat_id, &while_live|
+    WebSocketHelper.while_live(tab, generation, chat_id, &while_live)
+  end
+  Monadic::Consent::Connections.reply = ->(request_id) { WebSocketHelper::Replies.find(request_id) }
 
   WORKBENCH_URL_MAX = 2000
 

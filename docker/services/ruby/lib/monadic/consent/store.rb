@@ -36,11 +36,15 @@ module Monadic
       end
 
       # Keeps offer (made while the reply of its request is written) as the
-      # chat's offer.
+      # chat's offer. With a block (called under the lock): only when it
+      # says yes; nil otherwise, and the chat's offer stays as it was.
       def put(offer)
-        offer.state = :made
-        @lock.synchronize { @offers[offer.chat_id] = offer }
-        offer
+        @lock.synchronize do
+          next nil if block_given? && !yield
+
+          offer.state = :made
+          @offers[offer.chat_id] = offer
+        end
       end
 
       # Ties the offer made for request_id to its reply (mid), now that the
@@ -70,8 +74,12 @@ module Monadic
       #   - the offer was made in an earlier turn
       #   - this message is the first after the reply the offer is tied to
       #   - the block (given the offer) says yes
-      def receive(chat_id:, offer_id:, request_id:, user_mid:, messages:)
+      # guard (called under the lock, before anything is changed): when it
+      # says no, the message changes nothing here.
+      def receive(chat_id:, offer_id:, request_id:, user_mid:, messages:, guard: nil)
         @lock.synchronize do
+          next Decision.new(accepted: nil, closed: nil) if guard && !guard.call
+
           offer = @offers.delete(chat_id)
           next Decision.new(accepted: nil, closed: nil) unless offer && offer.state == :pending
 
@@ -116,9 +124,15 @@ module Monadic
         end
       end
 
-      # Takes the chat's offer away; returns it, or nil.
+      # Takes the chat's offer away; returns it, or nil. With a block
+      # (given the offer, under the lock), only when the block says yes.
       def decline(chat_id)
-        @lock.synchronize { @offers.delete(chat_id) }
+        @lock.synchronize do
+          offer = @offers[chat_id]
+          next nil if offer && block_given? && !yield(offer)
+
+          @offers.delete(chat_id)
+        end
       end
 
       def find(chat_id)

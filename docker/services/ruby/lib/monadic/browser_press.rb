@@ -2,6 +2,7 @@
 
 require 'securerandom'
 require_relative 'consent/store'
+require_relative 'consent/connections'
 require_relative 'workspace/ids'
 require_relative 'workspace/chats'
 require_relative 'work_screen/page_controls'
@@ -14,6 +15,9 @@ module Monadic
   # receive), and in that message's turn press_in_browser presses it once
   # (take), on the same page and after finding the same control again.
   # Links are pressed without an offer.
+  #
+  # An offer belongs to the connection it was made on, and is taken while
+  # the reply of its turn is running (Consent::Connections).
   #
   # The offers go through Consent::Store; the chip's words and the press
   # are made from one Target. The reply keeps the offer as STATE_KEY
@@ -45,15 +49,20 @@ module Monadic
       end
     end
 
+    # tab, generation: the connection it was made on.
     Offer = Struct.new(:id, :chat_id, :request_id, :mid, :state, :accepted_request_id, :accepted_mid, :accepted_at,
-                       :target, keyword_init: true)
+                       :target, :tab, :generation, keyword_init: true)
+    Connections = Consent::Connections
 
     module_function
 
     # The offer to press target, made while the reply of request_id in
-    # chat_id is written.
-    def offer(chat_id:, request_id:, target:)
-      STORE.put(Offer.new(id: "bp_#{SecureRandom.hex(16)}", chat_id: chat_id, request_id: request_id, target: target))
+    # chat_id is written, on the connection tab, generation. nil when that
+    # is not the tab's connection now: nothing is kept.
+    def offer(chat_id:, request_id:, target:, tab:, generation:)
+      made = Offer.new(id: "bp_#{SecureRandom.hex(16)}", chat_id: chat_id, request_id: request_id, target: target,
+                       tab: tab, generation: generation)
+      STORE.put(made) { Connections.live?(Connections.of(tab, generation), chat_id) }
     end
 
     # The reply of request_id, about to be sent and kept: the offer made
@@ -69,20 +78,36 @@ module Monadic
       { 'type' => 'browser_press_offer', 'mid' => offer.mid, 'offer_id' => offer.id }.merge(offer.target.chip)
     end
 
+    # The page's message for the chip (sent, as reply_kept gave it) is
+    # written to the offer's connection by the block (given its tab and
+    # generation, saying whether it was written). An offer whose chip
+    # could not be written is taken away, and its reply among messages
+    # keeps "declined".
+    def deliver(chat_id, sent, messages)
+      return false unless sent.is_a?(Hash)
+
+      outcome = Connections.deliver(STORE, chat_id, sent['offer_id']) { |tab, generation| yield(tab, generation) }
+      mark(Array(messages), outcome, 'declined') if outcome && outcome != :written
+      outcome == :written
+    end
+
     # A user message of the chat of session, about to be kept (message, a
-    # Hash with its mid) and answered under request_id; offer_id: what it
-    # came with in FIELD, or nil. The chat's offer is accepted when it is
-    # pending, offer_id is its id, the message is the first after its
-    # reply, and the chat may still press it (offered: whether
-    # press_in_browser is offered to the chat); taken away otherwise.
-    # Returns the offer accepted, or nil.
+    # Hash with its mid) and answered under request_id, that came through
+    # the connection tab, generation; offer_id: what it came with in
+    # FIELD, or nil. The chat's offer is accepted when it is pending,
+    # offer_id is its id, the message is the first after its reply, it
+    # came through the offer's connection, and the chat may still press it
+    # (offered: whether press_in_browser is offered to the chat); taken
+    # away otherwise. A message of a connection that is not the tab's now
+    # changes nothing. Returns the offer accepted, or nil.
     # The reply the offer was tied to keeps which.
-    def receive(session, chat_id:, offer_id:, request_id:, message:, offered:)
+    def receive(session, chat_id:, offer_id:, request_id:, message:, offered:, tab:, generation:)
+      connection = Connections.of(tab, generation)
       offer_id = nil unless offer_id.is_a?(String)
       messages = Array(session[:messages])
       decision = STORE.receive(chat_id: chat_id, offer_id: offer_id, request_id: request_id, user_mid: message['mid'],
-                               messages: messages) do |offer|
-        session[Monadic::Workspace::Chats::SESSION_KEY] == offer.chat_id && offered
+                               messages: messages, guard: -> { Connections.live?(connection, chat_id) }) do |offer|
+        session[Monadic::Workspace::Chats::SESSION_KEY] == offer.chat_id && connection.of?(offer) && offered
       end
       mark(messages, decision.closed, decision.accepted ? 'accepted' : 'declined') if decision.closed
       decision.accepted
@@ -90,9 +115,14 @@ module Monadic
 
     # The offer accepted for request_id in chat_id whose control is target
     # (the same text, kind and occurrence, on the same page), marked as
-    # used: given once. nil otherwise.
-    def take(chat_id, request_id, target)
-      STORE.use!(chat_id, request_id) { |offer| offer.target.same?(target) }
+    # used: given once, to a call of the offer's connection while that is
+    # still the tab's and the reply of request_id is running and not
+    # cancelled. nil otherwise.
+    def take(chat_id, request_id, target, tab:, generation:)
+      connection = Connections.of(tab, generation)
+      STORE.use!(chat_id, request_id) do |offer|
+        offer.target.same?(target) && Connections.admit?(offer, connection, chat_id, request_id)
+      end
     end
 
     # The offer of chat_id accepted for request_id and not yet used, or nil.
@@ -101,10 +131,15 @@ module Monadic
     end
 
     # Takes the chat's offer away; its reply among messages (when given)
-    # keeps "declined".
-    def decline(chat_id, messages = nil)
-      offer = chat_id && STORE.decline(chat_id)
-      mark(Array(messages), offer, 'declined') if offer && messages
+    # keeps "declined" when the user had not agreed to it. by: the connection (tab, generation) that asks,
+    # when one does: a connection that is not the tab's now takes nothing
+    # away. of: a connection (tab, generation) whose own offer only is
+    # taken away.
+    def decline(chat_id, messages = nil, by: nil, of: nil)
+      offer = chat_id && STORE.decline(chat_id) do |kept|
+        Connections.may_decline?(kept, chat_id, by: by && Connections.of(*by), of: of && Connections.of(*of))
+      end
+      mark(Array(messages), offer, 'declined') if offer && messages && %i[made pending].include?(offer.state)
       offer
     end
 

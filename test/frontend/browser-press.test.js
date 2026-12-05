@@ -20,7 +20,7 @@ function page() {
     '<div class="card" id="r1"><div class="card-body"><div class="card-text">Shall I?</div></div></div>';
   const sent = [];
   $id('send').addEventListener('click', () => {
-    sent.push({ text: $id('message').value, accept: BrowserPress.takeAccept() });
+    sent.push({ text: $id('message').value, accept: BrowserPress.takeAccept($id('message').value) });
   });
   return sent;
 }
@@ -47,7 +47,17 @@ describe('the chip to let the AI press a button', () => {
     expect(chip.disabled).toBe(true);
     chip.click();
     expect(sent).toHaveLength(1);
-    expect(BrowserPress.takeAccept()).toBeNull();
+    expect(BrowserPress.takeAccept('Press "Subscribe".')).toBeNull();
+  });
+
+  it('gives its id to the message it wrote only', () => {
+    page();
+    BrowserPress.renderOffer(offer);
+    $id('send').replaceWith($id('send').cloneNode(true));
+    document.querySelector('.browser-press-ask').click();
+
+    expect(BrowserPress.takeAccept('Press "Subscribe" twice.')).toBeNull();
+    expect(BrowserPress.takeAccept('Press "Subscribe".')).toBeNull();
   });
 
   it("shows a kept reply's offer as text, without a chip, and nothing for an unknown state", () => {

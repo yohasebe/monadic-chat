@@ -9,6 +9,7 @@ require_relative "../../../lib/monadic/utils/websocket"
 require_relative "../../../lib/monadic/workspace"
 require_relative "../../../lib/monadic/consent/tool_offers"
 require_relative "../../../lib/monadic/utils/privacy/language_detector"
+require_relative "../../support/tool_offer_connection"
 
 # The user's message sent by the button on a reply comes over the connection
 # with the offer's id (tool_offer_accept): the offer of a tool that costs is
@@ -31,6 +32,8 @@ RSpec.describe "The message that agrees to a tool's offer" do
   let(:session) { { parameters: { "app_name" => "FakeApp" }, messages: [], chat_id: chat } }
   let(:target) { offers::Target.new(kind: "music_critique", subject: "take.mp3", to: "Gemini", match: { "sha256" => "a" * 64 }) }
 
+  include ToolOfferConnection
+
   before do
     allow(Monadic::Utils::Environment).to receive(:data_path).and_return(@data)
     allow(Monadic::Utils::Environment).to receive(:state_path).and_return(@state)
@@ -38,13 +41,19 @@ RSpec.describe "The message that agrees to a tool's offer" do
     offers.clear!
     session[:messages] << { "mid" => "u1", "role" => "user", "text" => "What do you think of my playing?", "app_name" => "FakeApp",
                             "active" => true, "request_id" => "q_first" }
-    @offer = offers.offer(chat_id: chat, request_id: "q_first", target: target)
+    Thread.current[:websocket_session_id] = ToolOfferConnection::TAB
+    session[:_ws_generation] = @offer_generation
+    @offer = offers.offer(chat_id: chat, request_id: "q_first", target: target, tab: ToolOfferConnection::TAB,
+                          generation: @offer_generation)
     reply = { "mid" => "r1", "role" => "assistant", "text" => "Shall I?", "app_name" => "FakeApp", "active" => true }
     offers.reply_kept(chat_id: chat, request_id: "q_first", reply: reply)
     session[:messages] << reply
   end
 
-  after { offers.clear! }
+  after do
+    offers.clear!
+    Thread.current[:websocket_session_id] = nil
+  end
 
   def fake_app(seen)
     Object.new.tap do |app|
@@ -78,6 +87,29 @@ RSpec.describe "The message that agrees to a tool's offer" do
     expect(seen.first&.id).to eq(@offer.id)
     expect(session[:parameters]).not_to have_key("tool_offer_accept")
     expect(session[:messages].find { |m| m["mid"] == "r1" }["tool_offer"]).to eq("kind" => "music_critique", "subject" => "take.mp3", "to" => "Gemini", "state" => "accepted")
+  end
+
+  it "tells the page of the message's connection what became of the offer, and no other" do
+    told = []
+    allow(WebSocketHelper).to receive(:send_to_connection) { |tab, generation, json, chat_id:| told << [tab, generation, JSON.parse(json), chat_id] }
+    send_message({ "message" => "Ask Gemini for a critique of take.mp3.", "tool_offer_accept" => @offer.id }, [])
+    states = told.select { |_tab, _generation, sent, _chat| sent["type"] == "tool_offer_state" }
+
+    expect(states.size).to eq(1)
+    tab, generation, sent, in_chat = states.first
+    expect([tab, generation, in_chat]).to eq([ToolOfferConnection::TAB, 1, chat])
+    expect(sent).to include("mid" => "r1", "state" => "accepted", "kind" => "music_critique", "subject" => "take.mp3")
+    expect(sent.to_s).not_to include(@offer.id)
+  end
+
+  it "changes nothing for a message of a connection that was replaced" do
+    reconnect!
+    seen = []
+    send_message({ "message" => "Ask Gemini for a critique of take.mp3.", "tool_offer_accept" => @offer.id }, seen)
+
+    expect(seen).to eq([nil])
+    expect(offers::STORE.find(chat)).to equal(@offer)
+    expect(session[:messages].find { |m| m["mid"] == "r1" }["tool_offer"]["state"]).to eq("offered")
   end
 
   it "is not accepted in an app that does not have the offer's tool" do

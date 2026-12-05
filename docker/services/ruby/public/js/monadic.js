@@ -2675,15 +2675,22 @@ document.addEventListener("DOMContentLoaded", function () {
       if (window.Workbench && typeof window.Workbench.clearAiPoint === 'function') window.Workbench.clearAiPoint();
       // The second opinion this message accepts (the Ask chip was pressed);
       // any other message declines the offer, so no chip stays usable.
-      const secondOpinion = window.SecondOpinion ? window.SecondOpinion.takeAccept() : null;
+      const secondOpinion = window.SecondOpinion ? window.SecondOpinion.takeAccept(userMessageText) : null;
       if (window.SecondOpinion) window.SecondOpinion.closeChips();
       // The same for the button the AI offered to press in the browser.
-      const browserPress = window.BrowserPress ? window.BrowserPress.takeAccept() : null;
+      const browserPress = window.BrowserPress ? window.BrowserPress.takeAccept(userMessageText) : null;
       if (window.BrowserPress) window.BrowserPress.closeChips();
       // The same for a tool that costs, which the AI offered to run.
       const toolOffer = window.ToolOffer ? window.ToolOffer.takeAccept(userMessageText) : null;
       if (window.ToolOffer) window.ToolOffer.closeChips();
-      reconnect_websocket(ws, function (_ws) {
+      // The offer this message agrees to, of whichever kind.
+      const accepted = secondOpinion || browserPress || toolOffer;
+      // What was typed before the button was pressed is back in the box.
+      const draftBack = function () {
+        const el = $id("message");
+        if (el) el.value = accepted.draft || "";
+      };
+      const sendNow = function (_ws) {
         // A message carries no images of its own (they go on the work
         // screen): the empty list replaces any the server kept from an
         // earlier message.
@@ -2716,8 +2723,8 @@ document.addEventListener("DOMContentLoaded", function () {
         // Not sent: the text stays for the retry.
         if (!(sendResult && sendResult.sent)) {
           restoreAfterUnsentMessage();
-          // A tool's offer is not agreed to by a retry: its button is back.
-          if (toolOffer) toolOffer.unsent();
+          // An offer is not agreed to by a retry on another connection.
+          if (accepted) draftBack();
           return;
         }
         if (toolOffer) toolOffer.sent();
@@ -2730,8 +2737,20 @@ document.addEventListener("DOMContentLoaded", function () {
           WorkflowViewer.setStage('input');
         }
         // What was typed before Ask was pressed comes back.
-        { const el = $id("message"); if (el) { el.style.height = "96px"; const accepted = secondOpinion || browserPress || toolOffer; el.value = accepted ? (accepted.draft || "") : ""; } }
-      });
+        { const el = $id("message"); if (el) { el.style.height = "96px"; el.value = accepted ? (accepted.draft || "") : ""; } }
+      };
+      if (!accepted) {
+        reconnect_websocket(ws, sendNow);
+      } else if (ws && ws.readyState === WebSocket.OPEN) {
+        // An offer is agreed to on the connection it was made on, at once.
+        sendNow(ws);
+      } else {
+        // With that connection closed nothing is sent, now or once another
+        // is open: the offer went with it.
+        restoreAfterUnsentMessage();
+        draftBack();
+        setAlert(window.ToolOffer ? window.ToolOffer.notConnected() : 'Not sent: the page was not connected. Ask the AI again.', 'warning');
+      }
     }
     // The role goes back to "user" only once the message has been sent (in
     // the callbacks above): a message that could not be sent keeps its role,

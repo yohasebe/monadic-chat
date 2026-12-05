@@ -24,7 +24,7 @@ function page() {
   // The send handler takes the offer the message accepts (monadic.js).
   const sent = [];
   $id('send').addEventListener('click', () => {
-    sent.push({ text: $id('message').value, accept: SecondOpinion.takeAccept() });
+    sent.push({ text: $id('message').value, accept: SecondOpinion.takeAccept($id('message').value) });
   });
   return sent;
 }
@@ -64,7 +64,17 @@ describe('the Ask chip', () => {
     expect(sent[0].text).toBe('Ask Claude for a second opinion.');
     expect(sent[0].accept).toEqual({ id: offer.offer_id, draft: 'a draft' });
     expect(button.disabled).toBe(true);
-    expect(SecondOpinion.takeAccept()).toBeNull();
+    expect(SecondOpinion.takeAccept('Ask Claude for a second opinion.')).toBeNull();
+  });
+
+  it('gives its id to the message it wrote only', () => {
+    page();
+    SecondOpinion.renderOffer(offer);
+    $id('send').replaceWith($id('send').cloneNode(true));
+    document.querySelector('.second-opinion-ask').click();
+
+    expect(SecondOpinion.takeAccept('Ask Claude for a second opinion, and be harsh.')).toBeNull();
+    expect(SecondOpinion.takeAccept('Ask Claude for a second opinion.')).toBeNull();
   });
 
   it('sends it as the user, whatever role was chosen', () => {

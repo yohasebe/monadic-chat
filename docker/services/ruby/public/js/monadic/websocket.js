@@ -687,6 +687,12 @@ window.loadedApp = "Chat";
         break;
       }
 
+      case "tool_offer_state": {
+        // What became of the offer when the server took the next message.
+        if (window.ToolOffer) window.ToolOffer.settled(data);
+        break;
+      }
+
       case "privacy_export_data": {
         const wph3 = window.WsPrivacyHandler;
         if (wph3 && typeof wph3.handleExportData === 'function') {

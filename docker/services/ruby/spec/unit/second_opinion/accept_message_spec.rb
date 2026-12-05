@@ -8,6 +8,7 @@ require_relative "../../../lib/monadic/utils/websocket"
 require_relative "../../../lib/monadic/workspace"
 require_relative "../../../lib/monadic/second_opinion"
 require_relative "../../../lib/monadic/utils/privacy/language_detector"
+require_relative "../../support/tool_offer_connection"
 
 # The user's message that presses Ask on a reply comes over the connection
 # with the offer's id (second_opinion_accept): the offer is accepted before
@@ -32,6 +33,8 @@ RSpec.describe "The message that accepts a second opinion" do
     { "mid" => "r1", "role" => "assistant", "text" => "42", "app_name" => "FakeApp", "active" => true }
   end
 
+  include ToolOfferConnection
+
   before do
     allow(Monadic::Utils::Environment).to receive(:data_path).and_return(@data)
     allow(Monadic::Utils::Environment).to receive(:state_path).and_return(@state)
@@ -39,13 +42,19 @@ RSpec.describe "The message that accepts a second opinion" do
     offers.clear!
     session[:messages] << { "mid" => "u1", "role" => "user", "text" => "What is it?", "app_name" => "FakeApp",
                             "active" => true, "request_id" => "q_first" }
-    @offer = offers.create(chat_id: chat, request_id: "q_first", provider: "anthropic", model: "spec-claude", focus: nil)
+    Thread.current[:websocket_session_id] = ToolOfferConnection::TAB
+    session[:_ws_generation] = @offer_generation
+    @offer = offers.create(chat_id: chat, request_id: "q_first", provider: "anthropic", model: "spec-claude", focus: nil,
+                           connection: Monadic::Consent::Connections.of(ToolOfferConnection::TAB, @offer_generation))
     offers.bind(chat_id: chat, request_id: "q_first", mid: "r1", messages: session[:messages] + [reply_message])
     session[:messages] << reply_message.merge("second_opinion" => { "provider" => "Claude", "model" => "spec-claude",
                                                                      "state" => "offered" })
   end
 
-  after { offers.clear! }
+  after do
+    offers.clear!
+    Thread.current[:websocket_session_id] = nil
+  end
 
   def fake_app(seen)
     Object.new.tap do |app|

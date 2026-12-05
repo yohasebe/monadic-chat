@@ -57,8 +57,9 @@
       role.value = 'user';
       $dispatch(role, 'change');
     }
-    pending = { id: data.offer_id, draft: box.value };
-    box.value = t('message', 'Ask {provider} for a second opinion.', { provider: data.provider });
+    const message = t('message', 'Ask {provider} for a second opinion.', { provider: data.provider });
+    pending = { id: data.offer_id, draft: box.value, text: message };
+    box.value = message;
     send.click();
   }
 
@@ -152,11 +153,13 @@
     if (message.second_opinion_result) renderResult(message.mid, message.second_opinion_result);
   }
 
-  // The offer the message being sent accepts, once.
-  function takeAccept() {
+  // The offer the message being sent (its text) accepts, once: only the
+  // message the chip wrote.
+  function takeAccept(sending) {
     const taken = pending;
     pending = null;
-    return taken;
+    if (!taken || taken.text !== sending) return null;
+    return { id: taken.id, draft: taken.draft };
   }
 
   const api = { renderOffer, renderState, renderResult, renderMessage, takeAccept, closeChips, sendsText };

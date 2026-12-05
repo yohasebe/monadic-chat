@@ -230,6 +230,7 @@ const webUITranslations = {
         startFailed: "Could not start installation. Check the service and retry."
       },
       toolOffer: {
+        notConnected: "Not sent: the page was not connected. Ask the AI again.",
         image_creation: {
           ask: "Have {to} make an image ({subject})",
           message: "Have {to} make the image.",
@@ -948,6 +949,7 @@ const webUITranslations = {
         startFailed: "インストールを開始できませんでした。サービスを確認して再試行してください。"
       },
       toolOffer: {
+        notConnected: "送信していません。ページが接続されていませんでした。AI にもう一度頼んでください。",
         image_creation: {
           ask: "{to} に画像を作らせる（{subject}）",
           message: "{to} に画像を作らせてください。",
@@ -1666,6 +1668,7 @@ const webUITranslations = {
         startFailed: "无法开始安装。请检查服务后重试。"
       },
       toolOffer: {
+        notConnected: "未发送：页面当时未连接。请再次向 AI 提出请求。",
         image_creation: {
           ask: "让 {to} 生成图像（{subject}）",
           message: "请让 {to} 生成图像。",
@@ -2386,6 +2389,7 @@ const webUITranslations = {
         startFailed: "설치를 시작할 수 없습니다. 서비스를 확인하고 다시 시도하세요."
       },
       toolOffer: {
+        notConnected: "보내지 않았습니다. 페이지가 연결되어 있지 않았습니다. AI에게 다시 요청해 주세요.",
         image_creation: {
           ask: "{to}에 이미지 생성 요청({subject})",
           message: "{to}에 이미지를 만들게 해 주세요.",
@@ -3104,6 +3108,7 @@ const webUITranslations = {
         startFailed: "No se pudo iniciar la instalación. Comprueba el servicio y vuelve a intentarlo."
       },
       toolOffer: {
+        notConnected: "No enviado: la página no estaba conectada. Vuelve a pedírselo a la IA.",
         image_creation: {
           ask: "Pedir a {to} que cree una imagen ({subject})",
           message: "Pide a {to} que cree la imagen.",
@@ -3822,6 +3827,7 @@ const webUITranslations = {
         startFailed: "Impossible de démarrer l'installation. Vérifiez le service et réessayez."
       },
       toolOffer: {
+        notConnected: "Non envoyé : la page n'était pas connectée. Demandez-le de nouveau à l'IA.",
         image_creation: {
           ask: "Demander à {to} de créer une image ({subject})",
           message: "Demande à {to} de créer l’image.",
@@ -4540,6 +4546,7 @@ const webUITranslations = {
         startFailed: "Die Installation konnte nicht gestartet werden. Prüfen Sie den Dienst und versuchen Sie es erneut."
       },
       toolOffer: {
+        notConnected: "Nicht gesendet: Die Seite war nicht verbunden. Bitten Sie die KI erneut darum.",
         image_creation: {
           ask: "{to} ein Bild erstellen lassen ({subject})",
           message: "Lass {to} das Bild erstellen.",

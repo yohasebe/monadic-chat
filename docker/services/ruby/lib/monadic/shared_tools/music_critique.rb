@@ -71,7 +71,7 @@ module MonadicSharedTools
         earlier = Monadic::Workbench::RunRecord.find(workbench.chat_id, MusicCritique::RECORD, made_from)
         if earlier
           # An agreement to this very critique has nothing left to send.
-          critique_offers.take(workbench.chat_id, workbench.request_id, target)
+          critique_take(workbench, target)
           return "#{earlier[:record]['critique']}\n\n#{MusicCritique::REUSED}"
         end
         return MusicCritique::NO_KEY unless critique_key?
@@ -81,7 +81,7 @@ module MonadicSharedTools
 
         result = AudioAnalysisAgent.request(
           audio_path: critique_path(found), prompt: build_critique_prompt(focus), model: model, sha256: found[:sha256],
-          before_send: -> { !critique_offers.take(workbench.chat_id, workbench.request_id, target).nil? }
+          before_send: -> { !critique_take(workbench, target).nil? }
         )
         critique_told(result, made_from, found, model, session, workbench)
       rescue Monadic::Workbench::MediaItem::Refused => e
@@ -91,6 +91,11 @@ module MonadicSharedTools
       private
 
       def critique_offers = Monadic::Consent::ToolOffers
+
+      def critique_take(workbench, target)
+        critique_offers.take(workbench.chat_id, workbench.request_id, target,
+                             tab: workbench.tab, generation: workbench.generation)
+      end
 
       def critique_key?
         key = defined?(CONFIG) ? CONFIG["GEMINI_API_KEY"] : ENV.fetch("GEMINI_API_KEY", nil)
@@ -105,8 +110,9 @@ module MonadicSharedTools
         end
         return MusicCritique::IN_VOICE if workbench.respond_to?(:voice) && workbench.voice
 
-        critique_offers.offer(chat_id: workbench.chat_id, request_id: workbench.request_id, target: target)
-        MusicCritique::OFFERED
+        made = critique_offers.offer(chat_id: workbench.chat_id, request_id: workbench.request_id, target: target,
+                                     tab: workbench.tab, generation: workbench.generation)
+        made ? MusicCritique::OFFERED : critique_offers::NO_PAGE
       end
 
       # What the model is told of how the request ended.

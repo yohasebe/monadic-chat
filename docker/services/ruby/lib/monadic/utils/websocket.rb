@@ -336,9 +336,10 @@ module WebSocketHelper
           # / stray-tab paths.
           teardown_sts_session(session)
           # A page loaded again shows no Ask chip: the chat's offers go.
-          Monadic::SecondOpinion.decline(session)
-          Monadic::BrowserPress.decline(session[Monadic::Workspace::Chats::SESSION_KEY], session[:messages])
-          Monadic::Consent::ToolOffers.decline(session[Monadic::Workspace::Chats::SESSION_KEY], session[:messages])
+          by = [ws_session_id, session[:_ws_generation]]
+          Monadic::SecondOpinion.decline(session, by: by)
+          Monadic::BrowserPress.decline(session[Monadic::Workspace::Chats::SESSION_KEY], session[:messages], by: by)
+          Monadic::Consent::ToolOffers.decline(session[Monadic::Workspace::Chats::SESSION_KEY], session[:messages], by: by)
           handle_load_message(connection)
         when "DELETE"
           handle_delete_message(connection, obj)
@@ -463,9 +464,11 @@ module WebSocketHelper
         if chat_token(session) != chat_before
           send_word_table(connection, session)
           # The chat the tab left keeps no second opinion or press offer.
-          Monadic::SecondOpinion::Offers.decline(chat_id_before) if chat_id_before
-          Monadic::BrowserPress.decline(chat_id_before)
-          Monadic::Consent::ToolOffers.decline(chat_id_before)
+          if chat_id_before
+            Monadic::SecondOpinion::Offers.decline(chat_id_before, of: Monadic::Consent::Connections.of(ws_session_id, session[:_ws_generation]))
+          end
+          Monadic::BrowserPress.decline(chat_id_before, of: [ws_session_id, session[:_ws_generation]])
+          Monadic::Consent::ToolOffers.decline(chat_id_before, of: [ws_session_id, session[:_ws_generation]])
         end
       end # end while
     end

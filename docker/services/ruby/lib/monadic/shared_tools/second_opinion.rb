@@ -12,6 +12,7 @@ module MonadicSharedTools
     # Seconds the evaluator is waited for.
     TIMEOUT = 130
 
+    NO_PAGE = 'Nothing was offered: the page of this chat is not connected now. Tell the user; they can ask again.'
     OFFERED_NOTE = 'Tell the user in one sentence what you offer. They agree by pressing the Ask button ' \
                    'on your reply; nothing is sent before that. Do not call offer_second_opinion again this turn.'
     SENDS = 'Your reply in this turn, the user message it answers, up to ' \
@@ -28,6 +29,12 @@ module MonadicSharedTools
       context = Monadic::Workspace::RequestContext.current
       chat_id = Monadic::SecondOpinion.chat_of(session)
       context && chat_id && context.chat_id == chat_id ? [chat_id, context.request_id] : nil
+    end
+
+    # The connection the turn's message came through.
+    def connection
+      context = Monadic::Workspace::RequestContext.current
+      Monadic::Consent::Connections.of(context&.tab, context&.generation)
     end
 
     def progress(text)
@@ -83,7 +90,10 @@ module MonadicSharedTools
           return { offered: false, error: 'This exchange has images or attached files; no second opinion is offered for it.' }
         end
 
-        offer = so::Offers.create(chat_id: chat_id, request_id: request_id, provider: key, model: model, focus: focus)
+        offer = so::Offers.create(chat_id: chat_id, request_id: request_id, provider: key, model: model, focus: focus,
+                                  connection: SecondOpinion.connection)
+        return { offered: false, error: SecondOpinion::NO_PAGE } unless offer
+
         { offered: true, provider: so::Targets.label(key), model: model, focus: offer.focus, sends: SecondOpinion::SENDS,
           note: SecondOpinion::OFFERED_NOTE }.compact
       end
@@ -92,7 +102,7 @@ module MonadicSharedTools
       def ask_second_opinion(session: nil)
         so = Monadic::SecondOpinion
         chat_id, request_id = SecondOpinion.turn_of(session)
-        offer = chat_id && so::Offers.use!(chat_id, request_id)
+        offer = chat_id && so::Offers.accepted(chat_id, request_id)
         unless offer
           return { error: 'No second opinion was accepted for this message. Offer one with offer_second_opinion; ' \
                           'the user agrees by pressing Ask on your reply.' }
@@ -111,7 +121,13 @@ module MonadicSharedTools
         rescue so::Payload::Refused
           nil
         end
-        return refused.call('the conversation changed after it was offered') unless built&.digest == offer.digest
+        unless built&.digest == offer.digest
+          # The agreement was to what was shown: it ends here, unused.
+          so::Offers.spend(chat_id, request_id)
+          return refused.call('the conversation changed after it was offered')
+        end
+        # The agreement is used when what was shown is about to be sent.
+        return refused.call('the answer was stopped, or the page connected again') unless so::Offers.use!(chat_id, request_id, SecondOpinion.connection)
 
         SecondOpinion.progress("#{label} (#{offer.model})")
         result = SecondOpinion.within_timeout do

@@ -72,6 +72,8 @@ module MonadicSharedTools
                      'the text of one of the candidates.',
       'ambiguous' => 'Several links or buttons have that text. Give occurrence (the n-th, as in the candidates).',
       'page_changed' => 'The page changed before it was pressed. Nothing was pressed; look at the browser again.',
+      'page_not_connected' => 'Nothing was pressed, and the user could not be asked: the page of this chat is ' \
+                              'not connected now. Tell the user; they can ask again.',
       'not_pressable' => 'That link is not to a web page. It was not pressed.',
       'press_offered' => 'The user has not agreed to press that button.',
       'other_press_agreed' => 'The user agreed to press another button in this turn; only that one may be pressed.',
@@ -269,10 +271,14 @@ module MonadicSharedTools
         url, = page.info
         target = Monadic::BrowserPress::Target.new(text: control.text, kind: 'button', occurrence: nth,
                                                   address: url)
-        unless Monadic::BrowserPress.take(caller.chat_id, caller.request_id, target)
+        unless Monadic::BrowserPress.take(caller.chat_id, caller.request_id, target,
+                                          tab: caller.tab, generation: caller.generation)
           return failure('page_changed') if agreed
 
-          Monadic::BrowserPress.offer(chat_id: caller.chat_id, request_id: caller.request_id, target: target)
+          made = Monadic::BrowserPress.offer(chat_id: caller.chat_id, request_id: caller.request_id, target: target,
+                                             tab: caller.tab, generation: caller.generation)
+          return failure('page_not_connected') unless made
+
           return { status: 'press_offered', offered: pressed, note: OFFERED_NOTE }
         end
       end

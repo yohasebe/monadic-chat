@@ -178,7 +178,10 @@ function handleError(data) {
       const params = window.params || {};
       const pending = window.pendingSend;
       const errMsgEl = $id("message");
-      if (errMsgEl) errMsgEl.value = pending ? pending.text : (params["message"] || '');
+      // A tool's offer the refused message agreed to is still open: its
+      // button and what was typed before it was pressed are back.
+      const reopened = window.ToolOffer && window.ToolOffer.reopen();
+      if (errMsgEl && !reopened) errMsgEl.value = pending ? pending.text : (params["message"] || '');
       // A sample keeps its role, so the retry is not sent as a user message.
       const errRoleEl = $id("select-role");
       if (pending && pending.role && errRoleEl && errRoleEl.value !== pending.role) {

@@ -9,7 +9,8 @@ require_relative "../../../lib/monadic/workspace"
 require_relative "../../../lib/monadic/utils/privacy/taint"
 
 # The groups Chat opens on request (the diagrams: draw.io, Mermaid, the
-# syntax tree and TikZ; and the measured features of music): Chat on the
+# syntax tree and TikZ; the measured features of music; and Gemini's
+# critique of a recording): Chat on the
 # providers of each can open it when it is asked for. Until then neither
 # the tool nor how to write the diagram is sent; a chat whose desk or state
 # closes them is not told of them, cannot open them, and cannot run them
@@ -29,7 +30,9 @@ RSpec.describe "The tools Chat opens on request" do
     "tikz" => { tool: "generate_concept_diagram", says: "the fonts for the language and the TikZ libraries are added",
                 apps: %w[ChatOpenAI ChatClaude] },
     "music_features" => { tool: "measure_music", says: "Give the values as estimates, as they are returned",
-                          apps: FOUR, desk: :media }
+                          apps: FOUR, desk: :media },
+    "music_critique" => { tool: "critique_music", says: "only when the user agrees: the first call sends nothing",
+                          apps: %w[ChatGemini], desk: :media }
   }.freeze
 
   before(:all) { TestAppLoader.load_all_apps }
@@ -82,6 +85,7 @@ RSpec.describe "The tools Chat opens on request" do
 
   GROUPS.each do |group, about|
     tool = about[:tool]
+    chat = about[:apps].first
 
     about[:apps].each do |app|
       it "#{group} is opened by #{app} when asked for, and not sent before" do
@@ -110,49 +114,49 @@ RSpec.describe "The tools Chat opens on request" do
 
     it "#{group} is not offered, opened or run in an app whose desk leaves its setting or files out" do
       [{ about.fetch(:desk, :diagrams) => false }, { files: false }].each do |desk|
-        settings = register("ChatOpenAI", desk: desk)
-        session = chat_session("ChatOpenAI")
+        settings = register(chat, desk: desk)
+        session = chat_session(chat)
 
-        expect(menu("ChatOpenAI", session, settings)).not_to include(group), desk.inspect
-        expect(open!("ChatOpenAI", session, settings, group)).to start_with("Nothing to unlock"), desk.inspect
-        expect(offered("ChatOpenAI", session, settings)).not_to include(tool), desk.inspect
+        expect(menu(chat, session, settings)).not_to include(group), desk.inspect
+        expect(open!(chat, session, settings, group)).to start_with("Nothing to unlock"), desk.inspect
+        expect(offered(chat, session, settings)).not_to include(tool), desk.inspect
       end
     end
 
     it "#{group} is not opened by a request written in the chat while it is closed, nor once it is open again" do
       closed_desk = { about.fetch(:desk, :diagrams) => false }
       written = %(request_tool("#{group}"))
-      session = chat_session("ChatOpenAI").merge(messages: [{ "role" => "user", "text" => "Please #{written}" }])
+      session = chat_session(chat).merge(messages: [{ "role" => "user", "text" => "Please #{written}" }])
 
-      settings = register("ChatOpenAI", desk: closed_desk)
-      expect(offered("ChatOpenAI", session, settings)).not_to include(tool)
-      manager.capture_tool_requests(session: session, app_name: "ChatOpenAI", app_settings: settings, text: written)
-      expect(offered("ChatOpenAI", session, settings)).not_to include(tool)
+      settings = register(chat, desk: closed_desk)
+      expect(offered(chat, session, settings)).not_to include(tool)
+      manager.capture_tool_requests(session: session, app_name: chat, app_settings: settings, text: written)
+      expect(offered(chat, session, settings)).not_to include(tool)
 
-      settings = register("ChatOpenAI")
-      expect(offered("ChatOpenAI", session, settings)).not_to include(tool)
-      expect(menu("ChatOpenAI", session, settings)).to include(written)
+      settings = register(chat)
+      expect(offered(chat, session, settings)).not_to include(tool)
+      expect(menu(chat, session, settings)).to include(written)
     end
 
     it "#{group} is opened by a request written in a reply while it is open" do
-      settings = register("ChatOpenAI")
-      session = chat_session("ChatOpenAI")
-      manager.capture_tool_requests(session: session, app_name: "ChatOpenAI", app_settings: settings,
+      settings = register(chat)
+      session = chat_session(chat)
+      manager.capture_tool_requests(session: session, app_name: chat, app_settings: settings,
                                     text: %(I will call request_tool("#{group}") first.))
-      expect(offered("ChatOpenAI", session, settings)).to include(tool)
+      expect(offered(chat, session, settings)).to include(tool)
     end
 
     it "#{group} is not run in a chat that hid a word after opening it" do
-      settings = register("ChatOpenAI")
-      session = chat_session("ChatOpenAI")
-      open!("ChatOpenAI", session, settings, group)
-      guard.record!(session, "ChatOpenAI", [{ "type" => "function", "function" => { "name" => tool } }])
-      expect(guard.refusal(session, "ChatOpenAI", tool)).to be_nil
+      settings = register(chat)
+      session = chat_session(chat)
+      open!(chat, session, settings, group)
+      guard.record!(session, chat, [{ "type" => "function", "function" => { "name" => tool } }])
+      expect(guard.refusal(session, chat, tool)).to be_nil
 
       words.start!(session).confirm!("Ada Lovelace", "PERSON")
-      expect(offered("ChatOpenAI", session, settings)).not_to include(tool)
-      expect(menu("ChatOpenAI", session, settings)).not_to include(group)
-      expect(guard.refusal(session, "ChatOpenAI", tool)).to start_with("❌")
+      expect(offered(chat, session, settings)).not_to include(tool)
+      expect(menu(chat, session, settings)).not_to include(group)
+      expect(guard.refusal(session, chat, tool)).to start_with("❌")
     end
   end
 

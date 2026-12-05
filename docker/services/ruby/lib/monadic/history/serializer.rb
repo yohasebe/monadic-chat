@@ -14,6 +14,7 @@ require_relative '../workbench/edit_inputs'
 require_relative '../library/readings'
 require_relative '../turn_state/form'
 require_relative '../browser_press'
+require_relative '../consent/tool_offers'
 
 module Monadic
   module History
@@ -116,6 +117,10 @@ module Monadic
         # it (Monadic::BrowserPress; no id).
         press = Monadic::BrowserPress.clean_state(raw[Monadic::BrowserPress::STATE_KEY] || raw[:browser_press])
         out[Monadic::BrowserPress::STATE_KEY] = press if press && out['role'] == 'assistant'
+        # A tool's offer that waited for the user's agreement on a reply,
+        # and what became of it (Consent::ToolOffers; no id).
+        tool_offer = Monadic::Consent::ToolOffers.clean_state(raw[Monadic::Consent::ToolOffers::STATE_KEY] || raw[:tool_offer])
+        out[Monadic::Consent::ToolOffers::STATE_KEY] = tool_offer if tool_offer && out['role'] == 'assistant'
         # What the reply changed in its app's state (Monadic::TurnState).
         key = Monadic::TurnState::Form::STATE_CHANGES_KEY
         changes = Monadic::TurnState::Form.clean_changes(raw[key] || raw[key.to_sym])

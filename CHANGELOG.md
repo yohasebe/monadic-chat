@@ -53,6 +53,7 @@
     - The AI can describe a video and transcribe a video's or recording's speech that you put on the work screen, in apps on OpenAI, Claude, Gemini and Grok, when you ask about it
     - Chat on OpenAI, Claude, Gemini and Grok makes a draw.io diagram you can edit or a Mermaid diagram on the work screen when you ask for one, and changes it when you say what to change; Chat on OpenAI and Claude also draws a sentence's syntax tree and, with LaTeX installed, LaTeX/TikZ diagrams
     - Chat on OpenAI, Claude, Gemini and Grok measures the tempo, key and chords of an audio or MIDI file on the work screen, with the Music Analysis package installed
+    - Chat on Gemini gives Gemini's critique of a recording you put on the work screen when you ask for one and agree with the button on its reply
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
     - Grok apps send images with a message

@@ -1488,6 +1488,38 @@ module MonadicSharedTools
         ],
         default_hint: "Call request_tool(\"music_features\") to measure tempo, key, meter and chords on this " \
                       "computer from an audio or MIDI item of the work screen."
+      },
+
+      # Gemini's critique of a recording the user put on the work screen,
+      # in an app on Gemini that imports the group and whose desk allows it
+      # (Workbench::Desk `media`). The audio goes to Gemini only with the
+      # user's agreement, at most once for an agreement (Consent::ToolOffers).
+      music_critique: {
+        module_name: 'MonadicSharedTools::MusicCritique::Tools',
+        tools: [
+          {
+            name: "critique_music",
+            description: "Have Gemini listen to a recording the user put on the work screen and write an " \
+                         "interpretive critique of the music and the performance (character, expression, " \
+                         "dynamics, timing, strengths and weaknesses). The audio goes to Gemini in a request " \
+                         "of its own, and only when the user agrees: the first call sends nothing and puts a " \
+                         "button on your reply; when the user's next message agrees, call it again with the same " \
+                         "item and focus. Call it only when the user asks for a critique or an evaluation of " \
+                         "the playing, and not for tempo, key or chords (measure those locally) nor for what is " \
+                         "said in it. Give the critique as it is returned, and say that Gemini made it from the " \
+                         "recording. Do not call it twice in one reply.",
+            parameters: [
+              { name: :item, type: "string",
+                description: "The id of the recording's item, from the work screen observation. Only an item id " \
+                             "is taken, never a file name or path.", required: true },
+              { name: :focus, type: "string",
+                description: "An aspect the user asked to focus on (for example: intonation, rhythmic feel, the " \
+                             "piano solo). Leave it out for a general critique.", required: false }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"music_critique\") when the user asks for a critique of a recorded " \
+                      "performance; the recording is sent to Gemini."
       }
     }
 

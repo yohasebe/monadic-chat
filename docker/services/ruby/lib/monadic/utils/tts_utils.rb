@@ -399,12 +399,7 @@ module InteractionUtils
   end
 
   def openai_speech_post(api_key)
-    lambda do |body|
-      res = HTTP.headers("Content-Type" => "application/json", "Authorization" => "Bearer #{api_key}")
-                .timeout(connect: OPEN_TIMEOUT, write: WRITE_TIMEOUT, read: Monadic::Utils::OpenAIAudioSpeech::TIMEOUT)
-                .post(Monadic::Utils::OpenAIAudioSpeech::ENDPOINT, json: body)
-      [res.status.code, res.body.to_s]
-    end
+    Monadic::Utils::OpenAIAudioSpeech.post_with(api_key)
   end
 
   def list_elevenlabs_voices(elevenlabs_api_key)

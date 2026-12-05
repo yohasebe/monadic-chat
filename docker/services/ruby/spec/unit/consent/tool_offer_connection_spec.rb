@@ -88,6 +88,30 @@ RSpec.describe "The connection and the reply a tool's offer is checked against" 
     expect(offers.accepted(chat, "q2")).not_to be_nil
   end
 
+  it "lets the call that took the offer send again while its reply runs on the tab's connection" do
+    handle = agreed("q2")
+    running(handle)
+    taken = offers.take(chat, "q2", target, tab: tab, generation: 1)
+
+    expect(offers.going?(taken, "q2", tab: tab, generation: 1)).to be true
+    expect(offers.going?(taken, "q3", tab: tab, generation: 1)).to be false
+    expect(offers.going?(taken, "q2", tab: tab, generation: 2)).to be false
+    handle.cancel!
+    expect(offers.going?(taken, "q2", tab: tab, generation: 1)).to be false
+  end
+
+  it "does not let it send again once another connection took the tab's place or the chat was taken up again" do
+    running(agreed("q2"))
+    taken = offers.take(chat, "q2", target, tab: tab, generation: 1)
+    allow(Monadic::Workspace::Chats).to receive(:epoch).with(chat).and_return(taken.epoch.to_i + 1)
+    expect(offers.going?(taken, "q2", tab: tab, generation: 1)).to be false
+    allow(Monadic::Workspace::Chats).to receive(:epoch).and_call_original
+    expect(offers.going?(taken, "q2", tab: tab, generation: 1)).to be true
+
+    WebSocketHelper.register_live_session(tab, session, 2, connection: Object.new)
+    expect(offers.going?(taken, "q2", tab: tab, generation: 1)).to be false
+  end
+
   it "gives nothing once another connection took the tab's place" do
     running(agreed("q2"))
     WebSocketHelper.register_live_session(tab, session, 2, connection: Object.new)

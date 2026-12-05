@@ -2,6 +2,7 @@
 
 require 'ostruct'
 require_relative '../utils/model_spec'
+require_relative '../utils/openai_audio_speech'
 require_relative '../workbench/draw_tool'
 require_relative '../workbench/look_tool'
 require_relative 'manual'
@@ -1555,6 +1556,34 @@ module MonadicSharedTools
         ],
         default_hint: "Call request_tool(\"image_creation\") when the user asks for a picture to be generated; " \
                       "it is made by OpenAI's image model once the user agrees."
+      },
+      speech_file: {
+        module_name: 'MonadicSharedTools::SpeechFile::Tools',
+        tools: [
+          {
+            name: "make_speech_file",
+            description: "Have OpenAI's audio model read a text file of the work screen aloud into one audio " \
+                         "file (MP3), shown on the work screen. The text is sent in parts, each in a request of " \
+                         "its own, and only when the user agrees: the first call sends nothing and puts a button " \
+                         "on your reply that names the file, its length, the voice and how many requests it " \
+                         "takes at most; when the user's next message agrees, call it again with the same item " \
+                         "and voice. It reads a .txt or .md file as it is written, of at most 10000 characters. " \
+                         "For text that is not a file (a reply of yours, a passage the user typed), put it on " \
+                         "the work screen as a text file first, then call this with that item. Call it only " \
+                         "when the user asks for an audio file of a text, not to answer aloud. Do not call it " \
+                         "twice in one reply. When the file is made, say that OpenAI's audio model read it.",
+            parameters: [
+              { name: :item, type: "string",
+                description: "The id of the text file's item on the work screen.", required: true },
+              { name: :voice, type: "string",
+                description: "The voice to read in. Leave it out unless the user asks for one.", required: false,
+                enum: Array(Monadic::Utils::ModelSpec.get_model_property(Monadic::Utils::OpenAIAudioSpeech::MODEL,
+                                                                         "tts_voices")).map(&:to_s) }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"speech_file\") when the user asks for an audio file of a text; it " \
+                      "is read by OpenAI's audio model once the user agrees."
       }
     }
 

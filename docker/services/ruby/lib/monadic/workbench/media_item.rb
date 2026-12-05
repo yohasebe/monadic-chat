@@ -8,7 +8,7 @@ require_relative '../workspace/attachments'
 module Monadic
   module Workbench
     # The file of an item of the work screen a tool reads as it is (a
-    # video, an audio file, a MIDI file), named by the model with the item's
+    # video, an audio file, a MIDI file, a text file), named by the model with the item's
     # id: of a kind the tool takes, and still the version on the work
     # screen. A file the user put on the work screen is an attachment of the
     # chat and is given as its record (Attachments.resolve!, checked as
@@ -28,7 +28,7 @@ module Monadic
       NOT_PLACED_BY_USER = 'only a file the user put on the work screen is analysed; ask the user to put it there'
 
       # { record: } or { path: } of the item item_id on workbench's work
-      # screen, when it is one of kinds ('video', 'audio', 'midi').
+      # screen, when it is one of kinds ('video', 'audio', 'midi', 'text').
       def resolve(workbench, item_id, kinds:)
         found(workbench, item_id, kinds: kinds).slice(:record, :path)
       end
@@ -73,10 +73,11 @@ module Monadic
         actor.empty? ? item['by'].to_s : actor
       end
 
-      # 'video', 'audio' or 'midi': what a file item is, by what the work
-      # screen made of it (a kind it plays, or the type of one it holds).
+      # 'video', 'audio', 'midi' or 'text': what a file item is, by what
+      # the work screen made of it (a kind it plays or shows as text, or
+      # the type of one it holds).
       def kind_of(file)
-        return file['preview'] if %w[video audio].include?(file['preview'])
+        return file['preview'] if %w[video audio text].include?(file['preview'])
 
         type = file['content_type'].to_s
         return 'midi' if type == 'audio/midi'

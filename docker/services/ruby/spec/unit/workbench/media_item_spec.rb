@@ -58,6 +58,16 @@ RSpec.describe Monadic::Workbench::MediaItem do
     expect { described_class.resolve(workbench, song["id"], kinds: %w[video]) }.to raise_error(described_class::Refused)
   end
 
+  it "gives a text file as text, and not to a tool that takes recordings" do
+    notes = put("notes.md", "# A talk\n\nGood evening.\n")
+    found = described_class.found(workbench, notes["id"], kinds: %w[text])
+    expect(found).to include(kind: "text", name: "notes.md", path: "notes.md", sha256: notes.dig("file", "sha256"))
+    expect { described_class.resolve(workbench, notes["id"], kinds: %w[audio midi]) }
+      .to raise_error(described_class::Refused, /not audio or midi/)
+    File.write(File.join(@data, "notes.md"), "# Another talk\n")
+    expect { described_class.found(workbench, notes["id"], kinds: %w[text]) }.to raise_error(described_class::Refused, /changed/)
+  end
+
   it "refuses an item not on the work screen, one changed after it was put there, and a reply without a work screen" do
     song = put("song.mp3", mp3)
     expect { described_class.resolve(workbench, "i_gone", kinds: %w[audio]) }.to raise_error(described_class::Refused, /not on the work screen/)

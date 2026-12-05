@@ -204,6 +204,16 @@ The search tools of this group return results through Tavily. A provider's own w
 
 **Apps using this**: Chat on OpenAI, unless a `desk` sets `files false`. See [Images](../basic-usage/ai-tools.md#images)
 
+#### Speech File (1 tool)
+**Requires**: Chat on OpenAI
+
+- Have OpenAI's audio model read a `.txt` or `.md` file of the work screen aloud into one MP3 file and show it on the work screen
+- The text goes to the audio model only when the user agrees: the first call sends nothing and puts a button on the reply, which shows the file's name, its length, the voice, OpenAI, the model and the largest number of requests; the call in the turn of the user's next message, sent with that button, sends the parts of that version of the file
+- One agreement covers the requests the button showed; a part is asked for once, and the first part that is not read ends the run with no file
+- Opened with `request_tool("speech_file")` when the user asks for an audio file of a text
+
+**Apps using this**: Chat on OpenAI, unless a `desk` sets `files false`. See [Speech Files](../basic-usage/ai-tools.md#speech-files)
+
 #### Draw.io (1 tool)
 **Requires**: Chat on OpenAI, Anthropic, Gemini, or xAI
 

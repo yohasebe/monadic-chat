@@ -4,7 +4,8 @@
 // handler takes it with takeAccept. One part for every kind of offer: a
 // kind has its icon and its words (ui.toolOffer.<kind>.*), filled with what
 // the server sent (subject: what it is about; to: where it goes; model: the
-// model there; about: what the user asked of it, when they did).
+// model there; about: what the user asked of it, when they did; voice,
+// characters, requests: of a text read aloud).
 //
 // The id goes with the one message the button wrote: a message with other
 // text takes no id, and a message that could not be sent, or that the
@@ -33,6 +34,15 @@
       offered: 'The AI offered to have {to} make an image ({subject}).',
       accepted: 'You had {to} make an image ({subject}).',
       declined: '{to} was not asked to make an image ({subject}).'
+    },
+    speech_file: {
+      icon: 'fa-volume-up',
+      ask: 'Have {to} read "{subject}" aloud',
+      message: 'Have {to} read "{subject}" aloud.',
+      detail: 'The text of the file ({characters} characters) is sent to {to} ({model}) in at most {requests} requests and read in the voice {voice} into one audio file. Nothing is sent unless you agree.',
+      offered: 'The AI offered to have {to} read "{subject}" aloud.',
+      accepted: 'You had {to} read "{subject}" aloud.',
+      declined: '{to} was not asked to read "{subject}" aloud.'
     }
   };
   const STATES = ['offered', 'accepted', 'declined'];

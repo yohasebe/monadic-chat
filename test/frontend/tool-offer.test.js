@@ -60,6 +60,27 @@ describe('the button that agrees to a tool that costs', () => {
     expect(document.querySelector('#r1 i:not(.fas)')).toBeNull();
   });
 
+  it('says how much of a text is read aloud, in what voice and in how many requests at most', () => {
+    page();
+    const speech = {
+      type: 'tool_offer', mid: 'r1', offer_id: 'to_' + 'b'.repeat(32), kind: 'speech_file', subject: 'talk.md',
+      to: 'OpenAI', model: 'audio-model', voice: 'coral', characters: '4210', requests: '11'
+    };
+    ToolOffer.renderOffer(speech);
+    const bar = document.querySelector('#r1 .tool-offer-bar');
+
+    expect(bar.querySelector('.tool-offer-ask').textContent).toBe(' Have OpenAI read "talk.md" aloud');
+    expect(bar.querySelector('.tool-offer-detail').textContent).toBe(
+      'The text of the file (4210 characters) is sent to OpenAI (audio-model) in at most 11 requests and read ' +
+      'in the voice coral into one audio file. Nothing is sent unless you agree.'
+    );
+    ['voice', 'characters', 'requests'].forEach((part) => {
+      page();
+      ToolOffer.renderOffer({ ...speech, [part]: undefined });
+      expect(document.querySelector('#r1 .tool-offer-ask')).toBeNull();
+    });
+  });
+
   it('gives its id to the message it wrote only', () => {
     page();
     ToolOffer.renderOffer(offer);
@@ -133,11 +154,13 @@ describe('the words of every kind', () => {
   const source = fs.readFileSync(
     path.join(__dirname, '../../docker/services/ruby/public/js/i18n/translations.js'), 'utf8'
   );
-  const keys = ['ask', 'message', 'detail', 'about', 'offered', 'accepted', 'declined'];
+  // about: of a kind whose offer may say what the user asked of it.
+  const keysOf = (kind) => ['ask', 'message', 'detail', 'offered', 'accepted', 'declined']
+    .concat(ToolOffer.KINDS[kind].about === undefined ? [] : ['about']);
 
   it('are in the page script for each kind, with its fallbacks', () => {
     Object.keys(ToolOffer.KINDS).forEach((kind) => {
-      keys.forEach((key) => expect(typeof ToolOffer.KINDS[kind][key]).toBe('string'));
+      keysOf(kind).forEach((key) => expect(typeof ToolOffer.KINDS[kind][key]).toBe('string'));
       expect(ToolOffer.KINDS[kind].icon).toMatch(/^fa-[a-z-]+$/);
     });
   });
@@ -151,7 +174,7 @@ describe('the words of every kind', () => {
       const blocks = source.split(`        ${kind}: {\n`).slice(1).map((rest) => rest.split('\n        }')[0]);
       expect(blocks.length).toBe(7);
       blocks.forEach((block) => {
-        keys.forEach((key) => {
+        keysOf(kind).forEach((key) => {
           const line = block.split('\n').find((l) => l.trim().startsWith(`${key}: "`));
           expect(line).toBeDefined();
           const names = (text) => [...new Set(text.match(/\{\w+\}/g) || [])].sort();

@@ -33,10 +33,11 @@ module Monadic
       STATES = %w[offered accepted declined].freeze
       # The kinds of offer, and the tool that makes and runs each.
       KINDS = {
-        'music_critique' => 'critique_music'
+        'music_critique' => 'critique_music',
+        'image_creation' => 'create_image'
       }.freeze
       # The longest of each part the button shows.
-      CHARS = { 'subject' => 200, 'to' => 80, 'model' => 80, 'about' => 300 }.freeze
+      CHARS = { 'subject' => 200, 'to' => 80, 'model' => 80, 'about' => 1000 }.freeze
       # The parts every offer shows, and those it may.
       REQUIRED = %w[subject to].freeze
       OPTIONAL = %w[model about].freeze
@@ -60,8 +61,11 @@ module Monadic
         end
       end
 
+      # epoch: the chat's epoch (Workspace::Chats) when the offer was made;
+      # an offer of a chat that was since taken up again from the history
+      # is neither agreed to nor used.
       Offer = Struct.new(:id, :chat_id, :request_id, :mid, :state, :accepted_request_id, :accepted_mid, :accepted_at,
-                         :target, keyword_init: true)
+                         :target, :epoch, keyword_init: true)
 
       module_function
 
@@ -70,7 +74,8 @@ module Monadic
       def offer(chat_id:, request_id:, target:)
         raise ArgumentError, "unknown kind of offer: #{target.kind}" unless KINDS.key?(target.kind)
 
-        STORE.put(Offer.new(id: "to_#{SecureRandom.hex(16)}", chat_id: chat_id, request_id: request_id, target: target))
+        STORE.put(Offer.new(id: "to_#{SecureRandom.hex(16)}", chat_id: chat_id, request_id: request_id, target: target,
+                            epoch: Monadic::Workspace::Chats.epoch(chat_id)))
       end
 
       # The reply of request_id, about to be sent and kept: the offer made
@@ -99,7 +104,8 @@ module Monadic
         messages = Array(session[:messages])
         decision = STORE.receive(chat_id: chat_id, offer_id: offer_id, request_id: request_id, user_mid: message['mid'],
                                  messages: messages) do |offer|
-          session[Monadic::Workspace::Chats::SESSION_KEY] == offer.chat_id && available.call(KINDS[offer.target.kind])
+          session[Monadic::Workspace::Chats::SESSION_KEY] == offer.chat_id && current?(offer) &&
+            available.call(KINDS[offer.target.kind])
         end
         mark(messages, decision.closed, decision.accepted ? 'accepted' : 'declined') if decision.closed
         decision.accepted
@@ -109,7 +115,12 @@ module Monadic
       # same kind and the same thing), marked as used: given once. nil
       # otherwise.
       def take(chat_id, request_id, target)
-        STORE.use!(chat_id, request_id) { |offer| offer.target.same?(target) }
+        STORE.use!(chat_id, request_id) { |offer| offer.target.same?(target) && current?(offer) }
+      end
+
+      # Whether offer's chat is still as it was when the offer was made.
+      def current?(offer)
+        Monadic::Workspace::Chats.epoch(offer.chat_id) == offer.epoch
       end
 
       # The offer of chat_id accepted for request_id and not yet used, or nil.

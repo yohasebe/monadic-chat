@@ -62,6 +62,13 @@ RSpec.describe "MonadicHelper media generation commands" do
       expect(helper.last_log).to be(false)
     end
 
+    it "tells the generator how many requests it may send only when the caller says" do
+      helper.generate_image_with_openai(operation: "generate", model: "m", prompt: "test", out_dir: "/job")
+      expect(helper.last_command.grep(/\A--tries=/)).to be_empty
+      helper.generate_image_with_openai(operation: "generate", model: "m", prompt: "test", out_dir: "/job", tries: 1)
+      expect(helper.last_command).to include("--tries=1")
+    end
+
     it "makes nothing without a job folder" do
       result = JSON.parse(helper.generate_image_with_openai(operation: "generate", model: "m", prompt: "test"))
       expect(result).to include("success" => false)

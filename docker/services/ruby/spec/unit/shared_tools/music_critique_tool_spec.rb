@@ -129,6 +129,17 @@ RSpec.describe MonadicSharedTools::MusicCritique::Tools do
     expect(sent).to be_empty
   end
 
+  it "does not send for another item than the one agreed to, even one with the same audio" do
+    turn, = offered_then
+    allow(Monadic::Workbench::MediaItem).to receive(:found)
+      .with(anything, "i_#{'b' * 20}", kinds: %w[audio midi], placed_by_user: true)
+      .and_return({ kind: "audio", name: "copy.mp3", sha256: "a" * 64, record: { path: "/kept/copy.mp3" } })
+
+    expect(tool.critique_music(item: "i_#{'b' * 20}", workbench: desk(turn))).to eq(texts::ANOTHER)
+    expect(sent).to be_empty
+    expect(critique(turn)).to start_with("A lively")
+  end
+
   it "does not send again on the same agreement after the answer was lost, refused or empty" do
     {
       result.new(:unknown, "Gemini request failed") => texts::LOST,

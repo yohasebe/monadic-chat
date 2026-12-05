@@ -2720,6 +2720,7 @@ document.addEventListener("DOMContentLoaded", function () {
           if (toolOffer) toolOffer.unsent();
           return;
         }
+        if (toolOffer) toolOffer.sent();
         if (pictures) pictures.sent();
         else if (picture) picture.sent();
         if (browserMarks) browserMarks.sent();

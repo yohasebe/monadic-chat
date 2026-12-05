@@ -123,6 +123,14 @@ RSpec.describe AudioAnalysisAgent do
       expect(sent.size).to eq(1)
     end
 
+    it 'gives all the parts of the answer in order, without its thoughts' do
+      body = { candidates: [{ content: { parts: [{ text: "hm", thought: true }, { text: "Lively, " }, { inline_data: {} },
+                                                  { text: "then rushed." }] } }] }.to_json
+      allow(client).to receive(:post) { |*| answer(200, body) }
+
+      expect(ask).to have_attributes(status: :done, text: "Lively, then rushed.")
+    end
+
     it 'does not send again when the answer was lost after sending' do
       [HTTP::TimeoutError.new("read timed out"), HTTP::ConnectionError.new("error reading from socket")].each do |error|
         sent.clear
@@ -146,7 +154,12 @@ RSpec.describe AudioAnalysisAgent do
         answer(500, '{"error":{"message":"overloaded"}}') => [:unknown, "overloaded"],
         answer(200, '{"candidates":[]}') => [:empty, "without an analysis"],
         answer(200, '{"candidates":[{"content":{"parts":[{"text":"  "}]}}]}') => [:empty, "without an analysis"],
-        answer(200, 'not json') => [:unknown, "could not be read"]
+        answer(200, '') => [:empty, "without an analysis"],
+        answer(200, '[]') => [:empty, "without an analysis"],
+        answer(200, 'not json') => [:unknown, "could not be read"],
+        answer(503, '["busy"]') => [:unknown, "busy"],
+        answer(502, '<html>bad gateway</html>') => [:unknown, "bad gateway"],
+        answer(400, '{"error":"bad"}') => [:refused, "bad"]
       }.each do |response, (status, said)|
         sent.clear
         allow(client).to receive(:post) { |*| sent << 1; response }

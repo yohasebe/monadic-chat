@@ -44,7 +44,8 @@ module Monadic
         syntax_tree: :work_screen,
         tikz: :work_screen,
         music_features: :work_screen,
-        music_critique: :work_screen
+        music_critique: :work_screen,
+        image_creation: :work_screen
       }.freeze
 
       # The tools of the work screen's browser, offered only where the

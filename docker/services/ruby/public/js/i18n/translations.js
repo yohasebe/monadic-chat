@@ -230,6 +230,15 @@ const webUITranslations = {
         startFailed: "Could not start installation. Check the service and retry."
       },
       toolOffer: {
+        image_creation: {
+          ask: "Have {to} make an image ({subject})",
+          message: "Have {to} make the image.",
+          detail: "The description below is sent to {to} ({model}), which makes one image in a request of its own. Nothing is sent unless you agree.",
+          about: "Description: {about}",
+          offered: "The AI offered to have {to} make an image ({subject}).",
+          accepted: "You had {to} make an image ({subject}).",
+          declined: "{to} was not asked to make an image ({subject})."
+        },
         music_critique: {
           ask: "Ask {to} for a critique of \"{subject}\"",
           message: "Ask {to} for a critique of \"{subject}\".",
@@ -939,6 +948,15 @@ const webUITranslations = {
         startFailed: "インストールを開始できませんでした。サービスを確認して再試行してください。"
       },
       toolOffer: {
+        image_creation: {
+          ask: "{to} に画像を作らせる（{subject}）",
+          message: "{to} に画像を作らせてください。",
+          detail: "下の説明が {to}（{model}）に送られ、この返答とは別の要求で画像が 1 枚作られます。同意しない限り送られません。",
+          about: "説明：{about}",
+          offered: "AI が、{to} に画像を作らせることを提案しました（{subject}）。",
+          accepted: "{to} に画像を作らせました（{subject}）。",
+          declined: "{to} に画像は作らせませんでした（{subject}）。"
+        },
         music_critique: {
           ask: "{to} に「{subject}」の講評を頼む",
           message: "{to} に「{subject}」の講評を頼んでください。",
@@ -1648,6 +1666,15 @@ const webUITranslations = {
         startFailed: "无法开始安装。请检查服务后重试。"
       },
       toolOffer: {
+        image_creation: {
+          ask: "让 {to} 生成图像（{subject}）",
+          message: "请让 {to} 生成图像。",
+          detail: "下面的描述会发送给 {to}（{model}），并通过单独的请求生成一张图像。未经您同意不会发送。",
+          about: "描述：{about}",
+          offered: "AI 提议让 {to} 生成图像（{subject}）。",
+          accepted: "您已让 {to} 生成图像（{subject}）。",
+          declined: "未让 {to} 生成图像（{subject}）。"
+        },
         music_critique: {
           ask: "请 {to} 点评“{subject}”",
           message: "请让 {to} 点评“{subject}”。",
@@ -2359,6 +2386,15 @@ const webUITranslations = {
         startFailed: "설치를 시작할 수 없습니다. 서비스를 확인하고 다시 시도하세요."
       },
       toolOffer: {
+        image_creation: {
+          ask: "{to}에 이미지 생성 요청({subject})",
+          message: "{to}에 이미지를 만들게 해 주세요.",
+          detail: "아래 설명이 {to}({model})에 전송되며, 이 답변과 별도의 요청으로 이미지 한 장이 만들어집니다. 동의하지 않으면 전송되지 않습니다.",
+          about: "설명: {about}",
+          offered: "AI가 {to}에 이미지를 만들게 하자고 제안했습니다({subject}).",
+          accepted: "{to}에 이미지를 만들게 했습니다({subject}).",
+          declined: "{to}에 이미지를 만들게 하지 않았습니다({subject})."
+        },
         music_critique: {
           ask: "{to}에 \"{subject}\"의 강평 요청",
           message: "{to}에 \"{subject}\"의 강평을 요청해 주세요.",
@@ -3068,6 +3104,15 @@ const webUITranslations = {
         startFailed: "No se pudo iniciar la instalación. Comprueba el servicio y vuelve a intentarlo."
       },
       toolOffer: {
+        image_creation: {
+          ask: "Pedir a {to} que cree una imagen ({subject})",
+          message: "Pide a {to} que cree la imagen.",
+          detail: "La descripción de abajo se envía a {to} ({model}), que crea una imagen en una solicitud aparte. No se envía nada si no lo acepta.",
+          about: "Descripción: {about}",
+          offered: "La IA propuso pedir a {to} que cree una imagen ({subject}).",
+          accepted: "Pidió a {to} que creara una imagen ({subject}).",
+          declined: "No se pidió a {to} que creara una imagen ({subject})."
+        },
         music_critique: {
           ask: "Pedir a {to} una crítica de «{subject}»",
           message: "Pide a {to} una crítica de «{subject}».",
@@ -3777,6 +3822,15 @@ const webUITranslations = {
         startFailed: "Impossible de démarrer l'installation. Vérifiez le service et réessayez."
       },
       toolOffer: {
+        image_creation: {
+          ask: "Demander à {to} de créer une image ({subject})",
+          message: "Demande à {to} de créer l’image.",
+          detail: "La description ci-dessous est envoyée à {to} ({model}), qui crée une image dans une requête distincte. Rien n’est envoyé sans votre accord.",
+          about: "Description : {about}",
+          offered: "L’IA a proposé de demander à {to} de créer une image ({subject}).",
+          accepted: "Vous avez demandé à {to} de créer une image ({subject}).",
+          declined: "Il n’a pas été demandé à {to} de créer une image ({subject})."
+        },
         music_critique: {
           ask: "Demander à {to} une critique de « {subject} »",
           message: "Demande à {to} une critique de « {subject} ».",
@@ -4486,6 +4540,15 @@ const webUITranslations = {
         startFailed: "Die Installation konnte nicht gestartet werden. Prüfen Sie den Dienst und versuchen Sie es erneut."
       },
       toolOffer: {
+        image_creation: {
+          ask: "{to} ein Bild erstellen lassen ({subject})",
+          message: "Lass {to} das Bild erstellen.",
+          detail: "Die Beschreibung unten wird an {to} ({model}) gesendet; daraus entsteht in einer eigenen Anfrage ein Bild. Ohne Ihre Zustimmung wird nichts gesendet.",
+          about: "Beschreibung: {about}",
+          offered: "Die KI hat vorgeschlagen, {to} ein Bild erstellen zu lassen ({subject}).",
+          accepted: "Sie haben {to} ein Bild erstellen lassen ({subject}).",
+          declined: "{to} wurde nicht gebeten, ein Bild zu erstellen ({subject})."
+        },
         music_critique: {
           ask: "{to} um eine Kritik von „{subject}“ bitten",
           message: "Bitte {to} um eine Kritik von „{subject}“.",

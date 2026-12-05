@@ -96,6 +96,14 @@ To change a diagram, say what to change ("add a box for email confirmation after
 
 The tools are opened only when you ask for a diagram. They are not offered in a chat that hides words, or in an app whose `desk` block sets `diagrams false` or `files false`. [Mermaid Grapher](../apps/diagram-apps.md#mermaid-grapher), [DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher), [Syntax Tree](../apps/diagram-apps.md#syntax-tree) and [Concept Visualizer](../apps/diagram-apps.md#concept-visualizer) make the same diagrams as apps of their own.
 
+## Images :id=images
+
+In Chat on OpenAI, ask for a picture ("Make an image of a red fox in the snow"), and the AI offers to have OpenAI's image model make it. Its reply shows a button with the description, the size and the model. Nothing is sent until you press the button; pressing it sends the description in a request of its own, and the image appears on the work screen as a file in the chat's folder.
+
+Each image needs its own agreement: asking for another one brings a new button. A request that fails is not sent again; ask once more to try again.
+
+The tool is opened only when you ask for a picture. It is not offered in a chat that hides words, in a voice conversation, or in an app whose `desk` block sets `files false`. To edit an image or to choose among image models, use the Image Generator app.
+
 ## A Second Opinion :id=second-opinion
 
 The AI can offer a second opinion on its answer from another provider you have an API key for. The other provider checks the answer and comments on it; its text is shown on the reply's card as it came, headed by the provider and model.

@@ -7,8 +7,9 @@
 // model there; about: what the user asked of it, when they did).
 //
 // The id goes with the one message the button wrote: a message with other
-// text takes no id, and a message that could not be sent gives the draft
-// and the button back.
+// text takes no id, and a message that could not be sent, or that the
+// server did not take (an answer was still running), gives the draft and
+// the button back.
 (function () {
   // The kinds drawn, with their icon and the words used when no translation
   // is loaded.
@@ -22,13 +23,26 @@
       offered: 'The AI offered to ask {to} for a critique of "{subject}".',
       accepted: 'You asked {to} for a critique of "{subject}".',
       declined: '{to} was not asked for a critique of "{subject}".'
+    },
+    image_creation: {
+      icon: 'fa-image',
+      ask: 'Have {to} make an image ({subject})',
+      message: 'Have {to} make the image.',
+      detail: 'The description below is sent to {to} ({model}), which makes one image in a request of its own. Nothing is sent unless you agree.',
+      about: 'Description: {about}',
+      offered: 'The AI offered to have {to} make an image ({subject}).',
+      accepted: 'You had {to} make an image ({subject}).',
+      declined: '{to} was not asked to make an image ({subject}).'
     }
   };
   const STATES = ['offered', 'accepted', 'declined'];
 
-  // The offer the next message accepts ({ id, draft, text, button }), or
+  // The offer the next message accepts ({ id, draft, text, data }), or
   // null.
   let pending = null;
+  // The offer the last message sent accepted ({ draft, data }), until
+  // another message is sent.
+  let last = null;
 
   function text(value) {
     return typeof value === 'string' && value !== '';
@@ -60,7 +74,7 @@
     document.querySelectorAll('.tool-offer-ask').forEach(function (button) { button.disabled = true; });
   }
 
-  function accept(data, button) {
+  function accept(data) {
     const box = $id('message');
     const send = $id('send');
     if (!box || !send) return;
@@ -71,7 +85,7 @@
       $dispatch(role, 'change');
     }
     const message = t(data.kind, 'message', data);
-    pending = { id: data.offer_id, draft: box.value, text: message, button: button };
+    pending = { id: data.offer_id, draft: box.value, text: message, data: data };
     box.value = message;
     send.click();
   }
@@ -116,12 +130,17 @@
     detail.id = 'tool-offer-detail-' + String(data.mid);
     button.setAttribute('aria-describedby', detail.id);
     const lines = [button, detail];
-    if (text(data.about)) lines.push(line(t(data.kind, 'about', data)));
+    if (text(data.about)) {
+      const about = line(t(data.kind, 'about', data));
+      about.id = detail.id + '-about';
+      button.setAttribute('aria-describedby', detail.id + ' ' + about.id);
+      lines.push(about);
+    }
     bar.replaceChildren.apply(bar, lines);
     $on(button, 'click', function (event) {
       event.preventDefault();
       if (button.disabled) return;
-      accept(data, button);
+      accept(data);
     });
   }
 
@@ -137,28 +156,48 @@
     if (message && message.mid && message.tool_offer) renderState(message.mid, message.tool_offer);
   }
 
+  // The draft and the button of offer, back as they were before it was
+  // pressed.
+  function giveBack(offer) {
+    const box = $id('message');
+    if (box) box.value = offer.draft || '';
+    renderOffer(offer.data);
+    const button = barOf(offer.data.mid) && barOf(offer.data.mid).querySelector('.tool-offer-ask');
+    if (button) button.focus();
+  }
+
   // The offer the message being sent (its text) accepts, once: only the
   // message the button wrote. unsent gives the draft and the button back
-  // when that message could not be sent.
+  // when that message could not be sent; sent shows on the reply that the
+  // user agreed.
   function takeAccept(sending) {
     const taken = pending;
     pending = null;
+    last = null;
     if (!taken || taken.text !== sending) return null;
     return {
       id: taken.id,
       draft: taken.draft,
-      unsent: function () {
-        const box = $id('message');
-        if (box) box.value = taken.draft || '';
-        if (taken.button && taken.button.isConnected) {
-          taken.button.disabled = false;
-          taken.button.focus();
-        }
+      unsent: function () { giveBack(taken); },
+      sent: function () {
+        last = taken;
+        renderState(taken.data.mid, Object.assign({}, taken.data, { state: 'accepted' }));
       }
     };
   }
 
-  const api = { renderOffer, renderState, renderMessage, takeAccept, closeChips, KINDS };
+  // The server did not take the last message (an answer was still
+  // running): the offer it accepted is still open, so its draft and its
+  // button are back. Whether there was one.
+  function reopen() {
+    const offer = last;
+    last = null;
+    if (!offer) return false;
+    giveBack(offer);
+    return true;
+  }
+
+  const api = { renderOffer, renderState, renderMessage, takeAccept, closeChips, reopen, KINDS };
   if (typeof window !== 'undefined') window.ToolOffer = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

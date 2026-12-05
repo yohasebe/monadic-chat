@@ -30,8 +30,9 @@
       role.value = 'user';
       $dispatch(role, 'change');
     }
-    pending = { id: data.offer_id, draft: box.value };
-    box.value = t('message', 'Press "{text}".', { text: data.text });
+    const message = t('message', 'Press "{text}".', { text: data.text });
+    pending = { id: data.offer_id, draft: box.value, text: message };
+    box.value = message;
     send.click();
   }
 
@@ -97,11 +98,13 @@
     if (message && message.mid && message.browser_press) renderState(message.mid, message.browser_press);
   }
 
-  // The offer the message being sent accepts, once.
-  function takeAccept() {
+  // The offer the message being sent (its text) accepts, once: only the
+  // message the chip wrote.
+  function takeAccept(sending) {
     const taken = pending;
     pending = null;
-    return taken;
+    if (!taken || taken.text !== sending) return null;
+    return { id: taken.id, draft: taken.draft };
   }
 
   const api = { renderOffer, renderState, renderMessage, takeAccept, closeChips };

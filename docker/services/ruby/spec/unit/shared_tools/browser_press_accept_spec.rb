@@ -8,6 +8,7 @@ require_relative "../../../lib/monadic/utils/websocket"
 require_relative "../../../lib/monadic/workspace"
 require_relative "../../../lib/monadic/browser_press"
 require_relative "../../../lib/monadic/utils/privacy/language_detector"
+require_relative "../../support/tool_offer_connection"
 
 # The user's message sent by the chip on a reply comes over the connection
 # with the offer's id (browser_press_accept): the offer is accepted before
@@ -30,6 +31,8 @@ RSpec.describe "The message that lets the AI press a button" do
   let(:session) { { parameters: { "app_name" => "FakeApp" }, messages: [], chat_id: chat } }
   let(:target) { press::Target.new(text: "Subscribe", kind: "button", occurrence: 1, address: "https://e.com/") }
 
+  include ToolOfferConnection
+
   before do
     allow(Monadic::Utils::Environment).to receive(:data_path).and_return(@data)
     allow(Monadic::Utils::Environment).to receive(:state_path).and_return(@state)
@@ -37,13 +40,18 @@ RSpec.describe "The message that lets the AI press a button" do
     press.clear!
     session[:messages] << { "mid" => "u1", "role" => "user", "text" => "Subscribe me.", "app_name" => "FakeApp",
                             "active" => true, "request_id" => "q_first" }
-    @offer = press.offer(chat_id: chat, request_id: "q_first", target: target)
+    Thread.current[:websocket_session_id] = ToolOfferConnection::TAB
+    session[:_ws_generation] = @offer_generation
+    @offer = press.offer(chat_id: chat, request_id: "q_first", target: target, tab: ToolOfferConnection::TAB, generation: @offer_generation)
     reply = { "mid" => "r1", "role" => "assistant", "text" => "Shall I?", "app_name" => "FakeApp", "active" => true }
     press.reply_kept(chat_id: chat, request_id: "q_first", reply: reply)
     session[:messages] << reply
   end
 
-  after { press.clear! }
+  after do
+    press.clear!
+    Thread.current[:websocket_session_id] = nil
+  end
 
   def fake_app(seen)
     Object.new.tap do |app|

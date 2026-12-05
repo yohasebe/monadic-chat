@@ -6,6 +6,7 @@ require_relative "../../../lib/monadic/utils/websocket"
 require_relative "../../../lib/monadic/workspace"
 require_relative "../../../lib/monadic/second_opinion"
 require_relative "../../../lib/monadic/shared_tools/second_opinion"
+require_relative "../../support/tool_offer_connection"
 
 # A second opinion in a chat: the AI offers it, the user agrees by pressing
 # Ask on the reply (the next message comes with the offer's id), and the AI
@@ -70,15 +71,23 @@ RSpec.describe "A second opinion in a chat" do
       .merge(extra.transform_keys(&:to_s))
   end
 
+  include ToolOfferConnection
+
+  # A tool call of the turn of request_id, made through the tab's
+  # connection as it is now, while the turn's reply is being written.
   def in_turn(session, request_id, &block)
-    context_class.with(context_class.new(chat_id: session[:chat_id], request_id: request_id), &block)
+    @offer_replies[request_id] ||= ToolOfferConnection::Reply.new(request_id, session[:chat_id], ToolOfferConnection::TAB,
+                                                                  @offer_generation, true)
+    context_class.with(context_class.new(chat_id: session[:chat_id], request_id: request_id, tab: ToolOfferConnection::TAB,
+                                         generation: @offer_generation), &block)
   end
 
   # A user message the server accepts, as handle_ws_streaming takes it.
   def user_turn(session, text, offer_id: nil)
     request_id = ids.generate(:request)
     user = message("user", text, session.dig(:parameters, "app_name"), request_id: request_id)
-    accepted = so.receive(session, chat_id: session[:chat_id], offer_id: offer_id, request_id: request_id, message: user)
+    accepted = so.receive(session, chat_id: session[:chat_id], offer_id: offer_id, request_id: request_id, message: user,
+                                   tab: ToolOfferConnection::TAB, generation: @offer_generation)
     session[:messages] << user
     [request_id, accepted]
   end
@@ -112,6 +121,112 @@ RSpec.describe "A second opinion in a chat" do
   end
 
   def function(name) = { "type" => "function", "function" => { "name" => name } }
+
+  describe "the connection the offer was made on, and the reply that runs it" do
+    it "sends nothing once the reply of the accepting turn was cancelled, and leaves the agreement unused" do
+      session = new_session
+      _, _, view = offered(session)
+      turn, accepted = user_turn(session, "Ask Claude.", offer_id: view["offer_id"])
+      expect(accepted).not_to be_nil
+      in_turn(session, turn) {}
+      cancel_reply!(turn)
+
+      expect(ask(session, turn)[:error]).to include("was stopped")
+      expect(sent).to be_empty
+      expect(offers.accepted(session[:chat_id], turn)).not_to be_nil
+    end
+
+    it "sends nothing once the tab connected again after the agreement" do
+      session = new_session
+      _, _, view = offered(session)
+      turn, = user_turn(session, "Ask Claude.", offer_id: view["offer_id"])
+      in_turn(session, turn) {}
+      reconnect!
+
+      expect(ask(session, turn)).to have_key(:error)
+      expect(sent).to be_empty
+    end
+
+    it "is not agreed to through a connection that replaced its own, and is left alone by one that was replaced" do
+      session = new_session
+      _, data, view = offered(session)
+      old = Monadic::Consent::Connections.of(ToolOfferConnection::TAB, 1)
+      reconnect!
+
+      stale = offers.receive(chat_id: session[:chat_id], offer_id: view["offer_id"], request_id: "q_late", user_mid: "u9",
+                             messages: session[:messages], connection: old)
+      expect([stale.accepted, stale.closed]).to eq([nil, nil])
+      expect(so.decline(session, by: old.to_a)).to be_nil
+      expect(offers.decline(session[:chat_id], of: Monadic::Consent::Connections.of(ToolOfferConnection::TAB, 2))).to be_nil
+      expect(offers.find(session[:chat_id])).not_to be_nil
+
+      _, accepted = user_turn(session, "Ask Claude.", offer_id: view["offer_id"])
+      expect(accepted).to be_nil
+      expect(data["second_opinion"]["state"]).to eq("declined")
+    end
+
+    it "ends the agreement, sending nothing, when the conversation is no longer what the user was shown" do
+      session = new_session
+      _, data, view = offered(session)
+      turn, = user_turn(session, "Ask Claude.", offer_id: view["offer_id"])
+      data["text"] = "The answer is 43."
+
+      expect(ask(session, turn)[:error]).to include("changed after it was offered")
+      data["text"] = "The answer is 42."
+      expect(ask(session, turn)[:error]).to include("No second opinion was accepted")
+      expect(sent).to be_empty
+      expect(offers.answered_state(session[:chat_id], turn)).to eq(:used)
+      expect(data["second_opinion"]["state"]).to eq("accepted")
+    end
+
+    it "keeps a reply's agreement as accepted when a Load takes the offer away after it" do
+      session = new_session
+      _, data, view = offered(session)
+      user_turn(session, "Ask Claude.", offer_id: view["offer_id"])
+      so.decline(session)
+      expect(data["second_opinion"]["state"]).to eq("accepted")
+    end
+
+    it "asks whether the connection is the tab's under the store's lock, in the step that changes the store" do
+      session = new_session
+      held = []
+      inner = Monadic::Consent::Connections.live
+      lock = offers::STORE.instance_variable_get(:@lock)
+      Monadic::Consent::Connections.live = lambda do |*given, &run|
+        held << lock.owned?
+        inner.call(*given, &run)
+      end
+      _, _, view = offered(session)
+      user_turn(session, "Ask Claude.", offer_id: view["offer_id"])
+      so.decline(session, by: [ToolOfferConnection::TAB, 1])
+
+      expect(held.size).to be >= 3
+      expect(held).to all(be true)
+    end
+
+    it "offers nothing while the page of the chat is not connected" do
+      session = new_session
+      request_id, = user_turn(session, "What is the answer?")
+      result = context_class.with(context_class.new(chat_id: session[:chat_id], request_id: request_id,
+                                                    tab: ToolOfferConnection::TAB, generation: 7)) do
+        tools.offer_second_opinion(session: session)
+      end
+
+      expect(result).to include(offered: false, error: MonadicSharedTools::SecondOpinion::NO_PAGE)
+      expect(offers.find(session[:chat_id])).to be_nil
+    end
+
+    it "is taken away when its chip could not be written to its connection" do
+      session = new_session
+      _, data, view = offered(session)
+      seen = []
+      expect(so.deliver(session[:chat_id], view, session[:messages]) { |tab, generation| seen << [tab, generation] }).to be true
+      expect(seen).to eq([[ToolOfferConnection::TAB, 1]])
+      expect(so.deliver(session[:chat_id], view, session[:messages]) { false }).to be false
+      expect(offers.find(session[:chat_id])).to be_nil
+      expect(data["second_opinion"]["state"]).to eq("declined")
+    end
+  end
 
   describe "the offer" do
     it "has an unguessable id, tied to the chat and to the reply's mid" do
@@ -189,7 +304,8 @@ RSpec.describe "A second opinion in a chat" do
                           messages: session[:messages] + [data])
       session[:messages] << data
       decision = offers.receive(chat_id: session[:chat_id], offer_id: offer.id, request_id: request_id,
-                                user_mid: "u1", messages: session[:messages])
+                                user_mid: "u1", messages: session[:messages],
+                                connection: Monadic::Consent::Connections.of(ToolOfferConnection::TAB, 1))
       expect(decision.accepted).to be_nil
     end
 

@@ -3,6 +3,7 @@
 require "spec_helper"
 require "set"
 require_relative "../../../lib/monadic/consent/tool_offers"
+require_relative "../../support/tool_offer_connection"
 
 # An offer of a tool that costs: made by the tool, tied to the reply, agreed
 # to by the user's next message, and taken once by the same tool for the
@@ -21,20 +22,27 @@ RSpec.describe Monadic::Consent::ToolOffers do
   end
   let(:reply) { { "mid" => "r1", "role" => "assistant", "text" => "Shall I?" } }
 
+  include ToolOfferConnection
+
   before { offers.clear! }
+
+  def take(request_id, of = target, generation: @offer_generation)
+    offers.take(chat, request_id, of, tab: ToolOfferConnection::TAB, generation: generation)
+  end
   after { offers.clear! }
 
   def offered
-    made = offers.offer(chat_id: chat, request_id: "q1", target: target)
+    made = offers.offer(chat_id: chat, request_id: "q1", target: target, tab: ToolOfferConnection::TAB, generation: @offer_generation)
     @sent = offers.reply_kept(chat_id: chat, request_id: "q1", reply: reply)
     session[:messages] << reply
     made
   end
 
-  def agree(id, request_id: "q2", has: Set["critique_music"])
+  def agree(id, request_id: "q2", has: Set["critique_music"], generation: @offer_generation)
     message = { "mid" => "u2", "role" => "user" }
     offers.receive(session, chat_id: chat, offer_id: id, request_id: request_id, message: message,
-                            available: ->(tool) { has.include?(tool) })
+                            available: ->(tool) { has.include?(tool) }, tab: ToolOfferConnection::TAB,
+                            generation: generation)
   end
 
   def start_over
@@ -63,10 +71,10 @@ RSpec.describe Monadic::Consent::ToolOffers do
 
     other = offers::Target.new(kind: "music_critique", subject: "take.mp3", to: "Gemini",
                                match: { "sha256" => "b" * 64, "focus" => "" })
-    expect(offers.take(chat, "q2", other)).to be_nil
-    expect(offers.take(chat, "q3", target)).to be_nil
-    expect(offers.take(chat, "q2", target)&.id).to eq(offer.id)
-    expect(offers.take(chat, "q2", target)).to be_nil
+    expect(take("q2", other)).to be_nil
+    expect(take("q3")).to be_nil
+    expect(take("q2")&.id).to eq(offer.id)
+    expect(take("q2")).to be_nil
     expect(offers.accepted(chat, "q2")).to be_nil
     expect(offers.answered?(chat, "q2")).to be true
   end
@@ -74,7 +82,7 @@ RSpec.describe Monadic::Consent::ToolOffers do
   it "gives the offer to one of several calls made together" do
     offer = offered
     agree(offer.id)
-    taken = Array.new(8) { Thread.new { offers.take(chat, "q2", target) } }.map { |thread| thread.join(5)&.value }.compact
+    taken = Array.new(8) { Thread.new { take("q2") } }.map { |thread| thread.join(5)&.value }.compact
 
     expect(taken.size).to eq(1)
   end
@@ -84,7 +92,7 @@ RSpec.describe Monadic::Consent::ToolOffers do
       start_over
       expect(agree(given)).to be_nil
       expect(reply["tool_offer"]["state"]).to eq("declined")
-      expect(offers.take(chat, "q2", target)).to be_nil
+      expect(take("q2")).to be_nil
     end
   end
 
@@ -115,7 +123,7 @@ RSpec.describe Monadic::Consent::ToolOffers do
 
     offer = start_over
     agree(offer.id)
-    offers.take(chat, "q2", target)
+    take("q2")
     offers.decline(chat, session[:messages])
     expect(reply["tool_offer"]["state"]).to eq("accepted")
   end
@@ -129,7 +137,137 @@ RSpec.describe Monadic::Consent::ToolOffers do
     offer = start_over
     agree(offer.id)
     Monadic::Workspace::Chats.renew_epoch!(chat)
-    expect(offers.take(chat, "q2", target)).to be_nil
+    expect(take("q2")).to be_nil
+  end
+
+  describe "the connection it was made on" do
+    it "is not made on a connection that is no longer the tab's, and leaves the tab's offer as it is" do
+      kept = offered
+      reconnect!
+      expect(offers.offer(chat_id: chat, request_id: "q9", target: target, tab: ToolOfferConnection::TAB, generation: 1)).to be_nil
+      expect(offers::STORE.find(chat)).to equal(kept)
+    end
+
+    it "is not changed by a message, a Load or a chat left through a connection that was replaced" do
+      old = offered
+      reconnect!
+      offers.clear!
+      reply.delete("tool_offer")
+      session[:messages].replace([{ "mid" => "u1", "role" => "user" }])
+      newer = offered
+
+      expect(agree(old.id, generation: 1)).to be_nil
+      expect(agree(nil, generation: 1)).to be_nil
+      expect(offers.decline(chat, session[:messages], by: [ToolOfferConnection::TAB, 1])).to be_nil
+      expect(offers.decline(chat, of: [ToolOfferConnection::TAB, 1])).to be_nil
+      expect(offers::STORE.find(chat)).to equal(newer)
+      expect(reply["tool_offer"]["state"]).to eq("offered")
+      expect(agree(newer.id)&.id).to eq(newer.id)
+    end
+
+    it "is not agreed to through the connection that replaced its own" do
+      offer = offered
+      reconnect!
+
+      expect(agree(offer.id)).to be_nil
+      expect(reply["tool_offer"]["state"]).to eq("declined")
+    end
+
+    it "is not used once the tab connected again after the agreement, by the old call or a new one" do
+      offer = offered
+      agree(offer.id)
+      offer_reply("q2")
+      reconnect!
+
+      expect(take("q2", generation: 1)).to be_nil
+      expect(take("q2")).to be_nil
+      expect(offers.accepted(chat, "q2")&.id).to eq(offer.id)
+    end
+
+    it "asks whether the connection is the tab's under the store's lock, in the step that changes the store" do
+      held = []
+      inner = Monadic::Consent::Connections.live
+      lock = offers::STORE.instance_variable_get(:@lock)
+      Monadic::Consent::Connections.live = lambda do |*given, &run|
+        held << lock.owned?
+        inner.call(*given, &run)
+      end
+      offer = offered
+      agree(offer.id)
+      take("q2")
+      offers.decline(chat, session[:messages], by: [ToolOfferConnection::TAB, 1])
+
+      expect(held.size).to eq(4)
+      expect(held).to all(be true)
+    end
+
+    it "stays agreed to when the user agreed while its button was being written, though the write failed" do
+      offer = offered
+      written = offers.deliver(chat, @sent, session[:messages]) do
+        agree(offer.id)
+        false
+      end
+
+      expect(written).to be false
+      expect(offers.accepted(chat, "q2")&.id).to eq(offer.id)
+      expect(reply["tool_offer"]["state"]).to eq("accepted")
+    end
+
+    it "tells the page of its connection only, and is taken away when that could not be written" do
+      offer = offered
+      seen = []
+      expect(offers.deliver(chat, @sent, session[:messages]) { |tab, generation| seen << [tab, generation] }).to be true
+      expect(seen).to eq([[ToolOfferConnection::TAB, 1]])
+      expect(offers::STORE.find(chat)).to equal(offer)
+
+      expect(offers.deliver(chat, @sent, session[:messages]) { false }).to be false
+      expect(offers::STORE.find(chat)).to be_nil
+      expect(reply["tool_offer"]["state"]).to eq("declined")
+      expect(offers.deliver(chat, @sent, session[:messages]) { raise "not asked" }).to be false
+    end
+  end
+
+  describe "the reply of the turn that uses it" do
+    it "is not used once that reply was cancelled, and stays unused" do
+      offer = offered
+      agree(offer.id)
+      cancel_reply!("q2")
+
+      expect(take("q2")).to be_nil
+      expect(offers.accepted(chat, "q2")&.id).to eq(offer.id)
+    end
+
+    it "is used when the Cancel comes after it was taken" do
+      offer = offered
+      agree(offer.id)
+      expect(take("q2")&.id).to eq(offer.id)
+      cancel_reply!("q2")
+      expect(take("q2")).to be_nil
+    end
+
+    it "is not used without a reply being written for the turn, or with one of another turn, chat or connection" do
+      offer = offered
+      agree(offer.id)
+      [nil, ToolOfferConnection::Reply.new("q3", chat, ToolOfferConnection::TAB, 1, true),
+       ToolOfferConnection::Reply.new("q2", "c_other", ToolOfferConnection::TAB, 1, true),
+       ToolOfferConnection::Reply.new("q2", chat, "tab-2", 1, true),
+       ToolOfferConnection::Reply.new("q2", chat, ToolOfferConnection::TAB, 2, true)].each do |other|
+        @offer_replies["q2"] = other
+        Monadic::Consent::Connections.reply = ->(request_id) { @offer_replies[request_id] }
+        expect(take("q2")).to be_nil
+      end
+      expect(offers.accepted(chat, "q2")&.id).to eq(offer.id)
+    end
+
+    it "tells what became of the offer when a message closes it" do
+      offer = offered
+      told = []
+      offers.receive(session, chat_id: chat, offer_id: offer.id, request_id: "q2", message: { "mid" => "u2" },
+                              available: ->(_tool) { true }, tab: ToolOfferConnection::TAB, generation: 1) do |closed, state|
+        told << [closed.mid, state]
+      end
+      expect(told).to eq([["r1", "accepted"]])
+    end
   end
 
   it "leaves out a part the offer does not have" do
@@ -138,12 +276,12 @@ RSpec.describe Monadic::Consent::ToolOffers do
   end
 
   it "is not shown for a reply of another turn, and a new offer replaces the one before" do
-    offers.offer(chat_id: chat, request_id: "q1", target: target)
+    offers.offer(chat_id: chat, request_id: "q1", target: target, tab: ToolOfferConnection::TAB, generation: @offer_generation)
     expect(offers.reply_kept(chat_id: chat, request_id: "q9", reply: reply)).to be_nil
     expect(reply).not_to have_key("tool_offer")
 
-    first = offers.offer(chat_id: chat, request_id: "q1", target: target)
-    second = offers.offer(chat_id: chat, request_id: "q1", target: target)
+    first = offers.offer(chat_id: chat, request_id: "q1", target: target, tab: ToolOfferConnection::TAB, generation: @offer_generation)
+    second = offers.offer(chat_id: chat, request_id: "q1", target: target, tab: ToolOfferConnection::TAB, generation: @offer_generation)
     expect(offers.reply_kept(chat_id: chat, request_id: "q1", reply: reply)["offer_id"]).to eq(second.id)
     expect(first.id).not_to eq(second.id)
   end
@@ -157,7 +295,7 @@ RSpec.describe Monadic::Consent::ToolOffers do
 
   it "takes only a known kind" do
     unknown = offers::Target.new(kind: "format_disk", subject: "x", to: "y", match: {})
-    expect { offers.offer(chat_id: chat, request_id: "q1", target: unknown) }.to raise_error(ArgumentError)
+    expect { offers.offer(chat_id: chat, request_id: "q1", target: unknown, tab: ToolOfferConnection::TAB, generation: @offer_generation) }.to raise_error(ArgumentError)
   end
 
   it "keeps from a file or the history only a state it can show" do

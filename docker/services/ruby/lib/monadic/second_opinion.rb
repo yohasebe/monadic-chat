@@ -78,22 +78,40 @@ module Monadic
     # Hash with its mid) and answered under request_id; offer_id: what it
     # came with in second_opinion_accept, or nil. The chat's offer is
     # accepted or taken away (Offers.receive), and the reply it was tied to
-    # keeps which. Returns the offer accepted, or nil.
-    def receive(session, chat_id:, offer_id:, request_id:, message:)
+    # keeps which. tab, generation: the connection the message came
+    # through. Returns the offer accepted, or nil.
+    def receive(session, chat_id:, offer_id:, request_id:, message:, tab:, generation:)
       messages = Array(session[:messages])
       decision = Offers.receive(chat_id: chat_id, offer_id: offer_id, request_id: request_id,
-                                user_mid: message['mid'], messages: messages) do |offer|
+                                user_mid: message['mid'], messages: messages,
+                                connection: Offers::Connections.of(tab, generation)) do |offer|
         chat_of(session) == chat_id && available?(session) && Targets.for_app(app_of(session)).include?(offer.provider)
       end
       mark(messages, decision.closed, decision.accepted ? 'accepted' : 'declined') if decision.closed
       decision.accepted
     end
 
-    # Takes the chat's offer away (Reset, Load): its reply keeps "declined".
-    def decline(session, chat_id = chat_of(session))
-      offer = chat_id && Offers.decline(chat_id)
-      mark(Array(session[:messages]), offer, 'declined') if offer && offer.mid
+    # Takes the chat's offer away (Reset, Load): its reply keeps "declined"
+    # when the user had not agreed to it.
+    # by: the connection (tab, generation) that asks, when one does: a
+    # connection that is not the tab's now takes nothing away.
+    def decline(session, chat_id = chat_of(session), by: nil)
+      offer = chat_id && Offers.decline(chat_id, by: by && Offers::Connections.of(*by))
+      mark(Array(session[:messages]), offer, 'declined') if offer && offer.mid && %i[made pending].include?(offer.state)
       offer
+    end
+
+    # The page's message for the Ask chip (sent, as reply_kept gave it) is
+    # written to the offer's connection by the block (given its tab and
+    # generation, saying whether it was written). An offer whose chip
+    # could not be written is taken away, and its reply among messages
+    # keeps "declined".
+    def deliver(chat_id, sent, messages, &write)
+      return false unless sent.is_a?(Hash)
+
+      outcome = Offers.deliver(chat_id, sent['offer_id'], &write)
+      mark(Array(messages), outcome, 'declined') if outcome && outcome != true
+      outcome == true
     end
 
     def mark(messages, offer, state)

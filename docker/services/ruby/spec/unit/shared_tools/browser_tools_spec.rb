@@ -4,6 +4,7 @@ require_relative "../../spec_helper"
 require "json"
 require_relative "../../../lib/monadic/utils/websocket"
 require_relative "../../../lib/monadic/shared_tools/browser_tools"
+require_relative "../../support/tool_offer_connection"
 
 # The AI's steps on the chat's browser: what each refuses, what it sends to
 # the browser (a CDP connection the test answers for), and what the model
@@ -107,6 +108,8 @@ RSpec.describe MonadicSharedTools::BrowserTools do
     tools.press(text, kind, occurrence, by, connector: connector)
   end
 
+  include ToolOfferConnection
+
   # The user's next message after the reply, sent with the chip's offer id.
   def accept(offer_id, message_text = "Press it.")
     reply = { "mid" => "reply1", "role" => "assistant" }
@@ -114,7 +117,8 @@ RSpec.describe MonadicSharedTools::BrowserTools do
     session[:messages] << reply
     next_request = Monadic::Workspace::Ids.generate(:request)
     Monadic::BrowserPress.receive(session, chat_id: chat, offer_id: offer_id || chip["offer_id"], request_id: next_request,
-                                           message: { "mid" => "user2", "text" => message_text }, offered: true)
+                                           message: { "mid" => "user2", "text" => message_text }, offered: true,
+                                           tab: ToolOfferConnection::TAB, generation: @offer_generation)
     [chip, next_request]
   end
 

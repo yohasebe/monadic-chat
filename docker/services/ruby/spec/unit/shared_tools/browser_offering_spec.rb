@@ -6,6 +6,7 @@ require_relative "../../../lib/monadic/workspace"
 require_relative "../../../lib/monadic/utils/privacy/taint"
 require_relative "../../../lib/monadic/shared_tools/browser_tools"
 require_relative "../../../lib/monadic/mcp/conduit"
+require_relative "../../support/tool_offer_connection"
 
 # Where the browser's tools are offered (the app's desk, the work screen,
 # the chat's sink, a live conversation, never the MCP server), and how the
@@ -153,12 +154,18 @@ RSpec.describe "The AI's browser tools offered" do
   end
 
   describe "the user's agreement to press a button" do
+    include ToolOfferConnection
+
+    def take(request, of = target)
+      press.take(chat, request, of, tab: ToolOfferConnection::TAB, generation: @offer_generation)
+    end
+
     let(:chat) { Monadic::Workspace::Ids.generate(:chat) }
     let(:session) { { chat_id: chat, messages: [], parameters: {} } }
     let(:target) { press::Target.new(text: "Subscribe", kind: "button", occurrence: 1, address: "https://e.com/") }
 
     def offer_and_keep(request = "req_1")
-      press.offer(chat_id: chat, request_id: request, target: target)
+      press.offer(chat_id: chat, request_id: request, target: target, tab: ToolOfferConnection::TAB, generation: @offer_generation)
       reply = { "mid" => "r1", "role" => "assistant" }
       chip = press.reply_kept(chat_id: chat, request_id: request, reply: reply)
       session[:messages] << reply
@@ -167,15 +174,72 @@ RSpec.describe "The AI's browser tools offered" do
 
     def accept_with(id, request: "req_2", offered: true, messages: nil)
       session[:messages] = messages if messages
-      press.receive(session, chat_id: chat, offer_id: id, request_id: request, message: { "mid" => "u2" }, offered: offered)
+      press.receive(session, chat_id: chat, offer_id: id, request_id: request, message: { "mid" => "u2" }, offered: offered,
+                             tab: ToolOfferConnection::TAB, generation: @offer_generation)
+    end
+
+    it "belongs to the connection it was made on: one that was replaced neither makes, agrees to nor takes away an offer" do
+      chip = offer_and_keep
+      kept = press::STORE.find(chat)
+      reconnect!
+      old = { tab: ToolOfferConnection::TAB, generation: 1 }
+
+      expect(press.offer(chat_id: chat, request_id: "req_9", target: target, **old)).to be_nil
+      expect(press.receive(session, chat_id: chat, offer_id: chip["offer_id"], request_id: "req_2", message: { "mid" => "u2" },
+                                    offered: true, **old)).to be_nil
+      expect(press.decline(chat, session[:messages], by: old.values)).to be_nil
+      expect(press::STORE.find(chat)).to equal(kept)
+      expect(accept_with(chip["offer_id"])).to be_nil
+      expect(session[:messages].last["browser_press"]["state"]).to eq("declined")
+    end
+
+    it "is not used once the reply of its turn was cancelled or the tab connected again" do
+      accept_with(offer_and_keep["offer_id"])
+      cancel_reply!("req_2")
+      expect(take("req_2")).to be_nil
+
+      press.clear!
+      session[:messages].clear
+      accept_with(offer_and_keep["offer_id"])
+      offer_reply("req_2")
+      reconnect!
+      expect(take("req_2")).to be_nil
+      expect(press.accepted(chat, "req_2")).not_to be_nil
+    end
+
+    it "asks whether the connection is the tab's under the store's lock, and keeps an agreement a Load comes after" do
+      held = []
+      inner = Monadic::Consent::Connections.live
+      lock = press::STORE.instance_variable_get(:@lock)
+      Monadic::Consent::Connections.live = lambda do |*given, &run|
+        held << lock.owned?
+        inner.call(*given, &run)
+      end
+      accept_with(offer_and_keep["offer_id"])
+      take("req_2")
+      press.decline(chat, session[:messages], by: [ToolOfferConnection::TAB, 1])
+
+      expect(held.size).to eq(4)
+      expect(held).to all(be true)
+      expect(session[:messages].last["browser_press"]["state"]).to eq("accepted")
+    end
+
+    it "is taken away when its chip could not be written to its connection" do
+      chip = offer_and_keep
+      seen = []
+      expect(press.deliver(chat, chip, session[:messages]) { |tab, generation| seen << [tab, generation] }).to be true
+      expect(seen).to eq([[ToolOfferConnection::TAB, 1]])
+      expect(press.deliver(chat, chip, session[:messages]) { false }).to be false
+      expect(press::STORE.find(chat)).to be_nil
+      expect(session[:messages].last["browser_press"]["state"]).to eq("declined")
     end
 
     it "builds the chip and the press from one target" do
       chip = offer_and_keep
       expect(chip.slice("text", "kind", "occurrence")).to eq(target.chip)
       accept_with(chip["offer_id"])
-      expect(press.take(chat, "req_2", target)).not_to be_nil
-      expect(press.take(chat, "req_2", target)).to be_nil
+      expect(take("req_2")).not_to be_nil
+      expect(take("req_2")).to be_nil
     end
 
     it "is taken from the message right after the reply, with the offer's id, in a later turn, once" do
@@ -201,9 +265,9 @@ RSpec.describe "The AI's browser tools offered" do
       accept_with(chip["offer_id"])
       other = press::Target.new(text: "Subscribe", kind: "button", occurrence: 2, address: "https://e.com/")
       moved = press::Target.new(text: "Subscribe", kind: "button", occurrence: 1, address: "https://e.com/?x=1")
-      expect(press.take(chat, "req_2", other)).to be_nil
-      expect(press.take(chat, "req_2", moved)).to be_nil
-      expect(press.take(chat, "req_2", target)).not_to be_nil
+      expect(take("req_2", other)).to be_nil
+      expect(take("req_2", moved)).to be_nil
+      expect(take("req_2")).not_to be_nil
     end
 
     it "is read only where the user's message is taken" do

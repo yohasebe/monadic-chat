@@ -203,13 +203,23 @@ module WebSocketHelper
   # the cookie's session is shared by all tabs and is not the chat.
   @@live_sessions = {}
 
+  # A connection whose generation an entry of the tab already passed (it
+  # registered late, after the one that replaced it) is not registered:
+  # false.
   def self.register_live_session(session_id, session, generation, connection: nil)
-    @@session_state_mutex.synchronize do
+    registered = @@session_state_mutex.synchronize do
+      entry = @@live_sessions[session_id]
+      next false if entry && entry[:generation].to_i > generation.to_i
+
       @@live_sessions[session_id] = { session: session, generation: generation, connection: connection }
+      true
     end
+    return false unless registered
+
     # What the work screen was asked through the tab's older connection is
     # not answered now.
     Monadic::Workbench::Capture.revoke_tab(session_id, except_generation: generation) if defined?(Monadic::Workbench::Capture)
+    true
   end
 
   # Only the connection that registered it removes it, so an old
@@ -287,6 +297,24 @@ module WebSocketHelper
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[WebSocketHelper] Error sending to the live connection of #{session_id}: #{e.message}" }
     false
+  end
+
+  # Whether the tab's connection is the one of generation, in chat_id. With
+  # a block: its value when it is, the connection staying the tab's while
+  # the block runs (the block must not come back to this module).
+  def self.while_live(session_id, generation, chat_id)
+    @@session_state_mutex.synchronize do
+      entry = @@live_sessions[session_id.to_s]
+      next false unless entry && !generation.nil? && entry[:generation] == generation &&
+                        entry[:session][Monadic::Workspace::Chats::SESSION_KEY] == chat_id
+
+      # A newer connection that claimed the tab and has not registered yet
+      # already replaced this one.
+      claimed = @@session_state[session_id.to_s]
+      next false if claimed && claimed[:generation].to_i > generation.to_i
+
+      block_given? ? yield : true
+    end
   end
 
   # Sends message to the tab's connection of generation only (not to one

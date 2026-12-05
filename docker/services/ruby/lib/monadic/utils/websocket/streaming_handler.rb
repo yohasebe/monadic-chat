@@ -187,10 +187,11 @@ module WebSocketHelper
   # imported chats and the MCP server never reach it.
   private def second_opinion_received(session, chat_id, offer_id, request_id, message)
     offer_id = nil unless offer_id.is_a?(String)
-    Monadic::SecondOpinion.receive(session, chat_id: chat_id, offer_id: offer_id, request_id: request_id, message: message)
+    Monadic::SecondOpinion.receive(session, chat_id: chat_id, offer_id: offer_id, request_id: request_id, message: message,
+                                            tab: Thread.current[:websocket_session_id], generation: session[:_ws_generation])
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[SecondOpinion] The offer was not checked: #{e.class}" }
-    Monadic::SecondOpinion::Offers.decline(chat_id)
+    Monadic::SecondOpinion.decline(session, chat_id, by: [Thread.current[:websocket_session_id], session[:_ws_generation]])
     nil
   end
 
@@ -210,12 +211,19 @@ module WebSocketHelper
   # offer id it came with (tool_offer_accept, or nil): the chat's offer of a
   # tool that costs is accepted or taken away (Consent::ToolOffers.receive).
   # The only place an acceptance is read, as for a second opinion.
+  # The page of the connection is told what became of the offer.
   private def tool_offer_received(session, chat_id, offer_id, request_id, message)
+    tab = Thread.current[:websocket_session_id]
+    generation = session[:_ws_generation]
     Monadic::Consent::ToolOffers.receive(session, chat_id: chat_id, offer_id: offer_id, request_id: request_id,
-                                                  message: message, available: tools_the_chat_may_run(session))
+                                                  message: message, available: tools_the_chat_may_run(session),
+                                                  tab: tab, generation: generation) do |offer, state|
+      told = { "type" => "tool_offer_state", "mid" => offer.mid, "state" => state }.merge(offer.target.chip)
+      WebSocketHelper.send_to_connection(tab, generation, told.to_json, chat_id: chat_id)
+    end
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[ToolOffers] The offer was not checked: #{e.class}" }
-    Monadic::Consent::ToolOffers.decline(chat_id, session[:messages])
+    Monadic::Consent::ToolOffers.decline(chat_id, session[:messages], by: [Thread.current[:websocket_session_id], session[:_ws_generation]])
     nil
   end
 
@@ -227,10 +235,11 @@ module WebSocketHelper
   private def browser_press_received(session, chat_id, offer_id, request_id, message)
     offered = !Monadic::Utils::ProgressiveToolManager.closed_tool_names(session).include?(Monadic::BrowserPress::PRESS)
     Monadic::BrowserPress.receive(session, chat_id: chat_id, offer_id: offer_id, request_id: request_id,
-                                           message: message, offered: offered)
+                                           message: message, offered: offered,
+                                           tab: Thread.current[:websocket_session_id], generation: session[:_ws_generation])
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[BrowserPress] The offer was not checked: #{e.class}" }
-    Monadic::BrowserPress.decline(chat_id, session[:messages])
+    Monadic::BrowserPress.decline(chat_id, session[:messages], by: [Thread.current[:websocket_session_id], session[:_ws_generation]])
     nil
   end
 
@@ -518,9 +527,10 @@ module WebSocketHelper
       Monadic::Utils::Privacy::LanguageDetector.detect_and_lock!(message_text, session)
     else
       # A turn the user did not send takes the chat's offers away.
-      Monadic::SecondOpinion.decline(session, chat_at_start)
-      Monadic::BrowserPress.decline(chat_at_start, session[:messages])
-      Monadic::Consent::ToolOffers.decline(chat_at_start, session[:messages])
+      by = [Thread.current[:websocket_session_id], session[:_ws_generation]]
+      Monadic::SecondOpinion.decline(session, chat_at_start, by: by)
+      Monadic::BrowserPress.decline(chat_at_start, session[:messages], by: by)
+      Monadic::Consent::ToolOffers.decline(chat_at_start, session[:messages], by: by)
     end
 
     # Extract TTS parameters if auto_speech is enabled

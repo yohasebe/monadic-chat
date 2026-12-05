@@ -5,6 +5,7 @@ require "tmpdir"
 require "fileutils"
 require_relative "../../../lib/monadic/shared_tools/music_critique"
 require_relative "../../../lib/monadic/workspace"
+require_relative "../../support/tool_offer_connection"
 
 # critique_music asks Gemini for a critique of a recording of the chat's work
 # screen, only with the user's agreement: a call offers, the user's next
@@ -29,6 +30,8 @@ RSpec.describe MonadicSharedTools::MusicCritique::Tools do
     end
   end
 
+  include ToolOfferConnection
+
   before do
     offers.clear!
     @turn = 0
@@ -48,7 +51,7 @@ RSpec.describe MonadicSharedTools::MusicCritique::Tools do
   after { offers.clear! }
 
   def desk(turn, voice: false)
-    Struct.new(:chat_id, :request_id, :voice).new(chat, turn, voice)
+    Struct.new(:chat_id, :request_id, :voice, :tab, :generation).new(chat, turn, voice, ToolOfferConnection::TAB, @offer_generation)
   end
 
   # The item the user put on the work screen, as MediaItem finds it.
@@ -72,7 +75,8 @@ RSpec.describe MonadicSharedTools::MusicCritique::Tools do
     shown = offers.reply_kept(chat_id: chat, request_id: asked, reply: reply)
     session[:messages] << reply
     offers.receive(session, chat_id: chat, offer_id: agreed ? shown&.fetch("offer_id") : nil, request_id: following,
-                            message: { "mid" => "u#{@turn}", "role" => "user" }, available: ->(_tool) { true })
+                            message: { "mid" => "u#{@turn}", "role" => "user" }, available: ->(_tool) { true },
+                            tab: ToolOfferConnection::TAB, generation: @offer_generation)
     session[:messages] << { "mid" => "u#{@turn}", "role" => "user" }
     [following, said, shown, reply]
   end

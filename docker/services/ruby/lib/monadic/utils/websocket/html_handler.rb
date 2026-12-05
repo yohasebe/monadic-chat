@@ -293,12 +293,19 @@ module WebSocketHelper
 
           session[:messages] << new_data
           sync_session_state!
-          send_or_broadcast(second_opinion_offer.to_json, ws_session_id) if second_opinion_offer
-          send_or_broadcast(browser_press_offer.to_json, ws_session_id) if browser_press_offer
-          # The offer's id goes to the page of the chat it was made in only:
-          # with no connection to name, it is not sent (the reply keeps the
-          # offer as text).
-          send_or_broadcast(tool_offer.to_json, ws_session_id) if tool_offer && ws_session_id
+          # An offer's id goes to the connection it was made on only; an
+          # offer that could not be written there is taken away.
+          { Monadic::SecondOpinion => second_opinion_offer, Monadic::BrowserPress => browser_press_offer,
+            Monadic::Consent::ToolOffers => tool_offer }.each do |offers, sent|
+            next unless sent
+
+            chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
+            written = offers.deliver(chat_id, sent, session[:messages]) do |tab, generation|
+              WebSocketHelper.send_to_connection(tab, generation, sent.to_json, chat_id: chat_id)
+            end
+            # The reply's "declined" is kept at once, as "offered" was.
+            sync_session_state! unless written
+          end
           # The images this chat sent passed the mark where its export nears
           # what a file may hold: the user is told, once.
           crossing = Monadic::Workbench::Sent.take_crossing(session[Monadic::Workspace::Chats::SESSION_KEY])

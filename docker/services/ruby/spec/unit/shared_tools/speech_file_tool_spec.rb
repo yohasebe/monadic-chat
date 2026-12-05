@@ -255,6 +255,22 @@ RSpec.describe MonadicSharedTools::SpeechFile::Tools do
     expect(sent).to be_empty
   end
 
+  it "offers nothing for a text within the length taken that splits into more parts than one agreement covers" do
+    sentence = "#{Array.new(60) { 'tide' }.join(' ')}."
+    many = Array.new(texts::REQUESTS + 1) { sentence }.join(" ")
+    put("talk.md", many)
+
+    expect(many.length).to be <= texts::CHARACTERS
+    expect(Monadic::Utils::SpeechParts.split(many).size).to eq(texts::REQUESTS + 1)
+    expect(make("q1")).to eq(texts::TOO_LONG)
+    expect(offers::STORE.find(chat)).to be_nil
+    expect(sent).to be_empty
+
+    put("talk.md", Array.new(texts::REQUESTS) { sentence }.join(" "))
+    expect(make("q2")).to eq(texts::OFFERED)
+    expect(sent).to be_empty
+  end
+
   it "offers nothing when the file is not the version on the work screen" do
     put("talk.md", talk)
     File.binwrite(File.join(@data, "talk.md"), "Another text was written to the file.")

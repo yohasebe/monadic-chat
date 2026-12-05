@@ -1557,6 +1557,35 @@ module MonadicSharedTools
         default_hint: "Call request_tool(\"image_creation\") when the user asks for a picture to be generated; " \
                       "it is made by OpenAI's image model once the user agrees."
       },
+      image_creation_xai: {
+        module_name: 'MonadicSharedTools::ImageCreation::XaiTools',
+        tools: [
+          {
+            name: "create_image",
+            description: "Have xAI's image model make one new image from a description, shown on the work " \
+                         "screen. It is made in a request of its own, and only when the user agrees: the first " \
+                         "call sends nothing and puts a button on your reply that shows the description; when " \
+                         "the user's next message agrees, call it again, and the image is made from the " \
+                         "description they agreed to. Call it only when the user asks for a picture, a photo " \
+                         "or an illustration to be generated, not for a diagram, a chart or a drawing on the " \
+                         "whiteboard, and not to change an existing image. Do not call it twice in one reply. " \
+                         "When the image is made, say that xAI's image model made it.",
+            parameters: [
+              { name: :prompt, type: "string",
+                description: "The description of the image, in the user's words where they gave them, at most " \
+                             "1000 characters. The user reads all of it on the button.", required: true },
+              { name: :aspect_ratio, type: "string",
+                description: "The image's proportions. Leave it out for 1:1.",
+                required: false, enum: Monadic::Utils::ModelSpec.image_options("xai", "aspect_ratio") },
+              { name: :quality, type: "string",
+                description: "The quality level. Leave it out unless the user asks for one.",
+                required: false, enum: Monadic::Utils::ModelSpec.image_options("xai", "quality") }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"image_creation_xai\") when the user asks for a picture to be generated; " \
+                      "it is made by xAI's image model once the user agrees."
+      },
       speech_file: {
         module_name: 'MonadicSharedTools::SpeechFile::Tools',
         tools: [

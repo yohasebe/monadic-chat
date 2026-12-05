@@ -34,15 +34,18 @@ module MonadicHelper
   end
 
 
+  # tries: how many requests the run may send (1: none is sent again after
+  # a failure, with this model or another); nil leaves it to the generator.
   def generate_image_with_grok(prompt: "", aspect_ratio: nil, quality: nil, operation: "generate", images: nil, image_model: nil,
-                              out_dir: nil, job_inputs: [])
+                              out_dir: nil, job_inputs: [], tries: nil)
     require 'json'
     return JSON.generate({ success: false, message: "There is no chat folder to keep the image in." }) unless out_dir
 
     # The run writes in the job folder the server made
     # (Monadic::Workbench::JobOutput), never at the top of the shared folder.
     options = { "operation" => (operation if operation && operation != "generate"), "aspect-ratio" => aspect_ratio,
-                "quality" => quality, "model" => (image_model unless image_model.to_s.strip.empty?), "out-dir" => out_dir }
+                "quality" => quality, "model" => (image_model unless image_model.to_s.strip.empty?), "out-dir" => out_dir,
+                "tries" => tries }
     command = generator_command("image_generator_grok.rb", options, "image" => (images if images.is_a?(Array)),
                                                                      "job-input" => job_inputs)
 

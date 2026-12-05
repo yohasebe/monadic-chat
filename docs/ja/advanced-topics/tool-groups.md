@@ -195,14 +195,14 @@
 **使っているアプリ**：Gemini の Chat。ただし `desk` で `media false` か `files false` としたアプリを除く。[動画と音声](../basic-usage/ai-tools.md#video-audio)を参照
 
 #### Image Creation（1 ツール）
-**必要なもの**：OpenAI の Chat
+**必要なもの**：OpenAI か xAI の Chat
 
-- 説明から、OpenAI の画像のモデルに新しい画像を 1 枚作らせ、作業画面に表示する
-- 説明を画像のモデルに送るのは、利用者が同意したときだけ。最初の呼び出しでは何も送らず、返答にボタンを付ける。ボタンには、説明、サイズ、OpenAI、モデルが示される。利用者がそのボタンで送った次のメッセージのターンの呼び出しで、ボタンに示した画像を作る
-- 1 回の同意で送る要求は 1 つ。失敗した要求は送り直さない
-- 利用者が絵を頼んだときに `request_tool("image_creation")` で開く
+- 説明から、その Chat のプロバイダーの画像のモデルに新しい画像を 1 枚作らせ、作業画面に表示する
+- 説明を画像のモデルに送るのは、利用者が同意したときだけ。最初の呼び出しでは何も送らず、返答にボタンを付ける。ボタンには、説明、サイズ（OpenAI）か縦横比（xAI）、プロバイダー、モデルが示される。利用者がそのボタンで送った次のメッセージのターンの呼び出しで、ボタンに示した画像を作る
+- 1 回の同意で送る要求は 1 つ。失敗した要求は、そのモデルにも別のモデルにも送り直さない
+- 利用者が絵を頼んだときに、OpenAI では `request_tool("image_creation")`、xAI では `request_tool("image_creation_xai")` で開く
 
-**使っているアプリ**：OpenAI の Chat。ただし `desk` で `files false` としたアプリを除く。[画像](../basic-usage/ai-tools.md#images)を参照
+**使っているアプリ**：OpenAI と xAI の Chat。ただし `desk` で `files false` としたアプリを除く。[画像](../basic-usage/ai-tools.md#images)を参照
 
 #### Speech File（1 ツール）
 **必要なもの**：OpenAI の Chat

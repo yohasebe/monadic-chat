@@ -67,6 +67,7 @@
     - A diagram compiled with LaTeX reads only files of its own folder
     - Concept Visualizer draws shadings, blended fills and the links of mind maps
     - DrawIO Grapher asks for the diagram again instead of keeping an empty one
+    - The check of a Mermaid diagram loads nothing from the network, and takes no settings written inside the diagram
     - The console window no longer reloads with `Cmd+R`, `Ctrl+R` or `F5`, and keeps its messages, statuses and buttons when its page loads again
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out

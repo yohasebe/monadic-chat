@@ -123,6 +123,27 @@ module MonadicSharedTools
       seconds = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(1)
       puts "[Media] provider=#{provider} model=#{model} kind=#{kind} outcome=#{outcome} reused=#{reused} seconds=#{seconds}"
     end
+
+    # The runs being made now, by their key: [lock, how many calls hold or
+    # wait for it].
+    RUNS = {}
+    RUNS_LOCK = Mutex.new
+
+    # Runs the block with no other call of the same run (key) under way: a
+    # call that comes while one is made waits, and then finds that run kept.
+    def one_at_a_time(key)
+      entry = RUNS_LOCK.synchronize do
+        (RUNS[key] ||= [Mutex.new, 0]).tap { |made| made[1] += 1 }
+      end
+      entry[0].synchronize { yield }
+    ensure
+      if entry
+        RUNS_LOCK.synchronize do
+          entry[1] -= 1
+          RUNS.delete(key) if entry[1].zero?
+        end
+      end
+    end
   end
 end
 
@@ -222,7 +243,14 @@ module MonadicSharedTools
           'start' => @part&.first, 'end' => @part&.last }
       end
 
+      # The text the model is given. The frames and the speech of a run are
+      # made once: a call for the same run that comes meanwhile waits for it
+      # (Media.one_at_a_time).
       def answer(question)
+        Media.one_at_a_time(key) { answer_alone(question) }
+      end
+
+      def answer_alone(question)
         earlier = reusable
         if earlier
           @reused = true

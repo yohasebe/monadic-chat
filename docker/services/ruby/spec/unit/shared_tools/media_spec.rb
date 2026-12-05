@@ -158,6 +158,9 @@ RSpec.describe MonadicSharedTools::Media do
         File.write(File.join(out, "segments.json"), segments_doc.to_json)
         File.binwrite(File.join(out, "audio_24k.pcm"), "\0" * 1000)
       else
+        # A run of the frame extractor can be held here (two calls made together).
+        @frames_started&.push(true)
+        @frames_gate&.pop
         File.write(File.join(out, "frames_20261203_120000_000001.json"), frames_json.to_json)
         File.binwrite(File.join(out, "audio_20261203_120000.mp3"), "ID3")
       end
@@ -387,6 +390,40 @@ RSpec.describe MonadicSharedTools::Media do
       expect(transcriptions.size).to eq(1)
       expect(requests.size).to eq(2)
       expect(requests.last[:body][:messages][0][:content][0][:text]).to include("What colour is the deer?")
+    end
+
+    it "makes the frames and speech once for two calls made together" do
+      item = put("clip.mp4", mp4)["id"]
+      @frames_started = Queue.new
+      @frames_gate = Queue.new
+      calls = Array.new(2) { Thread.new { analyze(item) } }
+      @frames_started.pop(timeout: 5)
+      deadline = Time.now + 5
+      sleep 0.01 until calls.all? { |call| call.status == "sleep" } || Time.now > deadline
+      # Enough for every run of the extractor that started, were there two.
+      2.times { @frames_gate << true }
+      answers = calls.map { |call| call.join(5)&.value }
+
+      expect(answers.compact.size).to eq(2)
+      expect(answers.first).to eq(answers.last)
+      expect(transcriptions.size).to eq(1)
+      expect(commands.count { |argv| argv.first != "ffprobe" && argv[1] != VideoAnalyzeAgent::SEGMENT_SCRIPT }).to eq(1)
+      expect(described_class::RUNS).to be_empty
+    end
+
+    it "lets the next call make the run when the one making it was stopped" do
+      item = put("clip.mp4", mp4)["id"]
+      @frames_started = Queue.new
+      @frames_gate = Queue.new
+      stopped = Thread.new { analyze(item) }
+      @frames_started.pop(timeout: 5)
+      stopped.kill
+      stopped.join(5)
+      @frames_started = @frames_gate = nil
+      following = Thread.new { analyze(item) }
+
+      expect(following.join(5)&.value).to include("a deer crosses the road")
+      expect(described_class::RUNS).to be_empty
     end
 
     it "runs again for a detailed analysis, and in another chat with the same file" do

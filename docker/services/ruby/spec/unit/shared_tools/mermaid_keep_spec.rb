@@ -15,12 +15,12 @@ RSpec.describe MonadicSharedTools::Mermaid::Tools do
     Class.new do
       include MonadicSharedTools::Mermaid::Tools
 
-      attr_accessor :render_error
+      attr_accessor :render_error, :screenshot
 
       def send_command(command:, **)
         if command.include?("--action start") then '{"success": true, "session_id": "wd-preview"}'
         elsif command.include?("--action check_render_error") then render_error
-        elsif command.include?("--action full_screenshot") then '{"success": true, "screenshot": "browser_1.png"}'
+        elsif command.include?("--action full_screenshot") then screenshot || '{"success": true, "screenshot": "browser_1.png"}'
         else '{"success": true}'
         end
       end
@@ -118,6 +118,35 @@ RSpec.describe MonadicSharedTools::Mermaid::Tools do
     expect(result).not_to have_key(:filename)
     expect(kept_files.size).to eq(1)
     expect(tools.preview_mermaid(code: code, workbench: workbench)[:message]).to include("no image of it could be made")
+  end
+
+  it "keeps the file and gives no image when no tile of a tall drawing can be copied" do
+    tools.screenshot = '{"success": true, "tiled": true, "screenshots": ["tile_1.png", "tile_2.png"]}'
+    result = tools.preview_mermaid(code: code, filename: "x", workbench: workbench)
+
+    expect(result[:success]).to be true
+    expect(result).not_to have_key(:_image)
+    expect(kept_files.size).to eq(1)
+    expect(tools.preview_mermaid(code: code, workbench: workbench)[:message]).to include("no image of it could be made")
+  end
+
+  it "gives the tiles of a tall drawing that could be copied" do
+    File.binwrite(File.join(@data, "conversations/c/work/.browser", "tile_2.png"), "png")
+    tools.screenshot = '{"success": true, "tiled": true, "screenshots": ["tile_1.png", "tile_2.png"]}'
+    result = tools.preview_mermaid(code: code, workbench: workbench)
+
+    expect(result[:success]).to be true
+    expect(Array(result[:_image]).size).to eq(1)
+    expect(result[:message]).to include("passed the preview", "1 tiled images")
+  end
+
+  it "does not say the drawing passed when the browser could not be asked whether it drew an error" do
+    tools.render_error = '{"success": false, "error": "no session"}'
+    result = tools.preview_mermaid(code: code, workbench: workbench)
+
+    expect(result[:success]).to be true
+    expect(result[:message]).to include("could not be looked at")
+    expect(result[:message]).not_to include("passed the preview")
   end
 
   it "only checks without a file name" do

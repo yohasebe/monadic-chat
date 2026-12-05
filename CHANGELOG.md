@@ -58,6 +58,7 @@
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
     - Grok apps send images with a message
+    - A tall Mermaid diagram is kept when the images of its preview cannot be made
     - Custom CA certificates set with `SSL_CERT_FILE` or `SSL_CERT_DIR` are used again
     - Live Conversation plays each answer without a break between its parts
     - Image Generator greets you in your language

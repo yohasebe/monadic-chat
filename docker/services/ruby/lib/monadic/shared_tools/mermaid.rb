@@ -20,6 +20,8 @@ module MonadicSharedTools
     module Tools
       # Opens a page (its file:// address is the first argument) in the Selenium
       # browser and prints SUCCESS when Mermaid drew an SVG, or ERROR: and why.
+      RENDER_NOT_CHECKED = "The diagram was drawn, but whether the browser showed it without an error could not be looked at"
+
       MERMAID_CHECK = <<~'PYTHON'
         import sys
         import time
@@ -149,6 +151,11 @@ module MonadicSharedTools
             ))
           end
 
+          # What the model is told of the check: that the browser drew the
+          # diagram without Mermaid's error, or that this could not be looked at.
+          checked = err_result[:success] ? "The diagram passed the preview" : RENDER_NOT_CHECKED
+          no_image = "#{checked}; no image of it could be made for you to check."
+
           # 5. Capture full-page screenshot (resizes viewport or tiles for tall content)
           ss_output = run.call(%w[--action full_screenshot])
           ss_result = parse_mermaid_response(ss_output)
@@ -161,14 +168,11 @@ module MonadicSharedTools
               # the client-side MarkdownRenderer. Instead, inject via _image so the
               # LLM can verify the rendered diagram without showing it to the user.
               drawn_result(name[:name], sanitized_code, session, workbench,
-                           "Preview captured as #{image_files.size} tiled images. The diagram is rendered as SVG in the chat.",
+                           "#{checked}; the #{image_files.size} tiled images of it follow for you to check.",
                            filename: image_files.first, tile_count: image_files.size, _image: image_files)
             else
-              format_tool_response(build_preview_payload(
-                success: false,
-                error: "Failed to process tiled screenshots",
-                validated_code: sanitized_code
-              ))
+              # The code drew: it is kept, as when a single image cannot be copied.
+              drawn_result(name[:name], sanitized_code, session, workbench, no_image)
             end
           elsif ss_result[:success] && ss_result[:screenshot]
             # Single image mode: diagram fits in one capture
@@ -185,11 +189,10 @@ module MonadicSharedTools
             # drawing (_image), not shown to the user.
             if copied
               drawn_result(name[:name], sanitized_code, session, workbench,
-                           "The diagram passed the preview; the image of it follows for you to check.",
+                           "#{checked}; the image of it follows for you to check.",
                            filename: screenshot_filename, _image: screenshot_filename)
             else
-              drawn_result(name[:name], sanitized_code, session, workbench,
-                           "The diagram passed the preview; no image of it could be made for you to check.")
+              drawn_result(name[:name], sanitized_code, session, workbench, no_image)
             end
           else
             format_tool_response(build_preview_payload(

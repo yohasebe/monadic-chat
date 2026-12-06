@@ -114,7 +114,7 @@ app "DrawIOGrapherClaude" do
     After `preview_drawio` succeeds, respond with:
 
     1. A short description of the diagram (what it shows and how it is organized)
-    2. One line saying the diagram is on the work screen, with the path the tool returned
+    2. One line saying the diagram is on the work screen (the reply names the file itself, so do not write its path)
 
     Do not put the XML or an image of the diagram in your reply: the diagram is on the work screen, and a line under your reply opens it again.
 

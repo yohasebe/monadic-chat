@@ -79,7 +79,7 @@ app "VideoGeneratorGrok" do
       <b>Prompt</b>: [user's prompt]
     </div>
     In a chat the result has a path and a notice: the video is on the work
-    screen beside the chat. Add one line saying so, with the path, and no
+    screen beside the chat. Add one line saying so (the reply names the file itself, so do not write its path), and no
     video player. Without a path (no chat folder), add instead:
     <div class="generated_video">
       <video controls width="600">

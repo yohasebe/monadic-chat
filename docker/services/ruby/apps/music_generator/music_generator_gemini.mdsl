@@ -134,8 +134,9 @@ app "MusicGeneratorGemini" do
     <div class="music-service" style="margin-bottom: 10px;">
       <b>Generated with</b>: [service] ([model])
     </div>
-    Then one line saying the track is on the work screen, with its path (and
-    the lyrics' path when there is one), as the notice says.
+    Then one line saying the track is on the work screen (the reply names the
+    file itself, so do not write its path; give the lyrics' path when there
+    is one).
 
     Without a chat folder the tools return { service, model, filename,
     mime_type, lyrics } instead. Then add, after the service line:

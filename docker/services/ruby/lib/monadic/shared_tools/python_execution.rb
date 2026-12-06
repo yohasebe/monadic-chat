@@ -200,7 +200,7 @@ module MonadicSharedTools
       listed = taken[:paths].map { |path| "- #{path}" }.join("\n")
       if taken[:shown]
         "\n\nThese files are shown on the work screen beside the chat:\n#{listed}\n" \
-          "In your reply, name them in one short line with their paths; do not embed them in the reply. " \
+          "In your reply, say in one short line that they are on the work screen (the reply names the files itself, so do not write their paths); do not embed them in the reply. " \
           "To read one in later code, open /monadic/data/ followed by its path."
       else
         "\n\nThese files were saved, but the work screen could not show them all; give the user their paths:\n#{listed}"

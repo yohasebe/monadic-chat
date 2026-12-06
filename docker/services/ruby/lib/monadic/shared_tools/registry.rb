@@ -1447,7 +1447,7 @@ module MonadicSharedTools
                          "correct the code and call it once more; if it says the container is starting, call it " \
                          "again once. Once it is saved, do not make the same figure again; go on with whatever " \
                          "else was asked, and say in a sentence or two what the figure shows and that it is on " \
-                         "the work screen, with the path it returned, without the TikZ code.",
+                         "the work screen (the reply names the file itself, so do not write its path), without the TikZ code.",
             parameters: [
               { name: :diagram_type, type: "string",
                 description: "Type of diagram (mindmap, flowchart, network, timeline, venn, etc.)", required: true },

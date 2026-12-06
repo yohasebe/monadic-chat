@@ -65,4 +65,62 @@ RSpec.describe MonadicSharedTools::ImageCreation::XaiTools do
     expect(create(prompt: "A fox")).to eq(texts::NO_MODEL)
     expect(sent).to be_empty
   end
+
+  describe "edit_image" do
+    let(:source) { Monadic::Workbench::ImageTool::Source.new(board_input: { content_type: "image/png", bytes: "PNG" }) }
+
+    before do
+      allow(Monadic::Workbench::ImageTool).to receive(:item_source).with(desk, "i_1", nil).and_return(source)
+      allow(Monadic::Workbench::ImageTool).to receive(:run_job) do |_workbench, board_input:, drawn:, &run|
+        handed << { board_input: board_input, drawn: drawn }
+        run.call("/job/out", ["/job/in/input.png"])
+      end
+    end
+
+    let(:handed) { [] }
+
+    def change(**given)
+      tool.edit_image(workbench: desk, **given)
+    end
+
+    it "makes one new image from the item's image alone, in one request that is not sent again" do
+      expect(change(item: " i_1 ", prompt: " Make it night ")).to eq("made")
+      expect(handed).to eq([{ board_input: source.board_input, drawn: nil }])
+      expect(sent).to eq([{ operation: "edit", prompt: "Make it night", aspect_ratio: nil, quality: nil,
+                            image_model: "x-image-model", out_dir: "/job/out", job_inputs: ["/job/in/input.png"],
+                            tries: 1 }])
+    end
+
+    it "takes the proportions and quality given, and no image, file or model" do
+      expect(tool.method(:edit_image).parameters.map(&:last)).to match_array(%i[item prompt aspect_ratio quality session workbench])
+    end
+
+    it "sends nothing without an item, without what to change, or where the work screen refuses the run" do
+      expect(change(prompt: "Make it night")).to eq(texts::NO_ITEM)
+      expect(change(item: " ", prompt: "Make it night")).to eq(texts::NO_ITEM)
+      expect(change(item: "i_1")).to eq(texts::NO_PROMPT)
+      allow(Monadic::Workbench::ImageTool).to receive(:refusal).and_return("❌ refused")
+      expect(change(item: "i_1", prompt: "Make it night")).to eq("❌ refused")
+      expect(sent).to be_empty
+      expect(handed).to be_empty
+    end
+
+    it "sends nothing for an item that is not an image to edit, and edits nothing in its place" do
+      allow(Monadic::Workbench::ImageTool).to receive(:item_source)
+        .and_raise(Monadic::Workbench::ImageTool::NoSource, "❌ That item is not on the work screen now: nothing is edited.")
+      expect(change(item: "conversations/a/b.png", prompt: "Make it night"))
+        .to eq("❌ That item is not on the work screen now: nothing is edited.")
+      expect(sent).to be_empty
+      expect(handed).to be_empty
+    end
+
+    it "says what the drawing on a whiteboard is before the user's words" do
+      drawn = [Struct.new(:role, :bytes, :content_type).new("original", "A", "image/png")]
+      allow(Monadic::Workbench::ImageTool).to receive(:item_source)
+        .and_return(Monadic::Workbench::ImageTool::Source.new(inputs: drawn))
+      change(item: "i_1", prompt: "Remove the circled sign")
+      expect(sent.first[:prompt]).to eq(Monadic::Workbench::ImageTool::DRAWN_NOTE + "Remove the circled sign")
+      expect(handed).to eq([{ board_input: nil, drawn: drawn }])
+    end
+  end
 end

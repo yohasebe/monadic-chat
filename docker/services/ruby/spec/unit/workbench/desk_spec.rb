@@ -106,7 +106,7 @@ RSpec.describe "The desk an app gives the AI" do
         "draw_on_whiteboard", "show_on_workbench", "put_on_workbench", "point_at_workbench",
         "put_away_on_workbench", "find_on_workbench", "offer_second_opinion", "ask_second_opinion", "analyze_media",
         "measure_music", "critique_music", "preview_drawio", "preview_mermaid", "render_syntax_tree", "generate_concept_diagram",
-        "create_image", "make_speech_file", "create_video", "create_music",
+        "create_image", "edit_image", "make_speech_file", "create_video", "create_music",
         *MonadicSharedTools::BrowserTools::NAMES
       )
       expect(manager.closed_tool_names(chat_session("PlainApp")))

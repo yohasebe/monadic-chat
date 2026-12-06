@@ -1532,7 +1532,7 @@ module MonadicSharedTools
             description: "Have OpenAI's image model make one new image from a description, shown on the work " \
                          "screen. Call it only when the user asks for a picture, a photo or an illustration " \
                          "to be generated, not for a diagram, a chart or a drawing on the whiteboard, and " \
-                         "not to change an existing image. A call makes one image in one request, which is " \
+                         "not to change an existing image (edit_image does that). A call makes one image in one request, which is " \
                          "not sent again when it fails. Do not call it twice in one reply. When the image " \
                          "is made, say that OpenAI's image model made it.",
             parameters: [
@@ -1546,10 +1546,35 @@ module MonadicSharedTools
                 description: "The quality level. Leave it out unless the user asks for one.",
                 required: false, enum: Monadic::Utils::ModelSpec.image_tool_options("openai", "quality") }
             ]
+          },
+          {
+            name: "edit_image",
+            description: "Have OpenAI's image model make one new image from an image on the work screen, changed " \
+                         "as the user asks (add, remove or replace something, change the style or the " \
+                         "background). The image is the work screen item you name: an image, or a whiteboard " \
+                         "drawn on an image, whose drawing marks where to change. That image is sent to " \
+                         "OpenAI; the item itself stays as it is, and the new image is shown beside it. Call it " \
+                         "only when the user asks to change a picture that is on the work screen. A call " \
+                         "makes one image in one request, which is not sent again when it fails. Do not " \
+                         "call it twice in one reply. When the image is made, say that OpenAI's image model made it.",
+            parameters: [
+              { name: :item, type: "string",
+                description: "The id of the image item on the work screen (from the work screen observation, " \
+                             "or from the result of the tool that put it there).", required: true },
+              { name: :prompt, type: "string",
+                description: "What to change, in the user's words where they gave them, at most 1000 " \
+                             "characters. Say what stays the same when it matters.", required: true },
+              { name: :size, type: "string",
+                description: "The new image's dimensions. Leave it out to keep the image's own.",
+                required: false, enum: Monadic::Utils::ModelSpec.image_options("openai", "size") },
+              { name: :quality, type: "string",
+                description: "The quality level. Leave it out unless the user asks for one.",
+                required: false, enum: Monadic::Utils::ModelSpec.image_tool_options("openai", "quality") }
+            ]
           }
         ],
-        default_hint: "Call request_tool(\"image_creation\") when the user asks for a picture to be generated; " \
-                      "it is made by OpenAI's image model."
+        default_hint: "Call request_tool(\"image_creation\") when the user asks for a picture to be generated, " \
+                      "or to change an image on the work screen; it is made by OpenAI's image model."
       },
       image_creation_gemini: {
         module_name: 'MonadicSharedTools::ImageCreation::GeminiTools',
@@ -1559,7 +1584,7 @@ module MonadicSharedTools
             description: "Have Gemini's image model make one new image from a description, shown on the work " \
                          "screen. Call it only when the user asks for a picture, a photo or an illustration " \
                          "to be generated, not for a diagram, a chart or a drawing on the whiteboard, and " \
-                         "not to change an existing image. A call makes one image in one request, which is " \
+                         "not to change an existing image (edit_image does that). A call makes one image in one request, which is " \
                          "not sent again when it fails. Do not call it twice in one reply. When the image " \
                          "is made, say that Gemini's image model made it.",
             parameters: [
@@ -1567,10 +1592,29 @@ module MonadicSharedTools
                 description: "The description of the image, in the user's words where they gave them, at most " \
                              "1000 characters, with the proportions when the user asked for some.", required: true }
             ]
+          },
+          {
+            name: "edit_image",
+            description: "Have Gemini's image model make one new image from an image on the work screen, changed " \
+                         "as the user asks (add, remove or replace something, change the style or the " \
+                         "background). The image is the work screen item you name: an image, or a whiteboard " \
+                         "drawn on an image, whose drawing marks where to change. That image is sent to " \
+                         "Gemini; the item itself stays as it is, and the new image is shown beside it. Call it " \
+                         "only when the user asks to change a picture that is on the work screen. A call " \
+                         "makes one image in one request, which is not sent again when it fails. Do not " \
+                         "call it twice in one reply. When the image is made, say that Gemini's image model made it.",
+            parameters: [
+              { name: :item, type: "string",
+                description: "The id of the image item on the work screen (from the work screen observation, " \
+                             "or from the result of the tool that put it there).", required: true },
+              { name: :prompt, type: "string",
+                description: "What to change, in the user's words where they gave them, at most 1000 " \
+                             "characters. Say what stays the same when it matters.", required: true }
+            ]
           }
         ],
         default_hint: "Call request_tool(\"image_creation_gemini\") when the user asks for a picture to be " \
-                      "generated; it is made by Gemini's image model."
+                      "generated, or to change an image on the work screen; it is made by Gemini's image model."
       },
       image_creation_xai: {
         module_name: 'MonadicSharedTools::ImageCreation::XaiTools',
@@ -1580,7 +1624,7 @@ module MonadicSharedTools
             description: "Have xAI's image model make one new image from a description, shown on the work " \
                          "screen. Call it only when the user asks for a picture, a photo or an illustration " \
                          "to be generated, not for a diagram, a chart or a drawing on the whiteboard, and " \
-                         "not to change an existing image. A call makes one image in one request, which is " \
+                         "not to change an existing image (edit_image does that). A call makes one image in one request, which is " \
                          "not sent again when it fails. Do not call it twice in one reply. When the image " \
                          "is made, say that xAI's image model made it.",
             parameters: [
@@ -1594,10 +1638,35 @@ module MonadicSharedTools
                 description: "The quality level. Leave it out unless the user asks for one.",
                 required: false, enum: Monadic::Utils::ModelSpec.image_options("xai", "quality") }
             ]
+          },
+          {
+            name: "edit_image",
+            description: "Have xAI's image model make one new image from an image on the work screen, changed " \
+                         "as the user asks (add, remove or replace something, change the style or the " \
+                         "background). The image is the work screen item you name: an image, or a whiteboard " \
+                         "drawn on an image, whose drawing marks where to change. That image is sent to " \
+                         "xAI; the item itself stays as it is, and the new image is shown beside it. Call it " \
+                         "only when the user asks to change a picture that is on the work screen. A call " \
+                         "makes one image in one request, which is not sent again when it fails. Do not " \
+                         "call it twice in one reply. When the image is made, say that xAI's image model made it.",
+            parameters: [
+              { name: :item, type: "string",
+                description: "The id of the image item on the work screen (from the work screen observation, " \
+                             "or from the result of the tool that put it there).", required: true },
+              { name: :prompt, type: "string",
+                description: "What to change, in the user's words where they gave them, at most 1000 " \
+                             "characters. Say what stays the same when it matters.", required: true },
+              { name: :aspect_ratio, type: "string",
+                description: "The new image's proportions. Leave it out to keep the image's own.",
+                required: false, enum: Monadic::Utils::ModelSpec.image_options("xai", "aspect_ratio") },
+              { name: :quality, type: "string",
+                description: "The quality level. Leave it out unless the user asks for one.",
+                required: false, enum: Monadic::Utils::ModelSpec.image_options("xai", "quality") }
+            ]
           }
         ],
-        default_hint: "Call request_tool(\"image_creation_xai\") when the user asks for a picture to be generated; " \
-                      "it is made by xAI's image model."
+        default_hint: "Call request_tool(\"image_creation_xai\") when the user asks for a picture to be generated, " \
+                      "or to change an image on the work screen; it is made by xAI's image model."
       },
       video_creation_gemini: {
         module_name: 'MonadicSharedTools::MediaCreation::GeminiVideoTools',

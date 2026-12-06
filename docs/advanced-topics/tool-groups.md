@@ -184,6 +184,24 @@ The search tools of this group return results through Tavily. A provider's own w
 
 **Apps using this**: Chat on those providers, unless a `desk` sets `media false` or `files false`. See [Video and Audio](../basic-usage/ai-tools.md#video-audio)
 
+#### Music Examples (4 tools)
+**Requires**: Chat on OpenAI, Anthropic, Gemini, or xAI; the Python container (started when a score is asked for)
+
+- Write a chord, a scale, an interval or a chord progression as a score in ABC notation, kept in the chat's folder and shown on the work screen, which draws and plays it; the score is written in the Python container, and nothing is sent to a provider to make it
+- Knowledge in the tools: the names of chords, 17 scales and 17 intervals, six voicings and the instruments, as the choices of their arguments
+- Opened with `request_tool("music_examples")` when the user asks to hear one
+
+**Apps using this**: Chat on those providers, unless a `desk` sets `media false` or `files false`; Music Lab has the same tools as its own. See [Chords, Scales and Backing Tracks](../basic-usage/ai-tools.md#scores)
+
+#### Backing Track (1 tool)
+**Requires**: Chat on OpenAI, Anthropic, Gemini, or xAI; the Python container (started when a score is asked for)
+
+- Write a backing track for a chord progression (chords and bass, with a melody when asked) as a score, kept and shown as above
+- Knowledge in the tool: five styles of accompaniment, and five styles of melody with what each sounds like, written by the generator from the chords' tones and scales
+- Opened with `request_tool("backing_track")` when the user asks for a backing track or a melody over chords
+
+**Apps using this**: Chat on those providers, unless a `desk` sets `media false` or `files false`; Music Lab has the same tool as its own. See [Chords, Scales and Backing Tracks](../basic-usage/ai-tools.md#scores)
+
 #### Music Critique (1 tool)
 **Requires**: Chat on Gemini, with the Gemini API key
 

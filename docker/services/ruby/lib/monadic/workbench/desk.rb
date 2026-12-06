@@ -48,9 +48,9 @@ module Monadic
       # The shared tool groups (MonadicSharedTools::Registry) each source
       # setting governs.
       SOURCE_GROUPS = { help: %i[manual], wikipedia: %i[wikipedia], second_opinion: %i[second_opinion],
-                        media: %i[media music_features music_critique], diagrams: %i[drawio mermaid syntax_tree tikz] }.freeze
+                        media: %i[media music_features music_critique music_examples backing_track], diagrams: %i[drawio mermaid syntax_tree tikz] }.freeze
       # The groups whose results are files of the Files area.
-      FILE_GROUPS = %i[media music_features music_critique drawio mermaid syntax_tree tikz image_creation image_creation_xai
+      FILE_GROUPS = %i[media music_features music_critique music_examples backing_track drawio mermaid syntax_tree tikz image_creation image_creation_xai
                        image_creation_gemini speech_file video_creation_gemini video_creation_xai
                        music_creation_gemini].freeze
 

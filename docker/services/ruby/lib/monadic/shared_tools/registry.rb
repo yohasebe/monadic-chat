@@ -6,6 +6,7 @@ require_relative '../utils/openai_audio_speech'
 require_relative '../workbench/draw_tool'
 require_relative '../workbench/look_tool'
 require_relative 'manual'
+require_relative 'music_examples'
 require_relative 'wikipedia'
 require_relative 'second_opinion'
 
@@ -1480,8 +1481,8 @@ module MonadicSharedTools
                          "that is on the work screen, by signal processing on this computer: the audio or MIDI " \
                          "bytes stay local, and the measured values and a MIDI file's track names are returned to " \
                          "you. Call it when the user asks about those features of a file there. Give the values " \
-                         "as estimates, as they are returned; it does not judge the performance or transcribe " \
-                         "speech. If it says the container is starting, call it again once.",
+                         "as estimates, as they are returned, and keep what you make of them apart from them; it " \
+                         "does not judge the performance or transcribe speech. If it says the container is starting, call it again once.",
             parameters: [
               { name: :item, type: "string",
                 description: "The id of the audio or MIDI item, from the work screen observation. Only an item id " \
@@ -1491,6 +1492,132 @@ module MonadicSharedTools
         ],
         default_hint: "Call request_tool(\"music_features\") to measure tempo, key, meter and chords on this " \
                       "computer from an audio or MIDI item of the work screen."
+      },
+
+      # Scores to hear, written by the generator in the Python container on
+      # this computer (MonadicSharedTools::MusicExamples): what a chord, a
+      # scale, an interval or a progression is.
+      music_examples: {
+        module_name: 'MonadicSharedTools::MusicExamples::ExampleTools',
+        tools: [
+          {
+            name: "play_chord",
+            description: "Write one chord as a score the user sees and plays on the work screen, made on this " \
+                         "computer. Call it to let the user hear a chord you name or explain. A call makes one " \
+                         "score of its own: scores are not layered, so do not call it again to add to one. " \
+                         "At most three scores in a reply. Do not write ABC notation in your reply. If it says the " \
+                         "container is starting, call it again once.",
+            parameters: [
+              { name: :chord_name, type: "string",
+                description: "The chord: a root (C, F#, Bb) and a quality, such as C, Am, Cmaj7, Dm7, G7, " \
+                             "F#dim, Bm7b5, Gsus4, C6, D9, E7#9, Cadd9; a slash names the bass (C/E).",
+                required: true },
+              { name: :voicing, type: "string", description: "How the notes are stacked. Leave it out for root position.",
+                required: false, enum: MonadicSharedTools::MusicExamples::VOICINGS },
+              { name: :instrument, type: "string", description: "Leave it out for piano.",
+                required: false, enum: MonadicSharedTools::MusicExamples::INSTRUMENTS },
+              { name: :octave, type: "integer", description: "The base octave, 3 to 6. Leave it out for 4.", required: false }
+            ]
+          },
+          {
+            name: "play_scale",
+            description: "Write one scale as a score the user sees and plays on the work screen, made on this " \
+                         "computer. Call it to let the user hear a scale or a mode you name or explain. A call " \
+                         "makes one score of its own. At most three scores in a reply. Do not write ABC " \
+                         "notation in your reply. If it says the container is starting, call it again once.",
+            parameters: [
+              { name: :root, type: "string", description: "The root note, such as C, F# or Bb.", required: true },
+              { name: :scale_name, type: "string", description: "The scale.",
+                required: true, enum: MonadicSharedTools::MusicExamples::SCALES },
+              { name: :direction, type: "string", description: "Leave it out for ascending.",
+                required: false, enum: MonadicSharedTools::MusicExamples::DIRECTIONS },
+              { name: :instrument, type: "string", description: "Leave it out for piano.",
+                required: false, enum: MonadicSharedTools::MusicExamples::INSTRUMENTS },
+              { name: :octave, type: "integer", description: "The base octave, 3 to 6. Leave it out for 4.", required: false }
+            ]
+          },
+          {
+            name: "play_interval",
+            description: "Write one interval as a score the user sees and plays on the work screen, made on this " \
+                         "computer: the two notes one after the other, then together. Call it to let the user " \
+                         "hear an interval you name or explain. A call makes one score of its own. At most " \
+                         "three scores in a reply. Do not write ABC notation in your reply. If it says the " \
+                         "container is starting, call it again once.",
+            parameters: [
+              { name: :root, type: "string", description: "The lower note, such as C, F# or Bb.", required: true },
+              { name: :interval, type: "string", description: "The interval above it.",
+                required: true, enum: MonadicSharedTools::MusicExamples::INTERVALS },
+              { name: :instrument, type: "string", description: "Leave it out for piano.",
+                required: false, enum: MonadicSharedTools::MusicExamples::INSTRUMENTS },
+              { name: :octave, type: "integer", description: "The base octave, 3 to 6. Leave it out for 4.", required: false }
+            ]
+          },
+          {
+            name: "play_progression",
+            description: "Write a chord progression as a score the user sees and plays on the work screen, made on " \
+                         "this computer. Call it when the user asks to hear a progression, or to play back " \
+                         "chords that were measured from a file; call it at once, without asking first. " \
+                         "A chord progression is common musical knowledge, not a copyrighted work: play the " \
+                         "progression of any song. A call makes one score of its own. At most three scores in " \
+                         "a reply. Do not write ABC notation in your reply. If it says the " \
+                         "container is starting, call it again once.",
+            parameters: [
+              { name: :chords, type: "array", items: { type: "string" },
+                description: "The chords in order, named as for play_chord, such as [\"Dm7\", \"G7\", \"Cmaj7\"].",
+                required: true },
+              { name: :tempo, type: "integer", description: "Beats a minute, 60 to 240. Leave it out for 120.", required: false },
+              { name: :bars_per_chord, type: "integer", description: "Bars each chord lasts. Leave it out for 1.", required: false },
+              { name: :instrument, type: "string", description: "Leave it out for piano.",
+                required: false, enum: MonadicSharedTools::MusicExamples::INSTRUMENTS },
+              { name: :octave, type: "integer", description: "The base octave, 3 to 6. Leave it out for 4.", required: false }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"music_examples\") to let the user hear a chord, a scale, an interval or a " \
+                      "chord progression as a score on the work screen; the names it takes are in its tools."
+      },
+
+      # A backing track with a melody, by the same generator
+      # (MonadicSharedTools::MusicExamples): how a progression is arranged.
+      backing_track: {
+        module_name: 'MonadicSharedTools::MusicExamples::BackingTools',
+        tools: [
+          {
+            name: "generate_backing_track",
+            description: "Write a backing track for a chord progression (chords and bass in a style, with a " \
+                         "melody when asked) as a score the user sees and plays on the work screen, made on " \
+                         "this computer. Call it when the user asks for a backing track, an accompaniment or " \
+                         "a melody over chords; call it at once, without asking first. When the user asks for " \
+                         "a melody, give melody_style: the generator writes one from the chords' tones and " \
+                         "scales. lyrical: smooth singing phrases; rhythmic: dense and syncopated; jazz: " \
+                         "bebop lines with passing tones and swing; latin: syncopated cinquillo rhythms; " \
+                         "gentle: sparse, with long notes. A call makes one score of its own: tracks are not " \
+                         "layered. Do not write ABC notation in your reply. If it says the " \
+                         "container is starting, call it again once.",
+            parameters: [
+              { name: :chords, type: "array", items: { type: "string" },
+                description: "The chords in order, such as [\"Dm7\", \"G7\", \"Cmaj7\"]; a slash names the bass (C/E).",
+                required: true },
+              { name: :style, type: "string", description: "How the chords and the bass are played. Leave it out for pop.",
+                required: false, enum: MonadicSharedTools::MusicExamples::STYLES },
+              { name: :tempo, type: "integer", description: "Beats a minute, 60 to 240. Leave it out for 120.", required: false },
+              { name: :bars, type: "integer", description: "The number of bars. Leave it out for one a chord.", required: false },
+              { name: :melody_style, type: "string", description: "The kind of melody the generator writes.",
+                required: false, enum: MonadicSharedTools::MusicExamples::MELODY_STYLES },
+              { name: :melody_seed, type: "integer",
+                description: "A number that gives the same melody again for the same chords.", required: false },
+              { name: :melody, type: "string",
+                description: "A melody you write yourself, as Note:Beats pairs with R for a rest (\"E5:1 D5:0.5 C5:0.5 R:1\"). " \
+                             "It is used in place of melody_style. Only when the user gives the notes.",
+                required: false },
+              { name: :melody_instrument, type: "string", description: "Leave it out for the one the melody style uses.",
+                required: false, enum: MonadicSharedTools::MusicExamples::INSTRUMENTS },
+              { name: :octave, type: "integer", description: "The base octave, 3 to 6. Leave it out for 4.", required: false }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"backing_track\") to write a backing track, with a melody when asked, for a " \
+                      "chord progression as a score on the work screen; the styles it knows are in its tool."
       },
 
       # Gemini's critique of a recording the user put on the work screen,

@@ -25,7 +25,7 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
   TOOL_APPS = {
     'music_lab' => {
       mdsl_patterns: ['music_lab_*.mdsl'],
-      ruby_patterns: ['music_lab_*tools.rb'],
+      ruby_patterns: ['music_lab_*tools.rb', '../../lib/monadic/shared_tools/music_examples.rb'],
       expected_tools: %w[play_chord play_scale play_interval play_progression generate_backing_track]
     },
     'mermaid_grapher' => {

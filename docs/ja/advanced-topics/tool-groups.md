@@ -184,6 +184,24 @@
 
 **使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `media false` か `files false` としたアプリを除く。[動画と音声](../basic-usage/ai-tools.md#video-audio)を参照
 
+#### Music Examples（4 ツール）
+**必要なもの**：OpenAI、Anthropic、Gemini、xAI のどれかの Chat。Python コンテナ（楽譜を頼んだときに起動します）
+
+- 和音、音階、音程、和音の進行を ABC 記法の楽譜として書き、会話のフォルダーに置いて作業画面に表示する。作業画面が楽譜を描き、再生する。楽譜は Python コンテナで書かれ、作るためにプロバイダーへ送られるものはない
+- ツールにある知識：和音の名前、17 の音階、17 の音程、6 つのボイシング、楽器。引数の選択肢として持つ
+- 利用者が聞きたいと頼んだときに `request_tool("music_examples")` で開く
+
+**使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `media false` か `files false` としたアプリを除く。Music Lab は同じツールを自分のものとして持つ。[和音・音階・伴奏](../basic-usage/ai-tools.md#scores)を参照
+
+#### Backing Track（1 ツール）
+**必要なもの**：OpenAI、Anthropic、Gemini、xAI のどれかの Chat。Python コンテナ（楽譜を頼んだときに起動します）
+
+- 和音の進行の伴奏（和音とベース。頼まれればメロディ付き）を楽譜として書き、上と同じように置いて表示する
+- ツールにある知識：伴奏の 5 つのスタイルと、メロディの 5 つのスタイルとそれぞれの響き。メロディは、和音の構成音と音階から生成器が書く
+- 利用者が伴奏や、和音に乗せるメロディを頼んだときに `request_tool("backing_track")` で開く
+
+**使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `media false` か `files false` としたアプリを除く。Music Lab は同じツールを自分のものとして持つ。[和音・音階・伴奏](../basic-usage/ai-tools.md#scores)を参照
+
 #### Music Critique（1 ツール）
 **必要なもの**：Gemini の Chat と、Gemini の API キー
 

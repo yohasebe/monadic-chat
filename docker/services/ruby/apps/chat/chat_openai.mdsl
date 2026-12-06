@@ -78,6 +78,8 @@ app "ChatOpenAI" do
     reachable_skills :drawio, :mermaid, :syntax_tree, :tikz
     # The tempo, key and chords of an audio or MIDI file on the work screen, measured on this computer
     reachable_skills :music_features
+    # A chord, a scale, an interval or a progression, and a backing track with a melody, as a score to hear, written on this computer
+    reachable_skills :music_examples, :backing_track
     # A new image from a description, or from an image on the work screen changed as asked, made by OpenAI's image model
     reachable_skills :image_creation
     # A text file of the work screen read aloud into an audio file by OpenAI's audio model

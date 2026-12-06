@@ -90,5 +90,7 @@ app "ChatClaude" do
     reachable_skills :drawio, :mermaid, :syntax_tree, :tikz
     # The tempo, key and chords of an audio or MIDI file on the work screen, measured on this computer
     reachable_skills :music_features
+    # A chord, a scale, an interval or a progression, and a backing track with a melody, as a score to hear, written on this computer
+    reachable_skills :music_examples, :backing_track
   end
 end

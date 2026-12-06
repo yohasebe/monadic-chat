@@ -11,6 +11,7 @@ require_relative "../../../lib/monadic/workbench/look/availability"
 require_relative "../../../lib/monadic/workbench/look/record"
 require_relative "../../../lib/monadic/shared_tools/workbench_tools"
 require_relative "../../../lib/monadic/workbench/image_tool"
+require_relative "../../../lib/monadic/shared_tools/image_creation"
 require_relative "../../../lib/monadic/workbench/media_item"
 require_relative "../../../lib/monadic/workbench/selection"
 require_relative "../../../lib/monadic/workbench/picture"
@@ -446,9 +447,34 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       put_away(cat)
       expect { Monadic::Workbench::ImageTool.item_image(caller_for, cat["id"]) }
         .to raise_error(Monadic::Workbench::ImageTool::NoSource, /put away/)
+      expect { Monadic::Workbench::ImageTool.item_source(caller_for, cat["id"], nil) }
+        .to raise_error(Monadic::Workbench::ImageTool::NoSource, /put away/)
       expect { Monadic::Workbench::MediaItem.resolve(caller_for, cat["id"], kinds: %w[video]) }
         .to raise_error(Monadic::Workbench::MediaItem::Refused, /put away/)
       expect(board.latest_image).to be_nil
+    end
+
+    it "is not sent by edit_image, which makes no request" do
+      write("cat.png", png(8, 8))
+      cat = board.add_file(path: "cat.png", origin: { actor: :user, source: :panel, tab: "tab-1", generation: 1 },
+                           epoch: epoch).first
+      put_away(cat)
+      tool = Class.new do
+        include MonadicSharedTools::ImageCreation::Tools
+
+        attr_reader :requests
+
+        def generate_image_with_openai(**args)
+          (@requests ||= []) << args
+        end
+      end.new
+      allow(Monadic::Utils::ModelSpec).to receive(:default_image_model).with("openai").and_return("spec-image-model")
+      allow(Monadic::Utils::ModelSpec).to receive(:image_option_supported?).and_return(true)
+
+      result = tool.edit_image(item: cat["id"], prompt: "make it night", session: session, workbench: caller_for)
+
+      expect(result).to match(/put away/).and include("nothing is edited")
+      expect(tool.requests).to be_nil
     end
   end
 

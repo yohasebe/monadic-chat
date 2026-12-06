@@ -139,7 +139,7 @@ module MonadicSharedTools
         Results:
         #{results_json}
 
-        Present all results to the user. Files a task made are named in its output: name them in one short line with their paths.
+        Present all results to the user. Files a task made are named in its output: say in one short line that they are on the work screen (the reply names the files itself, so do not write their paths).
         Do NOT call any more tools. Do NOT include <img> tags in your response.
       RESULT
 

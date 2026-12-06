@@ -44,6 +44,8 @@ module Monadic
         syntax_tree: :work_screen,
         tikz: :work_screen,
         music_features: :work_screen,
+        music_examples: :work_screen,
+        backing_track: :work_screen,
         music_critique: :work_screen,
         image_creation: :work_screen,
         image_creation_xai: :work_screen,

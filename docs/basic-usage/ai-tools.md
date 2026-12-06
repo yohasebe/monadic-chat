@@ -96,6 +96,14 @@ To change a diagram, say what to change ("add a box for email confirmation after
 
 The tools are opened only when you ask for a diagram. They are not offered in a chat that hides words, or in an app whose `desk` block sets `diagrams false` or `files false`. [Mermaid Grapher](../apps/diagram-apps.md#mermaid-grapher), [DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher), [Syntax Tree](../apps/diagram-apps.md#syntax-tree) and [Concept Visualizer](../apps/diagram-apps.md#concept-visualizer) make the same diagrams as apps of their own.
 
+## Chords, Scales and Backing Tracks :id=scores
+
+In Chat on OpenAI, Claude, Gemini and Grok, ask to hear a chord, a scale, an interval or a chord progression ("Play Dm7, G7, Cmaj7") and the AI writes it as a score on the work screen, where you see the notes and play them. Ask for a backing track, with a melody if you like, and it arranges the progression for chords and bass in one of five styles (pop, jazz, rock, bossa, ballad), with a melody in one of five (lyrical, rhythmic, jazz, latin, gentle).
+
+The score is written on this computer, in the Python container, which is started when the first one is asked for; nothing is sent to a provider to make it. Each tool carries its own knowledge: the chord, scale and interval tools know the names of 17 scales and 17 intervals and the voicings of a chord, and the backing track tool knows how each style plays and how a melody is built from the chords.
+
+The tools are opened only when you ask to hear something. They are not offered in a chat that hides words, or in an app whose `desk` block sets `media false` or `files false`. For lessons in music theory, where the AI explains and suggests what to practise, use the Music Lab app.
+
 ## Images :id=images
 
 In Chat on OpenAI, Gemini or Grok, ask for a picture ("Make an image of a red fox in the snow"), and the AI has the image model of that provider (OpenAI, Gemini or xAI) make it: a description goes in a request of its own, and the image appears on the work screen as a file in the chat's folder. On OpenAI and Grok you can name a size or proportions.

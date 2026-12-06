@@ -96,6 +96,14 @@ OpenAI、Claude、Gemini、Grok の Chat では、図を頼むと、作業画面
 
 これらの道具は、図を頼んだときだけ開きます。語を伏せている会話と、`desk` ブロックで `diagrams false` または `files false` としているアプリでは使えません。[Mermaid Grapher](../apps/diagram-apps.md#mermaid-grapher)、[DrawIO Grapher](../apps/diagram-apps.md#drawio-grapher)、[Syntax Tree](../apps/diagram-apps.md#syntax-tree)、[Concept Visualizer](../apps/diagram-apps.md#concept-visualizer) は、同じ図を専用のアプリとして作ります。
 
+## 和音・音階・伴奏 :id=scores
+
+OpenAI、Claude、Gemini、Grok の Chat で、和音、音階、音程、和音の進行を聞きたいと頼むと（「Dm7、G7、Cmaj7 を鳴らして」）、AI がそれを楽譜として作業画面に書きます。作業画面で音符を見て、再生できます。伴奏を頼むと、進行を 5 つのスタイル（pop、jazz、rock、bossa、ballad）のどれかで和音とベースに編曲し、頼めば 5 つのスタイル（lyrical、rhythmic、jazz、latin、gentle）のどれかでメロディを付けます。
+
+楽譜は、このコンピューターの Python コンテナで書かれます。コンテナは、最初の楽譜を頼んだときに起動します。楽譜を作るためにプロバイダーへ送られるものはありません。道具はそれぞれの知識を持っています。和音・音階・音程の道具は、17 の音階と 17 の音程の名前、和音のボイシングを知っています。伴奏の道具は、スタイルごとの弾き方と、和音からメロディを組み立てる方法を知っています。
+
+これらの道具は、聞きたいと頼んだときにだけ開きます。語を隠した会話と、`desk` ブロックで `media false` か `files false` としたアプリでは提供されません。AI が説明し、練習を提案する音楽理論のレッスンには、Music Lab アプリを使ってください。
+
 ## 画像 :id=images
 
 OpenAI、Gemini、Grok の Chat で絵を頼むと（「雪の中の赤いキツネの画像を作って」）、AI はそのプロバイダー（OpenAI、Gemini、xAI）の画像のモデルに作らせます。説明が返答とは別の要求として送られ、画像が会話フォルダのファイルとして作業画面に表示されます。OpenAI と Grok では、サイズや縦横比を指定できます。

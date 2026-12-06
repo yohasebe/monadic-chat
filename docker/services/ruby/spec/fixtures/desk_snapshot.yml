@@ -578,6 +578,11 @@ ChatClaude:
   - render_syntax_tree
   - generate_concept_diagram
   - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - library_search
   - library_list
   - show_on_workbench
@@ -598,7 +603,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 5507b866ffd729b9ab87066f55a6156c67bd76179a6cd0fd5ffeb483d9b955eb
+  definitions: 19caa49630de6a7f9edc71f21654ac6e493e8a397a6c063e572ef881c7eec142
   offered:
   - remove_from_context
   - clear_context
@@ -611,6 +616,11 @@ ChatClaude:
   - render_syntax_tree
   - generate_concept_diagram
   - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - library_search
   - library_list
   - show_on_workbench
@@ -649,6 +659,11 @@ ChatClaude:
   - render_syntax_tree
   - generate_concept_diagram
   - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - library_search
   - library_list
   - show_on_workbench
@@ -1080,6 +1095,11 @@ ChatGemini:
   - request_tool
   - preview_mermaid
   - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - critique_music
   - create_image
   - edit_image
@@ -1105,7 +1125,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 020f791f723f729d50fc307a86aaff5e91dc48d262bdc7e31f279437d954566a
+  definitions: 743eedbbfefa3c17fc05ad4f6811b2999524499b11f4affd56757b6b674a6e51
   offered:
   - remove_from_context
   - clear_context
@@ -1116,6 +1136,11 @@ ChatGemini:
   - request_tool
   - preview_mermaid
   - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - critique_music
   - create_image
   - edit_image
@@ -1158,6 +1183,11 @@ ChatGemini:
   - request_tool
   - preview_mermaid
   - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - critique_music
   - create_image
   - edit_image
@@ -1268,6 +1298,11 @@ ChatGrok:
   - request_tool
   - preview_mermaid
   - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - create_image
   - edit_image
   - create_video
@@ -1291,7 +1326,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 45dc632946e76acc24e87c8a1c1d406e26ac7a8758d460f0a2bbd3d86f13c72c
+  definitions: 0f8cc282ecf16ad0e593e2f1030c6344deb6ae48e9532a885b8af023987b71fb
   offered:
   - remove_from_context
   - clear_context
@@ -1302,6 +1337,11 @@ ChatGrok:
   - request_tool
   - preview_mermaid
   - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - create_image
   - edit_image
   - create_video
@@ -1341,6 +1381,11 @@ ChatGrok:
   - request_tool
   - preview_mermaid
   - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - create_image
   - edit_image
   - create_video
@@ -1776,6 +1821,11 @@ ChatOpenAI:
   - render_syntax_tree
   - generate_concept_diagram
   - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - create_image
   - edit_image
   - make_speech_file
@@ -1799,7 +1849,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 9fae0c48d4026862ef0a3e90c31cf2f0fa94d02684cf46bcb4b2c575306427c6
+  definitions: d502204955c9ba01e024c794e14276da937b84e544a604f097b6743b7ea3676e
   offered:
   - remove_from_context
   - clear_context
@@ -1812,6 +1862,11 @@ ChatOpenAI:
   - render_syntax_tree
   - generate_concept_diagram
   - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - create_image
   - edit_image
   - make_speech_file
@@ -1854,6 +1909,11 @@ ChatOpenAI:
   - render_syntax_tree
   - generate_concept_diagram
   - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - create_image
   - edit_image
   - make_speech_file
@@ -12603,11 +12663,6 @@ MusicLabClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - play_chord
-  - play_scale
-  - play_interval
-  - play_progression
-  - generate_backing_track
   - analyze_audio_file
   - library_search
   - library_list
@@ -12783,11 +12838,6 @@ MusicLabGemini:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - play_chord
-  - play_scale
-  - play_interval
-  - play_progression
-  - generate_backing_track
   - analyze_audio_file
   - library_search
   - library_list
@@ -12962,11 +13012,6 @@ MusicLabGrok:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - play_chord
-  - play_scale
-  - play_interval
-  - play_progression
-  - generate_backing_track
   - analyze_audio_file
   - library_search
   - library_list
@@ -13142,11 +13187,6 @@ MusicLabOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - play_chord
-  - play_scale
-  - play_interval
-  - play_progression
-  - generate_backing_track
   - analyze_audio_file
   - library_search
   - library_list

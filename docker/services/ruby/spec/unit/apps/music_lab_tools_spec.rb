@@ -9,6 +9,11 @@ tools_file = File.join(app_base_dir, 'music_lab', 'music_lab_tools.rb')
 require tools_file if File.exist?(tools_file)
 
 RSpec.describe 'MusicLabTools' do
+  # As with the Python container running, which the app starts.
+  before do
+    allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).with(:python).and_return(true)
+  end
+
   describe 'Class definitions' do
     it 'defines MusicLabOpenAI class' do
       expect(Object.const_defined?('MusicLabOpenAI')).to be true

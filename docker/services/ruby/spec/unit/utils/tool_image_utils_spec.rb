@@ -35,6 +35,13 @@ RSpec.describe Monadic::Utils::ToolImageUtils do
   end
 
   describe '.materialize_session_image' do
+    it 'takes no upload, file name or image used last when the caller starts from an item only' do
+      session = session_with_image(data: data_url)
+
+      expect(described_class.materialize_session_image(session, image_path: 'cat.png', into: job, uploads: false)).to be_nil
+      expect(Dir.glob(File.join(tmpdir, '**', '*')).select { |path| File.file?(path) }).to eq([])
+    end
+
     it 'writes an uploaded data URL in the run folder and returns its path in the shared folder' do
       session = session_with_image(data: data_url)
       filename = described_class.materialize_session_image(session, into: job)

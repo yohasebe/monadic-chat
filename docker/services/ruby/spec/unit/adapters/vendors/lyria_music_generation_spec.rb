@@ -56,6 +56,24 @@ RSpec.describe 'GeminiHelper#generate_music_with_lyria' do
     allow(Monadic::Utils::ProgressBroadcaster).to receive(:with_progress) { |*_, &blk| blk.call }
   end
 
+  it 'sends no image of the conversation when the caller starts from items only' do
+    bodies = []
+    allow(Net::HTTP).to receive(:start) do |*_args, &request|
+      http = double('http')
+      allow(http).to receive(:request) do |post|
+        bodies << JSON.parse(post.body)
+        response('200', audio_body(mime: 'audio/mpeg', text: ''))
+      end
+      request.call(http)
+    end
+    session = { messages: [{ 'role' => 'user', 'images' => [{ 'data' => "data:image/png;base64,#{Base64.strict_encode64('img')}" }] }] }
+
+    helper.generate_music_with_lyria(prompt: 'a calm tune', session: session, workbench: workbench, uploads: false)
+    helper.generate_music_with_lyria(prompt: 'a calm tune', session: session, workbench: workbench)
+
+    expect(bodies.map { |body| body.dig('contents', 0, 'parts').size }).to eq([1, 2])
+  end
+
   it 'parses an MP3 response, formats lyrics, and saves the file' do
     allow(Net::HTTP).to receive(:start).and_return(
       response('200', audio_body(mime: 'audio/mpeg',

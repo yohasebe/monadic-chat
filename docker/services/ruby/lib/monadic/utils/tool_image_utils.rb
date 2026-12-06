@@ -167,8 +167,11 @@ module Monadic
       # @return [String, nil] the image's path in the shared folder, or nil
       # @raise [ImageMaterializationError] if an upload exists but cannot be
       #   written, or the item named is no image that can be read now
-      def self.materialize_session_image(session, image_path: nil, into: nil, item: nil, workbench: nil)
+      def self.materialize_session_image(session, image_path: nil, into: nil, item: nil, workbench: nil, uploads: true)
         return write_item_image(workbench, item.to_s, into: into) unless item.to_s.strip.empty?
+        # A caller that starts from a work screen item only: no upload, file
+        # name or image used last takes the place of an item not given.
+        return nil unless uploads
 
         materialized = nil
 

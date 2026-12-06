@@ -203,6 +203,26 @@
 
 **使っているアプリ**：OpenAI、Gemini、xAI の Chat。ただし `desk` で `files false` としたアプリを除く。[画像](../basic-usage/ai-tools.md#images)を参照
 
+#### Video Creation（1 ツール）
+**必要なもの**：Gemini か xAI のアプリ
+
+- 説明から、または説明と作業画面の画像の項目 1 つから、そのアプリのプロバイダーの動画のモデルに新しい動画を 1 本作らせ、作業画面に表示する
+- 縦横比と長さ（秒）を受け取る。xAI では解像度も受け取る
+- 1 回の呼び出しで送る要求は 1 つ。失敗した要求は送り直さない
+- 利用者が動画を頼んだときに、Gemini では `request_tool("video_creation_gemini")`、xAI では `request_tool("video_creation_xai")` で開く
+
+**使っているアプリ**：組み込みのアプリにはない。アプリは `reachable_skills` で加える
+
+#### Music Creation（1 ツール）
+**必要なもの**：Gemini のアプリ
+
+- 説明から、Google の音楽のモデルに新しい曲を 1 つ（歌のある曲か、短い器楽）作らせ、歌詞と一緒に作業画面に表示する
+- 作業画面の画像の項目を 10 個まで受け取り、その雰囲気を曲に反映させる
+- 1 回の呼び出しで送る要求は 1 つ。失敗した要求は送り直さない
+- 利用者が音楽を頼んだときに `request_tool("music_creation_gemini")` で開く
+
+**使っているアプリ**：組み込みのアプリにはない。アプリは `reachable_skills` で加える
+
 #### Speech File（1 ツール）
 **必要なもの**：OpenAI の Chat
 

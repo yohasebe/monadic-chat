@@ -104,6 +104,14 @@ A request that fails is not sent again, to that model or to another; ask once mo
 
 The tool is opened only when you ask for a picture. It is not offered in a chat that hides words, or in an app whose `desk` block sets `files false`. To edit an image or to choose among image models, use the Image Generator app.
 
+## Videos and Music :id=videos-music
+
+In Chat on Gemini or Grok, ask for a video ("Make a short video of waves at sunset"), and the AI has the video model of that provider make it: a description goes in a request of its own, and the video appears on the work screen as a file in the chat's folder. You can name the proportions and the length, and have it start from an image on the work screen.
+
+In Chat on Gemini, ask for music ("Make a short piano piece for a rainy morning"), and the AI has Google's music model make a song or a short instrumental; the track appears on the work screen with its lyrics. Images on the work screen can set its mood.
+
+A request that fails is not sent again; ask once more to try again. The tools are opened only when you ask for a video or music. They are not offered in a chat that hides words, or in an app whose `desk` block sets `files false`. To choose among models, use the Video Generator or Music Generator app.
+
 ## Speech Files :id=speech-files
 
 In Chat on OpenAI, ask for an audio file of a text file on the work screen ("Make an audio file of talk.md"), and the AI has OpenAI's audio model read it aloud: the text goes in parts, each in a request of its own, and the audio appears on the work screen as one MP3 file in the chat's folder.

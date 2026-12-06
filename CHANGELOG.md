@@ -56,6 +56,7 @@
     - Chat on OpenAI, Claude, Gemini and Grok measures the tempo, key and chords of an audio or MIDI file on the work screen, with the Music Analysis package installed
     - Chat on Gemini gives Gemini's critique of a recording you put on the work screen when you ask for one
     - Chat on OpenAI, Gemini and Grok makes an image from a description when you ask for one
+    - Chat on Gemini and Grok makes a video, and Chat on Gemini makes music, from a description when you ask for one
     - Chat on OpenAI reads a text file on the work screen aloud into an audio file when you ask for one
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed

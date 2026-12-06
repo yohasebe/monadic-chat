@@ -211,7 +211,7 @@ The search tools of this group return results through Tavily. A provider's own w
 - A call makes one request; a request that fails is not sent again
 - Opened with `request_tool("video_creation_gemini")` on Gemini and `request_tool("video_creation_xai")` on xAI when the user asks for a video
 
-**Apps using this**: none of the built-in apps; an app adds it with `reachable_skills`
+**Apps using this**: Chat on Gemini and xAI, unless a `desk` sets `files false`. See [Videos and Music](../basic-usage/ai-tools.md#videos-music)
 
 #### Music Creation (1 tool)
 **Requires**: an app on Gemini
@@ -221,7 +221,7 @@ The search tools of this group return results through Tavily. A provider's own w
 - A call makes one request; a request that fails is not sent again
 - Opened with `request_tool("music_creation_gemini")` when the user asks for music
 
-**Apps using this**: none of the built-in apps; an app adds it with `reachable_skills`
+**Apps using this**: Chat on Gemini, unless a `desk` sets `files false`. See [Videos and Music](../basic-usage/ai-tools.md#videos-music)
 
 #### Speech File (1 tool)
 **Requires**: Chat on OpenAI

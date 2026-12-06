@@ -143,14 +143,19 @@ RSpec.describe MonadicSharedTools::MediaCreation do
       expect(Monadic::Workbench::Desk::FILE_GROUPS).to include(*groups)
     end
 
-    it "are opened by no app" do
+    it "are opened by the Chat of their own provider and by no other app" do
       apps = File.expand_path("../../../apps", __dir__)
       files = Dir.glob(File.join(apps, "**", "*.mdsl"))
+      opened = groups.to_h do |name|
+        [name, files.select { |file| File.read(file).match?(/^\s*reachable_skills .*:#{name}\b/) }.map { |file| File.basename(file) }]
+      end
 
       expect(files.size).to be > 20
+      expect(opened).to eq(video_creation_gemini: ["chat_gemini.mdsl"], video_creation_xai: ["chat_grok.mdsl"],
+                           music_creation_gemini: ["chat_gemini.mdsl"])
       files.each do |file|
-        text = File.read(file)
-        groups.each { |name| expect(text).not_to include(name.to_s), "#{File.basename(file)} names #{name}" }
+        named = groups.select { |name| File.read(file).include?(name.to_s) }
+        expect(named).to match_array(opened.select { |_, by| by.include?(File.basename(file)) }.keys), File.basename(file)
       end
     end
   end

@@ -211,7 +211,7 @@
 - 1 回の呼び出しで送る要求は 1 つ。失敗した要求は送り直さない
 - 利用者が動画を頼んだときに、Gemini では `request_tool("video_creation_gemini")`、xAI では `request_tool("video_creation_xai")` で開く
 
-**使っているアプリ**：組み込みのアプリにはない。アプリは `reachable_skills` で加える
+**使っているアプリ**：Gemini、xAI の Chat。ただし `desk` で `files false` としたアプリを除く。[動画と音楽](../basic-usage/ai-tools.md#videos-music)を参照
 
 #### Music Creation（1 ツール）
 **必要なもの**：Gemini のアプリ
@@ -221,7 +221,7 @@
 - 1 回の呼び出しで送る要求は 1 つ。失敗した要求は送り直さない
 - 利用者が音楽を頼んだときに `request_tool("music_creation_gemini")` で開く
 
-**使っているアプリ**：組み込みのアプリにはない。アプリは `reachable_skills` で加える
+**使っているアプリ**：Gemini の Chat。ただし `desk` で `files false` としたアプリを除く。[動画と音楽](../basic-usage/ai-tools.md#videos-music)を参照
 
 #### Speech File（1 ツール）
 **必要なもの**：OpenAI の Chat

@@ -1082,6 +1082,7 @@ ChatGemini:
   - measure_music
   - critique_music
   - create_image
+  - edit_image
   - create_video
   - create_music
   - library_search
@@ -1104,7 +1105,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e23f5eb9251dc7cd2788a96cb4aab1311c0416b0fea06215c464be3384a82ed7
+  definitions: 020f791f723f729d50fc307a86aaff5e91dc48d262bdc7e31f279437d954566a
   offered:
   - remove_from_context
   - clear_context
@@ -1117,6 +1118,7 @@ ChatGemini:
   - measure_music
   - critique_music
   - create_image
+  - edit_image
   - create_video
   - create_music
   - library_search
@@ -1158,6 +1160,7 @@ ChatGemini:
   - measure_music
   - critique_music
   - create_image
+  - edit_image
   - create_video
   - create_music
   - library_search
@@ -1266,6 +1269,7 @@ ChatGrok:
   - preview_mermaid
   - measure_music
   - create_image
+  - edit_image
   - create_video
   - library_search
   - library_list
@@ -1287,7 +1291,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 78aa44c590d9295ed81545b196bf198a697b38f1b69eace2d644f4caa1915af1
+  definitions: 45dc632946e76acc24e87c8a1c1d406e26ac7a8758d460f0a2bbd3d86f13c72c
   offered:
   - remove_from_context
   - clear_context
@@ -1299,6 +1303,7 @@ ChatGrok:
   - preview_mermaid
   - measure_music
   - create_image
+  - edit_image
   - create_video
   - library_search
   - library_list
@@ -1337,6 +1342,7 @@ ChatGrok:
   - preview_mermaid
   - measure_music
   - create_image
+  - edit_image
   - create_video
   - library_search
   - library_list
@@ -1771,6 +1777,7 @@ ChatOpenAI:
   - generate_concept_diagram
   - measure_music
   - create_image
+  - edit_image
   - make_speech_file
   - library_search
   - library_list
@@ -1792,7 +1799,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d54b770f957120370f56f968bb89c5c4bb899ea0cdddc4f4a04600e1e1f545af
+  definitions: 9fae0c48d4026862ef0a3e90c31cf2f0fa94d02684cf46bcb4b2c575306427c6
   offered:
   - remove_from_context
   - clear_context
@@ -1806,6 +1813,7 @@ ChatOpenAI:
   - generate_concept_diagram
   - measure_music
   - create_image
+  - edit_image
   - make_speech_file
   - library_search
   - library_list
@@ -1847,6 +1855,7 @@ ChatOpenAI:
   - generate_concept_diagram
   - measure_music
   - create_image
+  - edit_image
   - make_speech_file
   - library_search
   - library_list

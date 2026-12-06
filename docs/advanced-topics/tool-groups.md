@@ -193,13 +193,14 @@ The search tools of this group return results through Tavily. A provider's own w
 
 **Apps using this**: Chat on Gemini, unless a `desk` sets `media false` or `files false`. See [Video and Audio](../basic-usage/ai-tools.md#video-audio)
 
-#### Image Creation (1 tool)
+#### Image Creation (2 tools)
 **Requires**: Chat on OpenAI, Gemini or xAI
 
 - Have the image model of the chat's own provider make one new image from a description and show it on the work screen
 - Takes a size (OpenAI) or proportions (xAI); on Gemini the proportions are part of the description
+- Have the same model make one new image from an image item of the work screen (or a whiteboard drawn on one) changed as described; the item's image is sent, and the item stays as it is
 - A call makes one request; a request that fails is not sent again, to that model or to another
-- Opened with `request_tool("image_creation")` on OpenAI, `request_tool("image_creation_gemini")` on Gemini and `request_tool("image_creation_xai")` on xAI when the user asks for a picture
+- Opened with `request_tool("image_creation")` on OpenAI, `request_tool("image_creation_gemini")` on Gemini and `request_tool("image_creation_xai")` on xAI when the user asks for a picture or to change one on the work screen
 
 **Apps using this**: Chat on OpenAI, Gemini and xAI, unless a `desk` sets `files false`. See [Images](../basic-usage/ai-tools.md#images)
 

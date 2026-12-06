@@ -193,13 +193,14 @@
 
 **使っているアプリ**：Gemini の Chat。ただし `desk` で `media false` か `files false` としたアプリを除く。[動画と音声](../basic-usage/ai-tools.md#video-audio)を参照
 
-#### Image Creation（1 ツール）
+#### Image Creation（2 ツール）
 **必要なもの**：OpenAI、Gemini、xAI の Chat
 
 - 説明から、その Chat のプロバイダーの画像のモデルに新しい画像を 1 枚作らせ、作業画面に表示する
 - サイズ（OpenAI）か縦横比（xAI）を受け取る。Gemini では縦横比は説明の中に書く
+- 作業画面の画像の項目（または画像の上に描いたホワイトボード）を、説明のとおりに変えた新しい画像を 1 枚、同じモデルに作らせる。その項目の画像が送られ、項目はそのまま残る
 - 1 回の呼び出しで送る要求は 1 つ。失敗した要求は、そのモデルにも別のモデルにも送り直さない
-- 利用者が絵を頼んだときに、OpenAI では `request_tool("image_creation")`、Gemini では `request_tool("image_creation_gemini")`、xAI では `request_tool("image_creation_xai")` で開く
+- 利用者が絵を頼んだとき、または作業画面の絵を変えるよう頼んだときに、OpenAI では `request_tool("image_creation")`、Gemini では `request_tool("image_creation_gemini")`、xAI では `request_tool("image_creation_xai")` で開く
 
 **使っているアプリ**：OpenAI、Gemini、xAI の Chat。ただし `desk` で `files false` としたアプリを除く。[画像](../basic-usage/ai-tools.md#images)を参照
 

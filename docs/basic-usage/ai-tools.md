@@ -100,9 +100,11 @@ The tools are opened only when you ask for a diagram. They are not offered in a 
 
 In Chat on OpenAI, Gemini or Grok, ask for a picture ("Make an image of a red fox in the snow"), and the AI has the image model of that provider (OpenAI, Gemini or xAI) make it: a description goes in a request of its own, and the image appears on the work screen as a file in the chat's folder. On OpenAI and Grok you can name a size or proportions.
 
+To change a picture on the work screen, ask for the change ("Make the sky a sunset"): the image goes to the same model with your words, and a new image appears beside the first, which stays as it is. Draw on the image with the whiteboard to mark where the change goes.
+
 A request that fails is not sent again, to that model or to another; ask once more to try again.
 
-The tool is opened only when you ask for a picture. It is not offered in a chat that hides words, or in an app whose `desk` block sets `files false`. To edit an image or to choose among image models, use the Image Generator app.
+The tools are opened only when you ask for a picture or for a change to one. They are not offered in a chat that hides words, or in an app whose `desk` block sets `files false`. To choose among image models, use the Image Generator app.
 
 ## Videos and Music :id=videos-music
 

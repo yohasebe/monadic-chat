@@ -588,6 +588,7 @@ RSpec.describe "files of the shared folder on the workbench (board, channel, ass
       result = JSON.parse(tool.show_on_workbench(path: "/monadic/data/charts/a.png", workbench: caller_of_reply))
       expect(result).to include("status" => "shown_in_work_screen", "path" => "charts/a.png")
       item = board.snapshot[:items].first
+      expect(result["item"]).to eq(item[:id])
       expect(item).to include(kind: "file", actor: "agent", path: "charts/a.png")
       expect(board.selected(tab: "tab-1", generation: 1)).to eq(item[:id])
     end

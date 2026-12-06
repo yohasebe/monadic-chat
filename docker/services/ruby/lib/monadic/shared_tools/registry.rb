@@ -119,7 +119,8 @@ module MonadicSharedTools
                          ".drawio (a draw.io diagram: its mxfile or mxGraphModel XML; images it names are not loaded), " \
                          ".abc (a tune in ABC notation, drawn as a score); " \
                          ".json and .txt are shown as text. Use it for tables, diagrams, charts, long documents and " \
-                         "content to compare side by side; keep short answers in the chat. The result gives the path; " \
+                         "content to compare side by side; keep short answers in the chat. The result gives the path and " \
+                         "the item's id (for a tool that takes an item); " \
                          "the same name and content again in one reply give the same file.",
             parameters: [
               {

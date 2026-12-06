@@ -66,7 +66,7 @@ module MonadicSharedTools
       item, = board.add_file(path: path.to_s.sub(SHARED_PREFIXES, ''), origin: workbench.origin, epoch: workbench.epoch)
       Monadic::Workbench::Shown.add(workbench.request_id, item)
       Monadic::Workbench::Channel.changed(workbench.chat_id)
-      JSON.generate({ 'status' => 'shown_in_work_screen', 'path' => item.dig('file', 'path'),
+      JSON.generate({ 'status' => 'shown_in_work_screen', 'item' => item['id'], 'path' => item.dig('file', 'path'),
                       'note' => 'The file is shown in the work screen as it is now. It was not copied.' })
     rescue Monadic::Workbench::Board::Refused => e
       refusal(e.message)
@@ -97,6 +97,7 @@ module MonadicSharedTools
       result = Monadic::Workbench::Put.run(workbench, name: name, content: content)
       Monadic::Workbench::Channel.changed(workbench.chat_id) if result[:shown]
       out = { 'status' => result[:shown] ? 'shown_in_work_screen' : 'written_not_shown', 'path' => result[:path] }
+      out['item'] = result[:item] if result[:item]
       out['reason'] = result[:reason] unless result[:shown]
       JSON.generate(out)
     rescue Monadic::Workbench::Put::Refused => e

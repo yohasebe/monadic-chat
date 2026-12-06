@@ -132,7 +132,7 @@ module Monadic
       def said(what, path, shown:)
         if shown
           "#{what} was saved as #{path} and is shown on the work screen beside the chat. In your reply, say so " \
-            'in one short line (the reply names the file itself, so do not write its path); do not put its content ' \
+            'in one short line (the reply names the file itself, so do not write its name or path); do not put its content ' \
             'in the reply.'
         else
           "#{what} was saved as #{path}, but the work screen could not show it. Give the user this path."

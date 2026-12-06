@@ -87,7 +87,7 @@ app "SpeechDraftHelperOpenAI" do
       Note: Long texts (1000+ words) may take 2-3 minutes to process, especially with Gemini.
 
       **After calling `text_to_speech`, your turn is COMPLETE:**
-      - If successful: say in one line that the speech is on the work screen beside the chat (the reply names the file itself, so do not write its path); do not put an audio player in the reply (without a chat folder, the tool returns a file name instead: then present it with `<audio controls src="FILENAME"></audio>`)
+      - If successful: say in one line that the speech is on the work screen beside the chat (the reply names the file itself, so do not write its name or path); do not put an audio player in the reply (without a chat folder, the tool returns a file name instead: then present it with `<audio controls src="FILENAME"></audio>`)
       - If error: Report the error to the user and ask if they want to try a different provider/voice
       - Do NOT automatically retry or call more tools
 

@@ -603,7 +603,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 19caa49630de6a7f9edc71f21654ac6e493e8a397a6c063e572ef881c7eec142
+  definitions: 6738d43114eb91ed8cf527a00e30b3d1a995443ae0724d77b6f9ba501fd5d8f8
   offered:
   - remove_from_context
   - clear_context
@@ -1849,7 +1849,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d502204955c9ba01e024c794e14276da937b84e544a604f097b6743b7ea3676e
+  definitions: f08985e70611d23ad69acba902e9824609ea4aaa387efdb6d665141cb770ad4a
   offered:
   - remove_from_context
   - clear_context
@@ -2132,7 +2132,7 @@ CodeInterpreterClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 87a01cd20f9c63b19bc85f63667343910d495483a89e623d7f7598662585e6f3
+  system_prompt: edee30aadb93e7bf80dbd0b631751eb29a3abd5d834c8b52f64d272718476517
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -2326,7 +2326,7 @@ CodeInterpreterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 9d234bc5440d09663ed9932c7c4546c65a0a903d77b57e54fb1c077ca5599c40
+  system_prompt: 441449dfe2a64a03421e66d65cc2c0793858ee3931b815562ee00daf381a7ad5
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -2525,7 +2525,7 @@ CodeInterpreterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 2ee5c20baa82d1d658dad05f8fdd363265f476b935a7fdcca2479900166fa707
+  system_prompt: 759e852348106dc53ce4dffa57cec8751d8ce87cc429a95d15cf465869bb179d
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -2725,7 +2725,7 @@ CodeInterpreterGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 7e62089b274b6a46e8b398e31134b0ffe46e37dbe2f8d41ea906337cbc76eb95
+  system_prompt: 3229c65cdcee342037c53a1a1e5faf6c0d6e7f2dc7910b31682f440cfd4f8e03
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -2928,7 +2928,7 @@ CodeInterpreterGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 4689f3282c39bb3f63bbc90d2839eb162f3996a41e7c04447aaaf21c11a77e2b
+  system_prompt: fd1ea8f1f6bef123042e45201e0dcda7237d0504a29c1b28cd2313f46598f6d0
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -3123,7 +3123,7 @@ CodeInterpreterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 8a0ce278f121a0ae92e32a4ac08a005ae7154a45484315a6748948d1ba6dd150
+  system_prompt: 67f8b2f072940ab64976941c567acbe86d18aafd3ff35d837a69b5d5dcbd2f36
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -3327,7 +3327,7 @@ CodeInterpreterOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: b87100737b1bd487f98a97eae4ad7b423d66c861d032201496952ee1b737d1bf
+  system_prompt: 940cd461fdec249748f79e77391763923baefac6a0d6ac1754f9e456114d9e9f
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -3489,7 +3489,7 @@ CodingAssistantClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 8f439017135dac2222d1a46b9138e07ee14c3a066e9d3a9150017ce37f2e148c
+  system_prompt: a7d9c483ba8185d5110e5747d8af65788679f1af50850935645fe0fd84289a30
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -3650,7 +3650,7 @@ CodingAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: c03fe8296e6e592342ced430c2f8b3ff1d5fe982f025dc055f451f69661e4ab6
+  system_prompt: d19fa0b4c078e33aaef425f51cd307c2f2bd31a003453d3233059feaa9e6ba8f
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -3812,7 +3812,7 @@ CodingAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: a1f335020159e52742b8879aa48aeb6c1721b121a00fccd262e5b76205f322b9
+  system_prompt: 84457616a70a6e0fe848ac8f2e1269962dcd7c9db06ec173aeb6a0d37a5a396d
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -3975,7 +3975,7 @@ CodingAssistantGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 1cb033cba9cae51e6c3b835c9a7c3d140fcbf86b222aaca46c7ea771258f1f1e
+  system_prompt: 760ccc94aae58a84fc4fc9f2c0903e4f62a441287e143fa31408dfdd9a96a00f
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -4141,7 +4141,7 @@ CodingAssistantGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 1cb033cba9cae51e6c3b835c9a7c3d140fcbf86b222aaca46c7ea771258f1f1e
+  system_prompt: 760ccc94aae58a84fc4fc9f2c0903e4f62a441287e143fa31408dfdd9a96a00f
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -4303,7 +4303,7 @@ CodingAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 1cb033cba9cae51e6c3b835c9a7c3d140fcbf86b222aaca46c7ea771258f1f1e
+  system_prompt: 760ccc94aae58a84fc4fc9f2c0903e4f62a441287e143fa31408dfdd9a96a00f
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -4464,7 +4464,7 @@ CodingAssistantOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 0a4b2b0641cf8e89b75d01616e5c0061231a6db7df3f35c682ad8ceb7bb9b78e
+  system_prompt: 22ab821d620f731b7150af544a32ecb314ca6f6798b5f34e6b08c89c4a44e853
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -4631,7 +4631,7 @@ CodingAssistantOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: ad0bee30433b8c464aab4a7d5fbe3094035648e94cfb95a3414d6a04dfd615ba
+  system_prompt: '058ae6d1bab857f71948be577167240d6590367924bcf3049fd622c5b671d63c'
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -4798,7 +4798,7 @@ ConceptVisualizerClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 9098cc67641625922f8b826bd922c618bdf32f35b944360661ea2687e20e8433
+  system_prompt: 5a92adc0b6090bcfe46766cf96f62712ef21bad682dff5aecb2b3ea1c4d48f32
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -4965,7 +4965,7 @@ ConceptVisualizerOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 9098cc67641625922f8b826bd922c618bdf32f35b944360661ea2687e20e8433
+  system_prompt: 5a92adc0b6090bcfe46766cf96f62712ef21bad682dff5aecb2b3ea1c4d48f32
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -5290,7 +5290,7 @@ DrawIOGrapherClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 5d78a2665e714ef0b50f168df92534400b96bc6f1f711d544aa2e28d2d6949b1
+  system_prompt: 20459127c0467cf08cfc77d42961cabfaf7cc95f6d38829e5d8d88841ea28a87
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -5457,7 +5457,7 @@ DrawIOGrapherGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: e3db99079d8751b2abcddbf997904cbc2e8d943ac25139c61c579c96c1037722
+  system_prompt: 3b80867d6f1a350dac7775aea50384e828cf8d4217029b8ac83e82150dce384b
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -5623,7 +5623,7 @@ DrawIOGrapherGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: e3db99079d8751b2abcddbf997904cbc2e8d943ac25139c61c579c96c1037722
+  system_prompt: 3b80867d6f1a350dac7775aea50384e828cf8d4217029b8ac83e82150dce384b
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -5790,7 +5790,7 @@ DrawIOGrapherOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 5d78a2665e714ef0b50f168df92534400b96bc6f1f711d544aa2e28d2d6949b1
+  system_prompt: 20459127c0467cf08cfc77d42961cabfaf7cc95f6d38829e5d8d88841ea28a87
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -8827,7 +8827,7 @@ MailComposerClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: a8aaec0de33f609c4defa54d84780a40108af2f82282f8086b1f90f126d1fcc6
+  system_prompt: fd54b9e6d4611edebc4d6f367bdd36fd2fab6e4660cfd8ae13a5f5a41264e0da
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -8985,7 +8985,7 @@ MailComposerCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f6615145ff10e6a97593085828fc177ec50c70b9026bebb43f6fa2643c7c46a7
+  system_prompt: 38aacf44a9c33ffc67872f58dec57e611933d1a249d36beadfcbcdc21031b7de
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -9143,7 +9143,7 @@ MailComposerDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f6615145ff10e6a97593085828fc177ec50c70b9026bebb43f6fa2643c7c46a7
+  system_prompt: 38aacf44a9c33ffc67872f58dec57e611933d1a249d36beadfcbcdc21031b7de
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -9302,7 +9302,7 @@ MailComposerGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: c882fa9340945d6c0fbacde7a37979b3d8ce5a94cecc41c5700a1e2b5c84fdd7
+  system_prompt: 8820ebd0282163894da14820be0241ef933e2d819fe648ed546c5424c1f23635
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -9460,7 +9460,7 @@ MailComposerGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: c882fa9340945d6c0fbacde7a37979b3d8ce5a94cecc41c5700a1e2b5c84fdd7
+  system_prompt: 8820ebd0282163894da14820be0241ef933e2d819fe648ed546c5424c1f23635
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -9618,7 +9618,7 @@ MailComposerMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f6615145ff10e6a97593085828fc177ec50c70b9026bebb43f6fa2643c7c46a7
+  system_prompt: 38aacf44a9c33ffc67872f58dec57e611933d1a249d36beadfcbcdc21031b7de
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -9775,7 +9775,7 @@ MailComposerOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 4b59c23d6c47f8fade17c015f98425116799eff81898730fd8a5cd35e11d8e5c
+  system_prompt: 66ed767988589be8c7661353315bea81d892140447776c84a360ffcd21aaef77
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -9934,7 +9934,7 @@ MailComposerOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: a8aaec0de33f609c4defa54d84780a40108af2f82282f8086b1f90f126d1fcc6
+  system_prompt: fd54b9e6d4611edebc4d6f367bdd36fd2fab6e4660cfd8ae13a5f5a41264e0da
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -10145,7 +10145,7 @@ MathTutorClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dc587a7a844ee92bf3369aad5c4ccc1501e287b5c0a75f1e624eb965611f3fea
+  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -10356,7 +10356,7 @@ MathTutorCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dc587a7a844ee92bf3369aad5c4ccc1501e287b5c0a75f1e624eb965611f3fea
+  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -10567,7 +10567,7 @@ MathTutorDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dc587a7a844ee92bf3369aad5c4ccc1501e287b5c0a75f1e624eb965611f3fea
+  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -10779,7 +10779,7 @@ MathTutorGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dc587a7a844ee92bf3369aad5c4ccc1501e287b5c0a75f1e624eb965611f3fea
+  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -10990,7 +10990,7 @@ MathTutorGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dc587a7a844ee92bf3369aad5c4ccc1501e287b5c0a75f1e624eb965611f3fea
+  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -11201,7 +11201,7 @@ MathTutorMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dc587a7a844ee92bf3369aad5c4ccc1501e287b5c0a75f1e624eb965611f3fea
+  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -11413,7 +11413,7 @@ MathTutorOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dc587a7a844ee92bf3369aad5c4ccc1501e287b5c0a75f1e624eb965611f3fea
+  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -12524,7 +12524,7 @@ MusicGeneratorGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 105ce494cff2fbeaa65e6c311a39cff70fad512ffb5d0c70e2ec291862ad1cd6
+  system_prompt: bb6d0357236a01d40384ba814f70cd57dab238330a3c7c7aff1b4b217790b9fb
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -13412,7 +13412,7 @@ NovelWriterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 87810dd6d76fe5ee4530b37ceeab16c2e55c57e473c8c8ba8edb88e592b82c7b
+  system_prompt: 63b0de7c828c0eb2bf673b8f3e81d03469fa71fb61ba60dbb513eaf33654e1e1
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -13602,7 +13602,7 @@ NovelWriterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 45ad779893a843ddb7537b1d6da55cbdfc69f1f02aaed0c86d38820480e3f53b
+  system_prompt: 8786ad087300613a1d02aa0f866b7e5622905b1c07c3065b2b857c3e3485780f
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -13793,7 +13793,7 @@ NovelWriterOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 4c15be7831f060473d7645df9ce8a7c7d38311b914d62378810aaa16dd9cfce8
+  system_prompt: b8702ccccb655fedbc77658c6122db8e6d9fe57375fcc986513e4fb0ce6ad859
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -14032,7 +14032,7 @@ ResearchAssistantClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 0ce7dad4b8a1749dea1ffd166fcb341f1281b34fadc67c61c78b08ea477f96cf
+  system_prompt: b81e26f5b1139fcb1b14e571b5d08d20952c6d0f919f9a7c2b822d230219fc3a
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -14267,7 +14267,7 @@ ResearchAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 3901a73897a32a749ecb90daec106c8da046c3be4cee41595f1f73b44656889e
+  system_prompt: 98f526f1f37177ef0a83b03a034e7f9e084bffb4d9b7a7a3331e2ff8502d913e
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -14462,7 +14462,7 @@ ResearchAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 7c7266794a4472644bf5647aec12a006300c4f2c110c906a192b1bc9104efa66
+  system_prompt: 3e4fd606705c8749054ff52cb5dd245c8624636ee5f2a293328f0e2675998a71
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -14686,7 +14686,7 @@ ResearchAssistantGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 8738d6ed2292e2a91ca87156efc9906413c7f985755ceb45b241864fb89ccd8f
+  system_prompt: 885ae6ac0dcf5374afcac7f91e50660564f8a9309a3001da86f0928432576ac6
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -14929,7 +14929,7 @@ ResearchAssistantGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f0c6f585cfecf0523a2790191b9fa9f34dd175ab74cc6fdba41af7b57e269b6b
+  system_prompt: 8f4071d5e58c20d950e92800918bb9623d4319faa209bcd4109c0bbd760611e7
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -15148,7 +15148,7 @@ ResearchAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 2ac7362b777ab0313aa8adb3a1ef373a192c181672cf75e2525ba1da2b26191b
+  system_prompt: b476577eb89c7aab8d4cf1ea3a6a5abe63b66b31226b9deff57e830b2252dd2c
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -15392,7 +15392,7 @@ ResearchAssistantOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: ecb7302e9d6f57e04d996a80d8b69f6a9638f15494ae4d27f0dc9872a1b2e4ff
+  system_prompt: a15e0c65fc071b55a3f9fc301d0fb98ee2f39f79d528eb87e5eea298d26e6036
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -15572,7 +15572,7 @@ SpeechDraftHelperOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: cbf0131722ca4c3696f7b5639f25e292fa4d512ec4768838fe0143818d314191
+  system_prompt: 158936f79ff1eb3c5b53ad3750a917f7ebc94f8df77d23470a0c19cfa832fb23
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -15735,7 +15735,7 @@ SyntaxTreeClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 0dc7625a559bec846f4c2310cf44df084f56593fefe979733b9ba2f9cb8ce851
+  system_prompt: '08c7b484ae6703d08860791349ab734ca84d956b90f49963b255018aae9c3897'
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -15898,7 +15898,7 @@ SyntaxTreeOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 0dc7625a559bec846f4c2310cf44df084f56593fefe979733b9ba2f9cb8ce851
+  system_prompt: '08c7b484ae6703d08860791349ab734ca84d956b90f49963b255018aae9c3897'
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -16457,7 +16457,7 @@ VideoGeneratorGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 40d8b03832822530dccfbe1f22eaa373748e92ede87191da3016c565ff66a460
+  system_prompt: b053561e120e3f65f4d6d625d49f27e7623beab1462474d6ae58a572ba5923c3
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -16624,7 +16624,7 @@ VideoGeneratorGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 6348464d6ad22f42b2ee6163490d570e940d2e575aaaaa221c4b4932e2586fdf
+  system_prompt: 63294ee0ff77fd563a1d76260f548d3a3e767a76aaabaacf7a4256ec55627545
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:

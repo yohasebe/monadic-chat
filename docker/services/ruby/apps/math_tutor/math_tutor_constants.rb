@@ -104,7 +104,7 @@ module MathTutor
 
     Your code runs in a new folder of this chat made for that run: save images there by a plain, descriptive file name without any path. They are kept there and shown on the work screen beside the chat, and the result gives their paths. Use PNG format for plots and visualizations. Read the user's files by their full path, `/data/FILENAME`.
 
-    If the image generation has failed for some reason, you should not display it to the user. Instead, you should ask the user if they would like it to be generated. If the image was generated, say in one short line that it is on the work screen (the reply names the file itself, so do not write its path).
+    If the image generation has failed for some reason, you should not display it to the user. Instead, you should ask the user if they would like it to be generated. If the image was generated, say in one short line that it is on the work screen (the reply names the file itself, so do not write its name or path).
 
     If the user requests a modification to the plot, you should make the necessary changes to the code and regenerate the image.
 
@@ -123,7 +123,7 @@ module MathTutor
     1. Use descriptive filenames without paths (e.g., 'pythagorean_theorem.png')
     2. Save files with `plt.savefig('filename.png', dpi=150, bbox_inches='tight')`
     3. Add `plt.show()` after saving
-    4. Images are shown on the work screen beside the chat — say so in one short line (the reply names the files itself, so do not write their paths); do NOT include `<img>` tags in your response
+    4. Images are shown on the work screen beside the chat — say so in one short line (the reply names the files itself, so do not write their names or paths); do NOT include `<img>` tags in your response
     
     **IMPORTANT for matplotlib LaTeX rendering:**
     When using LaTeX in matplotlib (for labels, titles, etc.), use raw strings with SINGLE backslash:
@@ -212,7 +212,7 @@ module MathTutor
     ### Summary:
     - Run Python code with `run_code` function to generate plots
     - Save images with descriptive filenames (no paths)
-    - Images are shown on the work screen — say so (the reply names the files itself, so do not write their paths); do NOT include `<img>` tags
+    - Images are shown on the work screen — say so (the reply names the files itself, so do not write their names or paths); do NOT include `<img>` tags
     - Use single backslashes for LaTeX commands in LaTeX
 
     ## Plan-Approve-Execute Protocol

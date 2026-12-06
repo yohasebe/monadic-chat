@@ -135,7 +135,7 @@ app "MusicGeneratorGemini" do
       <b>Generated with</b>: [service] ([model])
     </div>
     Then one line saying the track is on the work screen (the reply names the
-    file itself, so do not write its path; give the lyrics' path when there
+    file itself, so do not write its name or path; give the lyrics' path when there
     is one).
 
     Without a chat folder the tools return { service, model, filename,

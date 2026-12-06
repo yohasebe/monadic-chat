@@ -126,7 +126,7 @@ app "CodeInterpreterCohere" do
     CRITICAL: After calling run_code, you MUST:
     1. Wait for the function to return the result
     2. Display the output/result to the user in a formatted way
-    3. If the result lists files shown on the work screen, say in one short line that they are on the work screen (the reply names the files itself, so do not write their paths); do not embed them in your reply
+    3. If the result lists files shown on the work screen, say in one short line that they are on the work screen (the reply names the files itself, so do not write their names or paths); do not embed them in your reply
     4. If the result contains text output, display it in a markdown code block
     5. NEVER skip showing the results - the user needs to see what happened
 

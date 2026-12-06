@@ -1,4 +1,4 @@
-- [November, 2026] 1.0.0-beta.46
+- [December, 2026] 1.0.0-beta.46
   - Security
     - The AI's browser tools do not open local or private network addresses; you can open them from the browser's address bar
     - The Ruby container uses Ruby 3.4.13, rack-protection 4.2.2 and Sinatra 4.2.2
@@ -85,6 +85,7 @@
     - MCP: `monadic_search_kb`, `monadic_list_kb` and `monadic_import_kb` are `monadic_search_library`, `monadic_list_library` and `monadic_import_library`, and the `knowledge_base` argument is `library`
     - MDSL: `anonymize true` offers `Anonymize` in an app that works with text alone
     - An app's `state_notes` with `desk: true` shows its notes on the work screen
+    - The tool groups `video_creation_gemini`, `video_creation_xai` and `music_creation_gemini` make a video or music in an app that adds them with `reachable_skills`
 
 - [November, 2026] 1.0.0-beta.45
   - Security

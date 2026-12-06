@@ -13,7 +13,7 @@ module MonadicSharedTools
     TIMEOUT = 130
 
     NO_PAGE = 'Nothing was offered: the page of this chat is not connected now. Tell the user; they can ask again.'
-    OFFERED_NOTE = 'Tell the user in one sentence what you offer. They agree by pressing the Ask button ' \
+    OFFERED_NOTE = 'Tell the user in one sentence what you offer. They agree with the button ' \
                    'on your reply; nothing is sent before that. Do not call offer_second_opinion again this turn.'
     SENDS = 'Your reply in this turn, the user message it answers, up to ' \
             "#{Monadic::SecondOpinion::Payload::EARLIER} earlier text messages of this chat and the focus " \
@@ -105,7 +105,7 @@ module MonadicSharedTools
         offer = chat_id && so::Offers.accepted(chat_id, request_id)
         unless offer
           return { error: 'No second opinion was accepted for this message. Offer one with offer_second_opinion; ' \
-                          'the user agrees by pressing Ask on your reply.' }
+                          'the user agrees with the button on your reply.' }
         end
 
         label = so::Targets.label(offer.provider)

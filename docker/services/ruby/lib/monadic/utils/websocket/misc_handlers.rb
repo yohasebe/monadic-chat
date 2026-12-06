@@ -569,4 +569,19 @@ module WebSocketHelper
     Monadic::Workspace::Chats.begin_new!(session)
     sync_session_state!
   end
+
+  # The user set an offer aside on its reply (OFFER_DECLINE: its kind and
+  # its id): that offer only, waiting on its reply, by the connection it
+  # was made on. Nothing is sent or answered; the reply keeps "declined".
+  private def handle_ws_offer_decline(obj, session, ws_session_id)
+    by = [ws_session_id, session[:_ws_generation]]
+    chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
+    set_aside = case obj["kind"]
+                when "second_opinion" then Monadic::SecondOpinion.decline(session, chat_id, by: by, id: obj["offer_id"])
+                when "browser_press"
+                  Monadic::BrowserPress.decline(chat_id, session[:messages], by: by, of: by, id: obj["offer_id"])
+                end
+    sync_session_state! if set_aside
+    set_aside
+  end
 end

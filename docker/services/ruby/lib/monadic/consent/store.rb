@@ -124,6 +124,12 @@ module Monadic
         end
       end
 
+      # Whether offer waits on its reply for the user's answer and id is
+      # its id.
+      def waiting?(offer, id)
+        offer.state == :pending && id.is_a?(String) && id.match?(@id) && Store.same?(offer.id, id)
+      end
+
       # Takes the chat's offer away; returns it, or nil. With a block
       # (given the offer, under the lock), only when the block says yes.
       def decline(chat_id)

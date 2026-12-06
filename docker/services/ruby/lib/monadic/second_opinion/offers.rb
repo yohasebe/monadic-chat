@@ -99,9 +99,12 @@ module Monadic
       # Takes the chat's offer away; returns it, or nil. by: the connection
       # that asks, when one does: a connection that is not the tab's now
       # takes nothing away. of: a connection whose own offer only is taken
-      # away.
-      def decline(chat_id, by: nil, of: nil)
-        STORE.decline(chat_id) { |kept| Connections.may_decline?(kept, chat_id, by: by, of: of) }
+      # away. id: the id of the offer that is taken away, when it is the
+      # one waiting on its reply; any other id changes nothing.
+      def decline(chat_id, by: nil, of: nil, id: :any)
+        STORE.decline(chat_id) do |kept|
+          Connections.may_decline?(kept, chat_id, by: by, of: of) && (id == :any || STORE.waiting?(kept, id))
+        end
       end
 
       # Ends the agreement accepted for request_id without running it: what

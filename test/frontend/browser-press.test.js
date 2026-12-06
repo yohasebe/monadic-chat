@@ -29,8 +29,9 @@ describe('the chip to let the AI press a button', () => {
   it("names the button by the server's text, as text", () => {
     page();
     BrowserPress.renderOffer({ ...offer, text: '<img src=x onerror="window.__bp=1">' });
-    const chip = document.querySelector('#r1 .browser-press-bar .browser-press-ask');
-    expect(chip.textContent).toContain('Let the AI press "<img src=x');
+    const bar = document.querySelector('#r1 .browser-press-bar');
+    expect(bar.querySelector('.browser-press-detail').textContent).toContain('The AI would press "<img src=x');
+    expect(Array.from(bar.querySelectorAll('button')).map((b) => b.textContent.trim())).toEqual(['Allow this', 'Set aside']);
     expect(document.querySelector('#r1 .browser-press-bar img')).toBeNull();
     expect(window.__bp).toBeUndefined();
   });
@@ -42,12 +43,28 @@ describe('the chip to let the AI press a button', () => {
     BrowserPress.renderOffer(offer);
     const chip = document.querySelector('.browser-press-ask');
     chip.click();
-    expect(sent).toEqual([{ text: 'Press "Subscribe".', accept: { id: offer.offer_id, draft: 'a draft' } }]);
+    expect(sent).toEqual([{ text: 'Confirmed: press "Subscribe".', accept: { id: offer.offer_id, draft: 'a draft' } }]);
     expect($id('select-role').value).toBe('user');
     expect(chip.disabled).toBe(true);
     chip.click();
     expect(sent).toHaveLength(1);
-    expect(BrowserPress.takeAccept('Press "Subscribe".')).toBeNull();
+    expect(BrowserPress.takeAccept('Confirmed: press "Subscribe".')).toBeNull();
+  });
+
+  it('sets the offer aside on the server by its id, sends no message, and shows it as not pressed', () => {
+    const sent = page();
+    const told = [];
+    window.safeWsSend = (message) => { told.push(message); return { sent: true }; };
+    $id('message').value = 'a draft';
+    BrowserPress.renderOffer(offer);
+    document.querySelector('.browser-press-skip').click();
+
+    expect(told).toEqual([{ message: 'OFFER_DECLINE', kind: 'browser_press', offer_id: offer.offer_id }]);
+    expect(sent).toHaveLength(0);
+    expect($id('message').value).toBe('a draft');
+    expect(document.querySelector('#r1 .browser-press-bar button')).toBeNull();
+    expect(document.querySelector('#r1 .browser-press-bar').textContent).toContain('The AI did not press "Subscribe".');
+    delete window.safeWsSend;
   });
 
   it('gives its id to the message it wrote only', () => {
@@ -56,8 +73,8 @@ describe('the chip to let the AI press a button', () => {
     $id('send').replaceWith($id('send').cloneNode(true));
     document.querySelector('.browser-press-ask').click();
 
-    expect(BrowserPress.takeAccept('Press "Subscribe" twice.')).toBeNull();
-    expect(BrowserPress.takeAccept('Press "Subscribe".')).toBeNull();
+    expect(BrowserPress.takeAccept('Confirmed: press "Subscribe" twice.')).toBeNull();
+    expect(BrowserPress.takeAccept('Confirmed: press "Subscribe".')).toBeNull();
   });
 
   it("shows a kept reply's offer as text, without a chip, and nothing for an unknown state", () => {

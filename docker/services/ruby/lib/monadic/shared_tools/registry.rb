@@ -1197,8 +1197,8 @@ module MonadicSharedTools
             description: "Offer the user a second opinion on the reply you are writing, from another AI provider " \
                          "they have a key for. Offer it only when an independent check would really help " \
                          "(a consequential or uncertain answer) or when the user asks for one; do not offer again " \
-                         "after the user went on without it. Nothing is sent now: the user agrees by pressing Ask " \
-                         "on your reply, and in the turn of that message you call ask_second_opinion. " \
+                         "after the user went on without it. Nothing is sent now: the user agrees with the " \
+                         "button on your reply, and in the turn of that message you call ask_second_opinion. " \
                          "What is sent is built from the chat by Monadic Chat, not written by you.",
             parameters: [
               { name: :provider, type: "string",
@@ -1212,7 +1212,7 @@ module MonadicSharedTools
           },
           {
             name: "ask_second_opinion",
-            description: "Ask for the second opinion the user accepted by pressing Ask on your last reply. " \
+            description: "Ask for the second opinion the user accepted with the button on your last reply. " \
                          "Offered only in the turn of that message, once. Returns the provider, model, a validity " \
                          "score and the evaluator's comments.",
             parameters: []

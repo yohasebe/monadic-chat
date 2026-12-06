@@ -49,7 +49,7 @@ The AI uses the browser on the work screen as you do, except that it does not ty
 
 - **Open a page**: it opens a web address there, starting the browser when none is open.
 - **Press a link**: it presses a link in view by its text, as the page shows it. A link that opens a new window opens in the same one.
-- **Press a button**: only with your agreement. Anything that is not a plain link is a button, including a form's submit button. The AI's reply then has a button, **Let the AI press "*text*"**. Pressing it sends your next message, and in the turn of that message the AI presses the button once, if the page still shows it in the same place. Typing "yes" does not agree, and any other message, a Reset or loading the page again takes the offer away.
+- **Press a button**: only with your agreement. Anything that is not a plain link is a button, including a form's submit button. The AI's reply then names the button it would press, with two choices: **Allow this** and **Set aside**. **Allow this** sends your next message, and in the turn of that message the AI presses the button once, if the page still shows it in the same place. **Set aside** closes the offer; nothing is pressed and the AI does not answer. Typing "yes" does not agree, and any other message, a Reset or loading the page again takes the offer away.
 - **Scroll** the page, and go **back** and **forward** in the browser's history.
 
 The AI cannot type into a page, choose from a list or use the keyboard. It does not open or press anything that leads to a local or private network (such as `localhost` or `192.168.x.x`); you can open such a page from the address bar, and while it is shown the AI neither acts on the browser nor reads it. Its steps start no downloads and open no file chooser.
@@ -120,8 +120,8 @@ The AI can offer a second opinion on its answer from another provider you have a
 
 How it goes:
 
-1. When an independent check would help (an answer with consequences, or one it is not sure of), or when you ask for one, the AI offers it. Its reply then has a button: **Ask** *provider* (*model*) **for a second opinion**, with what the AI wants checked and how much text is sent.
-2. Pressing the button sends your next message. Only that press agrees: typing "yes" does not, and any other message, a Reset or loading the page again takes the offer away. If you agree in words, the AI asks you to press the button.
+1. When an independent check would help (an answer with consequences, or one it is not sure of), or when you ask for one, the AI offers it. Its reply then names the provider and model, what the AI wants checked and how much text is sent, with two choices: **Send as shown** and **Set aside**.
+2. **Send as shown** sends your next message. Only that press agrees: typing "yes" does not, and any other message, a Reset or loading the page again takes the offer away. If you agree in words, the AI asks you to press the button. **Set aside** closes the offer; nothing is sent and the AI does not answer.
 3. In the turn of that message, the AI asks the other provider once and answers with its comments in view. The provider's text stays in its own panel, separate from the AI's own view, and is kept with the conversation and its export.
 
 Which provider answers: one you have a key for, never the chat's own provider, and not Ollama. The AI can name one; otherwise the first of OpenAI, Claude, Gemini, Grok and DeepSeek that has a key. Its default model is used.

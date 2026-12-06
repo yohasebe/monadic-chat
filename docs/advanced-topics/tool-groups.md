@@ -161,7 +161,7 @@ The search tools of this group return results through Tavily. A provider's own w
 **Requires**: the work screen (Selenium and Python containers, started when a page is opened)
 
 - Open a web page in the work screen's browser
-- Press a link by its text; press a button only after the user presses `Let the AI press …` on the reply
+- Press a link by its text; press a button only after the user presses `Allow this` on the reply
 - Scroll the page, and go back and forward in its history
 - Pages on a local or private network are not opened or pressed
 

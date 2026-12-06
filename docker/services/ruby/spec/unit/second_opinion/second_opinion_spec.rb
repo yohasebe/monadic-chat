@@ -165,6 +165,40 @@ RSpec.describe "A second opinion in a chat" do
       expect(data["second_opinion"]["state"]).to eq("declined")
     end
 
+    it "is set aside by its own id through its own connection only, and not once the user agreed to it" do
+      session = new_session
+      _, data, view = offered(session)
+      now = [ToolOfferConnection::TAB, @offer_generation]
+
+      other = "so_#{'0' * 32}"
+      expect(other).to match(offers::ID)
+      expect(so.decline(session, by: now, id: other)).to be_nil
+      expect(so.decline(session, by: now, id: nil)).to be_nil
+      expect(so.decline(session, by: [ToolOfferConnection::TAB, 9], id: view["offer_id"])).to be_nil
+      expect(data["second_opinion"]["state"]).to eq("offered")
+
+      expect(so.decline(session, by: now, id: view["offer_id"])).not_to be_nil
+      expect(offers.find(session[:chat_id])).to be_nil
+      expect(data["second_opinion"]["state"]).to eq("declined")
+
+      session = new_session
+      _, _, view = offered(session)
+      _, accepted = user_turn(session, "Ask Claude.", offer_id: view["offer_id"])
+      expect(accepted).not_to be_nil
+      expect(so.decline(session, by: now, id: view["offer_id"])).to be_nil
+      expect(offers.find(session[:chat_id])).not_to be_nil
+    end
+
+    it "is not set aside by its id through the connection that took the tab's place" do
+      session = new_session
+      _, data, view = offered(session)
+      reconnect!
+
+      expect(so.decline(session, by: [ToolOfferConnection::TAB, @offer_generation], id: view["offer_id"])).to be_nil
+      expect(offers.find(session[:chat_id])).not_to be_nil
+      expect(data["second_opinion"]["state"]).to eq("offered")
+    end
+
     it "ends the agreement, sending nothing, when the conversation is no longer what the user was shown" do
       session = new_session
       _, data, view = offered(session)

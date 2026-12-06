@@ -57,7 +57,7 @@
       role.value = 'user';
       $dispatch(role, 'change');
     }
-    const message = t('message', 'Ask {provider} for a second opinion.', { provider: data.provider });
+    const message = t('message', 'Confirmed: a second opinion from {provider}.', { provider: data.provider });
     pending = { id: data.offer_id, draft: box.value, text: message };
     box.value = message;
     send.click();
@@ -83,19 +83,34 @@
     const vars = { provider: data.provider, model: data.model };
     const button = node('button', 'btn btn-primary second-opinion-ask');
     button.type = 'button';
-    button.append(node('i', 'fas fa-user-doctor'), ' ' + t('ask', 'Ask {provider} ({model}) for a second opinion', vars));
-    const parts = [button];
+    button.append(node('i', 'fas fa-paper-plane'), ' ' + t('ask', 'Send as shown'));
+    const skip = node('button', 'btn btn-secondary second-opinion-ask second-opinion-skip', t('skip', 'Set aside'));
+    skip.type = 'button';
+    const choices = node('div', 'offer-choices');
+    choices.append(button, skip);
+    const parts = [node('div', 'second-opinion-detail', t('lead', 'A second opinion from {provider} ({model})', vars))];
     if (data.focus) {
       const focus = node('div', 'second-opinion-detail');
       focus.append(node('strong', null, t('focus', 'Focus') + ':'), ' ' + data.focus);
       parts.push(focus);
     }
-    parts.push(node('div', 'second-opinion-detail', sendsText(data.sends)));
+    parts.push(node('div', 'second-opinion-detail', sendsText(data.sends)), choices);
     bar.replaceChildren(...parts);
     $on(button, 'click', function (event) {
       event.preventDefault();
       if (button.disabled) return;
       ask(data);
+    });
+    // Set aside: this offer only is closed, on the server too; nothing is
+    // sent and no reply is asked for.
+    $on(skip, 'click', function (event) {
+      event.preventDefault();
+      if (skip.disabled) return;
+      closeChips();
+      if (typeof window.safeWsSend === 'function') {
+        window.safeWsSend({ message: 'OFFER_DECLINE', kind: 'second_opinion', offer_id: data.offer_id });
+      }
+      renderState(data.mid, { provider: data.provider, model: data.model, state: 'declined' });
     });
   }
 

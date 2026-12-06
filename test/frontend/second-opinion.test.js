@@ -34,7 +34,8 @@ describe('the Ask chip', () => {
     page();
     SecondOpinion.renderOffer(offer);
     const bar = document.querySelector('#r1 .second-opinion-bar');
-    expect(bar.querySelector('.second-opinion-ask').textContent).toContain('Ask Claude (claude-x) for a second opinion');
+    expect(bar.textContent).toContain('A second opinion from Claude (claude-x)');
+    expect(Array.from(bar.querySelectorAll('button')).map((b) => b.textContent.trim())).toEqual(['Send as shown', 'Set aside']);
     expect(bar.textContent).toContain('the units');
     expect(bar.textContent).toContain('4 earlier messages (3120 characters)');
   });
@@ -61,10 +62,26 @@ describe('the Ask chip', () => {
     button.click();
     button.click();
     expect(sent).toHaveLength(1);
-    expect(sent[0].text).toBe('Ask Claude for a second opinion.');
+    expect(sent[0].text).toBe('Confirmed: a second opinion from Claude.');
     expect(sent[0].accept).toEqual({ id: offer.offer_id, draft: 'a draft' });
     expect(button.disabled).toBe(true);
-    expect(SecondOpinion.takeAccept('Ask Claude for a second opinion.')).toBeNull();
+    expect(SecondOpinion.takeAccept('Confirmed: a second opinion from Claude.')).toBeNull();
+  });
+
+  it('sets the offer aside on the server by its id, sends no message, and shows it as not asked for', () => {
+    const sent = page();
+    const told = [];
+    window.safeWsSend = (message) => { told.push(message); return { sent: true }; };
+    $id('message').value = 'a draft';
+    SecondOpinion.renderOffer(offer);
+    document.querySelector('.second-opinion-skip').click();
+
+    expect(told).toEqual([{ message: 'OFFER_DECLINE', kind: 'second_opinion', offer_id: offer.offer_id }]);
+    expect(sent).toHaveLength(0);
+    expect($id('message').value).toBe('a draft');
+    expect(document.querySelector('#r1 .second-opinion-bar button')).toBeNull();
+    expect(document.querySelector('#r1 .second-opinion-bar').textContent).toContain('was not asked for');
+    delete window.safeWsSend;
   });
 
   it('gives its id to the message it wrote only', () => {
@@ -73,8 +90,8 @@ describe('the Ask chip', () => {
     $id('send').replaceWith($id('send').cloneNode(true));
     document.querySelector('.second-opinion-ask').click();
 
-    expect(SecondOpinion.takeAccept('Ask Claude for a second opinion, and be harsh.')).toBeNull();
-    expect(SecondOpinion.takeAccept('Ask Claude for a second opinion.')).toBeNull();
+    expect(SecondOpinion.takeAccept('Confirmed: a second opinion from Claude, and be harsh.')).toBeNull();
+    expect(SecondOpinion.takeAccept('Confirmed: a second opinion from Claude.')).toBeNull();
   });
 
   it('sends it as the user, whatever role was chosen', () => {

@@ -1081,6 +1081,7 @@ ChatGemini:
   - preview_mermaid
   - measure_music
   - critique_music
+  - create_image
   - library_search
   - library_list
   - show_on_workbench
@@ -1101,7 +1102,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c5631554b9afbb4d81f3aadaa4932dfbdc14309069d2fedb5b439c3546ba20cd
+  definitions: 7033f71f246c89721c49465df3d1c5f7a13aef111aa76bea77cb5d0dd3439b7e
   offered:
   - remove_from_context
   - clear_context
@@ -1113,6 +1114,7 @@ ChatGemini:
   - preview_mermaid
   - measure_music
   - critique_music
+  - create_image
   - library_search
   - library_list
   - show_on_workbench
@@ -1151,6 +1153,7 @@ ChatGemini:
   - preview_mermaid
   - measure_music
   - critique_music
+  - create_image
   - library_search
   - library_list
   - show_on_workbench

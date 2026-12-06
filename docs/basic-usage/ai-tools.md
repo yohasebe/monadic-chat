@@ -98,7 +98,7 @@ The tools are opened only when you ask for a diagram. They are not offered in a 
 
 ## Images :id=images
 
-In Chat on OpenAI or Grok, ask for a picture ("Make an image of a red fox in the snow"), and the AI offers to have the image model of that provider (OpenAI or xAI) make it. Its reply shows a button with the description, the size or proportions and the model. Nothing is sent until you press the button; pressing it sends the description in a request of its own, and the image appears on the work screen as a file in the chat's folder.
+In Chat on OpenAI, Gemini or Grok, ask for a picture ("Make an image of a red fox in the snow"), and the AI offers to have the image model of that provider (OpenAI, Gemini or xAI) make it. Its reply shows a button with the description, the model and, on OpenAI and Grok, the size or proportions. Nothing is sent until you press the button; pressing it sends the description in a request of its own, and the image appears on the work screen as a file in the chat's folder.
 
 Each image needs its own agreement: asking for another one brings a new button. A request that fails is not sent again, to that model or to another; ask once more to try again.
 

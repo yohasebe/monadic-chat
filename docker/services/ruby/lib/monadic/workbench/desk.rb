@@ -51,7 +51,7 @@ module Monadic
                         media: %i[media music_features music_critique], diagrams: %i[drawio mermaid syntax_tree tikz] }.freeze
       # The groups whose results are files of the Files area.
       FILE_GROUPS = %i[media music_features music_critique drawio mermaid syntax_tree tikz image_creation image_creation_xai
-                       speech_file].freeze
+                       image_creation_gemini speech_file].freeze
 
       DRAW = 'draw_on_whiteboard'
       LOOK = 'look_at_workbench'

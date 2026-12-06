@@ -86,5 +86,7 @@ app "ChatGemini" do
     reachable_skills :music_features
     # Gemini's critique of a recording on the work screen (the audio is sent to Gemini)
     reachable_skills :music_critique
+    # A new image from a description, made by Gemini's image model once the user agrees with the button on the reply
+    reachable_skills :image_creation_gemini
   end
 end

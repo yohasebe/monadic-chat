@@ -203,6 +203,26 @@ The search tools of this group return results through Tavily. A provider's own w
 
 **Apps using this**: Chat on OpenAI, Gemini and xAI, unless a `desk` sets `files false`. See [Images](../basic-usage/ai-tools.md#images)
 
+#### Video Creation (1 tool)
+**Requires**: an app on Gemini or xAI
+
+- Have the video model of the app's own provider make one new video from a description, or from the description and one image item of the work screen, and show it on the work screen
+- Takes proportions and a length in seconds; on xAI also a resolution
+- A call makes one request; a request that fails is not sent again
+- Opened with `request_tool("video_creation_gemini")` on Gemini and `request_tool("video_creation_xai")` on xAI when the user asks for a video
+
+**Apps using this**: none of the built-in apps; an app adds it with `reachable_skills`
+
+#### Music Creation (1 tool)
+**Requires**: an app on Gemini
+
+- Have Google's music model make one new track from a description, a full song or a short instrumental, and show it on the work screen with its lyrics
+- Takes up to 10 image items of the work screen whose mood shapes the music
+- A call makes one request; a request that fails is not sent again
+- Opened with `request_tool("music_creation_gemini")` when the user asks for music
+
+**Apps using this**: none of the built-in apps; an app adds it with `reachable_skills`
+
 #### Speech File (1 tool)
 **Requires**: Chat on OpenAI
 

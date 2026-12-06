@@ -96,7 +96,8 @@ module MonadicHelper
   # In a chat, the video is saved in a run folder of the chat's folder and
   # shown on the work screen; without one, none is made.
   def generate_video_with_grok_imagine(prompt:, duration: nil, aspect_ratio: nil, resolution: nil,
-                                       image_path: nil, max_wait: 420, session: nil, workbench: nil, item: nil)
+                                       image_path: nil, max_wait: 420, session: nil, workbench: nil, item: nil,
+                                       uploads: true)
     # Resolve the source image for image-to-video. Uploaded images live in the
     # session as a data URL and must be materialized to a file on the shared
     # volume for the CLI generator. Shared with the Veo path via ToolImageUtils.
@@ -108,7 +109,8 @@ module MonadicHelper
 
     begin
       image_path = Monadic::Utils::ToolImageUtils.materialize_session_image(session, image_path: image_path, into: job,
-                                                                            item: item, workbench: workbench)
+                                                                            item: item, workbench: workbench,
+                                                                            uploads: uploads)
     rescue Monadic::Utils::ToolImageUtils::ImageMaterializationError => e
       Monadic::Workbench::ChatOutput.drop_if_empty(job)
       return JSON.generate({ success: false, message: e.message })
@@ -119,7 +121,7 @@ module MonadicHelper
                 "max-wait" => max_wait.to_i, "out-dir" => job[:path] }
     has_image = image_path && !image_path.to_s.strip.empty?
     cmd = generator_command("video_generator_grok.rb", options, "image" => (has_image ? [image_path] : nil))
-    Monadic::Utils::ToolImageUtils.remember_image(self, session, image_path) if has_image
+    Monadic::Utils::ToolImageUtils.remember_image(self, session, image_path) if has_image && uploads
 
     stdout = ""
     stderr = ""

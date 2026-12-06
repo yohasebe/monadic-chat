@@ -276,7 +276,8 @@ module GeminiHelper
   # lyrics (a Markdown file) are kept in a run folder of the chat's folder
   # (or of the MCP server) and shown on the work screen; without one, the
   # track is not kept.
-  def generate_music_with_lyria(prompt:, lyria_model: nil, output_format: nil, session: nil, workbench: nil, items: nil)
+  def generate_music_with_lyria(prompt:, lyria_model: nil, output_format: nil, session: nil, workbench: nil, items: nil,
+                                uploads: true)
     require 'net/http'
     require 'json'
     require 'base64'
@@ -298,7 +299,10 @@ module GeminiHelper
     # image items the model named, else any user-uploaded images.
     parts = [{ text: prompt }]
     begin
-      images = items.nil? || Array(items).empty? ? lyria_image_parts(session) : lyria_item_parts(workbench, items)
+      images = if !(items.nil? || Array(items).empty?) then lyria_item_parts(workbench, items)
+               elsif uploads then lyria_image_parts(session)
+               else []
+               end
     rescue Monadic::Workbench::ImageTool::NoSource => e
       return { success: false, error: e.message }.to_json
     end
@@ -3782,7 +3786,7 @@ module GeminiHelper
   # the video is saved in a run folder of the chat's folder and shown on the
   # work screen; without one, none is made.
   def generate_video_with_gemini(prompt:, image_path: nil, aspect_ratio: nil, duration: nil, negative_prompt: nil, session: nil,
-                                 workbench: nil, item: nil)
+                                 workbench: nil, item: nil, uploads: true)
     # An uploaded image lives in the session as a data URL and is written to
     # the shared folder for the generator; a failure is reported instead of
     # silently making a text-to-video.
@@ -3794,7 +3798,8 @@ module GeminiHelper
 
     begin
       final_image_path = Monadic::Utils::ToolImageUtils.materialize_session_image(session, image_path: image_path, into: job,
-                                                                                  item: item, workbench: workbench)
+                                                                                  item: item, workbench: workbench,
+                                                                                  uploads: uploads)
     rescue Monadic::Utils::ToolImageUtils::ImageMaterializationError => e
       Monadic::Workbench::ChatOutput.drop_if_empty(job)
       return { "success" => false, "message" => e.message, "original_prompt" => prompt }.to_json
@@ -3809,7 +3814,7 @@ module GeminiHelper
     argv << "--out-dir=#{job[:path]}"
     if final_image_path && !final_image_path.empty?
       argv << "--image=#{final_image_path}"
-      Monadic::Utils::ToolImageUtils.remember_image(self, session, final_image_path)
+      Monadic::Utils::ToolImageUtils.remember_image(self, session, final_image_path) if uploads
     end
     texts = { prompt: prompt.to_s }
     texts[:negative_prompt] = negative_prompt.to_s unless negative_prompt.to_s.strip.empty?

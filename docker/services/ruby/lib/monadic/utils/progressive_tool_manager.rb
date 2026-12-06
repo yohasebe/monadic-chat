@@ -48,7 +48,10 @@ module Monadic
         image_creation: :work_screen,
         image_creation_xai: :work_screen,
         image_creation_gemini: :work_screen,
-        speech_file: :work_screen
+        speech_file: :work_screen,
+        video_creation_gemini: :work_screen,
+        video_creation_xai: :work_screen,
+        music_creation_gemini: :work_screen
       }.freeze
 
       # The tools of the work screen's browser, offered only where the

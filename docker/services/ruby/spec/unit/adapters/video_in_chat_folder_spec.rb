@@ -60,6 +60,31 @@ RSpec.describe "Videos kept in the chat's folder", :no_api do
       expect(Dir.glob(File.join(@data, "conversations/*/artifacts/*"))).to be_empty
     end
 
+    it "starts from no image of the conversation when the caller starts from an item only" do
+      generator(host, "v.mp4")
+      upload = { "data" => "data:image/png;base64,#{['PNG'].pack('m0')}", "type" => "image/png" }
+      session = { messages: [{ "role" => "user", "images" => [upload] }] }
+
+      call(workbench: workbench, session: session, image_path: "cat.png", uploads: false)
+      call(workbench: workbench, session: session)
+
+      with_image = commands.map { |args| args.any? { |arg| arg.start_with?("--image") } }
+      expect(with_image).to eq([false, true])
+    end
+
+    it "does not keep the item as the image used last when the caller starts from an item only" do
+      generator(host, "v.mp4")
+      allow(Monadic::Utils::ToolImageUtils).to receive(:write_item_image).and_return("conversations/c/in.png")
+      allow(Monadic::Utils::ToolImageUtils).to receive(:discard_materialized)
+      kept = []
+      allow(Monadic::Utils::ToolImageUtils).to receive(:remember_image) { |*given| kept << given.last }
+
+      call(workbench: workbench, session: { messages: [] }, item: "i_1", uploads: false)
+      expect(kept).to eq([])
+      call(workbench: workbench, session: { messages: [] }, item: "i_1")
+      expect(kept).to eq(["conversations/c/in.png"])
+    end
+
     it "makes nothing without a chat, and nothing at the top of the shared folder" do
       generator(host, "v.mp4")
       result = JSON.parse(call)

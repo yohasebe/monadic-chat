@@ -1598,6 +1598,78 @@ module MonadicSharedTools
         default_hint: "Call request_tool(\"image_creation_xai\") when the user asks for a picture to be generated; " \
                       "it is made by xAI's image model."
       },
+      video_creation_gemini: {
+        module_name: 'MonadicSharedTools::MediaCreation::GeminiVideoTools',
+        tools: [
+          {
+            name: "create_video",
+            description: "Have Gemini's video model make one new video (720p, 3 to 10 seconds, with sound) from a description, or from the description and one image of the work screen; it is shown on the work screen. Call it only when the user asks for a video to be generated. A call makes one video in one request and takes a few minutes; it costs more than an image, so say so in a few words when the user asks for several. The request is not sent again when it fails. Do not call it twice in one reply. When the video is made, say that Gemini's video model made it.",
+            parameters: [
+              { name: :prompt, type: "string",
+                description: "The description of what to make, in the user's words where they gave them, at most 2000 characters.",
+                required: true },
+              { name: :item, type: "string",
+                description: "An image item of the work screen (its id from the work screen observation) to start the video from, when the user asks for that image to be animated. Leave it out for a video from the description alone: no other image is used.",
+                required: false },
+              { name: :aspect_ratio, type: "string",
+                description: "Leave it out for 16:9.",
+                required: false, enum: %w[16:9 9:16] },
+              { name: :duration, type: "integer",
+                description: "The length in whole seconds, 3 to 10. Leave it out unless the user asks for one.",
+                required: false }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"video_creation_gemini\") when the user asks for a video to be generated; it is made by Gemini's video model."
+      },
+      video_creation_xai: {
+        module_name: 'MonadicSharedTools::MediaCreation::XaiVideoTools',
+        tools: [
+          {
+            name: "create_video",
+            description: "Have xAI's video model make one new video (with sound) from a description, or from the description and one image of the work screen; it is shown on the work screen. Call it only when the user asks for a video to be generated. A call makes one video in one request and takes a few minutes; it costs more than an image, so say so in a few words when the user asks for several. The request is not sent again when it fails. Do not call it twice in one reply. When the video is made, say that xAI's video model made it.",
+            parameters: [
+              { name: :prompt, type: "string",
+                description: "The description of what to make, in the user's words where they gave them, at most 2000 characters.",
+                required: true },
+              { name: :item, type: "string",
+                description: "An image item of the work screen (its id from the work screen observation) to start the video from, when the user asks for that image to be animated. Leave it out for a video from the description alone: no other image is used.",
+                required: false },
+              { name: :aspect_ratio, type: "string",
+                description: "Leave it out for 16:9.",
+                required: false, enum: %w[16:9 9:16 1:1] },
+              { name: :duration, type: "integer",
+                description: "The length in whole seconds: 1 to 15 from a description, 6 to 15 from an image. Leave it out unless the user asks for one.",
+                required: false },
+              { name: :resolution, type: "string",
+                description: "Leave it out for 720p.",
+                required: false, enum: %w[720p 480p] }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"video_creation_xai\") when the user asks for a video to be generated; it is made by xAI's video model."
+      },
+      music_creation_gemini: {
+        module_name: 'MonadicSharedTools::MediaCreation::GeminiMusicTools',
+        tools: [
+          {
+            name: "create_music",
+            description: "Have Google's music model make one new piece of music from a description; the track, and its lyrics when it has them, are shown on the work screen. Call it only when the user asks for music to be generated. A call makes one track in one request and takes a few minutes. The request is not sent again when it fails. Do not call it twice in one reply. When the track is made, say that Google's music model made it.",
+            parameters: [
+              { name: :prompt, type: "string",
+                description: "The description of the music (genre, mood, instruments, tempo, and lyrics for a song), at most 2000 characters.",
+                required: true },
+              { name: :kind, type: "string",
+                description: "song: a full song, with vocals when the description has lyrics (when left out). clip: a short instrumental.",
+                required: false, enum: %w[song clip] },
+              { name: :items, type: "array",
+                description: "Image items of the work screen (their ids, up to 10) whose mood shapes the music, when the user asks for that. Leave it out for music from the description alone: no other image is used.",
+                required: false, items: { type: "string" } }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"music_creation_gemini\") when the user asks for music to be generated; it is made by Google's music model."
+      },
       speech_file: {
         module_name: 'MonadicSharedTools::SpeechFile::Tools',
         tools: [

@@ -49,7 +49,8 @@ module Monadic
 
       module_function
 
-      # Returns { path:, shown:, reason: } (reason: why it was not shown).
+      # Returns { path:, shown:, reason:, item: } (reason: why it was not
+      # shown; item: the id of the work screen item, when shown).
       def run(caller, name:, content:)
         raise Refused, 'this reply cannot put anything on the work screen' unless caller
         raise Refused, 'the chat changed' unless current?(caller)
@@ -178,7 +179,7 @@ module Monadic
         board = Board.for(caller.chat_id)
         item, = board.add_file(path: slot[:path], origin: caller.origin, epoch: caller.epoch)
         Shown.add(caller.request_id, item)
-        result.merge(shown: true)
+        result.merge(shown: true, item: item['id'])
       rescue Board::Refused => e
         result.merge(reason: e.message)
       rescue FileItem::Busy

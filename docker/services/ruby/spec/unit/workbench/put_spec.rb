@@ -211,6 +211,7 @@ RSpec.describe "a text put on the work screen (put_on_workbench) and what a repl
       out = JSON.parse(tools.put_on_workbench(name: "a.md", content: "x", workbench: caller_for))
       expect(out).to include("status" => "shown_in_work_screen")
       expect(out["path"]).to end_with("workbench/a.md")
+      expect(out["item"]).to eq(board.snapshot[:items].first[:id])
     end
 
     it "says a refusal as an error" do

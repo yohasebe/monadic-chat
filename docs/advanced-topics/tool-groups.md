@@ -188,8 +188,7 @@ The search tools of this group return results through Tavily. A provider's own w
 **Requires**: Chat on Gemini, with the Gemini API key
 
 - Send a recording the user put on the work screen, named by its item id, to Gemini for an interpretive critique of the music and the performance
-- The recording goes to Gemini only when the user agrees: the first call sends nothing and puts a button on the reply, which names the recording, Gemini, the model and the focus; the call in the turn of the user's next message, sent with that button, asks Gemini
-- One agreement asks Gemini at most once. A critique made earlier in the chat for the same recording and focus is given again without asking
+- A call asks Gemini once. A critique made earlier in the chat for the same recording and focus is given again without asking
 - Opened with `request_tool("music_critique")` when the user asks for a critique
 
 **Apps using this**: Chat on Gemini, unless a `desk` sets `media false` or `files false`. See [Video and Audio](../basic-usage/ai-tools.md#video-audio)
@@ -198,8 +197,8 @@ The search tools of this group return results through Tavily. A provider's own w
 **Requires**: Chat on OpenAI, Gemini or xAI
 
 - Have the image model of the chat's own provider make one new image from a description and show it on the work screen
-- The description goes to the image model only when the user agrees: the first call sends nothing and puts a button on the reply, which shows the description, the size (OpenAI) or the proportions (xAI), the provider and the model (on Gemini the proportions are part of the description); the call in the turn of the user's next message, sent with that button, makes the image the button showed
-- One agreement makes one request; a request that fails is not sent again, to that model or to another
+- Takes a size (OpenAI) or proportions (xAI); on Gemini the proportions are part of the description
+- A call makes one request; a request that fails is not sent again, to that model or to another
 - Opened with `request_tool("image_creation")` on OpenAI, `request_tool("image_creation_gemini")` on Gemini and `request_tool("image_creation_xai")` on xAI when the user asks for a picture
 
 **Apps using this**: Chat on OpenAI, Gemini and xAI, unless a `desk` sets `files false`. See [Images](../basic-usage/ai-tools.md#images)
@@ -208,8 +207,7 @@ The search tools of this group return results through Tavily. A provider's own w
 **Requires**: Chat on OpenAI
 
 - Have OpenAI's audio model read a `.txt` or `.md` file of the work screen aloud into one MP3 file and show it on the work screen
-- The text goes to the audio model only when the user agrees: the first call sends nothing and puts a button on the reply, which shows the file's name, its length, the voice, OpenAI, the model and the largest number of requests; the call in the turn of the user's next message, sent with that button, sends the parts of that version of the file
-- One agreement covers the requests the button showed; a part is asked for once, and the first part that is not read ends the run with no file
+- The text goes to the audio model in parts; a part is asked for once, and the first part that is not read ends the run with no file
 - Opened with `request_tool("speech_file")` when the user asks for an audio file of a text
 
 **Apps using this**: Chat on OpenAI, unless a `desk` sets `files false`. See [Speech Files](../basic-usage/ai-tools.md#speech-files)

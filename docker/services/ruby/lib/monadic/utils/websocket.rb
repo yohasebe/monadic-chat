@@ -339,7 +339,6 @@ module WebSocketHelper
           by = [ws_session_id, session[:_ws_generation]]
           Monadic::SecondOpinion.decline(session, by: by)
           Monadic::BrowserPress.decline(session[Monadic::Workspace::Chats::SESSION_KEY], session[:messages], by: by)
-          Monadic::Consent::ToolOffers.decline(session[Monadic::Workspace::Chats::SESSION_KEY], session[:messages], by: by)
           handle_load_message(connection)
         when "DELETE"
           handle_delete_message(connection, obj)
@@ -468,7 +467,6 @@ module WebSocketHelper
             Monadic::SecondOpinion::Offers.decline(chat_id_before, of: Monadic::Consent::Connections.of(ws_session_id, session[:_ws_generation]))
           end
           Monadic::BrowserPress.decline(chat_id_before, of: [ws_session_id, session[:_ws_generation]])
-          Monadic::Consent::ToolOffers.decline(chat_id_before, of: [ws_session_id, session[:_ws_generation]])
         end
       end # end while
     end

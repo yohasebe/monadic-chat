@@ -18,7 +18,6 @@ require_relative '../../workbench/draw'
 require_relative '../../workbench/observation'
 require_relative '../../second_opinion'
 require_relative '../../browser_press'
-require_relative '../../consent/tool_offers'
 
 module WebSocketHelper
   # Maximum number of tool HTML fragments kept per response cycle.
@@ -277,9 +276,6 @@ module WebSocketHelper
           # A button of the browser the AI offered to press while it was
           # written: the page gets the chip once the reply is kept.
           browser_press_offer = browser_press_of_reply(session, request_id, new_data)
-          # A tool's offer made while it was written, which waits for the
-          # user's agreement: the page gets the button once the reply is kept.
-          tool_offer = tool_offer_of_reply(session, request_id, new_data)
 
           # Get session ID for targeted broadcasting
           ws_session_id = Thread.current[:websocket_session_id]
@@ -295,8 +291,7 @@ module WebSocketHelper
           sync_session_state!
           # An offer's id goes to the connection it was made on only; an
           # offer that could not be written there is taken away.
-          { Monadic::SecondOpinion => second_opinion_offer, Monadic::BrowserPress => browser_press_offer,
-            Monadic::Consent::ToolOffers => tool_offer }.each do |offers, sent|
+          { Monadic::SecondOpinion => second_opinion_offer, Monadic::BrowserPress => browser_press_offer }.each do |offers, sent|
             next unless sent
 
             chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
@@ -372,15 +367,6 @@ module WebSocketHelper
     nil
   end
 
-  # Consent::ToolOffers.reply_kept for the reply new_data of request_id; a
-  # failure here never keeps the reply from being shown.
-  private def tool_offer_of_reply(session, request_id, new_data)
-    Monadic::Consent::ToolOffers.reply_kept(chat_id: session[Monadic::Workspace::Chats::SESSION_KEY],
-                                            request_id: request_id, reply: new_data)
-  rescue StandardError => e
-    Monadic::Utils::ExtraLogger.log { "[ToolOffers] The reply's offer was not kept: #{e.class}" }
-    nil
-  end
 
   # Waits for the answer being written (thread) to be made, as the HTML
   # handler and Play do: an answer that was cancelled is waited for until

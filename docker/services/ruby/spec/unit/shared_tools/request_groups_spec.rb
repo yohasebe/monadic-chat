@@ -31,7 +31,7 @@ RSpec.describe "The tools Chat opens on request" do
                 apps: %w[ChatOpenAI ChatClaude] },
     "music_features" => { tool: "measure_music", says: "Give the values as estimates, as they are returned",
                           apps: FOUR, desk: :media },
-    "music_critique" => { tool: "critique_music", says: "only when the user agrees: the first call sends nothing",
+    "music_critique" => { tool: "critique_music", says: "say that Gemini made it from",
                           apps: %w[ChatGemini], desk: :media },
     "image_creation" => { tool: "create_image", says: "say that OpenAI's image model made it",
                           apps: %w[ChatOpenAI], desk: :files, same_name_in: %w[ChatGrok ChatGemini] },
@@ -39,7 +39,7 @@ RSpec.describe "The tools Chat opens on request" do
                               apps: %w[ChatGrok], desk: :files, same_name_in: %w[ChatOpenAI ChatGemini] },
     "image_creation_gemini" => { tool: "create_image", says: "say that Gemini's image model made it",
                                  apps: %w[ChatGemini], desk: :files, same_name_in: %w[ChatOpenAI ChatGrok] },
-    "speech_file" => { tool: "make_speech_file", says: "how many requests it",
+    "speech_file" => { tool: "make_speech_file", says: "say that OpenAI's audio model read it",
                        apps: %w[ChatOpenAI], desk: :files }
   }.freeze
 

@@ -77,7 +77,7 @@ Videos (MP4, M4V, MOV, WebM, MKV, AVI or MPEG, with a video track) up to 50 minu
 - **A part**: ask about a part of a file, for example "from 1:30 to 2:45", and only that part is analyzed; the times stay those of the whole file.
 - **The frame shown**: asked about what a video shows where you paused it, the AI looks at the one frame its player shows, as it looks at an image (with a model that takes images). Nothing else of the video is sent.
 - **The features of music**: in Chat on OpenAI, Claude, Gemini and Grok, asked for the tempo, key, time signature, chords or sections of an audio or MIDI file on the work screen, the AI measures them on this computer: the file stays here, and the measured values (and a MIDI file's track names) go to the AI. It needs the optional **Music Analysis** package (**Actions → Install Options**, then rebuild the Python container).
-- **A critique of a performance**: in Chat on Gemini, asked for a critique or an evaluation of a recording you put on the work screen, the AI offers to have Gemini listen to it and write one, and its reply shows a button that names the recording, Gemini and the model. Nothing is sent until you press the button; pressing it sends the recording to Gemini in a request of its own, once. Asking again about the same recording and the same focus in the same chat gives the critique already made; nothing is sent again.
+- **A critique of a performance**: in Chat on Gemini, asked for a critique or an evaluation of a recording you put on the work screen, the AI has Gemini listen to it and write one: the recording goes to Gemini in a request of its own, once. Asking again about the same recording and the same focus in the same chat gives the critique already made; nothing is sent again.
 
 An analysis sends one request with the frames (up to five in a detailed analysis) and the audio for speech-to-text, so it costs more than a reply. The AI runs it only when you ask, and a detailed analysis only when you ask for one. Asking again about the same file, or the same part of it, in the same chat uses the frames and the transcript already made; only a new question about the picture sends the frames again. The AI is given up to 40,000 characters of the transcript. The frames, the transcript (`transcript.json`) and subtitle files (WebVTT and SRT) are kept in the chat's folder (`conversations/` in the shared folder), like other files the chat made.
 
@@ -98,21 +98,21 @@ The tools are opened only when you ask for a diagram. They are not offered in a 
 
 ## Images :id=images
 
-In Chat on OpenAI, Gemini or Grok, ask for a picture ("Make an image of a red fox in the snow"), and the AI offers to have the image model of that provider (OpenAI, Gemini or xAI) make it. Its reply shows a button with the description, the model and, on OpenAI and Grok, the size or proportions. Nothing is sent until you press the button; pressing it sends the description in a request of its own, and the image appears on the work screen as a file in the chat's folder.
+In Chat on OpenAI, Gemini or Grok, ask for a picture ("Make an image of a red fox in the snow"), and the AI has the image model of that provider (OpenAI, Gemini or xAI) make it: a description goes in a request of its own, and the image appears on the work screen as a file in the chat's folder. On OpenAI and Grok you can name a size or proportions.
 
-Each image needs its own agreement: asking for another one brings a new button. A request that fails is not sent again, to that model or to another; ask once more to try again.
+A request that fails is not sent again, to that model or to another; ask once more to try again.
 
-The tool is opened only when you ask for a picture. It is not offered in a chat that hides words, in a voice conversation, or in an app whose `desk` block sets `files false`. To edit an image or to choose among image models, use the Image Generator app.
+The tool is opened only when you ask for a picture. It is not offered in a chat that hides words, or in an app whose `desk` block sets `files false`. To edit an image or to choose among image models, use the Image Generator app.
 
 ## Speech Files :id=speech-files
 
-In Chat on OpenAI, ask for an audio file of a text file on the work screen ("Make an audio file of talk.md"), and the AI offers to have OpenAI's audio model read it aloud. Its reply shows a button with the file's name, its length, the voice, the model and the largest number of requests it takes. Nothing is sent until you press the button; pressing it sends the text in parts, each in a request of its own, and the audio appears on the work screen as one MP3 file in the chat's folder.
+In Chat on OpenAI, ask for an audio file of a text file on the work screen ("Make an audio file of talk.md"), and the AI has OpenAI's audio model read it aloud: the text goes in parts, each in a request of its own, and the audio appears on the work screen as one MP3 file in the chat's folder.
 
 The file is a `.txt` or `.md` file of at most 10,000 characters, read as it is written. To have a reply or a passage read, ask the AI to put it on the work screen as a text file first. To choose a voice, name it when you ask.
 
-A part is asked for once. If a part is not read as written, or you stop the answer, the parts after it are not sent and no file is made; asking again starts from the beginning with a new button. A file made earlier in the chat from the same text and voice is shown again without sending anything.
+A part is asked for once. If a part is not read as written, or you stop the answer, the parts after it are not sent and no file is made; asking again starts from the beginning. A file made earlier in the chat from the same text and voice is shown again without sending anything.
 
-The tool is opened only when you ask for an audio file of a text. It is not offered in a chat that hides words, in a voice conversation, or in an app whose `desk` block sets `files false`.
+The tool is opened only when you ask for an audio file of a text. It is not offered in a chat that hides words, or in an app whose `desk` block sets `files false`.
 
 ## A Second Opinion :id=second-opinion
 

@@ -1102,7 +1102,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 7033f71f246c89721c49465df3d1c5f7a13aef111aa76bea77cb5d0dd3439b7e
+  definitions: '04890b151620143c6b6fac5bc25294763d66eb97bf3a034b6350548629342e25'
   offered:
   - remove_from_context
   - clear_context
@@ -1280,7 +1280,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b23a981c2356e423c9b28d25fe5f9765bdf8dd93416b460bdfbd493f741aaf9a
+  definitions: 1b4eee88ba78ebd5e9d84e595fb87430676a9c3f56ee4e4bb7918894ce8b7ddf
   offered:
   - remove_from_context
   - clear_context
@@ -1783,7 +1783,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 77ebe51f76d810786278e809c2775827cc7b0be6a6b7c2ba5850055919f08045
+  definitions: 4af13899bedcd180d35596793bd287af8c422740ff36049c33e83a35fcefab0e
   offered:
   - remove_from_context
   - clear_context

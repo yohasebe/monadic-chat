@@ -1494,8 +1494,7 @@ module MonadicSharedTools
 
       # Gemini's critique of a recording the user put on the work screen,
       # in an app on Gemini that imports the group and whose desk allows it
-      # (Workbench::Desk `media`). The audio goes to Gemini only with the
-      # user's agreement, at most once for an agreement (Consent::ToolOffers).
+      # (Workbench::Desk `media`). The audio goes to Gemini in one request.
       music_critique: {
         module_name: 'MonadicSharedTools::MusicCritique::Tools',
         tools: [
@@ -1504,9 +1503,7 @@ module MonadicSharedTools
             description: "Have Gemini listen to a recording the user put on the work screen and write an " \
                          "interpretive critique of the music and the performance (character, expression, " \
                          "dynamics, timing, strengths and weaknesses). The audio goes to Gemini in a request " \
-                         "of its own, and only when the user agrees: the first call sends nothing and puts a " \
-                         "button on your reply; when the user's next message agrees, call it again with the same " \
-                         "item and focus. Call it only when the user asks for a critique or an evaluation of " \
+                         "of its own. Call it only when the user asks for a critique or an evaluation of " \
                          "the playing, and not for tempo, key or chords (measure those locally) nor for what is " \
                          "said in it. Give the critique as it is returned, and say that Gemini made it from the " \
                          "recording. Do not call it twice in one reply.",
@@ -1525,26 +1522,22 @@ module MonadicSharedTools
       },
 
       # A new image from a description, in an app on OpenAI that imports
-      # the group. The description goes to the image model only with the
-      # user's agreement, with one request for an agreement
-      # (Consent::ToolOffers).
+      # the group. The description goes to the image model in one request.
       image_creation: {
         module_name: 'MonadicSharedTools::ImageCreation::Tools',
         tools: [
           {
             name: "create_image",
             description: "Have OpenAI's image model make one new image from a description, shown on the work " \
-                         "screen. It is made in a request of its own, and only when the user agrees: the first " \
-                         "call sends nothing and puts a button on your reply that shows the description; when " \
-                         "the user's next message agrees, call it again, and the image is made from the " \
-                         "description they agreed to. Call it only when the user asks for a picture, a photo " \
-                         "or an illustration to be generated, not for a diagram, a chart or a drawing on the " \
-                         "whiteboard, and not to change an existing image. Do not call it twice in one reply. " \
-                         "When the image is made, say that OpenAI's image model made it.",
+                         "screen. Call it only when the user asks for a picture, a photo or an illustration " \
+                         "to be generated, not for a diagram, a chart or a drawing on the whiteboard, and " \
+                         "not to change an existing image. A call makes one image in one request, which is " \
+                         "not sent again when it fails. Do not call it twice in one reply. When the image " \
+                         "is made, say that OpenAI's image model made it.",
             parameters: [
               { name: :prompt, type: "string",
                 description: "The description of the image, in the user's words where they gave them, at most " \
-                             "1000 characters. The user reads all of it on the button.", required: true },
+                             "1000 characters.", required: true },
               { name: :size, type: "string",
                 description: "The image's dimensions. Leave it out for 1024x1024; larger sizes cost more.",
                 required: false, enum: Monadic::Utils::ModelSpec.image_options("openai", "size") },
@@ -1555,7 +1548,7 @@ module MonadicSharedTools
           }
         ],
         default_hint: "Call request_tool(\"image_creation\") when the user asks for a picture to be generated; " \
-                      "it is made by OpenAI's image model once the user agrees."
+                      "it is made by OpenAI's image model."
       },
       image_creation_gemini: {
         module_name: 'MonadicSharedTools::ImageCreation::GeminiTools',
@@ -1563,23 +1556,20 @@ module MonadicSharedTools
           {
             name: "create_image",
             description: "Have Gemini's image model make one new image from a description, shown on the work " \
-                         "screen. It is made in a request of its own, and only when the user agrees: the first " \
-                         "call sends nothing and puts a button on your reply that shows the description; when " \
-                         "the user's next message agrees, call it again, and the image is made from the " \
-                         "description they agreed to. Call it only when the user asks for a picture, a photo " \
-                         "or an illustration to be generated, not for a diagram, a chart or a drawing on the " \
-                         "whiteboard, and not to change an existing image. Do not call it twice in one reply. " \
-                         "When the image is made, say that Gemini's image model made it.",
+                         "screen. Call it only when the user asks for a picture, a photo or an illustration " \
+                         "to be generated, not for a diagram, a chart or a drawing on the whiteboard, and " \
+                         "not to change an existing image. A call makes one image in one request, which is " \
+                         "not sent again when it fails. Do not call it twice in one reply. When the image " \
+                         "is made, say that Gemini's image model made it.",
             parameters: [
               { name: :prompt, type: "string",
                 description: "The description of the image, in the user's words where they gave them, at most " \
-                             "1000 characters, with the proportions when the user asked for some. The user " \
-                             "reads all of it on the button.", required: true }
+                             "1000 characters, with the proportions when the user asked for some.", required: true }
             ]
           }
         ],
         default_hint: "Call request_tool(\"image_creation_gemini\") when the user asks for a picture to be " \
-                      "generated; it is made by Gemini's image model once the user agrees."
+                      "generated; it is made by Gemini's image model."
       },
       image_creation_xai: {
         module_name: 'MonadicSharedTools::ImageCreation::XaiTools',
@@ -1587,17 +1577,15 @@ module MonadicSharedTools
           {
             name: "create_image",
             description: "Have xAI's image model make one new image from a description, shown on the work " \
-                         "screen. It is made in a request of its own, and only when the user agrees: the first " \
-                         "call sends nothing and puts a button on your reply that shows the description; when " \
-                         "the user's next message agrees, call it again, and the image is made from the " \
-                         "description they agreed to. Call it only when the user asks for a picture, a photo " \
-                         "or an illustration to be generated, not for a diagram, a chart or a drawing on the " \
-                         "whiteboard, and not to change an existing image. Do not call it twice in one reply. " \
-                         "When the image is made, say that xAI's image model made it.",
+                         "screen. Call it only when the user asks for a picture, a photo or an illustration " \
+                         "to be generated, not for a diagram, a chart or a drawing on the whiteboard, and " \
+                         "not to change an existing image. A call makes one image in one request, which is " \
+                         "not sent again when it fails. Do not call it twice in one reply. When the image " \
+                         "is made, say that xAI's image model made it.",
             parameters: [
               { name: :prompt, type: "string",
                 description: "The description of the image, in the user's words where they gave them, at most " \
-                             "1000 characters. The user reads all of it on the button.", required: true },
+                             "1000 characters.", required: true },
               { name: :aspect_ratio, type: "string",
                 description: "The image's proportions. Leave it out for 1:1.",
                 required: false, enum: Monadic::Utils::ModelSpec.image_options("xai", "aspect_ratio") },
@@ -1608,7 +1596,7 @@ module MonadicSharedTools
           }
         ],
         default_hint: "Call request_tool(\"image_creation_xai\") when the user asks for a picture to be generated; " \
-                      "it is made by xAI's image model once the user agrees."
+                      "it is made by xAI's image model."
       },
       speech_file: {
         module_name: 'MonadicSharedTools::SpeechFile::Tools',
@@ -1617,10 +1605,7 @@ module MonadicSharedTools
             name: "make_speech_file",
             description: "Have OpenAI's audio model read a text file of the work screen aloud into one audio " \
                          "file (MP3), shown on the work screen. The text is sent in parts, each in a request of " \
-                         "its own, and only when the user agrees: the first call sends nothing and puts a button " \
-                         "on your reply that names the file, its length, the voice and how many requests it " \
-                         "takes at most; when the user's next message agrees, call it again with the same item " \
-                         "and voice. It reads a .txt or .md file as it is written, of at most 10000 characters. " \
+                         "its own. It reads a .txt or .md file as it is written, of at most 10000 characters. " \
                          "For text that is not a file (a reply of yours, a passage the user typed), put it on " \
                          "the work screen as a text file first, then call this with that item. Call it only " \
                          "when the user asks for an audio file of a text, not to answer aloud. Do not call it " \
@@ -1636,7 +1621,7 @@ module MonadicSharedTools
           }
         ],
         default_hint: "Call request_tool(\"speech_file\") when the user asks for an audio file of a text; it " \
-                      "is read by OpenAI's audio model once the user agrees."
+                      "is read by OpenAI's audio model."
       }
     }
 

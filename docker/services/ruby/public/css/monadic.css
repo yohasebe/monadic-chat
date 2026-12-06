@@ -5171,6 +5171,7 @@ body.chat-tainted .func-play { display: none !important; }
 }
 .second-opinion-detail,
 .browser-press-detail { line-height: 1.5; }
+.offer-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .second-opinion-result {
   margin-top: 0.5rem;
   border: 1px solid var(--border-color);

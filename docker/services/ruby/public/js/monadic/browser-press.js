@@ -30,7 +30,7 @@
       role.value = 'user';
       $dispatch(role, 'change');
     }
-    const message = t('message', 'Press "{text}".', { text: data.text });
+    const message = t('message', 'Confirmed: press "{text}".', { text: data.text });
     pending = { id: data.offer_id, draft: box.value, text: message };
     box.value = message;
     send.click();
@@ -58,15 +58,33 @@
     const icon = document.createElement('i');
     icon.className = 'fas fa-hand-pointer';
     icon.setAttribute('aria-hidden', 'true');
-    button.append(icon, ' ' + t('ask', 'Let the AI press "{text}"', { text: data.text }));
+    button.append(icon, ' ' + t('ask', 'Allow this'));
+    const skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'btn btn-secondary browser-press-ask browser-press-skip';
+    skip.textContent = t('skip', 'Set aside');
+    const choices = document.createElement('div');
+    choices.className = 'offer-choices';
+    choices.append(button, skip);
     const detail = document.createElement('div');
     detail.className = 'browser-press-detail';
-    detail.textContent = t('detail', 'A button on the page in the work screen\'s browser. Nothing is pressed unless you agree.');
-    bar.replaceChildren(button, detail);
+    detail.textContent = t('detail', 'The AI would press "{text}" on the page in the work screen\'s browser.', { text: data.text });
+    bar.replaceChildren(detail, choices);
     $on(button, 'click', function (event) {
       event.preventDefault();
       if (button.disabled) return;
       accept(data);
+    });
+    // Set aside: this offer only is closed, on the server too; nothing is
+    // pressed and no reply is asked for.
+    $on(skip, 'click', function (event) {
+      event.preventDefault();
+      if (skip.disabled) return;
+      closeChips();
+      if (typeof window.safeWsSend === 'function') {
+        window.safeWsSend({ message: 'OFFER_DECLINE', kind: 'browser_press', offer_id: data.offer_id });
+      }
+      renderState(data.mid, { text: data.text, state: 'declined' });
     });
   }
 

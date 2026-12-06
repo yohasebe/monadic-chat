@@ -340,6 +340,8 @@ module WebSocketHelper
           Monadic::SecondOpinion.decline(session, by: by)
           Monadic::BrowserPress.decline(session[Monadic::Workspace::Chats::SESSION_KEY], session[:messages], by: by)
           handle_load_message(connection)
+        when "OFFER_DECLINE"
+          handle_ws_offer_decline(obj, session, ws_session_id)
         when "DELETE"
           handle_delete_message(connection, obj)
         when "EDIT"

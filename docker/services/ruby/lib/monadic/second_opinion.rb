@@ -94,9 +94,12 @@ module Monadic
     # Takes the chat's offer away (Reset, Load): its reply keeps "declined"
     # when the user had not agreed to it.
     # by: the connection (tab, generation) that asks, when one does: a
-    # connection that is not the tab's now takes nothing away.
-    def decline(session, chat_id = chat_of(session), by: nil)
-      offer = chat_id && Offers.decline(chat_id, by: by && Offers::Connections.of(*by))
+    # connection that is not the tab's now takes nothing away. id: the
+    # offer the user set aside on its reply, by that connection (its own
+    # offer, waiting there, and no other).
+    def decline(session, chat_id = chat_of(session), by: nil, id: :any)
+      by &&= Offers::Connections.of(*by)
+      offer = chat_id && Offers.decline(chat_id, by: by, of: (by unless id == :any), id: id)
       mark(Array(session[:messages]), offer, 'declined') if offer && offer.mid && %i[made pending].include?(offer.state)
       offer
     end

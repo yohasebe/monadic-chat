@@ -135,9 +135,10 @@ module Monadic
     # when one does: a connection that is not the tab's now takes nothing
     # away. of: a connection (tab, generation) whose own offer only is
     # taken away.
-    def decline(chat_id, messages = nil, by: nil, of: nil)
+    def decline(chat_id, messages = nil, by: nil, of: nil, id: :any)
       offer = chat_id && STORE.decline(chat_id) do |kept|
-        Connections.may_decline?(kept, chat_id, by: by && Connections.of(*by), of: of && Connections.of(*of))
+        Connections.may_decline?(kept, chat_id, by: by && Connections.of(*by), of: of && Connections.of(*of)) &&
+          (id == :any || STORE.waiting?(kept, id))
       end
       mark(Array(messages), offer, 'declined') if offer && messages && %i[made pending].include?(offer.state)
       offer

@@ -193,6 +193,38 @@ RSpec.describe "The AI's browser tools offered" do
       expect(session[:messages].last["browser_press"]["state"]).to eq("declined")
     end
 
+    it "is set aside by its own id through its own connection only, and not once the user agreed to it" do
+      chip = offer_and_keep
+      now = [ToolOfferConnection::TAB, @offer_generation]
+
+      other = "bp_#{'0' * 32}"
+      expect(other).to match(press::ID)
+      expect(press.decline(chat, session[:messages], by: now, of: now, id: other)).to be_nil
+      expect(press.decline(chat, session[:messages], by: now, of: now, id: nil)).to be_nil
+      expect(press.decline(chat, session[:messages], by: [ToolOfferConnection::TAB, 9], of: now, id: chip["offer_id"])).to be_nil
+      expect(session[:messages].last["browser_press"]["state"]).to eq("offered")
+
+      expect(press.decline(chat, session[:messages], by: now, of: now, id: chip["offer_id"])).not_to be_nil
+      expect(press::STORE.find(chat)).to be_nil
+      expect(session[:messages].last["browser_press"]["state"]).to eq("declined")
+
+      session[:messages].clear
+      chip = offer_and_keep("req_3")
+      accept_with(chip["offer_id"], request: "req_4")
+      expect(press.decline(chat, session[:messages], by: now, of: now, id: chip["offer_id"])).to be_nil
+      expect(take("req_4")).not_to be_nil
+    end
+
+    it "is not set aside by its id through the connection that took the tab's place" do
+      chip = offer_and_keep
+      reconnect!
+      now = [ToolOfferConnection::TAB, @offer_generation]
+
+      expect(press.decline(chat, session[:messages], by: now, of: now, id: chip["offer_id"])).to be_nil
+      expect(press::STORE.find(chat)).not_to be_nil
+      expect(session[:messages].last["browser_press"]["state"]).to eq("offered")
+    end
+
     it "is not used once the reply of its turn was cancelled or the tab connected again" do
       accept_with(offer_and_keep["offer_id"])
       cancel_reply!("req_2")

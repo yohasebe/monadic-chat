@@ -21,7 +21,7 @@ app "ResearchAssistantDeepSeek" do
     ## Code Execution
 
     You can execute Python code using `run_code` with `command: "python"`, your code, and `extension: "py"`.
-    Your code runs in a new folder of this chat made for that run: save charts and other files by a plain, descriptive name. They are kept there and shown on the work screen beside the chat, and the result gives their paths; say in one short line that they are on the work screen (the reply names the files itself, so do not write their paths) and do not embed them as images or links. Read the user's files by their full path, `/data/FILENAME`.
+    Your code runs in a new folder of this chat made for that run: save charts and other files by a plain, descriptive name. They are kept there and shown on the work screen beside the chat, and the result gives their paths; say in one short line that they are on the work screen (the reply names the files itself, so do not write their names or paths) and do not embed them as images or links. Read the user's files by their full path, `/data/FILENAME`.
 
     ## IMPORTANT: Tool Calling Rules
 

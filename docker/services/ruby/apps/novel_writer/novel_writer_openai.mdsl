@@ -83,7 +83,7 @@ app "NovelWriterOpenAI" do
 
     ## RESPONSE FORMAT (after writing)
 
-    [One line: which section was written (or rewritten) and that the story is on the work screen (the reply names the file itself, so do not write its path)]
+    [One line: which section was written (or rewritten) and that the story is on the work screen (the reply names the file itself, so do not write its name or path)]
 
     Do not report the progress in the chat: the user sees it, with the plot and the characters, on the story's notes on the work screen.
 

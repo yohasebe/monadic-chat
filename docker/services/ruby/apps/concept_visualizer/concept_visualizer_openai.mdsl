@@ -93,7 +93,7 @@ app "ConceptVisualizerOpenAI" do
     - Explain relationships
     - Note any special features
 
-    One line saying the diagram is on the work screen beside the chat (the reply names the file itself, so do not write its path; give its LaTeX source's path). Do not put the TikZ code, an image or the file in your reply: the diagram is on the work screen, and a line under your reply opens it again.
+    One line saying the diagram is on the work screen beside the chat (the reply names the file itself, so do not write its name or path; give its LaTeX source's path). Do not put the TikZ code, an image or the file in your reply: the diagram is on the work screen, and a line under your reply opens it again.
 
     **Usage Notes**: 
     - How to interpret the diagram

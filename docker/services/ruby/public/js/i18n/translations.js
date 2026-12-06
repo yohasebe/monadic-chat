@@ -229,35 +229,7 @@ const webUITranslations = {
         busy: "Help data is busy. Check its status and retry if needed.",
         startFailed: "Could not start installation. Check the service and retry."
       },
-      toolOffer: {
-        notConnected: "Not sent: the page was not connected. Ask the AI again.",
-        image_creation: {
-          ask: "Have {to} make an image ({subject})",
-          message: "Have {to} make the image.",
-          detail: "The description below is sent to {to} ({model}), which makes one image in a request of its own. Nothing is sent unless you agree.",
-          about: "Description: {about}",
-          offered: "The AI offered to have {to} make an image ({subject}).",
-          accepted: "You had {to} make an image ({subject}).",
-          declined: "{to} was not asked to make an image ({subject})."
-        },
-        music_critique: {
-          ask: "Ask {to} for a critique of \"{subject}\"",
-          message: "Ask {to} for a critique of \"{subject}\".",
-          detail: "The recording is sent to {to} ({model}), which uses its API beyond this reply. Nothing is sent unless you agree.",
-          about: "Asked about: {about}",
-          offered: "The AI offered to ask {to} for a critique of \"{subject}\".",
-          accepted: "You asked {to} for a critique of \"{subject}\".",
-          declined: "{to} was not asked for a critique of \"{subject}\"."
-        },
-        speech_file: {
-          ask: "Have {to} read \"{subject}\" aloud",
-          message: "Have {to} read \"{subject}\" aloud.",
-          detail: "The text of the file ({characters} characters) is sent to {to} ({model}) in at most {requests} requests and read in the voice {voice} into one audio file. Nothing is sent unless you agree.",
-          offered: "The AI offered to have {to} read \"{subject}\" aloud.",
-          accepted: "You had {to} read \"{subject}\" aloud.",
-          declined: "{to} was not asked to read \"{subject}\" aloud."
-        }
-      },
+      offerNotConnected: "Not sent: the page was not connected. Ask the AI again.",
       browserPress: {
         ask: "Let the AI press \"{text}\"",
         message: "Press \"{text}\".",
@@ -956,35 +928,7 @@ const webUITranslations = {
         busy: "ヘルプデータは処理中です。状態を確認し、必要に応じて再試行してください。",
         startFailed: "インストールを開始できませんでした。サービスを確認して再試行してください。"
       },
-      toolOffer: {
-        notConnected: "送信していません。ページが接続されていませんでした。AI にもう一度頼んでください。",
-        image_creation: {
-          ask: "{to} に画像を作らせる（{subject}）",
-          message: "{to} に画像を作らせてください。",
-          detail: "下の説明が {to}（{model}）に送られ、この返答とは別の要求で画像が 1 枚作られます。同意しない限り送られません。",
-          about: "説明：{about}",
-          offered: "AI が、{to} に画像を作らせることを提案しました（{subject}）。",
-          accepted: "{to} に画像を作らせました（{subject}）。",
-          declined: "{to} に画像は作らせませんでした（{subject}）。"
-        },
-        music_critique: {
-          ask: "{to} に「{subject}」の講評を頼む",
-          message: "{to} に「{subject}」の講評を頼んでください。",
-          detail: "録音が {to}（{model}）に送られ、この返答とは別に {to} の API を使います。同意しない限り送られません。",
-          about: "頼む内容：{about}",
-          offered: "AI が、{to} に「{subject}」の講評を頼むことを提案しました。",
-          accepted: "{to} に「{subject}」の講評を頼みました。",
-          declined: "{to} に「{subject}」の講評は頼みませんでした。"
-        },
-        speech_file: {
-          ask: "{to} に「{subject}」を読み上げさせる",
-          message: "{to} に「{subject}」を読み上げさせてください。",
-          detail: "ファイルの文（{characters} 文字）が、最大 {requests} 回の要求で {to}（{model}）に送られ、声 {voice} で 1 つの音声ファイルになります。同意しない限り送られません。",
-          offered: "AI が、{to} に「{subject}」を読み上げさせることを提案しました。",
-          accepted: "{to} に「{subject}」を読み上げさせました。",
-          declined: "{to} に「{subject}」は読み上げさせませんでした。"
-        }
-      },
+      offerNotConnected: "送信していません。ページが接続されていませんでした。AI にもう一度頼んでください。",
       browserPress: {
         ask: "AI に「{text}」を押させる",
         message: "「{text}」を押してください。",
@@ -1683,35 +1627,7 @@ const webUITranslations = {
         busy: "帮助数据正忙。请检查状态并在需要时重试。",
         startFailed: "无法开始安装。请检查服务后重试。"
       },
-      toolOffer: {
-        notConnected: "未发送：页面当时未连接。请再次向 AI 提出请求。",
-        image_creation: {
-          ask: "让 {to} 生成图像（{subject}）",
-          message: "请让 {to} 生成图像。",
-          detail: "下面的描述会发送给 {to}（{model}），并通过单独的请求生成一张图像。未经您同意不会发送。",
-          about: "描述：{about}",
-          offered: "AI 提议让 {to} 生成图像（{subject}）。",
-          accepted: "您已让 {to} 生成图像（{subject}）。",
-          declined: "未让 {to} 生成图像（{subject}）。"
-        },
-        music_critique: {
-          ask: "请 {to} 点评“{subject}”",
-          message: "请让 {to} 点评“{subject}”。",
-          detail: "录音会发送给 {to}（{model}），并在本次回复之外使用 {to} 的 API。未经您同意不会发送。",
-          about: "询问内容：{about}",
-          offered: "AI 提议请 {to} 点评“{subject}”。",
-          accepted: "您已请 {to} 点评“{subject}”。",
-          declined: "未请 {to} 点评“{subject}”。"
-        },
-        speech_file: {
-          ask: "让 {to} 朗读“{subject}”",
-          message: "请让 {to} 朗读“{subject}”。",
-          detail: "文件的文本（{characters} 个字符）最多分 {requests} 次请求发送给 {to}（{model}），并以 {voice} 的声音朗读成一个音频文件。未经您同意不会发送。",
-          offered: "AI 提议让 {to} 朗读“{subject}”。",
-          accepted: "您已让 {to} 朗读“{subject}”。",
-          declined: "未让 {to} 朗读“{subject}”。"
-        }
-      },
+      offerNotConnected: "未发送：页面当时未连接。请再次向 AI 提出请求。",
       browserPress: {
         ask: "让 AI 按下“{text}”",
         message: "请按下“{text}”。",
@@ -2412,35 +2328,7 @@ const webUITranslations = {
         busy: "도움말 데이터가 처리 중입니다. 상태를 확인하고 필요하면 다시 시도하세요.",
         startFailed: "설치를 시작할 수 없습니다. 서비스를 확인하고 다시 시도하세요."
       },
-      toolOffer: {
-        notConnected: "보내지 않았습니다. 페이지가 연결되어 있지 않았습니다. AI에게 다시 요청해 주세요.",
-        image_creation: {
-          ask: "{to}에 이미지 생성 요청({subject})",
-          message: "{to}에 이미지를 만들게 해 주세요.",
-          detail: "아래 설명이 {to}({model})에 전송되며, 이 답변과 별도의 요청으로 이미지 한 장이 만들어집니다. 동의하지 않으면 전송되지 않습니다.",
-          about: "설명: {about}",
-          offered: "AI가 {to}에 이미지를 만들게 하자고 제안했습니다({subject}).",
-          accepted: "{to}에 이미지를 만들게 했습니다({subject}).",
-          declined: "{to}에 이미지를 만들게 하지 않았습니다({subject})."
-        },
-        music_critique: {
-          ask: "{to}에 \"{subject}\"의 강평 요청",
-          message: "{to}에 \"{subject}\"의 강평을 요청해 주세요.",
-          detail: "녹음이 {to}({model})에 전송되며, 이 답변과 별도로 {to}의 API를 사용합니다. 동의하지 않으면 전송되지 않습니다.",
-          about: "요청 내용: {about}",
-          offered: "AI가 {to}에 \"{subject}\"의 강평을 요청하자고 제안했습니다.",
-          accepted: "{to}에 \"{subject}\"의 강평을 요청했습니다.",
-          declined: "{to}에 \"{subject}\"의 강평을 요청하지 않았습니다."
-        },
-        speech_file: {
-          ask: "{to}에 \"{subject}\"을(를) 읽게 하기",
-          message: "{to}에 \"{subject}\"을(를) 읽게 해 주세요.",
-          detail: "파일의 글({characters}자)이 최대 {requests}번의 요청으로 {to}({model})에 전송되어, {voice} 목소리로 오디오 파일 하나가 됩니다. 동의하지 않으면 전송되지 않습니다.",
-          offered: "AI가 {to}에 \"{subject}\"을(를) 읽게 하자고 제안했습니다.",
-          accepted: "{to}에 \"{subject}\"을(를) 읽게 했습니다.",
-          declined: "{to}에 \"{subject}\"을(를) 읽게 하지 않았습니다."
-        }
-      },
+      offerNotConnected: "보내지 않았습니다. 페이지가 연결되어 있지 않았습니다. AI에게 다시 요청해 주세요.",
       browserPress: {
         ask: "AI가 \"{text}\"을(를) 누르게 하기",
         message: "\"{text}\"을(를) 눌러 주세요.",
@@ -3139,35 +3027,7 @@ const webUITranslations = {
         busy: "Los datos de ayuda están ocupados. Comprueba el estado y vuelve a intentarlo si es necesario.",
         startFailed: "No se pudo iniciar la instalación. Comprueba el servicio y vuelve a intentarlo."
       },
-      toolOffer: {
-        notConnected: "No enviado: la página no estaba conectada. Vuelve a pedírselo a la IA.",
-        image_creation: {
-          ask: "Pedir a {to} que cree una imagen ({subject})",
-          message: "Pide a {to} que cree la imagen.",
-          detail: "La descripción de abajo se envía a {to} ({model}), que crea una imagen en una solicitud aparte. No se envía nada si no lo acepta.",
-          about: "Descripción: {about}",
-          offered: "La IA propuso pedir a {to} que cree una imagen ({subject}).",
-          accepted: "Pidió a {to} que creara una imagen ({subject}).",
-          declined: "No se pidió a {to} que creara una imagen ({subject})."
-        },
-        music_critique: {
-          ask: "Pedir a {to} una crítica de «{subject}»",
-          message: "Pide a {to} una crítica de «{subject}».",
-          detail: "La grabación se envía a {to} ({model}), que usa su API además de esta respuesta. No se envía nada si no lo acepta.",
-          about: "Se pregunta por: {about}",
-          offered: "La IA propuso pedir a {to} una crítica de «{subject}».",
-          accepted: "Pidió a {to} una crítica de «{subject}».",
-          declined: "No se pidió a {to} una crítica de «{subject}»."
-        },
-        speech_file: {
-          ask: "Hacer que {to} lea «{subject}» en voz alta",
-          message: "Haz que {to} lea «{subject}» en voz alta.",
-          detail: "El texto del archivo ({characters} caracteres) se envía a {to} ({model}) en un máximo de {requests} solicitudes y se lee con la voz {voice} en un solo archivo de audio. No se envía nada sin tu acuerdo.",
-          offered: "La IA propuso que {to} leyera «{subject}» en voz alta.",
-          accepted: "Hiciste que {to} leyera «{subject}» en voz alta.",
-          declined: "No se pidió a {to} que leyera «{subject}» en voz alta."
-        }
-      },
+      offerNotConnected: "No enviado: la página no estaba conectada. Vuelve a pedírselo a la IA.",
       browserPress: {
         ask: "Dejar que la IA pulse «{text}»",
         message: "Pulsa «{text}».",
@@ -3866,35 +3726,7 @@ const webUITranslations = {
         busy: "Les données d'aide sont occupées. Vérifiez leur état et réessayez si nécessaire.",
         startFailed: "Impossible de démarrer l'installation. Vérifiez le service et réessayez."
       },
-      toolOffer: {
-        notConnected: "Non envoyé : la page n'était pas connectée. Demandez-le de nouveau à l'IA.",
-        image_creation: {
-          ask: "Demander à {to} de créer une image ({subject})",
-          message: "Demande à {to} de créer l’image.",
-          detail: "La description ci-dessous est envoyée à {to} ({model}), qui crée une image dans une requête distincte. Rien n’est envoyé sans votre accord.",
-          about: "Description : {about}",
-          offered: "L’IA a proposé de demander à {to} de créer une image ({subject}).",
-          accepted: "Vous avez demandé à {to} de créer une image ({subject}).",
-          declined: "Il n’a pas été demandé à {to} de créer une image ({subject})."
-        },
-        music_critique: {
-          ask: "Demander à {to} une critique de « {subject} »",
-          message: "Demande à {to} une critique de « {subject} ».",
-          detail: "L’enregistrement est envoyé à {to} ({model}), qui utilise son API en plus de cette réponse. Rien n’est envoyé sans votre accord.",
-          about: "Question posée : {about}",
-          offered: "L’IA a proposé de demander à {to} une critique de « {subject} ».",
-          accepted: "Vous avez demandé à {to} une critique de « {subject} ».",
-          declined: "Aucune critique de « {subject} » n’a été demandée à {to}."
-        },
-        speech_file: {
-          ask: "Faire lire « {subject} » à voix haute par {to}",
-          message: "Fais lire « {subject} » à voix haute par {to}.",
-          detail: "Le texte du fichier ({characters} caractères) est envoyé à {to} ({model}) en {requests} requêtes au plus et lu avec la voix {voice} dans un seul fichier audio. Rien n'est envoyé sans votre accord.",
-          offered: "L'IA a proposé de faire lire « {subject} » à voix haute par {to}.",
-          accepted: "Vous avez fait lire « {subject} » à voix haute par {to}.",
-          declined: "{to} n'a pas été chargé de lire « {subject} » à voix haute."
-        }
-      },
+      offerNotConnected: "Non envoyé : la page n'était pas connectée. Demandez-le de nouveau à l'IA.",
       browserPress: {
         ask: "Laisser l'IA appuyer sur « {text} »",
         message: "Appuie sur « {text} ».",
@@ -4593,35 +4425,7 @@ const webUITranslations = {
         busy: "Die Hilfedaten werden gerade verarbeitet. Prüfen Sie den Status und versuchen Sie es bei Bedarf erneut.",
         startFailed: "Die Installation konnte nicht gestartet werden. Prüfen Sie den Dienst und versuchen Sie es erneut."
       },
-      toolOffer: {
-        notConnected: "Nicht gesendet: Die Seite war nicht verbunden. Bitten Sie die KI erneut darum.",
-        image_creation: {
-          ask: "{to} ein Bild erstellen lassen ({subject})",
-          message: "Lass {to} das Bild erstellen.",
-          detail: "Die Beschreibung unten wird an {to} ({model}) gesendet; daraus entsteht in einer eigenen Anfrage ein Bild. Ohne Ihre Zustimmung wird nichts gesendet.",
-          about: "Beschreibung: {about}",
-          offered: "Die KI hat vorgeschlagen, {to} ein Bild erstellen zu lassen ({subject}).",
-          accepted: "Sie haben {to} ein Bild erstellen lassen ({subject}).",
-          declined: "{to} wurde nicht gebeten, ein Bild zu erstellen ({subject})."
-        },
-        music_critique: {
-          ask: "{to} um eine Kritik von „{subject}“ bitten",
-          message: "Bitte {to} um eine Kritik von „{subject}“.",
-          detail: "Die Aufnahme wird an {to} ({model}) gesendet; dabei wird dessen API über diese Antwort hinaus genutzt. Ohne Ihre Zustimmung wird nichts gesendet.",
-          about: "Gefragt wird nach: {about}",
-          offered: "Die KI hat vorgeschlagen, {to} um eine Kritik von „{subject}“ zu bitten.",
-          accepted: "Sie haben {to} um eine Kritik von „{subject}“ gebeten.",
-          declined: "{to} wurde nicht um eine Kritik von „{subject}“ gebeten."
-        },
-        speech_file: {
-          ask: "„{subject}“ von {to} vorlesen lassen",
-          message: "Lass „{subject}“ von {to} vorlesen.",
-          detail: "Der Text der Datei ({characters} Zeichen) wird in höchstens {requests} Anfragen an {to} ({model}) gesendet und mit der Stimme {voice} in eine Audiodatei gelesen. Ohne Ihre Zustimmung wird nichts gesendet.",
-          offered: "Die KI hat angeboten, „{subject}“ von {to} vorlesen zu lassen.",
-          accepted: "Sie haben „{subject}“ von {to} vorlesen lassen.",
-          declined: "{to} wurde nicht gebeten, „{subject}“ vorzulesen."
-        }
-      },
+      offerNotConnected: "Nicht gesendet: Die Seite war nicht verbunden. Bitten Sie die KI erneut darum.",
       browserPress: {
         ask: "Die KI „{text}“ drücken lassen",
         message: "Drücke „{text}“.",

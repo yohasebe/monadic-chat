@@ -2,7 +2,6 @@
 
 require "json"
 require_relative "../agents/audio_analysis_agent"
-require_relative "../consent/tool_offers"
 require_relative "../utils/shared_path_guard"
 require_relative "../workbench/chat_output"
 require_relative "../workbench/media_item"
@@ -10,13 +9,11 @@ require_relative "../workbench/run_record"
 
 module MonadicSharedTools
   # An interpretive critique of a recording, by Gemini, which is sent the
-  # audio once the user agreed: the tool of the `music_critique` group (Registry), and the
+  # audio: the tool of the `music_critique` group (Registry), and the
   # prompt and model the Music Analyst app's critique uses. Gemini only
   # (AudioAnalysisAgent), so only an app on Gemini imports the group.
   module MusicCritique
     TOOL = "critique_music"
-    # Its kind of offer (Consent::ToolOffers).
-    KIND = "music_critique"
     # The record of a critique in its run folder: what it was made from,
     # and the critique.
     RECORD = "critique.json"
@@ -25,17 +22,8 @@ module MonadicSharedTools
     NO_ITEM = "❌ Give the id of a recording on the work screen."
     NOT_AUDIO = "❌ A critique is of a recording (audio). For a MIDI file, measure its features instead (measure_music)."
     NO_KEY = "❌ The critique was not made: no Gemini API key is set. Nothing was sent."
-    IN_VOICE = "❌ A critique is asked for with the user's agreement in a typed chat. Nothing was sent. Tell the " \
-               "user they can ask for it there."
-    OFFERED = "Nothing was sent yet. Gemini is asked only when the user agrees: they see a button on this reply " \
-              "that says what would be sent and where. Tell the user briefly, do not call this tool again in this " \
-              "reply, and when their next message agrees, call it again with the same item and focus."
-    ANOTHER = "❌ Nothing was sent: the user agreed to a critique of another recording or focus. Call it with " \
-              "what they agreed to, or tell them."
-    ALREADY = "❌ Nothing was sent: the user's agreement in this message was already used. Tell the user; they " \
-              "can ask again."
     LOST = "❌ The recording went out to Gemini, but whether a critique was made is not known: no answer came " \
-           "back. It is not asked for again on the same agreement. Tell the user; they can ask again."
+           "back. It is not asked for again. Tell the user; they can ask again."
     NOT_KEPT = "This critique could not be kept in the chat's folder, so asking for it again would ask Gemini again."
     REUSED = "This is the critique made earlier in this chat for the same recording and focus; nothing was sent again."
 
@@ -50,11 +38,7 @@ module MonadicSharedTools
       # Gemini's critique of the recording that is the work screen item
       # `item` (its id; one the user put there). A critique of the same
       # recording and focus made earlier in the chat is given again.
-      # Otherwise the audio goes to Gemini only with the user's agreement
-      # (Consent::ToolOffers): the call offers, the user's next message
-      # agrees with the button on the reply, and the call of that
-      # message's turn for the same recording, focus and model sends it,
-      # at most once for an agreement.
+      # Otherwise the audio goes to Gemini, in one request.
       def critique_music(item:, focus: nil, session: nil, workbench: nil)
         return MusicCritique::NO_ITEM if item.to_s.strip.empty?
 
@@ -65,24 +49,12 @@ module MonadicSharedTools
         model = critique_model
         made_from = { "chat_id" => workbench.chat_id, "sha256" => found[:sha256], "provider" => "gemini",
                       "model" => model, "focus" => focus }
-        target = Monadic::Consent::ToolOffers::Target.new(kind: MusicCritique::KIND, subject: found[:name], to: "Gemini",
-                                                          model: model, about: focus,
-                                                          match: made_from.merge("item" => item.to_s))
         earlier = Monadic::Workbench::RunRecord.find(workbench.chat_id, MusicCritique::RECORD, made_from)
-        if earlier
-          # An agreement to this very critique has nothing left to send.
-          critique_take(workbench, target)
-          return "#{earlier[:record]['critique']}\n\n#{MusicCritique::REUSED}"
-        end
+        return "#{earlier[:record]['critique']}\n\n#{MusicCritique::REUSED}" if earlier
         return MusicCritique::NO_KEY unless critique_key?
 
-        agreed = critique_offers.accepted(workbench.chat_id, workbench.request_id)
-        return critique_offered(workbench, target) unless agreed&.target&.same?(target)
-
-        result = AudioAnalysisAgent.request(
-          audio_path: critique_path(found), prompt: build_critique_prompt(focus), model: model, sha256: found[:sha256],
-          before_send: -> { !critique_take(workbench, target).nil? }
-        )
+        result = AudioAnalysisAgent.request(audio_path: critique_path(found), prompt: build_critique_prompt(focus),
+                                            model: model, sha256: found[:sha256])
         critique_told(result, made_from, found, model, session, workbench)
       rescue Monadic::Workbench::MediaItem::Refused => e
         "❌ The critique was not made: #{e.message}"
@@ -90,29 +62,9 @@ module MonadicSharedTools
 
       private
 
-      def critique_offers = Monadic::Consent::ToolOffers
-
-      def critique_take(workbench, target)
-        critique_offers.take(workbench.chat_id, workbench.request_id, target,
-                             tab: workbench.tab, generation: workbench.generation)
-      end
-
       def critique_key?
         key = defined?(CONFIG) ? CONFIG["GEMINI_API_KEY"] : ENV.fetch("GEMINI_API_KEY", nil)
         !key.to_s.strip.empty?
-      end
-
-      # A call the user did not agree to: an offer, in a typed chat whose
-      # message did not already agree to something.
-      def critique_offered(workbench, target)
-        if critique_offers.answered?(workbench.chat_id, workbench.request_id)
-          return critique_offers.accepted(workbench.chat_id, workbench.request_id) ? MusicCritique::ANOTHER : MusicCritique::ALREADY
-        end
-        return MusicCritique::IN_VOICE if workbench.respond_to?(:voice) && workbench.voice
-
-        made = critique_offers.offer(chat_id: workbench.chat_id, request_id: workbench.request_id, target: target,
-                                     tab: workbench.tab, generation: workbench.generation)
-        made ? MusicCritique::OFFERED : critique_offers::NO_PAGE
       end
 
       # What the model is told of how the request ended.

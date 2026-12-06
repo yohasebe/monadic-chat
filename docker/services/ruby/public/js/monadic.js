@@ -2680,11 +2680,8 @@ document.addEventListener("DOMContentLoaded", function () {
       // The same for the button the AI offered to press in the browser.
       const browserPress = window.BrowserPress ? window.BrowserPress.takeAccept(userMessageText) : null;
       if (window.BrowserPress) window.BrowserPress.closeChips();
-      // The same for a tool that costs, which the AI offered to run.
-      const toolOffer = window.ToolOffer ? window.ToolOffer.takeAccept(userMessageText) : null;
-      if (window.ToolOffer) window.ToolOffer.closeChips();
       // The offer this message agrees to, of whichever kind.
-      const accepted = secondOpinion || browserPress || toolOffer;
+      const accepted = secondOpinion || browserPress;
       // What was typed before the button was pressed is back in the box.
       const draftBack = function () {
         const el = $id("message");
@@ -2717,7 +2714,6 @@ document.addEventListener("DOMContentLoaded", function () {
         if (erasures) extra.workbench_erase = erasures.data;
         if (secondOpinion) extra.second_opinion_accept = secondOpinion.id;
         if (browserPress) extra.browser_press_accept = browserPress.id;
-        if (toolOffer) extra.tool_offer_accept = toolOffer.id;
         const outgoing = Object.keys(extra).length > 0 ? Object.assign({}, params, extra) : params;
         const sendResult = window.BackgroundReply ? window.BackgroundReply.sendReply(outgoing) : window.safeWsSend(outgoing);
         // Not sent: the text stays for the retry.
@@ -2727,7 +2723,6 @@ document.addEventListener("DOMContentLoaded", function () {
           if (accepted) draftBack();
           return;
         }
-        if (toolOffer) toolOffer.sent();
         if (pictures) pictures.sent();
         else if (picture) picture.sent();
         if (browserMarks) browserMarks.sent();
@@ -2749,7 +2744,8 @@ document.addEventListener("DOMContentLoaded", function () {
         // is open: the offer went with it.
         restoreAfterUnsentMessage();
         draftBack();
-        setAlert(window.ToolOffer ? window.ToolOffer.notConnected() : 'Not sent: the page was not connected. Ask the AI again.', 'warning');
+        const notSent = 'Not sent: the page was not connected. Ask the AI again.';
+        setAlert((typeof getTranslation === 'function') ? getTranslation('ui.offerNotConnected', notSent) : notSent, 'warning');
       }
     }
     // The role goes back to "user" only once the message has been sent (in

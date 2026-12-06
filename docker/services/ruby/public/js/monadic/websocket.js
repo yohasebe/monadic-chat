@@ -681,18 +681,6 @@ window.loadedApp = "Chat";
         break;
       }
 
-      case "tool_offer": {
-        // The AI offered to run a tool that costs: the button.
-        if (window.ToolOffer) window.ToolOffer.renderOffer(data);
-        break;
-      }
-
-      case "tool_offer_state": {
-        // What became of the offer when the server took the next message.
-        if (window.ToolOffer) window.ToolOffer.settled(data);
-        break;
-      }
-
       case "privacy_export_data": {
         const wph3 = window.WsPrivacyHandler;
         if (wph3 && typeof wph3.handleExportData === 'function') {

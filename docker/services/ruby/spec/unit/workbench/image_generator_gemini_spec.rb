@@ -166,6 +166,23 @@ RSpec.describe "the Gemini image tool on the workbench" do
       expect(Dir.children(shared)).to be_empty
     end
 
+    it "sends one request, and none again, when the service fails or no answer comes back" do
+      job = Monadic::Workbench::JobOutput.make(chat)
+      [-> { double(code: "500", body: '{"error":{"message":"busy"}}') }, -> { raise IOError, "closed" }].each do |answer|
+        sent.clear
+        allow(Net::HTTP).to receive(:start) do |*_, **_, &block|
+          http = double("http")
+          allow(http).to receive(:request) { |req| sent << JSON.parse(req.body); answer.call }
+          block.call(http)
+        end
+        out = host.generate_image_with_gemini_native(prompt: "a cat", model: model, images: [],
+                                                     out_dir: Monadic::Workbench::JobOutput.out_dir(job))
+        expect(JSON.parse(out)).to include("success" => false, "posted" => true)
+        expect(sent.size).to eq(1)
+      end
+      expect(Monadic::Workbench::JobOutput.files(job)).to be_empty
+    end
+
     it "says it posted nothing when it stops before the request" do
       stub_const("CONFIG", {})
       out = host.generate_image_with_gemini_native(prompt: "a cat", model: model, out_dir: "/nowhere")

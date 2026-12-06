@@ -47,6 +47,7 @@ module Monadic
         music_critique: :work_screen,
         image_creation: :work_screen,
         image_creation_xai: :work_screen,
+        image_creation_gemini: :work_screen,
         speech_file: :work_screen
       }.freeze
 

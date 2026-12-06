@@ -6,8 +6,9 @@ require_relative "../workbench/image_tool"
 module MonadicSharedTools
   # A new image from a description, made by the image model of the chat's
   # own provider: the tool of the `image_creation` group (Registry) for an
-  # app on OpenAI (Tools), and of `image_creation_xai` for one on xAI
-  # (XaiTools). Each asks its own provider only; what they share is how the
+  # app on OpenAI (Tools), of `image_creation_xai` for one on xAI
+  # (XaiTools) and of `image_creation_gemini` for one on Gemini
+  # (GeminiTools). Each asks its own provider only; what they share is how the
   # user's agreement is asked for and used (Flow).
   module ImageCreation
     TOOL = "create_image"
@@ -18,6 +19,8 @@ module MonadicSharedTools
     XAI = "xai"
     XAI_TO = "xAI"
     XAI_DEFAULT_ASPECT_RATIO = "1:1"
+    GEMINI = "gemini"
+    GEMINI_TO = "Gemini"
     NO_MODEL = "❌ Nothing was sent: no image model is known for this provider."
     # The longest description taken: the button shows all of it.
     PROMPT_CHARS = Monadic::Consent::ToolOffers::CHARS.fetch("about")
@@ -91,7 +94,9 @@ module MonadicSharedTools
           return "❌ Nothing was sent: #{model} does not take the #{name.tr('_', ' ')} #{value}."
         end
         made = { "prompt" => prompt, "provider" => provider, "model" => model }.merge(options)
-        Monadic::Consent::ToolOffers::Target.new(kind: ImageCreation::KIND, subject: options.values.compact.join(", "),
+        # The button names the options chosen; without any, the model.
+        chosen = options.values.compact
+        Monadic::Consent::ToolOffers::Target.new(kind: ImageCreation::KIND, subject: chosen.empty? ? model : chosen.join(", "),
                                                  to: to, model: model, about: prompt, match: made)
       end
 
@@ -135,6 +140,21 @@ module MonadicSharedTools
 
       def image_creation_model(provider)
         super || ImageCreation::MODEL_FALLBACK
+      end
+    end
+
+    # For an app on Gemini.
+    module GeminiTools
+      include Flow
+
+      # One new image from `prompt`, shown on the work screen of the chat,
+      # made by Gemini's image model with the user's agreement (Flow), from
+      # the description alone: no image of the conversation goes with it.
+      def create_image(prompt: nil, session: nil, workbench: nil)
+        image_offered_or_made(prompt, {}, provider: ImageCreation::GEMINI, to: ImageCreation::GEMINI_TO,
+                                          workbench: workbench) do |made, out_dir, _inputs|
+          generate_image_with_gemini_native(prompt: made["prompt"], model: made["model"], images: [], out_dir: out_dir)
+        end
       end
     end
 

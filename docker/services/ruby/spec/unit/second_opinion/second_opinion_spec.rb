@@ -418,6 +418,37 @@ RSpec.describe "A second opinion in a chat" do
       cleaned = so.clean_state({ "provider" => "Claude", "model" => "m", "state" => "offered", "offer_id" => "so_x" })
       expect(cleaned).to eq("provider" => "Claude", "model" => "m", "state" => "offered")
     end
+
+    it "goes into the history with its answer, cleaned, and comes back with the chat" do
+      opinion = { "provider" => "Claude", "model" => "m", "validity" => "sound", "text" => "It holds.", "raw" => { "x" => 1 } }
+      kept = { "mid" => "r1", "role" => "assistant", "text" => "42.",
+               "second_opinion" => { "provider" => "Claude", "model" => "m", "focus" => "the sum", "state" => "accepted",
+                                     "offer_id" => "so_x" },
+               "second_opinion_result" => opinion }
+      asked = { "role" => "user", "text" => "Hi", "second_opinion" => kept["second_opinion"], "second_opinion_result" => opinion }
+      history = Monadic::History::Serializer.payload({ messages: [asked, kept], parameters: { "app_name" => "X" } })
+
+      expect(history["messages"].last["second_opinion"])
+        .to eq("provider" => "Claude", "model" => "m", "focus" => "the sum", "state" => "accepted")
+      expect(history["messages"].last["second_opinion_result"])
+        .to eq("provider" => "Claude", "model" => "m", "validity" => "sound", "text" => "It holds.")
+      expect(history["messages"].first.keys).not_to include("second_opinion", "second_opinion_result")
+
+      session = { parameters: {}, messages: [] }
+      host = Class.new { include WebSocketHelper }.new
+      host.send(:put_history_chat, session, Monadic::Workspace::Ids.generate(:chat), JSON.parse(JSON.generate(history)))
+      expect(session[:messages].last).to include("second_opinion" => history["messages"].last["second_opinion"],
+                                                 "second_opinion_result" => history["messages"].last["second_opinion_result"])
+    end
+
+    it "keeps nothing in the history of a state or an answer that is not one" do
+      kept = { "mid" => "r1", "role" => "assistant", "text" => "42.", "second_opinion" => { "state" => "sent" },
+               "second_opinion_result" => { "text" => 42 } }
+      history = Monadic::History::Serializer.payload({ messages: [{ "role" => "user", "text" => "Hi" }, kept],
+                                                       parameters: { "app_name" => "X" } })
+
+      expect(history["messages"].last.keys).not_to include("second_opinion", "second_opinion_result")
+    end
   end
 
   describe "the tools offered" do

@@ -14,6 +14,7 @@ require_relative '../workbench/edit_inputs'
 require_relative '../library/readings'
 require_relative '../turn_state/form'
 require_relative '../browser_press'
+require_relative '../second_opinion'
 
 module Monadic
   module History
@@ -112,6 +113,14 @@ module Monadic
         # What the reply drew on whiteboards (Workbench::Draw).
         drawn = Monadic::Workbench::Draw.clean(raw[Monadic::Workbench::Draw::KEY] || raw[:workbench_drawn])
         out[Monadic::Workbench::Draw::KEY] = drawn if drawn
+        # The second opinion offered on a reply and what became of it (no
+        # id), and the evaluator's answer (Monadic::SecondOpinion).
+        if out['role'] == 'assistant'
+          offered = Monadic::SecondOpinion.clean_state(raw[Monadic::SecondOpinion::STATE_KEY] || raw[:second_opinion])
+          out[Monadic::SecondOpinion::STATE_KEY] = offered if offered
+          opinion = Monadic::SecondOpinion.clean_result(raw[Monadic::SecondOpinion::RESULT_KEY] || raw[:second_opinion_result])
+          out[Monadic::SecondOpinion::RESULT_KEY] = opinion if opinion
+        end
         # The button the AI offered to press on a reply, and what became of
         # it (Monadic::BrowserPress; no id).
         press = Monadic::BrowserPress.clean_state(raw[Monadic::BrowserPress::STATE_KEY] || raw[:browser_press])

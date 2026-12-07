@@ -1031,6 +1031,22 @@ module WebSocketHelper
     WebSocketHelper::Replies.find(request_id)&.end!
   end
 
+  # Whether the session's parameters have the tools switch on.
+  def self.sts_tools_on?(params)
+    value = params.respond_to?(:[]) ? params["sts_tools"] : nil
+    [true, "true"].include?(value)
+  end
+
+  # The tools switch as the parameters have it now goes to a conversation
+  # that is running: the writer offers the tools from then on, or stops
+  # offering them.
+  def self.sts_switch_tools_for(sess)
+    state = sess[:_sts]
+    return unless state
+
+    state[:cmd_queue]&.enqueue([:tools, sts_tools_on?(sess[:parameters])])
+  end
+
   def self.teardown_sts_session_for(sess)
     state = sess[:_sts]
     return unless state
@@ -1116,7 +1132,7 @@ module WebSocketHelper
       provider: provider,
       voice: voice,
       speed: speed,
-      tools_enabled: params["sts_tools"] == true || params["sts_tools"] == "true",
+      tools_enabled: WebSocketHelper.sts_tools_on?(params),
       instructions: instructions,
       language: language,
       turn: nil
@@ -1162,6 +1178,10 @@ module WebSocketHelper
           end
         end
         lived = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+        # The writer asked for a new connection (its tools changed): not a
+        # failure, and the history is sent again instead of resumed.
+        retool = state.delete(:retool)
+        state[:resumption_handle] = nil if retool
 
         # :abort is barge-in and never reaches here (the writer stays in its
         # loop), so any return means the upstream socket went away.
@@ -1178,7 +1198,7 @@ module WebSocketHelper
           break
         end
         attempts = 0 if state[:session_ready] && lived >= STS_HEALTHY_SESSION_SECONDS
-        attempts += 1
+        attempts += 1 unless retool
         if attempts > STS_MAX_RECONNECTS
           Monadic::Utils::ExtraLogger.log do
             "[STS session=#{ws_session_id}] reconnect attempts exhausted (#{STS_MAX_RECONNECTS})"
@@ -1208,7 +1228,7 @@ module WebSocketHelper
         Monadic::Utils::ExtraLogger.log do
           "[STS session=#{ws_session_id}] upstream disconnected; rebuilding session (attempt #{attempts}/#{STS_MAX_RECONNECTS})"
         end
-        sleep attempts
+        sleep attempts unless retool
       end
     end
   rescue StandardError => e
@@ -1241,6 +1261,7 @@ module WebSocketHelper
       reader = Async do
         sts_reader_loop(conn, state, ws_session_id)
       end
+      state[:reader_task] = reader
 
       sts_writer_loop(conn, state, ws_session_id)
       reader.stop
@@ -1421,6 +1442,36 @@ module WebSocketHelper
     setup[:realtimeInputConfig] = { automaticActivityDetection: vad } unless vad.empty?
 
     { setup: setup }
+  end
+
+  # The tools of a session that is running and the instructions that name
+  # them (OpenAI, xAI).
+  def build_sts_tools_update_payload(state)
+    session = build_sts_session_update_payload(state)[:session]
+    update = session.slice(:type, :instructions)
+    update[:tools] = session[:tools] || []
+    { type: "session.update", session: update }
+  end
+
+  # The tools switch moved during the conversation. Gemini takes its tools
+  # only in the setup frame, so its connection is made again: the reader
+  # stops, and its stop sentinel ends the writer as a lost connection does.
+  def sts_switch_tools(conn, state, enabled, ws_session_id)
+    return if state[:tools_enabled] == enabled
+
+    state[:tools_enabled] = enabled
+    # What the session may call follows the switch at once, before the
+    # provider has the new list.
+    sts_offer_tools(state)
+    Monadic::Utils::ExtraLogger.log { "[STS session=#{ws_session_id}] tools #{enabled ? 'on' : 'off'}" }
+    if (state[:provider] || "openai") == "gemini"
+      state[:retool] = true
+      state[:reader_task]&.stop
+      return
+    end
+
+    conn.write(build_sts_tools_update_payload(state).to_json)
+    conn.flush
   end
 
   def send_sts_session_update(conn, state)
@@ -1748,6 +1799,8 @@ module WebSocketHelper
         # Intentionally no break: barge-in cancels the current response but
         # the upstream session (and this writer) lives on for the next turn.
         sts_cancel_pending_tools(state)
+      when :tools
+        sts_switch_tools(conn, state, payload, ws_session_id)
       when :tool_call
         # Register + execute in a plain thread (never on the reactor:
         # handlers do blocking I/O). Result returns as [:tool_result].

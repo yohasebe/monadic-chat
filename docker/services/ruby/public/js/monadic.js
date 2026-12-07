@@ -192,8 +192,9 @@ function applyAppCapabilityClasses(appName) {
 
 // The ways of working the app offers (its `behaviors` feature, names
 // joined by commas), as the options of the Behavior select: none first,
-// and the one chosen kept while the app still offers it.
-function fillBehaviors(offered) {
+// and the one chosen kept while the app still offers it. `kept`, when
+// given, is the one to choose: what the chat's last message was sent with.
+function fillBehaviors(offered, kept) {
   const labels = { iteration: ["ui.behaviorIteration", "Iteration"] };
   const select = $id("behavior");
   if (!select) return;
@@ -202,7 +203,8 @@ function fillBehaviors(offered) {
     const text = typeof webUIi18n !== "undefined" && webUIi18n.t ? webUIi18n.t(key) : key;
     return text && text !== key ? text : fallback;
   };
-  const chosen = names.includes(select.value) ? select.value : "";
+  const wanted = kept === undefined ? select.value : String(kept || "");
+  const chosen = names.includes(wanted) ? wanted : "";
   select.replaceChildren(new Option(t("ui.behaviorNone", "None"), ""),
     ...names.map((name) => new Option(t(...labels[name]), name)));
   select.value = chosen;
@@ -1844,6 +1846,8 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       // Send server-side RESET to clear session
       window.safeWsSend({ message: "RESET" });
+      // The chat that begins has no behavior chosen.
+      params["behavior"] = "";
     }
 
     proceedWithAppChange(selectedAppValue);
@@ -1910,6 +1914,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     // Send server-side RESET to clear session
     window.safeWsSend({ message: "RESET" });
+    // The chat that begins has no behavior chosen.
+    params["behavior"] = "";
 
     // Reset to settings panel
     enterSettingsMode();

@@ -703,10 +703,9 @@ window.loadParams = function(params, calledFor = "loadParams") {
   const easySubmitCb = $id("check-easy-submit");
   if (easySubmitCb) easySubmitCb.checked = toBool(params["easy_submit"]);
   // The behavior the chat's last message was sent with, where the app offers it.
-  const behaviorEl = $id("behavior");
-  if (behaviorEl) {
-    const kept = String(params["behavior"] || "");
-    behaviorEl.value = [...behaviorEl.options].some((option) => option.value === kept) ? kept : "";
+  if (typeof window.fillBehaviors === "function") {
+    const appName = params["app_name"] || ($id("apps") || {}).value;
+    window.fillBehaviors(((window.apps || {})[appName] || {}).behaviors, params["behavior"] || "");
   }
 
   // Force Auto TTS OFF during import (regardless of app settings)

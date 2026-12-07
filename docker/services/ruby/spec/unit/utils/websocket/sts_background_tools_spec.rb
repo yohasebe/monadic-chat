@@ -149,6 +149,30 @@ RSpec.describe "Live Conversation tools that run in the background" do
     expect(start).to eq(WebSocketHelper::STS_JOB_STARTED)
   end
 
+  it "gives a card of its own words for a file the tool showed, and the tool's words for one it could not show" do
+    said = "The diagram was saved as fig.svg. In your reply, say so in one short line."
+    path = "fig.svg"
+    file = { "path" => path, "name" => path, "sha256" => "a" * 64,
+             "preview" => Monadic::Workspace::SharedFolderPreview.kind_for(path) }
+
+    start
+    Timeout.timeout(2) { sleep 0.01 until app.calls.size == 1 }
+    Monadic::Workbench::Shown.add(state[:job][:id], { "file" => file })
+    app.result = said
+    gate << nil
+    host.send(:sts_finish_job, state, done.last, "tab-1")
+    card = session[:messages].last
+    expect(card["text"]).to eq(WebSocketHelper::STS_JOB_READY)
+    expect(card["workbench_shown"].map { |shown| shown["path"] }).to eq([path])
+    expect(card["tools_used"]).to eq([{ "name" => "create_image", "status" => "done" }])
+
+    start
+    app.result = said
+    gate << nil
+    host.send(:sts_finish_job, state, done.last, "tab-1")
+    expect(session[:messages].last["text"]).to eq(said)
+  end
+
   it "says in the card that the tool failed, in the tool's words" do
     ["❌ The image was not made.", "Error generating diagram: no output"].each do |said|
       start

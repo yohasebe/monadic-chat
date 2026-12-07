@@ -18,6 +18,10 @@ module WebSocketHelper
                     "when it is ready. Tell the user it is being made, and go on with the conversation. Do not call this " \
                     "tool again for the same request."
 
+  # The card's words for what a tool made and showed on the work screen (the
+  # card names the file below them; the page shows them in its language).
+  STS_JOB_READY = "It is ready on the work screen."
+
   # The tool a conversation runs in the background ends without a card:
   # nothing it makes later is taken, and what it made goes to the chat's
   # trash (Stop, a closed connection, the tools switched off).
@@ -106,6 +110,8 @@ module WebSocketHelper
     made = offered && Monadic::Workbench::Record.clean([offered.entry])
     msg["artifacts"] = made if made
     sts_keep_turn_records({ request_id: job[:id] }, msg)
+    # What a tool says of a file it showed is for a model to reword.
+    msg["text"] = STS_JOB_READY if !offered && msg["tools_used"][0]["status"] == "done" && msg.key?("workbench_shown")
     sess[:messages] ||= []
     sess[:messages] << msg
     sync_session_state!

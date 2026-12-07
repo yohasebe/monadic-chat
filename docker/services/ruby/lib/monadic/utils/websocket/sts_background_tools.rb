@@ -11,6 +11,9 @@ require_relative "../../workbench/record"
 module WebSocketHelper
   # Seconds one may take.
   STS_JOB_TIMEOUT = 300
+  # Seconds a call waits for its tool before it is answered "started": one
+  # that fails at once (nothing to make it from) is answered with why.
+  STS_JOB_GRACE = 2
   STS_JOBS_LOCK = Mutex.new
 
   # What the model is told when its call started the tool.
@@ -65,8 +68,24 @@ module WebSocketHelper
     context = { tab: ws_session_id, provider: state[:provider] || "openai", attention: call[:attention],
                 workbench: WebSocketHelper.sts_caller(sess, tab: ws_session_id, request_id: job[:id],
                                                       attention: call[:attention]) }
-    sts_run_job(job, entry, call[:parsed_arguments] || {}, sess, context, state)
-    STS_JOB_STARTED
+    sts_run_job(job, entry, call[:parsed_arguments] || {}, sess, context, state).join(STS_JOB_GRACE)
+    early = STS_JOBS_LOCK.synchronize do
+      job[:answered] = true
+      job[:result]
+    end
+    return STS_JOB_STARTED unless early
+
+    # Done already: a failure is the call's answer, with no card; anything
+    # else is given as any other the tool made.
+    unless early.is_a?(String) && WebSocketHelper.sts_job_failed?(early)
+      state[:cmd_queue]&.enqueue([:job_done, { job: job, result: early }])
+      return STS_JOB_STARTED
+    end
+    if STS_JOBS_LOCK.synchronize { state[:job].equal?(job) && state.delete(:job) }
+      job[:handle].end!
+      WebSocketHelper.sts_close_job(job)
+    end
+    early
   end
 
   # The job's own thread: the tool, then its result to the writer of the
@@ -85,6 +104,9 @@ module WebSocketHelper
       rescue StandardError => e
         "❌ #{e.class}: #{Monadic::Utils::ErrorFormatter.scrub_identifiers(e.message)[0, 200]}"
       end
+      # A call that still waits takes the result itself.
+      next unless STS_JOBS_LOCK.synchronize { job[:answered] || !(job[:result] = result) }
+
       queue.enqueue([:job_done, { job: job, result: result }]) if queue && state[:cmd_queue].equal?(queue)
     end
   end

@@ -105,7 +105,8 @@ module Monadic
         raise NoSource, '❌ No image to edit: there is no image in the work screen, and none was uploaded or named.'
       end
 
-      # The item of the work screen item_id names: an image (read at the
+      # The item of the work screen item_id names (by its id, or by its file's
+      # name or path: Board#item_named): an image (read at the
       # version it has now, selected or not), or a whiteboard drawn on an
       # image (its picture and the board as the tab draws it: only one the
       # tab shows). Nothing else, and no other image in its place.
@@ -113,12 +114,12 @@ module Monadic
         raise NoSource, '❌ Name an item of the work screen or images, not both.' if Array(images).any?
 
         board = workbench && Board.existing(workbench.chat_id)
-        item = board&.item(item_id) or raise NoSource, '❌ That item is not on the work screen now: nothing is edited.'
+        item = board&.item_named(item_id) or raise NoSource, '❌ That item is not on the work screen now: nothing is edited.'
         raise NoSource, "❌ #{Board::PUT_AWAY.sub(/\A./, &:upcase)}: nothing is edited." if item['place'] == 'stash'
         # A whiteboard that left Now is made an image by a page first: nothing
         # is edited in its place meanwhile.
         raise NoSource, "❌ #{PENDING}" if board.image_pending(item['id'])
-        return drawn_source(workbench, item_id) if BoardEdit.whiteboard?(item)
+        return drawn_source(workbench, item['id']) if BoardEdit.whiteboard?(item)
         unless item['artifact'] || item.dig('file', 'preview') == 'image'
           raise NoSource, '❌ That item is not an image or a whiteboard drawn on one: nothing is edited.'
         end
@@ -134,7 +135,7 @@ module Monadic
       # image is refused, with no other image in its place.
       def item_image(workbench, item_id)
         board = workbench && Board.existing(workbench.chat_id)
-        item = board&.item(item_id) or raise NoSource, '❌ That item is not on the work screen now: nothing is made from it.'
+        item = board&.item_named(item_id) or raise NoSource, '❌ That item is not on the work screen now: nothing is made from it.'
         raise NoSource, "❌ #{Board::PUT_AWAY.sub(/\A./, &:upcase)}: nothing is made from it." if item['place'] == 'stash'
         unless item['artifact'] || item.dig('file', 'preview') == 'image'
           raise NoSource, '❌ That item is not an image: nothing is made from it.'

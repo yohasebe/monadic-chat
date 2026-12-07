@@ -81,6 +81,7 @@ RSpec.describe "Live Conversation tools that run in the background" do
 
   before do
     stub_const("APPS", { "Probe" => app })
+    stub_const("WebSocketHelper::STS_JOB_GRACE", 0.2)
     allow(Monadic::Utils::ProgressiveToolManager).to receive(:closed_tool_names).and_return(Set.new)
     allow(WebSocketHelper).to receive(:sts_caller) do |sess, tab:, request_id: nil, attention: nil|
       Monadic::Workbench::Caller.new(chat_id: chat_id, epoch: 1, request_id: request_id, session: sess, tab: tab,
@@ -120,6 +121,29 @@ RSpec.describe "Live Conversation tools that run in the background" do
     expect(command).to eq(:job_done)
     expect(payload).to eq(job: job, result: "made")
     expect(app.calls).to eq([["a cat", job[:id], job[:id]]])
+  end
+
+  it "answers the call with why when the tool fails at once, with no card and nothing left running" do
+    app.result = "❌ That item is not on the work screen now: nothing is edited."
+    gate << nil
+    expect(start).to eq(app.result)
+    expect(state).not_to have_key(:job)
+    expect(queue.items).to be_empty
+    expect(session[:messages]).to be_empty
+    expect(WebSocketHelper::Replies.find(app.calls.last[1])).to be_nil
+
+    app.result = offered
+    expect(start).to eq(WebSocketHelper::STS_JOB_STARTED)
+  end
+
+  it "gives what a tool made at once in a card, as what it makes later" do
+    app.result = offered
+    gate << nil
+    expect(start).to eq(WebSocketHelper::STS_JOB_STARTED)
+    host.send(:sts_finish_job, state, done.last, "tab-1")
+    expect(session[:messages].last).to include("artifacts" => [offered.entry])
+    sleep 0.05
+    expect(queue.items).to be_empty
   end
 
   it "leaves a tool that answers in time as it was" do
@@ -188,6 +212,7 @@ RSpec.describe "Live Conversation tools that run in the background" do
   end
 
   it "stops a tool that takes too long and says so" do
+    stub_const("WebSocketHelper::STS_JOB_GRACE", 0.01)
     stub_const("WebSocketHelper::STS_JOB_TIMEOUT", 0.05)
     start
     expect(done.last[:result]).to start_with("❌ `create_image` was stopped")
@@ -198,9 +223,9 @@ RSpec.describe "Live Conversation tools that run in the background" do
      -> { host.send(:sts_switch_tools, nil, state.merge!(provider: "gemini"), false, "tab-1") }].each do |ending|
       session[:_sts] = state
       state[:tools_enabled] = true
+      running = app.calls.size + 1
       start
       job = state[:job]
-      running = app.calls.size + 1
       Timeout.timeout(2) { sleep 0.01 until app.calls.size == running }
       ending.call
 

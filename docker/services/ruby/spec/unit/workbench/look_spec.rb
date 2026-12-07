@@ -478,6 +478,33 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
     end
   end
 
+  describe "an item the image tools are given by its file" do
+    def add(path)
+      write(path, png(8, 8))
+      board.add_file(path: path, origin: { actor: :user, source: :panel, tab: "tab-1", generation: 1 }, epoch: epoch).first
+    end
+
+    it "is found by its id, its path or its file name" do
+      cat = add("pictures/cat.png")
+      [cat["id"], "pictures/cat.png", "cat.png"].each do |given|
+        expect(board.item_named(given)).to include("id" => cat["id"])
+        expect(Monadic::Workbench::ImageTool.item_image(caller_for, given)).to include(content_type: "image/png")
+        expect(Monadic::Workbench::ImageTool.item_source(caller_for, given, nil)).to be_a(Monadic::Workbench::ImageTool::Source)
+      end
+    end
+
+    it "is not found by a name two items have, or one none has" do
+      add("a/cat.png")
+      add("b/cat.png")
+      expect(board.item_named("cat.png")).to be_nil
+      expect(board.item_named("a/cat.png")).to include("file" => include("path" => "a/cat.png"))
+      expect { Monadic::Workbench::ImageTool.item_source(caller_for, "cat.png", nil) }
+        .to raise_error(Monadic::Workbench::ImageTool::NoSource, /not on the work screen now/)
+      expect { Monadic::Workbench::ImageTool.item_image(caller_for, "dog.png") }
+        .to raise_error(Monadic::Workbench::ImageTool::NoSource, /not on the work screen now/)
+    end
+  end
+
   describe "the ledger of a request" do
     it "keeps each look as its own observation, in order, and lets them go when the reply ends" do
       write("a.png", png(2, 2))

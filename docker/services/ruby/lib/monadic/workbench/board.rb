@@ -1460,6 +1460,23 @@ module Monadic
         @lock.synchronize { deep_dup(@data['items'][item_id]) }
       end
 
+      # The item a tool call names: by its id, or by the path or the file
+      # name of what it holds (an image a reply made, a file) when one item
+      # has it; nil otherwise.
+      def item_named(ref)
+        @lock.synchronize do
+          found = @data['items'][ref]
+          unless found
+            named = @data['items'].values.select do |item|
+              paths = [item.dig('artifact', 'path'), item.dig('file', 'path')].compact
+              paths.include?(ref) || paths.any? { |path| File.basename(path) == ref }
+            end
+            found = named.first if named.size == 1
+          end
+          deep_dup(found)
+        end
+      end
+
       # The file item of path (relative to the shared folder), or nil.
       def item_at(path)
         @lock.synchronize { deep_dup(@data['items'].values.find { |i| i.dig('file', 'path') == path }) }

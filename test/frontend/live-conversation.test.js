@@ -1083,10 +1083,27 @@ describe('tools toggle (function calling wave 1)', () => {
     delete window.broadcastParamsUpdate;
   });
 
-  it('shows the toggle for sts_tools_capability models, default OFF, with next-Start note', () => {
+  it('shows the toggle for sts_tools_capability models, on unless it was turned off', () => {
     const wrap = document.getElementById('lc-tools-wrap');
     expect(wrap.style.display).toBe('inline-flex');
+    expect(document.getElementById('lc-tools-toggle').checked).toBe(true);
+    expect(window.params['sts_tools']).toBe(true);
+
+    window.params['sts_tools'] = false;
+    LC.setAppMode(lcApp);
     expect(document.getElementById('lc-tools-toggle').checked).toBe(false);
+    expect(window.params['sts_tools']).toBe(false);
+  });
+
+  it('sends the parameters before it starts, so the server has the switch', async () => {
+    window.safeWsSend.mockClear();
+    window.broadcastParamsUpdate.mockImplementation(() => window.safeWsSend({ message: 'UPDATE_PARAMS' }));
+    await LC.startConversation();
+    const sent = window.safeWsSend.mock.calls.map((call) => call[0].message);
+    expect(window.broadcastParamsUpdate).toHaveBeenCalledWith('sts_start');
+    expect(sent.indexOf('UPDATE_PARAMS')).toBeGreaterThanOrEqual(0);
+    expect(sent.indexOf('UPDATE_PARAMS')).toBeLessThan(sent.indexOf('STS_START'));
+    LC.stopConversation();
   });
 
   it('writes params.sts_tools and broadcasts on change', () => {
@@ -1418,6 +1435,7 @@ describe('tool-bridged fold client behavior', () => {
   });
 
   it('renders the tools badge onto the pre-existing card when sts_card_text carries tools_used', async () => {
+    window.insertInlineToolBadge = require('../../docker/services/ruby/public/js/monadic/card-renderer.js').insertInlineToolBadge;
     await LC.startConversation();
     document.getElementById('discourse').insertAdjacentHTML('beforeend',
       '<div class="card" id="m1"><div class="card-header"><div class="card-title">Assistant</div></div>' +
@@ -1426,7 +1444,8 @@ describe('tool-bridged fold client behavior', () => {
     LC.onCardText({ mid: 'm1', content: 'Let me check… The answer is 42.',
                     tools_used: [{ name: 'search_web', status: 'done' }] });
 
-    const badge = document.querySelector('#m1 .card-title .lc-tools-badge');
+    expect(document.querySelector('#m1 .card-title .lc-tools-badge')).toBeNull();
+    const badge = document.querySelector('#m1 .card-text > .lc-tools-badge');
     expect(badge).not.toBeNull();
     expect(badge.textContent).toContain('search_web');
     expect(document.querySelector('#m1 .card-text').textContent).toContain('The answer is 42.');
@@ -1568,7 +1587,7 @@ describe('single folded card with positioned badges', () => {
       document.getElementById('m1'), toolsUsed);
   });
 
-  it('renders a header badge for UNPOSITIONED entries only (mixed data)', async () => {
+  it('leaves the header without a tools badge, whatever the entries (mixed data)', async () => {
     window.insertInlineToolBadge = jest.fn();
     await LC.startConversation();
     document.getElementById('discourse').insertAdjacentHTML('beforeend',
@@ -1581,11 +1600,8 @@ describe('single folded card with positioned badges', () => {
                     tools_used: [{ name: 'get_current_time', status: 'done' },
                                  { name: 'search_web', status: 'done', at: 1 }] });
 
-    const header = document.querySelector('#m1 .card-title .lc-tools-badge');
-    expect(header).not.toBeNull();
-    expect(header.textContent).toContain('get_current_time');
-    expect(header.textContent).not.toContain('search_web'); // inline's job
-    // Both entries still go to the inline helper (it skips the at-less one).
+    expect(document.querySelector('#m1 .card-title .lc-tools-badge')).toBeNull();
+    // Both entries go to the inline helper.
     expect(window.insertInlineToolBadge).toHaveBeenCalledWith(
       document.getElementById('m1'),
       [{ name: 'get_current_time', status: 'done' },

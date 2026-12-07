@@ -573,6 +573,9 @@ function handleHtmlMessage(data, createCardFunc) {
                      true,
                      [],  // images
                      turnNumber);
+        if (typeof window.insertInlineToolBadge === 'function') {
+          window.insertInlineToolBadge($id(data.content.mid), data.content.tools_used);
+        }
 
         // Remove temp-card AFTER the final card is created
         // This ensures smooth transition from streaming display to final card

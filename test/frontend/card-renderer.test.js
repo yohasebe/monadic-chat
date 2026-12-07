@@ -276,10 +276,17 @@ describe('card-renderer', () => {
       expect(card.querySelector('.lc-tools-badge').className).toContain('mc-badge--red');
     });
 
-    it('skips entries without `at` (header badge covers those — backward compat)', () => {
+    it('puts entries without `at` before the first paragraph, and before plain text', () => {
       const card = cardWithParas(['a', 'b']);
       insertInlineToolBadge(card, [{ name: 'search_web', status: 'done' }]);
-      expect(card.querySelector('.lc-tools-badge')).toBeNull();
+      const body = card.querySelector('.card-text');
+      expect(body.firstElementChild.className).toContain('lc-tools-badge');
+      expect(body.querySelectorAll('.lc-tools-badge').length).toBe(1);
+
+      const plain = cardWithParas([]);
+      plain.querySelector('.card-text').textContent = 'no paragraphs';
+      insertInlineToolBadge(plain, [{ name: 'search_web', status: 'done' }]);
+      expect(plain.querySelector('.card-text').firstChild.className).toContain('lc-tools-badge');
     });
 
     it('falls back to appending at the end when the paragraph index is out of range', () => {

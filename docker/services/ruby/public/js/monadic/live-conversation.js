@@ -152,10 +152,11 @@
     // bare "Card view" reads as broken once the session has ended, where
     // cards are the only display there is.
     $id('lc-cardview-label').textContent = t('ui.messages.lcCardView', 'Cards while talking');
-    $id('lc-tools-label').textContent = t('ui.messages.lcTools', 'Search and compute');
+    $id('lc-tools-label').textContent = t('ui.messages.lcTools', 'Tools');
     // What the switch lets the assistant do, on the control itself.
     $id('lc-tools-wrap').title = t('ui.messages.lcToolsHint',
-      'Lets the assistant check the time, run Python code, and search the Library and the web during the conversation.');
+      "Lets the assistant check the time, run Python code, search the Library, the web, Wikipedia and Monadic Chat's manual, " +
+      'read and write files of the shared folder, and make diagrams and music examples during the conversation.');
     $id('lc-turn-label').textContent = t('ui.messages.lcTurnDetection', 'Turn detection');
     $id('lc-turn-opt-silence').textContent = t('ui.messages.lcTurnSilence', 'By silence (default)');
     $id('lc-turn-opt-low').textContent = t('ui.messages.lcTurnLow', 'By meaning — patient');
@@ -306,6 +307,8 @@
       if (toolsCapable) {
         toolsWrap.style.removeProperty('display');
         toolsWrap.style.setProperty('display', 'inline-flex'); // see lc-speed-wrap
+        // On unless it was turned off.
+        if (typeof params !== 'undefined' && typeof params['sts_tools'] === 'undefined') params['sts_tools'] = true;
         $id('lc-tools-toggle').checked =
           typeof params !== 'undefined' &&
           (params['sts_tools'] === true || params['sts_tools'] === 'true');
@@ -930,6 +933,8 @@
     renderInstruction();
     startIdleWatch();
     startHighlightWatch();
+    // The server reads the switches from the parameters it was last sent.
+    if (typeof window.broadcastParamsUpdate === 'function') window.broadcastParamsUpdate('sts_start');
     window.safeWsSend({ message: 'STS_START', chat_model: chatModel, greet: greet });
   }
 
@@ -1209,27 +1214,10 @@
       }
     }
 
-    // Tools used this turn: positioned entries (`at`) render
-    // as inline badges at the paragraph boundary via insertInlineToolBadge;
-    // entries WITHOUT a position (older canon) fall back to a single header
-    // badge — exclusive per entry, so no tool shows twice or vanishes.
+    // Tools used this turn: badges in the card's text, at the paragraph
+    // where the tool ran (insertInlineToolBadge).
     if (hasTools) {
-      const unpositioned = data.tools_used.filter((t) => !t || typeof t.at !== 'number');
-      if (unpositioned.length > 0) {
-        const title = card.querySelector('.card-title');
-        if (title && !title.querySelector('.lc-tools-badge')) {
-          const names = [...new Set(unpositioned.map((t) => t.name))];
-          const hasError = unpositioned.some((t) => t.status === 'error');
-          const span = document.createElement('span');
-          span.className = 'mc-badge ' + (hasError ? 'mc-badge--red' : 'mc-badge--grey') +
-            ' ms-1 align-middle lc-tools-badge';
-          span.innerHTML = "<i class='fas fa-tools'></i> ";
-          span.appendChild(document.createTextNode(names.join(', ')));
-          title.appendChild(span);
-        }
-      }
-      // Entries with `at` get an inline badge at the paragraph
-      // boundary where the tool ran (display layer only; canon stays plain).
+      // Display layer only; canon stays plain.
       // Clear the previous inline badges first: the server re-sends the
       // UNION of tools_used on every fold, and only the growth path rebuilds
       // the body — a badge-only update (suppressed continuation) would

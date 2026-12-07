@@ -115,7 +115,7 @@ Each message of the conversation is a card. The header of an assistant's card ha
 
 A user's card has **Copy**, **Delete** and **Edit**.
 
-- **Web search** is set in Settings (**General › Sources the AI can use**): the AI searches when you ask for it or current information is needed, in apps that search. A change takes effect after Monadic Chat restarts. In [Live Conversation](../apps/chat-apps.md#live-conversation), web search is also part of the app's own **Search and compute** switch (off by default).
+- **Web search** is set in Settings (**General › Sources the AI can use**): the AI searches when you ask for it or current information is needed, in apps that search. A change takes effect after Monadic Chat restarts. In [Live Conversation](../apps/chat-apps.md#live-conversation), web search is also part of the app's own **Tools** switch (off by default).
 - **Formulas**: formulas in answers are drawn with KaTeX in every app. A formula is written as `\( … \)` in a line, or `\[ … \]` or `$$ … $$` on a line of its own; `$ … $` is also read as a formula, but an amount such as $5 is shown as it is.
 
 ## Sidebar Panels :id=info-panel

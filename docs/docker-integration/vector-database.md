@@ -49,7 +49,7 @@ When a file is imported into the Library:
 
 ## Who Searches It :id=visibility
 
-The **Library** tab of the sidebar shows every entry, and an app that searches the Library searches every entry, whichever app it was saved in. The AI searches it when you ask it to or when it clearly helps, while **Sources the AI can use** in Settings allows it. Live Conversation searches it only while its **Search and compute** switch is on. See the [Library](/apps/knowledge-base.md) page.
+The **Library** tab of the sidebar shows every entry, and an app that searches the Library searches every entry, whichever app it was saved in. The AI searches it when you ask it to or when it clearly helps, while **Sources the AI can use** in Settings allows it. Live Conversation searches it only while its **Tools** switch is on. See the [Library](/apps/knowledge-base.md) page.
 
 ## Use in the Library :id=use-in-knowledge-base
 

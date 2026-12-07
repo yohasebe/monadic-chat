@@ -952,6 +952,11 @@ tracked_paths_repo(base_allow, %w[docs/a.md docs/.env]) do |_dir, run|
   stdout, _stderr, status = run.call
   assert('tracked_paths rejects a file no line allows', !status.success? && stdout.include?('docs/.env'), stdout)
 end
+tracked_paths_repo(base_allow, %w[docs/a.md docs/_lint_self_check.md]) do |_dir, run|
+  stdout, _stderr, status = run.call
+  assert('tracked_paths rejects a file of the lint self-test in an allowed place',
+         !status.success? && stdout.include?('docs/_lint_self_check.md') && stdout.include?('self-test'), stdout)
+end
 tracked_paths_repo(base_allow + %w[icons/*.png], %w[docs/a.md]) do |_dir, run|
   stdout, _stderr, status = run.call
   assert('tracked_paths rejects a line that matches nothing', !status.success? && stdout.include?('icons/*.png'), stdout)

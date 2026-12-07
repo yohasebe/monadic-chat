@@ -32,6 +32,9 @@ ROOT = Pathname.new(__dir__).join('..', '..').realpath
 ALLOW_PATH = 'scripts/lint/tracked_paths.allow'
 # Braces are expanded by expand_braces, so fnmatch never sees them.
 FLAGS = File::FNM_PATHNAME | File::FNM_DOTMATCH
+# What the lint self-test writes while it runs is never a tracked file,
+# whatever line allows its place.
+FIXTURE_NAME = '_lint_self_check*'
 
 def git_read(*args)
   out = IO.popen(['git', '-C', ROOT.to_s, *args], err: File::NULL, &:read)
@@ -84,9 +87,10 @@ unallowed = files.reject do |path|
   hits.any?
 end
 unused = alternatives.each_index.reject { |i| used[i] }.map { |i| alternatives[i] }
+fixtures = files.select { |path| File.fnmatch?(FIXTURE_NAME, File.basename(path)) }
 
 puts "[lint:tracked_paths] checked #{files.size} tracked file(s) in #{source} against #{lines.size} line(s)"
-if unallowed.empty? && unused.empty?
+if unallowed.empty? && unused.empty? && fixtures.empty?
   puts '[lint:tracked_paths] OK — every tracked file is allowed and every alternative is in use.'
   exit 0
 end
@@ -94,6 +98,10 @@ end
 unless unallowed.empty?
   puts "[lint:tracked_paths] #{unallowed.size} tracked file(s) not in #{ALLOW_PATH}:"
   unallowed.each { |path| puts "  #{path}" }
+end
+unless fixtures.empty?
+  puts "[lint:tracked_paths] #{fixtures.size} file(s) of the lint self-test are tracked (untrack them):"
+  fixtures.each { |path| puts "  #{path}" }
 end
 unless unused.empty?
   puts "[lint:tracked_paths] #{unused.size} alternative(s) match no tracked file (remove or narrow them):"

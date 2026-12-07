@@ -17,6 +17,7 @@ require_relative "../../workbench/shown"
 require_relative "../../shared_tools/workbench_tools"
 require_relative "../../shared_tools/browser_tools"
 require_relative "sts_app_tools"
+require_relative "sts_background_tools"
 
 # Streaming speech-to-speech (STS) bridge to OpenAI's Realtime endpoint.
 #
@@ -951,7 +952,9 @@ module WebSocketHelper
       # otherwise the first in-span message merges into the loaded history.
       prev = result.length > start ? result.last : nil
       prev_role = prev && (prev["role"] || prev[:role]).to_s
-      if %w[user assistant].include?(role) && prev_role == role && prev.is_a?(Hash)
+      # A message with an item of its own on the work screen (the card of a
+      # tool run in the background) stays a message.
+      if %w[user assistant].include?(role) && prev_role == role && prev.is_a?(Hash) && !msg.key?("artifacts")
         # Paragraph count of the predecessor BEFORE the join — the fragment
         # being folded in starts at this index (used to position tools_used
         # badges at the right paragraph boundary).
@@ -1069,6 +1072,7 @@ module WebSocketHelper
 
     # A turn still going: what its tools made and no card took.
     sts_drop_turn_records_for(state[:turn])
+    sts_cancel_job_for(state)
     sess[:_sts] = nil
     state[:ready]&.signal
     begin
@@ -1480,6 +1484,7 @@ module WebSocketHelper
     # provider has the new list.
     sts_offer_tools(state)
     Monadic::Utils::ExtraLogger.log { "[STS session=#{ws_session_id}] tools #{enabled ? 'on' : 'off'}" }
+    WebSocketHelper.sts_cancel_job_for(state) unless enabled
     if (state[:provider] || "openai") == "gemini"
       state[:retool] = true
       state[:reader_task]&.stop
@@ -1824,6 +1829,8 @@ module WebSocketHelper
         sts_spawn_tool_execution(state, payload, ws_session_id)
       when :tool_result
         sts_send_tool_result(conn, state, payload, ws_session_id)
+      when :job_done
+        sts_finish_job(state, payload, ws_session_id)
       when :tool_create_due
         # A tool continuation was parked while a response was open;
         # that response just closed. Re-run the full decision (batch /
@@ -2790,6 +2797,8 @@ module WebSocketHelper
                                                                                    attention: call[:attention])
       return "❌ `#{call[:name]}` was not run: this turn cannot write on the work screen." unless context[:workbench]
     end
+    return sts_start_job(call, entry, state, ws_session_id, sess) if entry[:background]
+
     result = Timeout.timeout(timeout) do
       entry[:call].arity == 3 ? entry[:call].call(args, sess, context) : entry[:call].call(args, sess)
     end

@@ -1,0 +1,117 @@
+# frozen_string_literal: true
+
+require "timeout"
+require_relative "../../workbench/offer"
+require_relative "../../workbench/record"
+
+# The tools of the session's app that take longer than a spoken turn waits
+# (an image, a TikZ diagram, a speech file): the call is answered at once,
+# the tool runs under a request of its own, and what it made is given in a
+# card of its own when it is done. One runs at a time in a conversation.
+module WebSocketHelper
+  # Seconds one may take.
+  STS_JOB_TIMEOUT = 300
+  STS_JOBS_LOCK = Mutex.new
+
+  # What the model is told when its call started the tool.
+  STS_JOB_STARTED = "Started. It takes a while: the result will be shown on the work screen in a message of its own " \
+                    "when it is ready. Tell the user it is being made, and go on with the conversation. Do not call this " \
+                    "tool again for the same request."
+
+  # The tool a conversation runs in the background ends without a card:
+  # nothing it makes later is taken, and what it made goes to the chat's
+  # trash (Stop, a closed connection, the tools switched off).
+  def self.sts_cancel_job_for(state)
+    job = state.is_a?(Hash) && STS_JOBS_LOCK.synchronize { state.delete(:job) }
+    sts_close_job(job) if job
+  end
+
+  def self.sts_close_job(job)
+    Monadic::Workbench::Offer.close(job[:id])
+    handle = job[:handle]
+    WebSocketHelper::Replies.cancel(handle) if handle && !handle.ended?
+    sts_drop_turn_records_for({ request_id: job[:id] })
+  end
+
+  # Whether what a background tool said tells of a failure.
+  def self.sts_job_failed?(text)
+    text.start_with?("❌", "Error generating diagram")
+  end
+
+  private
+
+  # Starts the tool of a call (entry, of a background group) and answers
+  # the call: started, or why not.
+  def sts_start_job(call, entry, state, ws_session_id, sess)
+    name = call[:name]
+    chat_id = sess[Monadic::Workspace::Chats::SESSION_KEY]
+    unless Monadic::Workspace::Ids.valid?(:chat, chat_id)
+      return "❌ `#{name}` was not run: this turn cannot write on the work screen."
+    end
+
+    job = { id: Monadic::Workspace::Ids.generate(:request), name: name }
+    running = STS_JOBS_LOCK.synchronize { state[:job] || (state[:job] = job) && nil }
+    if running
+      return "❌ `#{name}` was not started: `#{running[:name]}` is still being made. Tell the user, and offer to do " \
+             "this when it is on the work screen."
+    end
+
+    job[:handle], = WebSocketHelper::Replies.open(request_id: job[:id], chat_id: chat_id, tab: ws_session_id,
+                                                  generation: sess[:_ws_generation])
+    context = { tab: ws_session_id, provider: state[:provider] || "openai", attention: call[:attention],
+                workbench: WebSocketHelper.sts_caller(sess, tab: ws_session_id, request_id: job[:id],
+                                                      attention: call[:attention]) }
+    sts_run_job(job, entry, call[:parsed_arguments] || {}, sess, context, state)
+    STS_JOB_STARTED
+  end
+
+  # The job's own thread: the tool, then its result to the writer of the
+  # conversation that started it (none after its bridge is gone).
+  def sts_run_job(job, entry, args, sess, context, state)
+    queue = state[:cmd_queue]
+    handle = job[:handle]
+    Thread.new do
+      handle.attach(Thread.current)
+      next unless handle.begin!
+
+      result = begin
+        Timeout.timeout(STS_JOB_TIMEOUT) { entry[:call].call(args, sess, context) }
+      rescue Timeout::Error
+        "❌ `#{job[:name]}` was stopped: it took more than #{STS_JOB_TIMEOUT} seconds."
+      rescue StandardError => e
+        "❌ #{e.class}: #{Monadic::Utils::ErrorFormatter.scrub_identifiers(e.message)[0, 200]}"
+      end
+      queue.enqueue([:job_done, { job: job, result: result }]) if queue && state[:cmd_queue].equal?(queue)
+    end
+  end
+
+  # The job is done: its card, with what it made, unless it was ended
+  # meanwhile or its tool is closed to the chat now.
+  def sts_finish_job(state, done, ws_session_id)
+    job = done[:job]
+    return unless STS_JOBS_LOCK.synchronize { state[:job].equal?(job) && state.delete(:job) }
+
+    sess = session
+    if job[:handle].cancelled? || Monadic::Utils::ProgressiveToolManager.closed_tool_names(sess).include?(job[:name])
+      return WebSocketHelper.sts_close_job(job)
+    end
+
+    result = done[:result]
+    offered = result.is_a?(Monadic::Workbench::Offered) ? result : nil
+    text = offered ? Monadic::Workbench::Offer.reply_text(offered) : (result.is_a?(String) ? result : result.to_json)
+    msg = { "mid" => SecureRandom.hex(4), "role" => "assistant", "text" => text, "lang" => detect_language(text),
+            "app_name" => get_session_params["app_name"], "active" => true,
+            "tools_used" => [{ "name" => job[:name],
+                               "status" => WebSocketHelper.sts_job_failed?(text) ? "error" : "done" }] }
+    made = offered && Monadic::Workbench::Record.clean([offered.entry])
+    msg["artifacts"] = made if made
+    sts_keep_turn_records({ request_id: job[:id] }, msg)
+    sess[:messages] ||= []
+    sess[:messages] << msg
+    sync_session_state!
+    send_or_broadcast({ "type" => "html", "content" => msg }.to_json, ws_session_id)
+    return unless offered && Monadic::Workbench::Channel.reply_recorded(sess, msg["mid"], job[:id], [offered.item_id])
+
+    Monadic::Workbench::Channel.changed(offered.chat_id)
+  end
+end

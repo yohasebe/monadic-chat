@@ -837,6 +837,7 @@ ChatClaude:
       - play_interval
       - play_progression
       - generate_backing_track
+      - generate_concept_diagram
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -885,6 +886,7 @@ ChatClaude:
       - play_interval
       - play_progression
       - generate_backing_track
+      - generate_concept_diagram
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -933,6 +935,7 @@ ChatClaude:
       - play_interval
       - play_progression
       - generate_backing_track
+      - generate_concept_diagram
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -1518,6 +1521,8 @@ ChatGemini:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -1565,6 +1570,8 @@ ChatGemini:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -1612,6 +1619,8 @@ ChatGemini:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -1780,6 +1789,8 @@ ChatGrok:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -1827,6 +1838,8 @@ ChatGrok:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -1874,6 +1887,8 @@ ChatGrok:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -2459,6 +2474,10 @@ ChatOpenAI:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: f38f9370ae69bc702542ee533aac76b9793425d9981b93b64c6ff81696ddba4a
       hiding_words:
       - get_current_time
@@ -2505,6 +2524,10 @@ ChatOpenAI:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: f38f9370ae69bc702542ee533aac76b9793425d9981b93b64c6ff81696ddba4a
       hiding_words:
       - get_current_time
@@ -2551,6 +2574,10 @@ ChatOpenAI:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: f38f9370ae69bc702542ee533aac76b9793425d9981b93b64c6ff81696ddba4a
       hiding_words:
       - get_current_time
@@ -10250,6 +10277,8 @@ LiveConversationGemini:
   - play_interval
   - play_progression
   - generate_backing_track
+  - create_image
+  - edit_image
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10271,7 +10300,7 @@ LiveConversationGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 64c697870f72db1b07caa030ef75dd249c0f14bdf7d6f2a9bf10e7c682f06fd6
+  definitions: f5ebbcd495279be8b10b23f4c058ecb7df8fb3f06fc490b1641292bc275427d0
   offered:
   - preview_drawio
   - request_tool
@@ -10282,6 +10311,8 @@ LiveConversationGemini:
   - play_interval
   - play_progression
   - generate_backing_track
+  - create_image
+  - edit_image
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10315,6 +10346,8 @@ LiveConversationGemini:
   - play_interval
   - play_progression
   - generate_backing_track
+  - create_image
+  - edit_image
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10362,6 +10395,8 @@ LiveConversationGemini:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -10409,6 +10444,8 @@ LiveConversationGemini:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -10456,6 +10493,8 @@ LiveConversationGemini:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -10487,6 +10526,8 @@ LiveConversationGrok:
   - play_interval
   - play_progression
   - generate_backing_track
+  - create_image
+  - edit_image
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10508,7 +10549,7 @@ LiveConversationGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 75c83671dc9de6e870ffa8fd65b0ea9c4708e7f464f0e29d032bc42ad183532e
+  definitions: 24e461ac1db60a2d0e1fdbeac1b836ab9e8b8e386db014a56e66e522f24f8c45
   offered:
   - preview_drawio
   - request_tool
@@ -10519,6 +10560,8 @@ LiveConversationGrok:
   - play_interval
   - play_progression
   - generate_backing_track
+  - create_image
+  - edit_image
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10552,6 +10595,8 @@ LiveConversationGrok:
   - play_interval
   - play_progression
   - generate_backing_track
+  - create_image
+  - edit_image
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10599,6 +10644,8 @@ LiveConversationGrok:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -10646,6 +10693,8 @@ LiveConversationGrok:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -10693,6 +10742,8 @@ LiveConversationGrok:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -10719,12 +10770,16 @@ LiveConversationOpenAI:
   - request_tool
   - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
   - measure_music
   - play_chord
   - play_scale
   - play_interval
   - play_progression
   - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10746,18 +10801,22 @@ LiveConversationOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3061c7ad27ae8704ab9df2df3ce4c21fa06ecd27050436c23e645049eade59b6
+  definitions: f9ef8ee90acc86823cd081c53cdc1f40163e1cc3eaa6c25946be087d5a9a8fbc
   offered:
   - preview_drawio
   - request_tool
   - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
   - measure_music
   - play_chord
   - play_scale
   - play_interval
   - play_progression
   - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10786,12 +10845,16 @@ LiveConversationOpenAI:
   - request_tool
   - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
   - measure_music
   - play_chord
   - play_scale
   - play_interval
   - play_progression
   - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10840,6 +10903,10 @@ LiveConversationOpenAI:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -10888,6 +10955,10 @@ LiveConversationOpenAI:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time
@@ -10936,6 +11007,10 @@ LiveConversationOpenAI:
       - play_interval
       - play_progression
       - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
       hiding_words:
       - get_current_time

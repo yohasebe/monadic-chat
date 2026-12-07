@@ -10,11 +10,13 @@ require_relative "../../workspace/chat_scope"
 module WebSocketHelper
   # The tool groups taken from the app, where the app has them.
   STS_APP_TOOL_GROUPS = %i[wikipedia manual file_operations drawio mermaid syntax_tree music_features music_examples
-                           backing_track].freeze
+                           backing_track image_creation image_creation_gemini image_creation_xai tikz speech_file].freeze
   # Seconds a tool of the app may take, and one that draws or writes a score.
   STS_APP_TOOL_TIMEOUT = 30
   STS_APP_MAKING_TIMEOUT = 60
   STS_APP_MAKING_GROUPS = %i[drawio mermaid syntax_tree music_features music_examples backing_track].freeze
+  # The groups whose tools run in the background (sts_background_tools.rb).
+  STS_APP_BACKGROUND_GROUPS = %i[image_creation image_creation_gemini image_creation_xai tikz speech_file].freeze
 
   # name → entry (as in STS_TOOLS) for the tools of app_name's groups among
   # STS_APP_TOOL_GROUPS; a name STS_TOOLS has keeps its entry there.
@@ -48,6 +50,7 @@ module WebSocketHelper
       parameters: sts_app_tool_schema(spec.parameters),
       records: true,
       timeout: STS_APP_MAKING_GROUPS.include?(group) ? STS_APP_MAKING_TIMEOUT : STS_APP_TOOL_TIMEOUT,
+      background: STS_APP_BACKGROUND_GROUPS.include?(group),
       available?: ->(_provider, _session) { true },
       call: ->(args, session, context) { sts_run_app_tool(app, spec, args, session, context) }
     }

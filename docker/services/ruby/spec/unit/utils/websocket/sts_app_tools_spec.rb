@@ -168,7 +168,8 @@ RSpec.describe "Live Conversation tools of the session's app" do
   end
 
   it "takes no tool of a second opinion, of media analysis or of video and music creation, whatever the app has" do
-    kept_out = %i[second_opinion media music_critique video_creation_gemini video_creation_xai music_creation_gemini]
+    kept_out = %i[second_opinion media video_analysis music_critique video_creation_gemini video_creation_xai
+                  music_creation_gemini]
     registry = MonadicSharedTools::Registry
     having_all = Class.new do
       define_method(:settings) { { imported_tool_groups: registry::TOOL_GROUPS.keys.map { |name| { name: name } } } }

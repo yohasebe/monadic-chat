@@ -1374,6 +1374,57 @@ RSpec.describe 'WebSocketHelper STS continuous mode' do
   # Stop-time consolidation: VAD-split turns leave consecutive same-role
   # cards; the saved conversation should read as alternating turns.
   describe '#sts_merge_conversation_fragments!' do
+    it 'keeps what the folded message made and showed on the work screen' do
+      root = Monadic::Workspace::Folders::ROOT_DIRNAME
+      first = "#{root}/c_1/artifacts/j_1/list.md"
+      second = "#{root}/c_1/artifacts/j_2/notes.md"
+      before = "#{root}/c_1/revisions/r_1/list.md"
+      harness.session[:messages] = [
+        { 'role' => 'system', 'text' => 'prompt' },
+        { 'role' => 'user', 'text' => 'Keep a list.' },
+        { 'role' => 'assistant', 'text' => 'Here it is.', 'workbench_made' => [first] },
+        { 'role' => 'assistant', 'text' => 'And the notes.', 'workbench_made' => [second, first],
+          Monadic::Workbench::Made::REVISIONS_KEY => [{ 'path' => first, 'before' => before }] },
+        { 'role' => 'user', 'text' => 'Thanks.' },
+        { 'role' => 'assistant', 'text' => 'Any time.' }
+      ]
+
+      harness.send(:sts_merge_conversation_fragments!, harness.session, { canon_start: 1 })
+
+      msgs = harness.session[:messages]
+      expect(msgs.length).to eq(5)
+      expect(msgs[2]['workbench_made']).to eq([first, second])
+      expect(msgs[2][Monadic::Workbench::Made::REVISIONS_KEY]).to eq([{ 'path' => first, 'before' => before }])
+      expect(msgs[4]).not_to have_key('workbench_made')
+    end
+
+    it 'keeps what the folded message showed, drew and read, and one revision of a file' do
+      root = Monadic::Workspace::Folders::ROOT_DIRNAME
+      list = "#{root}/c_1/artifacts/j_1/list.md"
+      board = "#{root}/c_1/work/board#{Monadic::Workbench::Whiteboard::EXTENSION}"
+      shown = { 'path' => list, 'name' => 'list.md', 'sha256' => 'a' * 64, 'preview' => 'text' }
+      drawn = { 'path' => board, 'ids' => ['s1'] }
+      reading = { 'id' => "r_#{'1' * 16}", 'query' => 'lists' }
+      revision = { 'path' => list, 'before' => "#{root}/c_1/revisions/r_1/list.md" }
+      later = { 'path' => list, 'before' => "#{root}/c_1/revisions/r_2/list.md" }
+      revisions = Monadic::Workbench::Made::REVISIONS_KEY
+      harness.session[:messages] = [
+        { 'role' => 'user', 'text' => 'Keep a list.' },
+        { 'role' => 'assistant', 'text' => 'Here it is.', revisions => [revision] },
+        { 'role' => 'assistant', 'text' => 'Changed.', 'workbench_shown' => [shown, { 'path' => '../x', 'name' => 'x' }],
+          Monadic::Workbench::Draw::KEY => [drawn], Monadic::Library::Readings::KEY => [reading],
+          revisions => [later, { 'path' => list, 'before' => "#{root}/c_2/revisions/r_1/list.md" }] }
+      ]
+
+      harness.send(:sts_merge_conversation_fragments!, harness.session, { canon_start: 0 })
+
+      card = harness.session[:messages][1]
+      expect(card['workbench_shown'].map { |record| record['path'] }).to eq([list])
+      expect(card[Monadic::Workbench::Draw::KEY]).to eq([drawn])
+      expect(card[Monadic::Library::Readings::KEY].map { |record| record['id'] }).to eq([reading['id']])
+      expect(card[revisions]).to eq([revision])
+    end
+
     it 'folds consecutive same-role messages within the conversation span' do
       harness.session[:messages] = [
         { 'role' => 'system', 'text' => 'prompt' },

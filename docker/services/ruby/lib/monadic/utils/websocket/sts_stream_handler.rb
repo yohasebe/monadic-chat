@@ -979,6 +979,7 @@ module WebSocketHelper
           end
           prev["tools_used"] = Array(prev["tools_used"]) + positioned
         end
+        sts_fold_records(prev, msg)
         merged_any = true
       else
         result << msg
@@ -989,6 +990,21 @@ module WebSocketHelper
     messages.replace(result)
     sync_session_state!
     true
+  end
+
+  # What the turn of a folded message made, showed, drew and read stays
+  # with the message it folds into (the keys sts_keep_turn_records writes).
+  def sts_fold_records(into, from)
+    workbench = Monadic::Workbench
+    readings = Monadic::Library::Readings
+    { "workbench_shown" => workbench::Shown, "workbench_made" => workbench::Made, workbench::Draw::KEY => workbench::Draw,
+      readings::KEY => readings }.each do |key, keeper|
+      kept = keeper.clean(Array(into[key]) + Array(from[key])) if from[key].is_a?(Array)
+      into[key] = kept if kept
+    end
+    revisions = workbench::Made::REVISIONS_KEY
+    kept = workbench::Made.clean_revisions(Array(into[revisions]) + Array(from[revisions])) if from[revisions].is_a?(Array)
+    into[revisions] = kept if kept
   end
 
   # Entry point for initiate_from_assistant in STS mode. Driving the normal

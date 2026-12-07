@@ -134,11 +134,14 @@ RSpec.describe MonadicSharedTools::MusicExamples do
     end
   end
 
-  it "are opened by Chat on the four providers that have Music Lab, and by no other app" do
+  it "are opened by Chat on the four providers that have Music Lab and by Live Conversation, and by no other app" do
     apps = File.expand_path("../../../apps", __dir__)
     opening = Dir[File.join(apps, "**", "*.mdsl")].select { |f| File.read(f).match?(/reachable_skills.*:music_examples, :backing_track/) }
 
-    expect(opening.map { |f| File.basename(f) }.sort).to eq(%w[chat_claude.mdsl chat_gemini.mdsl chat_grok.mdsl chat_openai.mdsl])
-    expect(Dir[File.join(apps, "**", "*.mdsl")].grep_v(%r{/chat/}).select { |f| File.read(f).match?(/:music_examples|:backing_track/) }).to be_empty
+    expect(opening.map { |f| File.basename(f) }.sort)
+      .to eq(%w[chat_claude.mdsl chat_gemini.mdsl chat_grok.mdsl chat_openai.mdsl live_conversation_gemini.mdsl
+                live_conversation_grok.mdsl live_conversation_openai.mdsl])
+    expect(Dir[File.join(apps, "**", "*.mdsl")].grep_v(%r{/(chat|live_conversation)/})
+             .select { |f| File.read(f).match?(/:music_examples|:backing_track/) }).to be_empty
   end
 end

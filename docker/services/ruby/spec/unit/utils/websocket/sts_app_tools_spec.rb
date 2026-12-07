@@ -37,9 +37,22 @@ RSpec.describe "Live Conversation tools of the session's app" do
         @calls << [:search_manual, query, session]
         "manual"
       end
+
+      def preview_mermaid(code:, filename: nil, session: nil, workbench: nil)
+        @calls << [:preview_mermaid, code, Monadic::Workspace::ChatScope.current&.session]
+        { success: true, message: "The diagram is on the work screen.", validated_code: code, _image: "/tmp/a.png" }
+      end
+
+      def create_image(prompt:, session: nil, workbench: nil)
+        "image"
+      end
+
+      def play_chord(chord_name:, session: nil, workbench: nil)
+        { success: true, notes: [chord_name] }
+      end
     end
   end
-  let(:app) { app_class.new(%i[wikipedia manual file_operations mermaid]) }
+  let(:app) { app_class.new(%i[wikipedia manual file_operations mermaid music_examples image_creation]) }
   let(:session) { { parameters: { "app_name" => "Probe" } } }
   let(:host) do
     Class.new do
@@ -68,7 +81,8 @@ RSpec.describe "Live Conversation tools of the session's app" do
     # The app has no method for it.
     expect(names).not_to include("read_manual_page")
     # A group the app has that a live session does not take.
-    expect(names).not_to include("preview_mermaid")
+    expect(names).to include("preview_mermaid", "play_chord")
+    expect(names).not_to include("create_image")
   end
 
   it "offers none of them while the session's tools are off, or in an app without the groups" do
@@ -153,8 +167,51 @@ RSpec.describe "Live Conversation tools of the session's app" do
       .not_to include(guidance)
   end
 
-  it "lets one take longer than a live session's own short tools" do
-    entry = WebSocketHelper.sts_tools_for(session)["search_wikipedia"]
-    expect(entry[:timeout]).to be > WebSocketHelper::STS_TOOLS_TIMEOUT
+  it "takes no tool of a second opinion, of media analysis or of video and music creation, whatever the app has" do
+    kept_out = %i[second_opinion media music_critique video_creation_gemini video_creation_xai music_creation_gemini]
+    registry = MonadicSharedTools::Registry
+    having_all = Class.new do
+      define_method(:settings) { { imported_tool_groups: registry::TOOL_GROUPS.keys.map { |name| { name: name } } } }
+      define_method(:respond_to?) { |*| true }
+    end
+    stub_const("APPS", { "Probe" => having_all.new })
+    names = WebSocketHelper.sts_app_tools("Probe").keys
+    refused = kept_out.flat_map { |group| registry.tools_for(group).map { |tool| tool.name.to_s } }
+
+    expect(refused).to include("offer_second_opinion", "ask_second_opinion")
+    expect(names & refused).to be_empty
+    expect(names).to include("search_wikipedia", "preview_drawio")
+  end
+
+  it "lets one take longer than a live session's own short tools, and one that draws longer still" do
+    tools = WebSocketHelper.sts_tools_for(session)
+    expect(tools["search_wikipedia"][:timeout]).to be > WebSocketHelper::STS_TOOLS_TIMEOUT
+    expect(tools["preview_mermaid"][:timeout]).to be > tools["search_wikipedia"][:timeout]
+  end
+
+  it "tells the model the words of a result that carries pictures, in the session's chat" do
+    state = { tools_enabled: true, provider: "openai" }
+    offered(state)
+    allow(WebSocketHelper).to receive(:sts_caller).and_return(caller)
+    allow(host).to receive(:sts_focus_after)
+    out = nil
+    Thread.new do
+      out = host.send(:sts_execute_tool_safely,
+                      { name: "preview_mermaid", parsed_arguments: { "code" => "graph TD; A-->B" }, request_id: "r_turn" },
+                      state, "tab-1", session)
+    end.join
+    expect(out).to eq("The diagram is on the work screen.")
+    expect(app.calls).to eq([[:preview_mermaid, "graph TD; A-->B", session]])
+  end
+
+  it "gives a result with no message as JSON" do
+    state = { tools_enabled: true, provider: "openai" }
+    offered(state)
+    allow(WebSocketHelper).to receive(:sts_caller).and_return(caller)
+    allow(host).to receive(:sts_focus_after)
+    out = host.send(:sts_execute_tool_safely,
+                    { name: "play_chord", parsed_arguments: { "chord_name" => "C" }, request_id: "r_turn" }, state, "tab-1",
+                    session)
+    expect(JSON.parse(out)).to eq("success" => true, "notes" => ["C"])
   end
 end

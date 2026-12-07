@@ -2,15 +2,19 @@
 
 require_relative "../../shared_tools/registry"
 require_relative "../../workspace/request_context"
+require_relative "../../workspace/chat_scope"
 
 # The tools of the session's app a live session offers beside STS_TOOLS
 # while its tools are on: each as the registry defines it and as the app
 # runs it in a typed chat.
 module WebSocketHelper
   # The tool groups taken from the app, where the app has them.
-  STS_APP_TOOL_GROUPS = %i[wikipedia manual file_operations].freeze
-  # Seconds a tool of the app may take.
+  STS_APP_TOOL_GROUPS = %i[wikipedia manual file_operations drawio mermaid syntax_tree music_features music_examples
+                           backing_track].freeze
+  # Seconds a tool of the app may take, and one that draws or writes a score.
   STS_APP_TOOL_TIMEOUT = 30
+  STS_APP_MAKING_TIMEOUT = 60
+  STS_APP_MAKING_GROUPS = %i[drawio mermaid syntax_tree music_features music_examples backing_track].freeze
 
   # name → entry (as in STS_TOOLS) for the tools of app_name's groups among
   # STS_APP_TOOL_GROUPS; a name STS_TOOLS has keeps its entry there.
@@ -25,7 +29,7 @@ module WebSocketHelper
       MonadicSharedTools::Registry.tools_for(group).each do |spec|
         next if STS_TOOLS.key?(spec.name) || !app.respond_to?(spec.name)
 
-        table[spec.name] = sts_app_tool_entry(app, spec)
+        table[spec.name] = sts_app_tool_entry(app, spec, group)
       end
     end
   end
@@ -38,12 +42,12 @@ module WebSocketHelper
     STS_TOOLS.merge(sts_app_tools(app_name))
   end
 
-  def self.sts_app_tool_entry(app, spec)
+  def self.sts_app_tool_entry(app, spec, group = nil)
     {
       description: spec.description,
       parameters: sts_app_tool_schema(spec.parameters),
       records: true,
-      timeout: STS_APP_TOOL_TIMEOUT,
+      timeout: STS_APP_MAKING_GROUPS.include?(group) ? STS_APP_MAKING_TIMEOUT : STS_APP_TOOL_TIMEOUT,
       available?: ->(_provider, _session) { true },
       call: ->(args, session, context) { sts_run_app_tool(app, spec, args, session, context) }
     }
@@ -74,8 +78,20 @@ module WebSocketHelper
     given[:session] = session if taken.include?(:session)
     caller = context[:workbench]
     given[:workbench] = caller if taken.include?(:workbench)
+    # The chat the tool's thread works for (a preview's folder).
+    Monadic::Workspace::ChatScope.for_chat(session)
     request = Monadic::Workspace::RequestContext.new(chat_id: caller.chat_id, request_id: caller.request_id,
                                                      tab: caller.tab, generation: caller.generation)
-    Monadic::Workspace::RequestContext.with(request) { app.public_send(spec.name, **given) }
+    result = Monadic::Workspace::RequestContext.with(request) { app.public_send(spec.name, **given) }
+    sts_app_tool_said(result)
+  end
+
+  # What the model is told of a result: its words. A result that carries
+  # pictures for a typed reply to check (a drawn diagram) gives its message.
+  def self.sts_app_tool_said(result)
+    return result unless result.is_a?(Hash)
+
+    message = result[:message] || result["message"]
+    message.is_a?(String) && !message.empty? ? message : result.to_json
   end
 end

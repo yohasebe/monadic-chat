@@ -8,7 +8,7 @@ Two shared tool groups let the AI read Monadic Chat's manual and Wikipedia in ev
 - The app's desk (`Workbench::Desk`, keys `help` and `wikipedia`, default `true`) closes a group with `false` (`Desk.closed_tool_names`).
 - `WIKIPEDIA_IN_CHATS` (`Monadic::WikipediaSetting`) closes the `wikipedia` group in every app (`ProgressiveToolManager.closed_tool_names`).
 - A closed tool is not offered (`offer_tools!`), and `ToolDispatchGuard` refuses a call of it.
-- Live Conversation's speech bridge (`STS_TOOLS`) does not offer them.
+- Live Conversation offers them while its tools are on (`STS_APP_TOOL_GROUPS`).
 - In a tainted chat (`Privacy::Taint`) both groups stay offered. Their arguments are not in `Privacy::Words::RESTORED_ARGUMENTS`, so they keep their placeholders.
 
 ## Manual

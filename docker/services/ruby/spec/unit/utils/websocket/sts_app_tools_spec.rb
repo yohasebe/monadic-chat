@@ -1,0 +1,160 @@
+# frozen_string_literal: true
+
+require "spec_helper"
+require "json"
+require "monadic/utils/extra_logger"
+require "monadic/utils/model_spec"
+require_relative "../../../../lib/monadic/utils/websocket"
+require "monadic/utils/websocket/sts_stream_handler"
+
+# A live session offers the tools of its app's groups beside its own, as
+# the registry defines them, and runs them as the app does.
+RSpec.describe "Live Conversation tools of the session's app" do
+  let(:app_class) do
+    Class.new do
+      attr_reader :settings, :calls
+
+      def initialize(groups)
+        @settings = { imported_tool_groups: groups.map { |name| { name: name, visibility: "always" } } }
+        @calls = []
+      end
+
+      def search_wikipedia(query:, language: "en")
+        @calls << [:search_wikipedia, query, language, Monadic::Workspace::RequestContext.current&.request_id]
+        { results: [query], language: language }
+      end
+
+      def read_wikipedia_article(title:, language: "en")
+        { title: title, language: language }
+      end
+
+      def read_file_from_shared_folder(filepath:, workbench: nil)
+        @calls << [:read_file_from_shared_folder, filepath, workbench]
+        "read"
+      end
+
+      def search_manual(query:, limit: 3, session: nil)
+        @calls << [:search_manual, query, session]
+        "manual"
+      end
+    end
+  end
+  let(:app) { app_class.new(%i[wikipedia manual file_operations mermaid]) }
+  let(:session) { { parameters: { "app_name" => "Probe" } } }
+  let(:host) do
+    Class.new do
+      include WebSocketHelper
+      attr_accessor :session
+    end.new.tap { |h| h.session = session }
+  end
+  let(:caller) do
+    Monadic::Workbench::Caller.new(chat_id: "c_1", epoch: 1, request_id: "r_turn", session: session, tab: "tab-1",
+                                   generation: 1, voice: true)
+  end
+
+  before do
+    stub_const("APPS", { "Probe" => app })
+    allow(Monadic::Utils::ProgressiveToolManager).to receive(:closed_tool_names).and_return(Set.new)
+  end
+
+  def offered(state)
+    host.send(:sts_offer_tools, state).map(&:first)
+  end
+
+  it "offers the tools of the groups it takes that the app has and can run, while the session's tools are on" do
+    names = offered({ tools_enabled: true, provider: "openai" })
+    expect(names).to include("search_wikipedia", "read_wikipedia_article", "read_file_from_shared_folder",
+                             "search_manual")
+    # The app has no method for it.
+    expect(names).not_to include("read_manual_page")
+    # A group the app has that a live session does not take.
+    expect(names).not_to include("preview_mermaid")
+  end
+
+  it "offers none of them while the session's tools are off, or in an app without the groups" do
+    expect(offered({ tools_enabled: false, provider: "openai" })).not_to include("search_wikipedia")
+    stub_const("APPS", { "Probe" => app_class.new([]) })
+    expect(offered({ tools_enabled: true, provider: "openai" })).not_to include("search_wikipedia")
+  end
+
+  it "keeps a live session's own entry for a name both have" do
+    stub_const("WebSocketHelper::STS_APP_TOOL_GROUPS", %i[workbench])
+    stub_const("APPS", { "Probe" => app_class.new(%i[workbench]) })
+    allow(APPS["Probe"]).to receive(:respond_to?).and_return(true)
+    table = WebSocketHelper.sts_tools_for(session)
+    expect(table["look_at_workbench"]).to equal(WebSocketHelper::STS_TOOLS["look_at_workbench"])
+  end
+
+  it "gives the definition as a JSON Schema made from the registry's" do
+    entry = WebSocketHelper.sts_tools_for(session)["read_wikipedia_article"]
+    spec = MonadicSharedTools::Registry.tools_for(:wikipedia).find { |tool| tool.name == "read_wikipedia_article" }
+    expect(entry[:description]).to eq(spec.description)
+    expect(entry[:parameters][:type]).to eq("object")
+    expect(entry[:parameters][:properties].keys).to eq(spec.parameters.map { |param| param[:name].to_s })
+    expect(entry[:parameters][:required]).to eq(spec.parameters.select { |param| param[:required] }
+                                                                .map { |param| param[:name].to_s })
+    expect(entry[:parameters][:additionalProperties]).to be(false)
+  end
+
+  it "runs the app's tool with the named arguments only, under the turn's request" do
+    state = { tools_enabled: true, provider: "openai" }
+    offered(state)
+    allow(WebSocketHelper).to receive(:sts_caller).and_return(caller)
+    allow(host).to receive(:sts_focus_after)
+    call = { name: "search_wikipedia", parsed_arguments: { "query" => "Kyoto", "session" => "x", "other" => 1 },
+             request_id: "r_turn" }
+    out = host.send(:sts_execute_tool_safely, call, state, "tab-1", session)
+    expect(JSON.parse(out)).to eq("results" => ["Kyoto"], "language" => "en")
+    expect(app.calls).to eq([[:search_wikipedia, "Kyoto", "en", "r_turn"]])
+    expect(Monadic::Workspace::RequestContext.current).to be_nil
+  end
+
+  it "gives the session and the work screen's caller from the server, whatever the arguments say" do
+    state = { tools_enabled: true, provider: "openai" }
+    offered(state)
+    allow(WebSocketHelper).to receive(:sts_caller).and_return(caller)
+    allow(host).to receive(:sts_focus_after)
+    host.send(:sts_execute_tool_safely,
+              { name: "read_file_from_shared_folder", parsed_arguments: { "filepath" => "a.txt", "workbench" => "x" },
+                request_id: "r_turn" }, state, "tab-1", session)
+    host.send(:sts_execute_tool_safely,
+              { name: "search_manual", parsed_arguments: { "query" => "q", "session" => "x" }, request_id: "r_turn" },
+              state, "tab-1", session)
+    expect(app.calls).to eq([[:read_file_from_shared_folder, "a.txt", caller], [:search_manual, "q", session]])
+  end
+
+  it "leaves out an argument the registry names that the app's tool does not take" do
+    state = { tools_enabled: true, provider: "openai" }
+    offered(state)
+    allow(WebSocketHelper).to receive(:sts_caller).and_return(caller)
+    allow(host).to receive(:sts_focus_after)
+    out = host.send(:sts_execute_tool_safely,
+                    { name: "read_wikipedia_article", parsed_arguments: { "title" => "Kyoto", "offset" => 100 },
+                      request_id: "r_turn" }, state, "tab-1", session)
+    expect(JSON.parse(out)).to eq("title" => "Kyoto", "language" => "en")
+  end
+
+  it "does not run one in a turn with no request to record under" do
+    state = { tools_enabled: true, provider: "openai" }
+    offered(state)
+    out = host.send(:sts_execute_tool_safely, { name: "search_wikipedia", parsed_arguments: { "query" => "Kyoto" } },
+                    state, "tab-1", session)
+    expect(out).to include("was not run")
+    expect(app.calls).to be_empty
+  end
+
+  it "tells an xAI session how to use tools, as an OpenAI session is told" do
+    state = { tools_enabled: true, provider: "xai", voice: "eve", instructions: "", language: "auto" }
+    guidance = WebSocketHelper::STS_TOOLS_GUIDANCE
+    expect(host.send(:build_xai_session_update_payload, state)[:session][:instructions]).to include(guidance)
+    expect(host.send(:build_sts_session_update_payload, state.merge(provider: "openai"))[:session][:instructions])
+      .to include(guidance)
+    expect(host.send(:build_xai_session_update_payload, state.merge(tools_enabled: false))[:session][:instructions].to_s)
+      .not_to include(guidance)
+  end
+
+  it "lets one take longer than a live session's own short tools" do
+    entry = WebSocketHelper.sts_tools_for(session)["search_wikipedia"]
+    expect(entry[:timeout]).to be > WebSocketHelper::STS_TOOLS_TIMEOUT
+  end
+end

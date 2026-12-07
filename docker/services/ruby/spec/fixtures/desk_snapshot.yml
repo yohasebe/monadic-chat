@@ -119,6 +119,13 @@ AutoForgeClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -144,6 +151,13 @@ AutoForgeClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -169,6 +183,13 @@ AutoForgeClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -310,6 +331,13 @@ AutoForgeGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -335,6 +363,13 @@ AutoForgeGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -360,6 +395,13 @@ AutoForgeGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -502,6 +544,13 @@ AutoForgeOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -527,6 +576,13 @@ AutoForgeOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -552,6 +608,13 @@ AutoForgeOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -695,6 +758,13 @@ ChatClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -720,6 +790,13 @@ ChatClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -745,6 +822,13 @@ ChatClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -858,6 +942,13 @@ ChatCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -883,6 +974,13 @@ ChatCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -908,6 +1006,13 @@ ChatCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -1021,6 +1126,13 @@ ChatDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -1046,6 +1158,13 @@ ChatDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -1071,6 +1190,13 @@ ChatDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -1224,6 +1350,13 @@ ChatGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -1249,6 +1382,13 @@ ChatGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -1274,6 +1414,13 @@ ChatGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -1420,6 +1567,13 @@ ChatGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -1445,6 +1599,13 @@ ChatGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -1470,6 +1631,13 @@ ChatGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -1583,6 +1751,13 @@ ChatMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -1608,6 +1783,13 @@ ChatMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -1633,6 +1815,13 @@ ChatMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -1745,6 +1934,13 @@ ChatOllama:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -1770,6 +1966,13 @@ ChatOllama:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -1795,6 +1998,13 @@ ChatOllama:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -1948,6 +2158,13 @@ ChatOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: f38f9370ae69bc702542ee533aac76b9793425d9981b93b64c6ff81696ddba4a
     openai/no_tools:
       tools:
@@ -1971,6 +2188,13 @@ ChatOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: f38f9370ae69bc702542ee533aac76b9793425d9981b93b64c6ff81696ddba4a
     gemini/no_tools:
       tools:
@@ -1994,6 +2218,13 @@ ChatOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: f38f9370ae69bc702542ee533aac76b9793425d9981b93b64c6ff81696ddba4a
     grok/no_tools:
       tools:
@@ -2142,6 +2373,13 @@ CodeInterpreterClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -2167,6 +2405,13 @@ CodeInterpreterClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -2192,6 +2437,13 @@ CodeInterpreterClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -2336,6 +2588,13 @@ CodeInterpreterCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -2361,6 +2620,13 @@ CodeInterpreterCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -2386,6 +2652,13 @@ CodeInterpreterCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -2535,6 +2808,13 @@ CodeInterpreterDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -2560,6 +2840,13 @@ CodeInterpreterDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -2585,6 +2872,13 @@ CodeInterpreterDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -2735,6 +3029,13 @@ CodeInterpreterGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -2760,6 +3061,13 @@ CodeInterpreterGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -2785,6 +3093,13 @@ CodeInterpreterGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -2938,6 +3253,13 @@ CodeInterpreterGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -2963,6 +3285,13 @@ CodeInterpreterGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -2988,6 +3317,13 @@ CodeInterpreterGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -3133,6 +3469,13 @@ CodeInterpreterMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -3158,6 +3501,13 @@ CodeInterpreterMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -3183,6 +3533,13 @@ CodeInterpreterMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -3337,6 +3694,13 @@ CodeInterpreterOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -3362,6 +3726,13 @@ CodeInterpreterOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -3387,6 +3758,13 @@ CodeInterpreterOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -3499,6 +3877,13 @@ CodingAssistantClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -3524,6 +3909,13 @@ CodingAssistantClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -3549,6 +3941,13 @@ CodingAssistantClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -3660,6 +4059,13 @@ CodingAssistantCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -3685,6 +4091,13 @@ CodingAssistantCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -3710,6 +4123,13 @@ CodingAssistantCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -3822,6 +4242,13 @@ CodingAssistantDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -3847,6 +4274,13 @@ CodingAssistantDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -3872,6 +4306,13 @@ CodingAssistantDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -3985,6 +4426,13 @@ CodingAssistantGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -4010,6 +4458,13 @@ CodingAssistantGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -4035,6 +4490,13 @@ CodingAssistantGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -4151,6 +4613,13 @@ CodingAssistantGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -4176,6 +4645,13 @@ CodingAssistantGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -4201,6 +4677,13 @@ CodingAssistantGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -4313,6 +4796,13 @@ CodingAssistantMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -4338,6 +4828,13 @@ CodingAssistantMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -4363,6 +4860,13 @@ CodingAssistantMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -4474,6 +4978,13 @@ CodingAssistantOllama:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -4499,6 +5010,13 @@ CodingAssistantOllama:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -4524,6 +5042,13 @@ CodingAssistantOllama:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -4641,6 +5166,13 @@ CodingAssistantOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -4666,6 +5198,13 @@ CodingAssistantOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -4691,6 +5230,13 @@ CodingAssistantOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -4808,6 +5354,13 @@ ConceptVisualizerClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -4833,6 +5386,13 @@ ConceptVisualizerClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -4858,6 +5418,13 @@ ConceptVisualizerClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -4975,6 +5542,13 @@ ConceptVisualizerOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -5000,6 +5574,13 @@ ConceptVisualizerOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -5025,6 +5606,13 @@ ConceptVisualizerOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -5134,6 +5722,13 @@ DocumentGeneratorClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -5159,6 +5754,13 @@ DocumentGeneratorClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -5184,6 +5786,13 @@ DocumentGeneratorClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -5300,6 +5909,13 @@ DrawIOGrapherClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -5325,6 +5941,13 @@ DrawIOGrapherClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -5350,6 +5973,13 @@ DrawIOGrapherClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -5467,6 +6097,13 @@ DrawIOGrapherGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -5492,6 +6129,13 @@ DrawIOGrapherGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -5517,6 +6161,13 @@ DrawIOGrapherGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -5633,6 +6284,13 @@ DrawIOGrapherGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -5658,6 +6316,13 @@ DrawIOGrapherGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -5683,6 +6348,13 @@ DrawIOGrapherGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -5800,6 +6472,13 @@ DrawIOGrapherOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -5825,6 +6504,13 @@ DrawIOGrapherOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -5850,6 +6536,13 @@ DrawIOGrapherOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -5964,6 +6657,13 @@ ImageGeneratorGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -5989,6 +6689,13 @@ ImageGeneratorGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -6014,6 +6721,13 @@ ImageGeneratorGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -6127,6 +6841,13 @@ ImageGeneratorGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -6152,6 +6873,13 @@ ImageGeneratorGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -6177,6 +6905,13 @@ ImageGeneratorGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -6291,6 +7026,13 @@ ImageGeneratorOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -6316,6 +7058,13 @@ ImageGeneratorOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -6341,6 +7090,13 @@ ImageGeneratorOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -6530,6 +7286,13 @@ JupyterNotebookClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -6555,6 +7318,13 @@ JupyterNotebookClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -6580,6 +7350,13 @@ JupyterNotebookClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -6774,6 +7551,13 @@ JupyterNotebookGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -6799,6 +7583,13 @@ JupyterNotebookGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -6824,6 +7615,13 @@ JupyterNotebookGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -7021,6 +7819,13 @@ JupyterNotebookGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -7046,6 +7851,13 @@ JupyterNotebookGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -7071,6 +7883,13 @@ JupyterNotebookGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -7265,6 +8084,13 @@ JupyterNotebookOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -7290,6 +8116,13 @@ JupyterNotebookOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -7315,6 +8148,13 @@ JupyterNotebookOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -7408,6 +8248,9 @@ LanguagePracticeClaude:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -7425,6 +8268,9 @@ LanguagePracticeClaude:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -7442,6 +8288,9 @@ LanguagePracticeClaude:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:
@@ -7531,6 +8380,9 @@ LanguagePracticeCohere:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -7548,6 +8400,9 @@ LanguagePracticeCohere:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -7565,6 +8420,9 @@ LanguagePracticeCohere:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:
@@ -7654,6 +8512,9 @@ LanguagePracticeDeepSeek:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -7671,6 +8532,9 @@ LanguagePracticeDeepSeek:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -7688,6 +8552,9 @@ LanguagePracticeDeepSeek:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:
@@ -7778,6 +8645,9 @@ LanguagePracticeGemini:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -7795,6 +8665,9 @@ LanguagePracticeGemini:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -7812,6 +8685,9 @@ LanguagePracticeGemini:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:
@@ -7901,6 +8777,9 @@ LanguagePracticeGrok:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -7918,6 +8797,9 @@ LanguagePracticeGrok:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -7935,6 +8817,9 @@ LanguagePracticeGrok:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:
@@ -8024,6 +8909,9 @@ LanguagePracticeMistralAI:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -8041,6 +8929,9 @@ LanguagePracticeMistralAI:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -8058,6 +8949,9 @@ LanguagePracticeMistralAI:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:
@@ -8146,6 +9040,9 @@ LanguagePracticeOllama:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -8163,6 +9060,9 @@ LanguagePracticeOllama:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -8180,6 +9080,9 @@ LanguagePracticeOllama:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:
@@ -8270,6 +9173,9 @@ LanguagePracticeOpenAI:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -8287,6 +9193,9 @@ LanguagePracticeOpenAI:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -8304,6 +9213,9 @@ LanguagePracticeOpenAI:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:
@@ -8393,6 +9305,13 @@ LiveConversationGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -8418,6 +9337,13 @@ LiveConversationGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -8443,6 +9369,13 @@ LiveConversationGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -8536,6 +9469,13 @@ LiveConversationGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -8561,6 +9501,13 @@ LiveConversationGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -8586,6 +9533,13 @@ LiveConversationGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -8679,6 +9633,13 @@ LiveConversationOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -8704,6 +9665,13 @@ LiveConversationOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -8729,6 +9697,13 @@ LiveConversationOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -8837,6 +9812,13 @@ MailComposerClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -8862,6 +9844,13 @@ MailComposerClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -8887,6 +9876,13 @@ MailComposerClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -8995,6 +9991,13 @@ MailComposerCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -9020,6 +10023,13 @@ MailComposerCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -9045,6 +10055,13 @@ MailComposerCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -9153,6 +10170,13 @@ MailComposerDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -9178,6 +10202,13 @@ MailComposerDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -9203,6 +10234,13 @@ MailComposerDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -9312,6 +10350,13 @@ MailComposerGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -9337,6 +10382,13 @@ MailComposerGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -9362,6 +10414,13 @@ MailComposerGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -9470,6 +10529,13 @@ MailComposerGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -9495,6 +10561,13 @@ MailComposerGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -9520,6 +10593,13 @@ MailComposerGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -9628,6 +10708,13 @@ MailComposerMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -9653,6 +10740,13 @@ MailComposerMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -9678,6 +10772,13 @@ MailComposerMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -9785,6 +10886,13 @@ MailComposerOllama:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -9810,6 +10918,13 @@ MailComposerOllama:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -9835,6 +10950,13 @@ MailComposerOllama:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -9944,6 +11066,13 @@ MailComposerOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -9969,6 +11098,13 @@ MailComposerOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -9994,6 +11130,13 @@ MailComposerOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -10155,6 +11298,13 @@ MathTutorClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -10180,6 +11330,13 @@ MathTutorClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -10205,6 +11362,13 @@ MathTutorClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -10366,6 +11530,13 @@ MathTutorCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -10391,6 +11562,13 @@ MathTutorCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -10416,6 +11594,13 @@ MathTutorCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -10577,6 +11762,13 @@ MathTutorDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -10602,6 +11794,13 @@ MathTutorDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -10627,6 +11826,13 @@ MathTutorDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -10789,6 +11995,13 @@ MathTutorGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -10814,6 +12027,13 @@ MathTutorGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -10839,6 +12059,13 @@ MathTutorGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -11000,6 +12227,13 @@ MathTutorGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -11025,6 +12259,13 @@ MathTutorGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -11050,6 +12291,13 @@ MathTutorGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -11211,6 +12459,13 @@ MathTutorMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -11236,6 +12491,13 @@ MathTutorMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -11261,6 +12523,13 @@ MathTutorMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -11423,6 +12692,13 @@ MathTutorOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -11448,6 +12724,13 @@ MathTutorOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -11473,6 +12756,13 @@ MathTutorOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -11618,6 +12908,13 @@ MermaidGrapherClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -11643,6 +12940,13 @@ MermaidGrapherClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -11668,6 +12972,13 @@ MermaidGrapherClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -11813,6 +13124,13 @@ MermaidGrapherGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -11838,6 +13156,13 @@ MermaidGrapherGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -11863,6 +13188,13 @@ MermaidGrapherGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -12007,6 +13339,13 @@ MermaidGrapherGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -12032,6 +13371,13 @@ MermaidGrapherGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -12057,6 +13403,13 @@ MermaidGrapherGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -12202,6 +13555,13 @@ MermaidGrapherOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -12227,6 +13587,13 @@ MermaidGrapherOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -12252,6 +13619,13 @@ MermaidGrapherOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -12366,6 +13740,13 @@ MusicAnalystGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -12391,6 +13772,13 @@ MusicAnalystGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -12416,6 +13804,13 @@ MusicAnalystGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -12534,6 +13929,13 @@ MusicGeneratorGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -12559,6 +13961,13 @@ MusicGeneratorGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -12584,6 +13993,13 @@ MusicGeneratorGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -12708,6 +14124,13 @@ MusicLabClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -12733,6 +14156,13 @@ MusicLabClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -12758,6 +14188,13 @@ MusicLabClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -12883,6 +14320,13 @@ MusicLabGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -12908,6 +14352,13 @@ MusicLabGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -12933,6 +14384,13 @@ MusicLabGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -13057,6 +14515,13 @@ MusicLabGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -13082,6 +14547,13 @@ MusicLabGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -13107,6 +14579,13 @@ MusicLabGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -13232,6 +14711,13 @@ MusicLabOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -13257,6 +14743,13 @@ MusicLabOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -13282,6 +14775,13 @@ MusicLabOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -13422,6 +14922,13 @@ NovelWriterDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -13447,6 +14954,13 @@ NovelWriterDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -13472,6 +14986,13 @@ NovelWriterDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -13612,6 +15133,13 @@ NovelWriterMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -13637,6 +15165,13 @@ NovelWriterMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -13662,6 +15197,13 @@ NovelWriterMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -13803,6 +15345,13 @@ NovelWriterOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -13828,6 +15377,13 @@ NovelWriterOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -13853,6 +15409,13 @@ NovelWriterOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -14042,6 +15605,13 @@ ResearchAssistantClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -14067,6 +15637,13 @@ ResearchAssistantClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -14092,6 +15669,13 @@ ResearchAssistantClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -14277,6 +15861,13 @@ ResearchAssistantCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -14302,6 +15893,13 @@ ResearchAssistantCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -14327,6 +15925,13 @@ ResearchAssistantCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -14472,6 +16077,13 @@ ResearchAssistantDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -14497,6 +16109,13 @@ ResearchAssistantDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -14522,6 +16141,13 @@ ResearchAssistantDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -14696,6 +16322,13 @@ ResearchAssistantGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -14721,6 +16354,13 @@ ResearchAssistantGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -14746,6 +16386,13 @@ ResearchAssistantGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -14939,6 +16586,13 @@ ResearchAssistantGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -14964,6 +16618,13 @@ ResearchAssistantGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -14989,6 +16650,13 @@ ResearchAssistantGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -15158,6 +16826,13 @@ ResearchAssistantMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -15183,6 +16858,13 @@ ResearchAssistantMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -15208,6 +16890,13 @@ ResearchAssistantMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -15402,6 +17091,13 @@ ResearchAssistantOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -15427,6 +17123,13 @@ ResearchAssistantOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -15452,6 +17155,13 @@ ResearchAssistantOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -15582,6 +17292,13 @@ SpeechDraftHelperOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -15607,6 +17324,13 @@ SpeechDraftHelperOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -15632,6 +17356,13 @@ SpeechDraftHelperOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -15745,6 +17476,13 @@ SyntaxTreeClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -15770,6 +17508,13 @@ SyntaxTreeClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -15795,6 +17540,13 @@ SyntaxTreeClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -15908,6 +17660,13 @@ SyntaxTreeOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -15933,6 +17692,13 @@ SyntaxTreeOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -15958,6 +17724,13 @@ SyntaxTreeOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -16058,6 +17831,9 @@ TranslateCohere:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -16075,6 +17851,9 @@ TranslateCohere:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -16092,6 +17871,9 @@ TranslateCohere:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:
@@ -16188,6 +17970,9 @@ TranslateDeepSeek:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -16205,6 +17990,9 @@ TranslateDeepSeek:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -16222,6 +18010,9 @@ TranslateDeepSeek:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:
@@ -16319,6 +18110,9 @@ TranslateOpenAI:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -16336,6 +18130,9 @@ TranslateOpenAI:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -16353,6 +18150,9 @@ TranslateOpenAI:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:
@@ -16467,6 +18267,13 @@ VideoGeneratorGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -16492,6 +18299,13 @@ VideoGeneratorGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -16517,6 +18331,13 @@ VideoGeneratorGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -16634,6 +18455,13 @@ VideoGeneratorGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -16659,6 +18487,13 @@ VideoGeneratorGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -16684,6 +18519,13 @@ VideoGeneratorGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -16789,6 +18631,13 @@ VoiceChatClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -16814,6 +18663,13 @@ VoiceChatClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -16839,6 +18695,13 @@ VoiceChatClaude:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -16944,6 +18807,13 @@ VoiceChatCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -16969,6 +18839,13 @@ VoiceChatCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -16994,6 +18871,13 @@ VoiceChatCohere:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -17099,6 +18983,13 @@ VoiceChatDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -17124,6 +19015,13 @@ VoiceChatDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -17149,6 +19047,13 @@ VoiceChatDeepSeek:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -17255,6 +19160,13 @@ VoiceChatGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -17280,6 +19192,13 @@ VoiceChatGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -17305,6 +19224,13 @@ VoiceChatGemini:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -17410,6 +19336,13 @@ VoiceChatGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -17435,6 +19368,13 @@ VoiceChatGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -17460,6 +19400,13 @@ VoiceChatGrok:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -17565,6 +19512,13 @@ VoiceChatMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -17590,6 +19544,13 @@ VoiceChatMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -17615,6 +19576,13 @@ VoiceChatMistral:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -17719,6 +19687,13 @@ VoiceChatOllama:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -17744,6 +19719,13 @@ VoiceChatOllama:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -17769,6 +19751,13 @@ VoiceChatOllama:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -17875,6 +19864,13 @@ VoiceChatOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     openai/no_tools:
       tools:
@@ -17900,6 +19896,13 @@ VoiceChatOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     gemini/no_tools:
       tools:
@@ -17925,6 +19928,13 @@ VoiceChatOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
     grok/no_tools:
       tools:
@@ -18018,6 +20028,9 @@ VoiceInterpreterCohere:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -18035,6 +20048,9 @@ VoiceInterpreterCohere:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -18052,6 +20068,9 @@ VoiceInterpreterCohere:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:
@@ -18142,6 +20161,9 @@ VoiceInterpreterOpenAI:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     openai/no_tools:
       tools:
@@ -18159,6 +20181,9 @@ VoiceInterpreterOpenAI:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     gemini/no_tools:
       tools:
@@ -18176,6 +20201,9 @@ VoiceInterpreterOpenAI:
       - point_at_workbench
       - draw_on_whiteboard
       - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
     grok/no_tools:
       tools:

@@ -16,6 +16,7 @@ require_relative "../../workbench/focus"
 require_relative "../../workbench/shown"
 require_relative "../../shared_tools/workbench_tools"
 require_relative "../../shared_tools/browser_tools"
+require_relative "sts_app_tools"
 
 # Streaming speech-to-speech (STS) bridge to OpenAI's Realtime endpoint.
 #
@@ -540,7 +541,7 @@ module WebSocketHelper
   # tools-off — the no-tools invariant holds bit-identically).
   def sts_available_tools(state)
     closed = Monadic::Utils::ProgressiveToolManager.closed_tool_names(session)
-    STS_TOOLS.filter_map do |name, entry|
+    WebSocketHelper.sts_tools_for(session).filter_map do |name, entry|
       next nil unless state[:tools_enabled] || entry[:always]
       next nil if closed.include?(name)
 
@@ -1342,6 +1343,7 @@ module WebSocketHelper
                       .system_prompt_for_language(state[:language] || "auto").to_s
     instructions = [state[:instructions].to_s, language_prompt]
                    .map(&:strip).reject(&:empty?).join("\n\n")
+    instructions = sts_append_tools_guidance(instructions, state)
 
     session_cfg = {
       voice: state[:voice],
@@ -2644,7 +2646,7 @@ module WebSocketHelper
     batch[call_id] = true
     # A tool that makes something on the work screen works under the
     # turn's request, so that the turn's card keeps what it made.
-    request_id = STS_TOOLS.dig(name, :records) ? sts_turn_request!(turns[rid], ws_session_id) : nil
+    request_id = WebSocketHelper.sts_tools_for(session).dig(name, :records) ? sts_turn_request!(turns[rid], ws_session_id) : nil
     queue.enqueue([:tool_call, { rid: rid, call_id: call_id, name: name,
                                  arguments: payload["arguments"].to_s,
                                  parsed_arguments: parsed, request_id: request_id, attention: attention,
@@ -2701,7 +2703,7 @@ module WebSocketHelper
   end
 
   def sts_execute_tool_safely(call, state, ws_session_id, sess)
-    entry = Array(state[:offered_tool_names]).include?(call[:name]) ? STS_TOOLS[call[:name]] : nil
+    entry = Array(state[:offered_tool_names]).include?(call[:name]) ? WebSocketHelper.sts_tools_for(sess)[call[:name]] : nil
     entry = nil if entry && Monadic::Utils::ProgressiveToolManager.closed_tool_names(sess).include?(call[:name])
     return "❌ Unknown tool: #{call[:name]}" unless entry
     return call[:refusal] if call[:refusal]
@@ -2712,7 +2714,7 @@ module WebSocketHelper
                 "point_at_workbench" => STS_LOOK_TIMEOUT, Monadic::Workbench::DrawTool::NAME => STS_LOOK_TIMEOUT,
                 "open_in_browser" => STS_BROWSER_OPEN_TIMEOUT, "press_in_browser" => STS_LOOK_TIMEOUT,
                 "scroll_browser" => STS_LOOK_TIMEOUT, "browser_history" => STS_LOOK_TIMEOUT }
-              .fetch(call[:name], STS_TOOLS_TIMEOUT)
+              .fetch(call[:name], entry[:timeout] || STS_TOOLS_TIMEOUT)
     context = { tab: ws_session_id, provider: state[:provider] || "openai", attention: call[:attention] }
     if entry[:records]
       context[:workbench] = call[:request_id] && WebSocketHelper.sts_caller(sess, tab: ws_session_id, request_id: call[:request_id],

@@ -913,6 +913,16 @@
                   <label class="form-check-label text-nowrap" for="show-thinking" data-i18n="ui.showThinking">Show Thinking</label>
                 </div>
               </div>
+
+              <!-- The way of working the next message is answered with, in an
+                   app that offers one (its `behaviors` feature); the options
+                   are filled by applyAppCapabilityClasses() in monadic.js. -->
+              <div class="col-auto ms-3" id="behavior-container" style="display: none;">
+                <div class="d-flex align-items-center" style="min-height: 1.5rem;">
+                  <label class="form-label text-nowrap mb-0" for="behavior" data-i18n="ui.behavior">Behavior</label>
+                </div>
+                <select class="form-select form-select-sm" id="behavior" data-i18n-title="ui.behaviorHelp" title="How the AI works with you from the next message on"></select>
+              </div>
             </form>
 
             <!-- OpenAI PDF manager: visible only when OpenAI + supports_pdf_upload -->

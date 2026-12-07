@@ -19,10 +19,12 @@ module Monadic
   # a model has one beside the effort ("enabled", "disabled"); thinking_level
   # is a level an app names for a model that takes levels of its own.
   # max_completion_tokens is an output limit under the name one provider
-  # reads before max_tokens.
+  # reads before max_tokens. behavior is the way of working the message
+  # names (Monadic::Behaviors, which says whether the chat takes it).
   TurnSettings = Data.define(:model, :show_thinking, :websearch, :reasoning_effort, :reasoning_content,
                              :thinking_level, :verbosity, :temperature, :presence_penalty, :frequency_penalty,
-                             :max_tokens, :max_completion_tokens, :context_size, :max_input_tokens) do
+                             :max_tokens, :max_completion_tokens, :context_size, :max_input_tokens,
+                             :behavior) do
     # The settings of a message as it is accepted: its own, and for what a
     # chat keeps from message to message (the model, and how much of the
     # chat goes with a message) the chat's where the message leaves it out,
@@ -55,7 +57,8 @@ module Monadic
           max_tokens: count(given["max_tokens"]),
           max_completion_tokens: count(given["max_completion_tokens"]),
           context_size: count(given["context_size"]),
-          max_input_tokens: count(given["max_input_tokens"]))
+          max_input_tokens: count(given["max_input_tokens"]),
+          behavior: text(given["behavior"]))
     end
 
     # The settings a request made with the given parameters is sent with:

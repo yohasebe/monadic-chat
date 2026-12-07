@@ -41,7 +41,7 @@ The table below shows which apps are available for which AI model providers.
 
 ## The Library in Apps :id=kb-by-app
 
-A conversation can be kept in the [Library](../apps/knowledge-base.md) as a document, and apps search all of the Library. The AI searches when you ask it to or when it clearly helps, not on every turn; **Sources the AI can use** in the General section of Settings turns this off. Live Conversation searches only while its **Search and compute** switch is on. A chat that hides words cannot be saved in any app ([Anonymization](../advanced-topics/anonymization.md#knowledge-base)). To keep a conversation as a file, use **Export**. To see what is kept in the Library, open the **Library** tab of the sidebar.
+A conversation can be kept in the [Library](../apps/knowledge-base.md) as a document, and apps search all of the Library. The AI searches when you ask it to or when it clearly helps, not on every turn; **Sources the AI can use** in the General section of Settings turns this off. Live Conversation searches only while its **Tools** switch is on. A chat that hides words cannot be saved in any app ([Anonymization](../advanced-topics/anonymization.md#knowledge-base)). To keep a conversation as a file, use **Export**. To see what is kept in the Library, open the **Library** tab of the sidebar.
 
 ## The Manual and Wikipedia in Apps :id=manual-and-wikipedia
 

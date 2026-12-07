@@ -267,23 +267,6 @@ function assistantBadge(content) {
              "<i class='fas fa-hand'></i> " + window.escapeHtml(label) + "</span>";
   }
 
-  // Tools used in a speech-to-speech turn: the
-  // server attaches them to the card as tools_used metadata. Entries WITH a
-  // paragraph position (`at`) render as INLINE badges at that boundary
-  // (insertInlineToolBadge) — the header stays clean. Only entries
-  // WITHOUT a position (older canon, non-folded cards) fall back to this
-  // header badge, so no tool is ever invisible and none is shown twice
-  // (the two render paths are exclusive per entry).
-  if (content && Array.isArray(content.tools_used) && content.tools_used.length > 0) {
-    const unpositioned = content.tools_used.filter((t) => !t || typeof t.at !== 'number');
-    if (unpositioned.length > 0) {
-      const names = [...new Set(unpositioned.map((t) => t.name))];
-      const hasError = unpositioned.some((t) => t.status === 'error');
-      const cls = hasError ? 'mc-badge--red' : 'mc-badge--grey';
-      badge += " <span class='mc-badge " + cls + " ms-1 align-middle'>" +
-               "<i class='fas fa-tools'></i> " + window.escapeHtml(names.join(', ')) + "</span>";
-    }
-  }
   return badge;
 }
 
@@ -294,8 +277,8 @@ function assistantBadge(content) {
  * paragraphs are joined by "\n\n"; each tools_used entry then carries
  * `at` = the paragraph index where the tool call happened (= the bridge
  * part's paragraph count). The badge is display-only: the canonical
- * message text stays plain, and entries without `at` (older data, or the
- * initial non-folded card) are skipped — the header badge covers those.
+ * message text stays plain. An entry without `at` (a tool that ran before
+ * the card had text) goes before the first paragraph.
  *
  * Accepts either a CARD element (badges go into its .card-text) or a live
  * view TEXT container (.lc-live-text) directly.
@@ -329,9 +312,10 @@ function insertInlineToolBadge(cardEl, toolsUsed) {
   // so call_id status correlation keeps working.
   const groups = new Map(); // at → [tool, ...] in arrival order
   toolsUsed.forEach(function(tool) {
-    if (!tool || typeof tool.at !== 'number') return;
-    if (!groups.has(tool.at)) groups.set(tool.at, []);
-    groups.get(tool.at).push(tool);
+    if (!tool) return;
+    const at = typeof tool.at === 'number' ? tool.at : 0;
+    if (!groups.has(at)) groups.set(at, []);
+    groups.get(at).push(tool);
   });
   groups.forEach(function(tools, at) {
     const names = [...new Set(tools.map(function(t) { return toolLabel(t.name); }))];
@@ -355,7 +339,7 @@ function insertInlineToolBadge(cardEl, toolsUsed) {
     span.innerHTML = "<i class='fas " + icon + "'></i> ";
     span.appendChild(document.createTextNode(names.join(', ')));
     const paras = body.querySelectorAll(':scope > p');
-    const target = paras[at];
+    const target = paras[at] || (at === 0 ? body.firstChild : null);
     if (target) {
       body.insertBefore(span, target);
     } else {

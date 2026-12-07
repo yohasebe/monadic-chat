@@ -199,8 +199,7 @@ function handlePastMessages(data) {
         }
         // Position-aware tool badges (LC fold/merge canon carries
         // tools_used entries with `at` = paragraph index). Inserted AFTER
-        // applyRenderers so post-processing cannot wipe them; entries
-        // without `at` are skipped (header badge only — backward compat).
+        // applyRenderers so post-processing cannot wipe them.
         if (typeof window.insertInlineToolBadge === 'function') {
           window.insertInlineToolBadge(assistantCard[0] || assistantCard, msg.tools_used);
         }

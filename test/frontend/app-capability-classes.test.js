@@ -179,4 +179,13 @@ describe('fillBehaviors (the Behavior select)', () => {
     fillBehaviors('');
     expect(document.getElementById('behavior').value).toBe('');
   });
+
+  it('chooses the one given as kept while the app offers it, over the one chosen', () => {
+    fillBehaviors('iteration', 'iteration');
+    expect(document.getElementById('behavior').value).toBe('iteration');
+    fillBehaviors('iteration', '');
+    expect(document.getElementById('behavior').value).toBe('');
+    fillBehaviors('', 'iteration');
+    expect(document.getElementById('behavior').value).toBe('');
+  });
 });

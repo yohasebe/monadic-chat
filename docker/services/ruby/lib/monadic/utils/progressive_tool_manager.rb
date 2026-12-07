@@ -82,7 +82,9 @@ module Monadic
       # the chat's provider cannot run it
       # (MonadicSharedTools::Media.closed_tool_names), and the TikZ tool
       # while the Python container has no LaTeX, and the music measuring
-      # tool while it has no Music Analysis package. The one set the tool
+      # tool while it has no Music Analysis package, and the tools of a
+      # behavior the app offers and the message does not choose
+      # (Monadic::Behaviors.closed_tool_names). The one set the tool
       # list, a live conversation's tools and dispatch all read.
       def closed_tool_names(session, app: nil)
         groups = SINK_TOOL_GROUPS.reject { |_, sink| Monadic::Utils::Privacy::Taint.allows?(session, sink) }.keys
@@ -97,6 +99,8 @@ module Monadic
         closed.merge(Monadic::SecondOpinion.closed_tool_names(session, app))
         require_relative "../shared_tools/media"
         closed.merge(MonadicSharedTools::Media.closed_tool_names(session, app))
+        require_relative "../behaviors"
+        closed.merge(Monadic::Behaviors.closed_tool_names(session, app))
         return closed if groups.empty?
 
         require_relative "../shared_tools/registry"

@@ -128,6 +128,8 @@ module WebSocketHelper
           end
           apps[k][p.to_s] = tool_groups_with_availability.to_json
           Monadic::Utils::ExtraLogger.log { "[DEBUG WebSocket] #{k} imported_tool_groups: #{tool_groups_with_availability.to_json}" }
+        elsif p.to_s == "behaviors"
+          apps[k]["behaviors"] = Array(m).join(",")
         elsif p == "disabled"
           # Keep disabled as a string for compatibility with frontend
           apps[k][p] = m.to_s

@@ -135,3 +135,48 @@ describe('applyAppCapabilityClasses (body-class SSOT)', () => {
     });
   });
 });
+
+describe('fillBehaviors (the Behavior select)', () => {
+  let fillBehaviors;
+
+  beforeAll(() => {
+    require('../../docker/services/ruby/public/js/monadic/dom-helpers.js');
+    const monadicSource = fs.readFileSync(
+      path.join(__dirname, '..', '..', 'docker/services/ruby/public/js/monadic.js'),
+      'utf8'
+    );
+    // eslint-disable-next-line no-new-func
+    fillBehaviors = new Function(`${extractFunctionSource(monadicSource, 'fillBehaviors')}; return fillBehaviors;`)();
+  });
+
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="behavior-container" style="display: none;"><select id="behavior"></select></div>';
+  });
+
+  const values = () => [...document.getElementById('behavior').options].map((option) => option.value);
+
+  it('offers none and each behavior the app names, and shows the select', () => {
+    fillBehaviors('iteration');
+    expect(values()).toEqual(['', 'iteration']);
+    expect(document.getElementById('behavior').value).toBe('');
+    expect(document.getElementById('behavior-container').style.display).not.toBe('none');
+  });
+
+  it('hides the select in an app that offers none, and leaves out a name it does not know', () => {
+    fillBehaviors(undefined);
+    expect(values()).toEqual(['']);
+    expect(document.getElementById('behavior-container').style.display).toBe('none');
+    fillBehaviors('something-else');
+    expect(values()).toEqual(['']);
+    expect(document.getElementById('behavior-container').style.display).toBe('none');
+  });
+
+  it('keeps the one chosen while the app offers it, and drops it when it does not', () => {
+    fillBehaviors('iteration');
+    document.getElementById('behavior').value = 'iteration';
+    fillBehaviors('iteration');
+    expect(document.getElementById('behavior').value).toBe('iteration');
+    fillBehaviors('');
+    expect(document.getElementById('behavior').value).toBe('');
+  });
+});

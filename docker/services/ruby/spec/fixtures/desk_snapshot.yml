@@ -1838,6 +1838,7 @@ ChatOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -1849,7 +1850,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: f08985e70611d23ad69acba902e9824609ea4aaa387efdb6d665141cb770ad4a
+  definitions: df104575d9970108544dce603141fc05fa82c21d8bc7187df01a0e85124ec4e4
   offered:
   - remove_from_context
   - clear_context
@@ -1939,7 +1940,6 @@ ChatOpenAI:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1948,11 +1948,10 @@ ChatOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
-      instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
+      instructions: f38f9370ae69bc702542ee533aac76b9793425d9981b93b64c6ff81696ddba4a
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1960,11 +1959,10 @@ ChatOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 647a63d4227a88755bea068f47da8cb584429db62e81040479fa71460c83f9a3
+      instructions: 87df5de7f45fb8740f979ee4a854048dd985f9f62f196aef24f6db0feb10b232
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1973,11 +1971,10 @@ ChatOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
-      instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
+      instructions: f38f9370ae69bc702542ee533aac76b9793425d9981b93b64c6ff81696ddba4a
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1985,11 +1982,10 @@ ChatOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 647a63d4227a88755bea068f47da8cb584429db62e81040479fa71460c83f9a3
+      instructions: 87df5de7f45fb8740f979ee4a854048dd985f9f62f196aef24f6db0feb10b232
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1998,11 +1994,10 @@ ChatOpenAI:
       - scroll_browser
       - browser_history
       - get_current_time
-      instructions: 95e55997e8267a8d02887e54a3020f8e48ab042d2891a1e5fe308791763c3417
+      instructions: f38f9370ae69bc702542ee533aac76b9793425d9981b93b64c6ff81696ddba4a
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2010,7 +2005,7 @@ ChatOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 647a63d4227a88755bea068f47da8cb584429db62e81040479fa71460c83f9a3
+      instructions: 87df5de7f45fb8740f979ee4a854048dd985f9f62f196aef24f6db0feb10b232
 CodeInterpreterClaude:
   tools:
   - run_code

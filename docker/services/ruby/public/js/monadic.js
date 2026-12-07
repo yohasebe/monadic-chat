@@ -187,7 +187,28 @@ function applyAppCapabilityClasses(appName) {
   // Hiding words (the Anonymize button) only where the app offers it.
   const offersAnonymize = settings.anonymize === true || settings.anonymize === "true";
   document.body.classList.toggle("app-cap-anonymize", offersAnonymize);
+  if (typeof window.fillBehaviors === "function") window.fillBehaviors(settings.behaviors);
 }
+
+// The ways of working the app offers (its `behaviors` feature, names
+// joined by commas), as the options of the Behavior select: none first,
+// and the one chosen kept while the app still offers it.
+function fillBehaviors(offered) {
+  const labels = { iteration: ["ui.behaviorIteration", "Iteration"] };
+  const select = $id("behavior");
+  if (!select) return;
+  const names = String(offered || "").split(",").filter((name) => labels[name]);
+  const t = (key, fallback) => {
+    const text = typeof webUIi18n !== "undefined" && webUIi18n.t ? webUIi18n.t(key) : key;
+    return text && text !== key ? text : fallback;
+  };
+  const chosen = names.includes(select.value) ? select.value : "";
+  select.replaceChildren(new Option(t("ui.behaviorNone", "None"), ""),
+    ...names.map((name) => new Option(t(...labels[name]), name)));
+  select.value = chosen;
+  $toggle($id("behavior-container"), names.length > 0);
+}
+window.fillBehaviors = fillBehaviors;
 window.applyAppCapabilityClasses = applyAppCapabilityClasses;
 
 document.addEventListener("DOMContentLoaded", async function () {

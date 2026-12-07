@@ -11,12 +11,12 @@ RSpec.describe Monadic::TurnSettings do
     turn = of("model" => "m", "show_thinking" => "true", "websearch" => false, "reasoning_effort" => "high",
               "reasoning_content" => "enabled", "thinking_level" => "low", "verbosity" => "low", "max_completion_tokens" => "256",
               "temperature" => "0.7", "presence_penalty" => "0.2", "frequency_penalty" => 0, "max_tokens" => "512",
-              "context_size" => "20", "max_input_tokens" => 8000)
+              "context_size" => "20", "max_input_tokens" => 8000, "behavior" => "iteration")
     expect(turn.to_h).to eq(model: "m", show_thinking: true, websearch: false, reasoning_effort: "high",
                             reasoning_content: "enabled", thinking_level: "low", verbosity: "low",
                             max_completion_tokens: 256,
                             temperature: 0.7, presence_penalty: 0.2, frequency_penalty: 0.0, max_tokens: 512,
-                            context_size: 20, max_input_tokens: 8000)
+                            context_size: 20, max_input_tokens: 8000, behavior: "iteration")
   end
 
   it "leaves a setting the message does not name unset, apart from one it names as off or zero" do
@@ -90,6 +90,19 @@ RSpec.describe Monadic::TurnSettings do
     it "is read of a chat that keeps nothing" do
       expect(described_class.accepted({ "model" => "m" }, nil).model).to eq("m")
       expect(described_class.accepted(nil, nil).model).to be_nil
+    end
+  end
+
+  describe "behavior" do
+    it "is the name the message gives, and nil where it gives none" do
+      expect(of("behavior" => "iteration").behavior).to eq("iteration")
+      expect(of("behavior" => "").behavior).to be_nil
+      expect(of({}).behavior).to be_nil
+    end
+
+    it "is the message's own: not taken from what the chat keeps" do
+      expect(described_class.accepted({ "behavior" => "" }, { "behavior" => "iteration" }).behavior).to be_nil
+      expect(described_class.accepted({}, { "behavior" => "iteration" }).behavior).to be_nil
     end
   end
 

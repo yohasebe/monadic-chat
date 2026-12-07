@@ -190,7 +190,29 @@ module MonadicDSL
     state.settings[:library_search] = search_value
 
     finalize_anonymize!(state)
+    finalize_behaviors!(state)
     finalize_desk!(state)
+  end
+
+  # `behaviors` (default none): the ways of working a chat of the app can
+  # be switched to, message by message (Monadic::Behaviors). An app with a
+  # `work_screen` mode works that way in every chat, and offers none.
+  def self.finalize_behaviors!(state)
+    return unless state.features.key?(:behaviors)
+
+    declared = Array(state.features[:behaviors]).map(&:to_s)
+    unknown = declared - Monadic::Behaviors::KNOWN
+    unless unknown.empty?
+      raise ConfigurationError,
+            "App '#{state.name}': behaviors has no '#{unknown.first}' (behaviors: #{Monadic::Behaviors::KNOWN.join(', ')})."
+    end
+
+    mode = (state.features[:work_screen] || state.settings[:work_screen]).to_s
+    if Monadic::Utils::SystemPromptInjector::WORK_SCREEN_PROMPTS.key?(mode)
+      raise ConfigurationError, "App '#{state.name}': behaviors cannot be used with a work_screen mode."
+    end
+
+    state.features[:behaviors] = declared.uniq
   end
 
   # The app's `desk` block (Monadic::Workbench::Desk): kept only when it
@@ -284,10 +306,13 @@ module MonadicDSL
 
   # An app that puts its work on the work screen (its `work_screen`
   # feature, SystemPromptInjector::WORK_SCREEN_PROMPTS) writes it as a
-  # document (write_section).
+  # document (write_section). So does a chat of an app that offers a
+  # behavior which does; the tool is closed while the message does not
+  # choose it (Monadic::Behaviors.closed_tool_names).
   def self.inject_documents!(state)
     mode = (state.features[:work_screen] || state.settings[:work_screen]).to_s
-    return unless Monadic::Utils::SystemPromptInjector::WORK_SCREEN_PROMPTS.key?(mode)
+    by_behavior = Array(state.features[:behaviors]).any? { |name| Monadic::Behaviors::TOOL_GROUPS[name] == :documents }
+    return unless by_behavior || Monadic::Utils::SystemPromptInjector::WORK_SCREEN_PROMPTS.key?(mode)
 
     provider = state.settings[:provider].to_s.downcase.to_sym
     tool_config = ToolConfiguration.new(state, provider)

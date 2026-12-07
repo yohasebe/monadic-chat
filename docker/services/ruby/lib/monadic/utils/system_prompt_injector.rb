@@ -8,6 +8,7 @@ require_relative 'capability_notes'
 require_relative '../workbench/outputs'
 require_relative '../turn_state/notes'
 require_relative '../turn_state/model_state'
+require_relative '../behaviors'
 
 module Monadic
   module Utils
@@ -404,14 +405,17 @@ module Monadic
             "write a new file, and the earlier one stays with its turn):\n#{listed.join("\n")}#{more}"
         end
 
-        # The app's `work_screen` feature, when it names a way the work
-        # screen is used (WORK_SCREEN_PROMPTS); nil otherwise.
+        # The way the work screen is used (WORK_SCREEN_PROMPTS): the app's
+        # `work_screen` feature when it names one, else that of the
+        # behavior the message chose (Monadic::Behaviors); nil otherwise.
         def work_screen_mode(session)
           params = session&.[](:parameters) || {}
           app_name = params["app_name"] || params[:app_name]
           app = (APPS[app_name] if defined?(APPS) && app_name)
           mode = app&.settings&.[](:work_screen).to_s
-          WORK_SCREEN_PROMPTS.key?(mode) ? mode : nil
+          return mode if WORK_SCREEN_PROMPTS.key?(mode)
+
+          Monadic::Behaviors.work_screen_mode(session)
         end
 
         # Shared gate for the two Expressive Speech rules. Returns true when

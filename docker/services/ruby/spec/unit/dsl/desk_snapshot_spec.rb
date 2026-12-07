@@ -151,15 +151,19 @@ RSpec.describe "What each app offers the model of the work screen" do
                                                 reported: nil, desk: Monadic::Workbench::Desk.for_app(app))
   end
 
+  def live_host(session)
+    Class.new { include WebSocketHelper }.new.tap { |host| host.define_singleton_method(:session) { session } }
+  end
+
   def live(app)
-    session = chat_session(app)
-    host = Class.new { include WebSocketHelper }.new
-    host.define_singleton_method(:session) { session }
+    host = live_host(chat_session(app))
+    hiding = live_host(hiding_session(app))
     %w[openai gemini grok].product([true, false]).to_h do |provider, on|
       state = { provider: provider, tools_enabled: on }
       tools = host.sts_offer_tools(state).map(&:first)
       ["#{provider}/#{on ? 'tools' : 'no_tools'}",
-       { "tools" => tools, "instructions" => digest(host.sts_append_tools_guidance("", state)) }]
+       { "tools" => tools, "instructions" => digest(host.sts_append_tools_guidance("", state)),
+         "hiding_words" => hiding.sts_offer_tools(state.dup).map(&:first) }]
     end
   end
 
@@ -186,6 +190,28 @@ RSpec.describe "What each app offers the model of the work screen" do
         "live" => live(app)
       }
       [app, entry]
+    end
+  end
+
+  it "keeps the tools that make something from a live session of a chat that hides words" do
+    stub_const("APPS", registered_apps)
+    making = WebSocketHelper::STS_APP_MAKING_GROUPS.flat_map do |group|
+      MonadicSharedTools::Registry.tools_for(group).map { |tool| tool.name.to_s }
+    end
+    %w[LiveConversationOpenAI LiveConversationGemini LiveConversationGrok].each do |app|
+      provider = setting(APPS[app].settings, :provider).to_s.downcase.sub("xai", "grok")
+      state = { provider: provider, tools_enabled: true }
+      expect(live_host(chat_session(app)).sts_offer_tools(state.dup).map(&:first) & making).not_to be_empty, app
+
+      session = hiding_session(app)
+      host = live_host(session)
+      expect(host.sts_offer_tools(state).map(&:first) & making).to be_empty, app
+      # A name the session was offered before the words were hidden is not run.
+      state[:offered_tool_names] = making
+      making.each do |name|
+        call = { name: name, parsed_arguments: {}, request_id: "r_turn" }
+        expect(host.send(:sts_execute_tool_safely, call, state, "tab-1", session)).to eq("❌ Unknown tool: #{name}")
+      end
     end
   end
 

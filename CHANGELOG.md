@@ -46,6 +46,7 @@
     - Claude, Gemini and OpenAI models are given a whole PDF on the work screen as it is
     - The AI can use the work screen in Live Conversation
     - With `Search and compute` on, Live Conversation can also search and read Wikipedia and Monadic Chat's manual, and read and write files of the shared folder
+    - Turning `Search and compute` on or off takes effect in the Live Conversation that is running
     - A chat's export includes the images it sent from the work screen
     - The Library's export includes its original files
     - The AI can read Monadic Chat's manual and search and read Wikipedia in every app but Translate, Voice Interpreter and Language Practice; turn Wikipedia off under `Sources the AI can use` in Settings (General)

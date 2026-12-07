@@ -310,6 +310,7 @@ module WebSocketHelper
       end
       teardown_sts_session(session)
     end
+    WebSocketHelper.sts_switch_tools_for(session) if sanitized.key?("sts_tools")
 
     sync_session_state!
 

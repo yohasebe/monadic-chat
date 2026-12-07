@@ -27,7 +27,7 @@ The check runs at the start of each helper's dispatch, before `request_tool` is 
 
 `sts_offer_tools` records the names it sends to the bridge (`sts_ga_tools`, `sts_gemini_tools`) in `state[:offered_tool_names]`. `sts_execute_tool_safely` runs an entry only when the returned name is in that list.
 
-The entries are `STS_TOOLS` and, while the session's tools are on, the tools of the session's app in the groups of `STS_APP_TOOL_GROUPS` (`sts_app_tools.rb`, `WebSocketHelper.sts_tools_for`): the registry's definition as a JSON Schema, run on the app (`APPS[app]`) with the arguments the registry names, the session and the work screen's caller, under the turn's request (`RequestContext.with`). A name `STS_TOOLS` has keeps its entry there.
+The entries are `STS_TOOLS` and, while the session's tools are on, the tools of the session's app in the groups of `STS_APP_TOOL_GROUPS` (`sts_app_tools.rb`, `WebSocketHelper.sts_tools_for`): the registry's definition as a JSON Schema, run on the app (`APPS[app]`) with the arguments the registry names, the session and the work screen's caller, under the turn's request (`RequestContext.with`). A name `STS_TOOLS` has keeps its entry there. When `UPDATE_PARAMS` carries the switch (`sts_tools`) during a conversation, `WebSocketHelper.sts_switch_tools_for` gives it to the writer (`sts_switch_tools`): OpenAI and xAI get a `session.update` with the tools and the instructions, and Gemini, which takes its tools only in the setup frame, is connected again with its history.
 
 ## Tool Methods
 

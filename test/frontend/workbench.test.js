@@ -2811,6 +2811,25 @@ describe('Workbench', () => {
       status: 'ok', by: 'user', items: [{ id: 'i_1', kind: 'image', name: 'a.png', place: 'latest', by: 'agent', now: 'same' }],
       assets: {} }, extra));
 
+    test('shows the turn of the card from its line for a whiteboard drawn on since, and opens the file for any other', () => {
+      document.getElementById('m_9').innerHTML = '<div class="card-text"></div>';
+      global.fetch = jest.fn(() => new Promise(() => {}));
+      view([{ id: 'i_w', kind: 'file', name: 'whiteboard-1.wb.json', path: 'c/whiteboards/whiteboard-1.wb.json', place: 'current',
+        preview: 'text', render: 'whiteboard', sha256: 'b'.repeat(64), version: 'b'.repeat(64), status: 'ok' }]);
+      window.Workbench.drawShown('m_9', [
+        { path: 'c/whiteboards/whiteboard-1.wb.json', name: 'whiteboard-1.wb.json', sha256: 'a'.repeat(64), preview: 'text' },
+        { path: 'c/runs/plan.md', name: 'plan.md', sha256: 'd'.repeat(64), preview: 'text' }]);
+      const [boardLine, fileLine] = document.querySelectorAll('#m_9 .workbench-shown-open');
+      boardLine.click();
+      expect(turnAsk()).toEqual([{ message: 'WORKBENCH_TURN_VIEW', mid: 'm_9', request: 1 }]);
+      expect(sent.some((x) => x.payload.message === 'WORKBENCH_OPEN')).toBe(false);
+      boardLine.click();
+      expect(turnAsk()).toHaveLength(1);
+      fileLine.click();
+      expect(sent.filter((x) => x.payload.message === 'WORKBENCH_OPEN').map((x) => x.payload.path)).toEqual(['c/runs/plan.md']);
+      delete global.fetch;
+    });
+
     test('asks for the turn of the card, shows it in place of the present desk, outlined, and goes back', () => {
       view([item({ place: 'latest' })]);
       window.Workbench.showTurn('m_9', '4');

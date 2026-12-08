@@ -5022,8 +5022,17 @@
           return;
         }
         const item = rowItems().find((i) => i.kind === 'file' && i.path === entry.path && i.sha256 === entry.sha256);
-        if (item) openItem(item.id);
-        else openFile(entry.path, entry.sha256);
+        if (item) {
+          openItem(item.id);
+          return;
+        }
+        // A whiteboard drawn on since: the work screen of the card's turn
+        // shows it as the turn left it.
+        if (rowItems().some((i) => isWhiteboard(i) && i.path === entry.path)) {
+          if (!(past && past.mid === mid)) showTurn(mid, card.getAttribute('data-turn'));
+          return;
+        }
+        openFile(entry.path, entry.sha256);
       });
       line.appendChild(open);
       el.appendChild(line);

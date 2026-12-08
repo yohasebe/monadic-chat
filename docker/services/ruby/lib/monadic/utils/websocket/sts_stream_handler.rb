@@ -982,7 +982,7 @@ module WebSocketHelper
           end
           prev["tools_used"] = Array(prev["tools_used"]) + positioned
         end
-        sts_fold_records(prev, msg)
+        sts_fold_records(prev, msg, sess)
         merged_any = true
       else
         result << msg
@@ -997,7 +997,7 @@ module WebSocketHelper
 
   # What the turn of a folded message made, showed, drew and read stays
   # with the message it folds into (the keys sts_keep_turn_records writes).
-  def sts_fold_records(into, from)
+  def sts_fold_records(into, from, sess)
     workbench = Monadic::Workbench
     readings = Monadic::Library::Readings
     { "workbench_shown" => workbench::Shown, "workbench_made" => workbench::Made, workbench::Draw::KEY => workbench::Draw,
@@ -1008,6 +1008,17 @@ module WebSocketHelper
     revisions = workbench::Made::REVISIONS_KEY
     kept = workbench::Made.clean_revisions(Array(into[revisions]) + Array(from[revisions])) if from[revisions].is_a?(Array)
     into[revisions] = kept if kept
+    # The desk of the later turn is the card's (it holds the earlier one's);
+    # the card of a tool run in the background keeps its own. The record
+    # the card names no longer goes, unless another card names it.
+    key, by = into["role"] == "user" ? %w[request_id user] : %w[reply_to agent]
+    return unless from[key] && from[key] != into[key]
+
+    kept, dropped = into.key?("artifacts") && into[key] ? [into[key], from[key]] : [from[key], into[key]]
+    into[key] = kept
+    chat_id = sess[Monadic::Workspace::Chats::SESSION_KEY]
+    named = sess[:messages].any? { |m| m.is_a?(Hash) && !m.equal?(into) && !m.equal?(from) && m["role"] == into["role"] && m[key] == dropped }
+    workbench::TurnRecords.delete(chat_id, dropped, by) if dropped && !named && Monadic::Workspace::Ids.valid?(:chat, chat_id)
   end
 
   # Entry point for initiate_from_assistant in STS mode. Driving the normal
@@ -2473,6 +2484,9 @@ module WebSocketHelper
         "app_name" => params["app_name"],
         "active" => true
       }
+      # The turn worked on the work screen already: the card of the desk
+      # as the user left it (sts_note_user_turn).
+      user_message_data["request_id"] = turn[:desk_request] if turn && turn[:desk_request]
       session[:messages] ||= []
       session[:messages] << user_message_data
       # Deliver the user card so the utterance shows up in the timeline: in
@@ -2722,7 +2736,7 @@ module WebSocketHelper
     batch[call_id] = true
     # A tool that makes something on the work screen works under the
     # turn's request, so that the turn's card keeps what it made.
-    request_id = WebSocketHelper.sts_tools_for(session).dig(name, :records) ? sts_turn_request!(turns[rid], ws_session_id) : nil
+    request_id = WebSocketHelper.sts_tools_for(session).dig(name, :records) ? sts_turn_request!(turns[rid], ws_session_id, attention) : nil
     queue.enqueue([:tool_call, { rid: rid, call_id: call_id, name: name,
                                  arguments: payload["arguments"].to_s,
                                  parsed_arguments: parsed, request_id: request_id, attention: attention,
@@ -3089,7 +3103,7 @@ module WebSocketHelper
   # The request a turn's work on the work screen is recorded under, opened
   # as a running reply (WebSocketHelper::Replies) the first time a tool of
   # the turn makes something there; nil when the session is in no chat.
-  def sts_turn_request!(turn, ws_session_id)
+  def sts_turn_request!(turn, ws_session_id, attention = nil)
     return nil unless turn.is_a?(Hash)
     return turn[:request_id] if turn[:request_id]
 
@@ -3101,7 +3115,23 @@ module WebSocketHelper
                                             generation: session[:_ws_generation])
     handle.attach(Thread.current)
     handle.begin!
+    sts_note_user_turn(turn, request_id, chat_id, attention)
     turn[:request_id] = request_id
+  end
+
+  # The turn's first work on the work screen ends the user's turn there:
+  # the desk as they left it is kept for the card of what they said (now,
+  # or when it comes), under the request the turn's cards share. A turn
+  # nobody spoke in (a greeting) keeps none.
+  def sts_note_user_turn(turn, request_id, chat_id, attention)
+    return if turn[:desk_request]
+
+    turn[:desk_request] = request_id
+    said = turn[:user_msg_ref]
+    return unless said || !turn[:user_partial].to_s.empty? || turn[:item_id]
+
+    Monadic::Workbench::Board.note_turn(chat_id, request_id, "user", attention: attention)
+    said["request_id"] = request_id if said
   end
 
   # What a turn's tools made and showed on the work screen goes to its
@@ -3123,6 +3153,10 @@ module WebSocketHelper
     readings = Monadic::Library::Readings
     read = readings.clean(Array(msg[readings::KEY]) + readings.seal(request_id, text: msg["text"]))
     msg[readings::KEY] = read if read
+    # The desk as the card's turn leaves it, kept for the card (again, when
+    # the card is added to).
+    msg["reply_to"] ||= turn[:desk_request] || request_id
+    workbench::Board.note_turn(session[Monadic::Workspace::Chats::SESSION_KEY], msg["reply_to"], "agent")
     WebSocketHelper::Replies.find(request_id)&.end!
   end
 

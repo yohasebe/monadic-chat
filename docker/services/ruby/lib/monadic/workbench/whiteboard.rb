@@ -8,6 +8,7 @@ require_relative 'board'
 require_relative 'image_check'
 require_relative 'channel'
 require_relative 'whiteboard_background'
+require_relative 'whiteboard_path'
 require_relative '../workspace/folders'
 require_relative '../workspace/chats'
 require_relative '../utils/shared_path_guard'
@@ -44,7 +45,7 @@ module Monadic
       LONG_SIDE = 1600
       # How far outside the board a point may be.
       MARGIN = 400
-      TYPES = %w[pen marker line arrow rect ellipse text].freeze
+      TYPES = %w[pen marker line arrow rect ellipse text path].freeze
       COLORS = %w[black red orange yellow lime green sky blue violet pink
                   white silver gray brown peach olive teal navy purple magenta].freeze
       # A width or size is taken as the nearest of these.
@@ -90,6 +91,7 @@ module Monadic
 
           ids[out['id']] = true
           points += out['points'].size if out['points']
+          points += out['outline'].size if out['outline']
           raise Refused, 'too many points' if points > POINTS_LIMIT
 
           out
@@ -130,6 +132,15 @@ module Monadic
         out = { 'id' => shape['id'], 'type' => type, 'by' => BY.include?(shape['by']) ? shape['by'] : 'user',
                 'color' => COLORS.include?(shape['color']) ? shape['color'] : 'black' }
         case type
+        when 'path'
+          # An outline (WhiteboardPath's segments), its line in color ('none':
+          # no line) and its inside in fill_color (left out: not filled).
+          out['outline'] = WhiteboardPath.clean(shape['outline']) { |px, py| [x(px, frame), y(py, frame)] }
+          out['color'] = 'none' if shape['color'] == 'none'
+          out['fill_color'] = shape['fill_color'] if COLORS.include?(shape['fill_color'])
+          raise Refused, 'a path needs a color or a fill_color' if out['color'] == 'none' && !out['fill_color']
+
+          out['stroke'] = stroke(shape)
         when 'pen', 'marker'
           list = shape['points']
           raise Refused, 'a pen stroke needs points' unless list.is_a?(Array) && list.size.between?(1, PEN_POINTS)
@@ -165,6 +176,8 @@ module Monadic
                      'size' => nearest(shape['size'], SIZES, SIZES[0]))
         end
         out
+      rescue WhiteboardPath::Refused => e
+        raise Refused, e.message
       end
 
       def text_of(text)

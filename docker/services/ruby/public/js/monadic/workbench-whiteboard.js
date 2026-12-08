@@ -1,6 +1,7 @@
 /**
  * A whiteboard on the work screen: shapes on a sheet (a pen's and a
- * marker's strokes, lines, arrows, rectangles, ellipses and texts), drawn
+ * marker's strokes, lines, arrows, rectangles, ellipses, texts and paths:
+ * outlines with a line and an inside, which the AI draws pictures with), drawn
  * as SVG and edited with the tools in its bar. The sheet is WIDTH ×
  * HEIGHT, or, for a board drawn on a picture (version 2), the width and
  * height the server gave it from the picture (its longer side
@@ -119,6 +120,21 @@
   const fillOf = (shape) => (shape.fill === true ? 'light' : FILLS.includes(shape.fill) ? shape.fill : 'none');
   const fillAlpha = (shape) => (fillOf(shape) === 'solid' ? 1 : LIGHT);
   const textLines = (shape) => String(shape.text || '').split('\n');
+  // A path's outline: segments ['M', x, y], ['L', x, y], ['Q', …4],
+  // ['C', …6] or ['Z'], as the server keeps them. Its places (and control
+  // points), the same outline with every place mapped, and its SVG data.
+  const outlineOf = (shape) => (Array.isArray(shape.outline) ? shape.outline : []);
+  const outlinePoints = (shape) => outlineOf(shape).flatMap(([, ...n]) => {
+    const points = [];
+    for (let i = 0; i + 1 < n.length; i += 2) points.push([n[i], n[i + 1]]);
+    return points;
+  });
+  const outlineMapped = (shape, mx, my) => outlineOf(shape).map(([command, ...n]) =>
+    [command].concat(n.map((v, i) => (i % 2 === 0 ? mx(v) : my(v)))));
+  const outlineData = (shape) => outlineOf(shape).map(([command, ...n]) => command + n.join(' ')).join(' ');
+  // A path's line and inside: null where it has none.
+  const lineColor = (shape) => (shape.color === 'none' ? null : color(shape));
+  const insideColor = (shape) => COLORS[shape.fill_color] || null;
 
   // The sheet of data: a board drawn on a picture (version 2) takes the
   // width and height the server gave it, and the picture's sha256 tells
@@ -179,6 +195,10 @@
         const points = shape.points || [];
         return box(points.map((p) => p[0]), points.map((p) => p[1]));
       }
+      case 'path': {
+        const points = outlinePoints(shape);
+        return box(points.map((p) => p[0]), points.map((p) => p[1]));
+      }
       case 'line':
       case 'arrow': {
         const path = shape.path || [[shape.x1, shape.y1], [shape.x2, shape.y2]];
@@ -205,6 +225,9 @@
       case 'pen':
       case 'marker':
         out.points = (shape.points || []).map((p) => [mx(p[0]), my(p[1])]);
+        break;
+      case 'path':
+        out.outline = outlineMapped(shape, mx, my);
         break;
       case 'line':
       case 'arrow':
@@ -384,6 +407,8 @@
     steps.forEach(([command, ...n]) => {
       if (command === 'M') context.moveTo(n[0], n[1]);
       else if (command === 'L') context.lineTo(n[0], n[1]);
+      else if (command === 'C') context.bezierCurveTo(n[0], n[1], n[2], n[3], n[4], n[5]);
+      else if (command === 'Z') context.closePath();
       else context.quadraticCurveTo(n[0], n[1], n[2], n[3]);
     });
   }
@@ -410,6 +435,10 @@
         if (shape.type === 'marker') el.setAttribute('opacity', String(MARKER_ALPHA));
         break;
       }
+      case 'path':
+        el = svg('path', { d: outlineData(shape), fill: insideColor(shape) || 'none', stroke: lineColor(shape) || 'none',
+          'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        break;
       case 'line':
       case 'arrow': {
         const path = shape.path;
@@ -563,6 +592,14 @@
           context.stroke();
           break;
         }
+        case 'path':
+          trace(context, outlineOf(shape));
+          if (insideColor(shape)) {
+            context.fillStyle = insideColor(shape);
+            context.fill();
+          }
+          if (lineColor(shape)) context.stroke();
+          break;
         case 'line':
         case 'arrow':
           shape.path.forEach((p, i) => (i === 0 ? context.moveTo(p[0], p[1]) : context.lineTo(p[0], p[1])));
@@ -1059,7 +1096,9 @@
       const shape = chosen();
       if (!shape) return;
       change(() => {
-        if (next.color) shape.color = next.color;
+        // A path without a line takes the color inside.
+        if (next.color && shape.type === 'path' && shape.color === 'none') shape.fill_color = next.color;
+        else if (next.color) shape.color = next.color;
         if (next.stroke) {
           if (shape.type === 'text') shape.size = next.size;
           else shape.stroke = next.stroke;

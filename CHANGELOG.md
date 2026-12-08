@@ -47,6 +47,7 @@
     - The AI can use the work screen in Live Conversation
     - Live Conversation's `Search and compute` is now `Tools` and is on by default; with it on, Live Conversation can also search and read Wikipedia and Monadic Chat's manual, read and write files of the shared folder, and make diagrams and music examples
     - Turning `Tools` on or off takes effect in the Live Conversation that is running
+    - With `Tools` on, Live Conversation can make an image, and with OpenAI a LaTeX/TikZ diagram and a speech file, while the conversation goes on; the result comes in a card of its own
     - A chat's export includes the images it sent from the work screen
     - The Library's export includes its original files
     - The AI can read Monadic Chat's manual and search and read Wikipedia in every app but Translate, Voice Interpreter and Language Practice; turn Wikipedia off under `Sources the AI can use` in Settings (General)

@@ -80,9 +80,7 @@ RSpec.describe "Live Conversation tools of the session's app" do
                              "search_manual")
     # The app has no method for it.
     expect(names).not_to include("read_manual_page")
-    # A group the app has that a live session does not take.
-    expect(names).to include("preview_mermaid", "play_chord")
-    expect(names).not_to include("create_image")
+    expect(names).to include("preview_mermaid", "play_chord", "create_image")
   end
 
   it "offers none of them while the session's tools are off, or in an app without the groups" do

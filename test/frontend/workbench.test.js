@@ -136,6 +136,15 @@ describe('Workbench', () => {
     expect(el.querySelector('.card-text > p').textContent).toBe('画像は作業画面と共有フォルダにあります。');
   });
 
+  test("shows the line of a card for what a tool made meanwhile in the page's language, above the note naming the file", () => {
+    const el = card('m-1');
+    el.querySelector('.card-text').innerHTML = '<p>It is ready on the work screen.</p>';
+    global.webUIi18n = { t: (key) => (key === 'ui.workbench.readyLine' ? 'できあがりました。作業画面にあります。' : key) };
+    window.Workbench.drawShown('m-1', [{ path: 'runs/fig.svg', name: 'fig.svg', sha256: 'e'.repeat(64), preview: 'image' }]);
+    expect(el.querySelector('.card-text > p').textContent).toBe('できあがりました。作業画面にあります。');
+    expect(el.querySelector('.card-text > .workbench-shown-note code').textContent).toBe('fig.svg');
+  });
+
   test('shows a new image in the pane with its path on its name and Download, and only a line of text in the conversation', () => {
     const el = card('m-1');
     window.Workbench.drawRecord('m-1', [entry()]);

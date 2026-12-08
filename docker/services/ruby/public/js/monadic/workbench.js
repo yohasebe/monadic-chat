@@ -2503,6 +2503,16 @@
     });
   }
 
+  // The line of a card for what a tool made while the conversation went
+  // on, which the server writes in English: shown in the page's language.
+  const READY_LINE = 'It is ready on the work screen.';
+
+  function localizeReadyLine(text) {
+    text.querySelectorAll(':scope > p').forEach((p) => {
+      if (p.textContent.trim() === READY_LINE) p.textContent = t('ui.workbench.readyLine', READY_LINE);
+    });
+  }
+
   function drawNotes() {
     records.forEach((_entries, mid) => drawNote(mid));
   }
@@ -4973,6 +4983,7 @@
       el = element('div', 'workbench-shown-note small text-secondary mt-2');
       text.appendChild(el);
     }
+    localizeReadyLine(text);
     el.replaceChildren();
     entries.forEach((entry) => {
       const line = element('div', 'workbench-note-line');

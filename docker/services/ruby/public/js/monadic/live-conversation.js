@@ -156,7 +156,7 @@
     // What the switch lets the assistant do, on the control itself.
     $id('lc-tools-wrap').title = t('ui.messages.lcToolsHint',
       "Lets the assistant check the time, run Python code, search the Library, the web, Wikipedia and Monadic Chat's manual, " +
-      'read and write files of the shared folder, and make diagrams and music examples during the conversation.');
+      'read and write files of the shared folder, and make diagrams, music examples and images during the conversation.');
     $id('lc-turn-label').textContent = t('ui.messages.lcTurnDetection', 'Turn detection');
     $id('lc-turn-opt-silence').textContent = t('ui.messages.lcTurnSilence', 'By silence (default)');
     $id('lc-turn-opt-low').textContent = t('ui.messages.lcTurnLow', 'By meaning — patient');

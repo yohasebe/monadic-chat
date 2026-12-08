@@ -238,7 +238,7 @@
   // Whether the tab in front is now area: false when it could not come
   // forward (marks waiting on another tab: the user is told why, the AI's
   // work only marks the tab).
-  function showArea(area, by) {
+  function showArea(area, by, offered) {
     if (!tabsShown() || !AREAS.includes(area)) return false;
     // An earlier turn's desk shown: its tab is chosen, the present one stays.
     if (past && past.area) {
@@ -263,7 +263,11 @@
     drawTabs();
     if (by === 'item') return;
     let next = null;
-    if (area === 'files') {
+    const given = offered ? rowItem(offered) : null;
+    if (given && areaOf(given) === area) {
+      // The item its tab comes forward for (the AI showed it).
+      next = offered;
+    } else if (area === 'files') {
       const kept = openedIn.get('files');
       next = kept && rowItem(kept) && areaOf(rowItem(kept)) === 'files' ? kept : null;
     } else {
@@ -368,7 +372,7 @@
   // front as they began to speak, focus.since) or shows a turn's card:
   // then the tab is only marked (and the side tab, out of sight) and
   // announced.
-  function takeFocus(focus, initial) {
+  function takeFocus(focus, initial, offered) {
     if (initial) {
       focusSeen = 0;
       return;
@@ -381,7 +385,7 @@
     const movedTab = focus.voice ? (!!focus.since && focus.since !== shownArea) : movedSinceSend;
     if (!movedTab && !sideMovedSinceSend && !past && !heldElsewhere(focus.area)) {
       showWorkPane();
-      if (focus.area !== shownArea) showArea(focus.area, 'focus');
+      if (focus.area !== shownArea) showArea(focus.area, 'focus', offered);
       return;
     }
     if (focus.area !== shownArea) marked.add(focus.area);
@@ -4179,7 +4183,13 @@
     }
     // What the server selected for this tab (an item made or opened for
     // it) is brought forward once.
-    takeFocus(data.focus, data.initial);
+    // An item of the tab that comes forward is the one that tab shows (the
+    // server is told it, not the item the tab had opened before), unless
+    // the user's view stays as it is (bringForward).
+    const opens = told && !!held && !data.selection_quiet && held !== selected && tabsShown() &&
+      !!data.focus && data.focus.area === areaOf(rowItem(held)) && data.focus.area !== shownArea &&
+      !writing() && autoSwitch();
+    takeFocus(data.focus, data.initial, opens ? held : null);
     // What the server selected in a tab not in front waits there.
     const heldElsewhere = !!held && tabsShown() && areaOf(rowItem(held)) !== shownArea;
     if (heldElsewhere && told && !data.initial) openedIn.set(areaOf(rowItem(held)), held);
@@ -4202,6 +4212,10 @@
       } else {
         bringForward(rowItem(held));
       }
+    } else if (opens && held === selected) {
+      // Its tab came forward with it: shown as an item brought forward is.
+      clearLocal();
+      setTimeout(() => bringIntoView(held), 0);
     }
     // A new item, or a new version of one (the notes made again), while
     // another pane is shown.

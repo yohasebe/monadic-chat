@@ -246,6 +246,8 @@ RSpec.describe "The work screen's tabs" do
       expect(focus.after_tool(caller, "show_on_workbench", { item: notes["id"] }, '{"status":"shown_in_work_screen"}')).to be(true)
       expect(board.focus_for(tab: "tab-1", generation: 1)["area"]).to eq("files")
       expect(focus.after_tool(caller, "look_at_workbench", {}, look::Result.new(observation_id: "x", text: "{}"))).to be(false)
+      expect(focus.after_tool(caller, "look_at_workbench", { item: notes["id"] }, look::Result.new(observation_id: "x", text: "{}"))).to be(false)
+      expect(focus.after_tool(caller, "look_at_workbench", { item: "whiteboard" }, look::Result.new(observation_id: "x", text: "{}"))).to be(false)
       apps(browser: :off, whiteboard: :draw, files: true)
       expect(focus.after_tool(caller, "open_in_browser", {}, { success: true })).to be(false)
       expect(focus.after_tool(nil, "draw_on_whiteboard", {}, '{"status":"drawn"}')).to be(false)

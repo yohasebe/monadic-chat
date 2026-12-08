@@ -13,11 +13,12 @@ module Monadic
     # The tab of the work screen the AI's work brings forward: a tool that
     # worked on the files, the whiteboard or the browser brings that tab
     # before the user who asked (Board#focus!), once, when it succeeded.
+    # A look brings none forward: the AI reads, and the user's view stays.
     # A refusal, an error or a result that says nothing was done brings
     # nothing forward, nor does a job that finished after its reply.
     module Focus
-      # The tools and the tab their work is on. show_on_workbench and
-      # look_at_workbench name an item: its tab (see area_for).
+      # The tools and the tab their work is on. show_on_workbench names an
+      # item: its tab (see area_for).
       AREAS = {
         DrawTool::NAME => Area::WHITEBOARD,
         'put_on_workbench' => Area::FILES,
@@ -30,7 +31,7 @@ module Monadic
         'analyze_media' => Area::FILES
       }.freeze
       # The tools whose tab is that of the item they name.
-      BY_ITEM = %w[show_on_workbench look_at_workbench].freeze
+      BY_ITEM = %w[show_on_workbench].freeze
       # What a result that did nothing on the work screen says.
       NOT_DONE = %w[written_not_shown press_offered].freeze
 
@@ -57,12 +58,12 @@ module Monadic
       end
 
       # The tab the tool's work is on, or nil: a file shown by its path is
-      # the files'; a look at what the user has in front brings nothing.
+      # the files'.
       def area_for(board, name, args)
         return AREAS[name] unless BY_ITEM.include?(name)
 
         named = (args || {}).then { |given| given[:item] || given['item'] }.to_s
-        return name == 'show_on_workbench' ? Area::FILES : nil if named.empty?
+        return Area::FILES if named.empty?
         return named if Area::NAMES.include?(named)
 
         found = board.item(named)

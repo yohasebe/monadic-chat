@@ -1232,7 +1232,9 @@ module MonadicSharedTools
           {
             name: "open_in_browser",
             description: "Open a web page in the browser on the work screen beside the chat, where the user sees it " \
-                         "(the browser starts when none is open). Pages on a local or private network are not opened. " \
+                         "(the browser starts when none is open). Give an address the user named, or one a search " \
+                         "result or a page gave you: do not make one up to look for information. Pages on a local " \
+                         "or private network are not opened. " \
                          "Returns the page's address and title; look at the browser to see it.",
             parameters: [
               { name: :address, type: "string", description: "The page's full http or https address", required: true }

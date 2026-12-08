@@ -32,7 +32,7 @@ AutoForgeClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a733caac1edabb5b9c292fdc8a241584618ad8b02bf7d6275954c45d93220146
+  definitions: e2b0a325305b31b79a5e150807eafbc26b1d2af90020bf04bacd096c505f5196
   offered:
   - generate_application
   - validate_specification
@@ -259,7 +259,7 @@ AutoForgeGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3bf188fb7ca6bcd71d40ec56944b0cf3df2c112fa67f2f8959d8f3147dc18042
+  definitions: 67baf7b9021bfb5ea6912bb06be4a1cbd585900e98d66aaecce0255c9fcb4227
   offered:
   - propose_plan
   - report_verification
@@ -492,7 +492,7 @@ AutoForgeOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 24abb4162dd6b81f1ca2e6aae3c8d66d776348515e6d4ba867bfb93af86a1802
+  definitions: 0de38aa911904b2c6d7e9680ea720b739fb61350584934d676d4543e96a729f3
   offered:
   - propose_plan
   - report_verification
@@ -729,7 +729,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: da1b88796442b3b4319120baf1c210c369a0ebfcbc47b8fecd4d61119064fdb5
+  definitions: fadbd1d5bd347afa434e96bc71d0a0889ca8ae1720ae7ebaed3d743ab5ee71da
   offered:
   - remove_from_context
   - clear_context
@@ -983,7 +983,7 @@ ChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 31daaf69a5f9ea2ec0303a879bbebca5ab83505e0d010c026332cab166d3b6a3
+  definitions: 7a92fbcdd02764eb9f8f3c64f5b91fae2cb124b7ea677607310c5dffcfb9cc50
   offered:
   - remove_from_context
   - clear_context
@@ -1188,7 +1188,7 @@ ChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 31daaf69a5f9ea2ec0303a879bbebca5ab83505e0d010c026332cab166d3b6a3
+  definitions: 7a92fbcdd02764eb9f8f3c64f5b91fae2cb124b7ea677607310c5dffcfb9cc50
   offered:
   - remove_from_context
   - clear_context
@@ -1407,7 +1407,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: af693f4a85981aa3e0636a905bfe84be5c3214f116f995366be83869707663f2
+  definitions: dc54b5ca7c46bc123976b11bebc98eeb33419cac51528bd8ae1d8610f7e7bf07
   offered:
   - remove_from_context
   - clear_context
@@ -1680,7 +1680,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 1e492b678c44455b3c0026253a00ef00f8871a666c8e79e1d6701bc1c4402291
+  definitions: d5e5b3e6a99853ec293cb6bed423c626cdb35b53d939e2dfced8b4b6dbe20dbb
   offered:
   - remove_from_context
   - clear_context
@@ -1936,7 +1936,7 @@ ChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 31daaf69a5f9ea2ec0303a879bbebca5ab83505e0d010c026332cab166d3b6a3
+  definitions: 7a92fbcdd02764eb9f8f3c64f5b91fae2cb124b7ea677607310c5dffcfb9cc50
   offered:
   - remove_from_context
   - clear_context
@@ -2141,7 +2141,7 @@ ChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 5fd083b9a2a4b94e251ed5be285d451e6f1b3d237ebb8361f6b9d600d2536cc3
+  definitions: a5378b99ae6703d0f0f16af00cfb334f84e650570435df8f4c7ebc12d05a41a0
   offered:
   - remove_from_context
   - clear_context
@@ -2360,7 +2360,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b85752f813260efab2c5239f096ab46861ee2d05e0b6713e0fc5787d2c566bdd
+  definitions: 31a031f6c453d647eabc9eb5623d50ac42dcc89f67520e3bded6d71bbf945bcf
   offered:
   - remove_from_context
   - clear_context
@@ -2634,7 +2634,7 @@ CodeInterpreterClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3d447c845caf8c59b709910f4af0b2c0d6e4e6a93351c901da61ae70adce3c46
+  definitions: ed532ad24723cef63f41717b99285724baf831756f9deba5d318a321037c7feb
   offered:
   - run_code
   - run_bash_command
@@ -2873,7 +2873,7 @@ CodeInterpreterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: adc17730b3b491232572b230dd8ec13c01729d2f95a2a9d483b063dd5aebed65
+  definitions: 5519426897efcf651096d59be4290ec57d5d068e4019d8a0ffe1564765c51e66
   offered:
   - run_code
   - run_bash_command
@@ -3110,7 +3110,7 @@ CodeInterpreterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: d4e581e5b427582e953ea9b767c5126769d3a3e4163ee6518e9710dd34ca0eb6
+  definitions: ed5aadb72275d132d8049d73db3b977fbc071840673fc298b53e3aeb4b6f5929
   offered:
   - run_code
   - run_bash_command
@@ -3352,7 +3352,7 @@ CodeInterpreterGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 0de6588ebdf0f5cb11fcca01a7723da15f38434292125ffd26f0c16816662cfd
+  definitions: 33523ecc1b33f60a8856d9075d18272cf327ef9be97044dc3894d72603764a2e
   offered:
   - run_code
   - run_bash_command
@@ -3595,7 +3595,7 @@ CodeInterpreterGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 40c67c26d3bcdd94eb173ac6fb721d97dc1ac3cdcf5cf795fbcfe2cbefd93d39
+  definitions: 0c770a5f501aa2e50a0b32f26490aa9064716acbeeb0bcfc0b5f057ab90a2f7b
   offered:
   - run_code
   - run_bash_command
@@ -3837,7 +3837,7 @@ CodeInterpreterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: adc17730b3b491232572b230dd8ec13c01729d2f95a2a9d483b063dd5aebed65
+  definitions: 5519426897efcf651096d59be4290ec57d5d068e4019d8a0ffe1564765c51e66
   offered:
   - run_code
   - run_bash_command
@@ -4077,7 +4077,7 @@ CodeInterpreterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 35f648878b5b92e893149c6c48c8c9247155ea10d7864dcb1d6456022734cfcb
+  definitions: c438a1cdcbdbfe9f68a7e2f72b2cba571bdfc88cd1451309034cccefbb708182
   offered:
   - run_code
   - run_bash_command
@@ -4313,7 +4313,7 @@ CodingAssistantClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d355c0c61119edf709df2e0c2d9d8b0d2bf5c8e6314c99dbc6b35fc3422c0729
+  definitions: 8937100e6e88f474d0047a1375010db285c9a59c88e487ef6469e42487766d3c
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -4516,7 +4516,7 @@ CodingAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0c361f595edcd0169b131b89d096971e57026b24797dcbd652e18f02716c6d12
+  definitions: f88f4c1e56dcb179a9573c6119e0660dd3bed78399db64566904b38eee093d48
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -4719,7 +4719,7 @@ CodingAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0c361f595edcd0169b131b89d096971e57026b24797dcbd652e18f02716c6d12
+  definitions: f88f4c1e56dcb179a9573c6119e0660dd3bed78399db64566904b38eee093d48
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -4924,7 +4924,7 @@ CodingAssistantGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 794632628e4ba2a2471696c04d87c8f91d8e167fcc7fd07eb101486ebaa42265
+  definitions: 942e093a94ce8a0aacda012b5a0c4952c4e5ffff1410bd48ef7d58246a8e39e0
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -5130,7 +5130,7 @@ CodingAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: f21a11ea537a442ad47b7e879efecbdad68d78ca813f6986d5e5fa19ad78f784
+  definitions: 7b565ba09f72e521b398eab39f4df2f05ca3efdc5bc60ae8ea683b54fbd9eb5e
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -5336,7 +5336,7 @@ CodingAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0c361f595edcd0169b131b89d096971e57026b24797dcbd652e18f02716c6d12
+  definitions: f88f4c1e56dcb179a9573c6119e0660dd3bed78399db64566904b38eee093d48
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -5540,7 +5540,7 @@ CodingAssistantOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 7c92e65df3f00205ffb0c4fabd0a481218426336b39e7dee26ae84eca487dc04
+  definitions: 65e017fd11399848226019184bbd1cba930728246a6f6ea614b05fb6fe492461
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -5745,7 +5745,7 @@ CodingAssistantOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 4f68701c71cdecf3f737c4d543b2f1d35534f59750c0e4eb05dc25d5985e0b3d
+  definitions: 161a0c71cc1ea460c5019e54c5654b25469657f5807a49f4eb5d5466ffcca2bb
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -5954,7 +5954,7 @@ ConceptVisualizerClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 5256d90cfa97a0ce5e7fae1aef982e052bf9459db100c3793fcfee5b474b2426
+  definitions: a438710c81f4d56ad025395e4d947b2d4f02cec998444b9cdb730a34d8353bb7
   offered:
   - propose_plan
   - generate_concept_diagram
@@ -6163,7 +6163,7 @@ ConceptVisualizerOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: '0994cc6ea1656a640556b8577bc0ec5d81201cd2c15a778be45f329ec64b5a85'
+  definitions: 0fb90e90f0882630092c8c1b870a6c0556715be5ba3a47f159f7beb7ad8fe38c
   offered:
   - propose_plan
   - generate_concept_diagram
@@ -6370,7 +6370,7 @@ DocumentGeneratorClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: bfa398119d9637de8863a3a2368d310a2f9c00e13b90593b389da1993be37f17
+  definitions: a2b6f40a5753309cdd1f6a72fa937679035a1883d46fdf8afcc4500293590d3d
   offered:
   - propose_plan
   - read_file_from_shared_folder
@@ -6573,7 +6573,7 @@ DrawIOGrapherClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 1fce391f531daa6ccfee89afb43fb4ab4522677d4953ef1f2b654c21572eed82
+  definitions: 8166aae5dce0d7dae9b50667f8f088739f33871f8d1063fd5a427575068f7f63
   offered:
   - propose_plan
   - preview_drawio
@@ -6781,7 +6781,7 @@ DrawIOGrapherGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c0311d5e2d16c09198a98fbac4899f4bf7832d009754b17fc6a19ccd5ab296c2
+  definitions: ebb34d88447e6cf388b852c4c8a0b6473d83527eb0d99db6012ff66b23f6c094
   offered:
   - propose_plan
   - preview_drawio
@@ -6990,7 +6990,7 @@ DrawIOGrapherGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 0a6a85a58c5fa9557686ae3706338243ec682719dcb150ba7caf790e7ac819ef
+  definitions: 6e96d16c3343469f405aecb84afcc55f78be183079bd2248d0c279d50710ecb1
   offered:
   - propose_plan
   - preview_drawio
@@ -7198,7 +7198,7 @@ DrawIOGrapherOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 803e612cdb056dc7cbe3bf36d8b5deb80919106bd832c52ef6416a23109a227c
+  definitions: 9119c140320efb73975c7971d7de621bbc07bb1432776804b5cfd45af43377ef
   offered:
   - propose_plan
   - preview_drawio
@@ -7406,7 +7406,7 @@ ImageGeneratorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 46327c5a4a80dc2bbf4701c84cdca85c20e8b5f079fcf7c5fe25066023c6e75c
+  definitions: 1e0888ac65bd277695e53822c5a723f4aec6a882e1e162fc6df3c5594104f087
   offered:
   - propose_plan
   - generate_image_with_gemini
@@ -7612,7 +7612,7 @@ ImageGeneratorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 7743ac2ee9dfc0936adef6e4d06ea9a69bac5a7321635f99259faead0f5140f8
+  definitions: b2927d0b4fda97effa73376777c7f3ee993412e4f2877e04693a340dc60dab71
   offered:
   - propose_plan
   - generate_image_with_grok
@@ -7817,7 +7817,7 @@ ImageGeneratorOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: ff7232c4f988a2ff05ea5cfd516f3570540fa15ca8fe6275f9e1762ed1365e2f
+  definitions: 1d8824e6b808fff584cae3b8e8e04afe2e5f967800ef069f8b3750d3fb4ab26c
   offered:
   - propose_plan
   - generate_image_with_openai
@@ -8042,7 +8042,7 @@ JupyterNotebookClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 650db15efc24cb86d6904e6efcc26482a37faedda2ad70bebea890fb3862e009
+  definitions: 84a771d42a2174d353dd78dbe14b38082a9032e8c2caa3f8cba6f5ef8f472e5d
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -8324,7 +8324,7 @@ JupyterNotebookGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: ce473e2a68c5723b96d6ddef8d004785a2c54d8bffdae3041ecec6e0f79ebbf9
+  definitions: ee5d074625f54be55527e3b1e7f75b6c8f0688d84a125616a70bb1df690b9677
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -8611,7 +8611,7 @@ JupyterNotebookGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: bf9288474e40f33428a16edf39acf5491c3ff672960a1bb1e73b9aea4cdac002
+  definitions: 162055efd5530039b00e0f75e58915671874f1caad2d85f1faf844d4706c1e29
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -8899,7 +8899,7 @@ JupyterNotebookOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c32e85e611cc7b76c53b3cf9c6f0b0fcb8ce414dc8a4681c2e4f504bbbb1a632
+  definitions: 62d740ee863bda6be8f4ff3cd68135a74170f62afcde66bba65e88087dad5cf3
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -9166,7 +9166,7 @@ LanguagePracticeClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 59be8c5f54daa1bd89b8142c9a3fc255124ffd7aa8448fd4314cc5191c0e3af6
+  definitions: 282629ae3503cc1354f16c02e3a98d8ddf8ef6c5754e57ef2bb644f4210efd8d
   offered:
   - load_context
   - save_response
@@ -9306,7 +9306,7 @@ LanguagePracticeCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: a250d72c46f88788d15f4ca87c0171ac5087c9890039efb228a31c6862cd58a6
+  definitions: e49a19a21b7f54a509c24f947d04deac2134695b383d0531f6da8e16ba4850f1
   offered:
   - load_context
   - save_response
@@ -9447,7 +9447,7 @@ LanguagePracticeDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: a250d72c46f88788d15f4ca87c0171ac5087c9890039efb228a31c6862cd58a6
+  definitions: e49a19a21b7f54a509c24f947d04deac2134695b383d0531f6da8e16ba4850f1
   offered:
   - load_context
   - save_response
@@ -9589,7 +9589,7 @@ LanguagePracticeGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 849a0f4832e8c926494583e849867af594b440359007bf99d9958a226ca767cb
+  definitions: 2f58b6641b57670fceb3a1308f721cea9011367c82e9f4a493da112e11f3e5b5
   offered:
   - load_context
   - save_response
@@ -9731,7 +9731,7 @@ LanguagePracticeGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 65c986c1d3daa2a613f1836e38e2983ef07335e977335ae5c9d32abbc8df1dc8
+  definitions: d62bdadac9cd0c31b833d6950aa5c890a66af587d100f94259d32c5b24e7c8e3
   offered:
   - load_context
   - save_response
@@ -9871,7 +9871,7 @@ LanguagePracticeMistralAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: a250d72c46f88788d15f4ca87c0171ac5087c9890039efb228a31c6862cd58a6
+  definitions: e49a19a21b7f54a509c24f947d04deac2134695b383d0531f6da8e16ba4850f1
   offered:
   - load_context
   - save_response
@@ -10012,7 +10012,7 @@ LanguagePracticeOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: beb787bece54612f2c767470bd5b7c01860b5496d5e7bd6467f71fa632c9a77b
+  definitions: 231b03cd6888e304da54191fb744f95b41129bd4689dd201a33fc3e5e7d7bd20
   offered:
   - load_context
   - save_response
@@ -10153,7 +10153,7 @@ LanguagePracticeOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 46234f7ea4d0a1b8bce2533411582f2d13b554b08c9ee779dc60f55063195b30
+  definitions: b2d644a45231f996259704a19427924c6df7545b5c3e6f1bb2de409bc25604e1
   offered:
   - load_context
   - save_response
@@ -10300,7 +10300,7 @@ LiveConversationGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: ce23adc6e983f0935e6f4b36f138b0913dc047547361e71a8777fe6361ecf031
+  definitions: 8bfca37e0313678a12a77c479f22696d0a8a50c6a34928a92f6aef7f231779d3
   offered:
   - preview_drawio
   - request_tool
@@ -10549,7 +10549,7 @@ LiveConversationGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: df8162c93f9dc966f64503d5979910bf8d9041b580b961e88d9222705af6fac4
+  definitions: 5ce1f5eb0b65591ba292603f9a526dbd98fd805ae267d4625e419c0ee6b588b0
   offered:
   - preview_drawio
   - request_tool
@@ -10801,7 +10801,7 @@ LiveConversationOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e00d127a188ad72e5ad9ebfe7474681d3922a02c46dfd6ae0c112f872dbb1156
+  definitions: ae6a3c3a4132b3a166fc2ba40cc012a9dbfe229f74d7a7b6df0010d26a22c2ba
   offered:
   - preview_drawio
   - request_tool
@@ -11058,7 +11058,7 @@ MailComposerClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a8df5e363d6c8bb87a7fc6b0fd87238050edcc96100999b98f6c5fd9b92f30d1
+  definitions: a178795be6b0b78a1ef0e78c6f529b50073bc90069d840d001d74d2060ad223f
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11257,7 +11257,7 @@ MailComposerCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 520b54e7cea1f4743a228ccbb8d184ca5e6ac45c434088945ab615f8c0d0f14d
+  definitions: 7ccb5b734a8d792912fc2f20f1400ce158fb4a4f7f4399b79bee14f00e8e43d1
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11457,7 +11457,7 @@ MailComposerDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 520b54e7cea1f4743a228ccbb8d184ca5e6ac45c434088945ab615f8c0d0f14d
+  definitions: 7ccb5b734a8d792912fc2f20f1400ce158fb4a4f7f4399b79bee14f00e8e43d1
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11658,7 +11658,7 @@ MailComposerGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b2c90ce47a1b46c3202b59594a4cc81f42ceda10c546bf05440abfec6b83a5e6
+  definitions: 4e26e0824a90000c62a666f3ea9607b51e990fc8a25b1dcf506fdd0804cccc2a
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -11859,7 +11859,7 @@ MailComposerGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c09f21f7ec8c2e4c8f3abd4120c8c588287ce475735bbf40c5470eb44b86e19b
+  definitions: 793c3e99c54d01cf275aa5635426046d2bb377c715402128a49f60df0010997e
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12058,7 +12058,7 @@ MailComposerMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 520b54e7cea1f4743a228ccbb8d184ca5e6ac45c434088945ab615f8c0d0f14d
+  definitions: 7ccb5b734a8d792912fc2f20f1400ce158fb4a4f7f4399b79bee14f00e8e43d1
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12258,7 +12258,7 @@ MailComposerOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 5c25d795ff5ad67d8d195edfd467acf77fad8e78d0e8aba02e0bfb902be85a2d
+  definitions: b0e713b8d1baa1c8bf376ba1dcbdd2279874a788ca31d0429840af40e3abdd3a
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12458,7 +12458,7 @@ MailComposerOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 182ace72e43d1942dad842251c4582768ede854559115976d04540e888f696de
+  definitions: 1e5277539c8191b436dc2be54b756c14b92fb1aaded3274ba534444a718d152e
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -12672,7 +12672,7 @@ MathTutorClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 0dc7730534a6eab1c45caa6307bf0098ed1c3d154400bc892c833b05fae691a4
+  definitions: d49df94a31103b76ed93fdd1dbba91c3562b8a79c528e79788709ff98c67ae0e
   offered:
   - run_code
   - run_bash_command
@@ -12924,7 +12924,7 @@ MathTutorCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 2c81dade65655a879f02b3a7e14728857b30c1723a9300d6df9cdf1e6a03d55f
+  definitions: 9dcf9028d862c1a9afffa937813b6757dc1b0db712038407b2914762e310c5f4
   offered:
   - run_code
   - run_bash_command
@@ -13177,7 +13177,7 @@ MathTutorDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 2c81dade65655a879f02b3a7e14728857b30c1723a9300d6df9cdf1e6a03d55f
+  definitions: 9dcf9028d862c1a9afffa937813b6757dc1b0db712038407b2914762e310c5f4
   offered:
   - run_code
   - run_bash_command
@@ -13431,7 +13431,7 @@ MathTutorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cac261dcca7e45cb5ea6abde185be1213f407ed4853af85fa346ad16c47f7060
+  definitions: 50dd7c262a3e3c79d07f0db27c12f7ffcd817f6e3c657ccf029a003e3e57ef71
   offered:
   - run_code
   - run_bash_command
@@ -13685,7 +13685,7 @@ MathTutorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 16043931892d4f9ab15a99cc9c53880f22bd0083a3776767ef241a24f91018d8
+  definitions: 98d1c4fc53b12032ab354aaf633df6fbf42589887f88bdd668835929fdf848f3
   offered:
   - run_code
   - run_bash_command
@@ -13937,7 +13937,7 @@ MathTutorMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 2c81dade65655a879f02b3a7e14728857b30c1723a9300d6df9cdf1e6a03d55f
+  definitions: 9dcf9028d862c1a9afffa937813b6757dc1b0db712038407b2914762e310c5f4
   offered:
   - run_code
   - run_bash_command
@@ -14191,7 +14191,7 @@ MathTutorOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3db43f5654a266f96ad07084372526e8b2b5efabe9b8637eb7b4018ac024db5a
+  definitions: cf200602458beb40748c9ab0bbceb31584ee1009bcfccca97e137efcf0cb4b55
   offered:
   - run_code
   - run_bash_command
@@ -14441,7 +14441,7 @@ MermaidGrapherClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6e8a5e13df4247006019a6f52a4f058ffb12512a043be1023603faaaf73e2ae8
+  definitions: 7eaae706641ad9ea4c4bde2d85a7805be8634a50f46bfbd696a5dc7bd69d1a28
   offered:
   - search_web
   - fetch_web_content
@@ -14678,7 +14678,7 @@ MermaidGrapherGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 82cba7fdcc6221d149e4e167e680d7471dc33fd574af6f1f90d0bc418bc9b633
+  definitions: 965a82c0efa7b03a66f6f235aaf800d190ded4112ee0b00c7ece6765d9776bdf
   offered:
   - search_web
   - fetch_web_content
@@ -14915,7 +14915,7 @@ MermaidGrapherGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 37e84c437a0be7651871984604f793a31454f97b052f9b5e9d066c173ea69f2c
+  definitions: dd91bd3c49db95601919112952df2626df2a669623efcf473f3d0a845782542a
   offered:
   - search_web
   - fetch_web_content
@@ -15151,7 +15151,7 @@ MermaidGrapherOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 89689de90f5a706f5cf8c286b5d257f0d8d24442cf6446fe54830ca125b91026
+  definitions: f68ec52a5db39ca36bde9fee6633eb31fbe24f4e2da236e0ce96a5ae7342b688
   offered:
   - search_web
   - fetch_web_content
@@ -15380,7 +15380,7 @@ MusicAnalystGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a37b4656bbffcee25d02e3a1dc455554085ebef96243060fb1d22f05fb9f345c
+  definitions: ed376d9f0a92b4850cc1a413c32bcde9b0fa741778c8f5cfb613af7c4e616a24
   offered:
   - analyze_audio_features
   - critique_audio
@@ -15587,7 +15587,7 @@ MusicGeneratorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 47344f254f373393e84b210dd608faa82dee3c70e56c658fc8402ee55ad503b9
+  definitions: 548747a5d72bff5a8b463f5252623a830ac3a6998f3cf7e0746aa4094151bc3a
   offered:
   - propose_plan
   - generate_music_with_lyria
@@ -15800,7 +15800,7 @@ MusicLabClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b6b5fe2f6a53263ff73458fd7ad51107c344131b09b0bba2b14bff909f63a08a
+  definitions: c3d92b09b307dae7749a6401b06317f1c2a18462adf68aaef9f75613935da8b3
   offered:
   - play_chord
   - play_scale
@@ -16016,7 +16016,7 @@ MusicLabGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 48c2cf26b5af1d70b96ee2579e8cbe9b5524d2b45c5c8baf994ad2a45978d9cb
+  definitions: 45fae1ec4c8db3b4bf2dc9d2901c68681e13950bff7f98296259afb91adf8735
   offered:
   - play_chord
   - play_scale
@@ -16233,7 +16233,7 @@ MusicLabGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 80fe394c64196f368f4a55baa1b8a0ca154d06f4326acb59f9d3b4e82cc794fc
+  definitions: cf9208194b1d69fc1e4ffe90c6b5c066ef2a897591559e2d049ac714e2e43e8b
   offered:
   - play_chord
   - play_scale
@@ -16449,7 +16449,7 @@ MusicLabOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: fd1120cc762c216294d8f0eb20e9c7131e2b268494f7bb4631767adba0c63738
+  definitions: d204779a34d5e011a6f8801870a4cd21c96eff95fc73b48b3b46778473f638a1
   offered:
   - play_chord
   - play_scale
@@ -16668,7 +16668,7 @@ NovelWriterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: e7092756944a72956cd0acecd5a7f14910f7ad2cc6f3c037f32aa899c3a17540
+  definitions: 24e472024a6ae293011208961d7954491b73afa017201b9f58aea548549c58e1
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -16900,7 +16900,7 @@ NovelWriterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: e7092756944a72956cd0acecd5a7f14910f7ad2cc6f3c037f32aa899c3a17540
+  definitions: 24e472024a6ae293011208961d7954491b73afa017201b9f58aea548549c58e1
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -17133,7 +17133,7 @@ NovelWriterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: db051621e1b6deba631e98cbdcb84fda334b26b506e0af3662fc009df6ff742f
+  definitions: ec07dca07332b1d69ef8e27e9271f687bc77ebba1b524542640186c0dd0f4c3e
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -17378,7 +17378,7 @@ ResearchAssistantClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 4d510475d08c214cef8612aa15ce3c01335dd4770dd497282844b10fa52afa71
+  definitions: ca0433eedaa21037a1fc0faa0518d794cc98e771885adffc9b2f310da54465a9
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -17657,7 +17657,7 @@ ResearchAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: a203a4af1dd89cada986e7b9260835ca91d9fbe26e572af7435f9972c97773e1
+  definitions: 0f87402b1367e8baacb4a96b2a0e53d797e210e818702a9544f7aa7ca9debfb1
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -17924,7 +17924,7 @@ ResearchAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 1d450aae11404c047bbea7222860e1a23aae54de63c8421823d64f72c7a4f596
+  definitions: 247c71d61aca1b9d6d6f074e9e0b9c10fc5771736dd3ba07a045583879174d87
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -18169,7 +18169,7 @@ ResearchAssistantGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a22309d6b22596f856a6c4f2087e7e5a303a1bea01e5ca3148f3404a41104380
+  definitions: '088e93393694268a2e93dcd67ea8692fb2a42bb3779b5c30244c7b72f24cdfa5'
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -18440,7 +18440,7 @@ ResearchAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 9b0c2b05e87df52690d0c8e16e12bac7d71afb97e86ce8f42415e0eeefc909c2
+  definitions: 2b0c2e10d818d44e52bae87f79e6e3b5f5ead30e2c81f023e587040d779f729f
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -18718,7 +18718,7 @@ ResearchAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 5357c0960d81acc2508b7c0da260065d86468f25089bcbf6558f45189cdba202
+  definitions: 18d146dfd566653c5692d4c9841f0c739bd453cd9627e78442bff4cd0e158457
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -18986,7 +18986,7 @@ ResearchAssistantOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: '059abf08737dbdc02301caa289fff271cbfc2992717f3a2b45472e7e08a290ab'
+  definitions: b9054cba0ab4b2135f91200d101df9d79584e427749f49bc12aaf270c9e47691
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -19256,7 +19256,7 @@ SpeechDraftHelperOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d6ec605f9791ca05beaafac308e30a67a24610e461d7c47baeb0000415a1b70a
+  definitions: fffdc43344040213249575281bc9bce21c5256afa2fa2a38a3b6473569db4538
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -19474,7 +19474,7 @@ SyntaxTreeClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 51782ddfcc35224e2a6ca0e403ac4a6bf59bb0df9e0733f3ede4176e02d09fde
+  definitions: aaeeddd5596a8d4f4ab9c3b39f6c03751323cb1c0f65ae4ab7e2693221bdf50a
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -19679,7 +19679,7 @@ SyntaxTreeOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: af261a0a2210808e3ee451d0e26572813fd61c08e374b7b3808d78057c4770c4
+  definitions: fdfdb38feef510c66fae44cc1fb0b7d77cc4cc41f5c954702882faf5534b2af4
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -19886,7 +19886,7 @@ TranslateCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: e4a557dde0f9f182241cf5c4e2523acc292a6d5b7d841eb02207880b5493d10b
+  definitions: 4fb018583819bc3156a6d239f64d16fd75e8257ebf176eb90a40731fc6dd191b
   offered:
   - load_translation_context
   - save_translation_context
@@ -20034,7 +20034,7 @@ TranslateDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: e4a557dde0f9f182241cf5c4e2523acc292a6d5b7d841eb02207880b5493d10b
+  definitions: 4fb018583819bc3156a6d239f64d16fd75e8257ebf176eb90a40731fc6dd191b
   offered:
   - load_translation_context
   - save_translation_context
@@ -20183,7 +20183,7 @@ TranslateOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3fee695e6439edb74c77603fdd3cde3bdc4bf03fe165767194a8f14c9fea0751
+  definitions: f04b91c69f38244ad9d64e7a813fd8b527611daac111519c15ff5b1cb5e1fde5
   offered:
   - load_translation_context
   - save_translation_context
@@ -20330,7 +20330,7 @@ VideoGeneratorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 305f09b2e6530e19cd9c3ce3193a951edf2318e952d02baffb511f8b3a5935d9
+  definitions: 0a1afcb5e06be78d930b7d5208dd4f9c19cc65f02a7d9d05585957b41a08cfc9
   offered:
   - propose_plan
   - generate_video_with_gemini
@@ -20540,7 +20540,7 @@ VideoGeneratorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a9026d1d465de04cbd99b2e1f6e0c4e97109f934c2978fce630c9dcf733aa74c
+  definitions: 1a3db54c12455da4b596c9d5b75acb77fc2b9f97b8057f47dadc06ca3676e750
   offered:
   - propose_plan
   - generate_video_with_grok_imagine
@@ -20746,7 +20746,7 @@ VoiceChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 0504ec734e38a35807a9c41f965ca9e8ee0a1d7952c24051a9f12d9a22e72b40
+  definitions: b219a9dc66b38ac841d45d0926c1c1d3ba3ae899da6d183242543269afcf35d0
   offered:
   - library_search
   - library_list
@@ -20942,7 +20942,7 @@ VoiceChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 7e27c4f458c690d4f429380e0950c51a3c96101709edc1b7267cfcfb16b65910
+  definitions: 262cc02826a99dae9d888f81787fcdb81f85e65e29d4daab0237f3eef254aa23
   offered:
   - library_search
   - library_list
@@ -21139,7 +21139,7 @@ VoiceChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 7e27c4f458c690d4f429380e0950c51a3c96101709edc1b7267cfcfb16b65910
+  definitions: 262cc02826a99dae9d888f81787fcdb81f85e65e29d4daab0237f3eef254aa23
   offered:
   - library_search
   - library_list
@@ -21337,7 +21337,7 @@ VoiceChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 26555ff0719a051be1afbd8c998c41e1c2ae92cb50cdb645fcd0c368e2244fc7
+  definitions: 5ac09ecd1d96641468954375223b1b5684b27dc7e042943323958c4b2feece69
   offered:
   - library_search
   - library_list
@@ -21535,7 +21535,7 @@ VoiceChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6478b70017e4f1fdb490605c43bf57d53bbe9ed4b7f1fe708d5b1ce6fcef12f4
+  definitions: ae6f9df13e0eeef5d8ce7ef080c9e7161becb1241b52458269dfe7d4d0435cc7
   offered:
   - library_search
   - library_list
@@ -21731,7 +21731,7 @@ VoiceChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 7e27c4f458c690d4f429380e0950c51a3c96101709edc1b7267cfcfb16b65910
+  definitions: 262cc02826a99dae9d888f81787fcdb81f85e65e29d4daab0237f3eef254aa23
   offered:
   - library_search
   - library_list
@@ -21928,7 +21928,7 @@ VoiceChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 6946c19e98b26d6f070ceb9d93f4614f125aa4860dd0999129ad21d74fbe5cd6
+  definitions: 47905507e05e979618f1f39c2267539abf6556f5bd8a347e61da2691be04bb9e
   offered:
   - library_search
   - library_list
@@ -22125,7 +22125,7 @@ VoiceChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6dc3a9bb56365518fdffa3ee60c630e5a2f56b20b291d0170fd758afa3c535f5
+  definitions: 1ea89d4264fa70d54ad23702e8c2698f962ca7c781e0946565d25977177d2813
   offered:
   - library_search
   - library_list
@@ -22325,7 +22325,7 @@ VoiceInterpreterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: a2df339daf9e1b8293ad8d6a44cf6ad355737e162da4c7acc5d9c7907dcb8408
+  definitions: fac7f0056d46e7060edd66e5057e417856c6a6bbc54e502871f68ad8cf414c76
   offered:
   - load_context
   - save_translation
@@ -22467,7 +22467,7 @@ VoiceInterpreterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 30e522a25c04b9a658ebdd34df5d5bffc8b89ff6c4f15de42a6c9410bf0e5aa5
+  definitions: dced0c9aaf6f7f6e140e87e529a6491a39f8e14390bef0a7055331de5ffa71f4
   offered:
   - load_context
   - save_translation

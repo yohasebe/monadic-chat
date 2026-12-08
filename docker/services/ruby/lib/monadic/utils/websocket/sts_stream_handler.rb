@@ -375,7 +375,7 @@ module WebSocketHelper
     },
     "open_in_browser" => {
       description: "Open a web page in the browser on the work screen, where the user sees it. Give an address " \
-                   "the user named, or one a search result or a page gave you: do not make one up to look for " \
+                   "the user named, or one from a search result or a link on a page: do not make one up to look for " \
                    "information. Pages on a local or private network are not opened.",
       parameters: {
         type: "object",

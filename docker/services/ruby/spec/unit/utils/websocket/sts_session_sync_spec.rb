@@ -84,6 +84,18 @@ RSpec.describe 'Keeping the session of a Live Conversation as its cards are made
     end
   end
 
+  it 'makes the cards of a conversation begun before the session had a chat, until the session goes on to another' do
+    state = { chat_id: nil }
+    card = ->(text) { host.send(:sts_send_assistant_card, state, { id: text }, text, 'tab-1', interrupted: false) }
+    card.call('One.')
+    first = Monadic::Workspace::Chats.current(session)
+    card.call('Two.')
+    expect(state[:chat_id]).to eq(first)
+    session[Monadic::Workspace::Chats::SESSION_KEY] = Monadic::Workspace::Ids.generate(:chat)
+    card.call('Three.')
+    expect(session[:messages].map { |m| m['text'] }).to eq(['One.', 'Two.'])
+  end
+
   it 'does not write the history of a chat that hides words' do
     plain = Class.new do
       include WebSocketHelper

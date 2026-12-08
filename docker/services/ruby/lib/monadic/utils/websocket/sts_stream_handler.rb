@@ -1166,7 +1166,8 @@ module WebSocketHelper
       tools_enabled: WebSocketHelper.sts_tools_on?(params),
       instructions: instructions,
       language: language,
-      # The chat the conversation is in: a card is made for no other.
+      # The chat the conversation is in (sts_left?: none yet is the first
+      # the session has): a card is made for no other.
       chat_id: session[Monadic::Workspace::Chats::SESSION_KEY],
       turn: nil
     }
@@ -3171,9 +3172,14 @@ module WebSocketHelper
 
   # Whether the session went on to another chat since the conversation of
   # state began (one opened from the history, a new one): what the bridge
-  # still makes then is of the chat it left.
+  # still makes then is of the chat it left. A conversation begun before
+  # the session had a chat is of the first one the session has.
   def sts_left?(state)
-    state.is_a?(Hash) && state.key?(:chat_id) && state[:chat_id] != session[Monadic::Workspace::Chats::SESSION_KEY]
+    return false unless state.is_a?(Hash) && state.key?(:chat_id)
+
+    now = session[Monadic::Workspace::Chats::SESSION_KEY]
+    state[:chat_id] ||= now
+    state[:chat_id] != now
   end
 
   # The session's state and its history are kept under the conversation's

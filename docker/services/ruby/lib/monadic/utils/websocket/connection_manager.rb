@@ -16,6 +16,24 @@ module WebSocketHelper
   @@ws_connections = []
   @@ws_mutex = Mutex.new
 
+  # One writer at a time per connection. A message is compressed with what
+  # the connection sent before it (permessage-deflate keeps one context per
+  # connection), so the messages must reach the wire in the order they were
+  # compressed: a reply's thread, a broadcast's thread and the connection's
+  # own task all write here, and two of them writing at once leave the
+  # browser reading every later message as scraps of earlier ones.
+  @@write_locks = ObjectSpace::WeakKeyMap.new
+  @@write_locks_guard = Mutex.new
+
+  # Writes text to ws as one message and flushes it.
+  def self.write_to(ws, text)
+    lock = @@write_locks_guard.synchronize { @@write_locks[ws] ||= Mutex.new }
+    lock.synchronize do
+      ws.write(text)
+      ws.flush
+    end
+  end
+
   # Add a connection to the list (thread-safe)
   def self.add_connection(ws)
     @@ws_mutex.synchronize do
@@ -42,9 +60,7 @@ module WebSocketHelper
 
     connections_copy.each do |ws|
       begin
-        # Synchronous send - removed Async do block for thread compatibility
-        ws.write(message)
-        ws.flush
+        write_to(ws, message)
       rescue StandardError => e
         # Log WebSocket send error and remove dead connection
         Monadic::Utils::ExtraLogger.log { "[WebSocket] Send error: #{e.message}" }
@@ -61,9 +77,7 @@ module WebSocketHelper
 
     connections_copy.each do |ws|
       begin
-        # Synchronous send - removed Async do block for thread compatibility
-        ws.write(message)
-        ws.flush
+        write_to(ws, message)
 
         Monadic::Utils::ExtraLogger.log { "[WebSocketHelper] Broadcasted: #{message[0..100]}..." }
       rescue StandardError => e
@@ -291,8 +305,7 @@ module WebSocketHelper
     end
     return false unless ws
 
-    ws.write(message_json)
-    ws.flush
+    write_to(ws, message_json)
     true
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[WebSocketHelper] Error sending to the live connection of #{session_id}: #{e.message}" }
@@ -329,8 +342,7 @@ module WebSocketHelper
     end
     return false unless ws
 
-    ws.write(message_json)
-    ws.flush
+    write_to(ws, message_json)
     true
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[WebSocketHelper] Error sending to a connection of #{session_id}: #{e.class}" }
@@ -460,9 +472,7 @@ module WebSocketHelper
 
     websockets.each do |ws|
       begin
-        # Synchronous send - removed Async do block for thread compatibility
-        ws.write(message_json)
-        ws.flush
+        write_to(ws, message_json)
 
         Monadic::Utils::ExtraLogger.log { "[WebSocketHelper] Sent to session #{session_id}: #{message_json[0..100]}..." }
       rescue StandardError => e

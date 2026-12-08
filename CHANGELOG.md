@@ -65,6 +65,7 @@
     - Chat on OpenAI reads a text file on the work screen aloud into an audio file when you ask for one
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
+    - A page that was sent several messages at once no longer stops showing replies
     - Grok apps send images with a message
     - A tall Mermaid diagram is kept when the images of its preview cannot be made
     - Custom CA certificates set with `SSL_CERT_FILE` or `SSL_CERT_DIR` are used again

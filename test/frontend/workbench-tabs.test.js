@@ -266,6 +266,32 @@ describe('Work screen tabs', () => {
       expect(inFront()).toBe('files');
     });
 
+    test('tells the server the item shown, not the one its tab had opened before', () => {
+      view([OLD, NEW, BOARD]);
+      window.Workbench.select('i_new');
+      tab('whiteboard').click();
+      window.Workbench.attentionNow();
+      view([OLD, NEW, BOARD], { selected: 'i_old', focus: { area: 'files', serial: 1 } });
+      expect(inFront()).toBe('files');
+      expect(selects().at(-1)).toMatchObject({ item_id: 'i_old', area: 'files' });
+      // Told once: the item the tab had opened before is not sent first.
+      expect(selects().filter((m) => m.area === 'files' && m.item_id === 'i_new').length).toBe(1);
+    });
+
+    test('does not tell the server the item offered while the user is writing', () => {
+      view([OLD, NEW, BOARD]);
+      window.Workbench.select('i_new');
+      tab('whiteboard').click();
+      window.Workbench.attentionNow();
+      const box = document.createElement('textarea');
+      document.body.appendChild(box);
+      box.value = 'a draft';
+      box.focus();
+      view([OLD, NEW, BOARD], { selected: 'i_old', focus: { area: 'files', serial: 1 } });
+      expect(selects().some((m) => m.item_id === 'i_old')).toBe(false);
+      box.remove();
+    });
+
     test('only marks the tab when the user moved to another tab or a turn since sending', () => {
       view([OLD, BOARD]);
       window.Workbench.attentionNow();

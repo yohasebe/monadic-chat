@@ -4179,6 +4179,13 @@
     }
     // What the server selected for this tab (an item made or opened for
     // it) is brought forward once.
+    // An item of the tab that comes forward is the one that tab opens (the
+    // server is told it, not the item the tab had opened before), unless
+    // the user's view stays as it is (bringForward).
+    const opens = told && !!held && !data.initial && !data.selection_quiet && held !== selected && tabsShown() &&
+      !!data.focus && data.focus.area === areaOf(rowItem(held)) && data.focus.area !== shownArea &&
+      !writing() && autoSwitch();
+    if (opens) openedIn.set(data.focus.area, held);
     takeFocus(data.focus, data.initial);
     // What the server selected in a tab not in front waits there.
     const heldElsewhere = !!held && tabsShown() && areaOf(rowItem(held)) !== shownArea;
@@ -4202,6 +4209,10 @@
       } else {
         bringForward(rowItem(held));
       }
+    } else if (opens && held === selected) {
+      // Its tab came forward with it: shown as an item brought forward is.
+      clearLocal();
+      setTimeout(() => bringIntoView(held), 0);
     }
     // A new item, or a new version of one (the notes made again), while
     // another pane is shown.

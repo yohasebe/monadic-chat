@@ -68,7 +68,9 @@ module Monadic
 
         layout = layout.to_s.strip
         layout = nil if layout.empty? || layout == 'none'
-        raise Refused, "layout is 'right', 'down' or 'none'" unless layout.nil? || WhiteboardLayout::DIRECTIONS.include?(layout)
+        unless layout.nil? || layout == WhiteboardLayout::EXACT || WhiteboardLayout::DIRECTIONS.include?(layout)
+          raise Refused, "layout is 'right', 'down', 'exact' or 'none'"
+        end
 
         app_name = caller.session&.dig(:parameters, 'app_name').to_s
         raise Refused, open_refusal(caller.chat_id) if new_board && Board.existing(caller.chat_id)&.open_whiteboard_item
@@ -142,7 +144,8 @@ module Monadic
       # sheet (frame).
       def apply(board_shapes, list, removing, done, layout = nil, frame = Whiteboard::PLAIN)
         removing.each { |id| done[:removed] << id if board_shapes.reject! { |s| s['id'] == id } }
-        laid = layout ? lay_out(board_shapes, list, layout, done, frame) : []
+        exact = layout == WhiteboardLayout::EXACT
+        laid = layout && !exact ? lay_out(board_shapes, list, layout, done, frame) : []
         joined, others = list.partition { |s| %w[line arrow].include?(s['type']) && (s['from'] || s['to']) }
         (others + joined).each do |input|
           id = input['id'].is_a?(String) && input['id'].match?(Whiteboard::ID) ? input['id'] : new_id(board_shapes)
@@ -155,7 +158,7 @@ module Monadic
             done[:added] << id
           end
         end
-        tidy(board_shapes, done, laid, frame)
+        tidy(board_shapes, done, laid, frame, exact: exact)
       rescue Whiteboard::Refused => e
         raise Refused, "a shape was not drawn: #{e.message}"
       end
@@ -189,7 +192,7 @@ module Monadic
       # shape added (not laid out) that partly covers another moves to a free
       # place; joined lines take their shapes' middles again; what is still
       # wrong is told (an overlap, a line through a box).
-      def tidy(board_shapes, done, laid, frame)
+      def tidy(board_shapes, done, laid, frame, exact: false)
         by_id = board_shapes.to_h { |s| [s['id'], s] }
         touched = (done[:added] + done[:changed]).uniq
         touched.each do |id|
@@ -197,9 +200,9 @@ module Monadic
           done[:adjusted] << { 'id' => id, 'grew' => [shape['w'], shape['h']] } if WhiteboardLayout.fit!(shape, frame: frame)
         end
         deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + TIDY_SECONDS
-        (done[:added] - laid).each do |id|
+        (exact ? [] : done[:added] - laid).each do |id|
           shape = by_id[id] or next
-          next unless WhiteboardLayout::SOLID.include?(shape['type'])
+          next unless WhiteboardLayout::PLACED.include?(shape['type'])
 
           moved = WhiteboardLayout.nudge!(shape, board_shapes.reject { |s| s['id'] == id }, deadline: deadline, frame: frame)
           if moved == :late
@@ -216,13 +219,13 @@ module Monadic
             s[x], s[y] = middle(other).map { |v| v.to_f.round(1) } if other
           end
         end
-        touched.each do |id|
+        (exact ? [] : touched).each do |id|
           shape = by_id[id] or next
           others = board_shapes.reject { |s| s['id'] == id }
           if WhiteboardLayout::LINES.include?(shape['type'])
             through = WhiteboardLayout.crossings(shape, others, frame: frame)
             done[:issues] << "#{id} goes through #{through.join(', ')}" unless through.empty?
-          elsif WhiteboardLayout::SOLID.include?(shape['type'])
+          elsif WhiteboardLayout::PLACED.include?(shape['type'])
             covers = WhiteboardLayout.overlaps(shape, others)
             done[:issues] << "#{id} overlaps #{covers.join(', ')}" unless covers.empty?
           end
@@ -241,6 +244,7 @@ module Monadic
           out['h'] ||= WhiteboardLayout::BOX_H
         end
         NUMBERS.each { |key| out[key] = out[key].to_f if out[key].is_a?(String) && out[key].match?(/\A-?\d+(\.\d+)?\z/) }
+        path!(out) if out['type'] == 'path'
         if %w[line arrow].include?(out['type'])
           # Joined lines are drawn with right angles unless asked straight.
           out['route'] ||= 'elbow' if out['from'] || out['to']
@@ -256,14 +260,28 @@ module Monadic
         Whiteboard.shape_of(out, frame)
       end
 
+      # A path as the whiteboard keeps it: its data (d, as in SVG) taken to
+      # segments; without d, the outline it has, moved so that its box's top
+      # left is at x, y when they are given.
+      def path!(out)
+        if out['d']
+          out['outline'] = WhiteboardPath.parse(out['d'])
+        elsif out['outline'] && (out['x'].is_a?(Numeric) || out['y'].is_a?(Numeric))
+          left, top, = WhiteboardLayout.bounds(out)
+          out['outline'] = WhiteboardPath.moved(out['outline'], (out['x'] || left) - left, (out['y'] || top) - top)
+        end
+        %w[d x y].each { |key| out.delete(key) }
+      rescue WhiteboardPath::Refused => e
+        raise Whiteboard::Refused, e.message
+      end
+
       def middle(shape)
         case shape['type']
         when 'line', 'arrow' then [(shape['x1'] + shape['x2']) / 2.0, (shape['y1'] + shape['y2']) / 2.0]
         when 'text' then [shape['x'], shape['y']]
-        when 'pen', 'marker'
-          xs = shape['points'].map(&:first)
-          ys = shape['points'].map(&:last)
-          [(xs.min + xs.max) / 2.0, (ys.min + ys.max) / 2.0]
+        when 'pen', 'marker', 'path'
+          x, y, w, h = WhiteboardLayout.bounds(shape)
+          [x + w / 2.0, y + h / 2.0]
         else [shape['x'] + shape['w'] / 2.0, shape['y'] + shape['h'] / 2.0]
         end
       end

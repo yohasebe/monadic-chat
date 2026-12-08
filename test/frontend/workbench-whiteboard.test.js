@@ -283,6 +283,47 @@ describe('WorkbenchWhiteboard', () => {
       expect(board.data().shapes[1].points).toEqual([[300, 350], [600, 500]]);
     });
 
+    test('draws a path by its outline, its line and its inside, and moves and resizes it whole', () => {
+      const wing = { id: 'w', type: 'path', color: 'none', fill_color: 'orange', stroke: 6,
+        outline: [['M', 400, 400], ['C', 450, 350, 550, 350, 600, 400], ['Q', 620, 450, 600, 500], ['L', 400, 500], ['Z']] };
+      show({ shapes: [wing, { id: 'o', type: 'path', color: 'navy', outline: [['M', 0, 0], ['L', 10, 10]] }] });
+      const el = box.querySelector('[data-id="w"]');
+      expect(el.getAttribute('d')).toBe('M400 400 C450 350 550 350 600 400 Q620 450 600 500 L400 500 Z');
+      expect(el.getAttribute('fill')).toBe(window.WorkbenchWhiteboard.COLORS.orange);
+      expect(el.getAttribute('stroke')).toBe('none');
+      const line = box.querySelector('[data-id="o"]');
+      expect(line.getAttribute('fill')).toBe('none');
+      expect(line.getAttribute('stroke')).toBe(window.WorkbenchWhiteboard.COLORS.navy);
+
+      tool('select');
+      // 50 right and 25 down on screen: 100 and 50 on the board.
+      drag([250, 225], [300, 250], el);
+      expect(board.data().shapes[0].outline).toEqual(
+        [['M', 500, 450], ['C', 550, 400, 650, 400, 700, 450], ['Q', 720, 500, 700, 550], ['L', 500, 550], ['Z']]);
+      // Its box is 500–720 by 400–550: the right side 220 further doubles its width.
+      drag([0, 0], [110, 0], box.querySelector('.workbench-whiteboard-handle[data-handle="e"]'));
+      expect(board.data().shapes[0].outline).toEqual(
+        [['M', 500, 450], ['C', 600, 400, 800, 400, 900, 450], ['Q', 940, 500, 900, 550], ['L', 500, 550], ['Z']]);
+      expect(board.data().shapes[0]).toMatchObject({ color: 'none', fill_color: 'orange' });
+    });
+
+    test('paints a path with its curves, filled inside and without a line when it has none', () => {
+      const calls = [];
+      const context = new Proxy({}, {
+        get: (_t, name) => (...args) => { calls.push([name, ...args]); },
+        set: (_t, name, value) => { calls.push([`set:${String(name)}`, value]); return true; }
+      });
+      window.WorkbenchWhiteboard.paintShapes({ width: 1600, height: 1000, shapes: [{ id: 'w', type: 'path', color: 'none',
+        fill_color: 'orange', outline: [['M', 0, 0], ['C', 1, 2, 3, 4, 5, 6], ['Q', 7, 8, 9, 10], ['L', 0, 10], ['Z']] }] },
+        context, 1600, 1000);
+      expect(calls).toContainEqual(['bezierCurveTo', 1, 2, 3, 4, 5, 6]);
+      expect(calls).toContainEqual(['quadraticCurveTo', 7, 8, 9, 10]);
+      expect(calls).toContainEqual(['closePath']);
+      expect(calls).toContainEqual(['set:fillStyle', window.WorkbenchWhiteboard.COLORS.orange]);
+      expect(calls.some((c) => c[0] === 'fill')).toBe(true);
+      expect(calls.some((c) => c[0] === 'stroke')).toBe(false);
+    });
+
     test('keeps a moved shape on the board, and draws its edges to the grid when near', () => {
       show({ shapes: [rect] });
       box.querySelector('.workbench-whiteboard-grid').click();

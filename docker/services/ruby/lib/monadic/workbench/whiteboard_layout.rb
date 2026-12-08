@@ -36,6 +36,11 @@ module Monadic
       REACH = 600
       BOXES = %w[rect ellipse].freeze
       SOLID = %w[rect ellipse text pen marker].freeze
+      # The shapes moved off what they cover: the parts of a diagram. A
+      # stroke or an outline (a part of a picture) stays where it is drawn.
+      PLACED = %w[rect ellipse text].freeze
+      # layout 'exact': nothing is moved, and no overlap is told.
+      EXACT = 'exact'
       LINES = %w[line arrow].freeze
       DIRECTIONS = %w[right down].freeze
       # A right-angled line keeps this far from a box to turn beside it, and
@@ -61,6 +66,9 @@ module Monadic
           w, h = text_size(shape['text'], shape['size'] || Whiteboard::SIZES[0])
           [shape['x'], shape['y'], w, h]
         when 'pen', 'marker' then box_of(shape['points'].map(&:first), shape['points'].map(&:last))
+        when 'path'
+          points = WhiteboardPath.points(shape['outline'])
+          box_of(points.map(&:first), points.map(&:last))
         when 'line', 'arrow' then box_of([shape['x1'], shape['x2']], [shape['y1'], shape['y2']])
         else [shape['x'], shape['y'], shape['w'], shape['h']]
         end
@@ -182,6 +190,7 @@ module Monadic
       def move!(shape, dx, dy)
         case shape['type']
         when 'pen', 'marker' then shape['points'] = shape['points'].map { |x, y| [(x + dx).round(1), (y + dy).round(1)] }
+        when 'path' then shape['outline'] = WhiteboardPath.moved(shape['outline'], dx, dy)
         when 'line', 'arrow'
           %w[x1 x2].each { |k| shape[k] = (shape[k] + dx).round(1) }
           %w[y1 y2].each { |k| shape[k] = (shape[k] + dy).round(1) }

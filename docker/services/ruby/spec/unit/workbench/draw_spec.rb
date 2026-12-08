@@ -146,6 +146,44 @@ RSpec.describe Monadic::Workbench::Draw do
       expect(shapes["mine"]).to include("x" => 400.0, "y" => 400.0)
     end
 
+    it "draws a path from SVG path data and leaves it, and a pen stroke, where they are drawn over other shapes" do
+      described_class.run(caller_for, shapes: [{ "id" => "mine", "type" => "rect", "x" => 400, "y" => 400, "w" => 200, "h" => 100 }])
+      done = described_class.run(caller_for, shapes: [
+        { "id" => "wing", "type" => "path", "d" => "M450 420 h100 v60 h-100 z", "color" => "none", "fill_color" => "orange" },
+        { "id" => "ink", "type" => "pen", "points" => [[450, 420], [550, 480]] }
+      ])
+      shapes = shapes_of(done[:item]).to_h { |sh| [sh["id"], sh] }
+      expect(shapes["wing"]).to include("color" => "none", "fill_color" => "orange", "by" => "ai")
+      expect(shapes["wing"]["outline"]).to eq([["M", 450.0, 420.0], ["L", 550.0, 420.0], ["L", 550.0, 480.0], ["L", 450.0, 480.0], ["Z"]])
+      expect(shapes["wing"]).not_to have_key("d")
+      expect(shapes["ink"]["points"]).to eq([[450.0, 420.0], [550.0, 480.0]])
+      expect(done[:adjusted]).to eq([])
+      expect(done[:issues]).to eq([])
+
+      # Given x and y, the path is moved: its box's top left goes there.
+      described_class.run(caller_for, shapes: [{ "id" => "wing", "x" => 100, "y" => 50 }])
+      expect(kept(done[:item].dig("file", "path")).find { |sh| sh["id"] == "wing" }["outline"].first(2))
+        .to eq([["M", 100.0, 50.0], ["L", 200.0, 50.0]])
+
+      expect { described_class.run(caller_for, shapes: [{ "type" => "path", "d" => "M0 0 Lx" }]) }
+        .to raise_error(described_class::Refused, /not path data/)
+      expect { described_class.run(caller_for, shapes: [{ "type" => "path", "d" => "M0 0 L9 9", "color" => "none" }]) }
+        .to raise_error(described_class::Refused, /color or a fill_color/)
+    end
+
+    it "moves nothing and tells no overlap with layout exact" do
+      done = described_class.run(caller_for, layout: "exact", shapes: [
+        { "id" => "wheel", "type" => "ellipse", "x" => 400, "y" => 400, "w" => 200, "h" => 200 },
+        { "id" => "hub", "type" => "ellipse", "x" => 350, "y" => 480, "w" => 100, "h" => 40 },
+        { "id" => "spoke", "type" => "line", "x1" => 300, "y1" => 500, "x2" => 700, "y2" => 500 }
+      ])
+      shapes = shapes_of(done[:item]).to_h { |sh| [sh["id"], sh] }
+      expect(shapes["wheel"]).to include("x" => 400.0, "y" => 400.0)
+      expect(shapes["hub"]).to include("x" => 350.0, "y" => 480.0)
+      expect(done[:adjusted]).to eq([])
+      expect(done[:issues]).to eq([])
+    end
+
     it "tells the shapes it had no time to move, and leaves them where they were given" do
       described_class.run(caller_for, shapes: [{ "id" => "mine", "type" => "rect", "x" => 400, "y" => 400, "w" => 200, "h" => 100 }])
       stub_const("#{described_class}::TIDY_SECONDS", -1.0)

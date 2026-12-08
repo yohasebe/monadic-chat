@@ -706,7 +706,12 @@ module Monadic
       # drew it, where it is and its text or the shapes it joins (a pen's
       # stroke by its box, not its points).
       def listed_shape(shape)
-        out = shape.slice('id', 'type', 'by', 'color', 'x', 'y', 'w', 'h', 'x1', 'y1', 'x2', 'y2', 'from', 'to', 'text')
+        out = shape.slice('id', 'type', 'by', 'color', 'fill_color', 'x', 'y', 'w', 'h', 'x1', 'y1', 'x2', 'y2', 'from', 'to',
+                          'text')
+        if shape['outline'].is_a?(Array)
+          x, y, w, h = WhiteboardLayout.bounds(shape)
+          out.merge!('x' => x, 'y' => y, 'w' => w.round(1), 'h' => h.round(1))
+        end
         if shape['points'].is_a?(Array) && !shape['points'].empty?
           xs = shape['points'].map { |p| p[0] }
           ys = shape['points'].map { |p| p[1] }

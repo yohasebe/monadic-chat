@@ -361,7 +361,7 @@ module WebSocketHelper
           shapes: { type: "string", description: Monadic::Workbench::DrawTool::SHAPES },
           remove: { type: "array", items: { type: "string" }, description: Monadic::Workbench::DrawTool::REMOVE },
           new_whiteboard: { type: "boolean", description: Monadic::Workbench::DrawTool::NEW_BOARD },
-          layout: { type: "string", enum: %w[none right down], description: Monadic::Workbench::DrawTool::LAYOUT }
+          layout: { type: "string", enum: %w[none right down exact], description: Monadic::Workbench::DrawTool::LAYOUT }
         },
         additionalProperties: false
       },

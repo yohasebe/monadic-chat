@@ -6,6 +6,8 @@ require_relative 'consent/connections'
 require_relative 'workspace/ids'
 require_relative 'workspace/chats'
 require_relative 'work_screen/page_controls'
+require_relative 'utils/public_address'
+require_relative 'browser_press_live'
 
 module Monadic
   # A button on the chat's browser that the AI may press only once the user
@@ -32,6 +34,7 @@ module Monadic
     PRESS = 'press_in_browser'
     STATE_KEY = 'browser_press'
     STATES = %w[offered accepted declined].freeze
+    HOST = /\A[a-z0-9.-]{1,253}\z/i
 
     # What is pressed: the control's text (as the page shows it), its kind
     # and occurrence among the controls of the same text and kind, on the
@@ -152,7 +155,8 @@ module Monadic
     end
 
     # A message's STATE_KEY as a file or the history may hold it: the text
-    # (at most PageControls::TEXT_CHARS) and one of STATES, or nil.
+    # (at most PageControls::TEXT_CHARS), one of STATES and, for a press
+    # allowed in a live conversation, the site's host; or nil.
     def clean_state(value)
       return nil unless value.is_a?(Hash)
 
@@ -161,7 +165,17 @@ module Monadic
       return nil unless STATES.include?(state) && text.is_a?(String) && !text.empty?
       return nil if text.length > WorkScreen::PageControls::TEXT_CHARS
 
-      { 'text' => text, 'state' => state }
+      host = value['host']
+      kept = { 'text' => text, 'state' => state }
+      kept['host'] = host if host.is_a?(String) && host.match?(HOST)
+      kept
+    end
+
+    # What a reply of a live conversation keeps of a button pressed with
+    # the user's leave: its text and the site's host.
+    def pressed_record(target)
+      clean_state('text' => target.text, 'state' => 'accepted',
+                  'host' => Monadic::Utils::PublicAddress.host_of(target.address).to_s)
     end
 
     def clear!

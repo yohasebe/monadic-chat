@@ -283,11 +283,16 @@ module Monadic
 
           PageControls.holds!(@binding)
           command(ENABLE, {})
-          frame = command(FRAMES, {}).dig('frameTree', 'frame', 'id')
-          raise Failed, 'browser_unavailable' unless frame.is_a?(String)
+          frame = command(FRAMES, {}).dig('frameTree', 'frame')
+          raise Failed, 'browser_unavailable' unless frame.is_a?(Hash) && frame['id'].is_a?(String)
 
-          @main_frame = frame
+          @main_frame = frame['id']
+          @document = frame['loaderId'].is_a?(String) ? frame['loaderId'] : nil
         end
+
+        # The document loaded in the window when the page was attached, as
+        # the browser names it (another after a move or a reload), or nil.
+        attr_reader :document
 
         def close
           return unless @cdp

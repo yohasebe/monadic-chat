@@ -348,6 +348,10 @@ RSpec.describe "The AI's browser tools offered" do
         expect(press.clean_state({ "text" => "Subscribe", "state" => "accepted", "offer_id" => "bp_#{'a' * 32}",
                                    "address" => "https://e.com/?k=1" }))
           .to eq("text" => "Subscribe", "state" => "accepted")
+        expect(press.clean_state({ "text" => "Subscribe", "state" => "accepted", "host" => "shop.example.com" }))
+          .to eq("text" => "Subscribe", "state" => "accepted", "host" => "shop.example.com")
+        expect(press.clean_state({ "text" => "Subscribe", "state" => "accepted", "host" => "e.com/<b>?k=1" }))
+          .to eq("text" => "Subscribe", "state" => "accepted")
         expect(press.clean_state({ "text" => "Subscribe", "state" => "pressed" })).to be_nil
         expect(press.clean_state({ "text" => "x" * 201, "state" => "offered" })).to be_nil
         expect(press.clean_state({ "text" => 42, "state" => "offered" })).to be_nil

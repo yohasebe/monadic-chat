@@ -44,7 +44,7 @@ RSpec.describe MonadicSharedTools::BrowserTools do
       @commands << [method, params, session_id]
       case method
       when "Target.attachToTarget" then { "sessionId" => "S1" }
-      when "Page.getFrameTree" then { "frameTree" => { "frame" => { "id" => "F1" } } }
+      when "Page.getFrameTree" then { "frameTree" => { "frame" => { "id" => "F1", "loaderId" => @spec.document_id }.compact } }
       when "Page.createIsolatedWorld" then { "executionContextId" => 77 }
       when "Runtime.evaluate" then { "result" => { "value" => @spec.next_reading } }
       when "Target.getTargetInfo" then { "targetInfo" => { "url" => @spec.page_url, "title" => "Cart\nExample" } }
@@ -74,6 +74,11 @@ RSpec.describe MonadicSharedTools::BrowserTools do
     def mouse(type)
       @commands.select { |m, p, _| m == "Input.dispatchMouseEvent" && p[:type] == type }.map { |_, p, _| p }
     end
+  end
+
+  # The document the browser's window holds (another after a reload).
+  def document_id
+    defined?(@document_id) ? @document_id : "L1"
   end
 
   def next_reading
@@ -142,6 +147,7 @@ RSpec.describe MonadicSharedTools::BrowserTools do
     allow(guard).to receive(:mark).and_return(0)
     tools.reset!
     Monadic::BrowserPress.clear!
+    Monadic::BrowserPress::Live.clear!
     MonadicSharedTools::BrowserOperator.forget(chat)
   end
 
@@ -294,10 +300,130 @@ RSpec.describe MonadicSharedTools::BrowserTools do
       expect(cdps.map { |c| c.mouse("mousePressed").size }.sum).to eq(0)
     end
 
-    it "is never pressed in a live conversation" do
+    it "is refused in a live conversation whose page cannot be asked" do
       readings.replace([view_of(button("Subscribe"))])
       expect(press("Subscribe", by: caller_for(request_id, voice: true))[:error_code]).to eq("button_in_voice")
       expect(Monadic::BrowserPress::STORE.find(chat)).to be_nil
+      expect(Monadic::BrowserPress::Live.find(chat)).to be_nil
+    end
+  end
+
+  describe "a button in a live conversation" do
+    let(:live) { Monadic::BrowserPress::Live }
+    let(:bridge) { { turn: { n: 3 } } }
+    let(:voice) { caller_for(request_id, voice: true) }
+    let(:told) { [] }
+
+    before do
+      allow(WebSocketHelper).to receive(:send_to_live_connection) do |tab, json, chat_id:|
+        told << [tab, JSON.parse(json), chat_id]
+        true
+      end
+      readings.replace([view_of(button("Subscribe"), button("Buy now", y: 400))])
+    end
+
+    def offer_it(text = "Subscribe")
+      tools.press(text, nil, nil, voice, connector: connector, live: bridge)
+    end
+
+    def agreed(offer, still: nil)
+      tools.press_agreed(offer, caller_for(Monadic::Workspace::Ids.generate(:request), voice: true), still: still,
+                                                                                                    connector: connector)
+    end
+
+    it "is asked about on the page of the conversation, and nothing is pressed" do
+      result = offer_it
+      expect(result).to include(status: "press_offered", offered: { kind: "button", text: "Subscribe" })
+      expect(cdps.last.mouse("mousePressed")).to be_empty
+      offer = live.find(chat)
+      expect(offer.target.to_h).to eq(text: "Subscribe", kind: "button", occurrence: 1, address: page_url)
+      expect([offer.tab, offer.generation, offer.browser, offer.window, offer.document, offer.turn])
+        .to eq(["tab-1", 1, 4, "W1", "L1", 3])
+      expect(offer.bridge).to equal(bridge)
+      expect(told).to eq([["tab-1", { "type" => "work_screen", "event" => "press_offer", "browser" => 4,
+                                      "offer_id" => offer.id, "text" => "Subscribe", "host" => "shop.example.com",
+                                      "seconds" => 60 }, chat]])
+      expect(Monadic::BrowserPress::STORE.find(chat)).to be_nil
+    end
+
+    it "is not offered when the page could not be told, or the document has no name" do
+      allow(WebSocketHelper).to receive(:send_to_live_connection).and_return(false)
+      expect(offer_it[:error_code]).to eq("page_not_connected")
+      expect(live.find(chat)).to be_nil
+
+      @document_id = nil
+      expect(offer_it[:error_code]).to eq("button_in_voice")
+      expect(live.find(chat)).to be_nil
+    end
+
+    it "is not offered on a connection that is not the tab's now" do
+      reconnect!
+      expect(offer_it[:error_code]).to eq("page_not_connected")
+      expect(told).to be_empty
+    end
+
+    it "is pressed once for the offer claimed, where the page shows it now" do
+      offer_it
+      offer = live.claim(chat, live.find(chat).id, tab: "tab-1", generation: 1)
+      readings.replace([view_of(button("Subscribe", x: 320, y: 240), button("Buy now", y: 400))])
+      result = agreed(offer)
+      expect(result).to include(success: true, pressed: { kind: "button", text: "Subscribe" })
+      expect(cdps.last.mouse("mousePressed").map { |p| [p[:x], p[:y]] }).to eq([[350, 255]])
+      expect(live.claim(chat, offer.id, tab: "tab-1", generation: 1)).to be_nil
+    end
+
+    it "is not pressed when the window holds another document, page or browser, or the button is gone" do
+      offer_it
+      offer = live.claim(chat, live.find(chat).id, tab: "tab-1", generation: 1)
+
+      @document_id = "L2"
+      expect(agreed(offer)[:error_code]).to eq("page_changed")
+      @document_id = "L1"
+
+      offer.target.address = "https://shop.example.com/other"
+      expect(agreed(offer)[:error_code]).to eq("page_changed")
+      offer.target.address = page_url
+
+      offer.browser = 5
+      expect(agreed(offer)[:error_code]).to eq("page_changed")
+      offer.browser = 4
+
+      readings.replace([view_of(link("Subscribe"), button("Buy now", y: 400))])
+      expect(agreed(offer)[:error_code]).to eq("page_changed")
+      expect(cdps.map { |c| c.mouse("mousePressed").size }.sum).to eq(0)
+    end
+
+    it "is not pressed when the conversation ended while the browser was waited for" do
+      offer_it
+      offer = live.claim(chat, live.find(chat).id, tab: "tab-1", generation: 1)
+      expect(agreed(offer, still: -> { false })[:error_code]).to eq("press_stopped")
+      expect(cdps.last.mouse("mousePressed")).to be_empty
+    end
+
+    it "is not offered again after the user set it aside, until they have spoken" do
+      live.set_aside!(bridge, Monadic::BrowserPress::Target.new(text: " subscribe ", kind: "button", occurrence: 1,
+                                                                address: page_url))
+      expect(offer_it[:error_code]).to eq("press_set_aside")
+      expect(offer_it("Buy now")[:status]).to eq("press_offered")
+      bridge[:turn] = { n: 4 }
+      expect(offer_it[:status]).to eq("press_offered")
+    end
+
+    it "is offered no more once the session has asked OFFERS times" do
+      live::OFFERS.times { expect(offer_it[:status]).to eq("press_offered") }
+      expect(bridge[:press_offers]).to eq(live::OFFERS)
+      told.clear
+      expect(offer_it("Buy now")[:error_code]).to eq("press_offer_limit")
+      expect(told).to be_empty
+    end
+
+    it "presses the one of several with the same text that was offered" do
+      readings.replace([view_of(button("Delete", y: 100), button("Delete", y: 300))])
+      tools.press("Delete", "button", 2, voice, connector: connector, live: bridge)
+      offer = live.claim(chat, live.find(chat).id, tab: "tab-1", generation: 1)
+      expect(offer.target.occurrence).to eq(2)
+      agreed(offer)
+      expect(cdps.last.mouse("mousePressed").map { |p| p[:y] }).to eq([315])
     end
   end
 

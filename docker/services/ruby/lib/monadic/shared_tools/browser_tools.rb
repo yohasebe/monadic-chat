@@ -50,6 +50,10 @@ module MonadicSharedTools
     OFFERED_NOTE = 'This is a button, not a link, so it is pressed only when the user agrees: they see a button ' \
                    'on your reply to let you press it. Tell the user in one sentence what pressing it would do. ' \
                    'If they agree, call press_in_browser again with the same text in the turn of their message.'
+    LIVE_OFFERED_NOTE = 'This is a button, not a link, so it is pressed only when the user allows it: the question ' \
+                        'is on the screen now, above the browser. Tell the user in one short sentence to look at ' \
+                        'it. Do not ask them to say yes, do not wait, and do not call press_in_browser for it ' \
+                        'again: you are told what happened.'
 
     FAILURES = {
       'browser_unavailable' => 'The browser cannot be used here. Nothing was done.',
@@ -77,8 +81,12 @@ module MonadicSharedTools
       'not_pressable' => 'That link is not to a web page. It was not pressed.',
       'press_offered' => 'The user has not agreed to press that button.',
       'other_press_agreed' => 'The user agreed to press another button in this turn; only that one may be pressed.',
-      'button_in_voice' => 'Buttons are pressed only with the user\'s agreement in a typed chat. Tell the user ' \
-                           'which button to press; they can press it on the work screen.',
+      'button_in_voice' => 'That button cannot be offered to the user now. Tell the user which button to ' \
+                           'press; they can press it on the work screen.',
+      'press_set_aside' => 'The user set that button aside. Do not offer it again unless the user asks.',
+      'press_offer_limit' => 'No more buttons can be offered in this conversation. Tell the user which button ' \
+                             'to press; they can press it on the work screen.',
+      'press_stopped' => 'The conversation ended or moved on before the button was pressed. Nothing was pressed.',
       'history_end' => 'There is no page that way in the browser\'s history.',
       'history_blocked' => 'That page of the history is not one the browser tools open.'
     }.freeze
@@ -210,7 +218,9 @@ module MonadicSharedTools
 
     # --- press_in_browser --------------------------------------------------
 
-    def press(text, kind, occurrence, caller, connector: nil)
+    # live: the live voice session the call is made in (its state), when
+    # its page can be asked about a button.
+    def press(text, kind, occurrence, caller, connector: nil, live: nil)
       refused = refusal(caller)
       return refused if refused
 
@@ -231,7 +241,7 @@ module MonadicSharedTools
       end
 
       outcome = on_page(caller, connector: connector) do |page, view|
-        press_on(page, view, caller, text, kind, occurrence, agreed)
+        press_on(page, view, caller, text, kind, occurrence, agreed, live)
       end
       return outcome unless outcome.is_a?(Hash) && outcome[:open]
 
@@ -250,7 +260,7 @@ module MonadicSharedTools
       false
     end
 
-    def press_on(page, view, caller, text, kind, occurrence, agreed)
+    def press_on(page, view, caller, text, kind, occurrence, agreed, live = nil)
       controls = Monadic::WorkScreen::PageControls
       reading = page.read
       control, nth = begin
@@ -265,7 +275,7 @@ module MonadicSharedTools
         return failure('blocked_address') unless public_link?(control.href)
         return { open: control.href, pressed: pressed } if control.new_window
       else
-        return failure('button_in_voice') if caller.voice
+        return offer_live(page, view, caller, control, nth, pressed, live) if caller.voice
         return failure('other_press_agreed') if agreed && !same_text?(agreed.target.text, control.text)
 
         url, = page.info
@@ -283,10 +293,20 @@ module MonadicSharedTools
         end
       end
 
+      click_on(page, view, caller, control, nth, pressed)
+    end
+
+    # Presses control (the nth of its text and kind), found again on the
+    # page just before. still: asked right before the press; nothing is
+    # pressed when it says no.
+    def click_on(page, view, caller, control, nth, pressed, still: nil)
+      controls = Monadic::WorkScreen::PageControls
       page.safeguard!
       again_reading = page.read
       now = controls::Matching.again(again_reading, control, nth)
       x, y = controls::Matching.point(now, again_reading)
+      return failure('press_stopped') if still && !still.call
+
       page.click(x, y)
       mark(caller.chat_id, view, x.to_f / again_reading.width, y.to_f / again_reading.height)
       settled = page.settle_page
@@ -294,6 +314,77 @@ module MonadicSharedTools
       extra = { pressed: pressed, navigated: settled[:navigated] }
       extra[:dialog] = 'closed' if settled[:dialog]
       page_result(url, title, **extra)
+    end
+
+    # A button in a live voice conversation: the page of the conversation
+    # is asked (BrowserPress::Live), above the browser; nothing is pressed
+    # here.
+    def offer_live(page, view, caller, control, nth, pressed, live)
+      return failure('button_in_voice') unless live.is_a?(Hash) && page.document
+
+      url, = page.info
+      target = Monadic::BrowserPress::Target.new(text: control.text, kind: 'button', occurrence: nth, address: url)
+      refused = Monadic::BrowserPress::Live.refusal(live, target)
+      return failure(refused == :limit ? 'press_offer_limit' : 'press_set_aside') if refused
+
+      made = Monadic::BrowserPress::Live.offer(chat_id: caller.chat_id, target: target, tab: caller.tab,
+                                               generation: caller.generation, browser: view.instance,
+                                               window: view.window, document: page.document, bridge: live,
+                                               turn: live.dig(:turn, :n).to_i)
+      return failure('page_not_connected') unless made
+
+      host = Monadic::Utils::PublicAddress.host_of(url).to_s
+      asked = { type: 'work_screen', event: 'press_offer', browser: view.instance, offer_id: made.id,
+                text: control.text, host: host, seconds: Monadic::BrowserPress::Live::SECONDS }
+      unless tell_page(made, asked)
+        Monadic::BrowserPress::Live.close(caller.chat_id, id: made.id)
+        return failure('page_not_connected')
+      end
+      Monadic::BrowserPress::Live.asked!(live)
+      { status: 'press_offered', offered: pressed, note: LIVE_OFFERED_NOTE }
+    end
+
+    # A message about offer for the page of its tab: whether it was written.
+    def tell_page(offer, message)
+      return false unless defined?(WebSocketHelper) && WebSocketHelper.respond_to?(:send_to_live_connection)
+
+      WebSocketHelper.send_to_live_connection(offer.tab, JSON.generate(message), chat_id: offer.chat_id) == true
+    end
+
+    # The page is told the question about offer is over (state: pressed,
+    # declined, expired or failed).
+    def tell_closed(offer, state)
+      tell_page(offer, { type: 'work_screen', event: 'press_closed', browser: offer.browser, offer_id: offer.id,
+                         text: offer.target.text, state: state })
+    end
+
+    # Presses the button of offer (BrowserPress::Live, claimed for the
+    # user's answer on the screen) when the browser still shows the page
+    # and the button it was made for. still: see click_on.
+    def press_agreed(offer, caller, still: nil, connector: nil)
+      refused = refusal(caller)
+      return refused if refused
+
+      controls = Monadic::WorkScreen::PageControls
+      on_page(caller, connector: connector) do |page, view|
+        url, = page.info
+        unless view.instance == offer.browser && view.window == offer.window && page.document &&
+               page.document == offer.document && url == offer.target.address
+          next failure('page_changed')
+        end
+
+        reading = page.read
+        control, nth = begin
+          controls::Matching.resolve(reading.controls, offer.target.text, kind: 'button',
+                                                                          occurrence: offer.target.occurrence)
+        rescue controls::Failed
+          next failure('page_changed')
+        end
+        next failure('page_changed') unless control.kind == 'button' && nth == offer.target.occurrence &&
+                                            same_text?(control.text, offer.target.text)
+
+        click_on(page, view, caller, control, nth, { kind: 'button', text: control.text }, still: still)
+      end
     end
 
     def same_text?(left, right)

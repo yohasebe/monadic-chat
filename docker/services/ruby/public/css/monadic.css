@@ -7191,6 +7191,19 @@ body.side-pane-resizing {
 .work-screen-live-dialog-text {
   overflow-wrap: anywhere;
 }
+.work-screen-live-ask[hidden] {
+  display: none;
+}
+.work-screen-live-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+}
+.work-screen-live-ask-text,
+.work-screen-live-ask-host {
+  overflow-wrap: anywhere;
+}
 .workbench-sizable > .work-screen-image {
   object-fit: contain;
   object-position: center;

@@ -164,6 +164,15 @@ module Monadic
           nil
         end
 
+        # A turn of chat_id that ends without moving the desk's layers (a
+        # spoken turn of a Live Conversation that worked on the work screen):
+        # its record is kept for its card. Nothing for a chat with no board.
+        def note_turn(chat_id, request_id, by, attention: nil)
+          return unless Monadic::Workspace::Ids.valid?(:chat, chat_id) && request_id
+
+          existing(chat_id)&.note_turn(request_id, by, attention: attention)
+        end
+
         # The attention a turn's record keeps: { 'attention' => area } for
         # an Area name, else nothing.
         def attended(area)
@@ -359,6 +368,22 @@ module Monadic
         PagePictures.take_later(@chat_id, pictures)
         sweep_later
         changed
+      end
+
+      # The turn of request_id ended with the layers where they are: the
+      # desk is kept for its card, and the open items the turn was about
+      # leave what a turn that moves the layers leaves of them (shift!).
+      def note_turn(request_id, by, attention: nil)
+        pictures = []
+        change do |data|
+          desk = turn_desk(data)
+          links = {}
+          retire!(data) if leave_topics!(data, by, request_id, pictures, links, *topics!(data))
+          turn_record!(request_id, by, desk, links, attention: attention)
+          nil
+        end
+        PagePictures.take_later(@chat_id, pictures)
+        sweep_later
       end
 
       # What left a drawer is swept (sweep_retired!) after the turn's record
@@ -1726,11 +1751,7 @@ module Monadic
       # left of it.
       def shift!(data, by, request_id, pictures = [], links = {})
         live = data['items'].values.select { |item| item['place'] == 'current' && open_item?(item) }
-        # touched on a board: drawn on, as a manifest kept before 'changed'.
-        changed = live.select { |item| whiteboard?(item) && (item['changed'] || item['touched']) }
-        looked = live.select { |item| whiteboard?(item) && item['looked'] } - changed
-        used = live.select { |item| item['kind'] == 'browser' && item['touched'] }
-        live.each { |item| %w[touched changed looked].each { |key| item.delete(key) } }
+        changed, looked, used = topics!(data)
         # The turns' copies left on the desk by a board kept before they went
         # to their drawers go there.
         copies, rest = (data['items'].values - live).partition { |item| hidden_copy?(item) }
@@ -1743,26 +1764,7 @@ module Monadic
         files.each { |item| item['place'] = down.fetch(item['place'], item['place']) } if files_move
         others.each { |item| item['place'] = down.fetch(item['place'], item['place']) } if others_move
         copies.each { |item| item['place'] = 'stash' }
-        used.each do |item|
-          picture = page_of!(data, item)
-          # The turn that left it: a turn's work screen shows it in its
-          # Browser tab (turn_pictures).
-          data['items'][picture[:item_id]]['turn'] = { 'request_id' => request_id, 'by' => by } if request_id
-          pictures << picture
-          links[item['id']] = picture[:item_id]
-        end
-        changed.each do |item|
-          fresh = board_copy_of!(data, item)
-          # The turn that left the state (its request, who took it): the
-          # drawer names the state by that turn's message.
-          data['items'][fresh]['turn'] = { 'request_id' => request_id, 'by' => by } if fresh && request_id
-          copy = fresh || same_copy(data, item)
-          links[item['id']] = copy if copy
-        end
-        looked.each do |item|
-          copy = same_copy(data, item)
-          links[item['id']] = copy if copy
-        end
+        leave_topics!(data, by, request_id, pictures, links, changed, looked, used)
         freeze_left!(data)
         if files_move
           layers = (data['layers'] ||= {})
@@ -1773,6 +1775,45 @@ module Monadic
         retire!(data)
         record!(data, { 'kind' => 'turn_ended' }, { actor: by })
         true
+      end
+
+      # The open items of current the turn was about, which are then about
+      # none: the whiteboards changed in it (touched: drawn on, as a manifest
+      # kept before 'changed'), those only looked at, and the browsers used.
+      def topics!(data)
+        live = data['items'].values.select { |item| item['place'] == 'current' && open_item?(item) }
+        changed = live.select { |item| whiteboard?(item) && (item['changed'] || item['touched']) }
+        looked = live.select { |item| whiteboard?(item) && item['looked'] } - changed
+        used = live.select { |item| item['kind'] == 'browser' && item['touched'] }
+        live.each { |item| %w[touched changed looked].each { |key| item.delete(key) } }
+        [changed, looked, used]
+      end
+
+      # What the turn leaves of its topics (topics!) in their drawers, and
+      # in links. Returns whether it left anything new there.
+      def leave_topics!(data, by, request_id, pictures, links, changed, looked, used)
+        used.each do |item|
+          picture = page_of!(data, item)
+          # The turn that left it: a turn's work screen shows it in its
+          # Browser tab (turn_pictures).
+          data['items'][picture[:item_id]]['turn'] = { 'request_id' => request_id, 'by' => by } if request_id
+          pictures << picture
+          links[item['id']] = picture[:item_id]
+        end
+        made = changed.count do |item|
+          fresh = board_copy_of!(data, item)
+          # The turn that left the state (its request, who took it): the
+          # drawer names the state by that turn's message.
+          data['items'][fresh]['turn'] = { 'request_id' => request_id, 'by' => by } if fresh && request_id
+          copy = fresh || same_copy(data, item)
+          links[item['id']] = copy if copy
+          fresh
+        end
+        looked.each do |item|
+          copy = same_copy(data, item)
+          links[item['id']] = copy if copy
+        end
+        used.any? || made.positive?
       end
 
       # The chat's open browser or open whiteboard (in current).

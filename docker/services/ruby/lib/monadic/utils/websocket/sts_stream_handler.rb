@@ -1166,6 +1166,8 @@ module WebSocketHelper
       tools_enabled: WebSocketHelper.sts_tools_on?(params),
       instructions: instructions,
       language: language,
+      # The chat the conversation is in: a card is made for no other.
+      chat_id: session[Monadic::Workspace::Chats::SESSION_KEY],
       turn: nil
     }
     session[:_sts] = state
@@ -2395,7 +2397,7 @@ module WebSocketHelper
     return if text.empty? || text.length <= msg["text"].to_s.length
 
     msg["text"] = text
-    sync_session_state!
+    sts_sync_session_state!(ws_session_id)
     send_or_broadcast({ "type" => "sts_card_text",
                         "mid" => msg["mid"],
                         "content" => text }.to_json, ws_session_id)
@@ -2416,7 +2418,7 @@ module WebSocketHelper
     texts[item_id] = text
     joined = texts.values.reject(&:empty?).join(" ")
     msg["text"] = joined
-    sync_session_state!
+    sts_sync_session_state!(ws_session_id)
     send_or_broadcast({ "type" => "sts_card_text", "mid" => msg["mid"], "content" => joined }.to_json, ws_session_id)
     send_or_broadcast({ "type" => "stt", "content" => joined, "logprob" => nil }.to_json, ws_session_id)
   end
@@ -2475,7 +2477,7 @@ module WebSocketHelper
     # Mirror the normal pipeline's user-message shape (streaming_handler.rb):
     # the batch STT path's transcript becomes a user message in exactly this
     # form when the client echoes it back as a typed message.
-    unless final.strip.empty?
+    unless final.strip.empty? || sts_left?(state)
       params = get_session_params
       user_message_data = {
         "mid" => SecureRandom.hex(4),
@@ -2495,7 +2497,7 @@ module WebSocketHelper
       # client's user-role html path).
       send_or_broadcast({ "type" => "html", "content" => user_message_data }.to_json, ws_session_id)
       turn[:user_msg_ref] = user_message_data if turn
-      sync_session_state!
+      sts_sync_session_state!(ws_session_id)
     end
 
     # Release the order gate only AFTER the stt message has gone out.
@@ -3025,7 +3027,7 @@ module WebSocketHelper
     sts_keep_turn_records(turn, msg)
     return if suppress_text && !attached && !kept
 
-    sync_session_state!
+    sts_sync_session_state!(ws_session_id)
 
     out = { "type" => "sts_card_text", "mid" => msg["mid"], "content" => msg["text"] }
     out["tools_used"] = msg["tools_used"] if msg["tools_used"]
@@ -3089,7 +3091,7 @@ module WebSocketHelper
 
       msg["text"] = [old, full].reject(&:empty?).join("\n\n")
     end
-    sync_session_state!
+    sts_sync_session_state!(ws_session_id)
     send_or_broadcast({
       "type" => "sts_card_text",
       "mid" => msg["mid"],
@@ -3167,7 +3169,26 @@ module WebSocketHelper
   end
 
 
+  # Whether the session went on to another chat since the conversation of
+  # state began (one opened from the history, a new one): what the bridge
+  # still makes then is of the chat it left.
+  def sts_left?(state)
+    state.is_a?(Hash) && state.key?(:chat_id) && state[:chat_id] != session[Monadic::Workspace::Chats::SESSION_KEY]
+  end
+
+  # The session's state and its history are kept under the conversation's
+  # tab: the bridge's fibers and the tools' threads have none of their own.
+  def sts_sync_session_state!(ws_session_id)
+    was = Thread.current[:websocket_session_id]
+    Thread.current[:websocket_session_id] = ws_session_id
+    sync_session_state!
+  ensure
+    Thread.current[:websocket_session_id] = was
+  end
+
   def sts_send_assistant_card(state, turn, text, ws_session_id, interrupted:)
+    return sts_drop_turn_records(turn) if sts_left?(state)
+
     params = get_session_params
     new_data = {
       "mid" => SecureRandom.hex(4),
@@ -3211,6 +3232,6 @@ module WebSocketHelper
 
     session[:messages] ||= []
     session[:messages] << new_data
-    sync_session_state!
+    sts_sync_session_state!(ws_session_id)
   end
 end

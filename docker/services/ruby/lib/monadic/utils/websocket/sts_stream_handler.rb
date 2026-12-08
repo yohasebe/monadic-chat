@@ -374,8 +374,9 @@ module WebSocketHelper
       }
     },
     "open_in_browser" => {
-      description: "Open a web page in the browser on the work screen, where the user sees it. Pages on a local " \
-                   "or private network are not opened.",
+      description: "Open a web page in the browser on the work screen, where the user sees it. Give an address " \
+                   "the user named, or one from a search result or a link on a page: do not make one up to look for " \
+                   "information. Pages on a local or private network are not opened.",
       parameters: {
         type: "object",
         properties: { address: { type: "string", description: "The page's full http or https address" } },
@@ -647,7 +648,9 @@ module WebSocketHelper
      "and talk it through instead of reading out its parts. "],
     ["open_in_browser",
      "When the user asks you to open a page, open it in the browser with open_in_browser; you can also press its " \
-     "links by their text, scroll it, and go back and forward, but not type into it or press its buttons."]
+     "links by their text, scroll it, and go back and forward, but not type into it or press its buttons. " \
+     "To find something out, search the web first when you can, and open the page a result names; when a page " \
+     "needs a button or typing to go on, say so and look for the information another way."]
   ].freeze
 
   # The work screen guidance for the tools offered (names), or "" when it

@@ -118,7 +118,8 @@ module WebSocketHelper
     return unless STS_JOBS_LOCK.synchronize { state[:job].equal?(job) && state.delete(:job) }
 
     sess = session
-    if job[:handle].cancelled? || Monadic::Utils::ProgressiveToolManager.closed_tool_names(sess).include?(job[:name])
+    if job[:handle].cancelled? || sts_left?(state) ||
+       Monadic::Utils::ProgressiveToolManager.closed_tool_names(sess).include?(job[:name])
       return WebSocketHelper.sts_close_job(job)
     end
 
@@ -136,7 +137,7 @@ module WebSocketHelper
     msg["text"] = STS_JOB_READY if !offered && msg["tools_used"][0]["status"] == "done" && msg.key?("workbench_shown")
     sess[:messages] ||= []
     sess[:messages] << msg
-    sync_session_state!
+    sts_sync_session_state!(ws_session_id)
     send_or_broadcast({ "type" => "html", "content" => msg }.to_json, ws_session_id)
     return unless offered && Monadic::Workbench::Channel.reply_recorded(sess, msg["mid"], job[:id], [offered.item_id])
 

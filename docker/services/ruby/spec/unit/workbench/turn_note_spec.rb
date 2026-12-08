@@ -207,6 +207,19 @@ RSpec.describe "A turn kept with the layers where they are" do
       expect([shared, job, later].map { |id| records.read(chat, id, "agent").nil? }).to eq([true, false, false])
     end
 
+    it "keeps the record of a card folded away that a card left as it is still names" do
+      open_file("notes.txt")
+      shared, later = Array.new(2) { Monadic::Workspace::Ids.generate(:request) }
+      [shared, later].each { |id| boards.note_turn(chat, id, "agent") }
+      session[:messages] = [{ "role" => "assistant", "text" => "One.", "reply_to" => shared },
+                            { "role" => "assistant", "text" => "Two.", "reply_to" => later },
+                            { "role" => "user", "text" => "Go on." },
+                            { "role" => "assistant", "text" => "Three.", "reply_to" => shared }]
+      host.send(:sts_merge_conversation_fragments!, session, { canon_start: 0 })
+      expect(session[:messages].map { |m| m["reply_to"] }).to eq([later, nil, shared])
+      expect(records.read(chat, shared, "agent")).not_to be_nil
+    end
+
     it "takes an id that is not a request's for no record, to show or to drop" do
       open_file("notes.txt")
       outside = File.join(@state, "kept.agent.json")

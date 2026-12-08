@@ -123,13 +123,15 @@ module Monadic
       end
 
       # An elliptical arc from (x1, y1) to (x2, y2) as cubic curves (the
-      # SVG rules: radii grown to reach, a line when a radius is nothing).
+      # SVG rules: radii grown to reach, a line when a radius is nothing, or
+      # so small that the arc cannot be worked out).
       def arc(x1, y1, rx, ry, angle, large, sweep, x2, y2)
         return [] if x1 == x2 && y1 == y2
 
+        line = [['L', x2, y2]]
         rx = rx.abs
         ry = ry.abs
-        return [['L', x2, y2]] if rx.zero? || ry.zero?
+        return line if (rx**2).zero? || (ry**2).zero?
 
         phi = angle * Math::PI / 180
         cos = Math.cos(phi)
@@ -144,6 +146,8 @@ module Monadic
           ry *= Math.sqrt(grow)
         end
         under = (rx**2 * py**2) + (ry**2 * px**2)
+        return line unless [rx, ry, under].all?(&:finite?) && under.positive?
+
         factor = Math.sqrt([((rx**2 * ry**2) - under) / under, 0].max) * (large == sweep ? -1 : 1)
         cxp = factor * rx * py / ry
         cyp = -factor * ry * px / rx
@@ -158,7 +162,7 @@ module Monadic
         step = turn / parts
         handle = 4.0 / 3 * Math.tan(step / 4)
         at = ->(ex, ey) { [cx + cos * rx * ex - sin * ry * ey, cy + sin * rx * ex + cos * ry * ey] }
-        Array.new(parts) do |i|
+        curves = Array.new(parts) do |i|
           a = from + step * i
           b = a + step
           one = at.call(Math.cos(a) - handle * Math.sin(a), Math.sin(a) + handle * Math.cos(a))
@@ -166,6 +170,7 @@ module Monadic
           to = i == parts - 1 ? [x2, y2] : at.call(Math.cos(b), Math.sin(b))
           ['C', *one, *two, *to]
         end
+        curves.all? { |curve| curve[1..].all?(&:finite?) } ? curves : line
       end
 
       # Segments as the board keeps them: each of a known kind with its

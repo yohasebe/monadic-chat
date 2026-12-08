@@ -44,6 +44,10 @@ RSpec.describe Monadic::Workbench::WhiteboardPath do
     # Radii too short to reach are grown; one that is nothing gives a line.
     expect(described_class.parse("M0 0 A1 1 0 0 1 100 0").last[5..]).to eq([100.0, 0.0])
     expect(described_class.parse("M0 0 A0 5 0 0 1 10 10")).to eq([["M", 0.0, 0.0], ["L", 10.0, 10.0]])
+    # A radius too small to work the arc out with gives a line too.
+    ["M0 0 A1e-300 1e-300 0 0 1 10 10", "M0 0 A1e-200 5 0 0 1 10 10", "M0 0 A5 1e-200 0 0 1 10 10"].each do |d|
+      expect(described_class.parse(d)).to eq([["M", 0.0, 0.0], ["L", 10.0, 10.0]])
+    end
   end
 
   it "refuses what is not path data" do
@@ -65,9 +69,19 @@ RSpec.describe Monadic::Workbench::WhiteboardPath do
 
     [shape.merge("fill_color" => nil), shape.merge("outline" => [["L", 1, 1], ["L", 2, 2]]),
      shape.merge("outline" => [["M", 1, 1], ["L", 2]]), shape.merge("outline" => [["M", 1, 1], ["X", 2, 2]]),
+     shape.merge("outline" => [["M", 1, 1], ["C", 1, 2]]), shape.merge("outline" => [["M", 1, 1], ["L", 2, 2], ["Z", 3, 4]]),
+     shape.merge("outline" => [["M", 1, 1], ["L", 2, 2, 3, 3]]),
      shape.merge("outline" => [["M", 1, 1], ["L", 99_999, 2]]), shape.merge("outline" => [["M", 1, 1], ["L", "2", 2]]),
      shape.merge("outline" => "M0 0 L1 1"), shape.merge("outline" => [["M", 1, 1]])].each do |bad|
       expect { whiteboard.clean({ "shapes" => [bad] }) }.to raise_error(whiteboard::Refused)
     end
+  end
+
+  it "counts the segments of the outlines among the points a board may hold" do
+    long = [["M", 0, 0]] + Array.new(described_class::SEGMENTS - 1) { ["L", 1, 1] }
+    paths = ->(n) { Array.new(n) { |i| { "id" => "p#{i}", "type" => "path", "outline" => long } } }
+    full = whiteboard::POINTS_LIMIT / described_class::SEGMENTS
+    expect(whiteboard.clean({ "shapes" => paths.call(full) })["shapes"].size).to eq(full)
+    expect { whiteboard.clean({ "shapes" => paths.call(full + 1) }) }.to raise_error(whiteboard::Refused, /too many points/)
   end
 end

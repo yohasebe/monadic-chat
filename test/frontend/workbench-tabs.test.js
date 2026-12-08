@@ -278,6 +278,37 @@ describe('Work screen tabs', () => {
       expect(selects().filter((m) => m.area === 'files' && m.item_id === 'i_new').length).toBe(1);
     });
 
+    test('shows the item in place of an attachment the page was showing', () => {
+      view([OLD, NEW, BOARD]);
+      tab('whiteboard').click();
+      window.Workbench.showAttachment({ kind: 'image', key: 'k', name: 'a.png', data: 'data:image/png;base64,AAAA' });
+      expect(window.Workbench.shownAttachment()).not.toBeNull();
+      expect(inFront()).toBe('whiteboard');
+      window.Workbench.attentionNow();
+      view([OLD, NEW, BOARD], { selected: 'i_old', focus: { area: 'files', serial: 1 } });
+      expect(inFront()).toBe('files');
+      expect(window.Workbench.shownAttachment()).toBeNull();
+      expect(selects().at(-1)).toMatchObject({ item_id: 'i_old', area: 'files' });
+    });
+
+    test('tells the server a whiteboard shown that is not the open one', () => {
+      const KEPT = Object.assign({}, BOARD, { id: 'i_kept', frozen: true, name: 'whiteboard-1-t1.wb.json' });
+      view([OLD, BOARD, KEPT]);
+      window.Workbench.attentionNow();
+      view([OLD, BOARD, KEPT], { selected: 'i_kept', focus: { area: 'whiteboard', serial: 1 } });
+      expect(inFront()).toBe('whiteboard');
+      expect(selects().at(-1)).toMatchObject({ item_id: 'i_kept', area: 'whiteboard' });
+    });
+
+    test('does not tell the server an item offered quietly', () => {
+      view([OLD, NEW, BOARD]);
+      window.Workbench.select('i_new');
+      tab('whiteboard').click();
+      window.Workbench.attentionNow();
+      view([OLD, NEW, BOARD], { selected: 'i_old', focus: { area: 'files', serial: 1 }, selection_quiet: true });
+      expect(selects().some((m) => m.item_id === 'i_old')).toBe(false);
+    });
+
     test('does not tell the server the item offered while the user is writing', () => {
       view([OLD, NEW, BOARD]);
       window.Workbench.select('i_new');

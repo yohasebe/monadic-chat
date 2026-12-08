@@ -156,6 +156,27 @@ RSpec.describe 'What the handlers write to the history' do
       expect(stored_bytes).not_to include(marker)
     end
 
+    it 'names the folder a removed chat had in the shared folder, and leaves it there' do
+      data = Dir.mktmpdir('history-wiring-data')
+      allow(Monadic::Utils::Environment).to receive(:data_path).and_return(data)
+      ledger = Monadic::Workspace::Ledger.new(File.join(dir, 'ledger.json'))
+      allow(Monadic::Workspace::Ledger).to receive(:default).and_return(ledger)
+      with_folder = chat_session('a chat with files', generation: 1).tap { |c| sync(c) }
+      without = chat_session('a chat with none', generation: 1).tap { |c| sync(c) }
+      folder = Monadic::Workspace::Folders.ensure_for_chat!(with_folder[:chat_id], app_name: 'ChatOpenAI')
+
+      host.send(:handle_ws_history_delete, nil, { 'chat_id' => without[:chat_id] })
+      expect(host.sent.last).to include('success' => true)
+      expect(host.sent.last).not_to have_key('folders')
+
+      host.send(:handle_ws_history_delete, nil, { 'chat_ids' => [with_folder[:chat_id]] })
+      expect(host.sent.last).to include('success' => true, 'folders' => [folder[:relative_dir]])
+      expect(host.sent.last['root_id']).to eq(Monadic::Workspace::SharedFolder.root_id)
+      expect(File.directory?(folder[:path])).to be(true)
+    ensure
+      FileUtils.rm_rf(data) if data
+    end
+
     it 'takes only chat ids this server issues' do
       host.send(:handle_ws_history_delete, nil, { 'chat_id' => '../history.sqlite3' })
       expect(host.sent.last).to include('success' => false, 'error' => 'history_not_found')

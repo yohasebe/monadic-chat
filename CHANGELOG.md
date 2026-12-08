@@ -25,7 +25,7 @@
     - `Help Data` is shown in the Monadic Chat Info panel whatever app is selected
     - OpenAI text-to-speech uses OpenAI's audio model; chats set to the earlier OpenAI voices use it
     - Chat keeps its notes for the AI in the chat's folder; apps whose notes are for you show them on the work screen
-    - Deleting a chat from the history also removes its work screen
+    - Deleting a chat from the history also removes its work screen and moves its folder in the shared folder to the trash
     - The menu switch at the top right is replaced by `Left only`, `Side by side` and `Right only`
     - Formulas are drawn in every app, and the math switch is removed
     - `Create Mask` is removed; draw on an image to show what to change

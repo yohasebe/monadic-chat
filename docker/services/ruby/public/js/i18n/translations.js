@@ -104,7 +104,10 @@ const webUITranslations = {
         selected: "Selected: {n}",
         removeSelected: "Remove {n} from the history",
         removeSelectedAsk: "Remove {n} chats from the history?",
-        removedSome: "{n} could not be removed: they are open in a window or no longer in the history."
+        removedSome: "{n} could not be removed: they are open in a window or no longer in the history.",
+        removeFolderNote: "Its folder in the shared folder goes to the Trash.",
+        removeFoldersNote: "Their folders in the shared folder go to the Trash.",
+        foldersLeft: "{n} chat folders stay in the shared folder (conversations)."
       },
       sharedFolderPanel: {
         openInWorkScreen: "Open in the work screen",
@@ -810,7 +813,10 @@ const webUITranslations = {
         selected: "選択：{n} 件",
         removeSelected: "{n} 件を履歴から削除",
         removeSelectedAsk: "{n} 件の会話を履歴から削除しますか？",
-        removedSome: "{n} 件は削除できませんでした。ウィンドウで表示中か、もう履歴にありません。"
+        removedSome: "{n} 件は削除できませんでした。ウィンドウで表示中か、もう履歴にありません。",
+        removeFolderNote: "会話のフォルダ（共有フォルダ内）はゴミ箱に移します。",
+        removeFoldersNote: "会話のフォルダ（共有フォルダ内）はゴミ箱に移します。",
+        foldersLeft: "会話のフォルダ {n} 個は共有フォルダ（conversations）に残っています。"
       },
       sharedFolderPanel: {
         openInWorkScreen: "作業画面で開く",
@@ -1516,7 +1522,10 @@ const webUITranslations = {
         selected: "已选择：{n}",
         removeSelected: "从历史中删除 {n} 个",
         removeSelectedAsk: "要从历史中删除 {n} 个对话吗？",
-        removedSome: "有 {n} 个无法删除：它们在窗口中打开或已不在历史中。"
+        removedSome: "有 {n} 个无法删除：它们在窗口中打开或已不在历史中。",
+        removeFolderNote: "它在共享文件夹中的文件夹将移到废纸篓。",
+        removeFoldersNote: "它们在共享文件夹中的文件夹将移到废纸篓。",
+        foldersLeft: "有 {n} 个对话文件夹仍留在共享文件夹（conversations）中。"
       },
       sharedFolderPanel: {
         openInWorkScreen: "在工作画面中打开",
@@ -2224,7 +2233,10 @@ const webUITranslations = {
         selected: "선택: {n}개",
         removeSelected: "{n}개를 기록에서 삭제",
         removeSelectedAsk: "대화 {n}개를 기록에서 삭제할까요?",
-        removedSome: "{n}개는 삭제하지 못했습니다. 창에서 열려 있거나 더 이상 기록에 없습니다."
+        removedSome: "{n}개는 삭제하지 못했습니다. 창에서 열려 있거나 더 이상 기록에 없습니다.",
+        removeFolderNote: "공유 폴더에 있는 대화 폴더는 휴지통으로 옮깁니다.",
+        removeFoldersNote: "공유 폴더에 있는 대화 폴더는 휴지통으로 옮깁니다.",
+        foldersLeft: "대화 폴더 {n}개가 공유 폴더(conversations)에 남아 있습니다."
       },
       sharedFolderPanel: {
         openInWorkScreen: "작업 화면에서 열기",
@@ -2930,7 +2942,10 @@ const webUITranslations = {
         selected: "Seleccionados: {n}",
         removeSelected: "Eliminar {n} del historial",
         removeSelectedAsk: "¿Eliminar {n} chats del historial?",
-        removedSome: "{n} no se pudieron eliminar: están abiertos en una ventana o ya no están en el historial."
+        removedSome: "{n} no se pudieron eliminar: están abiertos en una ventana o ya no están en el historial.",
+        removeFolderNote: "Su carpeta en la carpeta compartida va a la papelera.",
+        removeFoldersNote: "Sus carpetas en la carpeta compartida van a la papelera.",
+        foldersLeft: "{n} carpetas de chats siguen en la carpeta compartida (conversations)."
       },
       sharedFolderPanel: {
         openInWorkScreen: "Abrir en la pantalla de trabajo",
@@ -3636,7 +3651,10 @@ const webUITranslations = {
         selected: "Sélection : {n}",
         removeSelected: "Supprimer {n} de l'historique",
         removeSelectedAsk: "Supprimer {n} discussions de l'historique ?",
-        removedSome: "{n} n'ont pas pu être supprimées : elles sont ouvertes dans une fenêtre ou ne sont plus dans l'historique."
+        removedSome: "{n} n'ont pas pu être supprimées : elles sont ouvertes dans une fenêtre ou ne sont plus dans l'historique.",
+        removeFolderNote: "Son dossier dans le dossier partagé va à la corbeille.",
+        removeFoldersNote: "Leurs dossiers dans le dossier partagé vont à la corbeille.",
+        foldersLeft: "{n} dossiers de discussions restent dans le dossier partagé (conversations)."
       },
       sharedFolderPanel: {
         openInWorkScreen: "Ouvrir dans l’écran de travail",
@@ -4342,7 +4360,10 @@ const webUITranslations = {
         selected: "Ausgewählt: {n}",
         removeSelected: "{n} aus dem Verlauf entfernen",
         removeSelectedAsk: "{n} Chats aus dem Verlauf entfernen?",
-        removedSome: "{n} konnten nicht entfernt werden: sie sind in einem Fenster geöffnet oder nicht mehr im Verlauf."
+        removedSome: "{n} konnten nicht entfernt werden: sie sind in einem Fenster geöffnet oder nicht mehr im Verlauf.",
+        removeFolderNote: "Sein Ordner im freigegebenen Ordner kommt in den Papierkorb.",
+        removeFoldersNote: "Ihre Ordner im freigegebenen Ordner kommen in den Papierkorb.",
+        foldersLeft: "{n} Chat-Ordner bleiben im freigegebenen Ordner (conversations)."
       },
       sharedFolderPanel: {
         openInWorkScreen: "Im Arbeitsbildschirm öffnen",

@@ -263,7 +263,7 @@
       return li;
     }
     if (confirmingRemove === item.chat_id) {
-      li.appendChild(el('span', 'history-confirm-text small', t('removeAsk', 'Remove “{name}” from the history?', { name: displayName(item) })));
+      li.appendChild(el('span', 'history-confirm-text small', t('removeAsk', 'Remove “{name}” from the history?', { name: displayName(item) }) + folderNote(1)));
       li.appendChild(button('btn-danger ms-auto', t('removeConfirm', 'Remove'), null, function () {
         confirmingRemove = null;
         send({ message: 'HISTORY_DELETE', chat_id: item.chat_id });
@@ -324,7 +324,7 @@
     const text = $id('history-selection-text');
     if (text) {
       text.textContent = confirmingSelected
-        ? t('removeSelectedAsk', 'Remove {n} chats from the history?', { n: count })
+        ? t('removeSelectedAsk', 'Remove {n} chats from the history?', { n: count }) + folderNote(count)
         : t('selected', 'Selected: {n}', { n: count });
     }
     const label = $id('history-remove-label');
@@ -456,7 +456,10 @@
     const items = Array.isArray(data.items) ? data.items : [];
     view.items = (data.offset || 0) === 0 ? items : view.items.concat(items);
     view.hasMore = !!data.has_more;
-    setStatus('');
+    // What was told of the folders while this list was awaited stays.
+    awaitingList = false;
+    setStatus(heldNote || '', heldNote ? 'warn' : undefined);
+    heldNote = null;
     render();
   }
 
@@ -482,6 +485,49 @@
     else if (typeof window.setAlert === 'function') window.setAlert(errorText(data.error), 'warning');
   }
 
+  // ---- the folders of the chats removed ---------------------------------
+
+  const TRASH_PER_REQUEST = 20000; // the desktop app's limit (MAX_TRASH)
+  // The list is asked for again after a removal; a note told meanwhile is
+  // kept for when it comes.
+  let awaitingList = false;
+  let heldNote = null;
+
+  function trashAvailable() {
+    return !!(window.electronAPI && typeof window.electronAPI.trashSharedEntries === 'function');
+  }
+
+  // What is said, before removing, of the chats' folders in the shared
+  // folder: they go to the trash where the desktop app can move them.
+  function folderNote(count) {
+    if (!trashAvailable()) return '';
+    return ' ' + (count === 1 ? t('removeFolderNote', 'Its folder in the shared folder goes to the Trash.')
+      : t('removeFoldersNote', 'Their folders in the shared folder go to the Trash.'));
+  }
+
+  // The folders the removed chats had in the shared folder go to the
+  // system's trash (the desktop app asks first, in its own dialog). Those
+  // that stay (no desktop app, the person said no, one could not be moved)
+  // are told.
+  async function trashFolders(rootId, folders) {
+    let moved = 0;
+    if (rootId && trashAvailable()) {
+      try {
+        for (let i = 0; i < folders.length; i += TRASH_PER_REQUEST) {
+          const result = await window.electronAPI.trashSharedEntries(rootId, folders.slice(i, i + TRASH_PER_REQUEST));
+          if (!result || result.cancelled || !Array.isArray(result.results)) break;
+          moved += result.results.filter(function (r) { return r.ok; }).length;
+        }
+      } catch (_) { /* told below */ }
+    }
+    const left = folders.length - moved;
+    if (left > 0 && visible) {
+      const text = t('foldersLeft', '{n} chat folders stay in the shared folder (conversations).', { n: left });
+      setStatus(text, 'warn');
+      if (awaitingList) heldNote = text;
+    }
+  }
+
   function onMessage(data) {
     if (!data || !data.type) return;
     switch (data.type) {
@@ -495,11 +541,11 @@
           renderBands();
           const failed = Object.keys(data.failed || {}).length;
           if (failed && visible) setStatus(t('removedSome', '{n} could not be removed.', { n: failed }), 'warn');
-          if (visible) requestList(0);
-          break;
+        } else if (!data.success && visible) {
+          setStatus(errorText(data.error), 'warn');
         }
-        if (!data.success && visible) setStatus(errorText(data.error), 'warn');
-        if (visible) requestList(0);
+        if (visible) { awaitingList = true; requestList(0); }
+        if (Array.isArray(data.folders) && data.folders.length > 0) trashFolders(data.root_id, data.folders);
         break;
       case 'history_renamed':
         if (!data.success && visible) setStatus(errorText(data.error), 'warn');

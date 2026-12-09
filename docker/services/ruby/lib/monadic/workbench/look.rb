@@ -401,12 +401,12 @@ module Monadic
         when 'video'
           # The frame the user's player shows now, only for the video the
           # tab has open (a named one is not on a player of the tab).
-          raise Refused.new('not_shown', "#{NOT_PLAYED} #{media_note(caller)}") if named
+          raise Refused.new('not_shown', "#{NOT_PLAYED} #{media_note(caller, item['id'])}") if named
 
           seen(item, 'video', file['name'], file['path'], file['sha256'],
                **video_frame(board, selection, caller, deadline))
         when 'audio'
-          raise Refused.new('unsupported_kind', media_refusal(file['preview'], caller))
+          raise Refused.new('unsupported_kind', media_refusal(file['preview'], caller, item['id']))
         else
           raise Refused.new('unsupported_kind', "a #{file['preview']} file cannot be looked at yet")
         end
@@ -427,10 +427,10 @@ module Monadic
       # the model takes it); text as a text file is, an Office document given
       # as it is where the model takes it for the whole.
       # Why an audio file is not looked at, and what reads it in this chat:
-      # analyze_media while the chat offers it.
-      def media_refusal(kind, caller)
+      # analyze_media while the chat offers it, given the item's id.
+      def media_refusal(kind, caller, id = nil)
         if media_offered?(caller)
-          "a #{kind} file cannot be looked at: #{MEDIA_TOOL} analyses it, on this chat's provider, " \
+          "a #{kind} file cannot be looked at: #{MEDIA_TOOL}#{media_item(id)} analyses it, on this chat's provider, " \
             'when the user asks about what it shows or says.'
         else
           "a #{kind} file cannot be looked at, and this chat does not analyse video or audio: tell the user so."
@@ -444,10 +444,15 @@ module Monadic
         !!session && !Monadic::Utils::ProgressiveToolManager.closed_tool_names(session).include?(MEDIA_TOOL)
       end
 
+      # The item argument of analyze_media for id, as the model gives it.
+      def media_item(id)
+        id ? %( (item: "#{id}")) : ''
+      end
+
       # What else reads a video in this chat, said after a look at one.
-      def media_note(caller)
+      def media_note(caller, id = nil)
         if media_offered?(caller)
-          "To know what happens or is said in the video, #{MEDIA_TOOL} analyses it when the user asks."
+          "To know what happens or is said in the video, #{MEDIA_TOOL}#{media_item(id)} analyses it when the user asks."
         else
           'This chat does not analyse what happens or is said in a video.'
         end
@@ -472,13 +477,13 @@ module Monadic
         image, note, = Pdf.image_of(answer)
         position = seconds_of(answer['position'])
         unless image && position
-          raise Refused.new('not_shown', "#{NOT_PLAYED} #{media_note(caller)}") if answer['image_note'] == 'not_in_view'
+          raise Refused.new('not_shown', "#{NOT_PLAYED} #{media_note(caller, item['id'])}") if answer['image_note'] == 'not_in_view'
 
           raise Refused.new(note == 'too_large' ? 'too_large' : 'no_picture',
                             "the player gave no frame of the video now (#{note || 'no time'}); nothing was looked " \
-                            "at. #{media_note(caller)}")
+                            "at. #{media_note(caller, item['id'])}")
         end
-        { image: image, position: position, duration: seconds_of(answer['duration']), media_note: media_note(caller) }
+        { image: image, position: position, duration: seconds_of(answer['duration']), media_note: media_note(caller, item['id']) }
       rescue Capture::Failed => e
         raise Refused.new(REASONS.include?(e.reason) ? e.reason : 'no_picture', e.message)
       end

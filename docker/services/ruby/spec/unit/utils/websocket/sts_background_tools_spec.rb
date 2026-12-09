@@ -297,6 +297,24 @@ RSpec.describe "Live Conversation tools that run in the background" do
       end
     end
 
+    it "gives a card for a file it showed, in the card's own words, and keeps what it said to read" do
+      start
+      Timeout.timeout(2) { sleep 0.01 until state[:job] }
+      file = { "path" => "out/memo transcript.md", "name" => "memo transcript.md", "sha256" => "a" * 64,
+               "preview" => Monadic::Workspace::SharedFolderPreview.kind_for("memo transcript.md") }
+      Monadic::Workbench::Shown.add(state[:job][:id], { "file" => file })
+      app.result = "At 0:03 a dog barks."
+      gate << nil
+      note = host.send(:sts_finish_job, state, done.last, "tab-1")
+      expect(note).to include("`read_job_result`")
+      expect(note).not_to include("dog")
+      card = sent.last["content"]
+      expect(card["text"]).to eq(WebSocketHelper::STS_JOB_READY)
+      expect(card["workbench_shown"]).not_to be_empty
+      expect(sent.to_json).not_to include("dog")
+      expect(read).to include("At 0:03 a dog barks.")
+    end
+
     it "gives at most STS_JOB_ANSWER_LIMIT characters of it" do
       limit = WebSocketHelper::STS_JOB_ANSWER_LIMIT
       answer("y" * (limit + 50))
@@ -386,6 +404,24 @@ RSpec.describe "Live Conversation tools that run in the background" do
       state[:turn] = { n: 3 }
       job_done
       expect(conn.writes.map { |write| write.dig("clientContent", "turnComplete") }).to eq([false])
+    end
+
+    it "waits on Gemini while the model speaks, and asks for the reply when its response ends" do
+      state[:provider] = "gemini"
+      state[:response_open] = true
+      job_done
+      expect(sent.map { |message| message["type"] }).to eq(["html"])
+      expect(conn.writes).to be_empty
+
+      host.send(:sts_handle_response_done, state, { "response" => { "id" => "gresp-1" } }, "tab-1")
+      expect(queue.items.pop(true)).to eq([:note_reply, nil])
+      host.send(:sts_reply_after_note, conn, state, "tab-1")
+      expect(conn.writes.size).to eq(1)
+      expect(conn.writes.first.dig("clientContent", "turnComplete")).to be(true)
+      expect(conn.writes.first.dig("clientContent", "turns", 0, "parts", 0, "text"))
+        .to start_with(WebSocketHelper::STS_NOTE_PREFIX).and include("`cat.png`")
+      host.send(:sts_reply_after_note, conn, state, "tab-1")
+      expect(conn.writes.size).to eq(1)
     end
 
     it "says nothing to the model, and gives no card, of a job whose conversation the user has left" do

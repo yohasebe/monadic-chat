@@ -165,8 +165,6 @@ module WebSocketHelper
     end
 
     result = done[:result]
-    return sts_job_answer(job, result, state, sess) if job[:answers]
-
     offered = result.is_a?(Monadic::Workbench::Offered) ? result : nil
     text = offered ? Monadic::Workbench::Offer.reply_text(offered) : (result.is_a?(String) ? result : result.to_json)
     msg = { "mid" => SecureRandom.hex(4), "role" => "assistant", "text" => text, "lang" => detect_language(text),
@@ -176,6 +174,10 @@ module WebSocketHelper
     made = offered && Monadic::Workbench::Record.clean([offered.entry])
     msg["artifacts"] = made if made
     sts_keep_turn_records({ request_id: job[:id] }, msg)
+    # A tool that answers gives a card only for a file it showed (an
+    # analysis's transcript), never with what it said.
+    return sts_job_answer(job, text, state, sess) if job[:answers] && !sts_job_shown?(msg)
+
     # What a tool says of a file it showed is for a model to reword.
     msg["text"] = STS_JOB_READY if !offered && msg["tools_used"][0]["status"] == "done" && msg.key?("workbench_shown")
     sess[:messages] ||= []
@@ -185,14 +187,16 @@ module WebSocketHelper
     if offered && Monadic::Workbench::Channel.reply_recorded(sess, msg["mid"], job[:id], [offered.item_id])
       Monadic::Workbench::Channel.changed(offered.chat_id)
     end
-    sts_job_note(job[:name], offered, msg)
+    job[:answers] ? sts_job_answer(job, text, state, sess) : sts_job_note(job[:name], offered, msg)
   end
 
-  # A tool that answers gives no card: what it said is kept for
-  # read_job_result, and the model is told to read it; or why it failed.
-  # Its request ends.
-  def sts_job_answer(job, result, state, sess)
-    text = result.is_a?(String) ? result : result.to_json
+  def sts_job_shown?(msg)
+    msg["tools_used"][0]["status"] == "done" && msg.key?("workbench_shown")
+  end
+
+  # What a tool that answers said is kept for read_job_result, and the model
+  # is told to read it; or why it failed. Its request ends.
+  def sts_job_answer(job, text, state, sess)
     WebSocketHelper.sts_close_job(job)
     if WebSocketHelper.sts_job_failed?(text)
       return format(STS_JOB_NOTE_FAILED, name: job[:name], why: text.delete_prefix("❌").delete_prefix("Error:").strip[0, 300])

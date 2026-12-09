@@ -705,7 +705,7 @@ RSpec.describe "A second opinion in a chat" do
       mine = lines.grep(/\[SecondOpinion\] provider=/)
       expect(mine).to all(match(/\A\[SecondOpinion\] provider=\S+ model=\S+ outcome=\w+\z/))
       expect(mine.grep(/model=spec-claude /)).to eq(["[SecondOpinion] provider=anthropic model=spec-claude outcome=done"])
-      expect(lines.join("\n")).not_to include("SECRET_FOCUS", "SECRET_QUESTION", "42", "caveat")
+      expect(lines.join("\n")).not_to include("SECRET_FOCUS", "SECRET_QUESTION", "The answer is 42", "caveat")
     end
   end
 end

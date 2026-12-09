@@ -125,4 +125,19 @@ RSpec.describe "Writing to a browser's connection" do
     opens = source.scan(/Async::WebSocket::Adapters::Rack\.open\(([^)]*)\)/).flatten
     expect(opens).to eq(["env, extensions: nil"])
   end
+
+  it "is the one place the server writes to a browser's connection" do
+    root = File.expand_path("../../../../lib/monadic/utils", __dir__)
+    files = [File.join(root, "websocket.rb"), *Dir[File.join(root, "websocket", "*.rb")]]
+    expect(files.size).to be > 10
+    # A browser's connection is ws or connection in these files; conn is the
+    # provider's.
+    direct = files.flat_map do |file|
+      File.readlines(file).each_with_index.filter_map do |line, at|
+        "#{File.basename(file)}:#{at + 1}" if line.match?(/\b(?:ws|connection)\.(?:write|flush)\b/)
+      end
+    end
+    expect(direct.size).to eq(2)
+    expect(direct).to all(start_with("connection_manager.rb:"))
+  end
 end

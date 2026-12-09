@@ -2989,12 +2989,14 @@ module WebSocketHelper
 
     text = STS_NOTE_PREFIX + text
     if (state[:provider] || "openai") == "gemini"
-      # Gemini has no response.create: a client turn that is complete asks
-      # for the reply.
-      reply &&= sts_note_reply_now?(state)
-      sts_open_note_turn(state, ws_session_id) if reply
-      conn.write({ clientContent: { turns: [{ role: "user", parts: [{ text: text }] }], turnComplete: reply } }.to_json)
-      conn.flush
+      # A note that comes while the model speaks waits for the end of its
+      # response: a client turn sent now could not ask for the reply.
+      if reply && state[:response_open]
+        (state[:notes_due] ||= []) << text
+        state[:note_reply_due] = true
+        return
+      end
+      sts_write_gemini_note(conn, state, text, reply, ws_session_id)
     else
       conn.write({ type: "conversation.item.create",
                    item: { type: "message", role: "user", content: [{ type: "input_text", text: text }] } }.to_json)
@@ -3007,7 +3009,11 @@ module WebSocketHelper
   # ended, and not while the user speaks or their utterance waits for its
   # reply (the note stays for the model's next turn).
   def sts_reply_after_note(conn, state, ws_session_id)
-    return if (state[:provider] || "openai") == "gemini"
+    if (state[:provider] || "openai") == "gemini"
+      notes = state.delete(:notes_due)
+      sts_write_gemini_note(conn, state, notes.join("\n\n"), true, ws_session_id) if notes
+      return
+    end
 
     if state[:response_open]
       state[:note_reply_due] = true
@@ -3023,6 +3029,15 @@ module WebSocketHelper
   def sts_note_reply_now?(state)
     turn = state[:turn]
     !state[:response_open] && !(turn && !turn[:response_id] && !turn[:assistant_finalized])
+  end
+
+  # Gemini has no response.create: a client turn that is complete asks for
+  # the reply, while no one is mid-turn.
+  def sts_write_gemini_note(conn, state, text, reply, ws_session_id)
+    reply &&= sts_note_reply_now?(state)
+    sts_open_note_turn(state, ws_session_id) if reply
+    conn.write({ clientContent: { turns: [{ role: "user", parts: [{ text: text }] }], turnComplete: reply } }.to_json)
+    conn.flush
   end
 
   # A turn with no utterance of the user's, for the reply about a note (as

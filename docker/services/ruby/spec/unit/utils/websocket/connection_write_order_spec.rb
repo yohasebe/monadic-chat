@@ -1,0 +1,93 @@
+# frozen_string_literal: true
+
+require_relative "../../../spec_helper"
+require "json"
+require "protocol/websocket"
+require "protocol/websocket/extension/compression"
+require_relative "../../../../lib/monadic/utils/websocket"
+
+# Messages to a browser are compressed with what the connection sent before
+# them, so they must reach the wire in the order they were compressed, one
+# writer at a time, whichever thread sends them.
+RSpec.describe "Writing to a browser's connection" do
+  # A connection as the server has it: the real compression, with a pause
+  # between compressing a message and putting it on the wire.
+  let(:connection_class) do
+    Class.new do
+      attr_reader :wire, :overlaps
+
+      def initialize
+        parent = Class.new do
+          def pack_text_frame(buffer, **) = Protocol::WebSocket::TextFrame.new.tap { |frame| frame.pack(buffer) }
+        end.new
+        @deflate = Protocol::WebSocket::Extension::Compression::Deflate.server(parent)
+        @wire = []
+        @writing = 0
+        @overlaps = 0
+      end
+
+      def write(text)
+        @overlaps += 1 if @writing.positive?
+        @writing += 1
+        frame = @deflate.pack_text_frame(text.dup)
+        sleep 0.0005
+        @wire << frame
+      end
+
+      def flush
+        sleep 0.0005
+        @writing -= 1
+      end
+    end
+  end
+
+  # What the browser reads from the wire, message by message.
+  def read_all(wire)
+    parent = Class.new { def unpack_frames(frames) = frames.map(&:unpack).join }.new
+    inflate = Protocol::WebSocket::Extension::Compression::Inflate.client(parent)
+    wire.map { |frame| inflate.unpack_frames([frame]) }
+  end
+
+  def messages(sender, count)
+    Array.new(count) do |i|
+      JSON.generate("type" => "parameters", "from" => sender, "n" => i,
+                    "content" => "You are a friendly and professional consultant. " * 12)
+    end
+  end
+
+  it "keeps every message whole when a reply, a broadcast and the connection write at once" do
+    connection = connection_class.new
+    WebSocketHelper.add_connection(connection)
+    sent = { "reply" => messages("reply", 25), "broadcast" => messages("broadcast", 25), "own" => messages("own", 25) }
+    host = Class.new { include WebSocketHelper }.new
+
+    threads = [
+      Thread.new { sent["reply"].each { |text| WebSocketHelper.write_to(connection, text) } },
+      Thread.new { sent["broadcast"].each { |text| WebSocketHelper.broadcast_to_all(text) } },
+      Thread.new { sent["own"].each { |text| host.send(:send_to_client, connection, JSON.parse(text)) } }
+    ]
+    threads.each(&:join)
+
+    expect(connection.overlaps).to eq(0)
+    read = read_all(connection.wire)
+    expect(read).to match_array(sent.values.flatten)
+    # Each sender's messages arrive in the order it sent them.
+    sent.each { |sender, list| expect(read.select { |text| JSON.parse(text)["from"] == sender }).to eq(list) }
+  ensure
+    WebSocketHelper.remove_connection(connection)
+  end
+
+  it "locks each connection by itself: one that is slow does not hold the others' writers" do
+    slow = connection_class.new
+    quick = connection_class.new
+    gate = Queue.new
+    allow(slow).to receive(:flush) { gate.pop }
+    waiting = Thread.new { WebSocketHelper.write_to(slow, "{}") }
+    sleep 0.01
+    expect { Timeout.timeout(2) { WebSocketHelper.write_to(quick, "{}") } }.not_to raise_error
+    expect(quick.wire.size).to eq(1)
+  ensure
+    gate << true
+    waiting&.join
+  end
+end

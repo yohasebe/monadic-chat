@@ -568,8 +568,7 @@ module WebSocketHelper
     if message_hash.is_a?(Hash) && message_hash["type"] == "error"
       message_hash = message_hash.merge("content" => scrub_error_content(message_hash["content"]))
     end
-    connection.write(message_hash.to_json)
-    connection.flush
+    WebSocketHelper.write_to(connection, message_hash.to_json)
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[WebSocket] Error sending to client: #{e.message}" }
   end

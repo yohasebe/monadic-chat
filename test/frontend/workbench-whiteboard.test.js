@@ -361,6 +361,146 @@ describe('WorkbenchWhiteboard', () => {
     });
   });
 
+  describe('several chosen shapes', () => {
+    const rect = { id: 'r', type: 'rect', x: 100, y: 100, w: 200, h: 100, color: 'black', stroke: 6, fill: 'none', by: 'ai' };
+    const other = Object.assign({}, rect, { id: 'q', x: 600 });
+    const joined = { id: 'j', type: 'arrow', x1: 0, y1: 0, x2: 1, y2: 1, from: 'r', to: 'q', stroke: 6 };
+    const text = { id: 't', type: 'text', x: 1200, y: 800, text: 'Hi', size: 20 };
+    const wing = { id: 'w', type: 'path', color: 'navy', fill_color: 'orange', stroke: 6, by: 'ai',
+      outline: [['M', 800, 400], ['L', 1000, 400], ['L', 1000, 500], ['Z']] };
+    // A press and a let-go at x, y on the screen (half the board's).
+    const press = (x, y, extra) => {
+      svgEl().dispatchEvent(new MouseEvent('pointerdown', Object.assign({ clientX: x, clientY: y, button: 0, bubbles: true }, extra)));
+      pointer('pointerup', x, y);
+    };
+    const drag = (from, to, extra) => {
+      svgEl().dispatchEvent(new MouseEvent('pointerdown', Object.assign({ clientX: from[0], clientY: from[1], button: 0, bubbles: true }, extra)));
+      pointer('pointermove', to[0], to[1]);
+      pointer('pointerup', to[0], to[1]);
+    };
+    const key = (k, extra) => svgEl().dispatchEvent(new KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true }, extra)));
+    const boxes = () => box.querySelectorAll('.workbench-whiteboard-selection').length;
+    const handles = () => box.querySelectorAll('.workbench-whiteboard-handle').length;
+    const button = (name) => box.querySelector(`.workbench-whiteboard-${name}`);
+    const ids = () => board.data().shapes.map((s) => s.id);
+    const byId = (id) => board.data().shapes.find((s) => s.id === id);
+
+    test('are added and taken out with Shift, each with a box, and only one alone has handles', () => {
+      show({ shapes: [rect, other, text] });
+      tool('select');
+      press(100, 75);
+      expect(boxes()).toBe(1);
+      expect(handles()).toBeGreaterThan(0);
+      press(350, 75, { shiftKey: true });
+      expect(boxes()).toBe(2);
+      expect(handles()).toBe(0);
+      press(350, 75, { shiftKey: true });
+      expect(boxes()).toBe(1);
+      expect(handles()).toBeGreaterThan(0);
+      // Without Shift, another shape is chosen in place of the others.
+      press(350, 75, { shiftKey: true });
+      press(605, 405);
+      expect(boxes()).toBe(1);
+      expect(changes).toHaveLength(0);
+    });
+
+    test('are chosen by a box drawn on the board, wholly inside it, and added to with Shift', () => {
+      show({ shapes: [rect, other, joined, text] });
+      tool('select');
+      // Over half of the first rectangle only: nothing is chosen.
+      drag([25, 25], [100, 150]);
+      expect(boxes()).toBe(0);
+      drag([25, 25], [410, 150]);
+      expect(boxes()).toBe(3);
+      expect(box.querySelector('.workbench-whiteboard-area')).toBeNull();
+      // Half inside: not chosen. With Shift, added to those chosen.
+      drag([500, 300], [800, 500], { shiftKey: true });
+      expect(boxes()).toBe(4);
+      // A press on nothing lets them go.
+      press(20, 480);
+      expect(boxes()).toBe(0);
+      // Every shape, with Ctrl or Cmd and A.
+      key('a', { metaKey: true });
+      expect(boxes()).toBe(4);
+      expect(changes).toHaveLength(0);
+    });
+
+    test('move together as one change, a line joining them following them', () => {
+      show({ shapes: [rect, other, joined, text] });
+      tool('select');
+      press(100, 75);
+      press(350, 75, { shiftKey: true });
+      drag([100, 75], [150, 75]);
+      expect(byId('r')).toMatchObject({ x: 200, y: 100 });
+      expect(byId('q')).toMatchObject({ x: 700, y: 100 });
+      expect(byId('j')).toMatchObject({ from: 'r', to: 'q' });
+      expect(byId('t')).toMatchObject({ x: 1200, y: 800 });
+      expect(changes).toHaveLength(1);
+      // As far as the board goes, the shapes keeping their places among them.
+      key('ArrowRight', { shiftKey: true });
+      expect([byId('r').x, byId('q').x]).toEqual([210, 710]);
+      drag([105, 75], [2000, 75]);
+      expect([byId('r').x, byId('q').x]).toEqual([900, 1400]);
+      box.querySelector('.workbench-whiteboard-undo').click();
+      expect([byId('r').x, byId('q').x]).toEqual([210, 710]);
+    });
+
+    test('let a joined line go only when none of the shapes it joins moves with it', () => {
+      show({ shapes: [rect, other, joined, text] });
+      tool('select');
+      key('a', { ctrlKey: true });
+      press(100, 75, { shiftKey: true });
+      press(605, 405, { shiftKey: true });
+      // The line and the shape it ends at: it stays joined.
+      key('ArrowDown', { shiftKey: true });
+      expect(byId('j')).toMatchObject({ from: 'r', to: 'q' });
+      expect(byId('q').y).toBe(110);
+      press(350, 80, { shiftKey: true });
+      // The line alone: let go, and moved.
+      key('ArrowDown');
+      expect(byId('j').from).toBeUndefined();
+      expect(byId('j').to).toBeUndefined();
+    });
+
+    test('are copied, restyled, reordered and taken off together, each as one change', () => {
+      show({ shapes: [rect, wing, other, joined] });
+      tool('select');
+      press(100, 75);
+      press(350, 75, { shiftKey: true });
+      press(225, 75, { shiftKey: true });
+      expect(boxes()).toBe(3);
+      button('copy').click();
+      expect(changes).toHaveLength(1);
+      const copies = board.data().shapes.slice(4);
+      expect(copies.map((c) => c.type)).toEqual(['rect', 'rect', 'arrow']);
+      expect(copies[0]).toMatchObject({ x: 120, y: 120, by: 'user' });
+      // The copied line joins the copies.
+      expect(copies[2]).toMatchObject({ from: copies[0].id, to: copies[1].id });
+      // The copies are the chosen ones.
+      key('Delete');
+      expect(ids()).toEqual(['r', 'w', 'q', 'j']);
+
+      press(100, 75);
+      press(450, 225, { shiftKey: true });
+      expect(button('insides').disabled).toBe(false);
+      box.querySelector('.workbench-whiteboard-color[data-color="red"]').click();
+      expect([byId('r').color, byId('w').color]).toEqual(['red', 'red']);
+      box.querySelector('.workbench-whiteboard-inside[data-inside="teal"]').click();
+      expect(byId('w').fill_color).toBe('teal');
+      expect(byId('r').fill_color).toBeUndefined();
+
+      button('front').click();
+      expect(ids()).toEqual(['q', 'j', 'r', 'w']);
+      expect(button('front').disabled).toBe(true);
+      key('[');
+      expect(ids()).toEqual(['r', 'w', 'q', 'j']);
+      const before = changes.length;
+      button('remove').click();
+      expect(ids()).toEqual(['q', 'j']);
+      expect(changes).toHaveLength(before + 1);
+    });
+  });
+
   describe('what is done to the chosen shape', () => {
     const rect = { id: 'r', type: 'rect', x: 100, y: 100, w: 200, h: 100, color: 'black', stroke: 6, fill: 'none', by: 'ai' };
     const wing = { id: 'w', type: 'path', color: 'navy', fill_color: 'orange', stroke: 6, by: 'ai',

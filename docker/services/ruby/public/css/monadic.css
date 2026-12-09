@@ -7404,6 +7404,15 @@ body.side-pane-resizing {
   pointer-events: all;
   cursor: move;
 }
+/* The box drawn with the select tool to choose the shapes inside it. */
+.workbench-whiteboard-area {
+  fill: var(--pal-accent-mid);
+  fill-opacity: 0.08;
+  stroke: var(--pal-accent-mid);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  pointer-events: none;
+}
 .workbench-whiteboard-handle {
   fill: #ffffff;
   stroke: var(--pal-accent-mid);

@@ -1079,16 +1079,21 @@
       grid.setAttribute('aria-pressed', state.grid ? 'true' : 'false');
       gridLayer.style.display = state.grid ? '' : 'none';
       if (!frozen) sheet.dataset.tool = state.tool;
-      if (state.tool !== 'select' && selected) {
-        selected = null;
+      if (state.tool !== 'select' && picked.length > 0) {
+        picked = [];
         drawChrome();
       }
     }
 
-    // The shape chosen with the select tool (its id), drawn with a box and
-    // its handles over the board.
-    let selected = null;
-    const chosen = () => board.shapes.find((s) => s.id === selected) || null;
+    // The shapes chosen with the select tool (their ids), each drawn with a
+    // box; one alone also has its handles. chosen: that one, or null when
+    // none or several are.
+    let picked = [];
+    const chosenAll = () => board.shapes.filter((s) => picked.includes(s.id));
+    const chosen = () => {
+      const all = chosenAll();
+      return all.length === 1 ? all[0] : null;
+    };
     // A shape as it is drawn now (a joined line's ends at its shapes), and
     // the same let go of what it joins: moved, it stays where it is put.
     const drawnAs = (shape) => placed(shape, byId(board.shapes), board.height);
@@ -1099,38 +1104,78 @@
       delete out.path;
       return out;
     };
+    // A joined line among shapes moved together follows them when it joins
+    // one of them; otherwise it is let go and moved with them.
+    const follows = (shape, ids) => !!((shape.from && ids.includes(shape.from)) || (shape.to && ids.includes(shape.to)));
+    // The box around the shapes (as drawn).
+    const boundsOf = (shapes) => {
+      const boxes = shapes.map((s) => bounds(drawnAs(s)));
+      if (boxes.length === 0) return { x: 0, y: 0, w: 0, h: 0 };
+      const x = Math.min(...boxes.map((b) => b.x));
+      const y = Math.min(...boxes.map((b) => b.y));
+      return { x: x, y: y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
+    };
+    // How far shapes inside the box b can go by dx, dy and stay on the board.
+    const shiftWithin = (b, dx, dy) => [within(b.x + dx, 0, Math.max(0, board.width - b.w)) - b.x,
+      within(b.y + dy, 0, Math.max(0, board.height - b.h)) - b.y];
+    // The shapes (by original, as kept before a move) moved by dx, dy: a
+    // joined line let go unless it follows the others.
+    function shifted(originals, dx, dy) {
+      const ids = originals.map((o) => o.id);
+      return originals.map((o) => {
+        if ((o.from || o.to) && follows(o, ids)) return o;
+        const base = o.from || o.to ? loose(o) : o;
+        const b = bounds(base);
+        return fitted(base, b, { x: b.x + dx, y: b.y + dy, w: b.w, h: b.h });
+      });
+    }
+    // Puts shapes (with the ids of shapes on the board) in their places.
+    function putBack(shapes) {
+      shapes.forEach((shape) => {
+        const index = board.shapes.findIndex((s) => s.id === shape.id);
+        if (index >= 0) board.shapes[index] = shape;
+      });
+    }
 
     // The chosen shape's buttons: off without one, the color inside for a
     // path only, and no way further up or down than the board has.
-    function showChosen(shape) {
-      const index = shape ? board.shapes.indexOf(shape) : -1;
-      copy.disabled = !shape;
-      remove.disabled = !shape;
-      front.disabled = !shape || index === board.shapes.length - 1;
-      back.disabled = !shape || index === 0;
-      const path = shape && shape.type === 'path' ? shape : null;
-      insidePicker.button.disabled = !path;
-      if (!path) insidePicker.close();
-      const inside = path && COLORS[path.fill_color] ? path.fill_color : 'none';
-      insides.forEach((b) => b.classList.toggle('active', !!path && b.dataset.inside === inside));
-      insidePicker.face.innerHTML = inside === 'none'
+    function showChosen(all) {
+      const n = all.length;
+      const indices = all.map((s) => board.shapes.indexOf(s));
+      copy.disabled = n === 0;
+      remove.disabled = n === 0;
+      // Already the top (or bottom) n shapes, in any order.
+      front.disabled = n === 0 || indices.every((i) => i >= board.shapes.length - n);
+      back.disabled = n === 0 || indices.every((i) => i < n);
+      const paths = all.filter((s) => s.type === 'path');
+      insidePicker.button.disabled = paths.length === 0;
+      if (paths.length === 0) insidePicker.close();
+      // The paths' color inside when they share one (null when they differ).
+      const kinds = new Set(paths.map((path) => (COLORS[path.fill_color] ? path.fill_color : 'none')));
+      const inside = kinds.size === 1 ? [...kinds][0] : null;
+      insides.forEach((b) => b.classList.toggle('active', inside !== null && b.dataset.inside === inside));
+      insidePicker.face.innerHTML = inside === null || inside === 'none'
         ? '<span class="workbench-whiteboard-color-face workbench-whiteboard-inside-none"></span>'
         : `<span class="workbench-whiteboard-color-face" style="--wb-color:${COLORS[inside]}"></span>`;
     }
 
     function drawChrome() {
-      const shape = chosen();
-      showChosen(shape);
-      if (!shape) {
-        selected = null;
+      const all = chosenAll();
+      picked = all.map((s) => s.id);
+      showChosen(all);
+      if (all.length === 0) {
         chrome.replaceChildren();
         return;
       }
-      const b = bounds(drawnAs(shape));
-      const box = { x: b.x - PAD, y: b.y - PAD, w: b.w + PAD * 2, h: b.h + PAD * 2 };
-      const parts = [svg('rect', { x: box.x, y: box.y, width: box.w, height: box.h, class: 'workbench-whiteboard-selection',
-        'data-handle': 'move' })];
-      if (shape.type !== 'text') {
+      const boxOf = (b) => ({ x: b.x - PAD, y: b.y - PAD, w: b.w + PAD * 2, h: b.h + PAD * 2 });
+      const parts = all.map((s) => {
+        const box = boxOf(bounds(drawnAs(s)));
+        return svg('rect', { x: box.x, y: box.y, width: box.w, height: box.h, class: 'workbench-whiteboard-selection',
+          'data-handle': 'move' });
+      });
+      const shape = all.length === 1 ? all[0] : null;
+      const box = boxOf(boundsOf(all));
+      if (shape && shape.type !== 'text') {
         HANDLES.forEach(([name, fx, fy]) => parts.push(svg('rect', { x: box.x + box.w * fx - HANDLE / 2,
           y: box.y + box.h * fy - HANDLE / 2, width: HANDLE, height: HANDLE, class: 'workbench-whiteboard-handle',
           'data-handle': name })));
@@ -1141,9 +1186,9 @@
     // The chosen shape restyled as the user picked (its color, its width or
     // a text's size, its fill), as one change.
     function restyle(next) {
-      const shape = chosen();
-      if (!shape) return;
-      change(() => {
+      const all = chosenAll();
+      if (all.length === 0) return;
+      change(() => all.forEach((shape) => {
         // A path without a line takes the color inside.
         if (next.color && shape.type === 'path' && shape.color === 'none') shape.fill_color = next.color;
         else if (next.color) shape.color = next.color;
@@ -1152,54 +1197,64 @@
           else shape.stroke = next.stroke;
         }
         if (next.fill && ['pen', 'rect', 'ellipse'].includes(shape.type)) shape.fill = next.fill;
-      });
+      }));
     }
 
     // The color inside the chosen path (name, or 'none': nothing inside,
     // which a path without a line cannot be).
     function paintInside(name) {
-      const shape = chosen();
-      if (!shape || shape.type !== 'path') return;
-      if (name === 'none' ? !shape.fill_color || shape.color === 'none' : shape.fill_color === name) return;
-      change(() => {
+      const paths = chosenAll().filter((shape) => shape.type === 'path' &&
+        !(name === 'none' ? !shape.fill_color || shape.color === 'none' : shape.fill_color === name));
+      if (paths.length === 0) return;
+      change(() => paths.forEach((shape) => {
         if (name === 'none') delete shape.fill_color;
         else shape.fill_color = name;
-      });
+      }));
     }
 
-    // A copy of the chosen shape a step down and right of it (as far as the
-    // board goes), over the others and chosen in its place. A joined line's
-    // copy stays where it is put.
+    // Copies of the chosen shapes a step down and right of them (as far as
+    // the board goes), over the others and chosen in their place. A joined
+    // line's copy joins the copies of the shapes copied with it, and is
+    // otherwise let go.
     function duplicate() {
-      const shape = chosen();
-      if (!shape) return;
-      const base = JSON.parse(JSON.stringify(shape.from || shape.to ? loose(shape) : shape));
-      const b = bounds(base);
-      const to = { x: within(b.x + COPY_STEP, 0, Math.max(0, board.width - b.w)),
-        y: within(b.y + COPY_STEP, 0, Math.max(0, board.height - b.h)), w: b.w, h: b.h };
-      const made = Object.assign(fitted(base, b, to), { id: newId(), by: 'user' });
+      const all = chosenAll();
+      if (all.length === 0) return;
+      const fresh = new Map(all.map((s) => [s.id, newId()]));
+      const ids = [...fresh.keys()];
+      const [dx, dy] = shiftWithin(boundsOf(all), COPY_STEP, COPY_STEP);
+      const made = shifted(JSON.parse(JSON.stringify(all)), dx, dy).map((shape) => {
+        const out = Object.assign(shape, { id: fresh.get(shape.id), by: 'user' });
+        if (out.from || out.to) {
+          if (follows(out, ids)) {
+            if (out.from) out.from = fresh.get(out.from) || out.from;
+            if (out.to) out.to = fresh.get(out.to) || out.to;
+          }
+        }
+        return out;
+      });
       change(() => {
-        board.shapes.push(made);
-        selected = made.id;
+        board.shapes.push(...made);
+        picked = made.map((s) => s.id);
       });
     }
 
-    // The chosen shape over every other (front) or under them.
+    // The chosen shapes over every other (front) or under them, in the
+    // order they had among themselves.
     function reorder(toFront) {
-      const shape = chosen();
-      const index = board.shapes.indexOf(shape);
-      if (index < 0 || index === (toFront ? board.shapes.length - 1 : 0)) return;
+      const all = chosenAll();
+      const n = all.length;
+      const indices = all.map((s) => board.shapes.indexOf(s));
+      if (n === 0 || indices.every((i) => (toFront ? i >= board.shapes.length - n : i < n))) return;
       change(() => {
-        board.shapes.splice(index, 1);
-        if (toFront) board.shapes.push(shape);
-        else board.shapes.unshift(shape);
+        const rest = board.shapes.filter((s) => !all.includes(s));
+        board.shapes = toFront ? rest.concat(all) : all.concat(rest);
       });
     }
 
     function removeChosen() {
-      const shape = chosen();
-      if (!shape) return;
-      change(() => { board.shapes = board.shapes.filter((s) => s.id !== shape.id); });
+      const ids = chosenAll().map((s) => s.id);
+      if (ids.length === 0) return;
+      change(() => { board.shapes = board.shapes.filter((s) => !ids.includes(s.id)); });
     }
 
     function redraw() {
@@ -1347,6 +1402,10 @@
       preview.replaceChildren();
       if (!done || done.erasing) return;
       if (done.select) {
+        if (done.mode === 'area') {
+          pickArea(done);
+          return;
+        }
         if (done.moved && done.before !== snapshot()) keep(done.before);
         return;
       }
@@ -1362,8 +1421,11 @@
       if (tiny) return;
       change(() => { board.shapes.push(shape); });
     }
-    // The select tool: a press on a handle resizes the chosen shape, on its
-    // box or on a shape moves it (choosing it first), elsewhere lets it go.
+    // The select tool: a press on a handle resizes the chosen shape, on a
+    // chosen shape's box or on a shape moves the chosen ones (choosing the
+    // shape first when it is not), and elsewhere draws a box choosing the
+    // shapes wholly inside it. With Shift, a shape pressed is added to the
+    // chosen ones or taken out, and a box adds to them.
     function shapeAt(e, point) {
       const target = e.target && e.target.closest ? e.target.closest('[data-id]') : null;
       if (target && layer.contains(target)) return target.getAttribute('data-id');
@@ -1381,44 +1443,93 @@
 
     function startSelect(e) {
       const point = at(e);
+      if (canvas.focus) canvas.focus({ preventScroll: true });
       const grip = e.target && e.target.closest ? e.target.closest('[data-handle]') : null;
       let mode = grip && chrome.contains(grip) ? grip.getAttribute('data-handle') : null;
-      if (!mode) {
-        selected = shapeAt(e, point);
+      if (mode !== 'move' && mode && !chosen()) mode = null;
+      if (!mode || e.shiftKey) {
+        const hit = shapeAt(e, point);
+        if (e.shiftKey) {
+          if (hit) {
+            picked = picked.includes(hit) ? picked.filter((id) => id !== hit) : picked.concat(hit);
+            drawChrome();
+          } else {
+            drawing = { select: true, mode: 'area', start: point, end: point, adding: picked.slice() };
+          }
+          return;
+        }
+        if (!hit) {
+          picked = [];
+          drawChrome();
+          drawing = { select: true, mode: 'area', start: point, end: point, adding: [] };
+          return;
+        }
+        if (!picked.includes(hit)) picked = [hit];
         mode = 'move';
         drawChrome();
       }
-      const shape = chosen();
-      if (canvas.focus) canvas.focus({ preventScroll: true });
-      if (!shape) return;
-      const original = shape.from || shape.to ? loose(shape) : Object.assign({}, shape);
-      drawing = { select: true, mode: mode, start: point, from: bounds(original), original: original,
+      const all = chosenAll();
+      if (all.length === 0) return;
+      if (mode !== 'move') {
+        const shape = all[0];
+        const original = shape.from || shape.to ? loose(shape) : Object.assign({}, shape);
+        drawing = { select: true, mode: mode, start: point, from: bounds(original), original: original,
+          before: snapshot(), moved: false };
+        return;
+      }
+      const originals = all.map((s) => Object.assign({}, s));
+      drawing = { select: true, mode: 'move', start: point, from: boundsOf(all), originals: originals,
         before: snapshot(), moved: false };
+    }
+
+    // The box drawn with the select tool, and the shapes wholly inside it
+    // chosen (with those chosen before, with Shift).
+    function areaOf(d) {
+      return { x: Math.min(d.start[0], d.end[0]), y: Math.min(d.start[1], d.end[1]),
+        w: Math.abs(d.end[0] - d.start[0]), h: Math.abs(d.end[1] - d.start[1]) };
+    }
+
+    function pickArea(d) {
+      const a = areaOf(d);
+      const inside = a.w < 4 && a.h < 4 ? [] : board.shapes.filter((s) => {
+        const b = bounds(drawnAs(s));
+        return b.x >= a.x && b.y >= a.y && b.x + b.w <= a.x + a.w && b.y + b.h <= a.y + a.h;
+      }).map((s) => s.id);
+      picked = d.adding.concat(inside.filter((id) => !d.adding.includes(id)));
+      drawChrome();
     }
 
     function dragSelect(e) {
       const d = drawing;
       const now = at(e);
+      if (d.mode === 'area') {
+        d.end = now;
+        const a = areaOf(d);
+        preview.replaceChildren(svg('rect', { x: a.x, y: a.y, width: a.w, height: a.h,
+          class: 'workbench-whiteboard-area' }));
+        return;
+      }
       const dx = now[0] - d.start[0];
       const dy = now[1] - d.start[1];
       const b = d.from;
-      let to;
       if (d.mode === 'move') {
-        to = { x: within(align(b.x + dx, b.w, e), 0, Math.max(0, board.width - b.w)),
-          y: within(align(b.y + dy, b.h, e), 0, Math.max(0, board.height - b.h)), w: b.w, h: b.h };
-      } else {
-        const m = d.mode;
-        let left = b.x;
-        let right = b.x + b.w;
-        let top = b.y;
-        let bottom = b.y + b.h;
-        if (m.includes('w') && b.w > 0) left = within(near(b.x + dx, e), 0, board.width);
-        if (m.includes('e') && b.w > 0) right = within(near(b.x + b.w + dx, e), 0, board.width);
-        if (m.includes('n') && b.h > 0) top = within(near(b.y + dy, e), 0, board.height);
-        if (m.includes('s') && b.h > 0) bottom = within(near(b.y + b.h + dy, e), 0, board.height);
-        to = { x: Math.min(left, right), y: Math.min(top, bottom), w: Math.abs(right - left), h: Math.abs(bottom - top) };
-        if ((b.w > 0 && to.w < 4) || (b.h > 0 && to.h < 4)) return;
+        const [mx, my] = shiftWithin(b, align(b.x + dx, b.w, e) - b.x, align(b.y + dy, b.h, e) - b.y);
+        putBack(shifted(d.originals, mx, my));
+        d.moved = d.moved || dx !== 0 || dy !== 0;
+        redraw();
+        return;
       }
+      const m = d.mode;
+      let left = b.x;
+      let right = b.x + b.w;
+      let top = b.y;
+      let bottom = b.y + b.h;
+      if (m.includes('w') && b.w > 0) left = within(near(b.x + dx, e), 0, board.width);
+      if (m.includes('e') && b.w > 0) right = within(near(b.x + b.w + dx, e), 0, board.width);
+      if (m.includes('n') && b.h > 0) top = within(near(b.y + dy, e), 0, board.height);
+      if (m.includes('s') && b.h > 0) bottom = within(near(b.y + b.h + dy, e), 0, board.height);
+      const to = { x: Math.min(left, right), y: Math.min(top, bottom), w: Math.abs(right - left), h: Math.abs(bottom - top) };
+      if ((b.w > 0 && to.w < 4) || (b.h > 0 && to.h < 4)) return;
       const index = board.shapes.findIndex((s) => s.id === d.original.id);
       if (index < 0) return;
       board.shapes[index] = fitted(d.original, b, to);
@@ -1426,12 +1537,20 @@
       redraw();
     }
 
-    // With a shape chosen: Delete or Backspace removes it, the arrows move
-    // it (by 10 with Shift), Ctrl or Cmd with D copies it, ] and [ put it
-    // over and under the others, Esc lets it go.
+    // With the select tool, Ctrl or Cmd with A chooses every shape. With
+    // shapes chosen: Delete or Backspace removes them, the arrows move them
+    // (by 10 with Shift), Ctrl or Cmd with D copies them, ] and [ put them
+    // over and under the others, Esc lets them go.
     canvas.addEventListener('keydown', (e) => {
-      const shape = chosen();
-      if (!shape || drawing || frozen) return;
+      if (drawing || frozen) return;
+      if (state.tool === 'select' && (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        picked = board.shapes.map((s) => s.id);
+        drawChrome();
+        return;
+      }
+      const all = chosenAll();
+      if (all.length === 0) return;
       const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
@@ -1444,19 +1563,13 @@
         reorder(e.key === ']');
       } else if (e.key === 'Escape') {
         e.preventDefault();
-        selected = null;
+        picked = [];
         drawChrome();
       } else if (arrows[e.key]) {
         e.preventDefault();
         const by = e.shiftKey ? 10 : 1;
-        const base = shape.from || shape.to ? loose(shape) : shape;
-        const b = bounds(base);
-        const to = { x: within(b.x + arrows[e.key][0] * by, 0, Math.max(0, board.width - b.w)),
-          y: within(b.y + arrows[e.key][1] * by, 0, Math.max(0, board.height - b.h)), w: b.w, h: b.h };
-        change(() => {
-          const index = board.shapes.findIndex((s) => s.id === shape.id);
-          board.shapes[index] = fitted(base, b, to);
-        });
+        const [dx, dy] = shiftWithin(boundsOf(all), arrows[e.key][0] * by, arrows[e.key][1] * by);
+        change(() => putBack(shifted(all.map((s) => Object.assign({}, s)), dx, dy)));
       }
     });
 
@@ -1588,7 +1701,7 @@
       load: (next) => {
         const was = `${board.version}|${board.picture}`;
         board = boardOf(next, overlay);
-        selected = null;
+        picked = [];
         past.length = 0;
         future.length = 0;
         fitSheet();

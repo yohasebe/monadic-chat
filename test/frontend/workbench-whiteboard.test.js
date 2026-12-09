@@ -419,10 +419,24 @@ describe('WorkbenchWhiteboard', () => {
       // A press on nothing lets them go.
       press(20, 480);
       expect(boxes()).toBe(0);
-      // Every shape, with Ctrl or Cmd and A.
-      key('a', { metaKey: true });
+      // Every shape, with Ctrl or Cmd and A, also from the tool's button,
+      // and not the page's text.
+      const all = new KeyboardEvent('keydown', { key: 'a', metaKey: true, bubbles: true, cancelable: true });
+      box.querySelector('[data-tool="select"]').dispatchEvent(all);
+      expect(all.defaultPrevented).toBe(true);
       expect(boxes()).toBe(4);
+      expect(document.activeElement).toBe(svgEl());
       expect(changes).toHaveLength(0);
+      // Not while a text is typed, nor with another tool.
+      press(20, 480);
+      const field = document.createElement('textarea');
+      box.appendChild(field);
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', ctrlKey: true, bubbles: true }));
+      expect(boxes()).toBe(0);
+      tool('pen');
+      key('a', { ctrlKey: true });
+      tool('select');
+      expect(boxes()).toBe(0);
     });
 
     test('move together as one change, a line joining them following them', () => {

@@ -1537,18 +1537,25 @@
       redraw();
     }
 
-    // With the select tool, Ctrl or Cmd with A chooses every shape. With
-    // shapes chosen: Delete or Backspace removes them, the arrows move them
-    // (by 10 with Shift), Ctrl or Cmd with D copies them, ] and [ put them
-    // over and under the others, Esc lets them go.
+    // With the select tool, Ctrl or Cmd with A anywhere on the whiteboard
+    // (its buttons or the board, not a field being typed in) chooses every
+    // shape, not the page's text, and the board takes the keys after it.
+    box.addEventListener('keydown', (e) => {
+      if (drawing || frozen || state.tool !== 'select') return;
+      if (!((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a')) return;
+      const target = e.target;
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      e.preventDefault();
+      picked = board.shapes.map((s) => s.id);
+      drawChrome();
+      if (canvas.focus) canvas.focus({ preventScroll: true });
+    });
+
+    // With shapes chosen: Delete or Backspace removes them, the arrows move
+    // them (by 10 with Shift), Ctrl or Cmd with D copies them, ] and [ put
+    // them over and under the others, Esc lets them go.
     canvas.addEventListener('keydown', (e) => {
       if (drawing || frozen) return;
-      if (state.tool === 'select' && (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a') {
-        e.preventDefault();
-        picked = board.shapes.map((s) => s.id);
-        drawChrome();
-        return;
-      }
       const all = chosenAll();
       if (all.length === 0) return;
       const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };

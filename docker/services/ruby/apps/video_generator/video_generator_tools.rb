@@ -52,7 +52,7 @@ class VideoGeneratorGrok < MonadicApp
     raise ArgumentError, "Prompt cannot be empty" if prompt.to_s.strip.empty?
 
     # Image-to-video uses grok-imagine-video-1.5 (6-15s); text-to-video uses
-    # grok-imagine-video 1.0 (1-15s). See video_generator_grok.rb model select.
+    # the xAI video default (1-15s). See video_generator_grok.rb model select.
     has_image = !image_path.to_s.strip.empty?
     min_duration = has_image ? 6 : 1
     if duration

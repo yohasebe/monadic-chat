@@ -2101,9 +2101,8 @@ const providerDefaults = {
     // the only SSOT for which image models exist.
     "image": ["grok-imagine-image", "grok-imagine-image-2.0"],
     // text-to-video default. Image-to-video is routed to grok-imagine-video-1.5
-    // in scripts/generators/video_generator_grok.rb (i2v-only, native audio,
-    // higher quality; v1.5 rejects text-only requests).
-    "video": ["grok-imagine-video"],
+    // in scripts/generators/video_generator_grok.rb.
+    "video": ["grok-imagine-video-1.5-lite", "grok-imagine-video"],
     "tts": ["grok-tts"],
     "audio_transcription": ["xai-stt"]
   },

@@ -84,6 +84,7 @@ describe('providerDefaults', () => {
       expect(xai.vision).toBeDefined();
       expect(xai.image).toBeDefined();
       expect(xai.video).toBeDefined();
+      expect(xai.video[0]).toBe('grok-imagine-video-1.5-lite');
     });
   });
 

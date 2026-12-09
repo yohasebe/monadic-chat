@@ -43,7 +43,7 @@ app "VideoGeneratorGrok" do
     You help users create videos using xAI's Grok Imagine Video models.
     Specs: 480p/720p, aspect ratios 16:9/9:16/1:1, native audio.
     Two modes, chosen automatically by whether an image is provided:
-    - Text-to-video (no image): Grok Imagine Video, 1-15 seconds.
+    - Text-to-video (no image): Grok Imagine Video 1.5 Lite, 1-15 seconds.
     - Image-to-video (image provided): Grok Imagine Video 1.5, 6-15 seconds,
       higher quality with native audio. The image (on the work screen) becomes
       the first frame and the prompt directs the motion.
@@ -137,7 +137,7 @@ app "VideoGeneratorGrok" do
     # Import planning tools for Plan-Approve-Execute protocol
     import_shared_tools :planning, visibility: "always"
 
-    define_tool "generate_video_with_grok_imagine", "Generate videos with xAI Grok Imagine (480p or 720p, native audio). Without an image it does text-to-video (1-15s, Grok Imagine Video); with an image (item, or image_path) it does image-to-video (6-15s, Grok Imagine Video 1.5)." do
+    define_tool "generate_video_with_grok_imagine", "Generate videos with xAI Grok Imagine (480p or 720p, native audio). Without an image it does text-to-video (1-15s, Grok Imagine Video 1.5 Lite); with an image (item, or image_path) it does image-to-video (6-15s, Grok Imagine Video 1.5)." do
       parameter :prompt, "string", "The prompt to generate a video from (should be descriptive for best results).", required: true
       parameter :duration, "integer", "Video duration in seconds. Text-to-video: 1-15. Image-to-video: 6-15 (default: 6).", required: false
       parameter :aspect_ratio, "string", "Aspect ratio: '16:9' (default), '9:16' (vertical), '1:1' (square).", required: false

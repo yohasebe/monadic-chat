@@ -60,6 +60,7 @@
     - In Live Conversation the assistant says in a word when an image or file it was making is ready or failed, unless you are speaking
     - In Live Conversation the AI analyzes a video or audio file on the work screen, and on Gemini critiques a recording, while the conversation goes on, and tells you what it found
     - With `Tools` on, Live Conversation can make an image, and with OpenAI a LaTeX/TikZ diagram and a speech file, while the conversation goes on; the result comes in a card of its own
+    - With `Tools` on, Live Conversation can make a video with Gemini and xAI, and a song or a clip with Gemini, while the conversation goes on
     - A chat's export includes the images it sent from the work screen
     - The Library's export includes its original files
     - The AI can read Monadic Chat's manual and search and read Wikipedia in every app but Translate, Voice Interpreter and Language Practice; turn Wikipedia off under `Sources the AI can use` in Settings (General)

@@ -84,14 +84,15 @@ RSpec.describe 'GPT-6 Sol and Luna request contract' do
   end
 
   it 'changes chat, vision and code defaults while preserving old choices' do
-    # GPT-6.1 Terra is the chat default; GPT-6.1 Sol and GPT-6 Sol follow.
+    # GPT-6.1 Terra is the chat default; GPT-6.2 Sol and Astra follow.
     expect(spec.default_chat_model('openai')).to eq('gpt-6.1-terra')
-    expect(spec.get_provider_models('openai', 'chat').take(3)).to eq(%w[gpt-6.1-terra gpt-6.1-sol gpt-6-sol])
+    expect(spec.get_provider_models('openai', 'chat').take(3)).to eq(%w[gpt-6.1-terra gpt-6.2-sol gpt-6.2-astra])
+    expect(spec.get_provider_models('openai', 'chat')).to include('gpt-6.1-sol', 'gpt-6-sol')
     expect(spec.get_provider_models('openai', 'chat')).to include('gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna')
     expect(spec.default_vision_model('openai')).to eq('gpt-6-luna')
     expect(spec.get_provider_models('openai', 'vision')).to include('gpt-5.6-luna')
-    # gpt-5.3-codex stops 2027-04-01; OpenAI names gpt-6-sol as its successor.
-    expect(spec.default_code_model('openai')).to eq('gpt-6-sol')
+    # OpenAI names gpt-6.2-sol as the successor of gpt-5.3-codex.
+    expect(spec.default_code_model('openai')).to eq('gpt-6.2-sol')
   end
 
   it 'preserves Chat Completions for models whose SSOT does not request Responses' do

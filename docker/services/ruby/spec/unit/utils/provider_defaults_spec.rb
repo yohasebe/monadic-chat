@@ -114,7 +114,7 @@ RSpec.describe Monadic::Utils::ModelSpec, 'provider defaults' do
     end
 
     it '.default_code_model returns the code default' do
-      expect(described_class.default_code_model("openai")).to eq("gpt-6-sol")
+      expect(described_class.default_code_model("openai")).to eq("gpt-6.2-sol")
     end
 
     it '.default_vision_model returns the vision default' do

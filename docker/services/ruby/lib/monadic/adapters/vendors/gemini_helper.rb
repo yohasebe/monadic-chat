@@ -532,7 +532,8 @@ module GeminiHelper
   # so there are no imagen4* keys (such a route could only fail).
   # generate_image_with_imagen_direct handles the /predict shape.
   IMAGE_GENERATION_MODELS = {
-    # Gemini image models (GA, v1beta generateContent) — Nano Banana 2.1 / 2 / Pro
+    # Gemini image models (GA, v1beta generateContent) — Nano Banana 3 / 2.1 / 2 / Pro
+    "gemini-nano-banana-3" => "gemini-nano-banana-3",
     "gemini-nano-banana-2.1" => "gemini-nano-banana-2.1",
     "gemini-3.1-flash-image" => "gemini-3.1-flash-image",
     "gemini-3-pro-image" => "gemini-3-pro-image",

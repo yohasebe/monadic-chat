@@ -83,10 +83,12 @@ RSpec.describe "Live Conversation tools of the session's app" do
   it "sorts every tool group of the registry by how a live session runs it" do
     kinds = WebSocketHelper::STS_APP_TOOL_KINDS
     expect(kinds.keys).to match_array(MonadicSharedTools::Registry.available_groups)
-    expect(kinds.values.uniq - %i[short making background not_in_voice]).to be_empty
+    expect(kinds.values.uniq - %i[short making background background_answer not_in_voice]).to be_empty
     expect(WebSocketHelper::STS_APP_TOOL_GROUPS).to match_array(kinds.keys - kinds.select { |_, k| k == :not_in_voice }.keys)
     expect(WebSocketHelper::STS_APP_MAKING_GROUPS).to all(satisfy { |g| kinds[g] == :making })
-    expect(WebSocketHelper::STS_APP_BACKGROUND_GROUPS).to all(satisfy { |g| kinds[g] == :background })
+    expect(WebSocketHelper::STS_APP_BACKGROUND_GROUPS)
+      .to match_array(kinds.select { |_, k| %i[background background_answer].include?(k) }.keys)
+    expect(WebSocketHelper::STS_APP_ANSWER_GROUPS).to all(satisfy { |g| kinds[g] == :background_answer })
   end
 
   it "offers the tools of the groups it takes that the app has and can run, while the session's tools are on" do
@@ -194,9 +196,8 @@ RSpec.describe "Live Conversation tools of the session's app" do
       .not_to include(guidance)
   end
 
-  it "takes no tool of a second opinion, of media analysis or of video and music creation, whatever the app has" do
-    kept_out = %i[second_opinion media video_analysis music_critique video_creation_gemini video_creation_xai
-                  music_creation_gemini]
+  it "takes no tool of a second opinion, of video analysis or of video and music creation, whatever the app has" do
+    kept_out = %i[second_opinion video_analysis video_creation_gemini video_creation_xai music_creation_gemini]
     registry = MonadicSharedTools::Registry
     having_all = Class.new do
       define_method(:settings) { { imported_tool_groups: registry::TOOL_GROUPS.keys.map { |name| { name: name } } } }
@@ -209,6 +210,20 @@ RSpec.describe "Live Conversation tools of the session's app" do
     expect(refused).to include("offer_second_opinion", "ask_second_opinion")
     expect(names & refused).to be_empty
     expect(names).to include("search_wikipedia", "preview_drawio")
+  end
+
+  it "runs the analysis of a file on the work screen in the background and gives the model what it says" do
+    registry = MonadicSharedTools::Registry
+    having_all = Class.new do
+      define_method(:settings) { { imported_tool_groups: registry::TOOL_GROUPS.keys.map { |name| { name: name } } } }
+      define_method(:respond_to?) { |*| true }
+    end
+    stub_const("APPS", { "Probe" => having_all.new })
+    tools = WebSocketHelper.sts_app_tools("Probe")
+    %w[analyze_media critique_music].each do |name|
+      expect(tools[name]).to include(background: true, answers: true)
+    end
+    expect(tools["create_image"]).to include(background: true, answers: false)
   end
 
   it "lets one take longer than a live session's own short tools, and one that draws longer still" do

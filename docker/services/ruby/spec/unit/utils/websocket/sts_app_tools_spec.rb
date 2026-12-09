@@ -74,6 +74,15 @@ RSpec.describe "Live Conversation tools of the session's app" do
     host.send(:sts_offer_tools, state).map(&:first)
   end
 
+  it "sorts every tool group of the registry by how a live session runs it" do
+    kinds = WebSocketHelper::STS_APP_TOOL_KINDS
+    expect(kinds.keys).to match_array(MonadicSharedTools::Registry.available_groups)
+    expect(kinds.values.uniq - %i[short making background not_in_voice]).to be_empty
+    expect(WebSocketHelper::STS_APP_TOOL_GROUPS).to match_array(kinds.keys - kinds.select { |_, k| k == :not_in_voice }.keys)
+    expect(WebSocketHelper::STS_APP_MAKING_GROUPS).to all(satisfy { |g| kinds[g] == :making })
+    expect(WebSocketHelper::STS_APP_BACKGROUND_GROUPS).to all(satisfy { |g| kinds[g] == :background })
+  end
+
   it "offers the tools of the groups it takes that the app has and can run, while the session's tools are on" do
     names = offered({ tools_enabled: true, provider: "openai" })
     expect(names).to include("search_wikipedia", "read_wikipedia_article", "read_file_from_shared_folder",

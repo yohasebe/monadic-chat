@@ -8,15 +8,56 @@ require_relative "../../workspace/chat_scope"
 # while its tools are on: each as the registry defines it and as the app
 # runs it in a typed chat.
 module WebSocketHelper
-  # The tool groups taken from the app, where the app has them.
-  STS_APP_TOOL_GROUPS = %i[wikipedia manual file_operations drawio mermaid syntax_tree music_features music_examples
-                           backing_track image_creation image_creation_gemini image_creation_xai tikz speech_file].freeze
+  # How a live session runs each tool group of the registry, where the app
+  # has it: :short (answers within STS_APP_TOOL_TIMEOUT), :making (draws or
+  # writes a score, within STS_APP_MAKING_TIMEOUT), :background (runs while
+  # the conversation goes on; sts_background_tools.rb), or :not_in_voice (not
+  # offered). Every group of the registry is here.
+  STS_APP_TOOL_KINDS = {
+    wikipedia: :short,
+    manual: :short,
+    file_operations: :short,
+    drawio: :making,
+    mermaid: :making,
+    syntax_tree: :making,
+    music_features: :making,
+    music_examples: :making,
+    backing_track: :making,
+    image_creation: :background,
+    image_creation_gemini: :background,
+    image_creation_xai: :background,
+    tikz: :background,
+    speech_file: :background,
+    app_creation: :not_in_voice,
+    audio_transcription: :not_in_voice,
+    browser: :not_in_voice,
+    documents: :not_in_voice,
+    file_reading: :not_in_voice,
+    image_analysis: :not_in_voice,
+    jupyter_operations: :not_in_voice,
+    library_search: :not_in_voice,
+    media: :not_in_voice,
+    music_creation_gemini: :not_in_voice,
+    music_critique: :not_in_voice,
+    parallel_dispatch: :not_in_voice,
+    parallel_python_execution: :not_in_voice,
+    planning: :not_in_voice,
+    python_execution: :not_in_voice,
+    second_opinion: :not_in_voice,
+    session_context: :not_in_voice,
+    verification: :not_in_voice,
+    video_analysis: :not_in_voice,
+    video_creation_gemini: :not_in_voice,
+    video_creation_xai: :not_in_voice,
+    web_search_tools: :not_in_voice,
+    workbench: :not_in_voice
+  }.freeze
+  STS_APP_TOOL_GROUPS = STS_APP_TOOL_KINDS.reject { |_, kind| kind == :not_in_voice }.keys.freeze
+  STS_APP_MAKING_GROUPS = STS_APP_TOOL_KINDS.select { |_, kind| kind == :making }.keys.freeze
+  STS_APP_BACKGROUND_GROUPS = STS_APP_TOOL_KINDS.select { |_, kind| kind == :background }.keys.freeze
   # Seconds a tool of the app may take, and one that draws or writes a score.
   STS_APP_TOOL_TIMEOUT = 30
   STS_APP_MAKING_TIMEOUT = 60
-  STS_APP_MAKING_GROUPS = %i[drawio mermaid syntax_tree music_features music_examples backing_track].freeze
-  # The groups whose tools run in the background (sts_background_tools.rb).
-  STS_APP_BACKGROUND_GROUPS = %i[image_creation image_creation_gemini image_creation_xai tikz speech_file].freeze
 
   # name → entry (as in STS_TOOLS) for the tools of app_name's groups among
   # STS_APP_TOOL_GROUPS; a name STS_TOOLS has keeps its entry there.

@@ -25,12 +25,26 @@ module WebSocketHelper
   @@write_locks = ObjectSpace::WeakKeyMap.new
   @@write_locks_guard = Mutex.new
 
-  # Writes text to ws as one message and flushes it.
+  # Writes text to ws as one message and flushes it. A write stopped part
+  # way (its thread killed, an error) closes ws: what reached the page is
+  # not known, and the page connects again.
   def self.write_to(ws, text)
     lock = @@write_locks_guard.synchronize { @@write_locks[ws] ||= Mutex.new }
     lock.synchronize do
-      ws.write(text)
-      ws.flush
+      written = false
+      begin
+        ws.write(text)
+        ws.flush
+        written = true
+      ensure
+        unless written
+          begin
+            ws.close
+          rescue StandardError
+            nil
+          end
+        end
+      end
     end
   end
 

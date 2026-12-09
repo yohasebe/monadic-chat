@@ -148,8 +148,10 @@ module WebSocketHelper
 
     Monadic::Utils::ExtraLogger.log { "[WebSocket] Session initialized: #{ws_session_id} (tab_id: #{tab_id || 'none'})" }
 
-    # Use async-websocket to handle the connection
-    Async::WebSocket::Adapters::Rack.open(env) do |connection|
+    # Use async-websocket to handle the connection. Messages are not
+    # compressed: a compressed message is read with the ones before it, so
+    # one that went missing would leave every later one unreadable.
+    Async::WebSocket::Adapters::Rack.open(env, extensions: nil) do |connection|
       WebSocketHelper.add_connection_with_session(connection, ws_session_id)
 
       Thread.current[:websocket_session_id] = ws_session_id

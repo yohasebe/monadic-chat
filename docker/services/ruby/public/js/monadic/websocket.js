@@ -98,6 +98,10 @@ const PING_INTERVAL_MS = (window.WsAudioConstants || {}).PING_INTERVAL_MS || 300
 const TOKEN_VERIFY_TIMEOUT_MS = (window.WsAudioConstants || {}).TOKEN_VERIFY_TIMEOUT_MS || 30000;
 const VERIFY_CHECK_INTERVAL_MS = (window.WsAudioConstants || {}).VERIFY_CHECK_INTERVAL_MS || 1000;
 const RESPONSE_TIMEOUT_MS = (window.WsAudioConstants || {}).RESPONSE_TIMEOUT_MS || 30000;
+// How many times a page closes a connection that gave it a message it
+// cannot read, and the code it closes with.
+const UNREADABLE_CLOSES = 3;
+const UNREADABLE_CLOSE_CODE = 4000;
 const RESPONSE_TIMEOUT_SLOW_MS = (window.WsAudioConstants || {}).RESPONSE_TIMEOUT_SLOW_MS || 60000;
 // BUSY_CHECK_INTERVAL_MS, BUSY_CHECK_MAX_WAIT_MS now in ws-streaming-handler.js
 
@@ -614,8 +618,15 @@ window.loadedApp = "Chat";
       // Clear the safety timeout for valid responses
       clearTimeout(messageTimeout);
     } catch (error) {
-      console.error("Error parsing WebSocket message:", error, event.data);
+      console.error("Error parsing WebSocket message:", error && error.name);
       clearTimeout(messageTimeout);
+      // A connection that gave a message the page cannot read is not used
+      // again: it is closed and the page connects anew (a few times at most
+      // in the page's life).
+      if (ws.readyState === WebSocket.OPEN && (window._wsUnreadableCloses || 0) < UNREADABLE_CLOSES) {
+        window._wsUnreadableCloses = (window._wsUnreadableCloses || 0) + 1;
+        ws.close(UNREADABLE_CLOSE_CODE);
+      }
       return;
     }
     if (window.debugWebSocket) {

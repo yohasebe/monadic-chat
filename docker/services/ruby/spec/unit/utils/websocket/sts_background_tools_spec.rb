@@ -230,6 +230,10 @@ RSpec.describe "Live Conversation tools that run in the background" do
     gate << nil
     expect(host.send(:sts_finish_job, state, done.last, "tab-1")).to include("`fig.svg`")
 
+    long = finish.call("❌ #{'x' * 400}")
+    expect(long).to include("x" * 300)
+    expect(long).not_to include("x" * 301)
+
     failed = finish.call("❌ The image was not made: the prompt was refused.")
     expect(failed).to include("`create_image`", "did not finish", "The image was not made: the prompt was refused.")
     expect(failed).not_to include("❌")
@@ -297,6 +301,22 @@ RSpec.describe "Live Conversation tools that run in the background" do
       state[:turn] = { n: 3 }
       job_done
       expect(conn.writes.map { |write| write.dig("clientContent", "turnComplete") }).to eq([false])
+    end
+
+    it "says nothing to the model, and gives no card, of a job whose conversation the user has left" do
+      state[:chat_id] = chat_id
+      session[Monadic::Workspace::Chats::SESSION_KEY] = Monadic::Workspace::Ids.generate(:chat)
+      job_done
+      expect(conn.writes).to be_empty
+      expect(sent).to be_empty
+      expect(session[:messages]).to be_empty
+    end
+
+    it "says nothing to the model before the session is ready" do
+      state[:session_ready] = false
+      job_done
+      expect(sent.map { |message| message["type"] }).to eq(["html"])
+      expect(conn.writes).to be_empty
     end
 
     it "says nothing to the model of a job ended meanwhile" do

@@ -126,6 +126,9 @@ AutoForgeClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -165,6 +168,9 @@ AutoForgeClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -204,6 +210,9 @@ AutoForgeClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -359,6 +368,9 @@ AutoForgeGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -398,6 +410,9 @@ AutoForgeGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -437,6 +452,9 @@ AutoForgeGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -593,6 +611,9 @@ AutoForgeOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -632,6 +653,9 @@ AutoForgeOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -671,6 +695,9 @@ AutoForgeOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -828,6 +855,9 @@ ChatClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - render_syntax_tree
@@ -877,6 +907,9 @@ ChatClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - render_syntax_tree
@@ -926,6 +959,9 @@ ChatClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - render_syntax_tree
@@ -1063,6 +1099,9 @@ ChatCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -1102,6 +1141,9 @@ ChatCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -1141,6 +1183,9 @@ ChatCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -1268,6 +1313,9 @@ ChatDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -1307,6 +1355,9 @@ ChatDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -1346,6 +1397,9 @@ ChatDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -1513,6 +1567,9 @@ ChatGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - measure_music
@@ -1562,6 +1619,9 @@ ChatGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - measure_music
@@ -1611,6 +1671,9 @@ ChatGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - measure_music
@@ -1781,6 +1844,9 @@ ChatGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - measure_music
@@ -1830,6 +1896,9 @@ ChatGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - measure_music
@@ -1879,6 +1948,9 @@ ChatGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - measure_music
@@ -2016,6 +2088,9 @@ ChatMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -2055,6 +2130,9 @@ ChatMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -2094,6 +2172,9 @@ ChatMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -2220,6 +2301,9 @@ ChatOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -2259,6 +2343,9 @@ ChatOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -2298,6 +2385,9 @@ ChatOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -2465,6 +2555,9 @@ ChatOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - render_syntax_tree
@@ -2515,6 +2608,9 @@ ChatOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - render_syntax_tree
@@ -2565,6 +2661,9 @@ ChatOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - render_syntax_tree
@@ -2740,6 +2839,9 @@ CodeInterpreterClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -2779,6 +2881,9 @@ CodeInterpreterClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -2818,6 +2923,9 @@ CodeInterpreterClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -2976,6 +3084,9 @@ CodeInterpreterCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3015,6 +3126,9 @@ CodeInterpreterCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3054,6 +3168,9 @@ CodeInterpreterCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3217,6 +3334,9 @@ CodeInterpreterDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3256,6 +3376,9 @@ CodeInterpreterDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3295,6 +3418,9 @@ CodeInterpreterDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3459,6 +3585,9 @@ CodeInterpreterGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3498,6 +3627,9 @@ CodeInterpreterGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3537,6 +3669,9 @@ CodeInterpreterGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3704,6 +3839,9 @@ CodeInterpreterGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3743,6 +3881,9 @@ CodeInterpreterGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3782,6 +3923,9 @@ CodeInterpreterGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3941,6 +4085,9 @@ CodeInterpreterMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -3980,6 +4127,9 @@ CodeInterpreterMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4019,6 +4169,9 @@ CodeInterpreterMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4187,6 +4340,9 @@ CodeInterpreterOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4226,6 +4382,9 @@ CodeInterpreterOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4265,6 +4424,9 @@ CodeInterpreterOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4391,6 +4553,9 @@ CodingAssistantClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4430,6 +4595,9 @@ CodingAssistantClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4469,6 +4637,9 @@ CodingAssistantClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4594,6 +4765,9 @@ CodingAssistantCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4633,6 +4807,9 @@ CodingAssistantCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4672,6 +4849,9 @@ CodingAssistantCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4798,6 +4978,9 @@ CodingAssistantDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4837,6 +5020,9 @@ CodingAssistantDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -4876,6 +5062,9 @@ CodingAssistantDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5003,6 +5192,9 @@ CodingAssistantGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5042,6 +5234,9 @@ CodingAssistantGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5081,6 +5276,9 @@ CodingAssistantGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5211,6 +5409,9 @@ CodingAssistantGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5250,6 +5451,9 @@ CodingAssistantGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5289,6 +5493,9 @@ CodingAssistantGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5415,6 +5622,9 @@ CodingAssistantMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5454,6 +5664,9 @@ CodingAssistantMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5493,6 +5706,9 @@ CodingAssistantMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5618,6 +5834,9 @@ CodingAssistantOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5657,6 +5876,9 @@ CodingAssistantOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5696,6 +5918,9 @@ CodingAssistantOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5827,6 +6052,9 @@ CodingAssistantOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5866,6 +6094,9 @@ CodingAssistantOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -5905,6 +6136,9 @@ CodingAssistantOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6036,6 +6270,9 @@ ConceptVisualizerClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6075,6 +6312,9 @@ ConceptVisualizerClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6114,6 +6354,9 @@ ConceptVisualizerClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6245,6 +6488,9 @@ ConceptVisualizerOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6284,6 +6530,9 @@ ConceptVisualizerOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6323,6 +6572,9 @@ ConceptVisualizerOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6446,6 +6698,9 @@ DocumentGeneratorClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6485,6 +6740,9 @@ DocumentGeneratorClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6524,6 +6782,9 @@ DocumentGeneratorClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6654,6 +6915,9 @@ DrawIOGrapherClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6693,6 +6957,9 @@ DrawIOGrapherClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6732,6 +6999,9 @@ DrawIOGrapherClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6863,6 +7133,9 @@ DrawIOGrapherGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6902,6 +7175,9 @@ DrawIOGrapherGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -6941,6 +7217,9 @@ DrawIOGrapherGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7071,6 +7350,9 @@ DrawIOGrapherGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7110,6 +7392,9 @@ DrawIOGrapherGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7149,6 +7434,9 @@ DrawIOGrapherGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7280,6 +7568,9 @@ DrawIOGrapherOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7319,6 +7610,9 @@ DrawIOGrapherOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7358,6 +7652,9 @@ DrawIOGrapherOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7486,6 +7783,9 @@ ImageGeneratorGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7525,6 +7825,9 @@ ImageGeneratorGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7564,6 +7867,9 @@ ImageGeneratorGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7691,6 +7997,9 @@ ImageGeneratorGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7730,6 +8039,9 @@ ImageGeneratorGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7769,6 +8081,9 @@ ImageGeneratorGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7897,6 +8212,9 @@ ImageGeneratorOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7936,6 +8254,9 @@ ImageGeneratorOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -7975,6 +8296,9 @@ ImageGeneratorOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -8178,6 +8502,9 @@ JupyterNotebookClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -8217,6 +8544,9 @@ JupyterNotebookClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -8256,6 +8586,9 @@ JupyterNotebookClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -8464,6 +8797,9 @@ JupyterNotebookGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -8503,6 +8839,9 @@ JupyterNotebookGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -8542,6 +8881,9 @@ JupyterNotebookGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -8753,6 +9095,9 @@ JupyterNotebookGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -8792,6 +9137,9 @@ JupyterNotebookGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -8831,6 +9179,9 @@ JupyterNotebookGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -9039,6 +9390,9 @@ JupyterNotebookOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -9078,6 +9432,9 @@ JupyterNotebookOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -9117,6 +9474,9 @@ JupyterNotebookOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -9220,6 +9580,9 @@ LanguagePracticeClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9243,6 +9606,9 @@ LanguagePracticeClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9266,6 +9632,9 @@ LanguagePracticeClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9361,6 +9730,9 @@ LanguagePracticeCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9384,6 +9756,9 @@ LanguagePracticeCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9407,6 +9782,9 @@ LanguagePracticeCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9502,6 +9880,9 @@ LanguagePracticeDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9525,6 +9906,9 @@ LanguagePracticeDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9548,6 +9932,9 @@ LanguagePracticeDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9644,6 +10031,9 @@ LanguagePracticeGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9667,6 +10057,9 @@ LanguagePracticeGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9690,6 +10083,9 @@ LanguagePracticeGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9785,6 +10181,9 @@ LanguagePracticeGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9808,6 +10207,9 @@ LanguagePracticeGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9831,6 +10233,9 @@ LanguagePracticeGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9926,6 +10331,9 @@ LanguagePracticeMistralAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9949,6 +10357,9 @@ LanguagePracticeMistralAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -9972,6 +10383,9 @@ LanguagePracticeMistralAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -10066,6 +10480,9 @@ LanguagePracticeOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -10089,6 +10506,9 @@ LanguagePracticeOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -10112,6 +10532,9 @@ LanguagePracticeOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -10208,6 +10631,9 @@ LanguagePracticeOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -10231,6 +10657,9 @@ LanguagePracticeOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -10254,6 +10683,9 @@ LanguagePracticeOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -10387,6 +10819,9 @@ LiveConversationGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - measure_music
@@ -10436,6 +10871,9 @@ LiveConversationGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - measure_music
@@ -10485,6 +10923,9 @@ LiveConversationGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - measure_music
@@ -10636,6 +11077,9 @@ LiveConversationGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - measure_music
@@ -10685,6 +11129,9 @@ LiveConversationGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - measure_music
@@ -10734,6 +11181,9 @@ LiveConversationGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - measure_music
@@ -10894,6 +11344,9 @@ LiveConversationOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - render_syntax_tree
@@ -10946,6 +11399,9 @@ LiveConversationOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - render_syntax_tree
@@ -10998,6 +11454,9 @@ LiveConversationOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       - preview_drawio
       - preview_mermaid
       - render_syntax_tree
@@ -11133,6 +11592,9 @@ MailComposerClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11172,6 +11634,9 @@ MailComposerClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11211,6 +11676,9 @@ MailComposerClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11333,6 +11801,9 @@ MailComposerCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11372,6 +11843,9 @@ MailComposerCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11411,6 +11885,9 @@ MailComposerCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11533,6 +12010,9 @@ MailComposerDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11572,6 +12052,9 @@ MailComposerDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11611,6 +12094,9 @@ MailComposerDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11734,6 +12220,9 @@ MailComposerGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11773,6 +12262,9 @@ MailComposerGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11812,6 +12304,9 @@ MailComposerGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11934,6 +12429,9 @@ MailComposerGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -11973,6 +12471,9 @@ MailComposerGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12012,6 +12513,9 @@ MailComposerGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12134,6 +12638,9 @@ MailComposerMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12173,6 +12680,9 @@ MailComposerMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12212,6 +12722,9 @@ MailComposerMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12333,6 +12846,9 @@ MailComposerOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12372,6 +12888,9 @@ MailComposerOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12411,6 +12930,9 @@ MailComposerOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12534,6 +13056,9 @@ MailComposerOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12573,6 +13098,9 @@ MailComposerOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12612,6 +13140,9 @@ MailComposerOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12787,6 +13318,9 @@ MathTutorClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12826,6 +13360,9 @@ MathTutorClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -12865,6 +13402,9 @@ MathTutorClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -13040,6 +13580,9 @@ MathTutorCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -13079,6 +13622,9 @@ MathTutorCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -13118,6 +13664,9 @@ MathTutorCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -13293,6 +13842,9 @@ MathTutorDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -13332,6 +13884,9 @@ MathTutorDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -13371,6 +13926,9 @@ MathTutorDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -13547,6 +14105,9 @@ MathTutorGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -13586,6 +14147,9 @@ MathTutorGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -13625,6 +14189,9 @@ MathTutorGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -13800,6 +14367,9 @@ MathTutorGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -13839,6 +14409,9 @@ MathTutorGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -13878,6 +14451,9 @@ MathTutorGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14053,6 +14629,9 @@ MathTutorMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14092,6 +14671,9 @@ MathTutorMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14131,6 +14713,9 @@ MathTutorMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14307,6 +14892,9 @@ MathTutorOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14346,6 +14934,9 @@ MathTutorOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14385,6 +14976,9 @@ MathTutorOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14544,6 +15138,10 @@ MermaidGrapherClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14551,6 +15149,7 @@ MermaidGrapherClaude:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -14583,6 +15182,10 @@ MermaidGrapherClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14590,6 +15193,7 @@ MermaidGrapherClaude:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -14622,6 +15226,10 @@ MermaidGrapherClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14629,6 +15237,7 @@ MermaidGrapherClaude:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -14781,6 +15390,10 @@ MermaidGrapherGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14788,6 +15401,7 @@ MermaidGrapherGemini:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -14820,6 +15434,10 @@ MermaidGrapherGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14827,6 +15445,7 @@ MermaidGrapherGemini:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -14859,6 +15478,10 @@ MermaidGrapherGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -14866,6 +15489,7 @@ MermaidGrapherGemini:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -15017,6 +15641,10 @@ MermaidGrapherGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15024,6 +15652,7 @@ MermaidGrapherGrok:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -15056,6 +15685,10 @@ MermaidGrapherGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15063,6 +15696,7 @@ MermaidGrapherGrok:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -15095,6 +15729,10 @@ MermaidGrapherGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15102,6 +15740,7 @@ MermaidGrapherGrok:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -15254,6 +15893,10 @@ MermaidGrapherOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15261,6 +15904,7 @@ MermaidGrapherOpenAI:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -15293,6 +15937,10 @@ MermaidGrapherOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15300,6 +15948,7 @@ MermaidGrapherOpenAI:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -15332,6 +15981,10 @@ MermaidGrapherOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15339,6 +15992,7 @@ MermaidGrapherOpenAI:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -15460,6 +16114,9 @@ MusicAnalystGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15499,6 +16156,9 @@ MusicAnalystGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15538,6 +16198,9 @@ MusicAnalystGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15670,6 +16333,9 @@ MusicGeneratorGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15709,6 +16375,9 @@ MusicGeneratorGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15748,6 +16417,9 @@ MusicGeneratorGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15886,6 +16558,9 @@ MusicLabClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15925,6 +16600,9 @@ MusicLabClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -15964,6 +16642,9 @@ MusicLabClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -16103,6 +16784,9 @@ MusicLabGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -16142,6 +16826,9 @@ MusicLabGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -16181,6 +16868,9 @@ MusicLabGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -16319,6 +17009,9 @@ MusicLabGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -16358,6 +17051,9 @@ MusicLabGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -16397,6 +17093,9 @@ MusicLabGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -16536,6 +17235,9 @@ MusicLabOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -16575,6 +17277,9 @@ MusicLabOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -16614,6 +17319,9 @@ MusicLabOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -16768,6 +17476,9 @@ NovelWriterDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -16807,6 +17518,9 @@ NovelWriterDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -16846,6 +17560,9 @@ NovelWriterDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17000,6 +17717,9 @@ NovelWriterMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17039,6 +17759,9 @@ NovelWriterMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17078,6 +17801,9 @@ NovelWriterMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17233,6 +17959,9 @@ NovelWriterOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17272,6 +18001,9 @@ NovelWriterOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17311,6 +18043,9 @@ NovelWriterOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17514,6 +18249,10 @@ ResearchAssistantClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17521,6 +18260,7 @@ ResearchAssistantClaude:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -17553,6 +18293,10 @@ ResearchAssistantClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17560,6 +18304,7 @@ ResearchAssistantClaude:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -17592,6 +18337,10 @@ ResearchAssistantClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17599,6 +18348,7 @@ ResearchAssistantClaude:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -17791,6 +18541,10 @@ ResearchAssistantCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17798,6 +18552,7 @@ ResearchAssistantCohere:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -17830,6 +18585,10 @@ ResearchAssistantCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17837,6 +18596,7 @@ ResearchAssistantCohere:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -17869,6 +18629,10 @@ ResearchAssistantCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -17876,6 +18640,7 @@ ResearchAssistantCohere:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -18028,6 +18793,9 @@ ResearchAssistantDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -18067,6 +18835,9 @@ ResearchAssistantDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -18106,6 +18877,9 @@ ResearchAssistantDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -18294,6 +19068,9 @@ ResearchAssistantGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -18333,6 +19110,9 @@ ResearchAssistantGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -18372,6 +19152,9 @@ ResearchAssistantGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -18579,6 +19362,10 @@ ResearchAssistantGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -18586,6 +19373,7 @@ ResearchAssistantGrok:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -18618,6 +19406,10 @@ ResearchAssistantGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -18625,6 +19417,7 @@ ResearchAssistantGrok:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -18657,6 +19450,10 @@ ResearchAssistantGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -18664,6 +19461,7 @@ ResearchAssistantGrok:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -18840,6 +19638,9 @@ ResearchAssistantMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -18879,6 +19680,9 @@ ResearchAssistantMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -18918,6 +19722,9 @@ ResearchAssistantMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19126,6 +19933,10 @@ ResearchAssistantOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19133,6 +19944,7 @@ ResearchAssistantOpenAI:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -19165,6 +19977,10 @@ ResearchAssistantOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19172,6 +19988,7 @@ ResearchAssistantOpenAI:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -19204,6 +20021,10 @@ ResearchAssistantOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - fetch_web_content
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19211,6 +20032,7 @@ ResearchAssistantOpenAI:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
+      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -19348,6 +20170,9 @@ SpeechDraftHelperOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19387,6 +20212,9 @@ SpeechDraftHelperOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19426,6 +20254,9 @@ SpeechDraftHelperOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19553,6 +20384,9 @@ SyntaxTreeClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19592,6 +20426,9 @@ SyntaxTreeClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19631,6 +20468,9 @@ SyntaxTreeClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19758,6 +20598,9 @@ SyntaxTreeOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19797,6 +20640,9 @@ SyntaxTreeOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19836,6 +20682,9 @@ SyntaxTreeOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -19946,6 +20795,9 @@ TranslateCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -19969,6 +20821,9 @@ TranslateCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -19992,6 +20847,9 @@ TranslateCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -20094,6 +20952,9 @@ TranslateDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -20117,6 +20978,9 @@ TranslateDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -20140,6 +21004,9 @@ TranslateDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -20243,6 +21110,9 @@ TranslateOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -20266,6 +21136,9 @@ TranslateOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -20289,6 +21162,9 @@ TranslateOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -20413,6 +21289,9 @@ VideoGeneratorGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -20452,6 +21331,9 @@ VideoGeneratorGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -20491,6 +21373,9 @@ VideoGeneratorGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -20622,6 +21507,9 @@ VideoGeneratorGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -20661,6 +21549,9 @@ VideoGeneratorGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -20700,6 +21591,9 @@ VideoGeneratorGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -20819,6 +21713,9 @@ VoiceChatClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -20858,6 +21755,9 @@ VoiceChatClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -20897,6 +21797,9 @@ VoiceChatClaude:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21016,6 +21919,9 @@ VoiceChatCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21055,6 +21961,9 @@ VoiceChatCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21094,6 +22003,9 @@ VoiceChatCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21213,6 +22125,9 @@ VoiceChatDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21252,6 +22167,9 @@ VoiceChatDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21291,6 +22209,9 @@ VoiceChatDeepSeek:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21411,6 +22332,9 @@ VoiceChatGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21450,6 +22374,9 @@ VoiceChatGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21489,6 +22416,9 @@ VoiceChatGemini:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21608,6 +22538,9 @@ VoiceChatGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21647,6 +22580,9 @@ VoiceChatGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21686,6 +22622,9 @@ VoiceChatGrok:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21805,6 +22744,9 @@ VoiceChatMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21844,6 +22786,9 @@ VoiceChatMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -21883,6 +22828,9 @@ VoiceChatMistral:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -22001,6 +22949,9 @@ VoiceChatOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -22040,6 +22991,9 @@ VoiceChatOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -22079,6 +23033,9 @@ VoiceChatOllama:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -22199,6 +23156,9 @@ VoiceChatOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -22238,6 +23198,9 @@ VoiceChatOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -22277,6 +23240,9 @@ VoiceChatOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -22380,6 +23346,9 @@ VoiceInterpreterCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -22403,6 +23372,9 @@ VoiceInterpreterCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -22426,6 +23398,9 @@ VoiceInterpreterCohere:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -22522,6 +23497,9 @@ VoiceInterpreterOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -22545,6 +23523,9 @@ VoiceInterpreterOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time
@@ -22568,6 +23549,9 @@ VoiceInterpreterOpenAI:
       - read_file_from_shared_folder
       - write_file_to_shared_folder
       - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
       instructions: 98e0207d408fecb05df44fef1c85d63299ef44c8aa883c6be93b1de8afae94e5
       hiding_words:
       - get_current_time

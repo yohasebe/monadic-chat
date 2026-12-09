@@ -17,6 +17,8 @@ module WebSocketHelper
     wikipedia: :short,
     manual: :short,
     file_operations: :short,
+    workbench: :short,
+    web_search_tools: :short,
     drawio: :making,
     mermaid: :making,
     syntax_tree: :making,
@@ -48,10 +50,11 @@ module WebSocketHelper
     verification: :not_in_voice,
     video_analysis: :not_in_voice,
     video_creation_gemini: :not_in_voice,
-    video_creation_xai: :not_in_voice,
-    web_search_tools: :not_in_voice,
-    workbench: :not_in_voice
+    video_creation_xai: :not_in_voice
   }.freeze
+  # Tools of a group offered in voice that a live session leaves out: its
+  # own search_web searches the web, and fetch_web_content reads a page.
+  STS_APP_TOOLS_LEFT_OUT = %w[tavily_search tavily_fetch].freeze
   STS_APP_TOOL_GROUPS = STS_APP_TOOL_KINDS.reject { |_, kind| kind == :not_in_voice }.keys.freeze
   STS_APP_MAKING_GROUPS = STS_APP_TOOL_KINDS.select { |_, kind| kind == :making }.keys.freeze
   STS_APP_BACKGROUND_GROUPS = STS_APP_TOOL_KINDS.select { |_, kind| kind == :background }.keys.freeze
@@ -70,7 +73,7 @@ module WebSocketHelper
                .map { |group| (group[:name] || group["name"]).to_sym }
     (STS_APP_TOOL_GROUPS & imported).each_with_object({}) do |group, table|
       MonadicSharedTools::Registry.tools_for(group).each do |spec|
-        next if STS_TOOLS.key?(spec.name) || !app.respond_to?(spec.name)
+        next if STS_TOOLS.key?(spec.name) || STS_APP_TOOLS_LEFT_OUT.include?(spec.name) || !app.respond_to?(spec.name)
 
         table[spec.name] = sts_app_tool_entry(app, spec, group)
       end

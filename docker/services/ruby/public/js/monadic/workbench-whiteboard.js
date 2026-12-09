@@ -1540,12 +1540,15 @@
     // With the select tool, Ctrl or Cmd with A anywhere on the whiteboard
     // (its buttons or the board, not a field being typed in) chooses every
     // shape, not the page's text, and the board takes the keys after it.
+    // The key goes no further: the desktop app selects the page's text from
+    // a listener of its own on the document.
     box.addEventListener('keydown', (e) => {
       if (drawing || frozen || state.tool !== 'select') return;
       if (!((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a')) return;
       const target = e.target;
       if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
       e.preventDefault();
+      e.stopPropagation();
       picked = board.shapes.map((s) => s.id);
       drawChrome();
       if (canvas.focus) canvas.focus({ preventScroll: true });

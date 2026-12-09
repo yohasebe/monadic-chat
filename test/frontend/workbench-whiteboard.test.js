@@ -421,9 +421,15 @@ describe('WorkbenchWhiteboard', () => {
       expect(boxes()).toBe(0);
       // Every shape, with Ctrl or Cmd and A, also from the tool's button,
       // and not the page's text.
+      // The desktop app selects the page's text from the document: the key
+      // does not reach it.
+      const pageSelectsAll = jest.fn();
+      document.addEventListener('keydown', pageSelectsAll);
       const all = new KeyboardEvent('keydown', { key: 'a', metaKey: true, bubbles: true, cancelable: true });
       box.querySelector('[data-tool="select"]').dispatchEvent(all);
+      document.removeEventListener('keydown', pageSelectsAll);
       expect(all.defaultPrevented).toBe(true);
+      expect(pageSelectsAll).not.toHaveBeenCalled();
       expect(boxes()).toBe(4);
       expect(document.activeElement).toBe(svgEl());
       expect(changes).toHaveLength(0);

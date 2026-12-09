@@ -156,6 +156,63 @@ RSpec.describe 'What the handlers write to the history' do
       expect(stored_bytes).not_to include(marker)
     end
 
+    it 'names the folder a removed chat had in the shared folder, and leaves it there' do
+      data = Dir.mktmpdir('history-wiring-data')
+      allow(Monadic::Utils::Environment).to receive(:data_path).and_return(data)
+      ledger = Monadic::Workspace::Ledger.new(File.join(dir, 'ledger.json'))
+      allow(Monadic::Workspace::Ledger).to receive(:default).and_return(ledger)
+      with_folder = chat_session('a chat with files', generation: 1).tap { |c| sync(c) }
+      without = chat_session('a chat with none', generation: 1).tap { |c| sync(c) }
+      folder = Monadic::Workspace::Folders.ensure_for_chat!(with_folder[:chat_id], app_name: 'ChatOpenAI')
+
+      host.send(:handle_ws_history_delete, nil, { 'chat_id' => without[:chat_id] })
+      expect(host.sent.last).to include('success' => true)
+      expect(host.sent.last).not_to have_key('folders')
+
+      host.send(:handle_ws_history_delete, nil, { 'chat_ids' => [with_folder[:chat_id]] })
+      expect(host.sent.last).to include('success' => true, 'folders' => [folder[:relative_dir]])
+      expect(host.sent.last['root_id']).to eq(Monadic::Workspace::SharedFolder.root_id)
+      expect(File.directory?(folder[:path])).to be(true)
+    ensure
+      FileUtils.rm_rf(data) if data
+    end
+
+    it 'names no folder of a chat that was not removed, and none that is not a real folder' do
+      data = Dir.mktmpdir('history-wiring-data')
+      allow(Monadic::Utils::Environment).to receive(:data_path).and_return(data)
+      ledger = Monadic::Workspace::Ledger.new(File.join(dir, 'ledger.json'))
+      allow(Monadic::Workspace::Ledger).to receive(:default).and_return(ledger)
+      folder_of = ->(chat) { Monadic::Workspace::Folders.ensure_for_chat!(chat[:chat_id], app_name: 'ChatOpenAI') }
+
+      # Open in a tab: not removed.
+      open = chat_session('a chat open in a tab', generation: 1).tap { |c| sync(c) }
+      folder_of.call(open)
+      open_in_tab(open)
+      # Not in the history (nothing to remove), with a folder of its own.
+      unkept = chat_session('a chat the history does not hold', generation: 1)
+      folder_of.call(unkept)
+      host.send(:handle_ws_history_delete, nil, { 'chat_ids' => [open[:chat_id], unkept[:chat_id]] })
+      expect(host.sent.last['failed'].keys).to eq([open[:chat_id]])
+      expect(host.sent.last).not_to have_key('folders')
+      host.send(:handle_ws_history_delete, nil, { 'chat_id' => open[:chat_id] })
+      expect(host.sent.last).to include('success' => false)
+      expect(host.sent.last).not_to have_key('folders')
+
+      # Removed, but its folder is gone, or a link stands in its place.
+      gone = chat_session('a chat whose folder is gone', generation: 1).tap { |c| sync(c) }
+      FileUtils.rm_rf(folder_of.call(gone)[:path])
+      linked = chat_session('a chat whose folder is a link', generation: 1).tap { |c| sync(c) }
+      place = folder_of.call(linked)[:path]
+      elsewhere = Dir.mktmpdir('history-wiring-elsewhere')
+      FileUtils.rm_rf(place)
+      File.symlink(elsewhere, place)
+      host.send(:handle_ws_history_delete, nil, { 'chat_ids' => [gone[:chat_id], linked[:chat_id]] })
+      expect(host.sent.last).to include('success' => true, 'chat_ids' => [gone[:chat_id], linked[:chat_id]])
+      expect(host.sent.last).not_to have_key('folders')
+    ensure
+      FileUtils.rm_rf([data, elsewhere].compact)
+    end
+
     it 'takes only chat ids this server issues' do
       host.send(:handle_ws_history_delete, nil, { 'chat_id' => '../history.sqlite3' })
       expect(host.sent.last).to include('success' => false, 'error' => 'history_not_found')

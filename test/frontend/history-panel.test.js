@@ -184,6 +184,35 @@ describe('History tab', () => {
     expect(status().textContent).toContain('1');
   });
 
+  it('asks the desktop app to move the removed chats\' folders to the trash, and tells which stay', async () => {
+    show();
+    list([item()]);
+    const trash = jest.fn().mockResolvedValue({ ok: false, results: [{ path: 'conversations/a', ok: true },
+      { path: 'conversations/b', ok: false, error: 'not to be removed' }] });
+    window.electronAPI = { trashSharedEntries: trash };
+    window.HistoryPanel.onMessage({ type: 'history_deleted', chat_ids: ['c_one0000000000000'], failed: {}, success: true,
+      folders: ['conversations/a', 'conversations/b'], root_id: 'r'.repeat(32) });
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    expect(trash).toHaveBeenCalledWith('r'.repeat(32), ['conversations/a', 'conversations/b']);
+    expect(status().textContent).toContain('1 chat folders stay');
+    delete window.electronAPI;
+  });
+
+  it('tells that the folders stay where no desktop app can move them', async () => {
+    show();
+    list([item()]);
+    delete window.electronAPI;
+    window.HistoryPanel.onMessage({ type: 'history_deleted', chat_id: 'c_one0000000000000', success: true,
+      folders: ['conversations/a'], root_id: 'r'.repeat(32) });
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    expect(status().textContent).toContain('1 chat folders stay');
+    // The list read again after the removal does not take the note away.
+    list([item()]);
+    expect(status().textContent).toContain('1 chat folders stay');
+    list([item()]);
+    expect(status().textContent).toBe('');
+  });
+
   it('narrows the list by app and by how long a chat was not used, and forgets the selection', () => {
     show();
     list([item()], { apps: ['ChatOpenAI', 'ChatClaude'] });

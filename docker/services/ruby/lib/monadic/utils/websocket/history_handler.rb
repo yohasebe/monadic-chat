@@ -49,44 +49,73 @@ module WebSocketHelper
   # A chat open in a tab is not removed: the tab would go on with it. The
   # chat is reserved while it is removed, so no tab takes it meanwhile.
   # chat_ids: several at once (up to HISTORY_DELETE_MAX); the reply says
-  # which were removed and why the others were not.
+  # which were removed and why the others were not. It names the folders
+  # the removed chats had in the shared folder (folders, with the shared
+  # folder's id): the page asks the desktop app to move them to the trash.
   private def handle_ws_history_delete(connection, obj)
     return send_history_off(connection, 'history_deleted') unless Monadic::History.enabled?
 
     unless obj['chat_ids'].is_a?(Array)
       chat_id = history_chat_id(obj)
-      error = history_delete_one(chat_id)
+      folders = []
+      error = history_delete_one(chat_id, folders)
       reply = { 'type' => 'history_deleted', 'chat_id' => chat_id, 'success' => error.nil? }
       reply['error'] = error if error
-      return send_to_client(connection, reply)
+      return send_to_client(connection, reply.merge(history_folders_left(folders)))
     end
 
     removed = []
     failed = {}
+    folders = []
     obj['chat_ids'].first(HISTORY_DELETE_MAX).each do |given|
       chat_id = history_chat_id({ 'chat_id' => given })
-      error = history_delete_one(chat_id)
+      error = history_delete_one(chat_id, folders)
       if error then failed[chat_id || given.to_s[0, 64]] = error else removed << chat_id end
     end
     send_to_client(connection, { 'type' => 'history_deleted', 'chat_ids' => removed, 'failed' => failed,
-                                 'success' => failed.empty? })
+                                 'success' => failed.empty? }.merge(history_folders_left(folders)))
   rescue StandardError => e
     send_history_error(connection, 'history_deleted', e)
   end
 
-  # Removes one chat; nil, or why it was not removed.
-  private def history_delete_one(chat_id)
+  # Removes one chat; nil, or why it was not removed. The folder a removed
+  # chat had in the shared folder is added to folders.
+  private def history_delete_one(chat_id, folders = [])
     return 'history_not_found' if chat_id.nil?
     return 'history_chat_open' unless WebSocketHelper.reserve_chat(chat_id)
 
     begin
       # The chat's workbench (and the pictures sent with its messages) goes
       # with it.
-      Monadic::Workbench::Retention.discard(chat_id) if Monadic::History::Store.default.delete(chat_id)
+      if Monadic::History::Store.default.delete(chat_id)
+        Monadic::Workbench::Retention.discard(chat_id)
+        folder = history_chat_folder(chat_id)
+        folders << folder if folder
+      end
     ensure
       WebSocketHelper.release_chat(chat_id)
     end
     nil
+  end
+
+  # The chat's folder in the shared folder, as its path there, when it is
+  # there (a real folder, reached without a link).
+  private def history_chat_folder(chat_id)
+    record = Monadic::Workspace::Ledger.default.workspace_for_chat(chat_id)
+    dir = record && record[:relative_dir]
+    dir if dir && Monadic::Workspace::Folders.real_path(dir, :directory)
+  rescue StandardError
+    nil
+  end
+
+  # What the reply says of the folders left by the chats removed: nothing
+  # when there are none.
+  private def history_folders_left(folders)
+    return {} if folders.empty?
+
+    { 'folders' => folders, 'root_id' => Monadic::Workspace::SharedFolder.root_id }
+  rescue StandardError
+    { 'folders' => folders }
   end
 
   # Whether HISTORY_RESUME will replace this tab's chat, as nil (it will)

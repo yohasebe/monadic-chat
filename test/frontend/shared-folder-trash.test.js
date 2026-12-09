@@ -188,6 +188,15 @@ describe('shared folder trash', () => {
     }
   });
 
+  it('tells the dialog how many chats the history removes with the folders, only as a count', async () => {
+    await trash(fromApp, { rootId: ROOT_ID, paths: ['old.png'], chats: 2 });
+    expect(confirm).toHaveBeenLastCalledWith(['old.png'], 2);
+    for (const chats of [undefined, 0, -1, 1.5, '2', MAX_TRASH + 1]) {
+      await trash(fromApp, { rootId: ROOT_ID, paths: ['old.png'], chats });
+      expect(confirm).toHaveBeenLastCalledWith(['old.png'], null);
+    }
+  });
+
   it('stops when the server cannot be reached, and says what was not tried', async () => {
     const asked = [];
     const silent = createTrashHandler({
@@ -285,7 +294,7 @@ describe('shared folder trash', () => {
     confirm.mockResolvedValueOnce(false);
     const result = await trash(fromApp, { rootId: ROOT_ID, paths: ['old.png', 'monadic-test-1-dir'] });
     expect(result).toEqual({ ok: false, cancelled: true, error: 'cancelled' });
-    expect(confirm).toHaveBeenCalledWith(['old.png', 'monadic-test-1-dir']);
+    expect(confirm).toHaveBeenCalledWith(['old.png', 'monadic-test-1-dir'], null);
     expect(shell.trashItem).not.toHaveBeenCalled();
   });
 

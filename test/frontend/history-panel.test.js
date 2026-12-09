@@ -39,6 +39,20 @@ describe('chat history words', () => {
   });
 });
 
+describe('chat history replies', () => {
+  it('are all passed to the History tab by the page\'s connection', () => {
+    const script = fs.readFileSync(path.join(ROOT, 'public/js/monadic/history-panel.js'), 'utf8');
+    const onMessage = script.slice(script.indexOf('function onMessage('), script.indexOf('function onLayout('));
+    const handled = (onMessage.match(/case '(history_\w+)'/g) || []).map((c) => c.slice(6, -1));
+    expect(handled.length).toBeGreaterThan(4);
+    const ws = fs.readFileSync(path.join(ROOT, 'public/js/monadic/websocket.js'), 'utf8');
+    const routed = ws.match(/((?:\s*case "history_\w+":)+)\s*\{\s*if \(window\.HistoryPanel\) window\.HistoryPanel\.onMessage\(data\)/);
+    expect(routed).not.toBeNull();
+    const types = (routed[1].match(/history_\w+/g) || []);
+    handled.forEach((type) => expect(types).toContain(type));
+  });
+});
+
 describe('History tab', () => {
   let sent;
   let pane;
@@ -195,6 +209,112 @@ describe('History tab', () => {
     for (let i = 0; i < 5; i += 1) await Promise.resolve();
     expect(trash).toHaveBeenCalledWith('r'.repeat(32), ['conversations/a', 'conversations/b']);
     expect(status().textContent).toContain('1 chat folders stay');
+    delete window.electronAPI;
+  });
+
+  it('asks once, in the desktop app, before removing a chat with its folder', async () => {
+    show();
+    list([item()]);
+    const trash = jest.fn().mockResolvedValue({ ok: false, results: [{ path: 'conversations/a', ok: true },
+      { path: 'conversations/b', ok: false, error: 'not to be removed' }] });
+    window.electronAPI = { trashSharedEntries: trash };
+    rows()[0].querySelector('.sfp-row-menu').click();
+    menuItem('Remove').click();
+    // The page does not ask: it asks the server for the folders first.
+    expect(rows()[0].querySelector('.btn-danger')).toBeNull();
+    expect(sent).toContainEqual({ message: 'HISTORY_FOLDERS', chat_ids: ['c_aaaaaaaaaaaaaaaa'] });
+    expect(sent.some((m) => m.message === 'HISTORY_DELETE')).toBe(false);
+
+    window.HistoryPanel.onMessage({ type: 'history_folders', chat_ids: ['c_aaaaaaaaaaaaaaaa'], success: true,
+      folders: ['conversations/a', 'conversations/b'], root_id: 'r'.repeat(32) });
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    expect(trash).toHaveBeenCalledWith('r'.repeat(32), ['conversations/a', 'conversations/b'], { chats: 1 });
+    expect(sent).toContainEqual({ message: 'HISTORY_DELETE', chat_id: 'c_aaaaaaaaaaaaaaaa' });
+
+    // The folder still there is told, not asked about again.
+    window.HistoryPanel.onMessage({ type: 'history_deleted', chat_id: 'c_aaaaaaaaaaaaaaaa', success: true,
+      folders: ['conversations/b'], root_id: 'r'.repeat(32) });
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    expect(trash).toHaveBeenCalledTimes(1);
+    expect(status().textContent).toContain('1 chat folders stay');
+    delete window.electronAPI;
+  });
+
+  it('removes nothing when the desktop app\'s question is turned down', async () => {
+    show();
+    list([item({ chat_id: 'c_one0000000000000' }), item({ chat_id: 'c_two0000000000000' })]);
+    const trash = jest.fn().mockResolvedValue({ ok: false, cancelled: true, error: 'cancelled' });
+    window.electronAPI = { trashSharedEntries: trash };
+    document.getElementById('history-select-menu').click();
+    menuItem('Select all shown').click();
+    document.getElementById('history-remove-selected').click();
+    expect(sent).toContainEqual({ message: 'HISTORY_FOLDERS', chat_ids: ['c_one0000000000000', 'c_two0000000000000'] });
+
+    window.HistoryPanel.onMessage({ type: 'history_folders', chat_ids: ['c_one0000000000000', 'c_two0000000000000'],
+      success: true, folders: ['conversations/a'], root_id: 'r'.repeat(32) });
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    expect(trash).toHaveBeenCalledWith('r'.repeat(32), ['conversations/a'], { chats: 2 });
+    expect(sent.some((m) => m.message === 'HISTORY_DELETE')).toBe(false);
+    // Nor does the page ask instead.
+    expect(document.getElementById('history-selection-text').textContent).toBe('Selected: 2');
+    delete window.electronAPI;
+  });
+
+  it('asks on the page, and removes nothing, when the desktop app could not ask', async () => {
+    show();
+    list([item()]);
+    const trash = jest.fn().mockResolvedValue({ ok: false, error: 'invalid request' });
+    window.electronAPI = { trashSharedEntries: trash };
+    rows()[0].querySelector('.sfp-row-menu').click();
+    menuItem('Remove').click();
+    window.HistoryPanel.onMessage({ type: 'history_folders', chat_ids: ['c_aaaaaaaaaaaaaaaa'], success: true,
+      folders: ['conversations/a'], root_id: 'r'.repeat(32) });
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    expect(trash).toHaveBeenCalledTimes(1);
+    expect(sent.some((m) => m.message === 'HISTORY_DELETE')).toBe(false);
+    expect(rows()[0].querySelector('.btn-danger')).not.toBeNull();
+    delete window.electronAPI;
+  });
+
+  it('tells of chats not removed after their folders were moved', async () => {
+    show();
+    list([item({ chat_id: 'c_one0000000000000' }), item({ chat_id: 'c_two0000000000000' })]);
+    window.electronAPI = { trashSharedEntries: jest.fn().mockResolvedValue({ ok: true, results: [{ path: 'conversations/a', ok: true }] }) };
+    document.getElementById('history-select-menu').click();
+    menuItem('Select all shown').click();
+    document.getElementById('history-remove-selected').click();
+    window.HistoryPanel.onMessage({ type: 'history_folders', chat_ids: ['c_one0000000000000', 'c_two0000000000000'],
+      success: true, folders: ['conversations/a'], root_id: 'r'.repeat(32) });
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    window.HistoryPanel.onMessage({ type: 'history_deleted', chat_ids: ['c_two0000000000000'],
+      failed: { c_one0000000000000: 'history_chat_open' }, success: false });
+    expect(status().textContent).toContain('1 could not be removed; folders already moved stay in the Trash');
+    // The list read again after the removal does not take the note away.
+    list([item({ chat_id: 'c_one0000000000000' })]);
+    expect(status().textContent).toContain('stay in the Trash');
+    delete window.electronAPI;
+  });
+
+  it('asks on the page when the chats have no folder, or the answer is for other chats', async () => {
+    show();
+    list([item()]);
+    const trash = jest.fn();
+    window.electronAPI = { trashSharedEntries: trash };
+    rows()[0].querySelector('.sfp-row-menu').click();
+    menuItem('Remove').click();
+    window.HistoryPanel.onMessage({ type: 'history_folders', chat_ids: ['c_other00000000000'], success: true, folders: ['x'],
+      root_id: 'r'.repeat(32) });
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    expect(trash).not.toHaveBeenCalled();
+    expect(rows()[0].querySelector('.btn-danger')).toBeNull();
+
+    rows()[0].querySelector('.sfp-row-menu').click();
+    menuItem('Remove').click();
+    window.HistoryPanel.onMessage({ type: 'history_folders', chat_ids: ['c_aaaaaaaaaaaaaaaa'], success: true, folders: [] });
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    expect(trash).not.toHaveBeenCalled();
+    rows()[0].querySelector('.btn-danger').click();
+    expect(sent).toContainEqual({ message: 'HISTORY_DELETE', chat_id: 'c_aaaaaaaaaaaaaaaa' });
     delete window.electronAPI;
   });
 

@@ -665,6 +665,7 @@ window.loadedApp = "Chat";
 
       case "history_list":
       case "history_renamed":
+      case "history_folders":
       case "history_deleted":
       case "history_resumed": {
         if (window.HistoryPanel) window.HistoryPanel.onMessage(data);

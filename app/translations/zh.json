@@ -132,6 +132,7 @@
   },
   "dialogs": {
     "sharedFolderTrash": {
+      "historyMessage": "要从历史记录中删除 {{chats}} 个对话，并将其在共享文件夹中的 {{count}} 个文件夹移到废纸篓吗？",
       "message": "要将共享文件夹中的 {{count}} 个条目移到废纸篓吗？",
       "move": "移到废纸篓",
       "more": "另有 {{count}} 个"

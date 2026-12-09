@@ -78,6 +78,20 @@ module WebSocketHelper
     send_history_error(connection, 'history_deleted', e)
   end
 
+  # The folders the chats (chat_ids, up to HISTORY_DELETE_MAX) have in the
+  # shared folder, before they are removed: the desktop app asks once about
+  # removing them with their folders. Nothing is changed.
+  private def handle_ws_history_folders(connection, obj)
+    return send_history_off(connection, 'history_folders') unless Monadic::History.enabled?
+
+    ids = Array(obj['chat_ids']).first(HISTORY_DELETE_MAX).filter_map { |given| history_chat_id({ 'chat_id' => given }) }
+    folders = ids.filter_map { |chat_id| history_chat_folder(chat_id) }
+    send_to_client(connection, { 'type' => 'history_folders', 'chat_ids' => ids, 'success' => true,
+                                 'folders' => [] }.merge(history_folders_left(folders)))
+  rescue StandardError => e
+    send_history_error(connection, 'history_folders', e)
+  end
+
   # Removes one chat; nil, or why it was not removed. The folder a removed
   # chat had in the shared folder is added to folders.
   private def history_delete_one(chat_id, folders = [])

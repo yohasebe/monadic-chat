@@ -232,6 +232,7 @@
   },
   "dialogs": {
     "sharedFolderTrash": {
+      "historyMessage": "{{chats}} 件の会話を履歴から削除し、共有フォルダ内のフォルダ {{count}} 件をゴミ箱に移しますか？",
       "message": "共有フォルダの {{count}} 件をゴミ箱に移しますか？",
       "move": "ゴミ箱に移す",
       "more": "ほか {{count}} 件"

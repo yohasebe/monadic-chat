@@ -384,6 +384,8 @@ module WebSocketHelper
           handle_ws_history_list(connection, obj, session)
         when "HISTORY_RENAME"
           handle_ws_history_rename(connection, obj)
+        when "HISTORY_FOLDERS"
+          handle_ws_history_folders(connection, obj)
         when "HISTORY_DELETE"
           handle_ws_history_delete(connection, obj)
         when "HISTORY_RESUME"

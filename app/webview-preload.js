@@ -141,12 +141,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   // Move entries of the shared folder to the system's trash (the shared
   // folder page): relative paths and the id the server gave for the folder.
-  trashSharedEntries: (rootId, relativePaths) => {
+  // options.chats: how many chats the history removes with their folders.
+  trashSharedEntries: (rootId, relativePaths, options) => {
     if (!isTrustedOrigin()) return Promise.resolve({ ok: false, error: 'not from the app' });
-    return ipcRenderer.invoke('shared-folder-trash', {
+    const request = {
       rootId: String(rootId),
       paths: Array.isArray(relativePaths) ? relativePaths.map(String) : []
-    });
+    };
+    if (options && Number.isInteger(options.chats)) request.chats = options.chats;
+    return ipcRenderer.invoke('shared-folder-trash', request);
   },
   // Notify page of zoom changes so overlay can adjust
   onZoomChanged: (callback) => ipcRenderer.on('zoom-changed', callback),

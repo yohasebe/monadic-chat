@@ -177,6 +177,36 @@ RSpec.describe 'What the handlers write to the history' do
       FileUtils.rm_rf(data) if data
     end
 
+    it 'names the folders of chats before they are removed, and changes nothing' do
+      data = Dir.mktmpdir('history-wiring-data')
+      allow(Monadic::Utils::Environment).to receive(:data_path).and_return(data)
+      ledger = Monadic::Workspace::Ledger.new(File.join(dir, 'ledger.json'))
+      allow(Monadic::Workspace::Ledger).to receive(:default).and_return(ledger)
+      with_folder = chat_session('a chat with files', generation: 1).tap { |c| sync(c) }
+      without = chat_session('a chat with none', generation: 1).tap { |c| sync(c) }
+      folder = Monadic::Workspace::Folders.ensure_for_chat!(with_folder[:chat_id], app_name: 'ChatOpenAI')
+
+      host.send(:handle_ws_history_folders, nil,
+                { 'chat_ids' => [with_folder[:chat_id], without[:chat_id], '../history.sqlite3'] })
+      expect(host.sent.last).to include('type' => 'history_folders', 'success' => true,
+                                        'chat_ids' => [with_folder[:chat_id], without[:chat_id]],
+                                        'folders' => [folder[:relative_dir]])
+      expect(host.sent.last['root_id']).to eq(Monadic::Workspace::SharedFolder.root_id)
+      expect(File.directory?(folder[:path])).to be(true)
+      expect(Monadic::History::Store.default.get(with_folder[:chat_id])).not_to be_nil
+
+      host.send(:handle_ws_history_folders, nil, { 'chat_ids' => [without[:chat_id]] })
+      expect(host.sent.last).to include('success' => true, 'folders' => [])
+
+      # As many chats as one removal takes, and no more.
+      others = Array.new(WebSocketHelper::HISTORY_DELETE_MAX) { Monadic::Workspace::Ids.generate(:chat) }
+      host.send(:handle_ws_history_folders, nil, { 'chat_ids' => others + [with_folder[:chat_id]] })
+      expect(host.sent.last['chat_ids']).to eq(others)
+      expect(host.sent.last['folders']).to eq([])
+    ensure
+      FileUtils.rm_rf(data) if data
+    end
+
     it 'names no folder of a chat that was not removed, and none that is not a real folder' do
       data = Dir.mktmpdir('history-wiring-data')
       allow(Monadic::Utils::Environment).to receive(:data_path).and_return(data)

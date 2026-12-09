@@ -132,6 +132,7 @@
   },
   "dialogs": {
     "sharedFolderTrash": {
+      "historyMessage": "대화 {{chats}}개를 기록에서 삭제하고, 공유 폴더에 있는 폴더 {{count}}개를 휴지통으로 옮길까요?",
       "message": "공유 폴더의 항목 {{count}}개를 휴지통으로 옮길까요?",
       "move": "휴지통으로 이동",
       "more": "외 {{count}}개"

@@ -43,8 +43,14 @@ RSpec.describe "Live Conversation tools of the session's app" do
         { success: true, message: "The diagram is on the work screen.", validated_code: code, _image: "/tmp/a.png" }
       end
 
-      def create_image(prompt:, session: nil, workbench: nil)
+      def create_image(prompt:, session: nil, workbench: nil, time_limit: nil)
+        @calls << [:create_image, time_limit]
         "image"
+      end
+
+      def fetch_web_content(url:, timeout: 10, session: nil, workbench: nil, time_limit: nil)
+        @calls << [:fetch_web_content, url, time_limit]
+        { success: true }
       end
 
       def play_chord(chord_name:, session: nil, workbench: nil)
@@ -128,6 +134,20 @@ RSpec.describe "Live Conversation tools of the session's app" do
     expect(JSON.parse(out)).to eq("results" => ["Kyoto"], "language" => "en")
     expect(app.calls).to eq([[:search_wikipedia, "Kyoto", "en", "r_turn"]])
     expect(Monadic::Workspace::RequestContext.current).to be_nil
+  end
+
+  it "tells a tool that takes it the seconds it has before the session stops it, and one in the background nothing" do
+    stub_const("APPS", { "Probe" => app_class.new(%i[web_search_tools]) })
+    allow(WebSocketHelper).to receive(:sts_caller).and_return(caller)
+    tools = WebSocketHelper.sts_tools_for(session)
+    tools["fetch_web_content"][:call].call({ "url" => "https://example.com/", "time_limit" => 999 }, session,
+                                           { workbench: caller })
+    limit = tools["fetch_web_content"][:timeout] - WebSocketHelper::STS_APP_TOOL_MARGIN
+    expect(APPS["Probe"].calls).to eq([[:fetch_web_content, "https://example.com/", limit]])
+
+    stub_const("APPS", { "Probe" => app_class.new(%i[image_creation]) })
+    WebSocketHelper.sts_tools_for(session)["create_image"][:call].call({ "prompt" => "a cat" }, session, { workbench: caller })
+    expect(APPS["Probe"].calls).to eq([[:create_image, nil]])
   end
 
   it "gives the session and the work screen's caller from the server, whatever the arguments say" do

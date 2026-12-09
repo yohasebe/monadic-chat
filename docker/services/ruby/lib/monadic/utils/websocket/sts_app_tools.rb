@@ -61,6 +61,9 @@ module WebSocketHelper
   # Seconds a tool of the app may take, and one that draws or writes a score.
   STS_APP_TOOL_TIMEOUT = 30
   STS_APP_MAKING_TIMEOUT = 60
+  # Seconds kept back from a tool's limit when it is told how long it has
+  # (time_limit:), for it to finish what it writes before it is stopped.
+  STS_APP_TOOL_MARGIN = 5
 
   # name → entry (as in STS_TOOLS) for the tools of app_name's groups among
   # STS_APP_TOOL_GROUPS; a name STS_TOOLS has keeps its entry there.
@@ -89,14 +92,18 @@ module WebSocketHelper
   end
 
   def self.sts_app_tool_entry(app, spec, group = nil)
+    timeout = STS_APP_MAKING_GROUPS.include?(group) ? STS_APP_MAKING_TIMEOUT : STS_APP_TOOL_TIMEOUT
+    background = STS_APP_BACKGROUND_GROUPS.include?(group)
     {
       description: spec.description,
       parameters: sts_app_tool_schema(spec.parameters),
       records: true,
-      timeout: STS_APP_MAKING_GROUPS.include?(group) ? STS_APP_MAKING_TIMEOUT : STS_APP_TOOL_TIMEOUT,
-      background: STS_APP_BACKGROUND_GROUPS.include?(group),
+      timeout: timeout,
+      background: background,
       available?: ->(_provider, _session) { true },
-      call: ->(args, session, context) { sts_run_app_tool(app, spec, args, session, context) }
+      call: lambda do |args, session, context|
+        sts_run_app_tool(app, spec, args, session, context, time_limit: background ? nil : timeout - STS_APP_TOOL_MARGIN)
+      end
     }
   end
 
@@ -116,13 +123,15 @@ module WebSocketHelper
 
   # Runs the app's tool with the arguments the registry names, the session
   # and the work screen's caller from the server, under the turn's request.
-  def self.sts_run_app_tool(app, spec, args, session, context)
+  # A tool that takes time_limit: is told the seconds it has.
+  def self.sts_run_app_tool(app, spec, args, session, context, time_limit: nil)
     taken = app.method(spec.name).parameters.select { |kind, _| %i[key keyreq].include?(kind) }.map(&:last)
     given = Array(spec.parameters).each_with_object({}) do |param, hash|
       key = param[:name].to_s
       hash[key.to_sym] = args[key] if args.key?(key) && taken.include?(key.to_sym)
     end
     given[:session] = session if taken.include?(:session)
+    given[:time_limit] = time_limit if time_limit && taken.include?(:time_limit)
     caller = context[:workbench]
     given[:workbench] = caller if taken.include?(:workbench)
     # The chat the tool's thread works for (a preview's folder).

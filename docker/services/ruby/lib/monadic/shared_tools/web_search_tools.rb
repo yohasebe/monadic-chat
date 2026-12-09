@@ -135,9 +135,12 @@ module MonadicSharedTools
     #
     # @example Fetch with custom timeout
     #   fetch_web_content(url: "https://example.com/large-file", timeout: 30)
-    def fetch_web_content(url:, timeout: 10, session: nil, workbench: nil, **_)
+    # time_limit: seconds the caller gives the whole fetch (a live
+    # conversation's, shorter than WEB_FETCH_DEADLINE), never more than that.
+    def fetch_web_content(url:, timeout: 10, session: nil, workbench: nil, time_limit: WEB_FETCH_DEADLINE, **_)
       uri = web_fetch_uri(url) or return web_fetch_error(:invalid_url)
-      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + WEB_FETCH_DEADLINE
+      limit = time_limit.to_i.clamp(1, WEB_FETCH_DEADLINE)
+      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + limit
       response = nil
       (WEB_FETCH_REDIRECTS + 1).times do
         addresses = Monadic::Utils::PublicAddress.check!(uri.hostname)

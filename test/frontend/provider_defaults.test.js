@@ -88,9 +88,10 @@ describe('providerDefaults', () => {
   });
 
   describe('default model values (first element)', () => {
-    it('openai chat default is gpt-6.1-terra, with gpt-6.1-sol kept next', () => {
+    it('openai chat default is gpt-6.1-terra, with gpt-6.2-sol next and gpt-6.2-sol first for code', () => {
       expect(providerDefaults.openai.chat[0]).toBe('gpt-6.1-terra');
-      expect(providerDefaults.openai.chat[1]).toBe('gpt-6.1-sol');
+      expect(providerDefaults.openai.chat[1]).toBe('gpt-6.2-sol');
+      expect(providerDefaults.openai.code[0]).toBe('gpt-6.2-sol');
     });
 
     it('anthropic chat default is claude-sonnet-5-5', () => {
@@ -117,8 +118,8 @@ describe('providerDefaults', () => {
       expect(providerDefaults.openai.tts[0]).toBe('gpt-audio-1.5');
     });
 
-    it('gemini image default is gemini-nano-banana-2.1', () => {
-      expect(providerDefaults.gemini.image[0]).toBe('gemini-nano-banana-2.1');
+    it('gemini image default is gemini-nano-banana-3', () => {
+      expect(providerDefaults.gemini.image[0]).toBe('gemini-nano-banana-3');
     });
 
     it('gemini video default is gemini-omni-1.2-flash', () => {

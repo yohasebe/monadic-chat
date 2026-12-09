@@ -209,7 +209,7 @@ class ImageGeneratorGemini < MonadicApp
   # on its workbench (Monadic::Workbench::ImageTool).
   # @param operation [String] "generate" or "edit"
   # @param prompt [String] Text description of the desired image or editing instructions
-  # @param model [String] Image model id: "gemini-nano-banana-2.1" or "gemini-3-pro-image"
+  # @param model [String] Image model id: "gemini-nano-banana-3", "gemini-nano-banana-2.1" or "gemini-3-pro-image"
   # @param aspect_ratio [String] Optional aspect ratio (e.g., 16:9, 1:1, 4:5)
   # @param image_size [String] Optional resolution (1K, 2K, 4K)
   # @param images [Array<String>] Shared-folder paths the user named for an edit

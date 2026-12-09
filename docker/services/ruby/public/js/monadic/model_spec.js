@@ -1,6 +1,9 @@
 const modelSpec = {
   // gpt-5 models
   "gpt-5": {
+    "deprecated": true,
+    "sunset_date": "2026-12-11",
+    "successor": "gpt-6.2-sol",
     "context_window" : [1, 400000],
     "max_output_tokens" : [1, 128000],
     "reasoning_effort": [["minimal", "low", "medium", "high"], "minimal"],
@@ -21,6 +24,9 @@ const modelSpec = {
     }
   },
   "gpt-5-mini": {
+    "deprecated": true,
+    "sunset_date": "2026-12-11",
+    "successor": "gpt-6.1-terra",
     "context_window" : [1, 400000],
     "max_output_tokens" : [1, 128000],
     "reasoning_effort": [["low", "medium", "high"], "low"],
@@ -34,6 +40,9 @@ const modelSpec = {
     "skip_in_progress_events": true
   },
   "gpt-5-nano": {
+    "deprecated": true,
+    "sunset_date": "2026-12-11",
+    "successor": "gpt-6-luna",
     "context_window" : [1, 400000],
     "max_output_tokens" : [1, 128000],
     "reasoning_effort": [["low", "medium", "high"], "low"],
@@ -109,6 +118,9 @@ const modelSpec = {
     "skip_in_progress_events": true
   },
   "gpt-5.1-codex": {
+    "deprecated": true,
+    "sunset_date": "2026-07-23",
+    "successor": "gpt-5.6-sol",
     "context_window": [1, 400000],
     "max_output_tokens": [1, 128000],
     "reasoning_effort": [["none", "low", "medium", "high"], "none"],
@@ -129,6 +141,9 @@ const modelSpec = {
     "skip_in_progress_events": true
   },
   "gpt-5.1-codex-mini": {
+    "deprecated": true,
+    "sunset_date": "2026-07-23",
+    "successor": "gpt-5.6-terra",
     "context_window": [1, 400000],
     "max_output_tokens": [1, 128000],
     "reasoning_effort": [["none", "low", "medium"], "none"],
@@ -149,6 +164,9 @@ const modelSpec = {
     "skip_in_progress_events": true
   },
   "gpt-5.1-codex-max": {
+    "deprecated": true,
+    "sunset_date": "2026-07-23",
+    "successor": "gpt-5.6-sol",
     "context_window": [1, 400000],
     "max_output_tokens": [1, 128000],
     "reasoning_effort": [["none", "medium", "high", "xhigh"], "none"],
@@ -207,6 +225,36 @@ const modelSpec = {
     "context_window": [1, 1050000],
     "max_output_tokens": [1, 128000],
     "reasoning_effort": [["low", "medium", "high", "xhigh", "max"], "medium"],
+    "tool_capability": true,
+    "vision_capability": true,
+    "supports_structured_output": true,
+    "api_type": "responses",
+    "supports_web_search": true,
+    "supports_pdf_upload": true,
+    "supports_file_inputs": true,
+    "skip_in_progress_events": true
+  },
+  // GPT-6.2 Astra and Sol (2026-11-17): reasoning cannot be turned off
+  // ("none" is a 400; the API lists low..max), so the app default is the
+  // lowest level. Function tools go through the Responses API. Astra is
+  // priced at four times Sol and stays out of providerDefaults' code list.
+  "gpt-6.2-astra": {
+    "context_window": [1, 1050000],
+    "max_output_tokens": [1, 128000],
+    "reasoning_effort": [["low", "medium", "high", "xhigh", "max"], "low"],
+    "tool_capability": true,
+    "vision_capability": true,
+    "supports_structured_output": true,
+    "api_type": "responses",
+    "supports_web_search": true,
+    "supports_pdf_upload": true,
+    "supports_file_inputs": true,
+    "skip_in_progress_events": true
+  },
+  "gpt-6.2-sol": {
+    "context_window": [1, 1050000],
+    "max_output_tokens": [1, 128000],
+    "reasoning_effort": [["low", "medium", "high", "xhigh", "max"], "low"],
     "tool_capability": true,
     "vision_capability": true,
     "supports_structured_output": true,
@@ -419,6 +467,9 @@ const modelSpec = {
   },
   // GPT-5-Codex (agent model for coding tasks)
   "gpt-5-codex": {
+    "deprecated": true,
+    "sunset_date": "2026-07-23",
+    "successor": "gpt-5.6-sol",
     "context_window": [1, 400000],
     "max_output_tokens": [1, 128000],
     "tool_capability": true,
@@ -956,12 +1007,29 @@ const modelSpec = {
   // medium and high (minimal is 400); thinkingBudget 0 and temperature are
   // accepted; function calls, images and Google Search work.
   "gemini-4-argon": {
+    "deprecated": true,
+    "sunset_date": "2026-12-15",
+    "successor": "gemini-4-carbon",
     "context_window" : [1048576],
     "max_output_tokens" : [1, 65536],
     "reasoning_effort": [["low", "medium", "high"], "medium"],
     "supports_thinking": true,
     "supports_thinking_level": true,
     "thinking_level": [["low", "medium", "high"], "medium"],
+    "tool_capability": true,
+    "vision_capability": true,
+    "supports_web_search": true,
+    "supports_pdf": true
+  },
+  // Gemini 4 Neon (2026-11-18): thinking levels low to xhigh; output up to
+  // 64K.
+  "gemini-4-neon": {
+    "context_window" : [1048576],
+    "max_output_tokens" : [1, 65536],
+    "reasoning_effort": [["low", "medium", "high", "xhigh"], "low"],
+    "supports_thinking": true,
+    "supports_thinking_level": true,
+    "thinking_level": [["low", "medium", "high", "xhigh"], "low"],
     "tool_capability": true,
     "vision_capability": true,
     "supports_web_search": true,
@@ -1084,6 +1152,17 @@ const modelSpec = {
     "deprecated": true,
     "successor": "gemini-3.5-flash-lite"
   },
+  // Nano Banana 3 (2026-12-08, paid tier only): the same generateContent
+  // reply as 2.1, from a prompt and from an inline video.
+  "gemini-nano-banana-3": {
+    "context_window": [131072],
+    "max_output_tokens": [1, 65536],
+    "vision_capability": true,
+    "image_generation": true,
+    "supports_video_to_image": true,
+    "supports_web_search": true,
+    "skip_in_progress_events": true
+  },
   // Nano Banana 2.1 (2026-10-06), the successor of 3.1 Flash Image: the
   // same generateContent reply (inline JPEG), from a prompt and
   // from an inline video.
@@ -1196,6 +1275,9 @@ const modelSpec = {
   },
   // codestral models (code completion)
   "codestral-latest": {
+    "deprecated": true,
+    "sunset_date": "2026-12-31",
+    "successor": "mistral-large-4",
     "max_output_tokens" : [1, 256000],
     "temperature": [[0.0, 1.0], 0.3],
     "top_p": [[0.0, 1.0], 1.0],
@@ -1304,6 +1386,9 @@ const modelSpec = {
   },
   // magistral models (reasoning models)
   "magistral-small-latest": {
+    "deprecated": true,
+    "sunset_date": "2026-07-31",
+    "successor": "mistral-small-2603",
     "context_window" : [1, 40000],
     "max_output_tokens" : [1, 40000],
     "temperature": [[0.0, 1.0], 0.3],
@@ -1315,6 +1400,9 @@ const modelSpec = {
     "supports_thinking": true
   },
   "magistral-medium-latest": {
+    "deprecated": true,
+    "sunset_date": "2026-07-31",
+    "successor": "mistral-medium-3-5",
     "context_window" : [1, 128000],
     "max_output_tokens" : [1, 128000],
     "temperature": [[0.0, 1.0], 0.3],
@@ -1499,6 +1587,9 @@ const modelSpec = {
   // ($1/$2/$0.20 cached). presence_penalty / frequency_penalty are omitted
   // to match the grok-4.3 sampling-restriction posture.
   "grok-build-0.1": {
+    "deprecated": true,
+    "sunset_date": "2026-11-19",
+    "successor": "grok-4.7",
     "context_window" : [1, 256000],
     "max_output_tokens" : [1, 32768],
     "temperature": [[0.0, 2.0], 1.0],
@@ -1959,9 +2050,9 @@ const modelSpec = {
 const providerDefaults = {
   "openai": {
     // Fast and less costly first; Coding Assistant, Code Interpreter and
-    // Jupyter Notebook name gpt-6.1-sol in their MDSL.
-    "chat": ["gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-terra", "gpt-5.6-sol", "gpt-5.6-luna", "gpt-5.4", "gpt-5.4-mini", "gpt-5.5", "gpt-5.2"],
-    "code": ["gpt-6-sol", "gpt-5.6-sol", "gpt-5.4-mini"],
+    // Jupyter Notebook name gpt-6.2-sol in their MDSL.
+    "chat": ["gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-sol", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-terra", "gpt-5.6-sol", "gpt-5.6-luna", "gpt-5.4", "gpt-5.4-mini", "gpt-5.5", "gpt-5.2"],
+    "code": ["gpt-6.2-sol", "gpt-6-sol", "gpt-5.6-sol", "gpt-5.4-mini"],
     "vision": ["gpt-6-luna", "gpt-5.6-luna", "gpt-5.4-mini"],
     "audio_transcription": ["gpt-transcribe"],
     // First entry is the default. gpt-image-2 stops 2027-02-10.
@@ -1974,12 +2065,12 @@ const providerDefaults = {
     "vision": ["claude-haiku-5-5"]
   },
   "gemini": {
-    "chat": ["gemini-3.8-flash", "gemini-4-argon", "gemini-3.6-flash", "gemini-3.1-pro-preview"],
+    "chat": ["gemini-3.8-flash", "gemini-4-neon", "gemini-3.6-flash", "gemini-3.1-pro-preview"],
     "vision": ["gemini-3.8-flash", "gemini-3.6-flash"],
     "audio_transcription": ["gemini-3.8-flash", "gemini-3.6-flash"],
     // Imagen 4.0 is retired, so only the conversational image models
     // remain.
-    "image": ["gemini-nano-banana-2.1", "gemini-3-pro-image"],
+    "image": ["gemini-nano-banana-3", "gemini-nano-banana-2.1", "gemini-3-pro-image"],
     // Gemini Omni over the Interactions API (scripts/generators/video_generator_gemini.rb);
     // Veo 3.1, its predecessor, is listed by Google to stop 2026-10-22.
     "video": ["gemini-omni-1.2-flash"],
@@ -2003,7 +2094,7 @@ const providerDefaults = {
     // Fast and less costly first; Coding Assistant, Code Interpreter, Jupyter
     // Notebook and AutoForge name grok-4.7 in their MDSL.
     "chat": ["grok-4.3", "grok-4.7", "grok-4.6", "grok-4.5", "grok-4.20-0309-non-reasoning", "grok-4.20-0309-reasoning", "grok-4.20-multi-agent-0309"],
-    "code": ["grok-4.7", "grok-build-0.1", "grok-4.6", "grok-4.5", "grok-4.3"],
+    "code": ["grok-4.7", "grok-4.6", "grok-4.5", "grok-4.3"],
     "vision": ["grok-4.7", "grok-4.6", "grok-4.5", "grok-4.3"],
     // Image models, cheapest first; the
     // first is the default. These have no catalog entries, so this list is
@@ -2103,7 +2194,7 @@ const imageGenerationOptions = {
     // The conversational image models, which are a different set from
     // providerDefaults.gemini.image (that list drives the Imagen path).
     // gemini-3.1-flash-image is deprecated in favour of Nano Banana 2.1.
-    "model": ["gemini-nano-banana-2.1", "gemini-3-pro-image"]
+    "model": ["gemini-nano-banana-3", "gemini-nano-banana-2.1", "gemini-3-pro-image"]
     // aspect_ratio is deliberately absent: the accepted set has not been
     // verified against the API, and turning free-form prose into an enum
     // would remove ratios the model may well accept.

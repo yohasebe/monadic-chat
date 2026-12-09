@@ -112,7 +112,7 @@ describe('Model Specification', () => {
       // keys because the Imagen path uses a different endpoint shape and may
       // diverge again if a future Imagen ships.
       const conversational = modelSpec.imageGenerationOptions.gemini.model;
-      expect(conversational).toEqual(['gemini-nano-banana-2.1', 'gemini-3-pro-image']);
+      expect(conversational).toEqual(['gemini-nano-banana-3', 'gemini-nano-banana-2.1', 'gemini-3-pro-image']);
       modelSpec.providerDefaults.gemini.image.forEach((id) => {
         expect(id).not.toMatch(/^imagen-/);
       });
@@ -161,13 +161,16 @@ describe('Model Specification', () => {
       const d = modelSpec.providerDefaults;
       expect(d.xai.vision.slice(0, 2)).toEqual(['grok-4.7', 'grok-4.6']);
       expect(d.xai.chat).toEqual(expect.arrayContaining(['grok-4.7', 'grok-4.6']));
-      // xAI recommends Grok 4.7 for code; grok-build-0.1 stays selectable.
-      expect(d.xai.code.slice(0, 2)).toEqual(['grok-4.7', 'grok-build-0.1']);
+      // xAI recommends Grok 4.7 for code; grok-build-0.1 has ended.
+      expect(d.xai.code.slice(0, 2)).toEqual(['grok-4.7', 'grok-4.6']);
+      expect(modelSpec['grok-build-0.1']).toMatchObject({deprecated: true, successor: 'grok-4.7'});
       ['vision', 'audio_transcription'].forEach((kind) => {
         expect(d.gemini[kind].slice(0, 2)).toEqual(['gemini-3.8-flash', 'gemini-3.6-flash']);
       });
-      // Gemini 4 Argon is offered next to the default, which stays 3.8 Flash.
-      expect(d.gemini.chat.slice(0, 3)).toEqual(['gemini-3.8-flash', 'gemini-4-argon', 'gemini-3.6-flash']);
+      // Gemini 4 Neon is offered next to the default, which stays 3.8 Flash;
+      // Gemini 4 Argon ends and goes to Gemini 4 Carbon.
+      expect(d.gemini.chat.slice(0, 3)).toEqual(['gemini-3.8-flash', 'gemini-4-neon', 'gemini-3.6-flash']);
+      expect(modelSpec['gemini-4-argon']).toMatchObject({deprecated: true, successor: 'gemini-4-carbon'});
       expect(modelSpec['gemini-3.7-flash']).toBeUndefined();
     });
   });

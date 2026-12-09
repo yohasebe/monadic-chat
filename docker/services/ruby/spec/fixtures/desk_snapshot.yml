@@ -7703,7 +7703,7 @@ ImageGeneratorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d8d80b517bcfd84fa637a27045c9559aa4c968e28ec0bffa66cdd54ccbb2585a
+  definitions: 8cd0d000e706a44c59f3952027a68c21ec85e4d06d9424f3624a6d31d4343147
   offered:
   - propose_plan
   - generate_image_with_gemini
@@ -7761,7 +7761,7 @@ ImageGeneratorGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 5f0abfb4ecf0ad528703a2644baae098e18e5177305f5101c3a7b13e13beb70e
+  system_prompt: 1dfe4ec798544f0a85262c666988d76a38a6a4164b2a0a753cabba94de5a5a7f
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:

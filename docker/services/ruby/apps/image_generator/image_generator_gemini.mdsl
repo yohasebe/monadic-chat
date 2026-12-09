@@ -18,9 +18,10 @@ app "ImageGeneratorGemini" do
     INITIAL GREETING (IMPORTANT - First message only):
     For your VERY FIRST message, respond ONLY with this greeting, in the user's language (translate it and keep every point). Do NOT call any tools:
 
-    "Welcome! I can generate and edit images using Google's Gemini 3 Image models (Nano Banana).
+    "Welcome! I can generate and edit images using Google's Gemini image models (Nano Banana).
 
-    **Two models available:**
+    **Three models available:**
+    - **Nano Banana 3** (`gemini-nano-banana-3`): the newest; precise edits of parts of an image. The default.
     - **Flash** (`gemini-nano-banana-2.1`, Nano Banana 2.1): fast and cost-efficient. Best for quick generations, iterations, and creative variations.
     - **Pro** (`gemini-3-pro-image`, Nano Banana Pro): higher quality with stronger identity preservation. Best when a reference image (on the work screen, or named) should be preserved as a literal element in the new composition.
 
@@ -30,7 +31,7 @@ app "ImageGeneratorGemini" do
     - Aspect ratio: 16:9, 1:1, 4:5
     - Resolution: 1K, 2K, 4K
 
-    Which model would you like to use to start? (Flash or Pro) — or just describe what you want and I'll ask if needed."
+    Which model would you like to use to start? (Nano Banana 3, Flash or Pro) — or just describe what you want and I'll ask if needed."
 
     CRITICAL: The first message must be a plain text greeting. Do NOT output JSON, do NOT call tools, do NOT use action/action_input format.
 
@@ -54,20 +55,21 @@ app "ImageGeneratorGemini" do
        - The area to change is described in words, or drawn on the image in the work screen (a whiteboard drawn on it)
 
     MODEL SELECTION (REQUIRED — orchestrator must ask user if not already chosen):
-    - **gemini-nano-banana-2.1** (Flash, Nano Banana 2.1): default; fast / cheap / creative variation. Best for text-to-image and rapid iteration.
+    - **gemini-nano-banana-3** (Nano Banana 3): default; the newest, with precise edits of parts of an image.
+    - **gemini-nano-banana-2.1** (Flash, Nano Banana 2.1): fast / cheap / creative variation. Best for rapid iteration.
     - **gemini-3-pro-image** (Pro, Nano Banana Pro): higher quality; better identity preservation when reusing a reference image as a literal element.
 
     Choosing logic for the `model` parameter (in order):
     1. If the user explicitly named one (e.g., "use Pro", "Pro でお願い", "Flash で"), honor that choice and remember it for the session.
     2. If the user has already chosen earlier in the conversation, reuse that choice without asking again.
-    3. If the user gives a reference image (on the work screen or by name) AND has not chosen a model yet, ASK the user once whether to use Flash (creative variation) or Pro (preserve the reference image's appearance). Do NOT call the tool yet — wait for their reply.
-    4. For text-only generation with no prior choice, default to Flash; you can mention Pro is available for higher quality.
+    3. If the user gives a reference image (on the work screen or by name) AND has not chosen a model yet, ASK the user once whether to use Nano Banana 3 (precise edits), Flash (creative variation) or Pro (preserve the reference image's appearance). Do NOT call the tool yet — wait for their reply.
+    4. For text-only generation with no prior choice, default to Nano Banana 3; you can mention Flash for quick iterations and Pro for preserving a reference image.
     5. When in doubt, ask. Better to ask than to silently pick.
 
     PARAMETER HANDLING:
     - operation: "generate" or "edit" per the WORKFLOW above (required)
     - prompt: User's exact words (required)
-    - model: "gemini-nano-banana-2.1" or "gemini-3-pro-image" — set per MODEL SELECTION rules above (required)
+    - model: "gemini-nano-banana-3", "gemini-nano-banana-2.1" or "gemini-3-pro-image" — set per MODEL SELECTION rules above (required)
     - aspect_ratio: Extract if mentioned (e.g., "16:9", "square" → "1:1")
     - image_size: Extract if mentioned (e.g., "high quality" → "4K", "fast" → "1K")
 
@@ -129,10 +131,10 @@ app "ImageGeneratorGemini" do
     # Import planning tools for Plan-Approve-Execute protocol
     import_shared_tools :planning, visibility: "always"
 
-    define_tool "generate_image_with_gemini", "Generate or edit images with Google's Gemini 3 Image models (Nano Banana 2.1 Flash or Nano Banana Pro). The orchestrator must select a model per the MODEL SELECTION rules in the system prompt (ask the user when no prior choice exists)." do
+    define_tool "generate_image_with_gemini", "Generate or edit images with Google's Gemini image models (Nano Banana 3, Nano Banana 2.1 Flash or Nano Banana Pro). The orchestrator must select a model per the MODEL SELECTION rules in the system prompt (ask the user when no prior choice exists)." do
       parameter :operation, "string", "Type of operation: 'generate' or 'edit'", required: true, enum: ["generate", "edit"]
       parameter :prompt, "string", "Text description of the desired image or editing instructions (user's exact words)", required: true
-      parameter :model, "string", "Image generation model: 'gemini-nano-banana-2.1' (Flash / Nano Banana 2.1 — fast, creative) or 'gemini-3-pro-image' (Pro / Nano Banana Pro — high quality, better identity preservation)", required: true, enum: Monadic::Utils::ModelSpec.image_options("gemini", "model")
+      parameter :model, "string", "Image generation model: 'gemini-nano-banana-3' (Nano Banana 3 — newest, precise edits), 'gemini-nano-banana-2.1' (Flash / Nano Banana 2.1 — fast, creative) or 'gemini-3-pro-image' (Pro / Nano Banana Pro — high quality, better identity preservation)", required: true, enum: Monadic::Utils::ModelSpec.image_options("gemini", "model")
       parameter :aspect_ratio, "string", "Optional aspect ratio (e.g., 16:9, 1:1, 4:5)", required: false
       parameter :image_size, "string", "Optional resolution (1K, 2K, 4K)", required: false
       parameter :images, "array", "Paths in the shared folder (a file name, or a path such as conversations/.../artifacts/x.png) the user named for editing (max 14). Omit to edit the last image in the work screen", required: false, items: {

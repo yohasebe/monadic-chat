@@ -24,6 +24,9 @@
     - Speech Draft Helper transcribes a recording you put on the work screen; put a file of the shared folder there to transcribe it
     - `Help Data` is shown in the Monadic Chat Info panel whatever app is selected
     - OpenAI text-to-speech uses OpenAI's audio model; chats set to the earlier OpenAI voices use it
+    - GPT-6.2 Sol is the default OpenAI model for code, and Coding Assistant, Code Interpreter and Jupyter Notebook on OpenAI use it
+    - Nano Banana 3 is the default Gemini image model; Nano Banana 2.1 and Pro stay in the list
+    - GPT-5, GPT-5 mini, GPT-5 nano, Gemini 4 Argon and Grok Build 0.1 are no longer offered: chats set to them use their successors
     - Chat keeps its notes for the AI in the chat's folder; apps whose notes are for you show them on the work screen
     - Deleting a chat from the history also removes its work screen and moves its folder in the shared folder to the trash
     - The menu switch at the top right is replaced by `Left only`, `Side by side` and `Right only`
@@ -36,6 +39,7 @@
     - A turn that only drew on the whiteboard or used the browser leaves the files on the desk where they are
     - While a tab of the work screen has marks not yet sent, the other tabs open only after you send your message or remove the marks
   - New
+    - GPT-6.2 Astra and GPT-6.2 Sol (OpenAI) and Gemini 4 Neon are in the model list
     - The AI draws pictures on the whiteboard with outlines that have a line color and a color inside, and they stay where it draws them
     - Duplicate a chosen shape on the whiteboard, bring it to the front or send it to the back, and pick the color inside a path
     - Choose several shapes on the whiteboard with Shift-click, a box or Ctrl+A / Cmd+A, and move, restyle, duplicate, reorder or delete them together

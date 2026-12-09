@@ -56,7 +56,7 @@ The AI cannot type into a page, choose from a list or use the keyboard. It does 
 
 The AI's steps act in the same browser as yours, with the pages you signed in to there. While you operate the browser, its steps are refused until you stop. A short mark shows where the AI pressed, and the Browser tab comes to the front after each step. The AI is told the page's address (without the part after `?` or `#`) and title; to see the page, it looks at the browser. One reply takes at most 30 steps in the browser.
 
-In Live Conversation, the AI opens pages, presses links, scrolls and goes back and forward, but does not press buttons.
+In Live Conversation, the AI opens pages, presses links, scrolls and goes back and forward. For a button, the question appears above the browser on the work screen, with the site's name, the button's name and the same two choices. **Allow this** has the button pressed once, when the browser still shows the same page and button; the AI then goes on. Saying "yes" aloud does not agree. The question goes away after 60 seconds, with your next utterance, when the page changes, and when the conversation stops.
 
 ## Video and Audio :id=video-audio
 

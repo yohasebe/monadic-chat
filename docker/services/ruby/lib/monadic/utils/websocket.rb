@@ -428,6 +428,10 @@ module WebSocketHelper
           # down. No capability gate — stopping must always work, and it is
           # a no-op when no bridge exists.
           handle_sts_stop(connection, obj)
+        when "BROWSER_PRESS_LIVE"
+          # The answer to the question above the browser about a button the
+          # AI of a live conversation offered to press.
+          handle_browser_press_live(connection, obj)
         when "STS_INITIATE"
           # Legacy alias for STS_START with greet (kept honored).
           route_sts_control(connection, session, obj, handler: :handle_sts_initiate)

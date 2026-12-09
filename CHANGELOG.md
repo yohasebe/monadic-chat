@@ -4,6 +4,7 @@
     - The Ruby container uses Ruby 3.4.13, Rack 3.2.9, rack-protection 4.2.2, Sinatra 4.2.2 and addressable 2.10.0
     - Pages the AI fetches from web search results come only from public addresses, connected directly without a proxy
   - Changes you may notice
+    - In Live Conversation the AI can press a button on a page once you allow it above the browser on the work screen
     - Cohere and Mistral are no longer offered: their apps, voices and speech recognition are removed
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
     - The work screen has three tabs, `Files`, `Whiteboard` and `Browser`, each with its drawer; `Files` shows the desk of the present turn (`Now`, `Latest`), newest first, and a message's card shows the desk its turn left

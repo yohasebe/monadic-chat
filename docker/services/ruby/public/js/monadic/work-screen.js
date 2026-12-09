@@ -273,6 +273,11 @@
     v.dialogClose = el('button', 'btn btn-sm btn-secondary', t('ui.workbench.browserDialogClose', 'Close'));
     v.dialogClose.type = 'button';
     v.dialog.append(v.dialogKind, v.dialogText, v.dialogClose);
+    // The question about a button the AI of a live conversation offered
+    // to press (press_offer), above the page it is on.
+    v.ask = el('div', 'work-screen-live-ask');
+    v.ask.setAttribute('role', 'group');
+    v.ask.hidden = true;
     v.frame = el('div', 'workbench-sizable work-screen-live-frame');
     v.image = el('img', 'work-screen-image');
     v.image.alt = t('ui.workbench.browser', 'Browser');
@@ -300,8 +305,9 @@
     v.chip.setAttribute('aria-hidden', 'true');
     v.chip.hidden = true;
     v.frame.append(v.image, v.note, v.chip, v.scrollbar, v.keys, v.markSurface);
-    v.root.append(v.bar, v.dialog, v.frame);
+    v.root.append(v.bar, v.dialog, v.ask, v.frame);
     views.set(instance, v);
+    if (asked && asked.browser === instance) showAsk(v, asked);
     wireView(v);
     noteIn(v, 'workScreenConnecting', 'Connecting to the browser…');
     return v.root;
@@ -1737,6 +1743,95 @@
     setTimeout(function() { dot.remove(); }, PRESS_MARK_MS);
   }
 
+  // The question about a button (press_offer: offer_id, text, host,
+  // seconds) and its end (press_closed: offer_id, state). The answer goes
+  // to the server with the offer's id only; the server presses what the
+  // offer kept. One question at a time: a new one takes the place of the
+  // one before.
+  var ASK_CLOSED_MS = 4000;
+  var ASK_ANSWER_MS = 45000;
+  var asked = null;
+  // The offer allowed, until the server says what became of it.
+  var allowed = null;
+  var askTimer = null;
+  function pressText(key, fallback, text) {
+    return t('ui.browserPress.' + key, fallback).replace('{text}', function() { return text; });
+  }
+  function clearAsk(v) {
+    if (askTimer !== null) { clearTimeout(askTimer); askTimer = null; }
+    if (v) { v.ask.hidden = true; v.ask.replaceChildren(); }
+  }
+  function answerAsk(v, offer, answer) {
+    if (asked !== offer) return;
+    asked = null;
+    if (typeof window.safeWsSend === 'function') {
+      window.safeWsSend({ message: 'BROWSER_PRESS_LIVE', offer_id: offer.offer_id, answer: answer });
+    }
+    if (answer === 'allow') {
+      clearAsk(null);
+      allowed = offer;
+      v.ask.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
+      askTimer = setTimeout(function() {
+        askTimer = null;
+        if (allowed === offer) { allowed = null; clearAsk(v); }
+      }, ASK_ANSWER_MS);
+    } else {
+      closeAsk(v, offer.text, 'declined');
+    }
+  }
+  function showAsk(v, offer) {
+    clearAsk(v);
+    var detail = el('div', 'work-screen-live-ask-text',
+      pressText('detail', 'The AI would press "{text}" on the page in the work screen\'s browser.', offer.text));
+    var parts = [detail];
+    if (offer.host) parts.unshift(el('strong', 'work-screen-live-ask-host', offer.host));
+    var allow = el('button', 'btn btn-primary', t('ui.browserPress.ask', 'Allow this'));
+    allow.type = 'button';
+    var skip = el('button', 'btn btn-secondary', t('ui.browserPress.skip', 'Set aside'));
+    skip.type = 'button';
+    var choices = el('div', 'offer-choices');
+    choices.append(allow, skip);
+    parts.push(choices);
+    v.ask.replaceChildren.apply(v.ask, parts);
+    v.ask.hidden = false;
+    allow.addEventListener('click', function() { answerAsk(v, offer, 'allow'); });
+    skip.addEventListener('click', function() { answerAsk(v, offer, 'skip'); });
+    askTimer = setTimeout(function() {
+      askTimer = null;
+      if (asked !== offer) return;
+      asked = null;
+      closeAsk(v, offer.text, 'expired');
+    }, offer.seconds * 1000);
+  }
+  // What became of the question, for a moment, in place of its buttons.
+  function closeAsk(v, text, state) {
+    clearAsk(v);
+    var line = state === 'pressed'
+      ? pressText('accepted', 'You let the AI press "{text}".', text)
+      : pressText('declined', 'The AI did not press "{text}".', text);
+    v.ask.replaceChildren(el('div', 'work-screen-live-ask-text', line));
+    v.ask.hidden = false;
+    askTimer = setTimeout(function() { askTimer = null; clearAsk(v); }, ASK_CLOSED_MS);
+  }
+  function onPressOffer(message) {
+    if (typeof message.offer_id !== 'string' || typeof message.text !== 'string' || !(message.seconds > 0)) return;
+    var before = asked && views.get(asked.browser);
+    if (before) clearAsk(before);
+    allowed = null;
+    asked = { browser: message.browser, offer_id: message.offer_id, text: message.text,
+              host: typeof message.host === 'string' ? message.host : '', seconds: message.seconds };
+    var v = views.get(message.browser);
+    if (v) showAsk(v, asked);
+  }
+  function onPressClosed(message) {
+    var offer = [asked, allowed].find(function(o) { return o && o.offer_id === message.offer_id; });
+    if (!offer) return;
+    if (asked === offer) asked = null;
+    if (allowed === offer) allowed = null;
+    var v = views.get(offer.browser);
+    if (v) closeAsk(v, offer.text, message.state);
+  }
+
   // A message for the work screen on the chat socket. The browser is an
   // item of the workbench, brought forward there for the tab that opened
   // it (workbench.js), which then subscribes to it; when the work screen
@@ -1744,6 +1839,14 @@
   function onChatEvent(message) {
     if (message.event === 'agent_press') {
       markPress(message);
+      return;
+    }
+    if (message.event === 'press_offer') {
+      onPressOffer(message);
+      return;
+    }
+    if (message.event === 'press_closed') {
+      onPressClosed(message);
       return;
     }
     if (message.event !== 'browser_opened') return;

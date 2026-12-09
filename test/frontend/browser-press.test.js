@@ -87,6 +87,8 @@ describe('the chip to let the AI press a button', () => {
     expect(bar.textContent).toBe('You let the AI press "Subscribe".');
     BrowserPress.renderMessage({ mid: 'r1', browser_press: { text: 'Subscribe', state: 'pressed' } });
     expect(bar.textContent).toBe('You let the AI press "Subscribe".');
+    BrowserPress.renderMessage({ mid: 'r1', browser_press: { text: 'Subscribe', state: 'accepted', host: 'shop.example.com' } });
+    expect(bar.textContent).toBe('You let the AI press "Subscribe". (shop.example.com)');
   });
 
   it('draws nothing for an offer without its id or text', () => {

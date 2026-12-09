@@ -108,7 +108,8 @@
     }
     const detail = document.createElement('div');
     detail.className = 'browser-press-detail';
-    detail.textContent = t(offer.state, fallbacks[offer.state], { text: offer.text });
+    detail.textContent = t(offer.state, fallbacks[offer.state], { text: offer.text }) +
+      (typeof offer.host === 'string' && offer.host ? ' (' + offer.host + ')' : '');
     bar.replaceChildren(detail);
   }
 

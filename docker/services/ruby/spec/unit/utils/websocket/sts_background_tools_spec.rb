@@ -10,6 +10,8 @@ require "monadic/utils/websocket/sts_stream_handler"
 # A tool of the app that takes long runs in the background of a live
 # session: the call is answered at once, and what it made comes in a card
 # of its own.
+RSpec::Matchers.define_negated_matcher :exclude_text, :include
+
 RSpec.describe "Live Conversation tools that run in the background" do
   let(:gate) { Queue.new }
   let(:app_class) do
@@ -339,10 +341,15 @@ RSpec.describe "Live Conversation tools that run in the background" do
       expect(read).to eq(WebSocketHelper::STS_JOB_NO_RESULT)
     end
 
-    it "tells why it failed, in its words, for either way a tool says so, and keeps nothing to read" do
-      expect(answer("Error: the file is not on the work screen.")).to include("did not finish", "the file is not on the work screen.")
-      expect(answer("❌ The critique was not made.")).to include("did not finish", "The critique was not made.")
-      expect(read).to eq(WebSocketHelper::STS_JOB_NO_RESULT)
+    it "tells only that it failed, for either way a tool says so, and gives why through read_job_result" do
+      note = answer("Error: the file is not on the work screen.")
+      expect(note).to include("did not finish", "`read_job_result`")
+      expect(note).not_to include("work screen.")
+      expect(read).to include("the file is not on the work screen.").and exclude_text("Error:")
+      note = answer("❌ #{'z' * 400}")
+      expect(note).not_to include("z")
+      expect(read).to include("z" * 300).and exclude_text("z" * 301)
+      expect(sent).to be_empty
     end
 
     it "says nothing of a job ended meanwhile" do

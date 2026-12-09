@@ -544,6 +544,8 @@ module Monadic
         added = (now.keys - old.keys).size
         removed = (old.keys - now.keys).size
         changed = (now.keys & old.keys).count { |id| now[id] != old[id] }
+        # Shapes put over or under others and the same otherwise: one change.
+        changed = 1 if changed.zero? && (now.keys & old.keys) != (old.keys & now.keys)
         return nil if (added + removed + changed).zero?
 
         { 'kind' => 'edited', 'added' => added, 'changed' => changed, 'removed' => removed }

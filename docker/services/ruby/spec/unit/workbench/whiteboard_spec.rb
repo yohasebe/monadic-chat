@@ -314,8 +314,12 @@ RSpec.describe Monadic::Workbench::Whiteboard do
     second = save(first, { "shapes" => moved[0..-2] })
     expect(events.call.last).to include("added" => 0, "changed" => 1, "removed" => 1)
     count = events.call.size
-    save(second, { "shapes" => moved[0..-2] })
+    third = save(second, { "shapes" => moved[0..-2] })
     expect(events.call.size).to eq(count)
+    # The same shapes, one put over the others: one change.
+    save(third, { "shapes" => moved[1..-2] + [moved[0]] })
+    expect(events.call.size).to eq(count + 1)
+    expect(events.call.last).to include("added" => 0, "changed" => 1, "removed" => 0)
   end
 
   it "keeps one lock for each chat, so chats do not wait for each other" do

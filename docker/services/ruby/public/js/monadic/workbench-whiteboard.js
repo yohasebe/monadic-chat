@@ -85,6 +85,8 @@
     ['eraser', 'fa-solid fa-eraser', 'Eraser']
   ];
   const HISTORY = 100;
+  // How far down and right of a shape its copy is put.
+  const COPY_STEP = 20;
   // A pen's points closer than this (on the board) are one.
   const STEP = 2;
 
@@ -775,6 +777,7 @@
       const self = {
         wrap: wrap,
         face: face,
+        button: button,
         open: () => {
           pickers.forEach((p) => p !== self && p.close());
           menu.hidden = false;
@@ -842,7 +845,20 @@
       });
       return b;
     });
+    // The color inside the chosen path: one of the colors, or none.
+    const insides = [...Object.keys(COLORS), 'none'].map((name) => {
+      const b = element('button', 'workbench-whiteboard-color workbench-whiteboard-inside');
+      b.type = 'button';
+      b.dataset.inside = name;
+      if (name !== 'none') b.style.setProperty('--wb-color', COLORS[name]);
+      const label = name === 'none' ? t('ui.workbench.wb_inside_none', 'Nothing inside') : t(`ui.workbench.wb_color_${name}`, name);
+      b.setAttribute('aria-label', label);
+      b.title = label;
+      b.addEventListener('click', () => paintInside(name));
+      return b;
+    });
     const colorPicker = picker('workbench-whiteboard-colors', t('ui.workbench.wb_colors', 'Color'), swatches);
+    const insidePicker = picker('workbench-whiteboard-insides', t('ui.workbench.wb_insides', 'Color inside'), insides);
     const strokePicker = picker('workbench-whiteboard-strokes', t('ui.workbench.wb_strokes', 'Size'), strokes);
     const fillPicker = picker('workbench-whiteboard-fills', t('ui.workbench.wb_fills', 'Fill'), fills);
     const zoomOut = control('workbench-whiteboard-zoom-out', t('ui.workbench.wb_zoom_out', 'Zoom out'),
@@ -865,6 +881,17 @@
     const redo = control('workbench-whiteboard-redo', t('ui.workbench.wb_redo', 'Redo'), 'fa-solid fa-rotate-right');
     const clear = control('workbench-whiteboard-clear', t('ui.workbench.wb_clear', 'Clear the whiteboard'), 'fa-solid fa-trash-can');
     clear.classList.add('btn-danger');
+    // What is done to the chosen shape: a copy of it, over or under the
+    // others, taken off.
+    const copy = control('workbench-whiteboard-copy', t('ui.workbench.wb_copy', 'Duplicate'), 'fa-regular fa-clone');
+    const front = control('workbench-whiteboard-front', t('ui.workbench.wb_front', 'Bring to the front'), 'fa-solid fa-angles-up');
+    const back = control('workbench-whiteboard-back', t('ui.workbench.wb_back', 'Send to the back'), 'fa-solid fa-angles-down');
+    const remove = control('workbench-whiteboard-remove', t('ui.workbench.wb_remove', 'Delete the shape'), 'fa-solid fa-delete-left');
+    copy.addEventListener('click', () => duplicate());
+    front.addEventListener('click', () => reorder(true));
+    back.addEventListener('click', () => reorder(false));
+    remove.addEventListener('click', () => removeChosen());
+    const chosenGroup = () => group(t('ui.workbench.wb_chosen', 'The chosen shape'), insidePicker.wrap, copy, front, back, remove);
     undo.addEventListener('click', () => step(past, future));
     redo.addEventListener('click', () => step(future, past));
     clear.addEventListener('click', clearAll);
@@ -878,10 +905,12 @@
       // Over an image: the view follows the image's (no zoom or grid).
       bar.append(group(t('ui.workbench.wb_tools', 'Tools'), ...toolButtons),
         group(t('ui.workbench.wb_style', 'Color, size and fill'), colorPicker.wrap, strokePicker.wrap, fillPicker.wrap),
+        chosenGroup(),
         group(t('ui.workbench.wb_history', 'Undo and redo'), undo, redo, clear));
     } else {
       bar.append(group(t('ui.workbench.wb_tools', 'Tools'), ...toolButtons),
         group(t('ui.workbench.wb_style', 'Color, size and fill'), colorPicker.wrap, strokePicker.wrap, fillPicker.wrap),
+        chosenGroup(),
         group(t('ui.workbench.wb_view', 'View'), zoomOut, zoomLevel, zoomIn, grid),
         group(t('ui.workbench.wb_history', 'Undo and redo'), undo, redo, clear));
     }
@@ -1071,8 +1100,27 @@
       return out;
     };
 
+    // The chosen shape's buttons: off without one, the color inside for a
+    // path only, and no way further up or down than the board has.
+    function showChosen(shape) {
+      const index = shape ? board.shapes.indexOf(shape) : -1;
+      copy.disabled = !shape;
+      remove.disabled = !shape;
+      front.disabled = !shape || index === board.shapes.length - 1;
+      back.disabled = !shape || index === 0;
+      const path = shape && shape.type === 'path' ? shape : null;
+      insidePicker.button.disabled = !path;
+      if (!path) insidePicker.close();
+      const inside = path && COLORS[path.fill_color] ? path.fill_color : 'none';
+      insides.forEach((b) => b.classList.toggle('active', !!path && b.dataset.inside === inside));
+      insidePicker.face.innerHTML = inside === 'none'
+        ? '<span class="workbench-whiteboard-color-face workbench-whiteboard-inside-none"></span>'
+        : `<span class="workbench-whiteboard-color-face" style="--wb-color:${COLORS[inside]}"></span>`;
+    }
+
     function drawChrome() {
       const shape = chosen();
+      showChosen(shape);
       if (!shape) {
         selected = null;
         chrome.replaceChildren();
@@ -1105,6 +1153,53 @@
         }
         if (next.fill && ['pen', 'rect', 'ellipse'].includes(shape.type)) shape.fill = next.fill;
       });
+    }
+
+    // The color inside the chosen path (name, or 'none': nothing inside,
+    // which a path without a line cannot be).
+    function paintInside(name) {
+      const shape = chosen();
+      if (!shape || shape.type !== 'path') return;
+      if (name === 'none' ? !shape.fill_color || shape.color === 'none' : shape.fill_color === name) return;
+      change(() => {
+        if (name === 'none') delete shape.fill_color;
+        else shape.fill_color = name;
+      });
+    }
+
+    // A copy of the chosen shape a step down and right of it (as far as the
+    // board goes), over the others and chosen in its place. A joined line's
+    // copy stays where it is put.
+    function duplicate() {
+      const shape = chosen();
+      if (!shape) return;
+      const base = JSON.parse(JSON.stringify(shape.from || shape.to ? loose(shape) : shape));
+      const b = bounds(base);
+      const to = { x: within(b.x + COPY_STEP, 0, Math.max(0, board.width - b.w)),
+        y: within(b.y + COPY_STEP, 0, Math.max(0, board.height - b.h)), w: b.w, h: b.h };
+      const made = Object.assign(fitted(base, b, to), { id: newId(), by: 'user' });
+      change(() => {
+        board.shapes.push(made);
+        selected = made.id;
+      });
+    }
+
+    // The chosen shape over every other (front) or under them.
+    function reorder(toFront) {
+      const shape = chosen();
+      const index = board.shapes.indexOf(shape);
+      if (index < 0 || index === (toFront ? board.shapes.length - 1 : 0)) return;
+      change(() => {
+        board.shapes.splice(index, 1);
+        if (toFront) board.shapes.push(shape);
+        else board.shapes.unshift(shape);
+      });
+    }
+
+    function removeChosen() {
+      const shape = chosen();
+      if (!shape) return;
+      change(() => { board.shapes = board.shapes.filter((s) => s.id !== shape.id); });
     }
 
     function redraw() {
@@ -1332,14 +1427,21 @@
     }
 
     // With a shape chosen: Delete or Backspace removes it, the arrows move
-    // it (by 10 with Shift), Esc lets it go.
+    // it (by 10 with Shift), Ctrl or Cmd with D copies it, ] and [ put it
+    // over and under the others, Esc lets it go.
     canvas.addEventListener('keydown', (e) => {
       const shape = chosen();
       if (!shape || drawing || frozen) return;
       const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
-        change(() => { board.shapes = board.shapes.filter((s) => s.id !== shape.id); });
+        removeChosen();
+      } else if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        duplicate();
+      } else if (e.key === ']' || e.key === '[') {
+        e.preventDefault();
+        reorder(e.key === ']');
       } else if (e.key === 'Escape') {
         e.preventDefault();
         selected = null;

@@ -225,6 +225,7 @@
   },
   "dialogs": {
     "sharedFolderTrash": {
+      "historyMessage": "Supprimer {{chats}} conversations de l'historique et placer leurs {{count}} dossiers du dossier partagé dans la corbeille ?",
       "message": "Placer {{count}} éléments du dossier partagé dans la corbeille ?",
       "move": "Placer dans la corbeille",
       "more": "et {{count}} de plus"

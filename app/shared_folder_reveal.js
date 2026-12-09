@@ -167,8 +167,10 @@ const NO_ANSWER = Symbol('no answer');
 // the move the shared folder must still be the same folder with the same id
 // file, and the entry the same entry, with no link on the way.
 // deps: as for reveal, plus askEntry(relativePath) -> Promise<item|null>
-// (the server's description of the entry), confirm(paths) -> Promise<bool>
-// (the desktop app's dialog; nothing is moved without it) and shell.trashItem.
+// (the server's description of the entry), confirm(paths, chats) ->
+// Promise<bool> (the desktop app's dialog; nothing is moved without it) and
+// shell.trashItem. request.chats: the number of chats the history removes
+// once the folders are moved, for the dialog to say so.
 function createTrashHandler(deps) {
   return async function trash(event, request) {
     try {
@@ -181,7 +183,9 @@ function createTrashHandler(deps) {
       }
       const first = sharedRoot(request.rootId, deps);
       if (first.error) return { ok: false, error: first.error };
-      if (typeof deps.confirm !== 'function' || (await deps.confirm(paths.slice())) !== true) {
+      const chats = Number.isInteger(request.chats) && request.chats > 0 && request.chats <= MAX_TRASH
+        ? request.chats : null;
+      if (typeof deps.confirm !== 'function' || (await deps.confirm(paths.slice(), chats)) !== true) {
         return { ok: false, cancelled: true, error: 'cancelled' };
       }
 

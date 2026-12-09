@@ -196,7 +196,7 @@
       'divider',
       { label: t('remove', 'Remove from the history'), icon: 'fa-regular fa-trash-can', danger: true, disabled: !!item.open,
         title: item.open ? t('openCannotRemove', 'Open in a window: start a new chat there to remove it') : '',
-        action: function () { confirmingRemove = item.chat_id; editing = null; render(); } }
+        action: function () { editing = null; remove([item.chat_id], item.chat_id); } }
     ], { restore: function () { focusChat(item.chat_id); } });
   }
 
@@ -263,7 +263,7 @@
       return li;
     }
     if (confirmingRemove === item.chat_id) {
-      li.appendChild(el('span', 'history-confirm-text small', t('removeAsk', 'Remove “{name}” from the history?', { name: displayName(item) }) + folderNote(1)));
+      li.appendChild(el('span', 'history-confirm-text small', t('removeAsk', 'Remove “{name}” from the history?', { name: displayName(item) }) ));
       li.appendChild(button('btn-danger ms-auto', t('removeConfirm', 'Remove'), null, function () {
         confirmingRemove = null;
         send({ message: 'HISTORY_DELETE', chat_id: item.chat_id });
@@ -324,7 +324,7 @@
     const text = $id('history-selection-text');
     if (text) {
       text.textContent = confirmingSelected
-        ? t('removeSelectedAsk', 'Remove {n} chats from the history?', { n: count }) + folderNote(count)
+        ? t('removeSelectedAsk', 'Remove {n} chats from the history?', { n: count })
         : t('selected', 'Selected: {n}', { n: count });
     }
     const label = $id('history-remove-label');
@@ -349,8 +349,7 @@
   function removeSelected() {
     if (selected.size === 0) return;
     if (!confirmingSelected) {
-      confirmingSelected = true;
-      renderBands();
+      remove(Array.from(selected), null);
       return;
     }
     const ids = Array.from(selected);
@@ -497,12 +496,58 @@
     return !!(window.electronAPI && typeof window.electronAPI.trashSharedEntries === 'function');
   }
 
-  // What is said, before removing, of the chats' folders in the shared
-  // folder: they go to the trash where the desktop app can move them.
-  function folderNote(count) {
-    if (!trashAvailable()) return '';
-    return ' ' + (count === 1 ? t('removeFolderNote', 'Its folder in the shared folder goes to the Trash.')
-      : t('removeFoldersNote', 'Their folders in the shared folder go to the Trash.'));
+  // Removing chats (chatId: the one chat of a row, or null for those
+  // selected). Where the desktop app can move their folders, its dialog is
+  // the one question: the server names the folders first, and the chats are
+  // removed only after the person agrees there. Otherwise (no desktop app,
+  // no folders) the page asks.
+  let asking = null;
+  // The chats were removed after their folders were moved: those still
+  // there are told, not asked about again.
+  let movedFirst = false;
+
+  function remove(ids, chatId) {
+    if (trashAvailable() && send({ message: 'HISTORY_FOLDERS', chat_ids: ids })) {
+      asking = { ids: ids, chatId: chatId };
+      setStatus(t('loading', 'Loading…'), 'busy');
+      return;
+    }
+    askOnPage(chatId);
+  }
+
+  function askOnPage(chatId) {
+    if (chatId) confirmingRemove = chatId;
+    else confirmingSelected = true;
+    render();
+  }
+
+  async function onFolders(data) {
+    const now = asking;
+    asking = null;
+    if (!now || !Array.isArray(data.chat_ids) || data.chat_ids.join() !== now.ids.join()) return;
+    setStatus('');
+    const folders = Array.isArray(data.folders) ? data.folders : [];
+    if (!data.success || folders.length === 0 || !data.root_id) { askOnPage(now.chatId); return; }
+    let result = null;
+    try {
+      result = await window.electronAPI.trashSharedEntries(data.root_id, folders, { chats: now.ids.length });
+    } catch (_) { result = null; }
+    if (result && result.cancelled) return;
+    // The dialog did not come (the desktop app could not ask): the page asks.
+    if (!result || !Array.isArray(result.results)) { askOnPage(now.chatId); return; }
+    movedFirst = true;
+    const sent = now.chatId ? send({ message: 'HISTORY_DELETE', chat_id: now.chatId })
+      : send({ message: 'HISTORY_DELETE', chat_ids: now.ids });
+    if (sent) setStatus(t('loading', 'Loading…'), 'busy');
+    else movedFirst = false;
+  }
+
+  function tellFoldersLeft(left) {
+    if (left > 0 && visible) {
+      const text = t('foldersLeft', '{n} chat folders stay in the shared folder (conversations).', { n: left });
+      setStatus(text, 'warn');
+      if (awaitingList) heldNote = text;
+    }
   }
 
   // The folders the removed chats had in the shared folder go to the
@@ -520,12 +565,7 @@
         }
       } catch (_) { /* told below */ }
     }
-    const left = folders.length - moved;
-    if (left > 0 && visible) {
-      const text = t('foldersLeft', '{n} chat folders stay in the shared folder (conversations).', { n: left });
-      setStatus(text, 'warn');
-      if (awaitingList) heldNote = text;
-    }
+    tellFoldersLeft(folders.length - moved);
   }
 
   function onMessage(data) {
@@ -545,8 +585,23 @@
           setStatus(errorText(data.error), 'warn');
         }
         if (visible) { awaitingList = true; requestList(0); }
-        if (Array.isArray(data.folders) && data.folders.length > 0) trashFolders(data.root_id, data.folders);
+        if (movedFirst) {
+          // Chats not removed after their folders were moved: the folders
+          // are in the trash, the chats stay in the history.
+          const notRemoved = Array.isArray(data.chat_ids) ? Object.keys(data.failed || {}).length : (data.success ? 0 : 1);
+          if (notRemoved > 0 && visible) {
+            const text = t('notRemovedMoved', '{n} could not be removed; folders already moved stay in the Trash.', { n: notRemoved });
+            setStatus(text, 'warn');
+            heldNote = text;
+          }
+        }
+        if (Array.isArray(data.folders) && data.folders.length > 0) {
+          if (movedFirst) tellFoldersLeft(data.folders.length);
+          else trashFolders(data.root_id, data.folders);
+        }
+        movedFirst = false;
         break;
+      case 'history_folders': onFolders(data); break;
       case 'history_renamed':
         if (!data.success && visible) setStatus(errorText(data.error), 'warn');
         if (visible) requestList(0);
@@ -568,6 +623,7 @@
       editing = null;
       confirmingRemove = null;
       confirmingSelected = false;
+      asking = null;
       setStatus('');
       if (window.RowMenu) window.RowMenu.close();
     }

@@ -225,6 +225,7 @@
   },
   "dialogs": {
     "sharedFolderTrash": {
+      "historyMessage": "{{chats}} Chats aus dem Verlauf entfernen und ihre {{count}} Ordner im freigegebenen Ordner in den Papierkorb verschieben?",
       "message": "{{count}} Einträge des freigegebenen Ordners in den Papierkorb legen?",
       "move": "In den Papierkorb legen",
       "more": "und {{count}} weitere"

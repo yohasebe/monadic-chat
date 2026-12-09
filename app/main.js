@@ -4453,7 +4453,8 @@ function askSharedEntry(relativePath) {
 
 // Asks, in a dialog of the desktop app, before entries of the shared folder
 // are moved to the trash; the page cannot answer it. Cancel is the default.
-async function confirmSharedTrash(paths) {
+// chats: the number of chats the history removes with them, when it does.
+async function confirmSharedTrash(paths, chats) {
   if (!webviewWindow || webviewWindow.isDestroyed()) return false;
   const shown = paths.slice(0, 5).join('\n') + (paths.length > 5 ? '\n' + i18n.t('dialogs.sharedFolderTrash.more', { count: paths.length - 5 }) : '');
   const result = await dialog.showMessageBox(webviewWindow, {
@@ -4462,7 +4463,9 @@ async function confirmSharedTrash(paths) {
     defaultId: 1,
     cancelId: 1,
     noLink: true,
-    message: i18n.t('dialogs.sharedFolderTrash.message', { count: paths.length }),
+    message: chats
+      ? i18n.t('dialogs.sharedFolderTrash.historyMessage', { chats, count: paths.length })
+      : i18n.t('dialogs.sharedFolderTrash.message', { count: paths.length }),
     detail: shown
   });
   return result.response === 0;

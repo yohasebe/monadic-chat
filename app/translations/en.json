@@ -232,6 +232,7 @@
   },
   "dialogs": {
     "sharedFolderTrash": {
+      "historyMessage": "Remove {{chats}} chats from the history and move their {{count}} folders in the shared folder to the Trash?",
       "message": "Move {{count}} entries of the shared folder to the Trash?",
       "move": "Move to Trash",
       "more": "and {{count}} more"

@@ -81,7 +81,7 @@ Live Conversation では、AI はページを開き、リンクを押し、ス�
 
 1 回の分析で、フレームを載せた要求を 1 回（詳しい分析では最大 5 回）と、音声認識のための音声を送るため、ふつうの返答より費用がかかります。AI が分析するのは尋ねたときだけで、詳しい分析は頼んだときだけです。同じ会話で同じファイル（またはその同じ部分）についてもう一度尋ねると、すでに作ったフレームと文字起こしを使います。フレームをもう一度送るのは、映像について新しく尋ねたときだけです。AI に渡す文字起こしは 40,000 文字までです。フレーム、文字起こし（`transcript.json`）、字幕ファイル（WebVTT と SRT）は、会話が作ったほかのファイルと同じく、会話のフォルダ（共有フォルダの `conversations/`）に保存されます。
 
-分析は、語を伏せている会話、Live Conversation、Translate・Voice Interpreter・Language Practice、`desk` ブロックで `media false` または `files false` としているアプリでは使えません。止めたところのフレームは、AI が作業画面を見られるところならどこでも見られます（Live Conversation も含みます）。分析には最新の Python コンテナが必要です。コンテナが古いときは、**アクション → Pythonコンテナをビルド** で作り直すよう AI が伝えます。
+分析は、語を伏せている会話、Live Conversation、Translate・Voice Interpreter・Language Practice、`desk` ブロックで `media false` または `files false` としているアプリでは使えません。表示中のフレームは、AI が作業画面を見られるところならどこでも見られます（Live Conversation も含みます）。分析には最新の Python コンテナが必要です。コンテナが古いときは、**アクション → Pythonコンテナをビルド** で作り直すよう AI が伝えます。
 
 ## 図 :id=diagrams
 

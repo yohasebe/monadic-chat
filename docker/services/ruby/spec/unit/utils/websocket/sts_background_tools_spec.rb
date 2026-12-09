@@ -211,6 +211,123 @@ RSpec.describe "Live Conversation tools that run in the background" do
     expect(Monadic::Workbench::Channel).not_to have_received(:reply_recorded)
   end
 
+  it "tells the model what came of the job: the file it made or showed, or why it failed, and nothing once ended" do
+    finish = lambda do |result|
+      start
+      app.result = result
+      gate << nil
+      host.send(:sts_finish_job, state, done.last, "tab-1")
+    end
+    made = finish.call(offered)
+    expect(made).to include("`create_image`", "`cat.png`", "one short sentence")
+
+    start
+    Timeout.timeout(2) { sleep 0.01 until state[:job] && app.calls.size == 2 }
+    file = { "path" => "out/fig.svg", "name" => "fig.svg", "sha256" => "a" * 64,
+             "preview" => Monadic::Workspace::SharedFolderPreview.kind_for("fig.svg") }
+    Monadic::Workbench::Shown.add(state[:job][:id], { "file" => file })
+    app.result = "The diagram was saved."
+    gate << nil
+    expect(host.send(:sts_finish_job, state, done.last, "tab-1")).to include("`fig.svg`")
+
+    long = finish.call("❌ #{'x' * 400}")
+    expect(long).to include("x" * 300)
+    expect(long).not_to include("x" * 301)
+
+    failed = finish.call("❌ The image was not made: the prompt was refused.")
+    expect(failed).to include("`create_image`", "did not finish", "The image was not made: the prompt was refused.")
+    expect(failed).not_to include("❌")
+
+    start
+    job = state[:job]
+    WebSocketHelper.sts_cancel_job_for(state)
+    expect(host.send(:sts_finish_job, state, { job: job, result: offered }, "tab-1")).to be_nil
+
+    # Closed to the chat by the time it is done (words hidden since).
+    start
+    allow(Monadic::Utils::ProgressiveToolManager).to receive(:closed_tool_names).and_return(Set["create_image"])
+    app.result = offered
+    gate << nil
+    expect(host.send(:sts_finish_job, state, done.last, "tab-1")).to be_nil
+  end
+
+  describe "what the model hears when the job is done" do
+    let(:conn) do
+      Class.new do
+        attr_reader :writes
+
+        def initialize
+          @writes = []
+        end
+
+        def write(text)
+          @writes << JSON.parse(text)
+        end
+
+        def flush; end
+      end.new
+    end
+
+    before do
+      state[:session_ready] = true
+      allow(host).to receive(:sts_start_new_turn).and_return({ n: 9 })
+      allow(host).to receive(:sts_open_gate)
+      start
+      app.result = offered
+      gate << nil
+    end
+
+    def job_done(finished = done.last)
+      host.send(:sts_job_done, conn, state, finished, "tab-1")
+    end
+
+    it "is a note of the app after the card, and a reply is asked for while no one is mid-turn" do
+      job_done
+      expect(sent.map { |message| message["type"] }).to eq(["html"])
+      expect(conn.writes.map { |write| write["type"] }).to eq(%w[conversation.item.create response.create])
+      text = conn.writes.first.dig("item", "content", 0, "text")
+      expect(text).to start_with(WebSocketHelper::STS_NOTE_PREFIX).and include("`cat.png`")
+    end
+
+    it "asks for no reply while the user speaks: the card is there, and the model has the note for its next turn" do
+      state[:turn] = { n: 3 }
+      job_done
+      expect(sent.map { |message| message["type"] }).to eq(["html"])
+      expect(conn.writes.map { |write| write["type"] }).to eq(%w[conversation.item.create])
+    end
+
+    it "goes to Gemini as a client turn, complete only while no one is mid-turn" do
+      state[:provider] = "gemini"
+      state[:turn] = { n: 3 }
+      job_done
+      expect(conn.writes.map { |write| write.dig("clientContent", "turnComplete") }).to eq([false])
+    end
+
+    it "says nothing to the model, and gives no card, of a job whose conversation the user has left" do
+      state[:chat_id] = chat_id
+      session[Monadic::Workspace::Chats::SESSION_KEY] = Monadic::Workspace::Ids.generate(:chat)
+      job_done
+      expect(conn.writes).to be_empty
+      expect(sent).to be_empty
+      expect(session[:messages]).to be_empty
+    end
+
+    it "says nothing to the model before the session is ready" do
+      state[:session_ready] = false
+      job_done
+      expect(sent.map { |message| message["type"] }).to eq(["html"])
+      expect(conn.writes).to be_empty
+    end
+
+    it "says nothing to the model of a job ended meanwhile" do
+      job = done.last[:job]
+      state[:job] = job
+      WebSocketHelper.sts_cancel_job_for(state)
+      job_done({ job: job, result: offered })
+      expect(conn.writes).to be_empty
+    end
+  end
+
   it "stops a tool that takes too long and says so" do
     stub_const("WebSocketHelper::STS_JOB_GRACE", 0.01)
     stub_const("WebSocketHelper::STS_JOB_TIMEOUT", 0.05)

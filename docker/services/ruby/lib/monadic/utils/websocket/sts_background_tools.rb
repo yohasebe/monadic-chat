@@ -18,12 +18,19 @@ module WebSocketHelper
 
   # What the model is told when its call started the tool.
   STS_JOB_STARTED = "Started. It takes a while: the result will be shown on the work screen in a message of its own " \
-                    "when it is ready. Tell the user it is being made, and go on with the conversation. Do not call this " \
-                    "tool again for the same request."
+                    "when it is ready, and you will be told. Tell the user it is being made, and go on with the " \
+                    "conversation. Do not call this tool again for the same request."
 
   # The card's words for what a tool made and showed on the work screen (the
   # card names the file below them; the page shows them in its language).
   STS_JOB_READY = "It is ready on the work screen."
+
+  # What the model is told when the tool is done, for it to tell the user
+  # (sts_tell_note): made, with the file's name, or failed, with why.
+  STS_JOB_NOTE_READY = "`%<name>s`, which you started earlier, is done: %<made>s is on the work screen. Tell the " \
+                       "user in one short sentence; do not describe it at length or call the tool again."
+  STS_JOB_NOTE_FAILED = "`%<name>s`, which you started earlier, did not finish: %<why>s Tell the user in one " \
+                        "short sentence."
 
   # The tool a conversation runs in the background ends without a card:
   # nothing it makes later is taken, and what it made goes to the chat's
@@ -111,8 +118,16 @@ module WebSocketHelper
     end
   end
 
+  # Writer side: the job's card, then the model is told what came of it
+  # and asked to say so when it can.
+  def sts_job_done(conn, state, done, ws_session_id)
+    note = sts_finish_job(state, done, ws_session_id)
+    sts_tell_note(conn, state, note, true, ws_session_id) if note
+  end
+
   # The job is done: its card, with what it made, unless it was ended
-  # meanwhile or its tool is closed to the chat now.
+  # meanwhile or its tool is closed to the chat now. Returns the note for
+  # the model of what came of it (nil when it gave no card).
   def sts_finish_job(state, done, ws_session_id)
     job = done[:job]
     return unless STS_JOBS_LOCK.synchronize { state[:job].equal?(job) && state.delete(:job) }
@@ -120,7 +135,8 @@ module WebSocketHelper
     sess = session
     if job[:handle].cancelled? || sts_left?(state) ||
        Monadic::Utils::ProgressiveToolManager.closed_tool_names(sess).include?(job[:name])
-      return WebSocketHelper.sts_close_job(job)
+      WebSocketHelper.sts_close_job(job)
+      return nil
     end
 
     result = done[:result]
@@ -139,8 +155,19 @@ module WebSocketHelper
     sess[:messages] << msg
     sts_sync_session_state!(ws_session_id)
     send_or_broadcast({ "type" => "html", "content" => msg }.to_json, ws_session_id)
-    return unless offered && Monadic::Workbench::Channel.reply_recorded(sess, msg["mid"], job[:id], [offered.item_id])
+    if offered && Monadic::Workbench::Channel.reply_recorded(sess, msg["mid"], job[:id], [offered.item_id])
+      Monadic::Workbench::Channel.changed(offered.chat_id)
+    end
+    sts_job_note(job[:name], offered, msg)
+  end
 
-    Monadic::Workbench::Channel.changed(offered.chat_id)
+  def sts_job_note(name, offered, msg)
+    if msg["tools_used"][0]["status"] == "error"
+      return format(STS_JOB_NOTE_FAILED, name: name, why: msg["text"].delete_prefix("❌").strip[0, 300])
+    end
+
+    path = offered ? offered.path : Array(msg["workbench_shown"]).first&.dig("path")
+    made = path ? "`#{File.basename(path.to_s)}`" : "what it made"
+    format(STS_JOB_NOTE_READY, name: name, made: made)
   end
 end

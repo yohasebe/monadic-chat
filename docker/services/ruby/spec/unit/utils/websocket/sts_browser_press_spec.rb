@@ -218,7 +218,7 @@ RSpec.describe 'A button offered in a Live Conversation' do
     end
 
     def note
-      WebSocketHelper::STS_PRESS_PREFIX
+      WebSocketHelper::STS_NOTE_PREFIX
     end
 
     it 'is a note of the app with nothing of the page in it, then a reply is asked for' do
@@ -258,12 +258,12 @@ RSpec.describe 'A button offered in a Live Conversation' do
       state[:response_open] = true
       tell('failed')
       expect(conn.writes.map { |w| w['type'] }).to eq(%w[conversation.item.create])
-      expect(state[:press_reply_due]).to be(true)
+      expect(state[:note_reply_due]).to be(true)
 
       allow(host).to receive(:sts_turn_for_response).and_raise(StopIteration)
       expect { host.send(:sts_handle_response_done, state, {}, 'tab-1') }.to raise_error(StopIteration)
-      expect(queue).to eq([[:press_reply, nil]])
-      host.send(:sts_reply_after_press, conn, state, 'tab-1')
+      expect(queue).to eq([[:note_reply, nil]])
+      host.send(:sts_reply_after_note, conn, state, 'tab-1')
       expect(conn.writes.last).to eq('type' => 'response.create')
     end
 

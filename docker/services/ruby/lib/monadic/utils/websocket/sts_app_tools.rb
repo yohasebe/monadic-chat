@@ -78,13 +78,27 @@ module WebSocketHelper
     settings = app.settings
     imported = Array(settings[:imported_tool_groups] || settings["imported_tool_groups"])
                .map { |group| (group[:name] || group["name"]).to_sym }
-    (STS_APP_TOOL_GROUPS & imported).each_with_object({}) do |group, table|
+    table = (STS_APP_TOOL_GROUPS & imported).each_with_object({}) do |group, tools|
       MonadicSharedTools::Registry.tools_for(group).each do |spec|
         next if STS_TOOLS.key?(spec.name) || STS_APP_TOOLS_LEFT_OUT.include?(spec.name) || !app.respond_to?(spec.name)
 
-        table[spec.name] = sts_app_tool_entry(app, spec, group)
+        tools[spec.name] = sts_app_tool_entry(app, spec, group)
       end
     end
+    answering = table.select { |_, entry| entry[:answers] }.keys
+    table[STS_JOB_RESULT_TOOL] = sts_job_result_entry(answering) unless answering.empty?
+    table
+  end
+
+  # read_job_result, offered while one of the tools that answer (names) is
+  # open to the chat.
+  def self.sts_job_result_entry(names)
+    {
+      description: "Read what a tool you started earlier found (#{names.join(', ')}), once you are told it is done.",
+      parameters: { type: "object", properties: {}, additionalProperties: false },
+      available?: ->(_provider, sess) { (names - Monadic::Utils::ProgressiveToolManager.closed_tool_names(sess).to_a).any? },
+      call: ->(_args, sess, context) { sts_read_job_result(context[:bridge], sess) }
+    }
   end
 
   # The tools a live session of this session's app can be offered: STS_TOOLS

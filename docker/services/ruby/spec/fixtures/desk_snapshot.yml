@@ -1581,6 +1581,7 @@ ChatGemini:
       - create_image
       - edit_image
       - critique_music
+      - read_job_result
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -1634,6 +1635,7 @@ ChatGemini:
       - create_image
       - edit_image
       - critique_music
+      - read_job_result
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time
@@ -1687,6 +1689,7 @@ ChatGemini:
       - create_image
       - edit_image
       - critique_music
+      - read_job_result
       instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
       hiding_words:
       - get_current_time

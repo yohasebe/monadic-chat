@@ -193,7 +193,7 @@ RSpec.describe MonadicSharedTools::WebSearchTools do
         expect(asked).to eq([['https://example.com/', '93.184.216.34'], ['https://next.example/a', '93.184.216.35']])
       end
 
-      it 'gives the whole fetch the seconds the caller has, never more than its own limit' do
+      it 'gives the whole fetch its own limit when the caller names none, and otherwise the seconds the caller has' do
         deadlines = []
         allow(instance).to receive(:web_fetch_request) do |*, deadline|
           deadlines << deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -201,8 +201,10 @@ RSpec.describe MonadicSharedTools::WebSearchTools do
         end
         instance.fetch_web_content(url: 'https://example.com/', time_limit: 25)
         instance.fetch_web_content(url: 'https://example.com/', time_limit: 10_000)
+        instance.fetch_web_content(url: 'https://example.com/')
         expect(deadlines[0]).to be_between(20, 25)
-        expect(deadlines[1]).to be_between(described_class::WEB_FETCH_DEADLINE - 5, described_class::WEB_FETCH_DEADLINE)
+        own = described_class::WEB_FETCH_DEADLINE
+        expect(deadlines[1..]).to all(be_between(own - 5, own))
       end
 
       it 'refuses a redirect to a local address written in it' do

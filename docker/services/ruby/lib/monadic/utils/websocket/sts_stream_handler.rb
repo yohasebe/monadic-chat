@@ -1863,7 +1863,7 @@ module WebSocketHelper
       when :tool_result
         sts_send_tool_result(conn, state, payload, ws_session_id)
       when :job_done
-        sts_finish_job(state, payload, ws_session_id)
+        sts_job_done(conn, state, payload, ws_session_id)
       when :tool_create_due
         # A tool continuation was parked while a response was open;
         # that response just closed. Re-run the full decision (batch /
@@ -1872,8 +1872,8 @@ module WebSocketHelper
         sts_maybe_create_tool_response(conn, state, payload)
       when :press_outcome
         sts_tell_press_outcome(conn, state, payload, ws_session_id)
-      when :press_reply
-        sts_reply_after_press(conn, state, ws_session_id)
+      when :note_reply
+        sts_reply_after_note(conn, state, ws_session_id)
       end
     end
   rescue StandardError => e
@@ -2584,7 +2584,7 @@ module WebSocketHelper
 
       state[:cmd_queue]&.enqueue([:tool_create_due, rid])
     end
-    state[:cmd_queue]&.enqueue([:press_reply, nil]) if state.delete(:press_reply_due)
+    state[:cmd_queue]&.enqueue([:note_reply, nil]) if state.delete(:note_reply_due)
     turn = sts_turn_for_response(state, payload)
     # THE GA cancel path: response.cancel answers
     # with response.done status="cancelled" and NO response.cancelled event
@@ -2890,7 +2890,8 @@ module WebSocketHelper
   }.freeze
   # The outcomes the model goes on to speak about.
   STS_PRESS_REPLIES = %w[pressed pressed_moved failed unknown].freeze
-  STS_PRESS_PREFIX = "[From Monadic Chat, not the user's words] "
+  # What starts a note of the app's to the model (a press, a job done).
+  STS_NOTE_PREFIX = "[From Monadic Chat, not the user's words] "
 
   # The page's answer to the question above the browser about a button
   # (work_screen press_offer): "allow" has the server press that button
@@ -2977,50 +2978,59 @@ module WebSocketHelper
 
     # The next reply's card keeps what was pressed with the user's leave.
     state[:press_record] = payload[:record] if payload[:record]
-    text = STS_PRESS_PREFIX + STS_PRESS_OUTCOMES.fetch(payload[:outcome])
-    reply = STS_PRESS_REPLIES.include?(payload[:outcome])
+    sts_tell_note(conn, state, STS_PRESS_OUTCOMES.fetch(payload[:outcome]),
+                  STS_PRESS_REPLIES.include?(payload[:outcome]), ws_session_id)
+  end
+
+  # Writer side: text goes to the model as a note of the app's; with reply,
+  # the model is asked to speak about it when it can (sts_reply_after_note).
+  def sts_tell_note(conn, state, text, reply, ws_session_id)
+    return unless state[:session_ready]
+
+    text = STS_NOTE_PREFIX + text
     if (state[:provider] || "openai") == "gemini"
       # Gemini has no response.create: a client turn that is complete asks
       # for the reply.
-      reply &&= sts_press_reply_now?(state)
-      sts_open_press_turn(state, ws_session_id) if reply
+      reply &&= sts_note_reply_now?(state)
+      sts_open_note_turn(state, ws_session_id) if reply
       conn.write({ clientContent: { turns: [{ role: "user", parts: [{ text: text }] }], turnComplete: reply } }.to_json)
       conn.flush
     else
       conn.write({ type: "conversation.item.create",
                    item: { type: "message", role: "user", content: [{ type: "input_text", text: text }] } }.to_json)
       conn.flush
-      sts_reply_after_press(conn, state, ws_session_id) if reply
+      sts_reply_after_note(conn, state, ws_session_id) if reply
     end
   end
 
-  # Asks for the reply about a press: after the response being spoken has
-  # ended, and not while the user's own utterance waits for its reply.
-  def sts_reply_after_press(conn, state, ws_session_id)
+  # Asks for the reply about a note: after the response being spoken has
+  # ended, and not while the user speaks or their utterance waits for its
+  # reply (the note stays for the model's next turn).
+  def sts_reply_after_note(conn, state, ws_session_id)
     return if (state[:provider] || "openai") == "gemini"
 
     if state[:response_open]
-      state[:press_reply_due] = true
+      state[:note_reply_due] = true
       return
     end
-    return unless sts_press_reply_now?(state)
+    return unless sts_note_reply_now?(state)
 
-    sts_open_press_turn(state, ws_session_id)
+    sts_open_note_turn(state, ws_session_id)
     conn.write({ type: "response.create" }.to_json)
     conn.flush
   end
 
-  def sts_press_reply_now?(state)
+  def sts_note_reply_now?(state)
     turn = state[:turn]
     !state[:response_open] && !(turn && !turn[:response_id] && !turn[:assistant_finalized])
   end
 
-  # A turn with no utterance of the user's, for the reply about a press
-  # (as the greeting's).
-  def sts_open_press_turn(state, ws_session_id)
+  # A turn with no utterance of the user's, for the reply about a note (as
+  # the greeting's).
+  def sts_open_note_turn(state, ws_session_id)
     turn = sts_start_new_turn(state, SecureRandom.hex(8), ws_session_id)
     state[:pending_response_turn] = turn
-    sts_open_gate(turn, ws_session_id, reason: "press")
+    sts_open_gate(turn, ws_session_id, reason: "note")
     turn
   end
 

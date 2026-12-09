@@ -37,6 +37,7 @@
     - While a tab of the work screen has marks not yet sent, the other tabs open only after you send your message or remove the marks
   - New
     - The AI draws pictures on the whiteboard with outlines that have a line color and a color inside, and they stay where it draws them
+    - Duplicate a chosen shape on the whiteboard, bring it to the front or send it to the back, and pick the color inside a path
     - A whiteboard on the work screen that you and the AI draw on; one is open at a time, a message's card shows it as its turn left it, and it opens again as it was left
     - Point at a part of a PDF page or an image, at lines of a text file, or at selected PDF text, and send it with your message
     - Mark parts of the page the browser on the work screen shows, and send them with your message

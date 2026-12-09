@@ -361,6 +361,125 @@ describe('WorkbenchWhiteboard', () => {
     });
   });
 
+  describe('what is done to the chosen shape', () => {
+    const rect = { id: 'r', type: 'rect', x: 100, y: 100, w: 200, h: 100, color: 'black', stroke: 6, fill: 'none', by: 'ai' };
+    const wing = { id: 'w', type: 'path', color: 'navy', fill_color: 'orange', stroke: 6, by: 'ai',
+      outline: [['M', 800, 400], ['L', 1000, 400], ['L', 1000, 500], ['Z']] };
+    const press = (x, y) => {
+      svgEl().dispatchEvent(new MouseEvent('pointerdown', { clientX: x, clientY: y, button: 0, bubbles: true }));
+      pointer('pointerup', x, y);
+    };
+    const button = (name) => box.querySelector(`.workbench-whiteboard-${name}`);
+    const key = (k, extra) => svgEl().dispatchEvent(new KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true }, extra)));
+    const ids = () => board.data().shapes.map((s) => s.id);
+
+    test('has its buttons off until a shape is chosen, and the color inside for a path only', () => {
+      show({ shapes: [rect, wing] });
+      ['copy', 'front', 'back', 'remove'].forEach((name) => expect(button(name).disabled).toBe(true));
+      expect(button('insides').disabled).toBe(true);
+      tool('select');
+      press(100, 75);
+      expect(button('copy').disabled).toBe(false);
+      expect(button('remove').disabled).toBe(false);
+      // The first of two: it can go up, not down.
+      expect(button('front').disabled).toBe(false);
+      expect(button('back').disabled).toBe(true);
+      expect(button('insides').disabled).toBe(true);
+      press(450, 225);
+      expect(button('insides').disabled).toBe(false);
+      expect(button('front').disabled).toBe(true);
+      tool('pen');
+      expect(button('copy').disabled).toBe(true);
+    });
+
+    test('copies it a step down and right, over the others, as the user\'s and chosen in its place', () => {
+      show({ shapes: [rect, wing] });
+      tool('select');
+      press(100, 75);
+      button('copy').click();
+      const shapes = board.data().shapes;
+      expect(shapes).toHaveLength(3);
+      expect(shapes[2]).toMatchObject({ type: 'rect', x: 120, y: 120, w: 200, h: 100, by: 'user' });
+      expect(shapes[2].id).not.toBe('r');
+      expect(shapes[0]).toMatchObject({ id: 'r', x: 100, y: 100, by: 'ai' });
+      expect(changes).toHaveLength(1);
+      // The copy is the chosen one: Delete takes it, not the first.
+      key('Delete');
+      expect(ids()).toEqual(['r', 'w']);
+      // A path's copy has an outline of its own.
+      press(450, 225);
+      key('d', { ctrlKey: true });
+      const copy = board.data().shapes[2];
+      expect(copy.outline).toEqual([['M', 820, 420], ['L', 1020, 420], ['L', 1020, 520], ['Z']]);
+      expect(board.data().shapes[1].outline).toEqual(wing.outline);
+      expect(copy).toMatchObject({ color: 'navy', fill_color: 'orange' });
+    });
+
+    test('copies a line that joins shapes as a line of its own, joined to nothing', () => {
+      show({ shapes: [rect, Object.assign({}, rect, { id: 'q', x: 600 }),
+        { id: 'j', type: 'arrow', x1: 0, y1: 0, x2: 1, y2: 1, from: 'r', to: 'q', stroke: 6 }] });
+      tool('select');
+      press(225, 75);
+      expect(box.querySelector('.workbench-whiteboard-selection')).not.toBeNull();
+      button('copy').click();
+      const copy = board.data().shapes[3];
+      expect(copy.type).toBe('arrow');
+      expect(copy.from).toBeUndefined();
+      expect(copy.to).toBeUndefined();
+      expect(board.data().shapes[2]).toMatchObject({ from: 'r', to: 'q' });
+    });
+
+    test('puts it over or under the others, by the buttons and by ] and [, each undone as one change', () => {
+      show({ shapes: [rect, wing, { id: 't', type: 'text', x: 600, y: 600, text: 'Hi', size: 20 }] });
+      tool('select');
+      press(100, 75);
+      button('front').click();
+      expect(ids()).toEqual(['w', 't', 'r']);
+      expect(button('front').disabled).toBe(true);
+      // Already there: nothing changes and nothing is told.
+      key(']');
+      expect(changes).toHaveLength(1);
+      key('[');
+      expect(ids()).toEqual(['r', 'w', 't']);
+      button('front').click();
+      button('back').click();
+      expect(ids()).toEqual(['r', 'w', 't']);
+      box.querySelector('.workbench-whiteboard-undo').click();
+      expect(ids()).toEqual(['w', 't', 'r']);
+    });
+
+    test('takes it off with its button', () => {
+      show({ shapes: [rect, wing] });
+      tool('select');
+      press(100, 75);
+      button('remove').click();
+      expect(ids()).toEqual(['w']);
+      expect(button('remove').disabled).toBe(true);
+    });
+
+    test('colors a path inside, or leaves it empty unless it has no line', () => {
+      show({ shapes: [wing, { id: 'n', type: 'path', color: 'none', fill_color: 'red', outline: [['M', 0, 0], ['L', 40, 0], ['L', 40, 40], ['Z']] }] });
+      tool('select');
+      press(450, 225);
+      const inside = (name) => box.querySelector(`.workbench-whiteboard-inside[data-inside="${name}"]`);
+      expect(inside('orange').classList.contains('active')).toBe(true);
+      inside('teal').click();
+      expect(board.data().shapes[0]).toMatchObject({ color: 'navy', fill_color: 'teal' });
+      inside('teal').click();
+      expect(changes).toHaveLength(1);
+      inside('none').click();
+      expect(board.data().shapes[0].fill_color).toBeUndefined();
+      expect(box.querySelector('[data-id="w"]').getAttribute('fill')).toBe('none');
+      expect(inside('none').classList.contains('active')).toBe(true);
+      // A path without a line keeps its inside: it would not be seen.
+      press(10, 10);
+      expect(board.data().shapes[1].id).toBe('n');
+      inside('none').click();
+      expect(board.data().shapes[1].fill_color).toBe('red');
+      expect(changes).toHaveLength(2);
+    });
+  });
+
   describe('the routes and text sizes the server computes too', () => {
     const cases = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../fixtures/whiteboard_route_cases.json'), 'utf8'));
 

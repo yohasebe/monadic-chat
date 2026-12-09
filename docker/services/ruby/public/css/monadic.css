@@ -7478,7 +7478,8 @@ body.side-pane-resizing {
   display: none;
 }
 /* The colors: two rows of ten squares. */
-.workbench-whiteboard-colors-menu {
+.workbench-whiteboard-colors-menu,
+.workbench-whiteboard-insides-menu {
   display: grid;
   grid-template-columns: repeat(10, 20px);
 }
@@ -7492,6 +7493,12 @@ body.side-pane-resizing {
   background: var(--wb-color);
   border: 1px solid rgba(0, 0, 0, 0.2);
   cursor: pointer;
+}
+/* Nothing inside: a white square with a line across it. */
+.workbench-whiteboard-inside[data-inside="none"],
+.workbench-whiteboard-inside-none {
+  background: linear-gradient(to top right, transparent calc(50% - 1px), rgba(0, 0, 0, 0.6) calc(50% - 1px),
+    rgba(0, 0, 0, 0.6) calc(50% + 1px), transparent calc(50% + 1px)), #ffffff;
 }
 .workbench-whiteboard-color.active {
   outline: 2px solid var(--pal-accent-mid);

@@ -1278,6 +1278,10 @@ window.loadedApp = "Chat";
         if (wsh && typeof wsh.handleHtml === 'function') {
           wsh.handleHtml(data);
         }
+        // A button pressed with the user's leave in a live conversation,
+        // kept on the reply that came after it.
+        const pressed = data.content && data.content.browser_press;
+        if (window.BrowserPress && pressed && pressed.state === 'accepted') window.BrowserPress.renderMessage(data.content);
         // The chat was kept in the history with this answer.
         if (window.HistoryPanel) window.HistoryPanel.refreshSoon();
         break;

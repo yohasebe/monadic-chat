@@ -7199,6 +7199,12 @@ body.side-pane-resizing {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--spacing-xs);
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-container);
+  background: var(--bg-panel, #f8f8f8);
+  line-height: 1.5;
 }
 .work-screen-live-ask-text,
 .work-screen-live-ask-host {

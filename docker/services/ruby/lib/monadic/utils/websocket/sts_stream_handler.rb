@@ -1015,6 +1015,8 @@ module WebSocketHelper
       kept = keeper.clean(Array(into[key]) + Array(from[key])) if from[key].is_a?(Array)
       into[key] = kept if kept
     end
+    press = Monadic::BrowserPress::STATE_KEY
+    into[press] = from[press] if from[press]
     revisions = workbench::Made::REVISIONS_KEY
     kept = workbench::Made.clean_revisions(Array(into[revisions]) + Array(from[revisions])) if from[revisions].is_a?(Array)
     into[revisions] = kept if kept

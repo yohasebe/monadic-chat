@@ -275,7 +275,7 @@
     v.dialog.append(v.dialogKind, v.dialogText, v.dialogClose);
     // The question about a button the AI of a live conversation offered
     // to press (press_offer), above the page it is on.
-    v.ask = el('div', 'work-screen-live-ask alert alert-info mb-2');
+    v.ask = el('div', 'work-screen-live-ask');
     v.ask.setAttribute('role', 'group');
     v.ask.hidden = true;
     v.frame = el('div', 'workbench-sizable work-screen-live-frame');

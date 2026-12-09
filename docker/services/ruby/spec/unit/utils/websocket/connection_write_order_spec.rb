@@ -90,4 +90,39 @@ RSpec.describe "Writing to a browser's connection" do
     gate << true
     waiting&.join
   end
+
+  it "closes a connection whose write stopped part way, and no other" do
+    stopped = connection_class.new
+    fine = connection_class.new
+    [stopped, fine].each { |c| allow(c).to receive(:close) }
+    allow(stopped).to receive(:flush).and_raise(IOError, "broken pipe")
+    expect { WebSocketHelper.write_to(stopped, "{}") }.to raise_error(IOError)
+    WebSocketHelper.write_to(fine, "{}")
+    expect(stopped).to have_received(:close).once
+    expect(fine).not_to have_received(:close)
+  end
+
+  it "closes a connection whose writer was killed while writing" do
+    connection = connection_class.new
+    allow(connection).to receive(:close)
+    inside = Queue.new
+    allow(connection).to receive(:flush) do
+      inside << true
+      sleep
+    end
+    writer = Thread.new { WebSocketHelper.write_to(connection, "{}") }
+    inside.pop
+    writer.kill
+    writer.join
+    expect(connection).to have_received(:close).once
+    # The lock is free again for whoever writes next.
+    allow(connection).to receive(:flush)
+    expect { Timeout.timeout(2) { WebSocketHelper.write_to(connection, "{}") } }.not_to raise_error
+  end
+
+  it "accepts a browser's connection without compression" do
+    source = File.read(File.expand_path("../../../../lib/monadic/utils/websocket.rb", __dir__))
+    opens = source.scan(/Async::WebSocket::Adapters::Rack\.open\(([^)]*)\)/).flatten
+    expect(opens).to eq(["env, extensions: nil"])
+  end
 end

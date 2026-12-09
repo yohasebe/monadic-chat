@@ -193,6 +193,20 @@ RSpec.describe MonadicSharedTools::WebSearchTools do
         expect(asked).to eq([['https://example.com/', '93.184.216.34'], ['https://next.example/a', '93.184.216.35']])
       end
 
+      it 'gives the whole fetch its own limit when the caller names none, and otherwise the seconds the caller has' do
+        deadlines = []
+        allow(instance).to receive(:web_fetch_request) do |*, deadline|
+          deadlines << deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
+          page_response('404', '')
+        end
+        instance.fetch_web_content(url: 'https://example.com/', time_limit: 25)
+        instance.fetch_web_content(url: 'https://example.com/', time_limit: 10_000)
+        instance.fetch_web_content(url: 'https://example.com/')
+        expect(deadlines[0]).to be_between(20, 25)
+        own = described_class::WEB_FETCH_DEADLINE
+        expect(deadlines[1..]).to all(be_between(own - 5, own))
+      end
+
       it 'refuses a redirect to a local address written in it' do
         allow(instance).to receive(:web_fetch_request).and_return(page_response('307', '', location: 'http://127.1:7900/'))
         expect(instance.fetch_web_content(url: 'https://example.com/')).to include(error_code: 'blocked_address')

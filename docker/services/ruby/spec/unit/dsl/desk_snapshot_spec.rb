@@ -215,6 +215,21 @@ RSpec.describe "What each app offers the model of the work screen" do
     end
   end
 
+  it "offers the work screen's tools and a page fetched from the web in a live session, not in a chat that hides words" do
+    stub_const("APPS", registered_apps)
+    opened = %w[show_on_workbench put_away_on_workbench find_on_workbench fetch_web_content]
+    offered = lambda do |session, app|
+      provider = setting(APPS[app].settings, :provider).to_s.downcase.sub("xai", "grok")
+      live_host(session).sts_offer_tools({ provider: provider, tools_enabled: true }).map(&:first)
+    end
+    %w[ChatOpenAI ChatGemini ChatGrok].each do |app|
+      names = offered.call(chat_session(app), app)
+      expect(names).to include("show_on_workbench", "put_away_on_workbench", "find_on_workbench"), app
+      expect(names).not_to include("tavily_search", "tavily_fetch"), app
+      expect(offered.call(hiding_session(app), app) & opened).to be_empty, app
+    end
+  end
+
   it "stays as the snapshot for every app and provider" do
     current = snapshot
     if ENV["DESK_SNAPSHOT_WRITE"] == "1"

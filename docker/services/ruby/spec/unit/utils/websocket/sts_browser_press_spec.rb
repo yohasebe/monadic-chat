@@ -98,6 +98,18 @@ RSpec.describe 'A button offered in a Live Conversation' do
       expect(live.refusal(state, target)).to eq(:set_aside)
     end
 
+    it 'is not set aside from another tab or an earlier connection' do
+      made = offer
+      Thread.current[:websocket_session_id] = 'tab-2'
+      answer(made.id, 'skip')
+      Thread.current[:websocket_session_id] = 'tab-1'
+      host.session[:_ws_generation] = 0
+      answer(made.id, 'skip')
+      expect(live.find(chat)).to equal(made)
+      expect(told).to be_empty
+      expect(queue).to be_empty
+    end
+
     it 'changes nothing for another id of the same form' do
       made = offer
       answer("bpl_#{'0' * 32}")
@@ -143,6 +155,31 @@ RSpec.describe 'A button offered in a Live Conversation' do
       expect(live.find(chat)).to be_nil
       expect(told.map { |_, message, _| message['state'] }).to eq(%w[expired])
       expect(queue).to eq([[:press_outcome, { outcome: 'expired' }]])
+    end
+
+    it 'comes with words confirmed for a later turn, and an allow after it presses nothing' do
+      made = offer(turn: 2)
+      later = { id: 'C', n: 3, item_id: 'i9', user_partial: +'', pending_fragments: [],
+                user_msg_ref: { 'mid' => 'm9', 'role' => 'user', 'text' => 'Never' } }
+      state[:turn] = later
+      state[:items] = { 'i9' => later }
+      host.send(:sts_handle_transcription_completed, state, { 'item_id' => 'i9', 'transcript' => 'Never mind.' }, 'tab-1')
+      expect(live.find(chat)).to be_nil
+      expect(state[:spoken_n]).to eq(3)
+      queue.clear
+      answer(made.id)
+      expect(tools).not_to have_received(:press_agreed)
+      expect(queue).to be_empty
+    end
+
+    it 'does not let a button set aside be asked about again for a turn without words' do
+      answer(offer.id, 'skip')
+      state[:turn] = { n: 3 }
+      expect(live.refusal(state, target)).to eq(:set_aside)
+      host.send(:sts_close_press_for_utterance, state, { n: 2 })
+      expect(live.refusal(state, target)).to eq(:set_aside)
+      host.send(:sts_close_press_for_utterance, state, { n: 3 })
+      expect(live.refusal(state, target)).to be_nil
     end
 
     it 'is not brought by an utterance without words' do

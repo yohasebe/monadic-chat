@@ -2959,9 +2959,11 @@ module WebSocketHelper
   # The user's next utterance (turn, confirmed with words) ends the
   # question about a button asked before it.
   def sts_close_press_for_utterance(state, turn)
-    chat_id = session[Monadic::Workspace::Chats::SESSION_KEY] or return
+    chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
     n = (turn || state[:turn] || {})[:n].to_i
-    offer = Monadic::BrowserPress::Live.close(chat_id) { |kept| kept.bridge.equal?(state) && n > kept.turn }
+    # The latest turn the user spoke words in (BrowserPress::Live.refusal).
+    state[:spoken_n] = [state[:spoken_n].to_i, n].max
+    offer = chat_id && Monadic::BrowserPress::Live.close(chat_id) { |kept| kept.bridge.equal?(state) && n > kept.turn }
     return unless offer
 
     MonadicSharedTools::BrowserTools.tell_closed(offer, "expired")

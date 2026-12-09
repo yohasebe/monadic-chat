@@ -132,6 +132,17 @@ describe('the question about a button above the browser', () => {
     expect(ask().textContent).toBe('The AI did not press "Next".');
   });
 
+  test('a question that takes the place of one in focus, or its end, puts no button in focus', () => {
+    open();
+    offer(1);
+    buttons()[0].focus();
+    offer(2, { text: 'Next' });
+    expect(ask().contains(document.activeElement)).toBe(false);
+    buttons()[1].focus();
+    closed(2, 'expired');
+    expect(ask().contains(document.activeElement)).toBe(false);
+  });
+
   test('a question that came before the browser was drawn is shown when it is', () => {
     offer(1);
     open();

@@ -388,6 +388,10 @@ RSpec.describe MonadicSharedTools::BrowserTools do
       expect(agreed(offer)[:error_code]).to eq("page_changed")
       offer.browser = 4
 
+      offer.window = "W2"
+      expect(agreed(offer)[:error_code]).to eq("page_changed")
+      offer.window = "W1"
+
       readings.replace([view_of(link("Subscribe"), button("Buy now", y: 400))])
       expect(agreed(offer)[:error_code]).to eq("page_changed")
       expect(cdps.map { |c| c.mouse("mousePressed").size }.sum).to eq(0)
@@ -406,6 +410,8 @@ RSpec.describe MonadicSharedTools::BrowserTools do
       expect(offer_it[:error_code]).to eq("press_set_aside")
       expect(offer_it("Buy now")[:status]).to eq("press_offered")
       bridge[:turn] = { n: 4 }
+      expect(offer_it[:error_code]).to eq("press_set_aside")
+      bridge[:spoken_n] = 4
       expect(offer_it[:status]).to eq("press_offered")
     end
 

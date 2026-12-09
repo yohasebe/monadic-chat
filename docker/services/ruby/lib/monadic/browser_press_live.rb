@@ -109,10 +109,12 @@ module Monadic
 
       # Why bridge (a live session's state) may not ask about target now
       # (:set_aside, :limit), or nil. A button the user set aside is asked
-      # about again only after their next utterance.
+      # about again only after an utterance of theirs with words in a later
+      # turn (bridge[:spoken_n]: the latest turn that had one); a turn
+      # opened by a sound or by the app does not count.
       def refusal(bridge, target)
         aside = (bridge[:press_set_aside] || {})[key(target)]
-        return :set_aside if aside && bridge.dig(:turn, :n).to_i <= aside
+        return :set_aside if aside && bridge[:spoken_n].to_i <= aside
         return :limit if bridge[:press_offers].to_i >= OFFERS
 
         nil

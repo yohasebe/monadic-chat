@@ -62,7 +62,13 @@ RSpec.describe Monadic::BrowserPress::Live do
     expect(live.refusal(session, target)).to eq(:set_aside)
     other = Monadic::BrowserPress::Target.new(text: "Next", kind: "button", occurrence: 1, address: target.address)
     expect(live.refusal(session, other)).to be_nil
-    session[:turn] = { n: 5 }
+    # A turn opened by a sound, or by the app for its own reply.
+    session[:turn] = { n: 6 }
+    expect(live.refusal(session, target)).to eq(:set_aside)
+    # Words of a turn before it was set aside, confirmed late.
+    session[:spoken_n] = 4
+    expect(live.refusal(session, target)).to eq(:set_aside)
+    session[:spoken_n] = 5
     expect(live.refusal(session, target)).to be_nil
 
     live::OFFERS.times { live.asked!(session) }

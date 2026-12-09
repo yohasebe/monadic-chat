@@ -39,6 +39,20 @@ describe('chat history words', () => {
   });
 });
 
+describe('chat history replies', () => {
+  it('are all passed to the History tab by the page\'s connection', () => {
+    const script = fs.readFileSync(path.join(ROOT, 'public/js/monadic/history-panel.js'), 'utf8');
+    const onMessage = script.slice(script.indexOf('function onMessage('), script.indexOf('function onLayout('));
+    const handled = (onMessage.match(/case '(history_\w+)'/g) || []).map((c) => c.slice(6, -1));
+    expect(handled.length).toBeGreaterThan(4);
+    const ws = fs.readFileSync(path.join(ROOT, 'public/js/monadic/websocket.js'), 'utf8');
+    const routed = ws.match(/((?:\s*case "history_\w+":)+)\s*\{\s*if \(window\.HistoryPanel\) window\.HistoryPanel\.onMessage\(data\)/);
+    expect(routed).not.toBeNull();
+    const types = (routed[1].match(/history_\w+/g) || []);
+    handled.forEach((type) => expect(types).toContain(type));
+  });
+});
+
 describe('History tab', () => {
   let sent;
   let pane;

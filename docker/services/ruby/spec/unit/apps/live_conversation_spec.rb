@@ -12,11 +12,11 @@ require_relative '../../../lib/monadic/dsl/loader'
 # apps never offer STS models) lives in computed_model_lists_spec.rb.
 LIVE_CONVERSATION_VARIANTS = {
   'LiveConversationOpenAI' => { file: 'live_conversation_openai.mdsl',
-                                models: ['gpt-realtime-2.1'] },
+                                models: ['gpt-realtime-2.1', 'gpt-realtime-2.1-mini'] },
   'LiveConversationGrok' => { file: 'live_conversation_grok.mdsl',
                               models: ['grok-voice-3.0'] },
   'LiveConversationGemini' => { file: 'live_conversation_gemini.mdsl',
-                                models: ['gemini-3.8-live'] }
+                                models: ['gemini-4-live', 'gemini-3.8-live'] }
 }.freeze
 
 RSpec.describe 'Live Conversation app definitions' do

@@ -28,6 +28,7 @@
     - GPT-6.2 Sol is the default OpenAI model for code, and Coding Assistant, Code Interpreter and Jupyter Notebook on OpenAI use it
     - Nano Banana 3 is the default Gemini image model; Nano Banana 2.1 and Pro stay in the list
     - Grok makes a video from a description with Grok Imagine Video 1.5 Lite
+    - Live Conversation uses Gemini 4 Live on Gemini, with Gemini 3.8 Live in the list, and offers GPT-Realtime-2.1 mini on OpenAI
     - GPT-5, GPT-5 mini, GPT-5 nano, Gemini 4 Argon and Grok Build 0.1 are no longer offered: chats set to them use their successors
     - Chat keeps its notes for the AI in the chat's folder; apps whose notes are for you show them on the work screen
     - Chat keeps notes of a conversation only after you ask it to: **ask the AI to keep notes** in a chat where you want them

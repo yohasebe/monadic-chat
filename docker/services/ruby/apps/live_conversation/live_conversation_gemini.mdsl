@@ -33,7 +33,7 @@ app "LiveConversationGemini" do
 
   llm do
     provider "gemini"
-    model ["gemini-3.8-live"]
+    model ["gemini-4-live", "gemini-3.8-live"]
   end
 
   features do

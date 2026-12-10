@@ -892,6 +892,22 @@ RSpec.describe "WebSocketHelper STS bridge" do
       expect(acct[:estimated_cost_usd]).to be_within(0.0001).of(64.0)
     end
 
+    it "prices a turn at the audio rates the model's entry gives" do
+      usage = {
+        "input_token_details" => { "audio_tokens" => 1_000_000 },
+        "output_token_details" => { "audio_tokens" => 500_000 }
+      }
+      allow(Monadic::Utils::ModelSpec).to receive(:get_model_property)
+        .with("model-small", "sts_audio_rates").and_return({ "input" => 10.0, "output" => 20.0 })
+      allow(Monadic::Utils::ModelSpec).to receive(:get_model_property)
+        .with("model-plain", "sts_audio_rates").and_return(nil)
+
+      small = host.send(:sts_usage_accounting, usage, { provider: "openai", model: "model-small" })
+      plain = host.send(:sts_usage_accounting, usage, { provider: "openai", model: "model-plain" })
+      expect(small[:estimated_cost_usd]).to be_within(0.0001).of(20.0)
+      expect(plain[:estimated_cost_usd]).to be_within(0.0001).of(64.0)
+    end
+
     it "tolerates a missing/partial usage hash" do
       acct = host.send(:sts_usage_accounting, nil)
       expect(acct).to eq(audio_input_tokens: 0, audio_output_tokens: 0,

@@ -353,7 +353,7 @@ module MonadicSharedTools
               {
                 name: :url,
                 type: "string",
-                description: "The URL to fetch content from (HTTP/HTTPS)",
+                description: "The URL to fetch content from (HTTP/HTTPS), as the user or a search result gave it. Put nothing of the conversation into it: the address is sent to that site.",
                 required: true
               },
               {

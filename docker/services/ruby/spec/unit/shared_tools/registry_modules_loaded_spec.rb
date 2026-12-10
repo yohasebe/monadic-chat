@@ -15,4 +15,10 @@ RSpec.describe MonadicSharedTools::Registry do
     end
     expect(missing).to be_empty, "modules not loaded for: #{missing.join(', ')}"
   end
+
+  it "tells the model to put nothing of the conversation into the address fetch_web_content is given" do
+    tool = described_class.tools_for(:web_search_tools).find { |spec| spec.name == "fetch_web_content" }
+    url = tool.parameters.find { |param| param[:name] == :url }
+    expect(url[:description]).to include("Put nothing of the conversation into it")
+  end
 end

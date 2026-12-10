@@ -3,6 +3,7 @@
 require 'json'
 require 'uri'
 require_relative '../utils/http_client'
+require_relative 'fetch_address'
 require_relative '../utils/error_formatter'
 require_relative '../utils/extra_logger'
 
@@ -65,7 +66,7 @@ module Monadic
               properties: {
                 url: {
                   type: "string",
-                  description: "url of the web page (http or https)."
+                  description: "url of the web page (http or https). #{Monadic::SharedTools::FetchAddress::NOTE}"
                 }
               },
               required: ["url"]

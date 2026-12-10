@@ -16,9 +16,17 @@ RSpec.describe MonadicSharedTools::Registry do
     expect(missing).to be_empty, "modules not loaded for: #{missing.join(', ')}"
   end
 
-  it "tells the model to put nothing of the conversation into the address fetch_web_content is given" do
-    tool = described_class.tools_for(:web_search_tools).find { |spec| spec.name == "fetch_web_content" }
-    url = tool.parameters.find { |param| param[:name] == :url }
-    expect(url[:description]).to include("Put nothing of the conversation into it")
+  it "tells the model, for each tool that fetches a page, to put nothing else of the conversation into the address" do
+    note = Monadic::SharedTools::FetchAddress::NOTE
+    expect(note).to include("Put nothing else of the conversation into it")
+    registry = described_class.tools_for(:web_search_tools).select { |spec| %w[fetch_web_content tavily_fetch].include?(spec.name) }
+    expect(registry.size).to eq(2)
+    urls = registry.map { |spec| spec.parameters.find { |param| param[:name] == :url }[:description] }
+    [Monadic::SharedTools::TavilyDefinitions::TOOLS, Monadic::SharedTools::DeepSeekSearch::TOOLS].each do |tools|
+      fetch = tools.find { |tool| tool[:function][:name].end_with?("_fetch") }
+      urls << fetch[:function][:parameters][:properties][:url][:description]
+    end
+    expect(urls.size).to eq(4)
+    expect(urls).to all(end_with(note))
   end
 end

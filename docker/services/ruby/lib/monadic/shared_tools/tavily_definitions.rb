@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "deepseek_search"
+require_relative "fetch_address"
 require_relative "mistral_search"
 
 module Monadic
@@ -31,7 +32,7 @@ module Monadic
               properties: {
                 url: {
                   type: "string",
-                  description: "url of the web page."
+                  description: "url of the web page. #{Monadic::SharedTools::FetchAddress::NOTE}"
                 }
               },
               required: ["url"]

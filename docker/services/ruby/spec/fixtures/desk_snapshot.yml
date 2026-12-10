@@ -15100,7 +15100,7 @@ MermaidGrapherClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e1baf7f001e54d50fc04b042fd3833c27f5ec26938ef52666307e7f3473e56fd
+  definitions: c9111795b374b7eced4d241196df6c2aeb3d7f3d83ce2ad8fa503d386c619f71
   offered:
   - search_web
   - fetch_web_content
@@ -15352,7 +15352,7 @@ MermaidGrapherGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c4a36b2c4de0de3b6258f9e58bebe924ba2894e1247170f88b5594a9259f5a3c
+  definitions: 642df478b243c9fca2f94d9263676034b895aceea06d3ffb7f2df234063cbefe
   offered:
   - search_web
   - fetch_web_content
@@ -15604,7 +15604,7 @@ MermaidGrapherGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 4a0a21e4c80b3e33208dcc06e34866eb8a58e3db6091e9f68cae704db516c9cf
+  definitions: 5cc7690fa7c59b9ad1a0347110a84e3311f8a4abb86be0d31ee942247869a542
   offered:
   - search_web
   - fetch_web_content
@@ -15855,7 +15855,7 @@ MermaidGrapherOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 72f6f874deef99e1275452234c6571e1bf92b4a7ac1bbb34c969dcec8b089e05
+  definitions: bcec6bb34d021781a4535fddb7c4c036a12223eed1be8f57f158729a74e68586
   offered:
   - search_web
   - fetch_web_content
@@ -18178,7 +18178,7 @@ ResearchAssistantClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 4e251d4451abb2e52496f8c5500ade3cf9d45301326819172118afa0d782c05b
+  definitions: 4c06e1804a4b6d9fb533942af5b7492b7949b5d8bc8e7bfbd059f5522cfaefd0
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -18472,7 +18472,7 @@ ResearchAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 634c7499120639400ec8102c2fe90ac223faa4e24a9a1e0c74df7281aeb365b8
+  definitions: b9e90729ca2d5481b6aad7eccb72d32ed9027d3d7fd546b93b48dbf6cd52102e
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -19288,7 +19288,7 @@ ResearchAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6902ae0d5289e9a5e9781ba8b5bc74e88b7cfedc14ebd7e5547adb401ebc8c06
+  definitions: 5c491c5fcec1de40d3c4b94573248a46e021b9c74a423169416e122c4651d643
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -19858,7 +19858,7 @@ ResearchAssistantOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 761711d4b721c223c9f78d230866d8d44acbf3dafb35d156c32d84060c8eeff6
+  definitions: 778de892730d4e627a9fdd2a45e7ed3c42ba29656c36de06ddaf30baac1c6810
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder

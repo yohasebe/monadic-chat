@@ -197,6 +197,19 @@ RSpec.describe "Live Conversation tools of the session's app" do
     expect(app.calls).to be_empty
   end
 
+  it "tells a session that can make a video to say what it will make first, and no other session" do
+    state = { tools_enabled: true, provider: "xai", voice: "eve", instructions: "", language: "auto" }
+    video = WebSocketHelper::STS_VIDEO_GUIDANCE
+    expect(host.send(:sts_append_tools_guidance, "", state)).not_to include(video)
+
+    entry = { description: "x", parameters: {}, available?: ->(*) { true }, call: ->(*) { "" } }
+    allow(WebSocketHelper).to receive(:sts_tools_for).and_wrap_original do |original, *args|
+      original.call(*args).merge("create_video" => entry)
+    end
+    expect(host.send(:sts_append_tools_guidance, "", state)).to include(video)
+    expect(host.send(:sts_append_tools_guidance, "", state.merge(tools_enabled: false))).not_to include(video)
+  end
+
   it "tells an xAI session how to use tools, as an OpenAI session is told" do
     state = { tools_enabled: true, provider: "xai", voice: "eve", instructions: "", language: "auto" }
     guidance = WebSocketHelper::STS_TOOLS_GUIDANCE

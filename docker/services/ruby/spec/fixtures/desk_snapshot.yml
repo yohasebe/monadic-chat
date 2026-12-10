@@ -1584,7 +1584,7 @@ ChatGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1640,7 +1640,7 @@ ChatGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1696,7 +1696,7 @@ ChatGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1870,7 +1870,7 @@ ChatGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1923,7 +1923,7 @@ ChatGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1976,7 +1976,7 @@ ChatGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -10855,7 +10855,7 @@ LiveConversationGemini:
       - edit_image
       - create_video
       - create_music
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -10909,7 +10909,7 @@ LiveConversationGemini:
       - edit_image
       - create_video
       - create_music
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -10963,7 +10963,7 @@ LiveConversationGemini:
       - edit_image
       - create_video
       - create_music
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11121,7 +11121,7 @@ LiveConversationGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11174,7 +11174,7 @@ LiveConversationGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11227,7 +11227,7 @@ LiveConversationGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia

@@ -669,10 +669,18 @@ module WebSocketHelper
     parts.map(&:last).join.strip
   end
 
+  # Said while the session can make a video: it takes minutes and costs
+  # more than the other tools.
+  STS_VIDEO_GUIDANCE =
+    "A video takes minutes to make and costs far more than the other tools. Before you call " \
+    "`create_video`, say in one short sentence what you are about to make (its subject and its " \
+    "length), then call it. Make one only when the user asked for a video."
+
   def sts_append_tools_guidance(instructions, state)
     available = sts_available_tools(state)
     guidance = [sts_workbench_guidance(available.map(&:first))]
     guidance << STS_TOOLS_GUIDANCE if state[:tools_enabled] && available.any? { |_name, entry| !entry[:always] }
+    guidance << STS_VIDEO_GUIDANCE if available.any? { |name, _entry| name == "create_video" }
     [instructions, *guidance].map(&:strip).reject(&:empty?).join("\n\n")
   end
 

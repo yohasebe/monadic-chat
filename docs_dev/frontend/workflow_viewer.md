@@ -10,7 +10,7 @@ The Workflow Viewer visualises each MDSL app's internal pipeline as an interacti
 | `prompt` | System Prompt | Flow (center) | Purple | Expandable to show prompt excerpt |
 | `model` | Model name | Flow (center) | Green | Expandable to show parameters |
 | `response` | Response | Flow (center) | Blue | Shows output types (Text Output, HTML Output) |
-| `toolGroup` | Tools | Side (right of Model) | Orange | Collapsible tool groups |
+| `toolGroup` | Tools (Always), Tools (Conditional) | Side (right of Model) | Orange | One box per visibility, closed at first; collapsible tool groups inside |
 | `agent` | Agent name | Side (right of Model) | Red | Expandable to show backend model |
 | `feature` | Features | Side (right of Model) | Grey | Enabled feature flags |
 | `history` | Message History | Side (left of Response) | Yellow | Always present; conversation loop source |

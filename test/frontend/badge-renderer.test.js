@@ -63,6 +63,42 @@ describe('badge-renderer', () => {
       expect(lastDescription).toContain('tool-groups-display');
     });
 
+    describe('the lists of tool badges', () => {
+      const list = (key) => document.getElementById('tool-badges-' + key);
+      const draw = () => {
+        updateAppBadges('TestApp');
+        document.body.innerHTML = lastDescription;
+      };
+
+      afterEach(() => { document.body.innerHTML = ''; });
+
+      it('start closed under a heading that gives the count', () => {
+        draw();
+        const heading = document.querySelector('[aria-controls="tool-badges-always"]');
+        expect(heading.textContent).toContain('Tools (Always) 1');
+        expect(heading.getAttribute('aria-expanded')).toBe('false');
+        expect(heading.hasAttribute('data-disclosure')).toBe(true);
+        expect(list('always').classList.contains('show')).toBe(false);
+        expect(list('always').textContent).toContain('Web Search');
+        expect(list('conditional').textContent).toContain('Code Runner');
+      });
+
+      it('stay open when drawn again, each on its own', () => {
+        draw();
+        list('conditional').classList.add('show');
+        draw();
+        expect(list('conditional').classList.contains('show')).toBe(true);
+        expect(document.querySelector('[aria-controls="tool-badges-conditional"]').getAttribute('aria-expanded')).toBe('true');
+        expect(list('always').classList.contains('show')).toBe(false);
+      });
+
+      it('leave the capabilities in view', () => {
+        draw();
+        const math = [...document.querySelectorAll('.badge-container')].find(c => c.textContent.includes('Math'));
+        expect(math.classList.contains('collapse')).toBe(false);
+      });
+    });
+
     it('renders description only for app with no badges', () => {
       updateAppBadges('EmptyApp');
       expect(lastDescription).toBe('Empty app');

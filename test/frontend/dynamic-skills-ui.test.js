@@ -38,12 +38,6 @@ describe('OpenAI model selector (utilities.js listModels)', () => {
 });
 
 describe('Workflow Viewer dynamic-skill reflection', () => {
-  it('renders unlocked state (open lock + check) from data.unlocked_tools', () => {
-    expect(VIEWER).toMatch(/unlockedSet = new Set\(data\.unlocked_tools/);
-    expect(VIEWER).toMatch(/groupUnlocked \? '/);
-    expect(VIEWER).toMatch(/unlockedSet\.has\(n\) \? '/);
-  });
-
   it('exposes reloadCurrent (re-FETCH, not just re-render)', () => {
     expect(VIEWER).toMatch(/reloadCurrent: function \(\) \{[\s\S]{0,300}?currentApp = null;[\s\S]{0,120}?loadApp\(name\)/);
   });

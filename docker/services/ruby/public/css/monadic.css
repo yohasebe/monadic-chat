@@ -2889,6 +2889,32 @@ img.base64-image,
   margin-right: 2px;
 }
 
+/* A heading that opens and closes its list of badges */
+
+.badge-category-toggle {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.badge-category-count {
+  font-weight: 400;
+}
+
+.badge-category-icon {
+  font-size: 0.75em;
+  transition: transform 0.3s ease;
+}
+
+.badge-category-toggle[aria-expanded="true"] .badge-category-icon {
+  transform: rotate(180deg);
+}
+
+/* The list stays out of view until its heading opens it */
+
+.badge-container.collapse:not(.show) {
+  display: none;
+}
+
 .badge-container {
   display: inline-flex;
   flex-wrap: wrap;

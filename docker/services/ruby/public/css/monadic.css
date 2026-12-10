@@ -5340,8 +5340,18 @@ body.chat-tainted .func-play { display: none !important; }
 .lc-app #model_parameters,
 .lc-app #context-size-col,
 .lc-app #max-tokens-col,
+.lc-app #config-limits-toggle,
 .lc-app #show-all-models-form {
   display: none !important;
+}
+
+/* The button that opens the limits turns its arrow down while they show */
+#config-limits-toggle .config-limits-icon {
+  transition: transform 0.2s ease;
+}
+
+#config-limits-toggle[aria-expanded="true"] .config-limits-icon {
+  transform: rotate(90deg);
 }
 
 /* The typed pipeline's status spinner ("Thinking…" etc.) is driven by

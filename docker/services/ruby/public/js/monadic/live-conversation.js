@@ -44,7 +44,7 @@
     'ai-user-row', 'ai-status-panel', 'auto-speech-form', 'easy-submit-form',
     'voice-panel', 'reasoning-effort-container',
     'thinking-display-container', 'model_parameters',
-    'context-size-col', 'max-tokens-col', 'show-all-models-form'
+    'context-size-col', 'max-tokens-col', 'config-limits-toggle', 'show-all-models-form'
   ];
 
   function t(key, fallback) {

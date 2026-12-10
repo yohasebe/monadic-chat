@@ -680,12 +680,12 @@ def plain(text):
 def system_settings(table, color, title):
     """The settings a session starts with."""
     figure = Figure(color, title)
-    page_keys(['ui.baseApp', 'ui.maxContextSize', 'ui.maxOutputTokens', 'ui.model', 'ui.showAllModels',
-               'ui.reasoningEffort', 'ui.showThinking', 'ui.temperature', 'ui.initialPromptAssistant'])
+    page_keys(['ui.baseApp', 'ui.model', 'ui.showAllModels', 'ui.reasoningEffort', 'ui.showThinking',
+               'ui.initialPromptAssistant', 'ui.limits', 'ui.maxContextSize', 'ui.maxOutputTokens'])
     word = lambda key: plain(label(table, key))  # noqa: E731
     quiet, line = color('pal-grey-text'), color('pal-grey-line')
     x, y, width = 20, 20, 700
-    figure.add('<rect x="%d" y="%d" width="%d" height="372" rx="6" fill="#ffffff" stroke="%s"/>' % (x, y, width, line))
+    figure.add('<rect x="%d" y="%d" width="%d" height="358" rx="6" fill="#ffffff" stroke="%s"/>' % (x, y, width, line))
 
     def name(key, lx, ly):
         """A setting's name, with its mark before it."""
@@ -703,15 +703,9 @@ def system_settings(table, color, title):
         figure.add('<path d="M%.1f %.1f l4 5 l4 -5 z" fill="%s"/>' % (sx + w - 18, sy + 12, color('pal-grey-strong')))
 
     first, second = x + 44, x + 330
-    # The app, and how much of the conversation and of a reply is kept
+    # The app
     name('ui.baseApp', first, y + 34)
     figure.select(first, y + 44, 'Chat', 230)
-    name('ui.maxContextSize', second, y + 34)
-    switch(second, y + 51)
-    figure.field(second + 36, y + 44, 70, BUTTON_HEIGHT, '100')
-    figure.text(second + 180, y + 34, word('ui.maxOutputTokens'), 13, None, '600')
-    switch(second + 180, y + 51, False)
-    figure.field(second + 216, y + 44, 70, BUTTON_HEIGHT, '4000')
     # The model, and how it reasons
     used = name('ui.model', first, y + 108)
     switch(first + used + 16, y + 97, False)
@@ -721,21 +715,25 @@ def system_settings(table, color, title):
     blank_select(second, y + 118, 140, 60)
     switch(second + 180, y + 125)
     figure.text(second + 216, y + 137, word('ui.showThinking'), 13)
-    # Temperature
-    name('ui.temperature', first, y + 184)
-    figure.add('<rect x="%d" y="%d" width="230" height="5" rx="2.5" fill="%s"/><circle cx="%d" cy="%d" r="7" fill="%s"/>'
-               % (first, y + 200, line, first + 69, y + 202, color('pal-accent-strong')))
-    # The initial prompt, folded
-    figure.add('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s"/>' % (x, y + 232, x + width, y + 232, line))
-    figure.icon('fas', 'fa-chevron-right', first, y + 251, 11, quiet)
-    figure.callout(first - 22, y + 258)
-    figure.text(first + 18, y + 262, word('ui.initialPromptAssistant'), 13, None, '600')
-    figure.lines(first + 18, y + 280, [width - 150, width - 260])
+    # The initial prompt, folded, and the limits, open
+    figure.add('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s"/>' % (x, y + 168, x + width, y + 168, line))
+    figure.icon('fas', 'fa-chevron-right', first, y + 187, 11, quiet)
+    figure.callout(first - 22, y + 194)
+    figure.text(first + 18, y + 198, word('ui.initialPromptAssistant'), 13, None, '600')
+    figure.icon('fas', 'fa-chevron-down', second, y + 187, 11, quiet)
+    figure.callout(second - 22, y + 194)
+    figure.text(second + 18, y + 198, word('ui.limits'), 13, None, '600')
+    figure.text(first, y + 238, word('ui.maxContextSize'), 13, None, '600')
+    switch(first, y + 255)
+    figure.field(first + 36, y + 248, 70, BUTTON_HEIGHT, '100')
+    figure.text(first + 180, y + 238, word('ui.maxOutputTokens'), 13, None, '600')
+    switch(first + 180, y + 255, False)
+    figure.field(first + 216, y + 248, 70, BUTTON_HEIGHT, '4000')
     # Start
-    figure.add('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s"/>' % (x, y + 322, x + width, y + 322, line))
-    figure.button(first, y + 334, 'primary', 'fas', 'fa-rocket', label(table, 'ui.session.startSession'), mark=False)
-    figure.callout(first - 22, y + 348)
-    figure.grow(x + width, y + 372)
+    figure.add('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s"/>' % (x, y + 308, x + width, y + 308, line))
+    figure.button(first, y + 320, 'primary', 'fas', 'fa-rocket', label(table, 'ui.session.startSession'), mark=False)
+    figure.callout(first - 22, y + 334)
+    figure.grow(x + width, y + 358)
     return figure
 
 

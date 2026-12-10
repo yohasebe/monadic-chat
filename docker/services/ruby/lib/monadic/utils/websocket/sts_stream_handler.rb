@@ -121,8 +121,9 @@ module WebSocketHelper
   STS_HEALTHY_SESSION_SECONDS = 60
 
   # Audio token rates used for the per-turn cost ESTIMATE (USD per 1M
-  # tokens). NOTE: text tokens inside the same usage object are billed at
-  # different (lower) rates, so this is an estimate, not an invoice figure.
+  # tokens) when the model's entry gives no sts_audio_rates. NOTE: text
+  # tokens inside the same usage object are billed at different (lower)
+  # rates, so this is an estimate, not an invoice figure.
   STS_AUDIO_INPUT_RATE_PER_MTOK = 32.0
   STS_AUDIO_OUTPUT_RATE_PER_MTOK = 64.0
 
@@ -744,7 +745,7 @@ module WebSocketHelper
       url: "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
       api_key_env: "GEMINI_API_KEY",
       auth: :google_api_key,
-      default_model: "gemini-3.8-live",
+      default_model: "gemini-4-live",
       voices: %w[Zephyr Puck Charon Kore Fenrir Leda Orus
                  Aoede Callirrhoe Autonoe Enceladus Iapetus
                  Umbriel Algieba Despina Erinome Algenib
@@ -2702,8 +2703,9 @@ module WebSocketHelper
     cached = cached_details["audio_tokens"] || input_details["cached_tokens"]
     cached = cached.to_i
 
-    estimated = (audio_in / 1_000_000.0 * STS_AUDIO_INPUT_RATE_PER_MTOK) +
-                (audio_out / 1_000_000.0 * STS_AUDIO_OUTPUT_RATE_PER_MTOK)
+    rates = (state && Monadic::Utils::ModelSpec.get_model_property(state[:model], "sts_audio_rates")) || {}
+    estimated = (audio_in / 1_000_000.0 * (rates["input"] || STS_AUDIO_INPUT_RATE_PER_MTOK)) +
+                (audio_out / 1_000_000.0 * (rates["output"] || STS_AUDIO_OUTPUT_RATE_PER_MTOK))
 
     {
       audio_input_tokens: audio_in,

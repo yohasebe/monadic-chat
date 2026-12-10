@@ -1932,7 +1932,21 @@ const modelSpec = {
     "sts_voices": ["alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse", "marin", "cedar"],
     "sts_speed_capability": true,
     "sts_semantic_vad_capability": true,
-    "sts_tools_capability": true
+    "sts_tools_capability": true,
+    "sts_audio_rates": { "input": 32.0, "output": 64.0 }
+  },
+  // The smaller realtime model: same endpoint, session shape, voices and
+  // function calls. sts_audio_rates is USD per 1M audio tokens, used for
+  // the cost estimate of a turn.
+  "gpt-realtime-2.1-mini": {
+    "supports_speech_to_speech": true,
+    "sts_provider": "openai",
+    "sts_voice": "alloy",
+    "sts_voices": ["alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse", "marin", "cedar"],
+    "sts_speed_capability": true,
+    "sts_semantic_vad_capability": true,
+    "sts_tools_capability": true,
+    "sts_audio_rates": { "input": 10.0, "output": 20.0 }
   },
 
   // xAI realtime speech-to-speech (wss://api.x.ai/v1/realtime). Note: the
@@ -1979,6 +1993,20 @@ const modelSpec = {
   // Spoken input is transcribed; the reply is audio with its transcript, and
   // function calls work.
   "gemini-3.8-live": {
+    "supports_speech_to_speech": true,
+    "sts_provider": "gemini",
+    "sts_tools_capability": true,
+    "sts_voice": "Kore",
+    "sts_voices": ["Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus",
+                   "Aoede", "Callirrhoe", "Autonoe", "Enceladus", "Iapetus",
+                   "Umbriel", "Algieba", "Despina", "Erinome", "Algenib",
+                   "Rasalgethi", "Laomedeia", "Achernar", "Alnilam", "Schedar",
+                   "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi",
+                   "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat"]
+  },
+  // Gemini 4 Live: same Live setup, audio formats and function calls as
+  // 3.8 Live.
+  "gemini-4-live": {
     "supports_speech_to_speech": true,
     "sts_provider": "gemini",
     "sts_tools_capability": true,

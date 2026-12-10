@@ -20,8 +20,9 @@ module Monadic
     # attention: the tab of the work screen the user had in front when the
     # turn began, as the model was told it (Attention), or nil. voice: a
     # turn of a live voice conversation (its work is never a reply's that
-    # ended).
-    Caller = Struct.new(:chat_id, :epoch, :request_id, :session, :tab, :generation, :attention, :voice,
+    # ended). view: the files the user had in view in the files tab when a
+    # voice turn began, the one most in view first.
+    Caller = Struct.new(:chat_id, :epoch, :request_id, :session, :tab, :generation, :attention, :voice, :view,
                         keyword_init: true) do
       def self.current(session)
         scope = Monadic::Workspace::ChatScope.current

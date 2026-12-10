@@ -309,6 +309,8 @@ module WebSocketHelper
           handle_ws_jupyter_open(connection, obj, session)
         when "WORKBENCH_SELECT"
           handle_ws_workbench_select(connection, obj, session)
+        when "WORKBENCH_IN_VIEW"
+          handle_ws_workbench_in_view(obj, session)
         when "WORKBENCH_SHOW", "WORKBENCH_SHOW_REMOVE"
           # Sent by a page from before "Show to the assistant" was taken
           # out: dropped here, never taken as a message to answer.

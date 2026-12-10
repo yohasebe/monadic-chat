@@ -438,6 +438,19 @@ module Monadic
         select_result(*(board ? board.selection(tab: tab, generation: generation) : [nil, nil]), e.message, seq)
       end
 
+      # The files this tab's page has in view in its files tab now (items:
+      # their ids, the one most in view first). Kept for a live conversation,
+      # which reads it as the user begins to speak; the page is told nothing.
+      def in_view(obj, session, tab:, generation:, live:)
+        return nil unless live.call(tab) == generation
+
+        chat_id = chat_id_of(session) or return nil
+        Board.existing(chat_id)&.in_view!(tab: tab, generation: generation, items: obj['items'])
+        nil
+      rescue Board::Refused
+        nil
+      end
+
       # An address from which this connection's page saves, once and for a
       # short time, a copy of an image of the chat (artifact_id: on the
       # board or not, a message's record names it too) or of a file item of

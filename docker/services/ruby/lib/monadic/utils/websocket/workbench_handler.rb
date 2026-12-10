@@ -499,6 +499,10 @@ module WebSocketHelper
     workbench_deliver(connection).call(result)
   end
 
+  def handle_ws_workbench_in_view(obj, session)
+    Monadic::Workbench::Channel.in_view(obj, session, **workbench_connection(session), live: WORKBENCH_LIVE)
+  end
+
   def handle_ws_workbench_download(connection, obj, session)
     result = Monadic::Workbench::Channel.download(obj, session, **workbench_connection(session), live: WORKBENCH_LIVE)
     workbench_deliver(connection).call(result)

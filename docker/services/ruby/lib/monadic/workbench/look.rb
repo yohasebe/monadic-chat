@@ -62,8 +62,9 @@ module Monadic
                    'look_at_workbench again with item: its id.'
       # What a live voice session's look says of the desk's other files (it
       # is given no observation of the work screen to name them from).
-      OTHERS_NOTE = 'The other files on the desk, newest first. When the user means one of these (an earlier one, ' \
-                    'another one, one by its name), call look_at_workbench again with item: its id.'
+      OTHERS_NOTE = 'The other files on the desk, newest first (in_view: the user also had it in view as they ' \
+                    'began to speak). When the user means one of these (an earlier one, another one, one by its ' \
+                    'name), call look_at_workbench again with item: its id.'
 
       class Refused < StandardError
         attr_reader :reason
@@ -214,6 +215,7 @@ module Monadic
 
         deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + DEADLINE
         item = attended(caller) if item.nil? || item.to_s.empty?
+        item ||= viewed(board, caller)
         listed = files_listed(board, caller) if item.nil?
         return listed if listed
 
@@ -288,6 +290,19 @@ module Monadic
         [Area::WHITEBOARD, Area::BROWSER].include?(area) ? area : nil
       end
 
+      # The file a look that names nothing reads in place of the one chosen:
+      # the one most in view in the files tab as the user began to speak
+      # (Caller#view), when the files tab was in front and the one chosen
+      # was not in view then. nil otherwise.
+      def viewed(board, caller)
+        in_view = Array(caller.view)
+        return nil if in_view.empty? || ![nil, Area::FILES].include?(caller.attention)
+        return nil if in_view.include?(board.selected(tab: caller.tab, generation: caller.generation))
+
+        on_desk = desk_files(board, caller).map { |file| file['id'] }
+        in_view.find { |id| on_desk.include?(id) }
+      end
+
       # A look that names nothing while the user has nothing opened: the
       # files on the desk the app lets the AI use, listed (none chosen in
       # their place), as JSON; nil when something is selected or nothing
@@ -307,8 +322,12 @@ module Monadic
       def desk_files(board, caller, except: nil)
         return [] unless Desk.for_session(caller.session)[:files]
 
+        in_view = Array(caller.view)
         board.snapshot[:items].select { |item| DESK_PLACES.include?(item[:place]) && item[:area] == Area::FILES && item[:id] != except }
-             .reverse.map { |item| { 'id' => item[:id], 'name' => item[:name].to_s, 'place' => item[:place] } }
+             .reverse.map do |item|
+               { 'id' => item[:id], 'name' => item[:name].to_s, 'place' => item[:place] }
+                 .merge(in_view.include?(item[:id]) ? { 'in_view' => true } : {})
+             end
       end
 
       # The item the caller's tab has selected and the number of that

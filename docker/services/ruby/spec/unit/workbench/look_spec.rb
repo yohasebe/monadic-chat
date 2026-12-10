@@ -317,6 +317,38 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       expect(JSON.parse(look.run(caller_for).to_s)).not_to have_key("other_files")
     end
 
+    it "reads the file a voice turn had most in view when the one chosen was not in view" do
+      write("first.png", png(2, 2))
+      write("second.png", png(3, 3))
+      first = open_file("first.png")
+      second = open_file("second.png")
+      seen = ->(view) { JSON.parse(look.run(caller_for.tap { |c| c.voice = true; c.view = view }).to_s) }
+
+      below = seen.call([first["id"]])
+      expect(below.dig("item", "name")).to eq("first.png")
+      expect(below.dig("other_files", "files")).to eq([{ "id" => second["id"], "name" => "second.png", "place" => "current" }])
+
+      both = seen.call([first["id"], second["id"]])
+      expect(both.dig("item", "name")).to eq("second.png")
+      expect(both.dig("other_files", "files").first).to include("name" => "first.png", "in_view" => true)
+
+      expect(seen.call(["i_gone"]).dig("item", "name")).to eq("second.png")
+      expect(seen.call([]).dig("item", "name")).to eq("second.png")
+      other_tab = caller_for.tap { |c| c.voice = true; c.view = [first["id"]]; c.attention = "browser" }
+      expect(look.run(other_tab).to_s).not_to include("first.png")
+    end
+
+    it "keeps what a tab's connection has in view until the connection is replaced" do
+      write("first.png", png(2, 2))
+      first = open_file("first.png")
+      board.in_view!(tab: "tab-1", generation: 1, items: [first["id"], "i_gone", 7, first["id"]])
+      expect(board.in_view(tab: "tab-1", generation: 1)).to eq([first["id"]])
+      expect(board.in_view(tab: "tab-2", generation: 1)).to eq([])
+      live_tabs["tab-1"] = 2
+      expect(board.in_view(tab: "tab-1", generation: 1)).to eq([])
+      expect { board.in_view!(tab: "tab-1", generation: 1, items: [first["id"]]) }.to raise_error(Monadic::Workbench::Board::Refused)
+    end
+
     it "lists the files in place of what the tab has not selected, and refuses an old connection" do
       write("a.png", png(2, 2))
       item = open_file("a.png", tab: "tab-2")
@@ -398,6 +430,27 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
     def put_away(item)
       board.accept(item_id: item["id"], action: "stash", operation_id: "op_#{SecureRandom.hex(4)}", epoch: epoch,
                    sha256: item.dig("file", "sha256"))
+    end
+
+    it "names to a voice turn only the files still on the desk, and none in an app whose desk has no files" do
+      write("boards/plan.wb.json", JSON.generate({ "shapes" => [] }))
+      open_file("boards/plan.wb.json")
+      write("old.png", png(2, 2))
+      old = open_file("old.png")
+      write("kept.png", png(3, 3))
+      kept = open_file("kept.png")
+      write("shown.png", png(4, 4))
+      open_file("shown.png")
+      put_away(old)
+      voice = caller_for.tap { |c| c.voice = true }
+
+      seen = JSON.parse(look.run(voice).to_s)
+      expect(seen.dig("item", "name")).to eq("shown.png")
+      expect(seen.dig("other_files", "files").map { |f| f["id"] }).to eq([kept["id"]])
+
+      allow(Monadic::Workbench::Desk).to receive(:for_session)
+        .and_return(Monadic::Workbench::Desk::DEFAULTS.merge(files: false))
+      expect(look.desk_files(board, voice)).to eq([])
     end
 
     it "is not looked at, named or selected, and the model is told to bring it into Now" do

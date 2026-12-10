@@ -471,11 +471,12 @@ module WebSocketHelper
         required: ["query"],
         additionalProperties: false
       },
-      # Available on every provider (one toolset everywhere; there are no
-      # xAI/Gemini native search toggles). Requires only the Tavily key.
-      # While the setting allows web search and Tavily has its key (Live
-      # searches through Tavily with every provider).
-      available?: ->(_provider, _session) { Monadic::WebSearchSetting.on? && !CONFIG["TAVILY_API_KEY"].to_s.strip.empty? },
+      # For a provider without a search of its own (STS_PROVIDER_SEARCH),
+      # while the setting allows web search and Tavily has its key.
+      available?: lambda { |provider, _session|
+        !STS_PROVIDER_SEARCH.key?(provider.to_s) && Monadic::WebSearchSetting.on? &&
+          !CONFIG["TAVILY_API_KEY"].to_s.strip.empty?
+      },
       call: lambda { |args, _session|
         WebSocketHelper.sts_tool_host.new.search_web(query: args["query"].to_s,
                                    max_results: (args["max_results"] || 5).to_i)
@@ -560,6 +561,22 @@ module WebSocketHelper
         end
       available ? [name, entry] : nil
     end
+  end
+
+  # The search a provider runs itself, given with the session's tools while
+  # the setting allows web search: Gemini's Google Search and xAI's web and
+  # X search. xAI reports its searches as function calls, which are not
+  # answered (STS_PROVIDER_SEARCH_CALLS).
+  STS_PROVIDER_SEARCH = {
+    "gemini" => [{ google_search: {} }].freeze,
+    "xai" => [{ type: "web_search" }, { type: "x_search" }].freeze
+  }.freeze
+  STS_PROVIDER_SEARCH_CALLS = %w[web_search x_search].freeze
+
+  def sts_provider_search_tools(state)
+    return [] unless state[:tools_enabled] && Monadic::WebSearchSetting.on?
+
+    STS_PROVIDER_SEARCH.fetch((state[:provider] || "openai").to_s, [])
   end
 
   # The names sent to the bridge; a returned call runs only if its name is
@@ -1437,10 +1454,8 @@ module WebSocketHelper
     }
     session_cfg[:instructions] = instructions unless instructions.empty?
 
-    # Function calling: same GA dialect as OpenAI. There is no native
-    # web_search/x_search toggle: the shared search_web function tool
-    # covers web search on every provider.
-    fc_tools = sts_ga_tools(state)
+    # Function calling: same GA dialect as OpenAI, with xAI's own search.
+    fc_tools = sts_provider_search_tools(state) + sts_ga_tools(state)
     session_cfg[:tools] = (session_cfg[:tools] || []) + fc_tools unless fc_tools.empty?
 
     { type: "session.update", session: session_cfg }
@@ -1469,10 +1484,8 @@ module WebSocketHelper
     setup[:systemInstruction] = { parts: [{ text: instructions }] } unless instructions.empty?
 
     # Function calling (works in AUDIO mode): functionDeclarations from the
-    # shared STS_TOOLS table. There is no google_search grounding toggle:
-    # the shared search_web function tool covers web search on every
-    # provider.
-    fc = sts_gemini_tools(state)
+    # shared STS_TOOLS table, with Google Search.
+    fc = sts_provider_search_tools(state) + sts_gemini_tools(state)
     setup[:tools] = (setup[:tools] || []) + fc unless fc.empty?
 
     # Session continuity: both fields are accepted, and a resume with a
@@ -2742,6 +2755,8 @@ module WebSocketHelper
     call_id = payload["call_id"].to_s
     name = payload["name"].to_s
     return if call_id.empty? || name.empty?
+    # A search the provider runs itself.
+    return if (state[:provider] || "openai") == "xai" && STS_PROVIDER_SEARCH_CALLS.include?(name)
     # A tool offered whether or not the session's tools are on (the work
     # screen's) is taken as the others are when they are on.
     return unless state[:tools_enabled] || STS_TOOLS.dig(name, :always)

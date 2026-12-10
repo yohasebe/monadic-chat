@@ -2774,32 +2774,46 @@ RSpec.describe 'STS function calling' do
       expect(tools.first[:parameters][:type]).to eq('object')
     end
 
-    it 'xai: one shared toolset — search_web included, no native search entry' do
+    it 'xai: searches the web and X with its own search, without search_web' do
       stub_const('CONFIG', { 'TAVILY_API_KEY' => 'tvly-x' })
       allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
       payload = harness.build_sts_session_update_payload(
         state_for(provider: 'xai', tools_enabled: true)
       )
       tools = payload.dig(:session, :tools)
-      types = tools.map { |t| t[:type] }
-      # There is no native web_search/x_search toggle: the shared search_web
-      # function tool covers web search.
-      expect(types).not_to include('web_search', 'x_search')
+      expect(tools.first(2)).to eq([{ type: 'web_search' }, { type: 'x_search' }])
       names = tools.map { |t| t[:name] }
-      expect(names).to include('get_current_time', 'search_web')
+      expect(names).to include('get_current_time')
+      expect(names).not_to include('search_web')
     end
 
-    it 'gemini: emits sanitized functionDeclarations, no google_search entry' do
+    it 'gemini: searches with Google Search, without search_web, and emits sanitized functionDeclarations' do
       stub_const('CONFIG', { 'TAVILY_API_KEY' => 'tvly-x' })
       allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
       payload = harness.build_sts_session_update_payload(
         state_for(provider: 'gemini', tools_enabled: true)
       )
       tools = payload.dig(:setup, :tools)
-      expect(tools.length).to eq(1)
-      decls = tools.first[:functionDeclarations]
+      expect(tools.first).to eq({ google_search: {} })
+      decls = tools.last[:functionDeclarations]
       names = decls.map { |d| d[:name] }
-      expect(names).to include('get_current_time', 'search_web')
+      expect(names).to include('get_current_time')
+      expect(names).not_to include('search_web')
+    end
+
+    it 'gives a provider its own search only while the tools are on and the setting allows web search' do
+      stub_const('CONFIG', { 'TAVILY_API_KEY' => 'tvly-x', 'WEB_SEARCH_IN_CHATS' => 'false' })
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
+      xai = harness.build_sts_session_update_payload(state_for(provider: 'xai', tools_enabled: true))
+      gemini = harness.build_sts_session_update_payload(state_for(provider: 'gemini', tools_enabled: true))
+      expect(xai.dig(:session, :tools).map { |t| t[:type] }).not_to include('web_search', 'x_search')
+      expect(gemini.dig(:setup, :tools)).not_to include({ google_search: {} })
+
+      stub_const('CONFIG', { 'TAVILY_API_KEY' => 'tvly-x' })
+      off = harness.build_sts_session_update_payload(state_for(provider: 'xai', tools_enabled: false))
+      expect(off.dig(:session, :tools).map { |t| t[:type] }).not_to include('web_search', 'x_search')
+      expect(harness.build_sts_session_update_payload(state_for(provider: 'gemini', tools_enabled: false))
+                    .dig(:setup, :tools).to_a).not_to include({ google_search: {} })
     end
 
     it 'gemini: strips additionalProperties and folds default into the description' do
@@ -2808,7 +2822,7 @@ RSpec.describe 'STS function calling' do
       payload = harness.build_sts_session_update_payload(
         state_for(provider: 'gemini', tools_enabled: true)
       )
-      decls = payload.dig(:setup, :tools, 0, :functionDeclarations)
+      decls = payload.dig(:setup, :tools).find { |t| t[:functionDeclarations] }[:functionDeclarations]
       # additionalProperties in parameters is a FATAL
       # setup error (1007 close). The whole tree must be free of it, and of
       # `default` (also unsupported — folded into the description instead).
@@ -2816,10 +2830,9 @@ RSpec.describe 'STS function calling' do
       expect(json).not_to include('additionalProperties')
       expect(json).not_to include('"default"')
 
-      search = decls.find { |d| d[:name] == 'search_web' }
-      max_results = search[:parameters][:properties][:max_results]
-      expect(max_results[:description]).to include('(default: 5)')
-      expect(search[:parameters][:required]).to eq(['query'])
+      search = harness.send(:sts_gemini_schema_sanitize, WebSocketHelper::STS_TOOLS['search_web'][:parameters])
+      expect(search[:properties][:max_results][:description]).to include('(default: 5)')
+      expect(search[:required]).to eq(['query'])
     end
 
     it 'offers what is available, the work screen tools always' do

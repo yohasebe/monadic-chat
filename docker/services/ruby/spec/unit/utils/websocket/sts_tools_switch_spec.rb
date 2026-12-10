@@ -189,6 +189,20 @@ RSpec.describe "Live Conversation tools switch during a conversation" do
       expect(state[:cmd_queue].size).to eq(0)
     end
 
+    it "leaves a search xAI runs itself to xAI, and takes a call of the same name from another provider" do
+      xai = state_for("xai", tools_enabled: true)
+      %w[web_search x_search].each do |name|
+        host.send(:sts_handle_tool_call_detected, xai,
+                  { "call_id" => "call_#{name}", "name" => name, "arguments" => "{}" }, "ws-test")
+      end
+      expect(xai[:cmd_queue].size).to eq(0)
+
+      openai = state_for("openai", tools_enabled: true)
+      host.send(:sts_handle_tool_call_detected, openai,
+                { "call_id" => "call_w", "name" => "web_search", "arguments" => "{}" }, "ws-test")
+      expect(openai[:cmd_queue].size).to eq(1)
+    end
+
     it "does not run a call of such a tool that was taken before the switch went off" do
       state = state_for("openai", tools_enabled: true)
       host.session[:_sts] = state

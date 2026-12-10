@@ -196,6 +196,79 @@ RSpec.describe "MonadicSharedTools::SessionContext" do
     end
   end
 
+  describe "#set_conversation_notes" do
+    let(:keeper) { Monadic::TurnState::Keeper }
+    let(:app) do
+      Class.new do
+        include MonadicSharedTools::SessionContext
+
+        def settings
+          { keep_notes: true, internal_tool_names: %w[get_context update_context] }
+        end
+      end.new
+    end
+
+    it "leaves a chat's notes off until they are switched on, and the model is given nothing of them" do
+      expect(keeper.app_keeps?(session)).to be(true)
+      expect(keeper.keeping?(session)).to be(false)
+      expect(Monadic::TurnState::ModelState.prompt(session)).to be_nil
+    end
+
+    it "switches them on for the chat, and the model is given its notes from then on" do
+      request_id = nil
+      result, = run_reply do
+        request_id = @reply.request_id
+        app.set_conversation_notes(on: true, session: session)
+      end
+
+      expect(result).to include(success: true, notes: "on")
+      expect(keeper.keeping?(session)).to be(true)
+      # The reply that switched them on adds none itself.
+      expect(keeper.removed_in?(request_id)).to be(true)
+      expect(Monadic::TurnState::ModelState.prompt(session)).to eq(Monadic::TurnState::ModelState::NONE)
+      run_reply { app.update_context(topics: ["AI"], session: session) }
+      expect(Monadic::TurnState::ModelState.prompt(session)).to include("AI")
+    end
+
+    it "switches them off again, keeping what was noted" do
+      run_reply { app.set_conversation_notes(on: true, session: session) }
+      run_reply { app.update_context(topics: ["AI"], session: session) }
+      voids = keeper.voids(chat)
+      request_id = nil
+      result, = run_reply do
+        request_id = @reply.request_id
+        app.set_conversation_notes(on: false, session: session)
+      end
+
+      expect(result).to include(success: true, notes: "off")
+      expect(keeper.keeping?(session)).to be(false)
+      # What was still to be added is let go, and this reply adds none.
+      expect(keeper.voids(chat)).to eq(voids + 1)
+      expect(keeper.removed_in?(request_id)).to be(true)
+      expect(context["topics"]).to eq(["AI"])
+      expect(Monadic::TurnState::ModelState.prompt(session)).to include("AI")
+    end
+
+    it "is off again when the turn that switched them on is deleted" do
+      _, switched = run_reply { app.set_conversation_notes(on: true, session: session) }
+      delete_turn(switched)
+
+      expect(keeper.keeping?(session)).to be(false)
+    end
+
+    it "changes nothing without true or false, or in an app that keeps no notes of its own" do
+      result, = run_reply { app.set_conversation_notes(on: "yes", session: session) }
+      expect(result).to include(success: false)
+      expect(keeper.keeping?(session)).to be(false)
+
+      plain = Class.new { include MonadicSharedTools::SessionContext }.new
+      stub_const("APPS", { app_name => plain })
+      result, = run_reply { plain.set_conversation_notes(on: true, session: session) }
+      expect(result).to include(success: false)
+      expect(Monadic::TurnState.data_of(session, keeper::ON_KEY)).to be_nil
+    end
+  end
+
   describe "a deleted turn" do
     it "takes back what the turn added and leaves the rest" do
       _, first = run_reply { app.update_context(topics: ["AI"], session: session) }

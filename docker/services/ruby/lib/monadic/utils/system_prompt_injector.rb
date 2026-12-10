@@ -378,10 +378,10 @@ module Monadic
       ].freeze
 
       class << self
-        # Whether the app the session is in keeps its notes itself after
-        # each reply (Monadic::TurnState::Keeper).
+        # Whether the app the session is in keeps its notes itself
+        # (Monadic::TurnState::Keeper), after each reply while they are on.
         def state_kept_by_app?(session)
-          Monadic::TurnState::Keeper.keeping?(session)
+          Monadic::TurnState::Keeper.app_keeps?(session)
         end
 
         # A path named in the prompt, as a chat that hides its words sends

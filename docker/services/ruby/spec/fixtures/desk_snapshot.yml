@@ -722,6 +722,7 @@ ChatClaude:
   tools:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -756,10 +757,11 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 5dd7f5ea64e8505030c13c32805068ae78600cc96dbce755b2b91229971f6712
+  definitions: f90253990b00796020d8ad4c696d6c891bdb83a11d07c9de70b7a527d7bbbe2f
   offered:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -793,6 +795,7 @@ ChatClaude:
   offered_hiding_words:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - request_tool
   - library_search
   - library_list
@@ -803,6 +806,7 @@ ChatClaude:
   offered_without_images:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -833,7 +837,7 @@ ChatClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: be7478a874027b81b0d8448296cd35641d9c09e06c812c23c8e1d5ccdcdcbeb3
+  system_prompt: 601e946fbcc30acce75d1f296702871006d1cdb2f115652353f58baccfe5f409
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -996,6 +1000,7 @@ ChatCohere:
   tools:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -1019,10 +1024,11 @@ ChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 04cc76b4939f24af6c3637b92ef2848290015143eed799c163742ef42a39189d
+  definitions: fa063196e09d69ce81d012a05d9d2a1c0a006f3f1d3fd336f28bb4dc1f2ae432
   offered:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -1047,6 +1053,7 @@ ChatCohere:
   offered_hiding_words:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - library_search
   - library_list
   - request_tool
@@ -1057,6 +1064,7 @@ ChatCohere:
   offered_without_images:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -1077,7 +1085,7 @@ ChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 0ba0f5b042dd705943a113c827a52da67d4880be479f2d1d62233052f0f4d44c
+  system_prompt: 8123ea05fca081ee2ade4b4bff87fdc00c3924f55e9cb6ca652996cad265eb53
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -1210,6 +1218,7 @@ ChatDeepSeek:
   tools:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -1233,10 +1242,11 @@ ChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 04cc76b4939f24af6c3637b92ef2848290015143eed799c163742ef42a39189d
+  definitions: fa063196e09d69ce81d012a05d9d2a1c0a006f3f1d3fd336f28bb4dc1f2ae432
   offered:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -1261,6 +1271,7 @@ ChatDeepSeek:
   offered_hiding_words:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - library_search
   - library_list
   - request_tool
@@ -1271,6 +1282,7 @@ ChatDeepSeek:
   offered_without_images:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -1291,7 +1303,7 @@ ChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 13ca29a35b701e9ea70f565ec73a9d86de292de4e3e3e78cd667e00a25a677e1
+  system_prompt: 31c331e0209d075d710150b7a8e370a068ce6af17ad0ac9552d95e6236955a24
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -1424,6 +1436,7 @@ ChatGemini:
   tools:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -1461,10 +1474,11 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 1422ef73836557453df547c1bccca8b192ff1f75503989ecfd49896c87421135
+  definitions: '034508d270e654c1dd93322479986e0016a091f3b3b7fb4f32dada50620e0f09'
   offered:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -1502,6 +1516,7 @@ ChatGemini:
   offered_hiding_words:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - request_tool
   - library_search
   - library_list
@@ -1512,6 +1527,7 @@ ChatGemini:
   offered_without_images:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -1545,7 +1561,7 @@ ChatGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 0ba0f5b042dd705943a113c827a52da67d4880be479f2d1d62233052f0f4d44c
+  system_prompt: 8123ea05fca081ee2ade4b4bff87fdc00c3924f55e9cb6ca652996cad265eb53
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -1720,6 +1736,7 @@ ChatGrok:
   tools:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -1755,10 +1772,11 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cc372148388e2f22a4c4886185095fe6ac91101cdfec0e62498ef6504e068e2b
+  definitions: 7f39dcf8ca08485fc3623e2d9d6c1fbdfc2546406914270842cd40abd1da2f20
   offered:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -1793,6 +1811,7 @@ ChatGrok:
   offered_hiding_words:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - request_tool
   - library_search
   - library_list
@@ -1803,6 +1822,7 @@ ChatGrok:
   offered_without_images:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -1834,7 +1854,7 @@ ChatGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 0ba0f5b042dd705943a113c827a52da67d4880be479f2d1d62233052f0f4d44c
+  system_prompt: 8123ea05fca081ee2ade4b4bff87fdc00c3924f55e9cb6ca652996cad265eb53
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -2000,6 +2020,7 @@ ChatMistral:
   tools:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -2023,10 +2044,11 @@ ChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 04cc76b4939f24af6c3637b92ef2848290015143eed799c163742ef42a39189d
+  definitions: fa063196e09d69ce81d012a05d9d2a1c0a006f3f1d3fd336f28bb4dc1f2ae432
   offered:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -2051,6 +2073,7 @@ ChatMistral:
   offered_hiding_words:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - library_search
   - library_list
   - request_tool
@@ -2061,6 +2084,7 @@ ChatMistral:
   offered_without_images:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -2081,7 +2105,7 @@ ChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 0ba0f5b042dd705943a113c827a52da67d4880be479f2d1d62233052f0f4d44c
+  system_prompt: 8123ea05fca081ee2ade4b4bff87fdc00c3924f55e9cb6ca652996cad265eb53
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -2214,6 +2238,7 @@ ChatOllama:
   tools:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -2237,10 +2262,11 @@ ChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 1e5e07af286770d465fd5ad67868ece5145f85a8eb76f5e8551fa82181d87a70
+  definitions: ec27adec2714e71fa211335b8f46e654c1993b42e01f9e8af15ba040b719d3fa
   offered:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -2264,6 +2290,7 @@ ChatOllama:
   offered_hiding_words:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - library_search
   - library_list
   - request_tool
@@ -2274,6 +2301,7 @@ ChatOllama:
   offered_without_images:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -2294,7 +2322,7 @@ ChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dcebf23e092f592653f3c59f0975534d3e644ff5c9484e7cfe0d669dc168052f
+  system_prompt: 4acd6dc20f94ed0002616a28b0e881da08f912882f36feb92d78508768e36980
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -2427,6 +2455,7 @@ ChatOpenAI:
   tools:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -2465,10 +2494,11 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c79cd65bf86f01c8c0daf788c5f5113d48af70b9cf2f9dfcf5057cb988c7bd07
+  definitions: cd72c7681b0ce0795d14df0770822967b7ddb4bf16cd5c947302ddd065a3a2b8
   offered:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -2506,6 +2536,7 @@ ChatOpenAI:
   offered_hiding_words:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - request_tool
   - library_search
   - library_list
@@ -2516,6 +2547,7 @@ ChatOpenAI:
   offered_without_images:
   - remove_from_context
   - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -2549,7 +2581,7 @@ ChatOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dcebf23e092f592653f3c59f0975534d3e644ff5c9484e7cfe0d669dc168052f
+  system_prompt: 4acd6dc20f94ed0002616a28b0e881da08f912882f36feb92d78508768e36980
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:

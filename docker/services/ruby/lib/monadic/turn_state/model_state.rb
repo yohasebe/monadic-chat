@@ -44,6 +44,9 @@ module Monadic
         return nil unless app
 
         declared = app.send(:state_for_model, session)
+        # An app that has nothing to say of its state now (notes that are off).
+        return nil unless declared
+
         tool = declared[:load_tool]
         # A variant that does not offer the state's tools keeps no state.
         return nil if tool && !offered?(app, tool)

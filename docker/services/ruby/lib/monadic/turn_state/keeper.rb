@@ -9,7 +9,8 @@ require_relative 'form'
 module Monadic
   module TurnState
     # The notes of a conversation (topics, people, notes) added by the app
-    # after each reply, for an app that says so (feature keep_notes) and
+    # after each reply, in a chat whose notes are on (off until the user
+    # asks for them), for an app that says so (feature keep_notes) and
     # keeps the context's adding tools from its model (DSL visibility
     # "internal"): the answer is not held up by them. Removing stays with
     # the model (remove_from_context, clear_context, offered), so it is done
@@ -64,9 +65,25 @@ module Monadic
 
       # --- which app and which replies --------------------------------------
 
+      # The value of the chat's state that says its notes are on.
+      ON_KEY = "notes_on"
+
+      # Whether the chat's notes are added after each reply: its app adds
+      # them itself, and the chat was switched on (off until the user asks
+      # for notes; SessionContext#set_conversation_notes).
+      def keeping?(session)
+        app_keeps?(session) && on?(session)
+      end
+
+      def on?(session)
+        TurnState.data_of(session, ON_KEY) == true
+      rescue StandardError
+        false
+      end
+
       # Whether the session's app adds its notes itself (keep_notes, with
       # update_context internal).
-      def keeping?(session)
+      def app_keeps?(session)
         app = ModelState.declaring_app(session)
         settings = app.respond_to?(:settings) ? app.settings : nil
         return false unless settings.respond_to?(:[])
@@ -91,6 +108,18 @@ module Monadic
 
       def sent(request_id)
         LOCK.synchronize { SENT.delete(request_id) }
+      end
+
+      # The running reply of the session adds no notes (the one that
+      # switches them on: the request for notes is not one).
+      def quiet!(session)
+        request_id = Monadic::Workbench::Caller.current(session)&.request_id
+        return unless request_id
+
+        LOCK.synchronize do
+          REMOVING[request_id] = true
+          REMOVING.shift while REMOVING.size > MODELS_KEPT
+        end
       end
 
       # The running reply of the session removes notes (remove_from_context,

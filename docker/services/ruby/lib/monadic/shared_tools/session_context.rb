@@ -105,13 +105,39 @@ module MonadicSharedTools
       end
     end
 
+    # Switches the chat's notes on or off, in an app that adds them itself
+    # after each reply (Monadic::TurnState::Keeper): off until the user
+    # asks for notes. Switching off keeps what was noted, and lets go of
+    # what was still to be added.
+    def set_conversation_notes(on: nil, session: nil)
+      session ||= @session || Thread.current[:session]
+      keeper = Monadic::TurnState::Keeper
+      return { success: false, error: "Nothing was changed: this app keeps no notes of its own." } unless keeper.app_keeps?(session)
+      return { success: false, error: "Nothing was changed: `on` must be true or false." } unless [true, false].include?(on)
+
+      if on
+        Monadic::TurnState.set_value(session, keeper::ON_KEY, true)
+        keeper.quiet!(session)
+      else
+        keeper.removing!(session)
+        Monadic::TurnState.remove_value(session, keeper::ON_KEY) if keeper.on?(session)
+      end
+      { success: true, notes: on ? "on" : "off", context: context_texts(session) }
+    rescue Monadic::TurnState::Refused => e
+      { success: false, error: "Nothing was changed: #{e.message}." }
+    end
+
     private
 
     # What the model is given of the context with each request, as
     # get_context returns it (Monadic::TurnState::ModelState). An app that
     # keeps the context for its own use (DSL visibility "internal") names no
-    # load tool: the model has none.
+    # load tool: the model has none. Nothing while its notes are off and
+    # none were kept.
     def state_for_model(session)
+      keeper = Monadic::TurnState::Keeper
+      return nil if keeper.app_keeps?(session) && !keeper.on?(session) && context_texts(session).values.all?(&:empty?)
+
       internal = respond_to?(:settings) && settings.respond_to?(:[]) &&
                  Array(settings[:internal_tool_names]).include?("get_context")
       { data: context_texts(session), load_tool: internal ? nil : "get_context" }

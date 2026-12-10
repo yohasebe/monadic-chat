@@ -406,6 +406,7 @@ const webUITranslations = {
       showThinking: "Show Thinking",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> No tool calling (Web Search, agentic features disabled)',
       initialPromptAIUser: "Initial Prompt for AI User",
+      limits: "Limits",
 
       showInitialPromptAIUser: "Show Initial Prompt for AI-User",
       startFromAssistant: "Start from assistant",
@@ -1116,6 +1117,7 @@ const webUITranslations = {
       showThinking: "思考過程を表示",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> ツール呼び出し非対応（ウェブ検索やエージェント機能は無効）',
       initialPromptAIUser: "AIユーザーの初期プロンプト",
+      limits: "上限",
 
       showInitialPromptAIUser: "AIユーザーの初期プロンプトを表示",
       startFromAssistant: "アシスタントから開始",
@@ -1783,6 +1785,7 @@ const webUITranslations = {
       showThinking: "显示思考过程",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> 不支持工具调用（网络搜索和代理功能已禁用）',
       initialPromptAIUser: "AI用户的初始提示",
+      limits: "上限",
 
       showInitialPromptAIUser: "显示AI用户初始提示",
       startFromAssistant: "从助手开始",
@@ -2493,6 +2496,7 @@ const webUITranslations = {
       showThinking: "사고 과정 표시",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> 도구 호출 미지원 (웹 검색 및 에이전트 기능 비활성화)',
       initialPromptAIUser: "AI 사용자 초기 프롬프트",
+      limits: "한도",
 
       showInitialPromptAIUser: "AI 사용자 초기 프롬프트 표시",
       startFromAssistant: "어시스턴트부터 시작",
@@ -3201,6 +3205,7 @@ const webUITranslations = {
       showThinking: "Mostrar pensamiento",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> Sin invocación de herramientas (búsqueda web y funciones de agente deshabilitadas)',
       initialPromptAIUser: "Prompt Inicial para el Usuario de IA",
+      limits: "Límites",
 
       showInitialPromptAIUser: "Mostrar prompt inicial del usuario IA",
       startFromAssistant: "Comenzar desde el asistente",
@@ -3909,6 +3914,7 @@ const webUITranslations = {
       showThinking: "Afficher la réflexion",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> Pas d\'appel d\'outils (recherche web et fonctions agentiques désactivées)',
       initialPromptAIUser: "Invite Initiale pour l'Utilisateur IA",
+      limits: "Limites",
 
       showInitialPromptAIUser: "Afficher le prompt initial de l'utilisateur IA",
       startFromAssistant: "Commencer par l'assistant",
@@ -4617,6 +4623,7 @@ const webUITranslations = {
       showThinking: "Denkprozess anzeigen",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> Kein Tool-Aufruf (Websuche und Agent-Funktionen deaktiviert)',
       initialPromptAIUser: "Initiale Eingabe für den KI-Benutzer",
+      limits: "Grenzen",
 
       showInitialPromptAIUser: "Anfangsprompt des KI-Benutzers anzeigen",
       startFromAssistant: "Vom Assistenten beginnen",

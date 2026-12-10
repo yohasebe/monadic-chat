@@ -1943,10 +1943,6 @@ legend {
   width: 100px;
 }
 
-#reasoning-effort {
-  min-width: 180px;
-}
-
 #file {
   width: 124px;
 }
@@ -4344,12 +4340,6 @@ i.fas.fa-bolt,
     margin-bottom: 10px;
   }
   
-  /* Stack model/reasoning/PDF controls vertically */
-  #model_and_file .col-5, #model_and_file .col-3 {
-    width: 100%;
-    margin-left: 0;
-    margin-bottom: 10px;
-  }
   
   /* Session buttons (reset/load/save) should be horizontal on mobile */
   #control-panel button.btn {
@@ -5340,8 +5330,46 @@ body.chat-tainted .func-play { display: none !important; }
 .lc-app #model_parameters,
 .lc-app #context-size-col,
 .lc-app #max-tokens-col,
+.lc-app #config-limits-toggle,
 .lc-app #show-all-models-form {
   display: none !important;
+}
+
+/* A row of the system settings: cells of one width that fill the row and
+   go to the next line together when the column is narrow. The app and the
+   model take two cells. A cell's control sits on the row's bottom line, so
+   a switch without a label lines up with the selectors beside it. */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
+
+.settings-grid.collapse:not(.show) {
+  display: none;
+}
+
+.settings-grid > .settings-cell-wide {
+  grid-column: span 2;
+}
+
+.settings-grid > .settings-cell-switch {
+  padding-bottom: 0.2rem;
+}
+
+.settings-grid .form-select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* The button that opens the limits turns its arrow down while they show */
+#config-limits-toggle .config-limits-icon {
+  transition: transform 0.2s ease;
+}
+
+#config-limits-toggle[aria-expanded="true"] .config-limits-icon {
+  transform: rotate(90deg);
 }
 
 /* The typed pipeline's status spinner ("Thinking…" etc.) is driven by

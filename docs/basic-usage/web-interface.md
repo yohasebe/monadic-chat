@@ -43,23 +43,16 @@ You can change the language at any time during a conversation. The choice is sto
 ![System settings](../assets/images/figures/system-settings.svg)
 
 1. **Base App**: the app of the session.
-2. **Max Context Size** and **Max Output Tokens**: how many messages stay in the context, and how long a reply can be. Each has a switch.
-3. **Model**: the model to use. **All** lists every model of the provider.
-4. **Reasoning Effort** and **Show Thinking**: how deeply the model reasons, and whether its thinking is shown.
-5. **Temperature** and the other parameters.
-6. **Initial Prompt for AI Assistant**: the system prompt, which you can read and edit.
-7. **Start Session**: starts the conversation with these settings.
+2. **Model**: the model to use. **All** lists every model of the provider.
+3. **Reasoning Effort** and **Show Thinking**: how deeply the model reasons, and whether its thinking is shown.
+4. **Initial Prompt for AI Assistant**: the system prompt, which you can read and edit.
+5. **Limits**: **Max Context Size** and **Max Output Tokens** — how many messages stay in the context, and how long a reply can be. Each has a switch.
+6. **Start Session**: starts the conversation with these settings.
 
 This screen is where you choose the app and model for a session and adjust the conversation parameters. Once a session starts, the bar at the top has two tabs, **Current settings** and **Session**: **Current settings** shows this screen and **Session** shows the conversation, where you left it. **Continue Session** under the settings also goes back to the conversation. After you open a chat from the history, **Session** continues it, as **Continue Session** does. The bar also shows the app, the model and badges.
 
 **Base App** <br />
 Select one of the basic apps. Each app has different default parameters and initial prompts. See [Base Apps](./basic-apps.md) for details.
-
-**Max Context Size** <br />
-The maximum number of messages to keep active in the conversation context. The field shows the value in use: 100 unless the app sets its own; the switch is on for apps that set one.
-
-**Max Output Tokens** <br />
-Limit the maximum number of tokens in the API response. The field shows the value in use: the selected model's maximum output, or 4000 for a model with none listed. For a reasoning model the limit is set to its maximum and cannot be changed.
 
 **Model** <br />
 Select the AI model to use. Available models depend on the selected app; turn on **All** to list every model of the provider. Deprecated models are not listed.
@@ -70,14 +63,20 @@ Adjust the reasoning depth for models that support advanced thinking. Models wit
 **Show Thinking** <br />
 Show or hide the model's thinking/reasoning trace as a collapsible "Thinking Process" panel in each response. The toggle appears only for models that support thinking, and it is linked with the reasoning control: turning it on while the reasoning effort is "None" raises the effort to the model's lowest thinking level, and setting the effort back to "None" turns the toggle off. The toggle starts on, except with Ollama, where it also decides whether the model thinks. Apps that answer by voice (Voice Chat, Voice Interpreter and Language Practice) start with the thinking hidden, also for models that have no toggle. In [Live Conversation](../apps/chat-apps.md#live-conversation) this toggle is not shown, because realtime models do not emit a reasoning trace.
 
-**Parameters**<br />
-Temperature, Presence Penalty, Frequency Penalty
-
 **Initial Prompt for AI Assistant**<br />
 Display or edit the system prompt sent to the AI.
 
 **Initial Prompt for AI User**<br />
 Display or edit the system prompt for the AI User feature.
+
+**Limits**<br />
+Opens the two limits below.
+
+**Max Context Size** <br />
+The maximum number of messages to keep active in the conversation context. The field shows the value in use: 100 unless the app sets its own; the switch is on for apps that set one.
+
+**Max Output Tokens** <br />
+Limit the maximum number of tokens in the API response. The field shows the value in use: the selected model's maximum output, or 4000 for a model with none listed. For a reasoning model the limit is set to its maximum and cannot be changed.
 
 **Workflow Viewer**<br />
 Show a live diagram of the selected app (Hidden, In Panel or Floating) — how input flows to the response, and which tools, agents and features the app can use. See [Workflow Viewer](./workflow-viewer.md).

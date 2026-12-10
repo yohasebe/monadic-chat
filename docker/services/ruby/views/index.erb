@@ -843,8 +843,8 @@
             <h5 class="pb-0 panel-section-header"><span class="text" data-i18n="ui.systemSettings"><i class="fa-solid fa-bars"></i> System Settings</span></h5>
 
 
-            <form class="row my-2">
-              <div class="col-5">
+            <form class="settings-grid my-2">
+              <div class="settings-cell-wide">
                 <label class="form-label" for="apps" data-i18n="ui.baseApp">Base App</label>
                 <div class="position-relative">
                   <div class="app-selector-icon">
@@ -860,25 +860,18 @@
                   </div>
                 </div>
               </div>
-              <div class="col-3 ms-2" id="context-size-col">
-                <label class="form-label text-nowrap" for="context-size-toggle" data-i18n="ui.maxContextSize">Max Context Size</label>
-                <div class="d-flex align-items-center gap-2">
-                  <input class="form-check-input mt-0" type="checkbox" id="context-size-toggle" checked="">
-                  <input type="number" id="context-size" min="1" max="9999" step="1" value="100" class="form-control form-control-sm" aria-label="Max context size value" data-i18n-aria-label="ui.contextSizeAriaLabel" />
-                </div>
-              </div>
-              
-              <div class="col-3 ms-2" id="max-tokens-col">
-                <label class="form-label text-nowrap" for="max-tokens-toggle" data-i18n="ui.maxOutputTokens">Max Output Tokens</label>
-                <div class="d-flex align-items-center gap-2">
-                  <input class="form-check-input mt-0" type="checkbox" id="max-tokens-toggle" checked="checked">
-                  <input type="number" id="max-tokens" step="1" min="100" max="999999" value="4000" class="form-control form-control-sm" aria-label="Max output tokens value" data-i18n-aria-label="ui.maxTokensAriaLabel" />
-                </div>
+
+              <!-- The way of working the next message is answered with, in an
+                   app that offers one (its `behaviors` feature); the options
+                   are filled by applyAppCapabilityClasses() in monadic.js. -->
+              <div id="behavior-container" style="display: none;">
+                <label class="form-label text-nowrap" for="behavior" data-i18n="ui.behavior">Behavior</label>
+                <select class="form-select form-select-sm" id="behavior" data-i18n-title="ui.behaviorHelp" title="How the AI works with you from the next message on"></select>
               </div>
             </form>
 
-            <form class="row my-3" id="model_and_file">
-              <div class="col-5">
+            <form class="settings-grid my-3" id="model_and_file">
+              <div class="settings-cell-wide">
                 <div class="d-flex align-items-center">
                   <label for="model" class="form-label text-nowrap mb-0" data-i18n="ui.model">Model</label>
                   <div class="form-check form-switch ms-auto mb-0" id="show-all-models-form">
@@ -886,10 +879,10 @@
                     <label class="form-check-label small" for="show-all-models" data-i18n="ui.showAllModels">All</label>
                   </div>
                 </div>
-                <select class="form-select form-select-sm me-3" size="1" id="model" ></select>
+                <select class="form-select form-select-sm" size="1" id="model" ></select>
               </div>
 
-              <div class="col-auto ms-2" id="reasoning-effort-container">
+              <div id="reasoning-effort-container">
                 <div class="d-flex align-items-center" style="min-height: 1.5rem;">
                   <label class="form-label text-nowrap mb-0" for="reasoning-effort" data-i18n="ui.reasoningEffort">Reasoning Effort</label>
                 </div>
@@ -907,21 +900,11 @@
                    `supports_thinking`). The container is hidden by JS when the
                    model lacks that capability so unrelated apps don't see an
                    orphaned toggle. -->
-              <div class="col-auto ms-3 d-flex align-items-end" id="thinking-display-container" style="display: none;">
+              <div class="settings-cell-switch" id="thinking-display-container" style="display: none;">
                 <div class="form-check form-switch mb-1">
                   <input class="form-check-input" type="checkbox" id="show-thinking" checked>
                   <label class="form-check-label text-nowrap" for="show-thinking" data-i18n="ui.showThinking">Show Thinking</label>
                 </div>
-              </div>
-
-              <!-- The way of working the next message is answered with, in an
-                   app that offers one (its `behaviors` feature); the options
-                   are filled by applyAppCapabilityClasses() in monadic.js. -->
-              <div class="col-auto ms-3" id="behavior-container" style="display: none;">
-                <div class="d-flex align-items-center" style="min-height: 1.5rem;">
-                  <label class="form-label text-nowrap mb-0" for="behavior" data-i18n="ui.behavior">Behavior</label>
-                </div>
-                <select class="form-select form-select-sm" id="behavior" data-i18n-title="ui.behaviorHelp" title="How the AI works with you from the next message on"></select>
               </div>
             </form>
 
@@ -956,6 +939,26 @@
                     <i class="fas fa-chevron-right" id="prompt-icon-aiuser"></i>
                     <span data-i18n="ui.initialPromptAIUser">Initial Prompt for AI User</span>
                   </button>
+                  <button type="button" class="btn btn-sm btn-tool text-start" id="config-limits-toggle" data-disclosure aria-expanded="false" aria-controls="config-limits">
+                    <i class="fas fa-chevron-right config-limits-icon"></i>
+                    <span data-i18n="ui.limits">Limits</span>
+                  </button>
+                </div>
+                <div class="collapse settings-grid mb-2" id="config-limits">
+                  <div id="context-size-col">
+                    <label class="form-label" for="context-size-toggle" data-i18n="ui.maxContextSize">Max Context Size</label>
+                    <div class="d-flex align-items-center gap-2">
+                      <input class="form-check-input mt-0" type="checkbox" id="context-size-toggle" checked="">
+                      <input type="number" id="context-size" min="1" max="9999" step="1" value="100" class="form-control form-control-sm" aria-label="Max context size value" data-i18n-aria-label="ui.contextSizeAriaLabel" />
+                    </div>
+                  </div>
+                  <div id="max-tokens-col">
+                    <label class="form-label" for="max-tokens-toggle" data-i18n="ui.maxOutputTokens">Max Output Tokens</label>
+                    <div class="d-flex align-items-center gap-2">
+                      <input class="form-check-input mt-0" type="checkbox" id="max-tokens-toggle" checked="checked">
+                      <input type="number" id="max-tokens" step="1" min="100" max="999999" value="4000" class="form-control form-control-sm" aria-label="Max output tokens value" data-i18n-aria-label="ui.maxTokensAriaLabel" />
+                    </div>
+                  </div>
                 </div>
                 <textarea class="form-control form-control-sm textarea-resizable" id="initial-prompt" style="display: none;"></textarea>
                 <textarea class="form-control form-control-sm textarea-resizable" id="ai-user-initial-prompt" style="display: none;"></textarea>

@@ -123,7 +123,7 @@ class ReasoningUIManager {
 
     // Get the default select element and its immediate column container (not the form)
     const defaultSelect = $id('reasoning-effort');
-    const defaultContainer = defaultSelect.parentElement; // <div class="col-auto ms-2">
+    const defaultContainer = defaultSelect.parentElement; // #reasoning-effort-container
 
     // Determine which UI to show
     if (!window.ReasoningMapper || !ReasoningMapper.isSupported(provider, model)) {

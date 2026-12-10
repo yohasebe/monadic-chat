@@ -16,11 +16,21 @@ describe('system settings layout', () => {
     page = new DOMParser().parseFromString(view, 'text/html');
   });
 
-  const row = (id) => page.getElementById(id).closest('form, .row');
+  const row = (id) => page.getElementById(id).closest('.settings-grid');
 
   it('puts the behavior beside the app, not in the model row', () => {
     expect(row('behavior-container')).toBe(row('apps'));
     expect(page.getElementById('model_and_file').contains(page.getElementById('behavior'))).toBe(false);
+  });
+
+  it('lays each row out as a grid in which the app and the model take two cells', () => {
+    ['apps', 'model', 'context-size'].forEach((id) => {
+      expect(page.getElementById(id).closest('.settings-grid')).not.toBeNull();
+    });
+    ['apps', 'model'].forEach((id) => {
+      expect(page.getElementById(id).closest('.settings-grid > *').classList.contains('settings-cell-wide')).toBe(true);
+    });
+    expect(page.querySelector('#config .settings-grid [class*="col-"]')).toBeNull();
   });
 
   it('keeps the two limits in a part that starts closed', () => {

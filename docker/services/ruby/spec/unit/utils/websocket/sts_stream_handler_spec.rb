@@ -2801,6 +2801,16 @@ RSpec.describe 'STS function calling' do
       expect(names).not_to include('search_web')
     end
 
+    it 'openai: is given no search of a provider, and keeps search_web' do
+      stub_const('CONFIG', { 'TAVILY_API_KEY' => 'tvly-x' })
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
+      tools = harness.build_sts_session_update_payload(state_for(provider: 'openai', tools_enabled: true))
+                     .dig(:session, :tools)
+      expect(tools.map { |t| t[:type] }.uniq).to eq(['function'])
+      expect(tools.map { |t| t[:name] }).to include('search_web')
+      expect(WebSocketHelper::STS_PROVIDER_SEARCH.keys).to match_array(%w[gemini xai])
+    end
+
     it 'gives a provider its own search only while the tools are on and the setting allows web search' do
       stub_const('CONFIG', { 'TAVILY_API_KEY' => 'tvly-x', 'WEB_SEARCH_IN_CHATS' => 'false' })
       allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)

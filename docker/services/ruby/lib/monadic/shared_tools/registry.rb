@@ -694,6 +694,18 @@ module MonadicSharedTools
             name: "clear_context",
             description: "Clear all conversation context (topics, people, notes). The page on the work screen is made again after the reply.",
             parameters: []
+          },
+          {
+            name: "set_conversation_notes",
+            description: "Switch this chat's notes on or off. They are off until the user asks for them. Call it with on: true only when the user asks you to keep notes of the conversation (its topics, the people in it, facts and preferences); from then on the app adds notes after each reply, shows them as a page on the work screen, and gives them to you with each request. Call it with on: false when the user asks to stop; what was noted stays until they ask to remove it.",
+            parameters: [
+              {
+                name: :on,
+                type: "boolean",
+                description: "true to keep notes from now on, false to stop.",
+                required: true
+              }
+            ]
           }
         ],
         default_hint: "Use session context tools to track conversation topics, people, and notes. The user sees the context as a page on the work screen."

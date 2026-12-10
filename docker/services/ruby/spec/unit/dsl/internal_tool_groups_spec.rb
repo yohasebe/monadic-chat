@@ -8,7 +8,7 @@ require 'active_support/core_ext/hash/indifferent_access'
 # its module and the state it declares stay, and its tools are never offered
 # to the model, whatever else names them.
 RSpec.describe 'Internal tool groups' do
-  CONTEXT_TOOLS = %w[get_context update_context remove_from_context clear_context].freeze
+  CONTEXT_TOOLS = %w[get_context update_context remove_from_context clear_context set_conversation_notes].freeze
 
   def names_of(tools)
     tools = tools['function_declarations'] || tools[:function_declarations] if tools.is_a?(Hash)
@@ -83,7 +83,7 @@ RSpec.describe 'Internal tool groups' do
         import_shared_tools :session_context, visibility: 'internal', offer: %w[remove_from_context clear_context]
       end
       expect(names_of(state.settings[:tools]) & CONTEXT_TOOLS).to match_array(%w[remove_from_context clear_context])
-      expect(state.settings[:internal_tool_names]).to match_array(%w[get_context update_context])
+      expect(state.settings[:internal_tool_names]).to match_array(%w[get_context update_context set_conversation_notes])
     end
 
     it 'leaves a public import as it was' do
@@ -98,9 +98,10 @@ RSpec.describe 'Internal tool groups' do
     chat_dir = File.expand_path('../../../apps/chat', __dir__)
 
     Dir.glob(File.join(chat_dir, 'chat_*.mdsl')).sort.each do |path|
-      it "add notes after the reply and offer only removing them: #{File.basename(path)}" do
+      it "add notes after the reply and offer only switching and removing them: #{File.basename(path)}" do
         state = eval(File.read(path), TOPLEVEL_BINDING, path) # rubocop:disable Security/Eval
-        expect(names_of(state.settings[:tools]) & CONTEXT_TOOLS).to match_array(%w[remove_from_context clear_context])
+        expect(names_of(state.settings[:tools]) & CONTEXT_TOOLS)
+          .to match_array(%w[remove_from_context clear_context set_conversation_notes])
         expect(state.settings[:internal_tool_names]).to match_array(%w[get_context update_context])
         expect(state.features[:keep_notes]).to be(true)
         expect(Array(state.settings[:imported_tool_groups]).map { |g| g[:name].to_s }).not_to include('session_context')

@@ -82,8 +82,8 @@ app "ChatClaude" do
   end
 
   tools do
-    # The conversation's notes: added by the app after each reply; removing is offered for explicit requests
-    import_shared_tools :session_context, visibility: "internal", offer: %w[remove_from_context clear_context]
+    # The conversation's notes, off until the user asks for them: then added by the app after each reply; switching and removing are offered for explicit requests
+    import_shared_tools :session_context, visibility: "internal", offer: %w[remove_from_context clear_context set_conversation_notes]
     # Import shared file operations tools
     import_shared_tools :file_operations, visibility: "always"
     # A diagram (draw.io to edit, Mermaid, a sentence's syntax tree, or LaTeX/TikZ), opened when the conversation asks for one

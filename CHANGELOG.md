@@ -29,6 +29,7 @@
     - Grok makes a video from a description with Grok Imagine Video 1.5 Lite
     - GPT-5, GPT-5 mini, GPT-5 nano, Gemini 4 Argon and Grok Build 0.1 are no longer offered: chats set to them use their successors
     - Chat keeps its notes for the AI in the chat's folder; apps whose notes are for you show them on the work screen
+    - Chat keeps notes of a conversation only after you ask it to: **ask the AI to keep notes** in a chat where you want them
     - Deleting a chat from the history also removes its work screen and moves its folder in the shared folder to the trash
     - The menu switch at the top right is replaced by `Left only`, `Side by side` and `Right only`
     - Formulas are drawn in every app, and the math switch is removed

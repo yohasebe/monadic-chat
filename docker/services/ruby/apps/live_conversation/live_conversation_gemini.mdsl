@@ -71,6 +71,10 @@ app "LiveConversationGemini" do
     reachable_skills :music_examples, :backing_track
     # A new image from a description, or from an image on the work screen changed as asked, made by Gemini's image model
     reachable_skills :image_creation_gemini
+    # A video from a description (and an image on the work screen), made by Gemini's video model
+    reachable_skills :video_creation_gemini
+    # A song or a clip from a description, made by Gemini's music model
+    reachable_skills :music_creation_gemini
   end
 
   desk do

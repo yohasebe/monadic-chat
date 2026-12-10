@@ -9,7 +9,7 @@ require_relative "../../workbench/record"
 # the tool runs under a request of its own, and what it made is given in a
 # card of its own when it is done. One runs at a time in a conversation.
 module WebSocketHelper
-  # Seconds one may take.
+  # Seconds one may take, unless its entry gives its own (job_timeout).
   STS_JOB_TIMEOUT = 300
   # Seconds a call waits for its tool before it is answered "started": one
   # that fails at once (nothing to make it from) is answered with why.
@@ -129,14 +129,15 @@ module WebSocketHelper
   def sts_run_job(job, entry, args, sess, context, state)
     queue = state[:cmd_queue]
     handle = job[:handle]
+    limit = entry[:job_timeout] || STS_JOB_TIMEOUT
     Thread.new do
       handle.attach(Thread.current)
       next unless handle.begin!
 
       result = begin
-        Timeout.timeout(STS_JOB_TIMEOUT) { entry[:call].call(args, sess, context) }
+        Timeout.timeout(limit) { entry[:call].call(args, sess, context) }
       rescue Timeout::Error
-        "❌ `#{job[:name]}` was stopped: it took more than #{STS_JOB_TIMEOUT} seconds."
+        "❌ `#{job[:name]}` was stopped: it took more than #{limit} seconds."
       rescue StandardError => e
         "❌ #{e.class}: #{Monadic::Utils::ErrorFormatter.scrub_identifiers(e.message)[0, 200]}"
       end

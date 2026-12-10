@@ -34,6 +34,9 @@ module WebSocketHelper
     speech_file: :background,
     media: :background_answer,
     music_critique: :background_answer,
+    video_creation_gemini: :background,
+    video_creation_xai: :background,
+    music_creation_gemini: :background,
     app_creation: :not_in_voice,
     audio_transcription: :not_in_voice,
     browser: :not_in_voice,
@@ -42,7 +45,6 @@ module WebSocketHelper
     image_analysis: :not_in_voice,
     jupyter_operations: :not_in_voice,
     library_search: :not_in_voice,
-    music_creation_gemini: :not_in_voice,
     parallel_dispatch: :not_in_voice,
     parallel_python_execution: :not_in_voice,
     planning: :not_in_voice,
@@ -50,9 +52,7 @@ module WebSocketHelper
     second_opinion: :not_in_voice,
     session_context: :not_in_voice,
     verification: :not_in_voice,
-    video_analysis: :not_in_voice,
-    video_creation_gemini: :not_in_voice,
-    video_creation_xai: :not_in_voice
+    video_analysis: :not_in_voice
   }.freeze
   # Tools of a group offered in voice that a live session leaves out: its
   # own search_web searches the web, and fetch_web_content reads a page.
@@ -62,6 +62,9 @@ module WebSocketHelper
   STS_APP_ANSWER_GROUPS = STS_APP_TOOL_KINDS.select { |_, kind| kind == :background_answer }.keys.freeze
   STS_APP_BACKGROUND_GROUPS = (STS_APP_TOOL_KINDS.select { |_, kind| kind == :background }.keys +
                                STS_APP_ANSWER_GROUPS).freeze
+  # Seconds a background tool may take where its generator waits longer
+  # than STS_JOB_TIMEOUT (a video, a song), with a little over its own wait.
+  STS_APP_JOB_TIMEOUTS = { video_creation_gemini: 600, video_creation_xai: 480, music_creation_gemini: 360 }.freeze
   # Seconds a tool of the app may take, and one that draws or writes a score.
   STS_APP_TOOL_TIMEOUT = 30
   STS_APP_MAKING_TIMEOUT = 60
@@ -119,6 +122,7 @@ module WebSocketHelper
       timeout: timeout,
       background: background,
       answers: STS_APP_ANSWER_GROUPS.include?(group),
+      job_timeout: STS_APP_JOB_TIMEOUTS[group],
       available?: ->(_provider, _session) { true },
       call: lambda do |args, session, context|
         sts_run_app_tool(app, spec, args, session, context, time_limit: background ? nil : timeout - STS_APP_TOOL_MARGIN)

@@ -4,6 +4,7 @@ require "spec_helper"
 require "json"
 require "monadic/utils/extra_logger"
 require "monadic/utils/model_spec"
+require "monadic/utils/gemini_omni_video"
 require_relative "../../../../lib/monadic/utils/websocket"
 require "monadic/utils/websocket/sts_stream_handler"
 
@@ -89,6 +90,16 @@ RSpec.describe "Live Conversation tools of the session's app" do
     expect(WebSocketHelper::STS_APP_BACKGROUND_GROUPS)
       .to match_array(kinds.select { |_, k| %i[background background_answer].include?(k) }.keys)
     expect(WebSocketHelper::STS_APP_ANSWER_GROUPS).to all(satisfy { |g| kinds[g] == :background_answer })
+  end
+
+  it "makes a video or music in the background, with more time than its generator waits" do
+    groups = %i[video_creation_gemini video_creation_xai music_creation_gemini]
+    expect(groups.map { |g| WebSocketHelper::STS_APP_TOOL_KINDS[g] }).to all(eq(:background))
+    expect(WebSocketHelper::STS_APP_JOB_TIMEOUTS.keys).to match_array(groups)
+    expect(WebSocketHelper::STS_APP_JOB_TIMEOUTS[:video_creation_xai]).to be > 420
+    expect(WebSocketHelper::STS_APP_JOB_TIMEOUTS[:video_creation_gemini])
+      .to be > Monadic::Utils::GeminiOmniVideo::DEADLINE_SECONDS
+    expect(WebSocketHelper::STS_APP_JOB_TIMEOUTS.values).to all(be > WebSocketHelper::STS_JOB_TIMEOUT)
   end
 
   it "offers the tools of the groups it takes that the app has and can run, while the session's tools are on" do
@@ -186,6 +197,19 @@ RSpec.describe "Live Conversation tools of the session's app" do
     expect(app.calls).to be_empty
   end
 
+  it "tells a session that can make a video to say what it will make first, and no other session" do
+    state = { tools_enabled: true, provider: "xai", voice: "eve", instructions: "", language: "auto" }
+    video = WebSocketHelper::STS_VIDEO_GUIDANCE
+    expect(host.send(:sts_append_tools_guidance, "", state)).not_to include(video)
+
+    entry = { description: "x", parameters: {}, available?: ->(*) { true }, call: ->(*) { "" } }
+    allow(WebSocketHelper).to receive(:sts_tools_for).and_wrap_original do |original, *args|
+      original.call(*args).merge("create_video" => entry)
+    end
+    expect(host.send(:sts_append_tools_guidance, "", state)).to include(video)
+    expect(host.send(:sts_append_tools_guidance, "", state.merge(tools_enabled: false))).not_to include(video)
+  end
+
   it "tells an xAI session how to use tools, as an OpenAI session is told" do
     state = { tools_enabled: true, provider: "xai", voice: "eve", instructions: "", language: "auto" }
     guidance = WebSocketHelper::STS_TOOLS_GUIDANCE
@@ -196,8 +220,8 @@ RSpec.describe "Live Conversation tools of the session's app" do
       .not_to include(guidance)
   end
 
-  it "takes no tool of a second opinion, of video analysis or of video and music creation, whatever the app has" do
-    kept_out = %i[second_opinion video_analysis video_creation_gemini video_creation_xai music_creation_gemini]
+  it "takes no tool of a second opinion or of video analysis, whatever the app has" do
+    kept_out = %i[second_opinion video_analysis]
     registry = MonadicSharedTools::Registry
     having_all = Class.new do
       define_method(:settings) { { imported_tool_groups: registry::TOOL_GROUPS.keys.map { |name| { name: name } } } }

@@ -1581,8 +1581,10 @@ ChatGemini:
       - create_image
       - edit_image
       - critique_music
+      - create_video
+      - create_music
       - read_job_result
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1635,8 +1637,10 @@ ChatGemini:
       - create_image
       - edit_image
       - critique_music
+      - create_video
+      - create_music
       - read_job_result
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1689,8 +1693,10 @@ ChatGemini:
       - create_image
       - edit_image
       - critique_music
+      - create_video
+      - create_music
       - read_job_result
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1863,7 +1869,8 @@ ChatGrok:
       - generate_backing_track
       - create_image
       - edit_image
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      - create_video
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1915,7 +1922,8 @@ ChatGrok:
       - generate_backing_track
       - create_image
       - edit_image
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      - create_video
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1967,7 +1975,8 @@ ChatGrok:
       - generate_backing_track
       - create_image
       - edit_image
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      - create_video
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -10717,6 +10726,8 @@ LiveConversationGemini:
   - generate_backing_track
   - create_image
   - edit_image
+  - create_video
+  - create_music
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10738,7 +10749,7 @@ LiveConversationGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 4d8119fcdf358c60f3abeb487d9f0c4441cd17cfdf0ce108c879fed2498369a0
+  definitions: 03f1e36951fd0d6c99b0c0da504ec3731b142f4dafb403d3d248409b835c070e
   offered:
   - preview_drawio
   - request_tool
@@ -10751,6 +10762,8 @@ LiveConversationGemini:
   - generate_backing_track
   - create_image
   - edit_image
+  - create_video
+  - create_music
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10786,6 +10799,8 @@ LiveConversationGemini:
   - generate_backing_track
   - create_image
   - edit_image
+  - create_video
+  - create_music
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10838,7 +10853,9 @@ LiveConversationGemini:
       - generate_backing_track
       - create_image
       - edit_image
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      - create_video
+      - create_music
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -10890,7 +10907,9 @@ LiveConversationGemini:
       - generate_backing_track
       - create_image
       - edit_image
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      - create_video
+      - create_music
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -10942,7 +10961,9 @@ LiveConversationGemini:
       - generate_backing_track
       - create_image
       - edit_image
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      - create_video
+      - create_music
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -10975,6 +10996,7 @@ LiveConversationGrok:
   - generate_backing_track
   - create_image
   - edit_image
+  - create_video
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -10996,7 +11018,7 @@ LiveConversationGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: fa8e6a3ddcf191efc73d5888fa0674d9b46d112226464143ac3a9c02846ce822
+  definitions: 692ef0ab5cfd326c3ceedf54b72b59a8e812f750c345bc41f50336fccb3fd365
   offered:
   - preview_drawio
   - request_tool
@@ -11009,6 +11031,7 @@ LiveConversationGrok:
   - generate_backing_track
   - create_image
   - edit_image
+  - create_video
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -11044,6 +11067,7 @@ LiveConversationGrok:
   - generate_backing_track
   - create_image
   - edit_image
+  - create_video
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -11096,7 +11120,8 @@ LiveConversationGrok:
       - generate_backing_track
       - create_image
       - edit_image
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      - create_video
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11148,7 +11173,8 @@ LiveConversationGrok:
       - generate_backing_track
       - create_image
       - edit_image
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      - create_video
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11200,7 +11226,8 @@ LiveConversationGrok:
       - generate_backing_track
       - create_image
       - edit_image
-      instructions: aa1c3dcb290f1ee4a400de1eee866c8a31f71591e9941060943e79247372d51a
+      - create_video
+      instructions: 3aa2f5caa50dd26f2c38c627a0b2b58028ebcc546ca11890fc37b1d5b4f63381
       hiding_words:
       - get_current_time
       - search_wikipedia

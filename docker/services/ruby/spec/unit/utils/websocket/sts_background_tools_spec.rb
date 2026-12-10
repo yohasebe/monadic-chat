@@ -463,6 +463,14 @@ RSpec.describe "Live Conversation tools that run in the background" do
     expect(done.last[:result]).to start_with("❌ `create_image` was stopped")
   end
 
+  it "gives a tool whose group has a limit of its own that limit instead" do
+    stub_const("WebSocketHelper::STS_JOB_GRACE", 0.01)
+    stub_const("WebSocketHelper::STS_JOB_TIMEOUT", 30)
+    stub_const("WebSocketHelper::STS_APP_JOB_TIMEOUTS", { image_creation: 0.05 })
+    start
+    expect(done.last[:result]).to start_with("❌ `create_image` was stopped: it took more than 0.05 seconds")
+  end
+
   it "ends without a card when the conversation ends or its tools are switched off" do
     [-> { WebSocketHelper.teardown_sts_session_for(session) },
      -> { host.send(:sts_switch_tools, nil, state.merge!(provider: "gemini"), false, "tab-1") }].each do |ending|

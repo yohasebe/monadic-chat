@@ -2753,7 +2753,7 @@ RSpec.describe 'STS function calling' do
     end
 
     it 'offers no web search while the setting is off, and the other tools still' do
-      stub_const('CONFIG', { 'TAVILY_API_KEY' => 'tvly-x', 'WEB_SEARCH_IN_CHATS' => 'false' })
+      stub_const('CONFIG', { 'OPENAI_API_KEY' => 'sk-x', 'WEB_SEARCH_IN_CHATS' => 'false' })
       allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
       payload = harness.build_sts_session_update_payload(state_for(provider: 'openai', tools_enabled: true))
       names = payload.dig(:session, :tools).map { |t| t[:name] }
@@ -2762,7 +2762,7 @@ RSpec.describe 'STS function calling' do
     end
 
     it 'openai: injects GA function tools when enabled (search_web included)' do
-      stub_const('CONFIG', { 'TAVILY_API_KEY' => 'tvly-x' })
+      stub_const('CONFIG', { 'OPENAI_API_KEY' => 'sk-x' })
       allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
       payload = harness.build_sts_session_update_payload(state_for(provider: 'openai', tools_enabled: true))
       tools = payload.dig(:session, :tools)
@@ -2801,8 +2801,13 @@ RSpec.describe 'STS function calling' do
       expect(names).not_to include('search_web')
     end
 
-    it 'openai: is given no search of a provider, and keeps search_web' do
+    it 'openai: is given no search of a provider, and searches through search_web with its own key' do
       stub_const('CONFIG', { 'TAVILY_API_KEY' => 'tvly-x' })
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
+      without_key = harness.build_sts_session_update_payload(state_for(provider: 'openai', tools_enabled: true))
+      expect(without_key.dig(:session, :tools).map { |t| t[:name] }).not_to include('search_web')
+
+      stub_const('CONFIG', { 'OPENAI_API_KEY' => 'sk-x' })
       allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
       tools = harness.build_sts_session_update_payload(state_for(provider: 'openai', tools_enabled: true))
                      .dig(:session, :tools)
@@ -2840,8 +2845,8 @@ RSpec.describe 'STS function calling' do
       expect(json).not_to include('additionalProperties')
       expect(json).not_to include('"default"')
 
-      search = harness.send(:sts_gemini_schema_sanitize, WebSocketHelper::STS_TOOLS['search_web'][:parameters])
-      expect(search[:properties][:max_results][:description]).to include('(default: 5)')
+      search = harness.send(:sts_gemini_schema_sanitize, WebSocketHelper::STS_TOOLS['library_search'][:parameters])
+      expect(search[:properties][:top_n][:description]).to include('(default: 3)')
       expect(search[:required]).to eq(['query'])
     end
 

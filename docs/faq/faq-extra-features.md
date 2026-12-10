@@ -26,7 +26,7 @@
 - **Tavily Search**: Ollama uses the Tavily API when `TAVILY_API_KEY` is configured in `~/monadic/config/env`
 - **Web Pages**: With every provider, **Browser** at the top of the work screen opens a web page on the work screen, and its menu puts the main text of the page into the message box
 
-Web search is on unless you turn it off in Settings (**General › Sources the AI can use**). The AI searches when you ask for it or current information is needed, in every built-in app but Voice Interpreter; with Ollama and with Live Conversation on OpenAI it needs `TAVILY_API_KEY`.
+Web search is on unless you turn it off in Settings (**General › Sources the AI can use**). The AI searches when you ask for it or current information is needed, in every built-in app but Voice Interpreter; with Ollama it needs `TAVILY_API_KEY`.
 
 ---
 

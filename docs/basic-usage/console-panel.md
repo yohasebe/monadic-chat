@@ -158,7 +158,7 @@ Select the theme for code syntax highlighting. The default is `github-light`.
 
 **Sources the AI can use** <br />
 **The Library, in chats**: when on, the AI consults the [Library](../apps/knowledge-base.md) when you ask for it or it clearly helps, and what it reads is shown on the work screen.<br />
-**Web search, in chats**: when on, the AI searches the web when you ask for it or current information is needed, in apps that search. The search words go to the chat's provider (with DeepSeek, also the address of a page the AI reads), or with Ollama to Tavily when its key is set; Live Conversation on OpenAI searches through Tavily. The service that searches charges for it on its key.<br />
+**Web search, in chats**: when on, the AI searches the web when you ask for it or current information is needed, in apps that search. The search words go to the chat's provider (with DeepSeek, also the address of a page the AI reads), or with Ollama to Tavily when its key is set. The service that searches charges for it on its key.<br />
 **Wikipedia, in chats**: when on, the AI searches and reads Wikipedia when you ask for it or it clearly helps, in apps that offer it. The search words and article titles go to Wikipedia.<br />
 **Second opinion, in chats**: when on, the AI may offer to ask another provider you have a key for to check an answer; nothing is sent until you press `Send as shown` on its reply. The conversation's recent text goes to that provider.<br />
 All are on by default. A change takes effect when Monadic Chat starts again.

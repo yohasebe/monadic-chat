@@ -16,6 +16,7 @@ require_relative "../../workbench/focus"
 require_relative "../../workbench/shown"
 require_relative "../../shared_tools/workbench_tools"
 require_relative "../../shared_tools/browser_tools"
+require_relative "../../shared_tools/openai_search"
 require_relative "sts_app_tools"
 require_relative "sts_background_tools"
 
@@ -158,6 +159,8 @@ module WebSocketHelper
   STS_TOOL_ROUNDS = 10
   STS_TOOL_ROUNDS_GRACE = 2
   STS_TOOLS_RUN_CODE_TIMEOUT = 30
+  # A search OpenAI runs for a live session, with a little over its own wait.
+  STS_SEARCH_TIMEOUT = 45
 
   # Host for the instance-method shared tools (apps include them the same
   # way). LibrarySearch is module_function and needs no host. Must inherit
@@ -461,25 +464,24 @@ module WebSocketHelper
     },
     "search_web" => {
       description: "Search the web for current information, news, and facts " \
-                   "the model may not know. Returns a short result digest.",
+                   "the model may not know. Returns a short digest of what was found, with its sources.",
       parameters: {
         type: "object",
         properties: {
-          query: { type: "string", description: "Search query" },
-          max_results: { type: "integer", description: "Max results (1-10)", default: 5 }
+          query: { type: "string", description: "Search query" }
         },
         required: ["query"],
         additionalProperties: false
       },
-      # For a provider without a search of its own (STS_PROVIDER_SEARCH),
-      # while the setting allows web search and Tavily has its key.
+      # For OpenAI, whose live session has no search of its own
+      # (STS_PROVIDER_SEARCH): a request to OpenAI's web search with the
+      # session's key, while the setting allows web search.
+      timeout: STS_SEARCH_TIMEOUT,
       available?: lambda { |provider, _session|
-        !STS_PROVIDER_SEARCH.key?(provider.to_s) && Monadic::WebSearchSetting.on? &&
-          !CONFIG["TAVILY_API_KEY"].to_s.strip.empty?
+        provider.to_s == "openai" && Monadic::WebSearchSetting.on? && !CONFIG["OPENAI_API_KEY"].to_s.strip.empty?
       },
       call: lambda { |args, _session|
-        WebSocketHelper.sts_tool_host.new.search_web(query: args["query"].to_s,
-                                   max_results: (args["max_results"] || 5).to_i)
+        Monadic::SharedTools::OpenAISearch.search(query: args["query"].to_s, api_key: CONFIG["OPENAI_API_KEY"]).to_json
       }
     },
     "library_search" => {

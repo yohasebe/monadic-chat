@@ -233,10 +233,18 @@ RSpec.describe "MonadicSharedTools::SessionContext" do
     it "switches them off again, keeping what was noted" do
       run_reply { app.set_conversation_notes(on: true, session: session) }
       run_reply { app.update_context(topics: ["AI"], session: session) }
-      result, = run_reply { app.set_conversation_notes(on: false, session: session) }
+      voids = keeper.voids(chat)
+      request_id = nil
+      result, = run_reply do
+        request_id = @reply.request_id
+        app.set_conversation_notes(on: false, session: session)
+      end
 
       expect(result).to include(success: true, notes: "off")
       expect(keeper.keeping?(session)).to be(false)
+      # What was still to be added is let go, and this reply adds none.
+      expect(keeper.voids(chat)).to eq(voids + 1)
+      expect(keeper.removed_in?(request_id)).to be(true)
       expect(context["topics"]).to eq(["AI"])
       expect(Monadic::TurnState::ModelState.prompt(session)).to include("AI")
     end

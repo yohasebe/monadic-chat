@@ -21431,7 +21431,7 @@ VideoGeneratorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 7438a8d04bb550cf44c26bf80bbf42b6b2135686dfcd82befde2af57c5513658
+  definitions: 36efbef8b10093e86d8649c46926f2986d8110b739c3f36f21db9be2a0e41353
   offered:
   - propose_plan
   - generate_video_with_grok_imagine
@@ -21491,7 +21491,7 @@ VideoGeneratorGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 63294ee0ff77fd563a1d76260f548d3a3e767a76aaabaacf7a4256ec55627545
+  system_prompt: 32ee3b420cc36492f78163f0687f5e78ad036e50aee06fb07186c7ed9130967f
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:

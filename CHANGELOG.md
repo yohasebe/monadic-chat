@@ -26,6 +26,7 @@
     - OpenAI text-to-speech uses OpenAI's audio model; chats set to the earlier OpenAI voices use it
     - GPT-6.2 Sol is the default OpenAI model for code, and Coding Assistant, Code Interpreter and Jupyter Notebook on OpenAI use it
     - Nano Banana 3 is the default Gemini image model; Nano Banana 2.1 and Pro stay in the list
+    - Grok makes a video from a description with Grok Imagine Video 1.5 Lite
     - GPT-5, GPT-5 mini, GPT-5 nano, Gemini 4 Argon and Grok Build 0.1 are no longer offered: chats set to them use their successors
     - Chat keeps its notes for the AI in the chat's folder; apps whose notes are for you show them on the work screen
     - Deleting a chat from the history also removes its work screen and moves its folder in the shared folder to the trash

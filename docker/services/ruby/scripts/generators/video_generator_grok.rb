@@ -138,9 +138,8 @@ if __FILE__ == $PROGRAM_NAME
   has_image = options[:image_path] && !options[:image_path].strip.empty?
 
   # Model selection by input modality:
-  #   - image-to-video → grok-imagine-video-1.5 (image-to-video only; native
-  #     audio, higher quality). It rejects text-only requests.
-  #   - text-to-video  → grok-imagine-video (1.0); v1.5 does not support t2v.
+  #   - image-to-video → grok-imagine-video-1.5 (native audio, higher quality).
+  #   - text-to-video  → the xAI video default (providerDefaults).
   # The xAI videos API also changed the `image` field from a base64 string to an
   # ImageUrl struct ({ "url": ... }); both models now require the struct form.
   video_model = has_image ? "grok-imagine-video-1.5" : default_grok_video_model

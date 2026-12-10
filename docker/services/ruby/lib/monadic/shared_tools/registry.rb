@@ -3,6 +3,7 @@
 require 'ostruct'
 require_relative '../utils/model_spec'
 require_relative '../utils/openai_audio_speech'
+require_relative 'fetch_address'
 require_relative '../workbench/draw_tool'
 require_relative '../workbench/look_tool'
 require_relative 'manual'
@@ -353,7 +354,7 @@ module MonadicSharedTools
               {
                 name: :url,
                 type: "string",
-                description: "The URL to fetch content from (HTTP/HTTPS)",
+                description: "The URL to fetch content from (HTTP/HTTPS). #{Monadic::SharedTools::FetchAddress::NOTE}",
                 required: true
               },
               {
@@ -389,7 +390,7 @@ module MonadicSharedTools
               {
                 name: :url,
                 type: "string",
-                description: "URL of the page to fetch",
+                description: "URL of the page to fetch. #{Monadic::SharedTools::FetchAddress::NOTE}",
                 required: true
               }
             ]

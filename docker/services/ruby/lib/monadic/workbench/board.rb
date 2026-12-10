@@ -265,6 +265,9 @@ module Monadic
         # (show_area!), and the tab the AI's work brought forward for it
         # (focus!), numbered as selections are.
         @shown_areas = {}
+        # The files each tab's connection has in view in its files tab
+        # (in_view!), the one most in view first.
+        @views = {}
         @focus = {}
         @focus_serial = 0
         # The tab the AI's work brought forward last in the reply running
@@ -1277,7 +1280,7 @@ module Monadic
       # nor the tab of the work screen it shows, nor a tab to bring forward.
       def drop_selection(tab, generation)
         @lock.synchronize do
-          [@selected, @shown_areas, @focus].each do |held|
+          [@selected, @shown_areas, @views, @focus].each do |held|
             held.delete(tab.to_s) if held.dig(tab.to_s, :generation) == generation
           end
         end
@@ -1294,6 +1297,32 @@ module Monadic
 
           @shown_areas[tab.to_s] = { generation: generation, area: area }
           area
+        end
+      end
+
+      # Items a view names, at most.
+      VIEW_MAX = 12
+
+      # The items the tab's connection has in view in the files tab now, the
+      # one most in view first, as its page said (WORKBENCH_IN_VIEW): those on
+      # the board are kept. Nothing is selected by it.
+      def in_view!(tab:, generation:, items:)
+        ids = Array(items).grep(String).uniq.first(VIEW_MAX)
+        @lock.synchronize do
+          raise Refused, 'not_allowed' unless live?(tab, generation)
+
+          @views[tab.to_s] = { generation: generation, items: ids.select { |id| @data['items'].key?(id) } }
+        end
+      end
+
+      # The items the tab's connection last said it has in view that are
+      # still on the board, the one most in view first.
+      def in_view(tab:, generation:)
+        @lock.synchronize do
+          held = @views[tab.to_s]
+          next [] unless held && held[:generation] == generation && live?(tab, generation)
+
+          held[:items].select { |id| @data['items'].key?(id) }
         end
       end
 

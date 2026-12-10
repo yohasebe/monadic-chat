@@ -1088,6 +1088,7 @@
       $on(at.regions[region].body, 'scroll', () => {
         unpin();
         placeJump();
+        viewSoon();
       }, { passive: true });
     });
   }
@@ -2655,9 +2656,50 @@
     [drawnBody].concat(Array.from(others.values())).forEach(drawEarlierMarks);
     drawMarksLine();
     placeJump();
+    viewSoon();
     // The browser on the desk is watched while it can be seen, and the
     // user's operation of it ends when a reply begins.
     refreshRelay();
+  }
+
+  // ---- what is in view ------------------------------------------------
+
+  // The files of the desk the user has in view in the files tab, the one
+  // most in view first: one that shows half of itself or fills a quarter
+  // of the view (an edge left at the top or the bottom is not in view).
+  // The server is told when that changes: a live conversation reads it as
+  // the user begins to speak. Nothing is chosen by it.
+  const VIEW_MS = 250;
+  let viewTold = '';
+  let viewTimer = null;
+  function inView() {
+    const view = $id('workbench-view');
+    if (!view || !board || (tabsShown() && shownArea !== 'files')) return [];
+    const seen = [];
+    view.querySelectorAll('.workbench-section').forEach((node) => {
+      const item = itemById(node.dataset.item);
+      const scroller = node.parentElement;
+      if (!item || !scroller || areaOf(item) !== 'files' || placeOf(item) === 'stash') return;
+      const box = node.getBoundingClientRect();
+      const frame = scroller.getBoundingClientRect();
+      const height = Math.min(box.bottom, frame.bottom) - Math.max(box.top, frame.top);
+      if (height > 0 && height >= Math.min(box.height / 2, frame.height / 4)) seen.push({ id: item.id, height: height });
+    });
+    return seen.sort((a, b) => b.height - a.height).map((one) => one.id);
+  }
+
+  function tellView() {
+    viewTimer = null;
+    if (typeof window.safeWsSend !== 'function' || !board) return;
+    const ids = inView();
+    const key = ids.join(' ');
+    if (key === viewTold) return;
+    viewTold = key;
+    window.safeWsSend({ message: 'WORKBENCH_IN_VIEW', items: ids }, { idempotent: true, silentDrop: true });
+  }
+
+  function viewSoon() {
+    if (!viewTimer) viewTimer = setTimeout(tellView, VIEW_MS);
   }
 
   // ---- to the top and the end ----------------------------------------
@@ -2702,6 +2744,7 @@
     $on($id('workbench-top'), 'click', () => jump(false));
     $on($id('workbench-bottom'), 'click', () => jump(true));
     window.addEventListener('resize', placeJump);
+    window.addEventListener('resize', viewSoon);
     // What is drawn grows after it is placed (an image, a PDF's pages).
     const pane = $id('work-screen-pane');
     if (pane && typeof ResizeObserver === 'function') {
@@ -4154,6 +4197,8 @@
       dropPast();
       drawTabs();
     }
+    // A new connection, or another chat's board, holds no view of this tab.
+    if (data.initial || switched) viewTold = '';
     const before = rowItems().map((item) => item.id);
     const versions = new Map(rowItems().map((item) => [item.id, item.version]));
     board = next;

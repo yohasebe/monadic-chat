@@ -2816,6 +2816,21 @@ RSpec.describe 'STS function calling' do
       expect(WebSocketHelper::STS_PROVIDER_SEARCH.keys).to match_array(%w[gemini xai])
     end
 
+    it 'gemini and xai: are not offered search_web, which would send their search words to OpenAI' do
+      stub_const('CONFIG', { 'OPENAI_API_KEY' => 'sk-x', 'TAVILY_API_KEY' => 'tvly-x' })
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
+      expect(Monadic::WebSearchSetting.on?).to be(true)
+      xai = harness.build_sts_session_update_payload(state_for(provider: 'xai', tools_enabled: true))
+      gemini = harness.build_sts_session_update_payload(state_for(provider: 'gemini', tools_enabled: true))
+      expect(xai.dig(:session, :tools).map { |t| t[:name] }).not_to include('search_web')
+      decls = gemini.dig(:setup, :tools).find { |t| t[:functionDeclarations] }[:functionDeclarations]
+      expect(decls.map { |d| d[:name] }).not_to include('search_web')
+      %w[xai gemini].each do |provider|
+        expect(WebSocketHelper::STS_TOOLS['search_web'][:available?].call(provider, {})).to be(false)
+      end
+      expect(WebSocketHelper::STS_TOOLS['search_web'][:available?].call('openai', {})).to be(true)
+    end
+
     it 'gives a provider its own search only while the tools are on and the setting allows web search' do
       stub_const('CONFIG', { 'TAVILY_API_KEY' => 'tvly-x', 'WEB_SEARCH_IN_CHATS' => 'false' })
       allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)

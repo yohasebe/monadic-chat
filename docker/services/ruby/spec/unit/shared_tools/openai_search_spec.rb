@@ -95,6 +95,15 @@ RSpec.describe Monadic::SharedTools::OpenAISearch do
     expect(described_class.search(query: "ruby", api_key: api_key, model: "model-x")["error"]).to include("no answer")
   end
 
+  it "logs a failed request by its status alone, with nothing of the query" do
+    logged = []
+    allow(Monadic::Utils::ExtraLogger).to receive(:log) { |&block| logged << block.call }
+    stub_requests([500, { "error" => { "message" => "could not search for secret-topic-xyz" } }])
+    described_class.search(query: "secret-topic-xyz", api_key: api_key, model: "model-x")
+
+    expect(logged).to eq(["[OpenAI] search API error: HTTP 500"])
+  end
+
   it "gives the API's message for a failed request, without the key" do
     stub_requests([401, { "error" => { "message" => "Incorrect API key provided: #{api_key}" } }])
     error = described_class.search(query: "ruby", api_key: api_key, model: "model-x")["error"]

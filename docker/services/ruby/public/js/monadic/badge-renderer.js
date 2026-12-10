@@ -95,21 +95,8 @@ function updateAppBadges(selectedApp) {
   // Render badges
   var badgeHtml = '';
 
-  if (alwaysTools.length > 0) {
-    badgeHtml += '<div class="badge-category">';
-    badgeHtml += '<span class="badge-category-label">Tools (Always):</span>';
-    badgeHtml += '<div class="badge-container">';
-    badgeHtml += alwaysTools.map(renderBadge).join('');
-    badgeHtml += '</div></div>';
-  }
-
-  if (conditionalTools.length > 0) {
-    badgeHtml += '<div class="badge-category">';
-    badgeHtml += '<span class="badge-category-label">Tools (Conditional):</span>';
-    badgeHtml += '<div class="badge-container">';
-    badgeHtml += conditionalTools.map(renderBadge).join('');
-    badgeHtml += '</div></div>';
-  }
+  badgeHtml += renderToolCategory('always', 'Tools (Always)', alwaysTools);
+  badgeHtml += renderToolCategory('conditional', 'Tools (Conditional)', conditionalTools);
 
   if (visibleCapabilityBadges.length > 0) {
     badgeHtml += '<div class="badge-category">';
@@ -125,6 +112,30 @@ function updateAppBadges(selectedApp) {
   } else {
     setBaseAppDescription(currentDesc);
   }
+}
+
+/**
+ * One list of tool badges under a heading that opens and closes it (a
+ * disclosure, see disclosure.js). It starts closed, as a count; a list the
+ * user has open stays open when the badges are drawn again.
+ * @param {string} key - "always" or "conditional"
+ * @param {string} label - The heading
+ * @param {Array} badges - The badges of the list
+ * @returns {string} HTML, empty when the list is empty
+ */
+function renderToolCategory(key, label, badges) {
+  if (badges.length === 0) return '';
+  var id = 'tool-badges-' + key;
+  var drawn = document.getElementById(id);
+  var open = !!(drawn && drawn.classList.contains('show'));
+  return '<div class="badge-category">' +
+    '<span class="badge-category-label badge-category-toggle" role="button" tabindex="0" data-disclosure' +
+    ' aria-controls="' + id + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+    label + ' <span class="badge-category-count">' + badges.length + '</span>' +
+    ' <i class="fas fa-chevron-down badge-category-icon"></i></span>' +
+    '<div id="' + id + '" class="badge-container collapse' + (open ? ' show' : '') + '">' +
+    badges.map(renderBadge).join('') +
+    '</div></div>';
 }
 
 /**

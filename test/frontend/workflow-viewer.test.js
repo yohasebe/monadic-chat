@@ -170,6 +170,21 @@ const SAMPLE_FULL = {
   output_types: ['text', 'html'],
 };
 
+// Presses a drawn box the way a click on it does, and returns the box as it
+// is drawn afterwards. The press lands on the heading, or on the given row
+// of the body (0 is the first). A heading is 37 high and a row 22.
+function pressBox(vertices, heading, row) {
+  const drawn = () => [...vertices].reverse().find(v => v.value.includes(heading));
+  const graph = window.maxgraph.Graph.mock.results.slice(-1)[0].value;
+  graph.getCellAt = jest.fn(() => drawn());
+  const container = document.getElementById('workflow-viewer-container');
+  const y = drawn().geometry.y + (row === undefined ? 1 : 37 + row * 22 + 1);
+  ['pointerdown', 'pointerup'].forEach((type) => {
+    container.dispatchEvent(new MouseEvent(type, { clientX: 1, clientY: y, bubbles: true }));
+  });
+  return drawn();
+}
+
 // ── Tests ─────────────────────────────────────────────────────
 
 // Force hidden display mode at test start so init() does not auto-trigger
@@ -557,11 +572,21 @@ describe('WorkflowViewer graph structure', () => {
       expect(insertedVertices.length).toBe(8);
     });
 
-    test('should include Tools node with tool groups', () => {
-      const toolNode = insertedVertices.find(v => v.value.includes('Tools'));
+    test('the box of tools starts closed, with the count of its tools', () => {
+      const toolNode = insertedVertices.find(v => v.value.includes('Tools (Always)'));
       expect(toolNode).toBeDefined();
-      expect(toolNode.value).toContain('Web Browsing');
-      expect(toolNode.value).toContain('File Tools');
+      expect(toolNode.value).toContain('Tools (Always) \u00b7 7');
+      expect(toolNode.value).not.toContain('Web Browsing');
+      expect(toolNode.expandKey).toBe('tools:always');
+    });
+
+    test('a press opens the box of tools, and a press on its heading closes it', () => {
+      const opened = pressBox(insertedVertices, 'Tools (Always)');
+      expect(opened.value).toContain('Web Browsing');
+      expect(opened.value).toContain('File Tools');
+      expect(opened.value).toContain('Run Code');
+      const closed = pressBox(insertedVertices, 'Tools (Always)');
+      expect(closed.value).not.toContain('Web Browsing');
     });
 
     test('should include Agent node', () => {
@@ -847,7 +872,7 @@ describe('WorkflowViewer label generation', () => {
     });
     window.WorkflowViewer._doLoadApp('ResearchAssistant');
     await new Promise(r => setTimeout(r, 0));
-    const toolNode = insertedVertices.find(v => v.value.includes('Tools'));
+    const toolNode = pressBox(insertedVertices, 'Tools (Always)');
     expect(toolNode.value).toContain('Web Browsing');
     expect(toolNode.value).toContain('File Tools');
     // Should NOT contain underscored versions
@@ -1281,69 +1306,71 @@ describe('WorkflowViewer PTD lock icons', () => {
     delete global.fetch;
   });
 
-  test('conditional tools should display lock icon', async () => {
-    const ptdData = {
+  async function load(data) {
+    global.fetch.mockResolvedValueOnce({ ok: true, json: async () => data });
+    window.WorkflowViewer._doLoadApp('TestApp');
+    await new Promise(r => setTimeout(r, 0));
+  }
+
+  test('a conditional tool is drawn in the box of conditional tools', async () => {
+    await load({
       ...SAMPLE_MINIMAL,
       tools: [
         { name: 'always_tool', visibility: 'always' },
         { name: 'locked_tool', visibility: 'conditional' },
       ],
       shared_tool_groups: [],
-    };
-    global.fetch.mockResolvedValueOnce({
-      ok: true, json: async () => ptdData,
     });
-    window.WorkflowViewer._doLoadApp('TestApp');
-    await new Promise(r => setTimeout(r, 0));
-    const toolNode = insertedVertices.find(v => v.value.includes('Tools'));
-    expect(toolNode).toBeDefined();
-    // Lock icon U+1F512 should appear for conditional tool
-    expect(toolNode.value).toContain('\uD83D\uDD12');
-    expect(toolNode.value).toContain('Locked Tool');
+    const always = pressBox(insertedVertices, 'Tools (Always)');
+    const conditional = pressBox(insertedVertices, 'Tools (Conditional)');
+    expect(always.value).toContain('Always Tool');
+    expect(always.value).not.toContain('Locked Tool');
+    expect(conditional.value).toContain('Locked Tool');
+    expect(conditional.value).not.toContain('Always Tool');
   });
 
-  test('always-visible tools should not display lock icon', async () => {
-    const ptdData = {
+  test('an app whose tools are all always available has no box of conditional tools', async () => {
+    await load({
       ...SAMPLE_MINIMAL,
-      tools: [
-        { name: 'always_tool', visibility: 'always' },
-      ],
+      tools: [{ name: 'always_tool', visibility: 'always' }],
       shared_tool_groups: [],
-    };
-    global.fetch.mockResolvedValueOnce({
-      ok: true, json: async () => ptdData,
     });
-    window.WorkflowViewer._doLoadApp('TestApp');
-    await new Promise(r => setTimeout(r, 0));
-    const toolNode = insertedVertices.find(v => v.value.includes('Tools'));
-    expect(toolNode).toBeDefined();
-    expect(toolNode.value).not.toContain('\uD83D\uDD12');
+    expect(insertedVertices.find(v => v.value.includes('Tools (Always)'))).toBeDefined();
+    expect(insertedVertices.find(v => v.value.includes('Tools (Conditional)'))).toBeUndefined();
   });
 
-  test('conditional shared tool groups should display lock icon', async () => {
-    const ptdData = {
+  test('a conditional group is drawn in the box of conditional tools, counted by its tools', async () => {
+    await load({
       ...SAMPLE_MINIMAL,
       tools: [],
       shared_tool_groups: [
         { name: 'locked_group', tool_names: ['tool_a', 'tool_b'], visibility: 'conditional' },
         { name: 'open_group', tool_names: ['tool_c'], visibility: 'always' },
       ],
-    };
-    global.fetch.mockResolvedValueOnce({
-      ok: true, json: async () => ptdData,
     });
-    window.WorkflowViewer._doLoadApp('TestApp');
-    await new Promise(r => setTimeout(r, 0));
-    const toolNode = insertedVertices.find(v => v.value.includes('Tools'));
-    expect(toolNode).toBeDefined();
-    // Lock icon should appear for locked_group but not open_group
-    expect(toolNode.value).toContain('\uD83D\uDD12');
-    expect(toolNode.value).toContain('Locked Group');
-    // open_group line should not have lock icon
-    const lines = toolNode.value.split('</div>');
-    const openGroupLine = lines.find(l => l.includes('Open Group'));
-    expect(openGroupLine).toBeDefined();
-    expect(openGroupLine).not.toContain('\uD83D\uDD12');
+    expect(insertedVertices.find(v => v.value.includes('Tools (Conditional) \u00b7 2'))).toBeDefined();
+    expect(insertedVertices.find(v => v.value.includes('Tools (Always) \u00b7 1'))).toBeDefined();
+    const conditional = pressBox(insertedVertices, 'Tools (Conditional)');
+    expect(conditional.value).toContain('Locked Group');
+    expect(conditional.value).not.toContain('Open Group');
+  });
+
+  test('a conditional group with an unlocked tool carries the open lock', async () => {
+    await load({
+      ...SAMPLE_MINIMAL,
+      tools: [],
+      unlocked_tools: ['tool_a'],
+      shared_tool_groups: [
+        { name: 'locked_group', tool_names: ['tool_a', 'tool_b'], visibility: 'conditional' },
+        { name: 'other_group', tool_names: ['tool_c'], visibility: 'conditional' },
+      ],
+    });
+    const lines = pressBox(insertedVertices, 'Tools (Conditional)').value.split('</div>');
+    expect(lines.find(l => l.includes('Locked Group'))).toContain('\uD83D\uDD13');
+    expect(lines.find(l => l.includes('Other Group'))).not.toContain('\uD83D\uDD13');
+    const listed = pressBox(insertedVertices, 'Tools (Conditional)', 0).value.split('</div>');
+    expect(listed.find(l => l.includes('Tool A'))).toContain('\u2713');
+    expect(listed.find(l => l.includes('Tool B'))).not.toContain('\u2713');
   });
 });
 

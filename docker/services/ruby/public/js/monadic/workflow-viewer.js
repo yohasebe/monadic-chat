@@ -43,6 +43,7 @@ const WorkflowViewer = (function () {
   let skipNextResize = false; // Suppress ResizeObserver after view restore
   let themeHandler = null;   // Stored for cleanup in destroy()
   let cellsByType = {};      // { 'input': cell, 'model': cell, ... }
+  let toolCells = [];        // The boxes of tools, in the order drawn
   let edgesByKey = {};       // { 'input→prompt': edgeCell, ... }
   let activeStage = null;    // Current highlight stage
   let activeTool = null;     // Currently executing tool name
@@ -450,29 +451,45 @@ const WorkflowViewer = (function () {
       // reflects the session's actual (widened) capability set.
       var unlockedSet = new Set(data.unlocked_tools || []);
 
-      var toolBody = [];
-      sharedGroups.forEach(function (g) {
-        var names = g.tool_names || [];
-        var gk = 'tg:' + g.name;
-        var isExp = expanded.has(gk);
-        var arrow = (names.length > 0) ? (isExp ? '\u25be ' : '\u25b8 ') : '';
-        var groupUnlocked = names.some(function (n) { return unlockedSet.has(n); });
-        var gLock = (g.visibility === 'conditional') ? (groupUnlocked ? '\uD83D\udd13 ' : '\uD83D\uDD12 ') : '';
-        toolBody.push(arrow + gLock + titleCase(g.name.replace(/_/g, ' ')) + ' (' + names.length + ')');
-        if (isExp) names.forEach(function (n) { toolBody.push('\u00a0\u00a0\u00a0\u00a0<span data-tool="' + escHtml(n) + '">' + titleCase(n.replace(/_/g, ' ')) + (unlockedSet.has(n) ? ' \u2713' : '') + '</span>'); });
-      });
-      inlineTools.forEach(function (t) {
-        var tLock = (t.visibility === 'conditional') ? '\uD83D\uDD12 ' : '';
-        toolBody.push(tLock + '<span data-tool="' + escHtml(t.name) + '">' + titleCase(t.name.replace(/_/g, ' ')) + '</span>');
-      });
+      // One box per visibility: the tools the model always has, and the
+      // ones it asks for. Each starts closed, as a count of its tools.
+      [['always', 'Tools (Always)'], ['conditional', 'Tools (Conditional)']].forEach(function (kind) {
+        var visibility = kind[0], heading = kind[1];
+        var conditional = visibility === 'conditional';
+        var groups = sharedGroups.filter(function (g) { return (g.visibility === 'conditional') === conditional; });
+        var singles = inlineTools.filter(function (t) { return (t.visibility === 'conditional') === conditional; });
+        if (groups.length === 0 && singles.length === 0) return;
 
-      var toolId = nid();
-      nodes.push({
-        id: toolId, type: 'toolGroup', heading: 'Tools', body: toolBody,
-        flow: false, sideOf: modelId, side: 'right',
-        isToolContainer: true, tooltip: 'Click a group to expand/collapse'
+        var toolNames = singles.map(function (t) { return t.name; });
+        groups.forEach(function (g) { toolNames = toolNames.concat(g.tool_names || []); });
+        var boxKey = 'tools:' + visibility;
+        var open = expanded.has(boxKey);
+
+        var toolBody = [];
+        if (open) {
+          groups.forEach(function (g) {
+            var names = g.tool_names || [];
+            var isExp = expanded.has('tg:' + g.name);
+            var arrow = (names.length > 0) ? (isExp ? '\u25be ' : '\u25b8 ') : '';
+            var gLock = names.some(function (n) { return unlockedSet.has(n); }) ? '\uD83D\udd13 ' : '';
+            toolBody.push(arrow + gLock + titleCase(g.name.replace(/_/g, ' ')) + ' (' + names.length + ')');
+            if (isExp) names.forEach(function (n) { toolBody.push('\u00a0\u00a0\u00a0\u00a0<span data-tool="' + escHtml(n) + '">' + titleCase(n.replace(/_/g, ' ')) + (unlockedSet.has(n) ? ' \u2713' : '') + '</span>'); });
+          });
+          singles.forEach(function (t) {
+            toolBody.push('<span data-tool="' + escHtml(t.name) + '">' + titleCase(t.name.replace(/_/g, ' ')) + '</span>');
+          });
+        }
+
+        var toolId = nid();
+        nodes.push({
+          id: toolId, type: 'toolGroup', heading: heading + ' \u00b7 ' + toolNames.length, body: toolBody,
+          flow: false, sideOf: modelId, side: 'right',
+          isToolContainer: true, toolBox: boxKey, toolGroups: groups, toolNames: toolNames,
+          expandKey: open ? null : boxKey,
+          tooltip: open ? 'Click the heading to close, a group to expand/collapse' : 'Click to list the tools'
+        });
+        sideEdges.push({ from: modelId, to: toolId, dashed: true, direction: 'right' });
       });
-      sideEdges.push({ from: modelId, to: toolId, dashed: true, direction: 'right' });
     }
 
     // ── Agents — side nodes of Model ────────────────────────────
@@ -566,6 +583,7 @@ const WorkflowViewer = (function () {
     var parent = graph.getDefaultParent();
     var cellMap = {};
     var sideNodes = [];
+    toolCells = [];
 
     // Step 1: insert all nodes + flow edges.
     graph.batchUpdate(function () {
@@ -610,7 +628,14 @@ const WorkflowViewer = (function () {
         if (n.tooltip) cell.tooltip = n.tooltip;
         if (n.expandKey) cell.expandKey = n.expandKey;
         if (n.collapseKey) cell.collapseKey = n.collapseKey;
-        if (n.isToolContainer) cell.isToolContainer = true;
+        if (n.isToolContainer) {
+          cell.isToolContainer = true;
+          cell.toolBox = n.toolBox;
+          cell.toolGroups = n.toolGroups;
+          cell.toolNames = n.toolNames;
+          cell.toolHeading = n.heading;
+          toolCells.push(cell);
+        }
         cell.nodeType = n.type;
         cellsByType[n.type] = cell;
         cellMap[n.id] = cell;
@@ -845,7 +870,7 @@ const WorkflowViewer = (function () {
       var x = evt.clientX - rect.left, y = evt.clientY - rect.top;
       var cell = graph.getCellAt(x, y);
       if (!cell) return;
-      if (cell.isToolContainer && currentData) { handleToolClick(cell, x, y); return; }
+      if (cell.isToolContainer && !cell.expandKey) { handleToolClick(cell, x, y); return; }
       if (cell.expandKey) toggleGroup(cell.expandKey);
       else if (cell.collapseKey) toggleGroup(cell.collapseKey);
     }, true);
@@ -868,11 +893,10 @@ const WorkflowViewer = (function () {
     var bodyTop = (6 + HEAD_H + 7) * scale;
     var lineH = LINE_H * scale;
     var localY = y - cellScreenY - bodyTop;
-    if (localY < 0) return;
+    if (localY < 0) { toggleGroup(cell.toolBox); return; }
     var idx = Math.floor(localY / lineH);
-    if (idx < 0) idx = 0;
 
-    var groups = currentData.shared_tool_groups || [];
+    var groups = cell.toolGroups || [];
     var exp = getExpanded();
     var cur = 0;
     for (var i = 0; i < groups.length; i++) {
@@ -1467,7 +1491,9 @@ const WorkflowViewer = (function () {
     var primaryNode = activeNodes[activeNodes.length - 1];
 
     // Pulse-glow on primary node.
-    if (primaryNode && cellsByType[primaryNode]) {
+    if (primaryNode === 'toolGroup') {
+      toolCells.forEach(function (cell) { applyHighlight(cell, 'wv-node-active', 0); });
+    } else if (primaryNode && cellsByType[primaryNode]) {
       applyHighlight(cellsByType[primaryNode], 'wv-node-active', 0);
     }
 
@@ -1484,10 +1510,12 @@ const WorkflowViewer = (function () {
       }
     }
 
-    // tools: model→toolGroup edge
-    if (stage === 'tools' && cellsByType['model'] && cellsByType['toolGroup']) {
-      var tk = cellsByType['model'].id + '\u2192' + cellsByType['toolGroup'].id;
-      if (edgesByKey[tk]) applyHighlight(edgesByKey[tk], 'wv-edge-active');
+    // tools: the edge from the model to each box of tools
+    if (stage === 'tools' && cellsByType['model']) {
+      toolCells.forEach(function (cell) {
+        var tk = cellsByType['model'].id + '\u2192' + cell.id;
+        if (edgesByKey[tk]) applyHighlight(edgesByKey[tk], 'wv-edge-active');
+      });
     }
 
   }
@@ -1497,39 +1525,41 @@ const WorkflowViewer = (function () {
   function setActiveToolInternal(toolName, callCount) {
     if (!graph || !panelEl || panelEl.classList.contains('wv-panel-collapsed')) return;
     activeTool = toolName;
-    var toolCell = cellsByType['toolGroup'];
-    if (!toolCell || !toolName) return;
-    var state = graph.getView().getState(toolCell);
-    if (!state || !state.shape || !state.shape.node) return;
-    var headingEl = state.shape.node.querySelector('b');
-    if (headingEl) {
-      var displayName = titleCase(toolName.replace(/_/g, ' '));
-      var countStr = callCount ? ' (' + callCount + ')' : '';
-      headingEl.innerHTML = 'Tools <span style="font-weight:normal;opacity:0.7">\u2014 ' + escHtml(displayName) + countStr + '</span>';
-    }
-    var allToolSpans = state.shape.node.querySelectorAll('[data-tool]');
-    allToolSpans.forEach(function (span) {
-      if (span.getAttribute('data-tool') === toolName) {
-        span.style.fontWeight = 'bold';
-        span.style.color = colours().toolBdr;
-      } else {
-        span.style.fontWeight = '';
-        span.style.color = '';
+    if (!toolName) return;
+    var displayName = titleCase(toolName.replace(/_/g, ' '));
+    var countStr = callCount ? ' (' + callCount + ')' : '';
+    var holder = toolCells.find(function (cell) { return cell.toolNames.indexOf(toolName) >= 0; }) || toolCells[0];
+    toolCells.forEach(function (cell) {
+      var node = toolCellNode(cell);
+      if (!node) return;
+      var headingEl = node.querySelector('b');
+      if (headingEl) {
+        if (cell === holder) headingEl.innerHTML = escHtml(cell.toolHeading) + ' <span style="font-weight:normal;opacity:0.7">\u2014 ' + escHtml(displayName) + countStr + '</span>';
+        else headingEl.textContent = cell.toolHeading;
       }
+      node.querySelectorAll('[data-tool]').forEach(function (span) {
+        var active = span.getAttribute('data-tool') === toolName;
+        span.style.fontWeight = active ? 'bold' : '';
+        span.style.color = active ? colours().toolBdr : '';
+      });
     });
   }
 
+  function toolCellNode(cell) {
+    var state = graph ? graph.getView().getState(cell) : null;
+    return (state && state.shape && state.shape.node) || null;
+  }
+
   function resetToolHeading() {
-    var toolCell = cellsByType['toolGroup'];
-    if (!toolCell || !graph) return;
-    var state = graph.getView().getState(toolCell);
-    if (!state || !state.shape || !state.shape.node) return;
-    var headingEl = state.shape.node.querySelector('b');
-    if (headingEl) headingEl.textContent = 'Tools';
-    var allToolSpans = state.shape.node.querySelectorAll('[data-tool]');
-    allToolSpans.forEach(function (span) {
-      span.style.fontWeight = '';
-      span.style.color = '';
+    toolCells.forEach(function (cell) {
+      var node = toolCellNode(cell);
+      if (!node) return;
+      var headingEl = node.querySelector('b');
+      if (headingEl) headingEl.textContent = cell.toolHeading;
+      node.querySelectorAll('[data-tool]').forEach(function (span) {
+        span.style.fontWeight = '';
+        span.style.color = '';
+      });
     });
   }
 

@@ -12,6 +12,8 @@ The app's description area shows the tool groups as badges, in up to three rows:
 - **Tools (Conditional)**: groups that stay hidden until the model asks for them with `request_tool`
 - **Capabilities**: features of the app, such as web search or the Library
 
+The two rows of tools are closed at first and show the number of their groups; click a row's heading to open or close it.
+
 Each badge has the group's icon and name. Hover over a badge to see its description and the number of tools. A conditional group whose requirements are not met is not shown.
 
 ## Available Tool Groups

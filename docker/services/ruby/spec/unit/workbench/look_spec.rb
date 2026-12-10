@@ -358,7 +358,7 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
     it "refuses audio and video, naming analyze_media only while the chat offers it" do
       wav = "RIFF".b + [36].pack("V") + "WAVEfmt ".b + [16, 1, 1, 8000, 16_000, 2, 16].pack("VvvVVvv") + "data".b + [0].pack("V")
       write("note.wav", wav)
-      open_file("note.wav")
+      note = open_file("note.wav")
       result = look.run(caller_for)
       expect(result).to include("(unsupported_kind)", "this chat does not analyse video or audio: tell the user so")
       expect(result).not_to include("analyze_media")
@@ -366,7 +366,8 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       stub_const("CONFIG", CONFIG.merge("OPENAI_API_KEY" => "sk-spec"))
       stub_const("APPS", { "LookMediaSpec" => Struct.new(:settings).new({ provider: "openai" }) })
       session[:parameters] = { "app_name" => "LookMediaSpec" }
-      expect(look.run(caller_for)).to include("(unsupported_kind)", "analyze_media analyses it")
+      # The item to give it is named.
+      expect(look.run(caller_for)).to include("(unsupported_kind)", %(analyze_media (item: "#{note['id']}") analyses it))
     end
 
     it "refuses a scope it does not know, and a reply without a caller" do

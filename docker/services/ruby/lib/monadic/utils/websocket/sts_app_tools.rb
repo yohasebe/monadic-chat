@@ -11,8 +11,10 @@ module WebSocketHelper
   # How a live session runs each tool group of the registry, where the app
   # has it: :short (answers within STS_APP_TOOL_TIMEOUT), :making (draws or
   # writes a score, within STS_APP_MAKING_TIMEOUT), :background (runs while
-  # the conversation goes on; sts_background_tools.rb), or :not_in_voice (not
-  # offered). Every group of the registry is here.
+  # the conversation goes on and shows what it made; sts_background_tools.rb),
+  # :background_answer (runs the same way, and what it says is given to the
+  # model, not shown), or :not_in_voice (not offered). Every group of the
+  # registry is here.
   STS_APP_TOOL_KINDS = {
     wikipedia: :short,
     manual: :short,
@@ -30,6 +32,8 @@ module WebSocketHelper
     image_creation_xai: :background,
     tikz: :background,
     speech_file: :background,
+    media: :background_answer,
+    music_critique: :background_answer,
     app_creation: :not_in_voice,
     audio_transcription: :not_in_voice,
     browser: :not_in_voice,
@@ -38,9 +42,7 @@ module WebSocketHelper
     image_analysis: :not_in_voice,
     jupyter_operations: :not_in_voice,
     library_search: :not_in_voice,
-    media: :not_in_voice,
     music_creation_gemini: :not_in_voice,
-    music_critique: :not_in_voice,
     parallel_dispatch: :not_in_voice,
     parallel_python_execution: :not_in_voice,
     planning: :not_in_voice,
@@ -57,7 +59,9 @@ module WebSocketHelper
   STS_APP_TOOLS_LEFT_OUT = %w[tavily_search tavily_fetch].freeze
   STS_APP_TOOL_GROUPS = STS_APP_TOOL_KINDS.reject { |_, kind| kind == :not_in_voice }.keys.freeze
   STS_APP_MAKING_GROUPS = STS_APP_TOOL_KINDS.select { |_, kind| kind == :making }.keys.freeze
-  STS_APP_BACKGROUND_GROUPS = STS_APP_TOOL_KINDS.select { |_, kind| kind == :background }.keys.freeze
+  STS_APP_ANSWER_GROUPS = STS_APP_TOOL_KINDS.select { |_, kind| kind == :background_answer }.keys.freeze
+  STS_APP_BACKGROUND_GROUPS = (STS_APP_TOOL_KINDS.select { |_, kind| kind == :background }.keys +
+                               STS_APP_ANSWER_GROUPS).freeze
   # Seconds a tool of the app may take, and one that draws or writes a score.
   STS_APP_TOOL_TIMEOUT = 30
   STS_APP_MAKING_TIMEOUT = 60
@@ -74,13 +78,27 @@ module WebSocketHelper
     settings = app.settings
     imported = Array(settings[:imported_tool_groups] || settings["imported_tool_groups"])
                .map { |group| (group[:name] || group["name"]).to_sym }
-    (STS_APP_TOOL_GROUPS & imported).each_with_object({}) do |group, table|
+    table = (STS_APP_TOOL_GROUPS & imported).each_with_object({}) do |group, tools|
       MonadicSharedTools::Registry.tools_for(group).each do |spec|
         next if STS_TOOLS.key?(spec.name) || STS_APP_TOOLS_LEFT_OUT.include?(spec.name) || !app.respond_to?(spec.name)
 
-        table[spec.name] = sts_app_tool_entry(app, spec, group)
+        tools[spec.name] = sts_app_tool_entry(app, spec, group)
       end
     end
+    answering = table.select { |_, entry| entry[:answers] }.keys
+    table[STS_JOB_RESULT_TOOL] = sts_job_result_entry(answering) unless answering.empty?
+    table
+  end
+
+  # read_job_result, offered while one of the tools that answer (names) is
+  # open to the chat.
+  def self.sts_job_result_entry(names)
+    {
+      description: "Read what a tool you started earlier found (#{names.join(', ')}), once you are told it is done.",
+      parameters: { type: "object", properties: {}, additionalProperties: false },
+      available?: ->(_provider, sess) { (names - Monadic::Utils::ProgressiveToolManager.closed_tool_names(sess).to_a).any? },
+      call: ->(_args, sess, context) { sts_read_job_result(context[:bridge], sess) }
+    }
   end
 
   # The tools a live session of this session's app can be offered: STS_TOOLS
@@ -100,6 +118,7 @@ module WebSocketHelper
       records: true,
       timeout: timeout,
       background: background,
+      answers: STS_APP_ANSWER_GROUPS.include?(group),
       available?: ->(_provider, _session) { true },
       call: lambda do |args, session, context|
         sts_run_app_tool(app, spec, args, session, context, time_limit: background ? nil : timeout - STS_APP_TOOL_MARGIN)

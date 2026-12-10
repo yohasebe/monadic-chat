@@ -57,6 +57,7 @@
     - Turning `Tools` on or off takes effect in the Live Conversation that is running
     - With `Tools` on, Live Conversation can also show a file on the work screen, put an item away and find one in a drawer
     - In Live Conversation the assistant says in a word when an image or file it was making is ready or failed, unless you are speaking
+    - In Live Conversation the AI analyzes a video or audio file on the work screen, and on Gemini critiques a recording, while the conversation goes on, and tells you what it found
     - With `Tools` on, Live Conversation can make an image, and with OpenAI a LaTeX/TikZ diagram and a speech file, while the conversation goes on; the result comes in a card of its own
     - A chat's export includes the images it sent from the work screen
     - The Library's export includes its original files

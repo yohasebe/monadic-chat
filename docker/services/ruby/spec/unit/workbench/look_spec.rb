@@ -299,6 +299,24 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       expect(ledger).to be_nil.or(satisfy { |l| l.records.empty? })
     end
 
+    it "names the desk's other files to a voice turn, which can then look at one by its id" do
+      write("first.png", png(2, 2))
+      write("second.png", png(3, 3))
+      first = open_file("first.png")
+      open_file("second.png")
+      voice = caller_for.tap { |c| c.voice = true }
+
+      seen = JSON.parse(look.run(voice).to_s)
+      expect(seen.dig("item", "name")).to eq("second.png")
+      expect(seen.dig("other_files", "files")).to eq([{ "id" => first["id"], "name" => "first.png", "place" => "current" }])
+
+      other = JSON.parse(look.run(voice, item: first["id"]).to_s)
+      expect(other.dig("item", "name")).to eq("first.png")
+      expect(other.dig("other_files", "files").map { |f| f["name"] }).to eq(["second.png"])
+
+      expect(JSON.parse(look.run(caller_for).to_s)).not_to have_key("other_files")
+    end
+
     it "lists the files in place of what the tab has not selected, and refuses an old connection" do
       write("a.png", png(2, 2))
       item = open_file("a.png", tab: "tab-2")

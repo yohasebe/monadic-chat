@@ -60,6 +60,10 @@ module Monadic
       DESK_PLACES = %w[current latest previous].freeze
       FILES_NOTE = 'The user has no file opened in the files tab, so none was looked at. To look at one, call ' \
                    'look_at_workbench again with item: its id.'
+      # What a live voice session's look says of the desk's other files (it
+      # is given no observation of the work screen to name them from).
+      OTHERS_NOTE = 'The other files on the desk, newest first. When the user means one of these (an earlier one, ' \
+                    'another one, one by its name), call look_at_workbench again with item: its id.'
 
       class Refused < StandardError
         attr_reader :reason
@@ -237,7 +241,7 @@ module Monadic
           end
 
           id = "look_#{SecureRandom.hex(8)}"
-          result = result_text(id, seen, scope)
+          result = result_text(id, seen, scope, others: caller.voice ? desk_files(board, caller, except: looked_at['id']) : nil)
           caption = seen[:image] || seen[:file] ? caption_text(id, seen) : nil
           ledger.add(seen.merge(id: id, scope: scope, result: result, caption: caption))
           # What the AI looked at is a topic of this turn.
@@ -292,12 +296,19 @@ module Monadic
         found = board.look_target(tab: caller.tab, generation: caller.generation)
         return nil unless found.nil? && Desk.for_session(caller.session)[:files]
 
-        files = board.snapshot[:items].select { |item| DESK_PLACES.include?(item[:place]) && item[:area] == Area::FILES }
+        files = desk_files(board, caller)
         return nil if files.empty?
 
-        JSON.generate({ 'nothing_opened' => true,
-                        'files' => files.reverse.map { |item| { 'id' => item[:id], 'name' => item[:name].to_s, 'place' => item[:place] } },
-                        'note' => FILES_NOTE })
+        JSON.generate({ 'nothing_opened' => true, 'files' => files, 'note' => FILES_NOTE })
+      end
+
+      # The files on the desk the app lets the AI use, newest first, as a
+      # look names them (except: an item's id left out).
+      def desk_files(board, caller, except: nil)
+        return [] unless Desk.for_session(caller.session)[:files]
+
+        board.snapshot[:items].select { |item| DESK_PLACES.include?(item[:place]) && item[:area] == Area::FILES && item[:id] != except }
+             .reverse.map { |item| { 'id' => item[:id], 'name' => item[:name].to_s, 'place' => item[:place] } }
       end
 
       # The item the caller's tab has selected and the number of that
@@ -832,7 +843,7 @@ module Monadic
 
       # The tool's result for the model: what was looked at, and the text
       # (or that the image follows).
-      def result_text(id, seen, scope)
+      def result_text(id, seen, scope, others: nil)
         out = { 'status' => 'looked', 'observation_id' => id, 'scope' => scope,
                 'item' => { 'kind' => seen[:kind], 'name' => seen[:name], 'path' => seen[:path],
                             'version' => seen[:version]&.[](0, 12) }.compact }
@@ -873,6 +884,7 @@ module Monadic
           end
           out['text'] = seen[:text]
         end
+        out['other_files'] = { 'files' => others, 'note' => OTHERS_NOTE } if others && !others.empty?
         JSON.generate(out)
       end
 

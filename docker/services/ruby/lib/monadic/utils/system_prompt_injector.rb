@@ -424,10 +424,17 @@ module Monadic
         # it (a file made before it began to): each hidden word as its
         # placeholder. The path as it is for a chat without a word table.
         def path_as_sent(session, path)
-          return path unless defined?(Monadic::Utils::Privacy::Words)
+          text_as_sent(session, path)
+        end
+
+        # A text put in the prompt, as a chat with a word table sends it:
+        # each of its words as its placeholder (the prompt is not covered
+        # by what hides the words of a request's messages).
+        def text_as_sent(session, text)
+          return text unless defined?(Monadic::Utils::Privacy::Words)
 
           table = Monadic::Utils::Privacy::Words.table(session)
-          table ? table.snapshot.raw(path.to_s) : path
+          table ? table.snapshot.raw(text.to_s) : text
         end
 
         # The prompt's list of the files the chat has made (Outputs.in_chat),
@@ -453,7 +460,7 @@ module Monadic
             parts = found.map { |(_, section), body| "## #{section}\n\n#{body.strip}" }
             "# #{titles.dig(document, 0) || document}\n\n#{parts.join("\n\n")}"
           end.join("\n\n")
-          return format(GOAL_DOCUMENT_PROMPT, text: text) if text.bytesize <= GOAL_DOCUMENT_LIMIT
+          return format(GOAL_DOCUMENT_PROMPT, text: text_as_sent(session, text)) if text.bytesize <= GOAL_DOCUMENT_LIMIT
 
           paths = sections.keys.map(&:first).uniq.filter_map { |document| titles.dig(document, 1) }
           paths.empty? ? nil : format(GOAL_DOCUMENT_LONG_PROMPT, paths: paths.map { |path| path_as_sent(session, path) }.join(', '))

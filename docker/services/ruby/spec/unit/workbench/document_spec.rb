@@ -227,6 +227,21 @@ RSpec.describe Monadic::Workbench::Document do
       expect(given(led)).to be_nil
     end
 
+    it "gives a word of the chat's word table as its placeholder, in the text and in the path" do
+      reply("Tanaka's fractions", ["goal", "Tanaka adds fractions."])
+      reply("Long, by Tanaka", ["progress", "x" * (injector::GOAL_DOCUMENT_LIMIT + 1)])
+      expect(given).to include("too long", "tanaka")
+      long = session[:messages].pop
+      expect(given).to include("Tanaka adds fractions.")
+
+      Monadic::Utils::Privacy::Words.start!(session).confirm_all!([%w[Tanaka PERSON]])
+      expect(given).to include("adds fractions.")
+      expect(given).not_to include("Tanaka")
+      session[:messages] << long
+      expect(given).to include("too long")
+      expect(given.downcase).not_to include("tanaka")
+    end
+
     it "names the document instead when it is too long to give" do
       reply("Fractions", ["goal", "Add fractions."], ["progress", "x" * (injector::GOAL_DOCUMENT_LIMIT + 1)])
 

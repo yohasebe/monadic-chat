@@ -76,8 +76,8 @@ describe('help data of the running server', () => {
 
     it('is not taken when it is not an object', async () => {
       await expect(helpData.status(answering(200, 'null'))).resolves.toEqual({ state: 'unavailable' });
-      await expect(helpData.install(answering(202, 'null'))).resolves.toBe('failed');
-      await expect(helpData.install(answering(409, '3'))).resolves.toBe('failed');
+      await expect(helpData.install({ ...answering(202, 'null'), wait: 0 })).resolves.toBe('failed');
+      await expect(helpData.install({ ...answering(409, '3'), wait: 0 })).resolves.toBe('failed');
     });
   });
 
@@ -153,10 +153,30 @@ describe('help data of the running server', () => {
       await expect(helpData.install(answering(409, { accepted: false, retryable: true }))).resolves.toBe('busy');
     });
 
-    it('is failed otherwise', async () => {
-      await expect(helpData.install(answering(409, { accepted: false }))).resolves.toBe('failed');
-      await expect(helpData.install(answering(503, { accepted: false, retryable: true }))).resolves.toBe('failed');
-      await expect(helpData.install(answering(null))).resolves.toBe('failed');
+    it('is failed when the server refuses it', async () => {
+      const refusing = answering(409, { accepted: false });
+      await expect(helpData.install({ ...refusing, wait: 0 })).resolves.toBe('failed');
+      expect(refusing.calls.length).toBe(1);
+      const odd = answering(400, { error: 'x' });
+      await expect(helpData.install({ ...odd, wait: 0 })).resolves.toBe('failed');
+      expect(odd.calls.length).toBe(1);
+    });
+
+    it('asks once more when the server does not answer or is not ready', async () => {
+      for (const server of [answering(null), answering(503, { accepted: false, retryable: true })]) {
+        await expect(helpData.install({ ...server, wait: 0 })).resolves.toBe('failed');
+        expect(server.calls.length).toBe(2);
+      }
+    });
+
+    it('is started when the second try is accepted', async () => {
+      let asked = 0;
+      const request = (options, onResponse) => {
+        asked += 1;
+        return (asked === 1 ? answering(null) : answering(202, { accepted: true })).request(options, onResponse);
+      };
+      await expect(helpData.install({ request, wait: 0 })).resolves.toBe('started');
+      expect(asked).toBe(2);
     });
   });
 });

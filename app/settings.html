@@ -1274,7 +1274,10 @@
         clearTimeout(helpDataTimer);
         const shown = (await window.electronAPI.helpDataStatus()) || { state: 'unavailable' };
         showHelpData(shown);
-        if (shown.state === 'installing') helpDataTimer = setTimeout(refreshHelpData, 1000);
+        // Followed while an installation runs, and until a server that is
+        // starting can be asked, as long as the group is in view.
+        const next = { installing: 1000, unavailable: 3000 }[shown.state];
+        if (next && document.getElementById('help-data').offsetParent) helpDataTimer = setTimeout(refreshHelpData, next);
       }
 
       function helpDataNotice(key) {

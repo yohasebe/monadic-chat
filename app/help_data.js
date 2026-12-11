@@ -91,12 +91,15 @@ async function settled({ tries = 12, wait = 5000, ...options } = {}) {
 }
 
 // Starts the installation: 'started', 'busy' (one is under way, or the data
-// is in use: asked again later) or 'failed'.
-async function install(options) {
+// is in use: asked again later) or 'failed'. A server that does not answer,
+// or is not ready, is asked once more after a wait.
+async function install({ again = 1, wait = 3000, ...options } = {}) {
   const answer = await ask('POST', '/help/database/install', options);
-  if (!answer) return 'failed';
-  if (answer.status === 202 && answer.data.accepted === true) return 'started';
-  return answer.status === 409 && answer.data.retryable === true ? 'busy' : 'failed';
+  if (answer && answer.status === 202 && answer.data.accepted === true) return 'started';
+  if (answer && answer.status === 409) return answer.data.retryable === true ? 'busy' : 'failed';
+  if ((answer && answer.status !== 503) || again < 1) return 'failed';
+  await new Promise((resolve) => setTimeout(resolve, wait));
+  return install({ again: again - 1, wait, ...options });
 }
 
 module.exports = { status, settled, install, snapshot, STATES, STAGES };

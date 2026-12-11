@@ -255,6 +255,15 @@ RSpec.describe Monadic::Workbench::Document do
       expect(given).not_to include("Another chat's progress.")
     end
 
+    it "gives nothing to a chat that has no folder yet, whatever its messages name" do
+      reply("Fractions", ["goal", "Add fractions."])
+      read_in = session.merge(Monadic::Workspace::Chats::SESSION_KEY => Monadic::Workspace::Ids.generate(:chat))
+
+      expect(Monadic::Workspace::Folders.lookup(read_in)).to be_nil
+      expect(described_class.section_texts(read_in)).to include("Add fractions.")
+      expect(given(read_in)).to be_nil
+    end
+
     it "judges the length of the text as it is sent" do
       reply("Fractions", ["goal", "Tanaka " * (injector::GOAL_DOCUMENT_LIMIT / 8)])
       expect(given).to include("--- goal document ---")

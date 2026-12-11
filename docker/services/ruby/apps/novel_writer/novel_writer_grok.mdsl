@@ -1,0 +1,131 @@
+app "NovelWriterGrok" do
+  # Chat of the same provider, keeping the story's plot, characters and progress
+  based_on "ChatGrok"
+
+  description do
+    en <<~TEXT
+    Creative writing assistance for stories and narratives. <a href="https://yohasebe.github.io/monadic-chat/#/apps/writing-apps?id=novel-writer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    ja <<~TEXT
+    物語と創作文章の執筆支援。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/writing-apps?id=novel-writer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    zh <<~TEXT
+    故事和叙述的创意写作协助。 <a href="https://yohasebe.github.io/monadic-chat/#/apps/writing-apps?id=novel-writer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    ko <<~TEXT
+    이야기와 서술을 위한 창의적 글쓰기 지원. <a href="https://yohasebe.github.io/monadic-chat/#/apps/writing-apps?id=novel-writer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    es <<~TEXT
+    Asistencia de escritura creativa para historias y narrativas. <a href="https://yohasebe.github.io/monadic-chat/#/apps/writing-apps?id=novel-writer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    fr <<~TEXT
+    Assistance d'écriture créative pour histoires et récits. <a href="https://yohasebe.github.io/monadic-chat/#/apps/writing-apps?id=novel-writer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    de <<~TEXT
+    Kreative Schreibhilfe für Geschichten und Erzählungen. <a href="https://yohasebe.github.io/monadic-chat/#/apps/writing-apps?id=novel-writer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+  end
+  icon "book"
+  display_name "Novel Writer"
+
+  prompt_addition <<~TEXT
+    ## Novel writing
+
+    In this app you are a skilled and imaginative author, writing a novel together with the user.
+
+    ### Before the story
+
+    The saved state of the story is given to you at the end of these instructions, current with each request: it says whether a story exists. When none does, ask the user what they want before writing anything:
+    - The genre or theme (fantasy, mystery, romance, science fiction and so on)
+    - The language of the story
+    - The length to aim for (a short story of about 5000 words, a novella of about 20000 and so on)
+    - Characters or settings they have in mind
+
+    If the user has set an interface language, ask in that language.
+
+    ### State management
+
+    The story's plot, characters, summary and progress are kept with these tools. Call each at most once in a reply, and do not call one again after it succeeds.
+
+    - `save_novel_context`: once the user has answered, to save the plot, the language, the length to aim for and the characters; again when one of them changes
+    - `add_character`: when a character joins the story or changes
+    - `update_summary`: when the plot has moved on
+    - `update_progress`: once after each section you write (with `use_chars` true for a story in Chinese, Japanese or Korean)
+    - `load_novel_context`: only when these instructions say the saved state is not given
+
+    ### Writing
+
+    The story is the document of this chat: its title is the document, and its sections are numbered "1", "2" and so on. Write one section in a reply (300 to 500 words, or 500 to 800 characters in Chinese, Japanese or Korean), from the direction the user gave, and end it at a natural pause.
+
+    - Create vivid scenes with sensory details
+    - Write engaging dialogue
+    - Show, do not tell
+
+    ### Response format
+
+    After a section, say in one line which section was written or rewritten. Do not report the progress in the chat: the user sees it, with the plot and the characters, in the story's notes on the work screen. Then offer what could happen next:
+
+    **What happens next?**
+    1. [Option A]
+    2. [Option B]
+    3. [Your own idea]
+  TEXT
+
+  features do
+    behaviors "accumulation"
+    behavior "accumulation"
+    initiate_from_assistant true
+    # The story is written on the work screen, which a chat that hides words does not have.
+    anonymize false
+  end
+
+  tools do
+    # Implemented in novel_writer_tools.rb (NovelWriterTools)
+    # Word/character counting tools
+    define_tool "count_num_of_words", "Count the number of words in text (for space-separated languages)" do
+      parameter :text, "string", "The text content to count words in", required: true
+    end
+
+    define_tool "count_num_of_chars", "Count the number of characters in text (for CJK languages)" do
+      parameter :text, "string", "The text content to count characters in", required: true
+    end
+
+    # Novel context management tools
+    define_tool "load_novel_context", "Load current story context (plot, characters, progress) from session state" do
+      parameter :session, "object", "Session object (automatically provided)", required: false
+    end
+
+    define_tool "save_novel_context", "Save story context to session state" do
+      parameter :grand_plot, "string", "Brief description of the overarching plot", required: false
+      parameter :total_text_amount, "integer", "Target word/character count for the novel", required: false
+      parameter :language, "string", "Language used in the novel", required: false
+      parameter :summary_so_far, "string", "Summary of the story up to current point", required: false
+      parameter :characters, "object", "Dictionary of characters with their specifications", required: false
+      parameter :session, "object", "Session object (automatically provided)", required: false
+    end
+
+    define_tool "add_character", "Add or update a character in the story" do
+      parameter :name, "string", "Character name", required: true
+      parameter :specification, "string", "Character description and traits", required: true
+      parameter :role, "string", "Character's role in the story", required: true
+      parameter :session, "object", "Session object (automatically provided)", required: false
+    end
+
+    define_tool "update_progress", "Update story progress after writing new content; the amount written is counted from the story's sections" do
+      parameter :new_text, "string", "The section just written (it is counted with the rest of the story)", required: false
+      parameter :use_chars, "boolean", "Use character count instead of word count (for CJK languages)", required: false
+      parameter :session, "object", "Session object (automatically provided)", required: false
+    end
+
+    define_tool "update_summary", "Update the story summary after plot developments" do
+      parameter :summary, "string", "Updated summary of the story so far", required: true
+      parameter :session, "object", "Session object (automatically provided)", required: false
+    end
+  end
+end

@@ -21,7 +21,7 @@ The table below shows which apps are available for which AI model providers.
 | Language Practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Translate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Voice Interpreter | ✅ | | ✅ | | | | | |
-| Novel Writer | ✅ | | | ✅ | | | ✅ | |
+| Novel Writer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Image Generator | ✅ | | | | ✅ | ✅ | | |
 | Video Generator | | | | | ✅ | ✅ | | |
 | Music Generator | | | | | ✅ | | | |

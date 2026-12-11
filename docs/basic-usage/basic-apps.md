@@ -11,33 +11,33 @@ For information on how to develop your own apps, refer to the [App Development](
 The table below shows which apps are available for which AI model providers.
 
 
-| App | OpenAI | Claude | DeepSeek | Google Gemini | xAI Grok | Ollama |
-|-----|:------:|:------:|:--------:|:------:|:----:|:------:|
-| Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Live Conversation | ✅ | | | ✅ | ✅ | |
-| Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Language Practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Translate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Voice Interpreter | ✅ | | | | | |
-| Novel Writer | ✅ | | ✅ | | | |
-| Image Generator | ✅ | | | ✅ | ✅ | |
-| Video Generator | | | | ✅ | ✅ | |
-| Music Generator | | | | ✅ | | |
-| Mail Composer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Mermaid Grapher | ✅ | ✅ | | ✅ | ✅ | |
-| DrawIO Grapher | ✅ | ✅ | | ✅ | ✅ | |
-| Syntax Tree | ✅ | ✅ | | | | |
-| Concept Visualizer | ✅ | ✅ | | | | |
-| Speech Draft Helper | ✅ | | | | | |
-| Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Jupyter Notebook | ✅ | ✅ | | ✅ | ✅ | |
-| Auto Forge | ✅ | ✅ | | | ✅ | |
-| Music Tutor | ✅ | ✅ | | ✅ | ✅ | |
-| Music Analyst | | | | ✅ | | |
-| Document Generator | | ✅ | | | | |
+| App | OpenAI | Claude | Cohere | DeepSeek | Google Gemini | xAI Grok | Mistral | Ollama |
+|-----|:------:|:------:|:------:|:--------:|:------:|:----:|:-------:|:------:|
+| Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Live Conversation | ✅ | | | | ✅ | ✅ | | |
+| Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Language Practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Translate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Voice Interpreter | ✅ | | ✅ | | | | | |
+| Novel Writer | ✅ | | | ✅ | | | ✅ | |
+| Image Generator | ✅ | | | | ✅ | ✅ | | |
+| Video Generator | | | | | ✅ | ✅ | | |
+| Music Generator | | | | | ✅ | | | |
+| Mail Composer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Mermaid Grapher | ✅ | ✅ | | | ✅ | ✅ | | |
+| DrawIO Grapher | ✅ | ✅ | | | ✅ | ✅ | | |
+| Syntax Tree | ✅ | ✅ | | | | | | |
+| Concept Visualizer | ✅ | ✅ | | | | | | |
+| Speech Draft Helper | ✅ | | | | | | | |
+| Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Jupyter Notebook | ✅ | ✅ | | | ✅ | ✅ | | |
+| Auto Forge | ✅ | ✅ | | | | ✅ | | |
+| Music Tutor | ✅ | ✅ | | | ✅ | ✅ | | |
+| Music Analyst | | | | | ✅ | | | |
+| Document Generator | | ✅ | | | | | | |
 
 ## The Library in Apps :id=kb-by-app
 
@@ -60,6 +60,8 @@ In a chat that [hides words](../advanced-topics/anonymization.md), the AI can st
 | OpenAI | ✅ | ✅ | ✅ Native |
 | Claude | ✅ | ✅ | ✅ Native |
 | Gemini | ✅ | ✅ | ✅ Native |
+| Mistral | ✅ | ✅ | ✅ Native |
+| Cohere | ✅ | ✅ | ✅ Tavily |
 | xAI Grok | ✅ | ✅ | ✅ Native |
 | DeepSeek | ✅ | ✅ | ✅ Native |
 | Ollama | Model-dependent | Model-dependent | ✅ Tavily |

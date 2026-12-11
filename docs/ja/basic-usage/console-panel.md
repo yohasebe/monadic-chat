@@ -158,7 +158,7 @@ Monadic Chat の Docker イメージ、コンテナ、ボリューム（書庫�
 
 **AI が使える情報源** <br />
 **書庫（会話の中で）**：オンのとき、頼まれたときや明らかに役立つときに AI が [書庫](../apps/knowledge-base.md) を参照し、読んだものは作業画面に表示されます。<br />
-**Web 検索（会話の中で）**：オンのとき、検索するアプリでは、頼まれたときや最新の情報が要るときに AI が Web を検索します。検索語は会話の提供元に送られます（DeepSeek では、AI が読むページのアドレスも）。Ollama では、キーを設定した Tavily に送られます。料金は、検索したサービスにそのキーでかかります。<br />
+**Web 検索（会話の中で）**：オンのとき、検索するアプリでは、頼まれたときや最新の情報が要るときに AI が Web を検索します。検索語は会話の提供元に送られます（DeepSeek では、AI が読むページのアドレスも）。Cohere と Ollama では、キーを設定した Tavily に送られます。料金は、検索したサービスにそのキーでかかります。<br />
 **Wikipedia（会話の中で）**：オンのとき、Wikipedia を使うアプリでは、頼まれたときや明らかに役立つときに AI が Wikipedia を検索して読みます。検索語と記事名は Wikipedia に送られます。<br />
 **セカンドオピニオン（会話の中で）**：オンのとき、キーを設定したほかの提供元に回答を確かめてもらうことを AI が提案できます。返答の「この内容で送る」を押すまで何も送られません。会話の最近の文がその提供元に送られます。<br />
 いずれも既定はオンです。変更は、Monadic Chat を起動し直すと反映されます。
@@ -191,7 +191,9 @@ Monadic Chat の Docker イメージ、コンテナ、ボリューム（書庫�
 | --- | --- |
 | `OPENAI_API_KEY` | [platform.openai.com](https://platform.openai.com/docs/guides/authentication) |
 | `ANTHROPIC_API_KEY` | [console.anthropic.com](https://console.anthropic.com) |
+| `COHERE_API_KEY` | [dashboard.cohere.com](https://dashboard.cohere.com) |
 | `GEMINI_API_KEY` | [ai.google.dev](https://ai.google.dev/) |
+| `MISTRAL_API_KEY` | [console.mistral.ai](https://console.mistral.ai/) |
 | `XAI_API_KEY` | [x.ai/api](https://x.ai/api) |
 | `DEEPSEEK_API_KEY` | [platform.deepseek.com](https://platform.deepseek.com/) |
 | `ELEVENLABS_API_KEY` | [elevenlabs.io/developers](https://elevenlabs.io/developers) |

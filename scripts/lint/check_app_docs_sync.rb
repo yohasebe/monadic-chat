@@ -8,15 +8,12 @@
 #   - Apps in docs but not in MDSL (stale entries)
 #   - Apps in MDSL but not in docs (missing entries)
 #   - Provider mismatches (wrong checkmarks)
-# Apps of a provider that is not offered (unsupportedProviders in
-# model_spec.js) are not loaded, so the table does not list them.
 #
 # Usage:
 #   ruby scripts/lint/check_app_docs_sync.rb
 #   npm run lint:app-docs-sync
 
 require "pathname"
-require_relative "../../docker/services/ruby/lib/monadic/utils/model_spec"
 
 ROOT    = Pathname.new(__dir__).join("..", "..").realpath
 APPS_DIR = ROOT.join("docker", "services", "ruby", "apps")
@@ -33,6 +30,11 @@ PROVIDER_SUFFIXES = {
   "mistral" => "Mistral",
   "ollama" => "Ollama"
 }.freeze
+
+PROVIDER_COLUMNS = [
+  "OpenAI", "Claude", "Cohere", "DeepSeek",
+  "Google Gemini", "xAI Grok", "Mistral", "Ollama"
+].freeze
 
 # ---------------------------------------------------------------------------
 # Build actual state from MDSL files
@@ -53,7 +55,6 @@ def scan_mdsl_files
     # Resolve provider
     provider_display = PROVIDER_SUFFIXES[suffix]
     next unless provider_display
-    next unless Monadic::Utils::ModelSpec.provider_offered?(suffix)
 
     # Extract display_name
     display_name = nil

@@ -126,7 +126,7 @@ The search tools of this group return results through Tavily. A provider's own w
 **Apps using this**: Apps that import it (none of the built-in apps)
 
 #### Image Analysis (1 tool)
-**Requires**: an app on OpenAI, Anthropic, Gemini, xAI, or DeepSeek, with that provider's API key
+**Requires**: an app on OpenAI, Anthropic, Gemini, xAI, Mistral, Cohere, or DeepSeek, with that provider's API key
 
 - Describe the contents of an image file with the model's vision capability
 - The image is sent only to the app's own provider

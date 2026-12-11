@@ -18,14 +18,18 @@ end unless defined?(MonadicHelper)
 # unsupportedProviders (model_spec.js) is the one switch that keeps a
 # provider out of use: its apps are not loaded, its speech choices resolve to
 # nothing, and no path sends it a request. Offering every provider brings
-# each of them back.
+# each of them back. The examples list Cohere and Mistral there, whatever
+# the table lists now.
 RSpec.describe "Providers that are not offered" do
   let(:model_spec) { Monadic::Utils::ModelSpec }
   let(:config) { MonadicDSL::ProviderConfig }
 
-  it "are Cohere and Mistral, as providerDefaults keys" do
-    expect(model_spec.unsupported_providers).to contain_exactly("cohere", "mistral")
+  before { offer_all_but("cohere", "mistral") }
+
+  it "are named in the table by their providerDefaults keys" do
+    allow(model_spec).to receive(:unsupported_providers).and_call_original
     expect(model_spec.unsupported_providers).to all(satisfy { |p| model_spec.load_provider_defaults.key?(p) })
+    expect(%w[cohere mistral]).to all(satisfy { |p| model_spec.load_provider_defaults.key?(p) })
   end
 
   it "are not offered under any of their names, and the others are" do

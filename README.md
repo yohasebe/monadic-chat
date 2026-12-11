@@ -10,7 +10,7 @@
 
 **🎯 Features** · [Multimodal Input](https://yohasebe.github.io/monadic-chat/#/basic-usage/message-input#files-for-the-ai) · [Knowledge Base](https://yohasebe.github.io/monadic-chat/#/apps/knowledge-base) · [Web Search](https://yohasebe.github.io/monadic-chat/#/basic-usage/basic-apps#provider-capabilities) · [Code Execution](https://yohasebe.github.io/monadic-chat/#/apps/coding-apps#code-interpreter) · [Voice Chat](https://yohasebe.github.io/monadic-chat/#/apps/chat-apps#voice-chat) · [Anonymization](https://yohasebe.github.io/monadic-chat/#/advanced-topics/anonymization)
 
-  **🤖 Providers** · OpenAI · Claude · Gemini · xAI · DeepSeek · Ollama
+  **🤖 Providers** · OpenAI · Claude · Gemini · Mistral · Cohere · xAI · DeepSeek · Ollama
 
   **🛠 Built with** · Ruby · Electron · Docker · Qdrant · WebSocket
 
@@ -78,7 +78,7 @@ Unlike web-based AI services or IDE-integrated assistants, Monadic Chat is a **l
 
 ### Key Highlights
 
-- **🤖 Multi-Provider Support**: OpenAI, Claude, Gemini, xAI, DeepSeek, and Ollama
+- **🤖 Multi-Provider Support**: OpenAI, Claude, Gemini, Mistral, Cohere, xAI, DeepSeek, and Ollama
 - **🐧 Real Linux Environment**: AI agents can execute code, install packages, persist files, and maintain continuous context across turns in actual Docker containers.
 - **💬 Advanced Conversation Management**: Edit, export/import, and track conversation history with structured context
 - **🎙️ Voice Interaction**: Text-to-speech and speech-to-text with multiple providers and speaker diarization, plus continuous speech-to-speech conversation (Live Conversation) over the OpenAI, xAI Grok, and Google Gemini realtime APIs

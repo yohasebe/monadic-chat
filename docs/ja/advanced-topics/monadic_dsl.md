@@ -70,7 +70,7 @@ end
 
 ```ruby
 llm do
-  provider "anthropic"  # AI provider (anthropic, openai, gemini, etc.)
+  provider "anthropic"  # AI provider (anthropic, openai, cohere, etc.)
   model "<model-id>"  # Model name
   temperature 0.7  # Response randomness (0.0-2.0, default 0.7)
   max_tokens 4000  # Maximum response length
@@ -85,6 +85,8 @@ end
 対応するプロバイダー：
 - `anthropic`（Claude のモデル）
 - `openai`（GPT のモデル）
+- `cohere`（Command のモデル）
+- `mistral`（Mistral のモデル）
 - `gemini`（Google Gemini のモデル）
 - `deepseek`（DeepSeek のモデル）
 - `xai`（Grok のモデル）
@@ -143,6 +145,8 @@ end
 | OpenAI | `OPENAI_DEFAULT_MODEL` |
 | Anthropic/Claude | `ANTHROPIC_DEFAULT_MODEL` |
 | Gemini/Google | `GEMINI_DEFAULT_MODEL` |
+| Mistral | `MISTRAL_DEFAULT_MODEL` |
+| Cohere | `COHERE_DEFAULT_MODEL` |
 | DeepSeek | `DEEPSEEK_DEFAULT_MODEL` |
 | xAI/Grok | `GROK_DEFAULT_MODEL` |
 | Ollama | `OLLAMA_DEFAULT_MODEL` |
@@ -543,6 +547,8 @@ DSL は、関数の定義を、プロバイダーごとの形式に自動で変�
 
 - OpenAI：`type: "function"` で包んだ OpenAI の関数呼び出しの形式
 - Anthropic：`input_schema` を持つ Claude のツールの形式
+- Cohere：JSON Schema の `parameters` を持つ、OpenAI と同じ `type: "function"` の形式
+- Mistral：Mistral の関数呼び出しの API の形式
 - Gemini：`function_declarations` で包んだ Google Gemini の形式
 - DeepSeek：DeepSeek の関数呼び出しの形式
 - Grok（xAI）：Grok の関数呼び出しの形式

@@ -7,14 +7,13 @@
     - In Live Conversation the AI can press a button on a page once you allow it above the browser on the work screen
     - The Workflow Viewer and the app's description show `Tools (Always)` and `Tools (Conditional)` closed, with a count; click one to open it
     - In the system settings, `Max Context Size` and `Max Output Tokens` are under `Limits`, beside the initial prompts
-    - Cohere and Mistral are no longer offered: their apps, voices and speech recognition are removed
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
     - The work screen has three tabs, `Files`, `Whiteboard` and `Browser`, each with its drawer; `Files` shows the desk of the present turn (`Now`, `Latest`), newest first, and a message's card shows the desk its turn left
     - An item's × takes off what you placed in that turn (a file you put from your computer then, not yet sent, is moved to the chat's trash) and puts anything else away; the browser and the open whiteboard are closed wherever they are
     - The `Browser` tab (formerly `URL`) starts the chat's browser the first time it is shown and opens it on the page it showed when it closed, and the `Whiteboard` tab opens the whiteboard as it was left; the browser has an address bar, and its menu puts the main text of the page shown into the message box
     - The Knowledge Base is called the Library; every app searches it, and a conversation is kept from the `Library` tab
     - Web search and the Library are no longer switches in each chat; turn them off under `Sources the AI can use` in Settings (General)
-    - DeepSeek chats search the web with their own search; `TAVILY_API_KEY` is used only by Ollama chats
+    - DeepSeek chats search the web with their own search; `TAVILY_API_KEY` is used only by Cohere and Ollama chats
     - Live Conversation searches the web with its provider's own search, and on xAI also searches X
     - `Anonymize` hides words in the conversation's text only, also when they are written in another case or width or with other separators
     - A chat that hides words has no speech, voice input, work screen, Library or chat history, and makes no files: **export it to keep it**

@@ -37,9 +37,15 @@ describe('TTS choices', () => {
   });
 
   it('resolves a value of a provider that is not offered only once the provider is offered', () => {
-    expect(TtsProvider.choice('mistral')).toBeNull();
-    window.unsupportedProviders = {};
-    expect(TtsProvider.choice('mistral')).toEqual(expect.objectContaining({ provider: 'mistral' }));
+    const table = window.unsupportedProviders;
+    try {
+      window.unsupportedProviders = { mistral: true };
+      expect(TtsProvider.choice('mistral')).toBeNull();
+      window.unsupportedProviders = {};
+      expect(TtsProvider.choice('mistral')).toEqual(expect.objectContaining({ provider: 'mistral' }));
+    } finally {
+      window.unsupportedProviders = table;
+    }
   });
 
   it('resolves nothing for an empty, unknown or circular value', () => {

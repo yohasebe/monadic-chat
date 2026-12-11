@@ -326,6 +326,36 @@ RSpec.describe "the Monadic apps' state by turn" do
     end
   end
 
+  # A chat that hides words keeps no files: a state saved before it began
+  # to is not written out as a page.
+  describe "the notes page of a chat that hides words" do
+    let(:translate) do
+      Class.new do
+        include TranslateTools
+
+        def settings = {}
+      end.new
+    end
+
+    before { stub_const("APPS", { app => translate }) }
+
+    it "is not made" do
+      require_relative "../../../lib/monadic/utils/privacy/taint"
+      run_reply { translate.add_vocabulary_entry(original_text: "猫", translation: "cat", session: session) }
+      Monadic::Utils::Privacy::Taint.taint!(session)
+
+      expect(Monadic::TurnState::Notes.refresh(session, show: true, tab: "tab-1")).to be_nil
+      expect(Dir.glob(File.join(@data, "**", "notes", "*.md"))).to be_empty
+    end
+
+    it "is made in a chat that hides none" do
+      run_reply { translate.add_vocabulary_entry(original_text: "猫", translation: "cat", session: session) }
+
+      expect(Monadic::TurnState::Notes.refresh(session)).to end_with("notes/translation-notes.md")
+      expect(Dir.glob(File.join(@data, "**", "notes", "*.md")).size).to eq(1)
+    end
+  end
+
   describe "what the model is given of the state with each request" do
     let(:translate) { Class.new { include TranslateTools }.new }
 

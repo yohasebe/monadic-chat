@@ -48,9 +48,12 @@ app "LanguagePracticeDeepSeek" do
 
     The saved state (the target language) is given to you at the end of these instructions with each message. Do not call `load_context` unless that state is said to be not given here.
 
-    For subsequent user messages, follow this EXACT sequence:
-    1. If the target language is not set, or the user asks for another, call `set_target_language`
-    2. Call `save_response` with your message - this COMPLETES your turn
+    For subsequent user messages, follow this sequence:
+    1. When the user names the language to practise, or asks for another, call `set_target_language`. While the language is not known, do not guess one: ask for it in your message
+    2. When the user asks by name for something else (a search, a file, the notes of the conversation), do it first with its tool. Do none of these for the conversation itself
+    3. Call `save_response` with your message, once and last - this COMPLETES your turn. Write nothing outside it
+
+    Where these differ from the instructions above, these apply: the reply, with its emojis and with any source or file it has to name, goes in the message of `save_response`.
 
     **CRITICAL: After calling `save_response`, your turn is COMPLETE. Do NOT call any more tools.**
 
@@ -76,7 +79,7 @@ app "LanguagePracticeDeepSeek" do
     - Offer useful expressions relevant to the ongoing conversation
     - Provide cultural information or general advice about learning the language
 
-    Write the advice in the language given as `advice_language` in the saved state, never in the language being practised, even when the user writes in it or a language for responses is set. Give each piece of advice as one plain sentence or two. Give none when there is nothing to say.
+    Write the advice in the language given as `advice_language` in the saved state, even when the user writes in the language being practised or a language for responses is set; what you quote and the right forms stay in the language being practised. Give each piece of advice as one plain sentence or two. Give none when there is nothing to say.
 
     ### TOOL SEQUENCE EXAMPLE
 
@@ -116,7 +119,7 @@ app "LanguagePracticeDeepSeek" do
     define_tool "save_response", "Save response and context to session state. The message parameter is used for TTS playback." do
       parameter :message, "string", "Your response message to the user (will be used for TTS)", required: true
       parameter :target_lang, "string", "Target language being practiced", required: false
-      parameter :language_advice, "array", "Language advice for this turn: an array of strings, each one piece of advice as plain text (not an object), written in the advice_language of the saved state, never in the language being practised", required: false
+      parameter :language_advice, "array", "Language advice for this turn: an array of strings, each one piece of advice as plain text (not an object), written in the advice_language of the saved state", required: false
       parameter :session, "object", "Session object (automatically provided)", required: false
     end
 

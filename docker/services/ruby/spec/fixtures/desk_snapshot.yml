@@ -9588,7 +9588,7 @@ LanguagePracticeClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 315670f7db0105b26ae7f6d5b5881268871a7bc11c498897557dbc8cb5a44d20
+  definitions: 0b1a231313f26b302943771de401734ac3b81f3947488728d7c78b68808aff11
   offered:
   - remove_from_context
   - clear_context
@@ -9645,7 +9645,7 @@ LanguagePracticeClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  system_prompt: 15fb1b25589a4c36030f518a00f89b76682678cbddadb62856acaa0f756a485a
+  system_prompt: 5339ba59943bb80def82354d049713ce6ebab61904c8b311f2d2bae359b15571
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -9769,7 +9769,7 @@ LanguagePracticeCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: c0d4753860dbbcaeda7b619c4bcae43c13e917363df9117cc610def49c6c66ac
+  definitions: 756a4f835c165af86e276fa4c663c7857f9c2376e83299577a1834324e8193cc
   offered:
   - remove_from_context
   - clear_context
@@ -9817,7 +9817,7 @@ LanguagePracticeCohere:
   - point_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  system_prompt: b696745cc83dc68ba723cdf9a454a81d63498f1c8c3217cf3861ff7c6b617998
+  system_prompt: b0a05e048f1ff71dc13a318f10ef1eaa2a3bf8dbe7b57fb301f37de348ce1a72
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -9929,7 +9929,7 @@ LanguagePracticeDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: c0d4753860dbbcaeda7b619c4bcae43c13e917363df9117cc610def49c6c66ac
+  definitions: 756a4f835c165af86e276fa4c663c7857f9c2376e83299577a1834324e8193cc
   offered:
   - remove_from_context
   - clear_context
@@ -9979,7 +9979,7 @@ LanguagePracticeDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  system_prompt: 923f087e69cdc8f075f7b3e7515c2c14671c33c98e3c89d14767ddb37ff3453b
+  system_prompt: 1863be6ad0ccd42fd8d357fb033ef438cb33f3d76e3dc1b31d9fca4b535dfb1a
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -10105,7 +10105,7 @@ LanguagePracticeGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 78f49664b1ff15e8afdad58b3bbe9aa12e6d35c402bbc982a1e23627fb9d6eec
+  definitions: cc71ab79aaf34c9ae386156189eae47f574cf0945ed940a5163aa3ef35cdb3e6
   offered:
   - remove_from_context
   - clear_context
@@ -10167,7 +10167,7 @@ LanguagePracticeGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  system_prompt: b696745cc83dc68ba723cdf9a454a81d63498f1c8c3217cf3861ff7c6b617998
+  system_prompt: b0a05e048f1ff71dc13a318f10ef1eaa2a3bf8dbe7b57fb301f37de348ce1a72
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -10309,7 +10309,7 @@ LanguagePracticeGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: adf1f8655891448e8e92751898f4c243851389f60f0f4fb9d3b9d36db49d31b0
+  definitions: dbe366466ed6aec504986ff695553a3561306ba6cf6005d7bad65ffcb012aebd
   offered:
   - remove_from_context
   - clear_context
@@ -10368,7 +10368,7 @@ LanguagePracticeGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  system_prompt: b696745cc83dc68ba723cdf9a454a81d63498f1c8c3217cf3861ff7c6b617998
+  system_prompt: b0a05e048f1ff71dc13a318f10ef1eaa2a3bf8dbe7b57fb301f37de348ce1a72
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -10495,7 +10495,7 @@ LanguagePracticeMistralAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: c0d4753860dbbcaeda7b619c4bcae43c13e917363df9117cc610def49c6c66ac
+  definitions: 756a4f835c165af86e276fa4c663c7857f9c2376e83299577a1834324e8193cc
   offered:
   - remove_from_context
   - clear_context
@@ -10545,7 +10545,7 @@ LanguagePracticeMistralAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  system_prompt: b696745cc83dc68ba723cdf9a454a81d63498f1c8c3217cf3861ff7c6b617998
+  system_prompt: b0a05e048f1ff71dc13a318f10ef1eaa2a3bf8dbe7b57fb301f37de348ce1a72
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -10657,7 +10657,7 @@ LanguagePracticeOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: d5f446bbfe422d0d19219a3384c9476f1d429f58d273b52d3a417141c51623a3
+  definitions: 50cf218f901167771eff3d994bd2252888e0d5787e83a3fd1bf818fc876a058e
   offered:
   - remove_from_context
   - clear_context
@@ -10706,7 +10706,7 @@ LanguagePracticeOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  system_prompt: 50682480d601c15d1f7ca33bc166e38eab85b234ca3ae767b5aa6a19c27c88f8
+  system_prompt: 60e5121777d40ba34f83759bf90a3f0ffbb912636cf4a0b3d3c815bd7817d56d
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -10832,7 +10832,7 @@ LanguagePracticeOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3294ee930c05ffc63282310de5cba9d72b3bd4aff756331a1f304ec736c3530e
+  definitions: abe2b79645756556b1d7620c58f30bc48b2cacfa0db6165a4ff50e7027c82af2
   offered:
   - remove_from_context
   - clear_context
@@ -10896,7 +10896,7 @@ LanguagePracticeOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  system_prompt: 50682480d601c15d1f7ca33bc166e38eab85b234ca3ae767b5aa6a19c27c88f8
+  system_prompt: 60e5121777d40ba34f83759bf90a3f0ffbb912636cf4a0b3d3c815bd7817d56d
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:

@@ -66,6 +66,21 @@ RSpec.describe 'MonadicDSL based_on' do
     expect(with_own.settings[:progressive_tools][:all_tool_names]).to include('count_words', *tool_names(base))
   end
 
+  it 'adds the modules it includes to those of the app it names' do
+    MonadicDSL.app('BasedOnWithModule') do
+      description 'a base that includes a module'
+      icon 'comment'
+      system_prompt "You are the base.\n"
+      llm { provider 'openai' }
+      include_modules 'Comparable'
+    end
+    adding = MonadicDSL.app('BasedOnAddingModule') do
+      based_on 'BasedOnWithModule'
+      include_modules 'Kernel'
+    end
+    expect(adding.settings[:include_modules]).to eq(%w[Comparable Kernel])
+  end
+
   it 'refuses based_on after other statements' do
     expect do
       MonadicDSL.app('BasedOnLate') do

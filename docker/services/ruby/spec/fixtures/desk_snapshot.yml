@@ -11557,12 +11557,25 @@ LiveConversationOpenAI:
       hiding_words: []
 MailComposerClaude:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -11582,21 +11595,33 @@ MailComposerClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 840692e266ec60c653f3b13f1ba6b4f305f05f338f14c97e0f1d82eb4d734874
+  definitions: 55f95393c2cc4afe0e15cedd5adfbcf6ddb140ace9fe37546697439178a9ceac
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -11606,27 +11631,42 @@ MailComposerClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -11635,13 +11675,12 @@ MailComposerClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 417e2d339d1a3542012b6f0b169753df8c729a12b4b7a49d5a55705820903548
+  system_prompt: b82d1b7f0bf3ae7cfad90365c0ccb23c74f469b3cffa3bf1e03d9a58621ab820
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -11660,7 +11699,17 @@ MailComposerClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11670,7 +11719,6 @@ MailComposerClaude:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -11678,12 +11726,11 @@ MailComposerClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -11702,7 +11749,17 @@ MailComposerClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11712,7 +11769,6 @@ MailComposerClaude:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -11720,12 +11776,11 @@ MailComposerClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -11744,7 +11799,17 @@ MailComposerClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11754,7 +11819,6 @@ MailComposerClaude:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -11762,10 +11826,13 @@ MailComposerClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MailComposerCohere:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -11790,8 +11857,11 @@ MailComposerCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 13439e76fab98afc0f645c1955209ba90a5ada54d8f3fdede5bef4e9d57532a7
+  definitions: 95437a735ba20b2ebb6e697d2aa965196c30534d51f0c670b25bb0a4a46aad19
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -11805,7 +11875,6 @@ MailComposerCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -11815,6 +11884,9 @@ MailComposerCohere:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - library_search
   - library_list
   - request_tool
@@ -11823,6 +11895,9 @@ MailComposerCohere:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -11835,7 +11910,6 @@ MailComposerCohere:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -11844,13 +11918,12 @@ MailComposerCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 73b76768aacfd8593662f0fa4ff271f80ddebc4dba564d8b90b36f969b74307b
+  system_prompt: c1d93b601225d4080d59918f26080a6ea3c39cf7c6f083c0e73c2b807e62948e
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -11869,7 +11942,7 @@ MailComposerCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11879,7 +11952,6 @@ MailComposerCohere:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -11887,12 +11959,11 @@ MailComposerCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -11911,7 +11982,7 @@ MailComposerCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11921,7 +11992,6 @@ MailComposerCohere:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -11929,12 +11999,11 @@ MailComposerCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -11953,7 +12022,7 @@ MailComposerCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11963,7 +12032,6 @@ MailComposerCohere:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -11971,10 +12039,13 @@ MailComposerCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MailComposerDeepSeek:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -11999,8 +12070,11 @@ MailComposerDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 13439e76fab98afc0f645c1955209ba90a5ada54d8f3fdede5bef4e9d57532a7
+  definitions: 95437a735ba20b2ebb6e697d2aa965196c30534d51f0c670b25bb0a4a46aad19
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -12014,7 +12088,6 @@ MailComposerDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12024,6 +12097,9 @@ MailComposerDeepSeek:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - library_search
   - library_list
   - request_tool
@@ -12032,6 +12108,9 @@ MailComposerDeepSeek:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -12044,7 +12123,6 @@ MailComposerDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12053,13 +12131,12 @@ MailComposerDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 73b76768aacfd8593662f0fa4ff271f80ddebc4dba564d8b90b36f969b74307b
+  system_prompt: fe8b55f114968bff5be6ff1255534db4c4ce3408ba6edc76e1bcac679c6fdebd
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12078,7 +12155,7 @@ MailComposerDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12088,7 +12165,6 @@ MailComposerDeepSeek:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12096,12 +12172,11 @@ MailComposerDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12120,7 +12195,7 @@ MailComposerDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12130,7 +12205,6 @@ MailComposerDeepSeek:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12138,12 +12212,11 @@ MailComposerDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12162,7 +12235,7 @@ MailComposerDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12172,7 +12245,6 @@ MailComposerDeepSeek:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12180,16 +12252,32 @@ MailComposerDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MailComposerGemini:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -12209,14 +12297,30 @@ MailComposerGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 7e93e6fc7e7bf22079d2c8f007b8ff20255426c41c770465d52619af54a2df82
+  definitions: 58893297c8bbe39ec0be311d20e69c8a6192f2b215c0964cf15f8c28ef653762
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -12224,7 +12328,6 @@ MailComposerGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12234,27 +12337,45 @@ MailComposerGemini:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12263,13 +12384,12 @@ MailComposerGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: bcd3a95a0bd00f6afde7057557a93aa2cc9adb0b770a7844200d662970e7234c
+  system_prompt: c1d93b601225d4080d59918f26080a6ea3c39cf7c6f083c0e73c2b807e62948e
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12288,7 +12408,21 @@ MailComposerGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12298,7 +12432,6 @@ MailComposerGemini:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12306,12 +12439,11 @@ MailComposerGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12330,7 +12462,21 @@ MailComposerGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12340,7 +12486,6 @@ MailComposerGemini:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12348,12 +12493,11 @@ MailComposerGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12372,7 +12516,21 @@ MailComposerGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12382,7 +12540,6 @@ MailComposerGemini:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12390,16 +12547,30 @@ MailComposerGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MailComposerGrok:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -12419,21 +12590,34 @@ MailComposerGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 968c19a0ce80429d99804f131232637cc1bc37d8c656eaf6bcdacbfa56be9e75
+  definitions: c31021cf072e4537418ba03aba0ae99514586451f7b75160152286b10c7bf773
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12443,27 +12627,43 @@ MailComposerGrok:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12472,13 +12672,12 @@ MailComposerGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: bcd3a95a0bd00f6afde7057557a93aa2cc9adb0b770a7844200d662970e7234c
+  system_prompt: c1d93b601225d4080d59918f26080a6ea3c39cf7c6f083c0e73c2b807e62948e
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12497,7 +12696,18 @@ MailComposerGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12507,7 +12717,6 @@ MailComposerGrok:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12515,12 +12724,11 @@ MailComposerGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12539,7 +12747,18 @@ MailComposerGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12549,7 +12768,6 @@ MailComposerGrok:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12557,12 +12775,11 @@ MailComposerGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12581,7 +12798,18 @@ MailComposerGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12591,7 +12819,6 @@ MailComposerGrok:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12599,10 +12826,13 @@ MailComposerGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MailComposerMistral:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -12627,8 +12857,11 @@ MailComposerMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 13439e76fab98afc0f645c1955209ba90a5ada54d8f3fdede5bef4e9d57532a7
+  definitions: 95437a735ba20b2ebb6e697d2aa965196c30534d51f0c670b25bb0a4a46aad19
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -12642,7 +12875,6 @@ MailComposerMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12652,6 +12884,9 @@ MailComposerMistral:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - library_search
   - library_list
   - request_tool
@@ -12660,6 +12895,9 @@ MailComposerMistral:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -12672,7 +12910,6 @@ MailComposerMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12681,13 +12918,12 @@ MailComposerMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 73b76768aacfd8593662f0fa4ff271f80ddebc4dba564d8b90b36f969b74307b
+  system_prompt: c1d93b601225d4080d59918f26080a6ea3c39cf7c6f083c0e73c2b807e62948e
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12706,7 +12942,7 @@ MailComposerMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12716,7 +12952,6 @@ MailComposerMistral:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12724,12 +12959,11 @@ MailComposerMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12748,7 +12982,7 @@ MailComposerMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12758,7 +12992,6 @@ MailComposerMistral:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12766,12 +12999,11 @@ MailComposerMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12790,7 +13022,7 @@ MailComposerMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12800,7 +13032,6 @@ MailComposerMistral:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12808,10 +13039,13 @@ MailComposerMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MailComposerOllama:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -12836,8 +13070,11 @@ MailComposerOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 4c6667c4f232b7765ba02a84f6ddd2fd7922baedd4bf9b77e9b9ab713c334ed4
+  definitions: d849376e3537d150c01c3b76d9ccb1a9c2d79173d2de1891bb6b2b36062e55fa
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -12850,7 +13087,6 @@ MailComposerOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12860,6 +13096,9 @@ MailComposerOllama:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - library_search
   - library_list
   - request_tool
@@ -12868,6 +13107,9 @@ MailComposerOllama:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -12880,7 +13122,6 @@ MailComposerOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12889,13 +13130,12 @@ MailComposerOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 626cfa43b2f987e9887fded1834720e0ef05598ecb36f4b0807b0f71b7cf4a53
+  system_prompt: 9f6ae1424fff7c7a041b56b8ae48459aea2c8db9dc380de2df0917d8400791a9
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12914,7 +13154,7 @@ MailComposerOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12924,7 +13164,6 @@ MailComposerOllama:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12932,12 +13171,11 @@ MailComposerOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12956,7 +13194,7 @@ MailComposerOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12966,7 +13204,6 @@ MailComposerOllama:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12974,12 +13211,11 @@ MailComposerOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12998,7 +13234,7 @@ MailComposerOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13008,7 +13244,6 @@ MailComposerOllama:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13016,16 +13251,32 @@ MailComposerOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MailComposerOpenAI:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13045,14 +13296,30 @@ MailComposerOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 25b087db98c92b845e63369f6543f3549feffb4d40d15527c81af80a1e011c22
+  definitions: cd72c7681b0ce0795d14df0770822967b7ddb4bf16cd5c947302ddd065a3a2b8
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13060,7 +13327,6 @@ MailComposerOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13070,27 +13336,45 @@ MailComposerOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13099,13 +13383,12 @@ MailComposerOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 417e2d339d1a3542012b6f0b169753df8c729a12b4b7a49d5a55705820903548
+  system_prompt: 9f6ae1424fff7c7a041b56b8ae48459aea2c8db9dc380de2df0917d8400791a9
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13124,7 +13407,20 @@ MailComposerOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13134,7 +13430,6 @@ MailComposerOpenAI:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13142,12 +13437,11 @@ MailComposerOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13166,7 +13460,20 @@ MailComposerOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13176,7 +13483,6 @@ MailComposerOpenAI:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13184,12 +13490,11 @@ MailComposerOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13208,7 +13513,20 @@ MailComposerOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13218,7 +13536,6 @@ MailComposerOpenAI:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13226,7 +13543,7 @@ MailComposerOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MathTutorClaude:
   tools:

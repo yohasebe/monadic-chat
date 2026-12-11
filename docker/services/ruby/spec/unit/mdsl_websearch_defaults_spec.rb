@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require_relative '../support/mdsl_source'
 
 RSpec.describe 'MDSL Web Search Default Settings' do
   # Helper to parse MDSL files and extract websearch setting
   def parse_mdsl_websearch(file_path)
     return nil unless File.exist?(file_path)
 
-    content = File.read(file_path)
+    content = MdslSource.read(file_path)
 
     # Look for websearch setting in features block
     # Pattern: features do ... websearch true/false ... end
@@ -149,7 +150,7 @@ RSpec.describe 'MDSL Web Search Default Settings' do
         # same way the Chat app does.
         it "mentions web search in the system prompt of #{app_name}_#{provider}" do
           mdsl_file = File.join(__dir__, "../../apps/#{app_name}/#{app_name}_#{provider}.mdsl")
-          content = File.read(mdsl_file)
+          content = MdslSource.read(mdsl_file)
           expect(content).to match(/web search|search the web/i),
             "#{app_name}_#{provider}.mdsl should mention web search in system_prompt " \
             "so the model knows the tool is available"

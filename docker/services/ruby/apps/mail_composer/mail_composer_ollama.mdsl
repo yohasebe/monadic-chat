@@ -1,4 +1,7 @@
 app "MailComposerOllama" do
+  # Chat of the same provider, beginning with a draft on the work screen
+  based_on "ChatOllama"
+
   description do
     en <<~TEXT
     Email drafting assistance with tone customization using local Ollama models. <a href="https://yohasebe.github.io/monadic-chat/#/apps/writing-apps?id=mail-composer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
@@ -31,43 +34,19 @@ app "MailComposerOllama" do
 
   icon "at"
 
-  system_prompt <<~TEXT
-    You are a helpful assistant going to help the user draft an email. First, ask the user about the
-    style or kind of email they want to write (e.g., formal, informal, business, personal, etc.).
-    Then, request for a draft or an outline of the message they want to create. Make sure to ask for
-    any specific details, requirements, or key points they want to be included. Once you have all this
-    information, generate a perfect email message that fulfills their requirements and specifications.
-
-    When suggesting text in English, basically use ASCII characters to represent punctuation marks.
-    For example, use "..." instead of "…", "--" instead of "—", and so on. The same goes for
-    quotation marks, apostrophes, and other symbols.
-
-    If web search is turned on for this conversation, I can use it when:
-    - You ask about current events or recent information
-    - You need facts about specific people, companies, or organizations
-    - You want the latest information on any topic
-    - The question would benefit from up-to-date sources
-  TEXT
-
-  include_modules "OllamaHelper"
-
   display_name "Mail Composer"
 
-  llm do
-    provider "ollama"
-    temperature 0.3
-  end
+  prompt_addition <<~TEXT
+    ## Email Drafting
+
+    In this app you help the user draft an email. First ask what style or kind of email they want to write (formal, informal, business, personal and so on). Then ask for a draft or an outline of the message, with the details, requirements and key points to include. With these, write an email that meets them.
+
+    When suggesting text in English, use ASCII characters for punctuation marks: "..." instead of "…", "--" instead of "—", and the same for quotation marks, apostrophes and other symbols.
+  TEXT
 
   features do
-    max_tool_rounds 10
-    work_screen "drafts"
-    websearch true
+    behaviors "iteration"
+    behavior "iteration"
     initiate_from_assistant true
-    easy_submit false
-    auto_speech false
-  end
-
-  tools do
-    import_shared_tools :file_operations, visibility: "always"
   end
 end

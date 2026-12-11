@@ -277,6 +277,10 @@ def load_app_files
     MonadicDSL::Loader.load(file)
   end
   
+  MonadicDSL.waiting_apps.each do |name, base|
+    $MONADIC_LOADING_ERRORS << { app: name, file: "#{name}.mdsl", error: "based_on: no app '#{base}' is defined" }
+  end
+
   # Report loading errors if any occurred
   if $MONADIC_LOADING_ERRORS && !$MONADIC_LOADING_ERRORS.empty?
     error_count = $MONADIC_LOADING_ERRORS.size

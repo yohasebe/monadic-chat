@@ -65,9 +65,36 @@ RSpec.describe 'MonadicDSL behaviors feature' do
     end.to raise_error(MonadicDSL::ConfigurationError, /work_screen/)
   end
 
-  it 'is offered by Chat on OpenAI and by no other app' do
+  it 'is declared by Chat on OpenAI, and by the apps based on a Chat that declares none' do
     apps = File.expand_path('../../../apps', __dir__)
-    offering = Dir.glob(File.join(apps, '**', '*.mdsl')).select { |file| File.read(file).match?(/^\s*behaviors\s/) }
-    expect(offering.map { |file| File.basename(file) }).to eq(['chat_openai.mdsl'])
+    declaring = Dir.glob(File.join(apps, '**', '*.mdsl')).select { |file| File.read(file).match?(/^\s*behaviors\s/) }
+    based = declaring.select { |file| File.read(file).match?(/^\s*based_on\s/) }
+    expect((declaring - based).map { |file| File.basename(file) }).to eq(['chat_openai.mdsl'])
+    expect(based.map { |file| File.basename(file) }).to all(start_with('mail_composer_'))
+  end
+
+  it 'takes a behavior the app offers as the one its chats begin with' do
+    state = MonadicDSL.app('BehaviorsBeginning') do
+      description 'x'
+      llm { provider 'openai' }
+      features do
+        behaviors 'iteration', 'accumulation'
+        behavior 'accumulation'
+      end
+    end
+    expect(state.features[:behavior]).to eq('accumulation')
+  end
+
+  it 'refuses a beginning behavior the app does not offer' do
+    expect do
+      MonadicDSL.app('BehaviorsBeginningOther') do
+        description 'x'
+        llm { provider 'openai' }
+        features do
+          behaviors 'iteration'
+          behavior 'accumulation'
+        end
+      end
+    end.to raise_error(MonadicDSL::ConfigurationError, /behavior 'accumulation'/)
   end
 end

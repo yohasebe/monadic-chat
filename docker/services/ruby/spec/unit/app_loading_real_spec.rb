@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../spec_helper'
+require_relative '../support/mdsl_source'
 
 RSpec.describe "App Loading and Initialization (Real Implementation)" do
   let(:app_base_dir) { 
@@ -62,7 +63,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
       mdsl_files = Dir.glob(File.join(app_base_dir, "**/*.mdsl"))
       
       mdsl_files.each do |file|
-        content = File.read(file)
+        content = MdslSource.read(file)
         
         # Basic MDSL structure validation
         expect(content).to match(/app\s+"[^"]+"\s+do/), "#{file} should have proper app declaration"

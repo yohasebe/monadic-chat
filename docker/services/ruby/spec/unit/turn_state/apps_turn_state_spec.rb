@@ -66,6 +66,15 @@ RSpec.describe "the Monadic apps' state by turn" do
   end
 
   describe "Translate's vocabulary" do
+    # In a chat that hides words the tools are given what the model wrote,
+    # placeholders and all: the state keeps no word the chat hides.
+    it "is given its entries as the model wrote them in a chat that hides words" do
+      require_relative "../../../lib/monadic/utils/privacy/words"
+      restored = Monadic::Utils::Privacy::Words::RESTORED_ARGUMENTS.keys
+      expect(restored).not_to include("save_translation_context", "add_vocabulary_entry",
+                                      "load_translation_context", "clear_vocabulary")
+    end
+
     let(:translate) do
       Class.new { include TranslateTools }.new
     end

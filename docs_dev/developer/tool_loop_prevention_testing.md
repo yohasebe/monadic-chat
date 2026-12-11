@@ -104,7 +104,6 @@ The Initial Message Matrix (`describe 'Initial Message Matrix (initiate_from_ass
 
 ### Safe Tools (OK in initial messages)
 - `load_research_progress`
-- `load_learning_progress`
 - `load_novel_context`
 - `load_context`
 - `list_titles`
@@ -112,7 +111,6 @@ The Initial Message Matrix (`describe 'Initial Message Matrix (initiate_from_ass
 
 ### Risky Tools (NOT OK in initial messages)
 - `save_research_progress`
-- `save_learning_progress`
 - `save_novel_context`
 - `save_response`
 - `add_finding`

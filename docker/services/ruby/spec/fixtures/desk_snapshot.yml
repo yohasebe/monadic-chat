@@ -13545,26 +13545,29 @@ MailComposerOpenAI:
       hiding_words: []
 MathTutorClaude:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13572,6 +13575,7 @@ MathTutorClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13583,28 +13587,31 @@ MathTutorClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 398381010deec9e36163e07a4e1b51f8727e2a3e66e0dce4804e5949be47b4be
+  definitions: fc78323b91e2f9b0ae65453b181288c897c5eccccd03b0544e9fc68ec68b44cd
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13620,48 +13627,44 @@ MathTutorClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13676,13 +13679,12 @@ MathTutorClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
+  system_prompt: ceb9a43dd82fd6e9dc0806d19f7a153523d0b28728c973363bc14d37f07c2945
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13701,7 +13703,17 @@ MathTutorClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13711,7 +13723,6 @@ MathTutorClaude:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13719,12 +13730,11 @@ MathTutorClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13743,7 +13753,17 @@ MathTutorClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13753,7 +13773,6 @@ MathTutorClaude:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13761,12 +13780,11 @@ MathTutorClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13785,7 +13803,17 @@ MathTutorClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13795,7 +13823,6 @@ MathTutorClaude:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13803,30 +13830,23 @@ MathTutorClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MathTutorCohere:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
   - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13834,6 +13854,7 @@ MathTutorCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13844,28 +13865,21 @@ MathTutorCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0ce5a98296e576a09f337b3435ad38a723bcde4d1a0e4125bb932d8cfdb3b5f7
+  definitions: 396af77eefd0bea1e3a6286a439bd95ee582f854109fc9ce3d47cb26766b5430
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
   - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13881,20 +13895,13 @@ MathTutorCohere:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
   - request_tool
@@ -13903,26 +13910,19 @@ MathTutorCohere:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
   - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13936,13 +13936,12 @@ MathTutorCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
+  system_prompt: 7915ea5a33867584989c0897100e5b6591216900715951efa539dd95ac09696e
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13961,7 +13960,7 @@ MathTutorCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13971,7 +13970,6 @@ MathTutorCohere:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13979,12 +13977,11 @@ MathTutorCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14003,7 +14000,7 @@ MathTutorCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14013,7 +14010,6 @@ MathTutorCohere:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14021,12 +14017,11 @@ MathTutorCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14045,7 +14040,7 @@ MathTutorCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14055,7 +14050,6 @@ MathTutorCohere:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14063,30 +14057,23 @@ MathTutorCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MathTutorDeepSeek:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
   - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14094,6 +14081,7 @@ MathTutorDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14104,28 +14092,21 @@ MathTutorDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0ce5a98296e576a09f337b3435ad38a723bcde4d1a0e4125bb932d8cfdb3b5f7
+  definitions: 396af77eefd0bea1e3a6286a439bd95ee582f854109fc9ce3d47cb26766b5430
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
   - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14142,20 +14123,13 @@ MathTutorDeepSeek:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
   - request_tool
@@ -14164,26 +14138,19 @@ MathTutorDeepSeek:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
   - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14198,13 +14165,12 @@ MathTutorDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
+  system_prompt: f48892a3cadce17aa36dbb017537837e21dfb62443b889e62b162fc1a6943b78
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14223,7 +14189,7 @@ MathTutorDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14233,7 +14199,6 @@ MathTutorDeepSeek:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14241,12 +14206,11 @@ MathTutorDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14265,7 +14229,7 @@ MathTutorDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14275,7 +14239,6 @@ MathTutorDeepSeek:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14283,12 +14246,11 @@ MathTutorDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14307,7 +14269,7 @@ MathTutorDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14317,7 +14279,6 @@ MathTutorDeepSeek:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14325,30 +14286,36 @@ MathTutorDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MathTutorGemini:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14356,6 +14323,7 @@ MathTutorGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14367,28 +14335,34 @@ MathTutorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 91e63eaeeab98eccfe195bbc5dfc131938248ddcd691004a7f31958785d1073a
+  definitions: 66e33184f2c32e98e199eb3099ce27e1a6e93a776e1842ec97637dcc2d8fe4c9
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14405,48 +14379,47 @@ MathTutorGemini:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14461,13 +14434,12 @@ MathTutorGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
+  system_prompt: 7915ea5a33867584989c0897100e5b6591216900715951efa539dd95ac09696e
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14486,7 +14458,21 @@ MathTutorGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14496,7 +14482,6 @@ MathTutorGemini:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14504,12 +14489,11 @@ MathTutorGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14528,7 +14512,21 @@ MathTutorGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14538,7 +14536,6 @@ MathTutorGemini:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14546,12 +14543,11 @@ MathTutorGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14570,7 +14566,21 @@ MathTutorGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14580,7 +14590,6 @@ MathTutorGemini:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14588,30 +14597,34 @@ MathTutorGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MathTutorGrok:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14619,6 +14632,7 @@ MathTutorGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14630,28 +14644,32 @@ MathTutorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cecd55435bf1a730abd5ab1648d782b0c5292309a20c54863378de810833fc1c
+  definitions: 83e66e0c5885c785b0f536d48a314b53bc36d5b9011186d77d591fe9d7231a4e
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14667,48 +14685,45 @@ MathTutorGrok:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14723,13 +14738,12 @@ MathTutorGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
+  system_prompt: 7915ea5a33867584989c0897100e5b6591216900715951efa539dd95ac09696e
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14748,7 +14762,18 @@ MathTutorGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14758,7 +14783,6 @@ MathTutorGrok:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14766,12 +14790,11 @@ MathTutorGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14790,7 +14813,18 @@ MathTutorGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14800,7 +14834,6 @@ MathTutorGrok:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14808,12 +14841,11 @@ MathTutorGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14832,7 +14864,18 @@ MathTutorGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14842,7 +14885,6 @@ MathTutorGrok:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14850,30 +14892,23 @@ MathTutorGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MathTutorMistral:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
   - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14881,6 +14916,7 @@ MathTutorMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14891,28 +14927,21 @@ MathTutorMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0ce5a98296e576a09f337b3435ad38a723bcde4d1a0e4125bb932d8cfdb3b5f7
+  definitions: 396af77eefd0bea1e3a6286a439bd95ee582f854109fc9ce3d47cb26766b5430
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
   - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14929,20 +14958,13 @@ MathTutorMistral:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
   - request_tool
@@ -14951,26 +14973,19 @@ MathTutorMistral:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
   - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14985,13 +15000,12 @@ MathTutorMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
+  system_prompt: 7915ea5a33867584989c0897100e5b6591216900715951efa539dd95ac09696e
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15010,7 +15024,7 @@ MathTutorMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15020,7 +15034,6 @@ MathTutorMistral:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15028,12 +15041,11 @@ MathTutorMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15052,7 +15064,7 @@ MathTutorMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15062,7 +15074,6 @@ MathTutorMistral:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15070,12 +15081,11 @@ MathTutorMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15094,7 +15104,7 @@ MathTutorMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15104,7 +15114,6 @@ MathTutorMistral:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15112,30 +15121,36 @@ MathTutorMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MathTutorOpenAI:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15143,6 +15158,7 @@ MathTutorOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -15154,28 +15170,34 @@ MathTutorOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3e910324e23d80a7faf510d13f743e0bf9bf27a2b8a92d06674f5b1b6ef318d4
+  definitions: 8ee02f5f428a5f2570a56140101da099a57061f553849fc6437bfe5880c9ff42
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15192,48 +15214,47 @@ MathTutorOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - load_learning_progress
-  - save_learning_progress
-  - add_solved_problem
-  - add_concepts
-  - add_weak_areas
-  - add_learning_notes
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15248,13 +15269,12 @@ MathTutorOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f6053962a4035d0e3b60c96870832f3e2663ed54ec237ca327f5bb0f1d185df9
+  system_prompt: 1260a5025c6725ed509bcad66d2eaf8b101eb4a0a82541e8fcf806a6a9832eeb
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15273,7 +15293,20 @@ MathTutorOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15283,7 +15316,6 @@ MathTutorOpenAI:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15291,12 +15323,11 @@ MathTutorOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15315,7 +15346,20 @@ MathTutorOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15325,7 +15369,6 @@ MathTutorOpenAI:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15333,12 +15376,11 @@ MathTutorOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15357,7 +15399,20 @@ MathTutorOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15367,7 +15422,6 @@ MathTutorOpenAI:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15375,7 +15429,7 @@ MathTutorOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 MermaidGrapherClaude:
   tools:

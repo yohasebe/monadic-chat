@@ -92,15 +92,20 @@ module Monadic
       # of each, the running reply's among them), in the order first
       # written.
       def section_texts(session)
+        newest_sections(session).values
+      end
+
+      # The same texts by what they are: { [document, section] => text }.
+      def newest_sections(session)
         request_id = Caller.current(session)&.request_id
         made = made_lists(session) + [request_id ? Made.pending(request_id) : []]
         found = made.each_with_object({}) do |paths, out|
           Array(paths).each { |path| section_files(path, nil).each { |key, file| out[key] = file } }
         end
-        found.values.filter_map do |file|
-          File.read(Monadic::Workspace::Folders.real_path(file), encoding: 'UTF-8')
+        found.each_with_object({}) do |(key, file), out|
+          out[key] = File.read(Monadic::Workspace::Folders.real_path(file), encoding: 'UTF-8')
         rescue SystemCallError, TypeError
-          nil
+          next
         end
       end
 

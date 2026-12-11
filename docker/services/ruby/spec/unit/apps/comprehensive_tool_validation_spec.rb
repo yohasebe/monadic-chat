@@ -64,11 +64,6 @@ RSpec.describe 'Comprehensive Tool Validation' do
       agents: [],
       providers: %w[OpenAI Claude Gemini Grok Mistral Cohere DeepSeek Ollama]
     },
-    'math_tutor' => {
-      tools: %w[add_concepts add_learning_notes add_solved_problem add_weak_areas load_learning_progress save_learning_progress],
-      agents: [],
-      providers: %w[OpenAI Claude Gemini Grok]
-    },
     'mermaid_grapher' => {
       tools: %w[preview_mermaid],
       agents: [],

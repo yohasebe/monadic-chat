@@ -2,7 +2,6 @@
 
 require 'spec_helper'
 require_relative '../../../lib/monadic/dsl/loader'
-require_relative '../../../apps/math_tutor/math_tutor_constants'
 
 RSpec.describe 'Opus 5.5 app selections' do
   {

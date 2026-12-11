@@ -442,7 +442,7 @@ Dir.mktmpdir do |dir|
   stdout, stderr, status = Open3.capture3('ruby', File.join(lint_dir, 'check_shared_writes.rb'), chdir: dir)
   assert('check_shared_writes.rb fails when the scan reads no files', !status.success? && stdout.include?('expected at least'), stdout + stderr)
   root = File.join(dir, 'docker', 'services', 'ruby')
-  { 'lib' => 200, 'scripts' => 10, 'apps' => 44 }.each do |sub, count|
+  { 'lib' => 200, 'scripts' => 10, 'apps' => 42 }.each do |sub, count|
     FileUtils.mkdir_p(File.join(root, sub))
     count.times { |i| File.write(File.join(root, sub, "f#{i}.rb"), "x = #{i}\n") }
   end

@@ -51,13 +51,13 @@ These tools do not read, write or list other chats' folders.
 - Extract text from PDF files
 - Extract text from Office documents (Word, Excel, PowerPoint)
 
-**Apps using this**: Code Interpreter, Jupyter Notebook, Math Tutor, Research Assistant
+**Apps using this**: Code Interpreter, Jupyter Notebook, Research Assistant
 
 #### Planning (1 tool)
 - Propose a plan for a task with several steps
 - The plan is shown to the user for approval before the work starts
 
-**Apps using this**: Most apps that use tools, for example Code Interpreter, Coding Assistant, Research Assistant, Jupyter Notebook, Math Tutor, AutoForge (OpenAI, Grok), Mermaid Grapher and DrawIO Grapher
+**Apps using this**: Most apps that use tools, for example Code Interpreter, Coding Assistant, Research Assistant, Jupyter Notebook, AutoForge (OpenAI, Grok), Mermaid Grapher and DrawIO Grapher
 
 #### Parallel Python Execution (1 tool)
 - Execute 2-5 independent Python code snippets in parallel

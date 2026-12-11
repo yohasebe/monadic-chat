@@ -36,7 +36,6 @@ Session State に設定は要りません。状態を読むツールと保存す
 |--------|--------|------------|
 | Chat | `get_context`、`update_context`、`remove_from_context`、`clear_context`（`session_context` のグループ） | Context |
 | Research Assistant | `load_research_progress`、`save_research_progress` | Research notes |
-| Math Tutor | `load_learning_progress`、`save_learning_progress` | Learning notes |
 | Novel Writer | `load_novel_context`、`save_novel_context` | Story notes |
 | Translate | `load_translation_context`、`save_translation_context`、語彙のツール | Translation notes |
 | Voice Interpreter | `load_context`、`save_translation`、`set_target_language` | Interpreter notes |

@@ -52,6 +52,20 @@ RSpec.describe 'MonadicDSL based_on' do
     expect(derived.prompts[:initial]).to eq("You are the base.\n\nAsk for the style first.\n")
   end
 
+  it 'adds the tools it defines to the tools of the app it names' do
+    base = MonadicDSL.app('BasedOnPlain') { based_on 'BasedOnBase' }
+    with_own = MonadicDSL.app('BasedOnAdding') do
+      based_on 'BasedOnBase'
+      tools do
+        define_tool 'count_words', 'Count the words of a text' do
+          parameter :text, 'string', 'The text', required: true
+        end
+      end
+    end
+    expect(tool_names(with_own)).to match_array(tool_names(base) + ['count_words'])
+    expect(with_own.settings[:progressive_tools][:all_tool_names]).to include('count_words', *tool_names(base))
+  end
+
   it 'refuses based_on after other statements' do
     expect do
       MonadicDSL.app('BasedOnLate') do

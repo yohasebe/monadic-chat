@@ -636,7 +636,7 @@ module MonadicDSL
     
     # Module include support
     def include_modules(*modules)
-      @state.settings[:include_modules] = modules.map(&:to_s)
+      @state.settings[:include_modules] = Array(@state.settings[:include_modules]) | modules.map(&:to_s)
     end
     
     # Settings of earlier versions: read and not used.
@@ -759,7 +759,9 @@ module MonadicDSL
         # Convert provider to symbol
         provider = @state.settings[:provider].to_s.downcase.to_sym
 
-        tool_config = ToolConfiguration.new(@state, provider)
+        # One configuration for the whole definition: a second `tools`
+        # block (an app based on another adding its own) adds to the first.
+        tool_config = (@tool_config ||= ToolConfiguration.new(@state, provider))
         tool_config.instance_eval(&block)
 
         # Auto-inject library_search into the SAME ToolConfiguration so

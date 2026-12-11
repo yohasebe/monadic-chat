@@ -22,6 +22,13 @@ module MdslSource
     base ? "#{read(base)}\n#{File.read(file)}" : File.read(file)
   end
 
+  # The value in effect of a setting written once in a definition: the first
+  # capture of pattern's last match, the app's own statement coming after
+  # the one of the app it is based on.
+  def last(file, pattern)
+    read(file).scan(pattern).last&.first
+  end
+
   # names (file names) with the files of the apps based on them.
   def with_based(names)
     based = Dir.glob(File.join(APPS_DIR, '*', '*.mdsl')).select { |path| (base = base_file(path)) && names.include?(File.basename(base)) }

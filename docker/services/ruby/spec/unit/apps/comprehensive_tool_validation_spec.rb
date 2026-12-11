@@ -11,6 +11,7 @@
 # Covers all 23 tool-using apps with their specific tools.
 
 require 'spec_helper'
+require_relative '../../support/mdsl_source'
 
 RSpec.describe 'Comprehensive Tool Validation' do
   let(:app_base_dir) { File.expand_path('../../../apps', __dir__) }
@@ -378,7 +379,7 @@ RSpec.describe 'Comprehensive Tool Validation' do
 
           it "#{provider} MDSL specifies correct provider" do
             mdsl_file = mdsl_files.first
-            content = File.read(mdsl_file)
+            content = MdslSource.read(mdsl_file)
 
             # Check that the MDSL includes the correct provider specification
             # MDSL format: provider "openai" or provider "OpenAI" (case-insensitive)

@@ -16,7 +16,7 @@ Dir["#{APPS_DIR_ANONYMIZE}/**/*.rb"].sort.each do |f|
 end
 
 # Chat, and the apps that are Chat with something changed (`based_on`).
-ANONYMIZE_APP_DIRS = %w[chat mail_composer].freeze
+ANONYMIZE_APP_DIRS = %w[chat mail_composer translate].freeze
 
 RSpec.describe 'The anonymize feature of an app' do
   def state_of(name, &features)

@@ -19,7 +19,7 @@
 | Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Language Practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Translate | ✅ | | ✅ | | | |
+| Translate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Voice Interpreter | ✅ | | | | | |
 | Novel Writer | ✅ | | ✅ | | | |
 | Image Generator | ✅ | | | ✅ | ✅ | |
@@ -45,7 +45,7 @@
 
 ## アプリでのマニュアルと Wikipedia :id=manual-and-wikipedia
 
-AI は、会話のほかに 2 つの情報源を読めます。Monadic Chat のマニュアルと Wikipedia です。どのアプリでも使えますが、じゃまになる Translate、Voice Interpreter、Language Practice では使いません。AI が読むのは、頼まれたときや明らかに役立つときで、読んだページへのリンクを示します。ツールを呼び出せるモデルが必要です。Live Conversation では、話している間は使いません。
+AI は、会話のほかに 2 つの情報源を読めます。Monadic Chat のマニュアルと Wikipedia です。どのアプリでも使えますが、じゃまになる Voice Interpreter、Language Practice では使いません。AI が読むのは、頼まれたときや明らかに役立つときで、読んだページへのリンクを示します。ツールを呼び出せるモデルが必要です。Live Conversation では、話している間は使いません。
 
 - **マニュアル**：AI はこのドキュメントを検索してページを読み、Monadic Chat についての質問に答えます。AI 自身に何ができるかも含みます（[AI が使えるもの](ai-tools.md)を参照）。読むのは、設定ウィンドウの **アクション** にある **ヘルプデータ** からこのコンピューターにインストールしたヘルプデータで、外には何も送りません。ヘルプデータがまだインストールされていないときは、AI がインストールのしかたを伝えます。[ヘルプシステム](../advanced-topics/help-system.md)を参照してください。
 - **Wikipedia**：AI は Wikipedia を検索して記事を読みます。言語版は AI が選びます（質問がほかの言語を求めない限り英語版）。検索語と記事名は Wikipedia に送られます。設定の「一般」の **AI が使える情報源** にある **Wikipedia（会話の中で）** でオフにできます。

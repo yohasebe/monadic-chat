@@ -70,7 +70,7 @@ RSpec.describe 'MonadicDSL behaviors feature' do
     declaring = Dir.glob(File.join(apps, '**', '*.mdsl')).select { |file| File.read(file).match?(/^\s*behaviors\s/) }
     based = declaring.select { |file| File.read(file).match?(/^\s*based_on\s/) }
     expect((declaring - based).map { |file| File.basename(file) }).to eq(['chat_openai.mdsl'])
-    expect(based.map { |file| File.basename(file) }).to all(start_with('mail_composer_'))
+    expect(based.map { |file| File.basename(file) }).to all(start_with('mail_composer_').or(start_with('translate_')))
   end
 
   it 'takes a behavior the app offers as the one its chats begin with' do

@@ -137,7 +137,7 @@ RSpec.describe "The AI's browser tools offered" do
   describe "the built-in apps" do
     before(:all) { TestAppLoader.load_all_apps }
 
-    it "let the AI only look at the browser in translation, interpretation and language practice" do
+    it "let the AI only look at the browser in interpretation and language practice" do
       built_in = Dir.glob(File.expand_path("../../../apps/**/*.mdsl", __dir__))
                     .map { |file| File.read(file)[/^app\s+"([^"]+)"/, 1].gsub(/\s+/, "") }
       looking = MonadicApp.subclasses.each_with_object([]) do |klass, all|
@@ -148,8 +148,8 @@ RSpec.describe "The AI's browser tools offered" do
         value = desk.for_app(nil).merge((settings[:desk] || settings["desk"] || {}).transform_keys(&:to_sym))[:browser]
         all << name unless value == :operate
       end
-      expect(looking.grep_v(/\A(Translate|VoiceInterpreter|LanguagePractice)/)).to be_empty
-      expect(looking).to include("TranslateOpenAI", "VoiceInterpreterOpenAI", "LanguagePracticeClaude")
+      expect(looking.grep_v(/\A(VoiceInterpreter|LanguagePractice)/)).to be_empty
+      expect(looking).to include("VoiceInterpreterOpenAI", "LanguagePracticeClaude")
     end
   end
 

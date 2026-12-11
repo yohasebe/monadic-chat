@@ -67,10 +67,23 @@ RSpec.describe 'MonadicDSL behaviors feature' do
 
   it 'is declared by Chat on OpenAI, and by the apps based on a Chat that declares none' do
     apps = File.expand_path('../../../apps', __dir__)
-    declaring = Dir.glob(File.join(apps, '**', '*.mdsl')).select { |file| File.read(file).match?(/^\s*behaviors\s/) }
+    declaring = Dir.glob(File.join(apps, '**', '*.mdsl')).select { |file| File.read(file).match?(/^\s*behaviors\s+"/) }
     based = declaring.select { |file| File.read(file).match?(/^\s*based_on\s/) }
     expect((declaring - based).map { |file| File.basename(file) }).to eq(['chat_openai.mdsl'])
     expect(based.map { |file| File.basename(file) }).to all(start_with('mail_composer_').or(start_with('translate_')).or(start_with('novel_writer_')).or(start_with('math_tutor_')))
+  end
+
+  it 'offers none in an app that says false, whatever was declared before' do
+    state = MonadicDSL.app('BehaviorsNone') do
+      description 'x'
+      llm { provider 'openai' }
+      features do
+        behaviors 'iteration', 'accumulation'
+        behaviors false
+      end
+    end
+    expect(state.features[:behaviors]).to eq([])
+    expect(state.settings[:tools].to_s).not_to include('write_section')
   end
 
   it 'takes a behavior the app offers as the one its chats begin with' do

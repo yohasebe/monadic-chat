@@ -45,7 +45,7 @@ end
 
 ### LLM設定
 `llm`ブロックには、以下を書きます：
-- `provider` - AIプロバイダー（`openai`、`anthropic`、`gemini`、`deepseek`、`xai`、`ollama`）
+- `provider` - AIプロバイダー（`openai`、`anthropic`、`gemini`、`mistral`、`cohere`、`deepseek`、`xai`、`ollama`）
 - `model` - モデル。メニューで選ばせるときはモデルの配列。省くと、プロバイダーの既定のモデルが使われます
 
 ## オプション設定
@@ -53,8 +53,8 @@ end
 ### LLMブロックのオプション
 - `temperature` - 応答のランダム性を制御（0.0〜2.0、既定 0.7）。モデルが受け付ける範囲はプロバイダーとモデルによって違い、推論のモデルの中には受け付けないものもあります
 - `max_tokens` - レスポンスの最大トークン数（利用可否と上限はモデルにより異なる）
-- `presence_penalty` - 繰り返しトピックのペナルティ。一部のOpenAIモデルでサポート
-- `frequency_penalty` - 繰り返し単語のペナルティ。一部のOpenAIモデルでサポート
+- `presence_penalty` - 繰り返しトピックのペナルティ。一部のOpenAIおよびMistralモデルでサポート
+- `frequency_penalty` - 繰り返し単語のペナルティ。一部のOpenAIおよびMistralモデルでサポート
 
 ### Featuresブロック
 featuresブロック内のすべての設定はオプションです：

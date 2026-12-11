@@ -3005,9 +3005,10 @@ CodeInterpreterCohere:
   - propose_plan
   - report_verification
   - parallel_run_code
+  - analyze_image
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -3028,7 +3029,7 @@ CodeInterpreterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 7309aaed5845cd52b8778a704ea16239667dbebfaaf05a2dcedd9c9c4c8b80a2
+  definitions: 1a71ccff1ffa6af33b67dc7501ef7ca9191d41e6b2a20319a18b0acba397519d
   offered:
   - run_code
   - run_bash_command
@@ -3040,9 +3041,10 @@ CodeInterpreterCohere:
   - propose_plan
   - report_verification
   - parallel_run_code
+  - analyze_image
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -3071,9 +3073,10 @@ CodeInterpreterCohere:
   - propose_plan
   - report_verification
   - parallel_run_code
+  - analyze_image
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -3089,9 +3092,10 @@ CodeInterpreterCohere:
   - propose_plan
   - report_verification
   - parallel_run_code
+  - analyze_image
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -4005,9 +4009,10 @@ CodeInterpreterMistral:
   - propose_plan
   - report_verification
   - parallel_run_code
+  - analyze_image
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -4028,7 +4033,7 @@ CodeInterpreterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 7309aaed5845cd52b8778a704ea16239667dbebfaaf05a2dcedd9c9c4c8b80a2
+  definitions: 1a71ccff1ffa6af33b67dc7501ef7ca9191d41e6b2a20319a18b0acba397519d
   offered:
   - run_code
   - run_bash_command
@@ -4040,9 +4045,10 @@ CodeInterpreterMistral:
   - propose_plan
   - report_verification
   - parallel_run_code
+  - analyze_image
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -4072,9 +4078,10 @@ CodeInterpreterMistral:
   - propose_plan
   - report_verification
   - parallel_run_code
+  - analyze_image
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -4090,9 +4097,10 @@ CodeInterpreterMistral:
   - propose_plan
   - report_verification
   - parallel_run_code
+  - analyze_image
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -18763,6 +18771,7 @@ ResearchAssistantCohere:
   - tavily_search
   - tavily_fetch
   - request_tool
+  - analyze_image
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -18789,7 +18798,7 @@ ResearchAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: b9e90729ca2d5481b6aad7eccb72d32ed9027d3d7fd546b93b48dbf6cd52102e
+  definitions: 6ab06e9a0640a1db342fa76d201ab744c247b1f0306ed8a63c95fc6a0cf853f6
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -18808,6 +18817,7 @@ ResearchAssistantCohere:
   - tavily_search
   - tavily_fetch
   - request_tool
+  - analyze_image
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -18847,6 +18857,7 @@ ResearchAssistantCohere:
   - tavily_search
   - tavily_fetch
   - request_tool
+  - analyze_image
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -18878,6 +18889,7 @@ ResearchAssistantCohere:
   - tavily_search
   - tavily_fetch
   - request_tool
+  - analyze_image
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -19871,6 +19883,8 @@ ResearchAssistantMistral:
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
+  - analyze_image
+  - request_tool
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -19880,7 +19894,6 @@ ResearchAssistantMistral:
   - add_research_notes
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -19898,7 +19911,7 @@ ResearchAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: b4096d67b25f0c10ef049d6fd090e6a964f7814617d020e03eeb0265b6619aee
+  definitions: 5b4e08384162e1ae0355114a51f567a11243c3eeb239f7cead37cbc9b6795010
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -19912,6 +19925,8 @@ ResearchAssistantMistral:
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
+  - analyze_image
+  - request_tool
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -19921,7 +19936,6 @@ ResearchAssistantMistral:
   - add_research_notes
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -19947,6 +19961,8 @@ ResearchAssistantMistral:
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
+  - analyze_image
+  - request_tool
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -19956,7 +19972,6 @@ ResearchAssistantMistral:
   - add_research_notes
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -19974,6 +19989,8 @@ ResearchAssistantMistral:
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
+  - analyze_image
+  - request_tool
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -19983,7 +20000,6 @@ ResearchAssistantMistral:
   - add_research_notes
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench

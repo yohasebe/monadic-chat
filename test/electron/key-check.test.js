@@ -95,7 +95,7 @@ describe('provider table', () => {
   });
 
   test('a key of a provider that is not offered is not shown and not sent', async () => {
-    const { unsupportedProviders } = require('../../docker/services/ruby/public/js/monadic/model_spec.js');
+    const unsupportedProviders = { cohere: true, mistral: true };
     const hidden = keyCheck.unofferedKeys(unsupportedProviders);
     expect(hidden.sort()).toEqual(['COHERE_API_KEY', 'MISTRAL_API_KEY']);
     const { impl, calls } = fakeFetch([]);

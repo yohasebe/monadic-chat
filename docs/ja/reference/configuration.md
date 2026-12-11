@@ -42,6 +42,8 @@ OpenAI の既定のモデルの場合：
 | `OPENAI_API_KEY` | GPT のモデル用の OpenAI の API キー | はい（OpenAI のアプリ） | `sk-...` |
 | `ANTHROPIC_API_KEY` | Claude のモデル用の Anthropic の API キー | はい（Claude のアプリ） | `sk-ant-...` |
 | `GEMINI_API_KEY` | Gemini のモデル用の Google の API キー | はい（Gemini のアプリ） | `AIza...` |
+| `MISTRAL_API_KEY` | Mistral AI の API キー | はい（Mistral のアプリ） | `...` |
+| `COHERE_API_KEY` | Cohere の API キー | はい（Cohere のアプリ） | `...` |
 | `DEEPSEEK_API_KEY` | DeepSeek の API キー | はい（DeepSeek のアプリ） | `...` |
 | `XAI_API_KEY` | Grok のモデル用の xAI の API キー | はい（Grok のアプリ） | `xai-...` |
 | `ELEVENLABS_API_KEY` | TTS、Scribe の音声認識、Music Generator の ElevenLabs Music 用の ElevenLabs の API キー | はい（ElevenLabs の声） | `...` |
@@ -73,6 +75,8 @@ OPENAI_API_KEY=op://Dev/OpenAI/credential
 | `OPENAI_DEFAULT_MODEL` | OpenAI のアプリの既定のモデル | `OPENAI_DEFAULT_MODEL=<model-id>` |
 | `ANTHROPIC_DEFAULT_MODEL` | Claude のアプリの既定のモデル | `ANTHROPIC_DEFAULT_MODEL=<model-id>` |
 | `GEMINI_DEFAULT_MODEL` | Gemini のアプリの既定のモデル | `GEMINI_DEFAULT_MODEL=<model-id>` |
+| `MISTRAL_DEFAULT_MODEL` | Mistral のアプリの既定のモデル | `MISTRAL_DEFAULT_MODEL=<model-id>` |
+| `COHERE_DEFAULT_MODEL` | Cohere のアプリの既定のモデル | `COHERE_DEFAULT_MODEL=<model-id>` |
 | `DEEPSEEK_DEFAULT_MODEL` | DeepSeek のアプリの既定のモデル | `DEEPSEEK_DEFAULT_MODEL=<model-id>` |
 | `GROK_DEFAULT_MODEL` | Grok のアプリの既定のモデル | `GROK_DEFAULT_MODEL=<model-id>` |
 | `OLLAMA_DEFAULT_MODEL` | Ollama のアプリの既定のモデル | `OLLAMA_DEFAULT_MODEL=<model-id>` |

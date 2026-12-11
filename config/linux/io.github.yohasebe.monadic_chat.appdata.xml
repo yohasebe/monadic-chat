@@ -12,7 +12,7 @@
       read documents and search the web while they answer.
     </p>
     <p>
-      It works with OpenAI, Claude, Gemini, xAI, DeepSeek and Ollama.
+      It works with OpenAI, Claude, Gemini, Mistral, Cohere, xAI, DeepSeek and Ollama.
       Conversations are data you keep: you can edit, export and import them.
     </p>
   </description>

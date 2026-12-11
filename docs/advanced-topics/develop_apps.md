@@ -43,7 +43,7 @@ apps/simple_app/
 apps/novel_writer/
 ├── novel_writer_tools.rb         # NovelWriterTools module
 ├── novel_writer_openai.mdsl      # OpenAI app
-└── novel_writer_deepseek.mdsl    # DeepSeek app
+└── novel_writer_mistral.mdsl     # Mistral app
 ```
 
 ### Support File Naming Conventions
@@ -135,7 +135,7 @@ end
 
 **App naming**: The app name is `AppNameProvider`:
 - `AppName` is the name of your app in PascalCase
-- `Provider` is one of `OpenAI`, `Claude`, `Gemini`, `Grok`, `DeepSeek`, `Ollama`
+- `Provider` is one of `OpenAI`, `Claude`, `Gemini`, `Mistral`, `Cohere`, `Grok`, `DeepSeek`, `Ollama`
 - Examples: `ChatOpenAI`, `CodingAssistantClaude`, `ResearchAssistantGemini`
 
 The tools file:
@@ -254,6 +254,8 @@ Each app class includes the helper module of its provider:
 
 - `OpenAIHelper` - OpenAI
 - `ClaudeHelper` - Anthropic Claude
+- `CohereHelper` - Cohere
+- `MistralHelper` - Mistral AI
 - `GeminiHelper` - Google Gemini
 - `DeepSeekHelper` - DeepSeek
 - `GrokHelper` - xAI Grok

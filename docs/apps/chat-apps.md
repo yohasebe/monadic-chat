@@ -25,7 +25,7 @@ Availability for this app follows the [App Availability by Provider](../basic-us
 
 ![Voice Chat app icon](../assets/icons/voice-chat.png ':size=40')
 
-Chat with the AI using your voice. Your speech is transcribed with the **Speech-to-Text Model** selected in the Speech panel, and the replies are read aloud with the **Text-to-Speech Provider** selected there. The default output is the browser's built-in Web Speech API, which needs no API key; OpenAI, ElevenLabs, Gemini, and xAI Grok voices can be selected instead. The chat provider and the speech providers can be combined freely, for example Claude for the conversation and xAI Grok for the voice.
+Chat with the AI using your voice. Your speech is transcribed with the **Speech-to-Text Model** selected in the Speech panel, and the replies are read aloud with the **Text-to-Speech Provider** selected there. The default output is the browser's built-in Web Speech API, which needs no API key; OpenAI, ElevenLabs, Gemini, Mistral, and xAI Grok voices can be selected instead. The chat provider and the speech providers can be combined freely, for example Claude for the conversation and xAI Grok for the voice.
 
 While you speak, a waveform is shown. When the speech-to-text model returns a confidence value, a p-value is shown after you stop; see [Speech Input](../basic-usage/message-input.md#speech-input).
 

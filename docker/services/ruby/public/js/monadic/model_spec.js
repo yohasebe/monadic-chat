@@ -2158,10 +2158,7 @@ const providerDefaults = {
 // Read by Monadic::Utils::ModelSpec (Ruby), the browser and the Electron
 // main process (key check and the Settings window).
 // -------------------------------------------------------------------------
-const unsupportedProviders = {
-  "cohere": true,
-  "mistral": true
-};
+const unsupportedProviders = {};
 
 // What each provider's image generation accepts, per parameter.
 //

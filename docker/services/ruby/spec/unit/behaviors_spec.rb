@@ -13,6 +13,7 @@ RSpec.describe Monadic::Behaviors do
   let(:taint) { Monadic::Utils::Privacy::Taint }
   let(:apps) do
     { "Offers" => double(settings: { behaviors: ["iteration"] }),
+      "All" => double(settings: { behaviors: described_class::KNOWN }),
       "Plain" => double(settings: {}),
       "Drafts" => double(settings: { work_screen: "drafts" }) }
   end
@@ -103,6 +104,13 @@ RSpec.describe Monadic::Behaviors do
       expect(described_class.closed_tool_names(session("Drafts"))).to be_empty
     end
 
+    it "closes none of the tools the chosen behavior shares with the others" do
+      described_class::KNOWN.each do |name|
+        expect(described_class.closed_tool_names(session("All", name))).to be_empty
+      end
+      expect(described_class.closed_tool_names(session("All")).to_a).to match_array(document_tools)
+    end
+
     it "goes by the app given rather than the chat's" do
       expect(described_class.closed_tool_names(session("Plain"), "Offers").to_a).to match_array(document_tools)
     end
@@ -141,11 +149,18 @@ RSpec.describe Monadic::Behaviors do
       expect(injector.work_screen_mode(session("Drafts"))).to eq("drafts")
     end
 
+    it "are each behavior's own" do
+      modes = described_class::KNOWN.map { |name| injector.work_screen_mode(session("All", name)) }
+      expect(modes).to eq(%w[drafts parts goal])
+    end
+
     it "name a tool the same message is offered" do
-      chat = session("Offers", "iteration")
-      mode = injector.work_screen_mode(chat)
-      expect(injector::WORK_SCREEN_PROMPTS.fetch(mode)).to include("write_section")
-      expect(Monadic::Utils::ProgressiveToolManager.closed_tool_names(chat)).not_to include("write_section")
+      described_class::KNOWN.each do |name|
+        chat = session("All", name)
+        mode = injector.work_screen_mode(chat)
+        expect(injector::WORK_SCREEN_PROMPTS.fetch(mode)).to include("write_section")
+        expect(Monadic::Utils::ProgressiveToolManager.closed_tool_names(chat)).not_to include("write_section")
+      end
     end
   end
 

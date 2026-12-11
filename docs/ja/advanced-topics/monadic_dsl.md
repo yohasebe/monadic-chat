@@ -188,8 +188,10 @@ features do
   work_screen "drafts"    # Put the app's work on the work screen beside the chat:
                           # "drafts" (texts revised over turns, written as documents with write_section,
                           # the newest version shown and the earlier ones kept with their turns),
-                          # "translations" (long translations; short ones stay in the chat)
-                          # or "code" (code with its explanation, as Markdown)
+                          # "translations" (long translations; short ones stay in the chat),
+                          # "code" (code with its explanation, as Markdown),
+                          # "parts" (a text that grows, a section added at a time)
+                          # or "goal" (a goal the AI leads the user to, with the progress kept current)
   expressive_speech false # Opt this app out of Expressive Speech injection.
                           # Useful for apps with strict output formats (e.g. JSON-producing apps)
                           # where appended voice-marker instructions would collide with the system prompt.

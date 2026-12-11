@@ -19,6 +19,16 @@ RSpec.describe 'MonadicDSL behaviors feature' do
     expect(groups_of(state).count(:documents)).to eq(1)
   end
 
+  it 'gives an app that offers every behavior the documents tools, once' do
+    state = MonadicDSL.app('BehaviorsAll') do
+      description 'x'
+      llm { provider 'openai' }
+      features { behaviors(*Monadic::Behaviors::KNOWN) }
+    end
+    expect(state.features[:behaviors]).to eq(Monadic::Behaviors::KNOWN)
+    expect(groups_of(state).count(:documents)).to eq(1)
+  end
+
   it 'can be offered by an app that hides words' do
     state = MonadicDSL.app('BehaviorsAnonymize') do
       description 'x'

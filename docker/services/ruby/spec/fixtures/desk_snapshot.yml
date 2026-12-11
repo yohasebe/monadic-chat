@@ -11635,7 +11635,7 @@ MailComposerClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: fd54b9e6d4611edebc4d6f367bdd36fd2fab6e4660cfd8ae13a5f5a41264e0da
+  system_prompt: 417e2d339d1a3542012b6f0b169753df8c729a12b4b7a49d5a55705820903548
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -11844,7 +11844,7 @@ MailComposerCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 38aacf44a9c33ffc67872f58dec57e611933d1a249d36beadfcbcdc21031b7de
+  system_prompt: 73b76768aacfd8593662f0fa4ff271f80ddebc4dba564d8b90b36f969b74307b
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -12053,7 +12053,7 @@ MailComposerDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 38aacf44a9c33ffc67872f58dec57e611933d1a249d36beadfcbcdc21031b7de
+  system_prompt: 73b76768aacfd8593662f0fa4ff271f80ddebc4dba564d8b90b36f969b74307b
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -12263,7 +12263,7 @@ MailComposerGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 8820ebd0282163894da14820be0241ef933e2d819fe648ed546c5424c1f23635
+  system_prompt: bcd3a95a0bd00f6afde7057557a93aa2cc9adb0b770a7844200d662970e7234c
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -12472,7 +12472,7 @@ MailComposerGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 8820ebd0282163894da14820be0241ef933e2d819fe648ed546c5424c1f23635
+  system_prompt: bcd3a95a0bd00f6afde7057557a93aa2cc9adb0b770a7844200d662970e7234c
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -12681,7 +12681,7 @@ MailComposerMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 38aacf44a9c33ffc67872f58dec57e611933d1a249d36beadfcbcdc21031b7de
+  system_prompt: 73b76768aacfd8593662f0fa4ff271f80ddebc4dba564d8b90b36f969b74307b
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -12889,7 +12889,7 @@ MailComposerOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 66ed767988589be8c7661353315bea81d892140447776c84a360ffcd21aaef77
+  system_prompt: 626cfa43b2f987e9887fded1834720e0ef05598ecb36f4b0807b0f71b7cf4a53
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -13099,7 +13099,7 @@ MailComposerOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: fd54b9e6d4611edebc4d6f367bdd36fd2fab6e4660cfd8ae13a5f5a41264e0da
+  system_prompt: 417e2d339d1a3542012b6f0b169753df8c729a12b4b7a49d5a55705820903548
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:

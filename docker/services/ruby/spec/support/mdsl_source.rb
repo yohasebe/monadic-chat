@@ -8,14 +8,23 @@ module MdslSource
 
   module_function
 
+  # The file of the app the definition in file is based on, or nil.
+  def base_file(file)
+    base = File.read(file)[/^\s*based_on\s+["'](\w+)["']/, 1]
+    return nil unless base
+
+    Dir.glob(File.join(APPS_DIR, '*', '*.mdsl')).find { |path| File.read(path).match?(/^app\s+["']#{base}["']/) } ||
+      raise("#{File.basename(file)}: no app '#{base}' to be based on")
+  end
+
   def read(file)
-    own = File.read(file)
-    base = own[/^\s*based_on\s+["'](\w+)["']/, 1]
-    return own unless base
+    base = base_file(file)
+    base ? "#{read(base)}\n#{File.read(file)}" : File.read(file)
+  end
 
-    base_file = Dir.glob(File.join(APPS_DIR, '*', '*.mdsl')).find { |path| File.read(path).match?(/^app\s+["']#{base}["']/) }
-    raise "#{File.basename(file)}: no app '#{base}' to be based on" unless base_file
-
-    "#{read(base_file)}\n#{own}"
+  # names (file names) with the files of the apps based on them.
+  def with_based(names)
+    based = Dir.glob(File.join(APPS_DIR, '*', '*.mdsl')).select { |path| (base = base_file(path)) && names.include?(File.basename(base)) }
+    (names + based.map { |path| File.basename(path) }).sort
   end
 end

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../spec_helper'
+require_relative '../support/mdsl_source'
 
 RSpec.describe "File Naming Conventions" do
   let(:app_base_dir) { 
@@ -157,7 +158,7 @@ RSpec.describe "File Naming Conventions" do
         
         # Extract app identifier and group
         app_match = content.match(/^app\s+"([^"]+)"/)
-        group_match = content.match(/group\s+"([^"]+)"/)
+        group_match = MdslSource.read(file).match(/group\s+"([^"]+)"/)
         
         next unless app_match && group_match
         
@@ -195,7 +196,7 @@ RSpec.describe "File Naming Conventions" do
         content = File.read(file)
         
         display_match = content.match(/display_name\s+"([^"]+)"/)
-        group_match = content.match(/group\s+"([^"]+)"/)
+        group_match = MdslSource.read(file).match(/group\s+"([^"]+)"/)
         
         if display_match && group_match
           display_name = display_match[1]
@@ -279,7 +280,7 @@ RSpec.describe "File Naming Conventions" do
         app_identifier = app_match[1]
         
         # Extract provider from llm block
-        provider_match = content.match(/provider\s+"([^"]+)"/)
+        provider_match = MdslSource.read(file).match(/provider\s+"([^"]+)"/)
         next unless provider_match
         
         provider = provider_match[1]

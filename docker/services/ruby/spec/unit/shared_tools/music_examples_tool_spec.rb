@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require_relative "../../support/mdsl_source"
 require "json"
 require "open3"
 require_relative "../../../lib/monadic/shared_tools/music_examples"
@@ -134,14 +135,15 @@ RSpec.describe MonadicSharedTools::MusicExamples do
     end
   end
 
-  it "are opened by Chat on the four providers that have Music Lab and by Live Conversation, and by no other app" do
+  it "are opened by Chat on the four providers that have Music Lab, the apps based on it and Live Conversation, and by no other app" do
     apps = File.expand_path("../../../apps", __dir__)
-    opening = Dir[File.join(apps, "**", "*.mdsl")].select { |f| File.read(f).match?(/reachable_skills.*:music_examples, :backing_track/) }
+    files = Dir[File.join(apps, "**", "*.mdsl")]
+    opening = files.select { |f| MdslSource.read(f).match?(/reachable_skills.*:music_examples, :backing_track/) }
+    expected = MdslSource.with_based(%w[chat_claude.mdsl chat_gemini.mdsl chat_grok.mdsl chat_openai.mdsl]) +
+               %w[live_conversation_gemini.mdsl live_conversation_grok.mdsl live_conversation_openai.mdsl]
 
-    expect(opening.map { |f| File.basename(f) }.sort)
-      .to eq(%w[chat_claude.mdsl chat_gemini.mdsl chat_grok.mdsl chat_openai.mdsl live_conversation_gemini.mdsl
-                live_conversation_grok.mdsl live_conversation_openai.mdsl])
-    expect(Dir[File.join(apps, "**", "*.mdsl")].grep_v(%r{/(chat|live_conversation)/})
-             .select { |f| File.read(f).match?(/:music_examples|:backing_track/) }).to be_empty
+    expect(opening.map { |f| File.basename(f) }.sort).to eq(expected.sort)
+    expect(files.reject { |f| expected.include?(File.basename(f)) }
+                .select { |f| MdslSource.read(f).match?(/:music_examples|:backing_track/) }).to be_empty
   end
 end

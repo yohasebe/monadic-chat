@@ -246,6 +246,15 @@ const providerDefaults = {
 - Kept: their helpers, MDSL files, `providerDefaults` and model entries, and the specs of that code (which call `offer_every_provider`, `spec/support/offered_providers.rb`)
 - To offer a provider again, remove it from `unsupportedProviders`, then add it back to the public docs (EN and JA), the app table in `docs/basic-usage/basic-apps.md` (`scripts/lint/check_app_docs_sync.rb` reads the switch), and the figures (`python3 scripts/generate_ui_figures.py`)
 
+## withheldTools (Tools a Provider Is Not Offered)
+
+`withheldTools` in `model_spec.js` lists, per `providerDefaults` key, the tools that provider's models are not offered in any app, each with the models it excepts:
+
+- Ruby: `ModelSpec.withheld_tools(provider, model)`; `BaseVendorHelper#offer_tools!` leaves them out of the request, and `ToolDispatchGuard` refuses a call of one
+- The apps' definitions and the tools' code stay; the page still shows the tool among an app's tools
+- To offer a tool to one model, add the model to the entry's `except`; to offer it to every model again, remove the entry. Then write `spec/fixtures/desk_snapshot.yml` again and update the sentence in `docs/basic-usage/ai-tools.md` (EN and JA)
+- `spec/unit/adapters/withheld_tools_spec.rb` checks the filter with a table of its own, and that the table names known providers, declared tools and listed models
+
 ## "All Models" Toggle Filtering Policy
 
 The UI provides an "All" toggle next to the Model dropdown. When OFF (default), only curated models are shown (MDSL `models` → `providerDefaults.chat` → single `model`). When ON, all provider models from `modelSpec` are shown, subject to these exclusion rules:

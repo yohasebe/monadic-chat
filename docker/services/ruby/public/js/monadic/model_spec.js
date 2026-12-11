@@ -2160,6 +2160,19 @@ const providerDefaults = {
 // -------------------------------------------------------------------------
 const unsupportedProviders = {};
 
+// -------------------------------------------------------------------------
+// Withheld tools: tools a provider's models are not offered, in any app.
+// Keys are providerDefaults keys, then tool names. `except` lists the models
+// of that provider that are offered the tool all the same; to offer it to
+// every model again, remove the entry.
+// Read by Monadic::Utils::ModelSpec (Ruby).
+// -------------------------------------------------------------------------
+const withheldTools = {
+  "cohere": {
+    "draw_on_whiteboard": { "except": [] }
+  }
+};
+
 // What each provider's image generation accepts, per parameter.
 //
 // The MDSL tool definitions read these instead of repeating them: an enum
@@ -2266,6 +2279,7 @@ if (typeof window !== 'undefined') {
   window.imageGenerationOptions = imageGenerationOptions;
   window.ttsChoices = ttsChoices;
   window.unsupportedProviders = unsupportedProviders;
+  window.withheldTools = withheldTools;
 }
 
 // Support for Jest testing environment (CommonJS)
@@ -2289,6 +2303,11 @@ if (typeof module !== 'undefined' && module.exports) {
   });
   Object.defineProperty(module.exports, 'unsupportedProviders', {
     value: unsupportedProviders,
+    enumerable: false,
+    configurable: true
+  });
+  Object.defineProperty(module.exports, 'withheldTools', {
+    value: withheldTools,
     enumerable: false,
     configurable: true
   });

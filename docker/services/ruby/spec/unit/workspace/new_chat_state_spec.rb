@@ -298,6 +298,7 @@ RSpec.describe 'What a new chat keeps from the session' do
         tab = "tab-probe"
         conversation = { "parameters" => { "app_name" => "ChatOpenAI" },
                          "messages" => [{ "role" => "user", "text" => "hello", "mid" => "m1",
+                                          "workbench_made" => ["conversations/20260102-030000_chat_w_#{'b' * 16}/artifacts/j_1"],
                                           "artifacts" => [{ "id" => "r_#{'a' * 16}", "name" => "20260102-030405_cat.png",
                                                             "path" => "conversations/20260102-030000_chat_w_#{'b' * 16}/artifacts/20260102-030405_cat.png",
                                                             "sha256" => "b" * 64, "content_type" => "image/png",
@@ -357,7 +358,7 @@ RSpec.describe 'What a new chat keeps from the session' do
           "ui_language" => live[:parameters]["ui_language"],
           "old_chat" => old_chat, "chat" => live[:chat_id], "stored_chat" => stored[:chat_id],
           "stored_messages" => stored[:messages].map { |m| m["text"] }, "sent" => sent,
-          "artifacts" => live[:messages].first["artifacts"],
+          "artifacts" => live[:messages].first["artifacts"], "made" => live[:messages].first["workbench_made"],
           "second_try" => again.map { |m| [m["type"], m["success"]] }, "exported" => exported,
           "exported_saved" => exported_saved, "exported_unknown" => exported_unknown["monadic_state"]
         )
@@ -383,6 +384,8 @@ RSpec.describe 'What a new chat keeps from the session' do
       expect(out['stored_messages']).to eq(['hello'])
       # Of what the file says the reply made, only entries of the checked form.
       expect(out['artifacts'].map { |a| a['name'] }).to eq(['20260102-030405_cat.png'])
+      # What it says was made is in no chat folder the ledger knows.
+      expect(out['made']).to be_nil
       expect(out['sent']).to include('parameters', 'past_messages', 'import_result')
       expect(out['second_try']).to eq([['import_result', false]]) # a staged import is taken once
       # The side panel's context a file of an earlier version carries is not read.

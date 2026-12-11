@@ -218,4 +218,50 @@ RSpec.describe "what a turn made (Made) and the trash it goes to (TurnTrash)" do
       expect(editor.trash_made_files(other, { "workbench_made" => ["conversations/a/workbench/x.md"] })).to eq([])
     end
   end
+
+  describe "what the messages read from a file say was made" do
+    def folder_for(chat_id)
+      Monadic::Workspace::Folders.ensure!({ Monadic::Workspace::Chats::SESSION_KEY => chat_id }, app_name: "Chat")[:relative_dir]
+    end
+
+    let(:own) { folder_for(chat) }
+    let(:other) { folder_for(Monadic::Workspace::Ids.generate(:chat)) }
+
+    def messages(*lists)
+      lists.map { |paths| { "role" => "assistant", "text" => "x", "workbench_made" => paths } }
+    end
+
+    it "is kept when it all lies in one chat folder the ledger knows" do
+      read = messages(["#{own}/artifacts/j_1"], ["#{own}/artifacts/j_2/a.md"]) + [{ "role" => "user", "text" => "y" }]
+      expect(made.keep_of_one_chat!(read)).to be true
+      expect(read.map { |m| m["workbench_made"] }).to eq([["#{own}/artifacts/j_1"], ["#{own}/artifacts/j_2/a.md"], nil])
+    end
+
+    it "is dropped, with the revisions, when it names two folders" do
+      read = messages(["#{own}/artifacts/j_1"], ["#{other}/artifacts/j_2"])
+      read.first["workbench_revisions"] = [{ "path" => "#{own}/work/a.md", "before" => "#{own}/revisions/t/a.md" }]
+      expect(made.keep_of_one_chat!(read)).to be false
+      expect(read.flat_map(&:keys).uniq).to contain_exactly("role", "text")
+    end
+
+    it "is dropped when a revision names another folder than what was made" do
+      read = messages(["#{own}/artifacts/j_1"])
+      read.first["workbench_revisions"] = [{ "path" => "#{other}/work/a.md", "before" => "#{other}/revisions/t/a.md" }]
+      expect(made.keep_of_one_chat!(read)).to be false
+      expect(read.first).not_to include("workbench_made", "workbench_revisions")
+    end
+
+    it "is dropped when it names a folder the ledger does not know" do
+      FileUtils.mkdir_p(File.join(@data, "conversations/20200101-000000_chat_w_unknown/artifacts/j_1"))
+      read = messages(["conversations/20200101-000000_chat_w_unknown/artifacts/j_1"])
+      expect(made.keep_of_one_chat!(read)).to be false
+      expect(read.first).not_to include("workbench_made")
+    end
+
+    it "has nothing to drop in messages that name nothing" do
+      read = [{ "role" => "user", "text" => "y" }]
+      expect(made.keep_of_one_chat!(read)).to be true
+      expect(read).to eq([{ "role" => "user", "text" => "y" }])
+    end
+  end
 end

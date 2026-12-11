@@ -133,6 +133,27 @@ module Monadic
         kept.empty? ? nil : kept
       end
 
+      # What the messages read from a file say was made is kept only when
+      # it all lies in one chat folder the ledger knows: the file names
+      # paths, and nothing else says whose they are. A file that names two
+      # folders, or one the ledger does not know, keeps none (messages are
+      # changed in place). Returns whether what they named was kept.
+      def keep_of_one_chat!(messages, ledger: Monadic::Workspace::Ledger.default)
+        named = messages.flat_map do |message|
+          Array(message['workbench_made']) +
+            Array(message['workbench_revisions']).flat_map { |rev| [rev['path'], rev['before']] }
+        end
+        return true if named.empty?
+
+        folders = named.map { |path| path.to_s.split('/').first(2).join('/') }.uniq
+        known = folders.size == 1 &&
+                ledger.snapshot[:workspaces].values.any? { |workspace| workspace['relative_dir'] == folders.first }
+        return true if known
+
+        messages.each { |message| %w[workbench_made workbench_revisions].each { |key| message.delete(key) } }
+        false
+      end
+
       # Revisions as a message keeps them: { "path", "before" } pairs of
       # the same chat folder, before in its revisions folder; nil when none
       # is left.

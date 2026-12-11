@@ -336,6 +336,7 @@ post "/load" do
           end
           message_obj
         end.compact # Remove nil values from invalid messages
+        Monadic::Workbench::Made.keep_of_one_chat!(imported[:messages])
         Monadic::Utils::AppNames.replace_removed_prompt!(saved_app, imported_params, imported[:messages])
 
         begin

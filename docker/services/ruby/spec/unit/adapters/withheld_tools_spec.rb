@@ -72,10 +72,11 @@ RSpec.describe 'The tools a provider is not offered' do
   end
 
   describe 'the table in model_spec.js' do
+    # Loaded before the examples' own APPS is in place: the loader fills APPS once.
+    before(:all) { TestAppLoader.load_all_apps }
     before { allow(model_spec).to receive(:withheld_tools_table).and_call_original }
 
     it 'names providers by their providerDefaults keys, tools the apps declare, and models that are listed' do
-      TestAppLoader.load_all_apps
       declared = MonadicApp.subclasses.flat_map do |klass|
         settings = klass.instance_variable_get(:@settings) || {}
         Monadic::Utils::ToolDispatchGuard.offered_names(settings[:tools] || settings['tools']).to_a

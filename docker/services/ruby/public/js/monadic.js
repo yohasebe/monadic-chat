@@ -195,7 +195,11 @@ function applyAppCapabilityClasses(appName) {
 // and the one chosen kept while the app still offers it. `kept`, when
 // given, is the one to choose: what the chat's last message was sent with.
 function fillBehaviors(offered, kept) {
-  const labels = { iteration: ["ui.behaviorIteration", "Iteration"] };
+  const labels = {
+    iteration: ["ui.behaviorIteration", "Iteration"],
+    accumulation: ["ui.behaviorAccumulation", "Accumulation"],
+    facilitation: ["ui.behaviorFacilitation", "Facilitation"]
+  };
   const select = $id("behavior");
   if (!select) return;
   const names = String(offered || "").split(",").filter((name) => labels[name]);

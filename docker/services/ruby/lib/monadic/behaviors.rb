@@ -9,19 +9,26 @@ module Monadic
   # feature). The choice is one of the message's settings (TurnSettings):
   # the same for the whole answer, so a change takes effect with the next
   # message. A behavior brings its instructions and the tools they name
-  # together: both follow from the one value read here.
+  # together: both follow from the one value read here. The behaviors
+  # work on the same thing, a document on the work screen, and differ in
+  # how a turn changes it.
   module Behaviors
-    # A draft on the work screen, revised over the turns.
+    # A draft, written again whole as it is revised.
     ITERATION = "iteration"
+    # A text that grows, a part added at a time.
+    ACCUMULATION = "accumulation"
+    # A goal the user works toward and the AI leads to, with where the
+    # work stands kept current.
+    FACILITATION = "facilitation"
 
-    KNOWN = [ITERATION].freeze
+    KNOWN = [ITERATION, ACCUMULATION, FACILITATION].freeze
 
     # The tool group a behavior's instructions call.
-    TOOL_GROUPS = { ITERATION => :documents }.freeze
+    TOOL_GROUPS = { ITERATION => :documents, ACCUMULATION => :documents, FACILITATION => :documents }.freeze
 
     # How a behavior uses the work screen
     # (SystemPromptInjector::WORK_SCREEN_PROMPTS).
-    WORK_SCREEN_MODES = { ITERATION => "drafts" }.freeze
+    WORK_SCREEN_MODES = { ITERATION => "drafts", ACCUMULATION => "parts", FACILITATION => "goal" }.freeze
 
     module_function
 
@@ -59,19 +66,17 @@ module Monadic
       WORK_SCREEN_MODES[chosen(session)]
     end
 
-    # The tools of the behaviors app offers that the message does not
-    # choose: not offered to it, and not run for it.
+    # The tools of the behaviors app offers that the one the message
+    # chooses does not call: not offered to it, and not run for it.
     def closed_tool_names(session, app = nil)
       params = session.respond_to?(:[]) ? session[:parameters] : nil
       app ||= (params["app_name"] || params[:app_name]) if params.respond_to?(:[])
-      idle = offered(app) - [chosen(session)]
-      return Set.new if idle.empty?
+      groups = offered(app).map { |name| TOOL_GROUPS.fetch(name) }.uniq - [TOOL_GROUPS[chosen(session)]]
+      return Set.new if groups.empty?
 
       require_relative 'shared_tools/registry'
-      idle.each_with_object(Set.new) do |name, names|
-        MonadicSharedTools::Registry::TOOL_GROUPS.fetch(TOOL_GROUPS.fetch(name))[:tools].each do |tool|
-          names << tool[:name].to_s
-        end
+      groups.each_with_object(Set.new) do |group, names|
+        MonadicSharedTools::Registry::TOOL_GROUPS.fetch(group)[:tools].each { |tool| names << tool[:name].to_s }
       end
     end
   end

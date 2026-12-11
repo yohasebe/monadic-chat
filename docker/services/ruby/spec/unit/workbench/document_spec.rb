@@ -242,6 +242,28 @@ RSpec.describe Monadic::Workbench::Document do
       expect(given.downcase).not_to include("tanaka")
     end
 
+    it "gives nothing of a folder that is not the chat's own, named by a message read from a file" do
+      reply("Fractions", ["goal", "Add fractions."])
+      own = @last.last[:section_path]
+      other = own.sub(%r{\Aconversations/[^/]+}, "conversations/20200101-000000_other_w_x")
+      FileUtils.mkdir_p(File.dirname(File.join(@data, other)))
+      File.write(File.join(@data, other.sub("--goal.md", "--progress.md")), "Another chat's progress.")
+      session[:messages] << { "role" => "assistant", "workbench_made" => [File.dirname(other)] }
+
+      expect(described_class.section_texts(session)).to include("Another chat's progress.")
+      expect(given).to include("Add fractions.")
+      expect(given).not_to include("Another chat's progress.")
+    end
+
+    it "judges the length of the text as it is sent" do
+      reply("Fractions", ["goal", "Tanaka " * (injector::GOAL_DOCUMENT_LIMIT / 8)])
+      expect(given).to include("--- goal document ---")
+
+      Monadic::Utils::Privacy::Words.start!(session).confirm_all!([%w[Tanaka PERSON]])
+      expect(injector.text_as_sent(session, "Tanaka ").bytesize).to be > 8
+      expect(given).to include("too long")
+    end
+
     it "names the document instead when it is too long to give" do
       reply("Fractions", ["goal", "Add fractions."], ["progress", "x" * (injector::GOAL_DOCUMENT_LIMIT + 1)])
 

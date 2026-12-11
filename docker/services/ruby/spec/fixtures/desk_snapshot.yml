@@ -13679,7 +13679,7 @@ MathTutorClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: ceb9a43dd82fd6e9dc0806d19f7a153523d0b28728c973363bc14d37f07c2945
+  system_prompt: 924c3edce0623ca05982d8918c2721046c83edf745b91d0931157ff3d95d1930
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -13936,7 +13936,7 @@ MathTutorCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 7915ea5a33867584989c0897100e5b6591216900715951efa539dd95ac09696e
+  system_prompt: b70fe25587d1673d9822c4df827befb58fcec4151cd169e52ffdd0bd4c57930d
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -14165,7 +14165,7 @@ MathTutorDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f48892a3cadce17aa36dbb017537837e21dfb62443b889e62b162fc1a6943b78
+  system_prompt: 9d1554f2cd45b5bd3031dcbce590acc2f2550b9eba25d2a2fd24234e526cd74e
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -14434,7 +14434,7 @@ MathTutorGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 7915ea5a33867584989c0897100e5b6591216900715951efa539dd95ac09696e
+  system_prompt: b70fe25587d1673d9822c4df827befb58fcec4151cd169e52ffdd0bd4c57930d
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -14738,7 +14738,7 @@ MathTutorGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 7915ea5a33867584989c0897100e5b6591216900715951efa539dd95ac09696e
+  system_prompt: b70fe25587d1673d9822c4df827befb58fcec4151cd169e52ffdd0bd4c57930d
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -15000,7 +15000,7 @@ MathTutorMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 7915ea5a33867584989c0897100e5b6591216900715951efa539dd95ac09696e
+  system_prompt: b70fe25587d1673d9822c4df827befb58fcec4151cd169e52ffdd0bd4c57930d
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -15269,7 +15269,7 @@ MathTutorOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 1260a5025c6725ed509bcad66d2eaf8b101eb4a0a82541e8fcf806a6a9832eeb
+  system_prompt: 3b56d84cf945e77a0f57202ad8dd8c425b75f8eab12f4c4ee4a383652c3dd6c4
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:

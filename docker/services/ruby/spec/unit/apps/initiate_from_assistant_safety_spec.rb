@@ -16,6 +16,7 @@
 #   without safeguards (greeting exceptions or recommended language)
 
 require 'spec_helper'
+require_relative '../../support/mdsl_source'
 
 RSpec.describe 'Initiate From Assistant Safety Validation' do
   let(:apps_dir) { File.expand_path('../../../apps', __dir__) }
@@ -72,7 +73,7 @@ RSpec.describe 'Initiate From Assistant Safety Validation' do
   describe 'System prompt safety for initiate_from_assistant apps' do
     # Find all MDSL files with initiate_from_assistant true
     Dir.glob(File.join(File.expand_path('../../../apps', __dir__), '**/*.mdsl')).each do |mdsl_file|
-      content = File.read(mdsl_file)
+      content = MdslSource.read(mdsl_file)
       next unless content.match?(/initiate_from_assistant\s+true/)
 
       relative_path = mdsl_file.sub(File.expand_path('../../../apps', __dir__) + '/', '')
@@ -81,10 +82,10 @@ RSpec.describe 'Initiate From Assistant Safety Validation' do
       context "#{relative_path}" do
         let(:file_content) { content }
         let(:system_prompt) do
-          # Extract system_prompt content
+          # Extract system_prompt content, with what the app adds to it
           # Handle heredoc with any delimiter (TEXT, PROMPT, etc.) via backreference
           if content =~ /system_prompt\s+<<~(\w+)\s*\n(.*?)\n\s*\1/m
-            $2
+            [$2, *content.scan(/prompt_addition\s+<<~(\w+)\s*\n(.*?)\n\s*\1/m).map(&:last)].join("\n\n")
           elsif content =~ /system_prompt\s+([A-Z][A-Za-z_0-9]+::[A-Z_]+)/
             # Resolve constant reference (e.g. MathTutor::SYSTEM_PROMPT)
             begin

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require_relative "../../support/mdsl_source"
 require "json"
 require_relative "../../../lib/monadic/shared_tools/media_creation"
 require_relative "../../../lib/monadic/shared_tools/registry"
@@ -143,20 +144,19 @@ RSpec.describe MonadicSharedTools::MediaCreation do
       expect(Monadic::Workbench::Desk::FILE_GROUPS).to include(*groups)
     end
 
-    it "are opened by the Chat and the Live Conversation of their own provider and by no other app" do
+    it "are opened by the Chat of their own provider, the apps based on it and its Live Conversation, and by no other app" do
       apps = File.expand_path("../../../apps", __dir__)
       files = Dir.glob(File.join(apps, "**", "*.mdsl"))
       opened = groups.to_h do |name|
-        [name, files.select { |file| File.read(file).match?(/^\s*reachable_skills .*:#{name}\b/) }.map { |file| File.basename(file) }]
+        [name, files.select { |file| MdslSource.read(file).match?(/^\s*reachable_skills .*:#{name}\b/) }.map { |file| File.basename(file) }]
       end
+      of = ->(provider) { (MdslSource.with_based(["chat_#{provider}.mdsl"]) + ["live_conversation_#{provider}.mdsl"]).sort }
 
       expect(files.size).to be > 20
       expect(opened.transform_values(&:sort))
-        .to eq(video_creation_gemini: %w[chat_gemini.mdsl live_conversation_gemini.mdsl],
-               video_creation_xai: %w[chat_grok.mdsl live_conversation_grok.mdsl],
-               music_creation_gemini: %w[chat_gemini.mdsl live_conversation_gemini.mdsl])
+        .to eq(video_creation_gemini: of.call("gemini"), video_creation_xai: of.call("grok"), music_creation_gemini: of.call("gemini"))
       files.each do |file|
-        named = groups.select { |name| File.read(file).include?(name.to_s) }
+        named = groups.select { |name| MdslSource.read(file).include?(name.to_s) }
         expect(named).to match_array(opened.select { |_, by| by.include?(File.basename(file)) }.keys), File.basename(file)
       end
     end

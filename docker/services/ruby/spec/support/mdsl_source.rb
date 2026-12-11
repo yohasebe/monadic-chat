@@ -1,0 +1,30 @@
+# frozen_string_literal: true
+
+# The text of an app's definition for specs that read MDSL files as text: an
+# app based on another (`based_on`) is that app's definition followed by its
+# own, as the definition is evaluated.
+module MdslSource
+  APPS_DIR = File.expand_path('../../apps', __dir__)
+
+  module_function
+
+  # The file of the app the definition in file is based on, or nil.
+  def base_file(file)
+    base = File.read(file)[/^\s*based_on\s+["'](\w+)["']/, 1]
+    return nil unless base
+
+    Dir.glob(File.join(APPS_DIR, '*', '*.mdsl')).find { |path| File.read(path).match?(/^app\s+["']#{base}["']/) } ||
+      raise("#{File.basename(file)}: no app '#{base}' to be based on")
+  end
+
+  def read(file)
+    base = base_file(file)
+    base ? "#{read(base)}\n#{File.read(file)}" : File.read(file)
+  end
+
+  # names (file names) with the files of the apps based on them.
+  def with_based(names)
+    based = Dir.glob(File.join(APPS_DIR, '*', '*.mdsl')).select { |path| (base = base_file(path)) && names.include?(File.basename(base)) }
+    (names + based.map { |path| File.basename(path) }).sort
+  end
+end

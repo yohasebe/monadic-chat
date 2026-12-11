@@ -1850,7 +1850,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       // Send server-side RESET to clear session
       window.safeWsSend({ message: "RESET" });
-      // The chat that begins has no behavior chosen.
+      // The chat that begins takes its app's behavior (proceedWithAppChange).
       params["behavior"] = "";
     }
 
@@ -1918,7 +1918,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     // Send server-side RESET to clear session
     window.safeWsSend({ message: "RESET" });
-    // The chat that begins has no behavior chosen.
+    // The chat that begins takes its app's behavior (proceedWithAppChange).
     params["behavior"] = "";
 
     // Reset to settings panel
@@ -2078,6 +2078,11 @@ document.addEventListener("DOMContentLoaded", function () {
       window.updateExpressiveSpeechIndicator();
     }
 
+    // A chat with no message yet is shown with the behavior its app
+    // begins with (the app's `behavior` feature), or none.
+    if ((window.messages || []).length === 0 && !window.isLoadingParams) {
+      fillBehaviors(selectedApp.behaviors, selectedApp.behavior || "");
+    }
     if (typeof window.applyAppCapabilityClasses === "function") window.applyAppCapabilityClasses(appValue);
 
 

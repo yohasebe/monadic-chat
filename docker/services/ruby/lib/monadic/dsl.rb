@@ -147,7 +147,27 @@ module MonadicDSL
   
   
   class ConfigurationError < StandardError; end
-  
+
+  # Raised by `based_on` while the app it names is not defined yet.
+  class BaseNotDefined < StandardError
+    attr_reader :base
+
+    def initialize(base)
+      @base = base
+      super("based_on: no app '#{base}' is defined")
+    end
+  end
+
+  # The definition block of each app, by name: what `based_on` evaluates.
+  DEFINITIONS = {}
+  # Apps waiting for the app they are based on, by that app's name.
+  WAITING = Hash.new { |waiting, base| waiting[base] = [] }
+
+  # The apps whose base was never defined, as [app, base] pairs.
+  def self.waiting_apps
+    WAITING.flat_map { |base, apps| apps.map { |name, _block| [name, base] } }
+  end
+
   # Per-app capability defaults. Apps that omit a flag inherit these
   # values; MDSL `features do; library_save false; ...; end` overrides
   # explicitly. Defaults bias toward KB-only conversational apps because
@@ -191,6 +211,7 @@ module MonadicDSL
 
     finalize_anonymize!(state)
     finalize_behaviors!(state)
+    finalize_behavior!(state)
     finalize_desk!(state)
   end
 
@@ -213,6 +234,19 @@ module MonadicDSL
     end
 
     state.features[:behaviors] = declared.uniq
+  end
+
+  # `behavior` (default none): the one of the app's behaviors a chat of
+  # the app begins with. The user can still choose another, or none.
+  def self.finalize_behavior!(state)
+    return unless state.features.key?(:behavior)
+
+    name = state.features[:behavior].to_s
+    unless Array(state.features[:behaviors]).include?(name)
+      raise ConfigurationError, "App '#{state.name}': behavior '#{name}' is not one of the app's behaviors."
+    end
+
+    state.features[:behavior] = name
   end
 
   # The app's `desk` block (Monadic::Workbench::Desk): kept only when it
@@ -438,9 +472,16 @@ module MonadicDSL
     # via providerDefaults (SSOT) or ENV variable
     state.settings[:temperature] = 0.7
 
-    # Process the DSL block
+    # Process the DSL block. An app based on one that is not defined yet
+    # waits for it.
     app_def = SimplifiedAppDefinition.new(state)
-    app_def.instance_eval(&block)
+    begin
+      app_def.instance_eval(&block)
+    rescue BaseNotDefined => e
+      WAITING[e.base] << [name, block]
+      return nil
+    end
+    DEFINITIONS[state.name] = block
 
     # Resolve per-app capability flags from MDSL declarations + defaults
     # overrides. This must run BEFORE library_search
@@ -495,6 +536,7 @@ module MonadicDSL
     puts "After DSL eval: #{state.name}, display_name: #{state.settings[:display_name]}" if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
 
     convert_to_class(state)
+    WAITING.delete(state.name)&.each { |waiting_name, waiting_block| app(waiting_name, &waiting_block) }
     state
   end
   
@@ -564,6 +606,32 @@ module MonadicDSL
     
     def system_prompt(text)
       @state.prompts[:initial] = text
+    end
+
+    # The app is the app named (of the same provider) with what follows
+    # changed: its definition is evaluated here first, so it is written
+    # before anything else. The app keeps its own name.
+    def based_on(name)
+      base = name.to_s.gsub(/\s+/, '')
+      block = MonadicDSL::DEFINITIONS[base]
+      raise MonadicDSL::BaseNotDefined, base unless block
+      unless @state.prompts.empty? && @state.ui.empty? && @state.features.empty?
+        raise ConfigurationError, "App '#{@state.name}': based_on comes first in the definition."
+      end
+
+      own_name = @state.settings[:display_name]
+      instance_eval(&block)
+      @state.settings[:display_name] = own_name
+    end
+
+    # Text added after the system prompt the app has so far (the one of
+    # the app it is based on).
+    def prompt_addition(text)
+      unless @state.prompts[:initial]
+        raise ConfigurationError, "App '#{@state.name}': prompt_addition needs a system prompt to add to."
+      end
+
+      @state.prompts[:initial] = "#{@state.prompts[:initial].rstrip}\n\n#{text.strip}\n"
     end
     
     # Module include support

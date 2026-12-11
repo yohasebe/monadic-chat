@@ -702,10 +702,13 @@ window.loadParams = function(params, calledFor = "loadParams") {
 
   const easySubmitCb = $id("check-easy-submit");
   if (easySubmitCb) easySubmitCb.checked = toBool(params["easy_submit"]);
-  // The behavior the chat's last message was sent with, where the app offers it.
+  // The behavior the chat's last message was sent with, where the app offers
+  // it; before the first message, the one the app begins with.
   if (typeof window.fillBehaviors === "function") {
     const appName = params["app_name"] || ($id("apps") || {}).value;
-    window.fillBehaviors(((window.apps || {})[appName] || {}).behaviors, params["behavior"] || "");
+    const app = (window.apps || {})[appName] || {};
+    const begun = (window.messages || []).length > 0;
+    window.fillBehaviors(app.behaviors, begun ? params["behavior"] || "" : app.behavior || "");
   }
 
   // Force Auto TTS OFF during import (regardless of app settings)

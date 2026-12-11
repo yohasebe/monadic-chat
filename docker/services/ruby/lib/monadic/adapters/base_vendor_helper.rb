@@ -262,7 +262,8 @@ module BaseVendorHelper
   # words keeps closed (Privacy::Taint) or the app's desk does not offer
   # (Workbench::Desk), whatever path the list took, and
   # look_at_workbench only where its image can reach this model
-  # (Look::Availability). Recorded for ToolDispatchGuard after the filter,
+  # (Look::Availability), and none the provider's model is not offered
+  # (withheldTools in model_spec.js). Recorded for ToolDispatchGuard after the filter,
   # so a call of a tool that was left out is refused.
   def offer_tools!(body, session, app, provider:, model:)
     if body["tools"]
@@ -276,6 +277,8 @@ module BaseVendorHelper
     if body["tools"]
       body["tools"] = Monadic::Workbench::Look::Availability.filter(body["tools"], session: session,
                                                                      provider: provider, model: model)
+      body["tools"] = Monadic::Utils::ToolDispatchGuard.without(body["tools"],
+                                                                Monadic::Utils::ModelSpec.withheld_tools(provider, model))
       # Nothing is left to offer: no tools and no choice among them.
       if body["tools"].is_a?(Array) && body["tools"].empty?
         body.delete("tools")

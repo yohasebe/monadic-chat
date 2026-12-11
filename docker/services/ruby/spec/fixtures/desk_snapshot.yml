@@ -1038,7 +1038,6 @@ ChatCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
@@ -1074,7 +1073,6 @@ ChatCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
   - search_manual
@@ -3051,7 +3049,6 @@ CodeInterpreterCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
   - search_manual
@@ -3102,7 +3099,6 @@ CodeInterpreterCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
   - search_manual
@@ -4754,7 +4750,6 @@ CodingAssistantCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
   - write_section
@@ -4786,7 +4781,6 @@ CodingAssistantCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
   - write_section
@@ -9744,7 +9738,6 @@ LanguagePracticeCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
@@ -9768,7 +9761,6 @@ LanguagePracticeCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
   system_prompt: eb94042f3286f3bab7086a25b2bb4c578506ca98314862bbfdc48747972bcf52
@@ -11879,7 +11871,6 @@ MailComposerCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
@@ -11915,7 +11906,6 @@ MailComposerCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
   - search_manual
@@ -13879,7 +13869,6 @@ MathTutorCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
@@ -13937,7 +13926,6 @@ MathTutorCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
   - search_manual
@@ -18830,7 +18818,6 @@ ResearchAssistantCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
@@ -18902,7 +18889,6 @@ ResearchAssistantCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
   - search_manual
@@ -21443,7 +21429,6 @@ TranslateCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
@@ -21487,7 +21472,6 @@ TranslateCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
   - search_manual
@@ -23900,7 +23884,6 @@ VoiceChatCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
@@ -23930,7 +23913,6 @@ VoiceChatCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
   - search_manual
@@ -25349,7 +25331,6 @@ VoiceInterpreterCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
@@ -25373,7 +25354,6 @@ VoiceInterpreterCohere:
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
-  - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
   system_prompt: 2ed4faccf2bc3ac1654dab5880723bfcfcccb3e678a2d8f26309e217831cdab5

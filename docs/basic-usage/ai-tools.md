@@ -32,6 +32,8 @@ Every app offers the following, unless its [`desk` block](../advanced-topics/mon
 | A second opinion | Offer a second opinion from another provider, asked when you press its button (see [A Second Opinion](#second-opinion)) | On |
 | Video and audio | Describe a video and transcribe the speech of a video or an audio file you put on the work screen, on the chat's own provider (see [Video and Audio](#video-audio)) | On |
 
+With Cohere, the AI looks at the whiteboard and does not draw on it.
+
 Among the built-in apps, Voice Interpreter and Language Practice let the AI only look at the browser and leave out the manual, Wikipedia, the second opinion and video and audio; Live Conversation leaves out the second opinion and video and audio; Image Generator, Video Generator, Music Generator and AutoForge leave out the second opinion; the other apps offer everything in the table. Video and audio is offered only by apps on OpenAI, Claude, Gemini and Grok, with the provider's API key. Settings narrow this further for every app: Wikipedia is left out while **Wikipedia, in chats** is off, the second opinion while **Second opinion, in chats** is off, and the Library and web search follow their switches under **Sources the AI can use** (General). Apps add tools of their own, such as running code or drawing diagrams (see [Tool Groups](../advanced-topics/tool-groups.md)). A tool that is left out is not offered to the AI, and a call of it is refused.
 
 ## In a Chat That Hides Words :id=hidden-words

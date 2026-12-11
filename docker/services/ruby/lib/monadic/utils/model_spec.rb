@@ -618,6 +618,26 @@ module Monadic
           !unsupported_providers.include?(normalize_provider_key(provider))
         end
 
+        # The tools a provider's model is not offered (withheldTools in
+        # model_spec.js): the provider's entries but those that except the
+        # model.
+        def withheld_tools(provider, model)
+          entries = withheld_tools_table[normalize_provider_key(provider)]
+          return [] unless entries.is_a?(Hash)
+
+          entries.reject { |_, rule| rule.is_a?(Hash) && Array(rule["except"]).include?(model.to_s) }.keys
+        end
+
+        def withheld_tools_table
+          return @withheld_tools_table if @withheld_tools_table
+
+          js_content = read_model_spec_js
+          @withheld_tools_table = (js_content ? extract_js_object(js_content, "withheldTools") : {}).freeze
+        rescue StandardError => e
+          puts "Warning: Failed to load withheldTools: #{e.message}"
+          @withheld_tools_table = {}.freeze
+        end
+
         def load_image_generation_options
           return @image_generation_options if @image_generation_options
 
@@ -695,6 +715,7 @@ module Monadic
           @image_generation_options = nil
           @tts_choices = nil
           @unsupported_providers = nil
+          @withheld_tools_table = nil
           remove_instance_variable(:@js_content) if defined?(@js_content)
           nil
         end

@@ -17,6 +17,7 @@ const installOptions = require('./install_options.config');
 const opReferences = require('./op_references');
 const { onUnlessFalse } = require('./setting_values');
 const keyCheck = require('./key_check');
+const helpData = require('./help_data');
 const { createRevealHandler, createTrashHandler, showSharedPath, NO_ANSWER } = require('./shared_folder_reveal');
 const { copyAddressItems } = require('./context_menu_copy');
 const { createPullProgress } = require('./pull_progress');
@@ -1147,6 +1148,9 @@ class DockerManager {
                       updateStatusIndicator("Ready");
                       
                       writeToScreen(formatMessage('success', 'messages.systemInitComplete'));
+                      helpData.settled().then((shown) => {
+                        if (shown.state === 'not_installed') writeToScreen(formatMessage('info', 'messages.helpDataNotInstalled'));
+                      });
                       
                       // Force a small delay to ensure status update is processed first
                       setTimeout(() => {
@@ -4321,6 +4325,11 @@ ipcMain.handle('check-api-key', async (event, payload) => {
   keyCheckQueue = run.catch(() => {});
   return run;
 });
+
+// The help data, for the settings window: the server's state of it, and
+// starting its installation (the server decides whether it may start).
+ipcMain.handle('help-data-status', (event) => (isSettingsSender(event) ? helpData.status() : null));
+ipcMain.handle('help-data-install', (event) => (isSettingsSender(event) ? helpData.install() : null));
 
 // Handle check-for-updates request from settings window
 ipcMain.on('check-for-updates-from-settings', () => {

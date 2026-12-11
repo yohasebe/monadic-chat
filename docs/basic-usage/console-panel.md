@@ -240,6 +240,8 @@ The same panel holds two more groups:
 
 Shows the Docker status and provides the operations of the Actions menu: Start, Stop and Restart; the container builds (containers must be stopped before building); Start and Stop JupyterLab; and Import and Export of the Document DB. Running an action saves your unsaved settings first.
 
+**Help Data** shows whether the help data (the documentation the AI reads as Monadic Chat's manual) is installed, and installs, updates or reinstalls it. See [Help System](../advanced-topics/help-system.md).
+
 ### About
 
 Shows the application version, **Check for Updates**, and links to the homepage and the source code.

@@ -26,14 +26,14 @@ Both containers start automatically with Monadic Chat. The AI reads the manual w
 ### Accessing Help :id=accessing-help
 
 1. Start Monadic Chat and ensure all containers are running
-2. Install the bundled data from **Help Data** in the **Monadic Chat Info** panel of the sidebar. It works without an API key
+2. Install the bundled data from **Help Data** in the **Actions** section of the settings window. It works without an API key
 3. Once installation is complete, ask questions about Monadic Chat in any app that offers the manual, in any language
 
-The help data is opt-in: starting or rebuilding Monadic Chat does not install or replace the help data. The panel shows the installation status and progress.
+The help data is opt-in: starting or rebuilding Monadic Chat does not install or replace the help data. **Help Data** shows the installation status and progress. When the help data is not installed, the main window says so after startup.
 
-When the bundled data is newer than the installed data, the panel offers an update. Use its update button to replace the installed help data; the installed help stays searchable until the replacement begins. When the version of the installed data cannot be verified, the panel asks you to reinstall.
+When the bundled data is newer than the installed data, **Help Data** offers an update. Use its update button to replace the installed help data; the installed help stays searchable until the replacement begins. When the version of the installed data cannot be verified, it asks you to reinstall.
 
-The install, update, reinstall, and retry buttons start their operation without a confirmation dialog. Help search is unavailable during replacement. **The Library and the chat history are left as they are.** If installation fails, check the displayed reason and use the panel to try again.
+The install, update, reinstall, and retry buttons start their operation without a confirmation dialog. Help search is unavailable during replacement. **The Library and the chat history are left as they are.** If installation fails, try again from **Help Data**.
 
 ### Common Questions :id=common-questions
 
@@ -90,7 +90,7 @@ Help data is stored locally in Qdrant, separately from the Library and the chat 
 ### Runtime Pipeline :id=runtime-pipeline
 
 1. **Installation**:
-   - The user starts installation from the **Help Data** panel
+   - The user starts installation from **Help Data** in the settings window
    - Monadic Chat checks the bundled data, replaces the previous help index, and verifies the result
    - Search becomes available after installation completes; later starts use the installed data
    - Newer bundled data is offered as an update and is installed only when the user chooses to
@@ -125,7 +125,7 @@ HELP_CHUNK_SIZE=4000
 1. Add or modify markdown files in the `docs/` directory
 2. Run `rake help:build` to regenerate the JSON dump
 3. Rebuild and recreate the Ruby container so it uses the new dump
-4. Open the **Help Data** panel and install or update the help data
+4. Open **Help Data** in the settings window and install or update the help data
 
 Rebuilding alone does not change the running help database. Internal notes under `docs_dev/` are excluded from the shipped database. `rake help:build_internal` generates a development dump, but both packaging and the help data installer reject internal content, including when `DEBUG_MODE=true`.
 
@@ -159,8 +159,8 @@ These apply when building the help data with `HELP_CHUNK_SIZE`:
 ### Common Issues :id=common-issues
 
 1. **Help search is unavailable or returns no results**
-   - Check the status in the **Help Data** panel and install or reinstall if it asks you to
-   - Wait for an active installation to finish; if it fails, check the displayed reason and try again
+   - Check the status under **Help Data** in the settings window and install or reinstall if it asks you to
+   - Wait for an active installation to finish; if it fails, try again
    - Verify both containers are running: `docker ps | grep -E 'qdrant|embeddings'`
 
 2. **Poor search results**
@@ -173,7 +173,7 @@ These apply when building the help data with `HELP_CHUNK_SIZE`:
    - Inspect container logs: `docker logs monadic-chat-embeddings-container`
    - Wait for the model to finish loading before retrying the build
 
-4. **The Help Data panel asks for an action**
-   - Open the **Help Data** panel
+4. **Help Data asks for an action**
+   - Open **Help Data** in the settings window
    - Install if no data is installed, update when offered, or reinstall if the previous version cannot be verified
-   - Restarting or rebuilding the container does not replace the help data; use the panel's action
+   - Restarting or rebuilding the container does not replace the help data; use the button under **Help Data**

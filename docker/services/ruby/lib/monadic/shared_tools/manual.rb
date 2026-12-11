@@ -29,6 +29,8 @@ module MonadicSharedTools
     PAGE_PATH = %r{\A[A-Za-z0-9][A-Za-z0-9_\-/.]*\.md\z}
 
     TURN_KEY = :manual_searches
+    # Where the user installs the help data: the desktop app's settings.
+    ACTION = { label: 'Help Data', where: 'Settings > Actions' }.freeze
 
     # Runs the block with the installed index (HelpEmbeddings) and its state,
     # or returns how to install it when it cannot be searched. No exception
@@ -39,17 +41,16 @@ module MonadicSharedTools
       state = e.status[:state]
       message = case state
                 when 'installing'
-                  'Help data is being installed. Open Help Data to check progress.'
+                  'Help data is being installed. Help Data under Settings > Actions shows the progress.'
                 when 'unavailable'
-                  'The Help data service is unavailable. Open Help Data and try again.'
+                  'The Help data service is unavailable. Check Help Data under Settings > Actions and try again.'
                 else
-                  'Help data is not ready. Open Help Data from Monadic Chat Info and install or reinstall it.'
+                  'Help data is not ready. Install or reinstall it from Help Data under Settings > Actions.'
                 end
-      { error: message, code: 'help_database_unavailable', state: state,
-        action: { label: 'Help Data', url: '/help/database' } }
+      { error: message, code: 'help_database_unavailable', state: state, action: ACTION }
     rescue StandardError
-      { error: 'Help search is unavailable. Open Help Data to check its status.',
-        code: 'help_search_failed', action: { label: 'Help Data', url: '/help/database' } }
+      { error: 'Help search is unavailable. Help Data under Settings > Actions shows its status.',
+        code: 'help_search_failed', action: ACTION }
     end
 
     # A notice in place of a search of query in the message being answered:

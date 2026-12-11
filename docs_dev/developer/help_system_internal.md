@@ -155,11 +155,11 @@ stopped rather than shipping the internal dump.
 ### Loading into an existing installation
 
 `Monadic::Help::Installation` installs data only after an explicit user action.
-The startup loader performs no import or collection bootstrap. The entry points
-are **Monadic Chat Info → Help Data** and the standalone page. Neither
+The startup loader performs no import or collection bootstrap. The entry point
+is **Help Data** under Actions in the desktop app's settings window
+(`app/help_data.js` asks the two routes below). Neither
 viewing the status nor installing requires a provider API key.
 
-- `GET /help/database` renders the standalone panel.
 - `GET /help/database/status` returns a read-only snapshot without creating lock
   files or collections.
 - `POST /help/database/install` starts a background worker and returns HTTP 202

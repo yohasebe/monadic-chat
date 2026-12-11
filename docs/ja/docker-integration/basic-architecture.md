@@ -101,7 +101,7 @@ Monadic Chat は、ローカルの LLM として [Ollama](https://ollama.com) �
 
 ### コンテナの起動 :id=container-dependencies
 - Start を押すと、Ruby、Python、Selenium、Qdrant、Embeddings、Privacy のコンテナが起動します。Extractor コンテナは、インストールしてあれば起動します
-- Web 画面は Ruby コンテナの準備ができるとすぐに開きます。書庫とヘルプの検索は、Qdrant と Embeddings の起動が終わると使えます（初回の起動は、埋め込みのモデルを読み込むので時間がかかります）。ヘルプの検索には、Monadic Chat情報パネルの **ヘルプデータ** からインストールしたヘルプのデータも要ります
+- Web 画面は Ruby コンテナの準備ができるとすぐに開きます。書庫とヘルプの検索は、Qdrant と Embeddings の起動が終わると使えます（初回の起動は、埋め込みのモデルを読み込むので時間がかかります）。ヘルプの検索には、設定ウィンドウの **アクション** にある **ヘルプデータ** からインストールしたヘルプのデータも要ります
 - アプリに必要なコンテナが止まっていれば、そのアプリを選んだときに Monadic Chat が起動し直します
 
 ### 共有するデータのボリューム :id=shared-volumes

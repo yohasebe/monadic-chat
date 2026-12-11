@@ -137,7 +137,7 @@ Browse [all available apps and provider capabilities](../basic-usage/basic-apps.
 
 ## Getting Help
 
-- **Built-in Help**: Ask the AI about Monadic Chat itself (features, troubleshooting and usage) in Chat or most other apps: it reads Monadic Chat's manual. Install the help data from **Help Data** in the Monadic Chat Info panel first; see [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia)
+- **Built-in Help**: Ask the AI about Monadic Chat itself (features, troubleshooting and usage) in Chat or most other apps: it reads Monadic Chat's manual. Install the help data from **Help Data** in the **Actions** section of the settings window first; see [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia)
 - **FAQ**: Check [Frequently Asked Questions](../faq/faq-settings.md) for common issues
 
 ---

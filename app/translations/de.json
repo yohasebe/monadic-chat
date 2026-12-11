@@ -145,6 +145,7 @@
     "pullDoneNoSize": "Container-Images heruntergeladen",
     "containerNotBuilt": "nicht erstellt",
     "systemInitComplete": "Systeminitialisierung abgeschlossen",
+    "helpDataNotInstalled": "Die Hilfedaten sind nicht installiert. Installieren Sie sie unter Einstellungen → Aktionen → Hilfedaten, damit die KI das Handbuch von Monadic Chat lesen kann.",
     "openingBrowser": "Browser wird geöffnet.",
     "openBrowserManually": "Bitte öffnen Sie den Browser manuell unter http://localhost:4567",
     "browserOpenFailed": "Automatisches Öffnen des Browsers fehlgeschlagen. Bitte öffnen Sie manuell durch Navigation zu: http://localhost:4567",

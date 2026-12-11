@@ -25,7 +25,7 @@
     - The AI's earlier browser tools are removed: it no longer types into pages, chooses options in forms or takes screenshots of pages in several sizes
     - The Video Describer app is removed; chats made with it open in Chat of the same provider
     - Speech Draft Helper transcribes a recording you put on the work screen; put a file of the shared folder there to transcribe it
-    - `Help Data` is shown in the Monadic Chat Info panel whatever app is selected
+    - `Help Data` moves to `Settings` → `Actions`; the main window says so at startup when the help data is not installed
     - OpenAI text-to-speech uses OpenAI's audio model; chats set to the earlier OpenAI voices use it
     - GPT-6.2 Sol is the default OpenAI model for code, and Coding Assistant, Code Interpreter and Jupyter Notebook on OpenAI use it
     - Nano Banana 3 is the default Gemini image model; Nano Banana 2.1 and Pro stay in the list

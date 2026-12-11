@@ -137,7 +137,7 @@ Chat アプリは、会話と並べてコンテキストを記録します。タ
 
 ## ヘルプを得る
 
-- **内蔵ヘルプ**: 機能・トラブルシューティング・使い方など Monadic Chat 自体について、Chat やほとんどのアプリで AI に質問できます。AI は Monadic Chat のマニュアルを読みます。先に Monadic Chat情報パネルの **ヘルプデータ** からヘルプデータをインストールしてください。[アプリでのマニュアルと Wikipedia](../basic-usage/basic-apps.md#manual-and-wikipedia) を参照
+- **内蔵ヘルプ**: 機能・トラブルシューティング・使い方など Monadic Chat 自体について、Chat やほとんどのアプリで AI に質問できます。AI は Monadic Chat のマニュアルを読みます。先に設定ウィンドウの **アクション** にある **ヘルプデータ** からヘルプデータをインストールしてください。[アプリでのマニュアルと Wikipedia](../basic-usage/basic-apps.md#manual-and-wikipedia) を参照
 - **FAQ**: よくある問題は[よくある質問](../faq/faq-settings.md)を確認
 
 ---

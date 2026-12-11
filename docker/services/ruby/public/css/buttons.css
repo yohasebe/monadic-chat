@@ -49,6 +49,10 @@
     text-decoration: none;
     transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
   }
+  /* A hidden button stays hidden: the display above would show it. */
+  .btn[hidden] {
+    display: none;
+  }
   .btn.btn-sm {
     min-block-size: var(--btn-h-sm);
     padding-inline: var(--btn-pad-x-sm);

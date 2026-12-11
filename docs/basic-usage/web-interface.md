@@ -128,7 +128,7 @@ The tabs, and the bar with **Current settings** above the conversation, stay at 
 The three buttons in the middle of the top bar choose the layout (at the top right in a narrow window): **Side by side** shows the conversation and the sidebar, **Left only** the conversation alone, and **Right only** the sidebar alone, at the full width. Back to side by side, the sidebar has the width you set. The layout is kept. When only the conversation is shown and you open something in the sidebar (for example an item of the work screen from a line in the conversation), the layout returns to side by side. On a narrow window, the sidebar and the conversation take turns at the full width: **Left only** and **Right only** show one of them, and **Side by side** shows the conversation first; press it again to switch to the sidebar.
 
 **Monadic Chat Info**<br />
-Links to the homepage and GitHub, the current version, the **Conversation Language** selector, the name and description of the current base app, **Help Data** (the help database the AI reads as Monadic Chat's manual: its status and an install button), and the list of **Available Variables**.
+Links to the homepage and GitHub, the current version, the **Conversation Language** selector, the name and description of the current base app, and the list of **Available Variables**.
 
 **AI Assistant & AI User**<br />
 The models in use for the assistant and for the AI User feature, and the statistics of the current session (message and token counts).

@@ -134,7 +134,7 @@ module Monadic
       end
 
       # What the messages read from a file say was made is kept only when
-      # it all lies in one chat folder the ledger knows: the file names
+      # it all lies inside one chat folder the ledger knows: the file names
       # paths, and nothing else says whose they are. A file that names two
       # folders, or one the ledger does not know, keeps none (messages are
       # changed in place). Returns whether what they named was kept.
@@ -146,8 +146,10 @@ module Monadic
         return true if named.empty?
 
         folders = named.map { |path| path.to_s.split('/').first(2).join('/') }.uniq
-        known = folders.size == 1 &&
-                ledger.snapshot[:workspaces].values.any? { |workspace| workspace['relative_dir'] == folders.first }
+        folder = folders.first
+        # Inside the folder: the folder itself is not something a reply made.
+        inside = folders.size == 1 && named.all? { |path| path.to_s.delete_prefix("#{folder}/").then { |rest| rest != path.to_s && !rest.empty? } }
+        known = inside && ledger.snapshot[:workspaces].values.any? { |workspace| workspace['relative_dir'] == folder }
         return true if known
 
         messages.each { |message| %w[workbench_made workbench_revisions].each { |key| message.delete(key) } }

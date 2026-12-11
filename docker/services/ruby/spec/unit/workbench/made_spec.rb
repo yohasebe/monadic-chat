@@ -258,6 +258,26 @@ RSpec.describe "what a turn made (Made) and the trash it goes to (TurnTrash)" do
       expect(read.first).not_to include("workbench_made")
     end
 
+    it "is dropped when it names the chat folder itself, with or without a slash after it" do
+      [own, "#{own}/"].each do |path|
+        read = messages(["#{own}/artifacts/j_1"], [path])
+        expect(made.keep_of_one_chat!(read)).to be false
+        expect(read.map(&:keys).flatten.uniq).to contain_exactly("role", "text")
+      end
+    end
+
+    it "is dropped when it names a folder whose name only begins as the chat's does" do
+      read = messages(["#{own}x/artifacts/j_1"])
+      expect(made.keep_of_one_chat!(read)).to be false
+    end
+
+    it "keeps revisions alone that lie inside the one folder" do
+      read = [{ "role" => "assistant", "text" => "x",
+                "workbench_revisions" => [{ "path" => "#{own}/work/a.md", "before" => "#{own}/revisions/t/a.md" }] }]
+      expect(made.keep_of_one_chat!(read)).to be true
+      expect(read.first).to include("workbench_revisions")
+    end
+
     it "has nothing to drop in messages that name nothing" do
       read = [{ "role" => "user", "text" => "y" }]
       expect(made.keep_of_one_chat!(read)).to be true

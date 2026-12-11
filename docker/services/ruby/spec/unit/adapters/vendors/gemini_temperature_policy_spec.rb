@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require_relative '../../../support/mdsl_source'
 
 # Gemini temperature policy.
 #
@@ -60,7 +61,7 @@ RSpec.describe 'Gemini temperature policy' do
     it 'set no temperature (dead config for Gemini 3; the helper drops it anyway)' do
       apps_root = File.expand_path('../../../../apps', __dir__)
       offenders = Dir.glob(File.join(apps_root, '*/*.mdsl')).select do |f|
-        src = File.read(f)
+        src = MdslSource.read(f)
         src.include?('provider "gemini"') && src.match?(/^\s*temperature [0-9.]+\s*$/)
       end
       expect(offenders).to be_empty, "Gemini MDSL files set temperature: #{offenders.map { |f| File.basename(f) }.join(', ')}"

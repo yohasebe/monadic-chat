@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../../spec_helper'
+require_relative '../../support/mdsl_source'
 require 'monadic/utils/mdsl_validator'
 
 # MDSLValidator flags a reasoning setting that the request code would not
@@ -43,9 +44,8 @@ RSpec.describe Monadic::Utils::MDSLValidator do
   it "finds nothing to report in any app's MDSL" do
     apps = File.expand_path('../../../apps', __dir__)
     reports = Dir[File.join(apps, '**', '*.mdsl')].sort.filter_map do |file|
-      text = File.read(file)
-      model = text[/^\s*model\s+\[?\s*"([^"]+)"/, 1]
-      config = %w[reasoning_effort reasoning_content].to_h { |k| [k.to_sym, text[/^\s*#{k}\s+"([^"]+)"/, 1]] }.compact
+      model = MdslSource.last(file, /^\s*model\s+\[?\s*"([^"]+)"/)
+      config = %w[reasoning_effort reasoning_content].to_h { |k| [k.to_sym, MdslSource.last(file, /^\s*#{k}\s+"([^"]+)"/)] }.compact
       next unless model && !config.empty?
 
       result = validate(config, model)

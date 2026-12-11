@@ -14,6 +14,7 @@
 require 'spec_helper'
 require_relative '../../support/provider_matrix_helper'
 require_relative '../../support/response_evaluator'
+require_relative '../../support/mdsl_source'
 
 RSpec.describe 'All Providers × All Apps Matrix', :api, :matrix do
   include ProviderMatrixHelper
@@ -79,9 +80,8 @@ RSpec.describe 'All Providers × All Apps Matrix', :api, :matrix do
 
     return false unless mdsl_file
 
-    # Check if initiate_from_assistant true is in the file
-    content = File.read(mdsl_file)
-    content.match?(/initiate_from_assistant\s+true/)
+    # The value in effect: an app based on another may say it again
+    MdslSource.last(mdsl_file, /initiate_from_assistant\s+(true|false)/) == 'true'
   rescue StandardError
     false
   end

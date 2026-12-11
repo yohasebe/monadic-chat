@@ -193,6 +193,37 @@ module Monadic
 
     # --- inside ------------------------------------------------------------
 
+    # What each part of an app (its own tools, a shared group of tools) says
+    # under a private method they may all define: [[part, value], ...], the
+    # app's own parts before the groups it imports. An app that answers
+    # the method in another way is one part (nil).
+    def declarations(app, name, *args)
+      parts(app, name).map { |part| [part, declaration(app, part, name, *args)] }
+    end
+
+    # The parts of the app that define name, in that order. A method of
+    # the app object itself stands for them all.
+    def parts(app, name)
+      own = app.singleton_class
+      return [own] if declares?(own, name)
+
+      found = own.ancestors.select { |part| declares?(part, name) }.reverse
+      return found unless found.empty?
+
+      app.respond_to?(name, true) ? [nil] : []
+    end
+
+    def declares?(part, name)
+      part.method_defined?(name, false) || part.private_method_defined?(name, false)
+    end
+
+    # What one part of the app says under name, or nil when it does not.
+    def declaration(app, part, name, *args)
+      return part.instance_method(name).bind_call(app, *args) if part && declares?(part, name)
+
+      app.send(name, *args) if part.nil? && app.respond_to?(name, true)
+    end
+
     def app_of(session)
       params = session.respond_to?(:[]) ? (session[:parameters] || session['parameters']) : nil
       (params && (params['app_name'] || params[:app_name])).to_s

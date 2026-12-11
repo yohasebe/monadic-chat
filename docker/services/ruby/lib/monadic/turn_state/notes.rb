@@ -27,6 +27,10 @@ module Monadic
     # begins with (its private state_notes_lead(session): Markdown).
     # The page ends with the files the chat's replies made, whatever the
     # app.
+    #
+    # An app made of several parts that declare a page (its own tools, and
+    # the groups it imports) has a page for each; the files the replies made
+    # are listed on the first.
     module Notes
       DIRNAME = 'notes'
 
@@ -45,8 +49,18 @@ module Monadic
         return nil unless app
         return nil unless Monadic::Utils::Privacy::Taint.allows?(session, :files)
 
-        declaration = app.send(:state_notes)
-        text = render(session, declaration, app)
+        pages(app).each_with_index.filter_map do |(part, declaration), index|
+          refresh_page(session, app, part, declaration, show: show, tab: tab, files: index.zero?)
+        end.first
+      end
+
+      # The parts of the app that declare a page, each with its declaration.
+      def pages(app)
+        TurnState.declarations(app, :state_notes).select { |_, declaration| declaration.is_a?(Hash) }
+      end
+
+      def refresh_page(session, app, part, declaration, show:, tab:, files:)
+        text = render(session, declaration, app, part: part, files: files)
         folder = text ? Monadic::Workspace::Folders.ensure!(session, app_name: TurnState.app_of(session)) : Monadic::Workspace::Folders.lookup(session)
         return nil unless folder && folder[:status] == :ready
 
@@ -70,16 +84,23 @@ module Monadic
         nil
       end
 
-      # The page of the session's app that is there now: its path, or nil.
+      # The first page of the session's app that is there now: its path, or nil.
       def current(session)
+        existing(session).first&.last
+      end
+
+      # The pages of the session's app that are there now: [[part, path], ...].
+      def existing(session)
         app = declaring_app(session)
         folder = app && Monadic::Workspace::Folders.lookup(session)
-        return nil unless folder && folder[:status] == :ready
+        return [] unless folder && folder[:status] == :ready
 
-        path = page_path(folder, app.send(:state_notes))
-        Monadic::Workspace::Folders.real_path(path) ? path : nil
+        pages(app).filter_map do |part, declaration|
+          path = page_path(folder, declaration)
+          [part, path] if Monadic::Workspace::Folders.real_path(path)
+        end
       rescue Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError
-        nil
+        []
       end
 
       def page_path(folder, declaration)
@@ -92,11 +113,11 @@ module Monadic
 
         name = TurnState.app_of(session)
         app = defined?(APPS) ? APPS[name] : nil
-        app.respond_to?(:state_notes, true) && app.send(:state_notes).is_a?(Hash) ? app : nil
+        app.respond_to?(:state_notes, true) && !pages(app).empty? ? app : nil
       end
 
       # The page in Markdown, or nil when the state holds nothing to show.
-      def render(session, declaration, app = nil)
+      def render(session, declaration, app = nil, part: nil, files: true)
         turns = turn_numbers(session)
         parts = []
         value = declaration[:key] ? TurnState.value(session, declaration[:key].to_s) : { found: false }
@@ -115,15 +136,15 @@ module Monadic
         # Lines made from other things are shown with the state, never alone.
         return nil if lines.empty? && lists.empty?
 
-        extra = app.respond_to?(:state_notes_extra, true) ? app.send(:state_notes_extra, session) : nil
+        extra = TurnState.declaration(app, part, :state_notes_extra, session)
         (extra || {}).each { |label, text| lines << "- **#{label}**: #{inline(text)}" unless blank?(text) }
         parts << section('Settings', turns[value[:by]], lines.join("\n")) unless lines.empty?
         parts.concat(lists)
 
-        files = files_made(session)
-        parts << section('Files made in this chat', nil, files.join("\n")) unless files.empty?
+        made = files ? files_made(session) : []
+        parts << section('Files made in this chat', nil, made.join("\n")) unless made.empty?
 
-        lead = app.respond_to?(:state_notes_lead, true) ? app.send(:state_notes_lead, session) : nil
+        lead = TurnState.declaration(app, part, :state_notes_lead, session)
         parts.unshift(lead) unless blank?(lead)
 
         "# #{declaration[:title]}\n\n#{parts.join("\n\n")}\n"

@@ -269,6 +269,63 @@ RSpec.describe "the Monadic apps' state by turn" do
     end
   end
 
+  # An app based on Chat with tools of its own that keep a state (Translate):
+  # its vocabulary, and the conversation's notes.
+  describe "an app made of parts that each keep a state" do
+    let(:both) do
+      Class.new do
+        include TranslateTools
+        include MonadicSharedTools::SessionContext
+
+        def settings = {}
+      end.new
+    end
+
+    before { stub_const("APPS", { app => both }) }
+
+    def saved_states
+      Monadic::TurnState::ModelState.prompt(session).scan(/^#{Regexp.escape(Monadic::TurnState::ModelState::OPEN)}\n(.*)$/).flatten
+    end
+
+    it "gives the model the state of each part" do
+      run_reply do
+        both.add_vocabulary_entry(original_text: "猫", translation: "cat", session: session)
+        both.update_context(topics: ["pets"], session: session)
+      end
+
+      vocabulary, context = saved_states.map { |json| JSON.parse(json) }
+      expect(vocabulary["vocabulary"]).to eq([{ "original_text" => "猫", "translation" => "cat" }])
+      expect(context["topics"]).to eq(["pets"])
+    end
+
+    it "gives the state of the one part that has any" do
+      run_reply { both.add_vocabulary_entry(original_text: "猫", translation: "cat", session: session) }
+
+      expect(saved_states.size).to eq(1)
+      expect(JSON.parse(saved_states.first)["vocabulary"]).not_to be_empty
+    end
+
+    it "says once that nothing is saved when no part has any" do
+      expect(Monadic::TurnState::ModelState.prompt(session)).to eq(Monadic::TurnState::ModelState::NONE)
+    end
+
+    it "writes a page for each part, the files the replies made on the first" do
+      run_reply do
+        both.add_vocabulary_entry(original_text: "猫", translation: "cat", session: session)
+        both.update_context(topics: ["pets"], session: session)
+      end
+      Monadic::TurnState::Notes.refresh(session)
+
+      pages = Monadic::TurnState::Notes.existing(session).map { |_, path| File.basename(path) }
+      expect(pages).to eq(%w[translation-notes.md context.md])
+      texts = Monadic::TurnState::Notes.existing(session).map { |_, path| File.read(File.join(@data, path)) }
+      expect(texts[0]).to include("# Translation notes", "猫")
+      expect(texts[0]).not_to include("pets")
+      expect(texts[1]).to include("# Context", "pets")
+      expect(texts[1]).not_to include("猫")
+    end
+  end
+
   describe "what the model is given of the state with each request" do
     let(:translate) { Class.new { include TranslateTools }.new }
 

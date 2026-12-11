@@ -686,15 +686,23 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
 
   describe 'the state notes page' do
     it 'names the page when there is one, as a page to read and not to write' do
-      allow(Monadic::TurnState::Notes).to receive(:current).and_return('conversations/x/notes/context.md')
+      allow(Monadic::TurnState::Notes).to receive(:existing).and_return([[nil, 'conversations/x/notes/context.md']])
       result = described_class.build_injections(session: { parameters: {} }, options: {})
       rule = result.find { |r| r[:name] == :state_notes }
 
       expect(rule[:content]).to include('conversations/x/notes/context.md', 'do not write to this file')
     end
 
+    it 'names each page of an app that has several' do
+      allow(Monadic::TurnState::Notes).to receive(:existing)
+        .and_return([[nil, 'conversations/x/notes/translation-notes.md'], [nil, 'conversations/x/notes/context.md']])
+      result = described_class.build_injections(session: { parameters: {} }, options: {})
+
+      expect(result.find { |r| r[:name] == :state_notes }[:content].lines.size).to eq(2)
+    end
+
     it 'says nothing when there is no page' do
-      allow(Monadic::TurnState::Notes).to receive(:current).and_return(nil)
+      allow(Monadic::TurnState::Notes).to receive(:existing).and_return([])
       result = described_class.build_injections(session: { parameters: {} }, options: {})
 
       expect(result.map { |r| r[:name] }).not_to include(:state_notes)

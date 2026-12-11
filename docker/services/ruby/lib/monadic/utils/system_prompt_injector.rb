@@ -318,12 +318,15 @@ module Monadic
           name: :state_notes,
           priority: 14,
           condition: ->(session, _options) {
-            session.respond_to?(:[]) && !Monadic::TurnState::Notes.current(session).nil?
+            session.respond_to?(:[]) && !Monadic::TurnState::Notes.existing(session).empty?
           },
           generator: ->(session, _options) {
-            path = Monadic::TurnState::Notes.current(session)
-            text = Monadic::Utils::SystemPromptInjector.state_kept_by_app?(session) ? STATE_NOTES_KEPT_PROMPT : STATE_NOTES_PROMPT
-            path && format(text, path: Monadic::Utils::SystemPromptInjector.path_as_sent(session, path))
+            injector = Monadic::Utils::SystemPromptInjector
+            lines = Monadic::TurnState::Notes.existing(session).map do |part, path|
+              text = injector.state_kept_by_app?(session, part) ? STATE_NOTES_KEPT_PROMPT : STATE_NOTES_PROMPT
+              format(text, path: injector.path_as_sent(session, path))
+            end
+            lines.empty? ? nil : lines.join("\n")
           }
         },
         # The app's state as its load tool gives it (Monadic::TurnState::
@@ -384,8 +387,10 @@ module Monadic
       class << self
         # Whether the app the session is in keeps its notes itself
         # (Monadic::TurnState::Keeper), after each reply while they are on.
-        def state_kept_by_app?(session)
-          Monadic::TurnState::Keeper.app_keeps?(session)
+        # part: the part of the app whose page is spoken of, the one that
+        # holds the notes' own tool (every part when it is not known).
+        def state_kept_by_app?(session, part = nil)
+          Monadic::TurnState::Keeper.app_keeps?(session) && (part.nil? || part.method_defined?(:update_context))
         end
 
         # A path named in the prompt, as a chat that hides its words sends

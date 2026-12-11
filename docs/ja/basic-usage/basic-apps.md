@@ -21,7 +21,7 @@
 | Language Practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Translate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Voice Interpreter | ✅ | | ✅ | | | | | |
-| Novel Writer | ✅ | | | ✅ | | | ✅ | |
+| Novel Writer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Image Generator | ✅ | | | | ✅ | ✅ | | |
 | Video Generator | | | | | ✅ | ✅ | | |
 | Music Generator | | | | | ✅ | | | |

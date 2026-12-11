@@ -63,4 +63,4 @@ During an import, the file is copied to `~/monadic/data/library/imports/`; the c
 
 ## Use for the Manual :id=use-for-manual
 
-When the AI reads Monadic Chat's manual, it searches the help data with the same Qdrant and embeddings containers. The help data is installed from **Help Data** in the Monadic Chat Info panel; installing and searching it need no API key. See [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia) and [Help System](../advanced-topics/help-system.md).
+When the AI reads Monadic Chat's manual, it searches the help data with the same Qdrant and embeddings containers. The help data is installed from **Help Data** in the **Actions** section of the settings window; installing and searching it need no API key. See [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia) and [Help System](../advanced-topics/help-system.md).

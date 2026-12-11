@@ -101,7 +101,7 @@ Monadic Chat can use [Ollama](https://ollama.com) for local LLMs. Ollama runs on
 
 ### Container Startup :id=container-dependencies
 - When you press Start, Monadic Chat starts the Ruby, Python, Selenium, Qdrant, Embeddings, and Privacy containers, and the Extractor container when it is installed
-- The web interface opens as soon as the Ruby container is ready; the Library and help search become available when Qdrant and Embeddings have finished starting (the first start takes longer while the embedding model loads). Help search also needs the help data, installed from **Help Data** in the Monadic Chat Info panel
+- The web interface opens as soon as the Ruby container is ready; the Library and help search become available when Qdrant and Embeddings have finished starting (the first start takes longer while the embedding model loads). Help search also needs the help data, installed from **Help Data** in the **Actions** section of the settings window
 - If a container an app needs has stopped, Monadic Chat starts it again when you select the app
 
 ### Shared Data Volumes :id=shared-volumes

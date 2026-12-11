@@ -255,6 +255,7 @@
     "pullDoneNoSize": "Imágenes de contenedores descargadas",
     "containerNotBuilt": "sin crear",
     "systemInitComplete": "Inicialización del sistema completa",
+    "helpDataNotInstalled": "Los datos de ayuda no están instalados. Instálelos desde Configuración → Acciones → Datos de ayuda para que la IA pueda leer el manual de Monadic Chat.",
     "openingBrowser": "Abriendo el navegador.",
     "openBrowserManually": "Por favor, abra el navegador manualmente en http://localhost:4567",
     "browserOpenFailed": "No se pudo abrir el navegador automáticamente. Por favor, navegue manualmente a: http://localhost:4567",

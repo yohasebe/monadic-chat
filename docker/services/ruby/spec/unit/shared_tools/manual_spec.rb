@@ -125,7 +125,7 @@ RSpec.describe MonadicSharedTools::Manual do
       allow(installation).to receive(:with_search)
         .and_raise(Monadic::Help::Installation::Unavailable.new(state: 'not_installed', reason: 'private details'))
       result = in_message { host.search_manual(query: 'apps', session: session) }
-      expect(result).to include(code: 'help_database_unavailable', action: { label: 'Help Data', url: '/help/database' })
+      expect(result).to include(code: 'help_database_unavailable', action: { label: 'Help Data', where: 'Settings > Actions' })
       expect(result.to_json).not_to include('private details')
     end
   end

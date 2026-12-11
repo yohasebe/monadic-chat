@@ -18,7 +18,7 @@ Two shared tool groups let the AI read Monadic Chat's manual and Wikipedia in ev
 | `search_manual(query:, limit: 5)` | Passages of the pages that match: at most `CHUNKS_PER_PAGE` per page, `MAX_LIMIT` pages, `RESULT_CHARS` in all, each with `path` and `url` |
 | `read_manual_page(path:, offset: 0)` | One page, `PAGE_CHARS` at a time, with `next_offset`; `path` must be a key of the installed `help_docs` exactly |
 
-- Every read runs inside `Monadic::Help.installation.with_search` (`Manual.with_database`). An unavailable index returns `{error, code, state, action: /help/database}`; no exception text reaches the model.
+- Every read runs inside `Monadic::Help.installation.with_search` (`Manual.with_database`). An unavailable index returns `{error, code, state, action}` (`Manual::ACTION` names where the user installs it); no exception text reaches the model.
 - `include_internal` is always false; `DEBUG_MODE` is not read.
 - `Manual.turn_refusal` allows `SEARCHES_PER_TURN` searches per message (`RequestContext` request id) and answers a repeated query with a notice.
 - `url` is made on the server (`Manual.url_for`, documentation site).

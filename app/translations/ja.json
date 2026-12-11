@@ -152,6 +152,7 @@
     "pullDoneNoSize": "コンテナのイメージをダウンロードしました",
     "containerNotBuilt": "未作成",
     "systemInitComplete": "システム初期化完了",
+    "helpDataNotInstalled": "ヘルプデータは未インストールです。AI が Monadic Chat のマニュアルを読めるようにするには、設定 → アクション → ヘルプデータ からインストールしてください。",
     "openingBrowser": "ブラウザを開いています。",
     "openBrowserManually": "http://localhost:4567 を手動で開いてください",
     "browserOpenFailed": "ブラウザを自動で開けませんでした。http://localhost:4567 を手動で開いてください。",

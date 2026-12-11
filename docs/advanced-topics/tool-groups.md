@@ -142,7 +142,7 @@ The search tools of this group return results through Tavily. A provider's own w
 **Apps using this**: Added to the apps that can search the Library; used while **Sources the AI can use** in Settings allows it
 
 #### Manual (2 tools)
-**Requires**: the help data, installed from **Help Data** in the Monadic Chat Info panel (Qdrant and embeddings containers)
+**Requires**: the help data, installed from **Help Data** in the **Actions** section of the settings window (Qdrant and embeddings containers)
 
 - Search Monadic Chat's manual: passages of the pages that match, each with its link
 - Read a page of the manual by its path, a part at a time

@@ -96,6 +96,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // env file write has actually completed (or failed)
   saveSettings: (data) => ipcRenderer.invoke('save-settings', data),
   checkApiKey: (envKey, value) => ipcRenderer.invoke('check-api-key', { envKey, value }),
+  // The help data of the running server: its state, and starting its installation
+  helpDataStatus: () => ipcRenderer.invoke('help-data-status'),
+  helpDataInstall: () => ipcRenderer.invoke('help-data-install'),
 
   // Close settings window
   closeSettings: () => ipcRenderer.send('close-settings'),

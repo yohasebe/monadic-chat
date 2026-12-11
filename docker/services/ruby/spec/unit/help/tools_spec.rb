@@ -24,7 +24,7 @@ RSpec.describe MonadicSharedTools::Manual::Tools do
       calls.each do |method, args|
         result = host.public_send(method, **args)
         expect(result).to include(code: 'help_database_unavailable', state: state,
-                                  action: { label: 'Help Data', url: '/help/database' })
+                                  action: { label: 'Help Data', where: 'Settings > Actions' })
         expect(result[:error]).to include('Help Data')
         expect(result.to_json).not_to include('private details', 'Unavailable', 'rake')
       end

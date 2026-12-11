@@ -51,13 +51,10 @@ RSpec.describe 'Help database routes' do
     end
   end
 
-  it 'serves data management without an API key, model call or installation' do
+  it 'serves no page of its own' do
     stub_const('CONFIG', { 'DISTRIBUTED_MODE' => 'standalone' })
-    expect(Monadic::Help).not_to receive(:installation)
     get '/help/database'
-    expect(last_response.status).to eq(200)
-    expect(last_response.body).to include('id="help-database-panel"', 'help-database-install', '/js/monadic/help-database.js')
-    expect(last_response.body[/<section id="help-database-panel"[^>]*>/]).not_to include('hidden')
+    expect(last_response.status).to eq(404)
   end
 
   it 'returns accepted immediately without waiting for the worker' do

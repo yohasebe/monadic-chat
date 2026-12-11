@@ -8,12 +8,6 @@ module Monadic
       def self.registered(app)
         # These routes inherit the application's AuthMiddleware and Rack
         # protection, just like the other data-management routes.
-        app.get '/help/database' do
-          @ui_language = ENV['UI_LANGUAGE'] || 'en'
-          headers 'Cache-Control' => 'no-store'
-          erb :help_database
-        end
-
         app.get '/help/database/status' do
           content_type :json
           headers 'Cache-Control' => 'no-store'

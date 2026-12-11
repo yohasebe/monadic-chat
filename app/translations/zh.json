@@ -255,6 +255,7 @@
     "pullDoneNoSize": "已下载容器镜像",
     "containerNotBuilt": "未构建",
     "systemInitComplete": "系统初始化完成",
+    "helpDataNotInstalled": "帮助数据尚未安装。要让 AI 阅读 Monadic Chat 的手册，请从 设置 → 操作 → 帮助数据 安装。",
     "openingBrowser": "正在打开浏览器。",
     "openBrowserManually": "请手动在 http://localhost:4567 打开浏览器",
     "browserOpenFailed": "无法自动打开浏览器。请手动导航到: http://localhost:4567",

@@ -876,6 +876,17 @@
               </div>
             </div>
 
+            <div class="setting-group" id="help-data" data-state="checking">
+              <label data-i18n="settings.helpData.title">Help Data</label>
+              <small class="text-muted" data-i18n="settings.helpData.description">Install the bundled documentation, so the AI can read Monadic Chat's manual. No API key is needed to install it.</small>
+              <div id="help-data-status" role="status" data-i18n="settings.helpData.checking">Checking Help data...</div>
+              <div id="help-data-notice" role="alert" hidden></div>
+              <div class="action-btn-group">
+                <button type="button" class="btn btn-sm btn-primary" id="help-data-install" hidden disabled></button>
+                <button type="button" class="btn btn-sm btn-secondary" id="help-data-refresh" data-i18n="settings.helpData.refresh">Refresh status</button>
+              </div>
+            </div>
+
             <div class="setting-group">
               <small class="text-muted" data-i18n="settings.labels.actionNote">Executing an action will save any unsaved settings and close this window. Progress will be shown in the main window.</small>
             </div>
@@ -1232,6 +1243,61 @@
           document.getElementById('actionConfirmCancel')?.click();
         });
       }
+
+      // ─── Help Data ───
+      // The state the server gives of its help data, with the one action
+      // the state allows; followed while an installation runs.
+      const helpDataText = (key) => settingsI18n.t('settings.helpData.' + key);
+      const HELP_DATA_ACTIONS = { not_installed: 'install', update_available: 'update', legacy: 'reinstall', failed: 'retry' };
+      let helpDataTimer = null;
+      let helpDataAsking = false;
+
+      function showHelpData(shown) {
+        const group = document.getElementById('help-data');
+        const status = document.getElementById('help-data-status');
+        const button = document.getElementById('help-data-install');
+        group.dataset.state = shown.state;
+        let text = helpDataText(shown.state);
+        if (shown.stage) {
+          text += ' ' + helpDataText(shown.stage);
+          if (shown.total !== undefined) text += `: ${shown.processed} / ${shown.total}`;
+        }
+        status.removeAttribute('data-i18n');
+        status.textContent = text;
+        const action = HELP_DATA_ACTIONS[shown.state];
+        button.hidden = !action;
+        button.disabled = !action || helpDataAsking;
+        button.textContent = action ? helpDataText(action) : '';
+      }
+
+      async function refreshHelpData() {
+        clearTimeout(helpDataTimer);
+        const shown = (await window.electronAPI.helpDataStatus()) || { state: 'unavailable' };
+        showHelpData(shown);
+        if (shown.state === 'installing') helpDataTimer = setTimeout(refreshHelpData, 1000);
+      }
+
+      function helpDataNotice(key) {
+        const notice = document.getElementById('help-data-notice');
+        notice.textContent = key ? helpDataText(key) : '';
+        notice.hidden = !key;
+      }
+
+      document.getElementById('help-data-install').addEventListener('click', async () => {
+        if (helpDataAsking) return;
+        helpDataAsking = true;
+        document.getElementById('help-data-install').disabled = true;
+        helpDataNotice(null);
+        const result = await window.electronAPI.helpDataInstall();
+        helpDataAsking = false;
+        if (result !== 'started') helpDataNotice(result === 'busy' ? 'busy' : 'startFailed');
+        refreshHelpData();
+      });
+      document.getElementById('help-data-refresh').addEventListener('click', () => {
+        helpDataNotice(null);
+        refreshHelpData();
+      });
+      document.querySelector('#category-list li[data-category="actions"]').addEventListener('click', refreshHelpData);
 
       // ─── Category Switching ───
       document.querySelectorAll('#category-list li').forEach(item => {

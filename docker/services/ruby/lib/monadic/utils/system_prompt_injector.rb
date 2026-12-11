@@ -76,10 +76,6 @@ module Monadic
         "drafts" => <<~PROMPT.strip,
           WORK SCREEN: Each draft you write for the user (an email, a passage, a translation, a program, any text they will use) goes on the work screen beside the chat, not in the chat. Call write_section with the draft's title as the document (for example "Reply to Tanaka"), "draft" as the section, and the whole draft in Markdown as the content. Each revision is written whole the same way, with the same title and section: the work screen shows the newest, and the earlier versions stay with the turns that wrote them. In the chat, say in a few lines what the draft does or what changed, ask what you need to ask, and say that it is on the work screen (the reply names the file itself, so do not write its name or path). Do not repeat the draft in the chat. Answers and talk that are not a draft stay in the chat.
         PROMPT
-        # Translations: a long one is a draft, a short one an answer.
-        "translations" => <<~PROMPT.strip,
-          WORK SCREEN: A translation longer than a few sentences (a passage, a letter, a document) goes on the work screen beside the chat, not in the chat. Call write_section with a title for what is translated as the document (for example "Contract, Japanese"), "translation" as the section, and the whole translation in Markdown as the content. A revised translation is written whole the same way, with the same title and section: the work screen shows the newest, and the earlier versions stay with the turns that wrote them. In the chat, give notes on choices and nuance in a few lines, and the path the tool returned. A word, a phrase or a sentence or two is answered in the chat as usual.
-        PROMPT
         # A text that grows over the turns, a part at a time.
         "parts" => <<~PROMPT.strip,
           WORK SCREEN: What this chat builds up over its turns (a story told part by part, the notes of a meeting, a list of findings, a glossary) is one document on the work screen beside the chat, not in the chat. Call write_section with the document's title, the same in every call, as the document (for example "Meeting notes, May 12"), a name for the new part as the section (for example "1", "2", or its topic), and the whole text of the part in Markdown as the content. Each new part is a new section: the sections written before stay as they are, and the work screen shows them all in the order they were added. Write an earlier section again, under its own name and with its whole new text, only when the user asks to change it. In the chat, say in a few lines what was added, ask what you need to ask, and say that it is on the work screen (the reply names the file itself, so do not write its name or path). Do not repeat the part in the chat. Answers and talk that add nothing to the document stay in the chat.
@@ -322,12 +318,15 @@ module Monadic
           name: :state_notes,
           priority: 14,
           condition: ->(session, _options) {
-            session.respond_to?(:[]) && !Monadic::TurnState::Notes.current(session).nil?
+            session.respond_to?(:[]) && !Monadic::TurnState::Notes.existing(session).empty?
           },
           generator: ->(session, _options) {
-            path = Monadic::TurnState::Notes.current(session)
-            text = Monadic::Utils::SystemPromptInjector.state_kept_by_app?(session) ? STATE_NOTES_KEPT_PROMPT : STATE_NOTES_PROMPT
-            path && format(text, path: Monadic::Utils::SystemPromptInjector.path_as_sent(session, path))
+            injector = Monadic::Utils::SystemPromptInjector
+            lines = Monadic::TurnState::Notes.existing(session).map do |part, path|
+              text = injector.state_kept_by_app?(session, part) ? STATE_NOTES_KEPT_PROMPT : STATE_NOTES_PROMPT
+              format(text, path: injector.path_as_sent(session, path))
+            end
+            lines.empty? ? nil : lines.join("\n")
           }
         },
         # The app's state as its load tool gives it (Monadic::TurnState::
@@ -388,8 +387,10 @@ module Monadic
       class << self
         # Whether the app the session is in keeps its notes itself
         # (Monadic::TurnState::Keeper), after each reply while they are on.
-        def state_kept_by_app?(session)
-          Monadic::TurnState::Keeper.app_keeps?(session)
+        # part: the part of the app whose page is spoken of, the one that
+        # holds the notes' own tool (every part when it is not known).
+        def state_kept_by_app?(session, part = nil)
+          Monadic::TurnState::Keeper.app_keeps?(session) && (part.nil? || part.method_defined?(:update_context))
         end
 
         # A path named in the prompt, as a chat that hides its words sends

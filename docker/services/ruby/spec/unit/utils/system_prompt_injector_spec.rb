@@ -119,7 +119,6 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
         stub_const("APPS", {
           'MailComposer' => double(settings: { work_screen: 'drafts' }),
           'Coding' => double(settings: { work_screen: 'code' }),
-          'Translate' => double(settings: { work_screen: 'translations' }),
           'Odd' => double(settings: { work_screen: 'nothing like this' }),
           'Chat' => double(settings: {})
         })
@@ -152,11 +151,6 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
 
       it 'tells the model to put code with its explanation on the work screen' do
         expect(work_screen_for('Coding')[:content]).to include('write_section', '"code" as the section', 'fenced code block')
-      end
-
-      it 'tells the model to put a long translation on the work screen and answer a short one in the chat' do
-        text = work_screen_for('Translate')[:content]
-        expect(text).to include('write_section', '"translation" as the section', 'longer than a few sentences', 'answered in the chat')
       end
 
       it 'says nothing for an app without it, or with a way that is not known' do
@@ -692,15 +686,23 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
 
   describe 'the state notes page' do
     it 'names the page when there is one, as a page to read and not to write' do
-      allow(Monadic::TurnState::Notes).to receive(:current).and_return('conversations/x/notes/context.md')
+      allow(Monadic::TurnState::Notes).to receive(:existing).and_return([[nil, 'conversations/x/notes/context.md']])
       result = described_class.build_injections(session: { parameters: {} }, options: {})
       rule = result.find { |r| r[:name] == :state_notes }
 
       expect(rule[:content]).to include('conversations/x/notes/context.md', 'do not write to this file')
     end
 
+    it 'names each page of an app that has several' do
+      allow(Monadic::TurnState::Notes).to receive(:existing)
+        .and_return([[nil, 'conversations/x/notes/translation-notes.md'], [nil, 'conversations/x/notes/context.md']])
+      result = described_class.build_injections(session: { parameters: {} }, options: {})
+
+      expect(result.find { |r| r[:name] == :state_notes }[:content].lines.size).to eq(2)
+    end
+
     it 'says nothing when there is no page' do
-      allow(Monadic::TurnState::Notes).to receive(:current).and_return(nil)
+      allow(Monadic::TurnState::Notes).to receive(:existing).and_return([])
       result = described_class.build_injections(session: { parameters: {} }, options: {})
 
       expect(result.map { |r| r[:name] }).not_to include(:state_notes)

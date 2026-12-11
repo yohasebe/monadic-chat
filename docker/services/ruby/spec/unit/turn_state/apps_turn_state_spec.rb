@@ -66,6 +66,15 @@ RSpec.describe "the Monadic apps' state by turn" do
   end
 
   describe "Translate's vocabulary" do
+    # In a chat that hides words the tools are given what the model wrote,
+    # placeholders and all: the state keeps no word the chat hides.
+    it "is given its entries as the model wrote them in a chat that hides words" do
+      require_relative "../../../lib/monadic/utils/privacy/words"
+      restored = Monadic::Utils::Privacy::Words::RESTORED_ARGUMENTS.keys
+      expect(restored).not_to include("save_translation_context", "add_vocabulary_entry",
+                                      "load_translation_context", "clear_vocabulary")
+    end
+
     let(:translate) do
       Class.new { include TranslateTools }.new
     end
@@ -257,6 +266,93 @@ RSpec.describe "the Monadic apps' state by turn" do
       page = Monadic::TurnState::Notes.render(session, research.send(:state_notes), research)
       expect(page).to include("## Findings\n\n- A — s1 (turn 1)")
       expect(page).not_to include("###")
+    end
+  end
+
+  # An app based on Chat with tools of its own that keep a state (Translate):
+  # its vocabulary, and the conversation's notes.
+  describe "an app made of parts that each keep a state" do
+    let(:both) do
+      Class.new do
+        include TranslateTools
+        include MonadicSharedTools::SessionContext
+
+        def settings = {}
+      end.new
+    end
+
+    before { stub_const("APPS", { app => both }) }
+
+    def saved_states
+      Monadic::TurnState::ModelState.prompt(session).scan(/^#{Regexp.escape(Monadic::TurnState::ModelState::OPEN)}\n(.*)$/).flatten
+    end
+
+    it "gives the model the state of each part" do
+      run_reply do
+        both.add_vocabulary_entry(original_text: "猫", translation: "cat", session: session)
+        both.update_context(topics: ["pets"], session: session)
+      end
+
+      vocabulary, context = saved_states.map { |json| JSON.parse(json) }
+      expect(vocabulary["vocabulary"]).to eq([{ "original_text" => "猫", "translation" => "cat" }])
+      expect(context["topics"]).to eq(["pets"])
+    end
+
+    it "gives the state of the one part that has any" do
+      run_reply { both.add_vocabulary_entry(original_text: "猫", translation: "cat", session: session) }
+
+      expect(saved_states.size).to eq(1)
+      expect(JSON.parse(saved_states.first)["vocabulary"]).not_to be_empty
+    end
+
+    it "says once that nothing is saved when no part has any" do
+      expect(Monadic::TurnState::ModelState.prompt(session)).to eq(Monadic::TurnState::ModelState::NONE)
+    end
+
+    it "writes a page for each part, the files the replies made on the first" do
+      run_reply do
+        both.add_vocabulary_entry(original_text: "猫", translation: "cat", session: session)
+        both.update_context(topics: ["pets"], session: session)
+      end
+      Monadic::TurnState::Notes.refresh(session)
+
+      pages = Monadic::TurnState::Notes.existing(session).map { |_, path| File.basename(path) }
+      expect(pages).to eq(%w[translation-notes.md context.md])
+      texts = Monadic::TurnState::Notes.existing(session).map { |_, path| File.read(File.join(@data, path)) }
+      expect(texts[0]).to include("# Translation notes", "猫")
+      expect(texts[0]).not_to include("pets")
+      expect(texts[1]).to include("# Context", "pets")
+      expect(texts[1]).not_to include("猫")
+    end
+  end
+
+  # A chat that hides words keeps no files: a state saved before it began
+  # to is not written out as a page.
+  describe "the notes page of a chat that hides words" do
+    let(:translate) do
+      Class.new do
+        include TranslateTools
+
+        def settings = {}
+      end.new
+    end
+
+    before { stub_const("APPS", { app => translate }) }
+
+    it "is not made" do
+      require_relative "../../../lib/monadic/utils/privacy/taint"
+      run_reply { translate.add_vocabulary_entry(original_text: "猫", translation: "cat", session: session) }
+      Monadic::Utils::Privacy::Taint.taint!(session)
+
+      expect(Monadic::TurnState::Notes.refresh(session, show: true, tab: "tab-1")).to be_nil
+      expect(Dir.glob(File.join(@data, "**", "notes", "*.md"))).to be_empty
+    end
+
+    it "is made in a chat that hides none" do
+      run_reply { translate.add_vocabulary_entry(original_text: "猫", translation: "cat", session: session) }
+
+      expect(Monadic::TurnState::Notes.refresh(session)).to end_with("notes/translation-notes.md")
+      expect(Dir.glob(File.join(@data, "**", "notes", "*.md")).size).to eq(1)
     end
   end
 

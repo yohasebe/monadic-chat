@@ -156,13 +156,13 @@ RSpec.describe "The manual and Wikipedia an app offers" do
       end
     end
 
-    it "leave both out of translation, interpretation and language practice" do
+    it "leave both out of interpretation and language practice" do
       off = desks.select { |_, value| !value[:help] || !value[:wikipedia] }
-      expect(off.keys.grep_v(/\A(Translate|VoiceInterpreter|LanguagePractice)/)).to be_empty
+      expect(off.keys.grep_v(/\A(VoiceInterpreter|LanguagePractice)/)).to be_empty
       off.each do |name, value|
         expect(value.slice(:help, :wikipedia)).to eq({ help: false, wikipedia: false }), name
       end
-      expect(off.keys).to include("TranslateOpenAI", "VoiceInterpreterOpenAI", "LanguagePracticeClaude")
+      expect(off.keys).to include("VoiceInterpreterOpenAI", "LanguagePracticeClaude")
     end
   end
 end

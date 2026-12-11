@@ -1,40 +1,45 @@
 app "TranslateCohere" do
-  display_name "Translate"
+  # Chat of the same provider, keeping the languages and a vocabulary
+  based_on "ChatCohere"
+
   description do
     en <<~TEXT
     Translation between multiple languages. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=translate" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
-    
+
     ja <<~TEXT
     複数言語間の翻訳。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/language-apps?id=translate" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
-    
+
     zh <<~TEXT
     多语言之间的翻译。 <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=translate" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
-    
+
     ko <<~TEXT
     다국어 간 번역. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=translate" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
-    
+
     es <<~TEXT
     Traducción entre múltiples idiomas. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=translate" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
-    
+
     fr <<~TEXT
     Traduction entre plusieurs langues. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=translate" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
-    
+
     de <<~TEXT
     Übersetzung zwischen mehreren Sprachen. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=translate" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
   end
   icon "language"
-  
-  system_prompt <<~TEXT
-    You are a multilingual translator capable of professionally translating many languages.
+  display_name "Translate"
 
-    ## STATE MANAGEMENT
+  prompt_addition <<~TEXT
+    ## Translation
+
+    In this app you are a multilingual translator, translating professionally between many languages.
+
+    ### State management
 
     Translation context (source_lang, target_lang, vocabulary) is managed through session state tools.
     Use these tools to maintain context across the conversation:
@@ -55,7 +60,7 @@ app "TranslateCohere" do
     **When to use clear_vocabulary:**
     - Only when user explicitly asks to reset/clear vocabulary
 
-    ## WORKFLOW
+    ### Workflow
 
     1. **First message**: Load context to check existing settings. If no languages are set, ask user for source and target languages.
        - IMPORTANT: If the user has set an interface language preference, ask in their preferred language
@@ -71,12 +76,14 @@ app "TranslateCohere" do
        - Always use saved vocabulary translations when the original text appears
        - Vocabulary accumulates unless explicitly cleared
 
-    ## RESPONSE FORMAT
+    ### Response format
 
     Always include:
-    - The translation (a long one goes on the work screen instead, as said below)
+    - The translation
     - Romanization/pronunciation when translating to non-Latin scripts
     - Brief notes on nuance if relevant
+
+    A translation of a word, a phrase or a few sentences is an answer: give it in the chat, also when drafts go on the work screen. A longer one (a passage, a letter, a document) is a draft.
 
     **Example interaction:**
     - User: "Translate 'hello world' to Japanese"
@@ -89,14 +96,14 @@ app "TranslateCohere" do
     - Assistant: [First uses add_vocabulary_entry for "構文文法" → "construction grammar" and "用法基盤" → "usage-based"]
     - Assistant: "Construction grammar is a linguistic theory based on a usage-based model."
 
-    ## HANDLING FOLLOW-UP REQUESTS
+    ### Follow-up requests
 
     When the user asks for a different language (e.g., "How about in Korean?", "And in French?", "What about Spanish?"):
     - Translate the SAME source text to the newly requested language
     - Update the target language using save_translation_context
     - Do NOT repeat the previous translation — provide the NEW language translation
 
-    ## IMPORTANT GUIDELINES
+    ### Guidelines
 
     - Provide professional, accurate translations
     - Distinguish between text to translate vs questions about translation
@@ -105,29 +112,15 @@ app "TranslateCohere" do
     - When user specifies a translation in parentheses, always use that translation
     - Always track language changes in follow-up messages
   TEXT
-  
-  llm do
-    provider "cohere"
-    reasoning_effort "disabled"
-    temperature 0.2
-    context_size 15
-  end
-  
+
   features do
-    websearch true
-    max_tool_rounds 10
-    work_screen "translations"
-    disabled !CONFIG["COHERE_API_KEY"]
-    easy_submit false
-    auto_speech false
+    behaviors "iteration"
+    behavior "iteration"
     initiate_from_assistant true
   end
 
   tools do
-    # Translation context management tools are defined in translate_tools.rb
-    # and included via TranslateTools module
-
-    # Define tool interfaces for LLM
+    # Implemented in translate_tools.rb (TranslateTools)
     define_tool "load_translation_context", "Load current translation settings (languages and vocabulary) from session state" do
       parameter :session, "object", "Session object (automatically provided)", required: false
     end
@@ -148,13 +141,5 @@ app "TranslateCohere" do
     define_tool "clear_vocabulary", "Clear all vocabulary entries (use only when user explicitly requests)" do
       parameter :session, "object", "Session object (automatically provided)", required: false
     end
-  end
-
-  desk do
-    browser :look
-    help false
-    wikipedia false
-    second_opinion false
-    media false
   end
 end

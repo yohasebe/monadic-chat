@@ -15,6 +15,10 @@ module Monadic
     # Three cases are told apart: the state is given; there is none yet; it
     # is not given (too large, or it could not be made), and then the load
     # tool is named when the app has one.
+    #
+    # An app made of several parts that keep a state (its own tools, and the
+    # groups it imports) is given each one's: a part with nothing saved is
+    # left out beside one that has.
     module ModelState
       # The most the state takes in the prompt, as JSON (UTF-8 bytes).
       LIMIT = 16 * 1024
@@ -43,8 +47,15 @@ module Monadic
         app = declaring_app(session)
         return nil unless app
 
-        declared = app.send(:state_for_model, session)
-        # An app that has nothing to say of its state now (notes that are off).
+        texts = TurnState.parts(app, :state_for_model).filter_map { |part| text_of(session, app, part) }
+        given = texts - [NONE]
+        given.empty? ? texts.first : given.join("\n\n")
+      end
+
+      # The text for one part's state, or nil when it has nothing to say.
+      def text_of(session, app, part)
+        declared = TurnState.declaration(app, part, :state_for_model, session)
+        # A part that has nothing to say of its state now (notes that are off).
         return nil unless declared
 
         tool = declared[:load_tool]

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require_relative '../../support/mdsl_source'
 
 # The DeepSeek variants of Translate and Novel Writer keep their state with
 # tools. This spec pins the key wiring: the provider, the state tools, the
@@ -16,7 +17,7 @@ RSpec.describe 'DeepSeek app variants that keep state' do
     'Novel Writer (DeepSeek)' => ['novel_writer/novel_writer_deepseek.mdsl', 'save_novel_context']
   }.each do |label, (rel_path, state_tool)|
     describe label do
-      let(:content) { File.read(File.join(apps_root, rel_path)) }
+      let(:content) { MdslSource.read(File.join(apps_root, rel_path)) }
 
       it 'targets the deepseek provider' do
         expect(content).to match(/provider\s+"deepseek"/)
@@ -26,8 +27,9 @@ RSpec.describe 'DeepSeek app variants that keep state' do
         expect(content).to match(/define_tool\s+"#{state_tool}"/)
       end
 
-      it 'is grouped under DeepSeek' do
-        expect(content).to match(/group\s+"DeepSeek"/)
+      # Without a group of its own an app takes its provider's.
+      it 'names no group but DeepSeek' do
+        expect(content.scan(/^\s*group\s+"([^"]+)"/).flatten.uniq - ['DeepSeek']).to be_empty
       end
 
       it 'gates on the DeepSeek API key' do

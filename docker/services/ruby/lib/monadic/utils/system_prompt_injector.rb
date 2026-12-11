@@ -451,8 +451,7 @@ module Monadic
         # What the chat's documents say of their goal and of where the
         # work stands, for the prompt; nil when none says.
         def goal_document_prompt(session)
-          sections = Monadic::Workbench::Document.newest_sections(session)
-                                                 .select { |(_, section), _| GOAL_SECTIONS.include?(section) }
+          sections = Monadic::Workbench::Document.newest_sections(session, own: true, named: GOAL_SECTIONS)
           return nil if sections.empty?
 
           titles = Monadic::Workbench::Document.titles(session).to_h { |title, path| [File.basename(path, '.md'), [title, path]] }
@@ -460,7 +459,8 @@ module Monadic
             parts = found.map { |(_, section), body| "## #{section}\n\n#{body.strip}" }
             "# #{titles.dig(document, 0) || document}\n\n#{parts.join("\n\n")}"
           end.join("\n\n")
-          return format(GOAL_DOCUMENT_PROMPT, text: text_as_sent(session, text)) if text.bytesize <= GOAL_DOCUMENT_LIMIT
+          text = text_as_sent(session, text)
+          return format(GOAL_DOCUMENT_PROMPT, text: text) if text.bytesize <= GOAL_DOCUMENT_LIMIT
 
           paths = sections.keys.map(&:first).uniq.filter_map { |document| titles.dig(document, 1) }
           paths.empty? ? nil : format(GOAL_DOCUMENT_LONG_PROMPT, paths: paths.map { |path| path_as_sent(session, path) }.join(', '))

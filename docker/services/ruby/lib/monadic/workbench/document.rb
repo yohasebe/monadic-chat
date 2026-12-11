@@ -96,17 +96,32 @@ module Monadic
       end
 
       # The same texts by what they are: { [document, section] => text }.
-      def newest_sections(session)
+      # own: only those kept in the chat's own folder (a chat read from a
+      # file may name what another chat made), and of them only the
+      # sections so named.
+      def newest_sections(session, own: false, named: nil)
         request_id = Caller.current(session)&.request_id
         made = made_lists(session) + [request_id ? Made.pending(request_id) : []]
+        made = in_own_folder(session, made) if own
         found = made.each_with_object({}) do |paths, out|
           Array(paths).each { |path| section_files(path, nil).each { |key, file| out[key] = file } }
         end
+        found = found.select { |(_, section), _| named.include?(section) } if named
         found.each_with_object({}) do |(key, file), out|
           out[key] = File.read(Monadic::Workspace::Folders.real_path(file), encoding: 'UTF-8')
         rescue SystemCallError, TypeError
           next
         end
+      end
+
+      # Of lists of made paths, those inside the folder of session's chat;
+      # none for a chat without a folder.
+      def in_own_folder(session, made)
+        folder = Monadic::Workspace::Folders.lookup(session)
+        return [] unless folder && folder[:status] == :ready
+
+        prefix = "#{folder[:relative_dir]}/"
+        made.map { |paths| Array(paths).select { |path| path.to_s.start_with?(prefix) } }
       end
 
       # The section files of doc a path made holds (a run folder's files,

@@ -1,4 +1,4 @@
-app "LanguagePracticeMistral" do
+app "LanguagePracticeMistralAI" do
   # Chat of the same provider, as a partner in conversation in the language the user is learning
   based_on "ChatMistral"
 

@@ -10464,7 +10464,7 @@ LanguagePracticeGrok:
       - draw_on_whiteboard
       instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
       hiding_words: []
-LanguagePracticeMistral:
+LanguagePracticeMistralAI:
   tools:
   - remove_from_context
   - clear_context

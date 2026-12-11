@@ -31,6 +31,8 @@ Rules run in descending priority.
 | 20 | `capability_notes` | `CapabilityNotes.enabled_for?` the app | What the app's tools can do now (`CapabilityNotes.for_session`) |
 | 15 | `chat_outputs` | A message of the chat has `workbench_made` | The files the chat's replies made and are still there, with their turns, the newest `CHAT_OUTPUTS_LISTED` (`Monadic::Workbench::Outputs.in_chat`); last, as it changes when a turn makes or loses a file |
 | 14 | `state_notes` | An app's state notes page is there (`Monadic::TurnState::Notes.existing`: one for each part of the app that declares one) | Each page's path, and that it is read and not written: the state is changed with the app's tools |
+| 13 | `app_state` | The app says what the model is given of its state (`Monadic::TurnState::ModelState.declaring_app`) | The app's state as its load tool gives it, or that there is none yet |
+| 12 | `goal_document` | The work screen is used in the `goal` way, and a document of the chat has a `goal` or `progress` section | The newest `goal` and `progress` of each such document under its title (`Monadic::Workbench::Document.newest_sections`), as data; the document's path instead when they are over `GOAL_DOCUMENT_LIMIT` |
 
 ## User Rules
 

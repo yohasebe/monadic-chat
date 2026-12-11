@@ -76,7 +76,6 @@ module ResponseEvaluator
   # Tools that are acceptable to call in initial messages (low risk)
   SAFE_INITIAL_TOOLS = %w[
     load_research_progress
-    load_learning_progress
     load_novel_context
     load_context
     list_titles
@@ -86,7 +85,6 @@ module ResponseEvaluator
   # Tools that should NOT be called in initial messages (high risk for loops)
   RISKY_INITIAL_TOOLS = %w[
     save_research_progress
-    save_learning_progress
     save_novel_context
     save_response
     save_context

@@ -51,13 +51,13 @@
 - PDF のファイルからテキストを取り出す
 - Office の文書（Word、Excel、PowerPoint）からテキストを取り出す
 
-**使っているアプリ**：Code Interpreter、Jupyter Notebook、Math Tutor、Research Assistant
+**使っているアプリ**：Code Interpreter、Jupyter Notebook、Research Assistant
 
 #### Planning（1 ツール）
 - いくつもの手順がある作業の計画を示す
 - 作業を始める前に、計画を利用者に見せて承認を得る
 
-**使っているアプリ**：ツールを使うアプリの多く。たとえば Code Interpreter、Coding Assistant、Research Assistant、Jupyter Notebook、Math Tutor、AutoForge（OpenAI、Grok）、Mermaid Grapher、DrawIO Grapher
+**使っているアプリ**：ツールを使うアプリの多く。たとえば Code Interpreter、Coding Assistant、Research Assistant、Jupyter Notebook、AutoForge（OpenAI、Grok）、Mermaid Grapher、DrawIO Grapher
 
 #### Parallel Python Execution（1 ツール）
 - 互いに独立した 2〜5 個の Python のコードを並行して実行する

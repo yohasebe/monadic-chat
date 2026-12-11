@@ -76,7 +76,7 @@ In the live view the sentence the assistant is currently speaking is highlighted
 
 Explore math-related questions and answers. The app uses [KaTeX](https://katex.org/) to render beautiful mathematical notation in its responses.
 
-Math Tutor can run Python code to calculate, and keeps the problems solved, the concepts covered, the areas to practice, and notes of the session, shown on the work screen as the **Learning notes** page. The graphs and diagrams its code draws are saved in the chat's folder and shown on the [work screen](../basic-usage/web-interface.md#work-screen) beside the chat; the math itself stays in the chat.
+Math Tutor leads you a step at a time and can run Python code to calculate. The goal you are working toward and your progress (the problems solved, the concepts covered, the areas to practice, and notes) are kept as one document on the work screen, written again after each step. The graphs and diagrams its code draws are saved in the chat's folder and shown on the [work screen](../basic-usage/web-interface.md#work-screen) beside the chat; the math itself stays in the chat.
 
 !> **Caution:** LLMs can make mistakes in calculations with many steps or complex logic. Check the results, and ask the app to calculate with Python when accuracy matters.
 

@@ -32,7 +32,7 @@ ALLOW_FILE = Pathname.new(__dir__).join('shared_writes.allow')
 SCAN_ROOTS = {
   'docker/services/ruby/lib' => 196,
   'docker/services/ruby/scripts' => 10,
-  'docker/services/ruby/apps' => 44
+  'docker/services/ruby/apps' => 42
 }.freeze
 SCANNED = Hash.new(0)
 

@@ -435,7 +435,7 @@ RSpec.describe 'All Providers × All Apps Matrix', :api, :matrix do
                   tool_names = tool_calls.map { |tc| tc['name'] || tc[:name] }.compact
 
                   # Risky tools that shouldn't be called in initial messages
-                  risky_tools = %w[save_research_progress save_learning_progress save_novel_context
+                  risky_tools = %w[save_research_progress save_novel_context
                                    save_response save_context add_finding add_research_topics
                                    add_sources update_progress]
                   risky_called = tool_names & risky_tools

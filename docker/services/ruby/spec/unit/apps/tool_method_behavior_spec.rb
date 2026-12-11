@@ -77,47 +77,6 @@ RSpec.describe 'Tool Method Behavior' do
   end
 
   # ============================================
-  # Math Tutor Tools
-  # ============================================
-  describe 'MathTutor Tools' do
-    let(:tools_file) { File.join(app_base_dir, 'math_tutor', 'math_tutor_tools.rb') }
-
-    before(:all) do
-      tools_file = File.join(File.expand_path('../../../apps/math_tutor', __dir__), 'math_tutor_tools.rb')
-      require tools_file if File.exist?(tools_file)
-    end
-
-    let(:app_class) do
-      Object.const_get('MathTutorOpenAI') if Object.const_defined?('MathTutorOpenAI')
-    end
-
-    let(:instance) { app_class&.new }
-
-    describe '#add_concepts' do
-      it 'accepts concepts parameter and returns result' do
-        skip 'MathTutorOpenAI not loaded' unless instance
-        skip 'add_concepts not defined' unless instance.respond_to?(:add_concepts)
-
-        # Note: concepts expects an Array
-        result = instance.add_concepts(concepts: ["quadratic equations", "factoring"])
-
-        expect(result).to be_a(Hash).or be_a(String)
-      end
-    end
-
-    describe '#add_solved_problem' do
-      it 'accepts problem parameter and returns result' do
-        skip 'MathTutorOpenAI not loaded' unless instance
-        skip 'add_solved_problem not defined' unless instance.respond_to?(:add_solved_problem)
-
-        result = instance.add_solved_problem(problem: "2x + 3 = 7, x = 2")
-
-        expect(result).to be_a(Hash).or be_a(String)
-      end
-    end
-  end
-
-  # ============================================
   # Novel Writer Tools
   # ============================================
   describe 'NovelWriter Tools' do

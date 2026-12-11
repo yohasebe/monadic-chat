@@ -33,11 +33,6 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
       ruby_patterns: ['../../lib/monadic/shared_tools/mermaid.rb'],
       expected_tools: %w[preview_mermaid]
     },
-    'math_tutor' => {
-      mdsl_patterns: ['math_tutor_*.mdsl'],
-      ruby_patterns: ['math_tutor_tools.rb'],
-      expected_tools: %w[add_concepts add_solved_problem]
-    },
     'novel_writer' => {
       mdsl_patterns: ['novel_writer_*.mdsl'],
       ruby_patterns: ['novel_writer_tools.rb'],

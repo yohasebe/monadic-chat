@@ -35,7 +35,7 @@ RSpec.describe "BaseVendorHelper#tool_round_limit" do
 
   describe "the apps' own limits" do
     apps = File.expand_path("../../../apps", __dir__)
-    many_steps = %w[auto_forge jupyter_notebook code_interpreter coding_assistant research_assistant math_tutor
+    many_steps = %w[auto_forge jupyter_notebook code_interpreter coding_assistant research_assistant
                     mermaid_grapher document_generator live_conversation]
     limits = Dir.glob(File.join(apps, "*", "*.mdsl")).group_by { |file| File.basename(File.dirname(file)) }
                 .transform_values { |files| files.map { |file| MdslSource.read(file)[/^\s+max_tool_rounds (\d+)$/, 1]&.to_i } }

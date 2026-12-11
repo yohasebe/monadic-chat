@@ -177,4 +177,76 @@ RSpec.describe Monadic::Workbench::Document do
     expect { described_class.write(session: {}, workbench: nil, app_name: "X", document: "S", section: "1", content: "x") }
       .to raise_error(described_class::Refused, /no chat folder/)
   end
+
+  describe "what the model is given of a goal and of where the work stands" do
+    let(:injector) { Monadic::Utils::SystemPromptInjector }
+
+    before do
+      stub_const("APPS", { "NovelWriterOpenAI" => double(settings: { work_screen: "goal" }),
+                           "Led" => double(settings: { behaviors: ["facilitation"] }),
+                           "Other" => double(settings: {}) })
+    end
+
+    def given(from = session)
+      injector.build_injections(session: from, options: {}).find { |r| r[:name] == :goal_document }&.dig(:content)
+    end
+
+    it "gives the goal and the newest progress under the document's title, and no other section" do
+      reply("Past tense in Spanish", ["goal", "Use the preterite."], ["progress", "Nothing done yet."])
+      reply("Past tense in Spanish", ["progress", "Regular verbs done."])
+      reply("A story", ["1", "It was dark."])
+
+      expect(given).to include("--- goal document ---\n# Past tense in Spanish\n\n## goal\n\nUse the preterite.\n\n" \
+                               "## progress\n\nRegular verbs done.\n--- end of goal document ---")
+      expect(given).not_to include("Nothing done yet.", "It was dark.")
+    end
+
+    it "gives what the conversation still has after a turn is taken away" do
+      reply("Fractions", ["goal", "Add fractions."], ["progress", "One step."])
+      reply("Fractions", ["progress", "Two steps."])
+      session[:messages].pop
+
+      expect(given).to include("One step.")
+      expect(given).not_to include("Two steps.")
+    end
+
+    it "says nothing before a goal is written, and nothing in a chat that is not led to a goal" do
+      expect(given).to be_nil
+      reply("Fractions", ["goal", "Add fractions."])
+      expect(given(session.merge(parameters: { "app_name" => "Other" }))).to be_nil
+    end
+
+    it "gives them to a message that chose to be led, and not in a chat that has no work screen" do
+      reply("Fractions", ["goal", "Add fractions."])
+      led = session.merge(parameters: { "app_name" => "Led", "behavior" => "facilitation" })
+      expect(given(led)).to include("Add fractions.")
+      expect(given(session.merge(parameters: { "app_name" => "Led" }))).to be_nil
+
+      allow(Monadic::Utils::Privacy::Taint).to receive(:allows?).and_call_original
+      allow(Monadic::Utils::Privacy::Taint).to receive(:allows?).with(led, :work_screen).and_return(false)
+      expect(given(led)).to be_nil
+    end
+
+    it "gives a word of the chat's word table as its placeholder, in the text and in the path" do
+      reply("Tanaka's fractions", ["goal", "Tanaka adds fractions."])
+      reply("Long, by Tanaka", ["progress", "x" * (injector::GOAL_DOCUMENT_LIMIT + 1)])
+      expect(given).to include("too long", "tanaka")
+      long = session[:messages].pop
+      expect(given).to include("Tanaka adds fractions.")
+
+      Monadic::Utils::Privacy::Words.start!(session).confirm_all!([%w[Tanaka PERSON]])
+      expect(given).to include("adds fractions.")
+      expect(given).not_to include("Tanaka")
+      session[:messages] << long
+      expect(given).to include("too long")
+      expect(given.downcase).not_to include("tanaka")
+    end
+
+    it "names the document instead when it is too long to give" do
+      reply("Fractions", ["goal", "Add fractions."], ["progress", "x" * (injector::GOAL_DOCUMENT_LIMIT + 1)])
+
+      expect(given).to include("too long", "#{@last.last[:path]}.")
+      expect(given).not_to include("xxxx")
+    end
+  end
 end

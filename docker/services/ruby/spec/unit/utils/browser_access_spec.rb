@@ -5,6 +5,8 @@ require "json"
 require "rack/mock_request"
 require "securerandom"
 require_relative "../../../lib/monadic/utils/local_request_gate"
+require "rack/lint"
+require_relative "../../../lib/monadic/utils/local_origin_guard"
 require_relative "../../../lib/monadic/utils/browser_access"
 
 RSpec.describe Monadic::Utils::BrowserAccess do
@@ -92,18 +94,29 @@ RSpec.describe Monadic::Utils::BrowserAccess do
   describe "in front of and behind the gate" do
     let(:secret) { SecureRandom.hex(32) }
     let(:reached) { [] }
+    let(:public_dir) { File.expand_path("../../../public", __dir__) }
     let(:app) do
       keys = Monadic::Utils::LocalRequestGate::Keys.new(app: Monadic::Utils::LocalRequestGate::AppSecret.new(secret), browser: access)
       inner = ->(env) { reached << env; [200, {}, ["the app"]] }
       tickets = described_class::Tickets.new(inner, access: access)
-      described_class::Door.new(Monadic::Utils::LocalRequestGate.new(tickets, keys: keys), access: access)
+      door = described_class::Door.new(Monadic::Utils::LocalRequestGate.new(tickets, keys: keys), access: access, dir: public_dir)
+      Rack::Lint.new(Monadic::Utils::LocalOriginGuard.new(door))
     end
 
-    def ask(method, path, bearer: nil, body: nil)
-      env = Rack::MockRequest.env_for("http://localhost:4567#{path}", method: method, input: body)
+    def env_for(method, path, input: nil)
+      Rack::MockRequest.env_for("http://localhost:4567#{path}", method: method, input: input)
+                       .merge("HTTP_HOST" => "localhost:4567", "REMOTE_ADDR" => "127.0.0.1")
+    end
+
+    def ask(method, path, bearer: nil, body: nil, headers: {})
+      env = env_for(method, path, input: body)
       env["HTTP_AUTHORIZATION"] = "Bearer #{bearer}" if bearer
+      env.merge!(headers)
       status, headers, parts = app.call(env)
-      [status, headers, parts.join]
+      body = +""
+      parts.each { |part| body << part }
+      parts.close if parts.respond_to?(:close)
+      [status, headers, body]
     end
 
     def ticket
@@ -141,7 +154,7 @@ RSpec.describe Monadic::Utils::BrowserAccess do
 
     it "refuses what is not a ticket without reading more than one" do
       long = StringIO.new("#{ticket}#{'x' * 100_000}")
-      env = Rack::MockRequest.env_for("http://localhost:4567/enter/exchange", method: "POST", input: long)
+      env = env_for("POST", "/enter/exchange", input: long)
       status, = app.call(env)
 
       expect(status).to eq(403)
@@ -150,11 +163,75 @@ RSpec.describe Monadic::Utils::BrowserAccess do
       expect(ask("POST", "/enter/exchange", body: secret).first).to eq(403)
     end
 
+    it "refuses a request without a body as any other bad ticket" do
+      env = env_for("POST", "/enter/exchange")
+      env.delete("rack.input")
+      status, = app.call(env)
+
+      expect(status).to eq(403)
+    end
+
+    it "takes the ticket alone: anything around it is refused and uses no ticket up" do
+      once = ticket
+      ["#{once}\n", " #{once}", "#{once} ", "ticket=#{once}", once.upcase, once[0, 63]].each do |body|
+        expect(ask("POST", "/enter/exchange", body: body).first).to eq(403), body.length.to_s
+      end
+
+      expect(ask("POST", "/enter/exchange", body: once).first).to eq(200)
+    end
+
+    it "is asked by a page of this server or by no page: another origin does not use a ticket up" do
+      once = ticket
+      ["http://localhost:8889", "http://127.0.0.1:8889", "https://example.com", "null"].each do |origin|
+        expect(ask("POST", "/enter/exchange", body: once, headers: { "HTTP_ORIGIN" => origin }).first).to eq(403), origin
+      end
+
+      expect(ask("POST", "/enter/exchange", body: once, headers: { "HTTP_ORIGIN" => "http://localhost:4567" }).first).to eq(200)
+      expect(ask("POST", "/enter/exchange", body: ticket).first).to eq(200)
+    end
+
     it "opens nothing else in front of the gate" do
-      %w[/enter /enter/ /enter/exchange/ /enter/exchange/more /Enter/exchange /enter/ticket/ /data/enter/exchange].each do |path|
+      %w[/enter/ /enter/exchange/ /enter/exchange/more /Enter/exchange /enter/ticket/ /data/enter/exchange /sw.js/ /js/sw.js
+         /enter.html /Enter /SW.js].each do |path|
         expect(ask("POST", path).first).to eq(401), path
+        expect(ask("GET", path).first).to eq(401), path
       end
       expect(reached).to be_empty
+    end
+
+    it "serves the entry page and the worker without a secret, by GET, never from a cache" do
+      [["/enter", "text/html; charset=utf-8"], ["/sw.js", "text/javascript; charset=utf-8"]].each do |path, type|
+        status, headers, body = ask("GET", path)
+
+        expect([status, headers["content-type"], headers["cache-control"], headers["x-content-type-options"]])
+          .to eq([200, type, "no-store", "nosniff"])
+        expect(body).to eq(File.read(File.join(public_dir, path == "/enter" ? "enter.html" : "sw.js")))
+        expect(ask("POST", path).first).to eq(405)
+        expect(ask("HEAD", path).first).to eq(405)
+      end
+      expect(reached).to be_empty
+    end
+
+    it "lets the entry page run its own script and nothing else" do
+      _status, headers, body = ask("GET", "/enter")
+      script = body[%r{<script>(.*?)</script>}m, 1]
+      policy = headers["content-security-policy"]
+
+      expect(policy).to include("default-src 'none'", "script-src 'sha256-#{OpenSSL::Digest::SHA256.base64digest(script)}'",
+                                "connect-src 'self'", "frame-ancestors 'none'")
+      expect(policy).not_to include("unsafe")
+      expect(body.scan("<script").length).to eq(1)
+      expect(body).not_to match(/\bsrc=|\bhref=|<link|<img|<iframe|\bon[a-z]+=/)
+    end
+
+    it "names the same places in the page and the worker as the server answers" do
+      page = File.read(File.join(public_dir, "enter.html"))
+      worker = File.read(File.join(public_dir, "sw.js"))
+
+      expect(page).to include("register('/sw.js', { scope: '/' })", "fetch('/enter/exchange'", "'monadic-access'")
+      expect(worker).to include("const OPEN = ['/enter', '/sw.js', '/enter/exchange'];", "const DB = 'monadic-access';")
+      expect([described_class::Door::ENTER, described_class::Door::WORKER, described_class::Door::EXCHANGE])
+        .to eq(%w[/enter /sw.js /enter/exchange])
     end
 
     it "keeps tickets and credentials out of every cache and every log line it could write" do

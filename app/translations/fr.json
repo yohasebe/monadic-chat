@@ -147,7 +147,6 @@
     "systemInitComplete": "Initialisation du système terminée",
     "helpDataNotInstalled": "Les données d'aide ne sont pas installées. Installez-les depuis Paramètres → Actions → Données d'aide pour que l'IA puisse lire le manuel de Monadic Chat.",
     "openingBrowser": "Ouverture du navigateur.",
-    "openBrowserManually": "Veuillez ouvrir le navigateur manuellement à http://localhost:4567",
     "browserOpenFailed": "Échec de l'ouverture automatique du navigateur. Veuillez ouvrir manuellement en naviguant vers : http://localhost:4567",
     "serverVerifyFailed": "Impossible de vérifier que le serveur est en cours d'exécution. Veuillez vérifier l'état de Docker et essayer de redémarrer.",
     "errorConnecting": "Erreur de connexion au serveur. Veuillez vérifier l'état de Docker et essayer de redémarrer.",

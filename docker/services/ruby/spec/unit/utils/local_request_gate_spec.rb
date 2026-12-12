@@ -117,6 +117,15 @@ RSpec.describe Monadic::Utils::LocalRequestGate do
       expect(reached).to be_empty
     end
 
+    it "is what the gate found, whatever was written there before the gate" do
+      status, = gate.call(Rack::MockRequest.env_for("http://localhost:4567/", method: "GET").merge(
+                            "HTTP_AUTHORIZATION" => "Bearer #{browser_credential}", described_class::REQUESTER => :app
+                          ))
+
+      expect(status).to eq(200)
+      expect(reached.last[described_class::REQUESTER]).to eq(:browser)
+    end
+
     it "is the app alone when no browser was let in" do
       keys = described_class::Keys.new(app: described_class::AppSecret.new(secret))
       gate = described_class.new(downstream, keys: keys)

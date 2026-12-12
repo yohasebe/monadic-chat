@@ -85,32 +85,58 @@ module Monadic
 
       NO_STORE = { 'cache-control' => 'no-store' }.freeze
 
-      # Answers the one request a browser makes before it has a credential:
-      # the exchange of its ticket. It stands in front of LocalRequestGate
-      # and reaches nothing behind it; every other request goes on to the
-      # gate.
+      # Answers what a browser asks before it has a credential: the entry
+      # page, the worker that will carry the credential, and the exchange of
+      # its ticket. It stands in front of LocalRequestGate and reaches
+      # nothing behind it; every other request goes on to the gate.
+      #
+      # The two files are read once, from dir. The page's one script is
+      # allowed by its digest, worked out from the page as it is served.
       class Door
+        ENTER = '/enter'
+        WORKER = '/sw.js'
         EXCHANGE = '/enter/exchange'
         REFUSAL = 'This ticket is not good. Open the browser from the app again.'
         FORM_BYTES = 64
+        COMMON = NO_STORE.merge('x-content-type-options' => 'nosniff', 'referrer-policy' => 'no-referrer').freeze
 
-        def initialize(app, access:)
+        def initialize(app, access:, dir:)
           @app = app
           @access = access
+          page = File.read(File.join(dir, 'enter.html'))
+          script = page[%r{<script>(.*?)</script>}m, 1] or raise ArgumentError, 'the entry page has no script'
+          policy = "default-src 'none'; script-src 'sha256-#{OpenSSL::Digest::SHA256.base64digest(script)}'; " \
+                   "connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          @files = {
+            ENTER => [page, COMMON.merge('content-type' => 'text/html; charset=utf-8', 'content-security-policy' => policy)],
+            WORKER => [File.read(File.join(dir, 'sw.js')), COMMON.merge('content-type' => 'text/javascript; charset=utf-8')]
+          }.freeze
         end
 
         def call(env)
-          return @app.call(env) unless env['PATH_INFO'] == EXCHANGE
+          path = env['PATH_INFO']
+          return exchange(env) if path == EXCHANGE
+          return @app.call(env) unless @files.key?(path)
+          return [405, NO_STORE.merge('allow' => 'GET'), []] unless env['REQUEST_METHOD'] == 'GET'
+
+          body, headers = @files[path]
+          [200, headers.dup, [body]]
+        end
+
+        private
+
+        def exchange(env)
           return [405, NO_STORE.merge('allow' => 'POST'), []] unless env['REQUEST_METHOD'] == 'POST'
 
-          # A ticket and nothing more: what is longer is not read.
-          ticket = env['rack.input'].read(FORM_BYTES + 1).to_s.strip
-          credential = @access.exchange(ticket)
+          # The body is a ticket and nothing more: no body, a longer one
+          # (what is beyond is not read) or anything around the ticket is
+          # refused as it is, and uses no ticket up.
+          ticket = env['rack.input']&.read(FORM_BYTES + 1).to_s
+          credential = @access.exchange(ticket) if ticket.bytesize == FORM_BYTES
           return [403, NO_STORE.merge('content-type' => 'text/plain; charset=utf-8'), [REFUSAL]] unless credential
 
           [200, NO_STORE.merge('content-type' => 'application/json'), [JSON.generate('credential' => credential)]]
         end
-
       end
 
       # Gives the app a ticket. It stands behind LocalRequestGate, which
@@ -126,7 +152,7 @@ module Monadic
         def call(env)
           return @app.call(env) unless env['PATH_INFO'] == ISSUE
           return [405, NO_STORE.merge('allow' => 'POST'), []] unless env['REQUEST_METHOD'] == 'POST'
-          return [403, NO_STORE, []] unless env[LocalRequestGate::REQUESTER] == :app
+          return [403, NO_STORE.dup, []] unless env[LocalRequestGate::REQUESTER] == :app
 
           [200, NO_STORE.merge('content-type' => 'text/plain; charset=utf-8'), [@access.issue_ticket]]
         end

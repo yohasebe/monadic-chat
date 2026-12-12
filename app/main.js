@@ -20,6 +20,7 @@ const keyCheck = require('./key_check');
 const helpData = require('./help_data');
 const appSecret = require('./app_secret');
 const { createSecretDelivery, sharePreparation } = require('./secret_delivery');
+const browserEntry = require('./browser_entry');
 const { createRevealHandler, createTrashHandler, showSharedPath, NO_ANSWER } = require('./shared_folder_reveal');
 const { copyAddressItems } = require('./context_menu_copy');
 const { createPullProgress } = require('./pull_progress');
@@ -1165,19 +1166,7 @@ class DockerManager {
                         if (browserMode === 'internal') {
                           openWebViewWindow('http://localhost:4567', isRestart);
                         } else {
-                          try {
-                            // For restart, force reload by adding timestamp parameter
-                            const browserUrl = isRestart ? 
-                              `http://localhost:4567?reload=${Date.now()}` : 
-                              'http://localhost:4567';
-                            shell.openExternal(browserUrl).catch(err => {
-                              console.error('Error opening browser:', err);
-                              writeToScreen(formatMessage('warning', 'messages.openBrowserManually'));
-                            });
-                            writeToScreen(formatMessage('success', 'messages.openingBrowser'));
-                          } catch (err) {
-                            console.error('Error opening browser:', err);
-                          }
+                          openWebUIInBrowser();
                         }
                       }, 500);
                     } else {
@@ -1896,7 +1885,7 @@ function initializeApp() {
                   if (browserMode === 'internal') {
                     openWebViewWindow(url);
                   } else {
-                    openBrowser(url);
+                    openWebUIInBrowser();
                   }
                 } else {
                   throw new Error('Server not responding');
@@ -2554,9 +2543,7 @@ function updateContextMenu(disableControls = false) {
       ] : []),
       {
         label: i18n.t('menu.openBrowser'),
-        click: () => {
-          shell.openExternal('http://localhost:4567');
-        },
+        click: () => { openWebUIInBrowser(); },
         enabled: disableControls ? false : (currentStatus === 'Running' || currentStatus === 'Ready')
       },
       {
@@ -2974,9 +2961,7 @@ function updateApplicationMenu() {
         },
         {
           label: i18n.t('menu.openBrowser'),
-          click: () => {
-            shell.openExternal('http://localhost:4567');
-          },
+          click: () => { openWebUIInBrowser(); },
           enabled: currentStatus === 'Running' || currentStatus === 'Ready'
         },
         {
@@ -3491,6 +3476,17 @@ function openLogFolder() {
       dialog.showErrorBox(i18n.t('dialogs.openFolderFailed'), `${folderPath}\n\n${result}`);
     }
   });
+}
+
+// The Web UI in the system browser, let in with a ticket (browser_entry.js).
+async function openWebUIInBrowser() {
+  const opened = await browserEntry.open({
+    fetch,
+    request: appSecret.request,
+    openExternal: (url) => shell.openExternal(url)
+  });
+  writeToScreen(opened ? formatMessage('success', 'messages.openingBrowser')
+    : formatMessage('warning', 'messages.browserOpenFailed'));
 }
 
 function openBrowser(url, outside = false, forceOpen = false) {

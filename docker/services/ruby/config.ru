@@ -65,7 +65,7 @@ use Monadic::Utils::LocalOriginGuard
 # it hands in for a credential of its own; the gate takes that too. See
 # lib/monadic/utils/browser_access.rb.
 browser_access = Monadic::Utils::BrowserAccess.new
-use Monadic::Utils::BrowserAccess::Door, access: browser_access
+use Monadic::Utils::BrowserAccess::Door, access: browser_access, dir: File.join(__dir__, "public")
 use Monadic::Utils::LocalRequestGate,
     keys: Monadic::Utils::LocalRequestGate::Keys.new(
       app: Monadic::Utils::LocalRequestGate::AppSecret.read(ENV.fetch("MONADIC_APP_SECRET_FILE")),

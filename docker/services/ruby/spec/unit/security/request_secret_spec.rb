@@ -26,8 +26,10 @@ RSpec.describe "Web app and requests without the app's secret" do
     ["POST", "/library/import"],
     ["GET", "/help/database/status"],
     ["POST", "/help/database/install"],
-    ["GET", "/enter"],
-    ["GET", "/sw.js"],
+    ["POST", "/enter/ticket"],
+    ["GET", "/enter/"],
+    ["GET", "/enter.html"],
+    ["GET", "/js/sw.js"],
     ["DELETE", "/"],
     ["OPTIONS", "/"]
   ].freeze
@@ -53,6 +55,12 @@ RSpec.describe "Web app and requests without the app's secret" do
         bare[:query] = ask.("GET", "/?monadic_auth=" + secret).status
         bare[:body] = ask.("POST", "/load", :input => secret).status
         bare[:other_value] = ask.("GET", "/", "HTTP_AUTHORIZATION" => "Bearer " + secret.reverse).status
+        # What a browser asks before it is let in: answered in front of the
+        # check, by its own code.
+        bare[:entry] = [["GET", "/enter"], ["GET", "/sw.js"], ["POST", "/enter/exchange"]].map do |method, path|
+          entry = ask.(method, path, :input => "0" * 64)
+          [entry.status, entry.headers["set-cookie"].nil?, entry.headers["cache-control"]]
+        end
         answer = ask.("GET", "/")
         bare[:says] = [answer.headers["set-cookie"].nil?, !(answer.body + answer.headers.to_s).include?(secret)]
       end
@@ -73,6 +81,10 @@ RSpec.describe "Web app and requests without the app's secret" do
 
   it "takes the secret from the Authorization header only" do
     expect(bare.values_at("cookie", "query", "body", "other_value")).to eq([401] * 4)
+  end
+
+  it "answers a browser that is not let in yet at three places only, without a session and out of every cache" do
+    expect(bare["entry"]).to eq([[200, true, "no-store"], [200, true, "no-store"], [403, true, "no-store"]])
   end
 
   it "reaches nothing of the app, sets no cookie and says nothing of the secret" do

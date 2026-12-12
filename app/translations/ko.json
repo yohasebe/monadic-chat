@@ -257,7 +257,6 @@
     "systemInitComplete": "시스템 초기화 완료",
     "helpDataNotInstalled": "도움말 데이터가 설치되어 있지 않습니다. AI가 Monadic Chat 매뉴얼을 읽을 수 있도록 설정 → 작업 → 도움말 데이터 에서 설치하세요.",
     "openingBrowser": "브라우저를 여는 중입니다.",
-    "openBrowserManually": "http://localhost:4567에서 수동으로 브라우저를 열어주세요",
     "browserOpenFailed": "브라우저를 자동으로 열 수 없습니다. 수동으로 http://localhost:4567로 이동하세요.",
     "serverVerifyFailed": "서버가 실행 중인지 확인할 수 없습니다. Docker 상태를 확인하고 재시작을 시도하세요.",
     "errorConnecting": "서버 연결 오류. Docker 상태를 확인하고 재시작을 시도하세요.",

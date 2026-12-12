@@ -154,7 +154,6 @@
     "systemInitComplete": "System initialization complete",
     "helpDataNotInstalled": "Help data is not installed. Install it from Settings → Actions → Help Data to let the AI read the Monadic Chat manual.",
     "openingBrowser": "Opening the browser.",
-    "openBrowserManually": "Please open browser manually at http://localhost:4567",
     "browserOpenFailed": "Failed to open browser automatically. Please open manually by navigating to: http://localhost:4567",
     "serverVerifyFailed": "Could not verify server is running. Please check Docker status and try restart.",
     "errorConnecting": "Error connecting to server. Please check Docker status and try restart.",

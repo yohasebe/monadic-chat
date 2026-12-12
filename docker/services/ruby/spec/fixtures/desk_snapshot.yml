@@ -4500,13 +4500,26 @@ CodeInterpreterOpenAI:
       hiding_words: []
 CodingAssistantClaude:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4526,22 +4539,34 @@ CodingAssistantClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: fec15becf6b6df521e645adbd4bf90cfb5427d44584c33fbe04cd3add688d9ba
+  definitions: 3dfe3023b15734cdc5ec03b12e934a006f6f2319eae28a6a9883575d7b40e6df
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -4551,29 +4576,44 @@ CodingAssistantClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -4582,13 +4622,12 @@ CodingAssistantClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: a7d9c483ba8185d5110e5747d8af65788679f1af50850935645fe0fd84289a30
+  system_prompt: ed6a4aae2984ec984ec3fc5ffa0413aa2222998c9cade335a6e3cc17603b2534
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4607,7 +4646,17 @@ CodingAssistantClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4617,7 +4666,6 @@ CodingAssistantClaude:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4625,12 +4673,11 @@ CodingAssistantClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4649,7 +4696,17 @@ CodingAssistantClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4659,7 +4716,6 @@ CodingAssistantClaude:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4667,12 +4723,11 @@ CodingAssistantClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4691,7 +4746,17 @@ CodingAssistantClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4701,7 +4766,6 @@ CodingAssistantClaude:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4709,10 +4773,13 @@ CodingAssistantClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 CodingAssistantCohere:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -4738,8 +4805,11 @@ CodingAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 4b015e8b343d8e575d745a90f29905d8e9bc8f6d9d130f702a1283ea43bbf0f4
+  definitions: dee0019d666205057621c7f910596f53cd7e289f55fa9e3f52d339ff66e99bbc
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -4752,7 +4822,6 @@ CodingAssistantCohere:
   - point_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -4762,6 +4831,9 @@ CodingAssistantCohere:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - propose_plan
   - library_search
   - library_list
@@ -4771,6 +4843,9 @@ CodingAssistantCohere:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -4783,7 +4858,6 @@ CodingAssistantCohere:
   - point_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -4792,13 +4866,12 @@ CodingAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: d19fa0b4c078e33aaef425f51cd307c2f2bd31a003453d3233059feaa9e6ba8f
+  system_prompt: fbf4891d5c4ed39b38a5c35313d353d9fce1cd449f28133f4ec7fd1011574c97
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4817,7 +4890,7 @@ CodingAssistantCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4827,7 +4900,6 @@ CodingAssistantCohere:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4835,12 +4907,11 @@ CodingAssistantCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4859,7 +4930,7 @@ CodingAssistantCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4869,7 +4940,6 @@ CodingAssistantCohere:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4877,12 +4947,11 @@ CodingAssistantCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4901,7 +4970,7 @@ CodingAssistantCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4911,7 +4980,6 @@ CodingAssistantCohere:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4919,10 +4987,13 @@ CodingAssistantCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 CodingAssistantDeepSeek:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -4948,8 +5019,11 @@ CodingAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 4b015e8b343d8e575d745a90f29905d8e9bc8f6d9d130f702a1283ea43bbf0f4
+  definitions: dee0019d666205057621c7f910596f53cd7e289f55fa9e3f52d339ff66e99bbc
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -4964,7 +5038,6 @@ CodingAssistantDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -4974,6 +5047,9 @@ CodingAssistantDeepSeek:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - propose_plan
   - library_search
   - library_list
@@ -4983,6 +5059,9 @@ CodingAssistantDeepSeek:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -4996,7 +5075,6 @@ CodingAssistantDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5005,13 +5083,12 @@ CodingAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 84457616a70a6e0fe848ac8f2e1269962dcd7c9db06ec173aeb6a0d37a5a396d
+  system_prompt: '08c4282039d433a222a484d128a43b2984a36afb6e26705f1257fd3273b1c9f7'
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5030,7 +5107,7 @@ CodingAssistantDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5040,7 +5117,6 @@ CodingAssistantDeepSeek:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5048,12 +5124,11 @@ CodingAssistantDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5072,7 +5147,7 @@ CodingAssistantDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5082,7 +5157,6 @@ CodingAssistantDeepSeek:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5090,12 +5164,11 @@ CodingAssistantDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5114,7 +5187,7 @@ CodingAssistantDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5124,7 +5197,6 @@ CodingAssistantDeepSeek:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5132,17 +5204,33 @@ CodingAssistantDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 CodingAssistantGemini:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5162,15 +5250,31 @@ CodingAssistantGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 28fd032abf7847d10b79a0f9e38602adcbd200d1ca2a1fcbf3cedea706a211ff
+  definitions: 2a1c962e58b32890ad4eaa7b016b1be162160b040048352fa2538e68511ab31d
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5178,7 +5282,6 @@ CodingAssistantGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5188,29 +5291,47 @@ CodingAssistantGemini:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5219,13 +5340,12 @@ CodingAssistantGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 760ccc94aae58a84fc4fc9f2c0903e4f62a441287e143fa31408dfdd9a96a00f
+  system_prompt: fbf4891d5c4ed39b38a5c35313d353d9fce1cd449f28133f4ec7fd1011574c97
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5244,7 +5364,21 @@ CodingAssistantGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5254,7 +5388,6 @@ CodingAssistantGemini:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5262,12 +5395,11 @@ CodingAssistantGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5286,7 +5418,21 @@ CodingAssistantGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5296,7 +5442,6 @@ CodingAssistantGemini:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5304,12 +5449,11 @@ CodingAssistantGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5328,7 +5472,21 @@ CodingAssistantGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5338,7 +5496,6 @@ CodingAssistantGemini:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5346,18 +5503,32 @@ CodingAssistantGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 CodingAssistantGrok:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - propose_plan
   - grok_code_agent
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5377,23 +5548,36 @@ CodingAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6a281405148b8edce89653c6ba179bb6521083e75bf56f953b2fcff3e14fce65
+  definitions: 004255a8b4cdb58ef995ac971f33490ffe9681fa0ac85bfbdb64b154f142b341
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - propose_plan
   - grok_code_agent
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5403,31 +5587,47 @@ CodingAssistantGrok:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - propose_plan
   - grok_code_agent
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - propose_plan
   - grok_code_agent
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5436,13 +5636,12 @@ CodingAssistantGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 760ccc94aae58a84fc4fc9f2c0903e4f62a441287e143fa31408dfdd9a96a00f
+  system_prompt: fbf4891d5c4ed39b38a5c35313d353d9fce1cd449f28133f4ec7fd1011574c97
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5461,7 +5660,18 @@ CodingAssistantGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5471,7 +5681,6 @@ CodingAssistantGrok:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5479,12 +5688,11 @@ CodingAssistantGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5503,7 +5711,18 @@ CodingAssistantGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5513,7 +5732,6 @@ CodingAssistantGrok:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5521,12 +5739,11 @@ CodingAssistantGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5545,7 +5762,18 @@ CodingAssistantGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5555,7 +5783,6 @@ CodingAssistantGrok:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5563,10 +5790,13 @@ CodingAssistantGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 CodingAssistantMistral:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -5592,8 +5822,11 @@ CodingAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 4b015e8b343d8e575d745a90f29905d8e9bc8f6d9d130f702a1283ea43bbf0f4
+  definitions: dee0019d666205057621c7f910596f53cd7e289f55fa9e3f52d339ff66e99bbc
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -5608,7 +5841,6 @@ CodingAssistantMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5618,6 +5850,9 @@ CodingAssistantMistral:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - propose_plan
   - library_search
   - library_list
@@ -5627,6 +5862,9 @@ CodingAssistantMistral:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -5640,7 +5878,6 @@ CodingAssistantMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5649,13 +5886,12 @@ CodingAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 760ccc94aae58a84fc4fc9f2c0903e4f62a441287e143fa31408dfdd9a96a00f
+  system_prompt: fbf4891d5c4ed39b38a5c35313d353d9fce1cd449f28133f4ec7fd1011574c97
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5674,7 +5910,7 @@ CodingAssistantMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5684,7 +5920,6 @@ CodingAssistantMistral:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5692,12 +5927,11 @@ CodingAssistantMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5716,7 +5950,7 @@ CodingAssistantMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5726,7 +5960,6 @@ CodingAssistantMistral:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5734,12 +5967,11 @@ CodingAssistantMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5758,7 +5990,7 @@ CodingAssistantMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5768,7 +6000,6 @@ CodingAssistantMistral:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5776,10 +6007,13 @@ CodingAssistantMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 CodingAssistantOllama:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -5805,8 +6039,11 @@ CodingAssistantOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0002a877a200cb343cd378cf0e1dbb6969d4a6ae0dedb0acc4a63b673c81f8eb
+  definitions: 7ff066b152d27422023d51d090219460b69bb35aff6aaa32dd4e86a40b5a0765
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -5820,7 +6057,6 @@ CodingAssistantOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5830,6 +6066,9 @@ CodingAssistantOllama:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - propose_plan
   - library_search
   - library_list
@@ -5839,6 +6078,9 @@ CodingAssistantOllama:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -5852,7 +6094,6 @@ CodingAssistantOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5861,13 +6102,12 @@ CodingAssistantOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 22ab821d620f731b7150af544a32ecb314ca6f6798b5f34e6b08c89c4a44e853
+  system_prompt: 337779d5ca201a98799e5fd356aad25c769f24d8430ab4829a2e2906cd340f6d
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5886,7 +6126,7 @@ CodingAssistantOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5896,7 +6136,6 @@ CodingAssistantOllama:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5904,12 +6143,11 @@ CodingAssistantOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5928,7 +6166,7 @@ CodingAssistantOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5938,7 +6176,6 @@ CodingAssistantOllama:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5946,12 +6183,11 @@ CodingAssistantOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5970,7 +6206,7 @@ CodingAssistantOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5980,7 +6216,6 @@ CodingAssistantOllama:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5988,18 +6223,34 @@ CodingAssistantOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 CodingAssistantOpenAI:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - propose_plan
   - openai_code_agent
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6019,16 +6270,32 @@ CodingAssistantOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 23a140278b5d69881262c1681772411ea118ff4d3f55d3dc51d313c401e271dc
+  definitions: 8f4caa8a9d99f5f407c94e0c60de47b0a6ee8e1ec26e3a44179b6c793de3cd37
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - propose_plan
   - openai_code_agent
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6036,7 +6303,6 @@ CodingAssistantOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -6046,31 +6312,49 @@ CodingAssistantOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - propose_plan
   - openai_code_agent
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - propose_plan
   - openai_code_agent
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -6079,13 +6363,12 @@ CodingAssistantOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: '058ae6d1bab857f71948be577167240d6590367924bcf3049fd622c5b671d63c'
+  system_prompt: 2a15975bb6e4049a72c3e23e87161e11bf5a3326e63db2519069878392388453
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6104,7 +6387,20 @@ CodingAssistantOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6114,7 +6410,6 @@ CodingAssistantOpenAI:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6122,12 +6417,11 @@ CodingAssistantOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6146,7 +6440,20 @@ CodingAssistantOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6156,7 +6463,6 @@ CodingAssistantOpenAI:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6164,12 +6470,11 @@ CodingAssistantOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6188,7 +6493,20 @@ CodingAssistantOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6198,7 +6516,6 @@ CodingAssistantOpenAI:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6206,7 +6523,7 @@ CodingAssistantOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 ConceptVisualizerClaude:
   tools:

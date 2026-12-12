@@ -38,7 +38,7 @@ RSpec.describe "BaseVendorHelper#tool_round_limit" do
     many_steps = %w[auto_forge jupyter_notebook code_interpreter coding_assistant research_assistant
                     mermaid_grapher document_generator live_conversation]
     limits = Dir.glob(File.join(apps, "*", "*.mdsl")).group_by { |file| File.basename(File.dirname(file)) }
-                .transform_values { |files| files.map { |file| MdslSource.read(file)[/^\s+max_tool_rounds (\d+)$/, 1]&.to_i } }
+                .transform_values { |files| files.map { |file| MdslSource.last(file, /^\s+max_tool_rounds (\d+)$/).to_i } }
 
     it "names every app" do
       expect(limits.keys.size).to be > 20
@@ -47,7 +47,7 @@ RSpec.describe "BaseVendorHelper#tool_round_limit" do
     limits.each do |app, values|
       if many_steps.include?(app)
         it "leaves #{app}, an app of many steps, at the provider's limit in every variant" do
-          expect(values.uniq).to eq([nil])
+          expect(values.uniq).to eq([0])
         end
       else
         it "gives #{app} 10 rounds in every variant" do

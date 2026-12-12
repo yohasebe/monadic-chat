@@ -38,6 +38,7 @@ describe('the MCP server token in the settings window', () => {
     const copied = page.slice(page.indexOf("getElementById('mcp-server-token-copy').addEventListener"), page.indexOf("document.querySelectorAll('.toggle-api-key-visibility')"));
 
     expect(copied).toContain('navigator.clipboard.writeText(value)');
+    expect(copied).toContain(".then(() => sayCopied(document.getElementById('mcp-server-token-copy')))");
     expect(copied).not.toMatch(/console\.|innerHTML|textContent/);
   });
 
@@ -49,6 +50,19 @@ describe('the MCP server token in the settings window', () => {
       expect((translations.match(new RegExp(`^\\s+${key}: "`, 'gm')) || []).length).toBe(languages);
       expect(page).toContain(`data-i18n="settings.labels.${key}"`);
     });
+  });
+});
+
+describe('the word that the copy was made', () => {
+  const page = fs.readFileSync(path.join(__dirname, '../../app/settings.html'), 'utf8');
+  const said = page.slice(page.indexOf('const sayCopied = (button) => {'), page.indexOf("// The MCP server's token: a new one"));
+
+  test('is on the button for a moment, in every language, and is never the token', () => {
+    expect(said).toContain("settingsI18n.t('settings.labels.mcpServerTokenCopied')");
+    expect(said).toContain('setTimeout(() => { button.textContent = label; }, 1500)');
+    expect(said).not.toMatch(/value|innerHTML|console\./);
+    const translations = fs.readFileSync(path.join(__dirname, '../../app/settingsTranslations.js'), 'utf8');
+    expect(translations.match(/mcpServerTokenCopied: /g)).toHaveLength(7);
   });
 });
 

@@ -1813,6 +1813,14 @@
         });
       });
 
+      // The button says for a moment that the copy was made, then is itself again.
+      const sayCopied = (button) => {
+        const label = settingsI18n.t('settings.labels.mcpServerTokenCopy') || 'Copy';
+        button.textContent = settingsI18n.t('settings.labels.mcpServerTokenCopied') || 'Copied';
+        clearTimeout(button.saidCopied);
+        button.saidCopied = setTimeout(() => { button.textContent = label; }, 1500);
+      };
+
       // The MCP server's token: a new one of 64 hexadecimal characters, and
       // a copy of what the field holds (a hidden field copies nothing by
       // itself).
@@ -1822,7 +1830,7 @@
       });
       document.getElementById('mcp-server-token-copy').addEventListener('click', () => {
         const value = document.getElementById('mcp-server-token').value.trim();
-        if (value) navigator.clipboard.writeText(value);
+        if (value) navigator.clipboard.writeText(value).then(() => sayCopied(document.getElementById('mcp-server-token-copy')));
       });
 
       document.querySelectorAll('.toggle-api-key-visibility').forEach(button => {

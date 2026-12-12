@@ -4,6 +4,7 @@
     - The Ruby container uses Ruby 3.4.13, Rack 3.2.9, rack-protection 4.2.2, Sinatra 4.2.2 and addressable 2.10.0
     - Pages the AI fetches from web search results come only from public addresses, connected directly without a proxy
     - The local server answers only the app and browsers opened from it: **open the browser from the app**
+    - The MCP server answers only requests that show its token: **set `MCP Server Token` in Settings and in your MCP clients**
   - Changes you may notice
     - The theme, languages and voices return to their defaults once: **choose them again**
     - In Live Conversation the AI can press a button on a page once you allow it above the browser on the work screen

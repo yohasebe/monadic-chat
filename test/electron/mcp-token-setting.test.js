@@ -1,0 +1,53 @@
+/**
+ * The settings window's field for the MCP server's token: saved and loaded
+ * under MCP_SERVER_TOKEN, with a button that makes one and one that copies it.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const page = fs.readFileSync(path.join(__dirname, '../../app/settings.html'), 'utf8');
+const translations = fs.readFileSync(path.join(__dirname, '../../app/settingsTranslations.js'), 'utf8');
+const serverForm = fs.readFileSync(path.join(__dirname, '../../docker/services/ruby/lib/monadic/mcp/token.rb'), 'utf8');
+
+describe('the MCP server token in the settings window', () => {
+  test('is a hidden field that can be shown, no longer than the server takes', () => {
+    const field = page.match(/<input[^>]*id="mcp-server-token"[^>]*>/)[0];
+    const longest = Number(serverForm.match(/\{32,(\d+)\}/)[1]);
+
+    expect(field).toContain('type="password"');
+    expect(field).toContain('autocomplete="off"');
+    expect(Number(field.match(/maxlength="(\d+)"/)[1])).toBe(longest);
+    expect(page).toMatch(/toggle-api-key-visibility"[^>]*data-target="mcp-server-token"/);
+  });
+
+  test('is saved and loaded under MCP_SERVER_TOKEN', () => {
+    expect(page).toContain("MCP_SERVER_TOKEN: document.getElementById('mcp-server-token').value.trim(),");
+    expect(page).toContain("document.getElementById('mcp-server-token').value = data.MCP_SERVER_TOKEN || '';");
+  });
+
+  test('makes a token the server takes: 64 hexadecimal characters from the system\'s random source', () => {
+    const made = page.slice(page.indexOf("getElementById('mcp-server-token-generate')"), page.indexOf("getElementById('mcp-server-token-copy').addEventListener"));
+
+    expect(made).toContain('crypto.getRandomValues(new Uint8Array(32))');
+    expect(made).toContain("toString(16).padStart(2, '0')");
+    expect(made).not.toContain('Math.random');
+    expect('ab'.repeat(32)).toMatch(/^[\x21-\x7e]{32,256}$/);
+  });
+
+  test('copies what the field holds and writes it nowhere else', () => {
+    const copied = page.slice(page.indexOf("getElementById('mcp-server-token-copy').addEventListener"), page.indexOf("document.querySelectorAll('.toggle-api-key-visibility')"));
+
+    expect(copied).toContain('navigator.clipboard.writeText(value)');
+    expect(copied).not.toMatch(/console\.|innerHTML|textContent/);
+  });
+
+  test('has its label, description and two buttons in every language of the settings', () => {
+    const languages = (translations.match(/^\s+mcpServerPortDesc:/gm) || []).length;
+
+    expect(languages).toBe(7);
+    ['mcpServerToken', 'mcpServerTokenDesc', 'mcpServerTokenGenerate', 'mcpServerTokenCopy'].forEach((key) => {
+      expect((translations.match(new RegExp(`^\\s+${key}: "`, 'gm')) || []).length).toBe(languages);
+      expect(page).toContain(`data-i18n="settings.labels.${key}"`);
+    });
+  });
+});

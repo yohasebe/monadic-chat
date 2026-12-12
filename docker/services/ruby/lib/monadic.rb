@@ -172,6 +172,13 @@ begin
       next # Skip empty values instead of storing them as empty strings
     end
 
+    # The MCP server's token is kept by the MCP server alone, as a digest:
+    # it is not among the settings.
+    if key == Monadic::MCP::Token::SETTING
+      Monadic::MCP::Token.set(value)
+      next
+    end
+
     CONFIG[key] = Monadic::Utils::SecretReferences.setting_value(key, value)
   end
   

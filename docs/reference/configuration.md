@@ -133,6 +133,7 @@ To see all available models from the provider, toggle the **All** switch next to
 |----------|-------------|---------|---------|
 | `MCP_SERVER_ENABLED` | Enable the Model Context Protocol server | `false` | `true`, `false` |
 | `MCP_SERVER_PORT` | Port of the MCP server. In the packaged app the published port is fixed at 3100, so change this only in development mode | `3100` | A port number |
+| `MCP_SERVER_TOKEN` | Token that MCP clients send with every request. Without it the MCP server does not start | (none) | 32 to 256 characters without spaces, or a 1Password reference |
 | `CONDUIT_TOKEN_BUDGET` | Token budget for MCP tools that spend provider tokens | `1000000` | A number |
 | `CONDUIT_AGENT_WALL_CLOCK` | Time limit of the MCP `monadic_agent` tool, in seconds | `300` | A number |
 | `EXTRA_LOGGING` | Enable detailed logging to `~/monadic/log/extra.log` | `false` | `true`, `false` |
@@ -218,6 +219,7 @@ TAVILY_API_KEY=tvly-...
 
 # Development
 MCP_SERVER_ENABLED=true
+MCP_SERVER_TOKEN=<your token>
 ```
 
 ## Notes

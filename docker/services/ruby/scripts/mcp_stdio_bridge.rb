@@ -17,19 +17,29 @@
 #
 # Requires the Monadic app to be running with MCP enabled
 # (MCP_SERVER_ENABLED=true). Honors MCP_SERVER_HOST / MCP_SERVER_PORT.
+#
+# The server takes requests only with the token set for it in Monadic Chat.
+# Give the client the same token in MCP_SERVER_TOKEN: the bridge sends it
+# with every request and prints it nowhere.
 
 require 'json'
 require 'net/http'
 require 'uri'
 
 class MonadicConduitStdioBridge
+  # The server refused the request: no token, or not the one it was set.
+  class Refused < StandardError; end
+
+  REFUSED = 'The Monadic Conduit MCP server refused the token: set MCP_SERVER_TOKEN to the token set in Monadic Chat'
   PARSE_ERROR = -32_700
   INTERNAL_ERROR = -32_603
 
   def initialize(host: ENV['MCP_SERVER_HOST'] || '127.0.0.1',
                  port: (ENV['MCP_SERVER_PORT'] || 3100).to_i,
+                 token: ENV['MCP_SERVER_TOKEN'],
                  input: $stdin, output: $stdout, forwarder: nil)
     @uri = URI("http://#{host}:#{port}/mcp")
+    @token = token.to_s
     @input = input
     @output = output
     @forwarder = forwarder || method(:post_http)
@@ -79,8 +89,13 @@ class MonadicConduitStdioBridge
     http.open_timeout = 5
     http.read_timeout = 600   # long media/code jobs run async; queries are short
     req = Net::HTTP::Post.new(@uri.path, 'Content-Type' => 'application/json', 'Accept' => 'application/json')
+    # The token the user set for the MCP server (MCP_SERVER_TOKEN).
+    req['Authorization'] = "Bearer #{@token}" unless @token.empty?
     req.body = body
-    http.request(req).body
+    answer = http.request(req)
+    raise Refused if answer.code == '401'
+
+    answer.body
   end
 
   def emit(line)
@@ -94,6 +109,10 @@ class MonadicConduitStdioBridge
 
   def transport_error(request, error)
     id = request.is_a?(Hash) ? request['id'] : nil
+    if error.is_a?(Refused)
+      return { jsonrpc: '2.0', id: id, error: { code: INTERNAL_ERROR, message: REFUSED } }.to_json
+    end
+
     {
       jsonrpc: '2.0',
       id: id,

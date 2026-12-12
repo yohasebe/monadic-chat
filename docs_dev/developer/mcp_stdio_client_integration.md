@@ -47,24 +47,27 @@ Clients that speak streamable HTTP can use `http://127.0.0.1:3100/mcp` directly.
 ```bash
 MCP_SERVER_ENABLED=true
 MCP_SERVER_PORT=3100
+MCP_SERVER_TOKEN=<token>   # 32 to 256 characters without spaces; kept as a digest (lib/monadic/mcp/token.rb), not in CONFIG
 EXTRA_LOGGING=true   # optional: [MCP] log lines
 ```
 
 ## Checking by Hand
 
 ```bash
-curl http://localhost:3100/health
+# MCP_SERVER_TOKEN set in the shell to the token
+curl -H "Authorization: Bearer $MCP_SERVER_TOKEN" http://localhost:3100/health
 
-curl -X POST http://localhost:3100/mcp -H "Content-Type: application/json" \
+curl -X POST http://localhost:3100/mcp -H "Authorization: Bearer $MCP_SERVER_TOKEN" -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' | jq .
 
-curl -X POST http://localhost:3100/mcp -H "Content-Type: application/json" \
+curl -X POST http://localhost:3100/mcp -H "Authorization: Bearer $MCP_SERVER_TOKEN" -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"monadic_status","arguments":{}}}' | jq .
 ```
 
 | Symptom | Check |
 |---|---|
 | Client reports the server is not connected | The app is running with `MCP_SERVER_ENABLED=true`; `curl http://localhost:3100/health`; the bridge path is right |
+| Every request is answered with 401 | The client sends `Authorization: Bearer` with the token in `MCP_SERVER_TOKEN`; the server was started after the token was set |
 | A request from a browser page is refused | Intended: requests with an `Origin` header are refused |
 | A tool fails | The `rake server:debug` output (with `EXTRA_LOGGING=true`) |
 

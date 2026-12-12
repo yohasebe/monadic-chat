@@ -13,6 +13,7 @@ Enable the MCP server by adding the following to `~/monadic/config/env`:
 ```bash
 MCP_SERVER_ENABLED=true
 MCP_SERVER_PORT=3100
+MCP_SERVER_TOKEN=<your token>
 
 # Optional: token budget ceiling for provider-spending tools (default 1,000,000)
 CONDUIT_TOKEN_BUDGET=1000000
@@ -20,17 +21,20 @@ CONDUIT_TOKEN_BUDGET=1000000
 
 In the packaged application the server runs inside the Ruby container, and port 3100 is published to the host loopback (`127.0.0.1`) only. The published port is fixed in the Ruby container's `compose.yml`, so in the packaged application keep `MCP_SERVER_PORT` at 3100. In development mode (`rake server:debug`) the server runs on the host directly and uses `MCP_SERVER_PORT`.
 
+MCP clients send the token in `MCP_SERVER_TOKEN` with every request. Use 32 to 256 characters without spaces, or a 1Password reference; **Generate** under **Settings** → **Services** makes one. Without a token the server does not start. A change takes effect the next time Monadic Chat starts.
+
 ## Protocol Details
 
 - **Version**: 2025-06-18
 - **Transport**: HTTP (JSON-RPC 2.0)
 - **Endpoint**: `http://localhost:3100/mcp`
 - **Health check**: `http://localhost:3100/health`
+- **Authorization**: `Authorization: Bearer <your token>` on every request, the health check included
 - **Server Name**: monadic-chat
 
 ## Connecting a stdio client
 
-Clients that support HTTP (streamable-HTTP) MCP can connect to `http://localhost:3100/mcp` directly.
+Clients that support HTTP (streamable-HTTP) MCP can connect to `http://localhost:3100/mcp` directly. Set the header `Authorization: Bearer <your token>` in the client.
 
 Some MCP clients speak only the **stdio** transport — they launch a subprocess and exchange JSON-RPC over stdin/stdout. A bridge script, `mcp_stdio_bridge.rb` (shipped with the Ruby service under `scripts/`), forwards stdio to the HTTP endpoint so those clients can use Conduit too.
 
@@ -39,6 +43,8 @@ Register it in your client as a **command-based (stdio) MCP server**. The exact 
 ```bash
 ruby /path/to/mcp_stdio_bridge.rb
 ```
+
+Give the client the token as the environment variable `MCP_SERVER_TOKEN` of that command: the bridge sends it with every request.
 
 The bridge uses only the Ruby standard library and honors `MCP_SERVER_HOST` / `MCP_SERVER_PORT`. The Monadic app must be running with the MCP server enabled.
 
@@ -182,6 +188,7 @@ class MCPClient
     http = Net::HTTP.new(uri.host, uri.port)
     req = Net::HTTP::Post.new(uri.path)
     req.content_type = "application/json"
+    req["Authorization"] = "Bearer #{ENV.fetch('MCP_SERVER_TOKEN')}"
     req.body = request.to_json
 
     JSON.parse(http.request(req).body)
@@ -217,6 +224,7 @@ A tool that fails in a way it handles (a missing file, a refused budget, a provi
 ## Security
 
 - In the packaged app the server's port is published only on `127.0.0.1`, so it is not reachable from the local network.
+- Every request must show the token set in `MCP_SERVER_TOKEN`; any other request is answered with 401.
 - All provider calls use your own API keys, and generated files stay on your machine under `~/monadic/data`.
 - The token budget is a hard ceiling that stops runaway spending.
 - Requests must be `application/json` and must not come from a web page: a request that carries an `Origin` header, or names a host other than `localhost`, `127.0.0.1` or `[::1]`, is refused. MCP clients send neither.

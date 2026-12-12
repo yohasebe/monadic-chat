@@ -2,6 +2,7 @@
 
 require "spec_helper"
 require "rack/test"
+require "securerandom"
 require_relative "../../../lib/monadic/version"
 require_relative "../../../lib/monadic/utils/model_spec"
 require_relative "../../../lib/monadic/utils/container_dependencies"
@@ -18,10 +19,16 @@ RSpec.describe "MCP server and web pages" do
 
   let(:list_tools) { { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }.to_json }
 
+  let(:token) { SecureRandom.hex(32) }
+
   before do
     allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
+    Monadic::MCP::Token.set(token)
     header "Host", "127.0.0.1:3100"
+    header "Authorization", "Bearer #{token}"
   end
+
+  after { Monadic::MCP::Token.set(nil) }
 
   it "serves an MCP client: JSON, no Origin" do
     post "/mcp", list_tools, "CONTENT_TYPE" => "application/json"

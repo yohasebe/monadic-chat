@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "../utils/local_origin_guard"
+require_relative "../utils/local_request_gate"
+require_relative "token"
 require 'sinatra/base'
 require 'json'
 require 'securerandom'
@@ -235,12 +237,16 @@ module Monadic
         error.to_json
       end
 
+      REFUSAL = 'This server takes requests that show its token only (Authorization: Bearer).'
+
       # What the HTTP server runs: the JSON-RPC app behind the guard that
       # turns away browser pages (any request with an Origin) and requests
-      # naming another host.
+      # naming another host, and behind the gate that takes a request only
+      # with the token the user set (Token), whatever it asks for.
       def self.rack_app
         Rack::Builder.new do
           use Monadic::Utils::LocalOriginGuard, mode: :api
+          use Monadic::Utils::LocalRequestGate, keys: Monadic::MCP::Token, refusal: REFUSAL
           use RequireJson
           run Monadic::MCP::Server
         end.to_app
@@ -285,6 +291,7 @@ module Monadic
         {
           enabled: CONFIG["MCP_SERVER_ENABLED"] == true || CONFIG["MCP_SERVER_ENABLED"] == "true",
           port: (CONFIG["MCP_SERVER_PORT"] || 3100).to_i,
+          token: Monadic::MCP::Token.set?,
           running: defined?(@server_running) && @server_running
         }
       end
@@ -302,6 +309,13 @@ module Monadic
       # Start the MCP server using Async (runs in current Falcon worker)
       def self.start!
         return unless CONFIG["MCP_SERVER_ENABLED"] == true || CONFIG["MCP_SERVER_ENABLED"] == "true"
+
+        # Without a token every request would be refused: the server is not
+        # started, and says what to set.
+        unless Monadic::MCP::Token.set?
+          puts "[MCP] MCP_SERVER_TOKEN is not set (32 to 256 characters without spaces). The MCP server is not started."
+          return
+        end
 
         port = (CONFIG["MCP_SERVER_PORT"] || 3100).to_i
 

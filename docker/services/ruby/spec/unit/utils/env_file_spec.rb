@@ -180,13 +180,24 @@ RSpec.describe Monadic::Utils::EnvFile do
     expect(env).to eq("EXTRA_LOGGING" => "true", "GEMINI_DEFAULT_MODEL" => "g", "UI_LANGUAGE" => "en")
   end
 
+  it "does not put the MCP server's token in ENV" do
+    env = {}
+    accepted = load(env_file("MCP_SERVER_TOKEN=#{"t" * 40}\nMCP_SERVER_PORT=3100\n"), env)
+
+    expect(accepted).to include("MCP_SERVER_TOKEN" => "t" * 40)
+    expect(env).to eq("MCP_SERVER_PORT" => "3100")
+  end
+
   it "reads nothing without a file" do
     expect(load(File.join(@dir, "missing"))).to eq({})
   end
 
   # Settings the process gets from its own environment (the shell, compose,
   # the operating system), never from the config file.
-  let(:process_only) { %w[USERPROFILE IN_CONTAINER RACK_ENV] }
+  # MCP_SERVER_TOKEN is read from its environment by the stdio bridge, which
+  # the MCP client runs with it; the server takes it from the file, as a
+  # digest, and puts it in no environment.
+  let(:process_only) { %w[USERPROFILE IN_CONTAINER RACK_ENV MCP_SERVER_TOKEN] }
   let(:ruby_root) { File.expand_path("../../..", __dir__) }
 
   it "knows every setting the code reads from ENV by name" do

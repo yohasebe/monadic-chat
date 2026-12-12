@@ -32,10 +32,12 @@ module Monadic
       REQUESTER = 'monadic.requester'
       HOLDER = 'monadic.holder'
 
-      def initialize(app, keys:, sockets: [])
+      # refusal is what a refused request is told.
+      def initialize(app, keys:, sockets: [], refusal: REFUSAL)
         @app = app
         @keys = keys
         @sockets = sockets
+        @refusal = refusal
       end
 
       # Whether the request asks for a WebSocket: what the gate and the
@@ -81,7 +83,7 @@ module Monadic
       def refuse
         headers = { 'content-type' => 'text/plain; charset=utf-8', 'www-authenticate' => 'Bearer',
                     'cache-control' => 'no-store', 'connection' => 'close' }
-        [401, headers, [REFUSAL]]
+        [401, headers, [@refusal]]
       end
 
       # The values the gate takes, and whose each is.

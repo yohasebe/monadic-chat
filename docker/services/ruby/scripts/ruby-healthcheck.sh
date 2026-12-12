@@ -14,7 +14,7 @@ URL="http://localhost:4567/"
 
 probe() {
   printf 'Authorization: Bearer %s\n' "$(cat "$SECRET_FILE")" |
-    curl -fsS -o /dev/null -H @- "$URL" >/dev/null 2>&1
+    curl -fsS --max-time 4 -o /dev/null -H @- "$URL" >/dev/null 2>&1
 }
 
 probe && exit 0

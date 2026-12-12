@@ -27,10 +27,11 @@ module AsTheApp
     end
 
     def without_secret
+      was = @bare
       @bare = true
       yield
     ensure
-      @bare = false
+      @bare = was
     end
   end
 
@@ -44,7 +45,8 @@ module AsTheApp
   # WebSocket connections.
   Async::WebSocket::Client.singleton_class.prepend(Module.new do
     define_method(:connect) do |endpoint, *arguments, headers: [], **options, &block|
-      headers = headers.to_a + [["authorization", HEADER]] unless AsTheApp.bare?
+      given = headers.to_a.any? { |name, _| name.to_s.casecmp?("authorization") }
+      headers = headers.to_a + [["authorization", HEADER]] unless AsTheApp.bare? || given
       super(endpoint, *arguments, headers: headers, **options, &block)
     end
   end)

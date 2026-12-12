@@ -37,6 +37,9 @@ module Monadic
         value = env['HTTP_AUTHORIZATION'].to_s[SCHEME, 1]
         return refuse unless value && @keys.match?(value)
 
+        # The value has done its work: what comes after has no use for it,
+        # and cannot log or keep what it is not given.
+        env.delete('HTTP_AUTHORIZATION')
         @app.call(env)
       end
 
@@ -51,13 +54,14 @@ module Monadic
       # The value the app made for this run of the server. It is read once,
       # from a file only this server can read, and compared in memory.
       class AppSecret
-        MIN_LENGTH = 32
+        FORM = /\A\h{64}\z/
 
-        # A missing, empty or short file is an error: the server must not
-        # run open because its secret did not arrive.
+        # A missing or empty file, or one that holds anything but a value
+        # of the form the app makes, is an error: the server must not run
+        # open because its secret did not arrive.
         def self.read(path)
           value = File.read(path).strip
-          raise ArgumentError, 'the app secret is too short' if value.length < MIN_LENGTH
+          raise ArgumentError, 'the app secret is not of the expected form' unless value.match?(FORM)
 
           new(value)
         end

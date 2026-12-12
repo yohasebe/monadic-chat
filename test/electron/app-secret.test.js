@@ -45,6 +45,21 @@ describe('the secret the app\'s requests carry', () => {
     });
   });
 
+  test('takes the place of an Authorization already there, however it is spelled', () => {
+    expect(appSecret.withSecret({ authorization: 'Bearer other', AUTHORIZATION: 'x', Accept: '*/*' })).toEqual({
+      Accept: '*/*',
+      Authorization: `Bearer ${appSecret.current()}`
+    });
+  });
+
+  test('goes in a fetch that takes a redirect as an error', () => {
+    expect(appSecret.request({ signal: 'kept', headers: { Accept: '*/*' } })).toEqual({
+      signal: 'kept',
+      headers: { Accept: '*/*', Authorization: `Bearer ${appSecret.current()}` },
+      redirect: 'error'
+    });
+  });
+
   test('is the only onBeforeSendHeaders listener the app registers', () => {
     const dir = path.join(__dirname, '..', '..', 'app');
     const users = fs.readdirSync(dir)

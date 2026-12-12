@@ -69,6 +69,7 @@ function run(cmd, args, input, timeoutMs = OP_TIMEOUT_MS) {
     let stdout = '';
     let stderr = '';
     let settled = false;
+    let timer = null;
     const finish = result => {
       if (settled) return;
       settled = true;
@@ -82,7 +83,7 @@ function run(cmd, args, input, timeoutMs = OP_TIMEOUT_MS) {
       finish({ code: -1, stdout: '', stderr: String(error && error.message) });
       return;
     }
-    const timer = setTimeout(() => {
+    timer = setTimeout(() => {
       child.kill();
       finish({ code: -1, stdout: '', stderr: 'timeout' });
     }, timeoutMs);

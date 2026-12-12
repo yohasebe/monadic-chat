@@ -85,6 +85,13 @@ RSpec.describe Monadic::Utils::LocalRequestGate do
     expect(body.join + headers.values.join).not_to include(secret)
   end
 
+  it "does not hand the secret on to what comes after" do
+    request(gate, headers: bearer(secret))
+
+    expect(reached.first).not_to have_key("HTTP_AUTHORIZATION")
+    expect(reached.first.values.grep(String).join).not_to include(secret)
+  end
+
   it "adds nothing to the answer of a request it lets through" do
     _status, headers, = request(gate, headers: bearer(secret))
 

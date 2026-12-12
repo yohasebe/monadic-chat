@@ -35,9 +35,17 @@ function isServerUrl(raw) {
   }
 }
 
-// Headers of a request this app sends to the server itself.
+// Headers of a request to the server, with the value in place of any
+// Authorization already there, however it is spelled.
 function withSecret(headers = {}) {
-  return { ...headers, Authorization: `Bearer ${current()}` };
+  const others = Object.fromEntries(Object.entries(headers).filter(([name]) => name.toLowerCase() !== 'authorization'));
+  return { ...others, Authorization: `Bearer ${current()}` };
+}
+
+// Options of a fetch this app sends to the server itself. A redirect is an
+// error: the value goes to the server's own address and nowhere else.
+function request(options = {}) {
+  return { ...options, headers: withSecret(options.headers), redirect: 'error' };
 }
 
 // Adds the value to the requests a session sends to the server, and to no
@@ -51,4 +59,4 @@ function attachTo(session) {
   });
 }
 
-module.exports = { current, isServerUrl, withSecret, attachTo, URL_PATTERNS };
+module.exports = { current, isServerUrl, withSecret, request, attachTo, URL_PATTERNS };

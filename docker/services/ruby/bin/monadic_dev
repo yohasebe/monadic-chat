@@ -4,6 +4,7 @@
 
 require "optimist"
 require "open3"
+require "fileutils"
 require_relative "../lib/monadic/version"
 
 # Change current directory to the parent directory of the directory containing this file

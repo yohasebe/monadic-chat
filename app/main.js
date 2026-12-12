@@ -773,11 +773,14 @@ async function deliverSecretsIfNeeded() {
   if (secretDeliveryInFlight) return false;
   secretDeliveryInFlight = true;
   try {
-    const startedAt = opReferences.startedAtFrom(await runMonadicWithInput('ruby-started-at', ''));
+    let startedAt = opReferences.startedAtFrom(await runMonadicWithInput('ruby-started-at', ''));
     if (!startedAt) return false;
     let delivered = false;
     if (startedAt !== appSecretDeliveredFor) {
-      const { code } = await runMonadicWithInput('deliver-app-secret', appSecret.current());
+      // A container left by another run of the app is started again by
+      // monadic.sh, so the start the secret went to is the one it reports.
+      const handed = await runMonadicWithInput('deliver-app-secret', appSecret.current());
+      const { code } = handed;
       if (code === 3) {
         // The Ruby container was built before the server checked its
         // requests: monadic.sh stopped it, so nothing answers and no window
@@ -786,7 +789,8 @@ async function deliverSecretsIfNeeded() {
         writeToScreen(formatMessage('warning', 'messages.requestCheckStaleContainer'));
         return true;
       }
-      if (code !== 0) {
+      startedAt = code === 0 ? opReferences.startedAtFrom(handed) : null;
+      if (!startedAt) {
         console.error('Could not hand the app secret to the Ruby container');
         return false;
       }
@@ -1160,7 +1164,7 @@ class DockerManager {
               // Check for server started message
               if (output.includes("[SERVER STARTED]")) {
                 serverStartedReceived = true;
-                fetchWithRetry('http://localhost:4567', { headers: appSecret.withSecret() })
+                fetchWithRetry('http://localhost:4567', appSecret.request())
                   .then((success) => {
                     if (success) {
                       // First set to Running state
@@ -1915,7 +1919,7 @@ function initializeApp() {
           case 'browser': {
             const url = 'http://localhost:4567';
             // Verify server is actually running before opening browser
-            fetch(url, { headers: appSecret.withSecret() })
+            fetch(url, appSecret.request())
               .then(response => {
                 if (response.ok) {
                   // Server is running, open browser
@@ -2060,7 +2064,7 @@ function initializeApp() {
           // Show internal browser window (start server if not running)
           if (currentStatus === 'Running' || currentStatus === 'Ready') {
             // Verify server is actually running before opening browser
-            fetch('http://localhost:4567', { headers: appSecret.withSecret() })
+            fetch('http://localhost:4567', appSecret.request())
               .then(response => {
                 if (response.ok && browserMode === 'internal') {
                   openWebViewWindow('http://localhost:4567');
@@ -4705,7 +4709,7 @@ app.whenReady().then(async () => {
     // Verify server state after resume
     if (currentStatus === 'Running' || currentStatus === 'Ready') {
       // Check if server is actually still running
-      fetch('http://localhost:4567', { headers: appSecret.withSecret() })
+      fetch('http://localhost:4567', appSecret.request())
         .then(response => {
           if (!response.ok) {
             throw new Error('Server not responding');

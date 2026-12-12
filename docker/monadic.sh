@@ -2739,9 +2739,29 @@ deliver-app-secret)
       exit 3 ;;
     *) echo "deliver-app-secret: could not reach the Ruby container" >&2; exit 1 ;;
   esac
+  ruby_started_at() {
+    "${DOCKER}" inspect -f '{{if .State.Running}}{{.State.StartedAt}}{{end}}' "${ruby_container}" 2>/dev/null
+  }
+  # A container that already holds a secret got it from another run of the
+  # app, and its server keeps the value it read when it started. It is
+  # started again, so that the server, its health check and the app use the
+  # same one (the tmpfs is empty after a restart).
+  if "${DOCKER}" exec "${ruby_container}" sh -c 'test -s /run/monadic-secrets/app'; then
+    "${DOCKER}" restart "${ruby_container}" >/dev/null 2>&1 \
+      || { echo "deliver-app-secret: could not restart the Ruby container of an earlier run" >&2; exit 1; }
+  fi
+  started_before="$(ruby_started_at)"
   "${DOCKER}" exec -i "${ruby_container}" sh -c \
     'umask 077 && cat > /run/monadic-secrets/app.tmp && mv /run/monadic-secrets/app.tmp /run/monadic-secrets/app' \
     || { echo "deliver-app-secret: could not write to the Ruby container" >&2; exit 1; }
+  # The start the secret went to, for the app to remember. A container that
+  # started again meanwhile has lost it: exit 1, and the app delivers again.
+  started_after="$(ruby_started_at)"
+  if [ -z "${started_after}" ] || [ "${started_before}" != "${started_after}" ]; then
+    echo "deliver-app-secret: the Ruby container started again during delivery" >&2
+    exit 1
+  fi
+  echo "${started_after}"
   ;;
 # When the Ruby container last started, or nothing if it is not running, so
 # the app can deliver again after any restart of that container.

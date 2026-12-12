@@ -1,4 +1,4 @@
-const { createSecretDelivery } = require('../../app/secret_delivery');
+const { createSecretDelivery, sharePreparation } = require('../../app/secret_delivery');
 const { startedAtFrom } = require('../../app/op_references');
 
 const FIRST = '2026-01-01T00:00:00.000000000Z';
@@ -10,7 +10,7 @@ const RETRY = { status: 'retry', startedAt: null };
 // what was handed to it until it starts again, and deliver-app-secret
 // starts it again only when it holds another value. Each call is recorded
 // with the input it was given.
-function setup({ values = false, held = null } = {}) {
+function setup({ values = false, references = values, held = null } = {}) {
   const calls = [];
   const warned = [];
   const logged = [];
@@ -31,13 +31,17 @@ function setup({ values = false, held = null } = {}) {
     if (state.opValues.restartsDuring) restart(SECOND);
     return { code: state.opValues.code, stdout: '' };
   };
-  const secretCache = { deliveredFor: null, hasValues: () => values, payload: () => 'KEY=value-of-the-test' };
+  const secretCache = { deliveredFor: null, hasReferences: () => references, payload: () => (values ? 'KEY=value-of-the-test' : '{}') };
   const delivery = createSecretDelivery({
     run,
     startedAtFrom,
     appSecret: { current: () => 'secret-of-the-test' },
     secretCache,
-    prepare: async () => { state.prepared += 1; calls.push(['prepare', '']); },
+    prepare: async () => {
+      state.prepared += 1;
+      calls.push(['prepare', '']);
+      if (state.prepareThrows) throw new Error('could not read');
+    },
     warn: (key) => warned.push(key),
     log: (text) => logged.push(text)
   });
@@ -139,6 +143,24 @@ describe('handing the Ruby container the app\'s secret', () => {
     expect(t.state.prepared).toBe(1);
   });
 
+  test('prepares again after a preparation that ended in an exception', async () => {
+    const t = setup({ values: true });
+    t.state.prepareThrows = true;
+    expect(await t.delivery.deliverIfNeeded()).toEqual(RETRY);
+    expect(t.sent('deliver-app-secret')).toHaveLength(0);
+    t.state.prepareThrows = false;
+
+    expect(await t.delivery.deliverIfNeeded()).toEqual(DONE(FIRST));
+    expect(t.state.prepared).toBe(2);
+  });
+
+  test('tells a container whose references gave no value that there is none', async () => {
+    const t = setup({ references: true, values: false });
+
+    expect(await t.delivery.deliverIfNeeded()).toEqual(DONE(FIRST));
+    expect(t.sent('deliver-secrets')).toEqual([['deliver-secrets', '{}']]);
+  });
+
   test('is not done until the 1Password values are handed over too', async () => {
     const t = setup({ values: true });
     t.state.opValues = { code: 1 };
@@ -168,5 +190,44 @@ describe('handing the Ruby container the app\'s secret', () => {
 
     expect(both.map(({ status }) => status).sort()).toEqual(['done', 'retry']);
     expect(t.sent('deliver-app-secret')).toHaveLength(1);
+  });
+});
+
+describe('reading the 1Password values from more than one place', () => {
+  const reading = () => {
+    let release;
+    const read = jest.fn(() => new Promise((resolve) => { release = resolve; }));
+    return { read, release: () => release() };
+  };
+
+  test('joins the reading under way', async () => {
+    const { read, release } = reading();
+    const preparation = sharePreparation(read);
+    const all = [preparation.always(), preparation.once(), preparation.always()];
+    await Promise.resolve();
+    release();
+    await Promise.all(all);
+
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  test('once() does not read again after a reading finished, always() does', async () => {
+    const read = jest.fn(async () => {});
+    const preparation = sharePreparation(read);
+    await preparation.always();
+    await preparation.once();
+    expect(read).toHaveBeenCalledTimes(1);
+
+    await preparation.always();
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  test('once() reads when nothing has been read, and again after a failure', async () => {
+    const read = jest.fn().mockRejectedValueOnce(new Error('could not read')).mockResolvedValue();
+    const preparation = sharePreparation(read);
+    await expect(preparation.once()).rejects.toThrow('could not read');
+    await preparation.once();
+
+    expect(read).toHaveBeenCalledTimes(2);
   });
 });

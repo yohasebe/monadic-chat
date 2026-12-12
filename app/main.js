@@ -19,7 +19,7 @@ const { onUnlessFalse } = require('./setting_values');
 const keyCheck = require('./key_check');
 const helpData = require('./help_data');
 const appSecret = require('./app_secret');
-const { createSecretDelivery } = require('./secret_delivery');
+const { createSecretDelivery, sharePreparation } = require('./secret_delivery');
 const { createRevealHandler, createTrashHandler, showSharedPath, NO_ANSWER } = require('./shared_folder_reveal');
 const { copyAddressItems } = require('./context_menu_copy');
 const { createPullProgress } = require('./pull_progress');
@@ -747,7 +747,7 @@ function runMonadicWithInput(subcommand, input) {
 // Reads the references before the containers start, at most once per app
 // run unless they change or some could not be read. A key that could not be
 // read is reported by name and reason, and stays unset; the rest still work.
-async function prepareSecretReferences() {
+async function readSecretReferences() {
   const refs = opReferences.referencesIn(readEnvFile(getEnvPath()));
   const count = Object.keys(refs).length;
   if (count === 0) {
@@ -765,6 +765,9 @@ async function prepareSecretReferences() {
   }
 }
 
+const referencePreparation = sharePreparation(readSecretReferences);
+const prepareSecretReferences = () => referencePreparation.always();
+
 // Hands the Ruby container the app's secret and the 1Password values, once
 // per start of that container (secret_delivery.js).
 const secretDelivery = createSecretDelivery({
@@ -772,7 +775,7 @@ const secretDelivery = createSecretDelivery({
   startedAtFrom: opReferences.startedAtFrom,
   appSecret,
   secretCache,
-  prepare: () => prepareSecretReferences(),
+  prepare: () => referencePreparation.once(),
   warn: (key) => writeToScreen(formatMessage('warning', key))
 });
 const deliverSecretsIfNeeded = () => secretDelivery.deliverIfNeeded();

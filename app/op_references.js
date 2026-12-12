@@ -241,6 +241,11 @@ class SecretCache {
     return typeof this.values[key] === 'string' && this.values[key] ? this.values[key] : null;
   }
 
+  // Whether references were read, whatever came of them.
+  hasReferences() {
+    return this.signature !== null && Object.keys(this.refs).length > 0;
+  }
+
   hasValues() {
     return Object.keys(this.values).length > 0;
   }

@@ -32,8 +32,8 @@ function createSecretDelivery({ run, startedAtFrom, appSecret, secretCache, prep
       if (!startedAt) return RETRY;
       if (startedAt !== appSecretDeliveredFor) {
         if (startedAt !== preparedFor) {
-          preparedFor = startedAt;
           await prepare();
+          preparedFor = startedAt;
         }
         // monadic.sh starts a container that holds another run's secret
         // again, so the start the secret went to is the one it reports.
@@ -53,7 +53,9 @@ function createSecretDelivery({ run, startedAtFrom, appSecret, secretCache, prep
         appSecretDeliveredFor = startedAt;
         preparedFor = startedAt;
       }
-      if (!secretCache.hasValues() || startedAt === secretCache.deliveredFor) return { status: 'done', startedAt };
+      // With references, the container waits to be told what they gave,
+      // even when none could be read: it is handed that too.
+      if (!secretCache.hasReferences() || startedAt === secretCache.deliveredFor) return { status: 'done', startedAt };
       const { code } = await run('deliver-secrets', secretCache.payload());
       if (code === 3) {
         // The Ruby container was built before this app could read 1Password
@@ -82,4 +84,21 @@ function createSecretDelivery({ run, startedAtFrom, appSecret, secretCache, prep
   return { deliverIfNeeded };
 }
 
-module.exports = { createSecretDelivery };
+// One reading of the 1Password values at a time. always() reads, or joins
+// the reading under way; once() reads only when none has finished yet, so a
+// start the app finds by itself does not ask 1Password again for what a
+// Start has just read.
+function sharePreparation(read) {
+  let underWay = null;
+  let finished = false;
+  const always = () => {
+    if (!underWay) {
+      underWay = Promise.resolve().then(read).then(() => { finished = true; }).finally(() => { underWay = null; });
+    }
+    return underWay;
+  };
+  const once = () => underWay || (finished ? Promise.resolve() : always());
+  return { always, once };
+}
+
+module.exports = { createSecretDelivery, sharePreparation };

@@ -2791,10 +2791,12 @@ deliver-app-secret)
       umask 077
       dir=/run/monadic-secrets
       cat > "$dir/app.new" || exit 1
-      if [ ! -s "$dir/app" ]; then mv "$dir/app.new" "$dir/app" && echo delivered
-      elif cmp -s "$dir/app.new" "$dir/app"; then rm -f "$dir/app.new"; echo same
-      else rm -f "$dir/app.new"; echo other
-      fi'
+      if [ ! -s "$dir/app" ]; then mv "$dir/app.new" "$dir/app" && echo delivered; exit; fi
+      cmp -s "$dir/app.new" "$dir/app"
+      differs=$?
+      rm -f "$dir/app.new"
+      # A comparison that could not be made says nothing of the value held.
+      case $differs in 0) echo same ;; 1) echo other ;; *) exit 1 ;; esac'
   }
   started_before="$(ruby_started_at)"
   outcome="$(hand_in)"

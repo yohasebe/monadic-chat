@@ -120,6 +120,51 @@ RSpec.describe "Writing to a browser's connection" do
     expect { Timeout.timeout(2) { WebSocketHelper.write_to(connection, "{}") } }.not_to raise_error
   end
 
+  describe "closing a connection from elsewhere" do
+    let(:slow) do
+      Class.new do
+        attr_reader :closed, :wrote
+
+        def initialize = (@closed = []) && (@wrote = [])
+        def write(text) = sleep(0.05) && @wrote << text
+        def flush = nil
+        def close(*how) = @closed << how
+      end.new
+    end
+
+    it "waits for what is being written, then closes with the code and reason" do
+      Sync do |task|
+        writing = task.async { WebSocketHelper.write_to(slow, "a message") }
+        task.async { WebSocketHelper.close_connection(slow, 4401, "not let in") }.wait
+        writing.wait
+      end
+
+      expect(slow.wrote).to eq(["a message"])
+      expect(slow.closed).to eq([[4401, "not let in"]])
+    end
+
+    it "does not wait longer than its limit for a writer, and closes all the same" do
+      stub_const("WebSocketHelper::CLOSE_LIMIT", 0.05)
+      slow.define_singleton_method(:write) { |_text| sleep(1) }
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      Sync do |task|
+        writing = task.async { WebSocketHelper.write_to(slow, "a message") }
+        task.async { WebSocketHelper.close_connection(slow, 4401, "not let in") }.wait
+        writing.stop
+      end
+
+      expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 0.9
+      expect(slow.closed).to include([])
+    end
+
+    it "tells a proved connection so through the same writer" do
+      handler = File.read(File.expand_path("../../../../lib/monadic/utils/websocket.rb", __dir__))
+
+      expect(handler).to include("say = ->(connection, text) { WebSocketHelper.write_to(connection, text) }")
+      expect(handler).to match(/SocketProof\.open\(env, [^\n]*close: close, say: say\)/)
+    end
+  end
+
   it "accepts a browser's connection without compression" do
     root = File.expand_path("../../../../lib/monadic/utils", __dir__)
     opens = File.read(File.join(root, "socket_proof.rb")).scan(/Async::WebSocket::Adapters::Rack\.open\(([^)]*)\)/).flatten

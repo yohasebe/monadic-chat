@@ -187,6 +187,8 @@
             break;
 
           case WebSocket.OPEN:
+            // Open and still proving itself: let the process continue.
+            if (window.MonadicWs && typeof window.MonadicWs.usable === 'function' && !window.MonadicWs.usable(ws)) break;
             // Connection is already open, verify it's still active.
             // silentDrop because this PING is fired implicitly on tab
             // visibility — not a user-clicked action, so a reconnect

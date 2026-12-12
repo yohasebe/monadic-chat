@@ -73,6 +73,23 @@ RSpec.describe DevBrowser do
     end
   end
 
+  it "tells a server that gave no ticket from a browser that did not open, in fixed words" do
+    no_ticket = serving(401, "") { |port| described_class.problem(opener: opener, secret_file: @secret_file, port: port) }
+    not_opened = nil
+    serving(200, ticket) { |port| not_opened = described_class.problem(opener: ->(_url) {}, secret_file: @secret_file, port: port) }
+
+    expect(described_class.problem(opener: opener, secret_file: "#{@secret_file}.none")).to eq(described_class::NOT_RUNNING)
+    expect(not_opened).to eq(described_class::NOT_OPENED)
+    expect([described_class::NOT_RUNNING, described_class::NOT_OPENED].join).not_to include(secret, ticket)
+    expect(no_ticket).to be_a(String)
+  end
+
+  it "shows nothing the system's command prints" do
+    source = File.read(File.expand_path("../../../../../../bin/dev_open_browser.rb", __dir__))
+
+    expect(source).to include("system(*command, url, out: File::NULL, err: File::NULL)")
+  end
+
   it "prints neither the secret nor the ticket" do
     printed = StringIO.new
     original = [$stdout, $stderr]

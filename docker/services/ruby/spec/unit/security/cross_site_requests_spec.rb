@@ -192,6 +192,10 @@ RSpec.describe "Web app and requests from other sites" do
       end
       own = "http://127.0.0.1:#{port}"
       live_before = WebSocketHelper.class_variable_get(:@@connections_by_session).size
+      # The server's wait for the first message, made short for the
+      # connection that sends none.
+      Monadic::Utils::SocketProof.send(:remove_const, :SECONDS)
+      Monadic::Utils::SocketProof.const_set(:SECONDS, 2)
       out["ws_socket_no_proof"] = [
         connect.call(own, first: JSON.generate("message" => "AUTH", "pass" => "0" * 64)),
         connect.call(own, first: JSON.generate("message" => "CHECK_TOKEN")),

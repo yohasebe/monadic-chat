@@ -151,6 +151,81 @@ describe('proving the chat socket', () => {
     expect(ws.close).not.toHaveBeenCalled();
   });
 
+  test('keeps the page from messages while the pass is asked for, even from the word of the server', async () => {
+    const ws = socket();
+    let answer;
+    global.fetch = jest.fn(() => new Promise((resolve) => { answer = resolve; }));
+    const proving = load().prove(ws);
+    says(ws, { type: 'apps' });
+    says(ws, { type: 'proven' });
+
+    expect([ws.seen, ws.proven, ws.monadicProven]).toEqual([[], 0, false]);
+
+    answer({ ok: true, status: 200, text: async () => PASS });
+    await proving;
+    expect(ws.proven).toBe(0);
+    says(ws, { type: 'proven' });
+    expect(ws.proven).toBe(1);
+  });
+
+  test('is not let in when the refusal comes after the connection closed', async () => {
+    const ws = socket();
+    global.fetch = jest.fn(async () => { ws.readyState = 3; return { ok: false, status: 401, text: async () => '' }; });
+    const MonadicWs = load();
+    await MonadicWs.prove(ws);
+
+    expect(MonadicWs.notLetIn()).toBe(true);
+    expect(ws.sent).toEqual([]);
+  });
+
+  test('stops asking for a pass when the connection closes', async () => {
+    const ws = socket();
+    const listeners = {};
+    ws.addEventListener = (name, fn) => { listeners[name] = fn; };
+    ws.removeEventListener = (name) => { delete listeners[name]; };
+    let aborted = false;
+    global.fetch = jest.fn((_url, options) => new Promise((_resolve, reject) => {
+      options.signal.addEventListener('abort', () => { aborted = true; reject(new Error('aborted')); });
+    }));
+    const proving = load().prove(ws);
+    ws.readyState = 3;
+    listeners.close();
+    await proving;
+
+    expect(aborted).toBe(true);
+    expect(listeners).toEqual({});
+    expect(ws.sent).toEqual([]);
+  });
+
+  test('closes a connection the server says nothing to after the pass, and leaves a proved one', async () => {
+    jest.useFakeTimers();
+    try {
+      const silent = socket();
+      const proved = socket();
+      global.fetch = answering(200, PASS);
+      const MonadicWs = load();
+      await MonadicWs.prove(silent);
+      await MonadicWs.prove(proved);
+      says(proved, { type: 'proven' });
+      jest.advanceTimersByTime(5000);
+
+      expect(silent.close).toHaveBeenCalled();
+      expect(proved.close).not.toHaveBeenCalled();
+      expect(MonadicWs.notLetIn()).toBe(false);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test('is usable only open and proved', async () => {
+    const MonadicWs = load();
+
+    expect(MonadicWs.usable({ readyState: 1, monadicProven: true })).toBe(true);
+    expect(MonadicWs.usable({ readyState: 1, monadicProven: false })).toBe(false);
+    expect(MonadicWs.usable({ readyState: 3, monadicProven: true })).toBe(false);
+    expect(MonadicWs.usable(null)).toBe(false);
+  });
+
   test('gives up asking for a pass after its limit', async () => {
     jest.useFakeTimers();
     try {
@@ -160,7 +235,7 @@ describe('proving the chat socket', () => {
       }));
       const MonadicWs = load();
       const proving = MonadicWs.prove(ws);
-      jest.advanceTimersByTime(10000);
+      jest.advanceTimersByTime(8000);
       await proving;
 
       expect(ws.close).toHaveBeenCalled();
@@ -168,6 +243,60 @@ describe('proving the chat socket', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+});
+
+describe('trying to connect again', () => {
+  const HANDLER = path.join(path.dirname(SOURCE), 'ws-reconnect-handler.js');
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    window.MonadicWs = { notLetIn: () => false, usable: (ws) => ws.readyState === 1 && ws.monadicProven !== false };
+    window.WsAudioConstants = { maxReconnectAttempts: 5, baseReconnectDelay: 1000 };
+    global.setAlert = jest.fn();
+    global.getTranslation = (_key, fallback) => fallback;
+    global.stoppedOnPurpose = () => false;
+    global.forgetForSession = () => {};
+    window.silentReconnectMode = false;
+    window._wsReconnectionTimer = null;
+    window.connect_websocket = jest.fn(() => ({ readyState: 3 }));
+    jest.isolateModules(() => { require(HANDLER); });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    ['setAlert', 'getTranslation', 'stoppedOnPurpose', 'forgetForSession'].forEach((name) => { delete global[name]; });
+  });
+
+  test('counts the tries across the connections it makes, waits longer each time and stops at the limit', () => {
+    let lost = { readyState: 3 };
+    const waits = [];
+    for (let i = 0; i < 6; i++) {
+      const before = window.connect_websocket.mock.calls.length;
+      window.reconnect_websocket(lost);
+      let waited = 0;
+      while (window.connect_websocket.mock.calls.length === before && waited < 20000) { jest.advanceTimersByTime(100); waited += 100; }
+      waits.push(window.connect_websocket.mock.calls.length === before ? null : waited);
+      lost = window.ws;
+    }
+
+    expect(waits[0]).toBe(0);
+    expect(waits.slice(1, 4).every((wait, i, all) => wait > 0 && (i === 0 || wait > all[i - 1]))).toBe(true);
+    expect(waits.slice(4)).toEqual([null, null]);
+    expect(window.connect_websocket).toHaveBeenCalledTimes(4);
+  });
+
+  test('runs the callback of an open connection only once it is proved', () => {
+    const ws = { readyState: 1, monadicProven: false };
+    window.ws = ws;
+    const callback = jest.fn();
+    window.reconnect_websocket(ws, callback);
+
+    expect(callback).not.toHaveBeenCalled();
+    ws.monadicProven = true;
+    jest.advanceTimersByTime(1000);
+    expect(callback).toHaveBeenCalledTimes(1);
+    expect(window.connect_websocket).not.toHaveBeenCalled();
   });
 });
 

@@ -285,11 +285,11 @@ def start_server(opts)
     Process.detach(pid)
     File.write(PID_FILE, pid.to_s)
     puts "Server started on port #{opts[:port] || DEFAULT_PORT}"
-    puts "System available at: http://localhost:#{opts[:port] || DEFAULT_PORT}"
+    puts "Open the Web UI in a browser with: rake server:open"
   else
     # Debug mode: run in foreground with output
     puts "Starting Monadic Chat in debug mode..."
-    puts "Access the application at: http://localhost:#{opts[:port] || DEFAULT_PORT}"
+    puts "Open the Web UI in a browser from another terminal: rake server:open"
     puts "Press Ctrl+C to stop\n\n"
     exec(cmd)
   end

@@ -130,7 +130,8 @@ module WebSocketHelper
     close = lambda do |connection|
       Async { WebSocketHelper.close_connection(connection, Monadic::Utils::SocketProof::REFUSED, "not let in") }
     end
-    Monadic::Utils::SocketProof.open(env, Monadic::Utils::BrowserAccess.shared, close: close) do |connection, proof|
+    say = ->(connection, text) { WebSocketHelper.write_to(connection, text) }
+    Monadic::Utils::SocketProof.open(env, Monadic::Utils::BrowserAccess.shared, close: close, say: say) do |connection, proof|
       session[:version] ||= Monadic::VERSION
       session[:docker] = Monadic::Utils::Environment.in_container? unless session.key?(:docker)
 

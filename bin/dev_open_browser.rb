@@ -16,6 +16,7 @@ module DevBrowser
   TICKET = /\A\h{64}\z/
   SECRET_FILE = File.join(Dir.home, "monadic", "state", "app-secret")
   NOT_RUNNING = "The development server gave no ticket. Start it first (rake server:debug)."
+  NOT_OPENED = "The system did not open a browser."
 
   module_function
 
@@ -37,19 +38,26 @@ module DevBrowser
               when /mswin|mingw|cygwin/ then ["cmd", "/c", "start", ""]
               else ["xdg-open"]
               end
-    ->(url) { system(*command, url) }
+    # What the command prints is not shown: it may name the address.
+    ->(url) { system(*command, url, out: File::NULL, err: File::NULL) }
+  end
+
+  # nil when the browser was asked to open; what to say otherwise.
+  def problem(opener: system_opener, **where)
+    url = entry_url(**where)
+    return NOT_RUNNING unless url
+
+    NOT_OPENED unless opener.call(url)
   end
 
   # true when the browser was asked to open.
-  def open(opener: system_opener, **where)
-    url = entry_url(**where)
-    return false unless url
-
-    opener.call(url) ? true : false
+  def open(**how)
+    problem(**how).nil?
   end
 end
 
 if $PROGRAM_NAME == __FILE__
-  abort DevBrowser::NOT_RUNNING unless DevBrowser.open
+  problem = DevBrowser.problem
+  abort problem if problem
   puts "Opening the Web UI in the browser."
 end

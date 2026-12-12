@@ -513,12 +513,22 @@ module WebSocketHelper
 
   # ============= Connection + Session Bridge =============
 
-  # Closes ws with code and reason, after what is being written to it.
+  CLOSE_LIMIT = 5
+
+  # Closes ws with code and reason, after what is being written to it;
+  # within CLOSE_LIMIT seconds in a task, and without the reason when that
+  # does not do.
   def self.close_connection(ws, code, reason)
     lock = @@write_locks_guard.synchronize { @@write_locks[ws] ||= Mutex.new }
-    lock.synchronize { ws.close(code, reason) }
+    closing = -> { lock.synchronize { ws.close(code, reason) } }
+    task = Async::Task.current?
+    task ? task.with_timeout(CLOSE_LIMIT, &closing) : closing.call
   rescue StandardError
-    nil
+    begin
+      ws.close
+    rescue StandardError
+      nil
+    end
   end
 
   # Add WebSocket connection with session tracking

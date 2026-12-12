@@ -34,6 +34,8 @@ In external browser mode, Monadic Chat opens your default web browser on the loc
 
 The server answers only the app and browsers the app opened. Open the browser from the app: **Browser** in the main window, or **Open Browser** in the menu. A browser opened this way can open `http://localhost:4567` again, in another tab or from a bookmark, until Monadic Chat is started again. A browser the app did not open shows a message asking you to open it from the app.
 
+An HTML page of the shared folder opened in an external browser does not load other files of the shared folder, such as images and videos. Open the page in the Monadic Chat window to see them.
+
 ## Language Settings :id=language-settings
 
 Select the **Conversation Language** in the Monadic Chat Info panel. It sets the language for speech-to-text, text-to-speech and the AI's responses. 57 languages are available, plus **Automatic**. Right-to-Left (RTL) text display is applied for Arabic, Hebrew, Persian, and Urdu.

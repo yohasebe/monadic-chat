@@ -262,6 +262,8 @@ window.loadedApp = "Chat";
   ws.onopen = function () { window.MonadicWs.prove(ws); };
 
   ws.onProven = function () {
+    // The tries to connect are counted until a connection is proved.
+    ws._reconnectAttempts = 0;
     if (window.debugWebSocket) console.log(`[WebSocket] Connection established successfully to ${wsUrl}`);
     // A connection means the server is back, so an intentional stop is over.
     // The mark of it survives a page reload; left in place it kept

@@ -160,6 +160,24 @@ RSpec.describe Monadic::Utils::SocketProof do
       expect(connection.read.to_str.bytesize).to eq(100_000)
     end
 
+    it "takes the limit it is given, for another socket's first message" do
+      require "protocol/websocket/connection"
+      short, = connection_reading(text("x" * 1000))
+      long, io = connection_reading(text("x" * 1001), text("y"))
+
+      expect(Sync { described_class.first_message(short, limit: 1000, seconds: 1) }.bytesize).to eq(1000)
+      expect(Sync { described_class.first_message(long, limit: 1000, seconds: 1) }).to be_nil
+      expect(io.pos).to be < 200
+    end
+
+    it "waits for the first message longer than the page takes to ask for its pass" do
+      page = File.read(File.expand_path("../../../public/js/monadic/monadic-ws.js", __dir__))
+      asking = page[/PASS_LIMIT_MS = (\d+)/, 1].to_i / 1000.0
+
+      expect(asking).to be > 0
+      expect(described_class::SECONDS).to be > asking
+    end
+
     it "is as long as the chat needs once the proof is done, and after a refusal too" do
       framer, = framer_reading(text("AUTH"), text("x" * 100_000))
       described_class.limited(Struct.new(:framer).new(framer)) { framer.read_frame }
@@ -191,6 +209,13 @@ RSpec.describe Monadic::Utils::SocketProof do
     Sync { described_class.open({}, access) { written << :reached } }
 
     expect(written).to eq(['{"type":"proven"}', :app])
+
+    said = []
+    again = connection_class.new(auth(access.issue_pass(:app)))
+    allow(Async::WebSocket::Adapters::Rack).to receive(:open) { |_env, **_options, &block| block.call(again) }
+    Sync { described_class.open({}, access, say: ->(to, text) { said << [to, text] }) { nil } }
+
+    expect(said).to eq([[again, described_class::PROVEN]])
     expect(refused.closed).to eq([[described_class::REFUSED, "not let in"]])
   end
 

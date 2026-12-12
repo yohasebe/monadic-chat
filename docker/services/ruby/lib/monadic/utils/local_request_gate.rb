@@ -39,7 +39,8 @@ module Monadic
       end
 
       # Whether the request asks for a WebSocket: what the gate and the
-      # routes of the sockets both go by.
+      # routes of the sockets both go by. LocalOriginGuard reads Upgrade the
+      # same way and checks the origin of every request that names one.
       def self.upgrade?(env)
         env['HTTP_UPGRADE'].to_s.strip.casecmp?('websocket') &&
           env['HTTP_CONNECTION'].to_s.split(',').any? { |token| token.strip.casecmp?('upgrade') }

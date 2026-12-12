@@ -140,8 +140,18 @@
             window.closeCurrentWebSocket();
           }
 
-          // Create new connection and assign to window.ws
-          window.ws = window.connect_websocket(callback);
+          // Create new connection and assign to window.ws. The count of
+          // tries goes with it (a proved connection starts it again), and a
+          // try after the first waits its turn.
+          const openNext = () => {
+            window.ws = window.connect_websocket(callback);
+            if (window.ws) window.ws._reconnectAttempts = currentAttempts;
+          };
+          if (currentAttempts > 1) {
+            window._wsReconnectionTimer = setTimeout(openNext, delay);
+          } else {
+            openNext();
+          }
           break;
 
         case WebSocket.CLOSING:
@@ -167,6 +177,14 @@
           break;
 
         case WebSocket.OPEN:
+          // Open and still proving itself: the callback waits for it.
+          if (window.MonadicWs && typeof window.MonadicWs.usable === 'function' && !window.MonadicWs.usable(wsToCheck)) {
+            window._wsReconnectionTimer = setTimeout(() => {
+              if (currentWs) currentWs._isReconnecting = false; // Reset flag before looking again
+              reconnect_websocket(window.ws, callback);
+            }, baseReconnectDelay);
+            break;
+          }
           // Connection is successful, reset counters on the active connection
           if (window.ws) {
             window.ws._reconnectAttempts = 0;

@@ -89,7 +89,7 @@ module Monadic
 
     # The work screen socket of a request (the route upgrades it).
     def serve(env)
-      Async::WebSocket::Adapters::Rack.open(env) do |connection|
+      Async::WebSocket::Adapters::Rack.open(env, extensions: nil) do |connection|
         Stream.new(Socket.new(connection)).run
       end
     end
@@ -112,6 +112,12 @@ module Monadic
 
       def read
         @connection.read&.to_str
+      end
+
+      # The first message, which says who the page is: taken in within
+      # seconds and limit bytes, or nil.
+      def read_first(limit:, seconds:)
+        Monadic::Utils::SocketProof.first_message(@connection, limit: limit, seconds: seconds)
       end
 
       def write(text)

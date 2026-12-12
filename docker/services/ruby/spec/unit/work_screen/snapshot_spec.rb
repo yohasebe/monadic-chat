@@ -269,6 +269,13 @@ RSpec.describe Monadic::WorkScreen::Snapshot, "through the CDP connection" do
 
     def read = @inbox.dequeue
 
+    def read_first(limit:, seconds:)
+      text = Async::Task.current.with_timeout(seconds) { read }
+      text unless text.nil? || text.bytesize > limit
+    rescue Async::TimeoutError
+      nil
+    end
+
     def write(message)
       data = JSON.parse(message.to_str)
       @asked << data["method"]

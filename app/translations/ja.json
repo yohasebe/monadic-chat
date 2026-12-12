@@ -153,6 +153,7 @@
     "containerNotBuilt": "未作成",
     "systemInitComplete": "システム初期化完了",
     "helpDataNotInstalled": "ヘルプデータは未インストールです。AI が Monadic Chat のマニュアルを読めるようにするには、設定 → アクション → ヘルプデータ からインストールしてください。",
+    "mcpTokenMissing": "MCP サーバーは有効ですが、トークンがないため起動していません。設定 → サービス で MCP サーバーのトークンを設定してください。",
     "openingBrowser": "ブラウザを開いています。",
     "browserOpenFailed": "ブラウザを自動で開けませんでした。http://localhost:4567 を手動で開いてください。",
     "webUIOpenFailed": "ブラウザを開けませんでした。サーバーが起動していることを確かめて、もう一度「ブラウザ」を選んでください。",

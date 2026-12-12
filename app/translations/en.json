@@ -153,6 +153,7 @@
     "containerNotBuilt": "not built",
     "systemInitComplete": "System initialization complete",
     "helpDataNotInstalled": "Help data is not installed. Install it from Settings → Actions → Help Data to let the AI read the Monadic Chat manual.",
+    "mcpTokenMissing": "The MCP server is turned on without a token and was not started. Set MCP Server Token under Settings → Services.",
     "openingBrowser": "Opening the browser.",
     "browserOpenFailed": "Failed to open browser automatically. Please open manually by navigating to: http://localhost:4567",
     "webUIOpenFailed": "The browser could not be opened. Check that the server is running, then choose Open Browser again.",

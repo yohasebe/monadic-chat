@@ -36,16 +36,9 @@
         '<div><strong>Port:</strong> ' + port + '</div>' +
         '<div><strong>Enabled Apps:</strong> ' + (apps.length > 0 ? apps.join(", ") : "none") + '</div>';
 
-      // Without a token the server is not started (lib/monadic/mcp/token.rb).
-      if (status.token === false) {
-        content += '<div class="mt-2"><small class="text-muted">' +
-          'Set the MCP Server Token in Settings to start the server.' +
-          '</small></div>';
-      }
-
       if (apps.includes("help")) {
         content += '<div class="mt-2"><small class="text-muted">' +
-          'Configure in Claude Desktop settings:<br>' +
+          'Address for your MCP client:<br>' +
           '<code>http://localhost:' + port + '/mcp</code>' +
           '</small></div>';
       }

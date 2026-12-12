@@ -146,6 +146,7 @@
     "containerNotBuilt": "non créée",
     "systemInitComplete": "Initialisation du système terminée",
     "helpDataNotInstalled": "Les données d'aide ne sont pas installées. Installez-les depuis Paramètres → Actions → Données d'aide pour que l'IA puisse lire le manuel de Monadic Chat.",
+    "mcpTokenMissing": "Le serveur MCP est activé sans jeton et n'a pas été démarré. Définissez le jeton du serveur MCP dans Paramètres → Services.",
     "openingBrowser": "Ouverture du navigateur.",
     "browserOpenFailed": "Échec de l'ouverture automatique du navigateur. Veuillez ouvrir manuellement en naviguant vers : http://localhost:4567",
     "webUIOpenFailed": "Le navigateur n’a pas pu être ouvert. Vérifiez que le serveur fonctionne, puis choisissez de nouveau « Ouvrir le navigateur ».",

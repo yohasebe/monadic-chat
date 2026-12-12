@@ -51,3 +51,27 @@ describe('the MCP server token in the settings window', () => {
     });
   });
 });
+
+describe('the notice of a missing token in the console window', () => {
+  const { mcpTokenMissing } = require('../../app/mcp_token');
+  const main = fs.readFileSync(path.join(__dirname, '../../app/main.js'), 'utf8');
+
+  test('is for settings that turn the MCP server on and give it no token', () => {
+    expect(mcpTokenMissing({ MCP_SERVER_ENABLED: 'true' })).toBe(true);
+    expect(mcpTokenMissing({ MCP_SERVER_ENABLED: 'true', MCP_SERVER_TOKEN: '  ' })).toBe(true);
+    expect(mcpTokenMissing({ MCP_SERVER_ENABLED: 'true', MCP_SERVER_TOKEN: 'ab'.repeat(32) })).toBe(false);
+    expect(mcpTokenMissing({ MCP_SERVER_ENABLED: 'true', MCP_SERVER_TOKEN: 'op://Vault/Item/field' })).toBe(false);
+    expect(mcpTokenMissing({ MCP_SERVER_ENABLED: 'false' })).toBe(false);
+    expect(mcpTokenMissing({})).toBe(false);
+    expect(mcpTokenMissing(undefined)).toBe(false);
+  });
+
+  test('is written after the start, in every language of the app, without the token', () => {
+    expect(main).toContain("if (mcpTokenMissing(readEnvFile(getEnvPath()))) writeToScreen(formatMessage('info', 'messages.mcpTokenMissing'));");
+    ['en', 'ja', 'zh', 'ko', 'es', 'fr', 'de'].forEach((language) => {
+      const texts = JSON.parse(fs.readFileSync(path.join(__dirname, `../../app/translations/${language}.json`), 'utf8'));
+      expect(typeof texts.messages.mcpTokenMissing).toBe('string');
+      expect(texts.messages.mcpTokenMissing.length).toBeGreaterThan(20);
+    });
+  });
+});

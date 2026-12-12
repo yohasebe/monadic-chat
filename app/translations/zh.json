@@ -256,6 +256,7 @@
     "containerNotBuilt": "未构建",
     "systemInitComplete": "系统初始化完成",
     "helpDataNotInstalled": "帮助数据尚未安装。要让 AI 阅读 Monadic Chat 的手册，请从 设置 → 操作 → 帮助数据 安装。",
+    "mcpTokenMissing": "MCP 服务器已启用但没有令牌，因此未启动。请在 设置 → 服务 中设置 MCP 服务器令牌。",
     "openingBrowser": "正在打开浏览器。",
     "browserOpenFailed": "无法自动打开浏览器。请手动导航到: http://localhost:4567",
     "webUIOpenFailed": "无法打开浏览器。请确认服务器正在运行，然后再次选择“打开浏览器”。",

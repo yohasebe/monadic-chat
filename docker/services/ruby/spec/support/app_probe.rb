@@ -16,6 +16,9 @@ require "rbconfig"
 module AppProbe
   APP_ROOT = File.expand_path("../..", __dir__)
 
+  # What a child that boots the whole server loads first (ruby -r).
+  AS_THE_APP = File.expand_path("as_the_app.rb", __dir__)
+
   def run_app_probe(script, limit: 180, home: nil)
     return probe_in(script, limit, home) if home
 
@@ -53,7 +56,7 @@ module AppProbe
       out = +""
       status = nil
       pgid = nil
-      Open3.popen2e(env, RbConfig.ruby, "-e", script, chdir: APP_ROOT, unsetenv_others: true, pgroup: true) do |stdin, io, wait|
+      Open3.popen2e(env, RbConfig.ruby, "-r", AS_THE_APP, "-e", script, chdir: APP_ROOT, unsetenv_others: true, pgroup: true) do |stdin, io, wait|
         stdin.close
         pgid = Process.getpgid(wait.pid)
         begin

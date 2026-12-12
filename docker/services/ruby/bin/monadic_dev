@@ -265,8 +265,15 @@ def start_server(opts)
   # macOS fork safety for Falcon
   ENV["OBJC_DISABLE_INITIALIZE_FORK_SAFETY"] = "YES"
 
+  # The server takes requests that carry a secret only. Started here, without
+  # the app, it gets a new one for this run, kept in the state folder for
+  # this user only.
+  require_relative "../lib/monadic/utils/local_request_gate"
+  state_dir = File.join(Dir.home, "monadic", "state")
+  FileUtils.mkdir_p(state_dir)
+  ENV["MONADIC_APP_SECRET_FILE"] = Monadic::Utils::LocalRequestGate::AppSecret.make(File.join(state_dir, "app-secret"))
+
   # Start local Falcon server
-  # This machine only: nothing on the server checks who connects
   cmd = "bundle exec falcon serve -b http://127.0.0.1:#{opts[:port] || DEFAULT_PORT} -c config.ru --count 1"
 
   if opts[:daemonize]

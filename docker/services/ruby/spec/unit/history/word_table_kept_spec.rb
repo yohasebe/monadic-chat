@@ -10,6 +10,7 @@ require 'securerandom'
 require_relative '../../../lib/monadic/workspace'
 require_relative '../../../lib/monadic/utils/websocket'
 require_relative '../../../lib/monadic/utils/container_dependencies'
+require_relative '../../support/app_probe'
 
 # A chat's word table comes back with the chat: from a file it was saved to,
 # or from the history, which keeps a table that hides no word (a chat that
@@ -442,7 +443,7 @@ RSpec.describe 'A chat word table kept with the chat' do
       RUBY
       root = File.expand_path('../../..', __dir__)
       out = Dir.mktmpdir('word-table-load') do |home|
-        stdout, stderr, status = Open3.capture3({ 'HOME' => home }, RbConfig.ruby, '-e', probe, chdir: root)
+        stdout, stderr, status = Open3.capture3({ 'HOME' => home }, RbConfig.ruby, '-r', AppProbe::AS_THE_APP, '-e', probe, chdir: root)
         raise "probe failed: #{stderr.lines.last(15).join}" unless status.success?
 
         JSON.parse(stdout.lines.last)

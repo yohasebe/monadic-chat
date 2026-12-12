@@ -5,6 +5,7 @@ require "json"
 require "open3"
 require "tmpdir"
 require "rbconfig"
+require_relative "../../support/app_probe"
 
 # The whole web app, booted from config.ru as the server boots it, asked how
 # it treats requests a web page on the same computer could send. Booted in a
@@ -195,7 +196,7 @@ RSpec.describe "Web app and requests from other sites" do
       tmp = File.join(home, "tmp")
       Dir.mkdir(tmp)
       env = { "HOME" => home, "IN_CONTAINER" => "false", "EXTRA_LOGGING" => nil, "TMPDIR" => tmp }
-      out, status = Open3.capture2e(env, RbConfig.ruby, "-e", probe_script, chdir: app_root)
+      out, status = Open3.capture2e(env, RbConfig.ruby, "-r", AppProbe::AS_THE_APP, "-e", probe_script, chdir: app_root)
       line = out.lines.find { |l| l.start_with?("PROBE ") }
       raise "probe failed (#{status.exitstatus}):\n#{out.lines.last(20).join}" unless line
 

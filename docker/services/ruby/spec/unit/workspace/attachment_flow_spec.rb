@@ -6,6 +6,7 @@ require "open3"
 require "timeout"
 require "tmpdir"
 require "rbconfig"
+require_relative "../../support/app_probe"
 
 # A video attached in the chat, end to end through the real app: a tab opens
 # its WebSocket and uploads to /attachments with its tab id, and the
@@ -128,7 +129,7 @@ RSpec.describe "Attaching a video" do
       # is stopped with everything it started.
       out = +""
       status = nil
-      Open3.popen2e(env, RbConfig.ruby, "-e", probe_script, chdir: app_root, unsetenv_others: true, pgroup: true) do |stdin, io, wait|
+      Open3.popen2e(env, RbConfig.ruby, "-r", AppProbe::AS_THE_APP, "-e", probe_script, chdir: app_root, unsetenv_others: true, pgroup: true) do |stdin, io, wait|
         stdin.close
         pgid = Process.getpgid(wait.pid)
         begin

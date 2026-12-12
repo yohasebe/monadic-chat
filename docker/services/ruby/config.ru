@@ -7,8 +7,8 @@ require "async/websocket/adapters/rack"
 
 require_relative "lib/monadic"
 require_relative "lib/monadic/utils/unlimited_session_store"
-require_relative "lib/monadic/utils/auth_middleware"
 require_relative "lib/monadic/utils/local_origin_guard"
+require_relative "lib/monadic/utils/local_request_gate"
 
 # What only the server does (a program that loads lib/monadic, such as a rake
 # task, leaves the state folder alone). One server writes the state folder:
@@ -56,6 +56,12 @@ set :bind, "0.0.0.0"
 # First of all: only this computer's own pages and programs may use the
 # server. See lib/monadic/utils/local_origin_guard.rb.
 use Monadic::Utils::LocalOriginGuard
+
+# Then: only a request that carries the secret the app made for this run
+# (the entrypoint, or the development start, says where it is). Without one
+# the server does not start. See lib/monadic/utils/local_request_gate.rb.
+use Monadic::Utils::LocalRequestGate,
+    keys: Monadic::Utils::LocalRequestGate::AppSecret.read(ENV.fetch("MONADIC_APP_SECRET_FILE"))
 
 # A candidate's image on the workbench, served here so its address (which
 # holds the permission) is not written to the access log. See
@@ -144,10 +150,5 @@ class MCPServerStarter
   end
 end
 
-# The ports are published to this machine only. The auth middleware asks
-# for MONADIC_AUTH_TOKEN only when DISTRIBUTED_MODE is "server", which
-# Monadic::Utils::ServerMode.normalize! never leaves set, so it passes every
-# request through. See lib/monadic/utils/auth_middleware.rb.
-use Monadic::Utils::AuthMiddleware
 use MCPServerStarter
 run Sinatra::Application

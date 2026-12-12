@@ -469,6 +469,13 @@ docker_start_log() {
     fi
 }
 
+# Whether the Ruby server answers. The server takes requests that carry the
+# app's secret only, so the question is put inside its container, where the
+# health check can read it.
+ruby_answers() {
+  ${DOCKER} exec monadic-chat-ruby-container sh /monadic/scripts/ruby-healthcheck.sh >/dev/null 2>&1
+}
+
 wait_for_ruby_ready() {
   local max_tries=${1:-20}
   local sleep_sec=${2:-2}
@@ -487,7 +494,7 @@ wait_for_ruby_ready() {
       return 0
     fi
     # As a fallback, try an HTTP probe if running locally
-    if curl -fsS http://localhost:4567/ >/dev/null 2>&1; then
+    if ruby_answers; then
       return 0
     fi
     tries=$((tries+1))
@@ -1847,7 +1854,7 @@ start_docker_compose() {
     # Inspect current health status (fallback to HTTP probe)
     health_status=$(${DOCKER} inspect --format='{{.State.Health.Status}}' monadic-chat-ruby-container 2>/dev/null)
     if [ -z "${health_status}" ]; then
-      if curl -fsS http://localhost:4567/ >/dev/null 2>&1; then
+      if ruby_answers; then
         health_status="healthy"
       else
         health_status="unknown"
@@ -1888,7 +1895,7 @@ start_docker_compose() {
     # Probe one last time
     local state=$(${DOCKER} inspect --format='{{.State.Health.Status}}' monadic-chat-ruby-container 2>/dev/null)
     if [ "$state" != "healthy" ]; then
-      if curl -fsS http://localhost:4567/ >/dev/null 2>&1; then
+      if ruby_answers; then
         state="healthy"
       else
         state="unhealthy"
@@ -2713,6 +2720,22 @@ deliver-secrets)
   "${DOCKER}" exec -i "${ruby_container}" sh -c \
     'umask 077 && cat > /run/monadic-secrets/env.tmp && mv /run/monadic-secrets/env.tmp /run/monadic-secrets/env' \
     || { echo "deliver-secrets: could not write to the Ruby container" >&2; exit 1; }
+  ;;
+# The value the desktop app made for this run, which every request to the
+# server must carry. It arrives the same way and goes into the same tmpfs.
+# The server does not start until it is there. Exit 3: the image has no
+# check for it and would answer anyone; the app asks for a rebuild.
+deliver-app-secret)
+  ruby_container="${MONADIC_RUBY_CONTAINER:-monadic-chat-ruby-container}"
+  "${DOCKER}" exec "${ruby_container}" sh -c 'test -f /monadic/lib/monadic/utils/local_request_gate.rb || exit 42'
+  case $? in
+    0) ;;
+    42) echo "deliver-app-secret: the Ruby container predates the request check; rebuild it" >&2; exit 3 ;;
+    *) echo "deliver-app-secret: could not reach the Ruby container" >&2; exit 1 ;;
+  esac
+  "${DOCKER}" exec -i "${ruby_container}" sh -c \
+    'umask 077 && cat > /run/monadic-secrets/app.tmp && mv /run/monadic-secrets/app.tmp /run/monadic-secrets/app' \
+    || { echo "deliver-app-secret: could not write to the Ruby container" >&2; exit 1; }
   ;;
 # When the Ruby container last started, or nothing if it is not running, so
 # the app can deliver again after any restart of that container.

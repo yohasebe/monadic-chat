@@ -1,21 +1,23 @@
 #!/bin/sh
-# Lightweight healthcheck for the Ruby (Falcon) container
-# Returns 0 when the HTTP endpoint is reachable, non‑zero otherwise.
+# Health check of the Ruby (Falcon) container, run inside it.
+# Exits 0 when the server answers a request that carries the app's secret,
+# non-zero otherwise. Prints nothing.
+#
+# The server refuses requests without the secret, so the check reads it
+# from where the app delivered it. It goes to curl on stdin, never on a
+# command line.
 
-set -e
-
+SECRET_FILE="${MONADIC_APP_SECRET_FILE:-/run/monadic-secrets/app}"
 URL="http://localhost:4567/"
 
-# Try a quick HTTP probe
-if curl -fsS "$URL" >/dev/null 2>&1; then
-  exit 0
-fi
+[ -r "$SECRET_FILE" ] || exit 1
 
-# As a fallback, give Falcon a very short grace period
+probe() {
+  printf 'Authorization: Bearer %s\n' "$(cat "$SECRET_FILE")" |
+    curl -fsS -o /dev/null -H @- "$URL" >/dev/null 2>&1
+}
+
+probe && exit 0
+# A very short grace period for a server that is just coming up.
 sleep 1
-if curl -fsS "$URL" >/dev/null 2>&1; then
-  exit 0
-fi
-
-exit 1
-
+probe

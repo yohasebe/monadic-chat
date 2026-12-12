@@ -70,8 +70,8 @@ services:
     tmpfs:
       - /run/monadic-secrets:mode=0700,size=64k
     ports:
-      # Published to the host loopback only: nothing on the web server checks
-      # who connects.
+      # Published to the host loopback only. The web server also takes
+      # requests that carry the app's secret only.
       - "127.0.0.1:4567:4567"
       # MCP (Conduit) capability surface, also loopback only: the MCP server
       # has no auth yet and Conduit spends API keys / (later) runs container
@@ -87,7 +87,7 @@ services:
     networks:
       - monadic-chat-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4567/"]
+      test: ["CMD", "sh", "/monadic/scripts/ruby-healthcheck.sh"]
       interval: 3s
       timeout: 5s
       retries: 8

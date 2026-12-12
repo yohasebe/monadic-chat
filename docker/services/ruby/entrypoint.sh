@@ -7,6 +7,20 @@ mkdir -p /monadic/log
 echo "[SERVER STARTED]" >> /monadic/log/server.log
 echo "Starting Falcon server at $(date)" >> /monadic/log/server.log
 
+# Every request to the server must carry a value the desktop app makes for
+# this run and streams into the tmpfs after this container starts. The
+# server does not start without it: it would answer anyone.
+MONADIC_APP_SECRET_FILE=/run/monadic-secrets/app
+export MONADIC_APP_SECRET_FILE
+waited=0
+while [ ! -s "$MONADIC_APP_SECRET_FILE" ]; do
+  if [ "$waited" -eq 60 ]; then
+    echo "Request check: still waiting for the app's secret; the server starts when the app delivers it" >> /monadic/log/server.log
+  fi
+  sleep 1
+  waited=$((waited + 1))
+done
+
 # Values in config/env written as 1Password references (op://...) are read
 # on the host by the desktop app, which streams the results into the tmpfs at
 # /run/monadic-secrets after this container starts: the container has no op

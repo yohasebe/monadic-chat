@@ -11,6 +11,7 @@ require_relative '../../../lib/monadic/utils/unlimited_session_store'
 require_relative '../../../lib/monadic/workspace'
 require_relative '../../../lib/monadic/utils/websocket'
 require_relative '../../../lib/monadic/utils/container_dependencies'
+require_relative '../../support/app_probe'
 
 # A new chat (Reset, another app, an imported conversation) must not inherit
 # what the previous chat left in the session: tools keep their last image,
@@ -368,7 +369,7 @@ RSpec.describe 'What a new chat keeps from the session' do
     it 'is taken over by the tab, which starts a new chat holding none of the previous one' do
       root = File.expand_path('../../..', __dir__)
       out = Dir.mktmpdir('new-chat-load') do |home|
-        stdout, stderr, status = Open3.capture3({ 'HOME' => home }, RbConfig.ruby, '-e', probe_script, chdir: root)
+        stdout, stderr, status = Open3.capture3({ 'HOME' => home }, RbConfig.ruby, '-r', AppProbe::AS_THE_APP, '-e', probe_script, chdir: root)
         raise "probe failed: #{stderr.lines.last(15).join}" unless status.success?
 
         JSON.parse(stdout.lines.last)

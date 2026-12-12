@@ -6,6 +6,7 @@
 // this only asks it, at its loopback address.
 
 const http = require('http');
+const appSecret = require('./app_secret');
 
 const HOST = '127.0.0.1';
 const PORT = 4567;
@@ -25,7 +26,7 @@ function ask(method, path, { request = http.request } = {}) {
       port: PORT,
       method,
       path,
-      headers: { Host: `${HOST}:${PORT}`, Accept: 'application/json' },
+      headers: appSecret.withSecret({ Host: `${HOST}:${PORT}`, Accept: 'application/json' }),
       timeout: TIMEOUT_MS
     }, (res) => {
       let body = '';

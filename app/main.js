@@ -18,6 +18,7 @@ const opReferences = require('./op_references');
 const { onUnlessFalse } = require('./setting_values');
 const keyCheck = require('./key_check');
 const helpData = require('./help_data');
+const appSecret = require('./app_secret');
 const { createRevealHandler, createTrashHandler, showSharedPath, NO_ANSWER } = require('./shared_folder_reveal');
 const { copyAddressItems } = require('./context_menu_copy');
 const { createPullProgress } = require('./pull_progress');
@@ -207,6 +208,10 @@ function openWebViewWindow(url, forceReload = false) {
   const customSession = session.fromPartition('persist:monadicchat', {
     cache: true
   });
+
+  // The server takes requests that carry the app's secret only: the session
+  // adds it to the window's requests to the server (app_secret.js).
+  appSecret.attachTo(customSession);
 
   // The Origin header is left as the page sent it. The server refuses
   // changes and WebSocket connections whose Origin is not its own, so
@@ -759,14 +764,35 @@ async function prepareSecretReferences() {
   }
 }
 
-// Hands the values to the Ruby container once per start of that container.
+// Hands the Ruby container what it needs from this app, once per start of
+// that container: the secret every request to the server must carry (the
+// server does not start without it), then the 1Password values, if any.
 let secretDeliveryInFlight = false;
+let appSecretDeliveredFor = null;
 async function deliverSecretsIfNeeded() {
-  if (!secretCache.hasValues() || secretDeliveryInFlight) return false;
+  if (secretDeliveryInFlight) return false;
   secretDeliveryInFlight = true;
   try {
     const startedAt = opReferences.startedAtFrom(await runMonadicWithInput('ruby-started-at', ''));
-    if (!startedAt || startedAt === secretCache.deliveredFor) return false;
+    if (!startedAt) return false;
+    let delivered = false;
+    if (startedAt !== appSecretDeliveredFor) {
+      const { code } = await runMonadicWithInput('deliver-app-secret', appSecret.current());
+      if (code === 3) {
+        // The Ruby container was built before the server checked its
+        // requests. Say so once per start of that container.
+        appSecretDeliveredFor = startedAt;
+        writeToScreen(formatMessage('warning', 'messages.requestCheckStaleContainer'));
+        return true;
+      }
+      if (code !== 0) {
+        console.error('Could not hand the app secret to the Ruby container');
+        return false;
+      }
+      appSecretDeliveredFor = startedAt;
+      delivered = true;
+    }
+    if (!secretCache.hasValues() || startedAt === secretCache.deliveredFor) return delivered;
     const { code } = await runMonadicWithInput('deliver-secrets', secretCache.payload());
     if (code === 3) {
       // The Ruby container was built before this app could read 1Password
@@ -778,7 +804,7 @@ async function deliverSecretsIfNeeded() {
     }
     if (code !== 0) {
       console.error('Could not hand the 1Password values to the Ruby container');
-      return false;
+      return delivered;
     }
     secretCache.deliveredFor = startedAt;
     return true;
@@ -788,10 +814,9 @@ async function deliverSecretsIfNeeded() {
 }
 
 // During a start the Ruby container comes up while monadic.sh is still
-// running, and its entrypoint waits for the values, so deliver as soon as it
-// appears rather than after the command returns.
+// running, and its entrypoint waits for the secret and the values, so
+// deliver as soon as it appears rather than after the command returns.
 function deliverWhenRubyStarts(timeoutMs = 120000) {
-  if (!secretCache.hasValues()) return;
   const begun = Date.now();
   const tick = async () => {
     if (await deliverSecretsIfNeeded()) return;
@@ -1134,7 +1159,7 @@ class DockerManager {
               // Check for server started message
               if (output.includes("[SERVER STARTED]")) {
                 serverStartedReceived = true;
-                fetchWithRetry('http://localhost:4567')
+                fetchWithRetry('http://localhost:4567', { headers: appSecret.withSecret() })
                   .then((success) => {
                     if (success) {
                       // First set to Running state
@@ -1889,7 +1914,7 @@ function initializeApp() {
           case 'browser': {
             const url = 'http://localhost:4567';
             // Verify server is actually running before opening browser
-            fetch(url)
+            fetch(url, { headers: appSecret.withSecret() })
               .then(response => {
                 if (response.ok) {
                   // Server is running, open browser
@@ -2034,7 +2059,7 @@ function initializeApp() {
           // Show internal browser window (start server if not running)
           if (currentStatus === 'Running' || currentStatus === 'Ready') {
             // Verify server is actually running before opening browser
-            fetch('http://localhost:4567')
+            fetch('http://localhost:4567', { headers: appSecret.withSecret() })
               .then(response => {
                 if (response.ok && browserMode === 'internal') {
                   openWebViewWindow('http://localhost:4567');
@@ -4440,7 +4465,7 @@ function askSharedEntry(relativePath) {
       host: '127.0.0.1',
       port: 4567,
       path: `/api/shared_folder/entry?path=${encodeURIComponent(relativePath)}`,
-      headers: { Host: '127.0.0.1:4567', Accept: 'application/json' },
+      headers: appSecret.withSecret({ Host: '127.0.0.1:4567', Accept: 'application/json' }),
       timeout: 10000
     }, (res) => {
       let body = '';
@@ -4679,7 +4704,7 @@ app.whenReady().then(async () => {
     // Verify server state after resume
     if (currentStatus === 'Running' || currentStatus === 'Ready') {
       // Check if server is actually still running
-      fetch('http://localhost:4567')
+      fetch('http://localhost:4567', { headers: appSecret.withSecret() })
         .then(response => {
           if (!response.ok) {
             throw new Error('Server not responding');
@@ -5045,8 +5070,9 @@ async function updateDockerStatus() {
         .finally(() => { engineNameAsking = false; });
     }
     // The Ruby container can be restarted outside a Start (rebuilds,
-    // restarts of dependent services); its new instance needs the values too.
-    if (status && secretCache.hasValues() && now - lastSecretDeliveryCheck >= 5000) {
+    // restarts of dependent services); its new instance needs the secret and
+    // the values too.
+    if (status && now - lastSecretDeliveryCheck >= 5000) {
       lastSecretDeliveryCheck = now;
       deliverSecretsIfNeeded();
     }

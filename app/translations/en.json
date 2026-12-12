@@ -181,6 +181,7 @@
     },
     "opReferencesReading": "Reading {{count}} key(s) from 1Password . . .",
     "opReferencesStaleContainer": "The Ruby container was built by an earlier version and cannot use keys read from 1Password; providers would receive the op:// references instead of keys. Rebuild it with <b>Actions → Build Ruby Container</b>, then press <b>Start</b>.",
+    "requestCheckStaleContainer": "The Ruby container was built by an earlier version and does not check who sends it requests. Rebuild it with <b>Actions → Build Ruby Container</b>, then press <b>Start</b>.",
     "opReferenceFailed": "{{key}} could not be read from 1Password: {{reason}}. Features that need it are unavailable until the next Start.",
     "opReferenceReasons": {
       "opMissing": "the 1Password CLI (op) was not found",

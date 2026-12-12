@@ -12,6 +12,7 @@ require_relative '../../../lib/monadic/utils/websocket'
 require_relative '../../../lib/monadic/utils/container_dependencies'
 require_relative '../../../lib/monadic/turn_state/form'
 require_relative '../../../lib/monadic/utils/progressive_tool_manager'
+require_relative '../../support/app_probe'
 
 # A chat made with an app that was removed opens in the app that took its
 # place, without the prompt it was saved with: that prompt asks for tools the
@@ -294,7 +295,7 @@ RSpec.describe 'A chat of a removed app' do
     it 'opens as Chat, of the provider for Second Opinion and Video Describer, with its prompt, also from a file of the earlier privacy format' do
       root = File.expand_path('../../..', __dir__)
       out = Dir.mktmpdir('removed-app-load') do |home|
-        stdout, stderr, status = Open3.capture3({ 'HOME' => home }, RbConfig.ruby, '-e', probe_script, chdir: root)
+        stdout, stderr, status = Open3.capture3({ 'HOME' => home }, RbConfig.ruby, '-r', AppProbe::AS_THE_APP, '-e', probe_script, chdir: root)
         raise "probe failed: #{stderr.lines.last(15).join}" unless status.success?
 
         JSON.parse(stdout.lines.last)

@@ -174,7 +174,7 @@
     },
     "opReferencesReading": "Lecture de {{count}} clé(s) depuis 1Password . . .",
     "opReferencesStaleContainer": "Le conteneur Ruby a été construit par une version antérieure et ne peut pas utiliser les clés lues depuis 1Password ; les fournisseurs recevraient les références op:// au lieu des clés. Reconstruisez-le avec <b>Actions → Build Ruby Container</b>, puis appuyez sur <b>Start</b>.",
-    "requestCheckStaleContainer": "Le conteneur Ruby a été construit par une version antérieure et ne vérifie pas qui lui envoie des requêtes. Reconstruisez-le avec <b>Actions → Build Ruby Container</b>, puis appuyez sur <b>Start</b>.",
+    "requestCheckStaleContainer": "Le conteneur Ruby a été construit par une version antérieure et ne vérifie pas qui lui envoie des requêtes. Il a été arrêté. Reconstruisez-le avec <b>Actions → Build Ruby Container</b>, puis appuyez sur <b>Start</b>.",
     "opReferenceFailed": "Impossible de lire {{key}} depuis 1Password : {{reason}}. Les fonctions qui en ont besoin restent indisponibles jusqu'au prochain Start.",
     "opReferenceReasons": {
       "opMissing": "la CLI 1Password (op) est introuvable",

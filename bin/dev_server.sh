@@ -92,7 +92,8 @@ export DEBUG_MODE=true
 
 # The server takes requests that carry a secret only. Started here, without
 # the app, it gets a new one for this run, kept in the state folder for this
-# user only.
+# user only. The file stays after the server stops: the next start replaces
+# it, and nothing takes the old one.
 mkdir -p "$HOME/monadic/state"
 MONADIC_APP_SECRET_FILE="$HOME/monadic/state/app-secret"
 export MONADIC_APP_SECRET_FILE

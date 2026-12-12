@@ -41,7 +41,9 @@ function withSecret(headers = {}) {
 }
 
 // Adds the value to the requests a session sends to the server, and to no
-// other request. Call once, before the session loads anything.
+// other request. Call once, before the session loads anything. A session
+// keeps one onBeforeSendHeaders listener: another one registered on it
+// later would replace this one, and the window's requests would be refused.
 function attachTo(session) {
   session.webRequest.onBeforeSendHeaders({ urls: URL_PATTERNS }, (details, callback) => {
     const requestHeaders = isServerUrl(details.url) ? withSecret(details.requestHeaders) : details.requestHeaders;

@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const appSecret = require('../../app/app_secret');
 
 // A session that records the listener and lets a test send a request through it.
@@ -41,6 +43,17 @@ describe('the secret the app\'s requests carry', () => {
       Accept: 'application/json',
       Authorization: `Bearer ${appSecret.current()}`
     });
+  });
+
+  test('is the only onBeforeSendHeaders listener the app registers', () => {
+    const dir = path.join(__dirname, '..', '..', 'app');
+    const users = fs.readdirSync(dir)
+      .filter((name) => name.endsWith('.js'))
+      .filter((name) => /\.onBeforeSendHeaders\(/.test(fs.readFileSync(path.join(dir, name), 'utf8')));
+    const attached = fs.readFileSync(path.join(dir, 'main.js'), 'utf8').match(/appSecret\.attachTo\(/g) || [];
+
+    expect(users).toEqual(['app_secret.js']);
+    expect(attached).toHaveLength(1);
   });
 
   describe('in the window\'s session', () => {

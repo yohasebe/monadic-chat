@@ -267,7 +267,8 @@ def start_server(opts)
 
   # The server takes requests that carry a secret only. Started here, without
   # the app, it gets a new one for this run, kept in the state folder for
-  # this user only.
+  # this user only. The file stays after the server stops: the next start
+  # replaces it, and nothing takes the old one.
   require_relative "../lib/monadic/utils/local_request_gate"
   state_dir = File.join(Dir.home, "monadic", "state")
   FileUtils.mkdir_p(state_dir)

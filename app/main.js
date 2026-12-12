@@ -780,7 +780,8 @@ async function deliverSecretsIfNeeded() {
       const { code } = await runMonadicWithInput('deliver-app-secret', appSecret.current());
       if (code === 3) {
         // The Ruby container was built before the server checked its
-        // requests. Say so once per start of that container.
+        // requests: monadic.sh stopped it, so nothing answers and no window
+        // opens. Say so once per start of that container.
         appSecretDeliveredFor = startedAt;
         writeToScreen(formatMessage('warning', 'messages.requestCheckStaleContainer'));
         return true;

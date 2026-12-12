@@ -284,7 +284,7 @@
     },
     "opReferencesReading": "正在从 1Password 读取 {{count}} 个密钥...",
     "opReferencesStaleContainer": "Ruby 容器由旧版本构建，无法使用从 1Password 读取的密钥；提供商将收到 op:// 引用而不是密钥。请通过 <b>Actions → Build Ruby Container</b> 重新构建，然后按 <b>Start</b>。",
-    "requestCheckStaleContainer": "Ruby 容器由旧版本构建，不会检查请求的发送方。请通过 <b>Actions → Build Ruby Container</b> 重新构建，然后按 <b>Start</b>。",
+    "requestCheckStaleContainer": "Ruby 容器由旧版本构建，不会检查请求的发送方，已将其停止。请通过 <b>Actions → Build Ruby Container</b> 重新构建，然后按 <b>Start</b>。",
     "opReferenceFailed": "无法从 1Password 读取 {{key}}：{{reason}}。在下次 Start 之前，需要它的功能不可用。",
     "opReferenceReasons": {
       "opMissing": "未找到 1Password CLI（op）",

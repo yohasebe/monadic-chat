@@ -2724,13 +2724,19 @@ deliver-secrets)
 # The value the desktop app made for this run, which every request to the
 # server must carry. It arrives the same way and goes into the same tmpfs.
 # The server does not start until it is there. Exit 3: the image has no
-# check for it and would answer anyone; the app asks for a rebuild.
+# check for it and answers anyone, so its container is stopped and the app
+# asks for a rebuild.
 deliver-app-secret)
   ruby_container="${MONADIC_RUBY_CONTAINER:-monadic-chat-ruby-container}"
   "${DOCKER}" exec "${ruby_container}" sh -c 'test -f /monadic/lib/monadic/utils/local_request_gate.rb || exit 42'
   case $? in
     0) ;;
-    42) echo "deliver-app-secret: the Ruby container predates the request check; rebuild it" >&2; exit 3 ;;
+    42)
+      # Not stopped: exit 1, and the app asks again (and stops it then).
+      "${DOCKER}" stop "${ruby_container}" >/dev/null 2>&1 \
+        || { echo "deliver-app-secret: the Ruby container predates the request check and could not be stopped" >&2; exit 1; }
+      echo "deliver-app-secret: the Ruby container predates the request check; stopped, rebuild it" >&2
+      exit 3 ;;
     *) echo "deliver-app-secret: could not reach the Ruby container" >&2; exit 1 ;;
   esac
   "${DOCKER}" exec -i "${ruby_container}" sh -c \

@@ -29,6 +29,14 @@ module MdslSource
     read(file).scan(pattern).last&.first
   end
 
+  # Loads the definition in file after the one it is based on: loaded alone,
+  # an app based on another waits for it and defines nothing.
+  def load(file)
+    base = base_file(file)
+    load(base) if base
+    MonadicDSL::Loader.load(file)
+  end
+
   # names (file names) with the files of the apps based on them.
   def with_based(names)
     based = Dir.glob(File.join(APPS_DIR, '*', '*.mdsl')).select { |path| (base = base_file(path)) && names.include?(File.basename(base)) }

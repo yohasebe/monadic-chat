@@ -3,6 +3,7 @@
 require 'spec_helper'
 require_relative '../../../lib/monadic/dsl'
 require_relative '../../../lib/monadic/dsl/loader'
+require_relative '../../support/mdsl_source'
 
 # Integration check for the Advisor Tool rollout to additional Claude
 # apps beyond AutoForge. Each app should load cleanly with Sonnet 5
@@ -23,7 +24,7 @@ RSpec.describe 'Claude Advisor Tool rollout — integration' do
     # produced by a different MDSL loader pass, and our `unless` guard
     # then skips reloading.
     before do
-      MonadicDSL::Loader.load(mdsl_path)
+      MdslSource.load(mdsl_path)
     end
 
     let(:settings) do

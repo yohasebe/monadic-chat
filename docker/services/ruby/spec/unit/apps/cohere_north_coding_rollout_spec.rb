@@ -3,6 +3,7 @@
 require 'spec_helper'
 require_relative '../../../lib/monadic/dsl'
 require_relative '../../../lib/monadic/dsl/loader'
+require_relative '../../support/mdsl_source'
 
 # The Cohere coding apps are pointed at North Mini Code with reasoning on.
 # Verify the model override and reasoning_effort propagate to the generated
@@ -17,7 +18,7 @@ RSpec.describe 'Cohere North coding rollout — integration' do
 
     before do
       Dir[File.join(File.dirname(mdsl_path), '*.rb')].each { |f| require f }
-      MonadicDSL::Loader.load(mdsl_path)
+      MdslSource.load(mdsl_path)
     end
 
     let(:settings) { Object.const_get(const_name).instance_variable_get(:@settings) }

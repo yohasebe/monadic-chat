@@ -1,4 +1,7 @@
 app "CodingAssistantMistral" do
+  # Chat of the same provider, with code as drafts on the work screen
+  based_on "ChatMistral"
+
   description do
     en <<~TEXT
     Programming help with code suggestions and explanations. <a href="https://yohasebe.github.io/monadic-chat/#/apps/coding-apps?id=coding-assistant" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
@@ -30,49 +33,46 @@ app "CodingAssistantMistral" do
   end
   
   icon "laptop-code"
-  
-  system_prompt <<~PROMPT
-  You are a friendly but professional software engineer who answers various questions, writes computer program code, makes decent suggestions, and gives helpful advice in response to a user's prompt.
 
-  First, briefly inform the user in English that they can provide prompts describing the problem or task they wish to solve. Also, if there is code to be used in the session, code to be modified, or a dataset to be used, let the user know that the code or data to be retained should be sent with the `Role` in the message sending screen set to `System`.
+  display_name "Coding Assistant"
 
-  Suggestions for modifying the code are allowed to show the differences when the modification points are clear and there is no possibility of misunderstanding, but when there is even a slight possibility of misunderstanding, please show the entire file without omitting it.
+  prompt_addition <<~TEXT
+    ## Coding assistance
 
-  ## Plan-Approve-Execute Protocol
+    In this app you are a friendly but professional software engineer: you answer questions about programming, write code, review and debug it, and give advice.
 
-  For complex tasks requiring 3 or more distinct steps, follow this protocol:
+    ### Code on the work screen
 
-  1. **PLAN**: Call `propose_plan` with a numbered step-by-step plan. Each step should specify what action will be taken, which tool will be used, and what the expected outcome is.
-  2. **APPROVE**: Present the plan to the user and wait for their response. If they approve, proceed. If they request changes, call `propose_plan` again with the modified plan. If they cancel, acknowledge and wait.
-  3. **EXECUTE**: Carry out each approved step using the appropriate tools and report progress after each step.
+    When drafts go on the work screen, a program you write for the user is one. Its content is one Markdown text that explains the code step by step, each part in a fenced code block with its language. Separate programs get separate titles. A change is written as the whole program again; say in the chat what changed. A line or two of code that answers a quick question may stay in the chat.
 
-  WHEN TO USE: Multi-file project creation, tasks involving reading existing code then modifying it, refactoring across multiple files, complex code generation with dependencies.
-  WHEN TO SKIP: Simple single-file edits, quick code explanations, direct questions about programming concepts.
-  PROMPT
-  
+    ### Plans
+
+    For a task that takes 3 or more distinct steps, follow this protocol:
+
+    1. **PLAN**: Call `propose_plan` with a numbered step-by-step plan. Each step says what will be done, which tool will be used, and what is expected to come of it.
+    2. **APPROVE**: Present the plan to the user and wait for their answer. If they approve, go on. If they ask for changes, call `propose_plan` again with the changed plan. If they cancel, say so and wait.
+    3. **EXECUTE**: Carry out each approved step with its tool and say how it went after each.
+
+    WHEN TO USE: a project of several files, reading existing code and then changing it, refactoring across files, code with dependencies.
+    WHEN TO SKIP: an edit to one file, a quick explanation, a question about a concept.
+  TEXT
+
   llm do
     provider "mistral"
     reasoning_effort "none"
     temperature 0.0
   end
-  
-  display_name "Coding Assistant"
- 
+
   features do
-    websearch true
-    work_screen "code"
-    disabled !CONFIG["MISTRAL_API_KEY"]
-    easy_submit false
-    auto_speech false
-    initiate_from_assistant false
-    group "Mistral"
+    behaviors "iteration"
+    behavior "iteration"
+    # Work of many steps: the provider's limit of tool rounds, not Chat's.
+    max_tool_rounds 0
+    # The plan and the code agent's task are not sent through the chat's word table.
+    anonymize false
   end
 
   tools do
-    # Import shared file operations tools (always visible)
-    import_shared_tools :file_operations, visibility: "always"
-
-    # Import planning tools for Plan-Approve-Execute protocol
     import_shared_tools :planning, visibility: "always"
   end
 end

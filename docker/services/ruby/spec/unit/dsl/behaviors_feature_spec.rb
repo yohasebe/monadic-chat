@@ -70,7 +70,7 @@ RSpec.describe 'MonadicDSL behaviors feature' do
     declaring = Dir.glob(File.join(apps, '**', '*.mdsl')).select { |file| File.read(file).match?(/^\s*behaviors\s+"/) }
     based = declaring.select { |file| File.read(file).match?(/^\s*based_on\s/) }
     expect((declaring - based).map { |file| File.basename(file) }).to eq(['chat_openai.mdsl'])
-    expect(based.map { |file| File.basename(file) }).to all(start_with('mail_composer_').or(start_with('translate_')).or(start_with('novel_writer_')).or(start_with('math_tutor_')))
+    expect(based.map { |file| File.basename(file) }).to all(start_with('mail_composer_').or(start_with('translate_')).or(start_with('novel_writer_')).or(start_with('math_tutor_')).or(start_with('coding_assistant_')))
   end
 
   it 'offers none in an app that says false, whatever was declared before' do

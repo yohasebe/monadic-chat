@@ -310,6 +310,75 @@ describe('WsReconnectHandler', () => {
     });
   });
 
+  describe('a try that is given up', () => {
+    const laterOpen = (handler) => {
+      // Another connection is there later, and the handler is asked without a send.
+      delete window.MonadicWs;
+      window.silentReconnectMode = false;
+      sessionStorage.clear();
+      window.ws = { readyState: 1, send: jest.fn() };
+      handler.reconnect_websocket(window.ws);
+      jest.runOnlyPendingTimers();
+    };
+
+    it('hands over what waited once when the tries are used up, and not again on a later connection', () => {
+      const handler = loadHandler();
+      const send = jest.fn();
+      const closed = { readyState: 3, _reconnectAttempts: 4 };
+      window.ws = closed;
+      handler.reconnect_websocket(closed, send);
+
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(send).toHaveBeenCalledWith(closed);
+      expect(closed._isReconnecting).toBe(false);
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      laterOpen(handler);
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it('does the same for a page that is not let in', () => {
+      const handler = loadHandler();
+      const send = jest.fn();
+      window.MonadicWs = { usable: () => false, notLetIn: () => true };
+      window.ws = { readyState: 3 };
+      handler.reconnect_websocket(window.ws, send);
+
+      expect(send).toHaveBeenCalledTimes(1);
+      laterOpen(handler);
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it('does the same when the page was stopped on purpose', () => {
+      const handler = loadHandler();
+      const send = jest.fn();
+      window.silentReconnectMode = true;
+      window.ws = { readyState: 3 };
+      handler.reconnect_websocket(window.ws, send);
+
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      laterOpen(handler);
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it('does the same when the page is refused while a try waits its turn', () => {
+      const handler = loadHandler();
+      const send = jest.fn();
+      const closed = { readyState: 3, _reconnectAttempts: 1 };
+      window.ws = closed;
+      handler.reconnect_websocket(closed, send);
+      expect(send).not.toHaveBeenCalled();
+
+      window.MonadicWs = { usable: () => false, notLetIn: () => true };
+      jest.runOnlyPendingTimers();
+
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      laterOpen(handler);
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('window exports', () => {
     it('should export reconnect_websocket to window', () => {
       loadHandler();

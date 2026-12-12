@@ -38,11 +38,20 @@
     });
   }
 
+  // No connection will come of this try (not let in, stopped on purpose,
+  // tries used up): what waited is handed over now, once, and not kept for
+  // a later connection. Each such send goes through safeWsSend, which on a
+  // connection that is not open sends nothing, says so and leaves the
+  // input as it was.
+  function giveUp() {
+    runWaiting(window.ws);
+  }
+
   function reconnect_websocket(currentWs, callback) {
     hold(callback);
     // A page the server no longer lets in opens no connection: it is
     // opened from the app again (MonadicWs.prove).
-    if (window.MonadicWs && typeof window.MonadicWs.notLetIn === 'function' && window.MonadicWs.notLetIn()) return;
+    if (window.MonadicWs && typeof window.MonadicWs.notLetIn === 'function' && window.MonadicWs.notLetIn()) return giveUp();
     // In silent mode (intentional stop), suppress reconnection attempts.
     // An open socket needs no reconnection, so it falls through to the OPEN
     // case below, which runs the callback and ends silent mode. Returning
@@ -53,7 +62,7 @@
       const target = currentWs || window.ws;
       const open = target && target.readyState === WebSocket.OPEN;
       if (silent && !open) {
-        return;
+        return giveUp();
       }
     } catch (_) { console.warn("[WebSocket] Silent reconnect check failed:", _); }
 
@@ -76,6 +85,7 @@
     // Limit maximum reconnection attempts
     if (currentWs && currentWs._reconnectAttempts >= maxReconnectAttempts) {
       console.error(`Maximum reconnection attempts (${maxReconnectAttempts}) reached.`);
+      giveUp();
       // In silent mode, keep showing 'Stopped'; otherwise show failure
       if (!window.silentReconnectMode) {
         const connectionFailedRefreshText = getTranslation('ui.messages.connectionFailedRefresh', 'Connection failed - please refresh page');
@@ -126,6 +136,8 @@
           // After maximum attempts, just show final error and don't reconnect
           const currentAttempts = currentWs ? currentWs._reconnectAttempts : 0;
           if (currentAttempts >= maxReconnectAttempts) {
+            if (currentWs) currentWs._isReconnecting = false;
+            giveUp();
             const connectionFailedRefreshText = getTranslation('ui.messages.connectionFailedRefresh', 'Connection failed - please refresh page');
             setAlert(`<i class='fa-solid fa-server'></i> ${connectionFailedRefreshText}`, "danger");
             return; // Exit without creating new connection
@@ -170,7 +182,7 @@
             // Refused in the meantime, the page opens nothing; and where
             // something else opened a connection while this try waited,
             // that one is the connection, and the callback waits for it.
-            if (window.MonadicWs && typeof window.MonadicWs.notLetIn === 'function' && window.MonadicWs.notLetIn()) return;
+            if (window.MonadicWs && typeof window.MonadicWs.notLetIn === 'function' && window.MonadicWs.notLetIn()) return giveUp();
             const opened = window.ws;
             if (opened && opened !== wsToCheck && opened.readyState !== WebSocket.CLOSED) {
               if (waiting.length) reconnect_websocket(opened);

@@ -120,10 +120,79 @@ RSpec.describe "Writing to a browser's connection" do
     expect { Timeout.timeout(2) { WebSocketHelper.write_to(connection, "{}") } }.not_to raise_error
   end
 
+  describe "closing a connection from elsewhere" do
+    let(:slow) do
+      Class.new do
+        attr_reader :closed, :wrote, :ended
+
+        def initialize = (@closed = []) && (@wrote = []) && (@ended = 0)
+        def write(text) = sleep(0.05) && @wrote << text
+        def flush = nil
+        def close(*how) = @closed << how
+        def framer = Struct.new(:of) { def close = of.instance_variable_set(:@ended, of.ended + 1) }.new(self)
+      end.new
+    end
+
+    it "waits for what is being written, then closes with the code and reason" do
+      Sync do |task|
+        writing = task.async { WebSocketHelper.write_to(slow, "a message") }
+        task.async { WebSocketHelper.close_connection(slow, 4401, "not let in") }.wait
+        writing.wait
+      end
+
+      expect(slow.wrote).to eq(["a message"])
+      expect(slow.closed).to eq([[4401, "not let in"]])
+    end
+
+    it "does not wait longer than its limit for a writer, and ends the connection without writing to it" do
+      stub_const("WebSocketHelper::CLOSE_LIMIT", 0.05)
+      slow.define_singleton_method(:write) { |_text| sleep(1) }
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      Sync do |task|
+        writing = task.async { WebSocketHelper.write_to(slow, "a message") }
+        task.async { WebSocketHelper.close_connection(slow, 4401, "not let in") }.wait
+        # The writer, stopped below, closes what it left unfinished itself.
+        expect(slow.closed).to be_empty
+        expect(slow.ended).to eq(1)
+        writing.stop
+      end
+
+      expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 0.9
+    end
+
+    it "ends a real connection underneath: the stream is closed and no frame is written" do
+      stream = Class.new do
+        attr_reader :written, :closed
+
+        def initialize = (@written = +"") && (@closed = false)
+        def write(bytes) = @written << bytes
+        def flush = nil
+        def close = @closed = true
+      end.new
+      connection = Protocol::WebSocket::Connection.new(Protocol::WebSocket::Framer.new(stream))
+      connection.define_singleton_method(:close) { |*| raise IOError, "held" }
+
+      WebSocketHelper.close_connection(connection, 4401, "not let in")
+
+      expect(stream.closed).to be(true)
+      expect(stream.written).to be_empty
+    end
+
+    it "tells a proved connection so through the same writer" do
+      handler = File.read(File.expand_path("../../../../lib/monadic/utils/websocket.rb", __dir__))
+
+      expect(handler).to include("say = ->(connection, text) { WebSocketHelper.write_to(connection, text) }")
+      expect(handler).to match(/SocketProof\.open\(env, [^\n]*close: close, say: say\)/)
+    end
+  end
+
   it "accepts a browser's connection without compression" do
-    source = File.read(File.expand_path("../../../../lib/monadic/utils/websocket.rb", __dir__))
-    opens = source.scan(/Async::WebSocket::Adapters::Rack\.open\(([^)]*)\)/).flatten
+    root = File.expand_path("../../../../lib/monadic/utils", __dir__)
+    opens = File.read(File.join(root, "socket_proof.rb")).scan(/Async::WebSocket::Adapters::Rack\.open\(([^)]*)\)/).flatten
     expect(opens).to eq(["env, extensions: nil"])
+    handler = File.read(File.join(root, "websocket.rb"))
+    expect(handler).to include("Monadic::Utils::SocketProof.open(env, ")
+    expect(handler).not_to include("Adapters::Rack.open")
   end
 
   it "is the one place the server writes to a browser's connection" do

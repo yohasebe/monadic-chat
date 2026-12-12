@@ -81,6 +81,8 @@ module Monadic
     # told when it went otherwise than by its own resume.
     class Stream
       AUTH_LIMIT = 5
+      # Bytes of the first message, which shows the page's token.
+      AUTH_BYTES = 256
       INTERVAL = 0.125
       CHECK = 0.5
       CONSUME_LIMIT = 15
@@ -201,10 +203,8 @@ module Monadic
       private
 
       def authenticate
-        message = Async::Task.current.with_timeout(AUTH_LIMIT) { read_message }
+        message = parse(@socket.read_first(limit: AUTH_BYTES, seconds: AUTH_LIMIT))
         message && message['type'] == 'auth' ? Tokens.redeem(message['token']) : nil
-      rescue Async::TimeoutError
-        nil
       end
 
       # The next message the page sent, or nil when the socket closed or the
@@ -212,6 +212,12 @@ module Monadic
       def read_message
         text = @socket.read
         return nil if text.nil? || text.bytesize > INBOUND_LIMIT
+
+        parse(text)
+      end
+
+      def parse(text)
+        return nil unless text
 
         message = JSON.parse(text)
         return nil unless message.is_a?(Hash) && valid?(message)

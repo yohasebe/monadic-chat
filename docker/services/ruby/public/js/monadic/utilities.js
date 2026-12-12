@@ -110,7 +110,7 @@ function updateAppSelectIcon(appValue) {
 }
 
 
-  // setCookie, getCookie, setCookieValues → extracted to cookie-utils.js
+  // saveSetting, savedSetting, applySavedSettings → extracted to saved-settings.js
 
 function listModels(models, openai = false, opts = {}) {
   // Speech models (STT/TTS/realtime transcription) and music-generation
@@ -1061,7 +1061,7 @@ function setParams() {
   params["model"] = modelEl ? modelEl.value : null;
   // The interface language, for what an app writes in the user's own
   // language (Language Practice's advice).
-  params["ui_language"] = document.cookie.match(/ui-language=([^;]+)/)?.[1] || "en";
+  params["ui_language"] = savedSetting('ui-language') || "en";
 
   // Handle reasoning/thinking parameters with provider-specific mapping
   const reasoningEffortEl = $id("reasoning-effort");
@@ -1272,8 +1272,8 @@ function doResetActions(resetToDefaultApp = false) {
   // session, so the submission order matters and is preserved by
   // safeWsSend's drain (see docs_dev/frontend/safe_ws_send.md).
   window.safeWsSend({ "message": "RESET" });
-  // Get UI language from cookie or default to 'en'
-  const uiLanguage = document.cookie.match(/ui-language=([^;]+)/)?.[1] || 'en';
+  // Get UI language from the saved setting or default to 'en'
+  const uiLanguage = savedSetting('ui-language') || 'en';
   window.safeWsSend({ "message": "LOAD", "ui_language": uiLanguage });
 
   // The speech-to-speech cost readout is per-conversation. This is the live
@@ -1521,9 +1521,9 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
-  // Restore "All Models" toggle state from cookie BEFORE registering handlers
+  // Restore "All Models" toggle state from the saved setting BEFORE registering handlers
   // to ensure initial app load respects the saved preference
-  const savedShowAll = getCookie("show-all-models");
+  const savedShowAll = savedSetting("show-all-models");
   const showAllModelsEl = $id("show-all-models");
   if (savedShowAll === "true" && showAllModelsEl) {
     showAllModelsEl.checked = true;
@@ -1533,7 +1533,7 @@ document.addEventListener("DOMContentLoaded", function() {
   if (showAllModelsEl) {
     showAllModelsEl.addEventListener("change", function() {
       const showAll = this.checked;
-      setCookie("show-all-models", showAll ? "true" : "false", 365);
+      saveSetting("show-all-models", showAll ? "true" : "false");
 
       const rdAppsEl = $id("apps");
       const selectedApp = rdAppsEl ? rdAppsEl.value : null;
@@ -1568,7 +1568,7 @@ if (typeof module !== 'undefined' && module.exports) {
     formatInfo,
     listModels,
     // setAlert → alert-manager.js
-    // setCookie, getCookie → cookie-utils.js
+    // saveSetting, savedSetting → saved-settings.js
     updateAppSelectIcon,
     // deleteMessage → alert-manager.js
     // applyCollapseStates → json-tree-toggle.js

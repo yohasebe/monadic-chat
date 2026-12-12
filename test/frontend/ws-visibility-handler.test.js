@@ -163,12 +163,18 @@ describe('WsVisibilityHandler', () => {
       );
     });
 
-    it('should clear reconnection timer before reconnecting', () => {
-      window._wsReconnectionTimer = setTimeout(() => {}, 10000);
-      window.ws = { readyState: 3 }; // CLOSED
-      const handler = loadHandler();
-      handler.handleVisibilityChange();
-      expect(window._wsReconnectionTimer).toBeNull();
+    it('leaves a try that waits its turn, whatever the state of the socket', () => {
+      [3, 2, 0, 1].forEach((state) => {
+        const waiting = setTimeout(() => {}, 10000);
+        window._wsReconnectionTimer = waiting;
+        window.ws = { readyState: state };
+        window.connect_websocket = jest.fn();
+        const handler = loadHandler();
+        handler.handleVisibilityChange();
+        expect(window._wsReconnectionTimer).toBe(waiting);
+        expect(window.connect_websocket).not.toHaveBeenCalled();
+        clearTimeout(waiting);
+      });
     });
 
     it('should set isConnecting flag during reconnection', () => {

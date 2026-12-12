@@ -48,11 +48,9 @@ describe('WsReconnectHandler', () => {
       baseReconnectDelay: 1000
     };
 
-    // Cookie mock
-    Object.defineProperty(document, 'cookie', {
-      writable: true,
-      value: ''
-    });
+    // No intentional stop until a test marks one
+    sessionStorage.clear();
+    require('../../docker/services/ruby/public/js/monadic/saved-settings.js');
 
     // i18n
     window.webUIi18n = undefined;
@@ -88,17 +86,17 @@ describe('WsReconnectHandler', () => {
       expect(window.connect_websocket).not.toHaveBeenCalled();
     });
 
-    it('should not reconnect when silent_reconnect cookie is set', () => {
-      document.cookie = 'silent_reconnect=true';
+    it('should not reconnect when the intentional stop is marked', () => {
+      sessionStorage.setItem('silent_reconnect', 'true');
       const handler = loadHandler();
       handler.reconnect_websocket({ readyState: 3 });
       expect(window.connect_websocket).not.toHaveBeenCalled();
     });
 
     it('still sends over an open socket in silent mode (after Stop and a reload)', () => {
-      // The silent_reconnect cookie survives a page reload; sends go through
-      // reconnect_websocket, which used to return before running them.
-      document.cookie = 'silent_reconnect=true';
+      // The mark of an intentional stop survives a page reload; sends go
+      // through reconnect_websocket, which used to return before running them.
+      sessionStorage.setItem('silent_reconnect', 'true');
       window.silentReconnectMode = true;
       const handler = loadHandler();
       window.ws = { readyState: 1, _reconnectAttempts: 0, _isReconnecting: false };
@@ -208,6 +206,176 @@ describe('WsReconnectHandler', () => {
 
       expect(clearSpy).toHaveBeenCalledWith(existingTimer);
       clearSpy.mockRestore();
+    });
+  });
+
+  describe('a try that waits its turn', () => {
+    const closedAfter = (tries) => ({ readyState: 3, _reconnectAttempts: tries });
+
+    it('holds one timer and forgets it when it fires', () => {
+      const handler = loadHandler();
+      handler.reconnect_websocket(closedAfter(1), jest.fn());
+
+      expect(window._wsReconnectionTimer).not.toBeNull();
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      jest.runOnlyPendingTimers();
+      expect(window._wsReconnectionTimer).toBeNull();
+      expect(window.connect_websocket).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens nothing more when a connection was opened while it waited, and hands it the callback', () => {
+      const handler = loadHandler();
+      const callback = jest.fn();
+      const closed = closedAfter(1);
+      window.ws = closed;
+      handler.reconnect_websocket(closed, callback);
+
+      window.MonadicWs = { usable: () => true, notLetIn: () => false };
+      window.ws = { readyState: 1, send: jest.fn() };
+      jest.runOnlyPendingTimers();
+
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      expect(callback).toHaveBeenCalledWith(window.ws);
+      delete window.MonadicWs;
+    });
+
+    it('keeps what a second caller is to send while a try is under way, and does each once', () => {
+      const handler = loadHandler();
+      const first = jest.fn();
+      const second = jest.fn();
+      const connecting = { readyState: 0 };
+      window.ws = connecting;
+      handler.reconnect_websocket(connecting, first);
+      handler.reconnect_websocket(connecting, second);
+      handler.reconnect_websocket(connecting, second);
+
+      connecting.readyState = 1;
+      jest.runOnlyPendingTimers();
+      jest.runOnlyPendingTimers();
+
+      expect(first).toHaveBeenCalledTimes(1);
+      expect(second).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps it through a try that starts over without it', () => {
+      const handler = loadHandler();
+      const send = jest.fn();
+      let proven = false;
+      window.MonadicWs = { usable: () => proven, notLetIn: () => false };
+      const open = { readyState: 1, send: jest.fn() };
+      window.ws = open;
+      handler.reconnect_websocket(null, send);
+
+      // The connection closes while it proves itself; onclose starts over.
+      open.readyState = 3;
+      handler.reconnect_websocket(open);
+      const next = window.connect_websocket.mock.calls[0][0];
+      proven = true;
+      next({ readyState: 1 });
+
+      expect(send).toHaveBeenCalledTimes(1);
+      delete window.MonadicWs;
+    });
+
+    it('opens nothing once the page is not let in', () => {
+      const handler = loadHandler();
+      handler.reconnect_websocket(closedAfter(1), jest.fn());
+
+      window.MonadicWs = { usable: () => true, notLetIn: () => true };
+      jest.runOnlyPendingTimers();
+
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      delete window.MonadicWs;
+    });
+
+    it('keeps the callback through a tab that comes back while the connection proves itself', () => {
+      const handler = loadHandler();
+      const callback = jest.fn();
+      let proven = false;
+      window.MonadicWs = { usable: () => proven, notLetIn: () => false };
+      const open = { readyState: 1, send: jest.fn() };
+      window.ws = open;
+      window.safeWsSend = jest.fn();
+      handler.reconnect_websocket(open, callback);
+
+      require('../../docker/services/ruby/public/js/monadic/ws-visibility-handler.js');
+      Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+      window.WsVisibilityHandler.handleVisibilityChange();
+      proven = true;
+      jest.runOnlyPendingTimers();
+
+      expect(callback).toHaveBeenCalledTimes(1);
+      expect(open._isReconnecting).toBe(false);
+      delete window.MonadicWs;
+    });
+  });
+
+  describe('a try that is given up', () => {
+    const laterOpen = (handler) => {
+      // Another connection is there later, and the handler is asked without a send.
+      delete window.MonadicWs;
+      window.silentReconnectMode = false;
+      sessionStorage.clear();
+      window.ws = { readyState: 1, send: jest.fn() };
+      handler.reconnect_websocket(window.ws);
+      jest.runOnlyPendingTimers();
+    };
+
+    it('hands over what waited once when the tries are used up, and not again on a later connection', () => {
+      const handler = loadHandler();
+      const send = jest.fn();
+      const closed = { readyState: 3, _reconnectAttempts: 4 };
+      window.ws = closed;
+      handler.reconnect_websocket(closed, send);
+
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(send).toHaveBeenCalledWith(closed);
+      expect(closed._isReconnecting).toBe(false);
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      laterOpen(handler);
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it('does the same for a page that is not let in', () => {
+      const handler = loadHandler();
+      const send = jest.fn();
+      window.MonadicWs = { usable: () => false, notLetIn: () => true };
+      window.ws = { readyState: 3 };
+      handler.reconnect_websocket(window.ws, send);
+
+      expect(send).toHaveBeenCalledTimes(1);
+      laterOpen(handler);
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it('does the same when the page was stopped on purpose', () => {
+      const handler = loadHandler();
+      const send = jest.fn();
+      window.silentReconnectMode = true;
+      window.ws = { readyState: 3 };
+      handler.reconnect_websocket(window.ws, send);
+
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      laterOpen(handler);
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it('does the same when the page is refused while a try waits its turn', () => {
+      const handler = loadHandler();
+      const send = jest.fn();
+      const closed = { readyState: 3, _reconnectAttempts: 1 };
+      window.ws = closed;
+      handler.reconnect_websocket(closed, send);
+      expect(send).not.toHaveBeenCalled();
+
+      window.MonadicWs = { usable: () => false, notLetIn: () => true };
+      jest.runOnlyPendingTimers();
+
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      laterOpen(handler);
+      expect(send).toHaveBeenCalledTimes(1);
     });
   });
 

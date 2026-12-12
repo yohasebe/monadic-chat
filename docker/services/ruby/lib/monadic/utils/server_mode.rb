@@ -3,9 +3,8 @@
 module Monadic
   module Utils
     # The server listens on this machine only and runs standalone whatever
-    # the env file says. AuthMiddleware asks for the access token only when
-    # DISTRIBUTED_MODE is "server"; a value left in the env file would lock
-    # the desktop app out, so it is set to "off" after the file is read.
+    # the env file says: a server setting left there is set to "off" after
+    # the file is read.
     module ServerMode
       module_function
 

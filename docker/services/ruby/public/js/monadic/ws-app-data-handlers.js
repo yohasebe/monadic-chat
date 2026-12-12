@@ -22,11 +22,11 @@ function normalizeGroupId(group) {
 /**
  * Handle ElevenLabs voices message.
  * Populates voice selector, enables/disables provider options,
- * and restores saved cookie preferences.
+ * and restores saved preferences.
  * @param {Object} data - Message data with content array of {voice_id, name}
  */
 function handleElevenLabsVoices(data) {
-  const cookieValue = getCookie("elevenlabs-tts-voice");
+  const rememberedVoice = savedSetting("elevenlabs-tts-voice");
   const voices = data["content"];
 
   const sttOptionIds = [
@@ -51,32 +51,32 @@ function handleElevenLabsVoices(data) {
       const option = document.createElement('option');
       option.value = voice.voice_id;
       option.textContent = voice.name;
-      if (cookieValue === voice.voice_id) {
+      if (rememberedVoice === voice.voice_id) {
         option.selected = true;
       }
       voiceSelect.appendChild(option);
     });
 
-    // Restore saved cookie value for voice
-    const savedVoice = getCookie("elevenlabs-tts-voice");
+    // Restore saved value for voice
+    const savedVoice = savedSetting("elevenlabs-tts-voice");
     if (savedVoice && voiceSelect.querySelector(`option[value="${savedVoice}"]`)) {
       voiceSelect.value = savedVoice;
     }
   }
 
-  // Restore saved cookie value for provider if it was elevenlabs
-  const savedProvider = getCookie("tts-provider");
+  // Restore saved value for provider if it was elevenlabs
+  const savedProvider = savedSetting("tts-provider");
   window.TtsProvider.restoreSaved($id("tts-provider"), savedProvider, "elevenlabs");
 }
 
 /**
  * Handle Gemini voices message.
  * Populates voice selector, enables/disables provider and STT options,
- * and restores saved cookie preferences.
+ * and restores saved preferences.
  * @param {Object} data - Message data with content array of {voice_id, name}
  */
 function handleGeminiVoices(data) {
-  const cookieValue = getCookie("gemini-tts-voice");
+  const rememberedVoice = savedSetting("gemini-tts-voice");
   const voices = data["content"];
 
   Array.from(($id("tts-provider") || {}).options || []).filter(option =>
@@ -96,14 +96,14 @@ function handleGeminiVoices(data) {
         const option = document.createElement('option');
         option.value = voice.voice_id;
         option.textContent = voice.name;
-        if (cookieValue === voice.voice_id) {
+        if (rememberedVoice === voice.voice_id) {
           option.selected = true;
         }
         voiceSelect.appendChild(option);
       });
 
-      // Restore saved cookie value for voice
-      const savedVoice = getCookie("gemini-tts-voice");
+      // Restore saved value for voice
+      const savedVoice = savedSetting("gemini-tts-voice");
       if (savedVoice && voiceSelect.querySelector(`option[value="${savedVoice}"]`)) {
         voiceSelect.value = savedVoice;
       }
@@ -114,8 +114,8 @@ function handleGeminiVoices(data) {
     if (sttFlash) sttFlash.disabled = true;
   }
 
-  // Restore saved cookie value for provider if it was gemini
-  const savedProvider = getCookie("tts-provider");
+  // Restore saved value for provider if it was gemini
+  const savedProvider = savedSetting("tts-provider");
   window.TtsProvider.restoreSaved($id("tts-provider"), savedProvider, "gemini");
 }
 
@@ -125,7 +125,7 @@ function handleGeminiVoices(data) {
  * @param {Object} data - Message data with content array of {voice_id, name}
  */
 function handleMistralVoices(data) {
-  const cookieValue = getCookie("mistral-tts-voice");
+  const rememberedVoice = savedSetting("mistral-tts-voice");
   const voices = data["content"];
 
   if (voices.length > 0) {
@@ -141,14 +141,14 @@ function handleMistralVoices(data) {
         const option = document.createElement('option');
         option.value = voice.voice_id;
         option.textContent = voice.name;
-        if (cookieValue === voice.voice_id) {
+        if (rememberedVoice === voice.voice_id) {
           option.selected = true;
         }
         voiceSelect.appendChild(option);
       });
 
-      // Restore saved cookie value for voice
-      const savedVoice = getCookie("mistral-tts-voice");
+      // Restore saved value for voice
+      const savedVoice = savedSetting("mistral-tts-voice");
       if (savedVoice && voiceSelect.querySelector(`option[value="${savedVoice}"]`)) {
         voiceSelect.value = savedVoice;
       }
@@ -159,8 +159,8 @@ function handleMistralVoices(data) {
     if (providerOption) providerOption.disabled = true;
   }
 
-  // Restore saved cookie value for provider if it was mistral
-  const savedProvider = getCookie("tts-provider");
+  // Restore saved value for provider if it was mistral
+  const savedProvider = savedSetting("tts-provider");
   window.TtsProvider.restoreSaved($id("tts-provider"), savedProvider, "mistral");
 }
 

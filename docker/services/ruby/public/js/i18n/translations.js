@@ -631,6 +631,7 @@ const webUITranslations = {
         disconnected: "Disconnected",
         stopped: "Stopped",
         connectionLost: "Connection lost",
+        openFromAppAgain: "Open Monadic Chat from the app again (Open Browser).",
         reconnecting: "Reconnecting...",
         noAppsAvailable: "No apps available - check API keys in settings",
         validTokenNotSet: "No valid OpenAI key",
@@ -1317,6 +1318,7 @@ const webUITranslations = {
         disconnected: "切断",
         stopped: "停止中",
         connectionLost: "接続が失われました",
+        openFromAppAgain: "Monadic Chat アプリの「ブラウザ」からもう一度開いてください。",
         reconnecting: "再接続中...",
         noAppsAvailable: "利用可能なアプリがありません - 設定でAPIキーを確認してください",
         validTokenNotSet: "OpenAI キーが無効か未設定",
@@ -2009,6 +2011,7 @@ const webUITranslations = {
         disconnected: "已断开",
         stopped: "已停止",
         connectionLost: "连接丢失",
+        openFromAppAgain: "请从 Monadic Chat 应用再次打开浏览器。",
         reconnecting: "重新连接中...",
         noAppsAvailable: "没有可用的应用 - 请在设置中检查API密钥",
         inputMessage: "输入消息。",
@@ -2691,6 +2694,7 @@ const webUITranslations = {
         disconnected: "연결 끊김",
         stopped: "중지됨",
         connectionLost: "연결이 끊겼습니다",
+        openFromAppAgain: "Monadic Chat 앱에서 브라우저를 다시 여세요.",
         reconnecting: "다시 연결 중...",
         noAppsAvailable: "사용 가능한 앱이 없습니다 - 설정에서 API 키를 확인하세요",
         validTokenNotSet: "OpenAI 키가 없거나 유효하지 않음",
@@ -3377,6 +3381,7 @@ const webUITranslations = {
         disconnected: "Desconectado",
         stopped: "Detenido",
         connectionLost: "Conexión perdida",
+        openFromAppAgain: "Abra de nuevo el navegador desde la aplicación Monadic Chat.",
         reconnecting: "Reconectando...",
         noAppsAvailable: "No hay aplicaciones disponibles - verifique las claves API en configuración",
         validTokenNotSet: "Clave OpenAI ausente o inválida",
@@ -4063,6 +4068,7 @@ const webUITranslations = {
         disconnected: "Déconnecté",
         stopped: "Arrêté",
         connectionLost: "Connexion perdue",
+        openFromAppAgain: "Ouvrez de nouveau le navigateur depuis l’application Monadic Chat.",
         reconnecting: "Reconnexion...",
         noAppsAvailable: "Aucune application disponible - vérifiez les clés API dans les paramètres",
         validTokenNotSet: "Clé OpenAI invalide ou absente",
@@ -4749,6 +4755,7 @@ const webUITranslations = {
         disconnected: "Getrennt",
         stopped: "Angehalten",
         connectionLost: "Verbindung verloren",
+        openFromAppAgain: "Öffnen Sie den Browser erneut aus der Monadic-Chat-App.",
         reconnecting: "Verbindung wird wiederhergestellt...",
         noAppsAvailable: "Keine Apps verfügbar - überprüfen Sie die API-Schlüssel in den Einstellungen",
         validTokenNotSet: "OpenAI-Schlüssel fehlt oder ungültig",
@@ -5026,7 +5033,7 @@ class WebUIi18n {
     
     this.initPromise = new Promise((resolve) => {
       // Initialize with saved language preference
-      const savedUILanguage = getCookie('ui-language') || 'en';
+      const savedUILanguage = savedSetting('ui-language') || 'en';
       this.setLanguage(savedUILanguage);
       this.initialized = true;
 
@@ -5074,14 +5081,6 @@ window.safeTranslate = function(key, fallback) {
   return fallback || key;
 };
 
-// Function to get cookie value
-function getCookie(name) {
-  const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) return parts.pop().split(';').shift();
-  return null;
-}
-
 // Initialize with saved language preference
 document.addEventListener('DOMContentLoaded', () => {
   // Initialize i18n system
@@ -5090,8 +5089,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Conversation language selector only changes conversation language, NOT UI
   const conversationLanguageSelector = $id('conversation-language');
   if (conversationLanguageSelector) {
-    // Set initial value from cookie if exists
-    const savedConversationLanguage = getCookie('conversation-language');
+    // Set initial value from the saved setting if there is one
+    const savedConversationLanguage = savedSetting('conversation-language');
     if (savedConversationLanguage) {
       conversationLanguageSelector.value = savedConversationLanguage;
     }
@@ -5101,20 +5100,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     conversationLanguageSelector.addEventListener('change', (event) => {
       const newLanguage = event.target.value;
-      // Save to cookie for persistence (for AI conversation language only)
+      // Save for the next visit (for AI conversation language only)
       try {
-        document.cookie = `conversation-language=${newLanguage}; path=/; max-age=31536000`;
+        saveSetting('conversation-language', newLanguage);
       } catch (err) {
-        console.warn("Failed to set conversation-language cookie:", err.message);
+        console.warn("Failed to set conversation-language setting:", err.message);
       }
 
       // Track if user manually changed the conversation language
       if (!isProgrammaticChange) {
         // User manually changed it, set flag
         try {
-          document.cookie = `user-changed-conversation-language=true; path=/; max-age=31536000`;
+          saveSetting('user-changed-conversation-language', 'true');
         } catch (err) {
-          console.warn("Failed to set user-changed-conversation-language cookie:", err.message);
+          console.warn("Failed to set user-changed-conversation-language setting:", err.message);
         }
       }
       isProgrammaticChange = false; // Reset flag
@@ -5138,11 +5137,11 @@ if (window.electronAPI && typeof window.electronAPI.onUILanguageChanged === 'fun
   window.electronAPI.onUILanguageChanged((event, data) => {
     if (data.language) {
       webUIi18n.setLanguage(data.language);
-      // Also save to cookie for external browser
+      // Also save for the next visit
       try {
-        document.cookie = `ui-language=${data.language}; path=/; max-age=31536000`;
+        saveSetting('ui-language', data.language);
       } catch (err) {
-        console.warn("Failed to set ui-language cookie:", err.message);
+        console.warn("Failed to set ui-language setting:", err.message);
       }
 
       // Sync conversation language with UI language
@@ -5150,17 +5149,17 @@ if (window.electronAPI && typeof window.electronAPI.onUILanguageChanged === 'fun
       if (conversationLanguageSelector) {
         // Reset the user-changed flag since UI language is being changed
         try {
-          document.cookie = `user-changed-conversation-language=false; path=/; max-age=31536000`;
+          saveSetting('user-changed-conversation-language', 'false');
         } catch (err) {
-          console.warn("Failed to set user-changed-conversation-language cookie:", err.message);
+          console.warn("Failed to set user-changed-conversation-language setting:", err.message);
         }
 
         // Update conversation language to match UI language
         conversationLanguageSelector.value = data.language;
         try {
-          document.cookie = `conversation-language=${data.language}; path=/; max-age=31536000`;
+          saveSetting('conversation-language', data.language);
         } catch (err) {
-          console.warn("Failed to set conversation-language cookie:", err.message);
+          console.warn("Failed to set conversation-language setting:", err.message);
         }
         
         // Trigger change event to update the app

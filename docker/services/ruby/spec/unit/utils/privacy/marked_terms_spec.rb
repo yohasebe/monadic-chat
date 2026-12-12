@@ -19,6 +19,7 @@ require_relative '../../../../lib/monadic/adapters/base_vendor_helper'
 require_relative '../../../../lib/monadic/utils/websocket'
 require_relative '../../../../lib/monadic/adapters/vendors/gemini_helper'
 require_relative '../../../../lib/monadic/adapters/vendors/openai_helper'
+require_relative '../../../support/app_probe'
 
 # Words a chat hides: read from the marks of an imported file, and hidden
 # wherever they occur in the chat's text (not sent as written by an old
@@ -225,7 +226,7 @@ RSpec.describe 'Words a chat hides' do
       root = File.expand_path('../../../..', __dir__)
       Dir.mktmpdir('terms-load') do |home|
         env = { 'HOME' => home, 'PROBE_TERMS' => JSON.generate(terms) }
-        stdout, stderr, status = Open3.capture3(env, RbConfig.ruby, '-e', script, chdir: root)
+        stdout, stderr, status = Open3.capture3(env, RbConfig.ruby, '-r', AppProbe::AS_THE_APP, '-e', script, chdir: root)
         raise "probe failed: #{stderr.lines.last(15).join}" unless status.success?
 
         JSON.parse(stdout.lines.last)

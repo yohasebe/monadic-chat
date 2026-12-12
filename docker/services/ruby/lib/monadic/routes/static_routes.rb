@@ -16,6 +16,11 @@ end
 
 # Accept requests from the client
 get "/" do
+  # The chat's socket. It is answered before anything else here: the
+  # connection has not proved who opened it yet (SocketProof), and nothing,
+  # the session included, is made or read for it until it has.
+  halt(websocket_handler(env) || 400) if Monadic::Utils::LocalRequestGate.upgrade?(env)
+
   # Use bundle file mtime for cache busting — changes only when bundle is rebuilt.
   # In dev mode, Cache-Control: no-cache (above) ensures fresh assets regardless.
   bundle_path = File.join(settings.public_folder, "js/monadic.bundle.min.js")
@@ -59,20 +64,15 @@ get "/" do
   # Pass DEBUG_MODE to template for conditional local documentation link
   @debug_mode = CONFIG["DEBUG_MODE"] || false
 
-  # Check if this is a WebSocket upgrade request
-  if env["HTTP_UPGRADE"]&.downcase == "websocket" && env["HTTP_CONNECTION"]&.downcase&.include?("upgrade")
-    websocket_handler(env)
-  else
-    erb :index
-  end
+  erb :index
 end
 
 # The work screen's socket: the page watches its chat's browser
 # (lib/monadic/work_screen.rb).
 get "/work-screen" do
-  halt 400 unless env["HTTP_UPGRADE"]&.downcase == "websocket"
+  halt 400 unless Monadic::Utils::LocalRequestGate.upgrade?(env)
 
-  Monadic::WorkScreen.serve(env)
+  Monadic::WorkScreen.serve(env) || halt(400)
 end
 
 # Serve local development documentation in debug mode (internal docs_dev)

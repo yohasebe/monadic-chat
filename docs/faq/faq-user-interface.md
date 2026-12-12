@@ -38,10 +38,10 @@ When an AI message is deleted, the files that reply made in the chat's folder (a
 
 ##### Q: When I access localhost:4567 in the browser, it shows "Not Secure". Is this a security concern? :id=localhost-security-warning
 
-**A**: This application is secure because the server only accepts connections from `localhost` (`127.0.0.1`). The "Not Secure" warning shown in your browser is not a concern for this local connection.
+**A**: The server only accepts connections from `localhost` (`127.0.0.1`), and answers only the app and browsers opened from the app. The "Not Secure" warning shown in your browser is not a concern for this local connection.
 
 ---
 
 ##### Q: After clicking Stop, the web UI briefly shows "Connecting…" or "Connection lost". Is something wrong? :id=stop-connecting-flicker
 
-**A**: No. When you stop Monadic Chat intentionally, the app's window suppresses reconnection attempts and shows "Stopped" during shutdown. If a tab was left open in an external browser, it may keep trying to reconnect — simply reload it after the next Start.
+**A**: No. When you stop Monadic Chat intentionally, the app's window suppresses reconnection attempts and shows "Stopped" during shutdown. If a tab was left open in an external browser, it shows a message after the next Start: open the browser from the app again.

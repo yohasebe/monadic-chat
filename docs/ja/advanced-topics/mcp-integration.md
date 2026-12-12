@@ -13,6 +13,7 @@ Conduit は `monadic_*` 名前空間に、小さく安定したケイパビリ�
 ```bash
 MCP_SERVER_ENABLED=true
 MCP_SERVER_PORT=3100
+MCP_SERVER_TOKEN=<あなたのトークン>
 
 # 任意: プロバイダー消費系ツールのトークン予算上限（既定 1,000,000）
 CONDUIT_TOKEN_BUDGET=1000000
@@ -20,17 +21,20 @@ CONDUIT_TOKEN_BUDGET=1000000
 
 パッケージ版アプリでは、サーバーは Ruby コンテナの中で動き、ポート 3100 はホストのループバック（`127.0.0.1`）にだけ公開されます。公開するポートは Ruby コンテナの `compose.yml` で決まっているので、パッケージ版アプリでは `MCP_SERVER_PORT` を 3100 のままにしてください。開発モード（`rake server:debug`）では、サーバーはホストの上で直接動き、`MCP_SERVER_PORT` を使います。
 
+MCP クライアントは、`MCP_SERVER_TOKEN` のトークンをすべてのリクエストに付けます。英数字と `- . _ ~ + / =` の 32〜256 文字、または 1Password の参照を使います（クライアントには、参照ではなくトークンそのものを設定します）。**設定** → **サービス** の **作成** で作れます。トークンがないとサーバーは起動しません。変更は、次に Monadic Chat を起動したときから有効です。
+
 ## プロトコルの詳細
 
 - **バージョン**: 2025-06-18
 - **トランスポート**: HTTP (JSON-RPC 2.0)
 - **エンドポイント**: `http://localhost:3100/mcp`
 - **ヘルスチェック**: `http://localhost:3100/health`
+- **認可**: すべてのリクエストに `Authorization: Bearer <あなたのトークン>`（ヘルスチェックも含む）
 - **サーバー名**: monadic-chat
 
 ## stdio クライアントからの接続
 
-HTTP（streamable-HTTP）MCP に対応するクライアントは、`http://localhost:3100/mcp` に直接接続できます。
+HTTP（streamable-HTTP）MCP に対応するクライアントは、`http://localhost:3100/mcp` に直接接続できます。クライアントにヘッダー `Authorization: Bearer <あなたのトークン>` を設定します。
 
 一部の MCP クライアントは **stdio** トランスポートしか話せません（サブプロセスを起動し、stdin/stdout で JSON-RPC をやり取りする方式）。そうしたクライアントでも Conduit を使えるよう、stdio を HTTP エンドポイントへ中継するブリッジスクリプト `mcp_stdio_bridge.rb`（Ruby サービスの `scripts/` 配下に同梱）を提供しています。
 
@@ -40,7 +44,9 @@ HTTP（streamable-HTTP）MCP に対応するクライアントは、`http://loca
 ruby /path/to/mcp_stdio_bridge.rb
 ```
 
-このブリッジは Ruby 標準ライブラリのみを使用し、`MCP_SERVER_HOST` / `MCP_SERVER_PORT` を参照します。MCP サーバーを有効化した状態で Monadic アプリが起動している必要があります。
+クライアントには、そのコマンドの環境変数 `MCP_SERVER_TOKEN` としてトークンを渡します。ブリッジはすべてのリクエストにそれを付けます。
+
+このブリッジは Ruby 標準ライブラリのみを使用し、`MCP_SERVER_HOST` / `MCP_SERVER_PORT` を参照します。トークンは、同じコンピューターのサーバー（`127.0.0.1` または `localhost`）にだけ送ります。MCP サーバーを有効化した状態で Monadic アプリが起動している必要があります。
 
 ## ケイパビリティ一覧
 
@@ -182,6 +188,7 @@ class MCPClient
     http = Net::HTTP.new(uri.host, uri.port)
     req = Net::HTTP::Post.new(uri.path)
     req.content_type = "application/json"
+    req["Authorization"] = "Bearer #{ENV.fetch('MCP_SERVER_TOKEN')}"
     req.body = request.to_json
 
     JSON.parse(http.request(req).body)
@@ -217,6 +224,7 @@ puts client.call_method("tools/list")
 ## セキュリティ
 
 - パッケージ版アプリでは、サーバーのポートは `127.0.0.1` にだけ公開されるので、ローカルネットワークからは届きません。
+- すべてのリクエストは `MCP_SERVER_TOKEN` のトークンを示す必要があります。それ以外のリクエストには 401 を返します。
 - すべてのプロバイダー呼び出しはユーザー自身の API キーを使用し、生成されたファイルは `~/monadic/data` 配下に手元で保持されます。
 - トークン予算は暴走した消費を止めるハード上限です。
 - リクエストは `application/json` でなければならず、Web ページからのものは受け付けません。`Origin` ヘッダーを含むリクエストや、`localhost`・`127.0.0.1`・`[::1]` 以外のホスト名を指すリクエストは拒否されます。MCP クライアントはどちらも送りません。

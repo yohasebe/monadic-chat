@@ -18,34 +18,25 @@ window.LazyLoader = (function () {
   const _cache = {};
 
   /**
-   * Load a script by URL. Returns a cached Promise on subsequent calls.
+   * Load a script the server ships. Returns a cached Promise on subsequent
+   * calls. Code is loaded from this server only.
    * @param {string} key   - Cache key (library name)
    * @param {string} local - Local path (vendor/js/...)
-   * @param {string} cdn   - CDN fallback URL
    * @returns {Promise<void>}
    */
-  function _load(key, local, cdn) {
+  function _load(key, local) {
     if (_cache[key]) return _cache[key];
 
     const promise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.src = local;
-      script.onerror = function () {
-        // Fallback to CDN
-        script.onerror = null;
-        const fallback = document.createElement("script");
-        fallback.src = cdn;
-        fallback.onload = resolve;
-        fallback.onerror = () => reject(new Error(`Failed to load ${key} from both local and CDN`));
-        document.head.appendChild(fallback);
-      };
+      script.onerror = () => reject(new Error(`Failed to load ${key}`));
       script.onload = resolve;
       document.head.appendChild(script);
     });
 
-    // A cached REJECTION would veto every later attempt forever — with no
-    // CDN fallback (maxgraph) that is a permanent dead end. Evict
-    // failures so the next call retries the network.
+    // A cached REJECTION would veto every later attempt forever. Evict
+    // failures so the next call retries.
     promise.catch(function () {
       if (_cache[key] === promise) delete _cache[key];
     });
@@ -66,8 +57,7 @@ window.LazyLoader = (function () {
       }
       return _load(
         "abcjs",
-        "vendor/js/abcjs-basic-min.min.js",
-        "https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.min.js"
+        "vendor/js/abcjs-basic-min.min.js"
       );
     },
 
@@ -81,8 +71,7 @@ window.LazyLoader = (function () {
       }
       return _load(
         "maxgraph",
-        "vendor/js/maxgraph.bundle.js",
-        "" // No CDN fallback for maxgraph (custom bundle)
+        "vendor/js/maxgraph.bundle.js"
       );
     },
 

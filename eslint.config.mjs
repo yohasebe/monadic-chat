@@ -86,8 +86,12 @@ export default [
         runningOnSafari: "readonly",
 
         // ── Utility functions (utilities.js, ui-utilities.js) ──
-        setCookie: "readonly",
-        getCookie: "readonly",
+        saveSetting: "readonly",
+        savedSetting: "readonly",
+        forgetSetting: "readonly",
+        markForSession: "readonly",
+        forgetForSession: "readonly",
+        stoppedOnPurpose: "readonly",
         setAlert: "readonly",
         setStats: "readonly",
         setInputFocus: "readonly",
@@ -271,7 +275,7 @@ export default [
         // ── Other project globals ──
         toggleItem: "readonly",
         applyCollapseStates: "readonly",
-        setCookieValues: "readonly",
+        applySavedSettings: "readonly",
         highlightStopButton: "readonly",
         handleMCPStatus: "readonly",
         initializeMediaSourceForAudio: "readonly",

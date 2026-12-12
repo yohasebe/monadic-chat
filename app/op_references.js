@@ -69,6 +69,7 @@ function run(cmd, args, input, timeoutMs = OP_TIMEOUT_MS) {
     let stdout = '';
     let stderr = '';
     let settled = false;
+    let timer = null;
     const finish = result => {
       if (settled) return;
       settled = true;
@@ -82,7 +83,7 @@ function run(cmd, args, input, timeoutMs = OP_TIMEOUT_MS) {
       finish({ code: -1, stdout: '', stderr: String(error && error.message) });
       return;
     }
-    const timer = setTimeout(() => {
+    timer = setTimeout(() => {
       child.kill();
       finish({ code: -1, stdout: '', stderr: 'timeout' });
     }, timeoutMs);
@@ -238,6 +239,11 @@ class SecretCache {
   lookup(key, ref) {
     if (!Object.prototype.hasOwnProperty.call(this.refs, key) || this.refs[key] !== ref) return null;
     return typeof this.values[key] === 'string' && this.values[key] ? this.values[key] : null;
+  }
+
+  // Whether references were read, whatever came of them.
+  hasReferences() {
+    return this.signature !== null && Object.keys(this.refs).length > 0;
   }
 
   hasValues() {

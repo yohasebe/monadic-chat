@@ -251,7 +251,7 @@ RSpec.describe "Files of a chat" do
             earlier: "EARLIER#{SecureRandom.hex(16)}", kill: kill }
     run[:control], writer = IO.pipe
     run[:pid] = Process.spawn(child_env(run[:home], mode: mode, mark: run[:mark], earlier: run[:earlier], kill: kill),
-                              RbConfig.ruby, "-Ilib", "-e", child_script,
+                              RbConfig.ruby, "-Ilib", "-r", AppProbe::AS_THE_APP, "-e", child_script,
                               chdir: app_root, out: File.join(run[:outside], "stdout"),
                               err: File.join(run[:outside], "stderr"), 3 => writer, in: File::NULL)
     writer.close

@@ -18,6 +18,10 @@ const opReferences = require('./op_references');
 const { onUnlessFalse } = require('./setting_values');
 const keyCheck = require('./key_check');
 const helpData = require('./help_data');
+const appSecret = require('./app_secret');
+const { mcpNotStarted } = require('./mcp_token');
+const { createSecretDelivery, sharePreparation } = require('./secret_delivery');
+const browserEntry = require('./browser_entry');
 const { createRevealHandler, createTrashHandler, showSharedPath, NO_ANSWER } = require('./shared_folder_reveal');
 const { copyAddressItems } = require('./context_menu_copy');
 const { createPullProgress } = require('./pull_progress');
@@ -26,7 +30,7 @@ const { writeStreamNoFollow, readStreamNoFollow, openReadNoFollow } = require('.
 const { monadicShEnv, monadicInvocation } = require('./monadic_env');
 const { keepWarnings, createLineBuffer, versionsIn, translateConsole } = require('./build_output');
 const designTokens = require('./design_tokens');
-const { createThemeSync } = require('./theme_sync');
+const { createThemeSync, fileStore } = require('./theme_sync');
 const { createFitHandler } = require('./fit_window');
 const { createConsoleHistory, isReloadInput } = require('./console_history');
 
@@ -208,6 +212,10 @@ function openWebViewWindow(url, forceReload = false) {
     cache: true
   });
 
+  // The server takes requests that carry the app's secret only: the session
+  // adds it to the window's requests to the server (app_secret.js).
+  appSecret.attachTo(customSession);
+
   // The Origin header is left as the page sent it. The server refuses
   // changes and WebSocket connections whose Origin is not its own, so
   // writing the local origin in here would let any page loaded in this
@@ -329,7 +337,7 @@ function openWebViewWindow(url, forceReload = false) {
       const envConfig = readEnvFile(envPath);
       const uiLanguage = envConfig.UI_LANGUAGE || 'en';
       webviewWindow.webContents.executeJavaScript(`
-        document.cookie = "ui-language=${uiLanguage}; path=/; max-age=31536000";
+        try { window.localStorage.setItem("setting:ui-language", ${JSON.stringify(uiLanguage)}); } catch (_) { /* English */ }
         if (window.webUIi18n) {
           window.webUIi18n.setLanguage('${uiLanguage}');
         }
@@ -741,7 +749,7 @@ function runMonadicWithInput(subcommand, input) {
 // Reads the references before the containers start, at most once per app
 // run unless they change or some could not be read. A key that could not be
 // read is reported by name and reason, and stays unset; the rest still work.
-async function prepareSecretReferences() {
+async function readSecretReferences() {
   const refs = opReferences.referencesIn(readEnvFile(getEnvPath()));
   const count = Object.keys(refs).length;
   if (count === 0) {
@@ -759,42 +767,36 @@ async function prepareSecretReferences() {
   }
 }
 
-// Hands the values to the Ruby container once per start of that container.
-let secretDeliveryInFlight = false;
-async function deliverSecretsIfNeeded() {
-  if (!secretCache.hasValues() || secretDeliveryInFlight) return false;
-  secretDeliveryInFlight = true;
-  try {
-    const startedAt = opReferences.startedAtFrom(await runMonadicWithInput('ruby-started-at', ''));
-    if (!startedAt || startedAt === secretCache.deliveredFor) return false;
-    const { code } = await runMonadicWithInput('deliver-secrets', secretCache.payload());
-    if (code === 3) {
-      // The Ruby container was built before this app could read 1Password
-      // references, so it would send the op:// text to providers as keys.
-      // Say so once per start of that container, and keep the values here.
-      secretCache.deliveredFor = startedAt;
-      writeToScreen(formatMessage('warning', 'messages.opReferencesStaleContainer'));
-      return true;
-    }
-    if (code !== 0) {
-      console.error('Could not hand the 1Password values to the Ruby container');
-      return false;
-    }
-    secretCache.deliveredFor = startedAt;
-    return true;
-  } finally {
-    secretDeliveryInFlight = false;
-  }
-}
+const referencePreparation = sharePreparation(readSecretReferences);
+const prepareSecretReferences = () => referencePreparation.always();
+
+// Hands the Ruby container the app's secret and the 1Password values, once
+// per start of that container (secret_delivery.js).
+const secretDelivery = createSecretDelivery({
+  run: runMonadicWithInput,
+  startedAtFrom: opReferences.startedAtFrom,
+  appSecret,
+  secretCache,
+  prepare: () => referencePreparation.once(),
+  warn: (key) => writeToScreen(formatMessage('warning', key))
+});
+const deliverSecretsIfNeeded = () => secretDelivery.deliverIfNeeded();
 
 // During a start the Ruby container comes up while monadic.sh is still
-// running, and its entrypoint waits for the values, so deliver as soon as it
-// appears rather than after the command returns.
+// running, and its entrypoint waits for the secret and the values, so
+// deliver as soon as it appears rather than after the command returns.
+// The watch ends when a start other than the one that was running before
+// the command has what it needs, or when the container had to be stopped;
+// the periodic check covers a container the command leaves as it is.
 function deliverWhenRubyStarts(timeoutMs = 120000) {
-  if (!secretCache.hasValues()) return;
   const begun = Date.now();
+  let before;
   const tick = async () => {
-    if (await deliverSecretsIfNeeded()) return;
+    if (before === undefined) {
+      before = opReferences.startedAtFrom(await runMonadicWithInput('ruby-started-at', '').catch(() => ({}))) || null;
+    }
+    const { status, startedAt } = await deliverSecretsIfNeeded();
+    if (status === 'stopped' || (status === 'done' && startedAt !== before)) return;
     if (Date.now() - begun < timeoutMs) setTimeout(tick, 1000);
   };
   tick();
@@ -1134,7 +1136,7 @@ class DockerManager {
               // Check for server started message
               if (output.includes("[SERVER STARTED]")) {
                 serverStartedReceived = true;
-                fetchWithRetry('http://localhost:4567')
+                fetchWithRetry('http://localhost:4567', appSecret.request())
                   .then((success) => {
                     if (success) {
                       // First set to Running state
@@ -1151,6 +1153,10 @@ class DockerManager {
                       helpData.settled().then((shown) => {
                         if (shown.state === 'not_installed') writeToScreen(formatMessage('info', 'messages.helpDataNotInstalled'));
                       });
+                      // Turned on without a token of the right form, the MCP server is not started.
+                      mcpNotStarted(readEnvFile(getEnvPath())).then((missing) => {
+                        if (missing) writeToScreen(formatMessage('info', 'messages.mcpTokenMissing'));
+                      });
                       
                       // Force a small delay to ensure status update is processed first
                       setTimeout(() => {
@@ -1165,19 +1171,7 @@ class DockerManager {
                         if (browserMode === 'internal') {
                           openWebViewWindow('http://localhost:4567', isRestart);
                         } else {
-                          try {
-                            // For restart, force reload by adding timestamp parameter
-                            const browserUrl = isRestart ? 
-                              `http://localhost:4567?reload=${Date.now()}` : 
-                              'http://localhost:4567';
-                            shell.openExternal(browserUrl).catch(err => {
-                              console.error('Error opening browser:', err);
-                              writeToScreen(formatMessage('warning', 'messages.openBrowserManually'));
-                            });
-                            writeToScreen(formatMessage('success', 'messages.openingBrowser'));
-                          } catch (err) {
-                            console.error('Error opening browser:', err);
-                          }
+                          openWebUIInBrowser();
                         }
                       }, 500);
                     } else {
@@ -1867,7 +1861,7 @@ function initializeApp() {
                 webviewWindow.webContents.executeJavaScript(`
                   try {
                     window.silentReconnectMode = true;
-                    document.cookie = 'silent_reconnect=true; path=/';
+                    window.sessionStorage.setItem('silent_reconnect', 'true');
                   } catch(_) { console.warn("[Main] Silent reconnect setup failed:", _); }
                 `);
               }
@@ -1889,14 +1883,14 @@ function initializeApp() {
           case 'browser': {
             const url = 'http://localhost:4567';
             // Verify server is actually running before opening browser
-            fetch(url)
+            fetch(url, appSecret.request())
               .then(response => {
                 if (response.ok) {
                   // Server is running, open browser
                   if (browserMode === 'internal') {
                     openWebViewWindow(url);
                   } else {
-                    openBrowser(url);
+                    openWebUIInBrowser();
                   }
                 } else {
                   throw new Error('Server not responding');
@@ -2034,7 +2028,7 @@ function initializeApp() {
           // Show internal browser window (start server if not running)
           if (currentStatus === 'Running' || currentStatus === 'Ready') {
             // Verify server is actually running before opening browser
-            fetch('http://localhost:4567')
+            fetch('http://localhost:4567', appSecret.request())
               .then(response => {
                 if (response.ok && browserMode === 'internal') {
                   openWebViewWindow('http://localhost:4567');
@@ -2554,9 +2548,7 @@ function updateContextMenu(disableControls = false) {
       ] : []),
       {
         label: i18n.t('menu.openBrowser'),
-        click: () => {
-          shell.openExternal('http://localhost:4567');
-        },
+        click: () => { openWebUIInBrowser(); },
         enabled: disableControls ? false : (currentStatus === 'Running' || currentStatus === 'Ready')
       },
       {
@@ -2974,9 +2966,7 @@ function updateApplicationMenu() {
         },
         {
           label: i18n.t('menu.openBrowser'),
-          click: () => {
-            shell.openExternal('http://localhost:4567');
-          },
+          click: () => { openWebUIInBrowser(); },
           enabled: currentStatus === 'Running' || currentStatus === 'Ready'
         },
         {
@@ -3491,6 +3481,17 @@ function openLogFolder() {
       dialog.showErrorBox(i18n.t('dialogs.openFolderFailed'), `${folderPath}\n\n${result}`);
     }
   });
+}
+
+// The Web UI in the system browser, let in with a ticket (browser_entry.js).
+async function openWebUIInBrowser() {
+  const opened = await browserEntry.open({
+    fetch,
+    request: appSecret.request,
+    openExternal: (url) => shell.openExternal(url)
+  });
+  writeToScreen(opened ? formatMessage('success', 'messages.openingBrowser')
+    : formatMessage('warning', 'messages.webUIOpenFailed'));
 }
 
 function openBrowser(url, outside = false, forceOpen = false) {
@@ -4440,7 +4441,7 @@ function askSharedEntry(relativePath) {
       host: '127.0.0.1',
       port: 4567,
       path: `/api/shared_folder/entry?path=${encodeURIComponent(relativePath)}`,
-      headers: { Host: '127.0.0.1:4567', Accept: 'application/json' },
+      headers: appSecret.withSecret({ Host: '127.0.0.1:4567', Accept: 'application/json' }),
       timeout: 10000
     }, (res) => {
       let body = '';
@@ -4679,7 +4680,7 @@ app.whenReady().then(async () => {
     // Verify server state after resume
     if (currentStatus === 'Running' || currentStatus === 'Ready') {
       // Check if server is actually still running
-      fetch('http://localhost:4567')
+      fetch('http://localhost:4567', appSecret.request())
         .then(response => {
           if (!response.ok) {
             throw new Error('Server not responding');
@@ -4756,11 +4757,14 @@ app.whenReady().then(async () => {
     // Log but don't crash - let the app continue if possible
   });
   
-  // The theme setting is read before the first window is made (at most a
-  // second), and read again on changes and after the computer wakes.
-  const themeSync = createThemeSync({ cookies: require('electron').session.fromPartition('persist:monadicchat').cookies, nativeTheme });
-  await themeSync.start();
-  powerMonitor.on('resume', () => { themeSync.refresh(); });
+  // The theme choice kept from the last time is applied before the first
+  // window is made; the Web UI reports its choice when it loads and when it
+  // changes.
+  const themeSync = createThemeSync({ store: fileStore(path.join(app.getPath('userData'), 'theme-choice')), nativeTheme });
+  themeSync.start();
+  ipcMain.on('theme-choice', (event, value) => {
+    if (fromWebViewPage(event) && appSecret.isServerUrl(event.senderFrame.url)) themeSync.report(value);
+  });
   nativeTheme.on('updated', () => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setBackgroundColor(consoleBackground());
     if (settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.setBackgroundColor(settingsBackground());
@@ -4900,23 +4904,26 @@ ipcMain.on('find-in-page-nav', (_event, {term, forward}) => {
   }
 });
 // Reset Web UI: reload the webview to start a fresh session
-ipcMain.on('reset-web-ui', async () => {
-  if (webviewWindow && !webviewWindow.isDestroyed()) {
-    try {
-      // Clear storage data but preserve cookies (theme, voice settings, etc.)
-      // Only clear localStorage, sessionStorage, and cache
-      await webviewWindow.webContents.session.clearStorageData({
-        storages: ['localstorage', 'sessionstorage', 'cachestorage', 'shadercache']
-      });
-      console.log('Web UI session data cleared (cookies preserved)');
-
-      // Reload the page to get a fresh UI
-      webviewWindow.reload();
-    } catch (err) {
-      console.error('Error clearing web UI session:', err);
-      // Try to reload anyway
-      webviewWindow.reload();
+// Reset of the Web UI: the page removes its own storage but the saved
+// settings (theme, voice settings, etc.), then the caches go and the page
+// loads again. One at a time, and only for the window that asked.
+let webUIResetting = false;
+ipcMain.on('reset-web-ui', async (event) => {
+  if (!fromWebViewPage(event) || webUIResetting) return;
+  webUIResetting = true;
+  const wc = event.sender;
+  try {
+    const reset = await wc.executeJavaScript('typeof window.resetPageStorage === "function" && window.resetPageStorage()');
+    if (reset !== true) {
+      console.error('The Web UI could not reset its storage; nothing was cleared');
+      return;
     }
+    await wc.session.clearStorageData({ storages: ['cachestorage', 'shadercache'] });
+    if (!wc.isDestroyed()) wc.reload();
+  } catch (err) {
+    console.error('Error resetting the Web UI:', err && err.code ? err.code : 'no error code');
+  } finally {
+    webUIResetting = false;
   }
 });
 
@@ -5045,8 +5052,9 @@ async function updateDockerStatus() {
         .finally(() => { engineNameAsking = false; });
     }
     // The Ruby container can be restarted outside a Start (rebuilds,
-    // restarts of dependent services); its new instance needs the values too.
-    if (status && secretCache.hasValues() && now - lastSecretDeliveryCheck >= 5000) {
+    // restarts of dependent services); its new instance needs the secret and
+    // the values too.
+    if (status && now - lastSecretDeliveryCheck >= 5000) {
       lastSecretDeliveryCheck = now;
       deliverSecretsIfNeeded();
     }

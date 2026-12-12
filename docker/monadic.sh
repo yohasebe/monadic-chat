@@ -469,6 +469,13 @@ docker_start_log() {
     fi
 }
 
+# Whether the Ruby server answers. The server takes requests that carry the
+# app's secret only, so the question is put inside its container, where the
+# health check can read it.
+ruby_answers() {
+  ${DOCKER} exec monadic-chat-ruby-container sh /monadic/scripts/ruby-healthcheck.sh >/dev/null 2>&1
+}
+
 wait_for_ruby_ready() {
   local max_tries=${1:-20}
   local sleep_sec=${2:-2}
@@ -487,7 +494,7 @@ wait_for_ruby_ready() {
       return 0
     fi
     # As a fallback, try an HTTP probe if running locally
-    if curl -fsS http://localhost:4567/ >/dev/null 2>&1; then
+    if ruby_answers; then
       return 0
     fi
     tries=$((tries+1))
@@ -810,6 +817,20 @@ service_image_ready() {
 # next start tries it again.
 report_image_update_failed() {
   echo "[HTML]: <p data-i18n-key='console.imagesNotUpdated'><i class='fa-solid fa-circle-exclamation' style='color:#FF7F07;'></i> Some container images could not be updated (see docker_build.log); starting with the ones already installed, which do not have this version's fixes. The update is tried again on the next start.</p>"
+}
+
+# Whether the image the server starts from checks who sends it requests. An
+# image built before that check answers anyone. The image itself is asked:
+# 0 it does, 1 it does not, anything else the question could not be put.
+ruby_image_checks_requests() {
+  "${DOCKER}" run --rm --entrypoint sh "yohasebe/monadic-chat:${MONADIC_VERSION:-latest}" \
+    -c 'test -f /monadic/lib/monadic/utils/local_request_gate.rb' >/dev/null 2>&1
+}
+
+# Whether the running Ruby container has been handed the app's secret. Until
+# then its server has not started, which is not a fault of its image.
+ruby_has_app_secret() {
+  "${DOCKER}" exec monadic-chat-ruby-container sh -c 'test -s /run/monadic-secrets/app' >/dev/null 2>&1
 }
 
 # Whether the Ruby container (the server) is running.
@@ -1821,6 +1842,27 @@ start_docker_compose() {
     echo "[HTML]: <p data-i18n-key='console.libraryPackDownloadOnce'><i class='fa-solid fa-cloud-arrow-down' style='color:#61b0ff;'></i> Downloading the prebuilt Library Quality Pack image (~1.3 GB, one time) . . .</p>"
   fi
 
+  # A server that does not check its requests is not started: its image is
+  # built again, and the start ends here if that did not give one that does.
+  ruby_image_checks_requests
+  case $? in
+    0) ;;
+    1)
+      echo "[HTML]: <p data-i18n-key='console.rubyImageNoRequestCheck'><i class='fa-solid fa-shield-halved'></i> The Ruby container's image does not check who sends it requests. Building it again...</p>"
+      # The versions of the other services are not recorded by this build:
+      # an update of theirs that failed above is tried again next time.
+      DEFER_VERSION_SAVE=true build_ruby_container || report_image_update_failed
+      if ! ruby_image_checks_requests; then
+        echo "[HTML]: <p data-i18n-key='console.rubyNotStartedNoRequestCheck'><i class='fa-solid fa-circle-exclamation' style='color:#DC4C64;'></i> The server was not started: its image does not check who sends it requests. Build it with <b>Actions → Build Ruby Container</b>, then press <b>Start</b>.</p>"
+        return 1
+      fi
+      ;;
+    *)
+      echo "[HTML]: <p data-i18n-key='console.rubyImageCheckFailed'><i class='fa-solid fa-circle-exclamation' style='color:#DC4C64;'></i> The server was not started: the Ruby container's image could not be examined. Press <b>Start</b> to try again.</p>"
+      return 1
+      ;;
+  esac
+
   # The engine's messages (stderr) are kept: when the server's container
   # does not start, the last error is shown and the start ends here, without
   # waiting for a server that cannot answer.
@@ -1847,15 +1889,19 @@ start_docker_compose() {
     # Inspect current health status (fallback to HTTP probe)
     health_status=$(${DOCKER} inspect --format='{{.State.Health.Status}}' monadic-chat-ruby-container 2>/dev/null)
     if [ -z "${health_status}" ]; then
-      if curl -fsS http://localhost:4567/ >/dev/null 2>&1; then
+      if ruby_answers; then
         health_status="healthy"
       else
         health_status="unknown"
       fi
     fi
 
-    # Only rebuild when explicitly unhealthy and auto-refresh is enabled
-    if [ "${health_status}" = "unhealthy" ] && [ "${AUTO_REFRESH_RUBY_ON_HEALTH_FAIL}" = "true" ]; then
+    # Only rebuild when explicitly unhealthy and auto-refresh is enabled. A
+    # server that is still waiting for the app's secret has not started:
+    # its image is not at fault, and a rebuild would not bring the secret.
+    if ! ruby_has_app_secret; then
+      echo "Ruby is waiting for the app's secret; not rebuilt" >> "${HOME_DIR}/monadic/log/docker_startup.log"
+    elif [ "${health_status}" = "unhealthy" ] && [ "${AUTO_REFRESH_RUBY_ON_HEALTH_FAIL}" = "true" ]; then
       echo "[HTML]: <p data-i18n-key='console.rubyRefresh'><i class='fa-solid fa-gem' style='color:#61b0ff;'></i> Refreshing Ruby control-plane for consistency. This typically takes less than a minute.</p>"
       echo "Auto-rebuilt Ruby due to failed health probe" >> "${HOME_DIR}/monadic/log/docker_startup.log"
       # A failed rebuild is not a refresh: nothing is restarted on it.
@@ -1888,7 +1934,7 @@ start_docker_compose() {
     # Probe one last time
     local state=$(${DOCKER} inspect --format='{{.State.Health.Status}}' monadic-chat-ruby-container 2>/dev/null)
     if [ "$state" != "healthy" ]; then
-      if curl -fsS http://localhost:4567/ >/dev/null 2>&1; then
+      if ruby_answers; then
         state="healthy"
       else
         state="unhealthy"
@@ -2713,6 +2759,70 @@ deliver-secrets)
   "${DOCKER}" exec -i "${ruby_container}" sh -c \
     'umask 077 && cat > /run/monadic-secrets/env.tmp && mv /run/monadic-secrets/env.tmp /run/monadic-secrets/env' \
     || { echo "deliver-secrets: could not write to the Ruby container" >&2; exit 1; }
+  ;;
+# The value the desktop app made for this run, which every request to the
+# server must carry. It arrives the same way and goes into the same tmpfs.
+# The server does not start until it is there. Exit 3: the image has no
+# check for it and answers anyone, so its container is stopped and the app
+# asks for a rebuild.
+deliver-app-secret)
+  ruby_container="${MONADIC_RUBY_CONTAINER:-monadic-chat-ruby-container}"
+  "${DOCKER}" exec "${ruby_container}" sh -c 'test -f /monadic/lib/monadic/utils/local_request_gate.rb || exit 42'
+  case $? in
+    0) ;;
+    42)
+      # Not stopped: exit 1, and the app asks again (and stops it then).
+      "${DOCKER}" stop "${ruby_container}" >/dev/null 2>&1 \
+        || { echo "deliver-app-secret: the Ruby container predates the request check and could not be stopped" >&2; exit 1; }
+      echo "deliver-app-secret: the Ruby container predates the request check; stopped, rebuild it" >&2
+      exit 3 ;;
+    *) echo "deliver-app-secret: could not reach the Ruby container" >&2; exit 1 ;;
+  esac
+  ruby_started_at() {
+    "${DOCKER}" inspect -f '{{if .State.Running}}{{.State.StartedAt}}{{end}}' "${ruby_container}" 2>/dev/null
+  }
+  # The value stays in a variable and is handed on by a builtin, so it is in
+  # no command line. The container compares it with what it holds, and only
+  # the outcome comes back: delivered (it held none), same, or other.
+  app_secret="$(cat)"
+  [ -n "${app_secret}" ] || { echo "deliver-app-secret: nothing to deliver" >&2; exit 1; }
+  hand_in() {
+    printf '%s' "${app_secret}" | "${DOCKER}" exec -i "${ruby_container}" sh -c '
+      umask 077
+      dir=/run/monadic-secrets
+      cat > "$dir/app.new" || exit 1
+      if [ ! -s "$dir/app" ]; then mv "$dir/app.new" "$dir/app" && echo delivered; exit; fi
+      cmp -s "$dir/app.new" "$dir/app"
+      differs=$?
+      rm -f "$dir/app.new"
+      # A comparison that could not be made says nothing of the value held.
+      case $differs in 0) echo same ;; 1) echo other ;; *) exit 1 ;; esac'
+  }
+  started_before="$(ruby_started_at)"
+  outcome="$(hand_in)"
+  # Another value came from another run of the app, and the server keeps the
+  # one it read when it started. The container is started again, so that the
+  # server, its health check and the app use the same one (the tmpfs is
+  # empty after a restart). The same value is left as it is: the server
+  # already has it.
+  if [ "${outcome}" = "other" ]; then
+    "${DOCKER}" restart "${ruby_container}" >/dev/null 2>&1 \
+      || { echo "deliver-app-secret: could not restart the Ruby container of an earlier run" >&2; exit 1; }
+    started_before="$(ruby_started_at)"
+    outcome="$(hand_in)"
+  fi
+  case "${outcome}" in
+    delivered|same) ;;
+    *) echo "deliver-app-secret: could not write to the Ruby container" >&2; exit 1 ;;
+  esac
+  # The start the secret went to, for the app to remember. A container that
+  # started again meanwhile has lost it: exit 1, and the app delivers again.
+  started_after="$(ruby_started_at)"
+  if [ -z "${started_after}" ] || [ "${started_before}" != "${started_after}" ]; then
+    echo "deliver-app-secret: the Ruby container started again during delivery" >&2
+    exit 1
+  fi
+  echo "${started_after}"
   ;;
 # When the Ruby container last started, or nothing if it is not running, so
 # the app can deliver again after any restart of that container.

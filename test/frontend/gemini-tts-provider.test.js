@@ -11,7 +11,7 @@ const providerSelect = html.match(/<select\b[^>]*id="tts-provider"[\s\S]*?<\/sel
 beforeEach(() => {
   window.TtsProvider = TtsProvider;
   document.body.innerHTML = providerSelect + '<select id="gemini-tts-voice"></select>';
-  global.getCookie = jest.fn(name => ({ 'tts-provider': 'gemini-flash-lite', 'gemini-tts-voice': 'puck' })[name]);
+  global.savedSetting = jest.fn(name => ({ 'tts-provider': 'gemini-flash-lite', 'gemini-tts-voice': 'puck' })[name]);
 });
 
 test.each(['gemini', 'gemini-flash', 'gemini-flash-lite', 'gemini-pro'])('classifies %s as Gemini', value => {
@@ -82,7 +82,7 @@ test.each(['gemini-flash', 'gemini-flash-lite', 'gemini'])('%s selects the compa
     $on: (el, event, fn) => el.addEventListener(event, fn),
     $show: el => { if (el) el.hidden = false; },
     $hide: el => { if (el) el.hidden = true; },
-    getCookie, setCookie: jest.fn(), updateExpressiveSpeechIndicator: jest.fn(),
+    savedSetting, saveSetting: jest.fn(), updateExpressiveSpeechIndicator: jest.fn(),
     isParamBroadcastSuppressed: () => true
   };
   vm.runInNewContext(source.slice(start, end), context);

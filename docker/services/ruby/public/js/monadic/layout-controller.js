@@ -11,7 +11,7 @@
  * The layout is one of three modes, chosen with the buttons of #layout-mode
  * in the top bar: "both" (side by side), "left" (the conversation alone)
  * and "right" (the side column alone, at the full width). The choice is a
- * display preference kept in a cookie, like the theme, so resetting the Web
+ * display preference kept as a saved setting, like the theme, so resetting the Web
  * UI (which clears the page's storage) keeps it. Until the user chooses,
  * the mode is "both".
  *
@@ -41,10 +41,7 @@
 (function() {
   'use strict';
 
-  var COOKIE_NAME = 'layout-mode-preference';
-  // Earlier versions kept whether the menu was hidden ("true" or "false").
-  var OLD_COOKIE_NAME = 'menu-hidden-preference';
-  var COOKIE_DAYS = 30;
+  var SETTING_NAME = 'layout-mode-preference';
   var MODES = ['both', 'left', 'right'];
   // In "both" on a narrow window: which column has its turn.
   var narrowTurn = 'main';
@@ -58,34 +55,24 @@
   var WIDTH_MAX = 60;
   var WIDTH_STEP = 2;
 
-  // Earlier versions kept the pane in this cookie; it is no longer read.
-  if (typeof window.setCookie === 'function') {
-    window.setCookie('side-pane-preference', '', -1);
+  function readSetting(name) {
+    return typeof window.savedSetting === 'function' ? window.savedSetting(name) : null;
   }
 
-  function readCookie(name) {
-    return typeof window.getCookie === 'function' ? window.getCookie(name) : null;
-  }
+  // The choice made in this page, for when it cannot be saved.
+  var chosen = null;
 
   function storeMode(value) {
-    if (typeof window.setCookie === 'function') {
-      window.setCookie(COOKIE_NAME, value, COOKIE_DAYS);
+    chosen = value;
+    if (typeof window.saveSetting === 'function') {
+      window.saveSetting(SETTING_NAME, value);
     }
   }
 
-  // The mode the user chose, "both" until they choose; a choice kept by an
-  // earlier version (whether the menu was hidden) is taken over once.
+  // The mode the user chose, "both" until they choose.
   function mode() {
-    var value = readCookie(COOKIE_NAME);
-    if (MODES.indexOf(value) !== -1) return value;
-    var old = readCookie(OLD_COOKIE_NAME);
-    if (old === 'true' || old === 'false') {
-      value = old === 'true' ? 'left' : 'both';
-      storeMode(value);
-      if (typeof window.setCookie === 'function') window.setCookie(OLD_COOKIE_NAME, '', -1);
-      return value;
-    }
-    return 'both';
+    var value = readSetting(SETTING_NAME);
+    return MODES.indexOf(value) !== -1 ? value : (chosen || 'both');
   }
 
   function clampWidth(value) {

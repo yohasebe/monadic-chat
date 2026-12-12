@@ -49,8 +49,8 @@ beforeEach(() => {
   // Clear DOM
   document.body.innerHTML = '';
 
-  // Mock getCookie
-  global.getCookie = jest.fn().mockReturnValue(null);
+  // Mock savedSetting
+  global.savedSetting = jest.fn().mockReturnValue(null);
 });
 
 afterEach(() => {
@@ -126,7 +126,7 @@ describe('ws-app-data-handlers', () => {
     });
 
     it('restores saved voice from cookie', () => {
-      global.getCookie = jest.fn((name) => {
+      global.savedSetting = jest.fn((name) => {
         if (name === 'elevenlabs-tts-voice') return 'v2';
         return null;
       });
@@ -144,7 +144,7 @@ describe('ws-app-data-handlers', () => {
     });
 
     it('restores saved provider from cookie', () => {
-      global.getCookie = jest.fn((name) => {
+      global.savedSetting = jest.fn((name) => {
         if (name === 'tts-provider') return 'elevenlabs-flash';
         return null;
       });
@@ -165,7 +165,7 @@ describe('ws-app-data-handlers', () => {
     });
 
     it('does not restore non-elevenlabs provider', () => {
-      global.getCookie = jest.fn((name) => {
+      global.savedSetting = jest.fn((name) => {
         if (name === 'tts-provider') return 'openai-tts-4o';
         return null;
       });
@@ -240,7 +240,7 @@ describe('ws-app-data-handlers', () => {
     });
 
     it('restores saved voice from cookie', () => {
-      global.getCookie = jest.fn((name) => {
+      global.savedSetting = jest.fn((name) => {
         if (name === 'gemini-tts-voice') return 'Charon';
         return null;
       });
@@ -258,7 +258,7 @@ describe('ws-app-data-handlers', () => {
     });
 
     it('restores saved gemini provider from cookie', () => {
-      global.getCookie = jest.fn((name) => {
+      global.savedSetting = jest.fn((name) => {
         if (name === 'tts-provider') return 'gemini-flash';
         return null;
       });
@@ -279,7 +279,7 @@ describe('ws-app-data-handlers', () => {
     });
 
     it('does not restore non-gemini provider', () => {
-      global.getCookie = jest.fn((name) => {
+      global.savedSetting = jest.fn((name) => {
         if (name === 'tts-provider') return 'openai-tts-4o';
         return null;
       });
@@ -711,7 +711,7 @@ describe('multiple APPS within one timeout window', () => {
     mk('model-selected');
     const startBtn = mk('start', 'button');
     startBtn.focus = jest.fn();
-    global.getCookie = jest.fn().mockReturnValue(null);
+    global.savedSetting = jest.fn().mockReturnValue(null);
     window.apps = {};
     window.originalParams = {};
     window.stop_apps_trigger = false;

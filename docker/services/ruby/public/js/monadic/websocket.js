@@ -12,12 +12,8 @@ if (typeof window.apps === 'undefined') {
 // This ensures any writes to 'apps' actually modify window.apps
 const apps = window.apps;
 
-// Respect a cookie that suppresses noisy reconnects after intentional stop
-try {
-  if (document.cookie && document.cookie.includes('silent_reconnect=true')) {
-    window.silentReconnectMode = true;
-  }
-} catch (_) { console.warn("[WebSocket] Silent reconnect cookie check failed:", _); }
+// Respect the mark that suppresses noisy reconnects after an intentional stop
+if (stoppedOnPurpose()) window.silentReconnectMode = true;
 
 // Note: WebSocket connection will be established after ensureMonadicTabId() is defined
 // See bottom of this file for actual connection initialization
@@ -227,14 +223,9 @@ window.isReasoningStreamActive = function() {
 // (window.WsToolStatusUi, also exported as window.updateToolStatus / window.clearToolStatus
 // for back-compat with ws-tool-handler.js which does free-variable lookup).
 
-// The server's WebSocket address: the page's host and port when it is not
-// opened as localhost, ws://localhost:4567 otherwise.
+// The server's WebSocket address: the host and port the page was opened at.
 function monadicSocketBase() {
-  const host = window.location.hostname;
-  if (host && host !== 'localhost' && host !== '127.0.0.1') {
-    return `ws://${host}:${window.location.port || '4567'}`;
-  }
-  return 'ws://localhost:4567';
+  return `ws://${window.location.hostname || 'localhost'}:${window.location.port || '4567'}`;
 }
 window.monadicSocketBase = monadicSocketBase;
 
@@ -265,14 +256,21 @@ window.loadedApp = "Chat";
     }
   }
 
-  ws.onopen = function () {
+  // The connection proves itself first (MonadicWs.prove); the page uses it
+  // from onProven on.
+  ws.monadicProven = false;
+  ws.onopen = function () { window.MonadicWs.prove(ws); };
+
+  ws.onProven = function () {
+    // The tries to connect are counted until a connection is proved.
+    ws._reconnectAttempts = 0;
     if (window.debugWebSocket) console.log(`[WebSocket] Connection established successfully to ${wsUrl}`);
     // A connection means the server is back, so an intentional stop is over.
-    // The cookie that marks it survives a page reload; left in place it kept
+    // The mark of it survives a page reload; left in place it kept
     // silent mode on and reconnect_websocket dropped every send.
     try {
       window.silentReconnectMode = false;
-      document.cookie = 'silent_reconnect=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+      forgetForSession('silent_reconnect');
     } catch (_) { console.warn("[WebSocket] Silent reconnect cleanup failed:", _); }
     // Answers go to the connection that asked: what was asked over the one
     // before gets none now.
@@ -296,8 +294,8 @@ window.loadedApp = "Chat";
       const spinnerEl = $id('monadic-spinner');
       $hide(spinnerEl);
     }
-    // Get UI language from cookie or default to 'en'
-    const uiLanguage = document.cookie.match(/ui-language=([^;]+)/)?.[1] || 'en';
+    // Get UI language from the saved setting or default to 'en'
+    const uiLanguage = savedSetting('ui-language') || 'en';
     // CHECK_TOKEN fires immediately after onopen — ws is OPEN by
     // construction, so the wrapper's OPEN branch is the only path
     // taken in practice. silentDrop because this is internal
@@ -495,8 +493,8 @@ window.loadedApp = "Chat";
     let verificationCheckTimer = setInterval(function () {
       if (window.verified) {
         if (!window.initialLoadComplete) {  // Only send LOAD on initial connection
-          // Get UI language from cookie or default to 'en'
-          const uiLanguage = document.cookie.match(/ui-language=([^;]+)/)?.[1] || 'en';
+          // Get UI language from the saved setting or default to 'en'
+          const uiLanguage = savedSetting('ui-language') || 'en';
           // LOAD is idempotent (in the wrapper's default set) and
           // fires from the verify-poll interval, not a user click.
           // silentDrop avoids alerting on internal infrastructure.
@@ -1407,9 +1405,18 @@ window.loadedApp = "Chat";
         window.LiveConversation.isActive()) {
       window.LiveConversation.stopConversation();
     }
+    // A page that is no longer let in (a browser opened before the app was
+    // started again) says how to come back, and does not try again.
+    if (window.MonadicWs && window.MonadicWs.notLetIn()) {
+      const againText = getTranslation('ui.messages.openFromAppAgain', 'Open Monadic Chat from the app again (Open Browser).');
+      setAlert(`<i class='fa-solid fa-right-to-bracket'></i> ${againText}`, "warning");
+      if (window.UIState) window.UIState.set('wsReconnecting', false);
+      try { stopPing(); } catch(_) { console.warn("[WebSocket] Ping stop failed:", _); }
+      return;
+    }
     // Show a mode-appropriate message: an explicit Stop (silent mode) reads
     // as "Stopped"; anything else gets the usual "Connection lost" notice
-    if (window.silentReconnectMode || (document.cookie && document.cookie.includes('silent_reconnect=true'))) {
+    if (window.silentReconnectMode || stoppedOnPurpose()) {
       const stoppedText = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.stopped') : 'Stopped';
       setAlert(`<i class='fa-solid fa-circle-pause'></i> ${stoppedText}`, "warning");
       // Do not attempt reconnection in silent mode

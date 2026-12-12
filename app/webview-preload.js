@@ -122,6 +122,8 @@ const backgroundReply = {
 contextBridge.exposeInMainWorld('electronAPI', {
   backgroundReply,
   focusMainWindow: () => ipcRenderer.send('focus-main-window'),
+  // The theme the Web UI is set to (light, dark or system), for the app's own windows
+  themeChoice: (choice) => ipcRenderer.send('theme-choice', String(choice)),
   // Zoom controls
   zoomIn: () => ipcRenderer.send('zoom-in'),
   zoomOut: () => ipcRenderer.send('zoom-out'),

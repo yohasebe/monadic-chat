@@ -48,13 +48,13 @@ describe('An item this tab puts, makes or opens', () => {
     const box = document.getElementById('message');
     box.value = 'a message being written';
     box.focus();
-    window.getCookie = () => 'false';
+    window.savedSetting = () => 'false';
   }
 
   afterEach(() => {
     added.forEach(([type, fn, opts]) => document.removeEventListener(type, fn, opts));
     document.addEventListener = addListener;
-    delete window.getCookie;
+    delete window.savedSetting;
   });
 
   beforeEach(() => {

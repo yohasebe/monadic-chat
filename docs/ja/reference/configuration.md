@@ -133,6 +133,7 @@ OPENAI_API_KEY=op://Dev/OpenAI/credential
 |------|------|------|--------|
 | `MCP_SERVER_ENABLED` | Model Context Protocol のサーバーを有効にする | `false` | `true`、`false` |
 | `MCP_SERVER_PORT` | MCP サーバーのポート。パッケージ版アプリでは公開するポートが 3100 に決まっているので、変えるのは開発モードのときだけです | `3100` | ポートの番号 |
+| `MCP_SERVER_TOKEN` | MCP クライアントがすべてのリクエストに付けるトークン。これがないと MCP サーバーは起動しません | （なし） | 英数字と `- . _ ~ + / =` の 32〜256 文字、または 1Password の参照 |
 | `CONDUIT_TOKEN_BUDGET` | プロバイダーのトークンを使う MCP のツールのトークンの予算 | `1000000` | 数 |
 | `CONDUIT_AGENT_WALL_CLOCK` | MCP の `monadic_agent` ツールの時間の上限（秒） | `300` | 数 |
 | `EXTRA_LOGGING` | `~/monadic/log/extra.log` への詳しいログを有効にする | `false` | `true`、`false` |
@@ -218,6 +219,7 @@ TAVILY_API_KEY=tvly-...
 
 # Development
 MCP_SERVER_ENABLED=true
+MCP_SERVER_TOKEN=<あなたのトークン>
 ```
 
 ## 注意事項

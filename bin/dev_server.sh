@@ -76,7 +76,7 @@ echo "   - Static file caching disabled (changes reflect immediately)"
 echo "   - Extra logging enabled"
 echo "   - Local documentation available"
 echo
-echo "Access the application at: http://localhost:4567"
+echo "Open the application in the browser with: rake server:open"
 echo "Press Ctrl+C to stop the server"
 echo "========================================================================"
 echo
@@ -90,6 +90,14 @@ export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
 # Enable debug mode for static file cache control
 export DEBUG_MODE=true
 
+# The server takes requests that carry a secret only. Started here, without
+# the app, it gets a new one for this run, kept in the state folder for this
+# user only. The file stays after the server stops: the next start replaces
+# it, and nothing takes the old one.
+mkdir -p "$HOME/monadic/state"
+MONADIC_APP_SECRET_FILE="$HOME/monadic/state/app-secret"
+export MONADIC_APP_SECRET_FILE
+ruby -r ./lib/monadic/utils/local_request_gate -e 'Monadic::Utils::LocalRequestGate::AppSecret.make(ARGV[0])' "$MONADIC_APP_SECRET_FILE"
+
 # Start Falcon in foreground with single worker for debugging (allows Ctrl+C to stop gracefully)
-# This machine only: nothing on the server checks who connects
 exec bundle exec falcon serve -b http://127.0.0.1:4567 -c config.ru --count 1

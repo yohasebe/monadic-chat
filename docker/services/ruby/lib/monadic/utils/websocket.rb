@@ -8,6 +8,8 @@ require 'async/queue'
 require 'async/websocket/adapters/rack'
 require 'twitter_cldr'
 require_relative 'error_formatter'
+require_relative 'browser_access'
+require_relative 'socket_proof'
 require_relative '../workspace/chats'
 require_relative '../workspace'
 require_relative '../history'
@@ -116,42 +118,44 @@ module WebSocketHelper
     handle_websocket_connection(env)
   end
 
-  def handle_websocket_connection(env)
-    # Get Rack session from environment (or create empty hash if not available)
-    session = env['rack.session'] || {}
-
-    # Generate or retrieve session ID with tab isolation
-    # Extract tab_id from query parameters for tab-specific session management
-    query_params = Rack::Utils.parse_query(env["QUERY_STRING"])
-    tab_id = query_params["tab_id"]
-
-    ws_session_id = nil
-
-    # If we have a tab_id, use it as part of the session identifier
-    # This ensures each tab has its own isolated session
-    if tab_id && !tab_id.empty?
-      # Use tab_id as the session identifier directly
-      # This ensures complete isolation between tabs
-      ws_session_id = tab_id
-    else
-      # Fallback: For connections without tab_id (e.g., background connections),
-      # use a consistent session ID stored in Rack session
-      # This ensures page reload preserves the session
-      ws_session_id = session[:websocket_session_id] if session.respond_to?(:key?)
-
-      if ws_session_id.nil?
-        # Generate new UUID only if no session exists
-        ws_session_id = SecureRandom.uuid
-        session[:websocket_session_id] = ws_session_id if session.respond_to?(:key?)
-      end
+  # session is the connection's own: a new one, with nothing of the
+  # cookie's session in it.
+  def handle_websocket_connection(env, session: {})
+    # The connection proves who opened it with its first message
+    # (SocketProof); nothing below is done for one that does not. Messages
+    # are not compressed: a compressed message is read with the ones before
+    # it, so one that went missing would leave every later one unreadable.
+    # A connection whose browser's credential goes is closed after what is
+    # being written to it, apart from the request that pushed it out.
+    close = lambda do |connection|
+      Async { WebSocketHelper.close_connection(connection, Monadic::Utils::SocketProof::REFUSED, "not let in") }
     end
+    say = ->(connection, text) { WebSocketHelper.write_to(connection, text) }
+    Monadic::Utils::SocketProof.open(env, Monadic::Utils::BrowserAccess.shared, close: close, say: say) do |connection, proof|
+      session[:version] ||= Monadic::VERSION
+      session[:docker] = Monadic::Utils::Environment.in_container? unless session.key?(:docker)
 
-    Monadic::Utils::ExtraLogger.log { "[WebSocket] Session initialized: #{ws_session_id} (tab_id: #{tab_id || 'none'})" }
+      # Generate or retrieve session ID with tab isolation
+      # Extract tab_id from query parameters for tab-specific session management
+      query_params = Rack::Utils.parse_query(env["QUERY_STRING"])
+      tab_id = query_params["tab_id"]
 
-    # Use async-websocket to handle the connection. Messages are not
-    # compressed: a compressed message is read with the ones before it, so
-    # one that went missing would leave every later one unreadable.
-    Async::WebSocket::Adapters::Rack.open(env, extensions: nil) do |connection|
+      ws_session_id = nil
+
+      # If we have a tab_id, use it as part of the session identifier
+      # This ensures each tab has its own isolated session
+      if tab_id && !tab_id.empty?
+        # Use tab_id as the session identifier directly
+        # This ensures complete isolation between tabs
+        ws_session_id = tab_id
+      else
+        # A connection without a tab id (none of the page's own) is a
+        # session of its own.
+        ws_session_id = SecureRandom.uuid
+      end
+
+      Monadic::Utils::ExtraLogger.log { "[WebSocket] Session initialized: #{ws_session_id} (tab_id: #{tab_id || 'none'})" }
+
       WebSocketHelper.add_connection_with_session(connection, ws_session_id)
 
       Thread.current[:websocket_session_id] = ws_session_id
@@ -351,7 +355,8 @@ module WebSocketHelper
         when "EDIT"
           handle_edit_message(connection, obj)
         when "UPDATE_MCP_CONFIG"
-          handle_mcp_config_update(connection, obj)
+          # The app's alone: a browser the app let in does not change it.
+          handle_mcp_config_update(connection, obj) if proof.role == :app
         when "AI_USER_QUERY"
           suggestion = handle_ws_ai_user_query(connection, obj, session, thread, suggestion) || suggestion
         when "HTML"

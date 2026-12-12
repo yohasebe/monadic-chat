@@ -6,7 +6,6 @@ require 'sinatra/base'
 require 'tmpdir'
 require 'timeout'
 require 'monadic/routes/help_routes'
-require 'monadic/utils/auth_middleware'
 
 RSpec.describe 'Help database routes' do
   include Rack::Test::Methods
@@ -19,7 +18,7 @@ RSpec.describe 'Help database routes' do
       register Monadic::Routes::HelpRoutes
     end
   end
-  let(:app) { Monadic::Utils::AuthMiddleware.new(web_app) }
+  let(:app) { web_app }
   let(:installation) { instance_double(Monadic::Help::Installation) }
 
   before do
@@ -111,19 +110,6 @@ RSpec.describe 'Help database routes' do
     expect(installation).not_to receive(:start)
     get '/help/database/install'
     expect(last_response.status).to eq(404)
-  end
-
-  it 'uses the existing server-mode authentication for reads and writes' do
-    stub_const('CONFIG', { 'DISTRIBUTED_MODE' => 'server', 'MONADIC_AUTH_TOKEN' => 'test-token' })
-    expect(installation).not_to receive(:start)
-    get '/help/database/status', {}, 'REMOTE_ADDR' => '192.0.2.1'
-    expect(last_response.status).to eq(401)
-    post '/help/database/install', {}, 'REMOTE_ADDR' => '192.0.2.1'
-    expect(last_response.status).to eq(401)
-    header 'Authorization', 'Bearer test-token'
-    allow(installation).to receive(:status).and_return(state: 'not_installed')
-    get '/help/database/status', {}, 'REMOTE_ADDR' => '192.0.2.1'
-    expect(last_response.status).to eq(200)
   end
 
   it 'rejects cross-origin installation requests' do

@@ -32,6 +32,7 @@ package-lock.json
 .github/FUNDING.yml
 .github/workflows/*.yml
 bin/*.sh
+bin/dev_open_browser.rb
 config/deprecated_model_terms.txt
 config/test/test-config.yml
 config/electron/entitlements.mac.plist

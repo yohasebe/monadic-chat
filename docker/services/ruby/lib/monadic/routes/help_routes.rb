@@ -6,7 +6,7 @@ module Monadic
   module Routes
     module HelpRoutes
       def self.registered(app)
-        # These routes inherit the application's AuthMiddleware and Rack
+        # These routes are behind the application's request check and Rack
         # protection, just like the other data-management routes.
         app.get '/help/database/status' do
           content_type :json

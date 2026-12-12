@@ -172,9 +172,16 @@ begin
       next # Skip empty values instead of storing them as empty strings
     end
 
+    # The MCP server's token is kept by the MCP server alone, as a digest:
+    # it is not among the settings.
+    if key == Monadic::MCP::Token::SETTING
+      Monadic::MCP::Token.set(value)
+      next
+    end
+
     CONFIG[key] = Monadic::Utils::SecretReferences.setting_value(key, value)
   end
-  
+
   Monadic::Utils::SecretReferences.record_unresolved(unresolved_references)
   unless unresolved_references.empty?
     puts "1Password references not resolved, left unset: #{unresolved_references.join(', ')}"
@@ -200,6 +207,10 @@ rescue JSON::ParserError => e
 rescue StandardError => e
   puts "Error loading environment file: #{e.message}\n#{e.backtrace.join("\n")}"
   CONFIG["ERROR"] = "Error loading configuration: #{e.message}"
+ensure
+  # A token this process was started with in its environment (set there for
+  # an MCP client) is not handed on to what it starts, however the reading went.
+  ENV.delete(Monadic::MCP::Token::SETTING)
 end
 
 # Runs after the env file is read, or failed to be read, so the access

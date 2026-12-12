@@ -11,6 +11,7 @@ require_relative '../../../lib/monadic/utils/unlimited_session_store'
 require_relative '../../../lib/monadic/workspace'
 require_relative '../../../lib/monadic/utils/websocket'
 require_relative '../../../lib/monadic/utils/container_dependencies'
+require_relative '../../support/app_probe'
 
 # A new chat (Reset, another app, an imported conversation) must not inherit
 # what the previous chat left in the session: tools keep their last image,
@@ -142,11 +143,11 @@ RSpec.describe 'What a new chat keeps from the session' do
 
     before do
       closed_socket = double('connection', read: nil, write: nil, flush: nil) # the first view is written to it
-      allow(Async::WebSocket::Adapters::Rack).to receive(:open) { |_env, &block| block.call(closed_socket) }
+      allow(Monadic::Utils::SocketProof).to receive(:open) { |_env, _access, &block| block.call(closed_socket, Monadic::Utils::BrowserAccess::Proof.new(:app, nil)) }
     end
 
     def connect(tab_id, cookie_session)
-      host.handle_websocket_connection({ 'rack.session' => cookie_session, 'QUERY_STRING' => "tab_id=#{tab_id}" })
+      host.handle_websocket_connection({ 'QUERY_STRING' => "tab_id=#{tab_id}" }, session: cookie_session)
       cookie_session
     end
 
@@ -247,8 +248,8 @@ RSpec.describe 'What a new chat keeps from the session' do
       socket = double('connection', flush: nil, read: nil)
       allow(socket).to receive(:write) { |json| written << JSON.parse(json) }
       allow(socket).to receive(:read) { reads.shift }
-      allow(Async::WebSocket::Adapters::Rack).to receive(:open) { |_env, &block| block.call(socket) }
-      host.handle_websocket_connection({ 'rack.session' => real_session({}), 'QUERY_STRING' => "tab_id=tab-#{SecureRandom.hex(4)}" })
+      allow(Monadic::Utils::SocketProof).to receive(:open) { |_env, _access, &block| block.call(socket, Monadic::Utils::BrowserAccess::Proof.new(:app, nil)) }
+      host.handle_websocket_connection({ 'QUERY_STRING' => "tab_id=tab-#{SecureRandom.hex(4)}" }, session: real_session({}))
 
       chats = written.select { |m| m['type'] == 'word_table' }.map { |m| m['chat'] }
       expect(chats.uniq.size).to eq(3) # each Reset is another chat; the import that was not there is not
@@ -275,8 +276,8 @@ RSpec.describe 'What a new chat keeps from the session' do
         alive_after_import = reply.alive?
         nil
       end
-      allow(Async::WebSocket::Adapters::Rack).to receive(:open) { |_env, &block| block.call(socket) }
-      host.handle_websocket_connection({ 'rack.session' => real_session({}), 'QUERY_STRING' => "tab_id=tab-#{SecureRandom.hex(4)}" })
+      allow(Monadic::Utils::SocketProof).to receive(:open) { |_env, _access, &block| block.call(socket, Monadic::Utils::BrowserAccess::Proof.new(:app, nil)) }
+      host.handle_websocket_connection({ 'QUERY_STRING' => "tab_id=tab-#{SecureRandom.hex(4)}" }, session: real_session({}))
       expect(alive_after_import).to be true
     ensure
       reply&.kill
@@ -368,7 +369,7 @@ RSpec.describe 'What a new chat keeps from the session' do
     it 'is taken over by the tab, which starts a new chat holding none of the previous one' do
       root = File.expand_path('../../..', __dir__)
       out = Dir.mktmpdir('new-chat-load') do |home|
-        stdout, stderr, status = Open3.capture3({ 'HOME' => home }, RbConfig.ruby, '-e', probe_script, chdir: root)
+        stdout, stderr, status = Open3.capture3({ 'HOME' => home }, RbConfig.ruby, '-r', AppProbe::AS_THE_APP, '-e', probe_script, chdir: root)
         raise "probe failed: #{stderr.lines.last(15).join}" unless status.success?
 
         JSON.parse(stdout.lines.last)

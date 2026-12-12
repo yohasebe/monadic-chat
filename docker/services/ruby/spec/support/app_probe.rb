@@ -16,10 +16,14 @@ require "rbconfig"
 module AppProbe
   APP_ROOT = File.expand_path("../..", __dir__)
 
-  def run_app_probe(script, limit: 180, home: nil)
-    return probe_in(script, limit, home) if home
+  # What a child that boots the whole server loads first (ruby -r).
+  AS_THE_APP = File.expand_path("as_the_app.rb", __dir__)
 
-    Dir.mktmpdir("app-probe-home") { |made| probe_in(script, limit, made) }
+  # settings: lines added to the config env file of the probe's home.
+  def run_app_probe(script, limit: 180, home: nil, settings: "")
+    return probe_in(script, limit, home, settings) if home
+
+    Dir.mktmpdir("app-probe-home") { |made| probe_in(script, limit, made, settings) }
   end
 
   # Whether a process of the probe's group is still there, after the time it
@@ -41,19 +45,19 @@ module AppProbe
     "processes left in group #{pgid}:\n#{left.join}"
   end
 
-  def probe_in(script, limit, home)
+  def probe_in(script, limit, home, settings = "")
     begin
       tmp = File.join(home, "tmp")
       FileUtils.mkdir_p(tmp)
       FileUtils.mkdir_p(File.join(home, "monadic", "data"))
       FileUtils.mkdir_p(File.join(home, "monadic", "config"))
-      File.write(File.join(home, "monadic", "config", "env"), "OPENAI_API_KEY=sk-test-not-used\n")
+      File.write(File.join(home, "monadic", "config", "env"), "OPENAI_API_KEY=sk-test-not-used\n#{settings}")
       kept = ENV.to_h.select { |k, _| k == "PATH" || k == "LANG" || k.start_with?("BUNDLE", "GEM_", "RUBY", "RBENV") }
       env = kept.merge("HOME" => home, "IN_CONTAINER" => "false", "TMPDIR" => tmp)
       out = +""
       status = nil
       pgid = nil
-      Open3.popen2e(env, RbConfig.ruby, "-e", script, chdir: APP_ROOT, unsetenv_others: true, pgroup: true) do |stdin, io, wait|
+      Open3.popen2e(env, RbConfig.ruby, "-r", AS_THE_APP, "-e", script, chdir: APP_ROOT, unsetenv_others: true, pgroup: true) do |stdin, io, wait|
         stdin.close
         pgid = Process.getpgid(wait.pid)
         begin

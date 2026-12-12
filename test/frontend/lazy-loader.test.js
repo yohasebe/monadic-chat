@@ -26,14 +26,10 @@ describe('LazyLoader failure eviction', () => {
   it('evicts a rejected load so the next call retries instead of reusing it', async () => {
     loadLazyLoader();
     const p1 = window.LazyLoader.maxgraph();
-    // jsdom does not execute scripts: fail the local load, then the
-    // (empty) CDN fallback.
+    // jsdom does not execute scripts: fail the load.
     let scripts = document.head.querySelectorAll('script');
     expect(scripts.length).toBe(1);
     scripts[0].onerror();
-    scripts = document.head.querySelectorAll('script');
-    expect(scripts.length).toBe(2);
-    scripts[1].onerror();
     await expect(p1).rejects.toThrow(/Failed to load maxgraph/);
 
     // Let the eviction .catch run.
@@ -43,10 +39,37 @@ describe('LazyLoader failure eviction', () => {
     // the dead cached promise.
     const p2 = window.LazyLoader.maxgraph();
     scripts = document.head.querySelectorAll('script');
-    expect(scripts.length).toBe(3);
+    expect(scripts.length).toBe(2);
 
     window.maxgraph = {};
-    scripts[2].onload();
+    scripts[1].onload();
     await expect(p2).resolves.toBeUndefined();
+  });
+
+  it('loads code from this server only: a failed load tries nowhere else', async () => {
+    loadLazyLoader();
+    delete window.ABCJS;
+    const loading = window.LazyLoader.abcjs();
+    document.head.querySelector('script').onerror();
+
+    await expect(loading).rejects.toThrow(/Failed to load abcjs/);
+    const sources = [...document.head.querySelectorAll('script')].map((script) => script.getAttribute('src'));
+    expect(sources).toEqual(['vendor/js/abcjs-basic-min.min.js']);
+  });
+});
+
+describe('the page', () => {
+  const read = (file) => fs.readFileSync(path.join(__dirname, '../../docker/services/ruby', file), 'utf8');
+
+  it('takes its scripts and styles from this server, with nowhere else to turn when one fails', () => {
+    const page = read('views/index.erb');
+    const tags = page.match(/<(script|link)\b[^>]*>/g) || [];
+
+    expect(tags.length).toBeGreaterThan(20);
+    tags.forEach((tag) => {
+      expect(tag).not.toMatch(/\b(src|href)\s*=\s*["']?(https?:)?\/\//i);
+      expect(tag).not.toMatch(/\bonerror\s*=/i);
+    });
+    expect(read('public/js/monadic/lazy-loader.js')).not.toMatch(/https?:\/\//);
   });
 });

@@ -191,7 +191,7 @@ This command:
 - Starts the existing Qdrant, embeddings, Python and Selenium containers
 - Loads custom apps and helpers from the shared folder only when the shell sets `MONADIC_LOAD_USER_CODE=true`
 - Uses files from `docker/services/ruby/` directly on the host
-- Makes the web UI accessible via browser at [http://localhost:4567](http://localhost:4567)
+- Serves the web UI at `http://localhost:4567`, to a browser that was let in: open it with `rake server:open` (the address typed into a browser that was not let in, or was let in before the server started again, is refused)
 
 **Best for:**
 - First time starting the development server

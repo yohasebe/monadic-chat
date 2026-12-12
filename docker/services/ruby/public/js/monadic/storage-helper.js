@@ -80,7 +80,7 @@ const StorageHelper = {
 
   /**
    * Clear non-critical items from localStorage
-   * Critical items: monadicState, theme, language
+   * Critical items: monadicState, theme, language, and the saved settings
    * @private
    */
   _clearNonCriticalItems() {
@@ -97,7 +97,8 @@ const StorageHelper = {
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && !criticalKeys.includes(key)) {
+        const setting = typeof window.isSavedSettingKey === 'function' && window.isSavedSettingKey(key);
+        if (key && !setting && !criticalKeys.includes(key)) {
           keysToRemove.push(key);
         }
       }

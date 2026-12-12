@@ -70,7 +70,10 @@
     if (!ws) return 'NULL';
     switch (ws.readyState) {
       case WebSocket.CONNECTING: return 'CONNECTING';
-      case WebSocket.OPEN: return 'OPEN';
+      // Open but not proved yet (see prove): nothing is sent on it but
+      // its pass, so what is sent meanwhile waits as for a connection
+      // still opening.
+      case WebSocket.OPEN: return ws.monadicProven === false ? 'CONNECTING' : 'OPEN';
       case WebSocket.CLOSING: return 'CLOSING';
       case WebSocket.CLOSED: return 'CLOSED';
       default: return 'UNKNOWN';
@@ -133,11 +136,19 @@
     return false;
   }
 
+  // Set when the server refuses this page a pass for its socket (see prove).
+  let notLetIn = false;
+
   function triggerReconnect() {
     // Reuse the existing reconnect machinery rather than implementing
     // our own. _wsIsConnecting is the codebase's existing dedup flag
     // for "do not start a second connect while one is in flight."
     if (window._wsIsConnecting) return;
+    // A try that waits its turn (ws-reconnect-handler.js) opens the
+    // connection; what is queued here goes out on it.
+    if (window._wsReconnectionTimer) return;
+    // A page the server no longer lets in opens no connection (see prove).
+    if (notLetIn) return;
     if (typeof window.connect_websocket !== 'function') return;
     try {
       window._wsIsConnecting = true;
@@ -289,8 +300,79 @@
   }
 
   window.safeWsSend = safeWsSend;
+  // The server does nothing for a connection until its first message
+  // shows a pass (lib/monadic/utils/socket_proof.rb). The pass is asked for
+  // over HTTP, where the request carries what lets this page use the
+  // server; it is good for one connection. When the server says the
+  // connection is proved, ws.onProven runs, as onopen would. From the call
+  // of prove until then the page's own handler sees no message: none
+  // before the pass is sent, and after it only the server's word.
+  //
+  // The pass is asked for and the server's word awaited within limits
+  // shorter than the server waits for the pass. Without a pass, or without
+  // the server's word, the connection is closed and tried again as any
+  // lost one, unless the server refused this page (it was opened in a
+  // browser before the app was started again): then the page is not let
+  // in, and no connection is opened until it is opened from the app again.
+  const PASS_LIMIT_MS = 8000;
+  const PROVEN_LIMIT_MS = 5000;
+
+  async function askPass(ws) {
+    const stop = new AbortController();
+    const timer = setTimeout(function () { stop.abort(); }, PASS_LIMIT_MS);
+    // A connection that closed needs no pass.
+    const closed = function () { stop.abort(); };
+    if (typeof ws.addEventListener === 'function') ws.addEventListener('close', closed);
+    try {
+      const answer = await fetch('/socket/pass', { method: 'POST', cache: 'no-store', signal: stop.signal });
+      return { status: answer.status, pass: answer.ok ? (await answer.text()).trim() : null };
+    } catch (_) {
+      // The server is away: the connection closes and is tried again.
+      return { status: 0, pass: null };
+    } finally {
+      clearTimeout(timer);
+      if (typeof ws.removeEventListener === 'function') ws.removeEventListener('close', closed);
+    }
+  }
+
+  async function prove(ws) {
+    const pageHandler = ws.onmessage;
+    let sent = false;
+    let waiting = null;
+    ws.onmessage = function (event) {
+      if (!sent) return;
+      let proven = false;
+      try { proven = JSON.parse(event.data).type === 'proven'; } catch (_) { /* not the server's word */ }
+      if (!proven) return;
+      clearTimeout(waiting);
+      ws.onmessage = pageHandler;
+      ws.monadicProven = true;
+      if (typeof ws.onProven === 'function') ws.onProven();
+    };
+
+    const asked = await askPass(ws);
+    // The server's refusal counts whatever became of the connection.
+    if (asked.status === 401 || asked.status === 403) notLetIn = true;
+    if (ws.readyState !== WebSocket.OPEN) return;
+    if (!asked.pass) {
+      ws.close();
+      return;
+    }
+    sent = true;
+    waiting = setTimeout(function () { if (!ws.monadicProven) ws.close(); }, PROVEN_LIMIT_MS);
+    ws.send(JSON.stringify({ message: 'AUTH', pass: asked.pass }));
+  }
+
+  // Whether the page can use the connection: open and proved.
+  function usable(ws) {
+    return !!ws && ws.readyState === WebSocket.OPEN && ws.monadicProven !== false;
+  }
+
   window.MonadicWs = {
     drainQueue: drainQueue,
+    prove: prove,
+    notLetIn: function () { return notLetIn; },
+    usable: usable,
     isIdempotent: function (messageType) { return IDEMPOTENT_MESSAGE_TYPES.has(messageType); },
     _peekQueue: _peekQueue,
     _resetQueueForTests: _resetQueueForTests,

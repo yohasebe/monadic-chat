@@ -126,6 +126,18 @@ describe('safeWsSend', () => {
     expect(MonadicWs._peekQueue().length).toBe(3);
   });
 
+  test('CLOSED + idempotent while a try waits its turn → queued, and that try opens the connection', () => {
+    window.ws = makeMockWs(WebSocket.CLOSED);
+    window._wsReconnectionTimer = setTimeout(() => {}, 10000);
+    const r = safeWsSend({ message: 'PING' });
+    clearTimeout(window._wsReconnectionTimer);
+    window._wsReconnectionTimer = null;
+
+    expect(r.queued).toBe(true);
+    expect(window.connect_websocket).not.toHaveBeenCalled();
+    expect(MonadicWs._peekQueue().length).toBe(1);
+  });
+
   test('drainQueue sends FIFO when ws becomes OPEN', () => {
     window.ws = null;
     safeWsSend({ message: 'RESET' });

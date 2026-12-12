@@ -25,6 +25,13 @@ RSpec.describe "Operating the work screen's browser" do
     def say(message) = @inbox.enqueue(message.is_a?(String) ? message : JSON.generate(message))
     def hang_up = @inbox.enqueue(nil)
     def read = @inbox.dequeue
+
+    def read_first(limit:, seconds:)
+      text = Async::Task.current.with_timeout(seconds) { read }
+      text unless text.nil? || text.bytesize > limit
+    rescue Async::TimeoutError
+      nil
+    end
     def write(text) = @sent << JSON.parse(text)
     def closed? = @closed
 

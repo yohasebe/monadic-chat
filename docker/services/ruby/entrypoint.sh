@@ -3,6 +3,23 @@
 # Prepare log directory
 mkdir -p /monadic/log
 
+# Every request to the server must carry a value the desktop app makes for
+# this run and streams into the tmpfs after this container starts. The
+# server does not start without it: it would answer anyone. The app delivers
+# within seconds of the start; when nothing has come by the time it stops
+# trying, this start ends, and the next one waits again.
+MONADIC_APP_SECRET_FILE=/run/monadic-secrets/app
+export MONADIC_APP_SECRET_FILE
+waited=0
+while [ ! -s "$MONADIC_APP_SECRET_FILE" ]; do
+  if [ "$waited" -ge "${MONADIC_APP_SECRET_WAIT:-180}" ]; then
+    echo "Request check: the app's secret did not arrive in ${waited}s; the server is not started" >> /monadic/log/server.log
+    exit 1
+  fi
+  sleep 1
+  waited=$((waited + 1))
+done
+
 # Print server start message
 echo "[SERVER STARTED]" >> /monadic/log/server.log
 echo "Starting Falcon server at $(date)" >> /monadic/log/server.log

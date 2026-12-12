@@ -16,6 +16,8 @@
   'use strict';
 
   function handleVisibilityChange() {
+    // A page the server no longer lets in opens no connection.
+    if (window.MonadicWs && typeof window.MonadicWs.notLetIn === 'function' && window.MonadicWs.notLetIn()) return;
     // Only take action when tab becomes visible again
     if (!document.hidden) {
       try {
@@ -102,11 +104,9 @@
           }
         }
 
-        // Clear any existing reconnection timer to prevent duplicate reconnection attempts
-        if (window._wsReconnectionTimer) {
-          clearTimeout(window._wsReconnectionTimer);
-          window._wsReconnectionTimer = null;
-        }
+        // A try that waits its turn (ws-reconnect-handler.js) goes on: it
+        // holds what is to be sent once the connection is there.
+        if (window._wsReconnectionTimer) return;
 
         // Prevent duplicate connection attempts during rapid visibility changes
         if (window._wsIsConnecting) {
@@ -185,6 +185,8 @@
             break;
 
           case WebSocket.OPEN:
+            // Open and still proving itself: let the process continue.
+            if (window.MonadicWs && typeof window.MonadicWs.usable === 'function' && !window.MonadicWs.usable(ws)) break;
             // Connection is already open, verify it's still active.
             // silentDrop because this PING is fired implicitly on tab
             // visibility — not a user-clicked action, so a reconnect
@@ -203,6 +205,7 @@
         // Cleanup any pending timers
         if (window._wsReconnectionTimer) {
           clearTimeout(window._wsReconnectionTimer);
+          window._wsReconnectionTimer = null;
         }
 
         // Reset reconnection counter and attempt to reconnect on error
@@ -212,11 +215,17 @@
         }
 
         // Start a new reconnection attempt with a fresh counter
-        window._wsReconnectionTimer = setTimeout(() => {
+        const again = () => {
+          // The try this page cut short is over: a new one may start.
+          if (ws) ws._isReconnecting = false;
           if (typeof window.reconnect_websocket === 'function') {
             window.reconnect_websocket(ws);
           }
-        }, 1000); // Short delay before reconnection
+        };
+        // Through the one timer of the reconnect handler, forgotten when it fires
+        const later = (window.WsReconnectHandler || {}).later;
+        if (typeof later === 'function') later(again, 1000);
+        else setTimeout(again, 1000);
       }
     }
   }

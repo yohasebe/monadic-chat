@@ -8,6 +8,7 @@ require 'tmpdir'
 require 'rack'
 require 'rack/mock_request'
 require_relative '../../../lib/monadic/utils/unlimited_session_store'
+require_relative '../../support/app_probe'
 
 # The session store of config.ru: sessions must carry from one request to the
 # next, and the limits that keep the pool from growing must never take a
@@ -109,7 +110,7 @@ RSpec.describe Rack::Session::CappedPool do
     RUBY
     root = File.expand_path('../../..', __dir__)
     seen = Dir.mktmpdir('capped-pool') do |home|
-      stdout, stderr, status = Open3.capture3({ 'HOME' => home }, RbConfig.ruby, '-e', script, chdir: root)
+      stdout, stderr, status = Open3.capture3({ 'HOME' => home }, RbConfig.ruby, '-r', AppProbe::AS_THE_APP, '-e', script, chdir: root)
       raise "probe failed: #{stderr.lines.last(15).join}" unless status.success?
 
       JSON.parse(stdout.lines.last)

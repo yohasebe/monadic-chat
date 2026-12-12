@@ -124,7 +124,7 @@ These are set in the **Settings** window (**Open → Settings**), not in MDSL fi
 - Whether the AI may use the Library, search the web, read Wikipedia and offer a second opinion in chats (Sources the AI can use)
 - Extra Logging
 - The TTS dictionary file and the size limit for Auto Speech
-- The MCP server and its port
+- The MCP server, its port and its token
 - [Install Options](./advanced-configuration.md#install-options), including the languages for finding names to hide and the Library Quality Pack
 
 The settings are saved in `~/monadic/config/env` and kept between sessions.

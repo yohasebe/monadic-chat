@@ -35,6 +35,15 @@ RSpec.describe Monadic::Utils::LocalOriginGuard do
       expect(call(guard, upgrade: true, method: "GET")).to eq(200)
     end
 
+    it "checks the origin of an upgrade whose header has spaces around it" do
+      env = Rack::MockRequest.env_for("http://localhost:4567/", method: "GET")
+      env.merge!("HTTP_HOST" => "localhost:4567", "HTTP_ORIGIN" => "http://evil.example",
+                 "HTTP_UPGRADE" => " WebSocket ", "HTTP_CONNECTION" => "Upgrade")
+
+      expect(guard.call(env).first).to eq(403)
+      expect(reached).to be_empty
+    end
+
     it "refuses changes and WebSocket upgrades from other sites" do
       [
         "http://evil.example",

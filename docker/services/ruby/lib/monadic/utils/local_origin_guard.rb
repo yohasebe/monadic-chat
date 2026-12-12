@@ -59,7 +59,7 @@ module Monadic
       end
 
       def websocket_upgrade?(env)
-        env['HTTP_UPGRADE'].to_s.casecmp?('websocket')
+        env['HTTP_UPGRADE'].to_s.strip.casecmp?('websocket')
       end
 
       # "localhost:4567" -> ["localhost", "4567"]; "[::1]:4567" -> ["[::1]", "4567"]

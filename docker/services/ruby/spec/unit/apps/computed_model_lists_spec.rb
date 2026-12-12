@@ -3,6 +3,7 @@
 require 'spec_helper'
 require_relative '../../../lib/monadic/dsl'
 require_relative '../../../lib/monadic/dsl/loader'
+require_relative '../../support/mdsl_source'
 require_relative '../../../lib/monadic/utils/model_spec'
 
 # Apps that build their model dropdown by calling ModelSpec at load time
@@ -24,7 +25,7 @@ RSpec.describe 'MDSL apps computing model lists from providerDefaults' do
   def load_app(rel_path)
     path = File.expand_path("../../../apps/#{rel_path}", __dir__)
     Dir[File.join(File.dirname(path), '*.rb')].each { |f| require f }
-    MonadicDSL::Loader.load(path)
+    MdslSource.load(path)
   end
 
   # The generated class carries its settings as a class-level ivar; reading it

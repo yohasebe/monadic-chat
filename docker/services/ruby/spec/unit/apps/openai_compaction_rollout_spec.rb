@@ -3,6 +3,7 @@
 require 'spec_helper'
 require_relative '../../../lib/monadic/dsl'
 require_relative '../../../lib/monadic/dsl/loader'
+require_relative '../../support/mdsl_source'
 
 # Integration check for the OpenAI Responses API server-side compaction
 # rollout. Each listed app should load cleanly with its compaction
@@ -21,7 +22,7 @@ RSpec.describe 'OpenAI Compaction rollout — integration' do
       # Load sibling Ruby helpers (e.g. *_constants.rb, *_tools.rb) that define
       # the module constants referenced by the MDSL file.
       Dir[File.join(File.dirname(mdsl_path), '*.rb')].each { |f| require f }
-      MonadicDSL::Loader.load(mdsl_path)
+      MdslSource.load(mdsl_path)
     end
 
     let(:settings) do

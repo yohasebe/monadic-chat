@@ -10,6 +10,7 @@ require_relative "lib/monadic/utils/unlimited_session_store"
 require_relative "lib/monadic/utils/local_origin_guard"
 require_relative "lib/monadic/utils/local_request_gate"
 require_relative "lib/monadic/utils/browser_access"
+require_relative "lib/monadic/utils/socket_proof"
 
 # What only the server does (a program that loads lib/monadic, such as a rake
 # task, leaves the state folder alone). One server writes the state folder:
@@ -64,13 +65,17 @@ use Monadic::Utils::LocalOriginGuard
 # A browser outside the app is let in with a ticket the app asks for, which
 # it hands in for a credential of its own; the gate takes that too. See
 # lib/monadic/utils/browser_access.rb.
-browser_access = Monadic::Utils::BrowserAccess.new
+# A WebSocket opened by a page carries neither: the two sockets are let
+# through unproven and prove themselves with their first message. See
+# lib/monadic/utils/socket_proof.rb.
+browser_access = Monadic::Utils::BrowserAccess.shared
 use Monadic::Utils::BrowserAccess::Door, access: browser_access, dir: File.join(__dir__, "public")
 use Monadic::Utils::LocalRequestGate,
     keys: Monadic::Utils::LocalRequestGate::Keys.new(
       app: Monadic::Utils::LocalRequestGate::AppSecret.read(ENV.fetch("MONADIC_APP_SECRET_FILE")),
       browser: browser_access
-    )
+    ),
+    sockets: %w[/ /work-screen]
 use Monadic::Utils::BrowserAccess::Tickets, access: browser_access
 
 # A candidate's image on the workbench, served here so its address (which
@@ -146,9 +151,11 @@ class MCPServerStarter
   end
 
   def call(env)
-    # Start MCP server on first request (Async reactor is now running)
+    # Start MCP server on first request (Async reactor is now running).
+    # A connection that has not proved itself starts nothing.
+    unproven = env[Monadic::Utils::LocalRequestGate::REQUESTER] == :unproven
     @mutex.synchronize do
-      unless @started
+      unless @started || unproven
         if defined?(Monadic::MCP::Server)
           Monadic::MCP::Server.start!
         end

@@ -223,14 +223,9 @@ window.isReasoningStreamActive = function() {
 // (window.WsToolStatusUi, also exported as window.updateToolStatus / window.clearToolStatus
 // for back-compat with ws-tool-handler.js which does free-variable lookup).
 
-// The server's WebSocket address: the page's host and port when it is not
-// opened as localhost, ws://localhost:4567 otherwise.
+// The server's WebSocket address: the host and port the page was opened at.
 function monadicSocketBase() {
-  const host = window.location.hostname;
-  if (host && host !== 'localhost' && host !== '127.0.0.1') {
-    return `ws://${host}:${window.location.port || '4567'}`;
-  }
-  return 'ws://localhost:4567';
+  return `ws://${window.location.hostname || 'localhost'}:${window.location.port || '4567'}`;
 }
 window.monadicSocketBase = monadicSocketBase;
 
@@ -261,7 +256,12 @@ window.loadedApp = "Chat";
     }
   }
 
-  ws.onopen = function () {
+  // The connection proves itself first (MonadicWs.prove); the page uses it
+  // from onProven on.
+  ws.monadicProven = false;
+  ws.onopen = function () { window.MonadicWs.prove(ws); };
+
+  ws.onProven = function () {
     if (window.debugWebSocket) console.log(`[WebSocket] Connection established successfully to ${wsUrl}`);
     // A connection means the server is back, so an intentional stop is over.
     // The mark of it survives a page reload; left in place it kept
@@ -1402,6 +1402,15 @@ window.loadedApp = "Chat";
     if (window.LiveConversation && window.LiveConversation.isActive &&
         window.LiveConversation.isActive()) {
       window.LiveConversation.stopConversation();
+    }
+    // A page that is no longer let in (a browser opened before the app was
+    // started again) says how to come back, and does not try again.
+    if (window.MonadicWs && window.MonadicWs.refused(ws, _e)) {
+      const againText = getTranslation('ui.messages.openFromAppAgain', 'Open Monadic Chat from the app again (Open Browser).');
+      setAlert(`<i class='fa-solid fa-right-to-bracket'></i> ${againText}`, "warning");
+      if (window.UIState) window.UIState.set('wsReconnecting', false);
+      try { stopPing(); } catch(_) { console.warn("[WebSocket] Ping stop failed:", _); }
+      return;
     }
     // Show a mode-appropriate message: an explicit Stop (silent mode) reads
     // as "Stopped"; anything else gets the usual "Connection lost" notice

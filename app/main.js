@@ -3486,7 +3486,7 @@ async function openWebUIInBrowser() {
     openExternal: (url) => shell.openExternal(url)
   });
   writeToScreen(opened ? formatMessage('success', 'messages.openingBrowser')
-    : formatMessage('warning', 'messages.browserOpenFailed'));
+    : formatMessage('warning', 'messages.webUIOpenFailed'));
 }
 
 function openBrowser(url, outside = false, forceOpen = false) {

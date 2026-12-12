@@ -288,7 +288,7 @@ RSpec.describe 'Per-chat workspaces' do
 
     before do
       closed_socket = double('connection', read: nil, write: nil, flush: nil) # the first view is written to it
-      allow(Async::WebSocket::Adapters::Rack).to receive(:open) { |_env, &block| block.call(closed_socket) }
+      allow(Monadic::Utils::SocketProof).to receive(:open) { |_env, _access, &block| block.call(closed_socket, Monadic::Utils::BrowserAccess::Proof.new(:app, nil)) }
     end
 
     def connect(tab_id)

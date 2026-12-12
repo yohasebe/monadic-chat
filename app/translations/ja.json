@@ -155,6 +155,7 @@
     "helpDataNotInstalled": "ヘルプデータは未インストールです。AI が Monadic Chat のマニュアルを読めるようにするには、設定 → アクション → ヘルプデータ からインストールしてください。",
     "openingBrowser": "ブラウザを開いています。",
     "browserOpenFailed": "ブラウザを自動で開けませんでした。http://localhost:4567 を手動で開いてください。",
+    "webUIOpenFailed": "ブラウザを開けませんでした。サーバーが起動していることを確かめて、もう一度「ブラウザ」を選んでください。",
     "serverVerifyFailed": "サーバーが実行中であることを確認できませんでした。Dockerの状態を確認して再起動してください。",
     "errorConnecting": "サーバーへの接続エラー。Dockerの状態を確認して再起動してください。",
     "newVersionAvailable": "新しいバージョン({{version}})が利用可能です（現在: {{current}}）。",

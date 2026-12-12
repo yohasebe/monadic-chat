@@ -19,33 +19,50 @@ module Monadic
     # the body. Only the header is read, so a refused request costs nothing
     # and reaches nothing behind this.
     #
-    # keys answers who(value): :app for the app's secret, :browser for the
-    # credential of a browser the app let in (BrowserAccess), nil for
-    # anything else. What comes after reads the answer from the request,
-    # under REQUESTER.
+    # keys answers who(value): :app for the app's secret, :browser (and
+    # which) for the credential of a browser the app let in (BrowserAccess),
+    # nil for anything else. What comes after reads the answer from the
+    # request, under REQUESTER and HOLDER.
     class LocalRequestGate
       SCHEME = /\ABearer +([\x21-\x7e]+)\z/
       REFUSAL = 'This server takes requests from its own app only.'
       REQUESTER = 'monadic.requester'
+      HOLDER = 'monadic.holder'
 
-      def initialize(app, keys:)
+      def initialize(app, keys:, sockets: [])
         @app = app
         @keys = keys
+        @sockets = sockets
       end
 
       def call(env)
-        value = env['HTTP_AUTHORIZATION'].to_s[SCHEME, 1]
-        requester = value && @keys.who(value)
+        requester, holder = identify(env)
         return refuse unless requester
 
         # The value has done its work: what comes after has no use for it,
         # and cannot log or keep what it is not given.
         env.delete('HTTP_AUTHORIZATION')
         env[REQUESTER] = requester
+        env[HOLDER] = holder
         @app.call(env)
       end
 
       private
+
+      def identify(env)
+        return @keys.who(env['HTTP_AUTHORIZATION'].to_s[SCHEME, 1]) if env.key?('HTTP_AUTHORIZATION')
+
+        :unproven if socket?(env)
+      end
+
+      # A page cannot send the header when it opens a WebSocket. The
+      # connections of sockets are let through as :unproven, without a
+      # value: each takes nothing and gives nothing until its first message
+      # proves who opened it (SocketProof, and the work screen's own pass).
+      def socket?(env)
+        env['REQUEST_METHOD'] == 'GET' && @sockets.include?(env['PATH_INFO']) &&
+          env['HTTP_UPGRADE'].to_s.casecmp?('websocket') && env['HTTP_CONNECTION'].to_s.downcase.include?('upgrade')
+      end
 
       def refuse
         headers = { 'content-type' => 'text/plain; charset=utf-8', 'www-authenticate' => 'Bearer',
@@ -60,10 +77,13 @@ module Monadic
           @browser = browser
         end
 
+        # :app, or :browser and which, or nil.
         def who(value)
+          return nil unless value
           return :app if @app.match?(value)
 
-          :browser if @browser&.match?(value)
+          holder = @browser&.holder_of(value)
+          [:browser, holder] if holder
         end
 
         def inspect

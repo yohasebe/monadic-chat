@@ -27,6 +27,7 @@ RSpec.describe "Web app and requests without the app's secret" do
     ["GET", "/help/database/status"],
     ["POST", "/help/database/install"],
     ["POST", "/enter/ticket"],
+    ["POST", "/socket/pass"],
     ["GET", "/enter/"],
     ["GET", "/enter.html"],
     ["GET", "/js/sw.js"],
@@ -50,7 +51,19 @@ RSpec.describe "Web app and requests without the app's secret" do
       bare = {}
       AsTheApp.without_secret do
         bare[:plain] = paths.map { |method, path| ask.(method, path).status }
-        bare[:upgrade] = ask.("GET", "/", "HTTP_UPGRADE" => "websocket", "HTTP_CONNECTION" => "Upgrade", "HTTP_ORIGIN" => "http://localhost:4567").status
+        # A socket is let as far as its route, unproven; what is no
+        # WebSocket handshake ends there. Nothing is made for it: no session,
+        # no MCP server. Anywhere else an upgrade is refused as any request.
+        upgrade = { "HTTP_UPGRADE" => "websocket", "HTTP_CONNECTION" => "Upgrade", "HTTP_ORIGIN" => "http://localhost:4567" }
+        mcp_started = 0
+        Monadic::MCP::Server.define_singleton_method(:start!) { mcp_started += 1 } if defined?(Monadic::MCP::Server)
+        bare[:sockets] = ["/", "/work-screen"].map do |path|
+          answer = ask.("GET", path, upgrade)
+          [answer.status, answer.headers["set-cookie"].nil?, answer.body.to_s.length < 200]
+        end
+        bare[:sockets_started] = mcp_started
+        bare[:upgrade] = ["/load", "/api/environment", "/enter/ticket", "/socket/pass"].map { |path| ask.("GET", path, upgrade).status }
+        reached = 0
         bare[:cookie] = ask.("GET", "/", "HTTP_COOKIE" => "monadic_auth=" + secret).status
         bare[:query] = ask.("GET", "/?monadic_auth=" + secret).status
         bare[:body] = ask.("POST", "/load", :input => secret).status
@@ -76,7 +89,12 @@ RSpec.describe "Web app and requests without the app's secret" do
 
   it "refuses every kind of request, to every part of the server" do
     expect(bare["plain"]).to eq([401] * PATHS.size)
-    expect(bare["upgrade"]).to eq(401)
+    expect(bare["upgrade"]).to eq([401] * 4)
+  end
+
+  it "lets a socket's connection as far as its route and makes nothing for it there" do
+    expect(bare["sockets"]).to eq([[400, true, true]] * 2)
+    expect(bare["sockets_started"]).to eq(0)
   end
 
   it "takes the secret from the Authorization header only" do

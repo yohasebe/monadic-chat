@@ -258,6 +258,7 @@
     "helpDataNotInstalled": "帮助数据尚未安装。要让 AI 阅读 Monadic Chat 的手册，请从 设置 → 操作 → 帮助数据 安装。",
     "openingBrowser": "正在打开浏览器。",
     "browserOpenFailed": "无法自动打开浏览器。请手动导航到: http://localhost:4567",
+    "webUIOpenFailed": "无法打开浏览器。请确认服务器正在运行，然后再次选择“打开浏览器”。",
     "serverVerifyFailed": "无法验证服务器正在运行。请检查Docker状态并尝试重启。",
     "errorConnecting": "连接服务器时出错。请检查Docker状态并尝试重启。",
     "newVersionAvailable": "新版本({{version}})可用（当前: {{current}}）。",

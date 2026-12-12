@@ -143,7 +143,7 @@ RSpec.describe 'What a new chat keeps from the session' do
 
     before do
       closed_socket = double('connection', read: nil, write: nil, flush: nil) # the first view is written to it
-      allow(Async::WebSocket::Adapters::Rack).to receive(:open) { |_env, &block| block.call(closed_socket) }
+      allow(Monadic::Utils::SocketProof).to receive(:open) { |_env, _access, &block| block.call(closed_socket, Monadic::Utils::BrowserAccess::Proof.new(:app, nil)) }
     end
 
     def connect(tab_id, cookie_session)
@@ -248,7 +248,7 @@ RSpec.describe 'What a new chat keeps from the session' do
       socket = double('connection', flush: nil, read: nil)
       allow(socket).to receive(:write) { |json| written << JSON.parse(json) }
       allow(socket).to receive(:read) { reads.shift }
-      allow(Async::WebSocket::Adapters::Rack).to receive(:open) { |_env, &block| block.call(socket) }
+      allow(Monadic::Utils::SocketProof).to receive(:open) { |_env, _access, &block| block.call(socket, Monadic::Utils::BrowserAccess::Proof.new(:app, nil)) }
       host.handle_websocket_connection({ 'rack.session' => real_session({}), 'QUERY_STRING' => "tab_id=tab-#{SecureRandom.hex(4)}" })
 
       chats = written.select { |m| m['type'] == 'word_table' }.map { |m| m['chat'] }
@@ -276,7 +276,7 @@ RSpec.describe 'What a new chat keeps from the session' do
         alive_after_import = reply.alive?
         nil
       end
-      allow(Async::WebSocket::Adapters::Rack).to receive(:open) { |_env, &block| block.call(socket) }
+      allow(Monadic::Utils::SocketProof).to receive(:open) { |_env, _access, &block| block.call(socket, Monadic::Utils::BrowserAccess::Proof.new(:app, nil)) }
       host.handle_websocket_connection({ 'rack.session' => real_session({}), 'QUERY_STRING' => "tab_id=tab-#{SecureRandom.hex(4)}" })
       expect(alive_after_import).to be true
     ensure

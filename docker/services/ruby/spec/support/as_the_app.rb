@@ -5,6 +5,7 @@
 # secret only, so the child makes one for its run and its requests carry it,
 # as the app's own do. Inside AsTheApp.without_secret { ... } they carry
 # none, as requests from anywhere else.
+require "json"
 require "securerandom"
 require "tempfile"
 require "rack/mock_request"
@@ -42,12 +43,23 @@ module AsTheApp
     end
   end)
 
-  # WebSocket connections.
+  # WebSocket connections. The app's page shows a pass as the connection's
+  # first message; so does a connection made here.
+  def self.prove(connection)
+    connection.write(JSON.generate("message" => "AUTH", "pass" => Monadic::Utils::BrowserAccess.shared.issue_pass(:app)))
+    connection.flush
+    connection
+  end
+
   Async::WebSocket::Client.singleton_class.prepend(Module.new do
     define_method(:connect) do |endpoint, *arguments, headers: [], **options, &block|
+      bare = AsTheApp.bare?
       given = headers.to_a.any? { |name, _| name.to_s.casecmp?("authorization") }
-      headers = headers.to_a + [["authorization", HEADER]] unless AsTheApp.bare? || given
-      super(endpoint, *arguments, headers: headers, **options, &block)
+      headers = headers.to_a + [["authorization", HEADER]] unless bare || given
+      return super(endpoint, *arguments, headers: headers, **options) { |connection| block.call(bare ? connection : AsTheApp.prove(connection)) } if block
+
+      connection = super(endpoint, *arguments, headers: headers, **options)
+      bare ? connection : AsTheApp.prove(connection)
     end
   end)
 

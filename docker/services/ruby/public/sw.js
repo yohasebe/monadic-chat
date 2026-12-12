@@ -61,13 +61,16 @@ function refusal(request) {
   );
 }
 
-async function carry(request, url) {
-  const value = await credential();
-  if (typeof value !== 'string' || !value) return refusal(request);
-
-  const headers = new Headers(request.headers);
-  headers.set('Authorization', 'Bearer ' + value);
-  const init = {
+// What the page fetches itself (mode same-origin or cors) is sent as it is,
+// with the header added: its body is not read here, and its own redirect,
+// keepalive and signal stay. What the page's markup asks for (no-cors) and
+// a page that is opened (navigate) cannot take the header as they are, so
+// each is made again as a request of this origin only.
+function outgoing(request, url, headers) {
+  if (request.mode === 'same-origin' || request.mode === 'cors') {
+    return new Request(request, { headers, cache: 'no-store' });
+  }
+  return new Request(url.href, {
     method: request.method,
     headers,
     mode: 'same-origin',
@@ -77,11 +80,25 @@ async function carry(request, url) {
     referrer: request.referrer,
     referrerPolicy: request.referrerPolicy,
     signal: request.signal
-  };
-  if (request.method !== 'GET' && request.method !== 'HEAD') init.body = await request.arrayBuffer();
+  });
+}
 
-  const response = await fetch(url.href, init);
-  if (response.status !== 401) return response;
+async function carry(request, url) {
+  const value = await credential();
+  if (typeof value !== 'string' || !value) return refusal(request);
+
+  const headers = new Headers(request.headers);
+  headers.set('Authorization', 'Bearer ' + value);
+  let sending = outgoing(request, url, headers);
+  // A form sent by the page's markup: its body goes along.
+  if (sending.body === null && request.body !== null) {
+    sending = new Request(sending, { body: await request.arrayBuffer() });
+  }
+
+  const response = await fetch(sending);
+  // The gate's own refusal (it names the scheme): the credential is not
+  // good any more. Another 401 is the app's answer and is passed on.
+  if (response.status !== 401 || response.headers.get('www-authenticate') !== 'Bearer') return response;
   await drop(value);
   return refusal(request);
 }

@@ -70,7 +70,10 @@
     if (!ws) return 'NULL';
     switch (ws.readyState) {
       case WebSocket.CONNECTING: return 'CONNECTING';
-      case WebSocket.OPEN: return 'OPEN';
+      // Open but not proved yet (see prove): nothing is sent on it but
+      // its pass, so what is sent meanwhile waits as for a connection
+      // still opening.
+      case WebSocket.OPEN: return ws.monadicProven === false ? 'CONNECTING' : 'OPEN';
       case WebSocket.CLOSING: return 'CLOSING';
       case WebSocket.CLOSED: return 'CLOSED';
       default: return 'UNKNOWN';
@@ -289,8 +292,43 @@
   }
 
   window.safeWsSend = safeWsSend;
+  // The server does nothing for a connection until its first message
+  // shows a pass (lib/monadic/utils/socket_proof.rb). The pass is asked for
+  // over HTTP, where the request carries what lets this page use the
+  // server; it is good for one connection. Then ws.onProven runs, as onopen
+  // would. Without a pass the connection is closed: refused marks a page
+  // that is no longer let in (opened in a browser before the app was
+  // started again), which is told so instead of connecting again.
+  const REFUSED = 4401;
+
+  async function prove(ws) {
+    let pass = null;
+    let status = 0;
+    try {
+      const answer = await fetch('/socket/pass', { method: 'POST', cache: 'no-store' });
+      status = answer.status;
+      if (answer.ok) pass = (await answer.text()).trim();
+    } catch (_) { /* the server is away: the connection closes and is tried again */ }
+    if (ws.readyState !== WebSocket.OPEN) return;
+    if (!pass) {
+      ws.monadicRefused = status === 401 || status === 403;
+      ws.close();
+      return;
+    }
+    ws.send(JSON.stringify({ message: 'AUTH', pass: pass }));
+    ws.monadicProven = true;
+    if (typeof ws.onProven === 'function') ws.onProven();
+  }
+
+  // Whether the connection ended because this page is not let in.
+  function refused(ws, event) {
+    return !!(ws && ws.monadicRefused) || !!(event && event.code === REFUSED);
+  }
+
   window.MonadicWs = {
     drainQueue: drainQueue,
+    prove: prove,
+    refused: refused,
     isIdempotent: function (messageType) { return IDEMPOTENT_MESSAGE_TYPES.has(messageType); },
     _peekQueue: _peekQueue,
     _resetQueueForTests: _resetQueueForTests,

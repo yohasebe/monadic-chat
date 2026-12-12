@@ -12,63 +12,86 @@
 <script>
 (async () => {
   const TEXT = {
-    en: ['Opening Monadic Chat…', 'This link was already used or is too old. Open the browser from the Monadic Chat app again (Open Browser).', 'This browser cannot open Monadic Chat (service workers are off, as in a private window).'],
-    ja: ['Monadic Chat を開いています…', 'このリンクは使用済みか、古くなっています。Monadic Chat アプリの「ブラウザ」からもう一度開いてください。', 'このブラウザーでは Monadic Chat を開けません（プライベートウィンドウなどで Service Worker が使えません）。'],
-    zh: ['正在打开 Monadic Chat…', '此链接已被使用或已过期。请从 Monadic Chat 应用再次打开浏览器。', '此浏览器无法打开 Monadic Chat（例如在隐私窗口中，Service Worker 不可用）。'],
-    ko: ['Monadic Chat을 여는 중…', '이 링크는 이미 사용되었거나 오래되었습니다. Monadic Chat 앱에서 브라우저를 다시 여세요.', '이 브라우저에서는 Monadic Chat을 열 수 없습니다(개인정보 보호 창 등에서 Service Worker를 사용할 수 없음).'],
-    de: ['Monadic Chat wird geöffnet…', 'Dieser Link wurde bereits verwendet oder ist zu alt. Öffnen Sie den Browser erneut aus der Monadic-Chat-App.', 'Dieser Browser kann Monadic Chat nicht öffnen (Service Worker sind aus, etwa in einem privaten Fenster).'],
-    fr: ['Ouverture de Monadic Chat…', 'Ce lien a déjà été utilisé ou est trop ancien. Ouvrez de nouveau le navigateur depuis l’application Monadic Chat.', 'Ce navigateur ne peut pas ouvrir Monadic Chat (les service workers sont désactivés, comme en navigation privée).'],
-    es: ['Abriendo Monadic Chat…', 'Este enlace ya se usó o es demasiado antiguo. Abra de nuevo el navegador desde la aplicación Monadic Chat.', 'Este navegador no puede abrir Monadic Chat (los service workers están desactivados, como en una ventana privada).']
+    en: ['Opening Monadic Chat…', 'This link was already used or is too old. Open the browser from the Monadic Chat app again (Open Browser).', 'This browser cannot open Monadic Chat (service workers are off, as in a private window).', 'The server did not answer. Check that Monadic Chat is running, then open the browser from the app again.', 'This browser could not keep what it needs to open Monadic Chat. Open the browser from the app again.'],
+    ja: ['Monadic Chat を開いています…', 'このリンクは使用済みか、古くなっています。Monadic Chat アプリの「ブラウザ」からもう一度開いてください。', 'このブラウザーでは Monadic Chat を開けません（プライベートウィンドウなどで Service Worker が使えません）。', 'サーバーから返事がありません。Monadic Chat が動いていることを確かめて、アプリからもう一度開いてください。', 'このブラウザーは Monadic Chat を開くのに必要な情報を保存できませんでした。アプリからもう一度開いてください。'],
+    zh: ['正在打开 Monadic Chat…', '此链接已被使用或已过期。请从 Monadic Chat 应用再次打开浏览器。', '此浏览器无法打开 Monadic Chat（例如在隐私窗口中，Service Worker 不可用）。', '服务器没有响应。请确认 Monadic Chat 正在运行，然后从应用再次打开浏览器。', '此浏览器无法保存打开 Monadic Chat 所需的信息。请从应用再次打开浏览器。'],
+    ko: ['Monadic Chat을 여는 중…', '이 링크는 이미 사용되었거나 오래되었습니다. Monadic Chat 앱에서 브라우저를 다시 여세요.', '이 브라우저에서는 Monadic Chat을 열 수 없습니다(개인정보 보호 창 등에서 Service Worker를 사용할 수 없음).', '서버가 응답하지 않습니다. Monadic Chat이 실행 중인지 확인한 다음 앱에서 브라우저를 다시 여세요.', '이 브라우저는 Monadic Chat을 여는 데 필요한 정보를 저장하지 못했습니다. 앱에서 브라우저를 다시 여세요.'],
+    de: ['Monadic Chat wird geöffnet…', 'Dieser Link wurde bereits verwendet oder ist zu alt. Öffnen Sie den Browser erneut aus der Monadic-Chat-App.', 'Dieser Browser kann Monadic Chat nicht öffnen (Service Worker sind aus, etwa in einem privaten Fenster).', 'Der Server hat nicht geantwortet. Prüfen Sie, ob Monadic Chat läuft, und öffnen Sie den Browser erneut aus der App.', 'Dieser Browser konnte nicht speichern, was zum Öffnen von Monadic Chat nötig ist. Öffnen Sie den Browser erneut aus der App.'],
+    fr: ['Ouverture de Monadic Chat…', 'Ce lien a déjà été utilisé ou est trop ancien. Ouvrez de nouveau le navigateur depuis l’application Monadic Chat.', 'Ce navigateur ne peut pas ouvrir Monadic Chat (les service workers sont désactivés, comme en navigation privée).', 'Le serveur n’a pas répondu. Vérifiez que Monadic Chat fonctionne, puis ouvrez de nouveau le navigateur depuis l’application.', 'Ce navigateur n’a pas pu conserver ce qu’il faut pour ouvrir Monadic Chat. Ouvrez de nouveau le navigateur depuis l’application.'],
+    es: ['Abriendo Monadic Chat…', 'Este enlace ya se usó o es demasiado antiguo. Abra de nuevo el navegador desde la aplicación Monadic Chat.', 'Este navegador no puede abrir Monadic Chat (los service workers están desactivados, como en una ventana privada).', 'El servidor no respondió. Compruebe que Monadic Chat esté en ejecución y abra de nuevo el navegador desde la aplicación.', 'Este navegador no pudo guardar lo necesario para abrir Monadic Chat. Abra de nuevo el navegador desde la aplicación.']
   };
-  let language = 'en';
-  try { language = window.localStorage.getItem('setting:ui-language') || navigator.language || 'en'; } catch (_) { /* English */ }
-  const text = TEXT[String(language).slice(0, 2).toLowerCase()] || TEXT.en;
-  const say = (index) => { document.getElementById('status').textContent = text[index]; };
+  // Messages: 0 opening, 1 a ticket that is not good, 2 a browser that
+  // cannot do this, 3 no answer from the server, 4 nothing could be kept.
+  const say = (index) => {
+    let language = 'en';
+    try { language = window.localStorage.getItem('setting:ui-language') || navigator.language || 'en'; } catch (_) { /* English */ }
+    const text = TEXT[String(language).slice(0, 2).toLowerCase()] || TEXT.en;
+    document.getElementById('status').textContent = text[index];
+  };
 
   // The ticket comes after the #, which is sent to no server. It is taken
   // out of the address and the history before anything else happens.
   const ticket = window.location.hash.slice(1);
-  window.history.replaceState(null, '', '/enter');
+  try { window.history.replaceState(null, '', '/enter'); } catch (_) { /* the address stays; the ticket is used up below */ }
   say(0);
+
+  // Each step ends: with its result, or as failed after LIMIT.
+  const LIMIT = 15000;
+  const within = (work) => Promise.race([
+    work,
+    new Promise((_resolve, reject) => { window.setTimeout(() => reject(new Error('too long')), LIMIT); })
+  ]);
 
   const held = (mode, work) => new Promise((resolve, reject) => {
     const opening = window.indexedDB.open('monadic-access', 1);
     opening.onupgradeneeded = () => opening.result.createObjectStore('held');
-    opening.onerror = () => reject(opening.error);
+    opening.onerror = opening.onblocked = () => reject(opening.error || new Error('not opened'));
     opening.onsuccess = () => {
       const db = opening.result;
-      const tx = db.transaction('held', mode);
-      const request = work(tx.objectStore('held'));
-      tx.oncomplete = () => { db.close(); resolve(request.result); };
-      tx.onabort = tx.onerror = () => { db.close(); reject(tx.error); };
+      try {
+        const tx = db.transaction('held', mode);
+        const request = work(tx.objectStore('held'));
+        tx.oncomplete = () => { db.close(); resolve(request.result); };
+        tx.onabort = tx.onerror = () => { db.close(); reject(tx.error || new Error('not kept')); };
+      } catch (error) {
+        db.close();
+        reject(error);
+      }
     };
   });
 
+  if (!('serviceWorker' in navigator) || !window.indexedDB) return say(2);
+
+  // The worker that will carry the credential, active for this address.
   try {
-    if (!('serviceWorker' in navigator) || !window.indexedDB) return say(2);
-    await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-    await navigator.serviceWorker.ready;
-
-    let entered = false;
-    if (/^[0-9a-f]{64}$/.test(ticket)) {
-      const answer = await fetch('/enter/exchange', { method: 'POST', body: ticket, cache: 'no-store', credentials: 'omit' });
-      if (answer.ok) {
-        const credential = (await answer.json()).credential;
-        await held('readwrite', (store) => store.put(credential, 'credential'));
-        entered = true;
-      }
-    }
-    // Without a good ticket, a browser that was let in before goes on with
-    // what it holds; one that holds nothing is told how to enter.
-    if (!entered && !(await held('readonly', (store) => store.get('credential')))) return say(1);
-
-    if (!navigator.serviceWorker.controller) {
-      await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
-    }
-    window.location.replace('/');
+    await within(navigator.serviceWorker.register('/sw.js', { scope: '/' }));
+    await within(navigator.serviceWorker.ready);
   } catch (_) {
-    say(2);
+    return say(2);
   }
+
+  let credential = null;
+  if (/^[0-9a-f]{64}$/.test(ticket)) {
+    try {
+      const answer = await within(fetch('/enter/exchange', { method: 'POST', body: ticket, cache: 'no-store', credentials: 'omit' }));
+      if (answer.ok) credential = (await within(answer.json())).credential;
+    } catch (_) {
+      return say(3);
+    }
+  }
+
+  // Without a good ticket, a browser that was let in before goes on with
+  // what it holds; one that holds nothing is told how to enter.
+  try {
+    if (credential) await within(held('readwrite', (store) => store.put(credential, 'credential')));
+    else if (!(await within(held('readonly', (store) => store.get('credential'))))) return say(1);
+  } catch (_) {
+    return say(4);
+  }
+
+  // A page opened from here on is the worker's: it is active, and the
+  // address is within what it serves.
+  window.location.replace('/');
 })();
 </script>
 </body>

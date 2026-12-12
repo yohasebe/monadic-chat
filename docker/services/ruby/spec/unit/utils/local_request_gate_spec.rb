@@ -9,7 +9,7 @@ require_relative "../../../lib/monadic/utils/local_request_gate"
 RSpec.describe Monadic::Utils::LocalRequestGate do
   let(:secret) { SecureRandom.hex(32) }
   let(:browser_credential) { SecureRandom.hex(32) }
-  let(:browsers) { Struct.new(:value) { def match?(given) = given == value }.new(browser_credential) }
+  let(:browsers) { Struct.new(:value) { def holder_of(given) = given == value ? 7 : nil }.new(browser_credential) }
   let(:keys) do
     Monadic::Utils::LocalRequestGate::Keys.new(app: Monadic::Utils::LocalRequestGate::AppSecret.new(secret), browser: browsers)
   end
@@ -102,12 +102,56 @@ RSpec.describe Monadic::Utils::LocalRequestGate do
     expect(headers).to be_empty
   end
 
+  describe "a WebSocket a page opens" do
+    let(:gate) { described_class.new(downstream, keys: keys, sockets: %w[/ /work-screen]) }
+    let(:upgrade) { { "HTTP_UPGRADE" => "websocket", "HTTP_CONNECTION" => "keep-alive, Upgrade" } }
+
+    it "is let through unproven, as nobody, at the sockets' two places" do
+      expect(request(gate, path: "/", headers: upgrade).first).to eq(200)
+      expect(request(gate, path: "/work-screen", headers: upgrade).first).to eq(200)
+
+      expect(reached.map { |env| env.values_at(described_class::REQUESTER, described_class::HOLDER) }).to eq([[:unproven, nil]] * 2)
+    end
+
+    it "is refused anywhere else, by another method, and when it is no upgrade to a WebSocket" do
+      %w[/load /work-screen/ /enter/ticket /socket/pass /data/x //].each do |path|
+        expect(request(gate, path: path, headers: upgrade).first).to eq(401), path
+      end
+      expect(request(gate, method: "POST", path: "/", headers: upgrade).first).to eq(401)
+      expect(request(gate, path: "/", headers: upgrade.merge("HTTP_UPGRADE" => "h2c")).first).to eq(401)
+      expect(request(gate, path: "/", headers: { "HTTP_UPGRADE" => "websocket" }).first).to eq(401)
+      expect(request(gate, path: "/", headers: { "HTTP_CONNECTION" => "Upgrade" }).first).to eq(401)
+      expect(reached).to be_empty
+    end
+
+    it "is refused with a value that is not good, and is the sender's own with one that is" do
+      expect(request(gate, path: "/", headers: upgrade.merge(bearer(secret.reverse))).first).to eq(401)
+      expect(request(gate, path: "/", headers: upgrade.merge("HTTP_AUTHORIZATION" => "")).first).to eq(401)
+      request(gate, path: "/", headers: upgrade.merge(bearer(secret)))
+
+      expect(reached.map { |env| env[described_class::REQUESTER] }).to eq([:app])
+    end
+
+    it "is refused where no socket is named" do
+      plain = described_class.new(downstream, keys: keys)
+
+      expect(request(plain, path: "/", headers: upgrade).first).to eq(401)
+    end
+  end
+
   describe "who sent the request" do
     it "is the app for the app's secret and a browser for a browser's credential" do
       request(gate, headers: bearer(secret))
       request(gate, headers: bearer(browser_credential))
 
       expect(reached.map { |env| env[described_class::REQUESTER] }).to eq(%i[app browser])
+    end
+
+    it "says which browser, and no browser for the app" do
+      request(gate, headers: bearer(browser_credential))
+      request(gate, headers: bearer(secret).merge(described_class::HOLDER => 7))
+
+      expect(reached.map { |env| env[described_class::HOLDER] }).to eq([7, nil])
     end
 
     it "is nobody the sender can name" do

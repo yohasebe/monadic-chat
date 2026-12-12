@@ -148,6 +148,7 @@
     "helpDataNotInstalled": "Les données d'aide ne sont pas installées. Installez-les depuis Paramètres → Actions → Données d'aide pour que l'IA puisse lire le manuel de Monadic Chat.",
     "openingBrowser": "Ouverture du navigateur.",
     "browserOpenFailed": "Échec de l'ouverture automatique du navigateur. Veuillez ouvrir manuellement en naviguant vers : http://localhost:4567",
+    "webUIOpenFailed": "Le navigateur n’a pas pu être ouvert. Vérifiez que le serveur fonctionne, puis choisissez de nouveau « Ouvrir le navigateur ».",
     "serverVerifyFailed": "Impossible de vérifier que le serveur est en cours d'exécution. Veuillez vérifier l'état de Docker et essayer de redémarrer.",
     "errorConnecting": "Erreur de connexion au serveur. Veuillez vérifier l'état de Docker et essayer de redémarrer.",
     "newVersionAvailable": "Une nouvelle version ({{version}}) est disponible (actuelle : {{current}}).",

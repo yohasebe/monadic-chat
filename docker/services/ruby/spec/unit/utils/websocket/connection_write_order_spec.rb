@@ -121,9 +121,12 @@ RSpec.describe "Writing to a browser's connection" do
   end
 
   it "accepts a browser's connection without compression" do
-    source = File.read(File.expand_path("../../../../lib/monadic/utils/websocket.rb", __dir__))
-    opens = source.scan(/Async::WebSocket::Adapters::Rack\.open\(([^)]*)\)/).flatten
+    root = File.expand_path("../../../../lib/monadic/utils", __dir__)
+    opens = File.read(File.join(root, "socket_proof.rb")).scan(/Async::WebSocket::Adapters::Rack\.open\(([^)]*)\)/).flatten
     expect(opens).to eq(["env, extensions: nil"])
+    handler = File.read(File.join(root, "websocket.rb"))
+    expect(handler).to include("Monadic::Utils::SocketProof.open(env, ")
+    expect(handler).not_to include("Adapters::Rack.open")
   end
 
   it "is the one place the server writes to a browser's connection" do

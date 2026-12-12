@@ -20,12 +20,12 @@ RSpec.describe Monadic::Utils::BrowserAccess do
 
       expect(credential).to match(described_class::FORM)
       expect(credential).not_to eq(ticket)
-      expect(access.match?(credential)).to be(true)
+      expect(access.holder_of(credential)).to be_a(Integer)
       expect(access.exchange(ticket)).to be_nil
     end
 
     it "is not a credential itself" do
-      expect(access.match?(access.issue_ticket)).to be(false)
+      expect(access.holder_of(access.issue_ticket)).to be_nil
     end
 
     it "is good for a minute" do
@@ -64,22 +64,30 @@ RSpec.describe Monadic::Utils::BrowserAccess do
 
   describe "a credential" do
     it "is nothing made up, and nothing that is not text" do
-      [SecureRandom.hex(32), "", nil, 7, "x" * 64].each { |other| expect(access.match?(other)).to be(false) }
+      [SecureRandom.hex(32), "", nil, 7, "x" * 64].each { |other| expect(access.holder_of(other)).to be_nil }
+    end
+
+    it "is told from every other by a number that says nothing of it" do
+      credentials = Array.new(3) { access.exchange(access.issue_ticket) }
+      holders = credentials.map { |credential| access.holder_of(credential) }
+
+      expect(holders.uniq.length).to eq(3)
+      expect(holders).to all(be_a(Integer))
     end
 
     it "lasts as long as the server, however much time passes" do
       credential = access.exchange(access.issue_ticket)
       now[0] += 1_000_000
 
-      expect(access.match?(credential)).to be(true)
+      expect(access.holder_of(credential)).to be_a(Integer)
     end
 
     it "pushes out the oldest when too many browsers were let in" do
       first = access.exchange(access.issue_ticket)
       rest = Array.new(described_class::MAX_BROWSERS) { access.exchange(access.issue_ticket) }
 
-      expect(access.match?(first)).to be(false)
-      expect(rest).to all(satisfy { |credential| access.match?(credential) })
+      expect(access.holder_of(first)).to be_nil
+      expect(rest).to all(satisfy { |credential| access.holder_of(credential) })
     end
 
     it "is not shown when the store is printed" do
@@ -87,6 +95,91 @@ RSpec.describe Monadic::Utils::BrowserAccess do
 
       expect(access.inspect).to eq("#<BrowserAccess>")
       expect(access.instance_variables.map { |name| access.instance_variable_get(name).inspect }.join).not_to include(credential)
+    end
+  end
+
+  describe "a pass for a WebSocket connection" do
+    let(:credential) { access.exchange(access.issue_ticket) }
+    let(:holder) { access.holder_of(credential) }
+
+    it "stands for whoever asked for it, once" do
+      mine = access.issue_pass(:browser, holder)
+      apps = access.issue_pass(:app)
+
+      expect(access.redeem_pass(mine).to_a).to eq([:browser, holder])
+      expect(access.redeem_pass(apps).to_a).to eq([:app, nil])
+      expect([access.redeem_pass(mine), access.redeem_pass(apps)]).to eq([nil, nil])
+    end
+
+    it "is good for half a minute" do
+      early = access.issue_pass(:app)
+      late = access.issue_pass(:app)
+      now[0] += described_class::PASS_SECONDS - 1
+      expect(access.redeem_pass(early)).not_to be_nil
+      now[0] += 1
+
+      expect(access.redeem_pass(late)).to be_nil
+    end
+
+    it "proves one connection when it is shown by many at once" do
+      pass = access.issue_pass(:app)
+
+      expect(Array.new(16) { Thread.new { access.redeem_pass(pass) } }.map(&:value).compact.length).to eq(1)
+    end
+
+    it "is not a ticket or a credential, and neither of them is a pass" do
+      pass = access.issue_pass(:browser, holder)
+
+      expect([access.exchange(pass), access.holder_of(pass)]).to eq([nil, nil])
+      expect([access.redeem_pass(access.issue_ticket), access.redeem_pass(credential)]).to eq([nil, nil])
+      expect([SecureRandom.hex(32), pass[0, 63], "", nil, 7].map { |other| access.redeem_pass(other) }).to all(be_nil)
+    end
+
+    it "is given to the app or to a browser that is named, and to nobody else" do
+      [[:browser, nil], [:unproven, nil], [nil, nil], ["app", nil]].each do |role, who|
+        expect { access.issue_pass(role, who) }.to raise_error(ArgumentError)
+      end
+    end
+
+    it "pushes out the oldest when too many wait" do
+      first = access.issue_pass(:app)
+      rest = Array.new(described_class::MAX_PASSES) { access.issue_pass(:app) }
+
+      expect(access.redeem_pass(first)).to be_nil
+      expect(rest.map { |pass| access.redeem_pass(pass) }).to all(be_a(described_class::Proof))
+    end
+
+    it "is good for nothing once the browser's credential is gone" do
+      pass = access.issue_pass(:browser, holder)
+      described_class::MAX_BROWSERS.times { access.exchange(access.issue_ticket) }
+
+      expect(access.holder_of(credential)).to be_nil
+      expect(access.redeem_pass(pass)).to be_nil
+    end
+
+    it "has the connections of a browser closed when its credential goes, and no others" do
+      closed = []
+      holder
+      other = access.exchange(access.issue_ticket)
+      mine = Array.new(2) { |n| access.redeem_pass(access.issue_pass(:browser, holder)) { closed << "mine #{n}" } }
+      ended = access.redeem_pass(access.issue_pass(:browser, holder)) { closed << "ended" }
+      access.redeem_pass(access.issue_pass(:browser, access.holder_of(other))) { closed << "other" }
+      access.redeem_pass(access.issue_pass(:app)) { closed << "app" }
+      access.ended(ended)
+
+      (described_class::MAX_BROWSERS - 1).times { access.exchange(access.issue_ticket) }
+
+      expect(mine).to all(be_a(described_class::Proof))
+      expect(closed).to eq(["mine 0", "mine 1"])
+    end
+
+    it "goes on closing the rest when closing one fails" do
+      closed = []
+      access.redeem_pass(access.issue_pass(:browser, holder)) { raise IOError, "gone" }
+      access.redeem_pass(access.issue_pass(:browser, holder)) { closed << :second }
+
+      expect { described_class::MAX_BROWSERS.times { access.exchange(access.issue_ticket) } }.not_to raise_error
+      expect(closed).to eq([:second])
     end
   end
 
@@ -132,6 +225,28 @@ RSpec.describe Monadic::Utils::BrowserAccess do
 
       expect(ask("GET", "/", bearer: mine).first).to eq(200)
       expect(reached.last[Monadic::Utils::LocalRequestGate::REQUESTER]).to eq(:browser)
+    end
+
+    it "gives a pass to the app and to a browser, each for itself" do
+      mine = credential
+      apps = ask("POST", "/socket/pass", bearer: secret)
+      browsers = ask("POST", "/socket/pass", bearer: mine)
+
+      expect([apps.first, apps[1]["cache-control"], browsers.first]).to eq([200, "no-store", 200])
+      expect(access.redeem_pass(apps.last).to_a).to eq([:app, nil])
+      expect(access.redeem_pass(browsers.last).to_a).to eq([:browser, access.holder_of(mine)])
+      expect(ask("POST", "/socket/pass").first).to eq(401)
+      expect(ask("GET", "/socket/pass", bearer: secret).first).to eq(405)
+      expect(reached).to be_empty
+    end
+
+    it "gives a connection that has not proved itself neither a pass nor a ticket" do
+      tickets = described_class::Tickets.new(->(_env) { [200, {}, []] }, access: access)
+      %w[/socket/pass /enter/ticket].each do |path|
+        env = env_for("POST", path).merge(Monadic::Utils::LocalRequestGate::REQUESTER => :unproven)
+
+        expect(tickets.call(env).first).to eq(403)
+      end
     end
 
     it "gives a ticket to the app only" do

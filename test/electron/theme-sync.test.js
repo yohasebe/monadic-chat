@@ -64,16 +64,25 @@ describe('the theme choice', () => {
     expect(store.writes).toEqual(['system']);
   });
 
-  test('still follows the report when the choice cannot be kept, and logs no value', () => {
+  test('still follows the report when the choice cannot be kept, logs no value, and tries again at the next report', () => {
     const nativeTheme = {};
     const log = jest.fn();
-    const store = { read: () => 'light', write: () => { throw Object.assign(new Error('secret-looking text'), { code: 'EACCES' }); } };
+    const written = [];
+    let fails = true;
+    const store = {
+      read: () => 'light',
+      write: (choice) => { if (fails) throw Object.assign(new Error('secret-looking text'), { code: 'EACCES' }); written.push(choice); }
+    };
     const sync = createThemeSync({ store, nativeTheme, log });
     sync.start();
     sync.report('dark');
 
     expect(nativeTheme.themeSource).toBe('dark');
     expect(log).toHaveBeenCalledWith('[theme] the theme setting could not be kept (EACCES)');
+    fails = false;
+    sync.report('dark');
+    sync.report('dark');
+    expect(written).toEqual(['dark']);
   });
 });
 
@@ -98,9 +107,21 @@ describe('the wiring in the app', () => {
   const main = fs.readFileSync(path.join(__dirname, '../../app/main.js'), 'utf8');
   const preload = fs.readFileSync(path.join(__dirname, '../../app/webview-preload.js'), 'utf8');
 
-  test('takes the report only from the Web UI\'s own page, in its main frame', () => {
-    const handler = main.slice(main.indexOf("ipcMain.on('theme-choice'"));
-    expect(handler.slice(0, 300)).toContain('event.senderFrame === event.sender.mainFrame && appSecret.isServerUrl(event.senderFrame.url)');
+  test('takes the report and the reset only from the Web UI\'s own window, in its main frame', () => {
+    const check = main.slice(main.indexOf('function fromWebViewPage(event) {')).slice(0, 300);
+    expect(check).toContain('event.sender === webviewWindow.webContents');
+    expect(check).toContain('event.senderFrame === event.sender.mainFrame && isAppUrl(event.senderFrame.url)');
+    const theme = main.slice(main.indexOf("ipcMain.on('theme-choice'")).slice(0, 200);
+    expect(theme).toContain('if (fromWebViewPage(event) && appSecret.isServerUrl(event.senderFrame.url)) themeSync.report(value);');
+    const reset = main.slice(main.indexOf("ipcMain.on('reset-web-ui'")).slice(0, 200);
+    expect(reset).toContain('if (!fromWebViewPage(event) || webUIResetting) return;');
+  });
+
+  test('a reset clears the caches only after the page reset its own storage, and never the storage itself', () => {
+    const reset = main.slice(main.indexOf("ipcMain.on('reset-web-ui'"), main.indexOf('// Add IPC handler for selecting TTS dictionary file'));
+    expect(reset.indexOf('if (reset !== true)')).toBeLessThan(reset.indexOf('clearStorageData'));
+    expect(reset).toContain("storages: ['cachestorage', 'shadercache']");
+    expect(reset).not.toContain('localstorage');
   });
 
   test('offers the report to the Web UI through the bridge', () => {

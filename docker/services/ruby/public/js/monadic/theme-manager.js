@@ -28,7 +28,7 @@
 
       try {
         // Web UI theme is always managed independently, as a saved setting
-        // Electron native UI (window frame, dialogs) follows system preference
+        // The desktop app's own windows follow the same choice (reported below)
         this.themeSource = this.getStoredThemePreference();
 
         // Determine and apply theme
@@ -92,7 +92,6 @@
       this.themeSource = themeSource;
 
       // Apply theme directly (both Electron and external browser)
-      // Web UI theme is independent from Electron native theme
       this.updateTheme();
       return true;
     }

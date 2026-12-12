@@ -4762,7 +4762,7 @@ app.whenReady().then(async () => {
   const themeSync = createThemeSync({ store: fileStore(path.join(app.getPath('userData'), 'theme-choice')), nativeTheme });
   themeSync.start();
   ipcMain.on('theme-choice', (event, value) => {
-    if (event.senderFrame === event.sender.mainFrame && appSecret.isServerUrl(event.senderFrame.url)) themeSync.report(value);
+    if (fromWebViewPage(event) && appSecret.isServerUrl(event.senderFrame.url)) themeSync.report(value);
   });
   nativeTheme.on('updated', () => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setBackgroundColor(consoleBackground());
@@ -4903,29 +4903,26 @@ ipcMain.on('find-in-page-nav', (_event, {term, forward}) => {
   }
 });
 // Reset Web UI: reload the webview to start a fresh session
-ipcMain.on('reset-web-ui', async () => {
-  if (webviewWindow && !webviewWindow.isDestroyed()) {
-    try {
-      // Clear the page's storage and caches, but carry the saved settings
-      // (theme, voice settings, etc.) over: the page hands them out before
-      // and takes them back after, while it is still loaded.
-      const wc = webviewWindow.webContents;
-      const kept = await wc.executeJavaScript('window.savedSettingsSnapshot ? window.savedSettingsSnapshot() : null').catch(() => null);
-      await wc.session.clearStorageData({
-        storages: ['localstorage', 'sessionstorage', 'cachestorage', 'shadercache']
-      });
-      if (typeof kept === 'string') {
-        await wc.executeJavaScript(`window.restoreSavedSettings(${JSON.stringify(kept)})`).catch(() => {});
-      }
-      console.log('Web UI session data cleared (saved settings kept)');
-
-      // Reload the page to get a fresh UI
-      webviewWindow.reload();
-    } catch (err) {
-      console.error('Error clearing web UI session:', err);
-      // Try to reload anyway
-      webviewWindow.reload();
+// Reset of the Web UI: the page removes its own storage but the saved
+// settings (theme, voice settings, etc.), then the caches go and the page
+// loads again. One at a time, and only for the window that asked.
+let webUIResetting = false;
+ipcMain.on('reset-web-ui', async (event) => {
+  if (!fromWebViewPage(event) || webUIResetting) return;
+  webUIResetting = true;
+  const wc = event.sender;
+  try {
+    const reset = await wc.executeJavaScript('typeof window.resetPageStorage === "function" && window.resetPageStorage()');
+    if (reset !== true) {
+      console.error('The Web UI could not reset its storage; nothing was cleared');
+      return;
     }
+    await wc.session.clearStorageData({ storages: ['cachestorage', 'shadercache'] });
+    if (!wc.isDestroyed()) wc.reload();
+  } catch (err) {
+    console.error('Error resetting the Web UI:', err && err.code ? err.code : 'no error code');
+  } finally {
+    webUIResetting = false;
   }
 });
 

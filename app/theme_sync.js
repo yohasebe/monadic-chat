@@ -26,27 +26,31 @@ function fileStore(file) {
 
 function createThemeSync({ store, nativeTheme, log = console.error }) {
   let applied = null;
+  let kept = null;
 
   function apply(choice) {
-    if (choice === applied) return false;
+    if (choice === applied) return;
     applied = choice;
     nativeTheme.themeSource = choice;
-    return true;
   }
 
   // Before the first window: the choice last reported, or system.
   function start() {
-    let kept = null;
-    try { kept = store.read(); } catch (_) { /* nothing kept yet */ }
-    apply(normalizeChoice(kept));
+    let read = null;
+    try { read = store.read(); } catch (_) { /* nothing kept yet */ }
+    if (CHOICES.includes(read)) kept = read;
+    apply(normalizeChoice(read));
   }
 
-  // What the Web UI says its choice is.
+  // What the Web UI says its choice is. It is kept when it is not the one
+  // kept already, so a choice that could not be written is tried again.
   function report(value) {
     const choice = normalizeChoice(value);
-    if (!apply(choice)) return;
+    apply(choice);
+    if (choice === kept) return;
     try {
       store.write(choice);
+      kept = choice;
     } catch (error) {
       try { log(`[theme] the theme setting could not be kept (${reason(error)})`); } catch (_) { /* nothing more to do */ }
     }

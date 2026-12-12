@@ -131,6 +131,18 @@ describe('StorageHelper Module', () => {
       expect(localStorage.removeItem).not.toHaveBeenCalledWith('monadicState');
       expect(localStorage.removeItem).not.toHaveBeenCalledWith('theme');
     });
+
+    it('preserves the saved settings', () => {
+      mockStorage = { 'setting:theme-preference': 'dark', 'setting:tts-voice': 'alloy', 'tempData': 'delete-me' };
+      window.isSavedSettingKey = (key) => typeof key === 'string' && key.indexOf('setting:') === 0;
+      try {
+        StorageHelper._clearNonCriticalItems();
+      } finally {
+        delete window.isSavedSettingKey;
+      }
+
+      expect(localStorage.removeItem.mock.calls).toEqual([['tempData']]);
+    });
   });
 
   describe('getStorageInfo', () => {

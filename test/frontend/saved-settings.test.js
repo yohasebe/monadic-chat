@@ -52,6 +52,15 @@ describe('saved settings', () => {
     expect(settings.savedSetting('theme-preference')).toBeNull();
   });
 
+  it('removes the cookies earlier versions kept settings in, without reading them, and no other cookie', () => {
+    ['theme-preference=dark', 'tts-voice=alloy', 'lc-voice-openai=cedar', 'lc-turn-xai=auto', 'monadic.session=abc', 'other=1']
+      .forEach((pair) => { document.cookie = pair + '; path=/'; });
+    jest.isolateModules(() => { require('../../docker/services/ruby/public/js/monadic/saved-settings.js'); });
+
+    expect(document.cookie.split('; ').sort()).toEqual(['monadic.session=abc', 'other=1']);
+    expect(localStorage.length).toBe(0);
+  });
+
   it('keeps its values apart from the page\'s other storage', () => {
     localStorage.setItem('tts-voice', 'not a setting');
     settings.saveSetting('tts-voice', 'alloy');
@@ -77,31 +86,36 @@ describe('saved settings', () => {
     }
   });
 
-  describe('over a reset of the Web UI', () => {
-    it('are handed out and put back, and nothing else is', () => {
+  describe('a reset of the Web UI', () => {
+    it('removes the rest of the page\'s storage and the marks of the session, and leaves the settings', () => {
       settings.saveSetting('theme-preference', 'dark');
       settings.saveSetting('tts-voice', 'alloy');
       localStorage.setItem('monadic-side-pane-width', '52');
-      const kept = settings.savedSettingsSnapshot();
-      localStorage.clear();
-      settings.restoreSavedSettings(kept);
+      localStorage.setItem('monadicState', '{}');
+      settings.markForSession('silent_reconnect');
 
-      expect(JSON.parse(kept)).toEqual({ 'theme-preference': 'dark', 'tts-voice': 'alloy' });
+      expect(settings.resetPageStorage()).toBe(true);
+      expect(Object.keys(localStorage).sort()).toEqual(['setting:theme-preference', 'setting:tts-voice']);
       expect(settings.savedSetting('theme-preference')).toBe('dark');
-      expect(settings.savedSetting('tts-voice')).toBe('alloy');
-      expect(localStorage.getItem('monadic-side-pane-width')).toBeNull();
+      expect(sessionStorage.length).toBe(0);
     });
 
-    it.each(['', 'not json', 'null', '[]', '"text"', '7'])('puts nothing back from %p', (snapshot) => {
-      settings.restoreSavedSettings(snapshot);
+    it('removes nothing, and says so, when the storage cannot be listed', () => {
+      settings.saveSetting('theme-preference', 'dark');
+      localStorage.setItem('monadicState', '{}');
+      const spy = jest.spyOn(Storage.prototype, 'key').mockImplementation(() => { throw new Error('denied'); });
+      try {
+        expect(settings.resetPageStorage()).toBe(false);
+      } finally {
+        spy.mockRestore();
+      }
 
-      expect(localStorage.length).toBe(0);
+      expect(localStorage.length).toBe(2);
     });
 
-    it('puts back only values that are text', () => {
-      settings.restoreSavedSettings(JSON.stringify({ a: '1', b: 2, c: { d: 'e' }, f: null }));
-
-      expect(settings.savedSettingsSnapshot()).toBe(JSON.stringify({ a: '1' }));
+    it('tells a setting\'s key from any other', () => {
+      expect(['setting:tts-voice', 'tts-voice', 'monadicState', '', null, undefined, 7].map(settings.isSavedSettingKey))
+        .toEqual([true, false, false, false, false, false, false]);
     });
   });
 
@@ -137,7 +151,7 @@ describe('saved settings', () => {
   });
 
   it('offers its functions to the page', () => {
-    ['saveSetting', 'savedSetting', 'forgetSetting', 'savedSettingsSnapshot', 'restoreSavedSettings',
+    ['saveSetting', 'savedSetting', 'forgetSetting', 'isSavedSettingKey', 'resetPageStorage',
       'markForSession', 'markedForSession', 'forgetForSession', 'stoppedOnPurpose', 'applySavedSettings']
       .forEach((name) => expect(typeof window[name]).toBe('function'));
   });

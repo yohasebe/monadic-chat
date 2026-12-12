@@ -13,7 +13,8 @@
 'use strict';
 
 // Saved settings are told apart from the page's other storage by this
-// prefix, so that they can be carried over a reset of the Web UI.
+// prefix, so that a reset of the Web UI and the
+// cleanup of a full storage leave them.
 var PREFIX = 'setting:';
 
 function store(kind) {
@@ -22,6 +23,28 @@ function store(kind) {
   } catch (_) {
     return null;
   }
+}
+
+// Earlier versions kept the settings in cookies, which a page served from
+// another port can write. Those are not read; they are removed.
+var OLD_COOKIES = [
+  'theme-preference', 'layout-mode-preference', 'menu-hidden-preference', 'side-pane-preference',
+  'ui-language', 'conversation-language', 'user-changed-conversation-language',
+  'tts-provider', 'tts-voice', 'tts-voice-openai-4o', 'tts-speed', 'elevenlabs-tts-voice',
+  'gemini-tts-voice', 'mistral-tts-voice', 'grok-tts-voice', 'webspeech-voice', 'stt-model', 'asr-lang',
+  'ai_user_provider', 'show-all-models', 'work-screen-auto-switch', 'silent_reconnect', 'ignore_screen_warning'
+];
+var OLD_COOKIE_PREFIXES = ['lc-voice-', 'lc-turn-'];
+
+function removeOldCookies() {
+  try {
+    document.cookie.split(';').forEach(function(pair) {
+      var name = pair.trim().split('=')[0];
+      var old = OLD_COOKIES.indexOf(name) !== -1 ||
+        OLD_COOKIE_PREFIXES.some(function(prefix) { return name.indexOf(prefix) === 0; });
+      if (old) document.cookie = name + '=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    });
+  } catch (_) { /* they stay, unread */ }
 }
 
 /**
@@ -65,33 +88,34 @@ function forgetSetting(name) {
 }
 
 /**
- * Every saved setting, as JSON, for the desktop app to carry over a reset
- * of the Web UI (which clears the page's storage).
- * @returns {string}
+ * Whether a key of the page's storage holds a saved setting.
+ * @param {string} key - A key of localStorage
+ * @returns {boolean}
  */
-function savedSettingsSnapshot() {
-  var all = {};
-  try {
-    var storage = store('localStorage');
-    for (var i = 0; i < storage.length; i++) {
-      var key = storage.key(i);
-      if (key && key.indexOf(PREFIX) === 0) all[key.slice(PREFIX.length)] = storage.getItem(key);
-    }
-  } catch (_) { /* what was read so far */ }
-  return JSON.stringify(all);
+function isSavedSettingKey(key) {
+  return typeof key === 'string' && key.indexOf(PREFIX) === 0;
 }
 
 /**
- * Put back the settings of a snapshot.
- * @param {string} snapshot - What savedSettingsSnapshot returned
+ * Reset the page's storage: everything but the saved settings goes, and
+ * the marks of the session with it. The keys are listed first, so that
+ * nothing is removed when they cannot be.
+ * @returns {boolean} Whether the storage was reset
  */
-function restoreSavedSettings(snapshot) {
-  var all;
-  try { all = JSON.parse(snapshot); } catch (_) { return; }
-  if (!all || typeof all !== 'object' || Array.isArray(all)) return;
-  Object.keys(all).forEach(function(name) {
-    if (typeof all[name] === 'string') saveSetting(name, all[name]);
-  });
+function resetPageStorage() {
+  try {
+    var storage = store('localStorage');
+    var others = [];
+    for (var i = 0; i < storage.length; i++) {
+      var key = storage.key(i);
+      if (!isSavedSettingKey(key)) others.push(key);
+    }
+    others.forEach(function(key) { storage.removeItem(key); });
+    store('sessionStorage').clear();
+    return true;
+  } catch (_) {
+    return false;
+  }
 }
 
 /**
@@ -165,12 +189,14 @@ function applySavedSettings() {
   });
 }
 
+removeOldCookies();
+
 // Export for browser environment
 window.saveSetting = saveSetting;
 window.savedSetting = savedSetting;
 window.forgetSetting = forgetSetting;
-window.savedSettingsSnapshot = savedSettingsSnapshot;
-window.restoreSavedSettings = restoreSavedSettings;
+window.isSavedSettingKey = isSavedSettingKey;
+window.resetPageStorage = resetPageStorage;
 window.markForSession = markForSession;
 window.markedForSession = markedForSession;
 window.forgetForSession = forgetForSession;
@@ -179,6 +205,6 @@ window.applySavedSettings = applySavedSettings;
 
 // Support for Jest testing environment (CommonJS)
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { saveSetting, savedSetting, forgetSetting, savedSettingsSnapshot, restoreSavedSettings, markForSession, markedForSession, forgetForSession, stoppedOnPurpose, applySavedSettings };
+  module.exports = { saveSetting, savedSetting, forgetSetting, isSavedSettingKey, resetPageStorage, markForSession, markedForSession, forgetForSession, stoppedOnPurpose, applySavedSettings };
 }
 })();

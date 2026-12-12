@@ -288,13 +288,12 @@ describe('LayoutController', () => {
     expect(document.body.classList.contains('menu-visible')).toBe(false);
   });
 
-  test('resetting the Web UI, which clears the page storage and puts the saved settings back, keeps the choice', () => {
+  test('resetting the Web UI, which clears the page storage but the saved settings, keeps the choice and not the width', () => {
     setWidth(1280);
     LC.setMenuHidden(true);
-    const kept = window.savedSettingsSnapshot();
-    localStorage.clear();
-    sessionStorage.clear();
-    window.restoreSavedSettings(kept);
+    LC.setSideWidth(50);
+    expect(window.resetPageStorage()).toBe(true);
+    expect(localStorage.getItem('monadic-side-pane-width')).toBeNull();
     load();
     LC.apply();
     expect(shown(menu())).toBe(false);
@@ -537,7 +536,8 @@ describe('who sets the column layout', () => {
 
   test('only layout-controller.js stores the choice or sets the column widths', () => {
     const offenders = files.filter((f) => {
-      const src = fs.readFileSync(f, 'utf8');
+      // saved-settings.js names the cookies of earlier versions, to remove them
+      const src = fs.readFileSync(f, 'utf8').replace(/var OLD_COOKIES = \[[\s\S]*?\];/, '');
       return /layout-mode-preference|menu-hidden-preference|monadic-menu-hidden|monadic-side-pane-width|--side-pane-width/.test(src) ||
         /\$id\(\s*["']main["']\s*\)[\s\S]{0,40}classList\.(add|remove)\(\s*["']col-md-(8|12)["']/.test(src) ||
         /\$main\.classList\.(add|remove)\(\s*["']col-md-(8|12)["']/.test(src) ||

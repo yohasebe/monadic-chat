@@ -21,7 +21,7 @@ CONDUIT_TOKEN_BUDGET=1000000
 
 In the packaged application the server runs inside the Ruby container, and port 3100 is published to the host loopback (`127.0.0.1`) only. The published port is fixed in the Ruby container's `compose.yml`, so in the packaged application keep `MCP_SERVER_PORT` at 3100. In development mode (`rake server:debug`) the server runs on the host directly and uses `MCP_SERVER_PORT`.
 
-MCP clients send the token in `MCP_SERVER_TOKEN` with every request. Use 32 to 256 characters without spaces, or a 1Password reference; **Generate** under **Settings** → **Services** makes one. Without a token the server does not start. A change takes effect the next time Monadic Chat starts.
+MCP clients send the token in `MCP_SERVER_TOKEN` with every request. Use 32 to 256 letters, digits and `- . _ ~ + / =`, or a 1Password reference (clients are given the token itself, not the reference); **Generate** under **Settings** → **Services** makes one. Without a token the server does not start. A change takes effect the next time Monadic Chat starts.
 
 ## Protocol Details
 
@@ -46,7 +46,7 @@ ruby /path/to/mcp_stdio_bridge.rb
 
 Give the client the token as the environment variable `MCP_SERVER_TOKEN` of that command: the bridge sends it with every request.
 
-The bridge uses only the Ruby standard library and honors `MCP_SERVER_HOST` / `MCP_SERVER_PORT`. The Monadic app must be running with the MCP server enabled.
+The bridge uses only the Ruby standard library and honors `MCP_SERVER_HOST` / `MCP_SERVER_PORT`. It sends the token only to a server on the same computer (`127.0.0.1` or `localhost`). The Monadic app must be running with the MCP server enabled.
 
 ## Capability Surface
 

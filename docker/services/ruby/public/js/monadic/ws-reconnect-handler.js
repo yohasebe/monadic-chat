@@ -25,7 +25,21 @@
     }, delay);
   }
 
+  // What is to be done once a connection is there (a send that found
+  // none). Kept here and not with one try, so that a second caller while a
+  // try is under way, or a try that starts over, loses none of it.
+  const waiting = [];
+  function hold(callback) {
+    if (typeof callback === 'function' && callback !== runWaiting && !waiting.includes(callback)) waiting.push(callback);
+  }
+  function runWaiting(ws) {
+    waiting.splice(0).forEach((callback) => {
+      try { callback(ws); } catch (error) { console.error("Error after WebSocket reconnection:", error); }
+    });
+  }
+
   function reconnect_websocket(currentWs, callback) {
+    hold(callback);
     // A page the server no longer lets in opens no connection: it is
     // opened from the app again (MonadicWs.prove).
     if (window.MonadicWs && typeof window.MonadicWs.notLetIn === 'function' && window.MonadicWs.notLetIn()) return;
@@ -159,10 +173,10 @@
             if (window.MonadicWs && typeof window.MonadicWs.notLetIn === 'function' && window.MonadicWs.notLetIn()) return;
             const opened = window.ws;
             if (opened && opened !== wsToCheck && opened.readyState !== WebSocket.CLOSED) {
-              if (callback && typeof callback === 'function') reconnect_websocket(opened, callback);
+              if (waiting.length) reconnect_websocket(opened);
               return;
             }
-            window.ws = window.connect_websocket(callback);
+            window.ws = window.connect_websocket(runWaiting);
             if (window.ws) window.ws._reconnectAttempts = currentAttempts;
           };
           if (currentAttempts > 1) {
@@ -179,7 +193,7 @@
             if (currentWs) {
               currentWs._isReconnecting = false; // Reset flag before next attempt
             }
-            reconnect_websocket(currentWs, callback);
+            reconnect_websocket(currentWs);
           }, delay);
           break;
 
@@ -190,7 +204,7 @@
             if (currentWs) {
               currentWs._isReconnecting = false; // Reset flag before next attempt
             }
-            reconnect_websocket(currentWs, callback);
+            reconnect_websocket(currentWs);
           }, delay);
           break;
 
@@ -199,7 +213,7 @@
           if (window.MonadicWs && typeof window.MonadicWs.usable === 'function' && !window.MonadicWs.usable(wsToCheck)) {
             later(() => {
               if (currentWs) currentWs._isReconnecting = false; // Reset flag before looking again
-              reconnect_websocket(window.ws, callback);
+              reconnect_websocket(window.ws);
             }, baseReconnectDelay);
             break;
           }
@@ -223,10 +237,8 @@
           } catch(_) { console.warn("[WebSocket] Silent reconnect cleanup failed:", _); }
           setAlert(`<i class='fa-solid fa-circle-check'></i> ${connectedMsg}`, "info");
 
-          // Execute callback if provided
-          if (callback && typeof callback === 'function') {
-            callback(window.ws);
-          }
+          // What waited for a connection is done now
+          runWaiting(window.ws);
           break;
       }
     } catch (error) {
@@ -239,7 +251,7 @@
           currentWs._reconnectAttempts = (currentWs._reconnectAttempts || 0) + 1;
           currentWs._isReconnecting = false; // Reset flag before next attempt
         }
-        reconnect_websocket(currentWs, callback);
+        reconnect_websocket(currentWs);
       }, delay);
     }
   }
@@ -248,7 +260,8 @@
   window.reconnect_websocket = reconnect_websocket;
 
   window.WsReconnectHandler = {
-    reconnect_websocket: reconnect_websocket
+    reconnect_websocket: reconnect_websocket,
+    later: later
   };
 
   // Support for Jest testing environment (CommonJS)

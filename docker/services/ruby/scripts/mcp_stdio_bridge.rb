@@ -31,6 +31,7 @@ class MonadicConduitStdioBridge
   class Refused < StandardError; end
 
   REFUSED = 'The Monadic Conduit MCP server refused the token: set MCP_SERVER_TOKEN to the token set in Monadic Chat'
+  LOCAL = ['127.0.0.1', 'localhost', '[::1]'].freeze
   PARSE_ERROR = -32_700
   INTERNAL_ERROR = -32_603
 
@@ -39,10 +40,15 @@ class MonadicConduitStdioBridge
                  token: ENV['MCP_SERVER_TOKEN'],
                  input: $stdin, output: $stdout, forwarder: nil)
     @uri = URI("http://#{host}:#{port}/mcp")
-    @token = token.to_s
+    # The token goes to a server on this computer only.
+    @token = LOCAL.include?(host.to_s) ? token.to_s : ''
     @input = input
     @output = output
     @forwarder = forwarder || method(:post_http)
+  end
+
+  def sends_token?
+    !@token.empty?
   end
 
   # Read newline-delimited JSON-RPC messages until stdin closes.

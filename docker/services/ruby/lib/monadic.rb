@@ -181,7 +181,11 @@ begin
 
     CONFIG[key] = Monadic::Utils::SecretReferences.setting_value(key, value)
   end
-  
+
+  # A token this process was started with in its environment (set there for
+  # an MCP client) is not handed on to what it starts.
+  ENV.delete(Monadic::MCP::Token::SETTING)
+
   Monadic::Utils::SecretReferences.record_unresolved(unresolved_references)
   unless unresolved_references.empty?
     puts "1Password references not resolved, left unset: #{unresolved_references.join(', ')}"

@@ -256,7 +256,7 @@
     "containerNotBuilt": "미빌드",
     "systemInitComplete": "시스템 초기화 완료",
     "helpDataNotInstalled": "도움말 데이터가 설치되어 있지 않습니다. AI가 Monadic Chat 매뉴얼을 읽을 수 있도록 설정 → 작업 → 도움말 데이터 에서 설치하세요.",
-    "mcpTokenMissing": "MCP 서버가 켜져 있지만 토큰이 없어 시작되지 않았습니다. 설정 → 서비스 에서 MCP 서버 토큰을 설정하세요.",
+    "mcpTokenMissing": "MCP 서버가 켜져 있지만 시작되지 않았습니다. 설정 → 서비스 에서 MCP 서버 토큰을 확인하세요: 영문자, 숫자, - . _ ~ + / = 로 32~256자.",
     "openingBrowser": "브라우저를 여는 중입니다.",
     "browserOpenFailed": "브라우저를 자동으로 열 수 없습니다. 수동으로 http://localhost:4567로 이동하세요.",
     "webUIOpenFailed": "브라우저를 열 수 없습니다. 서버가 실행 중인지 확인한 다음 브라우저 열기를 다시 선택하세요.",

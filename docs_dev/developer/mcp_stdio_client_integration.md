@@ -47,7 +47,7 @@ Clients that speak streamable HTTP can use `http://127.0.0.1:3100/mcp` directly.
 ```bash
 MCP_SERVER_ENABLED=true
 MCP_SERVER_PORT=3100
-MCP_SERVER_TOKEN=<token>   # 32 to 256 characters without spaces; kept as a digest (lib/monadic/mcp/token.rb), not in CONFIG
+MCP_SERVER_TOKEN=<token>   # 32 to 256 letters, digits and - . _ ~ + / =; kept as a digest (lib/monadic/mcp/token.rb), not in CONFIG
 EXTRA_LOGGING=true   # optional: [MCP] log lines
 ```
 

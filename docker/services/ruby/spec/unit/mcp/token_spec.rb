@@ -35,13 +35,26 @@ RSpec.describe "MCP server and its token" do
   end
 
   describe Monadic::MCP::Token do
-    it "takes a token of 32 to 256 printable characters without spaces, and nothing else" do
-      ["a" * 32, "A-b_c.d~" * 8, "x" * 256].each do |good|
+    it "takes a token of 32 to 256 letters, digits and - . _ ~ + / =, and nothing else" do
+      ["a" * 32, "A-b_c.d~" * 8, "x" * 256, "Ab0+/=-._~" * 4].each do |good|
         expect(described_class.set(good)).to be(true), good.length.to_s
       end
-      ["", nil, "a" * 31, "x" * 257, "#{"a" * 31} b", "#{"a" * 40}\n", "\u3042" * 40, "op://vault/item/#{"a" * 5}"].each do |bad|
+      ["", nil, "a" * 31, "x" * 257, "#{"a" * 31} b", "#{"a" * 40}\n", "\u3042" * 40, "op://vault/item/#{"a" * 40}",
+       "#{"a" * 20}##{"a" * 20}", "#{"a" * 40}\\n", "'#{"a" * 40}'", "\"#{"a" * 40}\"", "#{"a" * 40}$HOME"].each do |bad|
         expect(described_class.set(bad)).to be(false), bad.inspect
         expect(described_class.set?).to be(false)
+      end
+    end
+
+    it "is read back from the config env file as it was written" do
+      written = "Ab0+/=-._~" * 5 + ("a".."z").to_a.join + ("A".."Z").to_a.join + ("0".."9").to_a.join
+      expect(written).to match(described_class::FORM)
+
+      Dir.mktmpdir("mcp-token") do |dir|
+        path = File.join(dir, "env")
+        File.write(path, "MCP_SERVER_ENABLED=true\n#{described_class::SETTING}=#{written}\n")
+
+        expect(Monadic::Utils::EnvFile.parse(path)[described_class::SETTING]).to eq(written)
       end
     end
 
@@ -145,5 +158,11 @@ RSpec.describe "MCP server and its token" do
     expect(taken).to be < stored
     expect(loader[taken...stored]).to match(/Monadic::MCP::Token\.set\(value\)\s+next\b/)
     expect(Monadic::MCP::Token::SETTING).to eq("MCP_SERVER_TOKEN")
+  end
+
+  it "is not left in the environment the server was started with" do
+    loader = File.read(File.expand_path("../../../lib/monadic.rb", __dir__))
+
+    expect(loader).to include("ENV.delete(Monadic::MCP::Token::SETTING)")
   end
 end

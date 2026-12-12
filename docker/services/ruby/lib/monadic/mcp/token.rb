@@ -14,8 +14,11 @@ module Monadic
     # among the settings, and without one the MCP server does not start.
     module Token
       SETTING = 'MCP_SERVER_TOKEN'
-      # Long enough not to be guessed: printable characters without spaces.
-      FORM = /\A[\x21-\x7e]{32,256}\z/
+      # Long enough not to be guessed, and of the characters a Bearer token
+      # is written in (RFC 6750): letters, digits and - . _ ~ + / =. Such a
+      # value is read back from the config env file as it was written, and
+      # is not a 1Password reference.
+      FORM = %r{\A[A-Za-z0-9\-._~+/=]{32,256}\z}
 
       module_function
 

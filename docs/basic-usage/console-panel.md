@@ -225,7 +225,7 @@ Enable the Model Context Protocol (MCP) server, which exposes Monadic Chat's too
 The network port for the MCP server (default: `3100`). Change it only if the port conflicts with another service.
 
 **MCP Server Token** <br />
-The token MCP clients send with every request: 32 to 256 characters without spaces, or a 1Password reference. **Generate** makes one and **Copy** copies it for the client's settings. Without a token the MCP server does not start.
+The token MCP clients send with every request: 32 to 256 letters, digits and `- . _ ~ + / =`, or a 1Password reference. **Generate** makes one and **Copy** copies it for the client's settings. Without a token the MCP server does not start.
 
 ### Install Options
 

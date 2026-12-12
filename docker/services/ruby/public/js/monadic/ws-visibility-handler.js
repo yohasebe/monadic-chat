@@ -205,6 +205,7 @@
         // Cleanup any pending timers
         if (window._wsReconnectionTimer) {
           clearTimeout(window._wsReconnectionTimer);
+          window._wsReconnectionTimer = null;
         }
 
         // Reset reconnection counter and attempt to reconnect on error
@@ -214,11 +215,17 @@
         }
 
         // Start a new reconnection attempt with a fresh counter
-        window._wsReconnectionTimer = setTimeout(() => {
+        const again = () => {
+          // The try this page cut short is over: a new one may start.
+          if (ws) ws._isReconnecting = false;
           if (typeof window.reconnect_websocket === 'function') {
             window.reconnect_websocket(ws);
           }
-        }, 1000); // Short delay before reconnection
+        };
+        // Through the one timer of the reconnect handler, forgotten when it fires
+        const later = (window.WsReconnectHandler || {}).later;
+        if (typeof later === 'function') later(again, 1000);
+        else setTimeout(again, 1000);
       }
     }
   }

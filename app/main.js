@@ -19,7 +19,7 @@ const { onUnlessFalse } = require('./setting_values');
 const keyCheck = require('./key_check');
 const helpData = require('./help_data');
 const appSecret = require('./app_secret');
-const { mcpTokenMissing } = require('./mcp_token');
+const { mcpNotStarted } = require('./mcp_token');
 const { createSecretDelivery, sharePreparation } = require('./secret_delivery');
 const browserEntry = require('./browser_entry');
 const { createRevealHandler, createTrashHandler, showSharedPath, NO_ANSWER } = require('./shared_folder_reveal');
@@ -1153,8 +1153,10 @@ class DockerManager {
                       helpData.settled().then((shown) => {
                         if (shown.state === 'not_installed') writeToScreen(formatMessage('info', 'messages.helpDataNotInstalled'));
                       });
-                      // Turned on without a token, the MCP server is not started.
-                      if (mcpTokenMissing(readEnvFile(getEnvPath()))) writeToScreen(formatMessage('info', 'messages.mcpTokenMissing'));
+                      // Turned on without a token of the right form, the MCP server is not started.
+                      mcpNotStarted(readEnvFile(getEnvPath())).then((missing) => {
+                        if (missing) writeToScreen(formatMessage('info', 'messages.mcpTokenMissing'));
+                      });
                       
                       // Force a small delay to ensure status update is processed first
                       setTimeout(() => {

@@ -66,26 +66,42 @@ describe('the word that the copy was made', () => {
   });
 });
 
-describe('the notice of a missing token in the console window', () => {
-  const { mcpTokenMissing } = require('../../app/mcp_token');
+describe('the notice in the console window that the MCP server did not start', () => {
+  const { mcpEnabled, mcpNotStarted } = require('../../app/mcp_token');
   const main = fs.readFileSync(path.join(__dirname, '../../app/main.js'), 'utf8');
+  const on = { MCP_SERVER_ENABLED: 'true' };
 
-  test('is for settings that turn the MCP server on and give it no token', () => {
-    expect(mcpTokenMissing({ MCP_SERVER_ENABLED: 'true' })).toBe(true);
-    expect(mcpTokenMissing({ MCP_SERVER_ENABLED: 'true', MCP_SERVER_TOKEN: '  ' })).toBe(true);
-    expect(mcpTokenMissing({ MCP_SERVER_ENABLED: 'true', MCP_SERVER_TOKEN: 'ab'.repeat(32) })).toBe(false);
-    expect(mcpTokenMissing({ MCP_SERVER_ENABLED: 'true', MCP_SERVER_TOKEN: 'op://Vault/Item/field' })).toBe(false);
-    expect(mcpTokenMissing({ MCP_SERVER_ENABLED: 'false' })).toBe(false);
-    expect(mcpTokenMissing({})).toBe(false);
-    expect(mcpTokenMissing(undefined)).toBe(false);
+  test('asks the MCP port itself, and only when the settings turn the server on', async () => {
+    const asked = [];
+    const silent = (port) => { asked.push(port); return Promise.resolve(false); };
+    const answering = () => Promise.resolve(true);
+
+    expect(await mcpNotStarted(on, { tries: 2, wait: 0, probe: silent })).toBe(true);
+    expect(asked).toEqual([3100, 3100]);
+    expect(await mcpNotStarted({ ...on, MCP_SERVER_PORT: '3200' }, { tries: 1, wait: 0, probe: (port) => Promise.resolve(port !== 3200) })).toBe(true);
+    expect(await mcpNotStarted(on, { tries: 2, wait: 0, probe: answering })).toBe(false);
+    expect(await mcpNotStarted({ MCP_SERVER_ENABLED: 'false' }, { probe: silent })).toBe(false);
+    expect(await mcpNotStarted({}, { probe: silent })).toBe(false);
+    expect(await mcpNotStarted(undefined, { probe: silent })).toBe(false);
+    expect(asked).toHaveLength(2);
+  });
+
+  test('does not judge the token: a server that starts late is waited for', async () => {
+    let tries = 0;
+    const late = () => { tries += 1; return Promise.resolve(tries === 3); };
+
+    expect(await mcpNotStarted({ ...on, MCP_SERVER_TOKEN: 'anything' }, { tries: 5, wait: 0, probe: late })).toBe(false);
+    expect(tries).toBe(3);
+    expect(mcpEnabled(on)).toBe(true);
+    expect(fs.readFileSync(path.join(__dirname, '../../app/mcp_token.js'), 'utf8')).not.toMatch(/MCP_SERVER_TOKEN\b(?!\))/);
   });
 
   test('is written after the start, in every language of the app, without the token', () => {
-    expect(main).toContain("if (mcpTokenMissing(readEnvFile(getEnvPath()))) writeToScreen(formatMessage('info', 'messages.mcpTokenMissing'));");
+    expect(main).toContain("mcpNotStarted(readEnvFile(getEnvPath())).then((missing) => {");
+    expect(main).toContain("if (missing) writeToScreen(formatMessage('info', 'messages.mcpTokenMissing'));");
     ['en', 'ja', 'zh', 'ko', 'es', 'fr', 'de'].forEach((language) => {
       const texts = JSON.parse(fs.readFileSync(path.join(__dirname, `../../app/translations/${language}.json`), 'utf8'));
-      expect(typeof texts.messages.mcpTokenMissing).toBe('string');
-      expect(texts.messages.mcpTokenMissing.length).toBeGreaterThan(20);
+      expect(texts.messages.mcpTokenMissing).toContain('- . _ ~ + / =');
     });
   });
 });

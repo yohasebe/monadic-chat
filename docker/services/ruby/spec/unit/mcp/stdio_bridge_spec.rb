@@ -109,6 +109,15 @@ RSpec.describe MonadicConduitStdioBridge do
       expect(JSON.parse(lines.first)).to include("id" => 3, "result" => {})
     end
 
+    it "is sent to a server on this computer only" do
+      ["127.0.0.1", "localhost", "[::1]"].each do |here|
+        expect(described_class.new(host: here, token: token).sends_token?).to be(true), here
+      end
+      ["192.168.1.10", "example.com", "host.docker.internal", "127.0.0.1.example.com"].each do |elsewhere|
+        expect(described_class.new(host: elsewhere, token: token).sends_token?).to be(false), elsewhere
+      end
+    end
+
     it "is not sent, as any header, when the client was given none" do
       seen = serving(200, '{"jsonrpc":"2.0","id":3,"result":{}}') do |port|
         described_class.new(port: port, token: nil, output: output).process(request)

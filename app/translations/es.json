@@ -256,7 +256,7 @@
     "containerNotBuilt": "sin crear",
     "systemInitComplete": "Inicialización del sistema completa",
     "helpDataNotInstalled": "Los datos de ayuda no están instalados. Instálelos desde Configuración → Acciones → Datos de ayuda para que la IA pueda leer el manual de Monadic Chat.",
-    "mcpTokenMissing": "El servidor MCP está activado sin token y no se ha iniciado. Establezca el token del servidor MCP en Configuración → Servicios.",
+    "mcpTokenMissing": "El servidor MCP está activado y no se ha iniciado. Compruebe el token del servidor MCP en Configuración → Servicios: de 32 a 256 letras, dígitos y - . _ ~ + / =.",
     "openingBrowser": "Abriendo el navegador.",
     "browserOpenFailed": "No se pudo abrir el navegador automáticamente. Por favor, navegue manualmente a: http://localhost:4567",
     "webUIOpenFailed": "No se pudo abrir el navegador. Compruebe que el servidor esté en ejecución y vuelva a elegir «Abrir navegador».",

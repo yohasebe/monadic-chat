@@ -239,6 +239,44 @@ describe('WsReconnectHandler', () => {
       delete window.MonadicWs;
     });
 
+    it('keeps what a second caller is to send while a try is under way, and does each once', () => {
+      const handler = loadHandler();
+      const first = jest.fn();
+      const second = jest.fn();
+      const connecting = { readyState: 0 };
+      window.ws = connecting;
+      handler.reconnect_websocket(connecting, first);
+      handler.reconnect_websocket(connecting, second);
+      handler.reconnect_websocket(connecting, second);
+
+      connecting.readyState = 1;
+      jest.runOnlyPendingTimers();
+      jest.runOnlyPendingTimers();
+
+      expect(first).toHaveBeenCalledTimes(1);
+      expect(second).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps it through a try that starts over without it', () => {
+      const handler = loadHandler();
+      const send = jest.fn();
+      let proven = false;
+      window.MonadicWs = { usable: () => proven, notLetIn: () => false };
+      const open = { readyState: 1, send: jest.fn() };
+      window.ws = open;
+      handler.reconnect_websocket(null, send);
+
+      // The connection closes while it proves itself; onclose starts over.
+      open.readyState = 3;
+      handler.reconnect_websocket(open);
+      const next = window.connect_websocket.mock.calls[0][0];
+      proven = true;
+      next({ readyState: 1 });
+
+      expect(send).toHaveBeenCalledTimes(1);
+      delete window.MonadicWs;
+    });
+
     it('opens nothing once the page is not let in', () => {
       const handler = loadHandler();
       handler.reconnect_websocket(closedAfter(1), jest.fn());

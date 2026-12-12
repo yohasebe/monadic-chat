@@ -34,6 +34,15 @@ module AsTheApp
     ensure
       @bare = was
     end
+
+    # Inside without_secret: as the app again, for the block.
+    def with_secret
+      was = @bare
+      @bare = false
+      yield
+    ensure
+      @bare = was
+    end
   end
 
   # Requests handed straight to the app.
@@ -44,10 +53,14 @@ module AsTheApp
   end)
 
   # WebSocket connections. The app's page shows a pass as the connection's
-  # first message; so does a connection made here.
+  # first message and waits for the server's word that it is proved; so
+  # does a connection made here.
   def self.prove(connection)
     connection.write(JSON.generate("message" => "AUTH", "pass" => Monadic::Utils::BrowserAccess.shared.issue_pass(:app)))
     connection.flush
+    said = JSON.parse(connection.read.to_str)["type"]
+    raise "the connection was not proved (#{said})" unless said == "proven"
+
     connection
   end
 

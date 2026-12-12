@@ -28,6 +28,9 @@ RSpec.describe Monadic::Utils::SocketProof do
       end
 
       def close(*how) = @closed << how
+
+      # The library's own reader of frames: none is read here.
+      def framer = (@framer ||= Object.new)
     end
   end
 
@@ -77,6 +80,118 @@ RSpec.describe Monadic::Utils::SocketProof do
 
     expect(read(long).first).to be_nil
     expect(read(auth(pass)).first).not_to be_nil
+  end
+
+  describe "what it takes in before the proof" do
+    require "protocol/websocket/framer"
+    require "protocol/websocket/text_frame"
+    require "protocol/websocket/continuation_frame"
+
+    def framer_reading(*frames)
+      io = StringIO.new
+      writer = Protocol::WebSocket::Framer.new(io)
+      frames.each { |frame| writer.write_frame(frame) }
+      writer.flush
+      io.rewind
+      [Protocol::WebSocket::Framer.new(io), io]
+    end
+
+    def text(content, finished: true)
+      Protocol::WebSocket::TextFrame.new(finished).tap { |frame| frame.pack(content) }
+    end
+
+    it "is one whole frame of the limit at most" do
+      framer, = framer_reading(text("x" * described_class::BYTES))
+      frame = described_class.limited(Struct.new(:framer).new(framer)) { framer.read_frame }
+
+      expect(frame.unpack.bytesize).to eq(described_class::BYTES)
+    end
+
+    it "is not a longer frame, whose content is left unread" do
+      framer, io = framer_reading(text("x" * 100_000))
+
+      expect { described_class.limited(Struct.new(:framer).new(framer)) { framer.read_frame } }
+        .to raise_error(Protocol::WebSocket::ProtocolError)
+      expect(io.pos).to be < 32
+    end
+
+    it "is not the first part of a longer message" do
+      framer, = framer_reading(text("x" * 10, finished: false), text("y" * 10))
+
+      expect { described_class.limited(Struct.new(:framer).new(framer)) { framer.read_frame } }
+        .to raise_error(Protocol::WebSocket::ProtocolError)
+    end
+
+    # The reading of the first message itself, on the library's own
+    # connection over what a client sent.
+    def connection_reading(*frames)
+      framer, io = framer_reading(*frames)
+      [Protocol::WebSocket::Connection.new(framer), io]
+    end
+
+    it "is taken in through the limit when the first message is read: a long one is refused unread" do
+      require "protocol/websocket/connection"
+      pass = access.issue_pass(:app)
+      long = JSON.generate("message" => "AUTH", "pass" => pass, "more" => "x" * 100_000)
+      connection, io = connection_reading(text(long))
+
+      expect(Sync { described_class.read(connection, access) }).to be_nil
+      # The frame's head and the close the library answers with, no more.
+      expect(io.pos).to be < 200
+      expect(access.redeem_pass(pass)).not_to be_nil
+    end
+
+    it "is not put together from parts when the first message is read" do
+      require "protocol/websocket/connection"
+      pass = access.issue_pass(:app)
+      whole = auth(pass)
+      connection, = connection_reading(text(whole[0, 20], finished: false),
+                                       Protocol::WebSocket::ContinuationFrame.new(true).tap { |frame| frame.pack(whole[20..]) })
+
+      expect(Sync { described_class.read(connection, access) }).to be_nil
+      expect(access.redeem_pass(pass)).not_to be_nil
+    end
+
+    it "is read as the proof when it is one short frame, and the next message is not limited" do
+      require "protocol/websocket/connection"
+      connection, = connection_reading(text(auth(access.issue_pass(:app))), text("x" * 100_000))
+
+      expect(Sync { described_class.read(connection, access) }.to_a).to eq([:app, nil])
+      expect(connection.read.to_str.bytesize).to eq(100_000)
+    end
+
+    it "is as long as the chat needs once the proof is done, and after a refusal too" do
+      framer, = framer_reading(text("AUTH"), text("x" * 100_000))
+      described_class.limited(Struct.new(:framer).new(framer)) { framer.read_frame }
+
+      expect(framer.read_frame.unpack.bytesize).to eq(100_000)
+      expect(framer.singleton_methods).to be_empty
+
+      framer, = framer_reading(text("x" * 1000), text("y" * 1000))
+      begin
+        described_class.limited(Struct.new(:framer).new(framer)) { framer.read_frame }
+      rescue Protocol::WebSocket::ProtocolError
+        nil
+      end
+      expect(framer.singleton_methods).to be_empty
+    end
+  end
+
+  it "tells a proved connection so before anything else, and a refused one nothing" do
+    written = []
+    connection = connection_class.new(auth(access.issue_pass(:app)))
+    connection.define_singleton_method(:write) { |text| written << text }
+    connection.define_singleton_method(:flush) { nil }
+    allow(Async::WebSocket::Adapters::Rack).to receive(:open) { |_env, **_options, &block| block.call(connection) }
+    Sync { described_class.open({}, access) { |_connection, proof| written << proof.role } }
+
+    refused = connection_class.new("not a pass")
+    refused.define_singleton_method(:write) { |text| written << text }
+    allow(Async::WebSocket::Adapters::Rack).to receive(:open) { |_env, **_options, &block| block.call(refused) }
+    Sync { described_class.open({}, access) { written << :reached } }
+
+    expect(written).to eq(['{"type":"proven"}', :app])
+    expect(refused.closed).to eq([[described_class::REFUSED, "not let in"]])
   end
 
   it "waits a short time for the first message and no longer" do

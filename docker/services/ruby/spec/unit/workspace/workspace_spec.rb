@@ -293,7 +293,7 @@ RSpec.describe 'Per-chat workspaces' do
 
     def connect(tab_id)
       rack_session = {}
-      host.handle_websocket_connection({ 'rack.session' => rack_session, 'QUERY_STRING' => "tab_id=#{tab_id}" })
+      host.handle_websocket_connection({ 'QUERY_STRING' => "tab_id=#{tab_id}" }, session: rack_session)
       rack_session[:chat_id]
     end
 

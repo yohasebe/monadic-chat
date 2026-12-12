@@ -25,7 +25,10 @@ module Monadic
     # request, under REQUESTER and HOLDER.
     class LocalRequestGate
       SCHEME = /\ABearer +([\x21-\x7e]+)\z/
-      REFUSAL = 'This server takes requests from its own app only.'
+      # Also what a browser shows when it was not let in (the address typed
+      # by hand, a reload that goes around the page's worker).
+      REFUSAL = 'This server takes requests from its own app only. ' \
+                'To use it in a browser, open the browser from the Monadic Chat app (Open Browser).'
       REQUESTER = 'monadic.requester'
       HOLDER = 'monadic.holder'
 
@@ -35,9 +38,20 @@ module Monadic
         @sockets = sockets
       end
 
+      # Whether the request asks for a WebSocket: what the gate and the
+      # routes of the sockets both go by.
+      def self.upgrade?(env)
+        env['HTTP_UPGRADE'].to_s.strip.casecmp?('websocket') &&
+          env['HTTP_CONNECTION'].to_s.split(',').any? { |token| token.strip.casecmp?('upgrade') }
+      end
+
       def call(env)
         requester, holder = identify(env)
         return refuse unless requester
+
+        # A socket's connection takes nothing from the cookie's session and
+        # puts nothing there, proved or not: the cookie goes no further.
+        env.delete('HTTP_COOKIE') if socket?(env)
 
         # The value has done its work: what comes after has no use for it,
         # and cannot log or keep what it is not given.
@@ -60,8 +74,7 @@ module Monadic
       # value: each takes nothing and gives nothing until its first message
       # proves who opened it (SocketProof, and the work screen's own pass).
       def socket?(env)
-        env['REQUEST_METHOD'] == 'GET' && @sockets.include?(env['PATH_INFO']) &&
-          env['HTTP_UPGRADE'].to_s.casecmp?('websocket') && env['HTTP_CONNECTION'].to_s.downcase.include?('upgrade')
+        env['REQUEST_METHOD'] == 'GET' && @sockets.include?(env['PATH_INFO']) && self.class.upgrade?(env)
       end
 
       def refuse

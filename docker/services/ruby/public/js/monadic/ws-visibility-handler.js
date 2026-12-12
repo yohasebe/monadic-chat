@@ -16,6 +16,8 @@
   'use strict';
 
   function handleVisibilityChange() {
+    // A page the server no longer lets in opens no connection.
+    if (window.MonadicWs && typeof window.MonadicWs.notLetIn === 'function' && window.MonadicWs.notLetIn()) return;
     // Only take action when tab becomes visible again
     if (!document.hidden) {
       try {

@@ -118,14 +118,21 @@ module WebSocketHelper
     handle_websocket_connection(env)
   end
 
-  def handle_websocket_connection(env)
+  # session is the connection's own: a new one, with nothing of the
+  # cookie's session in it.
+  def handle_websocket_connection(env, session: {})
     # The connection proves who opened it with its first message
     # (SocketProof); nothing below is done for one that does not. Messages
     # are not compressed: a compressed message is read with the ones before
     # it, so one that went missing would leave every later one unreadable.
-    Monadic::Utils::SocketProof.open(env, Monadic::Utils::BrowserAccess.shared) do |connection, proof|
-      # Get Rack session from environment (or create empty hash if not available)
-      session = env['rack.session'] || {}
+    # A connection whose browser's credential goes is closed after what is
+    # being written to it, apart from the request that pushed it out.
+    close = lambda do |connection|
+      Async { WebSocketHelper.close_connection(connection, Monadic::Utils::SocketProof::REFUSED, "not let in") }
+    end
+    Monadic::Utils::SocketProof.open(env, Monadic::Utils::BrowserAccess.shared, close: close) do |connection, proof|
+      session[:version] ||= Monadic::VERSION
+      session[:docker] = Monadic::Utils::Environment.in_container? unless session.key?(:docker)
 
       # Generate or retrieve session ID with tab isolation
       # Extract tab_id from query parameters for tab-specific session management
@@ -141,16 +148,9 @@ module WebSocketHelper
         # This ensures complete isolation between tabs
         ws_session_id = tab_id
       else
-        # Fallback: For connections without tab_id (e.g., background connections),
-        # use a consistent session ID stored in Rack session
-        # This ensures page reload preserves the session
-        ws_session_id = session[:websocket_session_id] if session.respond_to?(:key?)
-
-        if ws_session_id.nil?
-          # Generate new UUID only if no session exists
-          ws_session_id = SecureRandom.uuid
-          session[:websocket_session_id] = ws_session_id if session.respond_to?(:key?)
-        end
+        # A connection without a tab id (none of the page's own) is a
+        # session of its own.
+        ws_session_id = SecureRandom.uuid
       end
 
       Monadic::Utils::ExtraLogger.log { "[WebSocket] Session initialized: #{ws_session_id} (tab_id: #{tab_id || 'none'})" }

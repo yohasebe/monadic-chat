@@ -61,7 +61,18 @@ RSpec.describe "Web app and requests without the app's secret" do
           answer = ask.("GET", path, upgrade)
           [answer.status, answer.headers["set-cookie"].nil?, answer.body.to_s.length < 200]
         end
+        # With the cookie of a session the page already has: it is not
+        # looked up and not given out again.
         bare[:sockets_started] = mcp_started
+        cookie = AsTheApp.with_secret { ask.("GET", "/").headers["set-cookie"].to_s.split(";").first }
+        looked_up = 0
+        Rack::Session::CappedPool.prepend(Module.new { define_method(:find_session) { |*given| looked_up += 1; super(*given) } })
+        bare[:sockets_with_cookie] = ["/", "/work-screen"].map do |path|
+          answer = ask.("GET", path, upgrade.merge("HTTP_COOKIE" => cookie))
+          [answer.status, answer.headers["set-cookie"].nil?]
+        end
+        bare[:cookie_given] = !cookie.to_s.empty?
+        bare[:sessions_looked_up] = looked_up
         bare[:upgrade] = ["/load", "/api/environment", "/enter/ticket", "/socket/pass"].map { |path| ask.("GET", path, upgrade).status }
         reached = 0
         bare[:cookie] = ask.("GET", "/", "HTTP_COOKIE" => "monadic_auth=" + secret).status
@@ -95,6 +106,12 @@ RSpec.describe "Web app and requests without the app's secret" do
   it "lets a socket's connection as far as its route and makes nothing for it there" do
     expect(bare["sockets"]).to eq([[400, true, true]] * 2)
     expect(bare["sockets_started"]).to eq(0)
+  end
+
+  it "neither looks up nor gives out again the session of a cookie that comes with a socket's connection" do
+    expect(bare["cookie_given"]).to be(true)
+    expect(bare["sockets_with_cookie"]).to eq([[400, true]] * 2)
+    expect(bare["sessions_looked_up"]).to eq(0)
   end
 
   it "takes the secret from the Authorization header only" do

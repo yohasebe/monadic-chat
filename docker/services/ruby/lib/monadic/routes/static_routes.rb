@@ -19,9 +19,7 @@ get "/" do
   # The chat's socket. It is answered before anything else here: the
   # connection has not proved who opened it yet (SocketProof), and nothing,
   # the session included, is made or read for it until it has.
-  if env["HTTP_UPGRADE"]&.downcase == "websocket" && env["HTTP_CONNECTION"]&.downcase&.include?("upgrade")
-    halt(websocket_handler(env) || 400)
-  end
+  halt(websocket_handler(env) || 400) if Monadic::Utils::LocalRequestGate.upgrade?(env)
 
   # Use bundle file mtime for cache busting — changes only when bundle is rebuilt.
   # In dev mode, Cache-Control: no-cache (above) ensures fresh assets regardless.
@@ -72,7 +70,7 @@ end
 # The work screen's socket: the page watches its chat's browser
 # (lib/monadic/work_screen.rb).
 get "/work-screen" do
-  halt 400 unless env["HTTP_UPGRADE"]&.downcase == "websocket"
+  halt 400 unless Monadic::Utils::LocalRequestGate.upgrade?(env)
 
   Monadic::WorkScreen.serve(env) || halt(400)
 end

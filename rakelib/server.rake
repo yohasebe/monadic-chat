@@ -187,6 +187,11 @@ namespace :server do
     sh "./bin/monadic_server.sh debug"
   end
   
+  desc "Open the development server's Web UI in the system browser"
+  task :open do
+    sh RbConfig.ruby, File.expand_path("../bin/dev_open_browser.rb", __dir__), verbose: false
+  end
+
   desc "Stop the Monadic server"
   task :stop do
     puts "Stopping Monadic server..."

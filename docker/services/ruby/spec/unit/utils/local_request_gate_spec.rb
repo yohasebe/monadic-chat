@@ -132,6 +132,26 @@ RSpec.describe Monadic::Utils::LocalRequestGate do
       expect(reached.map { |env| env[described_class::REQUESTER] }).to eq([:app])
     end
 
+    it "carries no cookie on, proved or not, and a request that is no socket keeps its own" do
+      cookie = { "HTTP_COOKIE" => "monadic.session=abc" }
+      request(gate, path: "/", headers: upgrade.merge(cookie))
+      request(gate, path: "/work-screen", headers: upgrade.merge(cookie).merge(bearer(secret)))
+      request(gate, path: "/", headers: cookie.merge(bearer(secret)))
+      request(gate, path: "/load", headers: upgrade.merge(cookie).merge(bearer(secret)))
+
+      expect(reached.map { |env| env["HTTP_COOKIE"] }).to eq([nil, nil, "monadic.session=abc", "monadic.session=abc"])
+    end
+
+    it "goes by the tokens of Connection, not by what the header happens to contain" do
+      ["Upgrade", "keep-alive, upgrade", " UPGRADE ,x"].each do |connection|
+        expect(request(gate, path: "/", headers: upgrade.merge("HTTP_CONNECTION" => connection)).first).to eq(200), connection
+      end
+      ["notupgrade", "upgrade-insecure", "keep-alive", ""].each do |connection|
+        expect(request(gate, path: "/", headers: upgrade.merge("HTTP_CONNECTION" => connection)).first).to eq(401), connection
+      end
+      expect(request(gate, path: "/", headers: upgrade.merge("HTTP_UPGRADE" => "websocket2")).first).to eq(401)
+    end
+
     it "is refused where no socket is named" do
       plain = described_class.new(downstream, keys: keys)
 

@@ -179,8 +179,8 @@ RSpec.describe "Web app and requests from other sites" do
               conn.write(first)
               conn.flush
             end
-            message = task.with_timeout(10) { conn.read }
-            message ? "connected:#{JSON.parse(message.to_str)["type"]}" : "closed"
+            messages = Array.new(first ? 2 : 1) { task.with_timeout(10) { conn.read } }
+            messages.all? ? "connected:#{messages.map { |message| JSON.parse(message.to_str)["type"] }.join(",")}" : "closed"
           end
         end
       rescue Async::WebSocket::ConnectionError => e
@@ -203,6 +203,29 @@ RSpec.describe "Web app and requests from other sites" do
                                      connect.call(own, first: JSON.generate("message" => "AUTH", "pass" => used))]
       out["ws_socket_no_proof_registered"] = WebSocketHelper.class_variable_get(:@@connections_by_session).size - live_before
       out["ws_socket_own_page"] = connect.call(own)
+
+      # What is the app's alone: a browser the app let in sends the same
+      # message over its own proved connection, and nothing changes.
+      access = Monadic::Utils::BrowserAccess.shared
+      credential = access.exchange(access.issue_ticket)
+      mcp_before = CONFIG["MCP_SERVER_ENABLED"]
+      mcp_set_by = lambda do |role|
+        proof = role == :app ? access.issue_pass(:app) : access.issue_pass(:browser, access.holder_of(credential))
+        AsTheApp.without_secret do
+          endpoint_for = Async::HTTP::Endpoint.parse("http://127.0.0.1:#{port}/?tab_id=probe-mcp-#{role}")
+          Async::WebSocket::Client.connect(endpoint_for, headers: [["origin", own]]) do |conn|
+            say = ->(message) { conn.write(JSON.generate(message)); conn.flush }
+            say.call("message" => "AUTH", "pass" => proof)
+            say.call("message" => "UPDATE_MCP_CONFIG", "enabled" => "set by #{role}")
+            say.call("message" => "PING")
+            task.with_timeout(10) { nil until JSON.parse(conn.read.to_str)["type"] == "pong" }
+          end
+        end
+        CONFIG["MCP_SERVER_ENABLED"]
+      end
+      out["mcp_config_unchanged_by_browser"] = mcp_set_by.call(:browser) == mcp_before
+      out["mcp_config_by_app"] = mcp_set_by.call(:app)
+      CONFIG["MCP_SERVER_ENABLED"] = mcp_before
       out["ws_socket_other_site"] = connect.call("http://evil.example")
       out["ws_socket_null"] = connect.call("null")
       server.stop
@@ -273,7 +296,7 @@ RSpec.describe "Web app and requests from other sites" do
   end
 
   it "connects its own page over a real socket and refuses other sites" do
-    expect(@result["ws_socket_own_page"]).to eq("connected:apps")
+    expect(@result["ws_socket_own_page"]).to eq("connected:proven,apps")
     expect(@result["ws_socket_other_site"]).to start_with("refused")
     expect(@result["ws_socket_null"]).to start_with("refused")
   end
@@ -282,8 +305,13 @@ RSpec.describe "Web app and requests from other sites" do
     *shown, silent = @result["ws_socket_no_proof"]
     expect(shown).to eq(["closed:4401"] * 3)
     expect(silent).to start_with("closed")
-    expect(@result["ws_socket_pass_twice"]).to eq(["connected:apps", "closed:4401"])
+    expect(@result["ws_socket_pass_twice"]).to eq(["connected:proven,apps", "closed:4401"])
     expect(@result["ws_socket_no_proof_registered"]).to be <= 1
+  end
+
+  it "changes the MCP server's settings for the app's connection, not for a browser's" do
+    expect(@result["mcp_config_unchanged_by_browser"]).to be(true)
+    expect(@result["mcp_config_by_app"]).to eq("set by app")
   end
 
   it "serves shared pages and SVGs sandboxed, and images and PDFs as they are" do

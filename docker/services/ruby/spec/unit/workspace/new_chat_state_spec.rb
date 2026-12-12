@@ -147,7 +147,7 @@ RSpec.describe 'What a new chat keeps from the session' do
     end
 
     def connect(tab_id, cookie_session)
-      host.handle_websocket_connection({ 'rack.session' => cookie_session, 'QUERY_STRING' => "tab_id=#{tab_id}" })
+      host.handle_websocket_connection({ 'QUERY_STRING' => "tab_id=#{tab_id}" }, session: cookie_session)
       cookie_session
     end
 
@@ -249,7 +249,7 @@ RSpec.describe 'What a new chat keeps from the session' do
       allow(socket).to receive(:write) { |json| written << JSON.parse(json) }
       allow(socket).to receive(:read) { reads.shift }
       allow(Monadic::Utils::SocketProof).to receive(:open) { |_env, _access, &block| block.call(socket, Monadic::Utils::BrowserAccess::Proof.new(:app, nil)) }
-      host.handle_websocket_connection({ 'rack.session' => real_session({}), 'QUERY_STRING' => "tab_id=tab-#{SecureRandom.hex(4)}" })
+      host.handle_websocket_connection({ 'QUERY_STRING' => "tab_id=tab-#{SecureRandom.hex(4)}" }, session: real_session({}))
 
       chats = written.select { |m| m['type'] == 'word_table' }.map { |m| m['chat'] }
       expect(chats.uniq.size).to eq(3) # each Reset is another chat; the import that was not there is not
@@ -277,7 +277,7 @@ RSpec.describe 'What a new chat keeps from the session' do
         nil
       end
       allow(Monadic::Utils::SocketProof).to receive(:open) { |_env, _access, &block| block.call(socket, Monadic::Utils::BrowserAccess::Proof.new(:app, nil)) }
-      host.handle_websocket_connection({ 'rack.session' => real_session({}), 'QUERY_STRING' => "tab_id=tab-#{SecureRandom.hex(4)}" })
+      host.handle_websocket_connection({ 'QUERY_STRING' => "tab_id=tab-#{SecureRandom.hex(4)}" }, session: real_session({}))
       expect(alive_after_import).to be true
     ensure
       reply&.kill

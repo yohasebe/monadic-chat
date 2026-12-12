@@ -513,6 +513,14 @@ module WebSocketHelper
 
   # ============= Connection + Session Bridge =============
 
+  # Closes ws with code and reason, after what is being written to it.
+  def self.close_connection(ws, code, reason)
+    lock = @@write_locks_guard.synchronize { @@write_locks[ws] ||= Mutex.new }
+    lock.synchronize { ws.close(code, reason) }
+  rescue StandardError
+    nil
+  end
+
   # Add WebSocket connection with session tracking
   def self.add_connection_with_session(ws, session_id = nil)
     # Add to regular connections list

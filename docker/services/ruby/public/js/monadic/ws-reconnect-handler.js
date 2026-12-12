@@ -17,6 +17,9 @@
   // Improved WebSocket reconnection logic with proper cleanup and retry handling
   // Note: Parameter renamed from 'ws' to 'currentWs' to avoid shadowing the window.ws variable
   function reconnect_websocket(currentWs, callback) {
+    // A page the server no longer lets in opens no connection: it is
+    // opened from the app again (MonadicWs.prove).
+    if (window.MonadicWs && typeof window.MonadicWs.notLetIn === 'function' && window.MonadicWs.notLetIn()) return;
     // In silent mode (intentional stop), suppress reconnection attempts.
     // An open socket needs no reconnection, so it falls through to the OPEN
     // case below, which runs the callback and ends silent mode. Returning

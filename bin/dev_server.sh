@@ -76,7 +76,7 @@ echo "   - Static file caching disabled (changes reflect immediately)"
 echo "   - Extra logging enabled"
 echo "   - Local documentation available"
 echo
-echo "Access the application at: http://localhost:4567"
+echo "Open the application in the browser with: rake server:open"
 echo "Press Ctrl+C to stop the server"
 echo "========================================================================"
 echo

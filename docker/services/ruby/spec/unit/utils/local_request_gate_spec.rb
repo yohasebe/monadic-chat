@@ -133,6 +133,18 @@ RSpec.describe Monadic::Utils::LocalRequestGate do
       end
     end
 
+    it "is an error when the file holds anything but 64 hexadecimal digits" do
+      Dir.mktmpdir do |dir|
+        path = File.join(dir, "secret")
+        others = [secret[0, 63], "#{secret}0", "#{secret[0, 63]}g", "z" * 64, "#{secret[0, 32]} #{secret[32, 31]}", "#{secret}\n#{secret}"]
+
+        others.each do |value|
+          File.write(path, value)
+          expect { described_class.read(path) }.to raise_error(ArgumentError), "took #{value.length} characters"
+        end
+      end
+    end
+
     it "is made anew at a path, for this user only" do
       Dir.mktmpdir do |dir|
         path = File.join(dir, "secret")

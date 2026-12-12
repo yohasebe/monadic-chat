@@ -19,6 +19,7 @@ const { onUnlessFalse } = require('./setting_values');
 const keyCheck = require('./key_check');
 const helpData = require('./help_data');
 const appSecret = require('./app_secret');
+const { createSecretDelivery } = require('./secret_delivery');
 const { createRevealHandler, createTrashHandler, showSharedPath, NO_ANSWER } = require('./shared_folder_reveal');
 const { copyAddressItems } = require('./context_menu_copy');
 const { createPullProgress } = require('./pull_progress');
@@ -764,67 +765,33 @@ async function prepareSecretReferences() {
   }
 }
 
-// Hands the Ruby container what it needs from this app, once per start of
-// that container: the secret every request to the server must carry (the
-// server does not start without it), then the 1Password values, if any.
-let secretDeliveryInFlight = false;
-let appSecretDeliveredFor = null;
-async function deliverSecretsIfNeeded() {
-  if (secretDeliveryInFlight) return false;
-  secretDeliveryInFlight = true;
-  try {
-    let startedAt = opReferences.startedAtFrom(await runMonadicWithInput('ruby-started-at', ''));
-    if (!startedAt) return false;
-    let delivered = false;
-    if (startedAt !== appSecretDeliveredFor) {
-      // A container left by another run of the app is started again by
-      // monadic.sh, so the start the secret went to is the one it reports.
-      const handed = await runMonadicWithInput('deliver-app-secret', appSecret.current());
-      const { code } = handed;
-      if (code === 3) {
-        // The Ruby container was built before the server checked its
-        // requests: monadic.sh stopped it, so nothing answers and no window
-        // opens. Say so once per start of that container.
-        appSecretDeliveredFor = startedAt;
-        writeToScreen(formatMessage('warning', 'messages.requestCheckStaleContainer'));
-        return true;
-      }
-      startedAt = code === 0 ? opReferences.startedAtFrom(handed) : null;
-      if (!startedAt) {
-        console.error('Could not hand the app secret to the Ruby container');
-        return false;
-      }
-      appSecretDeliveredFor = startedAt;
-      delivered = true;
-    }
-    if (!secretCache.hasValues() || startedAt === secretCache.deliveredFor) return delivered;
-    const { code } = await runMonadicWithInput('deliver-secrets', secretCache.payload());
-    if (code === 3) {
-      // The Ruby container was built before this app could read 1Password
-      // references, so it would send the op:// text to providers as keys.
-      // Say so once per start of that container, and keep the values here.
-      secretCache.deliveredFor = startedAt;
-      writeToScreen(formatMessage('warning', 'messages.opReferencesStaleContainer'));
-      return true;
-    }
-    if (code !== 0) {
-      console.error('Could not hand the 1Password values to the Ruby container');
-      return delivered;
-    }
-    secretCache.deliveredFor = startedAt;
-    return true;
-  } finally {
-    secretDeliveryInFlight = false;
-  }
-}
+// Hands the Ruby container the app's secret and the 1Password values, once
+// per start of that container (secret_delivery.js).
+const secretDelivery = createSecretDelivery({
+  run: runMonadicWithInput,
+  startedAtFrom: opReferences.startedAtFrom,
+  appSecret,
+  secretCache,
+  prepare: () => prepareSecretReferences(),
+  warn: (key) => writeToScreen(formatMessage('warning', key))
+});
+const deliverSecretsIfNeeded = () => secretDelivery.deliverIfNeeded();
 
 // During a start the Ruby container comes up while monadic.sh is still
 // running, and its entrypoint waits for the secret and the values, so
 // deliver as soon as it appears rather than after the command returns.
+// The watch ends when a start other than the one that was running before
+// the command has what it needs, or when the container had to be stopped;
+// the periodic check covers a container the command leaves as it is.
 function deliverWhenRubyStarts(timeoutMs = 120000) {
   const begun = Date.now();
+  let before;
   const tick = async () => {
-    if (await deliverSecretsIfNeeded()) return;
+    if (before === undefined) {
+      before = opReferences.startedAtFrom(await runMonadicWithInput('ruby-started-at', '').catch(() => ({}))) || null;
+    }
+    const { status, startedAt } = await deliverSecretsIfNeeded();
+    if (status === 'stopped' || (status === 'done' && startedAt !== before)) return;
     if (Date.now() - begun < timeoutMs) setTimeout(tick, 1000);
   };
   tick();

@@ -8,7 +8,11 @@ require_relative "../../../lib/monadic/utils/local_request_gate"
 
 RSpec.describe Monadic::Utils::LocalRequestGate do
   let(:secret) { SecureRandom.hex(32) }
-  let(:keys) { Monadic::Utils::LocalRequestGate::AppSecret.new(secret) }
+  let(:browser_credential) { SecureRandom.hex(32) }
+  let(:browsers) { Struct.new(:value) { def match?(given) = given == value }.new(browser_credential) }
+  let(:keys) do
+    Monadic::Utils::LocalRequestGate::Keys.new(app: Monadic::Utils::LocalRequestGate::AppSecret.new(secret), browser: browsers)
+  end
   let(:reached) { [] }
   let(:downstream) { ->(env) { reached << env; [200, {}, ["ok"]] } }
   let(:gate) { described_class.new(downstream, keys: keys) }
@@ -98,15 +102,27 @@ RSpec.describe Monadic::Utils::LocalRequestGate do
     expect(headers).to be_empty
   end
 
-  describe "open requests" do
-    let(:gate) { described_class.new(downstream, keys: keys, open: [["GET", "/enter"]]) }
+  describe "who sent the request" do
+    it "is the app for the app's secret and a browser for a browser's credential" do
+      request(gate, headers: bearer(secret))
+      request(gate, headers: bearer(browser_credential))
 
-    it "pass without the secret, by method and whole path only" do
-      expect(request(gate, path: "/enter").first).to eq(200)
-      expect(request(gate, path: "/enter", method: "POST").first).to eq(401)
-      expect(request(gate, path: "/enter/").first).to eq(401)
-      expect(request(gate, path: "/enter/more").first).to eq(401)
-      expect(request(gate, path: "/data/enter").first).to eq(401)
+      expect(reached.map { |env| env[described_class::REQUESTER] }).to eq(%i[app browser])
+    end
+
+    it "is nobody the sender can name" do
+      status, = request(gate, headers: { described_class::REQUESTER => :app, "HTTP_MONADIC_REQUESTER" => "app" })
+
+      expect(status).to eq(401)
+      expect(reached).to be_empty
+    end
+
+    it "is the app alone when no browser was let in" do
+      keys = described_class::Keys.new(app: described_class::AppSecret.new(secret))
+      gate = described_class.new(downstream, keys: keys)
+
+      expect(request(gate, headers: bearer(browser_credential)).first).to eq(401)
+      expect(request(gate, headers: bearer(secret)).first).to eq(200)
     end
   end
 

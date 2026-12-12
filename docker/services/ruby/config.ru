@@ -9,6 +9,7 @@ require_relative "lib/monadic"
 require_relative "lib/monadic/utils/unlimited_session_store"
 require_relative "lib/monadic/utils/local_origin_guard"
 require_relative "lib/monadic/utils/local_request_gate"
+require_relative "lib/monadic/utils/browser_access"
 
 # What only the server does (a program that loads lib/monadic, such as a rake
 # task, leaves the state folder alone). One server writes the state folder:
@@ -60,8 +61,17 @@ use Monadic::Utils::LocalOriginGuard
 # Then: only a request that carries the secret the app made for this run
 # (the entrypoint, or the development start, says where it is). Without one
 # the server does not start. See lib/monadic/utils/local_request_gate.rb.
+# A browser outside the app is let in with a ticket the app asks for, which
+# it hands in for a credential of its own; the gate takes that too. See
+# lib/monadic/utils/browser_access.rb.
+browser_access = Monadic::Utils::BrowserAccess.new
+use Monadic::Utils::BrowserAccess::Door, access: browser_access
 use Monadic::Utils::LocalRequestGate,
-    keys: Monadic::Utils::LocalRequestGate::AppSecret.read(ENV.fetch("MONADIC_APP_SECRET_FILE"))
+    keys: Monadic::Utils::LocalRequestGate::Keys.new(
+      app: Monadic::Utils::LocalRequestGate::AppSecret.read(ENV.fetch("MONADIC_APP_SECRET_FILE")),
+      browser: browser_access
+    )
+use Monadic::Utils::BrowserAccess::Tickets, access: browser_access
 
 # A candidate's image on the workbench, served here so its address (which
 # holds the permission) is not written to the access log. See

@@ -19,27 +19,29 @@ module Monadic
     # the body. Only the header is read, so a refused request costs nothing
     # and reaches nothing behind this.
     #
-    # keys answers match?(value). open lists the few requests that pass
-    # without a value, as [method, path] pairs compared whole.
+    # keys answers who(value): :app for the app's secret, :browser for the
+    # credential of a browser the app let in (BrowserAccess), nil for
+    # anything else. What comes after reads the answer from the request,
+    # under REQUESTER.
     class LocalRequestGate
       SCHEME = /\ABearer +([\x21-\x7e]+)\z/
       REFUSAL = 'This server takes requests from its own app only.'
+      REQUESTER = 'monadic.requester'
 
-      def initialize(app, keys:, open: [])
+      def initialize(app, keys:)
         @app = app
         @keys = keys
-        @open = open.map { |method, path| [method.to_s.upcase, path.to_s].freeze }.freeze
       end
 
       def call(env)
-        return @app.call(env) if @open.include?([env['REQUEST_METHOD'], env['PATH_INFO']])
-
         value = env['HTTP_AUTHORIZATION'].to_s[SCHEME, 1]
-        return refuse unless value && @keys.match?(value)
+        requester = value && @keys.who(value)
+        return refuse unless requester
 
         # The value has done its work: what comes after has no use for it,
         # and cannot log or keep what it is not given.
         env.delete('HTTP_AUTHORIZATION')
+        env[REQUESTER] = requester
         @app.call(env)
       end
 
@@ -49,6 +51,24 @@ module Monadic
         headers = { 'content-type' => 'text/plain; charset=utf-8', 'www-authenticate' => 'Bearer',
                     'cache-control' => 'no-store', 'connection' => 'close' }
         [401, headers, [REFUSAL]]
+      end
+
+      # The values the gate takes, and whose each is.
+      class Keys
+        def initialize(app:, browser: nil)
+          @app = app
+          @browser = browser
+        end
+
+        def who(value)
+          return :app if @app.match?(value)
+
+          :browser if @browser&.match?(value)
+        end
+
+        def inspect
+          '#<Keys>'
+        end
       end
 
       # The value the app made for this run of the server. It is read once,

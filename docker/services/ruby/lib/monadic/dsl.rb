@@ -218,10 +218,11 @@ module MonadicDSL
   # `behaviors` (default none): the ways of working a chat of the app can
   # be switched to, message by message (Monadic::Behaviors). An app with a
   # `work_screen` mode works that way in every chat, and offers none.
+  # `behaviors false` offers none in an app based on one that offers some.
   def self.finalize_behaviors!(state)
     return unless state.features.key?(:behaviors)
 
-    declared = Array(state.features[:behaviors]).map(&:to_s)
+    declared = state.features[:behaviors] == false ? [] : Array(state.features[:behaviors]).map(&:to_s)
     unknown = declared - Monadic::Behaviors::KNOWN
     unless unknown.empty?
       raise ConfigurationError,

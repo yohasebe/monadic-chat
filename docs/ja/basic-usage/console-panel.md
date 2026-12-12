@@ -16,8 +16,7 @@ Monadic Chatを停止します。
 Monadic Chatを再起動します。
 
 **ブラウザ** <br />
-Monadic ChatをWebブラウザで開きます。
-アクセス URL: [http://localhost:4567](http://localhost:4567)
+Monadic Chatを既定のWebブラウザで開きます。アドレス `http://localhost:4567` は、[アプリから開いたブラウザ](./web-interface.md#external-browser-mode)でだけ開けます。
 
 **共有フォルダ** <br />
 ホストコンピュータとDockerコンテナ間で共有されるフォルダーを開きます。共有フォルダはファイルのインポートやエクスポート、追加アプリの導入に使用します。フォルダ構成と各サブフォルダ（`apps`、`helpers`、`scripts`）の役割については[共有フォルダ](../docker-integration/shared-folder.md)を参照してください。
@@ -90,7 +89,7 @@ JupyterLabを停止します。
 Monadic Chatのコンソールを開きます。
 
 **ブラウザ** <br />
-Monadic Chatをデフォルトブラウザで開きます。アクセスURL: [http://localhost:4567](http://localhost:4567)
+Monadic Chatをデフォルトブラウザで開きます。アドレス `http://localhost:4567` は、[アプリから開いたブラウザ](./web-interface.md#external-browser-mode)でだけ開けます。
 
 **noVNC を開く** <br />
 noVNCビューアウィンドウ（`http://localhost:7900`）を開き、Seleniumコンテナ内で動作しているブラウザの画面を表示します。Web自動操作の様子をリアルタイムで確認（および操作）できます。Monadic Chatの実行中に利用できます。

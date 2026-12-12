@@ -3,7 +3,9 @@
     - The AI's browser tools do not open local or private network addresses; you can open them from the browser's address bar
     - The Ruby container uses Ruby 3.4.13, Rack 3.2.9, rack-protection 4.2.2, Sinatra 4.2.2 and addressable 2.10.0
     - Pages the AI fetches from web search results come only from public addresses, connected directly without a proxy
+    - The local server answers only the app and browsers opened from it: **open the browser from the app**
   - Changes you may notice
+    - The theme, languages and voices return to their defaults once: **choose them again**
     - In Live Conversation the AI can press a button on a page once you allow it above the browser on the work screen
     - The Workflow Viewer and the app's description show `Tools (Always)` and `Tools (Conditional)` closed, with a count; click one to open it
     - In the system settings, `Max Context Size` and `Max Output Tokens` are under `Limits`, beside the initial prompts

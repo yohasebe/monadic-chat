@@ -16,8 +16,7 @@ Stop Monadic Chat.
 Restart Monadic Chat.
 
 **Browser** <br />
-Open Monadic Chat in a web browser.
-Access URL: [http://localhost:4567](http://localhost:4567)
+Open Monadic Chat in your default web browser. The address `http://localhost:4567` opens only in a browser [opened from the app](./web-interface.md#external-browser-mode).
 
 **Shared Folder** <br />
 Open the folder shared between the host and Docker containers. It can be used for importing and exporting files, and when installing additional apps. See [Shared Folder](../docker-integration/shared-folder.md) for the folder layout and the role of each subfolder (`apps`, `helpers`, `scripts`).
@@ -90,7 +89,7 @@ Export the entire Document DB, with the original files imported into the Library
 Open the Monadic Chat console.
 
 **Open Browser** <br />
-Open the default browser to access Monadic Chat at [http://localhost:4567](http://localhost:4567)
+Open Monadic Chat in the default browser. The address `http://localhost:4567` opens only in a browser [opened from the app](./web-interface.md#external-browser-mode).
 
 **Open noVNC** <br />
 Open a noVNC viewer window (at `http://localhost:7900`) that shows the screen of the browser running inside the Selenium container. This lets you watch (and interact with) web automation in real time. Available while Monadic Chat is running.

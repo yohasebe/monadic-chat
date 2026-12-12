@@ -30,7 +30,9 @@ In internal browser mode, five buttons appear at the bottom-right corner (hover 
 
 ### External Browser Mode :id=external-browser-mode
 
-In external browser mode, Monadic Chat launches your default web browser and connects to the local server (at `http://localhost:4567`).
+In external browser mode, Monadic Chat opens your default web browser on the local server.
+
+The server answers only the app and browsers the app opened. Open the browser from the app: **Browser** in the main window, or **Open Browser** in the menu. A browser opened this way can open `http://localhost:4567` again, in another tab or from a bookmark, until Monadic Chat is started again. A browser the app did not open shows a message asking you to open it from the app.
 
 ## Language Settings :id=language-settings
 

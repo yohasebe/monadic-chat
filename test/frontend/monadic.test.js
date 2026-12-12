@@ -54,9 +54,9 @@ document.body.innerHTML = `
 <div id="role-icon"><i></i></div>
 `;
 
-// Mock setCookie and getCookie functions
-global.setCookie = jest.fn();
-global.getCookie = jest.fn().mockReturnValue('');
+// Mock saveSetting and savedSetting functions
+global.saveSetting = jest.fn();
+global.savedSetting = jest.fn().mockReturnValue('');
 
 // Additional mocks needed for monadic.js
 global.defaultApp = 'Chat';
@@ -76,7 +76,7 @@ global.setInputFocus = jest.fn();
 global.resetEvent = jest.fn();
 global.listModels = jest.fn().mockReturnValue('<option value="model1">Model 1</option>');
 global.adjustImageUploadButton = jest.fn();
-global.setCookieValues = jest.fn();
+global.applySavedSettings = jest.fn();
 global.deleteMessageOnly = jest.fn();
 global.deleteMessageAndSubsequent = jest.fn();
 global.deleteSystemMessage = jest.fn();

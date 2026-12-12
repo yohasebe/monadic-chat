@@ -20,7 +20,7 @@ function load() {
     require(js('monadic/model_spec.js'));
     window.TtsProvider = require(js('monadic/tts-provider.js'));
     page = {
-      cookie: require(js('monadic/cookie-utils.js')),
+      cookie: require(js('monadic/saved-settings.js')),
       data: require(js('monadic/ws-app-data-handlers.js'))
     };
   });
@@ -31,11 +31,11 @@ beforeEach(() => {
   document.body.innerHTML = providerSelect + '<select id="gemini-tts-voice"></select>' +
     '<select id="tts-voice"></select><select id="tts-speed"></select><select id="asr-lang"></select>';
   load();
-  page.cookie.setCookie('tts-provider', 'gemini-pro', 30);
-  window.getCookie = global.getCookie = page.cookie.getCookie;
+  page.cookie.saveSetting('tts-provider', 'gemini-pro');
+  window.savedSetting = global.savedSetting = page.cookie.savedSetting;
   window.setAlert = jest.fn();
   // The page's change handler stores the selected value
-  document.getElementById('tts-provider').addEventListener('change', e => { page.cookie.setCookie('tts-provider', e.target.value, 30); });
+  document.getElementById('tts-provider').addEventListener('change', e => { page.cookie.saveSetting('tts-provider', e.target.value); });
 });
 
 afterEach(() => {
@@ -47,7 +47,7 @@ const select = () => document.getElementById('tts-provider');
 const voices = { content: [{ voice_id: 'kore', name: 'Kore' }] };
 
 test('restored before the voices arrive: told once, when Flash TTS becomes usable', () => {
-  page.cookie.setCookieValues();
+  page.cookie.applySavedSettings();
   expect(select().value).toBe('gemini-flash');
   expect(window.setAlert).not.toHaveBeenCalled();
   page.data.handleGeminiVoices(voices);
@@ -59,17 +59,17 @@ test('restored before the voices arrive: told once, when Flash TTS becomes usabl
 });
 
 test('restored, then no voices: nothing is told and the wish is kept', () => {
-  page.cookie.setCookieValues();
+  page.cookie.applySavedSettings();
   page.data.handleGeminiVoices({ content: [] });
   expect(window.setAlert).not.toHaveBeenCalled();
-  expect(page.cookie.getCookie('tts-provider')).toBe('gemini-flash');
+  expect(page.cookie.savedSetting('tts-provider')).toBe('gemini-flash');
 });
 
 test('voices arrive first: told once when the saved value is moved', () => {
   page.data.handleGeminiVoices(voices);
   expect(select().value).toBe('gemini-flash');
   expect(window.setAlert).toHaveBeenCalledTimes(1);
-  page.cookie.setCookieValues();
+  page.cookie.applySavedSettings();
   expect(select().value).toBe('gemini-flash');
   expect(window.setAlert).toHaveBeenCalledTimes(1);
 });

@@ -429,12 +429,12 @@ function populateWebSpeechVoices() {
     }
   }
 
-  // Add change event listener to save the selected voice in cookie
+  // Add change event listener to save the selected voice
   webSpeechSelect.onchange = function() {
     const selectedVoice = this.value;
-    if (selectedVoice && typeof setCookie === 'function') {
-      setCookie('webspeech-voice', selectedVoice, 365); // Save for 1 year
-      console.debug("Saved Web Speech voice to cookie:", selectedVoice);
+    if (selectedVoice && typeof saveSetting === 'function') {
+      saveSetting('webspeech-voice', selectedVoice);
+      console.debug("Saved Web Speech voice:", selectedVoice);
     }
   };
 }

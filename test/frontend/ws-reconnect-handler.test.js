@@ -48,11 +48,9 @@ describe('WsReconnectHandler', () => {
       baseReconnectDelay: 1000
     };
 
-    // Cookie mock
-    Object.defineProperty(document, 'cookie', {
-      writable: true,
-      value: ''
-    });
+    // No intentional stop until a test marks one
+    sessionStorage.clear();
+    require('../../docker/services/ruby/public/js/monadic/saved-settings.js');
 
     // i18n
     window.webUIi18n = undefined;
@@ -88,17 +86,17 @@ describe('WsReconnectHandler', () => {
       expect(window.connect_websocket).not.toHaveBeenCalled();
     });
 
-    it('should not reconnect when silent_reconnect cookie is set', () => {
-      document.cookie = 'silent_reconnect=true';
+    it('should not reconnect when the intentional stop is marked', () => {
+      sessionStorage.setItem('silent_reconnect', 'true');
       const handler = loadHandler();
       handler.reconnect_websocket({ readyState: 3 });
       expect(window.connect_websocket).not.toHaveBeenCalled();
     });
 
     it('still sends over an open socket in silent mode (after Stop and a reload)', () => {
-      // The silent_reconnect cookie survives a page reload; sends go through
-      // reconnect_websocket, which used to return before running them.
-      document.cookie = 'silent_reconnect=true';
+      // The mark of an intentional stop survives a page reload; sends go
+      // through reconnect_websocket, which used to return before running them.
+      sessionStorage.setItem('silent_reconnect', 'true');
       window.silentReconnectMode = true;
       const handler = loadHandler();
       window.ws = { readyState: 1, _reconnectAttempts: 0, _isReconnecting: false };

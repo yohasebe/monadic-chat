@@ -28,7 +28,7 @@ const { writeStreamNoFollow, readStreamNoFollow, openReadNoFollow } = require('.
 const { monadicShEnv, monadicInvocation } = require('./monadic_env');
 const { keepWarnings, createLineBuffer, versionsIn, translateConsole } = require('./build_output');
 const designTokens = require('./design_tokens');
-const { createThemeSync } = require('./theme_sync');
+const { createThemeSync, fileStore } = require('./theme_sync');
 const { createFitHandler } = require('./fit_window');
 const { createConsoleHistory, isReloadInput } = require('./console_history');
 
@@ -335,7 +335,7 @@ function openWebViewWindow(url, forceReload = false) {
       const envConfig = readEnvFile(envPath);
       const uiLanguage = envConfig.UI_LANGUAGE || 'en';
       webviewWindow.webContents.executeJavaScript(`
-        document.cookie = "ui-language=${uiLanguage}; path=/; max-age=31536000";
+        try { window.localStorage.setItem("setting:ui-language", ${JSON.stringify(uiLanguage)}); } catch (_) { /* English */ }
         if (window.webUIi18n) {
           window.webUIi18n.setLanguage('${uiLanguage}');
         }
@@ -1867,7 +1867,7 @@ function initializeApp() {
                 webviewWindow.webContents.executeJavaScript(`
                   try {
                     window.silentReconnectMode = true;
-                    document.cookie = 'silent_reconnect=true; path=/';
+                    window.sessionStorage.setItem('silent_reconnect', 'true');
                   } catch(_) { console.warn("[Main] Silent reconnect setup failed:", _); }
                 `);
               }
@@ -4756,11 +4756,14 @@ app.whenReady().then(async () => {
     // Log but don't crash - let the app continue if possible
   });
   
-  // The theme setting is read before the first window is made (at most a
-  // second), and read again on changes and after the computer wakes.
-  const themeSync = createThemeSync({ cookies: require('electron').session.fromPartition('persist:monadicchat').cookies, nativeTheme });
-  await themeSync.start();
-  powerMonitor.on('resume', () => { themeSync.refresh(); });
+  // The theme choice kept from the last time is applied before the first
+  // window is made; the Web UI reports its choice when it loads and when it
+  // changes.
+  const themeSync = createThemeSync({ store: fileStore(path.join(app.getPath('userData'), 'theme-choice')), nativeTheme });
+  themeSync.start();
+  ipcMain.on('theme-choice', (event, value) => {
+    if (event.senderFrame === event.sender.mainFrame && appSecret.isServerUrl(event.senderFrame.url)) themeSync.report(value);
+  });
   nativeTheme.on('updated', () => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setBackgroundColor(consoleBackground());
     if (settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.setBackgroundColor(settingsBackground());
@@ -4903,12 +4906,18 @@ ipcMain.on('find-in-page-nav', (_event, {term, forward}) => {
 ipcMain.on('reset-web-ui', async () => {
   if (webviewWindow && !webviewWindow.isDestroyed()) {
     try {
-      // Clear storage data but preserve cookies (theme, voice settings, etc.)
-      // Only clear localStorage, sessionStorage, and cache
-      await webviewWindow.webContents.session.clearStorageData({
+      // Clear the page's storage and caches, but carry the saved settings
+      // (theme, voice settings, etc.) over: the page hands them out before
+      // and takes them back after, while it is still loaded.
+      const wc = webviewWindow.webContents;
+      const kept = await wc.executeJavaScript('window.savedSettingsSnapshot ? window.savedSettingsSnapshot() : null').catch(() => null);
+      await wc.session.clearStorageData({
         storages: ['localstorage', 'sessionstorage', 'cachestorage', 'shadercache']
       });
-      console.log('Web UI session data cleared (cookies preserved)');
+      if (typeof kept === 'string') {
+        await wc.executeJavaScript(`window.restoreSavedSettings(${JSON.stringify(kept)})`).catch(() => {});
+      }
+      console.log('Web UI session data cleared (saved settings kept)');
 
       // Reload the page to get a fresh UI
       webviewWindow.reload();

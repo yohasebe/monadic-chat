@@ -2,18 +2,10 @@
  * ws-ui-helpers.js
  *
  * Lightweight UI helper functions extracted from websocket.js:
- * getCookie, handleMCPStatus, updateAIUserButtonState.
+ * handleMCPStatus, updateAIUserButtonState.
  */
 (function() {
   "use strict";
-
-  // ── getCookie ──────────────────────────────────────────────────────
-  function getCookie(name) {
-    var value = '; ' + document.cookie;
-    var parts = value.split('; ' + name + '=');
-    if (parts.length === 2) return parts.pop().split(';').shift();
-    return null;
-  }
 
   // ── handleMCPStatus ────────────────────────────────────────────────
   function handleMCPStatus(status) {
@@ -86,7 +78,6 @@
 
   // ── Namespace export ───────────────────────────────────────────────
   var ns = {
-    getCookie: getCookie,
     handleMCPStatus: handleMCPStatus,
     updateAIUserButtonState: updateAIUserButtonState
   };
@@ -94,7 +85,6 @@
   window.WsUiHelpers = ns;
 
   // Backward-compat individual exports
-  window.getCookie = getCookie;
   window.handleMCPStatus = handleMCPStatus;
   window.updateAIUserButtonState = updateAIUserButtonState;
 

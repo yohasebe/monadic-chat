@@ -125,7 +125,7 @@ describe('WorkScreen', () => {
     };
     window.safeWsSend = jest.fn((message) => { if (message.message === 'WORK_SCREEN_TOKEN') asked += 1; });
     require(js('monadic/dom-helpers.js'));
-    require(js('monadic/cookie-utils.js'));
+    require(js('monadic/saved-settings.js'));
     LC = require(js('monadic/layout-controller.js'));
     WS = require(js('monadic/work-screen.js'));
     // The workbench puts the browser's view in its item.

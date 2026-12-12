@@ -27,7 +27,7 @@
       }
 
       try {
-        // Web UI theme is always managed independently via cookies
+        // Web UI theme is always managed independently, as a saved setting
         // Electron native UI (window frame, dialogs) follows system preference
         this.themeSource = this.getStoredThemePreference();
 
@@ -71,7 +71,7 @@
 
       this.currentTheme = theme;
 
-      // Save preference to Cookie (both Electron and external browser modes)
+      // Save the preference (both Electron and external browser modes)
       // This ensures theme persists across app restarts and Reset All operations
       this.saveThemePreference(this.themeSource);
 
@@ -98,13 +98,12 @@
     }
 
     /**
-     * Get stored theme preference from Cookie
+     * Get the stored theme preference
      * @returns {string} Theme source
      */
     getStoredThemePreference() {
       try {
-        // Use getCookie function from utilities.js
-        const stored = typeof getCookie === 'function' ? getCookie('theme-preference') : null;
+        const stored = typeof savedSetting === 'function' ? savedSetting('theme-preference') : null;
         if (stored && ['system', 'light', 'dark'].includes(stored)) {
           return stored;
         }
@@ -115,14 +114,17 @@
     }
 
     /**
-     * Save theme preference to Cookie (30 days, same as voice settings)
+     * Save the theme preference (like the voice settings)
      * @param {string} themeSource - Theme source to save
      */
     saveThemePreference(themeSource) {
       try {
-        // Use setCookie function from utilities.js (30 days expiration)
-        if (typeof setCookie === 'function') {
-          setCookie('theme-preference', themeSource, 30);
+        if (typeof saveSetting === 'function') {
+          saveSetting('theme-preference', themeSource);
+        }
+        // The desktop app follows the same choice in its own windows
+        if (window.electronAPI && typeof window.electronAPI.themeChoice === 'function') {
+          window.electronAPI.themeChoice(themeSource);
         }
       } catch (e) {
         console.warn('[ThemeManager] Failed to save theme preference:', e);

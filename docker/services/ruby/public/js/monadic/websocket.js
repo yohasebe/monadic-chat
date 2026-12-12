@@ -12,12 +12,8 @@ if (typeof window.apps === 'undefined') {
 // This ensures any writes to 'apps' actually modify window.apps
 const apps = window.apps;
 
-// Respect a cookie that suppresses noisy reconnects after intentional stop
-try {
-  if (document.cookie && document.cookie.includes('silent_reconnect=true')) {
-    window.silentReconnectMode = true;
-  }
-} catch (_) { console.warn("[WebSocket] Silent reconnect cookie check failed:", _); }
+// Respect the mark that suppresses noisy reconnects after an intentional stop
+if (stoppedOnPurpose()) window.silentReconnectMode = true;
 
 // Note: WebSocket connection will be established after ensureMonadicTabId() is defined
 // See bottom of this file for actual connection initialization
@@ -268,11 +264,11 @@ window.loadedApp = "Chat";
   ws.onopen = function () {
     if (window.debugWebSocket) console.log(`[WebSocket] Connection established successfully to ${wsUrl}`);
     // A connection means the server is back, so an intentional stop is over.
-    // The cookie that marks it survives a page reload; left in place it kept
+    // The mark of it survives a page reload; left in place it kept
     // silent mode on and reconnect_websocket dropped every send.
     try {
       window.silentReconnectMode = false;
-      document.cookie = 'silent_reconnect=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+      forgetForSession('silent_reconnect');
     } catch (_) { console.warn("[WebSocket] Silent reconnect cleanup failed:", _); }
     // Answers go to the connection that asked: what was asked over the one
     // before gets none now.
@@ -296,8 +292,8 @@ window.loadedApp = "Chat";
       const spinnerEl = $id('monadic-spinner');
       $hide(spinnerEl);
     }
-    // Get UI language from cookie or default to 'en'
-    const uiLanguage = document.cookie.match(/ui-language=([^;]+)/)?.[1] || 'en';
+    // Get UI language from the saved setting or default to 'en'
+    const uiLanguage = savedSetting('ui-language') || 'en';
     // CHECK_TOKEN fires immediately after onopen — ws is OPEN by
     // construction, so the wrapper's OPEN branch is the only path
     // taken in practice. silentDrop because this is internal
@@ -495,8 +491,8 @@ window.loadedApp = "Chat";
     let verificationCheckTimer = setInterval(function () {
       if (window.verified) {
         if (!window.initialLoadComplete) {  // Only send LOAD on initial connection
-          // Get UI language from cookie or default to 'en'
-          const uiLanguage = document.cookie.match(/ui-language=([^;]+)/)?.[1] || 'en';
+          // Get UI language from the saved setting or default to 'en'
+          const uiLanguage = savedSetting('ui-language') || 'en';
           // LOAD is idempotent (in the wrapper's default set) and
           // fires from the verify-poll interval, not a user click.
           // silentDrop avoids alerting on internal infrastructure.
@@ -1409,7 +1405,7 @@ window.loadedApp = "Chat";
     }
     // Show a mode-appropriate message: an explicit Stop (silent mode) reads
     // as "Stopped"; anything else gets the usual "Connection lost" notice
-    if (window.silentReconnectMode || (document.cookie && document.cookie.includes('silent_reconnect=true'))) {
+    if (window.silentReconnectMode || stoppedOnPurpose()) {
       const stoppedText = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.stopped') : 'Stopped';
       setAlert(`<i class='fa-solid fa-circle-pause'></i> ${stoppedText}`, "warning");
       // Do not attempt reconnection in silent mode

@@ -54,20 +54,9 @@
     <!-- Theme initialization script - runs immediately to prevent flash -->
     <script type="text/javascript">
       (function() {
-        // Helper function to get cookie value
-        function getCookie(name) {
-          const nameEQ = name + "=";
-          const ca = document.cookie.split(';');
-          for (let i = 0; i < ca.length; i++) {
-            let c = ca[i];
-            while (c.charAt(0) == ' ') c = c.substring(1, c.length);
-            if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length, c.length);
-          }
-          return null;
-        }
-
-        // Get saved theme preference from cookie
-        const themePreference = getCookie('theme-preference') || 'system';
+        // The saved theme preference (saved-settings.js is not loaded yet)
+        let themePreference = 'system';
+        try { themePreference = window.localStorage.getItem('setting:theme-preference') || 'system'; } catch (_) { /* system */ }
 
         // Determine current theme
         let theme = 'light'; // default
@@ -172,8 +161,8 @@
           
           continueButton.onclick = function() {
             document.body.removeChild(overlay);
-            // Set a cookie to remember this choice for the session
-            document.cookie = "ignore_screen_warning=true; path=/";
+            // Remember this choice until the window closes
+            try { window.sessionStorage.setItem('ignore_screen_warning', 'true'); } catch (_) { /* asked again */ }
           };
           
           // Assemble overlay
@@ -196,7 +185,7 @@
       
       // Check if the warning has been acknowledged already
       function hasAcknowledgedWarning() {
-        return document.cookie.split('; ').some(cookie => cookie.startsWith('ignore_screen_warning=true'));
+        try { return window.sessionStorage.getItem('ignore_screen_warning') === 'true'; } catch (_) { return false; }
       }
 
       // Run screen size check when page loads and on resize
@@ -255,7 +244,7 @@
     <link rel="icon" href="img/favicon.ico" type="image/x-icon">
    <script>
      // Set initial UI language from server (Electron app setting)
-     document.cookie = "ui-language=<%= @ui_language %>; path=/; max-age=31536000";
+     try { window.localStorage.setItem('setting:ui-language', "<%= @ui_language %>"); } catch (_) { /* English */ }
      
      // Toggle mobile-view class when width < 1024px
      function toggleMobileView() {
@@ -446,7 +435,7 @@
               <input class="form-check-input" type="checkbox" id="auto-scroll-toggle" checked>
               <label class="form-check-label" for="auto-scroll-toggle" data-i18n="ui.autoScroll">Auto scroll while streaming</label>
             </div>
-            <%# Whether a new item brings the work screen forward (workbench.js; kept in a cookie). %>
+            <%# Whether a new item brings the work screen forward (workbench.js; a saved setting). %>
             <div class="form-check form-switch mb-2" id="work-screen-auto-switch-form">
               <input class="form-check-input" type="checkbox" id="work-screen-auto-switch" checked>
               <label class="form-check-label" for="work-screen-auto-switch" data-i18n="ui.workScreenAutoSwitch">Show new items in the work screen</label>

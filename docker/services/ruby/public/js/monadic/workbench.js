@@ -4158,12 +4158,12 @@
   // ---- the user's preference -----------------------------------------
 
   // Whether a new item brings the work screen forward. A display
-  // preference kept in a cookie (like whether the side column is hidden),
+  // preference kept as a saved setting (like whether the side column is hidden),
   // so resetting the Web UI keeps it. On unless the user turned it off.
-  const AUTO_SWITCH_COOKIE = 'work-screen-auto-switch';
+  const AUTO_SWITCH_SETTING = 'work-screen-auto-switch';
 
   function autoSwitch() {
-    const value = typeof window.getCookie === 'function' ? window.getCookie(AUTO_SWITCH_COOKIE) : null;
+    const value = typeof window.savedSetting === 'function' ? window.savedSetting(AUTO_SWITCH_SETTING) : null;
     return value !== 'false';
   }
 
@@ -4172,7 +4172,7 @@
     if (!box) return;
     box.checked = autoSwitch();
     box.addEventListener('change', () => {
-      if (typeof window.setCookie === 'function') window.setCookie(AUTO_SWITCH_COOKIE, box.checked ? 'true' : 'false', 365);
+      if (typeof window.saveSetting === 'function') window.saveSetting(AUTO_SWITCH_SETTING, box.checked ? 'true' : 'false');
     });
   }
 

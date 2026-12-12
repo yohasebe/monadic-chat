@@ -11,21 +11,18 @@ function setWidth(width) {
   Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: width });
 }
 
-const clearCookie = (name) => { document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`; };
-
 describe('LayoutController', () => {
   let LC;
 
   const load = () => {
     jest.resetModules();
     require(js('monadic/dom-helpers.js'));
-    require(js('monadic/cookie-utils.js'));
+    require(js('monadic/saved-settings.js'));
     LC = require(js('monadic/layout-controller.js'));
   };
 
   beforeEach(() => {
     localStorage.clear();
-    ['layout-mode-preference', 'menu-hidden-preference', 'side-pane-preference'].forEach(clearCookie);
     document.body.className = '';
     document.body.innerHTML =
       '<div id="layout-mode" role="group">' +
@@ -93,7 +90,7 @@ describe('LayoutController', () => {
     expect(shown(menu())).toBe(false);
     expect(shown(main())).toBe(true);
     draggable(false);
-    expect(window.getCookie('layout-mode-preference')).toBe('left');
+    expect(window.savedSetting('layout-mode-preference')).toBe('left');
 
     modeButton('right').click();
     expect(pressed()).toEqual(['right']);
@@ -102,7 +99,7 @@ describe('LayoutController', () => {
     expect(LC.isMainHidden()).toBe(true);
     expect(document.body.classList.contains('side-pane-only')).toBe(true);
     draggable(false);
-    expect(window.getCookie('layout-mode-preference')).toBe('right');
+    expect(window.savedSetting('layout-mode-preference')).toBe('right');
 
     modeButton('both').click();
     expect(pressed()).toEqual(['both']);
@@ -110,7 +107,7 @@ describe('LayoutController', () => {
     expect(shown(main())).toBe(true);
     expect(document.body.classList.contains('side-pane-only')).toBe(false);
     draggable(true);
-    expect(window.getCookie('layout-mode-preference')).toBe('both');
+    expect(window.savedSetting('layout-mode-preference')).toBe('both');
   });
 
   test('the buttons are buttons: the keyboard reaches them, and Enter and Space click them', () => {
@@ -184,16 +181,6 @@ describe('LayoutController', () => {
     expect(LC.mode()).toBe('right');
     expect(pressed()).toEqual(['right']);
     expect(shown(main())).toBe(false);
-  });
-
-  test('a choice kept by the menu switch is taken over once', () => {
-    document.cookie = 'menu-hidden-preference=true; path=/';
-    load();
-    setWidth(1280);
-    LC.apply();
-    expect(LC.mode()).toBe('left');
-    expect(window.getCookie('layout-mode-preference')).toBe('left');
-    expect(window.getCookie('menu-hidden-preference')).toBeNull();
   });
 
   test('showing the work screen from "left only" shows it side by side', () => {
@@ -301,11 +288,14 @@ describe('LayoutController', () => {
     expect(document.body.classList.contains('menu-visible')).toBe(false);
   });
 
-  test('resetting the Web UI, which clears the page storage, keeps the choice', () => {
+  test('resetting the Web UI, which clears the page storage and puts the saved settings back, keeps the choice', () => {
     setWidth(1280);
     LC.setMenuHidden(true);
+    const kept = window.savedSettingsSnapshot();
     localStorage.clear();
     sessionStorage.clear();
+    window.restoreSavedSettings(kept);
+    load();
     LC.apply();
     expect(shown(menu())).toBe(false);
   });
@@ -332,21 +322,20 @@ describe('LayoutController', () => {
     expect(tab('side-tab-work').tabIndex).toBe(0);
     expect(tab('side-tab-settings').tabIndex).toBe(-1);
     expect(sideWidth()).toBe('40%');
-    expect(window.getCookie('side-pane-preference')).toBeNull();
+    expect(window.savedSetting('side-pane-preference')).toBeNull();
   });
 
-  test('the page opens on Settings again when it is loaded again, and the old pane cookie is removed', () => {
+  test('the page opens on Settings again when it is loaded again, whatever pane was open', () => {
     setWidth(1280);
     LC.setPane('work');
-    document.cookie = 'side-pane-preference=work; path=/';
     jest.resetModules();
     require(js('monadic/dom-helpers.js'));
-    require(js('monadic/cookie-utils.js'));
+    require(js('monadic/saved-settings.js'));
     LC = require(js('monadic/layout-controller.js'));
     LC.apply();
     expect(LC.selectedPane()).toBe('settings');
     expect(pane('settings-pane').hidden).toBe(false);
-    expect(window.getCookie('side-pane-preference')).toBeNull();
+    expect(window.savedSetting('side-pane-preference')).toBeNull();
   });
 
   test('hiding the column with the work screen selected gives the conversation the whole width', () => {
@@ -489,7 +478,7 @@ describe('LayoutController', () => {
       localStorage.setItem('monadic-side-pane-width', '52');
       jest.resetModules();
       require(js('monadic/dom-helpers.js'));
-      require(js('monadic/cookie-utils.js'));
+      require(js('monadic/saved-settings.js'));
       LC = require(js('monadic/layout-controller.js'));
       setWidth(1280);
       LC.apply();
@@ -497,14 +486,14 @@ describe('LayoutController', () => {
       localStorage.setItem('monadic-side-pane-width', 'wide');
       jest.resetModules();
       require(js('monadic/dom-helpers.js'));
-      require(js('monadic/cookie-utils.js'));
+      require(js('monadic/saved-settings.js'));
       LC = require(js('monadic/layout-controller.js'));
       LC.apply();
       expect(sideWidth()).toBe('40%');
       localStorage.setItem('monadic-side-pane-width', '95');
       jest.resetModules();
       require(js('monadic/dom-helpers.js'));
-      require(js('monadic/cookie-utils.js'));
+      require(js('monadic/saved-settings.js'));
       LC = require(js('monadic/layout-controller.js'));
       LC.apply();
       expect(sideWidth()).toBe('60%');
@@ -514,7 +503,7 @@ describe('LayoutController', () => {
       localStorage.setItem('monadic-side-pane-width', '50');
       jest.resetModules();
       require(js('monadic/dom-helpers.js'));
-      require(js('monadic/cookie-utils.js'));
+      require(js('monadic/saved-settings.js'));
       LC = require(js('monadic/layout-controller.js'));
       setWidth(700);
       LC.apply();

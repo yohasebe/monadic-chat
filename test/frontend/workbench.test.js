@@ -3555,13 +3555,13 @@ describe('Workbench', () => {
 
     beforeEach(() => {
       jar = {};
-      window.getCookie = (name) => (name in jar ? jar[name] : null);
-      window.setCookie = jest.fn((name, value) => { jar[name] = value; });
+      window.savedSetting = (name) => (name in jar ? jar[name] : null);
+      window.saveSetting = jest.fn((name, value) => { jar[name] = value; });
     });
 
     afterEach(() => {
-      delete window.getCookie;
-      delete window.setCookie;
+      delete window.savedSetting;
+      delete window.saveSetting;
     });
 
     test('when turned off, a new item does not take the pane, but what the user opens does', () => {
@@ -3585,7 +3585,7 @@ describe('Workbench', () => {
       expect(box.checked).toBe(true);
       box.checked = false;
       box.dispatchEvent(new Event('change'));
-      expect(window.setCookie).toHaveBeenCalledWith('work-screen-auto-switch', 'false', 365);
+      expect(window.saveSetting).toHaveBeenCalledWith('work-screen-auto-switch', 'false');
     });
   });
   describe('a text file the work screen draws', () => {

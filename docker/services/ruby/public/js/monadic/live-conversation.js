@@ -166,15 +166,15 @@
     $on($id('lc-voice-select'), 'change', function() {
       if (typeof params !== 'undefined') {
         params['sts_voice'] = $id('lc-voice-select').value;
-        // Remember the choice per provider in a cookie (same
+        // Remember the choice per provider as a saved setting (same
         // pattern as the TTS voice) — the voice sets are disjoint
         // (10/26/30), so a shared key would fall back to the default on
         // every provider switch.
         const modelElNow = $id('model');
         const specNow = (window.modelSpec && modelElNow && modelElNow.value)
           ? (window.modelSpec[modelElNow.value] || {}) : {};
-        if (typeof setCookie === 'function' && specNow.sts_provider) {
-          setCookie('lc-voice-' + specNow.sts_provider, params['sts_voice'], 30);
+        if (typeof saveSetting === 'function' && specNow.sts_provider) {
+          saveSetting('lc-voice-' + specNow.sts_provider, params['sts_voice']);
         }
         if (typeof window.broadcastParamsUpdate === 'function') window.broadcastParamsUpdate('sts_voice_change');
       }
@@ -209,12 +209,12 @@
           params['sts_vad_type'] = 'semantic_vad';
           params['sts_vad_eagerness'] = v;
         }
-        // Remember like the voice (per-provider cookie key).
+        // Remember like the voice (a setting per provider).
         const modelElNow = $id('model');
         const specNow = (window.modelSpec && modelElNow && modelElNow.value)
           ? (window.modelSpec[modelElNow.value] || {}) : {};
-        if (typeof setCookie === 'function' && specNow.sts_provider) {
-          setCookie('lc-turn-' + specNow.sts_provider, v, 30);
+        if (typeof saveSetting === 'function' && specNow.sts_provider) {
+          saveSetting('lc-turn-' + specNow.sts_provider, v);
         }
         if (typeof window.broadcastParamsUpdate === 'function') window.broadcastParamsUpdate('sts_vad_turn_change');
       }
@@ -241,7 +241,7 @@
 
     const voices = Array.isArray(spec.sts_voices) ? spec.sts_voices : [];
     // Resolve the voice in order — session param, the remembered
-    // cookie for THIS provider (only if the value is still offered by the
+    // setting for THIS provider (only if the value is still offered by the
     // current model: model changes and retired voices must not resurrect
     // it), then the model_spec default.
     // EVERY candidate is checked against the current model's voice list,
@@ -253,8 +253,8 @@
     let current = '';
     const fromParams = (typeof params !== 'undefined' && params['sts_voice']) || '';
     if (offered(fromParams)) current = fromParams;
-    if (!current && typeof getCookie === 'function' && spec.sts_provider) {
-      const remembered = getCookie('lc-voice-' + spec.sts_provider);
+    if (!current && typeof savedSetting === 'function' && spec.sts_provider) {
+      const remembered = savedSetting('lc-voice-' + spec.sts_provider);
       if (offered(remembered)) current = remembered;
     }
     if (!current) current = spec.sts_voice || voices[0] || '';
@@ -262,8 +262,8 @@
     // cannot use — Start sends params.sts_voice, so leaving the foreign
     // value there would make the UI show one voice and the session speak
     // another. Writing it unconditionally would be worse: the default would
-    // stick into params on first render and no remembered cookie could ever
-    // win again (caught by the cookie-restore spec).
+    // stick into params on first render and no remembered setting could ever
+    // win again (caught by the restore spec).
     if (typeof params !== 'undefined' && fromParams && !offered(fromParams) && current) {
       params['sts_voice'] = current;
     }
@@ -319,7 +319,7 @@
 
     // Turn-detection selector: capability-gated to providers whose
     // semantic mode is supported (OpenAI only). Restore order: session
-    // params (validated) → remembered cookie (validated) → silence default.
+    // params (validated) → remembered setting (validated) → silence default.
     const turnWrap = $id('lc-turn-wrap');
     if (turnWrap) {
       const turnCapable = spec.sts_semantic_vad_capability === true;
@@ -332,15 +332,15 @@
         let choice = '';
         if (pType === 'semantic_vad' && CHOICES.indexOf(pEager) > 0) {
           choice = pEager;
-        } else if (!pType && typeof getCookie === 'function' && spec.sts_provider) {
-          const remembered = getCookie('lc-turn-' + spec.sts_provider);
+        } else if (!pType && typeof savedSetting === 'function' && spec.sts_provider) {
+          const remembered = savedSetting('lc-turn-' + spec.sts_provider);
           if (remembered !== null && remembered !== undefined &&
               CHOICES.indexOf(remembered) !== -1) {
             choice = remembered;
           }
         }
         $id('lc-turn-select').value = choice;
-        // Restoring from the cookie fires no `change`, so without this the
+        // Restoring the setting fires no `change`, so without this the
         // params the bridge reads stay empty and the session falls back to
         // the MDSL default — the selector would show "by meaning" while the
         // wire carries server_vad. Write the restored choice through.
@@ -1098,7 +1098,7 @@
         // re-render (the canon is merged either way; the next reload shows
         // the folded form).
         if (data.merged && !document.querySelector('.inline-edit-textarea')) {
-          const uiLanguage = document.cookie.match(/ui-language=([^;]+)/)?.[1] || 'en';
+          const uiLanguage = savedSetting('ui-language') || 'en';
           window.safeWsSend({ message: 'LOAD', ui_language: uiLanguage });
         }
         break;

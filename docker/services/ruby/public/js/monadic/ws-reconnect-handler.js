@@ -20,10 +20,10 @@
     // In silent mode (intentional stop), suppress reconnection attempts.
     // An open socket needs no reconnection, so it falls through to the OPEN
     // case below, which runs the callback and ends silent mode. Returning
-    // here for an open socket dropped every send after a Stop: the cookie
+    // here for an open socket dropped every send after a Stop: the mark
     // outlives a page reload, and sends go through this function.
     try {
-      const silent = window.silentReconnectMode || (document.cookie && document.cookie.includes('silent_reconnect=true'));
+      const silent = window.silentReconnectMode || stoppedOnPurpose();
       const target = currentWs || window.ws;
       const open = target && target.readyState === WebSocket.OPEN;
       if (silent && !open) {
@@ -177,10 +177,10 @@
 
           // Update UI
           const connectedMsg = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.connected') : 'Connected';
-          // Clear silent mode and cookie when successfully connected again
+          // Clear silent mode and its mark when successfully connected again
           try {
             window.silentReconnectMode = false;
-            document.cookie = 'silent_reconnect=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+            forgetForSession('silent_reconnect');
           } catch(_) { console.warn("[WebSocket] Silent reconnect cleanup failed:", _); }
           setAlert(`<i class='fa-solid fa-circle-check'></i> ${connectedMsg}`, "info");
 

@@ -61,7 +61,7 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8">
   </div>
 </div>
 <script src="/js/monadic/dom-helpers.js"></script>
-<script src="/js/monadic/cookie-utils.js"></script>
+<script src="/js/monadic/saved-settings.js"></script>
 <script src="/js/monadic/layout-controller.js"></script>
 <script src="/js/monadic/row-menu.js"></script>
 <script>window.LayoutController.apply();</script>

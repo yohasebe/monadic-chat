@@ -1,22 +1,16 @@
-// The Web UI's theme choice is the one theme setting: it becomes the native
-// theme, read again on every change, with a slow read never undoing a newer one.
+// The Web UI's theme choice is the one theme setting: what it reports
+// becomes the native theme, and the last choice is kept for the next start.
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const { createThemeSync, normalizeChoice, isThemeCookie, THEME_URL } = require('../../app/theme_sync');
+const { createThemeSync, normalizeChoice, fileStore } = require('../../app/theme_sync');
 
-function fakeCookies() {
-  const listeners = [];
-  const reads = [];
-  return {
-    get: jest.fn((filter) => new Promise((resolve, reject) => { reads.push({ filter, resolve, reject }); })),
-    on: (event, fn) => { if (event === 'changed') listeners.push(fn); },
-    change: (cookie) => listeners.forEach((fn) => fn({}, cookie, 'explicit', false)),
-    reads
-  };
+function memoryStore(kept) {
+  const store = { kept, writes: [] };
+  store.read = () => { if (store.kept === undefined) throw Object.assign(new Error('no file'), { code: 'ENOENT' }); return store.kept; };
+  store.write = (choice) => { store.writes.push(choice); store.kept = choice; };
+  return store;
 }
-
-const cookie = (value, extra = {}) => ({ name: 'theme-preference', value, domain: 'localhost', path: '/', ...extra });
-const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('the theme choice', () => {
   test('is light, dark or system; anything else is system', () => {
@@ -24,106 +18,93 @@ describe('the theme choice', () => {
       .toEqual(['light', 'dark', 'system', 'system', 'system', 'system', 'system']);
   });
 
-  test('is read from the internal Web UI only, at its root path', () => {
-    expect(THEME_URL).toBe('http://localhost:4567/');
-    expect(isThemeCookie(cookie('dark'))).toBe(true);
-    expect(isThemeCookie(cookie('dark', { domain: '127.0.0.1' }))).toBe(false);
-    expect(isThemeCookie(cookie('dark', { path: '/x' }))).toBe(false);
-    expect(isThemeCookie({ ...cookie('dark'), name: 'other' })).toBe(false);
+  test('starts from the choice kept last time', () => {
+    const nativeTheme = {};
+    createThemeSync({ store: memoryStore('dark'), nativeTheme }).start();
+
+    expect(nativeTheme.themeSource).toBe('dark');
+  });
+
+  test.each([[undefined], [''], ['blue'], ['dark; rm']])('starts as system when what is kept is %p', (kept) => {
+    const nativeTheme = {};
+    createThemeSync({ store: memoryStore(kept), nativeTheme }).start();
+
+    expect(nativeTheme.themeSource).toBe('system');
+  });
+
+  test('follows what the Web UI reports and keeps it', () => {
+    const nativeTheme = {};
+    const store = memoryStore(undefined);
+    const sync = createThemeSync({ store, nativeTheme });
+    sync.start();
+    sync.report('dark');
+
+    expect(nativeTheme.themeSource).toBe('dark');
+    expect(store.writes).toEqual(['dark']);
+    expect(sync.current()).toBe('dark');
+  });
+
+  test('keeps nothing new when the report repeats the choice in use', () => {
+    const store = memoryStore('light');
+    const sync = createThemeSync({ store, nativeTheme: {} });
+    sync.start();
+    sync.report('light');
+
+    expect(store.writes).toEqual([]);
+  });
+
+  test('takes a report that is no choice as system, and keeps only a choice', () => {
+    const nativeTheme = {};
+    const store = memoryStore('dark');
+    const sync = createThemeSync({ store, nativeTheme });
+    sync.start();
+    sync.report('../../etc');
+
+    expect(nativeTheme.themeSource).toBe('system');
+    expect(store.writes).toEqual(['system']);
+  });
+
+  test('still follows the report when the choice cannot be kept, and logs no value', () => {
+    const nativeTheme = {};
+    const log = jest.fn();
+    const store = { read: () => 'light', write: () => { throw Object.assign(new Error('secret-looking text'), { code: 'EACCES' }); } };
+    const sync = createThemeSync({ store, nativeTheme, log });
+    sync.start();
+    sync.report('dark');
+
+    expect(nativeTheme.themeSource).toBe('dark');
+    expect(log).toHaveBeenCalledWith('[theme] the theme setting could not be kept (EACCES)');
   });
 });
 
-describe('following the choice', () => {
-  test('applies the first read before the first window', async () => {
-    const cookies = fakeCookies();
-    const nativeTheme = { themeSource: 'system' };
-    const sync = createThemeSync({ cookies, nativeTheme });
-    const started = sync.start();
-    expect(cookies.reads[0].filter).toEqual({ url: THEME_URL, name: 'theme-preference' });
-    cookies.reads[0].resolve([cookie('dark')]);
-    await started;
-    expect(nativeTheme.themeSource).toBe('dark');
-  });
-
-  test('starts with system when the read is slow, and takes the read when it comes', async () => {
-    jest.useFakeTimers();
+describe('the file the choice is kept in', () => {
+  test('holds the one word, for this user only', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-'));
     try {
-      const cookies = fakeCookies();
-      const nativeTheme = { themeSource: 'x' };
-      const sync = createThemeSync({ cookies, nativeTheme, timeoutMs: 1000 });
-      const started = sync.start();
-      await jest.advanceTimersByTimeAsync(1000);
-      await started;
-      expect(nativeTheme.themeSource).toBe('system');
-      cookies.reads[0].resolve([cookie('light')]);
-      await jest.advanceTimersByTimeAsync(0);
-      expect(nativeTheme.themeSource).toBe('light');
+      const file = path.join(dir, 'theme-choice');
+      const store = fileStore(file);
+      expect(() => store.read()).toThrow();
+      store.write('dark');
+
+      expect(store.read()).toBe('dark');
+      expect(fs.statSync(file).mode & 0o777).toBe(0o600);
     } finally {
-      jest.useRealTimers();
+      fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+});
 
-  test('reads again on a change, and a slow older read never undoes a newer one', async () => {
-    const cookies = fakeCookies();
-    const nativeTheme = { themeSource: 'system' };
-    const sync = createThemeSync({ cookies, nativeTheme });
-    const started = sync.start();
-    cookies.reads[0].resolve([cookie('light')]);
-    await started;
+describe('the wiring in the app', () => {
+  const main = fs.readFileSync(path.join(__dirname, '../../app/main.js'), 'utf8');
+  const preload = fs.readFileSync(path.join(__dirname, '../../app/webview-preload.js'), 'utf8');
 
-    cookies.change(cookie('dark'));
-    cookies.change(cookie('system'));
-    expect(cookies.reads).toHaveLength(3);
-    cookies.reads[2].resolve([cookie('system')]);
-    await flush();
-    cookies.reads[1].resolve([cookie('dark')]);
-    await flush();
-    expect(nativeTheme.themeSource).toBe('system');
+  test('takes the report only from the Web UI\'s own page, in its main frame', () => {
+    const handler = main.slice(main.indexOf("ipcMain.on('theme-choice'"));
+    expect(handler.slice(0, 300)).toContain('event.senderFrame === event.sender.mainFrame && appSecret.isServerUrl(event.senderFrame.url)');
   });
 
-  test('a removed cookie is read again (the notice carries the old value) and gives system', async () => {
-    const cookies = fakeCookies();
-    const nativeTheme = { themeSource: 'system' };
-    const sync = createThemeSync({ cookies, nativeTheme });
-    const started = sync.start();
-    cookies.reads[0].resolve([cookie('dark')]);
-    await started;
-    cookies.change(cookie('dark'));
-    cookies.reads[1].resolve([]);
-    await flush();
-    expect(nativeTheme.themeSource).toBe('system');
-  });
-
-  test('ignores other cookies, and keeps the choice in use when a read fails', async () => {
-    const cookies = fakeCookies();
-    const nativeTheme = { themeSource: 'system' };
-    const log = jest.fn();
-    const sync = createThemeSync({ cookies, nativeTheme, log });
-    const started = sync.start();
-    cookies.reads[0].resolve([cookie('dark')]);
-    await started;
-    cookies.change(cookie('light', { domain: '127.0.0.1' }));
-    expect(cookies.reads).toHaveLength(1);
-    cookies.change(cookie('light'));
-    cookies.reads[1].reject(Object.assign(new Error('/some/path'), { code: 'EIO' }));
-    await flush();
-    expect(nativeTheme.themeSource).toBe('dark');
-    expect(log.mock.calls[0][0]).toContain('EIO');
-    expect(log.mock.calls[0][0]).not.toContain('/some');
-  });
-
-  test('sets the native theme only when the choice changes', async () => {
-    const cookies = fakeCookies();
-    const writes = [];
-    const nativeTheme = { set themeSource(v) { writes.push(v); }, get themeSource() { return writes[writes.length - 1]; } };
-    const sync = createThemeSync({ cookies, nativeTheme });
-    const started = sync.start();
-    cookies.reads[0].resolve([cookie('dark')]);
-    await started;
-    cookies.change(cookie('dark'));
-    cookies.reads[1].resolve([cookie('dark')]);
-    await flush();
-    expect(writes).toEqual(['dark']);
+  test('offers the report to the Web UI through the bridge', () => {
+    expect(preload).toContain("themeChoice: (choice) => ipcRenderer.send('theme-choice', String(choice))");
   });
 });
 
@@ -136,9 +117,9 @@ describe('the windows', () => {
     expect(head).toMatch(/<script src="(\.\/)?window-theme\.js"><\/script>/);
   });
 
-  test('the theme setting is read before the app makes its first window', () => {
+  test('the kept theme choice is applied before the app makes its first window', () => {
     const main = fs.readFileSync(path.join(app, 'main.js'), 'utf8');
-    const start = main.indexOf('await themeSync.start();');
+    const start = main.indexOf('themeSync.start();');
     expect(start).toBeGreaterThan(-1);
     expect(main.indexOf('initializeApp();', start)).toBeGreaterThan(start);
     expect(main.slice(main.indexOf('app.whenReady().then('), start)).not.toContain('initializeApp();');

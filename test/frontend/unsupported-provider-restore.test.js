@@ -33,9 +33,9 @@ function page(table) {
     require(js('monadic/model_spec.js'));
     window.unsupportedProviders = table;
     window.TtsProvider = require(js('monadic/tts-provider.js'));
-    cookie = require(js('monadic/cookie-utils.js'));
+    cookie = require(js('monadic/saved-settings.js'));
   });
-  window.getCookie = global.getCookie = cookie.getCookie;
+  window.savedSetting = global.savedSetting = cookie.savedSetting;
 }
 
 beforeEach(() => {
@@ -56,8 +56,8 @@ test('the page offers no speech option of a provider that is not offered', () =>
 });
 
 test('a saved text-to-speech choice of theirs gives the default choice', () => {
-  cookie.setCookie('tts-provider', 'mistral', 30);
-  cookie.setCookieValues();
+  cookie.saveSetting('tts-provider', 'mistral');
+  cookie.applySavedSettings();
   expect(document.getElementById('tts-provider').value).toBe('openai-audio');
 });
 
@@ -65,7 +65,7 @@ test('a saved choice of a provider that is offered is kept', () => {
   page({});
   const values = Array.from(document.querySelectorAll('#tts-provider option, #stt-model option')).map(o => o.value);
   expect(values).toEqual(expect.arrayContaining(['mistral', 'voxtral-mini-transcribe-3-0', 'cohere-transcribe-03-2026']));
-  cookie.setCookie('tts-provider', 'mistral', 30);
-  cookie.setCookieValues();
+  cookie.saveSetting('tts-provider', 'mistral');
+  cookie.applySavedSettings();
   expect(document.getElementById('tts-provider').value).toBe('mistral');
 });

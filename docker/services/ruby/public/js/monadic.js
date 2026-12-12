@@ -338,10 +338,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   // Initialize Web UI translations if available
   if (typeof webUIi18n !== 'undefined') {
-    // Try to get saved language from cookie
-    const cookieMatch = document.cookie.match(/ui-language=([^;]+)/);
-    if (cookieMatch && cookieMatch[1] && cookieMatch[1] !== 'en') {
-      webUIi18n.setLanguage(cookieMatch[1]);
+    // Try to get the saved language
+    const savedLanguage = savedSetting('ui-language');
+    if (savedLanguage && savedLanguage !== 'en') {
+      webUIi18n.setLanguage(savedLanguage);
     }
   }
   
@@ -693,7 +693,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (aiUserProviderEl) {
       aiUserProviderEl.addEventListener("change", function() {
         const provider = this.value;
-        setCookie("ai_user_provider", provider, 30);
+        saveSetting("ai_user_provider", provider);
         updateProviderStyle(provider);
         // Update badge with model and reasoning effort when available
         if (!setAiUserBadge()) {
@@ -778,7 +778,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         if (firstVisible) {
           providerSelect.value = firstVisible.value;
-          setCookie("ai_user_provider", firstVisible.value, 30);
+          saveSetting("ai_user_provider", firstVisible.value);
         }
       }
 
@@ -836,7 +836,7 @@ document.addEventListener("DOMContentLoaded", function () {
       window.updateAvailableProviders();
       window.applyTtsSttEnablement(aiUserDefaults);
       var providerSel = $id("ai_user_provider");
-      const savedProvider = getCookie('ai_user_provider');
+      const savedProvider = savedSetting('ai_user_provider');
       var chosen = savedProvider;
       if (providerSel) {
         var chosenOpt = chosen ? providerSel.querySelector("option[value='"+chosen+"']") : null;
@@ -845,7 +845,7 @@ document.addEventListener("DOMContentLoaded", function () {
           if (firstVisible) {
             chosen = firstVisible.value;
             providerSel.value = firstVisible.value;
-            setCookie('ai_user_provider', firstVisible.value, 30);
+            saveSetting('ai_user_provider', firstVisible.value);
           }
         } else {
           providerSel.value = chosen;
@@ -3054,18 +3054,18 @@ document.addEventListener("DOMContentLoaded", function () {
   window.originalParams = {};
   resetParams();
 
-  // Restore STT model from cookie. The cookie lives for 30 days, so it can
+  // Restore the saved STT model. It is kept until changed, so it can
   // name a model that has since been deprecated and dropped from the list —
   // assigning it would leave the select on its placeholder. Migrate through
   // the successor first, the same way saved sessions do.
   const savedSTTModel = (function() {
-    const saved = getCookie("stt-model");
+    const saved = savedSetting("stt-model");
     if (!saved) return saved;
     if (typeof isModelDeprecated !== "function" || !isModelDeprecated(saved)) return saved;
     const successor = typeof getModelSuccessor === "function" ? getModelSuccessor(saved) : null;
     if (!successor) return saved;
     console.warn(`[STT] Model "${saved}" is deprecated, migrating to successor "${successor}"`);
-    setCookie("stt-model", successor, 30);
+    saveSetting("stt-model", successor);
     return successor;
   })();
   // A model the page does not list (its provider is no longer offered) is
@@ -3159,7 +3159,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // fallback when one of them was selected.
   //
   // On selecting OpenAI, the voice is the one kept for it (the
-  // tts-voice-openai-4o cookie, a name kept so a saved voice carries over),
+  // tts-voice-openai-4o setting, a name kept so a saved voice carries over),
   // else the model's default voice.
   function applyOpenAIVoiceGating(ttsProvider) {
     const select = $id("tts-voice");
@@ -3176,10 +3176,10 @@ document.addEventListener("DOMContentLoaded", function () {
     if (fallbackNeeded) {
       select.value = "alloy";
       params["tts_voice"] = "alloy";
-      setCookie("tts-voice", "alloy", 30);
+      saveSetting("tts-voice", "alloy");
     }
     if (is4o) {
-      const saved4o = getCookie("tts-voice-openai-4o");
+      const saved4o = savedSetting("tts-voice-openai-4o");
       // Pull the per-model default voice from model_spec.js (SSOT). Chain:
       // providerDefaults.openai.tts[0] → modelSpec[model].tts_default_voice.
       // Falls back to "coral" if the lookup fails (e.g., modelSpec not yet
@@ -3198,8 +3198,8 @@ document.addEventListener("DOMContentLoaded", function () {
       if (select.value !== desired && Array.from(select.options).some(o => o.value === desired)) {
         select.value = desired;
         params["tts_voice"] = desired;
-        setCookie("tts-voice", desired, 30);
-        if (!saved4o) setCookie("tts-voice-openai-4o", desired, 30);
+        saveSetting("tts-voice", desired);
+        if (!saved4o) saveSetting("tts-voice-openai-4o", desired);
       }
     }
   }
@@ -3232,7 +3232,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     applyOpenAIVoiceGating(params["tts_provider"]);
 
-    setCookie("tts-provider", params["tts_provider"], 30);
+    saveSetting("tts-provider", params["tts_provider"]);
     updateExpressiveSpeechIndicator();
     if (typeof window.WorkflowViewer !== 'undefined' && window.WorkflowViewer.refresh) {
       window.WorkflowViewer.refresh();
@@ -3244,11 +3244,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
   $on($id("tts-voice"), "change", function() {
     params["tts_voice"] = ($id("tts-voice") || {}).value;
-    setCookie("tts-voice", params["tts_voice"], 30);
+    saveSetting("tts-voice", params["tts_voice"]);
     // Kept apart for OpenAI's speech, so the voice chosen for it survives
     // round-trips through other providers.
     if (params["tts_provider"] === "openai-audio") {
-      setCookie("tts-voice-openai-4o", params["tts_voice"], 30);
+      saveSetting("tts-voice-openai-4o", params["tts_voice"]);
     }
     if (typeof window.WorkflowViewer !== 'undefined' && window.WorkflowViewer.refresh) {
       window.WorkflowViewer.refresh();
@@ -3260,7 +3260,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   $on($id("elevenlabs-tts-voice"), "change", function() {
     params["elevenlabs_tts_voice"] = ($id("elevenlabs-tts-voice") || {}).value;
-    setCookie("elevenlabs-tts-voice", params["elevenlabs_tts_voice"], 30);
+    saveSetting("elevenlabs-tts-voice", params["elevenlabs_tts_voice"]);
     if (!isParamBroadcastSuppressed()) {
       broadcastParamsUpdate('elevenlabs_voice_change');
     }
@@ -3268,7 +3268,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   $on($id("gemini-tts-voice"), "change", function() {
     params["gemini_tts_voice"] = ($id("gemini-tts-voice") || {}).value;
-    setCookie("gemini-tts-voice", params["gemini_tts_voice"], 30);
+    saveSetting("gemini-tts-voice", params["gemini_tts_voice"]);
     if (!isParamBroadcastSuppressed()) {
       broadcastParamsUpdate('gemini_voice_change');
     }
@@ -3276,7 +3276,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   $on($id("grok-tts-voice"), "change", function() {
     params["grok_tts_voice"] = ($id("grok-tts-voice") || {}).value;
-    setCookie("grok-tts-voice", params["grok_tts_voice"], 30);
+    saveSetting("grok-tts-voice", params["grok_tts_voice"]);
     if (!isParamBroadcastSuppressed()) {
       broadcastParamsUpdate('grok_voice_change');
     }
@@ -3284,7 +3284,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   $on($id("stt-model"), "change", function() {
     params["stt_model"] = ($id("stt-model") || {}).value;
-    setCookie("stt-model", params["stt_model"], 30);
+    saveSetting("stt-model", params["stt_model"]);
     if (typeof window.WorkflowViewer !== 'undefined' && window.WorkflowViewer.refresh) {
       window.WorkflowViewer.refresh();
     }
@@ -3295,7 +3295,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   $on($id("conversation-language"), "change", function() {
     params["conversation_language"] = ($id("conversation-language") || {}).value;
-    setCookie("conversation-language", params["conversation_language"], 30);
+    saveSetting("conversation-language", params["conversation_language"]);
     // Also update asr_lang for STT/TTS
     params["asr_lang"] = params["conversation_language"];
     
@@ -3320,7 +3320,7 @@ document.addEventListener("DOMContentLoaded", function () {
   $on($id("tts-speed"), "input", function() {
     { const el = $id("tts-speed-value"); if (el) el.textContent = parseFloat(this.value).toFixed(2); }
     params["tts_speed"] = parseFloat(this.value);
-    setCookie("tts-speed", params["tts_speed"], 30);
+    saveSetting("tts-speed", params["tts_speed"]);
     if (!isParamBroadcastSuppressed()) {
       broadcastParamsUpdate('tts_speed_change');
     }
@@ -3569,9 +3569,9 @@ document.addEventListener("DOMContentLoaded", function () {
   (function () {
     if (typeof window.setPromptView === 'function') window.setPromptView('hidden', false);
     
-    // Initialize interface language from cookie
+    // Initialize interface language from the saved setting
     // Load saved conversation language
-    const savedConversationLanguage = getCookie("conversation-language");
+    const savedConversationLanguage = savedSetting("conversation-language");
     if (savedConversationLanguage) {
       { const el = $id("conversation-language"); if (el) el.value = savedConversationLanguage; }
       params["conversation_language"] = savedConversationLanguage;
@@ -3579,7 +3579,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // Set RTL/LTR on page load
       updateRTLInterface(savedConversationLanguage);
     } else {
-      // Default to auto if no cookie
+      // Default to auto if nothing is saved
       params["conversation_language"] = "auto";
       params["asr_lang"] = "auto";
     }
@@ -3938,8 +3938,8 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     }
     
-    // Load AI User provider from cookie
-    const savedProvider = getCookie("ai_user_provider");
+    // Load AI User provider from the saved setting
+    const savedProvider = savedSetting("ai_user_provider");
     if (savedProvider) {
       { const el = $id("ai_user_provider"); if (el) el.value = savedProvider; }
       
@@ -3956,7 +3956,7 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       adjustScrollButtonsFallback();
     }
-    setCookieValues();
+    applySavedSettings();
     updateExpressiveSpeechIndicator();
     $show($id("monadic-spinner"));
     

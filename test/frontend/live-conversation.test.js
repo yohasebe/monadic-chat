@@ -742,18 +742,18 @@ describe('voice and speed controls', () => {
     let store;
     beforeEach(() => {
       store = {};
-      window.setCookie = jest.fn((k, v) => { store[k] = v; });
-      window.getCookie = jest.fn((k) => store[k]);
+      window.saveSetting = jest.fn((k, v) => { store[k] = v; });
+      window.savedSetting = jest.fn((k) => store[k]);
     });
     afterEach(() => {
-      delete window.setCookie;
-      delete window.getCookie;
+      delete window.saveSetting;
+      delete window.savedSetting;
     });
 
     it('saves the choice under a per-provider key on change', () => {
       select().value = 'cedar';
       select().dispatchEvent(new Event('change', { bubbles: true }));
-      expect(window.setCookie).toHaveBeenCalledWith('lc-voice-openai', 'cedar', 30);
+      expect(window.saveSetting).toHaveBeenCalledWith('lc-voice-openai', 'cedar');
     });
 
     it('restores the remembered voice when it is still offered', () => {
@@ -1821,8 +1821,8 @@ describe('turn detection selector', () => {
   let store;
   beforeEach(() => {
     store = {};
-    window.setCookie = jest.fn((k, v) => { store[k] = v; });
-    window.getCookie = jest.fn((k) => store[k]);
+    window.saveSetting = jest.fn((k, v) => { store[k] = v; });
+    window.savedSetting = jest.fn((k) => store[k]);
     window.modelSpec = vadSpec;
     window.params = {};
     window.broadcastParamsUpdate = jest.fn();
@@ -1830,8 +1830,8 @@ describe('turn detection selector', () => {
   });
 
   afterEach(() => {
-    delete window.setCookie;
-    delete window.getCookie;
+    delete window.saveSetting;
+    delete window.savedSetting;
     delete window.modelSpec;
     delete window.params;
     delete window.broadcastParamsUpdate;
@@ -1855,7 +1855,7 @@ describe('turn detection selector', () => {
     sel().dispatchEvent(new Event('change', { bubbles: true }));
     expect(window.params['sts_vad_type']).toBe('semantic_vad');
     expect(window.params['sts_vad_eagerness']).toBe('low');
-    expect(window.setCookie).toHaveBeenCalledWith('lc-turn-openai', 'low', 30);
+    expect(window.saveSetting).toHaveBeenCalledWith('lc-turn-openai', 'low');
     expect(window.broadcastParamsUpdate).toHaveBeenCalledWith('sts_vad_turn_change');
   });
 

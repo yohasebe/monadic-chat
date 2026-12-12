@@ -101,7 +101,7 @@ describe('marking the browser on the work screen', () => {
     };
     window.safeWsSend = jest.fn();
     require(js('monadic/dom-helpers.js'));
-    require(js('monadic/cookie-utils.js'));
+    require(js('monadic/saved-settings.js'));
     require(js('monadic/workbench-pointer.js'));
     LC = require(js('monadic/layout-controller.js'));
     WS = require(js('monadic/work-screen.js'));

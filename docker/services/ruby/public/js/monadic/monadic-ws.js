@@ -144,6 +144,9 @@
     // our own. _wsIsConnecting is the codebase's existing dedup flag
     // for "do not start a second connect while one is in flight."
     if (window._wsIsConnecting) return;
+    // A try that waits its turn (ws-reconnect-handler.js) opens the
+    // connection; what is queued here goes out on it.
+    if (window._wsReconnectionTimer) return;
     // A page the server no longer lets in opens no connection (see prove).
     if (notLetIn) return;
     if (typeof window.connect_websocket !== 'function') return;

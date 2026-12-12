@@ -74,14 +74,15 @@ RSpec.describe DevBrowser do
   end
 
   it "tells a server that gave no ticket from a browser that did not open, in fixed words" do
-    no_ticket = serving(401, "") { |port| described_class.problem(opener: opener, secret_file: @secret_file, port: port) }
-    not_opened = nil
+    no_ticket = not_opened = nil
+    serving(401, "") { |port| no_ticket = described_class.problem(opener: opener, secret_file: @secret_file, port: port) }
     serving(200, ticket) { |port| not_opened = described_class.problem(opener: ->(_url) {}, secret_file: @secret_file, port: port) }
 
     expect(described_class.problem(opener: opener, secret_file: "#{@secret_file}.none")).to eq(described_class::NOT_RUNNING)
     expect(not_opened).to eq(described_class::NOT_OPENED)
     expect([described_class::NOT_RUNNING, described_class::NOT_OPENED].join).not_to include(secret, ticket)
-    expect(no_ticket).to be_a(String)
+    expect(no_ticket).to eq(described_class::NOT_RUNNING)
+    expect(opened).to be_empty
   end
 
   it "shows nothing the system's command prints" do

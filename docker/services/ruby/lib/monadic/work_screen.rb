@@ -2,6 +2,7 @@
 
 require 'json'
 require_relative 'utils/environment'
+require_relative 'utils/socket_proof'
 require_relative 'shared_tools/browser_owner'
 require_relative 'workspace/chats'
 require_relative 'workspace/request_context'

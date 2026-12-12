@@ -104,11 +104,9 @@
           }
         }
 
-        // Clear any existing reconnection timer to prevent duplicate reconnection attempts
-        if (window._wsReconnectionTimer) {
-          clearTimeout(window._wsReconnectionTimer);
-          window._wsReconnectionTimer = null;
-        }
+        // A try that waits its turn (ws-reconnect-handler.js) goes on: it
+        // holds what is to be sent once the connection is there.
+        if (window._wsReconnectionTimer) return;
 
         // Prevent duplicate connection attempts during rapid visibility changes
         if (window._wsIsConnecting) {

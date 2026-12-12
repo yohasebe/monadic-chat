@@ -515,9 +515,10 @@ module WebSocketHelper
 
   CLOSE_LIMIT = 5
 
-  # Closes ws with code and reason, after what is being written to it;
-  # within CLOSE_LIMIT seconds in a task, and without the reason when that
-  # does not do.
+  # Closes ws with code and reason, after what is being written to it,
+  # within CLOSE_LIMIT seconds in a task. Where that does not do, a write
+  # may still hold the connection: it is ended underneath, with no frame
+  # written beside that write.
   def self.close_connection(ws, code, reason)
     lock = @@write_locks_guard.synchronize { @@write_locks[ws] ||= Mutex.new }
     closing = -> { lock.synchronize { ws.close(code, reason) } }
@@ -525,7 +526,7 @@ module WebSocketHelper
     task ? task.with_timeout(CLOSE_LIMIT, &closing) : closing.call
   rescue StandardError
     begin
-      ws.close
+      ws.framer.close
     rescue StandardError
       nil
     end

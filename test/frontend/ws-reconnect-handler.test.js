@@ -209,6 +209,69 @@ describe('WsReconnectHandler', () => {
     });
   });
 
+  describe('a try that waits its turn', () => {
+    const closedAfter = (tries) => ({ readyState: 3, _reconnectAttempts: tries });
+
+    it('holds one timer and forgets it when it fires', () => {
+      const handler = loadHandler();
+      handler.reconnect_websocket(closedAfter(1), jest.fn());
+
+      expect(window._wsReconnectionTimer).not.toBeNull();
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      jest.runOnlyPendingTimers();
+      expect(window._wsReconnectionTimer).toBeNull();
+      expect(window.connect_websocket).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens nothing more when a connection was opened while it waited, and hands it the callback', () => {
+      const handler = loadHandler();
+      const callback = jest.fn();
+      const closed = closedAfter(1);
+      window.ws = closed;
+      handler.reconnect_websocket(closed, callback);
+
+      window.MonadicWs = { usable: () => true, notLetIn: () => false };
+      window.ws = { readyState: 1, send: jest.fn() };
+      jest.runOnlyPendingTimers();
+
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      expect(callback).toHaveBeenCalledWith(window.ws);
+      delete window.MonadicWs;
+    });
+
+    it('opens nothing once the page is not let in', () => {
+      const handler = loadHandler();
+      handler.reconnect_websocket(closedAfter(1), jest.fn());
+
+      window.MonadicWs = { usable: () => true, notLetIn: () => true };
+      jest.runOnlyPendingTimers();
+
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      delete window.MonadicWs;
+    });
+
+    it('keeps the callback through a tab that comes back while the connection proves itself', () => {
+      const handler = loadHandler();
+      const callback = jest.fn();
+      let proven = false;
+      window.MonadicWs = { usable: () => proven, notLetIn: () => false };
+      const open = { readyState: 1, send: jest.fn() };
+      window.ws = open;
+      window.safeWsSend = jest.fn();
+      handler.reconnect_websocket(open, callback);
+
+      require('../../docker/services/ruby/public/js/monadic/ws-visibility-handler.js');
+      Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+      window.WsVisibilityHandler.handleVisibilityChange();
+      proven = true;
+      jest.runOnlyPendingTimers();
+
+      expect(callback).toHaveBeenCalledTimes(1);
+      expect(open._isReconnecting).toBe(false);
+      delete window.MonadicWs;
+    });
+  });
+
   describe('window exports', () => {
     it('should export reconnect_websocket to window', () => {
       loadHandler();

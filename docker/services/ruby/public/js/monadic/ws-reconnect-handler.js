@@ -16,6 +16,15 @@
 
   // Improved WebSocket reconnection logic with proper cleanup and retry handling
   // Note: Parameter renamed from 'ws' to 'currentWs' to avoid shadowing the window.ws variable
+  // The one timer of a try that waits its turn. It is forgotten when it
+  // fires, so that a timer still held means a try still to come.
+  function later(what, delay) {
+    window._wsReconnectionTimer = setTimeout(() => {
+      window._wsReconnectionTimer = null;
+      what();
+    }, delay);
+  }
+
   function reconnect_websocket(currentWs, callback) {
     // A page the server no longer lets in opens no connection: it is
     // opened from the app again (MonadicWs.prove).
@@ -144,11 +153,20 @@
           // tries goes with it (a proved connection starts it again), and a
           // try after the first waits its turn.
           const openNext = () => {
+            // Refused in the meantime, the page opens nothing; and where
+            // something else opened a connection while this try waited,
+            // that one is the connection, and the callback waits for it.
+            if (window.MonadicWs && typeof window.MonadicWs.notLetIn === 'function' && window.MonadicWs.notLetIn()) return;
+            const opened = window.ws;
+            if (opened && opened !== wsToCheck && opened.readyState !== WebSocket.CLOSED) {
+              if (callback && typeof callback === 'function') reconnect_websocket(opened, callback);
+              return;
+            }
             window.ws = window.connect_websocket(callback);
             if (window.ws) window.ws._reconnectAttempts = currentAttempts;
           };
           if (currentAttempts > 1) {
-            window._wsReconnectionTimer = setTimeout(openNext, delay);
+            later(openNext, delay);
           } else {
             openNext();
           }
@@ -157,7 +175,7 @@
         case WebSocket.CLOSING:
           // Wait for socket to fully close before reconnecting
           if (window.debugWebSocket) console.log(`Socket is closing. Waiting ${delay}ms before reconnection attempt.`);
-          window._wsReconnectionTimer = setTimeout(() => {
+          later(() => {
             if (currentWs) {
               currentWs._isReconnecting = false; // Reset flag before next attempt
             }
@@ -168,7 +186,7 @@
         case WebSocket.CONNECTING:
           // Socket is still trying to connect, wait a bit before checking again
           if (window.debugWebSocket) console.log(`Socket is connecting. Checking again in ${delay}ms.`);
-          window._wsReconnectionTimer = setTimeout(() => {
+          later(() => {
             if (currentWs) {
               currentWs._isReconnecting = false; // Reset flag before next attempt
             }
@@ -179,7 +197,7 @@
         case WebSocket.OPEN:
           // Open and still proving itself: the callback waits for it.
           if (window.MonadicWs && typeof window.MonadicWs.usable === 'function' && !window.MonadicWs.usable(wsToCheck)) {
-            window._wsReconnectionTimer = setTimeout(() => {
+            later(() => {
               if (currentWs) currentWs._isReconnecting = false; // Reset flag before looking again
               reconnect_websocket(window.ws, callback);
             }, baseReconnectDelay);
@@ -215,7 +233,7 @@
       console.error("Error during WebSocket reconnection:", error);
 
       // Schedule another attempt with backoff on error
-      window._wsReconnectionTimer = setTimeout(() => {
+      later(() => {
         // Increment attempt counter on error
         if (currentWs) {
           currentWs._reconnectAttempts = (currentWs._reconnectAttempts || 0) + 1;

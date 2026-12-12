@@ -163,6 +163,7 @@ RSpec.describe "MCP server and its token" do
   it "is not left in the environment the server was started with" do
     loader = File.read(File.expand_path("../../../lib/monadic.rb", __dir__))
 
-    expect(loader).to include("ENV.delete(Monadic::MCP::Token::SETTING)")
+    # In the ensure of the reading, so that a missing or unreadable file changes nothing.
+    expect(loader).to match(/^ensure\n(?:  #[^\n]*\n)*  ENV\.delete\(Monadic::MCP::Token::SETTING\)\nend$/)
   end
 end

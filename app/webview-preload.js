@@ -240,7 +240,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 const isMac = /Mac/.test(navigator.platform);
 if (isMac) {
   // Add handler to clean up audio resources on page unload
-  window.addEventListener('beforeunload', () => {
+  window.addEventListener('pagehide', () => {
     // Use cleanupAudioResources if available (closes AudioContext completely)
     if (typeof window.cleanupAudioResources === 'function') {
       window.cleanupAudioResources();

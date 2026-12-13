@@ -1109,7 +1109,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     
     // Clean up the observer when the page is unloaded
-    window.addEventListener("beforeunload", function() {
+    window.addEventListener("pagehide", function() {
       if (window.imageErrorObserver) {
         window.imageErrorObserver.disconnect();
       }
@@ -1210,7 +1210,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // Clean up timers when window is unloaded
-    window.addEventListener("beforeunload", function() {
+    window.addEventListener("pagehide", function() {
       // Clean up any stored timers
       if (_mainScrollTimer) {
         clearTimeout(_mainScrollTimer);
@@ -1404,7 +1404,7 @@ document.addEventListener("DOMContentLoaded", function () {
       layoutResizeObserver.observe(menuPanel, observerOptions);
       
       // Clean up on page unload
-      window.addEventListener("beforeunload", function() {
+      window.addEventListener("pagehide", function() {
         if (layoutResizeObserver) {
           layoutResizeObserver.disconnect();
           layoutResizeObserver = null;
@@ -1462,7 +1462,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       
       // Note: Named event listeners removed via vanilla JS are handled by
-      // the individual beforeunload handlers above
+      // the individual pagehide handlers above
       
       // Clean up tooltips
       if (window.uiUtils && window.uiUtils.cleanupAllTooltips) {
@@ -1489,7 +1489,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   
   // Setup cleanup on page unload
-  window.addEventListener('beforeunload', cleanupEventHandlers);
+  window.addEventListener('pagehide', cleanupEventHandlers);
   
   // Also handle visibility changes to prevent issues when tab is hidden
   document.addEventListener('visibilitychange', function() {
@@ -3906,7 +3906,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       
       // Clean up event handlers when the page is unloaded
-      window.addEventListener("beforeunload", function() {
+      window.addEventListener("pagehide", function() {
         if (isDropdownOpen) {
           closeDropdown();
         }

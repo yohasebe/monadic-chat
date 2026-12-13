@@ -19,6 +19,7 @@ const { onUnlessFalse } = require('./setting_values');
 const keyCheck = require('./key_check');
 const helpData = require('./help_data');
 const appSecret = require('./app_secret');
+const sharedDocument = require('./shared_document');
 const { mcpNotStarted } = require('./mcp_token');
 const { createSecretDelivery, sharePreparation } = require('./secret_delivery');
 const browserEntry = require('./browser_entry');
@@ -222,10 +223,19 @@ function openWebViewWindow(url, forceReload = false) {
   // window pass as the app.
 
   // The app's policy on every response of the app's server, beside any the
-  // server sent (withAppPolicy).
+  // server sent (withAppPolicy). A document from the shared folder that can
+  // run scripts is not shown here; a page opens in the system browser
+  // (shared_document.js).
   customSession.webRequest.onHeadersReceived(
-    { urls: ['http://localhost:4567/*', 'http://127.0.0.1:4567/*'] },
+    { urls: appSecret.HTTP_URL_PATTERNS },
     (details, callback) => {
+      if (sharedDocument.keptOut(details)) {
+        callback(sharedDocument.NOTHING);
+        if (details.resourceType === 'mainFrame' && appSecret.isServerUrl(details.url)) {
+          shell.openExternal(details.url).catch(() => console.error('Could not open a shared page in the system browser'));
+        }
+        return;
+      }
       let responseHeaders = details.responseHeaders;
       try {
         responseHeaders = withAppPolicy(details.responseHeaders, details.url);
@@ -574,9 +584,9 @@ function openWebViewWindow(url, forceReload = false) {
     });
     if (!allowed) event.preventDefault();
   });
-  webviewWindow.webContents.on('did-start-navigation', (details) => {
-    if (details && details.isMainFrame && !details.isSameDocument) backgroundReplyController.pageNavigating();
-  });
+  // The page is gone once another document has taken its place. One that
+  // only starts to leave may be stopped, and stays.
+  webviewWindow.webContents.on('did-navigate', () => backgroundReplyController.pageNavigating());
   webviewWindow.webContents.on('render-process-gone', () => backgroundReplyController.pageCrashed());
   webviewWindow.on('closed', () => {
     webviewWindow = null;

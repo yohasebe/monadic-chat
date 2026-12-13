@@ -191,6 +191,11 @@ end
 # does not open PDFs in a sandboxed document.
 SHARED_ACTIVE_TYPES = %w[text/html application/xhtml+xml image/svg+xml text/xml application/xml text/vtt application/x-subrip].freeze
 SHARED_SANDBOX_POLICY = "sandbox allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
+# What a served file gets for its type. No cache keeps such a file: each
+# showing of it is an answer of this server.
+SHARED_FILE_HEADERS = lambda do |type|
+  SHARED_ACTIVE_TYPES.include?(type) ? { "content-security-policy" => SHARED_SANDBOX_POLICY, "cache-control" => "no-store" } : {}
+end
 
 def fetch_file(file_name)
   # Everything (name checks, opening once and never through a link, ranges,
@@ -198,16 +203,12 @@ def fetch_file(file_name)
   # the same code; what is served is the file it opened. A name starting with
   # pub_ (in any case) is a publication: answered from the ledger alone
   # (Monadic::Workspace::Publications.response), never from the shared folder.
-  # No cache keeps such a file: each showing of it is an answer of this server.
-  sandbox = lambda do |type|
-    SHARED_ACTIVE_TYPES.include?(type) ? { "content-security-policy" => SHARED_SANDBOX_POLICY, "cache-control" => "no-store" } : {}
-  end
   status_code, response_headers, response_body =
     if Monadic::Workspace::Publications.public_name?(file_name)
-      Monadic::Workspace::Publications.response(file_name, request.env, extra_headers: sandbox)
+      Monadic::Workspace::Publications.response(file_name, request.env, extra_headers: SHARED_FILE_HEADERS)
     else
       Monadic::Utils::SharedFilePath.response(file_name, Monadic::Utils::Environment.data_path, request.env,
-                                              extra_headers: sandbox)
+                                              extra_headers: SHARED_FILE_HEADERS)
     end
   status status_code
   headers response_headers

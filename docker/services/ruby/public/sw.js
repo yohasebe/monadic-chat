@@ -15,6 +15,13 @@ const KEY = 'credential';
 // Answered by the server without a credential: the entry page, this file,
 // and the exchange of a ticket.
 const OPEN = ['/enter', '/sw.js', '/enter/exchange'];
+// So is a file of the shared folder read by the reader in its address
+// (what a page of the shared folder asks for beside itself), and whatever
+// else begins like such an address: the server ends it there.
+const READ = /^\/data\/~[0-9a-f]{64}\//;
+// Said of the request made in place of a page that is opened, and by
+// nothing else: a page of the shared folder is then sent to such an address.
+const OPENING = 'Monadic-Opening';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
@@ -89,6 +96,10 @@ async function carry(request, url) {
 
   const headers = new Headers(request.headers);
   headers.set('Authorization', 'Bearer ' + value);
+  headers.delete(OPENING);
+  if (request.mode === 'navigate' && request.method === 'GET' && request.destination === 'document') {
+    headers.set(OPENING, 'document');
+  }
   let sending = outgoing(request, url, headers);
   // A form sent by the page's markup: its body goes along.
   if (sending.body === null && request.body !== null) {
@@ -105,6 +116,6 @@ async function carry(request, url) {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin || OPEN.includes(url.pathname)) return;
+  if (url.origin !== self.location.origin || OPEN.includes(url.pathname) || READ.test(url.pathname)) return;
   event.respondWith(carry(event.request, url).catch(() => Response.error()));
 });

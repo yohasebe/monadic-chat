@@ -86,6 +86,7 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - monadic-chat-network
+      - monadic-chat-core-network
     healthcheck:
       test: ["CMD", "sh", "/monadic/scripts/ruby-healthcheck.sh"]
       interval: 3s

@@ -64,7 +64,7 @@ CMD ["tail", "-f", "/dev/null"]
 
 ## Important Requirements
 
-1. **Network**: Connect the container to `monadic-chat-network`, defined with `driver: bridge` as in the example. The system containers define the network the same way.
+1. **Network**: Connect the container to `monadic-chat-network`, defined with `driver: bridge` as in the example. The system containers define the network the same way. A container on it reaches the Ruby, Python and Selenium containers, not the Qdrant, embeddings, Privacy and Extractor containers.
 2. **Shared folder**: Bind-mount `~/monadic/data` at `/monadic/data`. Mount `apps`, `helpers` and `services` read-only, as the system containers do, so that code run in the container cannot change the apps and helpers that Monadic Chat loads.
 3. **Container name**: Name the container `monadic-chat-<name>-container`. An app runs commands in it with `send_command(command: "...", container: "<name>")`; see [Developing Apps](develop_apps.md#calling-functions-in-the-app).
 4. **Keep alive**: Use a command such as `tail -f /dev/null` so that the container keeps running.

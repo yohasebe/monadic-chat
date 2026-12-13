@@ -5,6 +5,7 @@
     - Pages the AI fetches from web search results come only from public addresses, connected directly without a proxy
     - The local server answers only the app and browsers opened from it: **open the browser from the app**
     - The MCP server answers only requests that show its token: **set `MCP Server Token` in Settings and in your MCP clients**
+    - Code and the browser the AI runs do not reach the Library's store or the embeddings, Privacy and Extractor services
   - Changes you may notice
     - The theme, languages and voices return to their defaults once: **choose them again**
     - In Live Conversation the AI can press a button on a page once you allow it above the browser on the work screen

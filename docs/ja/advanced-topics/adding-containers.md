@@ -64,7 +64,7 @@ CMD ["tail", "-f", "/dev/null"]
 
 ## 重要な要件
 
-1. **ネットワーク**：コンテナを `monadic-chat-network` につなぎます。例のとおり `driver: bridge` で定義してください。システムのコンテナも同じ定義を使っています。
+1. **ネットワーク**：コンテナを `monadic-chat-network` につなぎます。例のとおり `driver: bridge` で定義してください。システムのコンテナも同じ定義を使っています。このネットワークのコンテナからは、Ruby・Python・Selenium のコンテナに接続できます。Qdrant・embeddings・Privacy・Extractor のコンテナには接続できません。
 2. **共有フォルダ**：`~/monadic/data` を `/monadic/data` にバインドマウントします。`apps`、`helpers`、`services` は、システムのコンテナと同じく読み取り専用でマウントしてください。コンテナの中で実行されたコードが、Monadic Chat の読み込むアプリやヘルパーを書き換えられないようにするためです。
 3. **コンテナ名**：`monadic-chat-<名前>-container` という名前にします。アプリからは `send_command(command: "...", container: "<名前>")` でコマンドを実行できます。[アプリの開発](develop_apps.md#calling-functions-in-the-app)を参照してください。
 4. **動かし続ける**：`tail -f /dev/null` のようなコマンドで、コンテナが動き続けるようにします。

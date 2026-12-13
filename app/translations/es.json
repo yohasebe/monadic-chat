@@ -352,6 +352,7 @@
     "rubyNotStartedNoRequestCheck": "No se inició el servidor: su imagen no comprueba quién le envía solicitudes. Reconstrúyala con <b>Actions → Build Ruby Container</b> y pulse <b>Start</b>.",
     "rubyImageCheckFailed": "No se inició el servidor: no se pudo examinar la imagen del contenedor de Ruby. Pulse <b>Start</b> para intentarlo de nuevo.",
     "rubyNotStarted": "El contenedor Ruby no se inició, por lo que Monadic Chat no está en ejecución.",
+    "servicesNotApart": "No se pudieron confirmar las redes de estos servicios, por lo que Monadic Chat no se inició.",
     "fixAndStartAgain": "Corrija la causa y pulse <b>Iniciar</b> de nuevo.",
     "pythonPrebuiltNoOptions": "No hay opciones de instalación seleccionadas: se descarga la imagen precompilada de Python (~0,9 GB, una sola vez) en lugar de construirla…",
     "pythonCacheDownload": "Descargando la imagen predeterminada de Python (~0,9 GB, una sola vez) para usarla como caché de construcción…",

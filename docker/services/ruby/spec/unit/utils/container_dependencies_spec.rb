@@ -222,6 +222,16 @@ RSpec.describe Monadic::Utils::ContainerDependencies do
       expect(Monadic::Utils::DegradationNotifier).not_to have_received(:report)
     end
 
+    it "returns :failed and reports when the networks could not be confirmed, also after another answer" do
+      ["NETWORKS_NOT_APART", "ALREADY_RUNNING\nNETWORKS_NOT_APART"].each do |answer|
+        stub_ensure_service_output(answer)
+        allow(described_class).to receive(:container_running?).and_return(true)
+        expect(described_class.start_service(:qdrant)).to eq(:failed), answer
+      end
+      expect(Monadic::Utils::DegradationNotifier).to have_received(:report)
+        .with(hash_including(component: "container:qdrant", severity: :error)).twice
+    end
+
     it "returns :disabled for *_DISABLED without reporting (user opt-out is not a failure)" do
       stub_ensure_service_output("PRIVACY_DISABLED")
       expect(described_class.start_service(:privacy)).to eq(:disabled)
@@ -257,6 +267,40 @@ RSpec.describe Monadic::Utils::ContainerDependencies do
           .with("docker", "start", "monadic-chat-python-container", out: File::NULL, err: File::NULL)
         expect(described_class.start_service(:python)).to eq(:started)
         expect(Monadic::Utils::DegradationNotifier).not_to have_received(:report)
+      end
+
+      it "starts a stopped inner service only when the engine has it on the core network alone" do
+        answers = {
+          "monadic-chat_monadic-chat-core-network\n" => :started,
+          "monadic-chat_monadic-chat-network\n" => :failed,
+          "monadic-chat_monadic-chat-core-network\nmonadic-chat_monadic-chat-network\n" => :failed,
+          "" => :failed
+        }
+        answers.each do |networks, outcome|
+          allow(described_class).to receive(:container_running?).with(:qdrant).and_return(false, true)
+          allow(Open3).to receive(:capture2).with("docker", "inspect", any_args)
+            .and_return([networks, instance_double(Process::Status, success?: true)])
+          allow(described_class).to receive(:system)
+          expect(described_class.start_service(:qdrant)).to eq(outcome), networks.inspect
+        end
+        expect(described_class).to have_received(:system).once
+      end
+
+      it "does not start a stopped inner service when the engine does not say where it is" do
+        allow(described_class).to receive(:container_running?).with(:embeddings).and_return(false)
+        allow(Open3).to receive(:capture2).with("docker", "inspect", any_args)
+          .and_return(["monadic-chat_monadic-chat-core-network\n", instance_double(Process::Status, success?: false)])
+        expect(described_class).not_to receive(:system)
+        expect(described_class.start_service(:embeddings)).to eq(:failed)
+        expect(Monadic::Utils::DegradationNotifier).to have_received(:report)
+          .with(hash_including(component: "container:embeddings", severity: :error))
+      end
+
+      it "does not start a stopped inner service when the engine cannot be asked" do
+        allow(described_class).to receive(:container_running?).with(:qdrant).and_return(false)
+        allow(Open3).to receive(:capture2).with("docker", "inspect", any_args).and_raise(Errno::ENOENT)
+        expect(described_class).not_to receive(:system)
+        expect(described_class.start_service(:qdrant)).to eq(:failed)
       end
 
       it "leaves a running container as it is" do

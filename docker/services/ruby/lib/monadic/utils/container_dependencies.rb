@@ -41,6 +41,12 @@ module Monadic
         privacy: "monadic-chat-privacy-container"
       }.freeze
 
+      # Services that ask no credential. Each is on the core network only
+      # (services/compose.yml), which the containers that run code or a
+      # browser for the model are not on.
+      INNER_SERVICES = %i[qdrant embeddings privacy extractor].freeze
+      CORE_NETWORK = "monadic-chat-core-network"
+
       # Always-on services. The Help system + PDF KB rely on Qdrant (storage)
       # and the embeddings_service (e5-base inference), so we treat them as
       # base dependencies rather than per-app extras. Listed here so callers
@@ -303,6 +309,9 @@ module Monadic
           end
         when "ALREADY_RUNNING"
           :already_running
+        when /(\A|\n)NETWORKS_NOT_APART\z/
+          report_networks_not_apart(service_name)
+          :failed
         when /\A[A-Z]+_DISABLED\z/
           # User opted out (e.g. PRIVACY_FILTER=false): expected, not a failure.
           :disabled
@@ -323,6 +332,29 @@ module Monadic
         end
       end
 
+      # Whether the engine has the container on the core network and on no
+      # other. False as well when the engine does not say.
+      def on_core_network_only?(container_name)
+        out, status = Open3.capture2(
+          "docker", "inspect", "--format",
+          "{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}",
+          container_name, err: File::NULL
+        )
+        names = out.split("\n").map(&:strip).reject(&:empty?)
+        status.success? && names.size == 1 && names.first.match?(/(\A|[_-])#{Regexp.escape(CORE_NETWORK)}\z/)
+      rescue SystemCallError
+        false
+      end
+
+      def report_networks_not_apart(service_name)
+        DegradationNotifier.report(
+          component: "container:#{service_name}",
+          message: "not started: the networks of the services could not be confirmed. " \
+                   "Stop and start Monadic Chat to set them up again.",
+          severity: :error
+        )
+      end
+
       # Without monadic.sh (inside the Ruby container): a container that
       # exists and is stopped is started as it is. One that was never
       # created cannot be made from here.
@@ -331,6 +363,10 @@ module Monadic
         return :already_running if container_running?(service)
 
         name = CONTAINER_NAMES[service]
+        if name && INNER_SERVICES.include?(service) && !on_core_network_only?(name)
+          report_networks_not_apart(service.to_s)
+          return :failed
+        end
         system("docker", "start", name, out: File::NULL, err: File::NULL) if name
         return :started if container_running?(service)
 

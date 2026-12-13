@@ -560,6 +560,8 @@ ${compose_user}
 networks:
   monadic-chat-network:
     driver: bridge
+  monadic-chat-core-network:
+    driver: bridge
 
 volumes:
   data:
@@ -836,6 +838,163 @@ ruby_has_app_secret() {
 # Whether the Ruby container (the server) is running.
 ruby_container_running() {
   [ "$("${DOCKER}" inspect --format '{{.State.Running}}' monadic-chat-ruby-container 2>/dev/null)" = "true" ]
+}
+
+# The services that take requests without asking who sends them are on the
+# core network only (services/compose.yml). What the engine says a container
+# is attached to decides, not the files it was made from; and what the
+# engine does not say is not taken for apart.
+INNER_SERVICES="qdrant embeddings privacy extractor"
+CORE_NETWORK="monadic-chat-core-network"
+
+# The name the engine gives this project's core network; empty when it has
+# made none yet. Returns the engine's status, so a failure is told from none.
+core_network_name() {
+  "${DOCKER}" network ls --filter "label=com.docker.compose.project=monadic-chat" \
+    --filter "label=com.docker.compose.network=${CORE_NETWORK}" --format '{{.Name}}' 2>/dev/null
+}
+
+# How the engine has container $1, the core network being named $2. Sets
+# INNER_STATE, and for a container that is there INNER_ID and INNER_RUNNING:
+#   none     there is no such container
+#   apart    it is on the core network and on no other
+#   other    it is on something else, or on more than one, or on none
+#   unknown  the engine did not say, or said what cannot be read
+inner_container_state() {
+  local ids info running networks
+  INNER_STATE=unknown
+  INNER_ID=""
+  INNER_RUNNING=""
+  ids=$("${DOCKER}" ps -a --no-trunc --filter "name=^$1\$" --format '{{.ID}}' 2>/dev/null) || return
+  if [ -z "${ids}" ]; then INNER_STATE=none; return; fi
+  case "${ids}" in *[[:space:]]*) return ;; esac
+  info=$("${DOCKER}" inspect --format '{{.State.Running}}{{range $name, $_ := .NetworkSettings.Networks}} {{$name}}{{end}}' "${ids}" 2>/dev/null) || return
+  running="${info%% *}"
+  case "${running}" in true|false) ;; *) return ;; esac
+  networks="${info#"${running}"}"; networks="${networks# }"
+  INNER_ID="${ids}"
+  INNER_RUNNING="${running}"
+  INNER_STATE=other
+  case "${networks}" in ""|*[[:space:]]*) return ;; esac
+  if [ -n "$2" ]; then
+    [ "${networks}" = "$2" ] && INNER_STATE=apart
+  elif printf '%s' "${networks}" | grep -Eqx "(.*[_-])?${CORE_NETWORK}"; then
+    # An engine that labels no network: the one name decides.
+    INNER_STATE=apart
+  fi
+}
+
+# Looks at each inner container. One not on the core network alone (made
+# before the networks were two, or left by development) fails the check,
+# and so does one the engine does not tell about, which is not touched.
+# With "move" ($1) such a container is first stopped and removed, by the
+# id it was judged under, to be made anew when its service is next brought
+# up (its data is in volumes); a running one only when no service is named
+# ($2) or it is the one named. Nothing is removed while any container
+# cannot be judged or moved. What is left is named in INNER_SERVICES_LEFT,
+# and 1 is returned; what was done goes to a log.
+keep_inner_services_apart() {
+  local mode="${1:-check}" only="${2:-}" core service container
+  local log="${HOME_DIR}/monadic/log/network_check.log"
+  INNER_SERVICES_LEFT=""
+  core=$(core_network_name) || core=$'\n'
+  case "${core}" in *[[:space:]]*)
+    INNER_SERVICES_LEFT=" ${INNER_SERVICES}"
+    return 1 ;;
+  esac
+  # First every container is judged: with any that cannot be judged or
+  # moved, nothing is removed. Those to move are kept with the id and the
+  # state they were judged under, and only they are acted on.
+  local to_move="" entry id
+  for service in ${INNER_SERVICES}; do
+    inner_container_state "monadic-chat-${service}-container" "${core}"
+    case "${INNER_STATE}" in none|apart) continue ;; esac
+    if [ "${INNER_STATE}" = other ] && [ "${mode}" = move ] \
+       && { [ "${INNER_RUNNING}" = false ] || [ -z "${only}" ] || [ "${only}" = "${service}" ]; }; then
+      to_move="${to_move} ${service}:${INNER_RUNNING}:${INNER_ID}"
+      continue
+    fi
+    echo "$(date '+%Y-%m-%d %H:%M:%S') monadic-chat-${service}-container: ${INNER_STATE}; left as it is" >> "${log}" 2>/dev/null
+    INNER_SERVICES_LEFT="${INNER_SERVICES_LEFT} ${service}"
+  done
+  [ -z "${INNER_SERVICES_LEFT}" ] || return 1
+
+  # One found stopped is removed without a stop, which the engine refuses
+  # when it runs by then; what the name holds afterwards is judged again.
+  for entry in ${to_move}; do
+    service="${entry%%:*}"
+    id="${entry##*:}"
+    container="monadic-chat-${service}-container"
+    case "${entry}" in *:true:*) "${DOCKER}" stop "${id}" >> "${log}" 2>&1 ;; esac
+    "${DOCKER}" rm "${id}" >> "${log}" 2>&1
+    inner_container_state "${container}" "${core}"
+    echo "$(date '+%Y-%m-%d %H:%M:%S') ${container}: not on the core network alone; after removing: ${INNER_STATE}" >> "${log}" 2>/dev/null
+    case "${INNER_STATE}" in none|apart) continue ;; esac
+    INNER_SERVICES_LEFT="${INNER_SERVICES_LEFT} ${service}"
+  done
+  [ -z "${INNER_SERVICES_LEFT}" ]
+}
+
+# The networks are not as they must be after the services came up: they are
+# stopped, so that what is shown is what is so.
+refuse_start_for_networks() {
+  if ! stop_docker_compose >/dev/null 2>&1; then
+    echo "$(date '+%Y-%m-%d %H:%M:%S') the services could not be stopped after the check of the networks failed" \
+      >> "${HOME_DIR}/monadic/log/network_check.log" 2>/dev/null
+  fi
+  report_inner_services_left
+}
+
+# After a bring-up that ended with status $1: the networks are checked
+# whatever it was, and the services stopped when they are not as they must
+# be. Returns 0 only when the bring-up and the check both went well.
+after_bring_up() {
+  if ! keep_inner_services_apart check; then
+    refuse_start_for_networks
+    return 1
+  fi
+  [ "$1" -eq 0 ]
+}
+
+# Brings one service ($1) up for `ensure-service`, unless it runs already
+# or the engine does not say whether it does. Keeps the id of the container
+# it then runs in, only when this call made it run: to be stopped by that
+# id should the check after it fail.
+STARTED_HERE=""
+bring_up_one() {
+  local id before log="${HOME_DIR}/monadic/log/network_check.log"
+  if ! before=$("${DOCKER}" ps -q --no-trunc --filter "name=^monadic-chat-$1-container\$" 2>/dev/null); then
+    echo "$(date '+%Y-%m-%d %H:%M:%S') $1: the engine did not say whether it runs; not brought up" >> "${log}" 2>/dev/null
+    return 1
+  fi
+  [ -z "${before}" ] || return 0
+  if ! eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile $1 up -d $1_service" 2>/dev/null; then
+    echo "$(date '+%Y-%m-%d %H:%M:%S') $1: its bring-up failed; a container of that name is not taken for this call's" >> "${log}" 2>/dev/null
+    return 1
+  fi
+  id=$("${DOCKER}" ps -q --no-trunc --filter "name=^monadic-chat-$1-container\$" 2>/dev/null)
+  STARTED_HERE="${STARTED_HERE} $1=${id}"
+}
+
+# Stops what this call set running, and nothing else. A container whose id
+# is not known, or that does not stop, is noted by its service.
+stop_started_here() {
+  local entry id log="${HOME_DIR}/monadic/log/network_check.log"
+  for entry in ${STARTED_HERE}; do
+    id="${entry#*=}"
+    if [ -z "${id}" ]; then
+      echo "$(date '+%Y-%m-%d %H:%M:%S') ${entry%%=*}: its container is not known; not stopped after the check of the networks failed" >> "${log}" 2>/dev/null
+    elif ! "${DOCKER}" stop "${id}" >/dev/null 2>&1; then
+      echo "$(date '+%Y-%m-%d %H:%M:%S') ${entry%%=*}: could not be stopped after the check of the networks failed" >> "${log}" 2>/dev/null
+    fi
+  done
+}
+
+report_inner_services_left() {
+  local reason="${INNER_SERVICES_LEFT# }"
+  echo "[HTML]: <p data-i18n-key='console.servicesNotApart'><i class='fa-solid fa-circle-exclamation' style='color:#DC4C64;'></i> The networks of these services could not be confirmed, so Monadic Chat was not started.</p>"
+  echo "[HTML]: <p><code>${reason}</code></p>"
+  echo "[HTML]: <p data-i18n-key='console.fixAndStartAgain'>Fix the cause and press <b>Start</b> again.</p><hr />"
 }
 
 # Says that the server did not start, with what the engine said of it ($1:
@@ -1213,6 +1372,8 @@ ${compose_user}
 
 networks:
   monadic-chat-network:
+    driver: bridge
+  monadic-chat-core-network:
     driver: bridge
 
 volumes:
@@ -1866,16 +2027,28 @@ start_docker_compose() {
   # The engine's messages (stderr) are kept: when the server's container
   # does not start, the last error is shown and the start ends here, without
   # waiting for a server that cannot answer.
+  if ! keep_inner_services_apart move; then
+    report_inner_services_left
+    return 1
+  fi
+
   local up_messages
   up_messages=$(mktemp)
   eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} ${ALL_PROFILES_UP} -p \"monadic-chat\" up -d" 2> "${up_messages}"
   cat "${up_messages}" >&2
   if ! ruby_container_running; then
+    # What did come up is held to the networks all the same.
+    keep_inner_services_apart check || stop_docker_compose >/dev/null 2>&1
     report_ruby_not_started "${up_messages}"
     rm -f "${up_messages}"
     return 1
   fi
   rm -f "${up_messages}"
+
+  if ! keep_inner_services_apart check; then
+    refuse_start_for_networks
+    return 1
+  fi
 
   # Informational flow for smoother UX
   # Keep health check noise out of user-facing messages; log to output only
@@ -1907,6 +2080,10 @@ start_docker_compose() {
       # A failed rebuild is not a refresh: nothing is restarted on it.
       if build_ruby_container; then
         eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} ${ALL_PROFILES_UP} -p \"monadic-chat\" up -d"
+        if ! keep_inner_services_apart check; then
+          refuse_start_for_networks
+          return 1
+        fi
         if wait_for_ruby_ready; then
           echo "Orchestration refreshed. Continuing startup . . ."
         fi
@@ -2137,7 +2314,7 @@ run_jupyter() {
   local command="$1"
   local container_name="monadic-chat-python-container"
   if ${DOCKER} ps -a --format '{{.Names}}' | grep -q "^${container_name}$"; then
-    start_docker_compose silent
+    start_docker_compose silent || return 1
   else
     echo "[HTML]: <p data-i18n-key='console.containerMissing' data-p-name='$(attr_text "${container_name}")'>Container '${container_name}' does not exist. Please build the container first.</p><hr />"
   fi
@@ -2373,7 +2550,8 @@ build)
   # Run build_docker_compose and check if it succeeded
   if build_docker_compose "no-cache"; then
     # Start all containers (including profiled services) after full build
-    if eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} ${ALL_PROFILES_UP} -p \"monadic-chat\" up -d"; then
+    eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} ${ALL_PROFILES_UP} -p \"monadic-chat\" up -d"
+    if after_bring_up $?; then
       # Wait a moment for containers to start
       sleep 3
 
@@ -2525,10 +2703,16 @@ ensure-service)
   # Usage: monadic.sh ensure-service python|selenium|privacy|qdrant|embeddings
   SERVICE_NAME="${2:-}"
   set_docker_compose
+  # One answer on stdout for the caller: a service is not started while the
+  # networks are not as they must be.
+  if ! keep_inner_services_apart move "${SERVICE_NAME}"; then
+    echo "NETWORKS_NOT_APART"
+    exit 1
+  fi
   case "$SERVICE_NAME" in
     python)
       if ! ${DOCKER} ps --format '{{.Names}}' | grep -q "^monadic-chat-python-container$"; then
-        eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile python up -d python_service" 2>/dev/null
+        bring_up_one python
         echo "STARTED"
       else
         echo "ALREADY_RUNNING"
@@ -2542,12 +2726,12 @@ ensure-service)
         eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile selenium pull selenium_service" 2>/dev/null
       fi
       if ! ${DOCKER} ps --format '{{.Names}}' | grep -q "^monadic-chat-python-container$"; then
-        eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile python up -d python_service" 2>/dev/null
+        bring_up_one python
       fi
       if ! ${DOCKER} images | grep -q "ghcr.io/yohasebe/monadic-selenium"; then
         echo "SELENIUM_NOT_BUILT"
       elif ! ${DOCKER} ps --format '{{.Names}}' | grep -q "^monadic-chat-selenium-container$"; then
-        eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile selenium up -d selenium_service" 2>/dev/null
+        bring_up_one selenium
         echo "STARTED"
       else
         echo "ALREADY_RUNNING"
@@ -2563,7 +2747,7 @@ ensure-service)
       if ! ${DOCKER} images | grep -q "ghcr.io/yohasebe/monadic-qdrant"; then
         echo "QDRANT_NOT_BUILT"
       elif ! ${DOCKER} ps --format '{{.Names}}' | grep -q "^monadic-chat-qdrant-container$"; then
-        eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile qdrant up -d qdrant_service" 2>/dev/null
+        bring_up_one qdrant
         echo "STARTED"
       else
         echo "ALREADY_RUNNING"
@@ -2579,7 +2763,7 @@ ensure-service)
       if ! ${DOCKER} images | grep -q "ghcr.io/yohasebe/monadic-embeddings"; then
         echo "EMBEDDINGS_NOT_BUILT"
       elif ! ${DOCKER} ps --format '{{.Names}}' | grep -q "^monadic-chat-embeddings-container$"; then
-        eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile embeddings up -d embeddings_service" 2>/dev/null
+        bring_up_one embeddings
         echo "STARTED"
       else
         echo "ALREADY_RUNNING"
@@ -2597,7 +2781,7 @@ ensure-service)
       elif ! ${DOCKER} images | grep -q "ghcr.io/yohasebe/monadic-privacy"; then
         echo "PRIVACY_NOT_BUILT"
       elif ! ${DOCKER} ps --format '{{.Names}}' | grep -q "^monadic-chat-privacy-container$"; then
-        eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile privacy up -d privacy_service" 2>/dev/null
+        bring_up_one privacy
         echo "STARTED"
       else
         echo "ALREADY_RUNNING"
@@ -2616,7 +2800,7 @@ ensure-service)
       elif ! ${DOCKER} images | grep -q "ghcr.io/yohasebe/monadic-extractor"; then
         echo "EXTRACTOR_NOT_BUILT"
       elif ! ${DOCKER} ps --format '{{.Names}}' | grep -q "^monadic-chat-extractor-container$"; then
-        eval "\"${DOCKER}\" compose ${COMPOSE_FILES} -p \"monadic-chat\" --profile extractor up -d extractor_service" 2>/dev/null
+        bring_up_one extractor
         echo "STARTED"
       else
         echo "ALREADY_RUNNING"
@@ -2626,6 +2810,12 @@ ensure-service)
       echo "Unknown service: ${SERVICE_NAME}" >&2
       ;;
   esac
+  # What was started is held to the same networks as at the start.
+  if ! keep_inner_services_apart check; then
+    stop_started_here
+    echo "NETWORKS_NOT_APART"
+    exit 1
+  fi
   ;;
 refresh-service)
   # Re-apply runtime env to a running profiled service. `compose up -d`

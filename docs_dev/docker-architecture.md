@@ -164,8 +164,41 @@ Host-published ports (see each service's `compose.yml` for the authoritative lis
 - 7900: noVNC (WebDriver 4444 and the VNC server are reached only inside the container network)
 - 11434: Ollama API (native on host, not a container)
 
-Qdrant, embeddings, Privacy, and Extractor expose no host ports; they are
-reached only over the internal `monadic-chat-network`.
+Qdrant, embeddings, Privacy, and Extractor expose no host ports and ask no
+credential; they are on `monadic-chat-core-network` only, which the Ruby
+container shares. The Python and Selenium containers are on
+`monadic-chat-network` only (with the Ruby container) and do not reach them.
+`keep_inner_services_apart` in `docker/monadic.sh` asks the engine which
+networks each of the four is on. Before the services are brought up (start,
+`ensure-service`) every one is judged first; a container not on the core
+network alone is then stopped and removed under the id it was judged by, to
+be made anew from the present files. On `ensure-service` a running one is
+moved only when it is the service asked for. Nothing is removed while any
+container cannot be judged or moved, and one the engine does not tell about
+is never removed. After the bring-up of a start, a build or an
+`ensure-service` the check is made again (`start-selenium`, which brings up
+no inner service, and `refresh-service`, which brings Privacy up from the
+present files, make no check). When a
+check fails, nothing is reported as started: a start or build stops the
+services, and `ensure-service` stops what it set running and answers
+`NETWORKS_NOT_APART`. What was done is in
+`~/monadic/log/network_check.log`. Inside the Ruby container,
+`ContainerDependencies.start_existing_container` restarts a stopped one only
+when it is on the core network alone.
+`spec/unit/two_networks_spec.rb` holds the layout.
+
+The development overrides (`compose.dev.yml`) publish the ports of Qdrant,
+embeddings, Privacy and Extractor on `127.0.0.1` for a Ruby server run on
+the host. On Docker Desktop a container reaches those through
+`host.docker.internal`, so in development the Python and Selenium
+containers reach them that way (measured for 6333; the others follow from
+the same files); the separation holds for the normal files
+only.
+
+The two networks do not cover what listens on the host itself. On Docker
+Desktop a container reaches a service bound to the host's `127.0.0.1`
+through `host.docker.internal`: the Ruby server's ports ask for a secret or
+a token, while a native Ollama (11434) asks for nothing.
 
 Every published port is bound to `127.0.0.1` in the compose files themselves,
 so it is reachable from this machine only, whatever the environment of the

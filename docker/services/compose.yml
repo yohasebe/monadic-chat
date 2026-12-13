@@ -7,8 +7,16 @@ include:
   - privacy/compose.yml
   - extractor/compose.yml
 
+# Two networks. The services that take requests without asking who sends
+# them (qdrant, embeddings, privacy, extractor) are on the core network
+# only. What runs code or a browser for the model (python, selenium) is on
+# monadic-chat-network only, and does not reach them. The Ruby service,
+# which checks every request (lib/monadic/utils/local_request_gate.rb), is
+# on both.
 networks:
   monadic-chat-network:
+    driver: bridge
+  monadic-chat-core-network:
     driver: bridge
 
 volumes:

@@ -352,6 +352,7 @@
     "rubyNotStartedNoRequestCheck": "未启动服务器：其镜像不会检查请求的发送方。请通过 <b>Actions → Build Ruby Container</b> 重新构建，然后按 <b>Start</b>。",
     "rubyImageCheckFailed": "未启动服务器：无法检查 Ruby 容器的镜像。请按 <b>Start</b> 重试。",
     "rubyNotStarted": "Ruby 容器未能启动，因此 Monadic Chat 没有运行。",
+    "servicesNotApart": "无法确认以下服务的网络，因此未启动 Monadic Chat。",
     "fixAndStartAgain": "请排除原因后再次点击<b>启动</b>。",
     "pythonPrebuiltNoOptions": "未选择任何安装选项——将下载预构建的 Python 镜像（约 0.9 GB，仅一次），而不进行构建…",
     "pythonCacheDownload": "正在下载默认 Python 镜像（约 0.9 GB，仅一次）用作构建缓存…",

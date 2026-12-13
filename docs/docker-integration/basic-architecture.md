@@ -96,8 +96,9 @@ Monadic Chat can use [Ollama](https://ollama.com) for local LLMs. Ollama runs on
 ## Container Network Architecture :id=network-architecture
 
 ### Network Configuration :id=network-configuration
-- **Network name**: `monadic-chat-network` (bridge)
-- Containers reach one another by container name
+- **Networks**: `monadic-chat-network` and `monadic-chat-core-network` (both bridge)
+- The Python and Selenium containers are on `monadic-chat-network`; the Qdrant, embeddings, Privacy and Extractor containers are on `monadic-chat-core-network`; the Ruby container is on both
+- Containers on the same network reach one another by container name; the Python and Selenium containers do not reach the Qdrant, embeddings, Privacy and Extractor containers
 
 ### Container Startup :id=container-dependencies
 - When you press Start, Monadic Chat starts the Ruby, Python, Selenium, Qdrant, Embeddings, and Privacy containers, and the Extractor container when it is installed

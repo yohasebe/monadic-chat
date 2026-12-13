@@ -12,7 +12,7 @@ services:
     volumes:
       - qdrant_storage:/qdrant/storage
     networks:
-      - monadic-chat-network
+      - monadic-chat-core-network
     restart: "no"
     # Note: the qdrant image is minimal and does not ship curl/wget, so we
     # rely on Ruby-side waits hitting GET /healthz on port 6333 instead of a

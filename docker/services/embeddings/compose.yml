@@ -11,7 +11,7 @@ services:
     image: ghcr.io/yohasebe/monadic-embeddings:${MONADIC_IMAGE_TAG:-latest}
     container_name: monadic-chat-embeddings-container
     networks:
-      - monadic-chat-network
+      - monadic-chat-core-network
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/v1/health', timeout=2)"]
       interval: 30s

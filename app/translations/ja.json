@@ -359,6 +359,7 @@
     "rubyNotStartedNoRequestCheck": "サーバーを起動しませんでした。イメージが要求の送り主を確かめないためです。<b>Actions → Build Ruby Container</b> で作り直してから <b>Start</b> を押してください。",
     "rubyImageCheckFailed": "サーバーを起動しませんでした。Ruby のコンテナのイメージを調べられませんでした。<b>Start</b> を押してもう一度試してください。",
     "rubyNotStarted": "Ruby コンテナが起動しなかったため、Monadic Chat は動いていません。",
+    "servicesNotApart": "次のサービスのネットワークを確かめられなかったため、Monadic Chat を起動しませんでした。",
     "fixAndStartAgain": "原因を取り除いてから、もう一度<b>開始</b>を押してください。",
     "pythonPrebuiltNoOptions": "インストールオプションの選択がないため、ビルドせずに作成済みの Python イメージ（約 0.9 GB、初回のみ）をダウンロードしています…",
     "pythonCacheDownload": "ビルドのキャッシュに使うため、既定の Python イメージ（約 0.9 GB、初回のみ）をダウンロードしています…",

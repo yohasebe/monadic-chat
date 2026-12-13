@@ -50,7 +50,7 @@ RSpec.describe 'a start whose Ruby container did not start' do
     start = script[/^start_docker_compose\(\) \{.*?^\}$/m]
     check = start.index('if ! ruby_container_running; then')
     expect(check).not_to be_nil
-    expect(start[check, 200]).to match(/report_ruby_not_started .*\n.*\n\s*return 1/)
+    expect(start[check, 320]).to match(/report_ruby_not_started .*\n.*\n\s*return 1/)
     expect(script).to match(/^start\)\n\s*ensure_data_dir "" &&\n\s*start_docker_compose &&\n\s*echo "\[SERVER STARTED\]"/)
     expect(script).to match(/^restart\)\n.*\n.*\n\s*start_docker_compose &&\n\s*echo "\[SERVER STARTED\]"/)
   end

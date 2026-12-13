@@ -96,8 +96,9 @@ Monadic Chat は、ローカルの LLM として [Ollama](https://ollama.com) �
 ## コンテナのネットワーク構成 :id=network-architecture
 
 ### ネットワークの設定 :id=network-configuration
-- **ネットワーク名**：`monadic-chat-network`（bridge）
-- コンテナどうしは、コンテナ名で互いに接続します
+- **ネットワーク**：`monadic-chat-network` と `monadic-chat-core-network`（どちらも bridge）
+- Python と Selenium のコンテナは `monadic-chat-network` に、Qdrant・embeddings・Privacy・Extractor のコンテナは `monadic-chat-core-network` に、Ruby のコンテナは両方につながります
+- 同じネットワークのコンテナどうしは、コンテナ名で互いに接続します。Python と Selenium のコンテナからは、Qdrant・embeddings・Privacy・Extractor のコンテナに接続できません
 
 ### コンテナの起動 :id=container-dependencies
 - Start を押すと、Ruby、Python、Selenium、Qdrant、Embeddings、Privacy のコンテナが起動します。Extractor コンテナは、インストールしてあれば起動します

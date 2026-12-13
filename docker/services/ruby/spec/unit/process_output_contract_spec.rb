@@ -26,7 +26,8 @@ RSpec.describe 'Process output contracts (monadic.sh <-> consumers)' do
 
   describe 'ensure-service status tokens' do
     # The Ruby consumer handles: STARTED / ALREADY_RUNNING / *_DISABLED /
-    # *_NOT_BUILT, with everything else treated (and reported) as :failed.
+    # *_NOT_BUILT / NETWORKS_NOT_APART, with everything else treated (and
+    # reported) as :failed.
     # A new status that does not fit these shapes will be reported as a
     # failure at runtime — this test makes the mismatch fail in CI instead.
     let(:ensure_service_block) do
@@ -40,13 +41,13 @@ RSpec.describe 'Process output contracts (monadic.sh <-> consumers)' do
       tokens = ensure_service_block.scan(/echo "([A-Z][A-Z_]*)"/).flatten.uniq
       expect(tokens).not_to be_empty
       unrecognized = tokens.reject do |t|
-        %w[STARTED ALREADY_RUNNING].include?(t) ||
+        %w[STARTED ALREADY_RUNNING NETWORKS_NOT_APART].include?(t) ||
           t.match?(/\A[A-Z]+_DISABLED\z/) ||
           t.match?(/\A[A-Z]+_NOT_BUILT\z/)
       end
       expect(unrecognized).to be_empty,
         "ensure-service emits status tokens container_dependencies.rb would treat as :failed: #{unrecognized}\n" \
-        'Either make them fit STARTED/ALREADY_RUNNING/*_DISABLED/*_NOT_BUILT or extend start_service.'
+        'Either make them fit STARTED/ALREADY_RUNNING/*_DISABLED/*_NOT_BUILT/NETWORKS_NOT_APART or extend start_service.'
     end
 
     it 'keeps the consumer-side patterns start_service relies on' do
@@ -54,6 +55,7 @@ RSpec.describe 'Process output contracts (monadic.sh <-> consumers)' do
       expect(container_deps).to include('when "ALREADY_RUNNING"')
       expect(container_deps).to include('_DISABLED')
       expect(container_deps).to include('_NOT_BUILT')
+      expect(container_deps).to include('NETWORKS_NOT_APART')
     end
   end
 

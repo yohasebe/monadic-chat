@@ -70,6 +70,15 @@ use Monadic::Utils::LocalOriginGuard
 # lib/monadic/utils/socket_proof.rb.
 browser_access = Monadic::Utils::BrowserAccess.shared
 use Monadic::Utils::BrowserAccess::Door, access: browser_access, dir: File.join(__dir__, "public")
+# What a page of the shared folder reads beside itself, by the reader in
+# its address, is answered here and reaches nothing behind the gate.
+shared_file_headers = ->(type) { SHARED_FILE_HEADERS.call(type) }
+published_name = ->(name) { Monadic::Workspace::Publications.public_name?(name) }
+use Monadic::Utils::BrowserAccess::Reader,
+    access: browser_access,
+    dir: -> { Monadic::Utils::Environment.data_path },
+    headers: shared_file_headers,
+    published: published_name
 use Monadic::Utils::LocalRequestGate,
     keys: Monadic::Utils::LocalRequestGate::Keys.new(
       app: Monadic::Utils::LocalRequestGate::AppSecret.read(ENV.fetch("MONADIC_APP_SECRET_FILE")),
@@ -77,6 +86,11 @@ use Monadic::Utils::LocalRequestGate,
     ),
     sockets: %w[/ /work-screen]
 use Monadic::Utils::BrowserAccess::Tickets, access: browser_access
+use Monadic::Utils::BrowserAccess::Opener,
+    access: browser_access,
+    dir: -> { Monadic::Utils::Environment.data_path },
+    headers: shared_file_headers,
+    published: published_name
 
 # A candidate's image on the workbench, served here so its address (which
 # holds the permission) is not written to the access log. See

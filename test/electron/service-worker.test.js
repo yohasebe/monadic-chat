@@ -14,6 +14,7 @@ class Headers {
 
   get(name) { return this.held.has(name.toLowerCase()) ? this.held.get(name.toLowerCase()) : null; }
   set(name, value) { this.held.set(name.toLowerCase(), String(value)); }
+  delete(name) { this.held.delete(name.toLowerCase()); }
 }
 
 class Response {
@@ -147,6 +148,40 @@ describe('the worker that carries the credential', () => {
 
     expect((await ask(place)).taken).toBe(false);
     expect(sent).toHaveLength(0);
+  });
+
+  const READER = 'e5'.repeat(32);
+
+  test.each([`/data/~${READER}/chart.png`, `/data/~${READER}/report%20one.html`, `/data/~${READER}/`, `/data/~${READER}/a/b.html`])(
+    'leaves %s, a file read by the reader in its address, alone', async (place) => {
+      const { ask, sent } = worker();
+
+      expect((await ask(place, { mode: 'navigate', destination: 'document' })).taken).toBe(false);
+      expect((await ask(place, { mode: 'no-cors' })).taken).toBe(false);
+      expect(sent).toHaveLength(0);
+    }
+  );
+
+  test.each([
+    '/data/~notes.txt', `/data/~${READER}`, `/data/~${READER.slice(2)}/a`,
+    `/data/~${READER.toUpperCase()}/a`, `/api/~${READER}/a`, `/x/data/~${READER}/a`
+  ])('carries the credential to %s, which is not such an address', async (place) => {
+    const { ask, sent } = worker();
+    await ask(place);
+
+    expect(sent[0].headers.get('authorization')).toBe(`Bearer ${CREDENTIAL}`);
+  });
+
+  test('says which request opens a page, and lets nothing else say it', async () => {
+    const { ask, sent } = worker();
+    await ask('/data/report.html', { mode: 'navigate', destination: 'document' });
+    await ask('/data/report.html', { mode: 'navigate', destination: 'iframe' });
+    await ask('/data/report.html', { mode: 'navigate', destination: 'document', method: 'POST', body: 'a=1' });
+    await ask('/data/report.html', { mode: 'no-cors', destination: 'image', headers: { 'Monadic-Opening': 'document' } });
+    await ask('/data/report.html', { mode: 'cors', headers: { 'monadic-opening': 'document' } });
+
+    expect(sent.map((request) => request.headers.get('monadic-opening'))).toEqual(['document', null, null, null, null]);
+    expect(sent[0].redirect).toBe('manual');
   });
 
   test.each(['/enter/', '/enter/ticket', '/socket/pass', '/sw.js.map', '/data/enter'])('carries the credential to %s', async (place) => {

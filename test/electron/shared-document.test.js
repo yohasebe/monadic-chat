@@ -84,7 +84,7 @@ describe('a document the server sandboxes', () => {
   });
 
   test('is every active type the server serves from the shared folder, and the published files too', () => {
-    expect(ROUTES).toMatch(/sandbox = lambda do \|type\|\n\s*SHARED_ACTIVE_TYPES\.include\?\(type\) \? \{ "content-security-policy" => SHARED_SANDBOX_POLICY, "cache-control" => "no-store" \} : \{\}\n\s*end/);
-    expect(ROUTES.match(/extra_headers: sandbox\)/g)).toHaveLength(2);
+    expect(ROUTES).toMatch(/^SHARED_FILE_HEADERS = lambda do \|type\|\n\s*SHARED_ACTIVE_TYPES\.include\?\(type\) \? \{ "content-security-policy" => SHARED_SANDBOX_POLICY, "cache-control" => "no-store" \} : \{\}\n\s*end/m);
+    expect(ROUTES.match(/extra_headers: SHARED_FILE_HEADERS\)/g)).toHaveLength(2);
   });
 });

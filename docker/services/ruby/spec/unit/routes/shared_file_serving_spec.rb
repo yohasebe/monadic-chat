@@ -41,6 +41,18 @@ RSpec.describe "Serving a file of the shared folder" do
     expect([status, text, headers["content-range"], headers["content-length"]]).to eq([206, "234", "bytes 2-4/10", "3"])
   end
 
+  it "gives what the caller adds for the type with every answer, a 304 included" do
+    added = ->(type) { type == "text/plain" ? { "content-security-policy" => "sandbox" } : {} }
+    since = (File.mtime(File.join(@root, "clip.txt")) + 10).httpdate
+    answers = [{}, { "HTTP_RANGE" => "bytes=2-4" }, { "HTTP_RANGE" => "bytes=50-60" }, { "HTTP_IF_MODIFIED_SINCE" => since }].map do |env|
+      status, headers, body = serve.response("clip.txt", @root, { "REQUEST_METHOD" => "GET" }.merge(env), extra_headers: added)
+      body.close if body.respond_to?(:close)
+      [status, headers["content-security-policy"]]
+    end
+    expect(answers).to eq([[200, "sandbox"], [206, "sandbox"], [416, "sandbox"], [304, "sandbox"]])
+    expect(get("clip.txt", "HTTP_IF_MODIFIED_SINCE" => since)[1].keys).to contain_exactly("last-modified", "x-content-type-options")
+  end
+
   it "answers a range outside the file with 416, a current copy with 304, and HEAD with no body" do
     expect(get("clip.txt", "HTTP_RANGE" => "bytes=50-60").first).to eq(416)
     since = (File.mtime(File.join(@root, "clip.txt")) + 10).httpdate

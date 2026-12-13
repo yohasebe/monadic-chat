@@ -70,9 +70,14 @@ module Monadic
         handed_over = false
         begin
           stat = file.stat
+          added = extra_headers.call(type)
           headers = { 'content-type' => type, 'last-modified' => stat.mtime.httpdate, 'accept-ranges' => 'bytes',
-                      'x-content-type-options' => 'nosniff' }.merge(extra_headers.call(type))
-          return [304, headers.slice('last-modified', 'x-content-type-options'), []] if not_modified?(env, stat.mtime)
+                      'x-content-type-options' => 'nosniff' }.merge(added)
+          # A copy the browser holds is shown again under what this answer
+          # says, so what the caller added is said again.
+          if not_modified?(env, stat.mtime)
+            return [304, headers.slice('last-modified', 'x-content-type-options').merge(added), []]
+          end
 
           size = stat.size
           ranges = Rack::Utils.get_byte_ranges(env['HTTP_RANGE'], size)

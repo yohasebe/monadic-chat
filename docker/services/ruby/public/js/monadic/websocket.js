@@ -1470,8 +1470,9 @@ const reconnect_websocket = window.reconnect_websocket;
 // — extracted to ws-visibility-handler.js (window.WsVisibilityHandler)
 // Uses window._wsIsConnecting and window._wsReconnectionTimer for shared state
 
-// Clean up WebSocket when page is unloaded
-window.addEventListener('beforeunload', function() {
+// Clean up WebSocket when the page goes. Not on beforeunload: that also
+// comes before a navigation that is then stopped, and the page stays.
+window.addEventListener('pagehide', function() {
   stopPing();
 
   if (window._wsReconnectionTimer) {

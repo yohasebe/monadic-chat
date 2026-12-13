@@ -13,6 +13,7 @@ const { URL } = require('url');
 const HOSTS = ['localhost', '127.0.0.1'];
 const PORT = '4567';
 // What the window's session is asked to report; each URL is checked again.
+const HTTP_URL_PATTERNS = HOSTS.map((host) => `http://${host}:${PORT}/*`);
 const URL_PATTERNS = HOSTS.flatMap((host) => [`http://${host}:${PORT}/*`, `ws://${host}:${PORT}/*`]);
 
 let value = null;
@@ -59,4 +60,4 @@ function attachTo(session) {
   });
 }
 
-module.exports = { current, isServerUrl, withSecret, request, attachTo, URL_PATTERNS };
+module.exports = { current, isServerUrl, withSecret, request, attachTo, URL_PATTERNS, HTTP_URL_PATTERNS };

@@ -23,6 +23,13 @@ RSpec.describe ToolRun do
         { success: true, kept: session[:mark] }
       end
 
+      def kept_unless_bad(text:)
+        return { success: false, error: "not kept" } if text == "bad"
+
+        @calls << [:kept_unless_bad, text]
+        { success: true }
+      end
+
       def pictured
         { success: true, _image: "model_view_1.png", gallery_html: "<p>g</p>", note: "n" }
       end
@@ -132,6 +139,43 @@ RSpec.describe ToolRun do
     run("broken", { text: "the reply" })
     run("plain", { text: "other" })
     expect(session[:tts_reply_ended]).to be_nil
+  end
+
+  context "with calls the model made in the same response as the tool that ends the reply" do
+    before { allow(app).to receive(:settings).and_return({ tts_target: [:tool_param, "with_session", "text"] }) }
+
+    it "does not run that tool a second time: the reply is said and kept once" do
+      run("with_session", { text: "the reply" })
+      second = run("with_session", { text: "another reply" })
+
+      expect(app.calls).to eq([[:with_session, "the reply"]])
+      expect(second).to have_attributes(name: "with_session", value: ToolRun::REPLY_ENDED, images: nil, stop: false)
+      expect(session[:tts_text]).to eq("the reply")
+    end
+
+    it "does not run any other tool after it" do
+      run("with_session", { text: "the reply" })
+
+      expect(run("plain", { text: "later" }).value).to eq(ToolRun::REPLY_ENDED)
+      expect(app.calls).to eq([[:with_session, "the reply"]])
+    end
+
+    it "runs the tools called before it, and runs it again after it failed" do
+      allow(app).to receive(:settings).and_return({ tts_target: [:tool_param, "kept_unless_bad", "text"] })
+
+      run("plain", { text: "first" })
+      expect(run("kept_unless_bad", { text: "bad" }).value).to eq({ success: false, error: "not kept" })
+      expect(run("kept_unless_bad", { text: "good" }).value).to eq({ success: true })
+      expect(app.calls).to eq([[:plain, "first"], [:kept_unless_bad, "good"]])
+      expect(session[:tts_text]).to eq("good")
+    end
+
+    it "runs tools again in the next response, once the reply's end was taken" do
+      run("with_session", { text: "the reply" })
+      Monadic::Utils::TtsTextExtractor.reply_ended(session)
+
+      expect(run("plain", { text: "next" }).value).to eq("said next")
+    end
   end
 
   it "says to stop once the same error has come back too often" do

@@ -2,6 +2,7 @@
 
 require "spec_helper"
 require_relative "../../../lib/monadic/utils/progressive_tool_manager"
+require_relative "../../../lib/monadic/adapters/base_vendor_helper"
 require_relative "../../../lib/monadic/code_run_consent"
 require_relative "../../../lib/monadic/workspace"
 require_relative "../../../lib/monadic/utils/privacy/taint"
@@ -120,6 +121,30 @@ RSpec.describe "Running code in a chat that offers it on request" do
     consent.allow!(chat)
     expect(manager.withheld_tool_names(session, app: "ChatApp") & run_tools).to be_empty
     expect(guard.refusal(session, "ChatApp", "run_code")).to be_nil
+  end
+
+  it "takes them out of the request sent to the provider, whatever list it was given" do
+    helper = Class.new { include BaseVendorHelper }.new
+    body = -> { { "tools" => tools.map(&:dup) } }
+
+    sent = body.call
+    helper.offer_tools!(sent, session, "ChatApp", provider: "openai", model: "spec-model")
+    expect(sent["tools"].map { |t| t["function"]["name"] } & run_tools).to be_empty
+    expect(guard_offered = Monadic::Utils::ToolDispatchGuard.offered(session, "ChatApp")).not_to include("run_code")
+    expect(guard_offered).to include("analyze_image")
+
+    consent.allow!(chat)
+    sent = body.call
+    helper.offer_tools!(sent, session, "ChatApp", provider: "openai", model: "spec-model")
+    expect(sent["tools"].map { |t| t["function"]["name"] }).to include(*run_tools)
+  end
+
+  it "keeps at most CHATS chats allowed, the oldest going first" do
+    first = Monadic::Workspace::Ids.generate(:chat)
+    consent.allow!(first)
+    consent::CHATS.times { consent.allow!(Monadic::Workspace::Ids.generate(:chat)) }
+    expect(consent.allowed?(first)).to be(false)
+    expect(consent.instance_variable_get(:@allowed).size).to eq(consent::CHATS)
   end
 
   it "withholds nothing in an app that offers them always" do

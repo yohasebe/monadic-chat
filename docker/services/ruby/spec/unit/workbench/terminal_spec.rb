@@ -99,10 +99,12 @@ RSpec.describe Monadic::Workbench::Terminal do
       stub_const("CONFIG", { "SPEC_SERVICE_API_KEY" => secret })
 
       record("token=#{secret}\n", input: "echo #{secret}")
+      terminal.record(caller, tool: "run_code", input: "x", command: "python #{secret}", folder: "f", output: "")
 
-      run = terminal.runs(chat_id).last
+      run, code = terminal.runs(chat_id).last(2)
       expect(run["input"]).not_to include(secret)
       expect(run["output"]).not_to include(secret)
+      expect(code["command"]).not_to include(secret)
     end
 
     it "shortens a long output and says so" do

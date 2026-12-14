@@ -53,5 +53,5 @@
 - **Mistral Voxtral**: Speech recognition with Mistral's Voxtral Transcribe model. Requires a Mistral API key.
 - **xAI**: Speech recognition powered by xAI. Requires an xAI API key.
 
-You can select your preferred model in the **Speech** panel under the **Speech-to-Text Model** dropdown. Available models are enabled based on your configured API keys. Your selection is saved in a browser cookie and persists across sessions.
+You can select your preferred model in the **Speech** panel under the **Speech-to-Text Model** dropdown. Available models are enabled based on your configured API keys. When none of the keys set offers one, the voice input button says so and records nothing; text-to-speech still works with the Web Speech API. Your selection is saved in a browser cookie and persists across sessions.
 

@@ -35,6 +35,11 @@ module WebSocketHelper
         model = Monadic::Utils::ModelSpec.default_audio_model("openai")
       end
     end
+    # No model chosen and no key for the default: nothing to transcribe with.
+    if model.nil? || model.to_s.strip.empty?
+      send_error("voice_input_needs_model", ws_session_id)
+      return
+    end
     format = obj["format"] || "webm"
 
     # Store stt_model in session for use by other components (e.g., the timed transcript of video and audio)

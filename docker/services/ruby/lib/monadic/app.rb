@@ -503,6 +503,12 @@ class MonadicApp
       # (Cancel) or over its time, it stops there too.
       workdir = File.join(SHARED_VOL, run_dir[:relative])
       stdout, stderr, status = self.capture_command([*command_argv, filename], timeout: 180, container: :python, chdir: workdir)
+      # What the code prints goes on to tool results and the model, as for
+      # send_command: the output keeps everything but known secret values;
+      # the error text is redacted.
+      raw_stdout = stdout
+      stdout = Monadic::Utils::SecretRedactor.redact_values(stdout)
+      stderr = Monadic::Utils::SecretRedactor.redact(stderr)
 
       if status.success?
         # The content digest of each file after execution
@@ -542,7 +548,7 @@ class MonadicApp
         # Format error message for better clarity
         error_msg = stderr.strip
         if error_msg.empty? && !stdout.strip.empty?
-          error_msg = stdout.strip
+          error_msg = Monadic::Utils::SecretRedactor.redact(raw_stdout).strip
         end
         
         # Add context about what was attempted

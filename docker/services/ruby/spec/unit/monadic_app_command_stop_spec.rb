@@ -152,6 +152,29 @@ RSpec.describe "MonadicApp commands that are stopped" do
       app.send(:send_code, code: "raise SystemExit(1)", command: "python", extension: "py", max_retries: 2, run_dir: run_dir)
       expect(calls.size).to eq(3)
     end
+
+    describe "what it gives back" do
+      let(:secret) { "spec-known-value-#{SecureRandom.hex(8)}" }
+      let(:shaped) { "sk-#{'a' * 24}" }
+
+      before { allow(Monadic::Utils::SecretRedactor).to receive(:secret_values).and_return([secret]) }
+
+      def run_printing(stdout, stderr, success)
+        allow(app).to receive(:capture_command).and_return([stdout, stderr, OpenStruct.new(success?: success)])
+        app.send(:send_code, code: "print(1)", command: "python", extension: "py", max_retries: 0, run_dir: run_dir)
+      end
+
+      it "keeps the output but for known secret values" do
+        result = run_printing("token=#{secret} #{shaped}\n", "", true)
+        expect(result).not_to include(secret)
+        expect(result).to include("[redacted]", shaped)
+      end
+
+      it "redacts the error text, and the output given in its place" do
+        expect(run_printing("", "Traceback: #{secret} #{shaped}", false)).not_to include(secret, shaped)
+        expect(run_printing("printed #{secret} #{shaped}", "", false)).not_to include(secret, shaped)
+      end
+    end
   end
 
   describe "in the Python container (Docker)" do

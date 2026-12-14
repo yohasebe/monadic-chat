@@ -105,7 +105,7 @@ AutoForgeClaude:
   - scroll_browser
   - browser_history
   system_prompt: 3ac6ba40a23cf5f5cc12b1184468e78f81a8b250acd80e31d6360f6d80a8a2b4
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -347,7 +347,7 @@ AutoForgeGrok:
   - scroll_browser
   - browser_history
   system_prompt: 508136ef634671c695313969ed097c964c39a896fc1cdaa682f875008557a493
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -590,7 +590,7 @@ AutoForgeOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 881403f4c8dd58845f31901be4d6b1af9b6b0e0cd745839de94bd3632d7b0d73
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -726,8 +726,12 @@ ChatClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -758,7 +762,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 55f95393c2cc4afe0e15cedd5adfbcf6ddb140ace9fe37546697439178a9ceac
+  definitions: 743af2b2deb42d33b143b8d358490c8f5f2e8252d44a8ef0221e90eb52522e9f
   offered:
   - remove_from_context
   - clear_context
@@ -766,8 +770,8 @@ ChatClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -811,8 +815,8 @@ ChatClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -839,7 +843,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   system_prompt: 601e946fbcc30acce75d1f296702871006d1cdb2f115652353f58baccfe5f409
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -999,9 +1003,13 @@ ChatCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1020,7 +1028,7 @@ ChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 95437a735ba20b2ebb6e697d2aa965196c30534d51f0c670b25bb0a4a46aad19
+  definitions: 33715545266e4819f1ae00219a572d62ad79213c1ca8e62eddff7b8e96f024f7
   offered:
   - remove_from_context
   - clear_context
@@ -1028,9 +1036,9 @@ ChatCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1049,9 +1057,9 @@ ChatCohere:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -1063,9 +1071,9 @@ ChatCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1080,7 +1088,7 @@ ChatCohere:
   - scroll_browser
   - browser_history
   system_prompt: 8123ea05fca081ee2ade4b4bff87fdc00c3924f55e9cb6ca652996cad265eb53
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -1210,9 +1218,13 @@ ChatDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1231,7 +1243,7 @@ ChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 95437a735ba20b2ebb6e697d2aa965196c30534d51f0c670b25bb0a4a46aad19
+  definitions: 33715545266e4819f1ae00219a572d62ad79213c1ca8e62eddff7b8e96f024f7
   offered:
   - remove_from_context
   - clear_context
@@ -1239,9 +1251,9 @@ ChatDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1261,9 +1273,9 @@ ChatDeepSeek:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -1275,9 +1287,9 @@ ChatDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1293,7 +1305,7 @@ ChatDeepSeek:
   - scroll_browser
   - browser_history
   system_prompt: 31c331e0209d075d710150b7a8e370a068ce6af17ad0ac9552d95e6236955a24
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -1423,8 +1435,12 @@ ChatGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -1458,7 +1474,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 58893297c8bbe39ec0be311d20e69c8a6192f2b215c0964cf15f8c28ef653762
+  definitions: 289e9bbb5cdf0472784764246290f24df98fc8ab86fb8406c7e7020c4577c4e0
   offered:
   - remove_from_context
   - clear_context
@@ -1466,8 +1482,8 @@ ChatGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -1515,8 +1531,8 @@ ChatGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -1546,7 +1562,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   system_prompt: 8123ea05fca081ee2ade4b4bff87fdc00c3924f55e9cb6ca652996cad265eb53
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -1718,8 +1734,12 @@ ChatGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -1750,7 +1770,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 7f39dcf8ca08485fc3623e2d9d6c1fbdfc2546406914270842cd40abd1da2f20
+  definitions: 99f3cbd8c6ef6057e800e8fc8d59c2790d44a52365f63484a0fafafc7d6ad37c
   offered:
   - remove_from_context
   - clear_context
@@ -1758,8 +1778,8 @@ ChatGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -1804,8 +1824,8 @@ ChatGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -1833,7 +1853,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   system_prompt: 8123ea05fca081ee2ade4b4bff87fdc00c3924f55e9cb6ca652996cad265eb53
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -2002,9 +2022,13 @@ ChatMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2022,7 +2046,7 @@ ChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: fa063196e09d69ce81d012a05d9d2a1c0a006f3f1d3fd336f28bb4dc1f2ae432
+  definitions: 92f97525417506898da193b28c3e825c09d99e727ccbf1572838f04033ac41cb
   offered:
   - remove_from_context
   - clear_context
@@ -2030,9 +2054,9 @@ ChatMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2052,9 +2076,9 @@ ChatMistral:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -2066,9 +2090,9 @@ ChatMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2084,7 +2108,7 @@ ChatMistral:
   - scroll_browser
   - browser_history
   system_prompt: 8123ea05fca081ee2ade4b4bff87fdc00c3924f55e9cb6ca652996cad265eb53
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -2220,9 +2244,13 @@ ChatOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2241,7 +2269,7 @@ ChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: d849376e3537d150c01c3b76d9ccb1a9c2d79173d2de1891bb6b2b36062e55fa
+  definitions: 5fc398084c476b533a051f231ec3caea9684ab46265460ef96039650bb20d2e3
   offered:
   - remove_from_context
   - clear_context
@@ -2249,9 +2277,9 @@ ChatOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2270,9 +2298,9 @@ ChatOllama:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -2284,9 +2312,9 @@ ChatOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2302,7 +2330,7 @@ ChatOllama:
   - scroll_browser
   - browser_history
   system_prompt: 4acd6dc20f94ed0002616a28b0e881da08f912882f36feb92d78508768e36980
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -2432,8 +2460,12 @@ ChatOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -2467,7 +2499,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cd72c7681b0ce0795d14df0770822967b7ddb4bf16cd5c947302ddd065a3a2b8
+  definitions: 26c9c6f555ce33b7cf4d6f48e08556b51b2f8532504d14c88c1cc2f8e59bc914
   offered:
   - remove_from_context
   - clear_context
@@ -2475,8 +2507,8 @@ ChatOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -2524,8 +2556,8 @@ ChatOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -2555,7 +2587,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 4acd6dc20f94ed0002616a28b0e881da08f912882f36feb92d78508768e36980
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -2787,16 +2819,11 @@ CodeInterpreterClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
-  - parallel_run_code
   - analyze_image
   - request_tool
   - library_search
@@ -2838,7 +2865,7 @@ CodeInterpreterClaude:
   - scroll_browser
   - browser_history
   system_prompt: edee30aadb93e7bf80dbd0b631751eb29a3abd5d834c8b52f64d272718476517
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -3035,16 +3062,11 @@ CodeInterpreterCohere:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
-  - parallel_run_code
   - analyze_image
   - request_tool
   - library_search
@@ -3085,7 +3107,7 @@ CodeInterpreterCohere:
   - scroll_browser
   - browser_history
   system_prompt: 441449dfe2a64a03421e66d65cc2c0793858ee3931b815562ee00daf381a7ad5
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -3284,16 +3306,11 @@ CodeInterpreterDeepSeek:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
-  - parallel_run_code
   - analyze_image
   - request_tool
   - library_search
@@ -3335,7 +3352,7 @@ CodeInterpreterDeepSeek:
   - scroll_browser
   - browser_history
   system_prompt: 759e852348106dc53ce4dffa57cec8751d8ce87cc429a95d15cf465869bb179d
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -3535,16 +3552,11 @@ CodeInterpreterGemini:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
-  - parallel_run_code
   - analyze_image
   - request_tool
   - library_search
@@ -3586,7 +3598,7 @@ CodeInterpreterGemini:
   - scroll_browser
   - browser_history
   system_prompt: 3229c65cdcee342037c53a1a1e5faf6c0d6e7f2dc7910b31682f440cfd4f8e03
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -3787,16 +3799,11 @@ CodeInterpreterGrok:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
-  - parallel_run_code
   - analyze_image
   - request_tool
   - grok_code_agent
@@ -3840,7 +3847,7 @@ CodeInterpreterGrok:
   - scroll_browser
   - browser_history
   system_prompt: fd1ea8f1f6bef123042e45201e0dcda7237d0504a29c1b28cd2313f46598f6d0
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -4039,16 +4046,11 @@ CodeInterpreterMistral:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
-  - parallel_run_code
   - analyze_image
   - request_tool
   - library_search
@@ -4090,7 +4092,7 @@ CodeInterpreterMistral:
   - scroll_browser
   - browser_history
   system_prompt: 67f8b2f072940ab64976941c567acbe86d18aafd3ff35d837a69b5d5dcbd2f36
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -4292,16 +4294,11 @@ CodeInterpreterOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
-  - parallel_run_code
   - analyze_image
   - request_tool
   - openai_code_agent
@@ -4345,7 +4342,7 @@ CodeInterpreterOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 940cd461fdec249748f79e77391763923baefac6a0d6ac1754f9e456114d9e9f
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -4481,8 +4478,12 @@ CodingAssistantClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -4514,7 +4515,7 @@ CodingAssistantClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3dfe3023b15734cdc5ec03b12e934a006f6f2319eae28a6a9883575d7b40e6df
+  definitions: cace985122b3abb9670b3539bfb3ea2dd39f7f00e81383f42998f4383b89e19b
   offered:
   - remove_from_context
   - clear_context
@@ -4522,8 +4523,8 @@ CodingAssistantClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -4569,8 +4570,8 @@ CodingAssistantClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -4598,7 +4599,7 @@ CodingAssistantClaude:
   - scroll_browser
   - browser_history
   system_prompt: ed6a4aae2984ec984ec3fc5ffa0413aa2222998c9cade335a6e3cc17603b2534
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -4758,10 +4759,14 @@ CodingAssistantCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4780,7 +4785,7 @@ CodingAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: dee0019d666205057621c7f910596f53cd7e289f55fa9e3f52d339ff66e99bbc
+  definitions: cb871074017db7780e931655aff6bffa7c23d0735a547206f46dca87bfea37cc
   offered:
   - remove_from_context
   - clear_context
@@ -4788,10 +4793,10 @@ CodingAssistantCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4809,10 +4814,10 @@ CodingAssistantCohere:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -4824,10 +4829,10 @@ CodingAssistantCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4842,7 +4847,7 @@ CodingAssistantCohere:
   - scroll_browser
   - browser_history
   system_prompt: fbf4891d5c4ed39b38a5c35313d353d9fce1cd449f28133f4ec7fd1011574c97
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -4972,10 +4977,14 @@ CodingAssistantDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4994,7 +5003,7 @@ CodingAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: dee0019d666205057621c7f910596f53cd7e289f55fa9e3f52d339ff66e99bbc
+  definitions: cb871074017db7780e931655aff6bffa7c23d0735a547206f46dca87bfea37cc
   offered:
   - remove_from_context
   - clear_context
@@ -5002,10 +5011,10 @@ CodingAssistantDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5025,10 +5034,10 @@ CodingAssistantDeepSeek:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5040,10 +5049,10 @@ CodingAssistantDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5059,7 +5068,7 @@ CodingAssistantDeepSeek:
   - scroll_browser
   - browser_history
   system_prompt: '08c4282039d433a222a484d128a43b2984a36afb6e26705f1257fd3273b1c9f7'
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -5189,8 +5198,12 @@ CodingAssistantGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -5225,7 +5238,7 @@ CodingAssistantGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 2a1c962e58b32890ad4eaa7b016b1be162160b040048352fa2538e68511ab31d
+  definitions: e6de95a194ee5dd9745f746613b031a56f785e9daff3c5d47e0c70cc345261c6
   offered:
   - remove_from_context
   - clear_context
@@ -5233,8 +5246,8 @@ CodingAssistantGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -5284,8 +5297,8 @@ CodingAssistantGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -5316,7 +5329,7 @@ CodingAssistantGemini:
   - scroll_browser
   - browser_history
   system_prompt: fbf4891d5c4ed39b38a5c35313d353d9fce1cd449f28133f4ec7fd1011574c97
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -5488,8 +5501,12 @@ CodingAssistantGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -5523,7 +5540,7 @@ CodingAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 004255a8b4cdb58ef995ac971f33490ffe9681fa0ac85bfbdb64b154f142b341
+  definitions: e0c799290239d01f36275bbc416afa333f8cb5170180323375add740581a6589
   offered:
   - remove_from_context
   - clear_context
@@ -5531,8 +5548,8 @@ CodingAssistantGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -5581,8 +5598,8 @@ CodingAssistantGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -5612,7 +5629,7 @@ CodingAssistantGrok:
   - scroll_browser
   - browser_history
   system_prompt: fbf4891d5c4ed39b38a5c35313d353d9fce1cd449f28133f4ec7fd1011574c97
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -5775,10 +5792,14 @@ CodingAssistantMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5797,7 +5818,7 @@ CodingAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: dee0019d666205057621c7f910596f53cd7e289f55fa9e3f52d339ff66e99bbc
+  definitions: cb871074017db7780e931655aff6bffa7c23d0735a547206f46dca87bfea37cc
   offered:
   - remove_from_context
   - clear_context
@@ -5805,10 +5826,10 @@ CodingAssistantMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5828,10 +5849,10 @@ CodingAssistantMistral:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5843,10 +5864,10 @@ CodingAssistantMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5862,7 +5883,7 @@ CodingAssistantMistral:
   - scroll_browser
   - browser_history
   system_prompt: fbf4891d5c4ed39b38a5c35313d353d9fce1cd449f28133f4ec7fd1011574c97
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -5992,10 +6013,14 @@ CodingAssistantOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6014,7 +6039,7 @@ CodingAssistantOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 7ff066b152d27422023d51d090219460b69bb35aff6aaa32dd4e86a40b5a0765
+  definitions: 7fcf8789925d368791fe9b6f77f7fd7a73a6532fbb8b5bb6ec159ae3c460664f
   offered:
   - remove_from_context
   - clear_context
@@ -6022,10 +6047,10 @@ CodingAssistantOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6044,10 +6069,10 @@ CodingAssistantOllama:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -6059,10 +6084,10 @@ CodingAssistantOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - propose_plan
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6078,7 +6103,7 @@ CodingAssistantOllama:
   - scroll_browser
   - browser_history
   system_prompt: 337779d5ca201a98799e5fd356aad25c769f24d8430ab4829a2e2906cd340f6d
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -6208,8 +6233,12 @@ CodingAssistantOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -6245,7 +6274,7 @@ CodingAssistantOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 8f4caa8a9d99f5f407c94e0c60de47b0a6ee8e1ec26e3a44179b6c793de3cd37
+  definitions: 678967a8dcd36f00d4e9f8f2b87842f094492a1dd96e3cb57efadbbb792f8ecc
   offered:
   - remove_from_context
   - clear_context
@@ -6253,8 +6282,8 @@ CodingAssistantOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -6306,8 +6335,8 @@ CodingAssistantOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -6339,7 +6368,7 @@ CodingAssistantOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 2a15975bb6e4049a72c3e23e87161e11bf5a3326e63db2519069878392388453
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -6590,7 +6619,7 @@ ConceptVisualizerClaude:
   - scroll_browser
   - browser_history
   system_prompt: 5a92adc0b6090bcfe46766cf96f62712ef21bad682dff5aecb2b3ea1c4d48f32
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -6808,7 +6837,7 @@ ConceptVisualizerOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 5a92adc0b6090bcfe46766cf96f62712ef21bad682dff5aecb2b3ea1c4d48f32
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -7018,7 +7047,7 @@ DocumentGeneratorClaude:
   - scroll_browser
   - browser_history
   system_prompt: 54b908bdd4ee48196f1c32d8866ca703523b0195f347cffc8b983ff7ce5dbce1
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -7235,7 +7264,7 @@ DrawIOGrapherClaude:
   - scroll_browser
   - browser_history
   system_prompt: 20459127c0467cf08cfc77d42961cabfaf7cc95f6d38829e5d8d88841ea28a87
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -7453,7 +7482,7 @@ DrawIOGrapherGemini:
   - scroll_browser
   - browser_history
   system_prompt: 3b80867d6f1a350dac7775aea50384e828cf8d4217029b8ac83e82150dce384b
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -7670,7 +7699,7 @@ DrawIOGrapherGrok:
   - scroll_browser
   - browser_history
   system_prompt: 3b80867d6f1a350dac7775aea50384e828cf8d4217029b8ac83e82150dce384b
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -7888,7 +7917,7 @@ DrawIOGrapherOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 20459127c0467cf08cfc77d42961cabfaf7cc95f6d38829e5d8d88841ea28a87
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -8103,7 +8132,7 @@ ImageGeneratorGemini:
   - scroll_browser
   - browser_history
   system_prompt: 1dfe4ec798544f0a85262c666988d76a38a6a4164b2a0a753cabba94de5a5a7f
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -8317,7 +8346,7 @@ ImageGeneratorGrok:
   - scroll_browser
   - browser_history
   system_prompt: afe450cf2c4a574d35213ae8463a129fbadc45063a6113df05765ebc468eca89
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -8532,7 +8561,7 @@ ImageGeneratorOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 0fc7e3cc9d46f173c5b40695591270ccd0ffd54435ea64c4b4facac112dc89dd
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -8762,10 +8791,6 @@ JupyterNotebookClaude:
   - clear_jupyter_outputs
   - move_jupyter_cell
   - insert_jupyter_cells
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -8822,7 +8847,7 @@ JupyterNotebookClaude:
   - scroll_browser
   - browser_history
   system_prompt: a46d8df08443dfdbdb68fa4120e0a5e8f0ec1adbbaabbc53c2cbfbe9b85b0bb9
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -9055,10 +9080,6 @@ JupyterNotebookGemini:
   - clear_jupyter_outputs
   - move_jupyter_cell
   - insert_jupyter_cells
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -9117,7 +9138,7 @@ JupyterNotebookGemini:
   - scroll_browser
   - browser_history
   system_prompt: 07c1d36813687015fac87ea9265c8685bdece6820d4a6fb2f5af76e30379e876
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -9351,10 +9372,6 @@ JupyterNotebookGrok:
   - clear_jupyter_outputs
   - move_jupyter_cell
   - insert_jupyter_cells
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -9415,7 +9432,7 @@ JupyterNotebookGrok:
   - scroll_browser
   - browser_history
   system_prompt: 0d8e7be3e2671b3a801aeef84adbce58216f86bb2d902b48117793a1da0213e8
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -9648,10 +9665,6 @@ JupyterNotebookOpenAI:
   - clear_jupyter_outputs
   - move_jupyter_cell
   - insert_jupyter_cells
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -9710,7 +9723,7 @@ JupyterNotebookOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 91e6995570486d85f5469175c4bce1dc735429c01dc1430e3d9f0f94e93ac0ac
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -9846,8 +9859,12 @@ LanguagePracticeClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -9880,7 +9897,7 @@ LanguagePracticeClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 0b1a231313f26b302943771de401734ac3b81f3947488728d7c78b68808aff11
+  definitions: e38c6dd641236a4241d9ad01ffac4a1594a7e2a468224c46638927872a3ea5a9
   offered:
   - remove_from_context
   - clear_context
@@ -9888,8 +9905,8 @@ LanguagePracticeClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -9921,8 +9938,8 @@ LanguagePracticeClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -9938,7 +9955,7 @@ LanguagePracticeClaude:
   - put_away_on_workbench
   - find_on_workbench
   system_prompt: 5339ba59943bb80def82354d049713ce6ebab61904c8b311f2d2bae359b15571
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -10038,12 +10055,16 @@ LanguagePracticeCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10061,7 +10082,7 @@ LanguagePracticeCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 756a4f835c165af86e276fa4c663c7857f9c2376e83299577a1834324e8193cc
+  definitions: 26532a53891c841eb9758ce3e1ff7c1175bdd2777593c71506751bc6270023cc
   offered:
   - remove_from_context
   - clear_context
@@ -10069,12 +10090,12 @@ LanguagePracticeCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10085,12 +10106,12 @@ LanguagePracticeCohere:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   offered_without_images:
   - remove_from_context
   - clear_context
@@ -10098,19 +10119,19 @@ LanguagePracticeCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - put_away_on_workbench
   - find_on_workbench
   system_prompt: b0a05e048f1ff71dc13a318f10ef1eaa2a3bf8dbe7b57fb301f37de348ce1a72
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -10198,12 +10219,16 @@ LanguagePracticeDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10221,7 +10246,7 @@ LanguagePracticeDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 756a4f835c165af86e276fa4c663c7857f9c2376e83299577a1834324e8193cc
+  definitions: 26532a53891c841eb9758ce3e1ff7c1175bdd2777593c71506751bc6270023cc
   offered:
   - remove_from_context
   - clear_context
@@ -10229,12 +10254,12 @@ LanguagePracticeDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10246,12 +10271,12 @@ LanguagePracticeDeepSeek:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   offered_without_images:
   - remove_from_context
   - clear_context
@@ -10259,12 +10284,12 @@ LanguagePracticeDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10272,7 +10297,7 @@ LanguagePracticeDeepSeek:
   - put_away_on_workbench
   - find_on_workbench
   system_prompt: 1863be6ad0ccd42fd8d357fb033ef438cb33f3d76e3dc1b31d9fca4b535dfb1a
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -10360,8 +10385,12 @@ LanguagePracticeGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -10397,7 +10426,7 @@ LanguagePracticeGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cc71ab79aaf34c9ae386156189eae47f574cf0945ed940a5163aa3ef35cdb3e6
+  definitions: 1ac6f6371a60d6e39be7c9eadc7808ee8807bd1702ed6043200c451052946e10
   offered:
   - remove_from_context
   - clear_context
@@ -10405,8 +10434,8 @@ LanguagePracticeGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - create_image
   - edit_image
@@ -10441,8 +10470,8 @@ LanguagePracticeGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - create_image
   - edit_image
@@ -10460,7 +10489,7 @@ LanguagePracticeGemini:
   - put_away_on_workbench
   - find_on_workbench
   system_prompt: b0a05e048f1ff71dc13a318f10ef1eaa2a3bf8dbe7b57fb301f37de348ce1a72
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -10566,8 +10595,12 @@ LanguagePracticeGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -10601,7 +10634,7 @@ LanguagePracticeGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: dbe366466ed6aec504986ff695553a3561306ba6cf6005d7bad65ffcb012aebd
+  definitions: ab5c08a1c3ab620a8deefcbbc2c1ab09e6c48de860723a049df700aaa6cc2feb
   offered:
   - remove_from_context
   - clear_context
@@ -10609,8 +10642,8 @@ LanguagePracticeGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - create_image
   - edit_image
@@ -10643,8 +10676,8 @@ LanguagePracticeGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - create_image
   - edit_image
@@ -10661,7 +10694,7 @@ LanguagePracticeGrok:
   - put_away_on_workbench
   - find_on_workbench
   system_prompt: b0a05e048f1ff71dc13a318f10ef1eaa2a3bf8dbe7b57fb301f37de348ce1a72
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -10764,12 +10797,16 @@ LanguagePracticeMistralAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10787,7 +10824,7 @@ LanguagePracticeMistralAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 756a4f835c165af86e276fa4c663c7857f9c2376e83299577a1834324e8193cc
+  definitions: 26532a53891c841eb9758ce3e1ff7c1175bdd2777593c71506751bc6270023cc
   offered:
   - remove_from_context
   - clear_context
@@ -10795,12 +10832,12 @@ LanguagePracticeMistralAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10812,12 +10849,12 @@ LanguagePracticeMistralAI:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   offered_without_images:
   - remove_from_context
   - clear_context
@@ -10825,12 +10862,12 @@ LanguagePracticeMistralAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10838,7 +10875,7 @@ LanguagePracticeMistralAI:
   - put_away_on_workbench
   - find_on_workbench
   system_prompt: b0a05e048f1ff71dc13a318f10ef1eaa2a3bf8dbe7b57fb301f37de348ce1a72
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -10926,12 +10963,16 @@ LanguagePracticeOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10949,7 +10990,7 @@ LanguagePracticeOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 50cf218f901167771eff3d994bd2252888e0d5787e83a3fd1bf818fc876a058e
+  definitions: 7bcb9cb7816922b9aa7fb65663016e5a1d2bc9b09fef91b788786eaa30728607
   offered:
   - remove_from_context
   - clear_context
@@ -10957,12 +10998,12 @@ LanguagePracticeOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10973,12 +11014,12 @@ LanguagePracticeOllama:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   offered_without_images:
   - remove_from_context
   - clear_context
@@ -10986,12 +11027,12 @@ LanguagePracticeOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_context
   - save_response
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10999,7 +11040,7 @@ LanguagePracticeOllama:
   - put_away_on_workbench
   - find_on_workbench
   system_prompt: 60e5121777d40ba34f83759bf90a3f0ffbb912636cf4a0b3d3c815bd7817d56d
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -11087,8 +11128,12 @@ LanguagePracticeOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -11124,7 +11169,7 @@ LanguagePracticeOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: abe2b79645756556b1d7620c58f30bc48b2cacfa0db6165a4ff50e7027c82af2
+  definitions: 76874efa211b5b51a7ac24a3ca2e70369dc13a52d5d26f7855b6664f96727bd3
   offered:
   - remove_from_context
   - clear_context
@@ -11132,8 +11177,8 @@ LanguagePracticeOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -11169,8 +11214,8 @@ LanguagePracticeOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -11189,7 +11234,7 @@ LanguagePracticeOpenAI:
   - put_away_on_workbench
   - find_on_workbench
   system_prompt: 60e5121777d40ba34f83759bf90a3f0ffbb912636cf4a0b3d3c815bd7817d56d
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -11396,7 +11441,7 @@ LiveConversationGemini:
   - scroll_browser
   - browser_history
   system_prompt: 7c1b5a484747c68f46410b2c6f2f7fedaf8d9c7fd11994074b59c828a6624b48
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -11663,7 +11708,7 @@ LiveConversationGrok:
   - scroll_browser
   - browser_history
   system_prompt: 7c1b5a484747c68f46410b2c6f2f7fedaf8d9c7fd11994074b59c828a6624b48
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -11933,7 +11978,7 @@ LiveConversationOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 7c1b5a484747c68f46410b2c6f2f7fedaf8d9c7fd11994074b59c828a6624b48
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -12108,8 +12153,12 @@ MailComposerClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -12140,7 +12189,7 @@ MailComposerClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 55f95393c2cc4afe0e15cedd5adfbcf6ddb140ace9fe37546697439178a9ceac
+  definitions: 743af2b2deb42d33b143b8d358490c8f5f2e8252d44a8ef0221e90eb52522e9f
   offered:
   - remove_from_context
   - clear_context
@@ -12148,8 +12197,8 @@ MailComposerClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -12193,8 +12242,8 @@ MailComposerClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -12221,7 +12270,7 @@ MailComposerClaude:
   - scroll_browser
   - browser_history
   system_prompt: b82d1b7f0bf3ae7cfad90365c0ccb23c74f469b3cffa3bf1e03d9a58621ab820
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -12381,9 +12430,13 @@ MailComposerCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -12402,7 +12455,7 @@ MailComposerCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 95437a735ba20b2ebb6e697d2aa965196c30534d51f0c670b25bb0a4a46aad19
+  definitions: 33715545266e4819f1ae00219a572d62ad79213c1ca8e62eddff7b8e96f024f7
   offered:
   - remove_from_context
   - clear_context
@@ -12410,9 +12463,9 @@ MailComposerCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -12431,9 +12484,9 @@ MailComposerCohere:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12445,9 +12498,9 @@ MailComposerCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -12462,7 +12515,7 @@ MailComposerCohere:
   - scroll_browser
   - browser_history
   system_prompt: c1d93b601225d4080d59918f26080a6ea3c39cf7c6f083c0e73c2b807e62948e
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -12592,9 +12645,13 @@ MailComposerDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -12613,7 +12670,7 @@ MailComposerDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 95437a735ba20b2ebb6e697d2aa965196c30534d51f0c670b25bb0a4a46aad19
+  definitions: 33715545266e4819f1ae00219a572d62ad79213c1ca8e62eddff7b8e96f024f7
   offered:
   - remove_from_context
   - clear_context
@@ -12621,9 +12678,9 @@ MailComposerDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -12643,9 +12700,9 @@ MailComposerDeepSeek:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12657,9 +12714,9 @@ MailComposerDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -12675,7 +12732,7 @@ MailComposerDeepSeek:
   - scroll_browser
   - browser_history
   system_prompt: fe8b55f114968bff5be6ff1255534db4c4ce3408ba6edc76e1bcac679c6fdebd
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -12805,8 +12862,12 @@ MailComposerGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -12840,7 +12901,7 @@ MailComposerGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 58893297c8bbe39ec0be311d20e69c8a6192f2b215c0964cf15f8c28ef653762
+  definitions: 289e9bbb5cdf0472784764246290f24df98fc8ab86fb8406c7e7020c4577c4e0
   offered:
   - remove_from_context
   - clear_context
@@ -12848,8 +12909,8 @@ MailComposerGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -12897,8 +12958,8 @@ MailComposerGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -12928,7 +12989,7 @@ MailComposerGemini:
   - scroll_browser
   - browser_history
   system_prompt: c1d93b601225d4080d59918f26080a6ea3c39cf7c6f083c0e73c2b807e62948e
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -13100,8 +13161,12 @@ MailComposerGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -13133,7 +13198,7 @@ MailComposerGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c31021cf072e4537418ba03aba0ae99514586451f7b75160152286b10c7bf773
+  definitions: 95ef4e1296e002c2cec79886fafae1f1e80a29318d90414d69e9345012f9f763
   offered:
   - remove_from_context
   - clear_context
@@ -13141,8 +13206,8 @@ MailComposerGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -13187,8 +13252,8 @@ MailComposerGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -13216,7 +13281,7 @@ MailComposerGrok:
   - scroll_browser
   - browser_history
   system_prompt: c1d93b601225d4080d59918f26080a6ea3c39cf7c6f083c0e73c2b807e62948e
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -13379,9 +13444,13 @@ MailComposerMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13400,7 +13469,7 @@ MailComposerMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 95437a735ba20b2ebb6e697d2aa965196c30534d51f0c670b25bb0a4a46aad19
+  definitions: 33715545266e4819f1ae00219a572d62ad79213c1ca8e62eddff7b8e96f024f7
   offered:
   - remove_from_context
   - clear_context
@@ -13408,9 +13477,9 @@ MailComposerMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13430,9 +13499,9 @@ MailComposerMistral:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13444,9 +13513,9 @@ MailComposerMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13462,7 +13531,7 @@ MailComposerMistral:
   - scroll_browser
   - browser_history
   system_prompt: c1d93b601225d4080d59918f26080a6ea3c39cf7c6f083c0e73c2b807e62948e
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -13592,9 +13661,13 @@ MailComposerOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13613,7 +13686,7 @@ MailComposerOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: d849376e3537d150c01c3b76d9ccb1a9c2d79173d2de1891bb6b2b36062e55fa
+  definitions: 5fc398084c476b533a051f231ec3caea9684ab46265460ef96039650bb20d2e3
   offered:
   - remove_from_context
   - clear_context
@@ -13621,9 +13694,9 @@ MailComposerOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13642,9 +13715,9 @@ MailComposerOllama:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13656,9 +13729,9 @@ MailComposerOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13674,7 +13747,7 @@ MailComposerOllama:
   - scroll_browser
   - browser_history
   system_prompt: 9f6ae1424fff7c7a041b56b8ae48459aea2c8db9dc380de2df0917d8400791a9
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -13804,8 +13877,12 @@ MailComposerOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -13839,7 +13916,7 @@ MailComposerOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cd72c7681b0ce0795d14df0770822967b7ddb4bf16cd5c947302ddd065a3a2b8
+  definitions: 26c9c6f555ce33b7cf4d6f48e08556b51b2f8532504d14c88c1cc2f8e59bc914
   offered:
   - remove_from_context
   - clear_context
@@ -13847,8 +13924,8 @@ MailComposerOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -13896,8 +13973,8 @@ MailComposerOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -13927,7 +14004,7 @@ MailComposerOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 9f6ae1424fff7c7a041b56b8ae48459aea2c8db9dc380de2df0917d8400791a9
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -14096,8 +14173,12 @@ MathTutorClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -14107,10 +14188,6 @@ MathTutorClaude:
   - play_interval
   - play_progression
   - generate_backing_track
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - show_on_workbench
@@ -14132,7 +14209,7 @@ MathTutorClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: fc78323b91e2f9b0ae65453b181288c897c5eccccd03b0544e9fc68ec68b44cd
+  definitions: 743af2b2deb42d33b143b8d358490c8f5f2e8252d44a8ef0221e90eb52522e9f
   offered:
   - remove_from_context
   - clear_context
@@ -14140,8 +14217,12 @@ MathTutorClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -14151,10 +14232,6 @@ MathTutorClaude:
   - play_interval
   - play_progression
   - generate_backing_track
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - show_on_workbench
@@ -14176,10 +14253,6 @@ MathTutorClaude:
   - clear_context
   - set_conversation_notes
   - request_tool
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - search_manual
@@ -14193,8 +14266,12 @@ MathTutorClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -14204,10 +14281,6 @@ MathTutorClaude:
   - play_interval
   - play_progression
   - generate_backing_track
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - show_on_workbench
@@ -14225,7 +14298,7 @@ MathTutorClaude:
   - scroll_browser
   - browser_history
   system_prompt: '009a05af0c8b69feb0ad66355cba9944816060cac2321ad798e5d516839e1a77'
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -14389,9 +14462,9 @@ MathTutorCohere:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14410,7 +14483,7 @@ MathTutorCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 396af77eefd0bea1e3a6286a439bd95ee582f854109fc9ce3d47cb26766b5430
+  definitions: 33715545266e4819f1ae00219a572d62ad79213c1ca8e62eddff7b8e96f024f7
   offered:
   - remove_from_context
   - clear_context
@@ -14422,9 +14495,9 @@ MathTutorCohere:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14443,13 +14516,9 @@ MathTutorCohere:
   - remove_from_context
   - clear_context
   - set_conversation_notes
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14465,9 +14534,9 @@ MathTutorCohere:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14482,7 +14551,7 @@ MathTutorCohere:
   - scroll_browser
   - browser_history
   system_prompt: c4c262cdde10e77e692608d6eb89c6341eeedc411ffea0f94e750e16efeb562b
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -14616,9 +14685,9 @@ MathTutorDeepSeek:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14637,7 +14706,7 @@ MathTutorDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 396af77eefd0bea1e3a6286a439bd95ee582f854109fc9ce3d47cb26766b5430
+  definitions: 33715545266e4819f1ae00219a572d62ad79213c1ca8e62eddff7b8e96f024f7
   offered:
   - remove_from_context
   - clear_context
@@ -14649,9 +14718,9 @@ MathTutorDeepSeek:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14671,13 +14740,9 @@ MathTutorDeepSeek:
   - remove_from_context
   - clear_context
   - set_conversation_notes
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14693,9 +14758,9 @@ MathTutorDeepSeek:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14711,7 +14776,7 @@ MathTutorDeepSeek:
   - scroll_browser
   - browser_history
   system_prompt: 6012dac4bd53d775bc075335db13dcb485cf1ec1cd8d9743632fca764b40bfbc
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -14841,8 +14906,12 @@ MathTutorGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -14855,10 +14924,6 @@ MathTutorGemini:
   - edit_image
   - create_video
   - create_music
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - show_on_workbench
@@ -14880,7 +14945,7 @@ MathTutorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 66e33184f2c32e98e199eb3099ce27e1a6e93a776e1842ec97637dcc2d8fe4c9
+  definitions: 289e9bbb5cdf0472784764246290f24df98fc8ab86fb8406c7e7020c4577c4e0
   offered:
   - remove_from_context
   - clear_context
@@ -14888,8 +14953,12 @@ MathTutorGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -14902,10 +14971,6 @@ MathTutorGemini:
   - edit_image
   - create_video
   - create_music
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - show_on_workbench
@@ -14928,10 +14993,6 @@ MathTutorGemini:
   - clear_context
   - set_conversation_notes
   - request_tool
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - search_manual
@@ -14945,8 +15006,12 @@ MathTutorGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -14959,10 +15024,6 @@ MathTutorGemini:
   - edit_image
   - create_video
   - create_music
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - show_on_workbench
@@ -14980,7 +15041,7 @@ MathTutorGemini:
   - scroll_browser
   - browser_history
   system_prompt: c4c262cdde10e77e692608d6eb89c6341eeedc411ffea0f94e750e16efeb562b
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -15152,8 +15213,12 @@ MathTutorGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -15164,10 +15229,6 @@ MathTutorGrok:
   - create_image
   - edit_image
   - create_video
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - show_on_workbench
@@ -15189,7 +15250,7 @@ MathTutorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 83e66e0c5885c785b0f536d48a314b53bc36d5b9011186d77d591fe9d7231a4e
+  definitions: 95ef4e1296e002c2cec79886fafae1f1e80a29318d90414d69e9345012f9f763
   offered:
   - remove_from_context
   - clear_context
@@ -15197,8 +15258,12 @@ MathTutorGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -15209,10 +15274,6 @@ MathTutorGrok:
   - create_image
   - edit_image
   - create_video
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - show_on_workbench
@@ -15234,10 +15295,6 @@ MathTutorGrok:
   - clear_context
   - set_conversation_notes
   - request_tool
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - search_manual
@@ -15251,8 +15308,12 @@ MathTutorGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -15263,10 +15324,6 @@ MathTutorGrok:
   - create_image
   - edit_image
   - create_video
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - show_on_workbench
@@ -15284,7 +15341,7 @@ MathTutorGrok:
   - scroll_browser
   - browser_history
   system_prompt: c4c262cdde10e77e692608d6eb89c6341eeedc411ffea0f94e750e16efeb562b
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -15451,9 +15508,9 @@ MathTutorMistral:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15472,7 +15529,7 @@ MathTutorMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 396af77eefd0bea1e3a6286a439bd95ee582f854109fc9ce3d47cb26766b5430
+  definitions: 33715545266e4819f1ae00219a572d62ad79213c1ca8e62eddff7b8e96f024f7
   offered:
   - remove_from_context
   - clear_context
@@ -15484,9 +15541,9 @@ MathTutorMistral:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15506,13 +15563,9 @@ MathTutorMistral:
   - remove_from_context
   - clear_context
   - set_conversation_notes
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -15528,9 +15581,9 @@ MathTutorMistral:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15546,7 +15599,7 @@ MathTutorMistral:
   - scroll_browser
   - browser_history
   system_prompt: c4c262cdde10e77e692608d6eb89c6341eeedc411ffea0f94e750e16efeb562b
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -15676,8 +15729,12 @@ MathTutorOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -15690,10 +15747,6 @@ MathTutorOpenAI:
   - create_image
   - edit_image
   - make_speech_file
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - show_on_workbench
@@ -15715,7 +15768,7 @@ MathTutorOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 8ee02f5f428a5f2570a56140101da099a57061f553849fc6437bfe5880c9ff42
+  definitions: 26c9c6f555ce33b7cf4d6f48e08556b51b2f8532504d14c88c1cc2f8e59bc914
   offered:
   - remove_from_context
   - clear_context
@@ -15723,8 +15776,12 @@ MathTutorOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -15737,10 +15794,6 @@ MathTutorOpenAI:
   - create_image
   - edit_image
   - make_speech_file
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - show_on_workbench
@@ -15763,10 +15816,6 @@ MathTutorOpenAI:
   - clear_context
   - set_conversation_notes
   - request_tool
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - search_manual
@@ -15780,8 +15829,12 @@ MathTutorOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -15794,10 +15847,6 @@ MathTutorOpenAI:
   - create_image
   - edit_image
   - make_speech_file
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - library_search
   - library_list
   - show_on_workbench
@@ -15815,7 +15864,7 @@ MathTutorOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: c51647a28576251d7cd6ea817c2a0fb152a5bfe53d420856cc31b4555b44c4f7
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -16094,7 +16143,7 @@ MermaidGrapherClaude:
   - scroll_browser
   - browser_history
   system_prompt: e76133a82b6c4ba626bffcd0413d3df464db1045498daa9c012990c0c6d6ec79
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -16346,7 +16395,7 @@ MermaidGrapherGemini:
   - scroll_browser
   - browser_history
   system_prompt: e76133a82b6c4ba626bffcd0413d3df464db1045498daa9c012990c0c6d6ec79
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -16597,7 +16646,7 @@ MermaidGrapherGrok:
   - scroll_browser
   - browser_history
   system_prompt: e76133a82b6c4ba626bffcd0413d3df464db1045498daa9c012990c0c6d6ec79
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -16849,7 +16898,7 @@ MermaidGrapherOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: e76133a82b6c4ba626bffcd0413d3df464db1045498daa9c012990c0c6d6ec79
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -17070,7 +17119,7 @@ MusicAnalystGemini:
   - scroll_browser
   - browser_history
   system_prompt: 1a371fd8dae433c5ec6b0a5de1582c9acf8d4ff5fdb2cdabd6867652c712c13e
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -17289,7 +17338,7 @@ MusicGeneratorGemini:
   - scroll_browser
   - browser_history
   system_prompt: bb6d0357236a01d40384ba814f70cd57dab238330a3c7c7aff1b4b217790b9fb
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -17514,7 +17563,7 @@ MusicLabClaude:
   - scroll_browser
   - browser_history
   system_prompt: da8f3f50ec0b45f9c486e4737aea2a32740d26b962a2a522552dba9e128cc131
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -17740,7 +17789,7 @@ MusicLabGemini:
   - scroll_browser
   - browser_history
   system_prompt: da8f3f50ec0b45f9c486e4737aea2a32740d26b962a2a522552dba9e128cc131
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -17965,7 +18014,7 @@ MusicLabGrok:
   - scroll_browser
   - browser_history
   system_prompt: da8f3f50ec0b45f9c486e4737aea2a32740d26b962a2a522552dba9e128cc131
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -18191,7 +18240,7 @@ MusicLabOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: da8f3f50ec0b45f9c486e4737aea2a32740d26b962a2a522552dba9e128cc131
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -18327,8 +18376,12 @@ NovelWriterClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -18366,7 +18419,7 @@ NovelWriterClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d2df9345acb2b1f81aa5446066bc3dd12ea210e29c4947565aca01b233e409fe
+  definitions: 06c5f08423b30abbd4bc988e168771ba9b8f84349cd6dbba51eeaf2dc8d25f7c
   offered:
   - remove_from_context
   - clear_context
@@ -18374,8 +18427,8 @@ NovelWriterClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -18433,8 +18486,8 @@ NovelWriterClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -18468,7 +18521,7 @@ NovelWriterClaude:
   - scroll_browser
   - browser_history
   system_prompt: 5651b3dc43bab2b9323dfb5083efc12850febf8e846f2b9c9f3f707933a2287c
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -18628,6 +18681,11 @@ NovelWriterCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -18637,7 +18695,6 @@ NovelWriterCohere:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -18656,7 +18713,7 @@ NovelWriterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0d35be153b80af9cd3debf19d5131186f2b395a3a28d5e13c9a66f82af8163cc
+  definitions: 806087e1b8909082559bccdf1dd59519555ccb0ef7a1aee9d67bf7b4738602aa
   offered:
   - remove_from_context
   - clear_context
@@ -18664,6 +18721,7 @@ NovelWriterCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -18673,7 +18731,6 @@ NovelWriterCohere:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -18692,6 +18749,7 @@ NovelWriterCohere:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -18701,7 +18759,6 @@ NovelWriterCohere:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -18713,6 +18770,7 @@ NovelWriterCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -18722,7 +18780,6 @@ NovelWriterCohere:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -18737,7 +18794,7 @@ NovelWriterCohere:
   - scroll_browser
   - browser_history
   system_prompt: '03774668259aba145df2396945bea2375991176c2106d80a8a160bb1d941d771'
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -18867,6 +18924,11 @@ NovelWriterDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -18876,7 +18938,6 @@ NovelWriterDeepSeek:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -18895,7 +18956,7 @@ NovelWriterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0d35be153b80af9cd3debf19d5131186f2b395a3a28d5e13c9a66f82af8163cc
+  definitions: 806087e1b8909082559bccdf1dd59519555ccb0ef7a1aee9d67bf7b4738602aa
   offered:
   - remove_from_context
   - clear_context
@@ -18903,6 +18964,7 @@ NovelWriterDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -18912,7 +18974,6 @@ NovelWriterDeepSeek:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -18932,6 +18993,7 @@ NovelWriterDeepSeek:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -18941,7 +19003,6 @@ NovelWriterDeepSeek:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -18953,6 +19014,7 @@ NovelWriterDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -18962,7 +19024,6 @@ NovelWriterDeepSeek:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -18978,7 +19039,7 @@ NovelWriterDeepSeek:
   - scroll_browser
   - browser_history
   system_prompt: 907a59c0fc0c2a854f13031778f79455cbae62c8295e864947ec20e3221365ea
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -19108,8 +19169,12 @@ NovelWriterGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -19150,7 +19215,7 @@ NovelWriterGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e5bc35e441db0870c2b6d85e51a41b732aa2979cff879a93b15b11afc3355382
+  definitions: 0fcaf6b8ad3228842947549cd74ca903a2f813b1c3b93b0ae4adb154b66a1b48
   offered:
   - remove_from_context
   - clear_context
@@ -19158,8 +19223,8 @@ NovelWriterGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -19221,8 +19286,8 @@ NovelWriterGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -19259,7 +19324,7 @@ NovelWriterGemini:
   - scroll_browser
   - browser_history
   system_prompt: '03774668259aba145df2396945bea2375991176c2106d80a8a160bb1d941d771'
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -19431,8 +19496,12 @@ NovelWriterGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -19471,7 +19540,7 @@ NovelWriterGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c01a31f8174aa2f900b2afdb99b56251102300e3c97ee1800f9f71d7d56da802
+  definitions: 302b3f369cb9976ac99342c5d7e0017a252fbbdd2799a7d4a1c0d94a400184f4
   offered:
   - remove_from_context
   - clear_context
@@ -19479,8 +19548,8 @@ NovelWriterGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -19539,8 +19608,8 @@ NovelWriterGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -19575,7 +19644,7 @@ NovelWriterGrok:
   - scroll_browser
   - browser_history
   system_prompt: '03774668259aba145df2396945bea2375991176c2106d80a8a160bb1d941d771'
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -19738,6 +19807,11 @@ NovelWriterMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -19747,7 +19821,6 @@ NovelWriterMistral:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -19766,7 +19839,7 @@ NovelWriterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0d35be153b80af9cd3debf19d5131186f2b395a3a28d5e13c9a66f82af8163cc
+  definitions: 806087e1b8909082559bccdf1dd59519555ccb0ef7a1aee9d67bf7b4738602aa
   offered:
   - remove_from_context
   - clear_context
@@ -19774,6 +19847,7 @@ NovelWriterMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -19783,7 +19857,6 @@ NovelWriterMistral:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -19803,6 +19876,7 @@ NovelWriterMistral:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -19812,7 +19886,6 @@ NovelWriterMistral:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -19824,6 +19897,7 @@ NovelWriterMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -19833,7 +19907,6 @@ NovelWriterMistral:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -19849,7 +19922,7 @@ NovelWriterMistral:
   - scroll_browser
   - browser_history
   system_prompt: '03774668259aba145df2396945bea2375991176c2106d80a8a160bb1d941d771'
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -19979,6 +20052,11 @@ NovelWriterOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -19988,7 +20066,6 @@ NovelWriterOllama:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20007,7 +20084,7 @@ NovelWriterOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 352a7676c5188a9dd7f9d8640cd16c48c5e4fb85830bff72644a3470b5ad797b
+  definitions: 9b4ddfa0663373e5ebf076fea4660ebe7b50bff448db90b467fe0b7903f020e5
   offered:
   - remove_from_context
   - clear_context
@@ -20015,6 +20092,7 @@ NovelWriterOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -20024,7 +20102,6 @@ NovelWriterOllama:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20043,6 +20120,7 @@ NovelWriterOllama:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -20052,7 +20130,6 @@ NovelWriterOllama:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -20064,6 +20141,7 @@ NovelWriterOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -20073,7 +20151,6 @@ NovelWriterOllama:
   - update_summary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20089,7 +20166,7 @@ NovelWriterOllama:
   - scroll_browser
   - browser_history
   system_prompt: 97f1925691b3b72db9a80eae6bd56618026392445e923c1bd21156e772743f0a
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -20219,8 +20296,12 @@ NovelWriterOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -20261,7 +20342,7 @@ NovelWriterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 7e0dab24f81c3e2504eb6c8f574e077c62de801055f632c9b25767122a09f029
+  definitions: 67eab57bd86740fcc51b86d523213957a71da46a8e0c3f3664f524ae447f3832
   offered:
   - remove_from_context
   - clear_context
@@ -20269,8 +20350,8 @@ NovelWriterOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -20332,8 +20413,8 @@ NovelWriterOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -20370,7 +20451,7 @@ NovelWriterOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 97f1925691b3b72db9a80eae6bd56618026392445e923c1bd21156e772743f0a
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -20622,10 +20703,6 @@ ResearchAssistantClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -20693,7 +20770,7 @@ ResearchAssistantClaude:
   - scroll_browser
   - browser_history
   system_prompt: b81e26f5b1139fcb1b14e571b5d08d20952c6d0f919f9a7c2b822d230219fc3a
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -20917,10 +20994,6 @@ ResearchAssistantCohere:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -20987,7 +21060,7 @@ ResearchAssistantCohere:
   - scroll_browser
   - browser_history
   system_prompt: 98f526f1f37177ef0a83b03a034e7f9e084bffb4d9b7a7a3331e2ff8502d913e
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -21190,10 +21263,6 @@ ResearchAssistantDeepSeek:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -21239,7 +21308,7 @@ ResearchAssistantDeepSeek:
   - scroll_browser
   - browser_history
   system_prompt: 3e4fd606705c8749054ff52cb5dd245c8624636ee5f2a293328f0e2675998a71
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -21451,10 +21520,6 @@ ResearchAssistantGemini:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -21514,7 +21579,7 @@ ResearchAssistantGemini:
   - scroll_browser
   - browser_history
   system_prompt: 885ae6ac0dcf5374afcac7f91e50660564f8a9309a3001da86f0928432576ac6
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -21735,10 +21800,6 @@ ResearchAssistantGrok:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -21808,7 +21869,7 @@ ResearchAssistantGrok:
   - scroll_browser
   - browser_history
   system_prompt: 8f4071d5e58c20d950e92800918bb9623d4319faa209bcd4109c0bbd760611e7
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -22025,10 +22086,6 @@ ResearchAssistantMistral:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -22088,7 +22145,7 @@ ResearchAssistantMistral:
   - scroll_browser
   - browser_history
   system_prompt: b476577eb89c7aab8d4cf1ea3a6a5abe63b66b31226b9deff57e830b2252dd2c
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -22310,10 +22367,6 @@ ResearchAssistantOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_code
-  - run_bash_command
-  - check_environment
-  - lib_installer
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -22383,7 +22436,7 @@ ResearchAssistantOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: a15e0c65fc071b55a3f9fc301d0fb98ee2f39f79d528eb87e5eea298d26e6036
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -22620,7 +22673,7 @@ SpeechDraftHelperOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 158936f79ff1eb3c5b53ad3750a917f7ebc94f8df77d23470a0c19cfa832fb23
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -22834,7 +22887,7 @@ SyntaxTreeClaude:
   - scroll_browser
   - browser_history
   system_prompt: '08c7b484ae6703d08860791349ab734ca84d956b90f49963b255018aae9c3897'
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -23048,7 +23101,7 @@ SyntaxTreeOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: '08c7b484ae6703d08860791349ab734ca84d956b90f49963b255018aae9c3897'
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -23184,8 +23237,12 @@ TranslateClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -23220,7 +23277,7 @@ TranslateClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 88ba9eb3ddad265ebd2b1c9406bfd73f26658f4a0338163e385f1d622bb8e8ca
+  definitions: a7ee25737555d9d416db9b5342cda352a0f26ea025b4445d7272dbdf233cbab3
   offered:
   - remove_from_context
   - clear_context
@@ -23228,8 +23285,8 @@ TranslateClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -23281,8 +23338,8 @@ TranslateClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -23313,7 +23370,7 @@ TranslateClaude:
   - scroll_browser
   - browser_history
   system_prompt: 857d260367089ea538bd172205adf0f03f46f0d093a97d6d35a8bdacd52e8934
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -23473,13 +23530,17 @@ TranslateCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23498,7 +23559,7 @@ TranslateCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 7f0b1c805ed1d82156ea992b809087c35f7c7bde4a9771b5bbff34e1ad03688c
+  definitions: 440dca0e74702c9a06c3f143ae9036706af9b1125a5c651d2bebe9a7927d6bee
   offered:
   - remove_from_context
   - clear_context
@@ -23506,13 +23567,13 @@ TranslateCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23531,13 +23592,13 @@ TranslateCohere:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -23549,13 +23610,13 @@ TranslateCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23570,7 +23631,7 @@ TranslateCohere:
   - scroll_browser
   - browser_history
   system_prompt: cddcf9a247f1059efd1ec851b59f2386b4bc84c155bdc0764e38338546991a27
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -23700,13 +23761,17 @@ TranslateDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23725,7 +23790,7 @@ TranslateDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 7f0b1c805ed1d82156ea992b809087c35f7c7bde4a9771b5bbff34e1ad03688c
+  definitions: 440dca0e74702c9a06c3f143ae9036706af9b1125a5c651d2bebe9a7927d6bee
   offered:
   - remove_from_context
   - clear_context
@@ -23733,13 +23798,13 @@ TranslateDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23759,13 +23824,13 @@ TranslateDeepSeek:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -23777,13 +23842,13 @@ TranslateDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23799,7 +23864,7 @@ TranslateDeepSeek:
   - scroll_browser
   - browser_history
   system_prompt: 55023bad9cebb2961142bfd9ed1fb1ea54807237ccb39ace1b5e3e8beedb7fee
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -23929,8 +23994,12 @@ TranslateGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -23968,7 +24037,7 @@ TranslateGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e61f4ebecd4f2846a0211aa9a568bbf157862b289c6c289e25f80b7a6e47bfd5
+  definitions: 705b8f34e231e9dcb2448778c5e87b39a5f35e99be85e81fa1d82f7f0c3bd85e
   offered:
   - remove_from_context
   - clear_context
@@ -23976,8 +24045,8 @@ TranslateGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -24033,8 +24102,8 @@ TranslateGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -24068,7 +24137,7 @@ TranslateGemini:
   - scroll_browser
   - browser_history
   system_prompt: cddcf9a247f1059efd1ec851b59f2386b4bc84c155bdc0764e38338546991a27
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -24240,8 +24309,12 @@ TranslateGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -24277,7 +24350,7 @@ TranslateGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 4501c2b31c7fc35bce7011f049ab5b30bddf0764f40ed7715f80d89d5c76ecc3
+  definitions: a7b7891817ea4ef9debdb1b707624c7834d0bad3784312689a8c9c5177f0880f
   offered:
   - remove_from_context
   - clear_context
@@ -24285,8 +24358,8 @@ TranslateGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -24339,8 +24412,8 @@ TranslateGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -24372,7 +24445,7 @@ TranslateGrok:
   - scroll_browser
   - browser_history
   system_prompt: cddcf9a247f1059efd1ec851b59f2386b4bc84c155bdc0764e38338546991a27
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -24535,13 +24608,17 @@ TranslateMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24560,7 +24637,7 @@ TranslateMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 7f0b1c805ed1d82156ea992b809087c35f7c7bde4a9771b5bbff34e1ad03688c
+  definitions: 440dca0e74702c9a06c3f143ae9036706af9b1125a5c651d2bebe9a7927d6bee
   offered:
   - remove_from_context
   - clear_context
@@ -24568,13 +24645,13 @@ TranslateMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24594,13 +24671,13 @@ TranslateMistral:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -24612,13 +24689,13 @@ TranslateMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24634,7 +24711,7 @@ TranslateMistral:
   - scroll_browser
   - browser_history
   system_prompt: cddcf9a247f1059efd1ec851b59f2386b4bc84c155bdc0764e38338546991a27
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -24764,13 +24841,17 @@ TranslateOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24789,7 +24870,7 @@ TranslateOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 07bb1bc6f96bfdf063094ce3cc57d0e8285213da3d09425c21787e40b38b3185
+  definitions: 2356282bd441b0afc681d2f48cea4b04ed26623dc242985957df3add9e059141
   offered:
   - remove_from_context
   - clear_context
@@ -24797,13 +24878,13 @@ TranslateOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24822,13 +24903,13 @@ TranslateOllama:
   - remove_from_context
   - clear_context
   - set_conversation_notes
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -24840,13 +24921,13 @@ TranslateOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
   - clear_vocabulary
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24862,7 +24943,7 @@ TranslateOllama:
   - scroll_browser
   - browser_history
   system_prompt: 89a286d6767c253fedd9809d2a6d6e68e82e6dc02ba662cbb5521dc7d6963c83
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -24992,8 +25073,12 @@ TranslateOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -25031,7 +25116,7 @@ TranslateOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6439e457cf7f37589e4142d677e7c6dada6738b3c1fe1114051e1e2f483c1b2a
+  definitions: f53acce89f057396cfe7025a59ca3378e5ec99216b7bcc17f0e6e09251c93dc9
   offered:
   - remove_from_context
   - clear_context
@@ -25039,8 +25124,8 @@ TranslateOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -25096,8 +25181,8 @@ TranslateOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -25131,7 +25216,7 @@ TranslateOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: 89a286d6767c253fedd9809d2a6d6e68e82e6dc02ba662cbb5521dc7d6963c83
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -25383,7 +25468,7 @@ VideoGeneratorGemini:
   - scroll_browser
   - browser_history
   system_prompt: b053561e120e3f65f4d6d625d49f27e7623beab1462474d6ae58a572ba5923c3
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -25601,7 +25686,7 @@ VideoGeneratorGrok:
   - scroll_browser
   - browser_history
   system_prompt: 32ee3b420cc36492f78163f0687f5e78ad036e50aee06fb07186c7ed9130967f
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -25807,7 +25892,7 @@ VoiceChatClaude:
   - scroll_browser
   - browser_history
   system_prompt: f0bab3eac5780d608724198f9cb1d5fff4bc0535df535410743fa3f2d9718229
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -26011,7 +26096,7 @@ VoiceChatCohere:
   - scroll_browser
   - browser_history
   system_prompt: 1f4d99936b0212c88a594e5736eae18cf4645566cca40da83fc2051fa146eda5
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -26217,7 +26302,7 @@ VoiceChatDeepSeek:
   - scroll_browser
   - browser_history
   system_prompt: 1f4d99936b0212c88a594e5736eae18cf4645566cca40da83fc2051fa146eda5
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -26424,7 +26509,7 @@ VoiceChatGemini:
   - scroll_browser
   - browser_history
   system_prompt: f0bab3eac5780d608724198f9cb1d5fff4bc0535df535410743fa3f2d9718229
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -26630,7 +26715,7 @@ VoiceChatGrok:
   - scroll_browser
   - browser_history
   system_prompt: f0bab3eac5780d608724198f9cb1d5fff4bc0535df535410743fa3f2d9718229
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -26836,7 +26921,7 @@ VoiceChatMistral:
   - scroll_browser
   - browser_history
   system_prompt: 1f4d99936b0212c88a594e5736eae18cf4645566cca40da83fc2051fa146eda5
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -27041,7 +27126,7 @@ VoiceChatOllama:
   - scroll_browser
   - browser_history
   system_prompt: 1f4d99936b0212c88a594e5736eae18cf4645566cca40da83fc2051fa146eda5
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -27248,7 +27333,7 @@ VoiceChatOpenAI:
   - scroll_browser
   - browser_history
   system_prompt: f0bab3eac5780d608724198f9cb1d5fff4bc0535df535410743fa3f2d9718229
-  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  observation: cb894328f2e2c29633069480ed8ae72b3d4b139aeda00569391bfbbb6bdad63b
   live:
     openai/tools:
       tools:
@@ -27384,8 +27469,12 @@ VoiceInterpreterClaude:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -27416,7 +27505,7 @@ VoiceInterpreterClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a6a72b8fcf6cd91a658852002f864bb0602dcae64295aba5819766df29441f24
+  definitions: 7a01baf7d6ddb7f8c995cf58376436fb7c379d2a52cc4f56be4cd34a4496de9f
   offered:
   - load_context
   - save_translation
@@ -27464,6 +27553,11 @@ VoiceInterpreterCohere:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - load_context
   - save_translation
   - set_target_language
@@ -27484,7 +27578,7 @@ VoiceInterpreterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 04fa913b7cf054865305ad089ccf41032627a17ef36ecf8f58d817ef857e6238
+  definitions: 2f41b7e751fe585b06c9ac6c63eb494c572cd976a06ea37ba51103f34b24b906
   offered:
   - load_context
   - save_translation
@@ -27532,6 +27626,11 @@ VoiceInterpreterDeepSeek:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - load_context
   - save_translation
   - set_target_language
@@ -27552,7 +27651,7 @@ VoiceInterpreterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 04fa913b7cf054865305ad089ccf41032627a17ef36ecf8f58d817ef857e6238
+  definitions: 2f41b7e751fe585b06c9ac6c63eb494c572cd976a06ea37ba51103f34b24b906
   offered:
   - load_context
   - save_translation
@@ -27600,8 +27699,12 @@ VoiceInterpreterGemini:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -27635,7 +27738,7 @@ VoiceInterpreterGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 7e4261516a619065b695b105610bfff3745f8fe2aacfc6749922201acd95dcd5
+  definitions: e66bc13daf6d544bf61a130682fe792340942717c426041e43ee0d521533be8f
   offered:
   - load_context
   - save_translation
@@ -27683,8 +27786,12 @@ VoiceInterpreterGrok:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - measure_music
   - play_chord
@@ -27716,7 +27823,7 @@ VoiceInterpreterGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: aeb3d98ac56b788a05228b9ca4dfc181dabffc4adca43d39ff199696fe7d0935
+  definitions: 20876bb4d579665e6cd8a9b1efb301ca570c34934d9fb0cc4a1f9a2f9a1b4f1b
   offered:
   - load_context
   - save_translation
@@ -27764,6 +27871,11 @@ VoiceInterpreterMistral:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - load_context
   - save_translation
   - set_target_language
@@ -27784,7 +27896,7 @@ VoiceInterpreterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 04fa913b7cf054865305ad089ccf41032627a17ef36ecf8f58d817ef857e6238
+  definitions: 2f41b7e751fe585b06c9ac6c63eb494c572cd976a06ea37ba51103f34b24b906
   offered:
   - load_context
   - save_translation
@@ -27832,6 +27944,11 @@ VoiceInterpreterOllama:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
   - load_context
   - save_translation
   - set_target_language
@@ -27852,7 +27969,7 @@ VoiceInterpreterOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0d3a34fe2fd0ad49be5f026aab0fe558e8be782f7c0638fc7654c938d12dbc8a
+  definitions: 4125835ae1d7acea9a39c917ce55a634e5f746a02a8d6d1fd51f7177b2b12e30
   offered:
   - load_context
   - save_translation
@@ -27900,8 +28017,12 @@ VoiceInterpreterOpenAI:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - preview_drawio
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
   - request_tool
+  - preview_drawio
   - preview_mermaid
   - render_syntax_tree
   - generate_concept_diagram
@@ -27935,7 +28056,7 @@ VoiceInterpreterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 2750a1d0260cbe7436a6b2af24c7842ea732f68de3a8f9393a07bb3b1a765ff0
+  definitions: 105daae21079f32da5f7627d11a97a6ddec0bcbd5fd5a099b9e76e6db818a0a0
   offered:
   - load_context
   - save_translation

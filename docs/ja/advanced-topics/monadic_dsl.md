@@ -253,6 +253,7 @@ desk do
   second_opinion true  # ほかの提供元のセカンドオピニオン：offer_second_opinion、ask_second_opinion
   media      true    # 利用者が作業画面に置いた動画・音声のファイル：analyze_media。measure_music と critique_music（この道具を持つアプリで）
   diagrams   true    # ファイルとして残す図：preview_drawio、preview_mermaid、render_syntax_tree、generate_concept_diagram（この道具を持つアプリで）
+  terminal   true    # コードとコマンド：run_code、run_bash_command など Python Execution のグループの道具（この道具を持つアプリで）と、ターミナルのタブ
 end
 ```
 
@@ -266,8 +267,11 @@ end
 | `second_opinion` | `true`、`false` | `true` |
 | `media` | `true`、`false` | `true` |
 | `diagrams` | `true`、`false` | `true` |
+| `terminal` | `true`、`false` | `true` |
 
 ブロックを書かないアプリと空のブロックのアプリは既定のとおりです。書かない設定は既定のままです。
+
+作業画面の **ターミナル** のタブは、`run_code` か `run_bash_command` を持ち、`terminal` が `true` のアプリでだけ表示します。`python_execution` か `parallel_python_execution` を条件付きで取り込むアプリ（Chat など）では、その道具は利用者が会話の中で許可したときだけ開きます。これらへの `request_tool` は、道具を開く代わりに利用者に尋ねます。
 
 - 設定で外れた道具は、会話でも Live Conversation でもモデルに渡しません。呼ばれても断り、何も実行しません。
 - `:off`（または `false`）の種類の項目は、作業画面について AI に伝える内容の中で種類ごとの数だけになります。名前、アドレス、変化は伝えず、`look_at_workbench` などの道具も断ります。

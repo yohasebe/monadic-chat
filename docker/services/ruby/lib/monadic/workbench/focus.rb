@@ -28,7 +28,9 @@ module Monadic
         'press_in_browser' => Area::BROWSER,
         'scroll_browser' => Area::BROWSER,
         'browser_history' => Area::BROWSER,
-        'analyze_media' => Area::FILES
+        'analyze_media' => Area::FILES,
+        'run_code' => Area::TERMINAL,
+        'run_bash_command' => Area::TERMINAL
       }.freeze
       # The tools whose tab is that of the item they name.
       BY_ITEM = %w[show_on_workbench].freeze

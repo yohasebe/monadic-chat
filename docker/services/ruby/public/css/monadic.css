@@ -5176,9 +5176,11 @@ body.chat-tainted #auto-speech-form,
 body.chat-tainted .func-play { display: none !important; }
 
 /* --- A second opinion on a reply (second-opinion.js) and a button of the
-   browser the AI offered to press (browser-press.js) ------------------------ */
+   browser the AI offered to press (browser-press.js), and running code the AI
+   asked to be allowed (code-run-consent.js) -------------------------------- */
 .second-opinion-bar,
-.browser-press-bar {
+.browser-press-bar,
+.code-run-bar {
   margin-top: 0.5rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--border-light);
@@ -5188,7 +5190,8 @@ body.chat-tainted .func-play { display: none !important; }
   row-gap: 0.4rem;
 }
 .second-opinion-detail,
-.browser-press-detail { line-height: 1.5; }
+.browser-press-detail,
+.code-run-detail { line-height: 1.5; }
 .offer-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .second-opinion-result {
   margin-top: 0.5rem;
@@ -6675,6 +6678,61 @@ body.side-pane-resizing {
   font-size: inherit;
   white-space: pre-wrap;
   word-break: break-word;
+}
+/* The terminal tab (workbench-terminal.js): the runs scroll in their own
+   box under the tabs; the desk stays in the panel, out of sight. */
+.workbench-view-terminal > :not(.workbench-terminal) {
+  display: none !important;
+}
+.workbench-terminal {
+  max-height: calc(100vh - 12rem);
+  overflow: auto;
+  padding: var(--spacing-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-container);
+  background: var(--bg-code);
+  font-family: var(--bs-font-monospace, monospace);
+}
+.workbench-terminal-run + .workbench-terminal-run {
+  margin-top: var(--spacing-md, 1rem);
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid var(--border-color);
+}
+.workbench-terminal-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-sm);
+  align-items: baseline;
+}
+.workbench-terminal-prompt {
+  color: var(--text-secondary);
+}
+.workbench-terminal-command {
+  font-weight: 600;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.workbench-terminal-folder {
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+.workbench-terminal-input,
+.workbench-terminal-output {
+  margin: var(--spacing-xs) 0 0;
+  font-family: inherit;
+  font-size: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.workbench-terminal-input {
+  padding-left: var(--spacing-sm);
+  border-left: 3px solid var(--border-color);
+}
+.workbench-terminal-note,
+.workbench-terminal-empty {
+  margin: var(--spacing-xs) 0 0;
+  color: var(--text-secondary);
+  font-family: inherit;
 }
 .workbench-lines li::marker {
   color: var(--text-secondary);

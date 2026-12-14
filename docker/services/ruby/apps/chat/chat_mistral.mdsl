@@ -80,5 +80,7 @@ app "ChatMistral" do
     import_shared_tools :session_context, visibility: "internal", offer: %w[remove_from_context clear_context set_conversation_notes]
     # Import shared file operations tools
     import_shared_tools :file_operations, visibility: "always"
+    # Code and commands in the Python container, once the user allows them in the chat (shown in the terminal tab)
+    reachable_skills :python_execution
   end
 end

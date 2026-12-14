@@ -152,7 +152,9 @@
   // page does by itself (a tab or the work screen brought forward for the
   // AI, the Files tab brought forward by a dropped file, the tab of an item
   // the user opened).
-  const AREAS = ['files', 'whiteboard', 'browser'];
+  // The terminal holds no items: the runs of the chat's code and commands
+  // (workbench-terminal.js), its tab shown only in an app that has it.
+  const AREAS = ['files', 'whiteboard', 'browser', 'terminal'];
   let shownArea = 'files';
   // The item opened last in each tab (the files' only: the whiteboard and
   // the browser open their live one).
@@ -178,7 +180,7 @@
   // carries none is placed by its kind).
   function areaOf(item) {
     if (!item) return 'files';
-    if (AREAS.includes(item.area)) return item.area;
+    if (AREAS.includes(item.area) && item.area !== 'terminal') return item.area;
     if (item.kind === 'browser' || item.kind === 'page') return 'browser';
     return item.render === 'whiteboard' ? 'whiteboard' : 'files';
   }
@@ -196,7 +198,18 @@
   function areaName(area) {
     if (area === 'whiteboard') return t('ui.workbench.wbNewShort', 'Whiteboard');
     if (area === 'browser') return t('ui.workbench.browserShort', 'Browser');
+    if (area === 'terminal') return t('ui.workbench.tabTerminal', 'Terminal');
     return t('ui.workbench.tabFiles', 'Files');
+  }
+
+  // Whether the chat's app has the terminal.
+  function terminalAvailable() {
+    return !!(window.WorkbenchTerminal && window.WorkbenchTerminal.available());
+  }
+
+  // The tabs the user can choose: the terminal only where the app has it.
+  function choosable() {
+    return AREAS.filter((area) => area !== 'terminal' || terminalAvailable());
   }
 
   // The tabs as they are: the one in front selected (and reached by Tab),
@@ -214,6 +227,7 @@
     AREAS.forEach((area) => {
       const tab = tabOf(area);
       if (!tab) return;
+      if (area === 'terminal') tab.hidden = !terminalAvailable();
       const on = area === front;
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
       tab.setAttribute('aria-controls', panel);
@@ -239,7 +253,12 @@
   // forward (marks waiting on another tab: the user is told why, the AI's
   // work only marks the tab).
   function showArea(area, by, offered) {
-    if (!tabsShown() || !AREAS.includes(area)) return false;
+    if (!tabsShown() || !choosable().includes(area)) return false;
+    // The terminal shows the present runs: an earlier turn's desk goes.
+    if (area === 'terminal' && past) {
+      if (by !== 'user' && by !== 'focus') return false;
+      dropPast();
+    }
     // An earlier turn's desk shown: its tab is chosen, the present one stays.
     if (past && past.area) {
       if (by !== 'user') return false;
@@ -267,6 +286,8 @@
     if (given && areaOf(given) === area) {
       // The item its tab comes forward for (the AI showed it).
       next = offered;
+    } else if (area === 'terminal') {
+      next = null;
     } else if (area === 'files') {
       const kept = openedIn.get('files');
       next = kept && rowItem(kept) && areaOf(rowItem(kept)) === 'files' ? kept : null;
@@ -351,7 +372,7 @@
   // is shown in a chat (the browser's services start then).
   function openLive(area) {
     const chat = board ? String(board.chat_id) : null;
-    if (!chat || area === 'files' || openedFor[area].has(chat)) return;
+    if (!chat || area === 'files' || area === 'terminal' || openedFor[area].has(chat)) return;
     if (area === 'whiteboard') {
       if (openWhiteboard() || locked()) return;
       openedFor.whiteboard.add(chat);
@@ -379,7 +400,7 @@
     }
     if (!focus || typeof focus.serial !== 'number' || focus.serial <= focusSeen) return;
     focusSeen = focus.serial;
-    if (!tabsShown() || !AREAS.includes(focus.area)) return;
+    if (!tabsShown() || !choosable().includes(focus.area)) return;
     const inFront = focus.area === shownArea && workPaneShown();
     if (inFront) return;
     const movedTab = focus.voice ? (!!focus.since && focus.since !== shownArea) : movedSinceSend;
@@ -425,17 +446,18 @@
       $on(tab, 'click', () => {
         const again = !past && area === shownArea;
         showArea(area, 'user');
-        if (again && area !== 'files' && !locked()) openAgain(area);
+        if (again && area !== 'files' && area !== 'terminal' && !locked()) openAgain(area);
       });
       if (window.MonadicTip) window.MonadicTip.attach(tab, { delay: { show: 500, hide: 0 } });
     });
     $on(list, 'keydown', (e) => {
-      const at = AREAS.indexOf(frontArea());
+      const order = choosable();
+      const at = order.indexOf(frontArea());
       let next = null;
-      if (e.key === 'ArrowRight') next = AREAS[(at + 1) % AREAS.length];
-      else if (e.key === 'ArrowLeft') next = AREAS[(at + AREAS.length - 1) % AREAS.length];
-      else if (e.key === 'Home') next = AREAS[0];
-      else if (e.key === 'End') next = AREAS[AREAS.length - 1];
+      if (e.key === 'ArrowRight') next = order[(at + 1) % order.length];
+      else if (e.key === 'ArrowLeft') next = order[(at + order.length - 1) % order.length];
+      else if (e.key === 'Home') next = order[0];
+      else if (e.key === 'End') next = order[order.length - 1];
       if (!next) return;
       e.preventDefault();
       e.stopPropagation();
@@ -746,6 +768,12 @@
     if (!view) return;
     // A past turn's desk, while shown, stands in for the present one.
     view.hidden = !!past;
+    if (tabsShown() && shownArea === 'terminal' && window.WorkbenchTerminal) {
+      delete view.dataset.item;
+      window.WorkbenchTerminal.render(view, t);
+      return;
+    }
+    if (window.WorkbenchTerminal) window.WorkbenchTerminal.leave(view);
     if (item) view.dataset.item = item.id;
     else delete view.dataset.item;
     drawSections(view, item);
@@ -4190,6 +4218,13 @@
         next.revision < board.revision) return;
     const switched = !!board && next.chat_id !== board.chat_id;
     if (switched) reset();
+    if (window.WorkbenchTerminal) {
+      if (switched || data.initial) window.WorkbenchTerminal.forget();
+      window.WorkbenchTerminal.set(data.terminal);
+      // An app without the terminal: its tab goes, and the Files tab is in front.
+      if (shownArea === 'terminal' && !terminalAvailable()) shownArea = 'files';
+      drawTabs();
+    }
     // A connection's first view (a reload, a reconnect: the turn's
     // addresses were given to the connection before) and a board of
     // another chat than the turn's show the present desk.

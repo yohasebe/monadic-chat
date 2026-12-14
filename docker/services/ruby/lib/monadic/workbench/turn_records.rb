@@ -50,7 +50,7 @@ module Monadic
         return nil unless data.is_a?(Hash)
 
         Area.fill!(data['items']) if data['items'].is_a?(Array)
-        data.delete('attention') unless Area::NAMES.include?(data['attention'])
+        data.delete('attention') unless Area::TABS.include?(data['attention'])
         data
       rescue JSON::ParserError, SystemCallError
         nil

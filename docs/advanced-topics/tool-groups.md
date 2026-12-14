@@ -35,7 +35,9 @@ The lists of apps below name the built-in apps that import each group.
 - Check the Python environment and packages
 - Install Python libraries
 
-**Apps using this**: Code Interpreter, Jupyter Notebook, Math Tutor, Research Assistant
+Each run is shown in the work screen's Terminal tab.
+
+**Apps using this**: Code Interpreter, Jupyter Notebook, Math Tutor, Research Assistant; Chat and Coding Assistant once the user allows it in the chat (unless a `desk` sets `terminal false`)
 
 #### File Operations (3 tools)
 - Read files of the chat, or files you put in the shared folder
@@ -330,7 +332,7 @@ How it works:
 
 1. The hidden groups are shown to the model as a short menu (each group's name and a one-line description).
 2. When the model needs a group, it asks for it by name (`request_tool("web_search_tools")`).
-3. The whole group is unlocked, and its tools can be used for the rest of the conversation.
+3. The whole group is unlocked, and its tools can be used for the rest of the conversation. The groups that run code (`python_execution`, `parallel_python_execution`) open only once the user allows it on the reply that asks.
 
 ```ruby
 app "MyAssistantOpenAI" do

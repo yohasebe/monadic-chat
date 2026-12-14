@@ -25,6 +25,10 @@ module Monadic
       AREA = 'area'
       NAMES = %w[files whiteboard browser].freeze
       FILES, WHITEBOARD, BROWSER = NAMES
+      # The tabs of the work screen: the areas, and the terminal, which
+      # holds no items (Terminal).
+      TERMINAL = 'terminal'
+      TABS = (NAMES + [TERMINAL]).freeze
 
       module_function
 

@@ -10,6 +10,8 @@ require_relative "../only_tools"
 require_relative "../shared_tools/tavily_definitions"
 require_relative "privacy/taint"
 require_relative "../workbench/desk"
+require_relative "../workbench/caller"
+require_relative "../code_run_consent"
 
 module Monadic
   module Utils
@@ -35,6 +37,8 @@ module Monadic
       # offered in a chat the sink does not take.
       SINK_TOOL_GROUPS = {
         file_operations: :files,
+        python_execution: :code_run,
+        parallel_python_execution: :code_run,
         workbench: :work_screen,
         documents: :work_screen,
         second_opinion: :second_opinion,
@@ -113,12 +117,33 @@ module Monadic
         end
       end
 
+      # The tools that run code which the app offers on request, while the
+      # chat is not allowed to run code (CodeRunConsent). app: the app's
+      # name (APPS key), or the app of session's chat.
+      def unallowed_run_tool_names(session, app: nil)
+        return Set.new if code_run_allowed?(session)
+
+        app ||= Monadic::OnlyTools.app_of(session)
+        settings = app && Monadic::OnlyTools.settings_of(app)
+        metadata = settings && (settings[:progressive_tools] || settings["progressive_tools"])
+        metadata.is_a?(Hash) ? consent_tool_names(deep_symbolize(metadata)) : Set.new
+      end
+
+      # The tools left out of what is sent to the model, and refused when
+      # called, however the list was made: those closed for the chat
+      # (closed_tool_names) and the tools that run code the chat is not
+      # allowed (unallowed_run_tool_names). closed_tool_names alone says
+      # what the app may offer at all, and so may still ask for.
+      def withheld_tool_names(session, app: nil)
+        closed_tool_names(session, app: app).merge(unallowed_run_tool_names(session, app: app))
+      end
+
       def work_screen_available?
         defined?(Monadic::WorkScreen) && Monadic::WorkScreen.respond_to?(:available?) && Monadic::WorkScreen.available?
       end
 
       def drop_closed_tools(tools, session, app: nil)
-        closed = closed_tool_names(session, app: app)
+        closed = withheld_tool_names(session, app: app)
         closed.empty? ? tools : tools.reject { |t| closed.include?(extract_tool_name(t).to_s) }
       end
 
@@ -155,6 +180,16 @@ module Monadic
         else
           tools.reject { |t| kb.call(t) }
         end
+      end
+
+      # The tools of the code-run groups (CodeRunConsent::GROUPS) this app
+      # offers on request: they open only in a chat the user allowed.
+      def consent_tool_names(metadata)
+        CodeRunConsent::GROUPS.each_with_object(Set.new) { |group, set| set.merge(group_tool_names(metadata, group)) }
+      end
+
+      def code_run_allowed?(session)
+        session.respond_to?(:[]) && CodeRunConsent.allowed?(session[Monadic::Workspace::Chats::SESSION_KEY])
       end
 
       # Names of the tools that belong to `group` in this app's progressive
@@ -198,6 +233,10 @@ module Monadic
 
         allowed_names = Set.new(Array(metadata[:always_visible]).map(&:to_s))
         allowed_names.merge(state[:unlocked])
+        # The tools that run code, offered on request: open in a chat the
+        # user allowed, and in no other, whatever was unlocked before.
+        asking = consent_tool_names(metadata)
+        code_run_allowed?(session) ? allowed_names.merge(asking) : allowed_names.subtract(asking)
 
         # Track names defined in metadata so we only filter those
         defined_names = Set.new(Array(metadata[:all_tool_names]).map(&:to_s))
@@ -310,6 +349,9 @@ module Monadic
         end
         targets = Array(extract_unlockable(metadata)[key]).dup
         targets << key if conditional_names.include?(key)
+        # The tools that run code open when the user allows them
+        # (CodeRunConsent), not on a request.
+        targets -= consent_tool_names(metadata).to_a unless code_run_allowed?(session)
         # A tool closed for this chat is not unlocked.
         targets.uniq - closed_tool_names(session, app: app_name).to_a
       end
@@ -336,6 +378,8 @@ module Monadic
       def handle_request_tool(session:, app_name:, app_settings:, argument_hash:)
         args = argument_hash.is_a?(Hash) ? argument_hash : {}
         requested = (args[:tool_name] || args["tool_name"] || args[:name] || args["name"]).to_s
+        return code_run_offer(session) if asks_to_run?(session, app_name, app_settings, requested)
+
         unlocked = unlock_request(
           session: session, app_name: app_name, app_settings: app_settings, request_key: requested
         )
@@ -373,6 +417,35 @@ module Monadic
         end
       end
 
+      # Whether a request for key (a group or a tool) is for tools that run
+      # code which this app offers on request, in a chat the user has not
+      # allowed, and which are not closed for it.
+      def asks_to_run?(session, app_name, app_settings, key)
+        metadata = app_settings["progressive_tools"] || app_settings[:progressive_tools] if app_settings.is_a?(Hash)
+        return false unless metadata.is_a?(Hash) && session.respond_to?(:[])
+
+        asking = consent_tool_names(deep_symbolize(metadata))
+        return false unless CodeRunConsent::GROUPS.include?(key) || asking.include?(key)
+        return false if code_run_allowed?(session)
+
+        (asking.to_a - closed_tool_names(session, app: app_name).to_a).any?
+      end
+      private_class_method :asks_to_run?
+
+      # The tool result for a request to run code that the user is asked
+      # to allow: the offer is made for the turn (CodeRunConsent.offer).
+      def code_run_offer(session)
+        if CodeRunConsent.offer(Monadic::Workbench::Caller.current(session))
+          "Running code and commands in this chat needs the user's agreement: a button to allow it is shown " \
+            "under your reply. Say in a sentence or two what you would run and why, and end your reply there. " \
+            "Do not run code, and do not give results as if it had run."
+        else
+          "Running code and commands in this chat needs the user's agreement, which cannot be asked now. " \
+            "Answer without running code."
+        end
+      end
+      private_class_method :code_run_offer
+
       # Build a menu of skills (tool groups) that are still locked for this
       # session, so the model can discover what it may request. Returns a list of
       # human-readable hint strings (one per still-locked group). This is the
@@ -387,6 +460,10 @@ module Monadic
         metadata = deep_symbolize(metadata)
         state = ensure_state(session, app_name)
         unlocked = Set.new(Array(state[:unlocked]).map(&:to_s))
+        # The tools that run code are open as the chat is allowed, whatever
+        # was unlocked before.
+        asking = consent_tool_names(metadata)
+        code_run_allowed?(session) ? unlocked.merge(asking) : unlocked.subtract(asking)
 
         groups = {}
         Array(metadata[:conditional]).each do |entry|

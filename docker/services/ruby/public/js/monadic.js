@@ -2716,8 +2716,11 @@ document.addEventListener("DOMContentLoaded", function () {
       // The same for the button the AI offered to press in the browser.
       const browserPress = window.BrowserPress ? window.BrowserPress.takeAccept(userMessageText) : null;
       if (window.BrowserPress) window.BrowserPress.closeChips();
+      // The same for running code the AI asked to be allowed.
+      const codeRun = window.CodeRunConsent ? window.CodeRunConsent.takeAccept(userMessageText) : null;
+      if (window.CodeRunConsent) window.CodeRunConsent.closeChips();
       // The offer this message agrees to, of whichever kind.
-      const accepted = secondOpinion || browserPress;
+      const accepted = secondOpinion || browserPress || codeRun;
       // What was typed before the button was pressed is back in the box.
       const draftBack = function () {
         const el = $id("message");
@@ -2750,6 +2753,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (erasures) extra.workbench_erase = erasures.data;
         if (secondOpinion) extra.second_opinion_accept = secondOpinion.id;
         if (browserPress) extra.browser_press_accept = browserPress.id;
+        if (codeRun) extra.code_run_accept = codeRun.id;
         const outgoing = Object.keys(extra).length > 0 ? Object.assign({}, params, extra) : params;
         const sendResult = window.BackgroundReply ? window.BackgroundReply.sendReply(outgoing) : window.safeWsSend(outgoing);
         // Not sent: the text stays for the retry.

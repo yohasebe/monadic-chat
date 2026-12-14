@@ -32,6 +32,7 @@ module Monadic
           voice_input: :clean,
           work_screen: :clean,
           files: :clean,
+          code_run: :clean,
           history: :clean,
           library: :no_words,
           live_conversation: :no_words,

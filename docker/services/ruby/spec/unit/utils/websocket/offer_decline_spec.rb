@@ -78,4 +78,35 @@ RSpec.describe "An offer the user set aside on its reply" do
     expect(Monadic::SecondOpinion).to have_received(:decline).with(hash_including(chat_id: chat), chat, by: by, id: "so_1")
     expect(press).to have_received(:decline).with(chat, session[:messages], by: by, of: by, id: "bp_1")
   end
+
+  describe "running code the AI asked to be allowed" do
+    let(:consent) { Monadic::CodeRunConsent }
+
+    before { consent.clear! }
+    after { consent.clear! }
+
+    def asked
+      caller = Monadic::Workbench::Caller.new(chat_id: chat, request_id: "req_1", tab: ToolOfferConnection::TAB, generation: 1)
+      consent.offer(caller)
+      consent.reply_kept(chat_id: chat, request_id: "req_1", reply: { "mid" => "r1", "role" => "assistant" })["offer_id"]
+    end
+
+    it "is taken away by its id, and the chat is not allowed" do
+      id = asked
+
+      expect(set_aside({ "kind" => "code_run", "offer_id" => id })).not_to be_nil
+      expect(consent::STORE.find(chat)).to be_nil
+      expect(consent.allowed?(chat)).to be(false)
+    end
+
+    it "stays for another id or another kind, and for a connection that replaced its own" do
+      id = asked
+
+      expect(set_aside({ "kind" => "code_run", "offer_id" => "cr_#{'0' * 32}" })).to be_nil
+      expect(set_aside({ "kind" => "browser_press", "offer_id" => id })).to be_nil
+      reconnect!
+      expect(set_aside({ "kind" => "code_run", "offer_id" => id }, generation: 2)).to be_nil
+      expect(consent::STORE.find(chat)).not_to be_nil
+    end
+  end
 end

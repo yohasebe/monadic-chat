@@ -5,6 +5,8 @@ require_relative 'store'
 require_relative 'board'
 require_relative 'whiteboard'
 require_relative 'sent'
+require_relative 'terminal'
+require_relative '../code_run_consent'
 require_relative '../history'
 require_relative '../history/store'
 require_relative '../workspace/chats'
@@ -36,6 +38,8 @@ module Monadic
         Whiteboard.discard_states(chat_id, kept_states(manifest))
         Board.forget(chat_id)
         Whiteboard.forget(chat_id)
+        Terminal.forget(chat_id)
+        Monadic::CodeRunConsent.forget(chat_id)
         Sent.release(chat_id, nil)
         dir = store.chat_dir(chat_id)
         return false unless File.directory?(dir)

@@ -316,15 +316,18 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
 
     it_behaves_like "a round of tool calls"
 
-    it "shows a reply it makes from a tool's output as the tool gave it" do
+    it "runs no code in the chat, and sends no hidden word" do
       code_app = Class.new(MonadicApp) do
         def settings
           { "tools" => [{ "type" => "function", "function" => { "name" => "run_code",
                                                                 "parameters" => { "type" => "object", "properties" => {} } } }] }
         end
 
+        attr_reader :ran
+
         def run_code(code: "", command: "", extension: "")
-          "literal <<PERSON_1>> from #{code}"
+          @ran = code
+          "ran"
         end
       end.new
       stub_const("APPS", { "SpecApp" => code_app })
@@ -352,8 +355,8 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
       allow(HTTP).to receive(:timeout).and_return(chain)
       reply = Array(chat.api_request("user", session) { |_| }).last
       text = reply.dig("choices", 0, "message", "content")
-      expect(text).to include("literal <<PERSON_1>> from <<PERSON_1>>")
-      expect(words.restore_reply(reply, text)).to eq(text)
+      expect(code_app.ran).to be_nil
+      expect(text).to include("Unknown tool: run_code")
       expect(sent.join).not_to include("Ada Lovelace")
     end
   end

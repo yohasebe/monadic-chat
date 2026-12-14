@@ -30,7 +30,7 @@
 一度語を伏せた会話は、一覧からすべての語を外した後も、語を伏せている会話のままです。
 
 - 読み上げ（**自動音声** と応答の **Start TTS** のアイコン）、音声入力、[作業画面](../basic-usage/web-interface.md#work-screen)、書庫、Live Conversation は使えません。
-- ファイルを読み書きするツール、作業画面に項目を出すツール、文書を書くツールは AI に示されず、ファイルを添付することもできません。
+- ファイルを読み書きするツール、コードやコマンドを実行するツール、作業画面に項目を出すツール、文書を書くツールは AI に示されず、ファイルを添付することもできません。
 - AI は Monadic Chat のマニュアルと Wikipedia を読めます（[アプリでのマニュアルと Wikipedia](../basic-usage/basic-apps.md#manual-and-wikipedia)）。
 - 会話は[会話の履歴](../basic-usage/web-interface.md#chat-history-panel)から外れ、以後も残りません。サーバーを再起動すると失われるので、残すときは **エクスポート** を使います。
 

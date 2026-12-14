@@ -13,6 +13,7 @@ require_relative 'asset_server'
 require_relative 'offer'
 require_relative 'picture'
 require_relative 'sent'
+require_relative 'terminal'
 require_relative '../workspace/chats'
 require_relative '../workspace/ids'
 require_relative '../workspace/attachments'
@@ -59,7 +60,7 @@ module Monadic
         unless board
           return { 'type' => 'workbench', 'board' => empty_board(chat_id), 'approvals' => {}, 'assets' => {},
                    'renders' => {}, 'backgrounds' => {}, 'subtitles' => {}, 'selected' => nil,
-                   'initial' => initial }.compact
+                   'terminal' => Terminal.view(session, chat_id), 'initial' => initial }.compact
         end
 
         # The selection is read before the items: an item it names was on
@@ -84,7 +85,7 @@ module Monadic
         focus = initial ? nil : board.focus_for(tab: tab, generation: generation)
         { 'type' => 'workbench', 'board' => snapshot, 'approvals' => approvals, 'assets' => assets,
           'renders' => renders, 'backgrounds' => backgrounds, 'subtitles' => subtitles, 'selected' => selected, 'selection_serial' => serial, 'selection_quiet' => quiet || nil,
-          'focus' => focus, 'initial' => initial }.compact
+          'focus' => focus, 'terminal' => Terminal.view(session, chat_id), 'initial' => initial }.compact
       end
 
       # The addresses the page shows item (a board's, as the snapshot gives
@@ -432,7 +433,7 @@ module Monadic
         board = Board.existing(chat_id)
         return select_result(nil, nil, item_id ? 'no such item' : nil, seq) unless board
 
-        board.show_area!(tab: tab, generation: generation, area: obj['area']) if Area::NAMES.include?(obj['area'])
+        board.show_area!(tab: tab, generation: generation, area: obj['area']) if Area::TABS.include?(obj['area'])
         select_result(*board.choose(tab: tab, generation: generation, item_id: item_id), nil, seq)
       rescue Board::Refused => e
         select_result(*(board ? board.selection(tab: tab, generation: generation) : [nil, nil]), e.message, seq)

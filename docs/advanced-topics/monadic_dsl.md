@@ -257,6 +257,7 @@ desk do
   second_opinion true  # a second opinion from another provider: offer_second_opinion, ask_second_opinion
   media      true    # a video or audio file the user put on the work screen: analyze_media; measure_music and critique_music in an app that has the tools
   diagrams   true    # a diagram kept as a file: preview_drawio, preview_mermaid, render_syntax_tree and generate_concept_diagram, in an app that has the tools
+  terminal   true    # code and commands: run_code, run_bash_command and the other tools of the Python Execution groups, in an app that has them, and the Terminal tab
 end
 ```
 
@@ -270,8 +271,11 @@ end
 | `second_opinion` | `true`, `false` | `true` |
 | `media` | `true`, `false` | `true` |
 | `diagrams` | `true`, `false` | `true` |
+| `terminal` | `true`, `false` | `true` |
 
 An app without the block, or with an empty block, has the defaults. A setting that is not written keeps its default.
+
+The work screen shows the **Terminal** tab only in an app that offers `run_code` or `run_bash_command` and whose `terminal` is `true`. An app that imports `python_execution` or `parallel_python_execution` as conditional (as Chat does) opens their tools in a chat only once the user allows it there: `request_tool` for them asks the user instead of opening them.
 
 - A tool the settings leave out is not offered to the model, in chats and in Live Conversation. A call of it is refused and nothing runs.
 - Items of a kind that is `:off` (or `false`) are counted by kind in what the AI is told of the work screen. Their names, addresses and changes are not told, and `look_at_workbench` and the other tools refuse them.

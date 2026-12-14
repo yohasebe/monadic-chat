@@ -48,4 +48,9 @@ app "MailComposerDeepSeek" do
     behavior "iteration"
     initiate_from_assistant true
   end
+
+  # No code or commands here: no terminal, and no tools to run them
+  desk do
+    terminal false
+  end
 end

@@ -35,6 +35,45 @@ RSpec.describe "MonadicSharedTools::PythonExecution" do
       expect(result).to include("#{job[:relative]}/plot.png", "work screen")
     end
 
+    it "shows the run in the chat's terminal: the code, the folder and what it printed" do
+      caller = Monadic::Workbench::Caller.new(chat_id: "chat-1", request_id: "r1")
+      allow(Monadic::Workbench::ChatOutput).to receive(:run_folder).and_return(job)
+      allow(Monadic::Workbench::ChatOutput).to receive(:take_all).and_return({ paths: [], shown: true })
+      allow(Monadic::Workbench::ChatOutput).to receive(:drop_if_empty)
+      allow(Monadic::Workbench::Terminal).to receive(:record)
+
+      app.run_code(code: "print(1)", command: "python", extension: "py", session: session, workbench: caller)
+
+      expect(Monadic::Workbench::Terminal).to have_received(:record)
+        .with(caller, tool: "run_code", input: "print(1)", command: "python", folder: job[:relative],
+                      output: "The code has been executed successfully")
+    end
+
+    it "shows a command in the chat's terminal too" do
+      caller = Monadic::Workbench::Caller.new(chat_id: "chat-1", request_id: "r1")
+      allow(Monadic::Workbench::ChatOutput).to receive(:run_folder).and_return(job)
+      allow(Monadic::Workbench::ChatOutput).to receive(:take_all).and_return({ paths: [], shown: true })
+      allow(Monadic::Workbench::ChatOutput).to receive(:drop_if_empty)
+      allow(app).to receive(:bash_command_in).and_return("total 0\n")
+      allow(Monadic::Workbench::Terminal).to receive(:record)
+
+      app.run_bash_command(command: "ls -l", session: session, workbench: caller)
+
+      expect(Monadic::Workbench::Terminal).to have_received(:record)
+        .with(caller, tool: "run_bash_command", input: "ls -l", folder: job[:relative], output: "total 0\n")
+    end
+
+    it "shows an install in the chat's terminal, as the command line it runs" do
+      caller = Monadic::Workbench::Caller.new(chat_id: "chat-1", request_id: "r1")
+      allow(app).to receive(:send_command).and_return("Successfully installed numpy\n")
+      allow(Monadic::Workbench::Terminal).to receive(:record)
+
+      app.lib_installer(command: "numpy", packager: "pip", workbench: caller)
+
+      expect(Monadic::Workbench::Terminal).to have_received(:record)
+        .with(caller, tool: "lib_installer", input: "pip install numpy", folder: "", output: "Successfully installed numpy\n")
+    end
+
     it "runs nothing without a chat" do
       allow(Monadic::Workbench::ChatOutput).to receive(:run_folder).and_return(nil)
       result = app.run_code(code: "print(1)", command: "python", extension: "py", session: session)

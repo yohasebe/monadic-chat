@@ -7,6 +7,7 @@
     - The MCP server answers only requests that show its token: **set `MCP Server Token` in Settings and in your MCP clients**
     - Code and the browser the AI runs do not reach the Library's store or the embeddings, Privacy and Extractor services
     - An HTML page of the shared folder opens in the system browser, not in the app window
+    - What code the AI runs prints reaches the AI with your API keys and other saved secrets replaced by `[redacted]`
   - Changes you may notice
     - The theme, languages and voices return to their defaults once: **choose them again**
     - In Live Conversation the AI can press a button on a page once you allow it above the browser on the work screen

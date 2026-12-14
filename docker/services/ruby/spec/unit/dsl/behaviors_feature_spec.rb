@@ -87,7 +87,7 @@ RSpec.describe 'MonadicDSL behaviors feature' do
     apps = File.expand_path('../../../apps', __dir__)
     files = Dir.glob(File.join(apps, '**', '*_{grok,mistral}.mdsl'))
     expect(files.select { |file| File.basename(file).start_with?('chat_') }.map { |file| File.read(file) }).to all(satisfy { |text| !text.match?(/^\s*behaviors\s/) })
-    working = files.select { |file| File.read(file).match?(/^\s*based_on\s/) && !file.include?('language_practice') }
+    working = files.select { |file| File.read(file).match?(/^\s*based_on\s/) && !File.read(file).match?(/^\s*behaviors\s+false$/) }
     expect(working.size).to be >= 10
     expect(working.map { |file| File.read(file).scan(/^\s*behaviors\s+(.*)$/).flatten }).to all(match([a_string_matching(/\A"(iteration|accumulation|facilitation)"\z/)]))
   end

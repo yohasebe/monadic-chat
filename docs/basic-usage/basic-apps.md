@@ -20,7 +20,7 @@ The table below shows which apps are available for which AI model providers.
 | Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Language Practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Translate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Voice Interpreter | ✅ | | ✅ | | | | | |
+| Voice Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Novel Writer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Image Generator | ✅ | | | | ✅ | ✅ | | |
 | Video Generator | | | | | ✅ | ✅ | | |

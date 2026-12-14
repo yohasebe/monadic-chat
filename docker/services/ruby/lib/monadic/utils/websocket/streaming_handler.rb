@@ -368,6 +368,8 @@ module WebSocketHelper
     # the tab) are marked on their messages before anything is built from
     # them; they are kept with the chat as it is next saved.
     Monadic::Workspace::StoppedReplies.apply!(session)
+    # What a reply stopped before its end left is not this one's.
+    Monadic::Utils::TtsTextExtractor.reply_begins(session)
 
     # The attachments sent with this message, checked against the ledger,
     # and the request the answer runs under: which attachments its tools

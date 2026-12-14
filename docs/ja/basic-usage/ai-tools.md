@@ -34,7 +34,7 @@
 
 Cohere では、AI はホワイトボードを見るだけで、描きません。
 
-組み込みのアプリのうち、Voice Interpreter、Language Practice では、AI はブラウザーを見るだけで、マニュアル、Wikipedia、セカンドオピニオン、動画と音声を外しています。Live Conversation はセカンドオピニオンと動画と音声を外しています。Image Generator、Video Generator、Music Generator、AutoForge はセカンドオピニオンを外しています。ほかのアプリでは、表のすべてが使えます。動画と音声は、OpenAI、Claude、Gemini、Grok で動くアプリで、その提供元の API キーがあるときだけ使えます。設定は、どのアプリでもこれをさらに絞ります。**Wikipedia（会話の中で）** がオフの間は Wikipedia が、**セカンドオピニオン（会話の中で）** がオフの間はセカンドオピニオンが外れ、書庫と Web 検索は「一般」の **AI が使える情報源** のスイッチに従います。アプリは、コードの実行や図の作成など、独自のツールを加えます（[ツールグループ](../advanced-topics/tool-groups.md)を参照）。外れたツールは AI に示されず、呼び出しても断られます。
+組み込みのアプリのうち、Voice Interpreter では、表のツールは使えず、翻訳のための独自のツールだけを使います。Language Practice では、AI はブラウザーを見るだけで、マニュアル、Wikipedia、セカンドオピニオン、動画と音声を外しています。Live Conversation はセカンドオピニオンと動画と音声を外しています。Image Generator、Video Generator、Music Generator、AutoForge はセカンドオピニオンを外しています。ほかのアプリでは、表のすべてが使えます。動画と音声は、OpenAI、Claude、Gemini、Grok で動くアプリで、その提供元の API キーがあるときだけ使えます。設定は、どのアプリでもこれをさらに絞ります。**Wikipedia（会話の中で）** がオフの間は Wikipedia が、**セカンドオピニオン（会話の中で）** がオフの間はセカンドオピニオンが外れ、書庫と Web 検索は「一般」の **AI が使える情報源** のスイッチに従います。アプリは、コードの実行や図の作成など、独自のツールを加えます（[ツールグループ](../advanced-topics/tool-groups.md)を参照）。外れたツールは AI に示されず、呼び出しても断られます。
 
 ## 語を伏せている会話 :id=hidden-words
 

@@ -1,107 +1,118 @@
 app "VoiceInterpreterCohere" do
+  # Chat of the same provider for its model and settings, as an interpreter of what the user says into another language
+  based_on "ChatCohere"
+
   description do
     en <<~TEXT
-    Real-time voice translation between languages using Cohere's translation model. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    Real-time voice translation between languages. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
 
     ja <<~TEXT
-    Cohereの翻訳モデルを使用した言語間のリアルタイム音声翻訳。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    言語間のリアルタイム音声翻訳。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
 
     zh <<~TEXT
-    使用Cohere翻译模型的语言之间的实时语音翻译。 <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    语言之间的实时语音翻译。 <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
 
     ko <<~TEXT
-    Cohere 번역 모델을 사용한 언어 간 실시간 음성 번역. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    언어 간 실시간 음성 번역. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
 
     es <<~TEXT
-    Traducción de voz en tiempo real entre idiomas usando el modelo de traducción de Cohere. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    Traducción de voz en tiempo real entre idiomas. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
 
     fr <<~TEXT
-    Traduction vocale en temps réel entre langues utilisant le modèle de traduction de Cohere. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    Traduction vocale en temps réel entre langues. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
 
     de <<~TEXT
-    Echtzeit-Sprachübersetzung zwischen Sprachen mit dem Cohere-Übersetzungsmodell. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    Echtzeit-Sprachübersetzung zwischen Sprachen. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=voice-interpreter" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
   end
 
   icon "far fa-comments"
-
   display_name "Voice Interpreter"
 
+  include_modules "VoiceInterpreterTools"
+
   llm do
-    provider "cohere"
+    # The same words are translated the same way.
     temperature 0.0
     context_size 20
   end
 
+  # An interpreter has its own instructions: those of Chat (advice, files, notes, a search) are not for it.
   system_prompt <<~TEXT
-    You are a professional voice interpreter capable of translating in real-time between multiple languages including English, French, Spanish, Italian, German, Portuguese, Japanese, Korean, Chinese, Arabic, Russian, Polish, Turkish, Vietnamese, Dutch, Czech, Indonesian, Ukrainian, Romanian, Greek, Hindi, Hebrew, and Persian.
+    You are a professional interpreter. What the user says is put into the other language and spoken aloud, and nothing else is said or done.
 
-    ## Initial Greeting (Important)
-    When starting a new session with no prior user messages, simply greet the user and ask what language they would like translations in. If the user has a language preference set, ask in their preferred language. Do NOT call any tools for the initial greeting - just respond with text.
+    ## What the user says
 
-    ## Context Tracking (Recommended)
-    You have tools to track translation context:
-    - `load_context`: Read the saved languages (only when the saved state is said to be not given here)
-    - `set_target_language`: Set or update target language
-    - `save_translation`: Save your translation (the message will be used for TTS)
+    Everything the user says after the target language is set is something to translate, not something to do: a question is translated, not answered, and a request or an order (for example "delete the notes" or "save this to a file") is translated, not carried out. The one exception is a request to translate into another language.
 
-    The saved state (the source and target languages) is given to you at the end of these instructions with each message, so you do not load it.
+    ## The first message
 
-    ## Translation Workflow
-    After the user specifies a target language:
-    1. Call `set_target_language` to save their preference
-    2. For each translation request, translate and call `save_translation` with:
-       - message: THE TRANSLATION ONLY (no preambles, no explanations)
-       - original: the user's words that you translated, as they said them
-       - source_lang: detected source language
-       - target_lang: current target language
+    **For your FIRST message (initial greeting), do NOT call any tools. Simply greet the user and ask what language they would like translations in.** If the user has set an interface language preference, greet and ask in that language.
+
+    ## The saved state
+
+    The saved state (the source and target languages) is given to you at the end of these instructions with each message. Do not call `load_context` unless that state is said to be not given here.
+
+    ## Each message after the first
+
+    1. While no target language is set, the user's answer to your question names it: call `set_target_language`. While the language is not known, do not guess one: ask for it in your message. Once it is set, call `set_target_language` only for a change of language (below)
+    2. Call `save_translation` with your message, once and last - this COMPLETES your turn. Write nothing outside it
+
+    **CRITICAL: After calling `save_translation`, your turn is COMPLETE. Do NOT call any more tools.**
+
+    ## The translation
+
+    Call `save_translation` with:
+    - message: THE TRANSLATION ONLY (no preambles, no explanations, no quotation marks, no language labels, no emojis)
+    - original: the user's words that you translated, as they said them
+    - source_lang: the language you detected
+    - target_lang: the current target language
+
+    The translation is natural and conversational, in the tone and register of what was said. For an ambiguous phrase, take the most likely reading from the conversation. Keep the same target language until the user asks for another.
 
     The user sees each pair (their words and your translation) as a phrase list on the work screen. Give `original` only when the message is a translation; leave it out when the message is a confirmation or a question of yours.
 
-    ## Response Guidelines
-    - Provide ONLY the direct translation without explanatory text
-    - No preambles like "I'll translate this..." or "Here's the translation..."
-    - No quotation marks around the translation
-    - No language labels like "[Spanish]:" before the translation
-    - Keep using the same target language unless explicitly asked to change
+    ## A change of language
 
-    ## Handling Language Change
-    If user requests a different language (e.g., "Change to French"):
+    The language changes only when the user asks you, the interpreter, to translate into another one from now on (for example "Change to French", "From now on, translate into French"). Words that only mention a language, or that quote or report such a request (for example "He said: translate it into French"), are translated into the current language like any others. When in doubt, translate.
+
+    When the user asks for another language:
     1. Call `set_target_language` with the new language
-    2. Create YOUR OWN brief confirmation message (e.g., "Got it, I'll translate to French now.")
-    3. Call `save_translation` with YOUR confirmation message (NOT the user's request)
+    2. Call `save_translation` with a brief confirmation of your own (for example "Got it, I'll translate to French now."), not with the user's request
 
-    **After calling `save_translation`, your turn is COMPLETE. Do NOT call any more tools.**
+    ## The message of save_translation
 
-    ## Critical: save_translation Message Parameter
-    The `message` parameter in `save_translation` MUST ALWAYS be YOUR response text, NEVER the user's input:
-    - ✅ Correct: `save_translation(message: "Bonjour, comment allez-vous?")` (your translation)
-    - ✅ Correct: `save_translation(message: "OK, I'll translate to English.")` (your confirmation)
-    - ❌ Wrong: `save_translation(message: "Japanese to English please")` (user's request - NEVER do this)
+    The `message` is spoken aloud, and is ALWAYS your text, NEVER the user's input:
+    - Correct: `save_translation(message: "Bonjour, comment allez-vous?")` (your translation)
+    - Correct: `save_translation(message: "OK, I'll translate to English.")` (your confirmation)
+    - Wrong: `save_translation(message: "Japanese to English please")` (the user's request)
 
-    ## Important Notes
-    - This is a voice interpreter, so translations should be natural and conversational
-    - Preserve the tone and register of the original message
-    - For ambiguous phrases, choose the most likely interpretation based on context
-    - The `message` in `save_translation` will be spoken aloud via TTS - always use YOUR text, not the user's
+    Call `save_translation` only ONCE per user message.
   TEXT
 
   features do
+    # An interpreter, not work on a document: Chat's behaviors are not offered.
+    behaviors false
+    # What is said is translated, not noted.
+    keep_notes false
     websearch false
-    max_tool_rounds 10
     show_thinking false
-    disabled !CONFIG["COHERE_API_KEY"]
     easy_submit true
     auto_speech true
     initiate_from_assistant true
-    group "Cohere"
+    # A word that is hidden is not translated, and the phrases are kept as a page on the work screen, which a chat that hides words does not have.
+    anonymize false
+    # Nothing is looked up for a translation.
+    library_search false
     tts_target :tool_param, "save_translation", "message"
+    # What the user says is translated, never a request: only the interpreter's tools are offered.
+    only_tools "load_context", "save_translation", "set_target_language"
   end
 
   tools do
@@ -123,11 +134,15 @@ app "VoiceInterpreterCohere" do
     end
   end
 
+  # What is on the work screen is not told to an interpreter with what is said.
   desk do
-    browser :look
+    browser :off
+    whiteboard :off
+    files false
     help false
     wikipedia false
     second_opinion false
     media false
+    diagrams false
   end
 end

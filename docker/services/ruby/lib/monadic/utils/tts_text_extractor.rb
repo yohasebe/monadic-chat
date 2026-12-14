@@ -69,6 +69,17 @@ module Monadic
         [{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => "" } }] }]
       end
 
+      # A message begins to be answered: what a reply stopped before its end
+      # (a Cancel, an error) left is not this reply's. Its text is not spoken
+      # with this one, and its mark does not keep this reply's tools from
+      # running (ToolRun::REPLY_ENDED).
+      def reply_begins(session)
+        return unless session.respond_to?(:delete)
+
+        session.delete(:tts_reply_ended)
+        session.delete(:tts_text)
+      end
+
       # Whether a tool's return says it succeeded: { success: true }, as a
       # Hash or as JSON.
       def succeeded?(function_return)

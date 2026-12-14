@@ -29,6 +29,37 @@ RSpec.describe Monadic::Utils::ToolDispatchGuard do
     end
   end
 
+  describe ".only" do
+    let(:tools) do
+      [
+        { "type" => "function", "function" => { "name" => "kept" } },
+        { "type" => "function", "name" => "left" },
+        { "name" => "code_execution", "type" => "code_execution_20250825" },
+        { "type" => "web_search" },
+        { "google_search" => {} },
+        { "function_declarations" => [{ "name" => "kept" }, { "name" => "left" }] },
+        { "function_declarations" => [{ "name" => "left" }] }
+      ]
+    end
+
+    it "keeps the tools named and no other, a native or server tool included" do
+      expect(described_class.only(tools, ["kept"])).to eq(
+        [{ "type" => "function", "function" => { "name" => "kept" } },
+         { "function_declarations" => [{ "name" => "kept" }] }]
+      )
+    end
+
+    it "keeps none when none is named" do
+      expect(described_class.only(tools, [])).to eq([])
+    end
+
+    it "takes a single Gemini-style hash, and gives nil when nothing of it is left" do
+      expect(described_class.only({ "function_declarations" => [{ name: "kept" }, { name: "left" }] }, ["kept"]))
+        .to eq({ "function_declarations" => [{ name: "kept" }] })
+      expect(described_class.only({ "google_search" => {} }, ["kept"])).to be_nil
+    end
+  end
+
   describe ".refusal" do
     let(:session) { {} }
 

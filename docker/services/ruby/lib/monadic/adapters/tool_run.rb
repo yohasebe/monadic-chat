@@ -34,6 +34,10 @@ module ToolRun
     end
   end
 
+  # What a call gets that came, in the same response, after the tool that
+  # ended the reply.
+  REPLY_ENDED = "Not run: the reply had ended with the tool called before this one."
+
   # Runs function_name of app with arguments (a Hash by Symbol, as the
   # provider read them; it is not changed).
   #
@@ -49,8 +53,13 @@ module ToolRun
   # (tts_target): when that tool succeeded, the reply ends with it, and the
   # provider's round does not ask the model again
   # (TtsTextExtractor.reply_ended). A failure to take the text leaves the
-  # tool's result as it is.
+  # tool's result as it is. A call the model made after that tool in the
+  # same response is not run (REPLY_ENDED): the reply is said and kept once.
   def run_tool_call(app, session, function_name, arguments, call_id:, error_text:, refuse: nil, amend: nil, &block)
+    if session.respond_to?(:[]) && session[:tts_reply_ended]
+      return Result.new(name: function_name, value: REPLY_ENDED, images: nil, stop: false)
+    end
+
     settings = APPS[app]&.settings
     given = arguments
     ErrorPatternDetector.note_arguments(session, function_name, arguments)

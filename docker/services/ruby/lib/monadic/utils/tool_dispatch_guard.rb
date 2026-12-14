@@ -68,6 +68,28 @@ module Monadic
         end
       end
 
+      # Of tools, those named in names and no other, in every provider's
+      # shape: an entry without a name (a native or server tool) goes too,
+      # and a Gemini declarations entry goes when none of its own is left.
+      def only(tools, names)
+        names = Set.new(Array(names).map { |name| normalize(name) })
+        return only([tools], names).first if tools.is_a?(Hash)
+        return tools unless tools.is_a?(Array)
+
+        tools.filter_map do |entry|
+          next nil unless entry.is_a?(Hash)
+
+          decls_key = %w[function_declarations functionDeclarations].find { |k| entry.key?(k) } ||
+                      %i[function_declarations functionDeclarations].find { |k| entry.key?(k) }
+          if decls_key
+            kept = Array(entry[decls_key]).select { |d| names.include?(name_of(d)) }
+            kept.empty? ? nil : entry.merge(decls_key => kept)
+          else
+            names.include?(name_of(entry)) ? entry : nil
+          end
+        end
+      end
+
       def name_of(entry)
         return "" unless entry.is_a?(Hash)
 

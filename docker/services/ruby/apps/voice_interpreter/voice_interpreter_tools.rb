@@ -96,15 +96,3 @@ module VoiceInterpreterTools
     { source_lang: nil, target_lang: nil, last_translation: nil }
   end
 end
-
-# Class definition for Voice Interpreter app with OpenAI
-class VoiceInterpreterOpenAI < MonadicApp
-  include OpenAIHelper if defined?(OpenAIHelper)
-  include VoiceInterpreterTools
-end
-
-# Class definition for Voice Interpreter app with Cohere
-class VoiceInterpreterCohere < MonadicApp
-  include CohereHelper if defined?(CohereHelper)
-  include VoiceInterpreterTools
-end

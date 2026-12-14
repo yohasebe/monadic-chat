@@ -8,20 +8,10 @@ RSpec.describe 'MDSL Web Search Default Settings' do
   def parse_mdsl_websearch(file_path)
     return nil unless File.exist?(file_path)
 
-    content = MdslSource.read(file_path)
-
-    # Look for websearch setting in features block
-    # Pattern: features do ... websearch true/false ... end
-    if content =~ /features\s+do(.*?)end/m
-      features_block = $1
-
-      # Extract websearch value
-      if features_block =~ /websearch\s+(true|false)/
-        return $1 == "true"
-      end
-    end
-
-    nil
+    # The setting in effect: the app's own statement comes after the one
+    # of the app it is based on.
+    value = MdslSource.last(file_path, /^\s*websearch\s+(true|false)\b/)
+    value && value == "true"
   end
 
   describe 'Native web search providers' do

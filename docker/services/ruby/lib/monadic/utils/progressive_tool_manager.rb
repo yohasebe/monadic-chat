@@ -6,6 +6,7 @@ require_relative "../library/in_chats"
 require_relative "../web_search_setting"
 require_relative "../wikipedia_setting"
 require_relative "../second_opinion"
+require_relative "../only_tools"
 require_relative "../shared_tools/tavily_definitions"
 require_relative "privacy/taint"
 require_relative "../workbench/desk"
@@ -84,8 +85,10 @@ module Monadic
       # while the Python container has no LaTeX, and the music measuring
       # tool while it has no Music Analysis package, and the tools of a
       # behavior the app offers and the message does not choose
-      # (Monadic::Behaviors.closed_tool_names). The one set the tool
-      # list, a live conversation's tools and dispatch all read.
+      # (Monadic::Behaviors.closed_tool_names), and every tool an app that
+      # names its tools does not name (Monadic::OnlyTools.closed_tool_names).
+      # The one set the tool list, a live conversation's tools and dispatch
+      # all read.
       def closed_tool_names(session, app: nil)
         groups = SINK_TOOL_GROUPS.reject { |_, sink| Monadic::Utils::Privacy::Taint.allows?(session, sink) }.keys
         groups << WIKIPEDIA_GROUP unless Monadic::WikipediaSetting.on?
@@ -101,6 +104,7 @@ module Monadic
         closed.merge(MonadicSharedTools::Media.closed_tool_names(session, app))
         require_relative "../behaviors"
         closed.merge(Monadic::Behaviors.closed_tool_names(session, app))
+        closed.merge(Monadic::OnlyTools.closed_tool_names(session, app))
         return closed if groups.empty?
 
         require_relative "../shared_tools/registry"

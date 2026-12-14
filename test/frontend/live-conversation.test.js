@@ -1958,3 +1958,40 @@ describe('badge-only card text update (suppressed continuation)', () => {
     expect(document.querySelector('#m1 .lc-tools-badge')).toBeNull();
   });
 });
+
+describe('the question about running code', () => {
+  const ID = 'crl_' + 'a'.repeat(32);
+  const box = () => document.getElementById('lc-code-ask');
+
+  it('shows the question under the controls and answers it with its id only, once', () => {
+    LC.setAppMode(lcApp);
+    LC.onCodeRun({ type: 'live_code_run', event: 'ask', offer_id: ID });
+    expect(box().hidden).toBe(false);
+    expect(box().closest('#lc-panel')).not.toBeNull();
+    const [allow, skip] = box().querySelectorAll('button');
+    allow.click();
+    allow.click();
+    expect(sent).toEqual([{ message: 'CODE_RUN_LIVE', offer_id: ID, answer: 'allow' }]);
+    expect(skip.disabled).toBe(true);
+  });
+
+  it('sets it aside with the other button, and shows what became of it', () => {
+    LC.setAppMode(lcApp);
+    LC.onCodeRun({ type: 'live_code_run', event: 'ask', offer_id: ID });
+    box().querySelectorAll('button')[1].click();
+    expect(sent).toEqual([{ message: 'CODE_RUN_LIVE', offer_id: ID, answer: 'decline' }]);
+    LC.onCodeRun({ type: 'live_code_run', event: 'closed', offer_id: ID, state: 'declined' });
+    expect(box().querySelectorAll('button')).toHaveLength(0);
+    expect(box().textContent).toContain('Running code was set aside.');
+  });
+
+  it('ignores an end of another question, and goes when the conversation stops', () => {
+    LC.setAppMode(lcApp);
+    LC.onCodeRun({ type: 'live_code_run', event: 'ask', offer_id: ID });
+    LC.onCodeRun({ type: 'live_code_run', event: 'closed', offer_id: 'crl_' + 'b'.repeat(32), state: 'allowed' });
+    expect(box().querySelectorAll('button')).toHaveLength(2);
+    LC.stopConversation();
+    expect(box().hidden).toBe(true);
+    expect(box().querySelectorAll('button')).toHaveLength(0);
+  });
+});

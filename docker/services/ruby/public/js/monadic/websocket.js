@@ -827,6 +827,12 @@ window.loadedApp = "Chat";
         break;
       }
 
+      case "live_code_run": {
+        const lcCode = window.LiveConversation;
+        if (lcCode && typeof lcCode.onCodeRun === 'function') lcCode.onCodeRun(data);
+        break;
+      }
+
       case "sts_session": {
         const lcSession = window.LiveConversation;
         if (lcSession && typeof lcSession.onStsSession === 'function') lcSession.onStsSession(data);

@@ -444,6 +444,10 @@ module WebSocketHelper
           # The answer to the question above the browser about a button the
           # AI of a live conversation offered to press.
           handle_browser_press_live(connection, obj)
+        when "CODE_RUN_LIVE"
+          # The answer to the question near a live conversation's controls
+          # about running code in the chat.
+          handle_code_run_live(connection, obj)
         when "STS_INITIATE"
           # Legacy alias for STS_START with greet (kept honored).
           route_sts_control(connection, session, obj, handler: :handle_sts_initiate)

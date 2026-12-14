@@ -19,7 +19,7 @@ RSpec.describe "Live Conversation in a chat not allowed to run code" do
                            conditional: run_tools.map { |n| { name: n, unlock_conditions: [{ tool_request: "python_execution" }] } },
                            all_tool_names: run_tools + ["request_tool"] } }
   end
-  let(:session) { { parameters: { "app_name" => "ChatApp" }, messages: [], chat_id: chat } }
+  let(:session) { { parameters: { "app_name" => "ChatApp" }, messages: [], chat_id: chat, _sts: state } }
   let(:host) do
     Class.new do
       include WebSocketHelper
@@ -39,13 +39,14 @@ RSpec.describe "Live Conversation in a chat not allowed to run code" do
     end
   end
   let(:state) { { tools_enabled: true, provider: "openai", offered_tool_names: ["run_code"] } }
-  let(:call) { { name: "run_code", parsed_arguments: { "code" => "print(1)" }, request_id: "r_turn" } }
+  let(:call) { { name: "run_code", parsed_arguments: { "code" => "print(1)" }, request_id: "r_turn", chat_id: chat } }
 
   before do
     consent.clear!
     stub_const("APPS", { "ChatApp" => Struct.new(:settings).new(settings) })
     allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(true)
     allow(WebSocketHelper).to receive(:sts_tool_host).and_return(runner)
+    allow(Monadic::Consent::Connections).to receive(:live?).and_return(true)
   end
 
   after { consent.clear! }
@@ -67,5 +68,63 @@ RSpec.describe "Live Conversation in a chat not allowed to run code" do
     consent.allow!(chat)
     expect(host.send(:sts_execute_tool_safely, call, state, "tab-1", session)).to eq("ran")
     expect(runner.ran).to eq("print(1)")
+  end
+
+  context "in an app with no tools that run code on request (Live Conversation)" do
+    let(:settings) { { tools: [] } }
+    let(:session) { { parameters: { "app_name" => "ChatApp" }, messages: [], chat_id: chat, _ws_generation: 1, _sts: state } }
+    let(:call) { { name: "run_code", parsed_arguments: { "code" => "print(1)" }, request_id: "r_turn", chat_id: chat, generation: 1 } }
+    let(:state) { { tools_enabled: true, provider: "openai", offered_tool_names: %w[run_code ask_to_run_code] } }
+
+    it "offers ask_to_run_code in place of run_code until the user allows the chat, and neither where it may not be" do
+      expect(offered).to include("ask_to_run_code")
+      expect(offered).not_to include("run_code")
+      consent.allow!(chat)
+      expect(offered).to include("run_code")
+      expect(offered).not_to include("ask_to_run_code")
+
+      allow(Monadic::Utils::Privacy::Taint).to receive(:allows?).and_return(false)
+      expect(offered).not_to include("run_code", "ask_to_run_code")
+    end
+
+    it "offers neither where the app's desk closes the terminal" do
+      stub_const("APPS", { "ChatApp" => Struct.new(:settings).new({ tools: [], desk: { terminal: false } }) })
+      expect(offered).not_to include("run_code", "ask_to_run_code")
+      consent.allow!(chat)
+      expect(offered).not_to include("run_code", "ask_to_run_code")
+    end
+
+    it "asks with ask_to_run_code in an app that names run_code among the only tools it offers" do
+      allow(Monadic::OnlyTools).to receive(:for_session).and_return(Set["run_code"])
+      expect(offered).to eq(["ask_to_run_code"])
+      consent.allow!(chat)
+      expect(offered).to eq(["run_code"])
+    end
+
+    it "does not run a call that came before the chat was allowed, and runs one that came after" do
+      queued = []
+      state[:cmd_queue] = Object.new.tap { |q| q.define_singleton_method(:enqueue) { |cmd| queued << cmd } }
+      detect = lambda do |id|
+        host.send(:sts_handle_tool_call_detected, state, { "response_id" => "r1", "call_id" => id, "name" => "run_code",
+                                                           "arguments" => '{"code":"print(1)"}' }, "tab-1")
+        queued.last.last
+      end
+      before = detect.call("c1")
+      consent.allow!(chat)
+      expect(host.send(:sts_execute_tool_safely, before.merge(request_id: "r_turn"), state, "tab-1", session)).to include("Unknown tool")
+      expect(runner.ran).to be_nil
+
+      after = detect.call("c2")
+      expect(host.send(:sts_execute_tool_safely, after.merge(request_id: "r_turn"), state, "tab-1", session)).to eq("ran")
+    end
+
+    it "does not run code asked for in another chat or on an earlier connection" do
+      consent.allow!(chat)
+      other = Monadic::Workspace::Ids.generate(:chat)
+      consent.allow!(other)
+      expect(host.send(:sts_execute_tool_safely, call.merge(chat_id: other), state, "tab-1", session)).to include("conversation changed")
+      expect(host.send(:sts_execute_tool_safely, call.merge(generation: 0), state, "tab-1", session)).to include("conversation changed")
+      expect(runner.ran).to be_nil
+    end
   end
 end

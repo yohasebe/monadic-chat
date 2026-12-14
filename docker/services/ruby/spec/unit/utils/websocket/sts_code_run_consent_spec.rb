@@ -32,14 +32,14 @@ RSpec.describe "Live Conversation in a chat not allowed to run code" do
         attr_accessor :ran
       end
 
-      def run_code(code:, command:, extension:, session:)
+      def run_code(code:, command:, extension:, session:, workbench: nil)
         self.class.ran = code
         "ran"
       end
     end
   end
   let(:state) { { tools_enabled: true, provider: "openai", offered_tool_names: ["run_code"] } }
-  let(:call) { { name: "run_code", parsed_arguments: { "code" => "print(1)" } } }
+  let(:call) { { name: "run_code", parsed_arguments: { "code" => "print(1)" }, request_id: "r_turn" } }
 
   before do
     consent.clear!

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'pointing'
+require_relative 'terminal_selection'
 require_relative '../workspace/shared_folder_preview'
 require_relative '../utils/privacy/word_table'
 
@@ -40,6 +41,7 @@ module Monadic
                    'They are lines of the file, quoted as they are:'
       LINES = 'lines %<first>d to %<last>d'
       CUT_LINES = 'lines starting at line %<first>d (only lines %<first>d to %<last>d are given)'
+      CUT_LINE = 'line %<first>d (only its first %<limit>d characters are given)'
       # Control characters, and characters that show nothing (a soft hyphen,
       # a zero-width space, a word joiner, a byte order mark), are not taken.
       DROPPED = Monadic::Utils::Privacy::WordForms::UNSEEN
@@ -48,14 +50,21 @@ module Monadic
 
       Refused = Pointing::Refused
 
-      attr_reader :request_id, :item_id, :version, :kind, :page, :pages, :first, :last, :text, :cut
+      attr_reader :request_id, :item_id, :version, :kind, :page, :pages, :first, :last, :text, :cut, :partial
 
       class << self
         # The selection the page sent with a message (data), checked against
         # the board as the tab's connection sees it. Raises Refused (with
         # why) when it is not taken. The words the chat hides are hidden in
         # it as in the message (WordForms, however they are written).
-        def accept(data, chat_id:, request_id:, tab:, generation:)
+        # Lines marked in the terminal (kind 'terminal') are a
+        # TerminalSelection, of the chat of session.
+        def accept(data, chat_id:, request_id:, tab:, generation:, session: nil)
+          if data.is_a?(Hash) && data['kind'] == 'terminal'
+            return TerminalSelection.accept(data, chat_id: chat_id, request_id: request_id, tab: tab,
+                                                  generation: generation, session: session)
+          end
+
           item = Pointing.selected!(data, chat_id: chat_id, tab: tab, generation: generation, previews: %w[pdf text])
           if item[:preview].to_s == 'text'
             return accept_lines(item, data, chat_id: chat_id, request_id: request_id)
@@ -70,6 +79,7 @@ module Monadic
         # A message's reference (reference) as kept with the chat, checked, or
         # nil.
         def clean(value)
+          return TerminalSelection.clean(value) if value.is_a?(Hash) && value['kind'] == 'terminal'
           return nil unless value.is_a?(Hash) && value['item_id'].is_a?(String) && value['version'].is_a?(String)
           return clean_lines(value) if value['kind'] == 'text'
 
@@ -94,7 +104,7 @@ module Monadic
 
           taken = take_lines(lines, first, last)
           new(request_id: request_id, item_id: item[:id], version: item[:version], kind: 'text', first: first,
-              last: taken[:last], text: taken[:text], cut: taken[:cut])
+              last: taken[:last], text: taken[:text], cut: taken[:cut], partial: taken[:partial])
         rescue Refused
           raise
         rescue StandardError
@@ -103,13 +113,30 @@ module Monadic
 
         # Lines first..last of lines (a text's, last within them), as they
         # are taken: whole lines from first, at most LINES_LIMIT of them and
-        # LINES_CHARS characters, characters that show nothing dropped:
-        # { text:, last: (the last given), cut: }.
+        # LINES_CHARS characters with their line breaks, characters that show
+        # nothing dropped; only the first line is cut inside, when it alone
+        # is longer (partial): { text:, last: (the last given), cut:, partial: }.
         def take_lines(lines, first, last)
-          taken = lines[(first - 1)...last].map { |line| line.gsub(DROPPED, '') }
-          taken.pop while taken.size > 1 && (taken.size > LINES_LIMIT || taken.join("\n").length > LINES_CHARS)
+          taken = []
+          length = 0
+          partial = false
+          (first - 1).upto(last - 1) do |index|
+            break if taken.size >= LINES_LIMIT
+
+            line = lines[index].gsub(DROPPED, '')
+            grown = length + (taken.empty? ? 0 : 1) + line.length
+            if grown > LINES_CHARS
+              if taken.empty?
+                taken << line[0, LINES_CHARS]
+                partial = true
+              end
+              break
+            end
+            taken << line
+            length = grown
+          end
           given = first + taken.size - 1
-          { text: taken.join("\n")[0, LINES_CHARS], last: given, cut: given < last }
+          { text: taken.join("\n"), last: given, cut: partial || given < last, partial: partial }
         end
 
         def clean_lines(value)
@@ -133,7 +160,8 @@ module Monadic
         end
       end
 
-      def initialize(request_id:, item_id:, version:, text:, cut:, kind: 'pdf', page: nil, pages: nil, first: nil, last: nil)
+      def initialize(request_id:, item_id:, version:, text:, cut:, kind: 'pdf', page: nil, pages: nil, first: nil, last: nil,
+                     partial: false)
         @request_id = request_id
         @item_id = item_id
         @version = version
@@ -144,6 +172,7 @@ module Monadic
         @last = last
         @text = text.dup.freeze
         @cut = cut
+        @partial = partial
         freeze
       end
 
@@ -165,13 +194,22 @@ module Monadic
         "#{head}\n> #{text}"
       end
 
-      private
-
-      # The lines in a fence longer than any run of backticks in them.
-      def lines_note
-        head = format(NOTE_LINES, lines: format(cut ? CUT_LINES : LINES, first: first, last: last))
+      # head, then text in a fence longer than any run of backticks in it,
+      # so that nothing in text closes it.
+      def self.fenced(head, text)
         fence = '`' * [3, (text.scan(/`+/).map(&:length).max || 0) + 1].max
         "#{head}\n#{fence}\n#{text}\n#{fence}"
+      end
+
+      private
+
+      # The lines, fenced.
+      def lines_note
+        lines = if partial then format(CUT_LINE, first: first, limit: LINES_CHARS)
+                elsif cut then format(CUT_LINES, first: first, last: last)
+                else format(LINES, first: first, last: last)
+                end
+        Selection.fenced(format(NOTE_LINES, lines: lines), text)
       end
     end
   end

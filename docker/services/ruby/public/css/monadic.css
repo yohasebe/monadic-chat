@@ -6680,18 +6680,47 @@ body.side-pane-resizing {
   word-break: break-word;
 }
 /* The terminal tab (workbench-terminal.js): the runs scroll in their own
-   box under the tabs; the desk stays in the panel, out of sight. */
-.workbench-view-terminal > :not(.workbench-terminal) {
+   box under the tabs, below a bar for the mark; the desk stays in the
+   panel, out of sight. */
+.workbench-view-terminal > :not(.workbench-terminal-wrap) {
   display: none !important;
 }
+.workbench-terminal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs) var(--spacing-sm);
+  min-height: 2rem;
+  margin-bottom: var(--spacing-xs);
+}
+.workbench-terminal-new,
+.workbench-terminal-gone {
+  color: var(--text-secondary);
+}
 .workbench-terminal {
-  max-height: calc(100vh - 12rem);
+  max-height: calc(100vh - 14rem);
   overflow: auto;
+  scrollbar-gutter: stable;
   padding: var(--spacing-sm);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-container);
   background: var(--bg-code);
   font-family: var(--bs-font-monospace, monospace);
+}
+/* Lines are marked: the log holds still until the mark goes. */
+.workbench-terminal.workbench-terminal-held {
+  overflow: hidden;
+}
+.workbench-terminal-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.workbench-terminal-line:empty::before {
+  content: " ";
+}
+.workbench-terminal-line.workbench-line-held {
+  background: var(--pal-accent-soft);
+  box-shadow: inset 3px 0 0 var(--pal-accent-mid);
 }
 .workbench-terminal-run + .workbench-terminal-run {
   margin-top: var(--spacing-md, 1rem);

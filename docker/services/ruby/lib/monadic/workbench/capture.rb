@@ -55,7 +55,9 @@ module Monadic
         'drawn' => %w[image image_note crop drawing],
         'selection' => %w[selection_text selection_cut mark_text mark_cut selected_lines],
         # The frame a video's player shows, and the player's time (seconds).
-        'frame' => %w[image image_note crop position duration]
+        'frame' => %w[image image_note crop position duration],
+        # The lines marked in the terminal, by their numbers (no text).
+        'terminal' => %w[run part first last]
       }.freeze
       # What asks for an image.
       IMAGE_WANTS = %w[image drawn frame].freeze

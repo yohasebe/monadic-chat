@@ -430,6 +430,7 @@ module Monadic
         return select_result(nil, nil, 'not_allowed', seq) unless live.call(tab) == generation
 
         chat_id = chat_id_of(session) or return select_result(nil, nil, 'not_allowed', seq)
+        Terminal.shown!(chat_id, tab: tab, generation: generation, area: obj['area']) if Area::TABS.include?(obj['area'])
         board = Board.existing(chat_id)
         return select_result(nil, nil, item_id ? 'no such item' : nil, seq) unless board
 

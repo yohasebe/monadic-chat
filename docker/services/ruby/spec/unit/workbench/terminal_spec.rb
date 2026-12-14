@@ -169,13 +169,57 @@ RSpec.describe Monadic::Workbench::Terminal do
     end
   end
 
+  describe "a run's id and lines" do
+    it "gives each run an id of its own, found only in its chat" do
+      record("a\n")
+      record("b\n")
+      first, second = terminal.runs(chat_id).map { |run| run["id"] }
+
+      expect([first, second]).to all(match(terminal::ID))
+      expect(first).not_to eq(second)
+      expect(terminal.run(chat_id, second)["output"]).to eq("b\n")
+      expect(terminal.run(Monadic::Workspace::Ids.generate(:chat), second)).to be_nil
+      expect(terminal.run(chat_id, 1)).to be_nil
+
+      # Runs kept again from nothing (as after a restart) take none of the ids before.
+      terminal.forget(chat_id)
+      record("c\n")
+      expect(terminal.runs(chat_id).last["id"]).not_to eq(first)
+      expect(terminal.run(chat_id, first)).to be_nil
+    end
+
+    it "splits a part into lines one way: a final line break ends a line, and the code is run_code's only" do
+      record("a\n\nb\n")
+      terminal.record(caller, tool: "run_code", input: "x = 1\nprint(x)", command: "python", folder: "f", output: "")
+      command, code = terminal.runs(chat_id)
+
+      expect(terminal.lines_of(command, "output")).to eq(["a", "", "b"])
+      expect(terminal.lines_of(command, "code")).to be_nil
+      expect(terminal.lines_of(code, "code")).to eq(["x = 1", "print(x)"])
+      expect(terminal.lines_of(code, "output")).to eq([])
+      expect(terminal.lines_of(code, "input")).to be_nil
+    end
+
+    it "is sent to the page as lines, with no request" do
+      apps(Runs: { tools: [tool("run_code")] })
+      record("out\n")
+      terminal.record(caller, tool: "run_code", input: "print(1)", command: "python", folder: "f", output: "1\n")
+
+      command, code = terminal.view({ parameters: { "app_name" => "Runs" } }, chat_id)["runs"]
+      expect(command).to include("input" => "ls", "output_lines" => ["out"])
+      expect(command.keys).not_to include("code_lines", "output", "request_id")
+      expect(code).to include("command" => "python", "code_lines" => ["print(1)"], "output_lines" => ["1"])
+      expect(code.keys).not_to include("input", "output", "request_id")
+    end
+  end
+
   describe ".view" do
     it "gives the runs only to a chat whose app has the terminal" do
       apps(Runs: { tools: [tool("run_code")] }, NoRuns: { tools: [] })
       record("out\n")
 
       expect(terminal.view({ parameters: { "app_name" => "Runs" } }, chat_id))
-        .to include("available" => true, "runs" => [a_hash_including("output" => "out\n")])
+        .to include("available" => true, "runs" => [a_hash_including("output_lines" => ["out"])])
       expect(terminal.view({ parameters: { "app_name" => "NoRuns" } }, chat_id)).to eq({ "available" => false })
     end
 
@@ -186,7 +230,7 @@ RSpec.describe Monadic::Workbench::Terminal do
 
       view = Monadic::Workbench::Channel.view(session, tab: "t1", generation: 1, live: ->(_tab) { 1 })
 
-      expect(view["terminal"]).to include("available" => true, "runs" => [a_hash_including("output" => "out\n")])
+      expect(view["terminal"]).to include("available" => true, "runs" => [a_hash_including("output_lines" => ["out"])])
     end
   end
 end

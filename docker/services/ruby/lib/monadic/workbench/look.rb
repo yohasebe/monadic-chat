@@ -11,6 +11,7 @@ require_relative 'board'
 require_relative 'desk'
 require_relative 'drawings'
 require_relative 'capture'
+require_relative 'selection'
 require_relative 'image_check'
 require_relative 'artifact'
 require_relative 'file_item'
@@ -199,6 +200,12 @@ module Monadic
 
       # What the model is told in place of an image it cannot be given.
       NO_IMAGE = 'This conversation takes no images: the image was not given.'
+      # What a look at the terminal gives when the user marked no lines.
+      NO_TERMINAL_MARK = 'The terminal is in front on the work screen, and the user has marked no lines in it. ' \
+                         'What each run printed is in the results of the tools that ran it.'
+      TERMINAL_NOT_SHOWN = 'The terminal is not in front on the work screen now; nothing was looked at.'
+      TERMINAL_IN_MESSAGE = 'The terminal is in front on the work screen. Lines the user marked in it go with their ' \
+                            'message, quoted; what each run printed is in the results of the tools that ran it.'
 
       # Runs a look for the caller (Caller): refused (a "❌" sentence, as
       # other tools of the work screen) or a Result. images: false for a
@@ -210,6 +217,11 @@ module Monadic
         scope = scope.to_s
         raise Refused.new('unsupported_kind', "scope must be one of #{SCOPES.join(', ')}") unless SCOPES.include?(scope)
         raise Refused.new('connection_gone', 'this reply cannot look at the work screen') unless caller
+        # The terminal in front: in a live session, the lines the user marked
+        # in it now; a typed message took its marked lines with it.
+        if item.to_s.empty? && caller.attention.to_s == Area::TERMINAL
+          return caller.voice ? terminal_lines(caller) : TERMINAL_IN_MESSAGE
+        end
 
         board = Board.existing(caller.chat_id) or raise Refused.new('no_selection', 'nothing is shown in the work screen')
 
@@ -252,6 +264,30 @@ module Monadic
         end
       rescue Refused => e
         "❌ Nothing was looked at in the work screen (#{e.reason}): #{e.message}."
+      end
+
+      # The lines the user marked in the terminal of the caller's tab (the
+      # page says which, by their numbers; they are taken from the run as
+      # kept, TerminalSelection), quoted; or what the tab shows instead.
+      def terminal_lines(caller)
+        connection = Monadic::Consent::Connections.of(caller.tab, caller.generation)
+        answer = Capture.request(tab: caller.tab, generation: caller.generation, chat_id: caller.chat_id,
+                                 request_id: caller.request_id, item_id: Area::TERMINAL, version: '', serial: nil,
+                                 wants: ['terminal'], deadline: Process.clock_gettime(Process::CLOCK_MONOTONIC) + DEADLINE,
+                                 valid: -> { Monadic::Consent::Connections.live?(connection, caller.chat_id) })
+        return TERMINAL_NOT_SHOWN if answer['note'] == 'not_shown'
+        return NO_TERMINAL_MARK unless answer['run']
+
+        mark = answer.slice('run', 'part', 'first', 'last').merge('kind' => 'terminal')
+        selection = TerminalSelection.accept(mark, chat_id: caller.chat_id, request_id: caller.request_id, tab: caller.tab,
+                                                   generation: caller.generation, session: caller.session)
+        raise Refused.new('cancelled', 'the reply was stopped') unless current?(caller)
+
+        selection.note
+      rescue Capture::Failed => e
+        raise Refused.new(e.reason, e.message)
+      rescue Pointing::Refused
+        raise Refused.new('not_shown', 'the lines marked in the terminal could not be taken')
       end
 
       # [what to look at, whether it is a named item the tab has not

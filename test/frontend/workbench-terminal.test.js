@@ -11,7 +11,7 @@ describe('The terminal tab', () => {
   let revision;
   const FILE = { id: 'i_f', kind: 'file', preview: 'text', area: 'files', place: 'current', by: 'user', name: 'a.txt',
                  path: 'a.txt', sha256: 'a'.repeat(64), version: 'a'.repeat(64), status: 'ok' };
-  const RUN = { id: 1, tool: 'run_bash_command', input: 'ls', folder: 'chats/c/runs/1', output: 'a.txt\n', truncated: false };
+  const RUN = { id: 'tr_1', tool: 'run_bash_command', input: 'ls', folder: 'chats/c/runs/1', output_lines: ['a.txt'], truncated: false };
 
   function view(terminal, extra = {}) {
     revision += 1;
@@ -23,7 +23,7 @@ describe('The terminal tab', () => {
 
   const tab = (area) => document.getElementById(`workbench-tab-${area}`);
   const inFront = () => ['files', 'whiteboard', 'browser', 'terminal'].find((area) => tab(area).getAttribute('aria-selected') === 'true');
-  const log = () => document.querySelector('#workbench-view > .workbench-terminal');
+  const log = () => document.querySelector('#workbench-view > .workbench-terminal-wrap > .workbench-terminal');
   const key = (area, name) => tab(area).dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
 
   beforeEach(() => {
@@ -71,7 +71,7 @@ describe('The terminal tab', () => {
   });
 
   test("shows the chat's runs as text, and the desk again when another tab comes forward", () => {
-    const sneaky = Object.assign({}, RUN, { id: 2, input: '<b>x</b>', output: '<img src=x onerror="window.hit=1">\n' });
+    const sneaky = Object.assign({}, RUN, { id: 'tr_2', input: '<b>x</b>', output_lines: ['<img src=x onerror="window.hit=1">'] });
     view({ available: true, runs: [RUN, sneaky] });
     expect(tab('terminal').hidden).toBe(false);
     tab('terminal').click();
@@ -96,8 +96,9 @@ describe('The terminal tab', () => {
   });
 
   test('shows code under its head, and a command or an install as its command line', () => {
-    const code = Object.assign({}, RUN, { id: 2, tool: 'run_code', command: 'python', input: 'print(1)', output: '1\n', input_truncated: true });
-    const install = Object.assign({}, RUN, { id: 3, tool: 'lib_installer', input: 'pip install numpy', folder: '', output: 'ok\n' });
+    const code = Object.assign({}, RUN, { id: 'tr_2', tool: 'run_code', command: 'python', input: undefined, code_lines: ['print(1)'],
+                                          output_lines: ['1'], input_truncated: true });
+    const install = Object.assign({}, RUN, { id: 'tr_3', tool: 'lib_installer', input: 'pip install numpy', folder: '', output_lines: ['ok'] });
     view({ available: true, runs: [code, install] });
     tab('terminal').click();
     const [first, second] = log().querySelectorAll('.workbench-terminal-run');
@@ -113,6 +114,165 @@ describe('The terminal tab', () => {
     view({ available: true, runs: [] });
     tab('terminal').click();
     expect(log().querySelector('.workbench-terminal-empty')).not.toBeNull();
+  });
+
+  describe('marking lines', () => {
+    const CODE = { id: 'tr_c', tool: 'run_code', command: 'python', folder: 'f', code_lines: ['a = 1', 'b = 2', 'print(a + b)'],
+                   output_lines: ['3', '', 'done'] };
+    const line = (part, n, run = 'tr_c') => log().querySelector(`.workbench-terminal-line[data-run="${run}"][data-part="${part}"][data-line="${n}"]`);
+    const bar = () => document.querySelector('#workbench-view .workbench-terminal-bar');
+
+    function select(from, fromOffset, to, toOffset) {
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.setBaseAndExtent(from, fromOffset, to, toOffset);
+      log().dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    }
+
+    function shown(runs = [CODE]) {
+      view({ available: true, runs: runs });
+      tab('terminal').click();
+    }
+
+    test('marks the lines selected, by their numbers, holds the log, and goes with the next message', () => {
+      shown();
+      select(line('output', 1).firstChild, 0, line('output', 3).firstChild, 2);
+      expect(window.WorkbenchTerminal.held()).toEqual({ run: 'tr_c', part: 'output', first: 1, last: 3 });
+      expect(log().classList.contains('workbench-terminal-held')).toBe(true);
+      expect(line('output', 2).classList.contains('workbench-line-held')).toBe(true);
+      expect(line('code', 3).classList.contains('workbench-line-held')).toBe(false);
+      expect(bar().textContent).toContain('Send lines 1–3 of the output');
+
+      const offered = window.Workbench.selectionNow();
+      expect(offered.data).toEqual({ kind: 'terminal', run: 'tr_c', part: 'output', first: 1, last: 3 });
+      offered.sent();
+      expect(window.WorkbenchTerminal.held()).toBeNull();
+      expect(log().classList.contains('workbench-terminal-held')).toBe(false);
+      expect(line('output', 2).classList.contains('workbench-line-held')).toBe(false);
+    });
+
+    test('keeps a mark within the part it began in, and leaves out a line the selection only reaches', () => {
+      shown();
+      select(line('code', 2).firstChild, 1, line('output', 2), 0);
+      expect(window.WorkbenchTerminal.held()).toMatchObject({ part: 'code', first: 2, last: 3 });
+      select(line('code', 1).firstChild, 0, line('code', 3).firstChild, 0);
+      expect(window.WorkbenchTerminal.held()).toMatchObject({ part: 'code', first: 1, last: 2 });
+      select(line('output', 3).firstChild, 1, line('code', 2).firstChild, 0);
+      expect(window.WorkbenchTerminal.held()).toMatchObject({ part: 'output', first: 1, last: 3 });
+    });
+
+    test('does not draw the log again while it is held, counts the runs that came, and draws them once the mark is off', () => {
+      shown();
+      select(line('output', 1).firstChild, 0, line('output', 1).firstChild, 1);
+      const held = line('output', 1);
+      view({ available: true, runs: [CODE, RUN] });
+      expect(line('output', 1)).toBe(held);
+      expect(log().querySelector('[data-run="tr_1"]')).toBeNull();
+      expect(bar().textContent).toContain('1 new runs');
+
+      bar().querySelector('.workbench-selection-aside').click();
+      expect(window.WorkbenchTerminal.held()).toBeNull();
+      expect(log().querySelector('[data-run="tr_1"]')).not.toBeNull();
+      expect(bar().textContent).toBe('');
+    });
+
+    test('keeps the tab in front while lines are marked', () => {
+      shown();
+      select(line('output', 1).firstChild, 0, line('output', 1).firstChild, 1);
+      tab('files').click();
+      expect(inFront()).toBe('terminal');
+      window.WorkbenchTerminal.sent();
+      tab('files').click();
+      expect(inFront()).toBe('files');
+    });
+
+    test('stops a message whose marked run is no longer kept, and says so', () => {
+      shown();
+      select(line('output', 1).firstChild, 0, line('output', 1).firstChild, 1);
+      view({ available: true, runs: [RUN] });
+      expect(window.Workbench.markGone()).toBe(true);
+      expect(window.WorkbenchTerminal.held()).toBeNull();
+      expect(bar().textContent).toContain('The marked lines are no longer kept');
+      expect(window.Workbench.markGone()).toBe(false);
+      expect(window.Workbench.selectionNow()).toBeNull();
+    });
+
+    test("answers a look with the mark's numbers only, or that the terminal is not in front", () => {
+      shown();
+      select(line('code', 1).firstChild, 0, line('code', 2).firstChild, 1);
+      window.Workbench.onCapture({ id: 'cap', item_id: 'terminal', version: '', wants: ['terminal'] });
+      expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ run: 'tr_c', part: 'code', first: 1, last: 2 });
+      window.WorkbenchTerminal.sent();
+      window.Workbench.onCapture({ id: 'cap2', item_id: 'terminal', version: '', wants: ['terminal'] });
+      expect(JSON.parse(global.fetch.mock.calls[1][1].body)).toEqual({ note: 'no_mark' });
+      tab('files').click();
+      window.Workbench.onCapture({ id: 'cap3', item_id: 'terminal', version: '', wants: ['terminal'] });
+      expect(JSON.parse(global.fetch.mock.calls[2][1].body)).toEqual({ note: 'not_shown' });
+    });
+
+    test('marks the same lines whichever way they were selected', () => {
+      shown();
+      select(line('code', 1).firstChild, 2, line('code', 3).firstChild, 0);
+      const forward = window.WorkbenchTerminal.held();
+      select(line('code', 3).firstChild, 0, line('code', 1).firstChild, 2);
+      expect(window.WorkbenchTerminal.held()).toEqual(forward);
+      expect(forward).toMatchObject({ part: 'code', first: 1, last: 2 });
+    });
+
+    test('keeps a selection that ends outside the lines within its part, and takes one ended outside the log', () => {
+      shown([CODE, RUN]);
+      const head = log().querySelector('[data-run="tr_1"] .workbench-terminal-head');
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.setBaseAndExtent(line('output', 1).firstChild, 0, head, 0);
+      document.body.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+      expect(window.WorkbenchTerminal.held()).toMatchObject({ run: 'tr_c', part: 'output', first: 1, last: 3 });
+    });
+
+    test('marks only the lines whose text was selected, when the selection ends or begins between lines', () => {
+      shown();
+      const part = line('code', 1).parentElement;
+      select(line('code', 1).firstChild, 0, part, 1);
+      expect(window.WorkbenchTerminal.held()).toMatchObject({ part: 'code', first: 1, last: 1 });
+      select(part, 2, line('code', 1).firstChild, 0);
+      expect(window.WorkbenchTerminal.held()).toMatchObject({ part: 'code', first: 1, last: 2 });
+      select(part, 1, line('code', 3).firstChild, 0);
+      expect(window.WorkbenchTerminal.held()).toMatchObject({ part: 'code', first: 2, last: 2 });
+    });
+
+    test('answers a look at the terminal in front, though the files tab keeps an attachment', () => {
+      view({ available: true, runs: [CODE] });
+      window.Workbench.showAttachment({ source: 'message', key: 'file:0:a.txt', kind: 'text', name: 'a.txt', data: 'a' });
+      tab('terminal').click();
+      select(line('output', 1).firstChild, 0, line('output', 1).firstChild, 1);
+      window.Workbench.onCapture({ id: 'cap', item_id: 'terminal', version: '', wants: ['terminal'] });
+      expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toMatchObject({ part: 'output', first: 1, last: 1 });
+    });
+
+    test('tells the server the terminal is in front on the first view of a connection', () => {
+      shown();
+      global.safeWsSend.mockClear();
+      view({ available: true, runs: [CODE, RUN] }, { initial: true });
+      expect(global.safeWsSend).toHaveBeenCalledWith(expect.objectContaining({ message: 'WORKBENCH_SELECT', area: 'terminal' }),
+        expect.anything());
+    });
+
+    test('goes with the message, or stops it, while the pane is closed', () => {
+      shown();
+      select(line('output', 1).firstChild, 0, line('output', 1).firstChild, 1);
+      window.LayoutController.selectedPane = () => 'menu';
+      expect(window.Workbench.selectionNow().data).toMatchObject({ kind: 'terminal', first: 1, last: 1 });
+      view({ available: true, runs: [RUN] });
+      expect(window.Workbench.markGone()).toBe(true);
+      window.Workbench.onCapture({ id: 'cap', item_id: 'terminal', version: '', wants: ['terminal'] });
+      expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ note: 'not_shown' });
+    });
+
+    test('shows on a message the lines it pointed at, without them', () => {
+      document.getElementById('discourse').innerHTML = '<div id="m1"><div class="card-text">What is this?</div></div>';
+      window.Workbench.drawSelection('m1', { kind: 'terminal', run: 'tr_c', part: 'output', first: 4, last: 8 });
+      expect(document.querySelector('#m1 .workbench-selection-note').textContent).toBe('Terminal: lines 4–8 of the output');
+    });
   });
 
   test('comes forward for a run the AI made, and goes with a chat whose app has no terminal', () => {

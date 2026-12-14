@@ -82,14 +82,22 @@ RSpec.describe Monadic::TurnState::Notes do
     expect(text).to include("### Alice (turn 2)\n- **Role**: hero\n- **Description**: brave")
   end
 
-  it "begins with where the story itself is, once it has a document" do
+  it "begins with where the story itself is, and shows the amount written, once a document has a numbered section" do
     run_reply { writer.save_novel_context(grand_plot: "A quest", language: "English", session: session) }
     expect(page).not_to include("The story is a document")
 
     allow(Monadic::Workbench::Document).to receive(:titles)
-      .and_return([["The Quest", "conversations/c/documents/the-quest.md"]])
+      .and_return([["The Quest", "conversations/c/documents/the-quest.md"], ["Plan", "conversations/c/documents/plan.md"]])
+    allow(Monadic::Workbench::Document).to receive(:newest_sections)
+      .and_return({ %w[plan goal] => "finish the story", %w[the-quest draft] => "one two three" })
+    expect(page).not_to include("The story is a document")
+    expect(page).not_to include("Written so far")
+
+    allow(Monadic::Workbench::Document).to receive(:newest_sections)
+      .and_return({ %w[plan goal] => "finish the story", %w[the-quest 1] => "one two three" })
     expect(page).to start_with("# Story notes\n\nThe story is a document of its own on the work screen: " \
                                "The Quest (`the-quest.md`).\n\n## Settings")
+    expect(page).to include("- **Written so far (numbered sections)**: 3")
   end
 
   it "ends with the files the chat's replies made, by name and turn" do

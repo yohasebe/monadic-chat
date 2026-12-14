@@ -65,12 +65,31 @@ RSpec.describe 'MonadicDSL behaviors feature' do
     end.to raise_error(MonadicDSL::ConfigurationError, /work_screen/)
   end
 
-  it 'is declared by Chat on OpenAI, and by the apps based on a Chat that declares none' do
+  # Chat offers no behaviors where the provider's model does not yet keep to
+  # them; an app based on such a Chat offers the one it works by.
+  it 'is declared by Chat for the providers that offer all three, and there an app based on Chat names the one its chats begin with or offers none' do
     apps = File.expand_path('../../../apps', __dir__)
-    declaring = Dir.glob(File.join(apps, '**', '*.mdsl')).select { |file| File.read(file).match?(/^\s*behaviors\s+"/) }
-    based = declaring.select { |file| File.read(file).match?(/^\s*based_on\s/) }
-    expect((declaring - based).map { |file| File.basename(file) }).to eq(['chat_openai.mdsl'])
-    expect(based.map { |file| File.basename(file) }).to all(start_with('mail_composer_').or(start_with('translate_')).or(start_with('novel_writer_')).or(start_with('math_tutor_')).or(start_with('coding_assistant_')))
+    files = Dir.glob(File.join(apps, '**', '*.mdsl'))
+    without = ->(file) { File.basename(file).match?(/_(grok|mistral)\.mdsl\z/) }
+    declaring = files.select { |file| File.read(file).match?(/^\s*behaviors\s+"/) }
+    chats = Dir.glob(File.join(apps, 'chat', 'chat_*.mdsl'))
+    expect(chats.size).to be >= 8
+    expect(chats.count(&without)).to eq(2)
+    expect(declaring.reject(&without).sort).to eq(chats.reject(&without).sort)
+    expect(chats.reject(&without).map { |file| File.read(file)[/^\s*behaviors\s+(.*)$/, 1] }.uniq).to eq(['"iteration", "accumulation", "facilitation"'])
+
+    based = files.select { |file| File.read(file).match?(/^\s*based_on\s/) }
+    expect(based.count { |file| !without.call(file) }).to be >= 30
+    expect(based.reject(&without).map { |file| File.read(file) }).to all(match(/^\s*behavior\s+"/).or(match(/^\s*behaviors\s+false$/)))
+  end
+
+  it 'is declared one at a time by the apps based on a Chat that declares none' do
+    apps = File.expand_path('../../../apps', __dir__)
+    files = Dir.glob(File.join(apps, '**', '*_{grok,mistral}.mdsl'))
+    expect(files.select { |file| File.basename(file).start_with?('chat_') }.map { |file| File.read(file) }).to all(satisfy { |text| !text.match?(/^\s*behaviors\s/) })
+    working = files.select { |file| File.read(file).match?(/^\s*based_on\s/) && !file.include?('language_practice') }
+    expect(working.size).to be >= 10
+    expect(working.map { |file| File.read(file).scan(/^\s*behaviors\s+(.*)$/).flatten }).to all(match([a_string_matching(/\A"(iteration|accumulation|facilitation)"\z/)]))
   end
 
   it 'offers none in an app that says false, whatever was declared before' do

@@ -76,6 +76,7 @@ app "ChatClaude" do
     easy_submit false
     auto_speech false
     anonymize true
+    behaviors "iteration", "accumulation", "facilitation"
     initiate_from_assistant false
     image_generation "disabled"
     group "Anthropic"

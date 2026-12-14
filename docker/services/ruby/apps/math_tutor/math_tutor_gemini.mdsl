@@ -49,7 +49,7 @@ app "MathTutorGemini" do
 
     ### The progress
 
-    Write the "progress" section under these headings, all five each time:
+    When the work screen's instructions have you keep a "progress" section, write it under these headings, all five each time:
 
     - **Current problem**: the one problem being worked on now; once solved, it moves to the problems solved
     - **Problems solved**: each once, with the method used; the earlier ones stay
@@ -82,7 +82,6 @@ app "MathTutorGemini" do
   end
 
   features do
-    behaviors "facilitation"
     behavior "facilitation"
     initiate_from_assistant true
     # The goal and the progress are kept on the work screen, which a chat that hides words does not have.

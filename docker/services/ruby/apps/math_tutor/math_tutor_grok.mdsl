@@ -49,7 +49,7 @@ app "MathTutorGrok" do
 
     ### The progress
 
-    Write the "progress" section under these headings, all five each time:
+    When the work screen's instructions have you keep a "progress" section, write it under these headings, all five each time:
 
     - **Current problem**: the one problem being worked on now; once solved, it moves to the problems solved
     - **Problems solved**: each once, with the method used; the earlier ones stay

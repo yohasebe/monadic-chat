@@ -746,6 +746,7 @@ ChatClaude:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -757,7 +758,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: f90253990b00796020d8ad4c696d6c891bdb83a11d07c9de70b7a527d7bbbe2f
+  definitions: 55f95393c2cc4afe0e15cedd5adfbcf6ddb140ace9fe37546697439178a9ceac
   offered:
   - remove_from_context
   - clear_context
@@ -843,7 +844,6 @@ ChatClaude:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -872,7 +872,7 @@ ChatClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -882,7 +882,6 @@ ChatClaude:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -890,12 +889,11 @@ ChatClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -924,7 +922,7 @@ ChatClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -934,7 +932,6 @@ ChatClaude:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -942,12 +939,11 @@ ChatClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -976,7 +972,7 @@ ChatClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -986,7 +982,6 @@ ChatClaude:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -994,7 +989,7 @@ ChatClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 ChatCohere:
   tools:
@@ -1014,6 +1009,7 @@ ChatCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -1024,7 +1020,7 @@ ChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: fa063196e09d69ce81d012a05d9d2a1c0a006f3f1d3fd336f28bb4dc1f2ae432
+  definitions: 95437a735ba20b2ebb6e697d2aa965196c30534d51f0c670b25bb0a4a46aad19
   offered:
   - remove_from_context
   - clear_context
@@ -1089,7 +1085,6 @@ ChatCohere:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1108,7 +1103,7 @@ ChatCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1118,7 +1113,6 @@ ChatCohere:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1126,12 +1120,11 @@ ChatCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1150,7 +1143,7 @@ ChatCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1160,7 +1153,6 @@ ChatCohere:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1168,12 +1160,11 @@ ChatCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1192,7 +1183,7 @@ ChatCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1202,7 +1193,6 @@ ChatCohere:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1210,7 +1200,7 @@ ChatCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 ChatDeepSeek:
   tools:
@@ -1230,6 +1220,7 @@ ChatDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -1240,7 +1231,7 @@ ChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: fa063196e09d69ce81d012a05d9d2a1c0a006f3f1d3fd336f28bb4dc1f2ae432
+  definitions: 95437a735ba20b2ebb6e697d2aa965196c30534d51f0c670b25bb0a4a46aad19
   offered:
   - remove_from_context
   - clear_context
@@ -1307,7 +1298,6 @@ ChatDeepSeek:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1326,7 +1316,7 @@ ChatDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1336,7 +1326,6 @@ ChatDeepSeek:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1344,12 +1333,11 @@ ChatDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1368,7 +1356,7 @@ ChatDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1378,7 +1366,6 @@ ChatDeepSeek:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1386,12 +1373,11 @@ ChatDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1410,7 +1396,7 @@ ChatDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1420,7 +1406,6 @@ ChatDeepSeek:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1428,7 +1413,7 @@ ChatDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 ChatGemini:
   tools:
@@ -1461,6 +1446,7 @@ ChatGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -1472,7 +1458,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: '034508d270e654c1dd93322479986e0016a091f3b3b7fb4f32dada50620e0f09'
+  definitions: 58893297c8bbe39ec0be311d20e69c8a6192f2b215c0964cf15f8c28ef653762
   offered:
   - remove_from_context
   - clear_context
@@ -1565,7 +1551,6 @@ ChatGemini:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1598,7 +1583,7 @@ ChatGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: '087955089810df49e0b6fc5dcd845b34a8eea80f5c44f2ac3fbcfbdfb12ac48a'
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1608,7 +1593,6 @@ ChatGemini:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1616,12 +1600,11 @@ ChatGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1654,7 +1637,7 @@ ChatGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: '087955089810df49e0b6fc5dcd845b34a8eea80f5c44f2ac3fbcfbdfb12ac48a'
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1664,7 +1647,6 @@ ChatGemini:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1672,12 +1654,11 @@ ChatGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1710,7 +1691,7 @@ ChatGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: '087955089810df49e0b6fc5dcd845b34a8eea80f5c44f2ac3fbcfbdfb12ac48a'
+      instructions: ce82617d1a9a3f126dfe6f5bfe3ac6ba1f902f5ce01ccedf6f323770f2ee7c3d
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1720,7 +1701,6 @@ ChatGemini:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1728,7 +1708,7 @@ ChatGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 ChatGrok:
   tools:
@@ -2250,6 +2230,7 @@ ChatOllama:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -2260,7 +2241,7 @@ ChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: ec27adec2714e71fa211335b8f46e654c1993b42e01f9e8af15ba040b719d3fa
+  definitions: d849376e3537d150c01c3b76d9ccb1a9c2d79173d2de1891bb6b2b36062e55fa
   offered:
   - remove_from_context
   - clear_context
@@ -2326,7 +2307,6 @@ ChatOllama:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2345,7 +2325,7 @@ ChatOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2355,7 +2335,6 @@ ChatOllama:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2363,12 +2342,11 @@ ChatOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2387,7 +2365,7 @@ ChatOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2397,7 +2375,6 @@ ChatOllama:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2405,12 +2382,11 @@ ChatOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2429,7 +2405,7 @@ ChatOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: d5da24f40a628240b8d0adae64f8aae2591f5591ee97e5d2cc143d8d981a6ab2
+      instructions: d70b717965a4068ad7cb9982acbc578bf3ba09d3b8251b6dcd1fbbcb3b98f063
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2439,7 +2415,6 @@ ChatOllama:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2447,7 +2422,7 @@ ChatOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
+      instructions: f6bd0267588293335bf9d4b48aaf9914b4c9dfdb3490ed9bda9a55a03d40016e
       hiding_words: []
 ChatOpenAI:
   tools:
@@ -14249,7 +14224,7 @@ MathTutorClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 924c3edce0623ca05982d8918c2721046c83edf745b91d0931157ff3d95d1930
+  system_prompt: '009a05af0c8b69feb0ad66355cba9944816060cac2321ad798e5d516839e1a77'
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -14506,7 +14481,7 @@ MathTutorCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: b70fe25587d1673d9822c4df827befb58fcec4151cd169e52ffdd0bd4c57930d
+  system_prompt: c4c262cdde10e77e692608d6eb89c6341eeedc411ffea0f94e750e16efeb562b
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -14735,7 +14710,7 @@ MathTutorDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 9d1554f2cd45b5bd3031dcbce590acc2f2550b9eba25d2a2fd24234e526cd74e
+  system_prompt: 6012dac4bd53d775bc075335db13dcb485cf1ec1cd8d9743632fca764b40bfbc
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -15004,7 +14979,7 @@ MathTutorGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: b70fe25587d1673d9822c4df827befb58fcec4151cd169e52ffdd0bd4c57930d
+  system_prompt: c4c262cdde10e77e692608d6eb89c6341eeedc411ffea0f94e750e16efeb562b
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -15308,7 +15283,7 @@ MathTutorGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: b70fe25587d1673d9822c4df827befb58fcec4151cd169e52ffdd0bd4c57930d
+  system_prompt: c4c262cdde10e77e692608d6eb89c6341eeedc411ffea0f94e750e16efeb562b
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -15570,7 +15545,7 @@ MathTutorMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: b70fe25587d1673d9822c4df827befb58fcec4151cd169e52ffdd0bd4c57930d
+  system_prompt: c4c262cdde10e77e692608d6eb89c6341eeedc411ffea0f94e750e16efeb562b
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -15839,7 +15814,7 @@ MathTutorOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 3b56d84cf945e77a0f57202ad8dd8c425b75f8eab12f4c4ee4a383652c3dd6c4
+  system_prompt: c51647a28576251d7cd6ea817c2a0fb152a5bfe53d420856cc31b4555b44c4f7
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -18492,7 +18467,7 @@ NovelWriterClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: a4afbf43a35dd311530ddb636529baa236d808b3627eee4a7013cc1f83140054
+  system_prompt: 5651b3dc43bab2b9323dfb5083efc12850febf8e846f2b9c9f3f707933a2287c
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -18761,7 +18736,7 @@ NovelWriterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: e3a50d27c28d9d779057d4f000d6dd37919cfa1d05f08c4f17548d999c693140
+  system_prompt: '03774668259aba145df2396945bea2375991176c2106d80a8a160bb1d941d771'
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -19002,7 +18977,7 @@ NovelWriterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 3aac7f9156e4563c8fbbe7695f24b53ec13681fdede779df29df964a0714b39a
+  system_prompt: 907a59c0fc0c2a854f13031778f79455cbae62c8295e864947ec20e3221365ea
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -19283,7 +19258,7 @@ NovelWriterGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: e3a50d27c28d9d779057d4f000d6dd37919cfa1d05f08c4f17548d999c693140
+  system_prompt: '03774668259aba145df2396945bea2375991176c2106d80a8a160bb1d941d771'
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -19599,7 +19574,7 @@ NovelWriterGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: e3a50d27c28d9d779057d4f000d6dd37919cfa1d05f08c4f17548d999c693140
+  system_prompt: '03774668259aba145df2396945bea2375991176c2106d80a8a160bb1d941d771'
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -19873,7 +19848,7 @@ NovelWriterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: e3a50d27c28d9d779057d4f000d6dd37919cfa1d05f08c4f17548d999c693140
+  system_prompt: '03774668259aba145df2396945bea2375991176c2106d80a8a160bb1d941d771'
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -20113,7 +20088,7 @@ NovelWriterOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: ce25c42efe83b6dd2c29046558bc6de20d0fbcccee04581cd09bfacdd60447d3
+  system_prompt: 97f1925691b3b72db9a80eae6bd56618026392445e923c1bd21156e772743f0a
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -20394,7 +20369,7 @@ NovelWriterOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: ce25c42efe83b6dd2c29046558bc6de20d0fbcccee04581cd09bfacdd60447d3
+  system_prompt: 97f1925691b3b72db9a80eae6bd56618026392445e923c1bd21156e772743f0a
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:

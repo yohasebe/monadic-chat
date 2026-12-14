@@ -135,4 +135,9 @@ app "NovelWriterDeepSeek" do
       parameter :session, "object", "Session object (automatically provided)", required: false
     end
   end
+
+  # No code or commands here: no terminal, and no tools to run them
+  desk do
+    terminal false
+  end
 end

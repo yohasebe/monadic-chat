@@ -70,6 +70,15 @@ module MonadicDSL
       self
     end
 
+    # Offered from the start, no longer waiting to be unlocked: an app that
+    # imports always a tool the app it is based on offers conditionally.
+    def offer_always!
+      @visibility = :always
+      @unlock_conditions = []
+      @unlock_hint = nil
+      self
+    end
+
     # Optional hint shown when suggesting a tool unlock
 
     def unlock_hint(text = nil)
@@ -242,6 +251,12 @@ module MonadicDSL
         pt = (@state.settings[:progressive_tools] ||= {})
         pt[:conditional] = (Array(pt[:conditional]) + conditional_metadata).uniq { |c| c[:name] }
       end
+      # A tool offered always (here, or by the app it is based on) is not
+      # also waiting to be unlocked.
+      if (pt = @state.settings[:progressive_tools]) && pt[:conditional]
+        always = Array(pt[:always_visible])
+        pt[:conditional] = Array(pt[:conditional]).reject { |c| always.include?(c[:name]) }
+      end
 
       wrapper = PROVIDER_WRAPPERS[@provider] || PROVIDER_WRAPPERS[:default]
       wrapper.call(formatted_tools)
@@ -343,6 +358,9 @@ module MonadicDSL
         tool_specs.each do |spec|
           # Check if tool is already defined (prevent duplicates across groups)
           existing_tool = @tools.find { |t| t.name == spec.name }
+          # Imported always where it was conditional (the app it is based
+          # on reaches for it): offered from the start.
+          existing_tool.offer_always! if existing_tool&.visibility == :conditional && visibility.to_s == "always"
           if existing_tool
             if CONFIG && CONFIG["EXTRA_LOGGING"]
               puts "[DSL Warning] Tool '#{spec.name}' from group '#{group}' is already defined. Skipping duplicate."

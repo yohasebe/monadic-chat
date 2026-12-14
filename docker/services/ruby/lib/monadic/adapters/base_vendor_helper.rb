@@ -267,7 +267,7 @@ module BaseVendorHelper
   # so a call of a tool that was left out is refused.
   def offer_tools!(body, session, app, provider:, model:)
     if body["tools"]
-      left_out = internal_tool_names(app) | Monadic::Utils::ProgressiveToolManager.closed_tool_names(session, app: app).to_a
+      left_out = internal_tool_names(app) | Monadic::Utils::ProgressiveToolManager.withheld_tool_names(session, app: app).to_a
       body["tools"] = Monadic::Utils::ToolDispatchGuard.without(body["tools"], left_out)
       # An app that names its tools (only_tools) offers those and no other,
       # a provider's own tools included.

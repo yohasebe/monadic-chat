@@ -563,7 +563,7 @@ module WebSocketHelper
   # filtered set is empty the tools key is OMITTED entirely (same wire as
   # tools-off — the no-tools invariant holds bit-identically).
   def sts_available_tools(state)
-    closed = Monadic::Utils::ProgressiveToolManager.closed_tool_names(session)
+    closed = Monadic::Utils::ProgressiveToolManager.withheld_tool_names(session)
     only = Monadic::OnlyTools.for_session(session)
     WebSocketHelper.sts_tools_for(session).filter_map do |name, entry|
       next nil unless state[:tools_enabled] || entry[:always]
@@ -2874,7 +2874,7 @@ module WebSocketHelper
 
   def sts_execute_tool_safely(call, state, ws_session_id, sess)
     entry = Array(state[:offered_tool_names]).include?(call[:name]) ? WebSocketHelper.sts_tools_for(sess)[call[:name]] : nil
-    entry = nil if entry && Monadic::Utils::ProgressiveToolManager.closed_tool_names(sess).include?(call[:name])
+    entry = nil if entry && Monadic::Utils::ProgressiveToolManager.withheld_tool_names(sess).include?(call[:name])
     return "❌ Unknown tool: #{call[:name]}" unless entry
     return call[:refusal] if call[:refusal]
 

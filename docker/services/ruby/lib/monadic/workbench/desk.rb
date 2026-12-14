@@ -29,6 +29,9 @@ module Monadic
     #               render_syntax_tree and generate_concept_diagram, in an
     #               app that imports their groups) | false; closed too
     #               while files is false
+    # and the commands and code the AI runs, shown in the terminal tab:
+    #   terminal    true (run_code, run_bash_command and the parallel runs,
+    #               in an app that imports their groups) | false
     # An app without the block has DEFAULTS. Tools closed for the chat
     # (ProgressiveToolManager.closed_tool_names) are read together with
     # these, so the desk only narrows what is offered.
@@ -41,14 +44,16 @@ module Monadic
         wikipedia: [true, false],
         second_opinion: [true, false],
         media: [true, false],
-        diagrams: [true, false]
+        diagrams: [true, false],
+        terminal: [true, false]
       }.freeze
       DEFAULTS = { browser: :operate, whiteboard: :draw, files: true, help: true, wikipedia: true,
-                   second_opinion: true, media: true, diagrams: true }.freeze
+                   second_opinion: true, media: true, diagrams: true, terminal: true }.freeze
       # The shared tool groups (MonadicSharedTools::Registry) each source
       # setting governs.
       SOURCE_GROUPS = { help: %i[manual], wikipedia: %i[wikipedia], second_opinion: %i[second_opinion],
-                        media: %i[media music_features music_critique music_examples backing_track], diagrams: %i[drawio mermaid syntax_tree tikz] }.freeze
+                        media: %i[media music_features music_critique music_examples backing_track], diagrams: %i[drawio mermaid syntax_tree tikz],
+                        terminal: %i[python_execution parallel_python_execution] }.freeze
       # The groups whose results are files of the Files area.
       FILE_GROUPS = %i[media music_features music_critique music_examples backing_track drawio mermaid syntax_tree tikz image_creation image_creation_xai
                        image_creation_gemini speech_file video_creation_gemini video_creation_xai
@@ -138,6 +143,7 @@ module Monadic
         when Area::BROWSER then desk[:browser] != :off
         when Area::WHITEBOARD then desk[:whiteboard] != :off
         when Area::FILES then desk[:files] == true
+        when Area::TERMINAL then desk[:terminal] == true
         else false
         end
       end

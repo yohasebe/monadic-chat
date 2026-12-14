@@ -35,7 +35,9 @@
 - Python の環境とパッケージを確かめる
 - Python のライブラリをインストールする
 
-**使っているアプリ**：Code Interpreter、Jupyter Notebook、Math Tutor、Research Assistant
+実行の 1 回ずつを、作業画面のターミナルのタブに表示します。
+
+**使っているアプリ**：Code Interpreter、Jupyter Notebook、Math Tutor、Research Assistant。Chat と Coding Assistant は会話の中で利用者が許可したとき（`desk` で `terminal false` としないかぎり）
 
 #### File Operations（3 ツール）
 - 会話のファイルや、共有フォルダに置いたファイルを読む
@@ -330,7 +332,7 @@ visibility の既定は `"conditional"` です。
 
 1. 隠れているグループは、短いメニュー（グループごとの名前と 1 行の説明）としてモデルに示されます。
 2. モデルはグループが必要になると、名前で求めます（`request_tool("web_search_tools")`）。
-3. グループ全体が使えるようになり、そのツールは会話の終わりまで使えます。
+3. グループ全体が使えるようになり、そのツールは会話の終わりまで使えます。コードを実行するグループ（`python_execution`、`parallel_python_execution`）は、尋ねる返答で利用者が許可したときだけ開きます。
 
 ```ruby
 app "MyAssistantOpenAI" do

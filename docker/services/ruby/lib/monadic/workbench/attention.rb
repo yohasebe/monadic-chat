@@ -5,12 +5,12 @@ require_relative 'area'
 module Monadic
   module Workbench
     # The tab of the work screen the user had in front when they sent a
-    # message (its attention), fixed then: one of Area::NAMES, and in the
+    # message (its attention), fixed then: one of Area::TABS, and in the
     # Files tab the file they had opened there, or none.
     #
     # The page sends it with the message (workbench_attention: { area,
     # item_id, version, serial }). The area must be exactly one of the
-    # three words; the item is taken only when it is what the tab's
+    # tabs' names; the item is taken only when it is what the tab's
     # connection has selected on the board, at that version, of that area,
     # and (when the page names it) by that selection. A page that sends
     # none (one from before the tabs) is given the area of what its
@@ -25,7 +25,7 @@ module Monadic
 
       # The attention data (what the page sent) gives, checked against
       # board for the tab's connection: a Fixed. Refused for anything but
-      # one of the three areas.
+      # one of the tabs.
       def accept(data, board:, tab:, generation:)
         area = area_of(data) or raise Refused, 'bad_area'
 
@@ -33,10 +33,10 @@ module Monadic
       end
 
       # The tab's name the attention data (what the page sent) gives, or nil
-      # for anything but one of the three areas.
+      # for anything but one of the tabs.
       def area_of(data)
         area = data.is_a?(Hash) ? data['area'] : nil
-        area.is_a?(String) && Area::NAMES.include?(area) ? area : nil
+        area.is_a?(String) && Area::TABS.include?(area) ? area : nil
       end
 
       # The attention of a page that sends none: the area of the item its

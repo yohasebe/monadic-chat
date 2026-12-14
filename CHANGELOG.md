@@ -13,7 +13,9 @@
     - The Workflow Viewer and the app's description show `Tools (Always)` and `Tools (Conditional)` closed, with a count; click one to open it
     - In the system settings, `Max Context Size` and `Max Output Tokens` are under `Limits`, beside the initial prompts
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
-    - The work screen has three tabs, `Files`, `Whiteboard` and `Browser`, each with its drawer; `Files` shows the desk of the present turn (`Now`, `Latest`), newest first, and a message's card shows the desk its turn left
+    - The work screen has the tabs `Files`, `Whiteboard` and `Browser`, each with its drawer; `Files` shows the desk of the present turn (`Now`, `Latest`), newest first, and a message's card shows the desk its turn left
+    - In an app that runs code, the work screen has a `Terminal` tab with the code, commands and installs the AI ran and what they printed
+    - In Chat and Coding Assistant, press `Allow this` once per chat to let the AI run code and commands in the Python container
     - An item's × takes off what you placed in that turn (a file you put from your computer then, not yet sent, is moved to the chat's trash) and puts anything else away; the browser and the open whiteboard are closed wherever they are
     - The `Browser` tab (formerly `URL`) starts the chat's browser the first time it is shown and opens it on the page it showed when it closed, and the `Whiteboard` tab opens the whiteboard as it was left; the browser has an address bar, and its menu puts the main text of the page shown into the message box
     - The Knowledge Base is called the Library; every app searches it, and a conversation is kept from the `Library` tab
@@ -21,7 +23,7 @@
     - DeepSeek chats search the web with their own search; `TAVILY_API_KEY` is used only by Cohere and Ollama chats
     - Live Conversation searches the web with its provider's own search, and on xAI also searches X
     - `Anonymize` hides words in the conversation's text only, also when they are written in another case or width or with other separators
-    - A chat that hides words has no speech, voice input, work screen, Library or chat history, and makes no files: **export it to keep it**
+    - A chat that hides words has no speech, voice input, work screen, Library or chat history, runs no code and makes no files: **export it to keep it**
     - `Anonymize` is offered in Chat
     - The Wikipedia and Monadic Chat Help apps are removed; chats made with them open in Chat
     - The Second Opinion app is removed; chats made with it open in Chat of the same provider

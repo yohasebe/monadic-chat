@@ -214,7 +214,7 @@ RSpec.describe 'A tainted chat at each way out' do
 
       describe 'the tools offered' do
         let(:closed) do
-          %i[file_operations workbench documents].flat_map do |group|
+          %i[file_operations workbench documents python_execution parallel_python_execution].flat_map do |group|
             MonadicSharedTools::Registry.tools_for(group).map(&:name)
           end
         end
@@ -227,7 +227,7 @@ RSpec.describe 'A tainted chat at each way out' do
                                                                default_tools: tools).map { |t| t['function']['name'] }
         end
 
-        it 'leaves out the files, work screen and document tools for a tainted chat' do
+        it 'leaves out the files, work screen, document and run tools for a tainted chat' do
           expect(offered(tainted_chat)).to eq(['other_tool'])
           progressive = { 'progressive_tools' => { 'always_visible' => tools.map { |t| t['function']['name'] } } }
           expect(offered(tainted_chat, progressive)).to eq(['other_tool'])

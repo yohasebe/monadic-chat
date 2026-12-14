@@ -99,7 +99,7 @@ module WebSocketHelper
     {
       description: "Read what a tool you started earlier found (#{names.join(', ')}), once you are told it is done.",
       parameters: { type: "object", properties: {}, additionalProperties: false },
-      available?: ->(_provider, sess) { (names - Monadic::Utils::ProgressiveToolManager.closed_tool_names(sess).to_a).any? },
+      available?: ->(_provider, sess) { (names - Monadic::Utils::ProgressiveToolManager.withheld_tool_names(sess).to_a).any? },
       call: ->(_args, sess, context) { sts_read_job_result(context[:bridge], sess) }
     }
   end

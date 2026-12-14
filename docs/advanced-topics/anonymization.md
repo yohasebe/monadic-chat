@@ -30,7 +30,7 @@ A change applies to what the chat sends from then on.
 Once a chat hides a word, it stays a chat that hides words, also after every word is taken off the list:
 
 - Reading aloud (**Auto speech** and the **Start TTS** icon of a response), voice input, the [work screen](../basic-usage/web-interface.md#work-screen), the Library and Live Conversation are not available.
-- The AI is not offered the tools that read or write files, show items on the work screen or write documents, and files cannot be attached.
+- The AI is not offered the tools that read or write files, run code or commands, show items on the work screen or write documents, and files cannot be attached.
 - The AI can still read Monadic Chat's manual and Wikipedia ([The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia)).
 - The chat is removed from the [chat history](../basic-usage/web-interface.md#chat-history-panel) and is not kept there. It is lost when the server restarts; use **Export** to keep it.
 

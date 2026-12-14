@@ -176,7 +176,7 @@ module Monadic
         # The attention a turn's record keeps: { 'attention' => area } for
         # an Area name, else nothing.
         def attended(area)
-          Area::NAMES.include?(area) ? { 'attention' => area } : {}
+          Area::TABS.include?(area) ? { 'attention' => area } : {}
         end
 
         # The reply running for chat_id, or nil (a board loaded while it
@@ -1290,7 +1290,7 @@ module Monadic
       # as its page said (WORKBENCH_SELECT). Refused for another word, and
       # for a connection that is no longer the tab's.
       def show_area!(tab:, generation:, area:)
-        raise Refused, 'unknown area' unless Area::NAMES.include?(area)
+        raise Refused, 'unknown area' unless Area::TABS.include?(area)
 
         @lock.synchronize do
           raise Refused, 'not_allowed' unless live?(tab, generation)
@@ -1354,14 +1354,14 @@ module Monadic
       # judges by it whether the user moved since. Returns whether it was
       # taken.
       def focus!(tab:, generation:, area:, request_id:, voice: false, since: nil)
-        return false unless Area::NAMES.include?(area) && tab && generation
+        return false unless Area::TABS.include?(area) && tab && generation
 
         @lock.synchronize do
           next false unless live?(tab, generation) && (voice || (!@reply.nil? && @reply == request_id))
 
           @focus_serial += 1
           @focus[tab.to_s] = { generation: generation, area: area, serial: @focus_serial, voice: voice,
-                               since: Area::NAMES.include?(since) ? since : nil }
+                               since: Area::TABS.include?(since) ? since : nil }
           @reply_focus = area unless voice
           true
         end

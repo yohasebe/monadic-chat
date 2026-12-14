@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'cgi'
+require_relative '../workbench/terminal'
 
 # Shared Python Execution Tools for Monadic Chat
 # Provides code execution, bash commands, and environment inspection
@@ -77,6 +78,7 @@ module MonadicSharedTools
       return NO_CHAT_FOLDER unless job
 
       output = super(code: code, command: command, extension: extension, session: session, run_dir: job)
+      Monadic::Workbench::Terminal.record(workbench, tool: "run_code", input: code, command: command, folder: job[:relative], output: output)
       output + run_folder_notice(job, workbench)
     end
 
@@ -134,6 +136,7 @@ module MonadicSharedTools
       # The folder is the command's working directory, not part of its line.
       folder = File.join(Monadic::Utils::SharedPathGuard::CONTAINER_ROOT, job[:relative])
       output = bash_command_in(command, folder)
+      Monadic::Workbench::Terminal.record(workbench, tool: "run_bash_command", input: command, folder: job[:relative], output: output)
       output.to_s + run_folder_notice(job, workbench)
     end
 
@@ -163,6 +166,7 @@ module MonadicSharedTools
     #
     # @param command [String] Package name(s) to install
     # @param packager [String] Package manager to use ("pip", "uv", or "apt")
+    # @param workbench [Monadic::Workbench::Caller] the chat, whose terminal shows the install
     # @return [String] Installation output
     #
     # @example Install with pip
@@ -173,9 +177,11 @@ module MonadicSharedTools
     #
     # @example Install system package
     #   lib_installer(command: "ffmpeg", packager: "apt")
-    def lib_installer(command:, packager: "pip")
+    def lib_installer(command:, packager: "pip", workbench: nil)
       # Call existing MonadicHelper implementation
-      super(command: command, packager: packager)
+      output = super(command: command, packager: packager)
+      Monadic::Workbench::Terminal.record(workbench, tool: "lib_installer", input: [*MonadicHelper::INSTALLERS.fetch(packager.to_s, [packager.to_s]), command].join(" "), folder: "", output: output)
+      output
     end
 
     private

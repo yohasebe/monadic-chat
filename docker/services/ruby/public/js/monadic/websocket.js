@@ -691,6 +691,12 @@ window.loadedApp = "Chat";
         break;
       }
 
+      case "code_run_offer": {
+        // The AI asked to be allowed to run code in the chat: the chip.
+        if (window.CodeRunConsent) window.CodeRunConsent.renderOffer(data);
+        break;
+      }
+
       case "privacy_export_data": {
         const wph3 = window.WsPrivacyHandler;
         if (wph3 && typeof wph3.handleExportData === 'function') {

@@ -7,6 +7,7 @@ require_relative "../../workbench/caller"
 require_relative "../../library/readings"
 require_relative "../../library/in_chats"
 require_relative "../../web_search_setting"
+require_relative "../../only_tools"
 require_relative "../../workbench/look"
 require_relative "../../workbench/made"
 require_relative "../../workbench/draw_tool"
@@ -563,9 +564,10 @@ module WebSocketHelper
   # tools-off — the no-tools invariant holds bit-identically).
   def sts_available_tools(state)
     closed = Monadic::Utils::ProgressiveToolManager.closed_tool_names(session)
+    only = Monadic::OnlyTools.for_session(session)
     WebSocketHelper.sts_tools_for(session).filter_map do |name, entry|
       next nil unless state[:tools_enabled] || entry[:always]
-      next nil if closed.include?(name)
+      next nil if closed.include?(name) || (only && !only.include?(name.to_s))
 
       available =
         begin
@@ -589,6 +591,8 @@ module WebSocketHelper
 
   def sts_provider_search_tools(state)
     return [] unless state[:tools_enabled] && Monadic::WebSearchSetting.on?
+    # An app that names its tools offers no search of the provider's.
+    return [] if Monadic::OnlyTools.for_session(session)
 
     STS_PROVIDER_SEARCH.fetch((state[:provider] || "openai").to_s, [])
   end

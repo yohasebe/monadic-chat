@@ -178,6 +178,7 @@ features do
   library_save false      # No saving to the Library (default true)
   library_search false    # No Library retrieval (default true; needs library_save)
   anonymize true          # Offer hiding words in the app's chats (default false; no work_screen mode or auto_speech true)
+  only_tools "load_context", "save_translation", "set_target_language"  # Of the tools the other settings offer, offer the model only those named, and no tool of the provider's own (default: no further limit)
 end
 
 # Features that require specific implementation in the app:

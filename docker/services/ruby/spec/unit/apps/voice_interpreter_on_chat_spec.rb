@@ -4,6 +4,8 @@ require 'spec_helper'
 require_relative '../../../lib/monadic/dsl'
 require_relative '../../../lib/monadic/dsl/loader'
 require_relative '../../support/mdsl_source'
+require_relative '../../../lib/monadic/only_tools'
+require_relative '../../../lib/monadic/utils/tool_dispatch_guard'
 
 # Voice Interpreter is Chat of the same provider, as an interpreter: one
 # definition for each Chat, with what an interpreter differs in.
@@ -50,6 +52,7 @@ RSpec.describe 'Voice Interpreter on Chat' do
         expect(setting(settings, :websearch)).to be false
         expect(Array(setting(settings, :behaviors))).to be_empty
         expect(setting(settings, :anonymize)).to be false
+        expect(setting(settings, :library_search)).to be false
       end
 
       it 'has an interpreter\'s own instructions, in which what is said is translated and not done' do
@@ -59,10 +62,16 @@ RSpec.describe 'Voice Interpreter on Chat' do
         expect(setting(settings, :keep_notes)).to be false
       end
 
-      it 'keeps the three tools of an interpreter among those of Chat' do
-        names = setting(settings, :tools).to_s.scan(/"?name"?\s*(?:=>|:)\s*"(\w+)"/).flatten
-        expect(names).to include('save_translation', 'set_target_language', 'load_context')
-        expect(names).to include('write_file_to_shared_folder')
+      # What the user says is translated, never a request: no tool of Chat,
+      # and none of those every app is given, is offered.
+      it 'offers the model the three tools of an interpreter and no other' do
+        expect(setting(settings, :only_tools)).to contain_exactly('save_translation', 'set_target_language', 'load_context')
+        stub_const('APPS', { 'Interpreter' => Struct.new(:settings).new(settings) })
+        closed = Monadic::OnlyTools.closed_tool_names({ parameters: {} }, 'Interpreter')
+        registered = Monadic::Utils::ToolDispatchGuard.offered_names(setting(settings, :tools)).to_a
+        expect(registered).to include('write_file_to_shared_folder', 'clear_context', 'put_on_workbench')
+        expect(registered - closed.to_a).to contain_exactly('save_translation', 'set_target_language', 'load_context')
+        expect(closed).to include('library_search', 'search_manual', 'search_wikipedia', 'look_at_workbench')
       end
     end
   end

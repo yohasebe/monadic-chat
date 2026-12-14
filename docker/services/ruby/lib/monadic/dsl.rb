@@ -237,6 +237,26 @@ module MonadicDSL
     state.features[:behaviors] = declared.uniq
   end
 
+  # `only_tools` (default: no further limit): the tools the app's chats
+  # offer the model, by name (Monadic::OnlyTools), where the other settings
+  # offer them too. An app whose user's words are not
+  # requests (an interpreter) names the few it calls, and offers none of
+  # those of the app it is based on or of those every app is given.
+  def self.finalize_only_tools!(state)
+    return unless state.features.key?(:only_tools)
+
+    declared = Array(state.features[:only_tools]).map(&:to_s).uniq
+    raise ConfigurationError, "App '#{state.name}': only_tools names no tool." if declared.empty?
+
+    require_relative 'utils/tool_dispatch_guard'
+    unknown = declared - Monadic::Utils::ToolDispatchGuard.offered_names(state.settings[:tools]).to_a
+    unless unknown.empty?
+      raise ConfigurationError, "App '#{state.name}': only_tools names '#{unknown.first}', which is not a tool of the app."
+    end
+
+    state.features[:only_tools] = declared
+  end
+
   # `behavior` (default none): the one of the app's behaviors a chat of
   # the app begins with. The user can still choose another, or none.
   def self.finalize_behavior!(state)
@@ -532,6 +552,9 @@ module MonadicDSL
     rescue StandardError => e
       puts "[DSL] #{group} auto-inject skipped for #{state.name}: #{e.class}: #{e.message}" if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
     end
+
+    # After the tools every app is given: one of them can be named too.
+    finalize_only_tools!(state)
 
     # Debug the state
     puts "After DSL eval: #{state.name}, display_name: #{state.settings[:display_name]}" if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]

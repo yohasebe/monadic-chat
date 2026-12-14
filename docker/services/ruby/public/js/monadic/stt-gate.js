@@ -98,6 +98,16 @@ function isStsModelSelected() {
 // MutationObserver keeps it in sync with option enablement so no
 // enable/disable call site needs to know about it.
 
+// Whether the selector offers a model to transcribe with: one enabled by a
+// key. Voice input has nothing to send to without one (a live conversation
+// does not use the selector; see isStsModelSelected).
+function isSttModelAvailable() {
+  const sel = (typeof $id === 'function') ? $id('stt-model')
+    : (typeof document !== 'undefined' ? document.getElementById('stt-model') : null);
+  if (!sel) return false;
+  return Array.from(sel.options).some(function(o) { return !o.disabled && o.value !== ''; });
+}
+
 function updateSttEmptyState() {
   const sel = (typeof $id === 'function') ? $id('stt-model')
     : (typeof document !== 'undefined' ? document.getElementById('stt-model') : null);
@@ -147,7 +157,7 @@ if (typeof document !== 'undefined') {
   }
 }
 
-const SttGate = { isRealtimeSttEnabled, isStsModelSelected, updateSttEmptyState, initSttEmptyStateObserver };
+const SttGate = { isRealtimeSttEnabled, isStsModelSelected, isSttModelAvailable, updateSttEmptyState, initSttEmptyStateObserver };
 
 if (typeof window !== 'undefined') {
   window.SttGate = SttGate;

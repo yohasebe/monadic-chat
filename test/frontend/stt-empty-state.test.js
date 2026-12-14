@@ -42,6 +42,23 @@ function loadSttGate() {
   return require(STT_GATE_PATH);
 }
 
+describe('isSttModelAvailable', () => {
+  test('is false while every model is disabled, the placeholder not counted', () => {
+    buildSelect();
+    expect(loadSttGate().isSttModelAvailable()).toBe(false);
+  });
+
+  test('is true once a key enables a model', () => {
+    buildSelect({ enabledIds: ['cohere-stt-transcribe'] });
+    expect(loadSttGate().isSttModelAvailable()).toBe(true);
+  });
+
+  test('is false without the selector', () => {
+    document.body.innerHTML = '';
+    expect(loadSttGate().isSttModelAvailable()).toBe(false);
+  });
+});
+
 describe('updateSttEmptyState', () => {
   test('keeps the placeholder selected while every model is disabled', () => {
     const sel = buildSelect();

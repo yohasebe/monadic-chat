@@ -443,6 +443,14 @@ voiceButton.addEventListener("click", function () {
   if (typeof window.isForegroundTab === 'function' && !window.isForegroundTab()) {
     return;
   }
+    // Nothing to transcribe with: say so rather than record. A live
+    // conversation streams to the chat model and needs no such model.
+    if (window.SttGate && !window.SttGate.isStsModelSelected() && !window.SttGate.isSttModelAvailable()) {
+      const needsModelText = getTranslation('ui.messages.voiceInputNeedsModel',
+        'No speech-to-text model is available with the API keys set, so voice input cannot be used.');
+      setAlert(`<i class='fas fa-exclamation-triangle'></i> ${needsModelText}`, "warning");
+      return;
+    }
 
     // Save original placeholder text to restore later
     const messageEl = $id("message");

@@ -133,6 +133,18 @@ RSpec.describe "Novel Writer's state by turn" do
     expect(context["text_amount_so_far"]).to eq("onetwothreefourfive".size)
   end
 
+  it "counts the story's numbered sections only: not a goal, a progress or a whole draft of the same text" do
+    run_reply
+    writer.save_novel_context(total_text_amount: 10, session: session)
+    write_section("goal", "finish a short story of ten words this week")
+    write_section("progress", "nothing written yet, the plan is made")
+    expect(context).to include("text_amount_so_far" => 0, "progress" => "0%")
+
+    write_section("1", "one two three four five")
+    write_section("draft", "one two three four five")
+    expect(context).to include("text_amount_so_far" => 5, "progress" => "50%")
+  end
+
   it "makes the characters of a file of an earlier version items of the base once, with the same ids after the history" do
     session[:monadic_state] = { app => { "novel_context" => { data: { "grand_plot" => "Old", "characters" => {
       "Ann" => { "specification" => "a sailor", "role" => "hero" }

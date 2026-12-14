@@ -120,7 +120,6 @@ app "TranslateDeepSeek" do
   end
 
   features do
-    behaviors "iteration"
     behavior "iteration"
     initiate_from_assistant true
     # A hidden word reaches the model as a placeholder and is not translated.

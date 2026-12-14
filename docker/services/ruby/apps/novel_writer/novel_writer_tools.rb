@@ -130,15 +130,20 @@ module NovelWriterTools
                                fields: { "role" => "Role", "specification" => "Description" } } } }
   end
 
-  # The amount written and the progress, counted from the story.
+  # The amount written and the progress, counted from the story's
+  # numbered sections: shown once there is one.
   def state_notes_extra(session)
+    return {} if novel_parts(session).empty?
+
     data = JSON.parse(load_novel_context(session: session))["data"] || {}
-    { "Written so far" => data["text_amount_so_far"].to_s, "Progress" => data["progress"] }
+    { "Written so far (numbered sections)" => data["text_amount_so_far"].to_s, "Progress" => data["progress"] }
   end
 
-  # Where the story itself is: its title and its file, beside these notes.
+  # Where the story itself is: the title and the file of each document
+  # that has a numbered section, beside these notes.
   def state_notes_lead(session)
-    stories = Monadic::Workbench::Document.titles(session)
+    with_parts = novel_parts(session).keys.map(&:first)
+    stories = Monadic::Workbench::Document.titles(session).select { |_title, path| with_parts.include?(File.basename(path, ".md")) }
     return nil if stories.empty?
 
     listed = stories.map { |title, path| "#{title} (`#{File.basename(path)}`)" }.join(", ")
@@ -192,13 +197,21 @@ module NovelWriterTools
     monadic_record_base!(session, STATE_KEY, { CHARACTERS => "name" })
   end
 
-  # How much of the story is written: the sections on the work screen
-  # (the newest of each), headings left out, in words or characters.
+  # How much of the story is written: its numbered sections on the work
+  # screen (the newest of each), headings left out, in words or
+  # characters. A section under another name (a goal, a whole draft) is
+  # not a part of the story.
   def novel_amount_written(session, count_by)
-    text = Monadic::Workbench::Document.section_texts(session).map do |body|
+    text = novel_parts(session).values.map do |body|
       body.lines.reject { |line| line.lstrip.start_with?("#") }.join
     end.join("\n")
     count_by == "chars" ? text.gsub(/\s+/, "").size : count_num_of_words(text: text)
+  end
+
+  # The parts of the story: { [document, section] => text } of the
+  # sections named by a number.
+  def novel_parts(session)
+    Monadic::Workbench::Document.newest_sections(session).select { |(_, section), _| section.match?(/\A\d+\z/) }
   end
 end
 

@@ -64,7 +64,6 @@ app "CodingAssistantOllama" do
   end
 
   features do
-    behaviors "iteration"
     behavior "iteration"
     # Work of many steps: the provider's limit of tool rounds, not Chat's.
     max_tool_rounds 0

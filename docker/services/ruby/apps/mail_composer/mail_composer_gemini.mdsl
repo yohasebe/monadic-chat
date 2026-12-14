@@ -45,7 +45,6 @@ app "MailComposerGemini" do
   TEXT
 
   features do
-    behaviors "iteration"
     behavior "iteration"
     initiate_from_assistant true
   end

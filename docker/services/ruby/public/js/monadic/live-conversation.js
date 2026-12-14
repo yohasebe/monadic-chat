@@ -939,6 +939,8 @@
   }
 
   function stopConversation() {
+    // A question about running code goes with the conversation.
+    clearCodeAsk();
     if (!active) return;
     active = false;
     stopIdleWatch();
@@ -1104,6 +1106,91 @@
         break;
       default:
         break;
+    }
+  }
+
+  // ── The question about running code (live_code_run: ask, closed) ────
+  // Asked when the AI calls ask_to_run_code in a chat not allowed to run
+  // code; shown under the conversation's controls. Only these buttons
+  // answer it, with the question's id; the server keeps what it means.
+  const CODE_ASK_CLOSED_MS = 4000;
+  let codeAsk = null;
+  let codeAskTimer = null;
+
+  function codeAskBox() {
+    ensurePanel();
+    let box = $id('lc-code-ask');
+    const panel = $id('lc-panel');
+    if (!box && panel) {
+      box = document.createElement('div');
+      box.id = 'lc-code-ask';
+      box.className = 'lc-code-ask';
+      box.hidden = true;
+      panel.append(box);
+    }
+    return box;
+  }
+
+  function clearCodeAsk() {
+    if (codeAskTimer !== null) { clearTimeout(codeAskTimer); codeAskTimer = null; }
+    codeAsk = null;
+    const box = $id('lc-code-ask');
+    if (box) { box.hidden = true; box.replaceChildren(); }
+  }
+
+  function textDiv(className, text) {
+    const div = document.createElement('div');
+    div.className = className;
+    div.textContent = text;
+    return div;
+  }
+
+  function answerCodeAsk(offerId, answer) {
+    if (!codeAsk || codeAsk !== offerId) return;
+    const box = $id('lc-code-ask');
+    if (box) box.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
+    window.safeWsSend({ message: 'CODE_RUN_LIVE', offer_id: offerId, answer: answer });
+  }
+
+  function onCodeRun(data) {
+    if (!data || typeof data.offer_id !== 'string') return;
+    if (data.event === 'ask') {
+      const box = codeAskBox();
+      if (!box) return;
+      clearCodeAsk();
+      codeAsk = data.offer_id;
+      const allow = document.createElement('button');
+      allow.type = 'button';
+      allow.className = 'btn btn-primary';
+      allow.textContent = t('ui.liveCodeRun.allow', 'Allow in this conversation');
+      const skip = document.createElement('button');
+      skip.type = 'button';
+      skip.className = 'btn btn-secondary';
+      skip.textContent = t('ui.liveCodeRun.skip', 'Not now');
+      const choices = document.createElement('div');
+      choices.className = 'offer-choices';
+      choices.append(allow, skip);
+      box.replaceChildren(
+        textDiv('lc-code-ask-question', t('ui.liveCodeRun.question', 'Allow the AI to run code and commands in this conversation?')),
+        textDiv('lc-code-ask-text', t('ui.liveCodeRun.scope', 'This also holds in typed Chat. You will not be asked again for each run. Answering aloud does not allow it.')),
+        choices);
+      box.hidden = false;
+      const id = data.offer_id;
+      allow.addEventListener('click', function() { answerCodeAsk(id, 'allow'); });
+      skip.addEventListener('click', function() { answerCodeAsk(id, 'decline'); });
+    } else if (data.event === 'closed' && data.offer_id === codeAsk) {
+      const box = $id('lc-code-ask');
+      const word = { allowed: ['allowed', 'You allowed running code in this conversation.'],
+                     declined: ['declined', 'Running code was set aside.'] }[data.state] ||
+                   ['expired', 'The question about running code closed.'];
+      clearCodeAsk();
+      if (!box) return;
+      box.replaceChildren(textDiv('lc-code-ask-text', t('ui.liveCodeRun.' + word[0], word[1])));
+      box.hidden = false;
+      codeAskTimer = setTimeout(function() {
+        codeAskTimer = null;
+        if (!codeAsk) { box.hidden = true; box.replaceChildren(); }
+      }, CODE_ASK_CLOSED_MS);
     }
   }
 
@@ -1437,6 +1524,7 @@
     onCardAppended: onCardAppended,
     onAssistantFragment: onAssistantFragment,
     onToolCall: onToolCall,
+    onCodeRun: onCodeRun,
     refreshControls: renderVoiceControls,
     onAssistantAudio: onAssistantAudio,
     onAssistantAudioEnd: onAssistantAudioEnd,
@@ -1447,6 +1535,7 @@
     _reset: function() {
       if (capture) { try { capture.stop(); } catch (_) { /* noop */ } }
       capture = null; active = false; lcMode = false; assistantTalking = false;
+      clearCodeAsk();
       stopIdleWatch();
       stopHighlightWatch();
       removeUserTemp();

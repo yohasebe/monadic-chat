@@ -133,9 +133,27 @@ module Monadic
       # called, however the list was made: those closed for the chat
       # (closed_tool_names) and the tools that run code the chat is not
       # allowed (unallowed_run_tool_names). closed_tool_names alone says
-      # what the app may offer at all, and so may still ask for.
-      def withheld_tool_names(session, app: nil)
-        closed_tool_names(session, app: app).merge(unallowed_run_tool_names(session, app: app))
+      # what the app may offer at all, and so may still ask for. sts: for a
+      # live voice session's own tools (live_code_run_names).
+      def withheld_tool_names(session, app: nil, sts: false)
+        closed = closed_tool_names(session, app: app)
+        names = closed.dup.merge(unallowed_run_tool_names(session, app: app))
+        sts ? names.merge(live_code_run_names(session, closed)) : names
+      end
+
+      # A live voice session runs code with its own run_code, whatever its
+      # app: given in a chat the user allowed to run code
+      # (CodeRunConsent), and ask_to_run_code, which asks the user, in one
+      # that may be allowed; neither in a chat that may not, nor where
+      # run_code is closed (closed: closed_tool_names).
+      LIVE_RUN = "run_code"
+      LIVE_ASK = "ask_to_run_code"
+
+      def live_code_run_names(session, closed)
+        chat_id = session.respond_to?(:[]) ? session[Monadic::Workspace::Chats::SESSION_KEY] : nil
+        return Set[LIVE_RUN, LIVE_ASK] if closed.include?(LIVE_RUN) || !CodeRunConsent.allowable?(chat_id)
+
+        CodeRunConsent.allowed?(chat_id) ? Set[LIVE_ASK] : Set[LIVE_RUN]
       end
 
       def work_screen_available?

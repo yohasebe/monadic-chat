@@ -7332,6 +7332,25 @@ body.side-pane-resizing {
 .work-screen-live-dialog-text {
   overflow-wrap: anywhere;
 }
+/* The question about running code under a live conversation's controls. */
+.lc-code-ask[hidden] {
+  display: none;
+}
+.lc-code-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-container);
+  background: var(--bg-panel, #f8f8f8);
+  line-height: 1.5;
+}
+.lc-code-ask-question {
+  font-weight: 600;
+}
 .work-screen-live-ask[hidden] {
   display: none;
 }

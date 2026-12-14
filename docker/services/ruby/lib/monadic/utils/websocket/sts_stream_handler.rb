@@ -562,6 +562,15 @@ module WebSocketHelper
                                  extension: (args["extension"] || "py").to_s,
                                  session: session, workbench: context[:workbench])
       }
+    },
+    # In place of run_code while the chat is not allowed to run code
+    # (ProgressiveToolManager.live_code_run_names).
+    "ask_to_run_code" => {
+      description: "Ask the user, on the screen, whether you may run code and commands in this conversation. " \
+                   "Call it when running code would help; the answer comes later.",
+      parameters: { type: "object", properties: {}, additionalProperties: false },
+      available?: ->(_provider, _session) { Monadic::Utils::ContainerDependencies.container_running?(:python) },
+      call: ->(_args, session, context) { WebSocketHelper.sts_ask_code_run(session, context) }
     }
   }.freeze
 
@@ -570,11 +579,14 @@ module WebSocketHelper
   # filtered set is empty the tools key is OMITTED entirely (same wire as
   # tools-off — the no-tools invariant holds bit-identically).
   def sts_available_tools(state)
-    closed = Monadic::Utils::ProgressiveToolManager.withheld_tool_names(session)
+    closed = Monadic::Utils::ProgressiveToolManager.withheld_tool_names(session, sts: true)
     only = Monadic::OnlyTools.for_session(session)
     WebSocketHelper.sts_tools_for(session).filter_map do |name, entry|
       next nil unless state[:tools_enabled] || entry[:always]
-      next nil if closed.include?(name) || (only && !only.include?(name.to_s))
+      # The question about running code goes with run_code where an app
+      # names the tools it offers.
+      named = name == Monadic::Utils::ProgressiveToolManager::LIVE_ASK ? Monadic::Utils::ProgressiveToolManager::LIVE_RUN : name
+      next nil if closed.include?(name) || (only && !only.include?(named.to_s))
 
       available =
         begin
@@ -847,6 +859,9 @@ module WebSocketHelper
     # workstream; treat its absence (or any spec failure) as "not capable".
     false
   end
+
+  # A typed chat's chip allowing a chat tells its live sessions.
+  Monadic::CodeRunConsent.on_allowed = ->(chat_id, ask) { WebSocketHelper.sts_code_run_allowed_elsewhere(chat_id, ask) }
 
   # The terminal of a live session's chat runs the session's own run_code.
   Monadic::Workbench::Terminal.live = ->(sess) { WebSocketHelper.sts_session_capable?(sess) }
@@ -1154,6 +1169,67 @@ module WebSocketHelper
     MonadicSharedTools::BrowserTools.tell_closed(offer, "expired") if offer
   end
 
+  # The question about running code that the session (state) asked is over.
+  def self.sts_close_code_run_of(state, chat_id)
+    ask = chat_id && Monadic::CodeRunConsent.close_live(chat_id) { |kept| kept.bridge.equal?(state) }
+    sts_tell_code_run_closed(ask, "expired") if ask
+  end
+
+  # ask_to_run_code: the question goes to the page of the session's tab,
+  # near the conversation's controls, and closes by itself after
+  # CodeRunConsent::LIVE_SECONDS. Not asked again in the session after the
+  # user set it aside or it ran out, until they speak words again.
+  def self.sts_ask_code_run(sess, context)
+    bridge = context[:bridge]
+    chat_id = sess[Monadic::Workspace::Chats::SESSION_KEY]
+    ask, why = Monadic::CodeRunConsent.ask_live(chat_id: chat_id, tab: context[:tab], generation: context[:generation],
+                                                bridge: bridge, turn: bridge&.dig(:turn, :n).to_i)
+    unless ask
+      return "❌ Not asked: the user set running code aside. Do not ask again unless the user asks." if why == :set_aside
+      return "❌ A question about running code is already on the screen. Wait for the answer." if why == :waiting
+
+      return "❌ The question could not be asked here."
+    end
+
+    message = { type: "live_code_run", event: "ask", offer_id: ask.id }.to_json
+    unless send_to_connection(ask.tab, ask.generation, message, chat_id: chat_id)
+      Monadic::CodeRunConsent.close_live(chat_id, id: ask.id)
+      return "❌ The question could not be shown on the screen."
+    end
+    Thread.new do
+      sleep Monadic::CodeRunConsent::LIVE_SECONDS
+      ran_out = Monadic::CodeRunConsent.close_live(chat_id, id: ask.id, aside: true)
+      sts_code_run_settled(ran_out, "expired") if ran_out
+    end
+    STS_CODE_RUN_ASKED
+  end
+
+  # What became of the question (outcome: allowed, declined or expired)
+  # goes to its page and to the live session that asked it, by the one
+  # that settled it.
+  def self.sts_code_run_settled(ask, outcome)
+    sts_tell_code_run_closed(ask, outcome)
+    ask.bridge&.dig(:cmd_queue)&.enqueue([:code_run_outcome, { outcome: outcome, chat_id: ask.chat_id }])
+  end
+
+  # A chat allowed from a typed chat's chip: its question closes, and its
+  # live sessions are told (their tools change).
+  def self.sts_code_run_allowed_elsewhere(chat_id, ask)
+    sts_tell_code_run_closed(ask, "allowed") if ask
+    bridges = live_tabs_for_chat(chat_id).filter_map { |tab| live_session(tab)&.dig(:_sts) }
+    bridges << ask.bridge if ask&.bridge
+    bridges.uniq(&:object_id).each do |bridge|
+      bridge[:cmd_queue]&.enqueue([:code_run_outcome, { outcome: "allowed", chat_id: chat_id }])
+    end
+  end
+
+  # The page's question (ask) is closed (state: allowed, declined or
+  # expired).
+  def self.sts_tell_code_run_closed(ask, state)
+    message = { type: "live_code_run", event: "closed", offer_id: ask.id, state: state }
+    send_to_connection(ask.tab, ask.generation, message.to_json, chat_id: ask.chat_id)
+  end
+
   def self.teardown_sts_session_for(sess)
     state = sess[:_sts]
     return unless state
@@ -1162,6 +1238,7 @@ module WebSocketHelper
     sts_drop_turn_records_for(state[:turn])
     sts_cancel_job_for(state)
     sts_close_press_of(state, sess[Monadic::Workspace::Chats::SESSION_KEY])
+    sts_close_code_run_of(state, sess[Monadic::Workspace::Chats::SESSION_KEY])
     sess[:_sts] = nil
     state[:ready]&.signal
     begin
@@ -1573,6 +1650,7 @@ module WebSocketHelper
     sts_offer_tools(state)
     Monadic::Utils::ExtraLogger.log { "[STS session=#{ws_session_id}] tools #{enabled ? 'on' : 'off'}" }
     WebSocketHelper.sts_cancel_job_for(state) unless enabled
+    WebSocketHelper.sts_close_code_run_of(state, session[Monadic::Workspace::Chats::SESSION_KEY]) unless enabled
     if (state[:provider] || "openai") == "gemini"
       state[:retool] = true
       state[:reader_task]&.stop
@@ -1811,10 +1889,15 @@ module WebSocketHelper
           pending << payload
         end
       when :seed
-        next if state[:seeded]
-        sts_seed_history(conn, state, ws_session_id)
-        state[:seeded] = true
-        sts_flush_pending_appends(conn, state, pending)
+        unless state[:seeded]
+          sts_seed_history(conn, state, ws_session_id)
+          state[:seeded] = true
+          sts_flush_pending_appends(conn, state, pending)
+        end
+        # A chat allowed to run code while the session was not ready (or
+        # Gemini connected again for its tools) is told so once, now,
+        # whether the history was seeded here or before (a resumed session).
+        sts_deliver_code_run(conn, state, ws_session_id)
       when :commit
         # Gemini has no GA commit/response.create frames; the LC flow never
         # issues :commit, this guard keeps a stray one from confusing the
@@ -1927,6 +2010,8 @@ module WebSocketHelper
         sts_maybe_create_tool_response(conn, state, payload)
       when :press_outcome
         sts_tell_press_outcome(conn, state, payload, ws_session_id)
+      when :code_run_outcome
+        sts_tell_code_run_outcome(conn, state, payload, ws_session_id)
       when :note_reply
         sts_reply_after_note(conn, state, ws_session_id)
       end
@@ -2830,7 +2915,14 @@ module WebSocketHelper
     # A tool that makes something on the work screen works under the
     # turn's request, so that the turn's card keeps what it made.
     request_id = WebSocketHelper.sts_tools_for(session).dig(name, :records) ? sts_turn_request!(turns[rid], ws_session_id, attention) : nil
-    queue.enqueue([:tool_call, { rid: rid, call_id: call_id, name: name,
+    # Whether it may be called is decided as it comes: a chat allowed to
+    # run code later does not run a call made before.
+    sess = session.respond_to?(:[]) ? session : {}
+    withheld = Monadic::Utils::ProgressiveToolManager.withheld_tool_names(sess, sts: true).include?(name) ||
+               (sts_code_run_tool?(name) && !Array(state[:offered_tool_names]).include?(name))
+    queue.enqueue([:tool_call, { rid: rid, call_id: call_id, name: name, withheld: withheld,
+                                 chat_id: sess[Monadic::Workspace::Chats::SESSION_KEY],
+                                 generation: sess[:_ws_generation],
                                  arguments: payload["arguments"].to_s,
                                  parsed_arguments: parsed, request_id: request_id, attention: attention,
                                  view: turns[rid].is_a?(Hash) ? turns[rid][:view] : nil,
@@ -2886,11 +2978,27 @@ module WebSocketHelper
     ErrorPatternDetector.repeat_refusal(turn, name, arguments)
   end
 
+  def sts_code_run_tool?(name)
+    [Monadic::Utils::ProgressiveToolManager::LIVE_RUN, Monadic::Utils::ProgressiveToolManager::LIVE_ASK].include?(name)
+  end
+
+  def sts_code_run_current?(call, state, sess, ws_session_id)
+    sess[:_sts].equal?(state) && state[:tools_enabled] &&
+      sess[Monadic::Workspace::Chats::SESSION_KEY] == call[:chat_id] && sess[:_ws_generation] == call[:generation] &&
+      Monadic::Consent::Connections.live?(Monadic::Consent::Connections.of(ws_session_id, call[:generation]), call[:chat_id])
+  end
+
   def sts_execute_tool_safely(call, state, ws_session_id, sess)
     entry = Array(state[:offered_tool_names]).include?(call[:name]) ? WebSocketHelper.sts_tools_for(sess)[call[:name]] : nil
-    entry = nil if entry && Monadic::Utils::ProgressiveToolManager.withheld_tool_names(sess).include?(call[:name])
+    entry = nil if entry && (call[:withheld] ||
+                             Monadic::Utils::ProgressiveToolManager.withheld_tool_names(sess, sts: true).include?(call[:name]))
     return "❌ Unknown tool: #{call[:name]}" unless entry
     return call[:refusal] if call[:refusal]
+    # Code runs, and is asked about, only in the live session, chat and
+    # connection the call came in, while its tools are on.
+    if sts_code_run_tool?(call[:name]) && !sts_code_run_current?(call, state, sess, ws_session_id)
+      return "❌ `#{call[:name]}` was not run: the conversation changed."
+    end
 
     args = call[:parsed_arguments] || {}
     timeout = { "run_code" => STS_TOOLS_RUN_CODE_TIMEOUT, "look_at_workbench" => STS_LOOK_TIMEOUT,
@@ -2900,7 +3008,7 @@ module WebSocketHelper
                 "scroll_browser" => STS_LOOK_TIMEOUT, "browser_history" => STS_LOOK_TIMEOUT }
               .fetch(call[:name], entry[:timeout] || STS_TOOLS_TIMEOUT)
     context = { tab: ws_session_id, provider: state[:provider] || "openai", attention: call[:attention],
-                view: call[:view], bridge: state }
+                view: call[:view], bridge: state, generation: call[:generation] }
     if entry[:records]
       context[:workbench] = call[:request_id] && WebSocketHelper.sts_caller(sess, tab: ws_session_id, request_id: call[:request_id],
                                                                                    attention: call[:attention])
@@ -3020,6 +3128,86 @@ module WebSocketHelper
     end
   end
 
+  # What the model is told of the question about running code, and whether
+  # it is asked to speak about it.
+  STS_CODE_RUN_ASKED = "The user is asked on the screen whether you may run code and commands in this " \
+                       "conversation. Nothing ran. Wait: you will be told the answer."
+  STS_CODE_RUN_OUTCOMES = {
+    "allowed" => "The user allowed running code and commands in this conversation, on the screen. run_code is " \
+                 "among your tools now: call it to run the code.",
+    "declined" => "The user set running code aside on the screen: nothing ran. Do not ask again unless the user asks.",
+    "expired" => "The question about running code is closed without an answer: nothing ran."
+  }.freeze
+  STS_CODE_RUN_REPLIES = %w[allowed declined].freeze
+  STS_CODE_RUN_NOT_USABLE = "The user allowed running code and commands in this conversation, but run_code cannot " \
+                            "be used now: the tools are off or the Python container is not running."
+
+  # The page's answer to the question about running code: "allow" allows
+  # the chat, "decline" sets it aside; anything else changes nothing. Only
+  # the question's id comes from the page.
+  def handle_code_run_live(_connection, obj)
+    sess = session
+    ws_session_id = Thread.current[:websocket_session_id]
+    chat_id = sess[Monadic::Workspace::Chats::SESSION_KEY]
+    state = sess[:_sts]
+    return unless chat_id && obj["offer_id"].is_a?(String) && %w[allow decline].include?(obj["answer"])
+
+    settled = Monadic::CodeRunConsent.answer_live(chat_id, obj["offer_id"], allow: obj["answer"] == "allow",
+                                                                           tab: ws_session_id, generation: sess[:_ws_generation]) do |ask|
+      state && ask.bridge.equal?(state) && state[:tools_enabled] && state[:cmd_queue]
+    end
+    unless settled
+      if obj["offer_id"].match?(Monadic::CodeRunConsent::LIVE_ID)
+        closed = { type: "live_code_run", event: "closed", offer_id: obj["offer_id"], state: "expired" }
+        WebSocketHelper.send_to_connection(ws_session_id, sess[:_ws_generation], closed.to_json, chat_id: chat_id)
+      end
+      return
+    end
+
+    WebSocketHelper.sts_code_run_settled(settled[0], settled[1].to_s)
+  end
+
+  # Writer side: the model is told what became of the question, in the chat
+  # it was asked in. Allowed: kept until the session is ready, then the
+  # tools are offered again where run_code is not among them (Gemini takes
+  # them with a new connection), and the model is told once
+  # (sts_deliver_code_run).
+  def sts_tell_code_run_outcome(conn, state, payload, ws_session_id)
+    return unless STS_CODE_RUN_OUTCOMES.key?(payload[:outcome])
+    return unless payload[:chat_id] == session[Monadic::Workspace::Chats::SESSION_KEY]
+
+    if payload[:outcome] == "allowed"
+      state[:code_run_due] = payload[:chat_id]
+      return sts_deliver_code_run(conn, state, ws_session_id)
+    end
+    return unless state[:session_ready]
+
+    sts_tell_note(conn, state, STS_CODE_RUN_OUTCOMES.fetch(payload[:outcome]),
+                  STS_CODE_RUN_REPLIES.include?(payload[:outcome]), ws_session_id)
+  end
+
+  def sts_deliver_code_run(conn, state, ws_session_id)
+    due = state[:code_run_due]
+    return unless due && state[:session_ready] && state[:seeded]
+    return state.delete(:code_run_due) unless due == session[Monadic::Workspace::Chats::SESSION_KEY]
+
+    unless sts_available_tools(state).any? { |name, _| name == Monadic::Utils::ProgressiveToolManager::LIVE_RUN }
+      state.delete(:code_run_due)
+      return sts_tell_note(conn, state, STS_CODE_RUN_NOT_USABLE, false, ws_session_id)
+    end
+    unless Array(state[:offered_tool_names]).include?(Monadic::Utils::ProgressiveToolManager::LIVE_RUN)
+      if (state[:provider] || "openai") == "gemini"
+        state[:retool] = true
+        state[:reader_task]&.stop
+        return
+      end
+      conn.write(build_sts_tools_update_payload(state).to_json)
+      conn.flush
+    end
+    state.delete(:code_run_due)
+    sts_tell_note(conn, state, STS_CODE_RUN_OUTCOMES.fetch("allowed"), true, ws_session_id)
+  end
+
   # The user's next utterance (turn, confirmed with words) ends the
   # question about a button asked before it.
   def sts_close_press_for_utterance(state, turn)
@@ -3027,6 +3215,8 @@ module WebSocketHelper
     n = (turn || state[:turn] || {})[:n].to_i
     # The latest turn the user spoke words in (BrowserPress::Live.refusal).
     state[:spoken_n] = [state[:spoken_n].to_i, n].max
+    ask = chat_id && Monadic::CodeRunConsent.close_live(chat_id) { |kept| kept.bridge.equal?(state) && n > kept.turn }
+    WebSocketHelper.sts_code_run_settled(ask, "expired") if ask
     offer = chat_id && Monadic::BrowserPress::Live.close(chat_id) { |kept| kept.bridge.equal?(state) && n > kept.turn }
     return unless offer
 

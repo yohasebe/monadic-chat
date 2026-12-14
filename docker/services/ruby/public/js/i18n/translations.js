@@ -223,6 +223,15 @@ const webUITranslations = {
         accepted: "You let the AI press \"{text}\".",
         declined: "The AI did not press \"{text}\"."
       },
+      liveCodeRun: {
+        question: "Allow the AI to run code and commands in this conversation?",
+        scope: "This also holds in typed Chat. You will not be asked again for each run. Answering aloud does not allow it.",
+        allow: "Allow in this conversation",
+        skip: "Not now",
+        allowed: "You allowed running code in this conversation.",
+        declined: "Running code was set aside.",
+        expired: "The question about running code closed."
+      },
       secondOpinion: {
         ask: "Send as shown",
         message: "Confirmed: a second opinion from {provider}.",
@@ -918,6 +927,15 @@ const webUITranslations = {
         accepted: "AI に「{text}」を押させました。",
         declined: "AI は「{text}」を押しませんでした。"
       },
+      liveCodeRun: {
+        question: "この会話で AI にコードやコマンドの実行を許可しますか？",
+        scope: "文字の Chat に切り替えても有効です。以後は実行ごとの確認はありません。声で答えても許可にはなりません。",
+        allow: "この会話で許可する",
+        skip: "今はしない",
+        allowed: "この会話でのコードの実行を許可しました。",
+        declined: "コードの実行を見送りました。",
+        expired: "コードの実行の確認は閉じました。"
+      },
       secondOpinion: {
         ask: "この内容で送る",
         message: "確認しました：{provider} のセカンドオピニオン。",
@@ -1612,6 +1630,15 @@ const webUITranslations = {
         offered: "AI 提议按下“{text}”。",
         accepted: "你让 AI 按下了“{text}”。",
         declined: "AI 没有按下“{text}”。"
+      },
+      liveCodeRun: {
+        question: "允许 AI 在此对话中运行代码和命令吗？",
+        scope: "切换到文字 Chat 后仍然有效。之后每次运行不再确认。用语音回答不算允许。",
+        allow: "在此对话中允许",
+        skip: "暂不",
+        allowed: "已允许在此对话中运行代码。",
+        declined: "已搁置运行代码。",
+        expired: "关于运行代码的询问已关闭。"
       },
       secondOpinion: {
         ask: "按所示内容发送",
@@ -2310,6 +2337,15 @@ const webUITranslations = {
         accepted: "AI가 \"{text}\"을(를) 누르게 했습니다.",
         declined: "AI는 \"{text}\"을(를) 누르지 않았습니다."
       },
+      liveCodeRun: {
+        question: "이 대화에서 AI가 코드와 명령을 실행하도록 허용할까요?",
+        scope: "텍스트 Chat으로 바꿔도 유효합니다. 이후에는 실행마다 확인하지 않습니다. 음성으로 답해도 허용되지 않습니다.",
+        allow: "이 대화에서 허용",
+        skip: "지금은 안 함",
+        allowed: "이 대화에서 코드 실행을 허용했습니다.",
+        declined: "코드 실행을 보류했습니다.",
+        expired: "코드 실행에 대한 확인이 닫혔습니다."
+      },
       secondOpinion: {
         ask: "이 내용으로 보내기",
         message: "확인했습니다: {provider}의 세컨드 오피니언.",
@@ -3004,6 +3040,15 @@ const webUITranslations = {
         offered: "La IA propuso pulsar «{text}».",
         accepted: "Dejaste que la IA pulsara «{text}».",
         declined: "La IA no pulsó «{text}»."
+      },
+      liveCodeRun: {
+        question: "¿Permitir que la IA ejecute código y comandos en esta conversación?",
+        scope: "También vale en el Chat escrito. No se volverá a preguntar en cada ejecución. Responder en voz alta no lo permite.",
+        allow: "Permitir en esta conversación",
+        skip: "Ahora no",
+        allowed: "Permitiste ejecutar código en esta conversación.",
+        declined: "Se dejó de lado la ejecución de código.",
+        expired: "La pregunta sobre ejecutar código se cerró."
       },
       secondOpinion: {
         ask: "Enviar como se muestra",
@@ -3700,6 +3745,15 @@ const webUITranslations = {
         accepted: "Tu as laissé l'IA appuyer sur « {text} ».",
         declined: "L'IA n'a pas appuyé sur « {text} »."
       },
+      liveCodeRun: {
+        question: "Autoriser l'IA à exécuter du code et des commandes dans cette conversation ?",
+        scope: "Cela vaut aussi dans le Chat écrit. Aucune question ne sera posée pour chaque exécution. Répondre à voix haute ne l'autorise pas.",
+        allow: "Autoriser dans cette conversation",
+        skip: "Pas maintenant",
+        allowed: "Vous avez autorisé l'exécution de code dans cette conversation.",
+        declined: "L'exécution de code a été mise de côté.",
+        expired: "La question sur l'exécution de code est close."
+      },
       secondOpinion: {
         ask: "Envoyer tel quel",
         message: "Confirmé : un second avis de {provider}.",
@@ -4394,6 +4448,15 @@ const webUITranslations = {
         offered: "Die KI hat angeboten, „{text}“ zu drücken.",
         accepted: "Du hast die KI „{text}“ drücken lassen.",
         declined: "Die KI hat „{text}“ nicht gedrückt."
+      },
+      liveCodeRun: {
+        question: "Darf die KI in diesem Gespräch Code und Befehle ausführen?",
+        scope: "Das gilt auch im geschriebenen Chat. Danach wird nicht bei jeder Ausführung gefragt. Eine gesprochene Antwort erlaubt es nicht.",
+        allow: "In diesem Gespräch erlauben",
+        skip: "Jetzt nicht",
+        allowed: "Sie haben das Ausführen von Code in diesem Gespräch erlaubt.",
+        declined: "Das Ausführen von Code wurde zurückgestellt.",
+        expired: "Die Frage zum Ausführen von Code wurde geschlossen."
       },
       secondOpinion: {
         ask: "Wie gezeigt senden",

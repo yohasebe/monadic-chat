@@ -87,6 +87,24 @@ RSpec.describe "The message that allows running code in a chat" do
     expect(session[:parameters]).not_to have_key("code_run_accept")
   end
 
+  it "tells the chat's live sessions when it allows the chat, with the live question it closes" do
+    told = []
+    allow(consent).to receive(:on_allowed).and_return(->(chat_id, ask) { told << [chat_id, ask] })
+    send_message({ "message" => "Confirmed.", "code_run_accept" => @offer.id }, [])
+    expect(told).to eq([[chat, nil]])
+  end
+
+  it "takes the chat's live question away as it allows the chat, so it is settled nowhere else" do
+    allow(Monadic::Consent::Connections).to receive(:live?).and_return(true)
+    question, = consent.ask_live(chat_id: chat, tab: "tab-1", generation: 1, bridge: {}, turn: 1)
+    told = []
+    allow(consent).to receive(:on_allowed).and_return(->(chat_id, ask) { told << [chat_id, ask&.id] })
+    send_message({ "message" => "Confirmed.", "code_run_accept" => @offer.id }, [])
+    expect(told).to eq([[chat, question.id]])
+    expect(consent.answer_live(chat, question.id, allow: false, tab: "tab-1", generation: 1)).to be_nil
+    expect(consent.close_live(chat, id: question.id, aside: true)).to be_nil
+  end
+
   it "does not allow it from a message without the field, which takes the offer away" do
     seen = []
     send_message({ "message" => "Run it." }, seen)

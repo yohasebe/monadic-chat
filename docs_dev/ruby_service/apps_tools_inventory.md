@@ -67,7 +67,7 @@ Groups without a note are always visible. A provider list after a group or tool 
 | Translate | OpenAI, Cohere, DeepSeek | — | `load_translation_context`, `save_translation_context`, `add_vocabulary_entry`, `clear_vocabulary` |
 | Video Generator | Gemini, Grok | `planning` | `generate_video_with_gemini` (Gemini; `generate_video_with_veo` is accepted as its earlier name), `monadic_load_state`, `generate_video_with_grok_imagine` (Grok) |
 | Voice Chat | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | — | — |
-| Voice Interpreter | OpenAI, Cohere | — | `load_context`, `save_translation`, `set_target_language` |
+| Voice Interpreter | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | — | `load_context`, `save_translation`, `set_target_language` |
 
 App tool methods live in `apps/<app>/<app>_tools.rb` (or the app's `.rb` file); the DSL includes `<Base>Tools` and each imported group's module in the generated class.
 

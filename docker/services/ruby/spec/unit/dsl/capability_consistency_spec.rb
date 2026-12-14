@@ -158,7 +158,13 @@ KB_SEARCH_MDSLS = %w[
   voice_chat/voice_chat_mistral.mdsl
   voice_chat/voice_chat_ollama.mdsl
   voice_chat/voice_chat_openai.mdsl
+  voice_interpreter/voice_interpreter_claude.mdsl
   voice_interpreter/voice_interpreter_cohere.mdsl
+  voice_interpreter/voice_interpreter_deepseek.mdsl
+  voice_interpreter/voice_interpreter_gemini.mdsl
+  voice_interpreter/voice_interpreter_grok.mdsl
+  voice_interpreter/voice_interpreter_mistral.mdsl
+  voice_interpreter/voice_interpreter_ollama.mdsl
   voice_interpreter/voice_interpreter_openai.mdsl
 ].freeze
 
@@ -264,7 +270,7 @@ RSpec.describe 'MonadicDSL capability consistency (Phase 5)' do
     # situation we want to surface in code review. Update these when
     # consciously moving an app between groups.
     {
-      'KB search'    => [KB_SEARCH_MDSLS, 111],
+      'KB search'    => [KB_SEARCH_MDSLS, 117],
       'KB save only' => [KB_SAVE_ONLY_MDSLS, 3],
       'Neither'      => [NEITHER_MDSLS, 0]
     }.each do |label, (list, expected_size)|

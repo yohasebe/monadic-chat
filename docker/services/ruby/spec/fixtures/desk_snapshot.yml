@@ -27376,17 +27376,30 @@ VoiceChatOpenAI:
       - browser_history
       instructions: 2fb41222359b72fd898574557b0d0df32d773e38fb9d7da51dd4a4f81b6567f4
       hiding_words: []
-VoiceInterpreterCohere:
+VoiceInterpreterClaude:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - load_context
   - save_translation
   - set_target_language
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27404,17 +27417,182 @@ VoiceInterpreterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 1f02f51a3efacb8c44712f0278d02a9e311989a8b642a9688b840268ce567cc2
+  - analyze_media
+  definitions: c901ba73f0a6c32791eacd8fffde5b9a8cb738903d36ba245d69ff96447e73e2
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - request_tool
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - put_away_on_workbench
+  - find_on_workbench
+  offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - request_tool
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - put_away_on_workbench
+  - find_on_workbench
+  system_prompt: 2ec9d4e796141961067acb62cef869920e41f1bcd01ec4aff6bc53e1087cb08d
+  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  live:
+    openai/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
+      hiding_words:
+      - get_current_time
+    openai/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+    gemini/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
+      hiding_words:
+      - get_current_time
+    gemini/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+    grok/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
+      hiding_words:
+      - get_current_time
+    grok/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+VoiceInterpreterCohere:
+  tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - load_context
   - save_translation
   - set_target_language
   - library_search
   - library_list
   - request_tool
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - look_at_workbench
+  - put_away_on_workbench
+  - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  - offer_second_opinion
+  - ask_second_opinion
+  - open_in_browser
+  - press_in_browser
+  - scroll_browser
+  - browser_history
+  definitions: 74025262ae1bd642dbcec42d199171ed4dab0e67c8c92c229aa7d221b4b45870
+  offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27422,6 +27600,9 @@ VoiceInterpreterCohere:
   - put_away_on_workbench
   - find_on_workbench
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - load_context
   - save_translation
   - set_target_language
@@ -27429,21 +27610,893 @@ VoiceInterpreterCohere:
   - library_list
   - request_tool
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - load_context
   - save_translation
   - set_target_language
   - library_search
   - library_list
   - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  system_prompt: 2ed4faccf2bc3ac1654dab5880723bfcfcccb3e678a2d8f26309e217831cdab5
+  system_prompt: 2ec9d4e796141961067acb62cef869920e41f1bcd01ec4aff6bc53e1087cb08d
+  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  live:
+    openai/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
+      hiding_words:
+      - get_current_time
+    openai/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+    gemini/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
+      hiding_words:
+      - get_current_time
+    gemini/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+    grok/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
+      hiding_words:
+      - get_current_time
+    grok/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+VoiceInterpreterDeepSeek:
+  tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - look_at_workbench
+  - put_away_on_workbench
+  - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  - offer_second_opinion
+  - ask_second_opinion
+  - open_in_browser
+  - press_in_browser
+  - scroll_browser
+  - browser_history
+  definitions: 74025262ae1bd642dbcec42d199171ed4dab0e67c8c92c229aa7d221b4b45870
+  offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - look_at_workbench
+  - put_away_on_workbench
+  - find_on_workbench
+  offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
+  offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - put_away_on_workbench
+  - find_on_workbench
+  system_prompt: 2ec9d4e796141961067acb62cef869920e41f1bcd01ec4aff6bc53e1087cb08d
+  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  live:
+    openai/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
+      hiding_words:
+      - get_current_time
+    openai/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+    gemini/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
+      hiding_words:
+      - get_current_time
+    gemini/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+    grok/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
+      hiding_words:
+      - get_current_time
+    grok/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+VoiceInterpreterGemini:
+  tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - look_at_workbench
+  - put_away_on_workbench
+  - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  - offer_second_opinion
+  - ask_second_opinion
+  - open_in_browser
+  - press_in_browser
+  - scroll_browser
+  - browser_history
+  - analyze_media
+  definitions: f6bd7c553259d634f554cee9dba12c2d4ab96ca814b228325f7140f86d8660f8
+  offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - request_tool
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - look_at_workbench
+  - put_away_on_workbench
+  - find_on_workbench
+  offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - request_tool
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - put_away_on_workbench
+  - find_on_workbench
+  system_prompt: 2ec9d4e796141961067acb62cef869920e41f1bcd01ec4aff6bc53e1087cb08d
+  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  live:
+    openai/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - create_image
+      - edit_image
+      - create_video
+      - create_music
+      instructions: 7f970dccb44ee45adf1e85e03298092c38c5c8fd6fc04120079f1ad561b6b9eb
+      hiding_words:
+      - get_current_time
+    openai/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+    gemini/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - create_image
+      - edit_image
+      - create_video
+      - create_music
+      instructions: 7f970dccb44ee45adf1e85e03298092c38c5c8fd6fc04120079f1ad561b6b9eb
+      hiding_words:
+      - get_current_time
+    gemini/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+    grok/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - create_image
+      - edit_image
+      - create_video
+      - create_music
+      instructions: 7f970dccb44ee45adf1e85e03298092c38c5c8fd6fc04120079f1ad561b6b9eb
+      hiding_words:
+      - get_current_time
+    grok/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+VoiceInterpreterGrok:
+  tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - look_at_workbench
+  - put_away_on_workbench
+  - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  - offer_second_opinion
+  - ask_second_opinion
+  - open_in_browser
+  - press_in_browser
+  - scroll_browser
+  - browser_history
+  - analyze_media
+  definitions: a5602a6b8aa4c13432449e57c130a40a2320c81c7ffc6f00ba0e8c53317b0244
+  offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - request_tool
+  - create_image
+  - edit_image
+  - create_video
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - put_away_on_workbench
+  - find_on_workbench
+  offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - request_tool
+  - create_image
+  - edit_image
+  - create_video
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - put_away_on_workbench
+  - find_on_workbench
+  system_prompt: 2ec9d4e796141961067acb62cef869920e41f1bcd01ec4aff6bc53e1087cb08d
+  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  live:
+    openai/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - create_image
+      - edit_image
+      - create_video
+      instructions: 7f970dccb44ee45adf1e85e03298092c38c5c8fd6fc04120079f1ad561b6b9eb
+      hiding_words:
+      - get_current_time
+    openai/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+    gemini/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - create_image
+      - edit_image
+      - create_video
+      instructions: 7f970dccb44ee45adf1e85e03298092c38c5c8fd6fc04120079f1ad561b6b9eb
+      hiding_words:
+      - get_current_time
+    gemini/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+    grok/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - create_image
+      - edit_image
+      - create_video
+      instructions: 7f970dccb44ee45adf1e85e03298092c38c5c8fd6fc04120079f1ad561b6b9eb
+      hiding_words:
+      - get_current_time
+    grok/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+VoiceInterpreterMistral:
+  tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - look_at_workbench
+  - put_away_on_workbench
+  - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  - offer_second_opinion
+  - ask_second_opinion
+  - open_in_browser
+  - press_in_browser
+  - scroll_browser
+  - browser_history
+  definitions: 74025262ae1bd642dbcec42d199171ed4dab0e67c8c92c229aa7d221b4b45870
+  offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - look_at_workbench
+  - put_away_on_workbench
+  - find_on_workbench
+  offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
+  offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - put_away_on_workbench
+  - find_on_workbench
+  system_prompt: 2ec9d4e796141961067acb62cef869920e41f1bcd01ec4aff6bc53e1087cb08d
+  observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
+  live:
+    openai/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
+      hiding_words:
+      - get_current_time
+    openai/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+    gemini/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
+      hiding_words:
+      - get_current_time
+    gemini/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+    grok/tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - get_current_time
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
+      hiding_words:
+      - get_current_time
+    grok/no_tools:
+      tools:
+      - look_at_workbench
+      - write_section
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      instructions: 4bc9a9b8f3f5ceaf8986d4cc5d250fc0b1bef34411d1f4c5c2b4f9e4a2f43086
+      hiding_words: []
+VoiceInterpreterOllama:
+  tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - look_at_workbench
+  - put_away_on_workbench
+  - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  - offer_second_opinion
+  - ask_second_opinion
+  - open_in_browser
+  - press_in_browser
+  - scroll_browser
+  - browser_history
+  definitions: 85842654d3f0aae67bd3f7316acd5f66d4b524a5bac22115c675d275ad75e168
+  offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - put_away_on_workbench
+  - find_on_workbench
+  offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
+  offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
+  - request_tool
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - put_away_on_workbench
+  - find_on_workbench
+  system_prompt: 2ec9d4e796141961067acb62cef869920e41f1bcd01ec4aff6bc53e1087cb08d
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -27526,15 +28579,31 @@ VoiceInterpreterCohere:
       hiding_words: []
 VoiceInterpreterOpenAI:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - preview_drawio
+  - request_tool
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - load_context
   - save_translation
   - set_target_language
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27553,17 +28622,23 @@ VoiceInterpreterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 20b08a3fee561981286ad0f9c1e83e062754245212ba318d2e606dd5e897f822
+  definitions: 9560dc1c9e936db3e6ebb42e0ebd20b217a33197c53d5448b173cf6d6be82d7a
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - request_tool
+  - create_image
+  - edit_image
+  - make_speech_file
   - load_context
   - save_translation
   - set_target_language
   - library_search
   - library_list
-  - request_tool
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27572,29 +28647,38 @@ VoiceInterpreterOpenAI:
   - put_away_on_workbench
   - find_on_workbench
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - load_context
   - save_translation
   - set_target_language
   - library_search
   - library_list
-  - request_tool
   offered_without_images:
-  - load_context
-  - save_translation
-  - set_target_language
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - create_image
+  - edit_image
+  - make_speech_file
+  - load_context
+  - save_translation
+  - set_target_language
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  system_prompt: b924eae5217229b885e264d737dff7abfabedafa56b6e856f55b78b764758eb0
+  system_prompt: 2ec9d4e796141961067acb62cef869920e41f1bcd01ec4aff6bc53e1087cb08d
   observation: '06939bf3d60a4c75cd057f5b54d96fe9b17a3f36f580ffe4562afdc6adf0e68f'
   live:
     openai/tools:
@@ -27611,6 +28695,9 @@ VoiceInterpreterOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - create_image
+      - edit_image
+      - make_speech_file
       instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
       hiding_words:
       - get_current_time
@@ -27637,6 +28724,9 @@ VoiceInterpreterOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - create_image
+      - edit_image
+      - make_speech_file
       instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
       hiding_words:
       - get_current_time
@@ -27663,6 +28753,9 @@ VoiceInterpreterOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - create_image
+      - edit_image
+      - make_speech_file
       instructions: f466db5619c22e8768f3630a3464d6ac816e71b2405715e0803b0d6900340bae
       hiding_words:
       - get_current_time

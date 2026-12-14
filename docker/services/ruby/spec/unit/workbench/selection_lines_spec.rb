@@ -46,6 +46,19 @@ RSpec.describe "selected lines of a text file" do
     expect(taken.note).to include("lines starting at line 1 (only lines 1 to 2 are given)")
   end
 
+  it "cuts a single line longer than the limit inside, and says so" do
+    stub_const("Monadic::Workbench::Selection::LINES_CHARS", 5)
+    taken = accept("first" => 1, "last" => 2)
+    expect(taken.reference).to include("first" => 1, "last" => 1, "text" => "def a", "cut" => true)
+    expect(taken.note).to include("line 1 (only its first 5 characters are given)")
+  end
+
+  it "counts the line breaks within the limit" do
+    stub_const("Monadic::Workbench::Selection::LINES_CHARS", 20)
+    # "def add(a, b)" (13) + "\n" + "  a + b" (7) = 21: over 20 with its line break.
+    expect(accept("first" => 1, "last" => 3).reference).to include("last" => 1, "text" => "def add(a, b)", "cut" => true)
+  end
+
   it "refuses lines the file does not have, or numbers that are not lines" do
     [{ "first" => 6, "last" => 7 }, { "first" => 0, "last" => 1 }, { "first" => 3, "last" => 2 },
      { "first" => "1", "last" => 2 }].each do |data|

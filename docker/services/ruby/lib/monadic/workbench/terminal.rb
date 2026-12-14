@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'securerandom'
 require 'set'
 require 'time'
 require_relative 'desk'
@@ -8,6 +9,7 @@ require_relative '../utils/secret_redactor'
 require_relative '../utils/privacy/taint'
 require_relative '../utils/tool_dispatch_guard'
 require_relative '../workspace/chats'
+require_relative '../workspace/shared_folder_preview'
 
 module Monadic
   module Workbench
@@ -26,6 +28,11 @@ module Monadic
     # and other controls are taken out, a carriage return starts a line, and
     # known secrets are replaced. A chat that hides words keeps none, and
     # loses what it kept.
+    #
+    # A run's id is random (ID), never one of an earlier process, so that a
+    # mark the page holds names that run or none. The page is sent a run's
+    # parts as lines, split here only (lines_of): the code (of run_code) and
+    # the output; the user marks lines by these numbers.
     module Terminal
       RUN_TOOLS = %w[run_code run_bash_command].freeze
       # The runs shown: RUN_TOOLS and installing a library (which changes
@@ -41,10 +48,24 @@ module Monadic
       # controls left after them, except newline and tab.
       ESCAPES = /\e\[[0-?]*[ -\/]*[@-~]|\e\][^\a\e]*(?:\a|\e\\)?|\e[@-Z\\-_]/
       CONTROLS = /[\p{Cc}&&[^\n\t]]|\p{Cf}/
+      ID = /\Atr_\h{24}\z/
+      # The parts of a run the user can mark: the code (of run_code only)
+      # and the output.
+      PARTS = %w[code output].freeze
 
       @lock = Mutex.new
       @chats = {}
-      @serial = 0
+      # Whether a session is a live one (a model that speaks): set by the
+      # WebSocket layer, which decides it.
+      @live = ->(_session) { false }
+      # The tab of the work screen each tab's page has in front, by chat:
+      # { chat_id => { tab => [generation, area] } }, for a chat with no
+      # board (which keeps it otherwise), at most CHATS chats.
+      @shown = {}
+
+      class << self
+        attr_accessor :live
+      end
 
       module_function
 
@@ -59,9 +80,39 @@ module Monadic
         RUN_TOOLS.any? { |name| names.include?(name) }
       end
 
-      # Whether the app of session's chat has the terminal.
+      # Whether the app of session's chat has the terminal: a live session
+      # (a model that speaks) runs code with its own run_code, where the
+      # app's desk allows the terminal.
       def available_for_session?(session)
-        available?(Monadic::OnlyTools.app_of(session))
+        app_name = Monadic::OnlyTools.app_of(session)
+        return Desk.for_app(app_name)[:terminal] == true if live?(session)
+
+        available?(app_name)
+      end
+
+      def live?(session)
+        Terminal.live.call(session) == true
+      rescue StandardError
+        false
+      end
+
+      # Keeps the tab (area, one of Area::TABS) tab's page (of generation)
+      # has in front in chat_id.
+      def shown!(chat_id, tab:, generation:, area:)
+        return unless chat_id && tab && !generation.nil?
+
+        @lock.synchronize do
+          tabs = (@shown.delete(chat_id) || {})
+          tabs[tab.to_s] = [generation, area.to_s]
+          @shown[chat_id] = tabs
+          @shown.shift while @shown.size > CHATS
+        end
+      end
+
+      # The tab tab's page of generation has in front in chat_id, or nil.
+      def shown_area(chat_id, tab:, generation:)
+        kept = @lock.synchronize { @shown.dig(chat_id, tab.to_s) }
+        kept && kept[0] == generation ? kept[1] : nil
       end
 
       # Keeps a run for the chat of caller (a Caller) and tells the chat's
@@ -95,9 +146,8 @@ module Monadic
 
       def keep(chat_id, run)
         @lock.synchronize do
-          @serial += 1
           runs = (@chats.delete(chat_id) || [])
-          runs << run.merge('id' => @serial)
+          runs << run.merge('id' => "tr_#{SecureRandom.hex(12)}")
           runs.shift while runs.size > ENTRIES
           runs.shift while runs.size > 1 && runs.sum { |kept| kept['input'].length + kept['output'].length } > CHAT_CHARS
           @chats[chat_id] = runs
@@ -118,17 +168,46 @@ module Monadic
         @lock.synchronize { Array(@chats[chat_id]).map(&:dup) }
       end
 
+      # The run id of chat_id (a copy), or nil.
+      def run(chat_id, id)
+        return nil unless id.is_a?(String) && id.match?(ID)
+
+        runs(chat_id).find { |kept| kept['id'] == id }
+      end
+
+      # The lines of part (PARTS) of run, numbered from 1 by their place, or
+      # nil when the run has no such part.
+      def lines_of(run, part)
+        text = case part
+               when 'code' then run['tool'] == 'run_code' ? run['input'] : nil
+               when 'output' then run['output']
+               end
+        text && Monadic::Workspace::SharedFolderPreview.text_lines(text)
+      end
+
       # What the page is sent for the chat of session: whether its app has
-      # the terminal and, when it has, the chat's runs.
+      # the terminal and, when it has, the chat's runs, their parts as lines.
       def view(session, chat_id)
         return { 'available' => false } unless available_for_session?(session)
 
-        { 'available' => true, 'runs' => runs(chat_id) }
+        { 'available' => true, 'runs' => runs(chat_id).map { |kept| shown(kept) } }
       end
 
-      # Forgets the runs of chat_id.
+      # A run as the page is sent it: what ran is a heading for a command,
+      # and lines for code.
+      def shown(run)
+        code = run['tool'] == 'run_code'
+        run.slice('id', 'tool', 'command', 'folder', 'input_truncated', 'truncated', 'at')
+           .merge('input' => code ? nil : run['input'], 'code_lines' => code ? lines_of(run, 'code') : nil,
+                  'output_lines' => lines_of(run, 'output')).compact
+      end
+
+      # Forgets the runs of chat_id, and the tabs it had in front.
       def forget(chat_id)
-        @lock.synchronize { @chats.delete(chat_id) }
+        @lock.synchronize do
+          @shown.delete(chat_id)
+          @chats.delete(chat_id)
+        end
       end
 
       def clean(text)

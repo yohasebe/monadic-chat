@@ -227,8 +227,13 @@ module WebSocketHelper
   # utterance's turn.
   def self.sts_attention(session, tab:)
     chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
-    board = Monadic::Workspace::Ids.valid?(:chat, chat_id) && Monadic::Workbench::Board.existing(chat_id)
-    area = board && board.shown_area(tab: tab, generation: session[:_ws_generation])
+    return nil unless Monadic::Workspace::Ids.valid?(:chat, chat_id)
+
+    board = Monadic::Workbench::Board.existing(chat_id)
+    generation = session[:_ws_generation]
+    # A chat with no board yet keeps the tab in front with its terminal.
+    area = board&.shown_area(tab: tab, generation: generation) ||
+           Monadic::Workbench::Terminal.shown_area(chat_id, tab: tab, generation: generation)
     area && Monadic::Workbench::Desk.area_allowed?(Monadic::Workbench::Desk.for_session(session), area) ? area : nil
   rescue StandardError
     nil
@@ -549,11 +554,13 @@ module WebSocketHelper
         additionalProperties: false
       },
       available?: ->(_provider, _session) { Monadic::Utils::ContainerDependencies.container_running?(:python) },
-      call: lambda { |args, session|
+      # Shown in the terminal of the work screen, as a typed chat's run is.
+      records: true,
+      call: lambda { |args, session, context|
         WebSocketHelper.sts_tool_host.new.run_code(code: args["code"].to_s,
                                  command: (args["command"] || "python").to_s,
                                  extension: (args["extension"] || "py").to_s,
-                                 session: session)
+                                 session: session, workbench: context[:workbench])
       }
     }
   }.freeze
@@ -823,6 +830,10 @@ module WebSocketHelper
   # Duck-typed session access (`respond_to?(:[])`): production Rack sessions
   # are not Hash subclasses but do support `[]`.
   def sts_session_capable?(sess, obj = nil)
+    WebSocketHelper.sts_session_capable?(sess, obj)
+  end
+
+  def self.sts_session_capable?(sess, obj = nil)
     model = obj.respond_to?(:[]) ? (obj["chat_model"] || obj[:chat_model]) : nil
     if model.to_s.strip.empty? && sess.respond_to?(:[])
       params = sess[:parameters] || sess["parameters"] || {}
@@ -836,6 +847,9 @@ module WebSocketHelper
     # workstream; treat its absence (or any spec failure) as "not capable".
     false
   end
+
+  # The terminal of a live session's chat runs the session's own run_code.
+  Monadic::Workbench::Terminal.live = ->(sess) { WebSocketHelper.sts_session_capable?(sess) }
 
   def handle_sts_audio_chunk(_connection, obj)
     state = ensure_sts_state!(obj)

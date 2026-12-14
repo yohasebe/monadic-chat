@@ -2613,6 +2613,12 @@ document.addEventListener("DOMContentLoaded", function () {
         && window.Workbench.afterWhiteboardSaves(() => { $id("send").click(); })) {
       return;
     }
+    // Lines marked in the terminal that are no longer kept: the message
+    // waits, its text kept, while the user marks them again.
+    if (window.Workbench && typeof window.Workbench.markGone === 'function' && window.Workbench.markGone()) {
+      if (typeof webUIi18n !== 'undefined') setAlert(webUIi18n.t('ui.workbench.terminalMarkGone'), "warning");
+      return;
+    }
     // A message sent from the settings view shows the conversation.
     if (window.MainTabs.mode() === "active" && window.MainTabs.current() === "settings") window.MainTabs.show("session");
     audioInit();

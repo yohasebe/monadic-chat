@@ -314,6 +314,12 @@
     if (AREAS.includes(area) && typeof has === 'function') markSources.push({ area: area, has: has });
   }
 
+  // Lines marked in the terminal hold its tab as other marks do.
+  if (window.WorkbenchTerminal) {
+    registerMarks('terminal', () => !!window.WorkbenchTerminal.held());
+    window.WorkbenchTerminal.onMarks(() => marksChanged());
+  }
+
   // The tab that has marks not yet sent, or null: until they go with a
   // message or are taken off, no other tab comes forward.
   function pendingMarksArea() {
@@ -753,6 +759,12 @@
     }
   }
 
+  // Whether the view draws the terminal (its tab in front, whatever
+  // attachment the files tab keeps).
+  function terminalDrawn() {
+    return tabsShown() && shownArea === 'terminal' && !!window.WorkbenchTerminal;
+  }
+
   function drawView() {
     if (local && (!tabsShown() || shownArea === 'files')) {
       drawLocal();
@@ -768,9 +780,9 @@
     if (!view) return;
     // A past turn's desk, while shown, stands in for the present one.
     view.hidden = !!past;
-    if (tabsShown() && shownArea === 'terminal' && window.WorkbenchTerminal) {
+    if (terminalDrawn()) {
       delete view.dataset.item;
-      window.WorkbenchTerminal.render(view, t);
+      window.WorkbenchTerminal.render(view, t, { live: !!liveProvider() });
       return;
     }
     if (window.WorkbenchTerminal) window.WorkbenchTerminal.leave(view);
@@ -3859,7 +3871,14 @@
   // The selected text offered, to go with the message being sent: { data,
   // sent } (data is what is sent, sent() is called once it went), or null.
   function selectionNow() {
-    if (local || !paneShown() || liveProvider()) return null;
+    if (liveProvider()) return null;
+    // Lines marked in the terminal, by their numbers: they hold its tab
+    // until they go, whatever the pane shows meanwhile.
+    const terminal = window.WorkbenchTerminal ? window.WorkbenchTerminal.held() : null;
+    if (terminal) {
+      return { data: Object.assign({ kind: 'terminal' }, terminal), sent: () => window.WorkbenchTerminal.sent() };
+    }
+    if (local || !paneShown()) return null;
     const offered = offeredSelection();
     if (!offered) return null;
     const { key, kind: _kind, ...data } = offered;
@@ -3876,6 +3895,14 @@
   // takes.
   function liveChanged() {
     showSelectionChip();
+    if (shownArea === 'terminal') drawView();
+  }
+
+  // Whether the message being sent waits because the lines marked in the
+  // terminal are no longer kept (the user is told there, and marks again).
+  function markGone() {
+    if (liveProvider() || !window.WorkbenchTerminal) return false;
+    return window.WorkbenchTerminal.expired();
   }
   if (typeof MutationObserver === 'function' && document.body) {
     new MutationObserver(liveChanged).observe(document.body, { attributes: true, attributeFilter: ['class'] });
@@ -4140,6 +4167,11 @@
   // this tab (by its number) and no selection of this page is waiting for
   // the server's answer. Only what was asked for (wants) is given.
   function captureAnswer(data) {
+    // The lines marked in the terminal, by their numbers, when it is in front.
+    if (Array.isArray(data.wants) && data.wants.includes('terminal')) {
+      if (past || !paneShown() || !terminalDrawn() || !terminalAvailable()) return { note: 'not_shown' };
+      return window.WorkbenchTerminal.held() || { note: 'no_mark' };
+    }
     if (answeredSeq !== selectSeq) return { range: null, note: 'changing' };
     const item = selected ? itemById(selected) : null;
     const version = item ? (item.version || item.sha256 || '') : '';
@@ -4320,7 +4352,8 @@
         if (open) selected = open.id;
         else if (held && data.selection_quiet && !heldElsewhere) selected = held;
       }
-      if (selected || held) tellSelected();
+      // The terminal in front is told too: a live conversation reads it.
+      if (selected || held || terminalDrawn()) tellSelected();
     }
     // Images the board put away to make room (not removed here).
     if (before.some((id) => !itemById(id) && !removed.has(id))) {
@@ -5005,6 +5038,20 @@
     const text = card ? card.querySelector('.card-text') : null;
     if (!text) return;
     let el = text.querySelector(':scope > .workbench-selection-note');
+    // Lines marked in the terminal: where they were, not them.
+    if (selection && selection.kind === 'terminal') {
+      if (!el) {
+        el = element('div', 'workbench-selection-note small text-secondary mt-2');
+        text.appendChild(el);
+      }
+      const part = selection.part === 'code' ? t('ui.workbench.terminalPartCode', 'code') : t('ui.workbench.terminalPartOutput', 'output');
+      const line = element('div', 'workbench-note-line');
+      line.appendChild(element('i', 'fa-solid fa-terminal me-1'));
+      line.appendChild(element('span', null, t('ui.workbench.terminalSentLines', 'Terminal: lines {first}–{last} of the {part}')
+        .replace('{first}', String(selection.first)).replace('{last}', String(selection.last)).replace('{part}', part)));
+      el.replaceChildren(line);
+      return;
+    }
     if (!selection || typeof selection.text !== 'string') {
       if (el) el.remove();
       return;
@@ -5360,7 +5407,7 @@
     onView, expectResumed, onDrawer, registerMarks, pendingMarksArea, marksChanged, onWhiteboardRestore, attentionNow, speechStarted, showArea, browserStarting,
     shownArea: () => (tabsShown() ? shownArea : null), onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
     showAttachment, onAttachmentOpened, showOwn, putDataFiles, openInJupyter, onJupyterOpened, jupyterPath, shownAttachment: () => (local ? Object.assign({}, local) : null),
-    textLines, rangeNow, pictureNow, takesImages, drawPicture, onPicture, selectionNow, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,
+    textLines, rangeNow, pictureNow, takesImages, drawPicture, onPicture, selectionNow, markGone, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,
     showTurn, onTurnView, backToNow, turnShown: () => (past ? past.mid : null),
     // Something changed on the board elsewhere (a tool showed a file).
     onChanged: () => askView(true),

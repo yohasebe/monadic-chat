@@ -4,20 +4,46 @@
  * keeps them (Monadic::Workbench::Terminal). Only read: the user asks for a
  * run in the conversation. Every text is set as text, never as markup.
  *
+ * The user marks lines of one part (the code or the output) of one run to
+ * point at them: the server sends each part as its lines, and the mark is
+ * their numbers. While a mark is held the log does not scroll or change
+ * (new runs are counted in the bar); it goes with the next message, or is
+ * taken off with ×. In a Live Conversation it stays until taken off, for
+ * the AI to read when it looks at the work screen.
+ *
  * WorkbenchTerminal.set(data): the view's terminal ({ available, runs }).
  * WorkbenchTerminal.available(): whether the chat's app has the terminal.
- * WorkbenchTerminal.render(box, t): shows the runs in box; the end stays in
- *   view while the user has not scrolled up from it.
+ * WorkbenchTerminal.render(box, t, options): shows the runs in box
+ *   (options.live: a Live Conversation); the end stays in view while the
+ *   user has not scrolled up from it.
  * WorkbenchTerminal.leave(box): another tab in front: the desk shows again.
  * WorkbenchTerminal.forget(): another chat, or a connection's first view.
+ * WorkbenchTerminal.held(): the mark ({ run, part, first, last }), or null.
+ * WorkbenchTerminal.sent(): the mark went with a message: it is taken off.
+ * WorkbenchTerminal.expired(): whether the marked run is no longer kept
+ *   (the mark is then taken off and the user told).
+ * WorkbenchTerminal.onMarks(fn): fn is called when the mark changes.
  */
 (function (window) {
   'use strict';
+
+  const PARTS = ['code', 'output'];
 
   let available = false;
   let runs = [];
   // What box shows now, to draw again only when the runs changed.
   let drawnKey = null;
+  // The ids of the runs the log shows.
+  let drawnIds = new Set();
+  // The lines marked: { run, part, first, last }, or null.
+  let mark = null;
+  // The user is told the marked run is no longer kept.
+  let gone = false;
+  // The last render's box, words and options, to draw again on a change.
+  let last = null;
+  let listener = null;
+  // The mark just came off: the log is drawn again where it was, not at its end.
+  let keepPlace = false;
 
   function element(tag, className, text) {
     const el = document.createElement(tag);
@@ -26,9 +52,14 @@
     return el;
   }
 
+  function lines(value) {
+    return Array.isArray(value) ? value.filter((line) => typeof line === 'string') : [];
+  }
+
   function set(data) {
     available = !!(data && data.available);
     runs = available && Array.isArray(data.runs) ? data.runs.filter((run) => run && typeof run === 'object') : [];
+    if (!available) takeOff();
   }
 
   function keyOf() {
@@ -38,6 +69,19 @@
   // Whether the user is at the end of box (or near it).
   function atEnd(box) {
     return box.scrollHeight - box.scrollTop - box.clientHeight < 8;
+  }
+
+  function partNode(run, part, className) {
+    const node = element('div', className);
+    node.dataset.part = part;
+    lines(part === 'code' ? run.code_lines : run.output_lines).forEach((text, i) => {
+      const line = element('div', 'workbench-terminal-line', text);
+      line.dataset.run = String(run.id);
+      line.dataset.part = part;
+      line.dataset.line = String(i + 1);
+      node.appendChild(line);
+    });
+    return node;
   }
 
   function runNode(run, t) {
@@ -54,51 +98,240 @@
     }
     if (run.folder) head.appendChild(element('span', 'workbench-terminal-folder', run.folder));
     node.appendChild(head);
-    if (code) node.appendChild(element('pre', 'workbench-terminal-input', run.input));
-    node.appendChild(element('pre', 'workbench-terminal-output', run.output));
+    if (code) node.appendChild(partNode(run, 'code', 'workbench-terminal-input'));
+    node.appendChild(partNode(run, 'output', 'workbench-terminal-output'));
     if (run.input_truncated) node.appendChild(element('div', 'workbench-terminal-note', t('ui.workbench.terminalInputShortened', 'What ran is shortened here.')));
     if (run.truncated) node.appendChild(element('div', 'workbench-terminal-note', t('ui.workbench.terminalShortened', 'The output is shortened here.')));
     return node;
   }
 
-  function render(box, t) {
-    if (!box) return;
-    const key = keyOf();
-    // The desk stays in box, out of sight (CSS), while the terminal is shown.
-    box.classList.add('workbench-view-terminal');
-    const old = box.querySelector(':scope > .workbench-terminal');
-    if (old && drawnKey === key) return;
-    const follow = !old || atEnd(old);
-    const top = old ? old.scrollTop : 0;
-    const log = element('div', 'workbench-terminal');
-    log.setAttribute('role', 'log');
-    log.setAttribute('aria-label', t('ui.workbench.tabTerminal', 'Terminal'));
-    log.tabIndex = 0;
+  // The marked lines shown as such in log.
+  function showMark(log) {
+    log.querySelectorAll('.workbench-terminal-line').forEach((line) => {
+      const n = Number(line.dataset.line);
+      line.classList.toggle('workbench-line-held', !!mark && line.dataset.run === mark.run &&
+        line.dataset.part === mark.part && n >= mark.first && n <= mark.last);
+    });
+  }
+
+  // The first line in view in log, and how far below the log's top it is.
+  function lineInView(log) {
+    const top = log.getBoundingClientRect().top;
+    const line = Array.from(log.querySelectorAll('.workbench-terminal-line'))
+      .find((el) => el.getBoundingClientRect().bottom > top);
+    return line ? { run: line.dataset.run, part: line.dataset.part, line: line.dataset.line,
+                    below: line.getBoundingClientRect().top - top } : null;
+  }
+
+  function findLine(log, at) {
+    return Array.from(log.querySelectorAll('.workbench-terminal-line'))
+      .find((el) => el.dataset.run === at.run && el.dataset.part === at.part && el.dataset.line === at.line) || null;
+  }
+
+  function newRuns() {
+    return runs.filter((run) => !drawnIds.has(String(run.id))).length;
+  }
+
+  // The bar above the log: the mark, with × to take it off, how many runs
+  // came while it held the log, or that the marked run is gone.
+  function drawBar(bar, t, options) {
+    bar.replaceChildren();
+    if (gone) {
+      bar.appendChild(element('span', 'workbench-terminal-gone', t('ui.workbench.terminalMarkGone', 'The marked lines are no longer kept. Mark them again.')));
+      return;
+    }
+    if (!mark) return;
+    const chip = element('span', 'workbench-selection-chip');
+    chip.appendChild(element('i', 'fa-solid fa-i-cursor'));
+    const part = mark.part === 'code' ? t('ui.workbench.terminalPartCode', 'code') : t('ui.workbench.terminalPartOutput', 'output');
+    const words = options.live
+      ? t('ui.workbench.terminalMarkedLines', 'Lines {first}–{last} of the {part}')
+      : t('ui.workbench.terminalSendLines', 'Send lines {first}–{last} of the {part}');
+    chip.appendChild(element('span', 'workbench-selection-text', words.replace('{first}', String(mark.first))
+      .replace('{last}', String(mark.last)).replace('{part}', part)));
+    const aside = element('button', 'btn btn-sm btn-icon workbench-selection-aside');
+    aside.type = 'button';
+    aside.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+    const label = t('ui.workbench.terminalClearMark', 'Take the mark off');
+    aside.setAttribute('aria-label', label);
+    aside.title = label;
+    aside.addEventListener('click', () => takeOff());
+    chip.appendChild(aside);
+    bar.appendChild(chip);
+    const count = newRuns();
+    if (count > 0) {
+      bar.appendChild(element('span', 'workbench-terminal-new', t('ui.workbench.terminalNewRuns', '{n} new runs').replace('{n}', String(count))));
+    }
+  }
+
+  function drawLog(log, t) {
+    log.replaceChildren();
     if (runs.length === 0) {
       log.appendChild(element('p', 'workbench-terminal-empty', t('ui.workbench.terminalEmpty', 'The code and commands the AI runs in this chat are shown here.')));
     } else {
       runs.forEach((run) => log.appendChild(runNode(run, t)));
     }
-    if (old) old.replaceWith(log);
-    else box.appendChild(log);
-    drawnKey = key;
-    log.scrollTop = follow ? log.scrollHeight : top;
+    drawnIds = new Set(runs.map((run) => String(run.id)));
+    drawnKey = keyOf();
+  }
+
+  function render(box, t, options) {
+    if (!box) return;
+    const opts = options || {};
+    last = { box: box, t: t, options: opts };
+    // The desk stays in box, out of sight (CSS), while the terminal is shown.
+    box.classList.add('workbench-view-terminal');
+    let wrap = box.querySelector(':scope > .workbench-terminal-wrap');
+    let log = wrap ? wrap.querySelector(':scope > .workbench-terminal') : null;
+    if (!wrap) {
+      wrap = element('div', 'workbench-terminal-wrap');
+      const bar = element('div', 'workbench-terminal-bar');
+      log = element('div', 'workbench-terminal');
+      log.setAttribute('role', 'log');
+      log.setAttribute('aria-label', t('ui.workbench.tabTerminal', 'Terminal'));
+      log.tabIndex = 0;
+      wrap.append(bar, log);
+      box.appendChild(wrap);
+      drawnKey = null;
+    }
+    const bar = wrap.querySelector(':scope > .workbench-terminal-bar');
+    // A mark holds the log as it is: the runs that came are counted.
+    log.classList.toggle('workbench-terminal-held', !!mark);
+    if (!mark && drawnKey !== keyOf()) {
+      const fresh = drawnKey === null;
+      const follow = fresh || (!keepPlace && atEnd(log));
+      const at = follow ? null : lineInView(log);
+      const top = log.scrollTop;
+      drawLog(log, t);
+      if (follow) {
+        log.scrollTop = log.scrollHeight;
+      } else {
+        // The line that was at the top stays there; one pushed out leaves
+        // the oldest run kept at the top.
+        const line = at ? findLine(log, at) : null;
+        log.scrollTop = line || !at ? top : 0;
+        if (line) log.scrollTop += line.getBoundingClientRect().top - log.getBoundingClientRect().top - at.below;
+      }
+    }
+    keepPlace = false;
+    showMark(log);
+    drawBar(bar, t, opts);
+  }
+
+  function redraw() {
+    if (last && last.box.isConnected && last.box.classList.contains('workbench-view-terminal')) {
+      render(last.box, last.t, last.options);
+    }
+  }
+
+  function changed() {
+    redraw();
+    if (typeof listener === 'function') listener();
+  }
+
+  // The part (code or output) of log node is in, or null.
+  function partOf(log, node) {
+    const el = node && (node.nodeType === 1 ? node : node.parentElement);
+    const part = el ? el.closest('.workbench-terminal-input, .workbench-terminal-output') : null;
+    return part && log.contains(part) ? part : null;
+  }
+
+  // Whether range covers some of line's text.
+  function covers(range, line) {
+    if (!range.intersectsNode(line)) return false;
+    const within = line.ownerDocument.createRange();
+    within.selectNodeContents(line);
+    if (range.compareBoundaryPoints(Range.START_TO_START, within) > 0) within.setStart(range.startContainer, range.startOffset);
+    if (range.compareBoundaryPoints(Range.END_TO_END, within) < 0) within.setEnd(range.endContainer, range.endOffset);
+    return within.toString().length > 0;
+  }
+
+  // The lines the page's selection in log covers, as a mark: from the
+  // first to the last line of the part the selection began in whose text
+  // it covers, the same lines whichever way it was made. null when it did
+  // not begin in a part of log, or covers no text of it.
+  function markOf(log, selection) {
+    if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
+    const part = partOf(log, selection.anchorNode);
+    const own = part ? Array.from(part.children).filter((el) => el.classList.contains('workbench-terminal-line')) : [];
+    if (own.length === 0 || !PARTS.includes(own[0].dataset.part)) return null;
+    const range = selection.getRangeAt(0);
+    const hit = own.map((line) => covers(range, line));
+    const first = hit.indexOf(true);
+    if (first < 0) return null;
+    return { run: own[0].dataset.run, part: own[0].dataset.part, first: first + 1, last: hit.lastIndexOf(true) + 1 };
+  }
+
+  // The log the terminal shows now, or null.
+  function shownLog() {
+    if (!last || !last.box.isConnected || !last.box.classList.contains('workbench-view-terminal')) return null;
+    return last.box.querySelector(':scope > .workbench-terminal-wrap > .workbench-terminal');
+  }
+
+  // The selection the user ended in log becomes the mark.
+  function takeSelection(log) {
+    const selection = typeof window.getSelection === 'function' ? window.getSelection() : null;
+    const next = markOf(log, selection);
+    if (!next) return;
+    mark = next;
+    gone = false;
+    if (typeof selection.removeAllRanges === 'function') selection.removeAllRanges();
+    changed();
+  }
+
+  // The mark is taken off: the log scrolls again, from where it is.
+  function takeOff() {
+    if (!mark && !gone) return;
+    mark = null;
+    gone = false;
+    keepPlace = true;
+    changed();
+  }
+
+  function held() {
+    return mark ? Object.assign({}, mark) : null;
+  }
+
+  function expired() {
+    if (!mark || runs.some((run) => String(run.id) === mark.run)) return false;
+    mark = null;
+    gone = true;
+    changed();
+    return true;
   }
 
   function leave(box) {
     if (!box) return;
     box.classList.remove('workbench-view-terminal');
-    const log = box.querySelector(':scope > .workbench-terminal');
-    if (log) log.remove();
+    const wrap = box.querySelector(':scope > .workbench-terminal-wrap');
+    if (wrap) wrap.remove();
+    drawnKey = null;
   }
 
   function forget() {
     available = false;
     runs = [];
     drawnKey = null;
+    drawnIds = new Set();
+    const had = !!mark || gone;
+    mark = null;
+    gone = false;
+    if (had && typeof listener === 'function') listener();
   }
 
-  const api = { set, available: () => available, render, leave, forget };
+  // A selection that began in the log is taken when it ends, wherever the
+  // pointer or the keys end it.
+  if (typeof document !== 'undefined') {
+    ['mouseup', 'keyup', 'touchend'].forEach((name) => document.addEventListener(name, () => {
+      const log = shownLog();
+      if (log) takeSelection(log);
+    }));
+  }
+
+  const api = {
+    set, available: () => available, render, leave, forget, held, sent: takeOff, expired,
+    onMarks: (fn) => { listener = fn; }
+  };
   window.WorkbenchTerminal = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

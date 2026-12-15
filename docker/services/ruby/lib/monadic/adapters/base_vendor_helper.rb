@@ -10,6 +10,7 @@ require_relative "../utils/privacy/words"
 require_relative "../workspace/request_context"
 require_relative "../workspace/stopped_replies"
 require_relative "../workbench/observation"
+require_relative "../workbench/terminal"
 require_relative "../workbench/picture"
 require_relative "../workbench/look"
 require_relative "../workbench/look/availability"
@@ -538,6 +539,7 @@ module BaseVendorHelper
   end
 
   def model_facing_message(msg)
+    msg = Monadic::Workbench::Terminal.without_runs(msg)
     return msg unless msg.is_a?(Hash) && msg["role"] == "user"
 
     described = with_workbench_selection(with_workbench_picture(model_facing_attachments(msg)))

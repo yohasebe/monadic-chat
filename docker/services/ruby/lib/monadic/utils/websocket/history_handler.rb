@@ -207,6 +207,7 @@ module WebSocketHelper
       m.merge('html' => m['text'], 'active' => true, 'app_name' => Monadic::Utils::AppNames.current(m['app_name'] || params['app_name']))
     end
     Monadic::Utils::AppNames.replace_removed_prompt!(saved_app, params, session[:messages])
+    Monadic::Workbench::Terminal.replace_from_messages!(session)
     # The app state the chat began with (Monadic::TurnState::Form's base);
     # what its replies changed comes back with their messages.
     base, = Monadic::TurnState::Form.clean_base(payload['monadic_state'])

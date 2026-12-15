@@ -39,6 +39,7 @@ module WebSocketHelper
     undo_message_marks(rack_session, deleted, ws_session_id)
 
     rack_session[:messages]&.delete_if { |m| m["mid"] == obj["mid"] }
+    Monadic::Workbench::Terminal.changed!(rack_session, removed: deleted) if deleted
     # The app state is made again without the deleted turn's changes.
     Monadic::TurnState.changed!(rack_session[Monadic::Workspace::Chats::SESSION_KEY]) if defined?(Monadic::TurnState)
     Monadic::TurnState::Notes.refresh(rack_session)
@@ -66,7 +67,7 @@ module WebSocketHelper
 
     # Update status - send to session only
     if past_messages_data[:changed]
-      send_or_broadcast({ "type" => "change_status", "content" => filtered_messages }.to_json, ws_session_id)
+      send_or_broadcast({ "type" => "change_status", "content" => Monadic::Workbench::Terminal.page(filtered_messages) }.to_json, ws_session_id)
     end
     send_or_broadcast({ "type" => "info", "content" => past_messages_data }.to_json, ws_session_id)
     sync_session_state!
@@ -205,6 +206,9 @@ module WebSocketHelper
 
       # Update the message directly in the array to ensure it's persisted
       messages[message_index]["text"] = content
+      if edited_role == "assistant"
+        Monadic::Workbench::Terminal.changed!(rack_session, removed: edited_message)
+      end
 
       # Invalidate any Grok compaction blob: the edited message may already be
       # folded into the opaque summary, so the cache is now stale. Dropping it
@@ -272,7 +276,7 @@ module WebSocketHelper
 
     # Update status to reflect any changes (session-targeted)
     if past_messages_data[:changed]
-      change_status_message = { "type" => "change_status", "content" => filtered_messages }.to_json
+      change_status_message = { "type" => "change_status", "content" => Monadic::Workbench::Terminal.page(filtered_messages) }.to_json
       send_or_broadcast(change_status_message, ws_session_id)
     end
 

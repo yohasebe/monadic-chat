@@ -432,12 +432,32 @@ RSpec.describe 'A chat word table kept with the chat' do
         older = WebSocketHelper.take_import("tab-probe", older_file["import_token"])
         plain = post.call(base)
         plain_staged = WebSocketHelper.take_import("tab-probe", plain["import_token"])
+        runs = (1..51).map { |seq| { "seq" => seq, "tool" => "run_code", "input" => "x", "output" => seq.to_s } }
+        reply = { "role" => "assistant", "text" => "done", "mid" => "m2", "workbench_runs" => runs }
+        loaded = post.call(base.merge("messages" => base["messages"] + [reply]))
+        staged_runs = WebSocketHelper.take_import("tab-probe", loaded.fetch("import_token"))
+        summary = lambda do |msg|
+          [msg.fetch("workbench_runs_omitted"), msg.fetch("workbench_runs").map { |run| run.fetch("seq") }]
+        end
+        before_apply = summary.call(staged_runs[:messages].last)
+        host = Class.new do
+          include WebSocketHelper
+          def stop_speech_for_new_chat(*) = nil
+          def send_chat_to_page(*) = nil
+          def send_word_table(*) = nil
+          def sync_session_state! = nil
+          def send_to_client(_, result) = result.fetch("success") || raise("import failed")
+        end.new
+        sess = { messages: [], parameters: {} }
+        host.send(:handle_ws_import_apply, nil, { "token" => loaded["import_token"] }, sess, staged_runs)
+        after_apply = summary.call(sess[:messages].last)
         tainted_file = post.call(base.merge("tainted" => true))
         tainted = WebSocketHelper.take_import("tab-probe", tainted_file["import_token"])
         bad_registry = post.call(base.merge("registry" => ["Ada Lovelace"]))
         puts({ "words" => imported[:word_table]["active"].map { |e| e["word"] }, "broken" => broken, "mixed" => mixed,
                "older" => older[:word_table]["active"].map { |e| e["word"] }, "older_count" => older_file["older_words"],
                "older_keys" => [older.key?(:_privacy_session_enabled), (older[:monadic_state] || {}).key?(:privacy)],
+               "runs" => [before_apply, after_apply],
                "plain_count" => plain["older_words"], "bad_registry" => bad_registry,
                "tainted" => [tainted[:tainted], plain_staged.key?(:tainted), imported[:tainted], older[:tainted]] }.to_json)
       RUBY
@@ -455,6 +475,7 @@ RSpec.describe 'A chat word table kept with the chat' do
       expect(out['older']).to contain_exactly('Grace Hopper', 'Paris')
       expect(out['older_count']).to eq(2)
       expect(out['older_keys']).to eq([false, false])
+      expect(out['runs']).to eq([[1, (2..51).to_a]] * 2)
       expect(out['plain_count']).to eq(0)
       expect(out['bad_registry'].to_s).to include('word table could not be read')
       # A file that says it is of a tainted chat, or that hides words, makes

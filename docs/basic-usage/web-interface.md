@@ -258,7 +258,7 @@ Adjust the playback speed of synthesized speech (0.7 to 1.2). With OpenAI, the s
 
 Monadic Chat keeps your chats on this computer, in `~/monadic/state`, outside the shared folder. A chat is kept from the first message you write, and each new message updates it.
 
-What is kept of a chat: the text of its messages, the app, the model and the system prompt, the main settings (such as reasoning effort, context size and the conversation language), and the [Session State](../advanced-topics/monadic-mode.md). Images, the contents of files on the work screen, thinking and the records of tool calls are not kept. The API keys set in Monadic Chat and 1Password references are removed from what is kept, chat names included. Other secrets written in a chat, such as a password or a key that Monadic Chat does not have, are kept as written: do not paste them into a chat.
+What is kept of a chat: the text of its messages, the app, the model and the system prompt, the main settings (such as reasoning effort, context size and the conversation language), the [Session State](../advanced-topics/monadic-mode.md), and recent [terminal runs](ai-tools.md) with their output. Images, the contents of files on the work screen, thinking and raw tool calls are not kept. The API keys set in Monadic Chat and 1Password references are removed from what is kept, chat names included. Other secrets written in a chat, such as a password or a key that Monadic Chat does not have, are kept as written: do not paste them into a chat.
 
 Backups of your computer (such as Time Machine) and sync services that hold `~/monadic` copy the history too. **Export Document DB** in the Actions menu does not include the history.
 

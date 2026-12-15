@@ -263,7 +263,7 @@ module WebSocketHelper
 
     # Send past_messages with additional delay to ensure parameters is processed first
     sleep(0.05)  # Additional 0.05s delay (total 0.1s from start)
-    past_messages_data = { "type" => "past_messages", "content" => filtered_messages }
+    past_messages_data = { "type" => "past_messages", "content" => Monadic::Workbench::Terminal.page(filtered_messages) }
     send_or_broadcast(past_messages_data.to_json, ws_session_id)
 
     # Debug logging for past_messages (only when EXTRA_LOGGING is enabled)
@@ -302,7 +302,7 @@ module WebSocketHelper
 
     # Send change_status if changed
     if past_messages_data[:changed]
-      status_message = { "type" => "change_status", "content" => filtered_messages }.to_json
+      status_message = { "type" => "change_status", "content" => Monadic::Workbench::Terminal.page(filtered_messages) }.to_json
       send_or_broadcast(status_message, ws_session_id)
     end
 

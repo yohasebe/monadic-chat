@@ -11,6 +11,7 @@ require('../../docker/services/ruby/public/js/monadic/ws-privacy-handler');
 describe('WsPrivacyHandler.resetExportDialog — content default', () => {
   function buildDialog() {
     document.body.innerHTML = `
+      <input type="checkbox" id="export-terminal-toggle" />
       <input type="checkbox" id="export-encrypt-toggle" />
       <input type="radio" name="privacyExportContent" id="privacyExportContentRestored" value="restored" checked />
       <input type="radio" name="privacyExportContent" id="privacyExportContentMasked" value="masked" />
@@ -31,6 +32,32 @@ describe('WsPrivacyHandler.resetExportDialog — content default', () => {
   }
 
   afterEach(() => { document.body.innerHTML = ''; delete window.WordTable; });
+
+  it('includes terminal output by default and disables it for masked content', () => {
+    buildDialog();
+    chatHidesWords(false);
+    window.WsPrivacyHandler.resetExportDialog();
+    const toggle = document.getElementById('export-terminal-toggle');
+    expect(toggle.checked).toBe(true);
+    expect(toggle.disabled).toBe(false);
+    chatHidesWords(true);
+    window.WsPrivacyHandler.resetExportDialog();
+    expect(toggle.disabled).toBe(true);
+  });
+
+  it('sends the terminal choice with the export request', () => {
+    buildDialog();
+    chatHidesWords(false);
+    window.safeWsSend = jest.fn();
+    try {
+      window.WsPrivacyHandler.resetExportDialog();
+      document.getElementById('export-terminal-toggle').checked = false;
+      document.getElementById('privacy-export-continue').click();
+      expect(window.safeWsSend).toHaveBeenCalledWith(expect.objectContaining({ include_terminal: false }));
+    } finally {
+      delete window.safeWsSend;
+    }
+  });
 
   it('defaults to "masked" when the chat hides words', () => {
     buildDialog();

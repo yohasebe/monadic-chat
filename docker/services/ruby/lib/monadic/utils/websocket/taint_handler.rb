@@ -53,6 +53,7 @@ module WebSocketHelper
     return false unless taint.taint!(session)
 
     chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
+    Monadic::Workbench::Terminal.replace_from_messages!(session, fresh: false)
     discard_tainted_chat(chat_id)
     # Live Conversation was stopped when the word was taken
     # (stop_live_conversation_for_words).

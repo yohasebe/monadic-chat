@@ -169,6 +169,7 @@ module WebSocketHelper
     Monadic::Utils::Privacy::Taint.taint!(session) if tainted
     sent_images = imported.delete(:sent_images)
     imported.each { |key, value| session[key] = value }
+    Monadic::Workbench::Terminal.replace_from_messages!(session)
     keep_imported_sent_images(session, sent_images) unless tainted
     # The app state is made from the file's messages and base.
     Monadic::TurnState.changed!(session[Monadic::Workspace::Chats::SESSION_KEY]) if defined?(Monadic::TurnState)
@@ -238,7 +239,7 @@ module WebSocketHelper
     sleep(0.2)
     send_to_client(connection, { "type" => "parameters", "content" => session[:parameters], "from_import" => true }) unless session[:parameters].empty?
     sleep(0.05)
-    send_to_client(connection, { "type" => "past_messages", "content" => shown, "from_import" => true })
+    send_to_client(connection, { "type" => "past_messages", "content" => Monadic::Workbench::Terminal.page(shown), "from_import" => true })
     # The app's state, as its notes page keeps it.
     Monadic::TurnState::Notes.refresh(session, show: true, tab: Thread.current[:websocket_session_id])
   end

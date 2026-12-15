@@ -82,6 +82,10 @@
     banner.append(top);
     box.appendChild(banner);
 
+    if (data && data.terminal && opts.area === 'terminal' && window.WorkbenchTerminal) {
+      window.WorkbenchTerminal.renderPast(box, data.terminal, say);
+      return;
+    }
     if (!data || data.status !== 'ok') {
       box.appendChild(element('div', 'workbench-turn-none text-secondary',
         say('ui.workbench.turnNone', 'The work screen of this turn was not recorded.')));

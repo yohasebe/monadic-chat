@@ -286,11 +286,12 @@ module WebSocketHelper
           # Send HTML message (conversation content)
           html_message = {
             "type" => "html",
-            "content" => new_data
+            "content" => Monadic::Workbench::Terminal.without_runs(new_data)
           }.to_json
           send_or_broadcast(html_message, ws_session_id)
 
           session[:messages] << new_data
+          Monadic::Workbench::Terminal.seal(session, request_id, new_data)
           sync_session_state!
           # An offer's id goes to the connection it was made on only; an
           # offer that could not be written there is taken away.
@@ -332,7 +333,7 @@ module WebSocketHelper
 
           # Send status updates
           if past_messages_data[:changed]
-            status_message = { "type" => "change_status", "content" => messages }.to_json
+            status_message = { "type" => "change_status", "content" => Monadic::Workbench::Terminal.page(messages) }.to_json
             send_or_broadcast(status_message, ws_session_id)
           end
 

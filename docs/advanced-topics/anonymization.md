@@ -59,10 +59,11 @@ A chat that hides words cannot be saved to the Library: the Library would keep t
 
 ## Export and Import :id=export
 
-The **Export** button opens a dialog with two independent choices:
+The **Export** dialog offers these options.
 
 - **Encryption**: encrypt the file with AES-256-GCM (Argon2id key derivation) using a passphrase you provide. Passphrases need at least 8 characters, and the confirmation must match.
 - **Content** (shown for a chat that hides words): **Restored** writes the conversation with the original words and the chat's list of words, so an imported chat goes on hiding them. **Masked** writes the conversation with the hidden words replaced by their placeholders everywhere in the file, and holds neither the original words nor the list.
+- **Include terminal output** includes recent commands, code and output by default. Clear it before sharing if the output contains private information. Masked exports and chats that hide words always omit these runs.
 
 For a chat that hides words the dialog starts with **Masked**. Choosing **Restored** without encryption shows a warning, and the file name ends in `-PRIVATE`.
 

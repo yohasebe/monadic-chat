@@ -15,11 +15,10 @@ require 'tmpdir'
 # These examples pin the two rules that keep those out: an allow list decides
 # what may be carried at all, and every free-text field it does carry is
 # remasked, not just `text`.
-require_relative '../../../../lib/monadic/utils/privacy/outbound'
+require_relative '../../../../lib/monadic/utils/websocket/privacy_handler'
 
 RSpec.describe 'Privacy export share boundary' do
-  # Load the four methods under test without the surrounding WebSocket module,
-  # which pulls in the whole handler stack.
+  # Exercise the export rules in isolation from the rest of the socket.
   let(:exporter) do
     src = File.read(
       File.expand_path('../../../../lib/monadic/utils/websocket/privacy_handler.rb', __dir__)
@@ -87,6 +86,17 @@ RSpec.describe 'Privacy export share boundary' do
   end
 
   describe 'a masked export' do
+    it 'leaves out runs and their metadata when sharing without terminal output' do
+      message = session[:messages].first
+      message['workbench_runs'] = [{ 'tool' => 'run_code', 'input' => 'print(1)', 'output' => pii }]
+      message['workbench_runs_omitted'] = 3
+      message['workbench_installed'] = true
+      expect(exporter.privacy_clean_messages([message], include_runs: true).first).to have_key('workbench_runs')
+      [payload['messages'], exporter.privacy_clean_messages([message], include_runs: false)].each do |messages|
+        expect(messages.first.keys & Monadic::Workbench::Terminal::FIELDS).to be_empty
+      end
+    end
+
     it 'masks the message body' do
       # Positive control: without this the leak checks below would pass on a
       # payload where nothing was masked at all.

@@ -6,6 +6,7 @@ require_relative '../utils/privacy/words'
 require_relative '../workbench/record'
 require_relative '../workbench/shown'
 require_relative '../workbench/made'
+require_relative '../workbench/terminal'
 require_relative '../workbench/draw'
 require_relative '../workbench/picture'
 require_relative '../workbench/selection'
@@ -25,7 +26,7 @@ module Monadic
     # 1Password references; the list is the main guard, the redactor a second.
     module Serializer
       FORMAT_VERSION = 1
-      MESSAGE_FIELDS = %w[mid role text app_name lang request_id reply_to timestamp model].freeze
+      MESSAGE_FIELDS = (%w[mid role text app_name lang request_id reply_to timestamp model] + Monadic::Workbench::Terminal::FIELDS).freeze
       ATTACHMENT_FIELDS = %w[attachment_id purpose].freeze
       PARAMETER_FIELDS = %w[
         app_name model reasoning_effort context_size initial_prompt
@@ -42,6 +43,7 @@ module Monadic
         messages = Array(value_of(session, :messages)).filter_map { |m| message(m) }
         return nil unless messages.any? { |m| m['role'] == 'user' && (!m['text'].to_s.strip.empty? || m['attachments']) }
 
+        Monadic::Workbench::Terminal.cap!(messages)
         data = {
           'format_version' => FORMAT_VERSION,
           'messages' => messages,
@@ -77,7 +79,8 @@ module Monadic
       def message(raw)
         return nil unless raw.is_a?(Hash)
 
-        out = pick(raw, MESSAGE_FIELDS)
+        terminal = Monadic::Workbench::Terminal
+        out = terminal.without_runs(pick(raw, MESSAGE_FIELDS)).merge(terminal.fields(raw))
         return nil unless %w[user assistant system].include?(out['role'])
 
         refs = Array(raw['attachments'] || raw[:attachments]).filter_map do |ref|

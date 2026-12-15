@@ -136,7 +136,12 @@ module Monadic
         return out.merge('status' => 'not_found') unless message
 
         request_id, by = message['role'] == 'user' ? [message['request_id'], 'user'] : [message['reply_to'], 'agent']
+        terminal = Terminal.past(session, mid)
+        out['terminal'] = terminal if terminal
         record = request_id && TurnRecords.read(chat_id, request_id, by)
+        if !record && terminal && (terminal['runs'].any? || terminal['omitted'].positive?)
+          return out.merge('status' => 'ok', 'by' => by, 'front' => 'terminal', 'items' => [])
+        end
         return out.merge('status' => 'none', 'by' => by) unless record
 
         board = Board.existing(chat_id)

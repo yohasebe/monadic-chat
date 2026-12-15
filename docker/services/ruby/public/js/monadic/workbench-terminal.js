@@ -39,6 +39,7 @@
   let mark = null;
   // The user is told the marked run is no longer kept.
   let gone = false;
+  let expiredMark = false;
   // The last render's box and words, to draw again on a change.
   let last = null;
   let listener = null;
@@ -65,6 +66,12 @@
     available = !!(data && data.available);
     runs = available && Array.isArray(data.runs) ? data.runs.filter((run) => run && typeof run === 'object') : [];
     if (!available) takeOff();
+    if (mark && !runs.some((run) => String(run.id) === mark.run)) {
+      mark = null;
+      gone = true;
+      expiredMark = true;
+      changed();
+    }
     if (!was) return null;
     const asked = runs.filter((run) => run.asked === true && !before.has(String(run.id)));
     return asked.length ? asked[asked.length - 1] : null;
@@ -172,6 +179,18 @@
     if (count > 0) {
       bar.appendChild(element('span', 'workbench-terminal-new', t('ui.workbench.terminalNewRuns', '{n} new runs').replace('{n}', String(count))));
     }
+  }
+
+  // A past desk has no selection and leaves the current log alone.
+  function renderPast(box, data, t) {
+    const log = element('div', 'workbench-terminal');
+    if (data.omitted > 0) {
+      const note = t('ui.workbench.terminalOmitted', 'Older runs omitted: {n}').replace('{n}', String(data.omitted));
+      log.appendChild(element('div', 'workbench-terminal-note', note));
+    }
+    (data.runs || []).forEach((run) => log.appendChild(runNode(run, t)));
+    if (!log.childElementCount) log.appendChild(element('p', 'workbench-terminal-empty', t('ui.workbench.turnEmptyTab', 'Nothing was in this tab.')));
+    box.appendChild(log);
   }
 
   function drawLog(log, t) {
@@ -284,6 +303,7 @@
     if (!next) return;
     mark = next;
     gone = false;
+    expiredMark = false;
     if (typeof selection.removeAllRanges === 'function') selection.removeAllRanges();
     changed();
   }
@@ -293,6 +313,7 @@
     if (!mark && !gone) return;
     mark = null;
     gone = false;
+    expiredMark = false;
     keepPlace = true;
     changed();
   }
@@ -302,11 +323,9 @@
   }
 
   function expired() {
-    if (!mark || runs.some((run) => String(run.id) === mark.run)) return false;
-    mark = null;
-    gone = true;
-    changed();
-    return true;
+    const wasExpired = expiredMark;
+    expiredMark = false;
+    return wasExpired;
   }
 
   function leave(box) {
@@ -318,6 +337,8 @@
   }
 
   function forget() {
+    if (last) leave(last.box);
+    last = null;
     available = false;
     runs = [];
     drawnKey = null;
@@ -325,6 +346,7 @@
     const had = !!mark || gone;
     mark = null;
     gone = false;
+    expiredMark = false;
     if (had && typeof listener === 'function') listener();
   }
 
@@ -338,7 +360,7 @@
   }
 
   const api = {
-    set, available: () => available, render, leave, forget, held, sent: takeOff, expired,
+    set, available: () => available, render, renderPast, leave, forget, held, sent: takeOff, expired,
     onMarks: (fn) => { listener = fn; }
   };
   window.WorkbenchTerminal = api;

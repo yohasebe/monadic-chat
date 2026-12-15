@@ -1112,6 +1112,7 @@ module WebSocketHelper
     return false unless merged_any
 
     messages.replace(result)
+    Monadic::Workbench::Terminal.changed!(sess)
     sync_session_state!
     true
   end
@@ -1119,6 +1120,7 @@ module WebSocketHelper
   # What the turn of a folded message made, showed, drew and read stays
   # with the message it folds into (the keys sts_keep_turn_records writes).
   def sts_fold_records(into, from, sess)
+    Monadic::Workbench::Terminal.fold_reply!(sess, into, from)
     workbench = Monadic::Workbench
     readings = Monadic::Library::Readings
     { "workbench_shown" => workbench::Shown, "workbench_made" => workbench::Made, workbench::Draw::KEY => workbench::Draw,
@@ -1179,6 +1181,7 @@ module WebSocketHelper
     request_id = turn.is_a?(Hash) && turn.delete(:request_id) or return
     Monadic::Workbench::Shown.close(request_id)
     Monadic::Workbench::Made.close(request_id)
+    Monadic::Workbench::Terminal.close(request_id)
     Monadic::Workbench::Draw.close(request_id)
     Monadic::Library::Readings.take(request_id)
     WebSocketHelper::Replies.find(request_id)&.end!
@@ -3631,6 +3634,7 @@ module WebSocketHelper
     # Nothing changed: unspoken text suppressed and no new badge to attach.
     # What the continuation's tools made and showed on the work screen.
     kept = turn.key?(:request_id)
+    Monadic::Workbench::Terminal.seal(session, turn[:request_id], msg)
     sts_keep_turn_records(turn, msg)
     return if suppress_text && !attached && !kept
 
@@ -3840,12 +3844,14 @@ module WebSocketHelper
     # must already see the turn as finalized.
     turn[:assistant_finalized] = true
     turn[:assistant_msg] = new_data
+    request_id = turn[:request_id]
     sts_keep_turn_records(turn, new_data)
 
-    send_or_broadcast({ "type" => "html", "content" => new_data }.to_json, ws_session_id)
+    send_or_broadcast({ "type" => "html", "content" => Monadic::Workbench::Terminal.without_runs(new_data) }.to_json, ws_session_id)
 
     session[:messages] ||= []
     session[:messages] << new_data
+    Monadic::Workbench::Terminal.seal(session, request_id, new_data)
     sts_sync_session_state!(ws_session_id)
   end
 end

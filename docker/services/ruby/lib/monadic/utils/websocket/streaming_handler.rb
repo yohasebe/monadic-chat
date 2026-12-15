@@ -433,6 +433,7 @@ module WebSocketHelper
     # (workbench_selection): the same.
     sent_selection = obj.delete("workbench_selection")
     obj.delete("workbench_made")
+    Monadic::Workbench::Terminal::KEYS.each { |key| obj.delete(key) }
     obj.delete("workbench_revisions")
     obj.delete("state_changes")
     # The second opinion the user agreed to by pressing Ask on the reply

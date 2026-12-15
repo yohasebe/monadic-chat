@@ -23,12 +23,14 @@ module Monadic
     # it offers one of RUN_TOOLS (always or conditional); the page shows the
     # tab only then.
     #
-    # The runs are kept by chat in this process, at most ENTRIES and
-    # CHAT_CHARS characters a chat and CHATS chats, and are not saved with
-    # the chat or exported. Text is shown as plain text: escape sequences
-    # and other controls are taken out, a carriage return starts a line, and
-    # known secrets are replaced. A chat that hides words keeps none, and
-    # loses what it kept.
+    # Reply messages keep the chat's latest runs, up to ENTRIES runs and
+    # CHAT_CHARS characters of input and output together. An unmasked
+    # export includes them when chosen. A request that ends without a
+    # reply message loses its runs. The cache holds up to CHATS chats.
+    #
+    # The page shows plain text. Escape sequences and other controls are
+    # taken out, a carriage return starts a line and known secrets are
+    # replaced. A chat that hides words keeps no runs and loses what it kept.
     #
     # A run's id is random (ID), never one of an earlier process, so that a
     # mark the page holds names that run or none. The page is sent a run's
@@ -45,6 +47,15 @@ module Monadic
       INPUT_CHARS = 16_000
       OUTPUT_CHARS = 32_000
       OUTPUT_LINES = 400
+      FOLDER_CHARS = 512
+      # The runs kept on a reply, oldest first.
+      RUNS = 'workbench_runs'
+      # How many of the reply's runs fell outside the chat's limits.
+      OMITTED = 'workbench_runs_omitted'
+      # Whether the reply tried to install a library, whatever the outcome.
+      INSTALLED = 'workbench_installed'
+      FIELDS = [RUNS, OMITTED, INSTALLED].freeze
+      KEYS = (FIELDS + FIELDS.map(&:to_sym)).freeze
       # Escape sequences (CSI, OSC and other two-character ones) and the
       # controls left after them, except newline and tab.
       ESCAPES = /\e\[[0-?]*[ -\/]*[@-~]|\e\][^\a\e]*(?:\a|\e\\)?|\e[@-Z\\-_]/
@@ -56,6 +67,17 @@ module Monadic
 
       @lock = Mutex.new
       @chats = {}
+      # Runs awaiting a reply, by chat, epoch and request, with the count
+      # omitted and any install attempt. These stay outside the cache.
+      @pending = {}
+      # Recent requests that ended, with [chat, epoch, mid] for those
+      # whose reply can still receive a tool's output, true for the rest.
+      @closed = {}
+      # The last run number given out or restored in each chat.
+      @sequence = Hash.new(0)
+      Monadic::Workspace::Chats.on_change do |event, session|
+        forget(session[Monadic::Workspace::Chats::SESSION_KEY]) if event == :replaced
+      end
       # Whether a session is a live one (a model that speaks): set by the
       # WebSocket layer, which decides it.
       @live = ->(_session) { false }
@@ -65,7 +87,7 @@ module Monadic
       @shown = {}
 
       class << self
-        attr_accessor :live
+        attr_accessor :live, :on_late_run
       end
 
       module_function
@@ -127,47 +149,328 @@ module Monadic
         return false unless chat_id && RECORDED_TOOLS.include?(tool.to_s)
         return false unless Monadic::Utils::Privacy::Taint.allows?(chat_id, :work_screen)
 
-        text, truncated = clip(clean(output), OUTPUT_CHARS, OUTPUT_LINES)
-        given = clean(input)
-        run = { 'tool' => tool.to_s, 'command' => clean(command)[0, 200], 'input' => given[0, INPUT_CHARS],
-                'input_truncated' => given.length > INPUT_CHARS, 'folder' => folder.to_s, 'output' => text,
-                'truncated' => truncated, 'request_id' => caller.request_id, 'at' => Time.now.utc.iso8601,
-                'asker' => asker_of(caller) }.compact
-        kept = Monadic::Workspace::Chats.admit_in_epoch(chat_id, caller.epoch) do
-          next false unless Monadic::Utils::Privacy::Taint.allows?(chat_id, :work_screen)
-
-          keep(chat_id, run)
-          true
+        run = clean_runs([{ 'tool' => tool.to_s, 'input' => input.to_s, 'output' => output.to_s,
+                            'folder' => folder.to_s, 'command' => command.to_s, 'at' => Time.now.utc.iso8601 }]).first
+        kept = pending(caller, late: true) do |entry|
+          @sequence[chat_id] += 1
+          run.merge!('seq' => @sequence[chat_id], 'id' => new_id, 'request_id' => caller.request_id,
+                     'asker' => asker_of(caller))
+          entry[RUNS] << run.compact
+          cap!([entry]) { |seq| entry[:through] = [entry[:through].to_i, seq].max }
         end
         Channel.changed(chat_id) if kept && defined?(Channel)
-        kept == true
+        Terminal.on_late_run&.call(caller) if kept == :appended
+        !!kept
       rescue StandardError => e
         Monadic::Utils::ExtraLogger.log { "[Workbench] Terminal run not kept: #{e.class}" } if defined?(Monadic::Utils::ExtraLogger)
         false
       end
 
-      def keep(chat_id, run)
-        @lock.synchronize do
-          runs = (@chats.delete(chat_id) || [])
-          runs << run.merge('id' => "tr_#{SecureRandom.hex(12)}")
-          runs.shift while runs.size > ENTRIES
-          runs.shift while runs.size > 1 && runs.sum { |kept| kept['input'].length + kept['output'].length } > CHAT_CHARS
-          @chats[chat_id] = runs
-          @chats.shift while @chats.size > CHATS
+      # A fresh id for a run the page can mark.
+      def new_id
+        "tr_#{SecureRandom.hex(12)}"
+      end
+
+      # Yields the request's entry while its chat still keeps runs. True
+      # for an open request, :appended for a run added to an existing card.
+      def pending(caller, late: false)
+        chat_id = caller&.chat_id
+        return false unless chat_id && caller.request_id
+
+        Monadic::Workspace::Chats.admit_in_epoch(chat_id, caller.epoch) do
+          @lock.synchronize do
+            next false unless Monadic::Utils::Privacy::Taint.allows?(chat_id, :work_screen)
+
+            target = @closed[caller.request_id]
+            unless target
+              key = [chat_id, caller.epoch, caller.request_id]
+              yield(@pending[key] ||= { RUNS => [] })
+              next true
+            end
+
+            next false unless late && target.is_a?(Array) && target.first(2) == [chat_id, caller.epoch]
+
+            session = caller.session
+            next false unless session && session[Monadic::Workspace::Chats::SESSION_KEY] == chat_id
+            next false unless Monadic::Utils::Privacy::Taint.allows?(session, :work_screen)
+
+            message = Array(session[:messages]).find { |msg| msg['mid'] == target.last && msg['role'] == 'assistant' }
+            next false unless message
+
+            entry = { RUNS => [] }
+            yield entry
+            attach(session, message, entry)
+            :appended
+          end
         end
       end
 
-      # The runs kept for chat_id, oldest first (copies). None for a chat
-      # that hides words: what it kept before it began to is forgotten.
+      # Records the install attempt on caller's request.
+      def installing(caller)
+        pending(caller) { |entry| entry[INSTALLED] = true }
+      end
+
+      # Drops any runs the request ended without a reply for and tells
+      # the tabs of each chat that lost runs.
+      def close(request_id)
+        return unless request_id
+
+        removed = @lock.synchronize do
+          finish(request_id)
+          @pending.keys.select { |key| key.last == request_id }.each { |key| @pending.delete(key) }
+        end
+        removed.each { |chat_id,| Channel.changed(chat_id) if defined?(Channel) }
+      end
+
+      # Remembers the first outcome of request_id. Called with the lock held.
+      def finish(request_id, target = true)
+        @closed[request_id] ||= target
+        @closed.shift while @closed.size > 4096
+      end
+
+      # The messages sent to the page without their terminal fields.
+      def page(messages)
+        messages.map { |message| without_runs(message) }
+      end
+
+      # The runs in list with just the fields a reply keeps, their text
+      # cleaned and cut to the limits of each part. Skips invalid runs.
+      def clean_runs(list)
+        return [] unless list.is_a?(Array)
+
+        list.filter_map do |raw|
+          next unless raw.is_a?(Hash) && RECORDED_TOOLS.include?(raw['tool'])
+          next unless %w[input output].all? { |key| raw[key].is_a?(String) }
+          next unless %w[command folder].all? { |key| raw.fetch(key, '').is_a?(String) }
+
+          input = clean(raw['input'])
+          output, cut = clip(clean(raw['output']), OUTPUT_CHARS, OUTPUT_LINES)
+          run = { 'tool' => raw['tool'], 'input' => input[0, INPUT_CHARS], 'output' => output,
+                  'command' => clean(raw['command'])[0, 200], 'folder' => clean(raw['folder'])[0, FOLDER_CHARS],
+                  'input_truncated' => raw['input_truncated'] == true || input.length > INPUT_CHARS,
+                  'truncated' => raw['truncated'] == true || cut }
+          seq = raw['seq']
+          run['seq'] = seq if seq.is_a?(Integer) && seq.positive?
+          at = raw['at']
+          if at.is_a?(String) && at.bytesize <= 40
+            begin
+              run['at'] = Time.iso8601(at).utc.iso8601
+            rescue ArgumentError
+              # An invalid date does not invalidate the output.
+            end
+          end
+          run
+        end
+      end
+
+      # The message without its terminal fields, leaving the original alone.
+      def without_runs(message)
+        return message unless message.is_a?(Hash) && KEYS.any? { |key| message.key?(key) }
+
+        message.except(*KEYS)
+      end
+
+      # Removes the terminal fields from every message in place.
+      def strip_messages!(messages)
+        messages.each do |msg|
+          KEYS.each { |key| msg.delete(key) } if msg.is_a?(Hash)
+        end
+      end
+
+      # The checked terminal fields of a reply, empty for other messages.
+      def fields(message)
+        return {} unless (message['role'] || message[:role]) == 'assistant'
+
+        runs = clean_runs(message[RUNS] || message[RUNS.to_sym])
+        omitted = message.fetch(OMITTED, message[OMITTED.to_sym])
+        result = {}
+        result[RUNS] = runs unless runs.empty?
+        result[OMITTED] = omitted if omitted.is_a?(Integer) && omitted.positive?
+        result[INSTALLED] = true if message.fetch(INSTALLED, message[INSTALLED.to_sym]) == true
+        result
+      end
+
+      # Messages may finish in a different order from their tools. Keep
+      # the newest suffix in record order, charging each drop to its reply.
+      # A pending request may already have dropped a large run. Even if
+      # an older, shorter run would now fit, it is outside that suffix.
+      def cap!(messages, through: 0)
+        pairs = messages.flat_map do |msg|
+          msg.is_a?(Hash) ? Array(msg[RUNS]).map { |run| [run, msg] } : []
+        end
+        pairs.sort_by! { |run,| run.fetch('seq', 0) }
+        chars = 0
+        dropped = pairs.size
+        pairs.reverse_each.take(ENTRIES).each do |run, _|
+          chars += run['input'].length + run['output'].length
+          break if chars > CHAT_CHARS || run.fetch('seq', 1) <= through
+
+          dropped -= 1
+        end
+        yield pairs[dropped - 1].first['seq'] if dropped.positive? && block_given?
+        counts = Hash.new(0).compare_by_identity
+        pairs.first(dropped).each { |_, msg| counts[msg] += 1 }
+        counts.each do |msg, count|
+          msg[OMITTED] = msg.fetch(OMITTED, 0) + count
+          msg[RUNS].shift(count)
+          msg.delete(RUNS) if msg[RUNS].empty?
+        end
+        pairs.drop(dropped).map(&:first)
+      end
+
+      # Checks the loaded messages in place, gives them distinct ids and
+      # puts their runs in record order within the chat's limits.
+      def normalize!(messages)
+        ids = Set.new
+        entries = []
+        messages.each do |msg|
+          next unless msg.is_a?(Hash)
+
+          mid = msg['mid']
+          if msg.key?('mid') && !(mid.is_a?(String) && mid.length.between?(1, 64) && ids.add?(mid))
+            msg['mid'] = SecureRandom.hex(12)
+            ids.add(msg['mid'])
+          end
+          data = fields(msg)
+          strip_messages!([msg])
+          msg.merge!(data)
+          entries.concat(Array(msg[RUNS]))
+        end
+        # Files without sequence numbers use message order. Break ties
+        # in file order and give each entry its own sequence.
+        unless entries.all? { |run| run['seq'] } && entries.map { |run| run['seq'] }.uniq.size == entries.size
+          entries.each_with_index.sort_by { |run, i| [run.fetch('seq', i + 1), i] }
+                 .each_with_index { |(run, _), i| run['seq'] = i + 1 }
+        end
+        messages.each { |msg| msg[RUNS].sort_by! { |run| run['seq'] } if msg.is_a?(Hash) && msg[RUNS] }
+        cap!(messages)
+      end
+
+      # Adds a fragment's runs, omitted count and install attempt to the
+      # reply it joins.
+      def fold!(into, from)
+        into[RUNS] = (Array(into[RUNS]) + from[RUNS]).sort_by { |run| run['seq'] } if from[RUNS]
+        into[OMITTED] = into.fetch(OMITTED, 0) + from[OMITTED] if from[OMITTED]
+        into[INSTALLED] = true if from[INSTALLED]
+      end
+
+      # A later result of a folded Live card goes to the card that kept it.
+      def fold_reply!(session, into, from)
+        chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
+        @lock.synchronize do
+          fold!(into, from)
+          @closed.each_value do |target|
+            target[2] = into['mid'] if target.is_a?(Array) && target.first == chat_id && target.last == from['mid']
+          end
+        end
+      end
+
+      # Adds a request's runs to its card and updates the cache under the lock.
+      def attach(session, message, entry)
+        fold!(message, fields(entry.merge('role' => 'assistant')))
+        cache(session[Monadic::Workspace::Chats::SESSION_KEY], session[:messages], entry[RUNS], through: entry[:through].to_i)
+      end
+
+      # Moves the request's runs to its reply once and updates the chat's
+      # cache, keeping the ids of the runs still shown.
+      def seal(session, request_id, message)
+        chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
+        return unless chat_id && request_id && session[:messages] && message['role'] == 'assistant'
+
+        epoch = Monadic::Workspace::Chats.epoch(chat_id)
+        Monadic::Workspace::Chats.admit_in_epoch(chat_id, epoch) do
+          @lock.synchronize do
+            entry = @pending.delete([chat_id, epoch, request_id])
+            unless message['mid'] && Monadic::Utils::Privacy::Taint.allows?(session, :work_screen)
+              finish(request_id)
+              next
+            end
+
+            finish(request_id, [chat_id, epoch, message['mid']])
+            attach(session, message, entry) if entry
+          end
+        end
+      end
+
+      # Builds the cache from the replies within the chat's limits. A fresh
+      # view gives the runs new ids. Called with the lock held.
+      def cache(chat_id, messages, live = [], fresh: false, through: 0)
+        previous = fresh ? [] : Array(@chats[chat_id])
+        by_seq = (previous + live).to_h { |run| [run['seq'], run] }
+        cap!(messages, through: through) { |seq| through = [through, seq].max }
+        if through.positive?
+          @pending.each do |(chat, _, _), entry|
+            entry[:through] = [entry[:through].to_i, through].max if chat == chat_id
+          end
+        end
+        runs = messages.flat_map do |msg|
+          Array(msg[RUNS]).map do |run|
+            old = by_seq[run['seq']]
+            run.merge('mid' => msg['mid'], 'id' => old ? old['id'] : new_id, 'asker' => old&.dig('asker')).compact
+          end
+        end
+        @sequence[chat_id] = [@sequence[chat_id], runs.map { |run| run['seq'] }.max.to_i].max
+        @chats.delete(chat_id)
+        @chats[chat_id] = runs.sort_by { |run| run['seq'] }
+        @chats.shift while @chats.size > CHATS
+      end
+
+      # Restores the terminal from the chat's messages, keeping open
+      # requests of the same epoch. A chat that hides words loses both.
+      def replace_from_messages!(session, fresh: true, removed: nil)
+        chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
+        messages = session[:messages] || []
+        return unless chat_id
+
+        epoch = Monadic::Workspace::Chats.epoch(chat_id)
+        Monadic::Workspace::Chats.admit_in_epoch(chat_id, epoch) do
+          @lock.synchronize do
+            @pending.delete_if { |(chat, generation, _), _| chat == chat_id && generation != epoch }
+            unless Monadic::Utils::Privacy::Taint.allows?(session, :work_screen)
+              strip_messages!(messages)
+              discard(chat_id)
+              next
+            end
+
+            normalize!(messages) if fresh
+            if removed
+              strip_messages!([removed])
+              removed_card = [chat_id, epoch, removed['mid']]
+              @closed.transform_values! { |target| target == removed_card ? true : target }
+            end
+            cache(chat_id, messages, fresh: fresh)
+          end
+        end
+      end
+
+      # Updates the cache after a change to the replies and tells the tabs.
+      def changed!(session, removed: nil)
+        replace_from_messages!(session, fresh: false, removed: removed)
+        chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
+        Channel.changed(chat_id) if chat_id && defined?(Channel)
+      end
+
+      # Copies of the chat's runs, including those still awaiting a reply,
+      # in record order within the chat's limits.
       def runs(chat_id)
         return [] unless chat_id
-
         unless Monadic::Utils::Privacy::Taint.allows?(chat_id, :work_screen)
           forget(chat_id)
           return []
         end
 
-        @lock.synchronize { Array(@chats[chat_id]).map(&:dup) }
+        epoch = Monadic::Workspace::Chats.epoch(chat_id)
+        @lock.synchronize do
+          all = Array(@chats[chat_id]).dup
+          through = 0
+          @pending.each do |(chat, generation, _), entry|
+            next unless chat == chat_id && generation == epoch
+
+            through = [through, entry[:through].to_i].max
+            all.concat(entry[RUNS])
+          end
+          cap!([{ RUNS => all.sort_by { |run| run['seq'] } }], through: through).map(&:dup)
+        end
       end
 
       # The run id of chat_id (a copy), or nil.
@@ -205,7 +508,29 @@ module Monadic
       def view(session, chat_id, tab: nil, generation: nil)
         return { 'available' => false } unless available_for_session?(session)
 
+        unless Monadic::Utils::Privacy::Taint.allows?(session, :work_screen)
+          forget(chat_id)
+          return { 'available' => true, 'runs' => [] }
+        end
+
+        if session[:messages] && !@lock.synchronize { @chats.key?(chat_id) }
+          replace_from_messages!(session, fresh: false)
+        end
         { 'available' => true, 'runs' => runs(chat_id).map { |kept| shown(kept, tab: tab, generation: generation) } }
+      end
+
+      # The runs and omitted count through the message mid, for reading
+      # only. Nil for an unknown message or a chat without a visible log.
+      def past(session, mid)
+        return unless available_for_session?(session) && Monadic::Utils::Privacy::Taint.allows?(session, :work_screen)
+
+        messages = Array(session[:messages])
+        index = messages.index { |msg| msg['mid'] == mid }
+        return unless index
+
+        earlier = messages.take(index + 1)
+        kept = earlier.flat_map { |msg| Array(msg[RUNS]) }.sort_by { |run| run['seq'] }
+        { 'runs' => kept.map { |run| shown(run) }, 'omitted' => earlier.sum { |msg| msg.fetch(OMITTED, 0) } }
       end
 
       # A run as the page is sent it: what ran is a heading for a command,
@@ -226,8 +551,17 @@ module Monadic
       def forget(chat_id)
         @lock.synchronize do
           @shown.delete(chat_id)
-          @chats.delete(chat_id)
+          discard(chat_id)
         end
+      end
+
+      # Drops the chat's cached and pending runs and its last run number.
+      # Called with the lock held.
+      def discard(chat_id)
+        @chats.delete(chat_id)
+        @sequence.delete(chat_id)
+        @closed.transform_values! { |target| target.is_a?(Array) && target.first == chat_id ? true : target }
+        @pending.delete_if { |(chat, _, _), _| chat == chat_id }
       end
 
       def clean(text)

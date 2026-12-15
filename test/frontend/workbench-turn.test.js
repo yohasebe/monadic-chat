@@ -30,6 +30,18 @@ describe('WorkbenchTurn', () => {
     assets: { i_a: '/workbench/asset/a' }
   };
 
+  test('shows read-only terminal output and omissions without desk items', () => {
+    require(js('monadic/workbench-terminal.js'));
+    const terminal = { omitted: 2, runs: [{ input: 'echo', output_lines: ['<b>plain</b>'] }] };
+    window.WorkbenchTurn.show(box, { terminal }, { area: 'terminal' });
+    expect(box.textContent).toContain('Older runs omitted: 2');
+    expect(box.textContent).toContain('<b>plain</b>');
+    expect(box.querySelector('b')).toBeNull();
+    expect(window.WorkbenchTerminal.held()).toBeNull();
+    window.WorkbenchTurn.show(box, { terminal: { omitted: 3, runs: [] } }, { area: 'terminal' });
+    expect(box.textContent).toContain('Older runs omitted: 3');
+  });
+
   test('says which turn it is, and goes back', () => {
     const back = jest.fn();
     window.WorkbenchTurn.show(box, data, { turn: '3', back });

@@ -21,6 +21,7 @@ require_relative '../../browser_press'
 require_relative '../../workbench/record'
 require_relative '../../workbench/shown'
 require_relative '../../workbench/made'
+require_relative '../../workbench/terminal'
 require_relative '../../workbench/look/record'
 require_relative '../../workbench/picture'
 require_relative '../../workbench/edit_inputs'
@@ -70,7 +71,10 @@ module WebSocketHelper
     # Both kinds of file say the chat is tainted, so that it is again once
     # imported (Privacy::Taint).
     tainted = Monadic::Utils::Privacy::Taint.tainted?(session)
-    messages = privacy_clean_messages(session[:messages] || [])
+    include_runs = content_kind == "restored" && obj.fetch("include_terminal", true) == true &&
+                   Monadic::Utils::Privacy::Taint.allows?(session, :work_screen)
+    messages = privacy_clean_messages(session[:messages] || [], include_runs: include_runs)
+    Monadic::Workbench::Terminal.cap!(messages) if include_runs
 
     parameters = privacy_export_parameters(session)
 
@@ -294,16 +298,21 @@ module WebSocketHelper
     interrupted tools_used verify artifacts workbench_looks workbench_shown workbench_made workbench_revisions
     workbench_picture workbench_pictures workbench_edit_inputs library_readings state_changes
     second_opinion second_opinion_result browser_press
+    workbench_runs workbench_runs_omitted workbench_installed
   ].freeze
 
   # Reduce messages to the shared-export schema. Anything not named above is
   # dropped, including the privacy-internal `_privacy*` fields this used to
   # name explicitly.
-  private def privacy_clean_messages(messages)
+  private def privacy_clean_messages(messages, include_runs: false)
     messages.map do |m|
       next m unless m.is_a?(Hash)
 
       kept = m.select { |k, _| PRIVACY_EXPORT_MESSAGE_KEYS.include?(k.to_s) }
+      terminal = Monadic::Workbench::Terminal
+      runs = terminal.fields(kept) if include_runs
+      kept = terminal.without_runs(kept)
+      kept.merge!(runs) if include_runs
       # A user message whose reply was stopped: true only.
       kept['reply_stopped'] = true if m['role'] == 'user' && m['reply_stopped'] == true
       # What the reply made (the workbench's record), in its checked form only.

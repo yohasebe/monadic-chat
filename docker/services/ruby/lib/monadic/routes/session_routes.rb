@@ -7,6 +7,7 @@ require_relative "../workbench/look/record"
 require_relative "../workbench/shown"
 require_relative "../library/readings"
 require_relative "../workbench/made"
+require_relative "../workbench/terminal"
 require_relative "../workbench/picture"
 require_relative "../workbench/edit_inputs"
 require_relative "../workbench/sent"
@@ -279,6 +280,7 @@ post "/load" do
             "active" => true
           }
           # A "verify" field saved on an older message is kept as it is.
+          message_obj.merge!(msg.slice(*Monadic::Workbench::Terminal::FIELDS))
           message_obj["verify"] = msg["verify"] if msg["verify"].is_a?(Hash)
           message_obj["app_name"] = app_name if app_name
           # Preserve token count if present in import (for accurate stats without recomputation)
@@ -369,6 +371,12 @@ post "/load" do
           imported[:tainted] = true
         end
 
+        terminal = Monadic::Workbench::Terminal
+        if imported[:tainted]
+          terminal.strip_messages!(imported[:messages])
+        else
+          terminal.normalize!(imported[:messages])
+        end
         Monadic::Utils::ExtraLogger.log { "JSON import: #{imported[:messages].size} messages read for app '#{app_name}'" }
         token = WebSocketHelper.stage_import(tab_id, imported)
 

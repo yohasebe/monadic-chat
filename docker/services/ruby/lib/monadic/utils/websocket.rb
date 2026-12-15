@@ -68,7 +68,12 @@ module WebSocketHelper
     params = get_session_params || {}
     Monadic::Utils::ExtraLogger.log { "[sync_session_state!] Session synced: #{session_id}" }
 
-    accepted = WebSocketHelper.update_session_state(
+    record_history if WebSocketHelper.save_tab_state(session_id, session, params)
+  end
+
+  # A tool can finish on a thread with no tab of its own.
+  def self.save_tab_state(session_id, session, params)
+    update_session_state(
       session_id,
       messages: session[:messages] || [],
       parameters: params,
@@ -76,9 +81,18 @@ module WebSocketHelper
       chat_state: Monadic::Workspace::Chats.chat_state(session),
       generation: session[:_ws_generation]
     )
-    # A connection that a newer one replaced does not write the history
-    # either: its copy of the chat is older than the tab's.
-    record_history if accepted
+  end
+
+  # A run added after its card was sent uses the same generation check
+  # as the card before writing either the tab's state or the history.
+  Monadic::Workbench::Terminal.on_late_run = lambda do |caller|
+    sess = caller.session
+    next unless caller.tab && sess[:chat_id] == caller.chat_id && sess[:_ws_generation] == caller.generation
+    next unless WebSocketHelper.save_tab_state(caller.tab, sess, sess[:parameters] || {})
+
+    Monadic::History.record(sess, tab: caller.tab)
+  rescue StandardError => e
+    Monadic::Utils::ExtraLogger.log { "[History] terminal run not saved: #{e.class}" }
   end
 
   # Whether the history gives the chat to another tab (it was resumed there).
@@ -198,6 +212,7 @@ module WebSocketHelper
         (saved_state[:chat_state] || {}).each { |key, value| session[key] = value }
       end
       Monadic::Workspace::Chats.resume!(session, saved_state && saved_state[:chat_id])
+      Monadic::Workbench::Terminal.replace_from_messages!(session)
       sync_session_state!
       WebSocketHelper.register_live_session(ws_session_id, session, session[:_ws_generation], connection: connection)
 

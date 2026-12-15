@@ -186,6 +186,35 @@ describe('The terminal tab', () => {
       expect(inFront()).toBe('files');
     });
 
+    test('expires a missing mark as soon as the view changes', () => {
+      shown();
+      select(line('output', 1).firstChild, 0, line('output', 1).firstChild, 1);
+      expect(window.WorkbenchTerminal.held()).not.toBeNull();
+      window.WorkbenchTerminal.set({ available: true, runs: [RUN] });
+      expect(window.WorkbenchTerminal.held()).toBeNull();
+      expect(log().querySelector('[data-run="tr_c"]')).toBeNull();
+      expect(window.WorkbenchTerminal.expired()).toBe(true);
+      expect(window.WorkbenchTerminal.expired()).toBe(false);
+    });
+
+    test('drops the terminal and marks when the chat hides words without waiting for a view', () => {
+      shown();
+      select(line('output', 1).firstChild, 0, line('output', 1).firstChild, 1);
+      expect(window.WorkbenchTerminal.held()).not.toBeNull();
+      document.body.classList.add('chat-tainted');
+      try {
+        document.dispatchEvent(new CustomEvent('wordtable:changed'));
+        expect(window.WorkbenchTerminal.held()).toBeNull();
+        expect(log()).toBeNull();
+        view({ available: true, runs: [RUN] });
+        expect(window.WorkbenchTerminal.available()).toBe(false);
+        view({ available: true, runs: [RUN] }, { chat: 'c_2' });
+        expect(window.WorkbenchTerminal.available()).toBe(true);
+      } finally {
+        document.body.classList.remove('chat-tainted');
+      }
+    });
+
     test('stops a message whose marked run is no longer kept, and says so', () => {
       shown();
       select(line('output', 1).firstChild, 0, line('output', 1).firstChild, 1);

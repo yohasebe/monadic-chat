@@ -254,11 +254,6 @@
   // work only marks the tab).
   function showArea(area, by, offered) {
     if (!tabsShown() || !choosable().includes(area)) return false;
-    // The terminal shows the present runs: an earlier turn's desk goes.
-    if (area === 'terminal' && past) {
-      if (by !== 'user' && by !== 'focus') return false;
-      dropPast();
-    }
     // An earlier turn's desk shown: its tab is chosen, the present one stays.
     if (past && past.area) {
       if (by !== 'user') return false;
@@ -4264,9 +4259,20 @@
 
   // ---- messages from the server --------------------------------------
 
+  // A chat that hides words receives no further work screen views.
+  document.addEventListener('wordtable:changed', () => {
+    if (!document.body.classList.contains('chat-tainted')) return;
+    dropPast();
+    if (window.WorkbenchTerminal) window.WorkbenchTerminal.forget();
+    if (shownArea === 'terminal') shownArea = 'files';
+    drawTabs();
+  });
+
   function onView(data) {
     const next = data && data.board;
     if (!next || !Array.isArray(next.items)) return;
+    // A new chat's view can arrive before its word table.
+    if (board && next.chat_id === board.chat_id && document.body.classList.contains('chat-tainted')) return;
     if (board && next.chat_id === board.chat_id && next.board_id && next.board_id === board.board_id &&
         next.revision < board.revision) return;
     const switched = !!board && next.chat_id !== board.chat_id;

@@ -79,6 +79,8 @@
   }
 
   function resetExportDialog() {
+    const terminal = document.getElementById('export-terminal-toggle');
+    if (terminal) terminal.checked = true;
     const encryptToggle = document.getElementById('export-encrypt-toggle');
     if (encryptToggle) encryptToggle.checked = false;
     _contentChosen = false;
@@ -125,6 +127,8 @@
   }
 
   function updateExportModeUI() {
+    const terminal = document.getElementById('export-terminal-toggle');
+    if (terminal) terminal.disabled = currentContent() === 'masked' || isActive();
     const passSection = document.getElementById('privacy-export-pass-section');
     const restoredWarn = document.getElementById('privacy-export-restored-warning');
     const continueBtn = document.getElementById('privacy-export-continue');
@@ -210,9 +214,11 @@
   function sendExport() {
     const encrypt = isEncryptChecked();
     const content = currentContent();
+    const terminal = document.getElementById('export-terminal-toggle');
     const payload = {
       message: 'PRIVACY_EXPORT',
       encrypt: encrypt,
+      include_terminal: content === 'restored' && (!terminal || (terminal.checked && !terminal.disabled)),
       content: content
     };
     if (encrypt) {

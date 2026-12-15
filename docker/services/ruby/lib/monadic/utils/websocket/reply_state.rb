@@ -39,6 +39,7 @@ module WebSocketHelper
       MonadicSharedTools::BrowserOperator.reply_ends(request_id) if defined?(MonadicSharedTools::BrowserOperator)
     end
     ending_step("shown") do
+      Monadic::Workbench::Terminal.close(request_id) if defined?(Monadic::Workbench::Terminal)
       # What it showed on the work screen and wrote there is not added to
       # later (a message that took it already has it).
       Monadic::Workbench::Shown.close(request_id) if defined?(Monadic::Workbench::Shown)

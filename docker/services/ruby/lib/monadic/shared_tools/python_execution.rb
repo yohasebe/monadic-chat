@@ -179,6 +179,7 @@ module MonadicSharedTools
     #   lib_installer(command: "ffmpeg", packager: "apt")
     def lib_installer(command:, packager: "pip", workbench: nil)
       # Call existing MonadicHelper implementation
+      Monadic::Workbench::Terminal.installing(workbench)
       output = super(command: command, packager: packager)
       Monadic::Workbench::Terminal.record(workbench, tool: "lib_installer", input: [*MonadicHelper::INSTALLERS.fetch(packager.to_s, [packager.to_s]), command].join(" "), folder: "", output: output)
       output

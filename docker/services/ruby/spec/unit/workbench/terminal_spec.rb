@@ -232,5 +232,31 @@ RSpec.describe Monadic::Workbench::Terminal do
 
       expect(view["terminal"]).to include("available" => true, "runs" => [a_hash_including("output_lines" => ["out"])])
     end
+
+    it "tells only the page that asked for a run that it did, never which connection asked" do
+      apps(Runs: { tools: [tool("run_code")] })
+      asker = Monadic::Workbench::Caller.new(chat_id: chat_id, request_id: "r1", epoch: Monadic::Workspace::Chats.epoch(chat_id),
+                                             tab: "t1", generation: 2)
+      terminal.record(asker, tool: "run_code", input: "print(1)", command: "python", folder: "f", output: "1\n")
+      session = { Monadic::Workspace::Chats::SESSION_KEY => chat_id, parameters: { "app_name" => "Runs" } }
+
+      run = Monadic::Workbench::Channel.view(session, tab: "t1", generation: 2, live: ->(_tab) { 2 })["terminal"]["runs"].first
+      expect(run).to include("asked" => true)
+      expect(run.keys).not_to include("asker", "tab", "generation", "voice", "since")
+      [["t2", 2], ["t1", 3]].each do |tab, generation|
+        other = Monadic::Workbench::Channel.view(session, tab: tab, generation: generation, live: ->(_tab) { generation })
+        expect(other["terminal"]["runs"].first.keys).not_to include("asked", "asker")
+      end
+    end
+
+    it "tells the page of a voice turn the tab the user had in front as they began to speak" do
+      apps(Runs: { tools: [tool("run_code")] })
+      voice = Monadic::Workbench::Caller.new(chat_id: chat_id, request_id: "r1", epoch: Monadic::Workspace::Chats.epoch(chat_id),
+                                             tab: "t1", generation: 1, voice: true, attention: "files")
+      terminal.record(voice, tool: "run_code", input: "print(1)", command: "python", folder: "f", output: "1\n")
+
+      run = terminal.view({ parameters: { "app_name" => "Runs" } }, chat_id, tab: "t1", generation: 1)["runs"].first
+      expect(run).to include("asked" => true, "voice" => true, "since" => "files")
+    end
   end
 end

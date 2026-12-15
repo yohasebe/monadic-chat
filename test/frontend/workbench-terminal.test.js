@@ -141,7 +141,7 @@ describe('The terminal tab', () => {
       expect(log().classList.contains('workbench-terminal-held')).toBe(true);
       expect(line('output', 2).classList.contains('workbench-line-held')).toBe(true);
       expect(line('code', 3).classList.contains('workbench-line-held')).toBe(false);
-      expect(bar().textContent).toContain('Send lines 1–3 of the output');
+      expect(bar().textContent).toContain('Marked: lines 1–3 of the output');
 
       const offered = window.Workbench.selectionNow();
       expect(offered.data).toEqual({ kind: 'terminal', run: 'tr_c', part: 'output', first: 1, last: 3 });
@@ -257,6 +257,12 @@ describe('The terminal tab', () => {
         expect.anything());
     });
 
+    test('names a single marked line as one line', () => {
+      shown();
+      select(line('code', 2).firstChild, 0, line('code', 2).firstChild, 1);
+      expect(bar().textContent).toContain('Marked: line 2 of the code');
+    });
+
     test('goes with the message, or stops it, while the pane is closed', () => {
       shown();
       select(line('output', 1).firstChild, 0, line('output', 1).firstChild, 1);
@@ -283,5 +289,80 @@ describe('The terminal tab', () => {
     view({ available: false }, { chat: 'c_2' });
     expect(tab('terminal').hidden).toBe(true);
     expect(inFront()).toBe('files');
+  });
+
+  describe('a new run while another pane is shown', () => {
+    const RUN2 = Object.assign({}, RUN, { id: 'tr_2', asked: true });
+    const RUN3 = Object.assign({}, RUN, { id: 'tr_3', asked: true });
+    const marked = (area) => !tab(area).querySelector('.workbench-tab-mark').hidden;
+
+    beforeEach(() => {
+      window.LayoutController.selectedPane = () => 'menu';
+      view({ available: true, runs: [RUN] }, { initial: true });
+    });
+
+    test('brings the work screen and the terminal forward, once for each new run this page asked for', () => {
+      expect(window.LayoutController.setPane).not.toHaveBeenCalled();
+      view({ available: true, runs: [RUN, RUN2] });
+      expect(window.LayoutController.setPane).toHaveBeenCalledWith('work');
+      expect(inFront()).toBe('terminal');
+      window.LayoutController.setPane.mockClear();
+      view({ available: true, runs: [RUN, RUN2] });
+      expect(window.LayoutController.setPane).not.toHaveBeenCalled();
+    });
+
+    test("only shows another page's run in the terminal", () => {
+      view({ available: true, runs: [RUN, Object.assign({}, RUN2, { asked: undefined })] });
+      expect(window.LayoutController.setPane).not.toHaveBeenCalled();
+      expect(inFront()).toBe('files');
+    });
+
+    test('leaves the pane while the user is typing, or has turned switching off, and marks the tab', () => {
+      const box = document.getElementById('message');
+      box.value = 'half a sentence';
+      box.focus();
+      view({ available: true, runs: [RUN, RUN2] });
+      box.value = '';
+      window.savedSetting = () => 'false';
+      view({ available: true, runs: [RUN, RUN2, RUN3] });
+      expect(window.LayoutController.setPane).not.toHaveBeenCalled();
+      expect(inFront()).toBe('files');
+      expect(marked('terminal')).toBe(true);
+      // The focus the same work gives later keeps to the same rule.
+      view({ available: true, runs: [RUN, RUN2, RUN3] }, { focus: { area: 'terminal', serial: 1 } });
+      delete window.savedSetting;
+      expect(window.LayoutController.setPane).not.toHaveBeenCalled();
+      expect(inFront()).toBe('files');
+    });
+
+    test('leaves the pane when the user moved to another tab since sending', () => {
+      window.Workbench.attentionNow();
+      tab('browser').click();
+      view({ available: true, runs: [RUN, RUN2] });
+      expect(window.LayoutController.setPane).not.toHaveBeenCalled();
+      expect(inFront()).toBe('browser');
+      expect(marked('terminal')).toBe(true);
+    });
+
+    test('in a voice turn, judges a move from the tab in front as the user began to speak', () => {
+      tab('browser').click();
+      view({ available: true, runs: [RUN, Object.assign({}, RUN2, { voice: true, since: 'browser' })] });
+      expect(inFront()).toBe('terminal');
+      tab('files').click();
+      view({ available: true, runs: [RUN, RUN2, Object.assign({}, RUN3, { voice: true, since: 'whiteboard' })] });
+      expect(inFront()).toBe('files');
+    });
+
+    test('takes the runs there as the terminal comes back as not new', () => {
+      view({ available: false });
+      view({ available: true, runs: [RUN, RUN2] });
+      expect(window.LayoutController.setPane).not.toHaveBeenCalled();
+      expect(inFront()).toBe('files');
+    });
+
+    test("leaves the pane for the runs of another chat's first view", () => {
+      view({ available: true, runs: [RUN2] }, { chat: 'c_2' });
+      expect(window.LayoutController.setPane).not.toHaveBeenCalledWith('work');
+    });
   });
 });

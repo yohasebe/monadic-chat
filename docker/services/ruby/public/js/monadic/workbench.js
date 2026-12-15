@@ -407,18 +407,29 @@
     if (!focus || typeof focus.serial !== 'number' || focus.serial <= focusSeen) return;
     focusSeen = focus.serial;
     if (!tabsShown() || !choosable().includes(focus.area)) return;
-    const inFront = focus.area === shownArea && workPaneShown();
-    if (inFront) return;
-    const movedTab = focus.voice ? (!!focus.since && focus.since !== shownArea) : movedSinceSend;
-    if (!movedTab && !sideMovedSinceSend && !past && !heldElsewhere(focus.area)) {
+    if (focus.area === shownArea && workPaneShown()) return;
+    if (comeForward(focus.area, focus.voice === true, focus.since, 'focus', offered)) return;
+    announce(t('ui.workbench.focusNotice', 'The AI worked in the {tab} tab.').replace('{tab}', areaName(focus.area)));
+  }
+
+  // The AI's work on area (in a voice turn, with since: the tab in front
+  // as the user began to speak) brings the work screen and the tab
+  // forward, unless the user is typing, turned this off, moved since the
+  // turn began, reads an earlier turn's desk or has marks waiting on
+  // another tab: then the tab is only marked (and the side tab, out of
+  // sight). Returns whether it came forward. The one rule for every way
+  // the AI's work comes forward (takeFocus, bringTerminalForward).
+  function comeForward(area, voice, since, by, offered) {
+    const movedTab = voice ? (!!since && since !== shownArea) : movedSinceSend;
+    if (!writing() && autoSwitch() && !movedTab && !sideMovedSinceSend && !past && !heldElsewhere(area)) {
       showWorkPane();
-      if (focus.area !== shownArea) showArea(focus.area, 'focus', offered);
-      return;
+      if (area !== shownArea) showArea(area, by, offered);
+      return true;
     }
-    if (focus.area !== shownArea) marked.add(focus.area);
+    if (area !== shownArea) marked.add(area);
     drawTabs();
     if (!workPaneShown()) markUnseen(true);
-    announce(t('ui.workbench.focusNotice', 'The AI worked in the {tab} tab.').replace('{tab}', areaName(focus.area)));
+    return false;
   }
 
   // The tab in front as a message is sent with it (workbench_attention):
@@ -782,7 +793,7 @@
     view.hidden = !!past;
     if (terminalDrawn()) {
       delete view.dataset.item;
-      window.WorkbenchTerminal.render(view, t, { live: !!liveProvider() });
+      window.WorkbenchTerminal.render(view, t);
       return;
     }
     if (window.WorkbenchTerminal) window.WorkbenchTerminal.leave(view);
@@ -2904,6 +2915,16 @@
     setTimeout(() => bringIntoView(item.id), 0);
   }
 
+  // A new run this page asked for (run: its voice turn and since) brings
+  // the terminal and the work screen forward by the rule every work of the
+  // AI's follows (comeForward); a chat with a board is also given a focus,
+  // which then finds the terminal in front, or marked.
+  function bringTerminalForward(run) {
+    if (!tabsShown() || !choosable().includes('terminal')) return;
+    if (shownArea === 'terminal' && workPaneShown()) return;
+    comeForward('terminal', run.voice === true, run.since, 'focus');
+  }
+
   // Whether the work screen is the pane shown (with no side column to
   // read, it is).
   function workPaneShown() {
@@ -3821,17 +3842,17 @@
     }
     const range = (text, held) => text.replace('{first}', String(held.first)).replace('{last}', String(held.last));
     let text;
-    let label;
-    if (marked) {
-      text = range(t('ui.workbench.selectionMarkedLines', 'Lines {first}–{last}'), marked);
-      label = t('ui.workbench.selectionClearLines', 'Clear the selected lines');
-    } else if (offered.kind === 'text') {
-      text = range(t('ui.workbench.selectionSendLines', 'Send lines {first}–{last}'), offered);
-      label = t('ui.workbench.selectionAside', 'Do not send the selected text');
+    // It says what is marked; it goes with the message the user sends from
+    // the conversation, or is read in a live conversation.
+    const span = marked || (offered.kind === 'text' ? offered : null);
+    if (span) {
+      text = range(span.first === span.last
+        ? t('ui.workbench.selectionMarkedLine', 'Marked: line {first}')
+        : t('ui.workbench.selectionMarkedLines', 'Marked: lines {first}–{last}'), span);
     } else {
-      text = t('ui.workbench.selectionSend', 'Send the selected text ({n} characters)').replace('{n}', String(Array.from(offered.text).length));
-      label = t('ui.workbench.selectionAside', 'Do not send the selected text');
+      text = t('ui.workbench.selectionMarkedText', 'Marked: the selected text ({n} characters)').replace('{n}', String(Array.from(offered.text).length));
     }
+    const label = t('ui.workbench.clearMark', 'Take the mark off');
     chip.querySelector('.workbench-selection-text').textContent = text;
     const aside = chip.querySelector('.workbench-selection-aside');
     aside.setAttribute('aria-label', label);
@@ -4252,10 +4273,14 @@
     if (switched) reset();
     if (window.WorkbenchTerminal) {
       if (switched || data.initial) window.WorkbenchTerminal.forget();
-      window.WorkbenchTerminal.set(data.terminal);
+      const asked = window.WorkbenchTerminal.set(data.terminal);
       // An app without the terminal: its tab goes, and the Files tab is in front.
       if (shownArea === 'terminal' && !terminalAvailable()) shownArea = 'files';
       drawTabs();
+      // Code the AI ran now for this page comes forward (the runs a
+      // connection or another chat is sent first are not new, and another
+      // page's runs only show in the terminal).
+      if (asked && !switched && !data.initial) bringTerminalForward(asked);
     }
     // A connection's first view (a reload, a reconnect: the turn's
     // addresses were given to the connection before) and a board of

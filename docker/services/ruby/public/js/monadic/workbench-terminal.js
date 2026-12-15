@@ -11,11 +11,11 @@
  * taken off with ×. In a Live Conversation it stays until taken off, for
  * the AI to read when it looks at the work screen.
  *
- * WorkbenchTerminal.set(data): the view's terminal ({ available, runs }).
+ * WorkbenchTerminal.set(data): the view's terminal ({ available, runs });
+ *   returns how many of its runs were not there before.
  * WorkbenchTerminal.available(): whether the chat's app has the terminal.
- * WorkbenchTerminal.render(box, t, options): shows the runs in box
- *   (options.live: a Live Conversation); the end stays in view while the
- *   user has not scrolled up from it.
+ * WorkbenchTerminal.render(box, t): shows the runs in box; the end stays
+ *   in view while the user has not scrolled up from it.
  * WorkbenchTerminal.leave(box): another tab in front: the desk shows again.
  * WorkbenchTerminal.forget(): another chat, or a connection's first view.
  * WorkbenchTerminal.held(): the mark ({ run, part, first, last }), or null.
@@ -39,7 +39,7 @@
   let mark = null;
   // The user is told the marked run is no longer kept.
   let gone = false;
-  // The last render's box, words and options, to draw again on a change.
+  // The last render's box and words, to draw again on a change.
   let last = null;
   let listener = null;
   // The mark just came off: the log is drawn again where it was, not at its end.
@@ -56,10 +56,18 @@
     return Array.isArray(value) ? value.filter((line) => typeof line === 'string') : [];
   }
 
+  // Returns the latest run this page asked for that is new since the last
+  // view (null when none): runs already there as the terminal becomes
+  // available again are not new.
   function set(data) {
+    const before = new Set(runs.map((run) => String(run.id)));
+    const was = available;
     available = !!(data && data.available);
     runs = available && Array.isArray(data.runs) ? data.runs.filter((run) => run && typeof run === 'object') : [];
     if (!available) takeOff();
+    if (!was) return null;
+    const asked = runs.filter((run) => run.asked === true && !before.has(String(run.id)));
+    return asked.length ? asked[asked.length - 1] : null;
   }
 
   function keyOf() {
@@ -134,7 +142,7 @@
 
   // The bar above the log: the mark, with × to take it off, how many runs
   // came while it held the log, or that the marked run is gone.
-  function drawBar(bar, t, options) {
+  function drawBar(bar, t) {
     bar.replaceChildren();
     if (gone) {
       bar.appendChild(element('span', 'workbench-terminal-gone', t('ui.workbench.terminalMarkGone', 'The marked lines are no longer kept. Mark them again.')));
@@ -144,15 +152,17 @@
     const chip = element('span', 'workbench-selection-chip');
     chip.appendChild(element('i', 'fa-solid fa-i-cursor'));
     const part = mark.part === 'code' ? t('ui.workbench.terminalPartCode', 'code') : t('ui.workbench.terminalPartOutput', 'output');
-    const words = options.live
-      ? t('ui.workbench.terminalMarkedLines', 'Lines {first}–{last} of the {part}')
-      : t('ui.workbench.terminalSendLines', 'Send lines {first}–{last} of the {part}');
+    // It says which lines are marked; they go with the message the user
+    // sends from the conversation, or are read in a live conversation.
+    const words = mark.first === mark.last
+      ? t('ui.workbench.terminalMarkedLine', 'Marked: line {first} of the {part}')
+      : t('ui.workbench.terminalMarkedLines', 'Marked: lines {first}–{last} of the {part}');
     chip.appendChild(element('span', 'workbench-selection-text', words.replace('{first}', String(mark.first))
       .replace('{last}', String(mark.last)).replace('{part}', part)));
     const aside = element('button', 'btn btn-sm btn-icon workbench-selection-aside');
     aside.type = 'button';
     aside.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
-    const label = t('ui.workbench.terminalClearMark', 'Take the mark off');
+    const label = t('ui.workbench.clearMark', 'Take the mark off');
     aside.setAttribute('aria-label', label);
     aside.title = label;
     aside.addEventListener('click', () => takeOff());
@@ -175,10 +185,9 @@
     drawnKey = keyOf();
   }
 
-  function render(box, t, options) {
+  function render(box, t) {
     if (!box) return;
-    const opts = options || {};
-    last = { box: box, t: t, options: opts };
+    last = { box: box, t: t };
     // The desk stays in box, out of sight (CSS), while the terminal is shown.
     box.classList.add('workbench-view-terminal');
     let wrap = box.querySelector(':scope > .workbench-terminal-wrap');
@@ -215,12 +224,12 @@
     }
     keepPlace = false;
     showMark(log);
-    drawBar(bar, t, opts);
+    drawBar(bar, t);
   }
 
   function redraw() {
     if (last && last.box.isConnected && last.box.classList.contains('workbench-view-terminal')) {
-      render(last.box, last.t, last.options);
+      render(last.box, last.t);
     }
   }
 

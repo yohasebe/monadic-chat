@@ -55,6 +55,33 @@ RSpec.describe "Live Conversation in a chat not allowed to run code" do
     host.send(:sts_available_tools, state).map(&:first)
   end
 
+  it "offers ask_to_run_code while the Python container is not running, and run_code only once it runs" do
+    running = false
+    allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?) { running }
+    expect(offered).to include("ask_to_run_code")
+    consent.allow!(chat)
+    expect(offered).not_to include("run_code", "ask_to_run_code")
+    running = true
+    expect(offered).to include("run_code")
+    expect(offered).not_to include("ask_to_run_code")
+  end
+
+  def waits_for_python
+    host.send(:sts_code_run_waits_for_python?, state)
+  end
+
+  it "has run_code wait only for Python in a chat allowed with the tools on, and not otherwise" do
+    allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
+    expect(waits_for_python).to be(false)
+    consent.allow!(chat)
+    expect(waits_for_python).to be(true)
+    state[:tools_enabled] = false
+    expect(waits_for_python).to be(false)
+    state[:tools_enabled] = true
+    allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(true)
+    expect(waits_for_python).to be(false)
+  end
+
   it "does not offer run_code until the user allows the chat, and offers it after" do
     expect(offered).not_to include("run_code")
     consent.allow!(chat)
@@ -87,11 +114,13 @@ RSpec.describe "Live Conversation in a chat not allowed to run code" do
       expect(offered).not_to include("run_code", "ask_to_run_code")
     end
 
-    it "offers neither where the app's desk closes the terminal" do
+    it "offers neither where the app's desk closes the terminal, nor waits for Python there" do
       stub_const("APPS", { "ChatApp" => Struct.new(:settings).new({ tools: [], desk: { terminal: false } }) })
       expect(offered).not_to include("run_code", "ask_to_run_code")
       consent.allow!(chat)
       expect(offered).not_to include("run_code", "ask_to_run_code")
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
+      expect(host.send(:sts_code_run_waits_for_python?, state)).to be(false)
     end
 
     it "asks with ask_to_run_code in an app that names run_code among the only tools it offers" do
@@ -99,6 +128,13 @@ RSpec.describe "Live Conversation in a chat not allowed to run code" do
       expect(offered).to eq(["ask_to_run_code"])
       consent.allow!(chat)
       expect(offered).to eq(["run_code"])
+    end
+
+    it "does not wait for Python in an app whose only tools leave run_code out" do
+      allow(Monadic::OnlyTools).to receive(:for_session).and_return(Set["look_at_workbench"])
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
+      consent.allow!(chat)
+      expect(host.send(:sts_code_run_waits_for_python?, state)).to be(false)
     end
 
     it "does not run a call that came before the chat was allowed, and runs one that came after" do

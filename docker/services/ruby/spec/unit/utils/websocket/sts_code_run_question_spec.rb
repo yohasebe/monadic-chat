@@ -224,7 +224,10 @@ RSpec.describe "The question about running code in a live conversation" do
     end
     let(:tools) { [["run_code", {}]] }
 
+    let(:deps) { Monadic::Utils::ContainerDependencies }
+
     before do
+      allow(deps).to receive(:container_running?).with(:python).and_return(true)
       state.merge!(session_ready: true, seeded: true, offered_tool_names: ["ask_to_run_code"])
       allow(host).to receive(:sts_available_tools) { tools }
       allow(host).to receive(:build_sts_tools_update_payload) do
@@ -264,6 +267,165 @@ RSpec.describe "The question about running code in a live conversation" do
       allowed
       expect(written.map { |w| w["type"] }).to eq(%w[conversation.item.create])
       expect(notes.last).to include("cannot be used now")
+    end
+
+    context "while the Python container is not running" do
+      let(:running) { [false] }
+      let(:starts) { [] }
+
+      before do
+        tools.clear
+        flag = running
+        started = starts
+        allow(deps).to receive(:container_running?).with(:python) { flag[0] }
+        allow(deps).to receive(:starting?).with(:python).and_return(false)
+        allow(deps).to receive(:start_service_async) { |*args, **opts| started << [args, opts] }
+        allow(host).to receive(:sts_code_run_waits_for_python?) { state[:tools_enabled] && !flag[0] }
+      end
+
+      # A wait left at the end of an example ends (its thread stops).
+      after { state.delete(:code_run_python) }
+
+      # The writer reads only the steps given (then its stop sentinel). What
+      # is put on its queue meanwhile is kept in queued, not read: an example
+      # passes such a command to a later write, so it fixes the order.
+      def write(*steps)
+        list = steps + [nil]
+        kept = queued
+        state[:cmd_queue] = Object.new.tap do |q|
+          q.define_singleton_method(:dequeue) { list.shift }
+          q.define_singleton_method(:enqueue) { |cmd| kept << cmd }
+        end
+        host.send(:sts_writer_loop, conn, state, "tab-1")
+      end
+
+      def wait_for
+        Timeout.timeout(5) { sleep 0.02 until yield }
+      end
+
+      # The end of the wait, once the container runs (or the wait ran out).
+      def ready
+        wait_for { queued.compact.any? { |cmd| cmd.first == :code_run_ready } }
+        queued.compact.find { |cmd| cmd.first == :code_run_ready }
+      end
+
+      def comes_up
+        running[0] = true
+        tools << ["run_code", {}]
+      end
+
+      it "starts it once, and says the chat is allowed only when the end of the wait comes through the writer" do
+        allowed
+        allowed
+        wait_for { starts.any? }
+        expect(starts).to match([[[:python], { reason: kind_of(String) }]])
+        expect(written).to be_empty
+
+        comes_up
+        write(ready)
+        expect(written.map { |w| w["type"] }).to eq(%w[session.update conversation.item.create])
+        expect(notes.last).to include("run_code is among your tools now")
+        write([:seed, nil])
+        expect(notes.size).to eq(1)
+        expect(starts.size).to eq(1)
+      end
+
+      it "says the code cannot run when it did not start in time, and does not start it again for the chat" do
+        stub_const("WebSocketHelper::STS_PYTHON_START_SECONDS", 0.1)
+        allowed
+        write(ready)
+        expect(notes.size).to eq(1)
+        expect(notes.last).to include(WebSocketHelper::STS_CODE_RUN_NOT_USABLE)
+        expect(state).not_to have_key(:code_run_due)
+
+        allowed
+        write([:seed, nil])
+        expect(starts.size).to eq(1)
+        expect(notes.size).to eq(2)
+        expect(notes.last).to include(WebSocketHelper::STS_CODE_RUN_NOT_USABLE)
+      end
+
+      it "starts nothing while the tools are off, and says the code cannot run" do
+        state[:tools_enabled] = false
+        allowed
+        write([:seed, nil])
+        sleep 0.1
+        expect(starts).to be_empty
+        expect(notes.size).to eq(1)
+        expect(notes.last).to include(WebSocketHelper::STS_CODE_RUN_NOT_USABLE)
+      end
+
+      it "starts it for a chat allowed before the session, and offers run_code when it runs, saying nothing" do
+        write([:seed, nil])
+        wait_for { starts.any? }
+        comes_up
+        write(ready)
+        expect(written.map { |w| w["type"] }).to eq(%w[session.update])
+        expect(state[:offered_tool_names]).to include("run_code")
+      end
+
+      it "offers run_code as the session seeds when the container came up meanwhile, starting nothing" do
+        comes_up
+        write([:seed, nil])
+        expect(written.map { |w| w["type"] }).to eq(%w[session.update])
+        expect(starts).to be_empty
+      end
+
+      it "offers run_code at the next seed when the wait ended while the session was not ready" do
+        write([:seed, nil])
+        wait_for { starts.any? }
+        state[:session_ready] = false
+        comes_up
+        write(ready)
+        expect(written).to be_empty
+        state[:session_ready] = true
+        write([:seed, nil])
+        expect(written.map { |w| w["type"] }).to eq(%w[session.update])
+        expect(starts.size).to eq(1)
+      end
+
+      it "starts nothing where run_code waits for more than the container" do
+        allow(host).to receive(:sts_code_run_waits_for_python?).and_return(false)
+        write([:seed, nil])
+        allowed
+        expect(starts).to be_empty
+        expect(notes.size).to eq(1)
+        expect(notes.last).to include(WebSocketHelper::STS_CODE_RUN_NOT_USABLE)
+      end
+
+      it "takes only the end of the session's present wait" do
+        allowed
+        held = state[:code_run_python]
+        write([:code_run_ready, { chat_id: chat, token: "other" }], [:code_run_ready, { chat_id: "c_other", token: held[:token] }],
+              [:code_run_ready, nil])
+        expect(written).to be_empty
+        expect(state[:code_run_python]).to include(waiting: true)
+      end
+
+      it "starts nothing for a wait that ended before its thread began" do
+        list = []
+        q = Object.new.tap { |o| o.define_singleton_method(:enqueue) { |cmd| list << cmd } }
+        host.send(:sts_wait_for_python, state, q, chat, "gone")
+        expect(starts).to be_empty
+        expect(list).to be_empty
+      end
+
+      it "ends the wait, and what was due, when the tools go off or the session stops, and is not told of it after" do
+        allow(host).to receive(:build_sts_tools_update_payload).and_return({ type: "session.update" })
+        allowed
+        first = state[:code_run_python][:token]
+        host.send(:sts_switch_tools, conn, state, false, "tab-1")
+        expect(state).not_to have_key(:code_run_python)
+        expect(state).not_to have_key(:code_run_due)
+
+        host.send(:sts_switch_tools, conn, state, true, "tab-1")
+        expect(state[:code_run_python]).to include(waiting: true)
+        expect(state[:code_run_python][:token]).not_to eq(first)
+        WebSocketHelper.teardown_sts_session_for(session)
+        expect(state).not_to have_key(:code_run_python)
+        sleep 1.5
+        expect(queued.compact.map(&:first)).not_to include(:code_run_ready)
+      end
     end
 
     it "with Gemini, connects again for the tools and says so once the new connection is ready" do

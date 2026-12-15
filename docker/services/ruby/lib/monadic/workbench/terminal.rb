@@ -3,6 +3,7 @@
 require 'securerandom'
 require 'set'
 require 'time'
+require_relative 'area'
 require_relative 'desk'
 require_relative '../only_tools'
 require_relative '../utils/secret_redactor'
@@ -130,7 +131,8 @@ module Monadic
         given = clean(input)
         run = { 'tool' => tool.to_s, 'command' => clean(command)[0, 200], 'input' => given[0, INPUT_CHARS],
                 'input_truncated' => given.length > INPUT_CHARS, 'folder' => folder.to_s, 'output' => text,
-                'truncated' => truncated, 'request_id' => caller.request_id, 'at' => Time.now.utc.iso8601 }
+                'truncated' => truncated, 'request_id' => caller.request_id, 'at' => Time.now.utc.iso8601,
+                'asker' => asker_of(caller) }.compact
         kept = Monadic::Workspace::Chats.admit_in_epoch(chat_id, caller.epoch) do
           next false unless Monadic::Utils::Privacy::Taint.allows?(chat_id, :work_screen)
 
@@ -185,21 +187,39 @@ module Monadic
         text && Monadic::Workspace::SharedFolderPreview.text_lines(text)
       end
 
+      # The connection a run was asked from (caller's tab and generation),
+      # kept with the run and never sent: the page of that connection alone
+      # is told the run was asked there (shown). A voice turn keeps the tab
+      # the user had in front as they began to speak (since).
+      def asker_of(caller)
+        return nil unless caller.respond_to?(:tab) && caller.tab && !caller.generation.nil?
+
+        voice = caller.voice == true
+        { 'tab' => caller.tab.to_s, 'generation' => caller.generation, 'voice' => voice,
+          'since' => voice && Area::TABS.include?(caller.attention) ? caller.attention : nil }
+      end
+
       # What the page is sent for the chat of session: whether its app has
       # the terminal and, when it has, the chat's runs, their parts as lines.
-      def view(session, chat_id)
+      # The page of tab (of generation) is told which runs it asked for.
+      def view(session, chat_id, tab: nil, generation: nil)
         return { 'available' => false } unless available_for_session?(session)
 
-        { 'available' => true, 'runs' => runs(chat_id).map { |kept| shown(kept) } }
+        { 'available' => true, 'runs' => runs(chat_id).map { |kept| shown(kept, tab: tab, generation: generation) } }
       end
 
       # A run as the page is sent it: what ran is a heading for a command,
-      # and lines for code.
-      def shown(run)
+      # and lines for code. asked: the page of tab (of generation) asked for
+      # it (and, in a voice turn, since: the tab in front as the user began
+      # to speak).
+      def shown(run, tab: nil, generation: nil)
         code = run['tool'] == 'run_code'
+        asker = run['asker']
+        asked = !!(asker && tab && asker['tab'] == tab.to_s && asker['generation'] == generation)
         run.slice('id', 'tool', 'command', 'folder', 'input_truncated', 'truncated', 'at')
            .merge('input' => code ? nil : run['input'], 'code_lines' => code ? lines_of(run, 'code') : nil,
-                  'output_lines' => lines_of(run, 'output')).compact
+                  'output_lines' => lines_of(run, 'output'), 'asked' => asked || nil,
+                  'voice' => (asked && asker['voice']) || nil, 'since' => asked ? asker['since'] : nil).compact
       end
 
       # Forgets the runs of chat_id, and the tabs it had in front.

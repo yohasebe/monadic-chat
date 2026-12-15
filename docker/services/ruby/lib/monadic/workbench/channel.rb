@@ -60,7 +60,7 @@ module Monadic
         unless board
           return { 'type' => 'workbench', 'board' => empty_board(chat_id), 'approvals' => {}, 'assets' => {},
                    'renders' => {}, 'backgrounds' => {}, 'subtitles' => {}, 'selected' => nil,
-                   'terminal' => Terminal.view(session, chat_id), 'initial' => initial }.compact
+                   'terminal' => Terminal.view(session, chat_id, tab: tab, generation: generation), 'initial' => initial }.compact
         end
 
         # The selection is read before the items: an item it names was on
@@ -85,7 +85,7 @@ module Monadic
         focus = initial ? nil : board.focus_for(tab: tab, generation: generation)
         { 'type' => 'workbench', 'board' => snapshot, 'approvals' => approvals, 'assets' => assets,
           'renders' => renders, 'backgrounds' => backgrounds, 'subtitles' => subtitles, 'selected' => selected, 'selection_serial' => serial, 'selection_quiet' => quiet || nil,
-          'focus' => focus, 'terminal' => Terminal.view(session, chat_id), 'initial' => initial }.compact
+          'focus' => focus, 'terminal' => Terminal.view(session, chat_id, tab: tab, generation: generation), 'initial' => initial }.compact
       end
 
       # The addresses the page shows item (a board's, as the snapshot gives

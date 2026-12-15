@@ -186,7 +186,19 @@ RSpec.describe "The desk an app gives the AI" do
 
       session = chat_session("PlainApp")
       full = host.sts_append_tools_guidance("", { provider: "openai", tools_enabled: false })
-      expect(full).to eq(WebSocketHelper::STS_WORKBENCH_GUIDANCE_PARTS.map(&:last).join.strip)
+      code = [Monadic::Utils::ProgressiveToolManager::LIVE_ASK, Monadic::Utils::ProgressiveToolManager::LIVE_RUN]
+      expect(full).to eq(WebSocketHelper::STS_WORKBENCH_GUIDANCE_PARTS.reject { |tool, _| code.include?(tool) }
+                                                                    .map(&:last).join.strip)
+    end
+
+    it "tells a live conversation of the terminal with the code tool it is offered" do
+      host = Class.new { include WebSocketHelper }.new
+      ask = host.sts_workbench_guidance(["ask_to_run_code"])
+      expect(ask).to include("terminal tab", "ask_to_run_code")
+      expect(ask).not_to include("run the code with run_code")
+      run = host.sts_workbench_guidance(["run_code"])
+      expect(run).to include("terminal tab", "run the code with run_code")
+      expect(run).not_to include("ask_to_run_code")
     end
 
     it "tells a live conversation nothing of the work screen when none of its tools is offered" do

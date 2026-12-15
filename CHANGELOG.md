@@ -15,9 +15,9 @@
     - In the system settings, `Max Context Size` and `Max Output Tokens` are under `Limits`, beside the initial prompts
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
     - The work screen has the tabs `Files`, `Whiteboard` and `Browser`, each with its drawer; `Files` shows the desk of the present turn (`Now`, `Latest`), newest first, and a message's card shows the desk its turn left
-    - In an app that runs code, the work screen has a `Terminal` tab with the code, commands and installs the AI ran and what they printed
+    - In an app that runs code, the work screen has a `Terminal` tab with the code, commands and installs the AI ran and what they printed; it comes forward on the screen you asked from when the AI runs something
     - In Chat and Coding Assistant, press `Allow this` once per chat to let the AI run code and commands in the Python container
-    - In Live Conversation, press `Allow in this conversation` under the conversation's controls once per chat to let the AI run code
+    - In Live Conversation, press `Allow in this conversation` under the conversation's controls once per chat to let the AI run code; the Python container starts then, or when Live Conversation begins in a chat already allowed, if it is not running
     - Select lines of a run's code or output in the `Terminal` tab to point at them with your next message; in Live Conversation the AI reads them when it looks at the work screen
     - An item's × takes off what you placed in that turn (a file you put from your computer then, not yet sent, is moved to the chat's trash) and puts anything else away; the browser and the open whiteboard are closed wherever they are
     - The `Browser` tab (formerly `URL`) starts the chat's browser the first time it is shown and opens it on the page it showed when it closed, and the `Whiteboard` tab opens the whiteboard as it was left; the browser has an address bar, and its menu puts the main text of the page shown into the message box

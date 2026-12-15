@@ -156,6 +156,29 @@ RSpec.describe "Live Conversation tools that run in the background" do
     expect(state).not_to have_key(:job)
   end
 
+  it "keeps the background job's terminal records on the reply and out of the HTML card" do
+    terminal = Monadic::Workbench::Terminal
+    start
+    owner = Monadic::Workbench::Caller.new(chat_id: chat_id, epoch: Monadic::Workspace::Chats.epoch(chat_id),
+                                           request_id: state.fetch(:job).fetch(:id))
+    terminal.installing(owner)
+    (terminal::ENTRIES + 1).times do |index|
+      terminal.record(owner, tool: "run_code", input: "x", folder: "", output: index.to_s)
+    end
+    app.result = offered
+    gate << nil
+    host.send(:sts_finish_job, state, done.last, "tab-1")
+
+    card = session[:messages].last
+    expect(card.fetch("workbench_runs").size).to eq(terminal::ENTRIES)
+    expect(card).to include("workbench_runs_omitted" => 1, "workbench_installed" => true)
+    content = sent.find { |message| message["type"] == "html" }.fetch("content")
+    expect(content).to include("mid" => card["mid"], "text" => card["text"])
+    expect(content.keys & terminal::FIELDS).to be_empty
+  ensure
+    terminal.forget(chat_id)
+  end
+
   it "gives what the tool made in a card of its own, the item named as that message's" do
     start
     job = state[:job]

@@ -68,6 +68,23 @@ RSpec.describe "The work screen observation of a message" do
     seen.last
   end
 
+  it "discards terminal fields sent by the page before saving the message and its settings" do
+    terminal = Monadic::Workbench::Terminal
+    forged = { "tool" => "run_code", "input" => { "value" => "x" }, "output" => "untrusted" }
+    send_message("message" => "hello", "workbench_runs" => [forged],
+                 "workbench_runs_omitted" => 1, "workbench_installed" => true)
+
+    message = session[:messages].find { |item| item["role"] == "user" }
+    expect(message).to include("text" => "hello")
+    expect(message.keys & terminal::FIELDS).to be_empty
+    expect(session[:parameters].keys & terminal::FIELDS).to be_empty
+    allow(terminal).to receive(:available_for_session?).and_return(true)
+    expect(terminal.view(session, chat)).to include("available" => true, "runs" => [])
+    expect(terminal.runs(chat)).to be_empty
+  ensure
+    terminal.forget(chat)
+  end
+
   it "makes the observation once for a message the user sent, with the range checked, keeping none of it in the parameters" do
     item = opened
     reported = { "item_id" => item["id"], "version" => item.dig("file", "sha256"), "range" => nil, "note" => "not_shown" }

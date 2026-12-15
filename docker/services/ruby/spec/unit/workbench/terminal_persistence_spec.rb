@@ -361,6 +361,40 @@ RSpec.describe Monadic::Workbench::Terminal, 'saved runs' do
     expect(view.dig('terminal', 'runs', 0, 'output_lines')).to eq([sentinel])
   end
 
+  it 'removes pending output when a request ends without a reply' do
+    expect(record(sentinel)).to be(true)
+    expect(terminal.runs(chat).map { |item| item['output'] }).to eq([sentinel])
+    terminal.close(request)
+    expect(terminal.runs(chat)).to be_empty
+  end
+
+  it 'rejects a late run when another chat has a reply with the same id' do
+    reply.delete('workbench_runs')
+    source.session = session
+    terminal.seal(session, request, reply)
+    other = Monadic::Workspace::Ids.generate(:chat)
+    replacement = reply.merge('text' => 'Another chat')
+    session[:chat_id] = other
+    session[:messages] = [replacement]
+
+    expect(record(sentinel)).to be(false)
+    expect(replacement).not_to have_key('workbench_runs')
+    expect(terminal.runs(other)).to be_empty
+  ensure
+    terminal.forget(other)
+  end
+
+  it 'restores runs only from replies when a file also gives a user message terminal fields' do
+    user = session[:messages].first
+    user.merge!('workbench_runs' => [run.merge('output' => 'from user')],
+                'workbench_runs_omitted' => 1, 'workbench_installed' => true)
+
+    expect(terminal.fields(user)).to be_empty
+    terminal.replace_from_messages!(session)
+    expect(user.keys & terminal::FIELDS).to be_empty
+    expect(terminal.runs(chat).map { |item| item['output'] }).to eq([sentinel])
+  end
+
   it 'restores old conversations with no terminal fields' do
     terminal.strip_messages!(session[:messages])
     terminal.replace_from_messages!(session)

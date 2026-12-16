@@ -145,6 +145,7 @@ describe('WebSocket Handlers', () => {
     it('should handle error messages', () => {
       const data = {
         type: 'error',
+        failed_mid: 'prompt',
         content: 'Test error message'
       };
 
@@ -167,6 +168,7 @@ describe('WebSocket Handlers', () => {
         []
       );
 
+      expect(document.querySelector('#discourse .error-message-card').dataset.failedMid).toBe('prompt');
       // Verify the error card was appended to discourse
       expect(document.getElementById('discourse').innerHTML).toContain('card');
     });

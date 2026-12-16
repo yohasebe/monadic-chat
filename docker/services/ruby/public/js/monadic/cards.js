@@ -705,6 +705,16 @@ window.CardDeletion = (function() {
     send({ message: "DELETE_APPLY", mid, plan, scope: option.scope, keep_drawn: keepDrawn }, onDone);
   }
 
+  function installationNotice(mid) {
+    const text = getTranslation("ui.installMayRemain", "Packages the AI tried to install may still be in the environment.");
+    const card = Array.from(document.querySelectorAll("#discourse .error-message-card")).find((el) => el.dataset.failedMid === mid);
+    const body = card && card.querySelector(".error-message");
+    if (!body) return setAlert(text, "warning");
+    const note = document.createElement("div");
+    note.textContent = text;
+    body.appendChild(note);
+  }
+
   function show(data, onDone) {
     const { mid, options } = data;
     const card = $id(mid);
@@ -714,8 +724,17 @@ window.CardDeletion = (function() {
     // can only remove that one message.
     if (onDone) {
       const single = options.find((o) => o.scope === "message");
-      if (single) apply(single, false);
-      else { confirmation = null; notice(); }
+      if (!single) {
+        confirmation = null;
+        return notice();
+      }
+      if (single.installed) {
+        confirmation.onDone = () => {
+          onDone();
+          installationNotice(mid);
+        };
+      }
+      apply(single, false);
       return;
     }
 

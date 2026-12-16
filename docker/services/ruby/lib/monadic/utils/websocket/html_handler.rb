@@ -292,6 +292,7 @@ module WebSocketHelper
 
           session[:messages] << new_data
           Monadic::Workbench::Terminal.seal(session, request_id, new_data)
+          outcomes[request_id] = "done" if request_id
           sync_session_state!
           # An offer's id goes to the connection it was made on only; an
           # offer that could not be written there is taken away.
@@ -324,7 +325,6 @@ module WebSocketHelper
           Monadic::TurnState::Notes.refresh(session, show: true, tab: ws_session_id) if state_changes || new_data["workbench_made"]
           workbench_reply_recorded(connection, session, new_data["mid"], request_id,
                                    content["message"][Monadic::Workbench::Offer::ITEMS_KEY])
-          outcomes[request_id] = "done" if request_id
           # Filter messages by current app_name to prevent cross-app conversation leakage
           params = get_session_params
       current_app_name = obj["app_name"] || params["app_name"]
@@ -343,12 +343,14 @@ module WebSocketHelper
         rescue StandardError => e
           STDERR.puts "Error processing request: #{e.message}"
           ws_session_id = Thread.current[:websocket_session_id]
-          send_error("something_went_wrong", ws_session_id)
+          prompt = outcomes[request_id] == "no_reply" && reply_prompt(session, request_id)
+          extra = prompt ? { "reply_request_id" => request_id, "failed_mid" => prompt["mid"] } : {}
+          send_error("something_went_wrong", ws_session_id, extra)
         end
       end
     end
   ensure
-    outcomes&.each { |id, outcome| finish_reply(id, outcome, handle: taken.delete(id)) }
+    outcomes&.each { |id, outcome| finish_reply(id, outcome, handle: taken.delete(id), rack: session) }
     taken&.each_value(&:end!)
   end
 

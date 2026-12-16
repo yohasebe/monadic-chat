@@ -329,16 +329,25 @@ module WebSocketHelper
   # Whether the tab's connection is the one of generation, in chat_id. With
   # a block: its value when it is, the connection staying the tab's while
   # the block runs (the block must not come back to this module).
-  def self.while_live(session_id, generation, chat_id)
+  # A closing worker can still save to the tab after unregistration,
+  # until another connection claims it.
+  def self.while_live(session_id, generation, chat_id, closing: nil)
     @@session_state_mutex.synchronize do
       entry = @@live_sessions[session_id.to_s]
-      next false unless entry && !generation.nil? && entry[:generation] == generation &&
-                        entry[:session][Monadic::Workspace::Chats::SESSION_KEY] == chat_id
+      next false if generation.nil?
 
       # A newer connection that claimed the tab and has not registered yet
       # already replaced this one.
       claimed = @@session_state[session_id.to_s]
       next false if claimed && claimed[:generation].to_i > generation.to_i
+
+      if entry
+        next false unless entry[:generation] == generation
+        current = entry[:session]
+      elsif closing && claimed && claimed[:generation] == generation
+        current = closing
+      end
+      next false unless current && current[Monadic::Workspace::Chats::SESSION_KEY] == chat_id
 
       block_given? ? yield : true
     end

@@ -425,10 +425,27 @@ RSpec.describe Monadic::Workbench::Terminal, 'saved runs' do
     user.merge!('workbench_runs' => [run.merge('output' => 'from user')],
                 'workbench_runs_omitted' => 1, 'workbench_installed' => true)
 
-    expect(terminal.fields(user)).to be_empty
+    expect(terminal.fields(user)).to eq('workbench_installed' => true)
     terminal.replace_from_messages!(session)
-    expect(user.keys & terminal::FIELDS).to be_empty
+    expect(user.keys & terminal::FIELDS).to eq(['workbench_installed'])
     expect(terminal.runs(chat).map { |item| item['output'] }).to eq([sentinel])
+  end
+
+  it 'round trips a prompt attempt privately through history and import' do
+    user = session[:messages].first
+    user['workbench_installed'] = true
+    Monadic::History.record(session)
+    restored = {}
+    socket.send(:put_history_chat, restored, chat, history.get(chat)['payload'])
+    expect(restored[:messages].first).to include('workbench_installed' => true)
+    expect(export('content' => 'masked').to_json).not_to include('workbench_installed')
+    expect(export('include_terminal' => false).to_json).not_to include('workbench_installed')
+    session[:messages] = export.fetch('messages')
+    terminal.replace_from_messages!(session)
+    expect(session[:messages].first).to include('workbench_installed' => true)
+    helper = Class.new { include BaseVendorHelper }.new
+    expect(helper.send(:model_facing_context, session[:messages]).to_json).not_to include('workbench_installed')
+    expect(terminal.page(session[:messages]).to_json).not_to include('workbench_installed')
   end
 
   it 'restores old conversations with no terminal fields' do

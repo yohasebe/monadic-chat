@@ -67,6 +67,164 @@ RSpec.describe "Reply state sent to the page" do
     expect(states.map { |s| [s["state"], s["outcome"]] }).to eq([["running", nil], ["finished", "no_reply"]])
   end
 
+  def attempt(id = request_id)
+    chat = session[:chat_id]
+    caller = Monadic::Workbench::Caller.new(chat_id: chat, epoch: Monadic::Workspace::Chats.epoch(chat), request_id: id)
+    Monadic::Workbench::Terminal.installing(caller)
+  end
+
+  context "after an installation attempt" do
+    let(:tab) { SecureRandom.hex(10) }
+    let(:chat) { session[:chat_id] }
+    let(:saved) { [] }
+
+    before do
+      session[:_ws_generation] = 1
+      Thread.current[:websocket_session_id] = tab
+      WebSocketHelper.register_live_session(tab, session, 1)
+      allow(host).to receive(:sync_session_state!) { saved << session[:messages].map(&:dup) }
+      allow(Monadic::Workbench::Channel).to receive(:changed)
+      chat
+    end
+
+    after do
+      WebSocketHelper.unregister_live_session(tab, 1)
+      WebSocketHelper.unregister_live_session(tab, 2)
+      Thread.current[:websocket_session_id] = nil
+      Monadic::Workbench::Terminal.forget(chat)
+      Monadic::Utils::Privacy::Taint::LOCK.synchronize { Monadic::Utils::Privacy::Taint::CHATS.delete(chat) }
+    end
+
+    it "saves only the attempt on the stopped prompt, even with a later prompt" do
+      thread = start_turn(fake_app { attempt })
+      wait_for_answer_made(thread)
+      session[:messages] << { "role" => "user", "request_id" => "later" }
+      host.send(:stop_running_reply, thread, queue)
+      thread.join
+      expect(saved.last.first).to include("reply_stopped" => true, "workbench_installed" => true)
+      expect(saved.last.last).not_to have_key("workbench_installed")
+      expect(session[:messages].first.keys & Monadic::Workbench::Terminal::FIELDS).to eq(["workbench_installed"])
+    end
+
+    it "keeps a closing tab's attempt until another connection claims it" do
+      expect(WebSocketHelper.claim_session_state(tab)).to eq(1)
+      thread = start_turn(fake_app { attempt })
+      wait_for_answer_made(thread)
+      WebSocketHelper.unregister_live_session(tab, 1)
+      host.send(:stop_running_reply, thread, queue)
+      thread.join
+      expect(saved.last.first).to include("workbench_installed" => true)
+    end
+
+    it "saves the attempt when there is no answer" do
+      start_turn(fake_app(responses: []) { attempt }).join
+      expect(saved.last.first).to include("workbench_installed" => true)
+    end
+
+    it "keeps the attempt only on a recorded answer" do
+      finish_turn(start_turn(fake_app { attempt }))
+      expect(session[:messages].last).to include("role" => "assistant", "workbench_installed" => true)
+      expect(session[:messages].first).not_to have_key("workbench_installed")
+    end
+
+    it "keeps the attempt and identifies the failed prompt when the worker raises" do
+      thread = start_turn(fake_app do
+        Thread.current.report_on_exception = false
+        attempt
+        raise IOError
+      end)
+      expect { thread.join }.to raise_error(IOError)
+      expect(saved.last.first).to include("workbench_installed" => true)
+      error = broadcasts.map { |json| JSON.parse(json) }.find { |data| data["type"] == "error" }
+      expect(error).to include("reply_request_id" => request_id, "failed_mid" => saved.last.first["mid"])
+    end
+
+    it "saves the mark of a stopped reply without an attempt" do
+      thread = start_turn(fake_app)
+      wait_for_answer_made(thread)
+      host.send(:stop_running_reply, thread, queue)
+      thread.join
+      expect(saved.last.first).to include("reply_stopped" => true)
+      expect(saved.last.first).not_to have_key("workbench_installed")
+    end
+
+    it "tells the page of a failure once, even when telling it fails" do
+      allow(host).to receive(:send_error).and_raise(IOError)
+      thread = start_turn(fake_app(responses: [{ "type" => "error", "content" => "boom" }]) { Thread.current.report_on_exception = false })
+      expect { thread.join }.to raise_error(IOError)
+      expect(host).to have_received(:send_error).once
+    end
+
+    ["stopped", "in another chat"].each do |state|
+      it "sends no error for a worker that raises when #{state}" do
+        app = Object.new
+        app.define_singleton_method(:settings) { {} }
+        app.define_singleton_method(:api_request) do |_role, rack|
+          Thread.current.report_on_exception = false
+          if state == "stopped"
+            WebSocketHelper::Replies.find(rack[:messages].first["request_id"]).cancel!
+          else
+            rack[:chat_id] = Monadic::Workspace::Ids.generate(:chat)
+          end
+          raise IOError
+        end
+        expect { start_turn(app).join }.to raise_error(IOError)
+        expect(broadcasts.count { |json| JSON.parse(json)["type"] == "error" }).to eq(0)
+      end
+    end
+
+    it "does not mark a prompt for an ordinary run" do
+      start_turn(fake_app(responses: []) do
+        caller = Monadic::Workbench::Caller.new(chat_id: chat, epoch: Monadic::Workspace::Chats.epoch(chat), request_id: request_id)
+        Monadic::Workbench::Terminal.record(caller, tool: "run_code", input: "x", folder: "", output: "ok")
+      end).join
+      expect(session[:messages].first.keys & Monadic::Workbench::Terminal::FIELDS).to be_empty
+    end
+
+    it "does not duplicate the mark if persistence fails after sealing" do
+      thread = start_turn(fake_app { attempt })
+      wait_for_answer_made(thread)
+      allow(host).to receive(:sync_session_state!).and_raise(IOError)
+      finish_turn(thread)
+      expect(states.last["outcome"]).to eq("done")
+      expect(session[:messages].last).to include("role" => "assistant", "workbench_installed" => true)
+      expect(session[:messages].first).not_to have_key("workbench_installed")
+    end
+
+    it "keeps the attempt on the prompt when HTML delivery fails before recording" do
+      allow(host).to receive(:send_or_broadcast) do |json, *_|
+        raise IOError if JSON.parse(json)["type"] == "html"
+
+        broadcasts << json
+      end
+      finish_turn(start_turn(fake_app { attempt }))
+      expect(session[:messages].size).to eq(1)
+      error = broadcasts.map { |json| JSON.parse(json) }.find { |data| data["type"] == "error" }
+      expect(error).to include("reply_request_id" => request_id, "failed_mid" => saved.last.first["mid"])
+      expect(saved.last.first).to include("workbench_installed" => true)
+    end
+
+    %i[tainted switched replaced claimed epoch other_request].each do |reason|
+      it "leaves the prompt unmarked for #{reason}" do
+        other = SecureRandom.hex(8)
+        start_turn(fake_app(responses: []) do
+          attempt(reason == :other_request ? other : request_id)
+          case reason
+          when :tainted then Monadic::Utils::Privacy::Taint.taint!(session)
+          when :switched then session[:chat_id] = Monadic::Workspace::Ids.generate(:chat)
+          when :replaced then WebSocketHelper.register_live_session(tab, session.dup, 2)
+          when :claimed
+            2.times { WebSocketHelper.claim_session_state(tab) }
+          when :epoch then Monadic::Workspace::Chats.renew_epoch!(chat)
+          end
+        end).join
+        expect(session[:messages].first).not_to have_key("workbench_installed")
+      ensure
+        Monadic::Workbench::Terminal.close(other)
+      end
+    end
+  end
+
   it "blocks deletion during failure cleanup and accepts it at the finished notice" do
     session[:parameters]["app_name"] = "FakeApp"
     session[:_ws_generation] = 1
@@ -84,7 +242,7 @@ RSpec.describe "Reply state sent to the page" do
         resume.pop
       end
     end
-    thread = start_turn(fake_app(responses: [{ "type" => "error", "content" => "boom" }]))
+    thread = start_turn(fake_app(responses: [{ "type" => "error", "content" => "boom" }]) { attempt })
     error = Timeout.timeout(5) { notices.pop }
     mid = session[:messages].last.fetch("mid")
     expect(error).to include("failed_mid" => mid, "reply_request_id" => request_id)
@@ -95,6 +253,7 @@ RSpec.describe "Reply state sent to the page" do
     expect(Timeout.timeout(5) { notices.pop }).to include("state" => "finished", "outcome" => "no_reply")
     host.handle_delete_message(nil, plan, thread: thread, queue: queue)
     expect(sent.last).to include("ok" => true)
+    expect(sent.last.fetch("options").first).to include(scope: "message", installed: true)
     obj = plan.merge("message" => "DELETE_APPLY", "scope" => "message", "plan" => sent.last.fetch("plan"))
     host.handle_delete_message(nil, obj, thread: thread, queue: queue)
     expect(sent.last).to include("ok" => true, "mids" => [mid])

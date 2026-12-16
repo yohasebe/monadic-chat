@@ -32,7 +32,7 @@ module Monadic
       end
 
       def installed?(card)
-        card["role"] == "assistant" && card[Workbench::Terminal::INSTALLED] == true
+        Workbench::Terminal.installed?(card)
       end
 
       def app_of(session)

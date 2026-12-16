@@ -206,7 +206,7 @@ function clearErrorCards() {
 
 // The error handler takes back a failed prompt only after acknowledgement.
 function deleteMessage(mid) {
-  if (messages.some((m) => m.mid === mid)) window.CardDeletion.open(mid, () => {});
+  window.CardDeletion.withdraw(mid);
 }
 
 // Export for browser environment

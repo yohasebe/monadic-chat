@@ -134,6 +134,43 @@ describe('deleting messages from the dialog', () => {
     expect($id('a3')).toBeNull();
   });
 
+  function editLastPrompt(installed) {
+    document.body.insertAdjacentHTML('beforeend', '<textarea id="message">draft</textarea>');
+    messages.pop();
+    $id('a3').remove();
+    messages[messages.length - 1].text = 'original';
+    const prompt = $id('u3');
+    prompt.innerHTML = '<button class="func-edit"></button><div class="card-text"><p>original</p></div>';
+    window.attachEventListeners(prompt);
+    prompt.querySelector('.func-edit').click();
+    reply({ options: [{ scope: 'message', installed }], plan: 'p' });
+    expect(sent.map((data) => data.message)).toEqual(['DELETE_PLAN', 'DELETE_APPLY']);
+    expect(sent[1]).toMatchObject({ scope: 'message', mid: 'u3' });
+    expect($id('u3')).toBe(prompt);
+    expect($id('message').value).toBe('draft');
+    expect(setAlert).not.toHaveBeenCalled();
+    return prompt;
+  }
+
+  test.each([true, false])('returns the last prompt to the input after removal (installed %s)', (installed) => {
+    editLastPrompt(installed);
+    reply({ mids: ['u3'] });
+    reply({ mids: ['u3'] });
+    expect($id('u3')).toBeNull();
+    expect($id('message').value).toBe('original');
+    expect(setAlert).toHaveBeenCalledTimes(installed ? 1 : 0);
+    if (installed) expect(setAlert).toHaveBeenCalledWith(expect.stringContaining('may still be in the environment'), 'warning');
+  });
+
+  test('keeps the last prompt and draft without an installation warning if removal fails', () => {
+    const prompt = editLastPrompt(true);
+    reply({ ok: false, reason: 'refused' });
+    expect($id('u3')).toBe(prompt);
+    expect($id('message').value).toBe('draft');
+    expect(setAlert).toHaveBeenCalledTimes(1);
+    expect(setAlert).toHaveBeenCalledWith(expect.stringContaining('Could not confirm deletion'), 'warning');
+  });
+
   describe('taking back a failed prompt', () => {
     const finish = { state: 'finished', request_id: 'q', outcome: 'no_reply' };
     beforeEach(() => {
@@ -156,6 +193,47 @@ describe('deleting messages from the dialog', () => {
       reply({ mids: ['u3'] });
       expect($id('u3')).toBeNull();
       expect(setAlert).not.toHaveBeenCalled();
+    });
+
+    test('adds one installation warning to the corresponding error and withdraws the prompt', () => {
+      $id('discourse').insertAdjacentHTML('beforeend',
+        '<div class="error-message-card" data-failed-mid="u2"><div class="error-message">Other</div></div>' +
+        '<div class="error-message-card" data-failed-mid="u3"><div class="error-message">Provider error</div></div>');
+      window.BackgroundReply.failedPrompt('q', 'u3');
+      window.BackgroundReply.onReplyState(finish);
+      window.BackgroundReply.failedPrompt('q', 'u3');
+      reply({ options: [{ scope: 'message', installed: true }], plan: 'p' });
+      expect(sent[1]).toMatchObject({ message: 'DELETE_APPLY', mid: 'u3' });
+      expect(document.querySelector('[data-failed-mid="u3"]').textContent).toBe('Provider error');
+      reply({ mids: ['u3'] });
+      expect($id('u3')).toBeNull();
+      const errors = document.querySelectorAll('.error-message');
+      expect(errors[1].textContent).toMatch(/^Provider error.*may still be in the environment/);
+      expect(errors[1].children).toHaveLength(1);
+      expect(errors[0].textContent).toBe('Other');
+      expect(setAlert).not.toHaveBeenCalled();
+    });
+
+    test('leaves the error unchanged when withdrawing a failed prompt fails', () => {
+      $id('discourse').insertAdjacentHTML('beforeend',
+        '<div class="error-message-card" data-failed-mid="u3"><div class="error-message">Provider error</div></div>');
+      window.BackgroundReply.failedPrompt('q', 'u3');
+      window.BackgroundReply.onReplyState(finish);
+      reply({ options: [{ scope: 'message', installed: true }], plan: 'p' });
+      reply({ ok: false, reason: 'refused' });
+      expect($id('u3')).not.toBeNull();
+      expect(document.querySelector('.error-message').textContent).toBe('Provider error');
+      expect(setAlert).toHaveBeenCalledTimes(1);
+    });
+
+    test('never deletes later messages to take back a failed prompt', () => {
+      window.BackgroundReply.failedPrompt('q', 'u3');
+      window.BackgroundReply.onReplyState(finish);
+      reply({ options: [{ ...below, from: 'u3' }], plan: 'p' });
+      expect(sent.map((data) => data.message)).toEqual(['DELETE_PLAN']);
+      expect(messages).toHaveLength(6);
+      window.CardDeletion.open('a2');
+      expect(sent[1]).toMatchObject({ message: 'DELETE_PLAN', mid: 'a2' });
     });
 
     test('ignores a failure once another send begins', () => {

@@ -129,9 +129,9 @@ describe('alert-manager', () => {
       global.messages = [{ mid: 'msg-123', text: 'hello' }];
       global.mids = new Set(['msg-123']);
 
-      window.CardDeletion = { open: jest.fn() };
+      window.CardDeletion = { withdraw: jest.fn() };
       deleteMessage('msg-123');
-      expect(window.CardDeletion.open).toHaveBeenCalledWith('msg-123', expect.any(Function));
+      expect(window.CardDeletion.withdraw).toHaveBeenCalledWith('msg-123');
       expect(document.getElementById('msg-123')).toBe(card);
       expect(mids.has('msg-123')).toBe(true);
     });

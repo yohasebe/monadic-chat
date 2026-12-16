@@ -396,6 +396,7 @@ function handleErrorMessage(data) {
     const discourseEl = $id("discourse");
     if (discourseEl && errorElement) {
       errorElement.classList.add("error-message-card");
+      if (data.failed_mid) errorElement.dataset.failedMid = data.failed_mid;
       discourseEl.appendChild(errorElement);
     }
     

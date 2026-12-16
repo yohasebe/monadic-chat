@@ -26,7 +26,8 @@ module Monadic
     # Reply messages keep the chat's latest runs, up to ENTRIES runs and
     # CHAT_CHARS characters of input and output together. An unmasked
     # export includes them when chosen. A request that ends without a
-    # reply message loses its runs. The cache holds up to CHATS chats.
+    # reply message loses its runs but can keep an installation attempt on
+    # the user's message. The cache holds up to CHATS chats.
     #
     # The page shows plain text. Escape sequences and other controls are
     # taken out, a carriage return starts a line and known secrets are
@@ -211,14 +212,19 @@ module Monadic
       end
 
       # Drops any runs the request ended without a reply for and tells
-      # the tabs of each chat that lost runs.
+      # the tabs of each chat that lost runs. Only unsealed installation
+      # attempts are passed back to the caller, outside the lock.
       def close(request_id)
         return unless request_id
 
+        attempts = []
         removed = @lock.synchronize do
           finish(request_id)
-          @pending.keys.select { |key| key.last == request_id }.each { |key| @pending.delete(key) }
+          @pending.keys.select { |key| key.last == request_id }.each do |key|
+            attempts << key if @pending.delete(key)[INSTALLED]
+          end
         end
+        attempts.each { |chat, epoch,| yield chat, epoch } if block_given?
         removed.each { |chat_id,| Channel.changed(chat_id) if defined?(Channel) }
       end
 
@@ -277,16 +283,21 @@ module Monadic
         end
       end
 
-      # The checked terminal fields of a reply, empty for other messages.
+      def installed?(message)
+        role = message['role'] || message[:role]
+        (role == 'assistant' || role == 'user') && message.fetch(INSTALLED, message[INSTALLED.to_sym]) == true
+      end
+
+      # A prompt can keep an attempt, but only a reply can carry runs.
       def fields(message)
-        return {} unless (message['role'] || message[:role]) == 'assistant'
+        result = {}
+        result[INSTALLED] = true if installed?(message)
+        return result unless (message['role'] || message[:role]) == 'assistant'
 
         runs = clean_runs(message[RUNS] || message[RUNS.to_sym])
         omitted = message.fetch(OMITTED, message[OMITTED.to_sym])
-        result = {}
         result[RUNS] = runs unless runs.empty?
         result[OMITTED] = omitted if omitted.is_a?(Integer) && omitted.positive?
-        result[INSTALLED] = true if message.fetch(INSTALLED, message[INSTALLED.to_sym]) == true
         result
       end
 
@@ -435,7 +446,7 @@ module Monadic
             normalize!(messages) if fresh
             if removed || edited
               cards = edited ? [edited] : (removed.is_a?(Array) ? removed : [removed])
-              attempted = edited && edited[INSTALLED] == true
+              attempted = edited && installed?(edited)
               targets = cards.to_h { |card| [[chat_id, epoch, card['mid']], true] }
               strip_messages!(cards)
               edited[INSTALLED] = true if attempted

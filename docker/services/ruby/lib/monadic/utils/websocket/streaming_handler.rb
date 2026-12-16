@@ -626,7 +626,9 @@ module WebSocketHelper
       end
 
       # The provider may have filled in the card's mid after the send.
+      reported_error = false
       reply_error = lambda do |content|
+        reported_error = true
         send_error(content, ws_session_id, { "reply_request_id" => request_id, "failed_mid" => user_message_data&.[]("mid") })
       end
       buffer = []
@@ -975,17 +977,18 @@ module WebSocketHelper
       # The worker stays until its answer is taken to be recorded (the HTML
       # handler ends it then) or is cancelled (it ends it itself, below).
       handle.await_handoff if replied
+    rescue StandardError
+      if reply_error && !reported_error && !replied && !handle.cancelled? && !chat_changed.call
+        ending_step("error") { reply_error.call("something_went_wrong") }
+      end
+      raise
     ensure
       # Whatever stopped it (an error, Cancel, a stop), the end is the
       # worker's unless its answer was taken to be recorded; once begun,
       # the end is given whole.
       Thread.handle_interrupt(Object => :never) do
         if handle.worker_owns_end!
-          # A stopped reply (noted when it was stopped): its message is
-          # marked in this connection's chat and saved if the connection is
-          # still the tab's; a failure here never keeps the end from coming.
-          ending_step("stopped") { mark_stopped_turn(session, ws_session_id) } if handle.cancelled?
-          finish_reply(request_id, "no_reply", ws_session_id, handle: handle)
+          finish_reply(request_id, "no_reply", ws_session_id, handle: handle, rack: session)
         end
       end
     end
@@ -997,7 +1000,7 @@ module WebSocketHelper
     # When the worker was not made (it ends the request otherwise), an
     # answer accepted ends here without one.
     if thread.nil? && handle
-      finish_reply(request_id, "no_reply", ws_session_id, handle: handle)
+      finish_reply(request_id, "no_reply", ws_session_id, handle: handle, rack: session)
     end
     # A worker made and not yet attached (an error came between): the
     # answer is cancelled first, so the worker ends at its gate and gives
@@ -1027,12 +1030,6 @@ module WebSocketHelper
   # answer was cancelled meanwhile. A thread takes the interrupt mask of the
   # one that makes it, so the starter lifts it: the speech it makes can be
   # stopped.
-  private def mark_stopped_turn(session, ws_session_id)
-    return unless Monadic::Workspace::StoppedReplies.apply!(session)
-
-    saved_as(session, ws_session_id) { sync_session_state! }
-  end
-
   private def start_reply_speech(handle)
     Thread.handle_interrupt(Object => :never) do
       gate = Queue.new

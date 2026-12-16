@@ -12,6 +12,30 @@ module WebSocketHelper
   REPLY_ENDED = {}
   REPLY_ENDED_LIMIT = 1000
 
+  private def mark_stopped_turn(rack)
+    Monadic::Workspace::StoppedReplies.apply!(rack)
+  end
+
+  private def reply_prompt(rack, request_id)
+    return unless request_id
+
+    Array(rack[:messages]).reverse_each.find do |msg|
+      msg.is_a?(Hash) && msg["role"] == "user" && msg["request_id"] == request_id
+    end
+  end
+
+  private def mark_install_attempt(rack, handle, epoch)
+    WebSocketHelper.while_live(handle.tab, handle.generation, handle.chat_id, closing: rack) do
+      Monadic::Workspace::Chats.admit_in_epoch(handle.chat_id, epoch) do
+        next unless rack[:chat_id] == handle.chat_id && rack[:_ws_generation] == handle.generation
+        next unless Monadic::Utils::Privacy::Taint.allows?(rack, :work_screen)
+
+        prompt = reply_prompt(rack, handle.request_id)
+        prompt[Monadic::Workbench::Terminal::INSTALLED] = true if prompt
+      end
+    end
+  end
+
   private def reply_running(request_id, ws_session_id = Thread.current[:websocket_session_id])
     return unless request_id
 
@@ -19,7 +43,7 @@ module WebSocketHelper
                       ws_session_id)
   end
 
-  private def finish_reply(request_id, outcome, ws_session_id = Thread.current[:websocket_session_id], handle: nil)
+  private def finish_reply(request_id, outcome, ws_session_id = Thread.current[:websocket_session_id], handle: nil, rack: nil)
     return unless request_id
 
     first = REPLY_STATE_LOCK.synchronize do
@@ -38,8 +62,21 @@ module WebSocketHelper
       # of the chat runs.
       MonadicSharedTools::BrowserOperator.reply_ends(request_id) if defined?(MonadicSharedTools::BrowserOperator)
     end
+    installed = false
+    ending_step("terminal") do
+      next unless defined?(Monadic::Workbench::Terminal)
+
+      Monadic::Workbench::Terminal.close(request_id) do |chat, epoch|
+        next unless outcome == "no_reply" && rack && handle && handle.chat_id == chat
+
+        installed ||= mark_install_attempt(rack, handle, epoch)
+      end
+    end
+    ending_step("prompt") do
+      stopped = mark_stopped_turn(rack) if rack && handle&.cancelled?
+      saved_as(rack, ws_session_id) { sync_session_state! } if installed || stopped
+    end
     ending_step("shown") do
-      Monadic::Workbench::Terminal.close(request_id) if defined?(Monadic::Workbench::Terminal)
       # What it showed on the work screen and wrote there is not added to
       # later (a message that took it already has it).
       Monadic::Workbench::Shown.close(request_id) if defined?(Monadic::Workbench::Shown)

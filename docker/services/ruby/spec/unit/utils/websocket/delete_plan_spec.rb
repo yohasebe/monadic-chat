@@ -217,6 +217,19 @@ RSpec.describe Monadic::Workspace::TurnRange do
     expect(cards).to be_empty
   end
 
+  it "keeps a stopped prompt protected through editing and a new answer" do
+    user.merge!("workbench_installed" => true, "reply_stopped" => true)
+    cards.delete(answer)
+    socket.handle_edit_message(nil, request("u", message: "EDIT", content: "new"))
+    expect(user).to include("text" => "new", "workbench_installed" => true)
+    expect(dispatch(request("u"))["options"]).to eq([{ scope: "below", count: 2, from: "u", installed: true, drawn: false }])
+    expect(dispatch(apply("u", "message"))["ok"]).to be(false)
+    cards.insert(1, card("new", "assistant", reply_to: "one"))
+    expect(dispatch(request("new"))["options"].map { |option| option[:scope] }).to eq(["below"])
+    expect(dispatch(apply("new"))["mids"]).to eq(%w[u new z])
+    expect(cards).to be_empty
+  end
+
   it "protects the reply before changing text or images and allows editing its prompt" do
     edit = request("a", message: "EDIT", content: "new", images: ["new"])
     socket.handle_edit_message(nil, edit)

@@ -245,10 +245,9 @@ module MonadicSharedTools
           latex_code = generate_complete_latex(tikz_code, language, diagram_type)
         end
     
-        unless Monadic::Utils::ContainerDependencies.container_running?(:python)
-          Monadic::Utils::ContainerDependencies.start_service_async(:python, reason: 'compiling a diagram')
-          return PYTHON_STARTING
-        end
+        ready = Monadic::Utils::ContainerDependencies.python_ready?(reason: 'compiling a diagram')
+        return Monadic::Utils::ContainerDependencies::PYTHON_UNAVAILABLE if ready.nil?
+        return PYTHON_STARTING unless ready
 
         app_name = (session && session.dig(:parameters, "app_name")) || self.class.name
         job = Monadic::Workbench::ChatOutput.run_folder(session: session, workbench: workbench, app_name: app_name)

@@ -72,6 +72,14 @@ RSpec.describe 'Opening a notebook in JupyterLab from the page' do
     end
   end
 
+  it 'does not start Python or JupyterLab when the status check times out' do
+    deps = Monadic::Utils::ContainerDependencies
+    allow(deps).to receive(:container_running?).with(:python).and_return(nil)
+    expect(deps).not_to receive(:start_service_async)
+    expect(lab).not_to receive(:start)
+    expect(open('work/my analysis.ipynb')).to include('success' => false, 'error' => 'not_started')
+  end
+
   it 'starts the Python container first when it is not running, and says so' do
     allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).with(:python).and_return(false)
     expect(Monadic::Utils::ContainerDependencies).to receive(:start_service_async).with(:python, reason: kind_of(String))

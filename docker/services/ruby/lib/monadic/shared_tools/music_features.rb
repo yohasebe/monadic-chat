@@ -22,10 +22,9 @@ module MonadicSharedTools
         file = music_file(item: item, session: session, workbench: workbench)
         return "❌ The music was not measured: #{file[:error]}" if file[:error]
 
-        unless Monadic::Utils::ContainerDependencies.container_running?(:python)
-          Monadic::Utils::ContainerDependencies.start_service_async(:python, reason: "measuring music")
-          return PYTHON_STARTING
-        end
+        ready = Monadic::Utils::ContainerDependencies.python_ready?(reason: "measuring music")
+        return Monadic::Utils::ContainerDependencies::PYTHON_UNAVAILABLE if ready.nil?
+        return PYTHON_STARTING unless ready
 
         result = measure_music_features(file)
         return result["error"] if result["package_needed"]

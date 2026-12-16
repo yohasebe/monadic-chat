@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'open3'
+require_relative '../shell'
 require_relative 'degradation_notifier'
 
 # Determines which Docker containers an app requires based on its MDSL settings.
@@ -57,6 +58,10 @@ module Monadic
       # waits on a service that may still be coming up).
       @starting = {}
       @starting_lock = Mutex.new
+
+      # Seconds to read docker ps and wait for it to exit.
+      PS_TIMEOUT = 3
+      PYTHON_UNAVAILABLE = "❌ The Python container status could not be checked."
 
       # Seconds a stopped start command is given to end before it is killed.
       START_STOP_GRACE = 1.0
@@ -120,9 +125,7 @@ module Monadic
       # Returns a Hash with two keys:
       #   :started — services newly started by this call
       #   :failed  — services the app needs but which could not be started
-      #              (image missing, start error). Each failure has already
-      #              been reported via DegradationNotifier by start_service,
-      #              so callers only need the list if they want to react.
+      #              (status unknown, image missing, start error).
       # Services already running or explicitly disabled by the user appear
       # in neither list.
       def ensure_services_for_app(settings)
@@ -134,7 +137,12 @@ module Monadic
         remaining = needed.dup
         mark_starting(remaining, true)
         needed.each do |service|
-          next if container_running?(service)
+          running = container_running?(service)
+          next if running
+          if running.nil?
+            result[:failed] << service
+            next
+          end
 
           case start_service(service)
           when :started
@@ -221,21 +229,26 @@ module Monadic
         end
       end
 
-      # Check if a container is currently running.
+      # nil when Docker cannot answer: only false is a reason to start a container.
       def container_running?(service)
         container_name = CONTAINER_NAMES[service]
         return false unless container_name
-        output = command_output("docker", "ps", "--format", "{{.Names}}", "--filter", "name=#{container_name}")
-        output.include?(container_name)
+
+        argv = ["docker", "ps", "--format", "{{.Names}}", "--filter", "name=#{container_name}"]
+        output, _err, status = Monadic::Shell.run(argv: argv, timeout: PS_TIMEOUT, log: false)
+        status.success? ? output.each_line(chomp: true).include?(container_name) : nil
+      rescue SystemCallError
+        nil
+      rescue Monadic::Shell::TimedOut
+        warn "[container-deps] docker_ps_timeout"
+        nil
       end
 
-      # What a command (an argv, no shell) printed on stdout, stripped; its
-      # stderr is dropped. "" when it could not be run.
-      def command_output(*argv)
-        out, _status = Open3.capture2(*argv, err: File::NULL)
-        out.strip
-      rescue SystemCallError
-        ""
+      # Return the observed state, scheduling a start only if stopped.
+      def python_ready?(reason:)
+        running = container_running?(:python)
+        start_service_async(:python, reason: reason) if running == false
+        running
       end
 
       # What a start command (an argv, no shell) printed on stdout, stripped;
@@ -297,7 +310,10 @@ module Monadic
         when "STARTED"
           # ensure-service echoes STARTED without checking the `up -d` exit
           # status, so trust it only after the container is actually visible.
-          if container_running?(service)
+          running = container_running?(service)
+          return :failed if running.nil?
+
+          if running
             :started
           else
             DegradationNotifier.report(
@@ -360,7 +376,9 @@ module Monadic
       # created cannot be made from here.
       def start_existing_container(service)
         return :disabled if service == :privacy && defined?(CONFIG) && CONFIG["PRIVACY_FILTER"].to_s == "false"
-        return :already_running if container_running?(service)
+        running = container_running?(service)
+        return :failed if running.nil?
+        return :already_running if running
 
         name = CONTAINER_NAMES[service]
         if name && INNER_SERVICES.include?(service) && !on_core_network_only?(name)
@@ -368,7 +386,9 @@ module Monadic
           return :failed
         end
         system("docker", "start", name, out: File::NULL, err: File::NULL) if name
-        return :started if container_running?(service)
+        running = container_running?(service)
+        return :failed if running.nil?
+        return :started if running
 
         DegradationNotifier.report(
           component: "container:#{service}",

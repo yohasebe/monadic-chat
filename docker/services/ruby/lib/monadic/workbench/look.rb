@@ -659,10 +659,9 @@ module Monadic
       # when it is not running, it is started and the look is refused for
       # now.
       def document_text(board, item, file)
-        unless Monadic::Utils::ContainerDependencies.container_running?(:python)
-          Monadic::Utils::ContainerDependencies.start_service_async(:python, reason: 'reading a document on the work screen')
-          raise Refused.new('busy', 'the document converter is starting; try again in a moment')
-        end
+        ready = Monadic::Utils::ContainerDependencies.python_ready?(reason: 'reading a document on the work screen')
+        raise Refused.new('busy', 'the document converter could not be reached') if ready.nil?
+        raise Refused.new('busy', 'the document converter is starting; try again in a moment') unless ready
 
         text = ItemText.text_of(board, item['id'], file['sha256'], converter: DOCUMENT_CONVERTER)
         whole_text(text)

@@ -84,6 +84,19 @@ RSpec.describe ConceptVisualizerOpenAI do
       expect(Dir.exist?(File.join(@data, 'conversations'))).to be false
     end
 
+    it 'does not start Python or keep anything when the status check times out' do
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).with(:python).and_return(nil)
+      allow(app).to receive(:send_command)
+
+      result = app.generate_concept_diagram(diagram_type: 'mindmap', tikz_code: valid_tikz_code, title: 'T',
+                                            workbench: workbench)
+
+      expect(result).to include('could not be checked')
+      expect(Monadic::Utils::ContainerDependencies).not_to have_received(:start_service_async)
+      expect(app).not_to have_received(:send_command)
+      expect(Dir.exist?(File.join(@data, 'conversations'))).to be false
+    end
+
     # The container: it runs the fixed compile script in the folder it is
     # given, on the source written there, and leaves what a successful
     # compile leaves (or removes the source, as the script does).

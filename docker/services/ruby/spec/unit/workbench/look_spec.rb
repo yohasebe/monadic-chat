@@ -243,6 +243,14 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       expect(look.run(caller_for, scope: "whole")).to include("(busy)")
     end
 
+    it "does not start the document converter when its status cannot be checked" do
+      write("report.docx", "PK\x03\x04 a report")
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).with(:python).and_return(nil)
+      expect(Monadic::Utils::ContainerDependencies).not_to receive(:start_service_async)
+      open_file("report.docx")
+      expect(look.run(caller_for, scope: "whole")).to include("(busy)", "could not be reached")
+    end
+
     it "says the text of a file the work screen can draw is its source, not the drawing" do
       write("notes.md", "# Title\n")
       open_file("notes.md")

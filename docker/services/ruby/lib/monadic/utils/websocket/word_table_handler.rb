@@ -39,7 +39,9 @@ module WebSocketHelper
   # is not on its way, unless the user turned it off (PRIVACY_FILTER=false).
   private def privacy_container_started_for_words
     return "privacy_container_unreachable" if name_finder_off?
-    return "privacy_container_starting" if privacy_container_coming_up?
+    coming_up = privacy_container_coming_up?
+    return "privacy_container_unreachable" if coming_up.nil?
+    return "privacy_container_starting" if coming_up
 
     Monadic::Utils::ContainerDependencies.start_service_async(:privacy, reason: "finding words to hide")
     "privacy_container_starting"

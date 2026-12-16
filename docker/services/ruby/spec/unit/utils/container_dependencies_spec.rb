@@ -329,11 +329,91 @@ RSpec.describe Monadic::Utils::ContainerDependencies do
     end
   end
 
-  describe ".container_running?" do
-    it "checks Docker container status" do
-      # This test verifies the method exists and returns a boolean
-      result = described_class.container_running?(:python)
-      expect([true, false]).to include(result)
+  describe ".container_running? status check" do
+    around do |example|
+      path = ENV.fetch("PATH")
+      Dir.mktmpdir do |dir|
+        @docker = File.join(dir, "docker")
+        @pidfile = File.join(dir, "pid")
+        ENV["PATH"] = "#{dir}#{File::PATH_SEPARATOR}#{path}"
+        example.run
+      ensure
+        ENV["PATH"] = path
+      end
+    end
+
+    def docker_ps(script)
+      File.write(@docker, <<~SH)
+        #!/bin/sh
+        [ "$1" = ps ] || exit 1
+        #{script}
+      SH
+      File.chmod(0o700, @docker)
+    end
+
+    it "distinguishes a match, an empty list and a failed query" do
+      docker_ps("echo monadic-chat-python-container")
+      expect(described_class.container_running?(:python)).to be(true)
+      docker_ps("exit 0")
+      expect(described_class.container_running?(:python)).to be(false)
+      docker_ps("exit 1")
+      expect(described_class.container_running?(:python)).to be_nil
+    end
+
+    it "does not take another container whose name contains the name for it" do
+      docker_ps("echo monadic-chat-python-container-old")
+      expect(described_class.container_running?(:python)).to be(false)
+    end
+
+    ["open", "closed"].each do |pipe|
+      it "bounds the wait and reaps the process with stdout #{pipe}" do
+        stub_const("Monadic::Utils::ContainerDependencies::PS_TIMEOUT", 0.3)
+        docker_ps(<<~SH)
+          trap '' TERM
+          echo $$ > "#{@pidfile}"
+          echo monadic-chat-python-container
+          #{'exec 1>&-' if pipe == "closed"}
+          exec sleep 3
+        SH
+        started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        expect { expect(described_class.container_running?(:python)).to be_nil }
+          .to output("[container-deps] docker_ps_timeout\n").to_stderr
+        expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 2
+        pid = Integer(File.read(@pidfile))
+        expect { Process.kill(0, pid) }.to raise_error(Errno::ESRCH)
+        expect { Process.waitpid(pid, Process::WNOHANG) }.to raise_error(Errno::ECHILD)
+      end
+    end
+
+    it "does not schedule a start after a timed out status check" do
+      allow(described_class).to receive(:required_services).and_return(Set[:python])
+      expect(described_class).to receive(:container_running?).once.and_return(nil)
+      expect(described_class).not_to receive(:start_service)
+      expect(described_class.ensure_services_for_app({})).to eq(started: [], failed: [:python])
+      expect(described_class.starting?(:python)).to be(false)
+    end
+
+    it "does not start an existing container after a timed out status check" do
+      allow(described_class).to receive(:find_monadic_sh).and_return(nil)
+      expect(described_class).to receive(:container_running?).once.and_return(nil)
+      expect(described_class).not_to receive(:system)
+      expect(described_class.start_service(:python)).to eq(:failed)
+    end
+
+    it "does not retry or report a stopped container after docker start when verification times out" do
+      allow(described_class).to receive(:find_monadic_sh).and_return(nil)
+      expect(described_class).to receive(:container_running?).twice.and_return(false, nil)
+      expect(described_class).to receive(:system).once
+      expect(Monadic::Utils::DegradationNotifier).not_to receive(:report)
+      expect(described_class.start_service(:python)).to eq(:failed)
+    end
+
+    it "does not report a stopped container when the status check after start times out" do
+      allow(described_class).to receive(:find_monadic_sh).and_return("monadic.sh")
+      expect(described_class).to receive(:start_output).once.and_return("STARTED")
+      expect(described_class).to receive(:container_running?).once.and_return(nil)
+      expect(Monadic::Utils::DegradationNotifier).not_to receive(:report)
+      expect(described_class.start_service(:python)).to eq(:failed)
     end
   end
 

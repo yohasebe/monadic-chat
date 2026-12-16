@@ -1930,6 +1930,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Function to handle the actual app change
   // Make it globally accessible for initialization from websocket.js
   window.proceedWithAppChange = function proceedWithAppChange(appValue) {
+    if (window.CardDeletion) window.CardDeletion.cancel();
     // Guard: skip if appValue is null/undefined or app not found in apps object
     if (!appValue || !apps || !apps[appValue]) {
       console.warn(`[AppChange] App '${appValue}' not found in apps object, skipping`);
@@ -2691,6 +2692,8 @@ document.addEventListener("DOMContentLoaded", function () {
           restoreAfterUnsentMessage();
           return;
         }
+
+        if (window.BackgroundReply) window.BackgroundReply.forgetFailedPrompt();
 
         // Clear input field and reset role selector immediately
         { const el = $id("message"); if (el) { el.style.height = "96px"; el.value = ""; } }
@@ -3970,32 +3973,6 @@ document.addEventListener("DOMContentLoaded", function () {
     updateExpressiveSpeechIndicator();
     $show($id("monadic-spinner"));
     
-    // Event handlers for the message deletion confirmation dialog. What it
-    // chose for the AI's drawings goes with the deletes (withDeleteChoice).
-    const deleteChoice = function() {
-      const row = $id("deleteDrawnChoice");
-      const box = $id("deleteTakeBackDrawn");
-      return { keepDrawn: !!(row && row.style.display !== "none" && box && !box.checked) };
-    };
-    // The one Delete button deletes what the chosen scope names.
-    $on($id("deleteConfirmButton"), "click", function() {
-      const data = ($id("deleteConfirmation") || {}).dataset;
-      if (!(data && data.mid)) return;
-      const index = data.messageIndex !== undefined ? data.messageIndex : -1;
-      const chosen = document.querySelector('input[name="deleteScope"]:checked');
-      const scope = chosen ? chosen.value : "message";
-      if (data.isSystemMessage) {
-        // A system message is deleted on its own, whatever the scope.
-        deleteSystemMessage(data.mid, index);
-      } else {
-        window.withDeleteChoice(deleteChoice(), function() {
-          if (scope === "turn") window.deleteTurn(data.mid);
-          else if (scope === "below") deleteMessageAndSubsequent(data.mid, index);
-          else deleteMessageOnly(data.mid, index);
-        });
-      }
-      window.MonadicDialog.of($id("deleteConfirmation")).close("done");
-    });
   })();
 });
 

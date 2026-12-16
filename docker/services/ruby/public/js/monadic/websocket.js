@@ -1229,7 +1229,15 @@ window.loadedApp = "Chat";
         }
         break;
       }
+      case "delete_plan":
+      case "delete_result":
+        if (window.CardDeletion) window.CardDeletion.receive(data);
+        break;
+      case "delete_refused":
+        if (window.CardDeletion) window.CardDeletion.notice();
+        break;
       case "past_messages": {
+        if (window.CardDeletion) window.CardDeletion.cancel();
         const wmr = window.WsMessageRenderer;
         if (wmr && typeof wmr.handlePastMessages === 'function') {
           wmr.handlePastMessages(data);
@@ -1387,6 +1395,7 @@ window.loadedApp = "Chat";
   }
 
   ws.onclose = function (_e) {
+    if (window.CardDeletion) window.CardDeletion.cancel(true);
     window.initialLoadComplete = false;
     // Answers still running end here as far as the page can tell, and the
     // page takes input again: nothing more comes for them.

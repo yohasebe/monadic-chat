@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../workspace/turn_range"
+
 # Application data preparation and loading for WebSocket connections.
 # Handles initial page load, app settings preparation,
 # message filtering, and status updates.
@@ -185,14 +187,7 @@ module WebSocketHelper
     params = session[:parameters] || session["parameters"] || {}
     current_app_name = params["app_name"]
 
-    # Only return messages for the current app
-    # If no app is selected (empty current_app_name), return empty array
-    # This ensures proper session isolation during page reloads
-    if current_app_name && !current_app_name.to_s.empty?
-      filtered_messages = session[:messages].filter { |m| m["type"] != "search" && m["app_name"] == current_app_name }
-    else
-      filtered_messages = []
-    end
+    filtered_messages = Monadic::Workspace::TurnRange.visible(session[:messages], current_app_name)
 
     # Debug logging for message filtering (only when EXTRA_LOGGING is enabled)
     Monadic::Utils::ExtraLogger.log { "prepare_filtered_messages: #{session[:messages]&.size || 0} total → #{filtered_messages.size} filtered (app=#{current_app_name || 'NONE'})" }

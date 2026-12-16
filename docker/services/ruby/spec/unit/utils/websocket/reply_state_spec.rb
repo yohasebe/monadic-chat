@@ -67,6 +67,45 @@ RSpec.describe "Reply state sent to the page" do
     expect(states.map { |s| [s["state"], s["outcome"]] }).to eq([["running", nil], ["finished", "no_reply"]])
   end
 
+  it "blocks deletion during failure cleanup and accepts it at the finished notice" do
+    session[:parameters]["app_name"] = "FakeApp"
+    session[:_ws_generation] = 1
+    tab = "tab-#{SecureRandom.hex(5)}"
+    Thread.current[:websocket_session_id] = tab
+    WebSocketHelper.register_live_session(tab, session, 1)
+    notices = Queue.new
+    resume = Queue.new
+    sent = []
+    allow(host).to receive(:send_to_client) { |_, data| sent << data }
+    allow(host).to receive(:send_or_broadcast) do |json, *_|
+      data = JSON.parse(json)
+      if data["type"] == "error" || data["state"] == "finished"
+        notices << data
+        resume.pop
+      end
+    end
+    thread = start_turn(fake_app(responses: [{ "type" => "error", "content" => "boom" }]))
+    error = Timeout.timeout(5) { notices.pop }
+    mid = session[:messages].last.fetch("mid")
+    expect(error).to include("failed_mid" => mid, "reply_request_id" => request_id)
+    plan = { "message" => "DELETE_PLAN", "mid" => mid }
+    host.handle_delete_message(nil, plan, thread: thread, queue: queue)
+    expect(sent.last).to include("reason" => "busy")
+    resume << true
+    expect(Timeout.timeout(5) { notices.pop }).to include("state" => "finished", "outcome" => "no_reply")
+    host.handle_delete_message(nil, plan, thread: thread, queue: queue)
+    expect(sent.last).to include("ok" => true)
+    obj = plan.merge("message" => "DELETE_APPLY", "scope" => "message", "plan" => sent.last.fetch("plan"))
+    host.handle_delete_message(nil, obj, thread: thread, queue: queue)
+    expect(sent.last).to include("ok" => true, "mids" => [mid])
+    expect(session[:messages]).to be_empty
+  ensure
+    resume&.close
+    thread&.join(5)
+    WebSocketHelper.unregister_live_session(tab, 1)
+    Thread.current[:websocket_session_id] = nil
+  end
+
   it "ends with no_reply when the answer is an error" do
     start_turn(fake_app(responses: [{ "type" => "error", "content" => "boom" }])).join
     expect(states.map { |s| [s["state"], s["outcome"]] }).to eq([["running", nil], ["finished", "no_reply"]])

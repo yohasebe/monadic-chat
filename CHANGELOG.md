@@ -9,6 +9,7 @@
     - An HTML page of the shared folder opens in the system browser, not in the app window
     - What code the AI runs prints reaches the AI with your API keys and other saved secrets replaced by `[redacted]`
   - Changes you may notice
+    - If the AI attempted an installation in a turn with later turns, delete it together with all later turns. Installed packages stay in the environment
     - The chat keeps recent terminal runs with their output. Clear **Include terminal output** to leave them out of an export
     - The menu item that opens the system browser is called `Open in External Browser`; `Browser` in the main window follows `Browser Mode`
     - The theme, languages and voices return to their defaults once: **choose them again**

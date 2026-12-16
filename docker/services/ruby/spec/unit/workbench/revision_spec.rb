@@ -76,6 +76,32 @@ RSpec.describe Monadic::Workbench::Revision do
     editor.trash_made_files(session, message, session[:messages][index..])
   end
 
+  it "leaves revisions intact on refusal and restores the original on a confirmed range" do
+    path = "#{project}/index.html"
+    write(path, "A")
+    session[:parameters] = { "app_name" => "AutoForge" }
+    session[:messages] = [turn("B", "b"), turn("C", "c")]
+    session[:messages].each { |msg| msg["app_name"] = "AutoForge" }
+    Thread.current[:rack_session] = session
+    allow(WebSocketHelper).to receive(:while_live).and_yield
+    allow(WebSocketHelper::Replies).to receive(:pending_for?).and_return(false)
+    allow(editor).to receive(:history_taken_elsewhere?).and_return(false)
+    allow(editor).to receive(:send_to_client)
+    allow(editor).to receive(:send_or_broadcast)
+    allow(editor).to receive(:sync_session_state!)
+    allow(editor).to receive(:check_past_messages).and_return({})
+    obj = { "message" => "DELETE_APPLY", "mid" => "b", "scope" => "below" }
+    editor.handle_delete_message(nil, obj)
+    expect(read(path)).to eq("C")
+    expect(session[:messages].size).to eq(2)
+    obj["plan"] = Monadic::Workspace::TurnRange.plan(session, "b")[:plan]
+    editor.handle_delete_message(nil, obj)
+    expect(read(path)).to eq("A")
+    expect(session[:messages]).to be_empty
+  ensure
+    Thread.current[:rack_session] = nil
+  end
+
   it "keeps the thing as it was once per reply, and puts it back when the turn is deleted" do
     write("#{project}/index.html", "v1")
     message = turn("v2", "m1")

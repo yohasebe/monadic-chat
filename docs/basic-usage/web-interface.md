@@ -111,7 +111,7 @@ Each message of the conversation is a card. The header of an assistant's card ha
 1. **Copy**: copies the message's text.
 2. **Start TTS**: reads the message aloud.
 3. **Stop TTS**: stops the reading.
-4. **Delete**: deletes the message, the turn (your message and the reply), or the message and those after it. When a message you delete drew on a whiteboard, you can choose whether the shapes the AI added go with it.
+4. **Delete**: deletes the message, the turn (your message and the reply), or the message and those after it. When a message you delete drew on a whiteboard, you can choose whether the shapes the AI added go with it. If the AI attempted an installation in a turn and later turns exist, you can only delete that turn together with all later turns, and you cannot edit its reply. Deleting messages leaves installed packages in place.
 5. **Edit**: lets you change the message's text.
 6. The turn the message belongs to.
 7. Green while the message is within the context sent to the model.

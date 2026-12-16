@@ -29,7 +29,7 @@ module Monadic
       # place of a session keeps symbols.
       KEPT_KEYS = %w[
         messages parameters runtime_settings
-        websocket_session_id session_id version docker _ws_generation
+        websocket_session_id session_id version docker _ws_generation _history_write
         _sts _realtime_stt
         csrf tracking
       ].freeze

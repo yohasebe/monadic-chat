@@ -417,7 +417,7 @@ module Monadic
 
       # Restores the terminal from the chat's messages, keeping open
       # requests of the same epoch. A chat that hides words loses both.
-      def replace_from_messages!(session, fresh: true, removed: nil)
+      def replace_from_messages!(session, fresh: true, removed: nil, edited: nil)
         chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
         messages = session[:messages] || []
         return unless chat_id
@@ -433,10 +433,13 @@ module Monadic
             end
 
             normalize!(messages) if fresh
-            if removed
-              strip_messages!([removed])
-              removed_card = [chat_id, epoch, removed['mid']]
-              @closed.transform_values! { |target| target == removed_card ? true : target }
+            if removed || edited
+              cards = edited ? [edited] : (removed.is_a?(Array) ? removed : [removed])
+              attempted = edited && edited[INSTALLED] == true
+              targets = cards.to_h { |card| [[chat_id, epoch, card['mid']], true] }
+              strip_messages!(cards)
+              edited[INSTALLED] = true if attempted
+              @closed.transform_values! { |target| targets.key?(target) ? true : target }
             end
             cache(chat_id, messages, fresh: fresh)
           end
@@ -444,8 +447,8 @@ module Monadic
       end
 
       # Updates the cache after a change to the replies and tells the tabs.
-      def changed!(session, removed: nil)
-        replace_from_messages!(session, fresh: false, removed: removed)
+      def changed!(session, removed: nil, edited: nil)
+        replace_from_messages!(session, fresh: false, removed: removed, edited: edited)
         chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
         Channel.changed(chat_id) if chat_id && defined?(Channel)
       end

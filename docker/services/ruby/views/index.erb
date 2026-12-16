@@ -1379,6 +1379,10 @@
                 <label class="form-check-label" for="deleteScopeBelow" data-i18n="ui.deleteScopeBelow">This message and all after it</label>
               </div>
             </div>
+            <p id="deleteCount"></p>
+            <p style="display: none;" id="deleteRestricted" data-i18n="ui.deleteRestricted">The AI attempted an installation in this turn. Deletion starts at the beginning of this turn and includes all later turns.</p>
+            <p style="display: none;" id="deleteAttempt" data-i18n="ui.deleteAttempt">The AI attempted an installation in this selection.</p>
+            <p style="display: none;" id="deleteRemains" data-i18n="ui.deleteRemains">Anything installed stays in the environment after deletion.</p>
             <div id="deleteDrawnChoice" class="form-check mb-0" style="display: none;">
               <input class="form-check-input" type="checkbox" id="deleteTakeBackDrawn" checked>
               <label class="form-check-label" for="deleteTakeBackDrawn" data-i18n="ui.deleteTakeBackDrawn">Also take off what the AI drew on whiteboards in the messages deleted</label>

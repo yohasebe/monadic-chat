@@ -1,0 +1,236 @@
+# frozen_string_literal: true
+
+require "spec_helper"
+require_relative "../../../../lib/monadic/utils/websocket"
+
+RSpec.describe Monadic::Workspace::TurnRange do
+  def card(mid, role, **fields)
+    { "mid" => mid, "role" => role, "app_name" => "Chat", "text" => mid }.merge(fields.transform_keys(&:to_s))
+  end
+
+  let(:user) { card("u", "user", request_id: "one") }
+  let(:answer) { card("a", "assistant", reply_to: "one", workbench_installed: true) }
+  let(:last) { card("z", "user") }
+  let(:cards) { [user, answer, last] }
+  let(:chat) { Monadic::Workspace::Ids.generate(:chat) }
+  let(:rack) { { messages: cards, parameters: { "app_name" => "Chat" }, chat_id: chat, _ws_generation: 1 } }
+  let(:socket) { Class.new { include WebSocketHelper }.new }
+  let(:sent) { [] }
+
+  def request(mid = "a", **fields)
+    { "mid" => mid, "message" => "DELETE_PLAN", "request" => "r" }.merge(fields.transform_keys(&:to_s))
+  end
+
+  def dispatch(obj, **state)
+    socket.handle_delete_message(nil, obj, **state)
+    sent.last
+  end
+
+  def apply(mid = "a", scope = "below")
+    plan = dispatch(request(mid))
+    request(mid, message: "DELETE_APPLY", scope: scope, plan: plan.fetch("plan"))
+  end
+
+  before do
+    Thread.current[:rack_session] = rack
+    Thread.current[:websocket_session_id] = "tab"
+    allow(WebSocketHelper).to receive(:while_live).with("tab", 1, chat).and_yield
+    allow(socket).to receive(:history_taken_elsewhere?).and_return(false)
+    allow(socket).to receive(:send_to_client) { |_, data| sent << data }
+    allow(socket).to receive(:send_or_broadcast) { |json, _| sent << JSON.parse(json) }
+    allow(socket).to receive(:sync_session_state!)
+    allow(socket).to receive(:check_past_messages).and_return({})
+    allow(Monadic::TurnState::Notes).to receive(:refresh)
+    allow(Monadic::Workbench::Channel).to receive(:changed)
+  end
+
+  after do
+    Thread.current[:rack_session] = Thread.current[:websocket_session_id] = nil
+    Monadic::Workbench::Terminal.forget(chat)
+  end
+
+  it "offers the complete suffix from either side without terminal content" do
+    answer["workbench_runs"] = [{ "output" => "private" }]
+    %w[u a].each do |mid|
+      data = dispatch(request(mid))
+      expect(data["options"]).to eq([{ scope: "below", count: 3, from: "u", installed: true, drawn: false }])
+      expect(data.to_json).not_to include("private", "workbench_")
+      answer["workbench_runs"].clear
+      expect(dispatch(request(mid))["plan"]).to eq(data["plan"])
+    end
+  end
+
+  it "partitions orphan replies, Live openings, legacy pairs and consecutive prompts" do
+    orphan = card("b", "assistant", reply_to: "missing")
+    legacy = card("c", "assistant")
+    opening = card("d", "assistant")
+    expect(described_class.turns([opening, user, answer, orphan, last, legacy])).to eq(
+      [[opening], [user, answer], [orphan], [last, legacy]]
+    )
+    expect(described_class.turns([last, user, legacy])).to eq([[last], [user, legacy]])
+  end
+
+  it "keeps terminal choices and skips system, search and other apps" do
+    hidden = [card("s", "system"), card("x", "user", type: "search"), card("y", "user", app_name: "Other")]
+    cards.replace([user, *hidden, answer])
+    expect(dispatch(request("s"))["options"].map { |o| o[:scope] }).to eq(["message"])
+    expect(dispatch(request("u"))["options"].map { |o| o[:installed] }).to eq([false, true, true])
+    expect(dispatch(apply("a", "turn"))["mids"]).to eq(%w[u a])
+    expect(cards).to eq(hidden)
+  end
+
+  it "includes multiple attempts and drawings below an ordinary message" do
+    cards.unshift(card("first", "user"))
+    cards << card("b", "assistant", workbench_installed: true, workbench_drawn: [{}])
+    expect(dispatch(request("first"))["options"].last).to include(installed: true, drawn: true, count: 5)
+    expect(socket).not_to receive(:take_off_drawn)
+    expect(dispatch(apply("first").merge("keep_drawn" => true))["mids"]).to eq(%w[first u a z b])
+    expect(socket).to have_received(:sync_session_state!).once
+  end
+
+  it "preserves history and files on a changed plan even when the endpoints match" do
+    cards.insert(2, card("b", "user"))
+    expect(socket).not_to receive(:trash_made_files)
+    expect(socket).not_to receive(:sync_session_state!)
+    [-> { cards.delete_at(2) }, -> { cards.insert(2, card("c", "assistant")) },
+     -> { answer["reply_to"] = "other" }, -> { answer.delete("workbench_installed") },
+     -> { cards << card("tail", "user") }, -> { rack[:chat_id] = "another" }].each do |change|
+      obj = apply
+      change.call
+      before = cards.to_json
+      allow(WebSocketHelper).to receive(:while_live).and_yield
+      expect(dispatch(obj)).to include("ok" => false, "reason" => "changed")
+      expect(cards.to_json).to eq(before)
+    end
+  end
+
+  %w[message turn below].each do |scope|
+    it "keeps a provider greeting without an id when deleting by #{scope}" do
+      greeting = { "role" => "user", "text" => "Hi, there!" }
+      cards.unshift(greeting)
+      answer.delete("workbench_installed")
+      socket.handle_edit_message(nil, request("a", message: "EDIT", content: "Updated"))
+      expect(answer["text"]).to eq("Updated")
+      obj = apply("u", scope)
+      removed = { "message" => %w[u], "turn" => %w[u a], "below" => %w[u a z] }.fetch(scope)
+      expect(dispatch(obj)["mids"]).to eq(removed)
+      expect(cards.first).to equal(greeting)
+      expect(cards.drop(1).map { |m| m["mid"] }).to eq(%w[u a z] - removed)
+    end
+  end
+
+  it "removes only the tail and never expands an unknown id to the entire chat" do
+    obj = apply("z", "message")
+    expect(dispatch(obj.merge("mid" => "missing"))["ok"]).to be(false)
+    expect(cards.map { |m| m["mid"] }).to eq(%w[u a z])
+    expect(dispatch(obj)["mids"]).to eq(["z"])
+    expect(cards).to eq([user, answer])
+  end
+
+  it "rejects invalid visible ids and collisions with hidden messages" do
+    obj = apply
+    [nil, "", " ", "a"].each do |id|
+      cards << card(id, "user")
+      expect(dispatch(obj)["ok"]).to be(false)
+      expect(dispatch(request)["ok"]).to be(false)
+      expect(cards.size).to eq(4)
+      cards.pop
+    end
+    cards << card("a", "user", app_name: "Other")
+    expect(dispatch(request)["ok"]).to be(false)
+    expect(dispatch(obj)["ok"]).to be(false)
+    expect(cards.size).to eq(4)
+  end
+
+  it "does the history lookup and planning outside the connection lock and rejects a changed list" do
+    locked = false
+    allow(socket).to receive(:history_taken_elsewhere?) { expect(locked).to be(false); false }
+    allow(described_class).to receive(:plan).and_wrap_original do |original, *args|
+      expect(locked).to be(false)
+      original.call(*args)
+    end
+    obj = apply
+    allow(WebSocketHelper).to receive(:while_live) do |*_, &block|
+      cards << card("next", "user")
+      locked = true
+      block.call
+    ensure
+      locked = false
+    end
+    expect(dispatch(obj)["reason"]).to eq("changed")
+    expect(cards.size).to eq(4)
+  end
+
+  it "refuses a forged scope and legacy deletes of both protected cards" do
+    %w[a u].each do |mid|
+      expect(dispatch(apply(mid, "message"))["reason"]).to eq("refused")
+      expect(dispatch(request(mid, message: "DELETE"))["type"]).to eq("delete_refused")
+    end
+    expect(cards.size).to eq(3)
+  end
+
+  it "deletes one card at most for a request without a plan" do
+    answer.delete("workbench_installed")
+    dispatch(request("u", message: "DELETE", scope: "below"))
+    expect(cards.map { |card| card["mid"] }).to eq(%w[a z])
+  end
+
+  it "refuses a stale generation or a chat taken elsewhere" do
+    obj = apply
+    allow(socket).to receive(:history_taken_elsewhere?).and_return(true)
+    expect(dispatch(obj)["reason"]).to eq("refused")
+    allow(socket).to receive(:history_taken_elsewhere?).and_return(false)
+    allow(WebSocketHelper).to receive(:while_live).and_return(false)
+    expect(dispatch(obj)["reason"]).to eq("refused")
+    expect(cards.size).to eq(3)
+  end
+
+  it "blocks generation, stopping, pending HTML, saving and Live without stopping it" do
+    obj = apply
+    expect(dispatch(obj, queue: Queue.new << {})["reason"]).to eq("busy")
+    expect(dispatch(obj, thread: { reply_handle: double(busy?: true) })["reason"]).to eq("busy")
+    handle, = WebSocketHelper::Replies.open(request_id: "saving", chat_id: chat, tab: "tab", generation: 1)
+    begin
+      handle.attach(Thread.current)
+      handle.begin!
+      expect(dispatch(obj)["reason"]).to eq("busy")
+      handle.answer! { nil }
+      expect(dispatch(obj)["reason"]).to eq("busy")
+      handle.take_for_saving
+      expect(dispatch(obj)["reason"]).to eq("busy")
+    ensure
+      handle.end!
+    end
+    rack[:_sts] = {}
+    expect(dispatch(obj)["reason"]).to eq("busy")
+    expect(rack[:_sts]).to eq({})
+    expect(cards.size).to eq(3)
+  end
+
+  it "cleans up newest first once and does not reapply a confirmed range" do
+    obj = apply
+    cards.reverse_each { |m| expect(socket).to receive(:trash_made_files).with(rack, m, []).ordered.and_return(["path"]) }
+    expect(socket).to receive(:rebuild_documents).once
+    expect(socket).to receive(:release_sent_images).once
+    expect(dispatch(obj)["mids"]).to eq(%w[u a z])
+    expect(dispatch(obj)["ok"]).to be(false)
+    expect(cards).to be_empty
+  end
+
+  it "protects the reply before changing text or images and allows editing its prompt" do
+    edit = request("a", message: "EDIT", content: "new", images: ["new"])
+    socket.handle_edit_message(nil, edit)
+    expect(sent.last).to include("edit_refused" => true, "not_accepted" => true)
+    expect(answer["text"]).to eq("a")
+    expect(answer).not_to have_key("images")
+    socket.handle_edit_message(nil, edit.merge("mid" => "u"))
+    expect(user["text"]).to eq("new")
+    cards.pop
+    answer["workbench_runs"] = [{}]
+    socket.handle_edit_message(nil, edit)
+    expect(answer).to include("text" => "new", "workbench_installed" => true)
+    expect(answer).not_to have_key("workbench_runs")
+    cards << last
+    expect(dispatch(request)["options"].size).to eq(1)
+  end
+end

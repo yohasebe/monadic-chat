@@ -121,7 +121,7 @@ describe('alert-manager', () => {
   });
 
   describe('deleteMessage', () => {
-    it('removes card from DOM and notifies server', () => {
+    it('requests removal without changing the card before acknowledgement', () => {
       const card = document.createElement('div');
       card.id = 'msg-123';
       card.className = 'card';
@@ -129,11 +129,11 @@ describe('alert-manager', () => {
       global.messages = [{ mid: 'msg-123', text: 'hello' }];
       global.mids = new Set(['msg-123']);
 
+      window.CardDeletion = { open: jest.fn() };
       deleteMessage('msg-123');
-
-      expect(document.getElementById('msg-123')).toBeNull();
-      expect(window.safeWsSend).toHaveBeenCalledWith({ message: 'DELETE', mid: 'msg-123' });
-      expect(mids.has('msg-123')).toBe(false);
+      expect(window.CardDeletion.open).toHaveBeenCalledWith('msg-123', expect.any(Function));
+      expect(document.getElementById('msg-123')).toBe(card);
+      expect(mids.has('msg-123')).toBe(true);
     });
   });
 

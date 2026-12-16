@@ -44,7 +44,9 @@ function handleError(data) {
       const editedMessage = list.find(function (m) { return m && m.mid === data.mid; });
       if (editedMessage) editedMessage.text = undo.text;
     }
-    setAlert(data.content, 'error');
+    if (data.reason === "restricted") setAlert(getTranslation("ui.editInstalled", "This reply cannot be edited after a later turn."), "warning");
+    else if (data.reason && data.reason !== "hidden" && window.CardDeletion) window.CardDeletion.notice(data.reason);
+    else setAlert(data.content, 'error');
     return;
   }
 
@@ -167,7 +169,9 @@ function handleError(data) {
       // For non-AI User errors, remove user message that caused error. A
       // message the server did not accept was never shown, so the last
       // card is an earlier one and stays.
-      if (!data.not_accepted) {
+      if (data.reply_request_id && window.BackgroundReply) {
+        window.BackgroundReply.failedPrompt(data.reply_request_id, data.failed_mid);
+      } else if (!data.not_accepted) {
         const discourseCards = document.querySelectorAll("#discourse .card");
         const lastCard = discourseCards.length > 0 ? discourseCards[discourseCards.length - 1] : null;
         if (lastCard && lastCard.querySelector(".user-color")) {

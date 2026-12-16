@@ -394,7 +394,10 @@ function handleErrorMessage(data) {
       []
     );
     const discourseEl = $id("discourse");
-    if (discourseEl && errorElement) discourseEl.appendChild(errorElement);
+    if (discourseEl && errorElement) {
+      errorElement.classList.add("error-message-card");
+      discourseEl.appendChild(errorElement);
+    }
     
     // Don't call setAlert here as we've already created the error card
     // This prevents duplicate error messages

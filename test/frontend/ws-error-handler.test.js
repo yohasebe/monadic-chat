@@ -168,6 +168,18 @@ describe('ws-error-handler', () => {
       return new Promise(resolve => setTimeout(resolve, 30)).then(() => expect(timedOut).not.toHaveBeenCalled());
     });
 
+    it('identifies the failed prompt even when an error card follows it', () => {
+      window.BackgroundReply = { failedPrompt: jest.fn() };
+      try {
+        document.getElementById('discourse').innerHTML = '<div class="card" id="prompt"></div><div class="card"></div>';
+        handlers.handleError({ content: 'error', reply_request_id: 'q', failed_mid: 'prompt' });
+        expect(window.BackgroundReply.failedPrompt).toHaveBeenCalledWith('q', 'prompt');
+        expect(global.deleteMessage).not.toHaveBeenCalled();
+      } finally {
+        delete window.BackgroundReply;
+      }
+    });
+
     it('keeps the last card when the server did not accept the message (it was never shown)', () => {
       const discourse = document.getElementById('discourse');
       discourse.innerHTML = '<div class="card" id="m-earlier"><span class="user-color">User</span></div>';

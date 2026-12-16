@@ -59,7 +59,7 @@ module WebSocketHelper
     # How each answer taken here ended, sent once after all of it is handled.
     outcomes = {}
     # The answers taken here to be recorded: their end is given here.
-    taken = []
+    taken = {}
     until queue.empty?
       answers_to_record(queue.shift, taken).each do |last_one|
         # A response made for a chat that has since been reset or left is
@@ -348,8 +348,8 @@ module WebSocketHelper
       end
     end
   ensure
-    outcomes&.each { |id, outcome| finish_reply(id, outcome) }
-    taken&.each(&:end!)
+    outcomes&.each { |id, outcome| finish_reply(id, outcome, handle: taken.delete(id)) }
+    taken&.each_value(&:end!)
   end
 
   # SecondOpinion.reply_kept for the reply new_data of request_id; a failure
@@ -402,7 +402,7 @@ module WebSocketHelper
 
     handle = Replies.find(item["_request_id"])
     if handle&.take_for_saving
-      taken << handle
+      taken[handle.request_id] = handle
       item["responses"]
     else
       handle&.wait_ended

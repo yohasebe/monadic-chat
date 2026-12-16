@@ -23,30 +23,182 @@ describe('deleting messages from the dialog', () => {
     document.body.innerHTML = '<div id="discourse"></div>';
     const discourse = document.getElementById('discourse');
     [['u1', 1], ['a1', 1], ['u2', 2], ['a2', 2], ['u3', 3], ['a3', 3]].forEach(([mid, turn]) => discourse.appendChild(card(mid, turn)));
+    const erb = require('fs').readFileSync(js('../../views/index.erb'), 'utf8');
+    const start = erb.indexOf('<dialog class="mdialog" id="deleteConfirmation"');
+    document.body.insertAdjacentHTML('beforeend', erb.slice(start, erb.indexOf('</dialog>', start) + 9));
     sent = [];
+    global.$toggle = (el, show) => { el.hidden = !show; };
+    global.getTranslation = (_, fallback) => fallback;
+    global.setAlert = jest.fn();
+    window.MonadicDialog = { of: (el) => ({ open: () => { el.open = true; }, close: () => { el.open = false; } }) };
     global.$id = (id) => document.getElementById(id);
     global.messages = ['u1', 'a1', 'u2', 'a2', 'u3', 'a3'].map((mid) => ({ mid: mid, role: mid[0] === 'u' ? 'user' : 'assistant' }));
     global.mids = new Set(global.messages.map((m) => m.mid));
-    window.safeWsSend = (payload) => sent.push(payload);
+    window.safeWsSend = (payload) => { sent.push(payload); return { sent: true }; };
     global.cleanupAllTooltips = () => {};
     jest.isolateModules(() => { require(js('monadic/cards.js')); });
     window.detachEventListeners = () => {};
     global.detachEventListeners = () => {};
   });
 
-  test('deletes the turn: the user\'s message and the reply, the later turns numbered again once', () => {
-    window.deleteTurn('a2');
-    expect(sent).toEqual([{ message: 'DELETE', mid: 'u2' }, { message: 'DELETE', mid: 'a2' }]);
-    expect(global.messages.map((m) => m.mid)).toEqual(['u1', 'a1', 'u3', 'a3']);
-    expect([...document.querySelectorAll('#discourse .card')].map((el) => [el.id, el.getAttribute('data-turn')]))
-      .toEqual([['u1', '1'], ['a1', '1'], ['u3', '2'], ['a3', '2']]);
+  function reply(data) {
+    const { request, mid, message } = sent[sent.length - 1];
+    window.CardDeletion.receive({ request, mid, type: message === 'DELETE_PLAN' ? 'delete_plan' : 'delete_result', ok: true, ...data });
+  }
+
+  const turn = { scope: 'turn', count: 2, from: 'u2', drawn: true, installed: false };
+  const below = { scope: 'below', count: 4, from: 'u2', drawn: false, installed: true };
+  afterEach(() => {
+    window.CardDeletion.cancel();
+    jest.useRealTimers();
+  });
+
+  test('waits for the plan and a single acknowledgement before removing a turn', () => {
+    window.CardDeletion.open('a2');
+    expect($id('deleteConfirmation').open).toBe(false);
+    reply({ options: [turn, below], plan: 'p' });
+    expect($id('deleteConfirmation').open).toBe(true);
+    expect($id('deleteScopeMessage').disabled).toBe(true);
+    expect($id('deleteRemains').hidden).toBe(true);
+    $id('deleteScopeBelow').click();
+    expect($id('deleteRemains').hidden).toBe(false);
+    expect($id('deleteDrawnChoice').hidden).toBe(true);
+    $id('deleteScopeTurn').click();
+    $id('deleteTakeBackDrawn').checked = false;
+    $id('deleteConfirmButton').click();
+    $id('deleteConfirmButton').click();
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toMatchObject({ message: 'DELETE_APPLY', scope: 'turn', mid: 'a2', plan: 'p', keep_drawn: true });
+    expect($id('a2')).not.toBeNull();
+    reply({ mids: ['u2', 'a2'] });
+    expect(messages.map((m) => m.mid)).toEqual(['u1', 'a1', 'u3', 'a3']);
+    expect($id('a2')).toBeNull();
     expect(document.querySelector('#u3 .card-turn-badge').textContent).toBe('T2');
   });
 
-  test('asks the server to keep the AI\'s drawings only when the dialog chose so, and only for its deletes', () => {
-    window.withDeleteChoice({ keepDrawn: true }, () => window.deleteTurn('u3'));
-    window.deleteMessageOnly('a1', global.messages.findIndex((m) => m.mid === 'a1'));
-    expect(sent).toEqual([{ message: 'DELETE', mid: 'u3', keep_drawn: true }, { message: 'DELETE', mid: 'a3', keep_drawn: true },
-      { message: 'DELETE', mid: 'a1' }]);
+  test('shows the text of a card as text, never as markup', () => {
+    $id('u2').querySelector('.card-body').textContent = '<img src="x"> hello';
+    window.CardDeletion.open('a2');
+    reply({ options: [below], plan: 'p' });
+    expect($id('messageToDelete').textContent).toBe('<img src="x"> hello');
+    expect($id('messageToDelete').children).toHaveLength(0);
+  });
+
+  test('shows the first card and asks again when the range changed', () => {
+    window.CardDeletion.open('a2');
+    reply({ options: [below], plan: 'p' });
+    expect($id('messageToDelete').textContent).toBe('u2');
+    expect($id('deleteRestricted').hidden).toBe(false);
+    expect($id('deleteScopeBelow').checked).toBe(true);
+    $id('deleteConfirmButton').click();
+    reply({ ok: false, reason: 'changed' });
+    expect(sent[2].message).toBe('DELETE_PLAN');
+    reply({ options: [below], plan: 'new' });
+    expect($id('deleteConfirmation').open).toBe(true);
+    expect(messages).toHaveLength(6);
+    $id('deleteConfirmButton').click();
+    reply({ ok: false, reason: 'busy' });
+    expect(setAlert).toHaveBeenCalled();
+    expect(messages).toHaveLength(6);
+  });
+
+  test('ignores a delayed plan after switching conversations or disconnecting', () => {
+    window.CardDeletion.open('a2');
+    window.CardDeletion.cancel();
+    reply({ options: [below], plan: 'p' });
+    expect($id('deleteConfirmation').open).toBe(false);
+    window.CardDeletion.open('a2');
+    window.CardDeletion.cancel(true);
+    expect(setAlert).toHaveBeenCalled();
+  });
+
+  test('removes the following reply with its prompt and leaves earlier turns alone', () => {
+    window.CardDeletion.open('u2');
+    reply({ options: [below], plan: 'p' });
+    $id('deleteConfirmButton').click();
+    reply({ mids: ['u2', 'a2', 'u3', 'a3'] });
+    expect(messages.map((m) => m.mid)).toEqual(['u1', 'a1']);
+    expect([...document.querySelectorAll('#discourse .card')].map((el) => el.id)).toEqual(['u1', 'a1']);
+  });
+
+  test('removes just the last message and keeps the list on a missing id', () => {
+    window.CardDeletion.open('missing');
+    reply({ ok: false, reason: 'changed' });
+    expect(messages).toHaveLength(6);
+    window.CardDeletion.open('a3');
+    reply({ options: [{ scope: 'message', count: 1, from: 'a3' }], plan: 'p' });
+    $id('deleteConfirmButton').click();
+    reply({ mids: ['a3'] });
+    expect(messages.map((m) => m.mid)).toEqual(['u1', 'a1', 'u2', 'a2', 'u3']);
+    expect($id('u3')).not.toBeNull();
+    expect($id('a3')).toBeNull();
+  });
+
+  describe('taking back a failed prompt', () => {
+    const finish = { state: 'finished', request_id: 'q', outcome: 'no_reply' };
+    beforeEach(() => {
+      jest.isolateModules(() => { require(js('monadic/background-reply.js')); });
+      window.BackgroundReply.onReplyState({ state: 'running', request_id: 'q' });
+    });
+
+    test.each(['before', 'after'])('handles the error %s the end without a busy notice', (order) => {
+      if (order === 'after') window.BackgroundReply.onReplyState(finish);
+      window.BackgroundReply.failedPrompt('q', 'u3');
+      if (order === 'before') {
+        expect(sent).toHaveLength(0);
+        window.BackgroundReply.onReplyState(finish);
+      }
+      window.BackgroundReply.failedPrompt('q', 'u3');
+      expect(sent).toHaveLength(1);
+      expect(sent[0]).toMatchObject({ message: 'DELETE_PLAN', mid: 'u3' });
+      reply({ options: [{ scope: 'message', count: 1, from: 'u3' }], plan: 'p' });
+      expect(sent[1]).toMatchObject({ message: 'DELETE_APPLY', scope: 'message', mid: 'u3' });
+      reply({ mids: ['u3'] });
+      expect($id('u3')).toBeNull();
+      expect(setAlert).not.toHaveBeenCalled();
+    });
+
+    test('ignores a failure once another send begins', () => {
+      window.BackgroundReply.failedPrompt('q', 'u3');
+      window.BackgroundReply.expectReply();
+      window.BackgroundReply.onReplyState(finish);
+      window.BackgroundReply.failedPrompt('q', 'u3');
+      expect(sent).toHaveLength(0);
+    });
+
+    test('finishes the pending card request before taking back the failed prompt', () => {
+      window.CardDeletion.open('u1');
+      window.BackgroundReply.failedPrompt('q', 'u3');
+      window.BackgroundReply.onReplyState(finish);
+      expect(sent).toHaveLength(1);
+      reply({ ok: false, reason: 'refused' });
+      expect(sent[1]).toMatchObject({ message: 'DELETE_PLAN', mid: 'u3' });
+    });
+
+    test('does not take back a failed prompt after a sample is sent', () => {
+      window.BackgroundReply.failedPrompt('q', 'u3');
+      window.BackgroundReply.forgetFailedPrompt();
+      window.BackgroundReply.onReplyState(finish);
+      expect(sent).toHaveLength(0);
+    });
+
+    test('drops a pending withdrawal plan on the next send', () => {
+      window.BackgroundReply.failedPrompt('q', 'u3');
+      window.BackgroundReply.onReplyState(finish);
+      window.BackgroundReply.expectReply();
+      reply({ options: [{ scope: 'message', count: 1, from: 'u3' }], plan: 'p' });
+      expect(sent).toHaveLength(1);
+      expect($id('u3')).not.toBeNull();
+    });
+  });
+
+  test('keeps all cards on timeout or send failure', () => {
+    jest.useFakeTimers();
+    window.CardDeletion.open('a2');
+    jest.runOnlyPendingTimers();
+    window.safeWsSend = () => ({ sent: false });
+    window.CardDeletion.open('a2');
+    expect(setAlert).toHaveBeenCalledTimes(2);
+    expect(messages).toHaveLength(6);
   });
 });

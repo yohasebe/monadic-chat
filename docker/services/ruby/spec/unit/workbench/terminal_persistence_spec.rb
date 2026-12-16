@@ -90,6 +90,24 @@ RSpec.describe Monadic::Workbench::Terminal, 'saved runs' do
     expect(terminal.runs(chat).first['output']).to eq('[redacted]')
   end
 
+  it 'plans from restored history and exported attempts but not from masked messages' do
+    session[:parameters]['app_name'] = 'ChatOpenAI'
+    reply['workbench_installed'] = true
+    session[:messages] << { 'role' => 'user', 'mid' => 'last', 'text' => 'Next' }
+    session[:messages].each { |m| m['app_name'] = 'ChatOpenAI' }
+    Monadic::History.record(session)
+    restored = {}
+    socket.send(:put_history_chat, restored, chat, history.get(chat)['payload'])
+    range = Monadic::Workspace::TurnRange
+    expect(range.plan(restored, 'a')[:choices].keys).to eq(['below'])
+    [export, export('include_terminal' => false), export('content' => 'masked')].each_with_index do |file, index|
+      messages = file.fetch('messages')
+      terminal.normalize!(messages)
+      options = range.plan(session.merge(messages: messages), 'a')[:choices]
+      expect(options.key?('message')).to eq(index.positive?)
+    end
+  end
+
   it 'excludes terminal data when masked, disabled or tainted even with stale messages' do
     reply.merge!('workbench_installed' => true, 'workbench_runs_omitted' => 2)
     expect(export['messages'].last).to include('workbench_runs_omitted' => 2)
@@ -141,6 +159,9 @@ RSpec.describe Monadic::Workbench::Terminal, 'saved runs' do
       Monadic::History.record(session)
       previous = Thread.current[:rack_session]
       Thread.current[:rack_session] = session
+      session[:parameters]['app_name'] = 'ChatOpenAI'
+      session[:messages].each { |m| m['app_name'] = 'ChatOpenAI' }
+      allow(WebSocketHelper).to receive(:while_live).and_yield
       allow(socket).to receive(:sync_session_state!) { Monadic::History.record(session) }
       allow(socket).to receive(:send_or_broadcast)
       allow(socket).to receive(:check_past_messages).and_return({})
@@ -267,9 +288,24 @@ RSpec.describe Monadic::Workbench::Terminal, 'saved runs' do
     expect(Monadic::Workbench::Channel).to have_received(:changed).with(chat)
     expect(WebSocketHelper).to have_received(:update_session_state).with(tab, hash_including(generation: 1))
     expect(history.get(chat)['payload']['messages'][1]['workbench_runs']).to eq(reply['workbench_runs'])
-    terminal.changed!(session, removed: reply)
+    terminal.changed!(session, edited: reply)
     expect(record('after edit', owner)).to be(false)
     expect(terminal.runs(chat)).to be_empty
+  end
+
+  it 'closes every late target of a deleted range before reusing its ids' do
+    session[:_ws_generation] = 1
+    owners = %w[a b].map do |mid|
+      owner = WebSocketHelper.sts_caller(session, tab: 'tab', request_id: mid)
+      msg = { 'role' => 'assistant', 'mid' => mid }
+      session[:messages] << msg
+      terminal.seal(session, mid, msg)
+      owner
+    end
+    removed = session[:messages].pop(2)
+    terminal.changed!(session, removed: removed)
+    session[:messages].concat(removed)
+    owners.each { |owner| expect(record('late', owner)).to be(false) }
   end
 
   it 'routes late output to the surviving Live card after a fold' do

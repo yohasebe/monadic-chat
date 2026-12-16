@@ -49,6 +49,36 @@ RSpec.describe Monadic::Workspace::TurnRange do
     Monadic::Workbench::Terminal.forget(chat)
   end
 
+  it "numbers visible prompts and all replies of the same request on the page only" do
+    cards.unshift(card("system", "system"), card("old", "user", reply_stopped: true),
+                  card("other", "user", app_name: "Else"), card("search", "user", type: "search"))
+    cards.insert(-2, card("more", "assistant", reply_to: "one"), card("orphan", "assistant", reply_to: "two"))
+    shown = described_class.visible(cards, "Chat")
+    expected = { "old" => 1, "u" => 2, "a" => 2, "more" => 2, "orphan" => 3, "z" => 4 }
+    expect(described_class.numbers(shown)).to eq(expected)
+    expect(described_class.number_for(rack, last)).to eq(4)
+    expect(cards.to_json).not_to include("turn_number")
+  end
+
+  it "sends the same positions on import and reconnect, even without message IDs" do
+    cards.unshift(card("sys", "system"), card("other", "user", app_name: "Else"), card(nil, "user"))
+    allow(socket).to receive(:prepare_apps_data).and_return({})
+    allow(socket).to receive(:sleep)
+    socket.send(:send_chat_to_page, nil, rack)
+    socket.send(:push_apps_data, nil, {}, socket.send(:prepare_filtered_messages))
+    pages = sent.select { |frame| frame["type"] == "past_messages" }
+    expect(pages.map { |page| page["turn_numbers"] }).to eq([[nil, 1, 2, 2, 3]] * 2)
+    expect(pages.first["content"]).to eq(pages.last["content"])
+    expect(pages.first["content"].to_json).not_to include("turn_number")
+  end
+
+  it "regroups a legacy reply after a single deletion and renumbers the remaining suffix" do
+    cards.replace([user, card("extra", "user"), card("legacy", "assistant"), last, card("tail", "assistant")])
+    expect(dispatch(apply("extra", "message"))["turn_numbers"]).to eq("u" => 1, "legacy" => 1, "z" => 2, "tail" => 2)
+    expect(dispatch(apply("z"))["turn_numbers"]).to eq("u" => 1, "legacy" => 1)
+    expect(dispatch(apply("u", "turn"))["turn_numbers"]).to eq({})
+  end
+
   it "offers the complete suffix from either side without terminal content" do
     answer["workbench_runs"] = [{ "output" => "private" }]
     %w[u a].each do |mid|

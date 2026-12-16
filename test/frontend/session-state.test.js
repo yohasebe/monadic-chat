@@ -78,8 +78,10 @@ describe('SessionState Tests', () => {
       expect(window.SessionState.conversation.messages.length).toBe(1);
       expect(window.SessionState.conversation.messages[0]).toEqual(message2);
       
-      // Clear messages
+      window.CardNotice = { clear: jest.fn() };
       window.SessionState.clearMessages();
+      expect(window.CardNotice.clear).toHaveBeenCalled();
+      delete window.CardNotice;
       expect(window.SessionState.conversation.messages.length).toBe(0);
     });
     

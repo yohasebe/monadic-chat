@@ -2812,6 +2812,18 @@ describe('Workbench', () => {
       status: 'ok', by: 'user', items: [{ id: 'i_1', kind: 'image', name: 'a.png', place: 'latest', by: 'agent', now: 'same' }],
       assets: {} }, extra));
 
+    test('renumbers the displayed turn by message id without another request', () => {
+      view([]);
+      window.Workbench.showTurn('m_9', '4');
+      answer(turnAsk()[0].request);
+      window.Workbench.updateTurnNumber({ m_9: 3 });
+      expect(window.Workbench.turnShown()).toBe('m_9');
+      expect(document.querySelector('.workbench-turn-title').textContent).toContain('T3');
+      expect(turnAsk()).toHaveLength(1);
+      window.Workbench.updateTurnNumber({});
+      expect(window.Workbench.turnShown()).toBeNull();
+    });
+
     test('shows the turn of the card from its line for a whiteboard drawn on since, and opens the file for any other', () => {
       document.getElementById('m_9').innerHTML = '<div class="card-text"></div>';
       global.fetch = jest.fn(() => new Promise(() => {}));

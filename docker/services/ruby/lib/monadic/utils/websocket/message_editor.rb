@@ -84,7 +84,11 @@ module WebSocketHelper
       :ok
     end
 
-    finish_deletion(rack, removed, obj["keep_drawn"] == true, tab) if removed
+    if removed
+      finish_deletion(rack, removed, obj["keep_drawn"] == true, tab)
+      range = Monadic::Workspace::TurnRange
+      response["turn_numbers"] = range.numbers(range.visible(rack[:messages], range.app_of(rack))) if applying
+    end
     if planning || applying
       response["ok"] = result == :ok
       response["reason"] = result.to_s unless response["ok"]

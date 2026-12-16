@@ -24,6 +24,8 @@ describe('deleting messages from the dialog', () => {
     const discourse = document.getElementById('discourse');
     [['u1', 1], ['a1', 1], ['u2', 2], ['a2', 2], ['u3', 3], ['a3', 3]].forEach(([mid, turn]) => discourse.appendChild(card(mid, turn)));
     const erb = require('fs').readFileSync(js('../../views/index.erb'), 'utf8');
+    const notice = erb.match(/<div id="card-notice"[\s\S]*?<\/div>/)[0];
+    document.body.insertAdjacentHTML('beforeend', notice);
     const start = erb.indexOf('<dialog class="mdialog" id="deleteConfirmation"');
     document.body.insertAdjacentHTML('beforeend', erb.slice(start, erb.indexOf('</dialog>', start) + 9));
     sent = [];
@@ -53,6 +55,21 @@ describe('deleting messages from the dialog', () => {
     jest.useRealTimers();
   });
 
+  test('gives the work screen the numbers of the remaining messages', () => {
+    const updateTurnNumber = jest.fn();
+    window.Workbench = { updateTurnNumber };
+    try {
+      window.CardDeletion.open('a2');
+      reply({ options: [turn], plan: 'p' });
+      $id('deleteConfirmButton').click();
+      const numbers = { u1: 1, a1: 1, u3: 2, a3: 2 };
+      reply({ mids: ['u2', 'a2'], turn_numbers: numbers });
+      expect(updateTurnNumber).toHaveBeenCalledWith(numbers);
+    } finally {
+      delete window.Workbench;
+    }
+  });
+
   test('waits for the plan and a single acknowledgement before removing a turn', () => {
     window.CardDeletion.open('a2');
     expect($id('deleteConfirmation').open).toBe(false);
@@ -70,10 +87,19 @@ describe('deleting messages from the dialog', () => {
     expect(sent).toHaveLength(2);
     expect(sent[1]).toMatchObject({ message: 'DELETE_APPLY', scope: 'turn', mid: 'a2', plan: 'p', keep_drawn: true });
     expect($id('a2')).not.toBeNull();
-    reply({ mids: ['u2', 'a2'] });
+    reply({ mids: ['u2', 'a2'], turn_numbers: { u1: 1, a1: 1, u3: 2, a3: 2 } });
     expect(messages.map((m) => m.mid)).toEqual(['u1', 'a1', 'u3', 'a3']);
     expect($id('a2')).toBeNull();
     expect(document.querySelector('#u3 .card-turn-badge').textContent).toBe('T2');
+  });
+
+  test('applies the server numbers after a single deletion even if another card shared the turn', () => {
+    window.CardDeletion.open('u2', () => {});
+    reply({ options: [{ scope: 'message' }], plan: 'p' });
+    reply({ mids: ['u2'], turn_numbers: { u1: 1, a1: 1, a2: 1, u3: 2, a3: 2 } });
+    const badge = $id('a2').querySelector('.card-turn-badge');
+    expect([$id('a2').dataset.turn, badge.dataset.turn, badge.title, badge.textContent]).toEqual(['1', '1', 'Turn 1', 'T1']);
+    expect($id('u3').dataset.turn).toBe('2');
   });
 
   test('shows the text of a card as text, never as markup', () => {
@@ -158,8 +184,32 @@ describe('deleting messages from the dialog', () => {
     reply({ mids: ['u3'] });
     expect($id('u3')).toBeNull();
     expect($id('message').value).toBe('original');
-    expect(setAlert).toHaveBeenCalledTimes(installed ? 1 : 0);
-    if (installed) expect(setAlert).toHaveBeenCalledWith(expect.stringContaining('may still be in the environment'), 'warning');
+    expect(setAlert).not.toHaveBeenCalled();
+    const notice = $id('card-notice');
+    expect(notice.hidden).toBe(!installed);
+    if (installed) {
+      expect(notice.querySelector('[role="status"]').textContent).toContain('may still be in the environment');
+      expect(document.activeElement).toBe($id('message'));
+      notice.querySelector('button').click();
+      expect(notice.hidden).toBe(true);
+    }
+  });
+
+  test('a restricted edit leaves focus and the draft alone until the next send', () => {
+    jest.isolateModules(() => {
+      require(js('monadic/ws-error-handler.js'));
+      require(js('monadic/background-reply.js'));
+    });
+    document.body.insertAdjacentHTML('beforeend', '<textarea id="message">draft</textarea>');
+    $id('message').focus();
+    window.WsErrorHandler.handleError({ edit_refused: true, reason: 'restricted', mid: 'a1' });
+    expect($id('card-notice').hidden).toBe(false);
+    expect($id('card-notice').textContent).toContain('cannot be edited');
+    expect(document.activeElement).toBe($id('message'));
+    expect($id('message').value).toBe('draft');
+    expect(setAlert).not.toHaveBeenCalled();
+    window.BackgroundReply.expectReply();
+    expect($id('card-notice').hidden).toBe(true);
   });
 
   test('keeps the last prompt and draft without an installation warning if removal fails', () => {
@@ -168,6 +218,7 @@ describe('deleting messages from the dialog', () => {
     expect($id('u3')).toBe(prompt);
     expect($id('message').value).toBe('draft');
     expect(setAlert).toHaveBeenCalledTimes(1);
+    expect($id('card-notice').hidden).toBe(true);
     expect(setAlert).toHaveBeenCalledWith(expect.stringContaining('Could not confirm deletion'), 'warning');
   });
 
@@ -232,8 +283,8 @@ describe('deleting messages from the dialog', () => {
       reply({ options: [{ ...below, from: 'u3' }], plan: 'p' });
       expect(sent.map((data) => data.message)).toEqual(['DELETE_PLAN']);
       expect(messages).toHaveLength(6);
-      window.CardDeletion.open('a2');
-      expect(sent[1]).toMatchObject({ message: 'DELETE_PLAN', mid: 'a2' });
+      window.CardDeletion.withdraw('u2');
+      expect(sent[1]).toMatchObject({ message: 'DELETE_PLAN', mid: 'u2' });
     });
 
     test('ignores a failure once another send begins', () => {

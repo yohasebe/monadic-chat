@@ -211,7 +211,7 @@ describe('ws-html-handler', () => {
 
   describe('handleHtml - assistant role', () => {
     it('calls appendCard with assistant role', () => {
-      handlers.handleHtml(assistantData);
+      handlers.handleHtml({ ...assistantData, turn_number: 5 });
       expect(window.appendCard).toHaveBeenCalledWith(
         'assistant',
         expect.stringContaining('Assistant'),
@@ -220,7 +220,7 @@ describe('ws-html-handler', () => {
         'msg-1',
         true,
         [],
-        expect.any(Number)
+        5
       );
     });
 
@@ -351,7 +351,7 @@ describe('ws-html-handler', () => {
 
   describe('handleHtml - user role', () => {
     it('calls appendCard with user role', () => {
-      handlers.handleHtml(userData);
+      handlers.handleHtml({ ...userData, turn_number: 5 });
       expect(window.appendCard).toHaveBeenCalledWith(
         'user',
         expect.stringContaining('User'),
@@ -360,7 +360,7 @@ describe('ws-html-handler', () => {
         'msg-2',
         true,
         undefined,
-        expect.any(Number)
+        5
       );
     });
 

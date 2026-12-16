@@ -223,10 +223,7 @@ function _drawReplyRecords(content) {
  * @private
  */
 function _handleAssistantRole(data, html, moreComing) {
-  // Calculate turn number based on existing assistant cards + 1 (excluding temp-card)
-  const discourseEl = $id('discourse');
-  const turnNumber = discourseEl ? discourseEl.querySelectorAll('.card:not(#temp-card) .role-assistant').length + 1 : 1;
-  window.appendCard("assistant", window.assistantBadge(data["content"]), html, data["content"]["lang"], data["content"]["mid"], true, [], turnNumber);
+  window.appendCard("assistant", window.assistantBadge(data["content"]), html, data["content"]["lang"], data["content"]["mid"], true, [], data.turn_number);
   _drawReplyRecords(data["content"]);
 
   if (moreComing) {
@@ -447,16 +444,14 @@ function _handleAutoSpeech(data) {
  * @private
  */
 function _handleUserRole(data) {
+  if (window.CardNotice) window.CardNotice.clear();
   let content_text = data["content"]["text"].trim().replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>").replace(/\s/g, " ");
   let images;
   if (data["content"]["images"] !== undefined) {
     images = data["content"]["images"];
   }
   // Use the appendCard helper function
-  // User turn number is existing assistant cards + 1 (excluding temp-card)
-  const userDiscourse = $id('discourse');
-  const userTurnNumber = userDiscourse ? userDiscourse.querySelectorAll('.card:not(#temp-card) .role-assistant').length + 1 : 1;
-  window.appendCard("user", "<span class='text-secondary'><i class='fas fa-face-smile'></i></span> <span class='fw-bold fs-6 user-color'>User</span>", "<p>" + content_text + "</p>", data["content"]["lang"], data["content"]["mid"], true, images, userTurnNumber);
+  window.appendCard("user", "<span class='text-secondary'><i class='fas fa-face-smile'></i></span> <span class='fw-bold fs-6 user-color'>User</span>", "<p>" + content_text + "</p>", data["content"]["lang"], data["content"]["mid"], true, images, data.turn_number);
   const userMsgEl = $id("message");
   if (userMsgEl) {
     $show(userMsgEl);

@@ -566,9 +566,6 @@ function handleHtmlMessage(data, createCardFunc) {
     if (data.content.role === 'assistant') {
       // Create card if function is provided
       if (typeof createCardFunc === 'function') {
-        // Calculate turn number based on existing assistant cards + 1 (excluding temp-card)
-        const discourseEl = $id('discourse');
-        const turnNumber = discourseEl ? discourseEl.querySelectorAll('.card:not(#temp-card) .role-assistant').length + 1 : 1;
         createCardFunc('assistant',
                      window.assistantBadge(data.content),
                      finalHtml,
@@ -576,7 +573,7 @@ function handleHtmlMessage(data, createCardFunc) {
                      data.content.mid,
                      true,
                      [],  // images
-                     turnNumber);
+                     data.turn_number);
         if (typeof window.insertInlineToolBadge === 'function') {
           window.insertInlineToolBadge($id(data.content.mid), data.content.tools_used);
         }

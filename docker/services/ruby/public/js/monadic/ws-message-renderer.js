@@ -64,9 +64,7 @@ function handlePastMessages(data) {
     window.SessionState.app.model = currentModel;
   }
 
-  // Track turn number for assistant cards during session restore
-  let assistantTurnCount = 0;
-
+  const numbers = data.turn_numbers || [];
   serverMessages.forEach((msg, index) => {
     if (!msg || typeof msg !== "object") {
       return;
@@ -105,8 +103,6 @@ function handlePastMessages(data) {
           .replace(/\n/g, "<br>")
           .replace(/\s/g, " ");
         const images = Array.isArray(msg.images) ? msg.images : [];
-        // User turn number is the next assistant turn (current count + 1)
-        const userTurnNumber = assistantTurnCount + 1;
         const userCard = createCard(
           "user",
           "<span class='text-secondary'><i class='fas fa-face-smile'></i></span> <span class='fw-bold fs-6 user-color'>User</span>",
@@ -116,7 +112,7 @@ function handlePastMessages(data) {
           msg.active,
           images,
           false,  // monadic parameter
-          userTurnNumber  // turnNumber
+          numbers[index]
         );
         if (userCard && typeof window.addAttachmentsToCard === 'function') {
           window.addAttachmentsToCard(userCard, msg.attachments);
@@ -144,8 +140,6 @@ function handlePastMessages(data) {
         break;
       }
       case "assistant": {
-        // Increment turn count for this assistant message
-        assistantTurnCount++;
         // assistantBadge(content) renders the same base badge as the literal
         // default below, PLUS any markers the canon carries (interrupted,
         // tools_used) — without it, LOAD silently dropped Live Conversation
@@ -164,7 +158,7 @@ function handlePastMessages(data) {
           msg.active,
           Array.isArray(msg.images) ? msg.images : [],
           false,  // monadic parameter
-          assistantTurnCount  // turnNumber
+          numbers[index]
         );
         if (discourseEl && assistantCard) {
           discourseEl.appendChild(assistantCard[0] || assistantCard);
@@ -486,7 +480,7 @@ function handleDisplaySample(data) {
     renderedHtml,
     "en", // Default language
     content.mid,
-    true  // Always active
+    true, [], false, data.turn_number
   );
 
   if (attachments.length && typeof window.addAttachmentsToCard === 'function') {

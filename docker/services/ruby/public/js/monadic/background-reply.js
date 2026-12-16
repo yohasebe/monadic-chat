@@ -102,6 +102,7 @@
   }
 
   function forgetFailedPrompt() {
+    if (window.CardNotice) window.CardNotice.clear();
     latest = null;
     if (window.CardDeletion) window.CardDeletion.cancelWithdrawal();
   }

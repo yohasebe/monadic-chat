@@ -113,7 +113,7 @@ Each message of the conversation is a card. The header of an assistant's card ha
 3. **Stop TTS**: stops the reading.
 4. **Delete**: deletes the message, the turn (your message and the reply), or the message and those after it. When a message you delete drew on a whiteboard, you can choose whether the shapes the AI added go with it. If the AI attempted an installation in a turn and later turns exist, you can only delete that turn together with all later turns, and you cannot edit its reply. This also applies when you stop the reply before it appears. Deleting messages leaves installed packages in place. After an installation attempt, a warning appears when your last message returns to the input box for editing or after an error.
 5. **Edit**: lets you change the message's text.
-6. The turn the message belongs to.
+6. The turn number. A message whose reply you stopped counts as a turn. Numbers are updated after deletion.
 7. Green while the message is within the context sent to the model.
 
 A user's card has **Copy**, **Delete** and **Edit**.

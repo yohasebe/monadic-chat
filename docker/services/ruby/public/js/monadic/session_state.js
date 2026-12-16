@@ -263,6 +263,7 @@
     clearMessages: function() {
       try {
         this.conversation.messages = [];
+        if (window.CardNotice) window.CardNotice.clear();
         this.notifyListeners('messages:cleared');
         // IMPORTANT: Save cleared state to localStorage to prevent restoration
         this.save();

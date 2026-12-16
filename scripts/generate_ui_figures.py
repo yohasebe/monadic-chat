@@ -846,9 +846,11 @@ def web_interface(table, color, title):
     # The side column
     figure.add('<rect x="560" y="106" width="320" height="40" rx="6" fill="%s"/>' % line)
     tx = 568
-    for i, key in enumerate(side_tabs()):
-        text = label(table, key)
-        w = text_width(text, 12, '600') + 20
+    # The tabs share the row's width: less padding when all of them would not fit.
+    texts = [label(table, key) for key in side_tabs()]
+    pad = min(20, (304 - 4 * (len(texts) - 1) - sum(text_width(t, 12, '600') for t in texts)) / len(texts))
+    for i, text in enumerate(texts):
+        w = text_width(text, 12, '600') + pad
         if i == 0:
             figure.add('<rect x="%.1f" y="112" width="%.1f" height="28" rx="5" fill="#ffffff"/>' % (tx, w))
         figure.text(tx + w / 2, 131, text, 12, ink if i == 0 else quiet, '600' if i == 0 else None, 'middle')

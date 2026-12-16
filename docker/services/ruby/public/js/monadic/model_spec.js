@@ -1640,14 +1640,7 @@ const modelSpec = {
     "reasoning_content": ["disabled", "enabled"],
     "reasoning_effort": [["none", "low", "high", "max"], "high"]
   },
-  // DeepSeek's only vision model. The "-exp" is the vendor's own marker for an
-  // experimental release, so it is offered for image input but kept out of the
-  // chat default. It reads images, calls tools, and honors
-  // the same V4 thinking controls as the text models — which matters, because
-  // it reasons by default and would otherwise spend the whole token budget on
-  // a trace and return empty content. Limits mirror deepseek-v4-flash, its base
-  // model; the vision guide documents only the image limits (JPEG/PNG/GIF/WebP,
-  // user messages only).
+  // Retired; the vendor routes this name to deepseek-flash, which reads images.
   "deepseek-v4-flash-vision-exp": {
     "deprecated": true,
     "successor": "deepseek-flash",

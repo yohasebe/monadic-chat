@@ -23,9 +23,9 @@
   <circle cx="785.5" cy="21.0" r="9" fill="#2a2e33"/>
   <text x="785.5" y="25.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
   <rect x="411.0" y="45" width="78" height="24" rx="4" fill="#eceff3" stroke="#dadee2"/>
-  <rect x="411.0" y="46" width="26" height="22" rx="3" fill="#3a68a6"/>
-  <use href="#i-solid-table-columns" x="418.0" y="51.0" width="12.0" height="12" fill="#ffffff"/>
-  <use href="#i-solid-square-caret-left" x="444.8" y="51.0" width="10.5" height="12" fill="#4f5864"/>
+  <use href="#i-solid-square-caret-left" x="418.8" y="51.0" width="10.5" height="12" fill="#4f5864"/>
+  <rect x="437.0" y="46" width="26" height="22" rx="3" fill="#3a68a6"/>
+  <use href="#i-solid-table-columns" x="444.0" y="51.0" width="12.0" height="12" fill="#ffffff"/>
   <use href="#i-solid-square-caret-right" x="470.8" y="51.0" width="10.5" height="12" fill="#4f5864"/>
   <circle cx="450.0" cy="21.0" r="9" fill="#2a2e33"/>
   <text x="450.0" y="25.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
@@ -68,12 +68,12 @@
   <rect x="20" y="576" width="70" height="26" rx="4" fill="#3a68a6"/>
   <rect x="98" y="576" width="76" height="26" rx="4" fill="#6e7781"/>
   <rect x="560" y="106" width="320" height="40" rx="6" fill="#dadee2"/>
-  <rect x="568.0" y="112" width="52.2" height="28" rx="5" fill="#ffffff"/>
-  <text x="594.1" y="131.0" font-size="12" fill="#2a2e33" font-weight="600" text-anchor="middle">Menu</text>
-  <text x="678.4" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">Work screen</text>
-  <text x="766.7" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">Files</text>
-  <text x="838.9" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">History</text>
-  <text x="919.2" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">Library</text>
+  <rect x="568.0" y="112" width="35.1" height="28" rx="5" fill="#ffffff"/>
+  <text x="585.5" y="131.0" font-size="12" fill="#2a2e33" font-weight="600" text-anchor="middle">Menu</text>
+  <text x="652.8" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">Work screen</text>
+  <text x="724.0" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">Files</text>
+  <text x="779.2" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">History</text>
+  <text x="842.4" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">Library</text>
   <circle cx="860.0" cy="93.0" r="9" fill="#2a2e33"/>
   <text x="860.0" y="97.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">7</text>
   <rect x="560" y="158" width="320" height="150" rx="6" fill="#ffffff" stroke="#dadee2"/>

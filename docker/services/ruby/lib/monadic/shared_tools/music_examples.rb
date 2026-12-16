@@ -34,10 +34,9 @@ module MonadicSharedTools
       private
 
       def run_music_action(action, params, session, workbench)
-        unless Monadic::Utils::ContainerDependencies.container_running?(:python)
-          Monadic::Utils::ContainerDependencies.start_service_async(:python, reason: "writing a score")
-          return MusicExamples::PYTHON_STARTING
-        end
+        ready = Monadic::Utils::ContainerDependencies.python_ready?(reason: "writing a score")
+        return Monadic::Utils::ContainerDependencies::PYTHON_UNAVAILABLE if ready.nil?
+        return MusicExamples::PYTHON_STARTING unless ready
 
         # The action is one argument; the parameters go on stdin; nothing is
         # logged.

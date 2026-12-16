@@ -180,9 +180,10 @@ RSpec.describe "commands run as argv" do
 
   describe "the container check on this side" do
     it "asks docker with an argv, not a shell string" do
-      expect(Open3).to receive(:capture2)
-        .with("docker", "ps", "--format", "{{.Names}}", "--filter", "name=monadic-chat-python-container", err: File::NULL)
-        .and_return(["monadic-chat-python-container\n", double(success?: true)])
+      expect(Monadic::Shell).to receive(:run)
+        .with(argv: ["docker", "ps", "--format", "{{.Names}}", "--filter", "name=monadic-chat-python-container"],
+              timeout: Monadic::Utils::ContainerDependencies::PS_TIMEOUT, log: false)
+        .and_return(["monadic-chat-python-container\n", "", double(success?: true)])
       expect(Monadic::Utils::ContainerDependencies.container_running?(:python)).to be(true)
     end
   end

@@ -94,6 +94,14 @@ RSpec.describe 'The page asking about a chat word table' do
       expect(backend).to have_received(:anonymize).with(hash_including(languages: ['ja']))
     end
 
+    it 'reports an unreachable service when the status check times out' do
+      allow(backend).to receive(:health).and_return(false)
+      allow(deps).to receive(:starting?).with(:privacy).and_return(false)
+      allow(deps).to receive(:container_running?).with(:privacy).and_return(nil)
+      expect(deps).not_to receive(:start_service_async)
+      expect(find['error']).to eq('privacy_container_unreachable')
+    end
+
     it 'starts the container that finds them when it is not up, and says so' do
       allow(backend).to receive(:health).and_return(false)
       allow(host).to receive(:privacy_container_coming_up?).and_return(false)

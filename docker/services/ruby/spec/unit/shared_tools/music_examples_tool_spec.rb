@@ -80,6 +80,13 @@ RSpec.describe MonadicSharedTools::MusicExamples do
     expect(output).to have_received(:keep).with("job", "chord.abc", anything).exactly(3).times
   end
 
+  it "does not start Python or write a score when the status check times out" do
+    allow(deps).to receive(:container_running?).with(:python).and_return(nil)
+    expect(tool.play_scale(root: "C", scale_name: "major")).to include("could not be checked")
+    expect(deps).not_to have_received(:start_service_async)
+    expect(tool.commands).to be_nil
+  end
+
   it "starts the Python container and asks for the call again while it is not running" do
     allow(deps).to receive(:container_running?).with(:python).and_return(false)
 

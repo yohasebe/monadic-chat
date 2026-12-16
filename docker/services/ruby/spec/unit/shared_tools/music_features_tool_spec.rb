@@ -76,4 +76,12 @@ RSpec.describe MonadicSharedTools::MusicFeatures::Tools do
     expect(deps).to have_received(:start_service_async).with(:python, anything)
     expect(tool.commands).to be_nil
   end
+
+  it "does not start Python or measure when the status check times out" do
+    allow(deps).to receive(:container_running?).with(:python).and_return(nil)
+
+    expect(tool.measure_music(item: item, workbench: workbench)).to include("could not be checked")
+    expect(deps).not_to have_received(:start_service_async)
+    expect(tool.commands).to be_nil
+  end
 end

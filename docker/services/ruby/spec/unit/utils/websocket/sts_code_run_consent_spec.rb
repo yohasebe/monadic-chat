@@ -70,6 +70,24 @@ RSpec.describe "Live Conversation in a chat not allowed to run code" do
     host.send(:sts_code_run_waits_for_python?, state)
   end
 
+  it "withholds run_code without starting Python when the status check times out" do
+    consent.allow!(chat)
+    allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(nil)
+    expect(offered & %w[run_code ask_to_run_code]).to be_empty
+    expect(waits_for_python).to be(false)
+  end
+
+  it "ends the Python wait when the status check times out" do
+    deps = Monadic::Utils::ContainerDependencies
+    allow(deps).to receive(:starting?).and_return(true)
+    expect(deps).to receive(:container_running?).once.and_return(nil)
+    expect(host).not_to receive(:sleep)
+    state[:code_run_python] = { chat: chat, token: "token", waiting: true }
+    queue = Async::Queue.new
+    host.send(:sts_wait_for_python, state, queue, chat, "token")
+    expect(queue.dequeue.first).to eq(:code_run_ready)
+  end
+
   it "has run_code wait only for Python in a chat allowed with the tools on, and not otherwise" do
     allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
     expect(waits_for_python).to be(false)

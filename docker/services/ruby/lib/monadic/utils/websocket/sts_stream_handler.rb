@@ -623,7 +623,7 @@ module WebSocketHelper
     entry = WebSocketHelper.sts_tools_for(session)[name] or return false
     return false unless state[:tools_enabled] && sts_tool_permitted?(state, name, entry, sts_tool_limits)
 
-    !Monadic::Utils::ContainerDependencies.container_running?(:python)
+    Monadic::Utils::ContainerDependencies.container_running?(:python) == false
   end
 
   # The search a provider runs itself, given with the session's tools while
@@ -3350,7 +3350,8 @@ module WebSocketHelper
     until_time = Process.clock_gettime(Process::CLOCK_MONOTONIC) + STS_PYTHON_START_SECONDS
     loop do
       break unless sts_python_wait_current?(state, chat, token)
-      break if deps.container_running?(:python) || Process.clock_gettime(Process::CLOCK_MONOTONIC) > until_time
+      break unless deps.container_running?(:python) == false
+      break if Process.clock_gettime(Process::CLOCK_MONOTONIC) > until_time
 
       sleep 1
     end

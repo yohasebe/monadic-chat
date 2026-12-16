@@ -18,9 +18,10 @@ module WebSocketHelper
     path = Monadic::Utils::JupyterLab.notebook_path(obj['path'])
     return send_to_client(connection, reply.merge('success' => false, 'error' => 'not_a_notebook')) unless path
 
-    unless Monadic::Utils::ContainerDependencies.container_running?(:python)
-      Monadic::Utils::ContainerDependencies.start_service_async(:python, reason: 'opening a notebook in JupyterLab')
-      return send_to_client(connection, reply.merge('success' => false, 'error' => 'python_starting'))
+    ready = Monadic::Utils::ContainerDependencies.python_ready?(reason: 'opening a notebook in JupyterLab')
+    unless ready
+      error = ready.nil? ? 'not_started' : 'python_starting'
+      return send_to_client(connection, reply.merge('success' => false, 'error' => error))
     end
 
     tab = Thread.current[:websocket_session_id]

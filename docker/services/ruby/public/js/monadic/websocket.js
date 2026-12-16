@@ -1420,7 +1420,7 @@ window.loadedApp = "Chat";
     // A page that is no longer let in (a browser opened before the app was
     // started again) says how to come back, and does not try again.
     if (window.MonadicWs && window.MonadicWs.notLetIn()) {
-      const againText = getTranslation('ui.messages.openFromAppAgain', 'Open Monadic Chat from the app again (Open Browser).');
+      const againText = getTranslation('ui.messages.openFromAppAgain', 'Open Monadic Chat from the app again (Open in External Browser).');
       setAlert(`<i class='fa-solid fa-right-to-bracket'></i> ${againText}`, "warning");
       if (window.UIState) window.UIState.set('wsReconnecting', false);
       try { stopPing(); } catch(_) { console.warn("[WebSocket] Ping stop failed:", _); }

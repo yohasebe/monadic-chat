@@ -200,7 +200,7 @@ describe('the worker that carries the credential', () => {
 
       expect(sent).toHaveLength(0);
       expect([page.response.status, script.response.status]).toEqual([401, 401]);
-      expect(await page.response.text()).toContain('Open Browser');
+      expect(await page.response.text()).toContain('Open in External Browser');
       expect(await script.response.text()).toBe('');
       expect(page.response.headers.get('cache-control')).toBe('no-store');
     }
@@ -246,7 +246,7 @@ describe('the worker that carries the credential', () => {
     expect(sent).toHaveLength(1);
     expect(held.has('credential')).toBe(false);
     expect(response.status).toBe(401);
-    expect(await response.text()).toContain('Open Browser');
+    expect(await response.text()).toContain('Open in External Browser');
   });
 
   test('keeps a newer credential when a request sent with the one before is refused', async () => {

@@ -10,6 +10,7 @@
     - What code the AI runs prints reaches the AI with your API keys and other saved secrets replaced by `[redacted]`
   - Changes you may notice
     - The chat keeps recent terminal runs with their output. Clear **Include terminal output** to leave them out of an export
+    - The menu item that opens the system browser is called `Open in External Browser`; `Browser` in the main window follows `Browser Mode`
     - The theme, languages and voices return to their defaults once: **choose them again**
     - In Live Conversation the AI can press a button on a page once you allow it above the browser on the work screen
     - The Workflow Viewer and the app's description show `Tools (Always)` and `Tools (Conditional)` closed, with a count; click one to open it

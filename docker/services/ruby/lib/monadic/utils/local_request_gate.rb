@@ -28,7 +28,7 @@ module Monadic
       # Also what a browser shows when it was not let in (the address typed
       # by hand, a reload that goes around the page's worker).
       REFUSAL = 'This server takes requests from its own app only. ' \
-                'To use it in a browser, open the browser from the Monadic Chat app (Open Browser).'
+                'To use it in a browser, open the browser from the Monadic Chat app (Open in External Browser).'
       REQUESTER = 'monadic.requester'
       HOLDER = 'monadic.holder'
 

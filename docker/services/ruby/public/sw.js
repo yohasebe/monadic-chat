@@ -63,7 +63,7 @@ function refusal(request) {
   const headers = { 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' };
   if (request.mode !== 'navigate') return new Response('', { status: 401, headers });
   return new Response(
-    'Open Monadic Chat in this browser from the Monadic Chat app again (Open Browser).',
+    'Open Monadic Chat in this browser from the Monadic Chat app again (Open in External Browser).',
     { status: 401, headers }
   );
 }

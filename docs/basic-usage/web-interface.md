@@ -32,7 +32,7 @@ In internal browser mode, five buttons appear at the bottom-right corner (hover 
 
 In external browser mode, Monadic Chat opens your default web browser on the local server.
 
-The server answers only the app and browsers the app opened. Open the browser from the app: **Browser** in the main window, or **Open Browser** in the menu. A browser opened this way can open `http://localhost:4567` again, in another tab or from a bookmark, until Monadic Chat is started again. A browser the app did not open shows a message asking you to open it from the app.
+The server answers only the app and browsers the app opened. Open the browser from the app: **Browser** in the main window, or **Open in External Browser** in the menu. A browser opened this way can open `http://localhost:4567` again, in another tab or from a bookmark, until Monadic Chat is started again. A browser the app did not open shows a message asking you to open it from the app.
 
 An HTML page of the shared folder opens in the external browser, not in the Monadic Chat window. It shows the files beside it at the top of the shared folder, such as images and videos. The address the browser then shows is answered to any browser on this computer and reads those files for up to 12 hours: do not pass it on, and bookmark `http://localhost:4567/data/<file name>` instead.
 

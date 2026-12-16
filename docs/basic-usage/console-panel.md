@@ -16,7 +16,7 @@ Stop Monadic Chat.
 Restart Monadic Chat.
 
 **Browser** <br />
-Open Monadic Chat in your default web browser. The address `http://localhost:4567` opens only in a browser [opened from the app](./web-interface.md#external-browser-mode).
+Open Monadic Chat in the browser chosen in **Browser Mode**: the internal browser window, or your default web browser. The address `http://localhost:4567` opens only in a browser [opened from the app](./web-interface.md#external-browser-mode).
 
 **Shared Folder** <br />
 Open the folder shared between the host and Docker containers. It can be used for importing and exporting files, and when installing additional apps. See [Shared Folder](../docker-integration/shared-folder.md) for the folder layout and the role of each subfolder (`apps`, `helpers`, `scripts`).
@@ -88,8 +88,8 @@ Export the entire Document DB, with the original files imported into the Library
 **Open Console** <br />
 Open the Monadic Chat console.
 
-**Open Browser** <br />
-Open Monadic Chat in the default browser. The address `http://localhost:4567` opens only in a browser [opened from the app](./web-interface.md#external-browser-mode).
+**Open in External Browser** <br />
+Open Monadic Chat in the default browser, whatever **Browser Mode** is set to. The address `http://localhost:4567` opens only in a browser [opened from the app](./web-interface.md#external-browser-mode).
 
 **Open noVNC** <br />
 Open a noVNC viewer window (at `http://localhost:7900`) that shows the screen of the browser running inside the Selenium container. This lets you watch (and interact with) web automation in real time. Available while Monadic Chat is running.
@@ -173,7 +173,7 @@ Start Monadic Chat automatically when you log in to your computer.
 Keep Monadic Chat running in the menu bar instead of showing a console window (macOS).
 
 **Notify When a Reply Arrives in the Background** <br />
-Closing the internal browser window hides it, and the conversation stays as it is. **Open Browser**, or **Show Web UI** in the menu bar (system tray) menu, brings the window back. A reply being generated when the window was closed keeps coming in, and a notification says when it has arrived; click it to bring the window back. The notification never includes the text of the conversation. When the window is hidden, voice input and Live conversations stop and audio playback stops; while it is hidden, no audio plays and the microphone cannot be used. To end the conversation, use **Reset**, choose **Close Web UI** in the menu bar menu, or quit Monadic Chat. Turn this setting off to hide the window without notifications.
+Closing the internal browser window hides it, and the conversation stays as it is. **Browser**, or **Show Web UI** in the menu bar (system tray) menu, brings the window back. A reply being generated when the window was closed keeps coming in, and a notification says when it has arrived; click it to bring the window back. The notification never includes the text of the conversation. When the window is hidden, voice input and Live conversations stop and audio playback stops; while it is hidden, no audio plays and the microphone cannot be used. To end the conversation, use **Reset**, choose **Close Web UI** in the menu bar menu, or quit Monadic Chat. Turn this setting off to hide the window without notifications.
 
 **Extra Logging** <br />
 Select whether to enable additional logging. When enabled, API requests and responses are logged in detail. The log file is saved as `~/monadic/log/extra.log`.

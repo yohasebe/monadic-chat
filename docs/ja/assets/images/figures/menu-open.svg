@@ -14,7 +14,7 @@
   <text x="390.5" y="41.0" font-size="13" fill="#2a2e33" text-anchor="middle">ウィンドウ</text>
   <rect x="239.0" y="58" width="173.0" height="216" rx="6" fill="#ffffff" stroke="#8b939b"/>
   <text x="255.0" y="82.0" font-size="13" fill="#2a2e33">コンソールを開く</text>
-  <text x="255.0" y="108.0" font-size="13" fill="#2a2e33">ブラウザ</text>
+  <text x="255.0" y="108.0" font-size="13" fill="#2a2e33">外部ブラウザで開く</text>
   <text x="255.0" y="134.0" font-size="13" fill="#2a2e33">noVNC を開く</text>
   <line x1="249.0" y1="147.5" x2="402.0" y2="147.5" stroke="#dadee2"/>
   <text x="255.0" y="171.0" font-size="13" fill="#2a2e33">共有フォルダ</text>

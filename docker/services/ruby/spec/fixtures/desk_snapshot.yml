@@ -130,7 +130,7 @@ AutoForgeClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -173,7 +173,7 @@ AutoForgeClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -216,7 +216,7 @@ AutoForgeClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -375,7 +375,7 @@ AutoForgeGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -418,7 +418,7 @@ AutoForgeGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -461,7 +461,7 @@ AutoForgeGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -621,7 +621,7 @@ AutoForgeOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -664,7 +664,7 @@ AutoForgeOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -707,7 +707,7 @@ AutoForgeOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -886,7 +886,7 @@ ChatClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -937,7 +937,7 @@ ChatClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -988,7 +988,7 @@ ChatClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1124,7 +1124,7 @@ ChatCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1165,7 +1165,7 @@ ChatCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1206,7 +1206,7 @@ ChatCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1344,7 +1344,7 @@ ChatDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1385,7 +1385,7 @@ ChatDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1426,7 +1426,7 @@ ChatDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1618,7 +1618,7 @@ ChatGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1673,7 +1673,7 @@ ChatGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1728,7 +1728,7 @@ ChatGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1910,7 +1910,7 @@ ChatGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 497f726316cda038d19579c95a39c6029d19335f52831132f86aec0f615ec29d
+      instructions: 5bf86369c9dbe2b2487c446d88a554df1ad616a9120e0b6906616aa7e87f7316
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1964,7 +1964,7 @@ ChatGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 497f726316cda038d19579c95a39c6029d19335f52831132f86aec0f615ec29d
+      instructions: 5bf86369c9dbe2b2487c446d88a554df1ad616a9120e0b6906616aa7e87f7316
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2018,7 +2018,7 @@ ChatGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 497f726316cda038d19579c95a39c6029d19335f52831132f86aec0f615ec29d
+      instructions: 5bf86369c9dbe2b2487c446d88a554df1ad616a9120e0b6906616aa7e87f7316
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2157,7 +2157,7 @@ ChatMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2200,7 +2200,7 @@ ChatMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2243,7 +2243,7 @@ ChatMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2381,7 +2381,7 @@ ChatOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2422,7 +2422,7 @@ ChatOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2463,7 +2463,7 @@ ChatOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2654,7 +2654,7 @@ ChatOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2708,7 +2708,7 @@ ChatOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2762,7 +2762,7 @@ ChatOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2923,7 +2923,7 @@ CodeInterpreterClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2966,7 +2966,7 @@ CodeInterpreterClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3009,7 +3009,7 @@ CodeInterpreterClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3168,7 +3168,7 @@ CodeInterpreterCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3211,7 +3211,7 @@ CodeInterpreterCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3254,7 +3254,7 @@ CodeInterpreterCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3416,7 +3416,7 @@ CodeInterpreterDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3459,7 +3459,7 @@ CodeInterpreterDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3502,7 +3502,7 @@ CodeInterpreterDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3665,7 +3665,7 @@ CodeInterpreterGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3708,7 +3708,7 @@ CodeInterpreterGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3751,7 +3751,7 @@ CodeInterpreterGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3917,7 +3917,7 @@ CodeInterpreterGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3960,7 +3960,7 @@ CodeInterpreterGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4003,7 +4003,7 @@ CodeInterpreterGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4165,7 +4165,7 @@ CodeInterpreterMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4208,7 +4208,7 @@ CodeInterpreterMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4251,7 +4251,7 @@ CodeInterpreterMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4418,7 +4418,7 @@ CodeInterpreterOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4461,7 +4461,7 @@ CodeInterpreterOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4504,7 +4504,7 @@ CodeInterpreterOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4687,7 +4687,7 @@ CodingAssistantClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4738,7 +4738,7 @@ CodingAssistantClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4789,7 +4789,7 @@ CodingAssistantClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4928,7 +4928,7 @@ CodingAssistantCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4969,7 +4969,7 @@ CodingAssistantCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5010,7 +5010,7 @@ CodingAssistantCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5152,7 +5152,7 @@ CodingAssistantDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5193,7 +5193,7 @@ CodingAssistantDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5234,7 +5234,7 @@ CodingAssistantDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5430,7 +5430,7 @@ CodingAssistantGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5485,7 +5485,7 @@ CodingAssistantGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5540,7 +5540,7 @@ CodingAssistantGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5730,7 +5730,7 @@ CodingAssistantGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5782,7 +5782,7 @@ CodingAssistantGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5834,7 +5834,7 @@ CodingAssistantGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5976,7 +5976,7 @@ CodingAssistantMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6017,7 +6017,7 @@ CodingAssistantMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6058,7 +6058,7 @@ CodingAssistantMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6199,7 +6199,7 @@ CodingAssistantOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6240,7 +6240,7 @@ CodingAssistantOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6281,7 +6281,7 @@ CodingAssistantOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6480,7 +6480,7 @@ CodingAssistantOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6534,7 +6534,7 @@ CodingAssistantOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6588,7 +6588,7 @@ CodingAssistantOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6722,7 +6722,7 @@ ConceptVisualizerClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6765,7 +6765,7 @@ ConceptVisualizerClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6808,7 +6808,7 @@ ConceptVisualizerClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6943,7 +6943,7 @@ ConceptVisualizerOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6986,7 +6986,7 @@ ConceptVisualizerOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7029,7 +7029,7 @@ ConceptVisualizerOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7156,7 +7156,7 @@ DocumentGeneratorClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7199,7 +7199,7 @@ DocumentGeneratorClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7242,7 +7242,7 @@ DocumentGeneratorClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7376,7 +7376,7 @@ DrawIOGrapherClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7419,7 +7419,7 @@ DrawIOGrapherClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7462,7 +7462,7 @@ DrawIOGrapherClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7597,7 +7597,7 @@ DrawIOGrapherGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7640,7 +7640,7 @@ DrawIOGrapherGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7683,7 +7683,7 @@ DrawIOGrapherGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7817,7 +7817,7 @@ DrawIOGrapherGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7860,7 +7860,7 @@ DrawIOGrapherGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -7903,7 +7903,7 @@ DrawIOGrapherGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8038,7 +8038,7 @@ DrawIOGrapherOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8081,7 +8081,7 @@ DrawIOGrapherOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8124,7 +8124,7 @@ DrawIOGrapherOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8256,7 +8256,7 @@ ImageGeneratorGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8299,7 +8299,7 @@ ImageGeneratorGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8342,7 +8342,7 @@ ImageGeneratorGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8473,7 +8473,7 @@ ImageGeneratorGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8516,7 +8516,7 @@ ImageGeneratorGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8559,7 +8559,7 @@ ImageGeneratorGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8691,7 +8691,7 @@ ImageGeneratorOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8734,7 +8734,7 @@ ImageGeneratorOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8777,7 +8777,7 @@ ImageGeneratorOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8980,7 +8980,7 @@ JupyterNotebookClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -9023,7 +9023,7 @@ JupyterNotebookClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -9066,7 +9066,7 @@ JupyterNotebookClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -9274,7 +9274,7 @@ JupyterNotebookGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -9317,7 +9317,7 @@ JupyterNotebookGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -9360,7 +9360,7 @@ JupyterNotebookGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -9571,7 +9571,7 @@ JupyterNotebookGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -9614,7 +9614,7 @@ JupyterNotebookGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -9657,7 +9657,7 @@ JupyterNotebookGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -9865,7 +9865,7 @@ JupyterNotebookOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -9908,7 +9908,7 @@ JupyterNotebookOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -9951,7 +9951,7 @@ JupyterNotebookOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11598,7 +11598,7 @@ LiveConversationGemini:
       - edit_image
       - create_video
       - create_music
-      instructions: 497f726316cda038d19579c95a39c6029d19335f52831132f86aec0f615ec29d
+      instructions: 5bf86369c9dbe2b2487c446d88a554df1ad616a9120e0b6906616aa7e87f7316
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11653,7 +11653,7 @@ LiveConversationGemini:
       - edit_image
       - create_video
       - create_music
-      instructions: 497f726316cda038d19579c95a39c6029d19335f52831132f86aec0f615ec29d
+      instructions: 5bf86369c9dbe2b2487c446d88a554df1ad616a9120e0b6906616aa7e87f7316
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11708,7 +11708,7 @@ LiveConversationGemini:
       - edit_image
       - create_video
       - create_music
-      instructions: 497f726316cda038d19579c95a39c6029d19335f52831132f86aec0f615ec29d
+      instructions: 5bf86369c9dbe2b2487c446d88a554df1ad616a9120e0b6906616aa7e87f7316
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11867,7 +11867,7 @@ LiveConversationGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 497f726316cda038d19579c95a39c6029d19335f52831132f86aec0f615ec29d
+      instructions: 5bf86369c9dbe2b2487c446d88a554df1ad616a9120e0b6906616aa7e87f7316
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11921,7 +11921,7 @@ LiveConversationGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 497f726316cda038d19579c95a39c6029d19335f52831132f86aec0f615ec29d
+      instructions: 5bf86369c9dbe2b2487c446d88a554df1ad616a9120e0b6906616aa7e87f7316
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11975,7 +11975,7 @@ LiveConversationGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 497f726316cda038d19579c95a39c6029d19335f52831132f86aec0f615ec29d
+      instructions: 5bf86369c9dbe2b2487c446d88a554df1ad616a9120e0b6906616aa7e87f7316
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12142,7 +12142,7 @@ LiveConversationOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12198,7 +12198,7 @@ LiveConversationOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12254,7 +12254,7 @@ LiveConversationOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14461,7 +14461,7 @@ MathTutorClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14512,7 +14512,7 @@ MathTutorClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14563,7 +14563,7 @@ MathTutorClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14707,7 +14707,7 @@ MathTutorCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14748,7 +14748,7 @@ MathTutorCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14789,7 +14789,7 @@ MathTutorCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14935,7 +14935,7 @@ MathTutorDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14976,7 +14976,7 @@ MathTutorDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15017,7 +15017,7 @@ MathTutorDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15217,7 +15217,7 @@ MathTutorGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15272,7 +15272,7 @@ MathTutorGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15327,7 +15327,7 @@ MathTutorGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15517,7 +15517,7 @@ MathTutorGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15569,7 +15569,7 @@ MathTutorGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15621,7 +15621,7 @@ MathTutorGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: b7c4bfbc7d75d6aa2926c6274d476a19cfe516bb81ab4f287da5d88f7fa17079
+      instructions: e1eca1776a2784b9ff42d4dd8e61744989d3a287d6653753f54e83b3f55ec18e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15767,7 +15767,7 @@ MathTutorMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15808,7 +15808,7 @@ MathTutorMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15849,7 +15849,7 @@ MathTutorMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16048,7 +16048,7 @@ MathTutorOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16102,7 +16102,7 @@ MathTutorOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16156,7 +16156,7 @@ MathTutorOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 1891d3c65dde7bb12b8a181ee8ca748abc5098ae69052466e18448f4951a0621
+      instructions: 72bddba394551183677e878b8d904da204fc16c86f96442f2f0cf6ba3de181c4
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16319,7 +16319,7 @@ MermaidGrapherClaude:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16364,7 +16364,7 @@ MermaidGrapherClaude:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16409,7 +16409,7 @@ MermaidGrapherClaude:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16574,7 +16574,7 @@ MermaidGrapherGemini:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16619,7 +16619,7 @@ MermaidGrapherGemini:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16664,7 +16664,7 @@ MermaidGrapherGemini:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16828,7 +16828,7 @@ MermaidGrapherGrok:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16873,7 +16873,7 @@ MermaidGrapherGrok:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16918,7 +16918,7 @@ MermaidGrapherGrok:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17083,7 +17083,7 @@ MermaidGrapherOpenAI:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17128,7 +17128,7 @@ MermaidGrapherOpenAI:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17173,7 +17173,7 @@ MermaidGrapherOpenAI:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17306,7 +17306,7 @@ MusicAnalystGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17349,7 +17349,7 @@ MusicAnalystGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17392,7 +17392,7 @@ MusicAnalystGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17528,7 +17528,7 @@ MusicGeneratorGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17571,7 +17571,7 @@ MusicGeneratorGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17614,7 +17614,7 @@ MusicGeneratorGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17756,7 +17756,7 @@ MusicLabClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17799,7 +17799,7 @@ MusicLabClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17842,7 +17842,7 @@ MusicLabClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -17985,7 +17985,7 @@ MusicLabGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -18028,7 +18028,7 @@ MusicLabGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -18071,7 +18071,7 @@ MusicLabGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -18213,7 +18213,7 @@ MusicLabGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -18256,7 +18256,7 @@ MusicLabGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -18299,7 +18299,7 @@ MusicLabGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -18442,7 +18442,7 @@ MusicLabOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -18485,7 +18485,7 @@ MusicLabOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -18528,7 +18528,7 @@ MusicLabOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -20976,7 +20976,7 @@ ResearchAssistantClaude:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -21021,7 +21021,7 @@ ResearchAssistantClaude:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -21066,7 +21066,7 @@ ResearchAssistantClaude:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -21269,7 +21269,7 @@ ResearchAssistantCohere:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -21314,7 +21314,7 @@ ResearchAssistantCohere:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -21359,7 +21359,7 @@ ResearchAssistantCohere:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -21519,7 +21519,7 @@ ResearchAssistantDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -21562,7 +21562,7 @@ ResearchAssistantDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -21605,7 +21605,7 @@ ResearchAssistantDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -21793,7 +21793,7 @@ ResearchAssistantGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -21836,7 +21836,7 @@ ResearchAssistantGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -21879,7 +21879,7 @@ ResearchAssistantGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22087,7 +22087,7 @@ ResearchAssistantGrok:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22132,7 +22132,7 @@ ResearchAssistantGrok:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22177,7 +22177,7 @@ ResearchAssistantGrok:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22365,7 +22365,7 @@ ResearchAssistantMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22408,7 +22408,7 @@ ResearchAssistantMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22451,7 +22451,7 @@ ResearchAssistantMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22660,7 +22660,7 @@ ResearchAssistantOpenAI:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22705,7 +22705,7 @@ ResearchAssistantOpenAI:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22750,7 +22750,7 @@ ResearchAssistantOpenAI:
       - put_away_on_workbench
       - find_on_workbench
       - fetch_web_content
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22899,7 +22899,7 @@ SpeechDraftHelperOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22942,7 +22942,7 @@ SpeechDraftHelperOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22985,7 +22985,7 @@ SpeechDraftHelperOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -23116,7 +23116,7 @@ SyntaxTreeClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -23159,7 +23159,7 @@ SyntaxTreeClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -23202,7 +23202,7 @@ SyntaxTreeClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -23333,7 +23333,7 @@ SyntaxTreeOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -23376,7 +23376,7 @@ SyntaxTreeOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -23419,7 +23419,7 @@ SyntaxTreeOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -25703,7 +25703,7 @@ VideoGeneratorGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -25746,7 +25746,7 @@ VideoGeneratorGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -25789,7 +25789,7 @@ VideoGeneratorGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -25924,7 +25924,7 @@ VideoGeneratorGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -25967,7 +25967,7 @@ VideoGeneratorGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26010,7 +26010,7 @@ VideoGeneratorGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26133,7 +26133,7 @@ VoiceChatClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26176,7 +26176,7 @@ VoiceChatClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26219,7 +26219,7 @@ VoiceChatClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26340,7 +26340,7 @@ VoiceChatCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26383,7 +26383,7 @@ VoiceChatCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26426,7 +26426,7 @@ VoiceChatCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26549,7 +26549,7 @@ VoiceChatDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26592,7 +26592,7 @@ VoiceChatDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26635,7 +26635,7 @@ VoiceChatDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26759,7 +26759,7 @@ VoiceChatGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26802,7 +26802,7 @@ VoiceChatGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26845,7 +26845,7 @@ VoiceChatGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -26968,7 +26968,7 @@ VoiceChatGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27011,7 +27011,7 @@ VoiceChatGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27054,7 +27054,7 @@ VoiceChatGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27177,7 +27177,7 @@ VoiceChatMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27220,7 +27220,7 @@ VoiceChatMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27263,7 +27263,7 @@ VoiceChatMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27385,7 +27385,7 @@ VoiceChatOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27428,7 +27428,7 @@ VoiceChatOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27471,7 +27471,7 @@ VoiceChatOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27595,7 +27595,7 @@ VoiceChatOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27638,7 +27638,7 @@ VoiceChatOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27681,7 +27681,7 @@ VoiceChatOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 78fb5f00d6cd83f9bdc1c6048e85ab600e4a670d7f75f8000d333276f72c1f3e
+      instructions: 4ce798f64af99438b60d48ee533b7fcdb723b2899a17f9b85b1bf052e945f7ff
       hiding_words:
       - get_current_time
       - search_wikipedia

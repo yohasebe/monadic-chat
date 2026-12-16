@@ -1370,9 +1370,11 @@ module WebSocketHelper
     }
     session[:_sts] = state
 
+    # Thread.current[] is fiber-local. Bind the connection in each child.
+    sess = session
     ws_session_id = Thread.current[:websocket_session_id]
     state[:bridge_task] = Async do
-      run_sts_bridge!(state, ws_session_id)
+      saved_as(sess, ws_session_id) { run_sts_bridge!(state, ws_session_id) }
     end
     state
   end
@@ -1491,8 +1493,9 @@ module WebSocketHelper
     Async::WebSocket::Client.connect(endpoint, headers: headers) do |conn|
       send_sts_session_update(conn, state)
 
+      sess = session
       reader = Async do
-        sts_reader_loop(conn, state, ws_session_id)
+        saved_as(sess, ws_session_id) { sts_reader_loop(conn, state, ws_session_id) }
       end
       state[:reader_task] = reader
 

@@ -104,7 +104,6 @@ function setAlert(text, alertType) {
         if (card) card.remove();
 
         if (mid) {
-          window.safeWsSend({ message: "DELETE", mid: mid });
           mids.delete(mid);
         }
 
@@ -190,7 +189,7 @@ function clearStatusMessage() {
 
 /**
  * Remove all error cards from the discourse area.
- * Cleans up event listeners and notifies server.
+ * Cleans up event listeners.
  */
 function clearErrorCards() {
   document.querySelectorAll(".error-message-card").forEach(function(card) {
@@ -199,30 +198,15 @@ function clearErrorCards() {
       detachEventListeners(card);
     }
     if (mid) {
-      window.safeWsSend({ message: "DELETE", mid: mid });
       mids.delete(mid);
     }
     card.remove();
   });
 }
 
-/**
- * Delete a message by ID, clean up DOM, and notify server.
- * @param {string} mid - Message ID
- */
+// The error handler takes back a failed prompt only after acknowledgement.
 function deleteMessage(mid) {
-  var card = $id(mid);
-  if (card && typeof detachEventListeners === 'function') {
-    detachEventListeners(card);
-  }
-  if (card) card.remove();
-  var index = messages.findIndex(function(m) { return m.mid === mid; });
-
-  if (index !== -1) {
-    window.SessionState.removeMessage(index);
-    window.safeWsSend({ message: "DELETE", mid: mid });
-    mids.delete(mid);
-  }
+  if (messages.some((m) => m.mid === mid)) window.CardDeletion.open(mid, () => {});
 }
 
 // Export for browser environment

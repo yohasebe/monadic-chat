@@ -1229,6 +1229,7 @@ function checkParams() {
   // isPdfSupportedForModel, isImageGenerationApp → extracted to model-capabilities.js
 
 function resetEvent(_event, resetToDefaultApp = false) {
+  if (window.CardDeletion) window.CardDeletion.cancel();
   audioInit();
 
   // The same translated modal on every platform (iOS included).

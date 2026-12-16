@@ -625,6 +625,10 @@ module WebSocketHelper
         end
       end
 
+      # The provider may have filled in the card's mid after the send.
+      reply_error = lambda do |content|
+        send_error(content, ws_session_id, { "reply_request_id" => request_id, "failed_mid" => user_message_data&.[]("mid") })
+      end
       buffer = []
       cutoff = false
 
@@ -640,7 +644,7 @@ module WebSocketHelper
         # offered) is continued with an app the menu offers.
         error_msg = "The app '#{app_name}' is not available. Choose an app in the menu to continue."
         puts "[ERROR] #{error_msg}"
-        send_error(error_msg, ws_session_id)
+        reply_error.call(error_msg)
         next
       end
 
@@ -674,7 +678,7 @@ module WebSocketHelper
 
         if fragment["type"] == "error"
           error_content = fragment["content"] || fragment.to_s
-          send_error(error_content, ws_session_id)
+          reply_error.call(error_content)
           break
         elsif fragment["type"] == "clear_fragments"
           # Clear server-side buffers before post-tool response streaming
@@ -855,7 +859,7 @@ module WebSocketHelper
                          else
                            "API Error: " + response.to_s
                          end
-          send_error(error_content, ws_session_id)
+          reply_error.call(error_content)
         else
           # Debug logging for response structure (only with EXTRA_LOGGING)
           Monadic::Utils::ExtraLogger.log { "WebSocket response structure:\nResponse class: #{response.class}\nResponse keys: #{response.is_a?(Hash) ? response.keys.inspect : 'N/A'}\nHas choices?: #{response.is_a?(Hash) ? response.key?("choices") : 'N/A'}\nResponse: #{response.inspect[0..500]}..." }
@@ -896,7 +900,7 @@ module WebSocketHelper
           # If still no content found
           if raw_content.nil?
             Monadic::Utils::ExtraLogger.log { "ERROR: Content not found. Response structure: #{response.inspect[0..300]}..." }
-            send_error("content_not_found", ws_session_id)
+            reply_error.call("content_not_found")
             break
           end
           # A reply that ended with the tool whose parameter is the text
@@ -981,8 +985,7 @@ module WebSocketHelper
           # marked in this connection's chat and saved if the connection is
           # still the tab's; a failure here never keeps the end from coming.
           ending_step("stopped") { mark_stopped_turn(session, ws_session_id) } if handle.cancelled?
-          finish_reply(request_id, "no_reply", ws_session_id)
-          handle.end!
+          finish_reply(request_id, "no_reply", ws_session_id, handle: handle)
         end
       end
     end
@@ -994,8 +997,7 @@ module WebSocketHelper
     # When the worker was not made (it ends the request otherwise), an
     # answer accepted ends here without one.
     if thread.nil? && handle
-      finish_reply(request_id, "no_reply", ws_session_id)
-      handle.end!
+      finish_reply(request_id, "no_reply", ws_session_id, handle: handle)
     end
     # A worker made and not yet attached (an error came between): the
     # answer is cancelled first, so the worker ends at its gate and gives

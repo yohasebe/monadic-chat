@@ -20,105 +20,12 @@ function attachEventListeners(card) {
 
       if (!mid) return;
 
-      // Check if this card is currently in edit mode and cancel it first
-      if (activeEditSession && activeEditSession.mid === mid) {
-        cancelEditMode(activeEditSession.cardText, activeEditSession.editButton);
-        activeEditSession = null;
-      }
-
-      // For all cards, try to find if there's a corresponding message
-      const messageIndex = messages.findIndex((m) => m.mid === mid);
-
-      // Extra handling for error messages - check multiple error patterns
-      const cardTextEl = parentCard.querySelector(".card-text");
-      const cardText = cardTextEl ? cardTextEl.textContent : '';
-      const isApiError = cardText.includes("API ERROR:") ||
-                        cardText.includes("Error:") ||
-                        cardText.includes("invalid_message") ||
-                        cardText.includes("Bad Request");
-
-      if (isApiError) {
-        // Just directly remove the element from DOM
+      if (parentCard.classList.contains("error-message-card")) {
+        detachEventListeners(parentCard);
         parentCard.remove();
-
-        // Force the browser to redraw
-        document.body.offsetHeight;
-
-        // Also remove in case it's a temporary message
-        const dupEl = $id(mid);
-        if (dupEl) dupEl.remove();
-
-        // If the message is in the messages array, remove it
-        if (messageIndex !== -1) {
-          messages.splice(messageIndex, 1);
-        }
-
-        // Notify the server
-        window.safeWsSend({ message: "DELETE", mid: mid });
         mids.delete(mid);
-
-        // Add explicit visual feedback for the user
-        const messageDeletedText = getTranslation('ui.messages.messageDeleted', 'Message deleted');
-        setAlert(`<i class='fas fa-circle-check'></i> ${messageDeletedText}`, "success");
-        return;
-      }
-
-      // For system messages, treat the same as other messages
-      // (no special treatment)
-
-      // For regular messages, check if it's in the messages array
-      if (messageIndex !== -1) {
-        const isLastMessage = messageIndex === messages.length - 1;
-
-        // Store card data
-        const deleteConfirmEl = $id("deleteConfirmation");
-        if (deleteConfirmEl) {
-          deleteConfirmEl.dataset.mid = mid;
-          deleteConfirmEl.dataset.messageIndex = messageIndex;
-        }
-
-        // Get message text for preview
-        const cardBody = parentCard.querySelector(".card-body");
-        let messageText = cardBody ? cardBody.textContent.trim() : '';
-
-        // Clean up technical content
-        if (messageText.startsWith('/*') || messageText.startsWith('//') ||
-            messageText.includes('position: relative') || messageText.includes('{') && messageText.includes('}')) {
-          messageText = "[Message contains code or technical content]";
-        }
-
-        const truncatedText = messageText.length > 100 ? messageText.substring(0, 100) + "..." : messageText;
-        const msgToDeleteEl = $id("messageToDelete");
-        if (msgToDeleteEl) msgToDeleteEl.textContent = truncatedText;
-
-        // Configure modal based on message position: this message is
-        // chosen first; the turn (the user's message and the reply) is
-        // offered when it has more than this message, the messages after it
-        // when there are some.
-        const onlyThis = $id("deleteScopeMessage");
-        if (onlyThis) onlyThis.checked = true;
-        $toggle($id("deleteScopeBelowRow"), !isLastMessage);
-        const turnMids = midsOfTurn(mid);
-        $toggle($id("deleteScopeTurnRow"), turnMids.length > 1);
-        // Whether the AI's drawings are taken off with the messages is
-        // asked only when one of those that may go drew on a whiteboard.
-        const mayGo = new Set(turnMids.concat(messages.slice(messageIndex).map((m) => m.mid)));
-        const drew = messages.some((m) => mayGo.has(m.mid) && Array.isArray(m.workbench_drawn) && m.workbench_drawn.length > 0);
-        $toggle($id("deleteDrawnChoice"), drew);
-        const takeBack = $id("deleteTakeBackDrawn");
-        if (takeBack) takeBack.checked = true;
-
-        // Show the modal
-        if (deleteConfirmEl) window.MonadicDialog.of(deleteConfirmEl).open(deleteBtn);
       } else {
-        // If no message found, just delete the card
-        detachEventListeners(card);
-        card.remove();
-        window.safeWsSend({ message: "DELETE", mid: mid });
-        mids.delete(mid);
-
-        const messageDeletedText = getTranslation('ui.messages.messageDeleted', 'Message deleted');
-        setAlert(`<i class='fas fa-circle-check'></i> ${messageDeletedText}`, "success");
+        window.CardDeletion.open(mid);
       }
       return;
     }
@@ -432,32 +339,19 @@ function attachEventListeners(card) {
       // through the send pipeline starts a spinner that never clears (sample-*
       // roles bypass the API call).
       if ((isLastMessage || isLastDisplayedCard) && currentMessage.role === "user") {
-        const messageInput = $id("message");
-        if (messageInput) messageInput.value = text;
-
-        const selectRole = $id("select-role");
-        if (selectRole) {
-          if (currentMessage.role === "user") {
-            selectRole.value = "user";
-          } else if (currentMessage.role === "assistant") {
-            selectRole.value = "sample-assistant";
-          } else if (currentMessage.role === "system") {
-            selectRole.value = "sample-system";
+        window.CardDeletion.open(mid, function() {
+          const messageInput = $id("message");
+          if (messageInput) {
+            messageInput.value = text;
+            messageInput.focus();
           }
-        }
-
-        // The files the message was sent with (images, PDFs) go on the
-        // work screen, where the AI looks at them; a mask kept with a
-        // message of an older chat does not.
-        if (currentMessage.images && Array.isArray(currentMessage.images) && currentMessage.images.length > 0 &&
-            window.Workbench && typeof window.Workbench.putDataFiles === 'function') {
-          window.Workbench.putDataFiles(currentMessage.images
-            .filter((imageData) => !(imageData.is_mask || (imageData.title && imageData.title.startsWith("mask__")))));
-        }
-
-        if (messageInput) messageInput.focus();
-
-        deleteMessage(mid);
+          const selectRole = $id("select-role");
+          if (selectRole) selectRole.value = "user";
+          if (Array.isArray(currentMessage.images) && window.Workbench && window.Workbench.putDataFiles) {
+            window.Workbench.putDataFiles(currentMessage.images.filter((image) =>
+              !(image.is_mask || (image.title && image.title.startsWith("mask__")))));
+          }
+        });
         return;
       }
 
@@ -697,51 +591,8 @@ function attachEventListeners(card) {
 
   // No duplicate click handler for .func-delete needed
 
-// Function to delete system messages with our improved approach
-window.deleteSystemMessage = function(mid, messageIndex) {
-  const cardEl = $id(mid);
-
-  if (!cardEl) {
-    return;
-  }
-
-  // Check if this card is currently in edit mode and cancel it first
-  if (activeEditSession && activeEditSession.mid === mid) {
-    cancelEditMode(activeEditSession.cardText, activeEditSession.editButton);
-    activeEditSession = null;
-  }
-
-  // First detach event listeners to prevent memory leaks
-  detachEventListeners(cardEl);
-
-  // Let go of the card's tooltips
-  if (cardEl && window.MonadicTip) window.MonadicTip.disposeWithin(cardEl);
-
-  // Immediately remove from DOM
-  cardEl.remove();
-
-  // Force browser redraw
-  document.body.offsetHeight;
-
-  // Extra cleanup for any remaining elements
-  const dupEl = $id(mid);
-  if (dupEl) dupEl.remove();
-
-  // Clean up messages array if needed
-  if (messageIndex !== -1 && messages[messageIndex]) {
-    messages.splice(messageIndex, 1);
-  }
-
-  // Notify server
-  window.safeWsSend({ message: "DELETE", mid: mid });
-  mids.delete(mid);
-
-  // Success feedback
-  setAlert("<i class='fas fa-circle-check'></i> Message deleted", "success");
-};
-
 /**
- * Update turn numbers on all cards (user and assistant) after a deletion
+ * Update turn numbers after removing a whole turn.
  * @param {number} deletedTurn - The turn number that was deleted (1-indexed)
  */
 function updateCardTurnNumbers(deletedTurn) {
@@ -792,170 +643,179 @@ window.cancelEditMode = cancelEditMode;
 window.cleanupCardTextListeners = cleanupCardTextListeners;
 window.updateCardTurnNumbers = updateCardTurnNumbers;
 window.getCardTurnNumber = getCardTurnNumber;
-window.deleteMessageAndSubsequent = function(mid, messageIndex) {
-  // HTML dataset attributes arrive as strings. `messageIndex + 1` would then
-  // perform string concatenation ("2" + 1 === "21") and `slice("21")` would
-  // return an empty array — silently skipping the subsequent messages. Coerce
-  // once at the boundary so the rest of the function can treat it as a number.
-  messageIndex = Number(messageIndex);
+// The server chooses the scopes and the cards in each scope.
+window.CardDeletion = (function() {
+  let pending = null;
+  let confirmation = null;
+  let waitingPrompt = null;
+  let sequence = 0;
 
-  // Reject NaN / negative sentinels. `-1` is passed when the caller could not
-  // determine an index, in which case there is nothing to slice from and we
-  // should fall through to a best-effort single-card removal instead of
-  // treating the whole array as "below" (`slice(0)` would delete everything).
-  if (!Number.isFinite(messageIndex) || messageIndex < 0) {
-    const el = $id(mid);
-    if (el) el.remove();
-    window.safeWsSend({ message: "DELETE", mid: mid });
-    mids.delete(mid);
-    return;
-  }
-
-  const cardEl = $id(mid);
-
-  if (cardEl && cardEl.querySelector(".role-system")) {
-    deleteSystemMessage(mid, messageIndex);
-    return;
-  }
-
-  // Check if this card is currently in edit mode and cancel it first
-  if (activeEditSession && activeEditSession.mid === mid) {
-    cancelEditMode(activeEditSession.cardText, activeEditSession.editButton);
-    activeEditSession = null;
-  }
-
-  // Let go of the card's tooltips
-  if (cardEl && window.MonadicTip) window.MonadicTip.disposeWithin(cardEl);
-
-  // First detach event listeners from the current card
-  if (cardEl) detachEventListeners(cardEl);
-
-  // Delete all subsequent messages
-  const subsequentMessages = messages.slice(messageIndex + 1);
-  subsequentMessages.forEach((m) => {
-    const subsequentCard = $id(m.mid);
-    if (subsequentCard) {
-      detachEventListeners(subsequentCard);
-      subsequentCard.remove();
+  function notice(reason) {
+    if (reason === "busy") {
+      setAlert(getTranslation("ui.deleteBusy", "Wait for the reply to finish or end Live Conversation."), "warning");
+    } else {
+      setAlert(getTranslation("ui.deleteFailed", "Could not confirm deletion. Check the conversation and try again."), "warning");
     }
-    sendDelete(m.mid);
-    mids.delete(m.mid);
-  });
-
-  // Delete current message
-  messages.splice(messageIndex);
-  if (cardEl) cardEl.remove();
-  sendDelete(mid);
-  mids.delete(mid);
-};
-
-// The mids of the cards of the turn mid is in, in order (none without a
-// turn number).
-function midsOfTurn(mid) {
-  const turn = getCardTurnNumber(mid);
-  if (!turn) return [];
-  return Array.from(document.querySelectorAll(`#discourse .card[data-turn="${turn}"]`)).map((el) => el.id);
-}
-
-// What the deletion dialog chose for the deletes it starts: whether what
-// the AI drew on whiteboards stays (keep_drawn). Reset after them.
-let deleteChoice = { keepDrawn: false };
-
-window.withDeleteChoice = function(choice, run) {
-  deleteChoice = Object.assign({ keepDrawn: false }, choice);
-  try {
-    run();
-  } finally {
-    deleteChoice = { keepDrawn: false };
-  }
-};
-
-function sendDelete(mid) {
-  const payload = { message: "DELETE", mid: mid };
-  if (deleteChoice.keepDrawn) payload.keep_drawn = true;
-  window.safeWsSend(payload);
-}
-
-// Deletes the turn mid is in: the user's message and the reply (every card
-// of that turn number), the later turns numbered again once.
-window.deleteTurn = function(mid) {
-  const turn = getCardTurnNumber(mid);
-  const cardsOfTurn = midsOfTurn(mid).map((id) => $id(id)).filter(Boolean);
-  if (!turn || cardsOfTurn.length === 0) return;
-  if (activeEditSession && cardsOfTurn.some((el) => el.id === activeEditSession.mid)) {
-    cancelEditMode(activeEditSession.cardText, activeEditSession.editButton);
-    activeEditSession = null;
-  }
-  if (window.MonadicTip) cardsOfTurn.forEach((cardEl) => window.MonadicTip.disposeWithin(cardEl));
-  cardsOfTurn.forEach((cardEl) => {
-    const id = cardEl.id;
-    detachEventListeners(cardEl);
-    const index = messages.findIndex((m) => m.mid === id);
-    if (index !== -1) messages.splice(index, 1);
-    cardEl.remove();
-    sendDelete(id);
-    mids.delete(id);
-  });
-  updateCardTurnNumbers(turn);
-};
-
-window.deleteMessageOnly = function(mid, messageIndex) {
-  // Normalise numeric index for symmetry with deleteMessageAndSubsequent.
-  // Today JS coercion masks this (array[string] and splice(string) both work),
-  // but any future arithmetic on messageIndex would break — fix the boundary
-  // once rather than risk the same bug class re-emerging.
-  messageIndex = Number(messageIndex);
-
-  const cardEl = $id(mid);
-  if (!cardEl) {
-    console.error("Card not found:", mid);
-    return;
   }
 
-  // Get the turn number before deletion (for assistant cards)
-  const deletedTurn = getCardTurnNumber(mid);
-
-  // Let go of the card's tooltips
-  if (cardEl && window.MonadicTip) window.MonadicTip.disposeWithin(cardEl);
-
-  // Special case: handle system role messages
-  if (cardEl.querySelector(".role-system")) {
-    deleteSystemMessage(mid, messageIndex);
-    return;
+  function cancel(disconnected = false) {
+    if (pending) clearTimeout(pending.timer);
+    const dialog = $id("deleteConfirmation");
+    if (dialog && dialog.open) window.MonadicDialog.of(dialog).close("cancel");
+    if (disconnected && (pending || confirmation)) notice();
+    waitingPrompt = pending = confirmation = null;
   }
 
-  // Check if this card is currently in edit mode and cancel it first
-  if (activeEditSession && activeEditSession.mid === mid) {
-    cancelEditMode(activeEditSession.cardText, activeEditSession.editButton);
-    activeEditSession = null;
+  function send(payload, onDone) {
+    payload.request = String(++sequence);
+    pending = { payload, onDone, timer: setTimeout(() => cancel(true), 15000) };
+    const result = window.safeWsSend(payload, { silentDrop: true, allowReconnect: false });
+    if (!result || !result.sent) cancel(true);
   }
 
-  // Detach event listeners before doing anything else
-  detachEventListeners(cardEl);
+  function open(mid, onDone) {
+    if (pending) return;
+    send({ message: "DELETE_PLAN", mid }, onDone);
+  }
 
-  // Check if message exists in the array
-  if (messageIndex === -1 || !messages[messageIndex]) {
-    cardEl.remove();
-    sendDelete(mid);
-    mids.delete(mid);
-    if (deletedTurn) {
-      updateCardTurnNumbers(deletedTurn);
+  // Only a pending plan can be abandoned. An apply already sent must
+  // still reconcile the cards with its acknowledgement.
+  function cancelWithdrawal() {
+    waitingPrompt = null;
+    if (pending && pending.withdrawal && pending.payload.message === "DELETE_PLAN") cancel();
+  }
+
+  function withdraw(mid) {
+    waitingPrompt = mid;
+    withdrawWhenReady();
+  }
+
+  function withdrawWhenReady() {
+    if (!waitingPrompt || pending || confirmation) return;
+    const mid = waitingPrompt;
+    waitingPrompt = null;
+    if (!messages.some((m) => m.mid === mid && m.role === "user")) return;
+    open(mid, () => {});
+    if (pending) pending.withdrawal = true;
+  }
+
+  function apply(option, keepDrawn) {
+    const { mid, plan, onDone } = confirmation;
+    confirmation = null;
+    send({ message: "DELETE_APPLY", mid, plan, scope: option.scope, keep_drawn: keepDrawn }, onDone);
+  }
+
+  function show(data, onDone) {
+    const { mid, options } = data;
+    const card = $id(mid);
+    if (!card || !options.length) return notice();
+    confirmation = { mid, plan: data.plan, onDone };
+    // Moving the last prompt to the input and removing a failed send
+    // can only remove that one message.
+    if (onDone) {
+      const single = options.find((o) => o.scope === "message");
+      if (single) apply(single, false);
+      else { confirmation = null; notice(); }
+      return;
     }
-    return;
+
+    const dialog = $id("deleteConfirmation");
+    const radios = dialog.querySelectorAll('input[name="deleteScope"]');
+    const restricted = options.length === 1 && options[0].scope === "below";
+    const label = dialog.querySelector('label[for="deleteScopeBelow"]');
+    label.textContent = restricted ? getTranslation("ui.deleteFromTurn", "This turn and all following turns")
+      : getTranslation("ui.deleteScopeBelow", "This message and all after it");
+    radios.forEach((radio) => {
+      radio.disabled = !options.some((o) => o.scope === radio.value);
+      radio.checked = radio.value === options[0].scope;
+      $toggle(radio.parentElement, !radio.disabled);
+    });
+    const box = $id("deleteTakeBackDrawn");
+    box.checked = true;
+    function chosen() {
+      const checked = dialog.querySelector('input[name="deleteScope"]:checked');
+      return checked && options.find((o) => o.scope === checked.value);
+    }
+    function describe() {
+      const option = chosen();
+      const first = $id(option.from);
+      const body = first && first.querySelector(".card-body");
+      const text = body ? body.textContent.trim() : "";
+      $id("messageToDelete").textContent = text.length > 100 ? text.slice(0, 100) + "…" : text;
+      $id("deleteCount").textContent = getTranslation("ui.deleteCount", "Messages to delete") + " (" + option.count + ")";
+      $toggle($id("deleteRestricted"), restricted);
+      $toggle($id("deleteAttempt"), option.installed && !restricted);
+      $toggle($id("deleteRemains"), option.installed);
+      $toggle($id("deleteDrawnChoice"), option.drawn);
+    }
+    $id("deleteScope").onchange = describe;
+    describe();
+    $id("deleteConfirmButton").onclick = function() {
+      const option = chosen();
+      if (!confirmation || !option || pending) return;
+      apply(option, option.drawn && !box.checked);
+      window.MonadicDialog.of(dialog).close("done");
+    };
+    window.MonadicDialog.of(dialog).open(card.querySelector(".func-delete"));
+    dialog.onclose = () => {
+      if (!dialog.open) confirmation = null;
+      withdrawWhenReady();
+    };
   }
 
-  // Remove just this message, preserving subsequent messages
-  messages.splice(messageIndex, 1);
-  cardEl.remove();
-  sendDelete(mid);
-  mids.delete(mid);
-
-  // Update turn numbers on remaining cards
-  if (deletedTurn) {
-    updateCardTurnNumbers(deletedTurn);
+  function remove(ids) {
+    const gone = new Set(ids);
+    const turns = new Set();
+    if (activeEditSession && gone.has(activeEditSession.mid)) {
+      cancelEditMode(activeEditSession.cardText, activeEditSession.editButton);
+      activeEditSession = null;
+    }
+    for (const mid of gone) {
+      const card = $id(mid);
+      if (card) {
+        turns.add(getCardTurnNumber(mid));
+        detachEventListeners(card);
+        card.remove();
+      }
+      mids.delete(mid);
+    }
+    const list = messages;
+    let write = 0;
+    for (const message of list) {
+      if (!gone.has(message.mid)) list[write++] = message;
+    }
+    list.length = write;
+    // A suffix has no later turns to renumber.
+    if (turns.size === 1) {
+      const [turn] = turns;
+      if (turn && !document.querySelector('#discourse .card[data-turn="' + turn + '"]')) updateCardTurnNumbers(turn);
+    }
   }
-};
 
+  function receive(data) {
+    if (!pending || data.request !== pending.payload.request || data.mid !== pending.payload.mid) return;
+    const { payload, onDone, timer } = pending;
+    clearTimeout(timer);
+    pending = null;
+    try {
+      complete(data, payload, onDone);
+    } finally {
+      withdrawWhenReady();
+    }
+  }
+
+  function complete(data, payload, onDone) {
+    if (!data.ok) {
+      if (data.reason === "changed" && payload.message === "DELETE_APPLY" && !onDone) return open(data.mid);
+      return notice(data.reason);
+    }
+    if (data.type === "delete_plan") return show(data, onDone);
+    remove(data.mids);
+    if (onDone) onDone();
+  }
+
+  return { open, receive, cancel, notice, withdraw, cancelWithdrawal };
+})();
 
 // Global variable to track active edit state
 let activeEditSession = null;
@@ -1087,9 +947,6 @@ if (typeof module !== 'undefined' && module.exports) {
     detachEventListeners,
     cancelEditMode,
     cleanupCardTextListeners,
-    deleteSystemMessage: window.deleteSystemMessage,
-    deleteMessageAndSubsequent: window.deleteMessageAndSubsequent,
-    deleteMessageOnly: window.deleteMessageOnly,
     updateCardTurnNumbers,
     getCardTurnNumber
   };

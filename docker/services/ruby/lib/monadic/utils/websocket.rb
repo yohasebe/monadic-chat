@@ -68,7 +68,15 @@ module WebSocketHelper
     params = get_session_params || {}
     Monadic::Utils::ExtraLogger.log { "[sync_session_state!] Session synced: #{session_id}" }
 
-    record_history if WebSocketHelper.save_tab_state(session_id, session, params)
+    WebSocketHelper.history_write(session) do
+      record_history if WebSocketHelper.save_tab_state(session_id, session, params)
+    end
+  end
+
+  # Serialize the snapshot and its write with late terminal results.
+  def self.history_write(sess, &block)
+    lock = sess[:_history_write]
+    lock ? lock.synchronize(&block) : yield
   end
 
   # A tool can finish on a thread with no tab of its own.
@@ -88,21 +96,23 @@ module WebSocketHelper
   Monadic::Workbench::Terminal.on_late_run = lambda do |caller|
     sess = caller.session
     next unless caller.tab && sess[:chat_id] == caller.chat_id && sess[:_ws_generation] == caller.generation
-    next unless WebSocketHelper.save_tab_state(caller.tab, sess, sess[:parameters] || {})
+    WebSocketHelper.history_write(sess) do
+      next unless sess[:chat_id] == caller.chat_id && WebSocketHelper.save_tab_state(caller.tab, sess, sess[:parameters] || {})
 
-    Monadic::History.record(sess, tab: caller.tab)
+      Monadic::History.record(sess, tab: caller.tab)
+    end
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[History] terminal run not saved: #{e.class}" }
   end
 
   # Whether the history gives the chat to another tab (it was resumed there).
-  def history_taken_elsewhere?(chat_id, tab)
+  def history_taken_elsewhere?(chat_id, tab, on_error: false)
     return false unless chat_id && Monadic::History.enabled?
 
     owner = Monadic::History::Store.default.owner(chat_id)
     !owner.nil? && owner != tab
   rescue StandardError
-    false
+    on_error
   end
 
   # Keeps the chat in the conversation history (when that is on). A failure
@@ -180,6 +190,7 @@ module WebSocketHelper
       # This connection's generation; writes from a connection it replaced
       # are ignored from now on.
       session[:_ws_generation] = WebSocketHelper.claim_session_state(ws_session_id)
+      session[:_history_write] = Mutex.new
 
       # Tab isolation: a chat belongs to its tab, and the tab keeps it
       # between connections. The cookie's session is shared by every tab
@@ -366,10 +377,10 @@ module WebSocketHelper
           handle_load_message(connection)
         when "OFFER_DECLINE"
           handle_ws_offer_decline(obj, session, ws_session_id)
-        when "DELETE"
-          handle_delete_message(connection, obj)
+        when "DELETE", "DELETE_PLAN", "DELETE_APPLY"
+          handle_delete_message(connection, obj, thread: thread, queue: queue)
         when "EDIT"
-          handle_edit_message(connection, obj)
+          handle_edit_message(connection, obj, thread: thread, queue: queue)
         when "UPDATE_MCP_CONFIG"
           # The app's alone: a browser the app let in does not change it.
           handle_mcp_config_update(connection, obj) if proof.role == :app

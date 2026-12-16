@@ -34,6 +34,7 @@
   'use strict';
 
   var running = new Set();
+  var latest = null;
   // Sent, and not yet taken up by the server ("running") or refused: the
   // places that send a message that starts work call expectReply(). Each
   // holds whether its speech is to be taken: not once Cancel was pressed
@@ -63,6 +64,7 @@
   // It counts until the server takes it up or refuses it, or the connection
   // closes; not for a time.
   function expectReply() {
+    forgetFailedPrompt();
     pendingSeq += 1;
     pending.push({ id: 'sent:' + pendingSeq, speech: true });
     report();
@@ -84,6 +86,7 @@
     if (!data || typeof data.request_id !== 'string') return;
     if (data.state === 'running') {
       running.add(data.request_id);
+      latest = { id: data.request_id };
       if (takenUp() && speechFor.indexOf(data.request_id) === -1) speechFor.push(data.request_id);
       if (speechFor.length > SPEECH_KEPT) speechFor = speechFor.slice(-SPEECH_KEPT);
       report();
@@ -91,7 +94,29 @@
       if (stopToken && stopToken.requestId === data.request_id) stopToken = null;
       finished(data.request_id, data.outcome === 'done' ? 'done' : 'no_reply');
       report();
+      if (latest && latest.id === data.request_id) {
+        latest.outcome = data.outcome;
+        takeBackFailure();
+      }
     }
+  }
+
+  function forgetFailedPrompt() {
+    latest = null;
+    if (window.CardDeletion) window.CardDeletion.cancelWithdrawal();
+  }
+
+  // The error and the end of its reply may reach the page in either order.
+  function failedPrompt(requestId, mid) {
+    if (!latest || latest.id !== requestId || !mid) return;
+    latest.mid = mid;
+    takeBackFailure();
+  }
+
+  function takeBackFailure() {
+    if (!latest.mid || latest.taken || latest.outcome !== 'no_reply' || pending.length) return;
+    latest.taken = true;
+    window.CardDeletion.withdraw(latest.mid);
   }
 
   // A message the server did not take (busy, attachments refused, a
@@ -133,11 +158,13 @@
   // The answer was stopped another way (the server said it was cancelled,
   // or the chat was reset): its token goes.
   function forgetStopToken() {
+    forgetFailedPrompt();
     stopToken = null;
   }
 
   // Returns how many answers ended with the connection.
   function onConnectionLost() {
+    latest = null;
     stopToken = null;
     var ids = Array.from(running).concat(pending.map(function(sent) { return sent.id; }));
     running.clear();
@@ -253,6 +280,8 @@
     sendReply: sendReply,
     maySend: maySend,
     onReplyState: onReplyState,
+    failedPrompt: failedPrompt,
+    forgetFailedPrompt: forgetFailedPrompt,
     onReplyToken: onReplyToken,
     stopAnswer: stopAnswer,
     forgetStopToken: forgetStopToken,

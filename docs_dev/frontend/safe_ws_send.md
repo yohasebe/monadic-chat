@@ -47,6 +47,8 @@ These message types are replayed after a reconnect (`IDEMPOTENT_MESSAGE_TYPES` i
 
 `PING`, `RESET`, `LOAD`, `HTML`, `CHECK_TOKEN`, `CANCEL`, `DELETE`, `EDIT`, `STOP_TTS`, `UPDATE_PARAMS`, `UPDATE_LANGUAGE`, `LIBRARY_LIST`, `LIBRARY_DELETE`, `LIBRARY_GET_CONVERSATION`, `LIBRARY_RENAME`, `HISTORY_LIST`
 
+Conversation cards send `DELETE_PLAN` and `DELETE_APPLY` without replay. The server checks the selected scope against the plan again before removing messages. The page removes only the IDs acknowledged by `delete_result`.
+
 Replaying does not make a handler idempotent, so a type that writes is not replayed: `LIBRARY_CONVERSATION_DRAFT` puts a new record on the work screen each time it runs. Every other type is not replayed. Examples: a chat message (no `message` field), `SYSTEM_PROMPT` and `SAMPLE` (each adds a message), `AI_USER_QUERY` (calls a model), `PLAY_TTS`, `TTS` and `AUDIO` (each calls a speech service), `PRIVACY_EXPORT` (each makes a new download).
 
 When you add a message type, add it to `IDEMPOTENT_MESSAGE_TYPES` only if running its handler twice leaves the same state as running it once.

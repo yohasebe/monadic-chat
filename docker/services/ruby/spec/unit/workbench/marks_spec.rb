@@ -49,6 +49,15 @@ RSpec.describe Monadic::Workbench::Marks do
     expect(described_class.shown(data, "file:notes/other.pdf", version)).to eq([])
   end
 
+  it "restores a full set when undoing newer marks before the erasure" do
+    ids = (1..described_class::SHOWN_LIMIT).map { |i| format("m_%06d", i) }
+    described_class.record!(data, "q_a", sent: ids.map { |id| mark(id) })
+    described_class.record!(data, "q_b", erased: [{ origin: origin, version: version, targets: ids.map { |id| [id, 1] } }])
+    described_class.record!(data, "q_c", sent: [mark("m_new001")])
+    %w[q_c q_b].each { |id| expect(described_class.undo!(data, id)).to eq(0) }
+    expect(shown.map(&:first)).to eq(ids)
+  end
+
   it "records no new mark past the most shown, and leaves erased what a deleted message erased when it would show more" do
     limit = described_class::SHOWN_LIMIT
     ids = (1..limit).map { |i| format("m_%06d", i) }

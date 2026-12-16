@@ -19,7 +19,7 @@ module WebSocketHelper
                       ws_session_id)
   end
 
-  private def finish_reply(request_id, outcome, ws_session_id = Thread.current[:websocket_session_id])
+  private def finish_reply(request_id, outcome, ws_session_id = Thread.current[:websocket_session_id], handle: nil)
     return unless request_id
 
     first = REPLY_STATE_LOCK.synchronize do
@@ -29,7 +29,7 @@ module WebSocketHelper
       REPLY_ENDED.shift while REPLY_ENDED.size > REPLY_ENDED_LIMIT
       true
     end
-    return unless first
+    return handle&.end! unless first
 
     # Each step is tried even when one before it failed: what the request
     # holds is let go and the page is told in any case.
@@ -76,6 +76,8 @@ module WebSocketHelper
     # A reply with its message took them already; none other takes them.
     ending_step("edits sealed") { Monadic::Workbench::EditInputs.seal(request_id) if defined?(Monadic::Workbench::EditInputs) }
     ending_step("readings sealed") { Monadic::Library::Readings.take(request_id) if defined?(Monadic::Library::Readings) }
+    # A page may take back a failed prompt as soon as it sees this notice.
+    handle&.end!
     ending_step("notice") do
       send_or_broadcast({ "type" => "reply_state", "state" => "finished", "outcome" => outcome,
                           "request_id" => request_id }.to_json, ws_session_id)

@@ -338,6 +338,8 @@ RSpec.describe Monadic::Workbench::Draw do
     rack_session = { Monadic::Workspace::Chats::SESSION_KEY => chat, parameters: { "app_name" => "ChatOpenAI" },
                      messages: [message] }
     Thread.current[:rack_session] = rack_session
+    message["app_name"] = "ChatOpenAI"
+    allow(WebSocketHelper).to receive(:while_live).and_yield
     editor.handle_delete_message(nil, { "mid" => "m1", "keep_drawn" => true })
     expect(rack_session[:messages]).to eq([])
     expect(kept(path).map { |s| s["id"] }).to eq(%w[order ship link])

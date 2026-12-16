@@ -310,6 +310,8 @@ RSpec.describe Monadic::Utils::Privacy::Words do
       described_class.start!(session).confirm_all!([%w[Ada PERSON]])
       host.send(:handle_ws_sample, nil, { 'content' => 'Call me Ada', 'role' => 'system' }, session)
       Thread.current[:rack_session] = session
+      session[:messages].first['app_name'] = 'ChatOpenAI'
+      allow(WebSocketHelper).to receive(:while_live).and_yield
       host.handle_edit_message(nil, { 'mid' => 's1', 'content' => 'Call me Ada' })
 
       expect(session[:messages].map { |m| m['text'] }).to eq(['Be brief.'])

@@ -4,6 +4,7 @@
 # Handles message deletion, editing, turn pair finding,
 # HTML generation, and status updates after edits.
 
+require_relative '../../workspace/turn_range'
 require_relative '../../workspace/folders'
 require_relative '../../workspace/chats'
 require_relative '../../workbench/board'
@@ -19,40 +20,100 @@ require_relative '../../turn_state'
 require_relative '../../turn_state/notes'
 
 module WebSocketHelper
-  # Handle DELETE message
-  # @param connection [Async::WebSocket::Connection] WebSocket connection
-  # @param obj [Hash] Parsed message object
-  def handle_delete_message(connection, obj)
-    # Get session ID for targeted broadcasting
-    ws_session_id = Thread.current[:websocket_session_id]
+  def card_change_busy?(rack, thread, queue)
+    rack[:_sts] || reply_busy?(thread) || (queue && !queue.empty?) || Replies.pending_for?(rack[:chat_id])
+  end
 
-    # Get session from thread context (set in handle_websocket_connection)
-    rack_session = Thread.current[:rack_session] || {}
+  # The connection reads one request at a time. An open chat cannot be
+  # reserved for another tab. Check the connection again after the history
+  # lookup and digest, neither of which belongs under the shared lock.
+  def with_card_plan(rack, mid, thread, queue)
+    tab = Thread.current[:websocket_session_id]
+    chat = rack[:chat_id]
+    generation = rack[:_ws_generation]
+    return :busy if card_change_busy?(rack, thread, queue)
+    return :refused if history_taken_elsewhere?(chat, tab, on_error: true)
 
-    messages = rack_session[:messages] || []
-    message_index = messages.find_index { |m| m["mid"] == obj["mid"] }
+    range = Monadic::Workspace::TurnRange
+    app = range.app_of(rack)
+    messages = rack[:messages].dup
+    plan = range.plan(rack, mid)
+    return :changed unless plan
 
-    # Delete the message, and move what it made to the chat's trash
-    deleted = message_index && messages[message_index]
-    # The marks a user's message recorded on the work screen are taken out
-    # with it (always: a message can be deleted whatever its marks).
-    undo_message_marks(rack_session, deleted, ws_session_id)
+    result = WebSocketHelper.while_live(tab, generation, chat) do
+      next :busy if card_change_busy?(rack, thread, queue)
+      next :changed unless app == range.app_of(rack) && messages == rack[:messages]
 
-    rack_session[:messages]&.delete_if { |m| m["mid"] == obj["mid"] }
-    Monadic::Workbench::Terminal.changed!(rack_session, removed: deleted) if deleted
-    # The app state is made again without the deleted turn's changes.
-    Monadic::TurnState.changed!(rack_session[Monadic::Workspace::Chats::SESSION_KEY]) if defined?(Monadic::TurnState)
-    Monadic::TurnState::Notes.refresh(rack_session)
-    later = deleted ? Array(rack_session[:messages])[message_index..] || [] : []
-    # Unless the user chose to keep them.
-    take_off_drawn(rack_session, deleted) unless obj["keep_drawn"] == true
-    rebuild_documents(rack_session) unless trash_made_files(rack_session, deleted, later).empty?
-    # The picture of the work screen the message was sent with goes with it,
-    # and the images sent that no message names any more.
-    remove_workbench_picture(rack_session, deleted)
+      yield(plan)
+    end
+    result || :refused
+  end
+
+  def handle_delete_message(connection, obj, thread: nil, queue: nil)
+    rack = Thread.current[:rack_session]
+    tab = Thread.current[:websocket_session_id]
+    planning = obj["message"] == "DELETE_PLAN"
+    applying = obj["message"] == "DELETE_APPLY"
+    response = { "request" => obj["request"], "mid" => obj["mid"],
+                 "type" => planning ? "delete_plan" : "delete_result" }
+    removed = nil
+    result = with_card_plan(rack, obj["mid"], thread, queue) do |plan|
+      if planning
+        response["plan"] = plan[:plan]
+        response["options"] = Monadic::Workspace::TurnRange.options(plan)
+        next :ok
+      end
+
+      next :changed if applying && plan[:plan] != obj["plan"]
+
+      cards = plan[:choices][applying ? obj["scope"] : "message"]
+      next :refused unless cards
+
+      ids = cards.to_h { |card| [card["mid"], true] }
+      removed = []
+      kept = []
+      rack[:messages].each do |card|
+        if ids.key?(card["mid"])
+          removed << [card, kept.size]
+        else
+          kept << card
+        end
+      end
+      rack[:messages].replace(kept)
+      response["mids"] = ids.keys
+      :ok
+    end
+
+    finish_deletion(rack, removed, obj["keep_drawn"] == true, tab) if removed
+    if planning || applying
+      response["ok"] = result == :ok
+      response["reason"] = result.to_s unless response["ok"]
+      send_to_client(connection, response)
+    elsif result != :ok
+      send_or_broadcast({ "type" => "delete_refused", "mid" => obj["mid"] }.to_json, tab)
+    end
+  end
+
+  def finish_deletion(rack_session, removed, keep_drawn, ws_session_id)
+    Monadic::Workbench::Terminal.changed!(rack_session, removed: removed.map(&:first))
+    referenced = {}
+    rack_session[:messages].each do |m|
+      referenced[["user", m["request_id"]]] = true if m["request_id"]
+      referenced[["agent", m["reply_to"]]] = true if m["reply_to"]
+    end
+    rebuild = false
+    removed.reverse_each do |deleted, start|
+      undo_message_marks(rack_session, deleted, ws_session_id)
+      take_off_drawn(rack_session, deleted) unless keep_drawn
+      later = deleted.key?(Monadic::Workbench::Made::REVISIONS_KEY) ? rack_session[:messages][start..] : []
+      rebuild = true unless trash_made_files(rack_session, deleted, later).empty?
+      remove_workbench_picture(rack_session, deleted)
+      forget_turn_record(rack_session, deleted, referenced)
+    end
+    rebuild_documents(rack_session) if rebuild
     release_sent_images(rack_session)
-    # The work screen its turn left is no longer shown from its card.
-    forget_turn_record(rack_session, deleted)
+    Monadic::TurnState.changed!(rack_session[Monadic::Workspace::Chats::SESSION_KEY])
+    Monadic::TurnState::Notes.refresh(rack_session)
 
     # Invalidate any Grok compaction blob: it summarized the pre-edit history,
     # so a delete makes the cached covered_count and summary stale. Dropping it
@@ -139,12 +200,14 @@ module WebSocketHelper
   # The record of the work screen at the message's turn (the user's message:
   # its request; a reply: the request it answers) goes with it; the other
   # side's card keeps its own.
-  def forget_turn_record(rack_session, message)
+  def forget_turn_record(rack_session, message, referenced = {})
     return unless message.is_a?(Hash)
 
     chat_id = rack_session[Monadic::Workspace::Chats::SESSION_KEY]
     request_id, by = message['role'] == 'user' ? [message['request_id'], 'user'] : [message['reply_to'], 'agent']
     return unless chat_id && request_id
+
+    return if referenced.key?([by, request_id])
 
     Monadic::Workbench::TurnRecords.delete(chat_id, request_id, by)
   end
@@ -182,77 +245,65 @@ module WebSocketHelper
   # Handle EDIT message
   # @param connection [Async::WebSocket::Connection] WebSocket connection
   # @param obj [Hash] Parsed message object
-  def handle_edit_message(connection, obj)
+  def handle_edit_message(connection, obj, thread: nil, queue: nil)
     # Get session ID for targeted broadcasting
     ws_session_id = Thread.current[:websocket_session_id]
 
     # Get session from thread context (set in handle_websocket_connection)
     rack_session = Thread.current[:rack_session] || {}
 
-    # Find the message index to edit
-    messages = rack_session[:messages] || []
-    message_index = messages.find_index { |m| m["mid"] == obj["mid"] }
+    refusal = { "not_accepted" => true, "edit_refused" => true, "mid" => obj["mid"] }
+    content = obj["content"]
+    edited_message = nil
+    result = with_card_plan(rack_session, obj["mid"], thread, queue) do |plan|
+      edited_message = plan[:selected]
+      next :restricted if edited_message["role"] == "assistant" && !plan[:choices].key?("message")
+      next :hidden if edited_message["role"] == "system" && hidden_word_in_system_text?(content, rack_session)
 
-    if message_index
-      edited_message = messages[message_index]
-      edited_role = edited_message["role"]
-
-      refusal = { "edit_refused" => true, "mid" => obj["mid"] }
-      if edited_role == "system" && hidden_word_in_system_text?(obj["content"], rack_session)
-        send_error(SYSTEM_TEXT_MARKED, ws_session_id, { "not_accepted" => true }.merge(refusal))
-        return
-      end
-      content = obj["content"]
-
-      # Update the message directly in the array to ensure it's persisted
-      messages[message_index]["text"] = content
-      if edited_role == "assistant"
-        Monadic::Workbench::Terminal.changed!(rack_session, removed: edited_message)
-      end
-
-      # Invalidate any Grok compaction blob: the edited message may already be
-      # folded into the opaque summary, so the cache is now stale. Dropping it
-      # degrades to full-history replay (and re-compaction) on the next turn.
-      rack_session.delete(:grok_compaction)
-
-      # Update images if provided in the edit request
-      if obj["images"] && obj["images"].is_a?(Array)
-        messages[message_index]["images"] = obj["images"]
-      end
-
-      # Get the updated message for response
-      message_to_edit = messages[message_index]
-
-      # Generate HTML content if needed
-      html_content = generate_html_for_message(message_to_edit, content)
-
-      # Create response with updated HTML for the client
-      response = {
-        "type" => "edit_success",
-        "content" => "Message updated successfully",
-        "mid" => obj["mid"],
-        "role" => message_to_edit["role"],
-        "html" => html_content
-      }
-
-      # Include images if they exist
-      if message_to_edit["images"] && message_to_edit["images"].is_a?(Array) && !message_to_edit["images"].empty?
-        response["images"] = message_to_edit["images"]
-      end
-
-      # Push the response - send to session only
-      send_or_broadcast(response.to_json, ws_session_id)
-
-      # Update message status
-      update_message_status_after_edit
-
-      sync_session_state!
-    else
-      # Message not found - send error to session only
-      send_error("message_not_found_for_editing", ws_session_id)
+      edited_message["text"] = content
+      edited_message["images"] = obj["images"] if obj["images"].is_a?(Array)
+      :ok
     end
+    unless result == :ok
+      reason = result == :hidden ? SYSTEM_TEXT_MARKED : "edit_#{result}"
+      send_error(reason, ws_session_id, refusal.merge("reason" => result.to_s))
+      return
+    end
+
+    edited_role = edited_message["role"]
+    Monadic::Workbench::Terminal.changed!(rack_session, edited: edited_message) if edited_role == "assistant"
+
+    # Invalidate any Grok compaction blob: the edited message may already be
+    # folded into the opaque summary, so the cache is now stale. Dropping it
+    # degrades to full-history replay (and re-compaction) on the next turn.
+    rack_session.delete(:grok_compaction)
+
+    # Generate HTML content if needed
+    html_content = generate_html_for_message(edited_message, content)
+
+    # Create response with updated HTML for the client
+    response = {
+      "type" => "edit_success",
+      "content" => "Message updated successfully",
+      "mid" => obj["mid"],
+      "role" => edited_message["role"],
+      "html" => html_content
+    }
+
+    # Include images if they exist
+    if edited_message["images"] && edited_message["images"].is_a?(Array) && !edited_message["images"].empty?
+      response["images"] = edited_message["images"]
+    end
+
+    # Push the response - send to session only
+    send_or_broadcast(response.to_json, ws_session_id)
+
+    # Update message status
+    update_message_status_after_edit
+
+    sync_session_state!
   end
-  
+
   # Generate HTML content for a message
   # @param message [Hash] The message to generate HTML for
   # @param content [String] The text content
@@ -270,9 +321,7 @@ module WebSocketHelper
     # Get session ID for targeted broadcasting
     ws_session_id = Thread.current[:websocket_session_id]
 
-    # Filter messages by current app_name and exclude search messages
-    current_app_name = params["app_name"]
-    filtered_messages = session[:messages].filter { |m| m["type"] != "search" && m["app_name"] == current_app_name }
+    filtered_messages = prepare_filtered_messages
 
     # Update status to reflect any changes (session-targeted)
     if past_messages_data[:changed]
@@ -283,8 +332,6 @@ module WebSocketHelper
     # Send info message (session-targeted)
     info_message = { "type" => "info", "content" => past_messages_data }.to_json
     send_or_broadcast(info_message, ws_session_id)
-
-    sync_session_state!
   end
 
 end

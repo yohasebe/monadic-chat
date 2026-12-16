@@ -1017,6 +1017,110 @@ RSpec.describe "WebSocketHelper STS bridge" do
     end
   end
 
+  describe "connection session in the bridge and reader" do
+    let(:host) { Class.new { include WebSocketHelper }.new }
+    let(:conn) { StsBlockingConn.new }
+    let(:chat) { Monadic::Workspace::Ids.generate(:chat) }
+    let(:settings) { { imported_tool_groups: [{ name: :mermaid }], desk: { second_opinion: false } } }
+    let(:params) { { "app_name" => "LiveConversationOpenAI", "model" => "gpt-realtime-2.1", "sts_tools" => true } }
+    let(:sess) { { parameters: params, messages: [], chat_id: chat, _ws_generation: 7 } }
+    let(:calls) { [] }
+
+    before do
+      app = double("app", settings: settings, preview_mermaid: nil)
+      stub_const("APPS", { params["app_name"] => app })
+      stub_const("CONFIG", { "OPENAI_API_KEY" => "sk-test" })
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(true)
+      allow(Async::WebSocket::Client).to receive(:connect).and_yield(conn)
+      allow(host).to receive(:send_or_broadcast)
+      allow(host).to receive(:sts_spawn_tool_execution) { |_state, call, _tab| calls << call }
+    end
+
+    after { Monadic::CodeRunConsent.forget(chat) }
+
+    def with_bridge
+      Async do |task|
+        host.send(:saved_as, sess, "tab") do
+          state = host.send(:ensure_sts_state!, {})
+          begin
+            wait_until(task) { conn.writes.any? }
+            yield task, state
+          ensure
+            state[:bridge_task].stop
+          end
+          expect(sess[:_sts]).to be_nil
+        end
+      end.wait
+    end
+
+    def tools_at(index)
+      update = conn.parsed_writes.select { |frame| frame["type"] == "session.update" }.fetch(index)
+      Array(update.dig("session", "tools")).map { |tool| tool["name"] }
+    end
+
+    def receive_call(task, name)
+      conn.push(type: "session.updated")
+      conn.push(type: "response.function_call_arguments.done", name: name, call_id: "call", arguments: "{}")
+      wait_until(task) { calls.any? }
+      calls.first
+    end
+
+    it "offers the app tool and replaces the question with run_code on consent" do
+      with_bridge do |task, state|
+        expect(tools_at(0)).to include("ask_to_run_code", "preview_mermaid")
+        expect(tools_at(0)).not_to include("run_code")
+        conn.push(type: "session.updated")
+        wait_until(task) { state[:seeded] }
+        Monadic::CodeRunConsent.allow!(chat)
+        state[:cmd_queue].enqueue([:code_run_outcome, { outcome: "allowed", chat_id: chat }])
+        wait_until(task) { state[:offered_tool_names].include?("run_code") }
+        expect(tools_at(1)).to include("run_code", "preview_mermaid")
+        expect(tools_at(1)).not_to include("ask_to_run_code")
+      end
+    end
+
+    it "receives the question for the resumed chat and generation even with Python stopped" do
+      sess[:messages] << { "role" => "user", "text" => "Hello" }
+      allow(Monadic::Utils::ContainerDependencies).to receive(:container_running?).and_return(false)
+      with_bridge do |task, _state|
+        expect(receive_call(task, "ask_to_run_code")).to include(withheld: false, chat_id: chat, generation: sess[:_ws_generation])
+        expect(tools_at(0)).to include("ask_to_run_code", "preview_mermaid")
+      end
+    end
+
+    it "omits both code tools with tools off" do
+      params["sts_tools"] = false
+      with_bridge { expect(tools_at(0) & %w[ask_to_run_code run_code]).to be_empty }
+    end
+
+    { desk: { terminal: false }, only_tools: ["preview_mermaid"] }.each do |key, restriction|
+      it "omits both code tools when restricted by #{key}" do
+        settings[key] = restriction
+        with_bridge do
+          expect(tools_at(0)).to include("preview_mermaid")
+          expect(tools_at(0) & %w[ask_to_run_code run_code]).to be_empty
+        end
+      end
+    end
+
+    it "refuses a received run after the chat or connection changes" do
+      Monadic::CodeRunConsent.allow!(chat)
+      other = Monadic::Workspace::Ids.generate(:chat)
+      Monadic::CodeRunConsent.allow!(other)
+      allow(Monadic::Consent::Connections).to receive(:live?).and_return(true)
+      expect(WebSocketHelper).not_to receive(:sts_tool_host)
+      with_bridge do |task, state|
+        call = receive_call(task, "run_code")
+        expect(call).to include(withheld: false, chat_id: chat, generation: sess[:_ws_generation])
+        [sess.merge(chat_id: other), sess.merge(_ws_generation: 8)].each do |changed|
+          expect(host.send(:sts_execute_tool_safely, call, state, "tab", changed)).to include("conversation changed")
+        end
+      end
+    ensure
+      Monadic::CodeRunConsent.forget(other)
+    end
+  end
+
   describe "full bridge (Async::WebSocket::Client.connect mocked, no network)" do
     it "runs chunk → session.updated → commit → upstream events end to end" do
       stub_const("CONFIG", { "OPENAI_API_KEY" => "sk-test" })

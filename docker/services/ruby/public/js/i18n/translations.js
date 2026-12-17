@@ -207,6 +207,7 @@ const webUITranslations = {
         selectMatching: "Select all that can be moved to the Trash",
       },
       offerNotConnected: "Not sent: the page was not connected. Ask the AI again.",
+      aptShared: "Packages installed with apt affect other chats in this Python container and remain after you delete the chat.",
       codeRun: {
         ask: "Allow this",
         skip: "Set aside",
@@ -921,6 +922,7 @@ const webUITranslations = {
         selectMatching: "ゴミ箱に移せるものをすべて選ぶ",
       },
       offerNotConnected: "送信していません。ページが接続されていませんでした。AI にもう一度頼んでください。",
+      aptShared: "apt で入れたパッケージは、同じ Python コンテナを使うほかの会話にも影響し、会話を削除しても残ります。",
       codeRun: {
         ask: "この操作を許可",
         skip: "見送る",
@@ -1635,6 +1637,7 @@ const webUITranslations = {
         selectMatching: "选择所有可移到废纸篓的项目",
       },
       offerNotConnected: "未发送：页面当时未连接。请再次向 AI 提出请求。",
+      aptShared: "用 apt 安装的软件包会影响使用此 Python 容器的其他对话，删除对话后仍会保留。",
       codeRun: {
         ask: "允许此操作",
         skip: "暂不",
@@ -2351,6 +2354,7 @@ const webUITranslations = {
         selectMatching: "휴지통으로 옮길 수 있는 항목 모두 선택",
       },
       offerNotConnected: "보내지 않았습니다. 페이지가 연결되어 있지 않았습니다. AI에게 다시 요청해 주세요.",
+      aptShared: "apt로 설치한 패키지는 이 Python 컨테이너를 사용하는 다른 대화에도 영향을 주며 대화를 삭제해도 남습니다.",
       codeRun: {
         ask: "이 작업 허용",
         skip: "보류",
@@ -3065,6 +3069,7 @@ const webUITranslations = {
         selectMatching: "Seleccionar todo lo que se puede mover a la papelera",
       },
       offerNotConnected: "No enviado: la página no estaba conectada. Vuelve a pedírselo a la IA.",
+      aptShared: "Los paquetes instalados con apt afectan a otros chats de este contenedor de Python y se conservan al eliminar el chat.",
       codeRun: {
         ask: "Permitir esta acción",
         skip: "Dejar de lado",
@@ -3779,6 +3784,7 @@ const webUITranslations = {
         selectMatching: "Sélectionner tout ce qui peut aller à la corbeille",
       },
       offerNotConnected: "Non envoyé : la page n'était pas connectée. Demandez-le de nouveau à l'IA.",
+      aptShared: "Les paquets installés avec apt affectent les autres conversations de ce conteneur Python et restent après la suppression de la conversation.",
       codeRun: {
         ask: "Autoriser cette action",
         skip: "Laisser de côté",
@@ -4493,6 +4499,7 @@ const webUITranslations = {
         selectMatching: "Alles auswählen, was in den Papierkorb kann",
       },
       offerNotConnected: "Nicht gesendet: Die Seite war nicht verbunden. Bitten Sie die KI erneut darum.",
+      aptShared: "Mit apt installierte Pakete wirken sich auf andere Chats in diesem Python-Container aus und bleiben nach dem Löschen des Chats erhalten.",
       codeRun: {
         ask: "Diese Aktion erlauben",
         skip: "Zurückstellen",

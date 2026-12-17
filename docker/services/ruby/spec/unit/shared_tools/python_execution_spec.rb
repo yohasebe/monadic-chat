@@ -2,23 +2,20 @@
 
 require_relative "../../spec_helper"
 require_relative "../../../lib/monadic/shared_tools/python_execution"
-
-# The code runner the tool hands the code to (MonadicHelper#run_code): it
-# records what it was given.
-module MonadicHelper
-  def run_code(code:, command:, extension:, session: nil, run_dir: nil)
-    (@code_runs ||= []) << { code: code, run_dir: run_dir }
-    "The code has been executed successfully"
-  end
-end
+require_relative "../../../lib/monadic/app"
 
 RSpec.describe "MonadicSharedTools::PythonExecution" do
   let(:test_class) do
-    Class.new do
-      include MonadicHelper
+    Class.new(MonadicApp) do
       include MonadicSharedTools::PythonExecution
-      attr_reader :code_runs
     end
+  end
+
+  let(:env) { { 'VIRTUAL_ENV' => 'chat/py' } }
+
+  before do
+    allow(Monadic::Workspace::Packages).to receive(:with_env).and_yield(env)
+    allow(app).to receive(:send_code).and_return("The code has been executed successfully")
   end
 
   let(:app) { test_class.new }
@@ -31,7 +28,7 @@ RSpec.describe "MonadicSharedTools::PythonExecution" do
       allow(Monadic::Workbench::ChatOutput).to receive(:take_all)
         .and_return({ paths: ["#{job[:relative]}/plot.png"], shown: true })
       result = app.run_code(code: "print(1)", command: "python", extension: "py", session: session)
-      expect(app.code_runs).to eq([{ code: "print(1)", run_dir: job }])
+      expect(app).to have_received(:send_code).with(hash_including(code: "print(1)", run_dir: job.merge(env: env)))
       expect(result).to include("#{job[:relative]}/plot.png", "work screen")
     end
 
@@ -58,6 +55,7 @@ RSpec.describe "MonadicSharedTools::PythonExecution" do
       allow(Monadic::Workbench::Terminal).to receive(:record)
 
       app.run_bash_command(command: "ls -l", session: session, workbench: caller)
+      expect(app).to have_received(:bash_command_in).with("ls -l", anything, env: env)
 
       expect(Monadic::Workbench::Terminal).to have_received(:record)
         .with(caller, tool: "run_bash_command", input: "ls -l", folder: job[:relative], output: "total 0\n")
@@ -71,14 +69,21 @@ RSpec.describe "MonadicSharedTools::PythonExecution" do
       app.lib_installer(command: "numpy", packager: "pip", workbench: caller)
 
       expect(Monadic::Workbench::Terminal).to have_received(:record)
-        .with(caller, tool: "lib_installer", input: "pip install numpy", folder: "", output: "Successfully installed numpy\n")
+        .with(caller, tool: "lib_installer", input: "pip install numpy", packager: "pip", folder: "", output: "Successfully installed numpy\n")
+    end
+
+    it "rejects options before creating an environment or marking an attempt" do
+      expect(Monadic::Workbench::Terminal).not_to receive(:installing)
+      expect(Monadic::Workspace::Packages).not_to receive(:with_env)
+      expect(app.lib_installer(command: "name --target")).to include("not options")
+      expect(app.lib_installer(command: "a", packager: "npm")).to include("Invalid packager")
     end
 
     it "runs nothing without a chat" do
       allow(Monadic::Workbench::ChatOutput).to receive(:run_folder).and_return(nil)
       result = app.run_code(code: "print(1)", command: "python", extension: "py", session: session)
       expect(result).to include("no chat folder")
-      expect(app.code_runs).to be_nil
+      expect(app).not_to have_received(:send_code)
     end
 
     context "when code is empty" do

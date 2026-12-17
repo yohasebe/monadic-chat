@@ -60,6 +60,15 @@ RSpec.describe Monadic::Workspace::TurnRange do
     expect(cards.to_json).not_to include("turn_number")
   end
 
+  it "keeps terminal records off past_messages without changing the saved reply" do
+    answer["workbench_runs"] = [{ "output" => "private" }]
+    page = described_class.history(cards)
+    expect(page["type"]).to eq("past_messages")
+    expect(page["content"]).to include(answer.except("workbench_runs", "workbench_installed"))
+    expect(page.to_json).not_to include("workbench_runs", "private")
+    expect(answer["workbench_runs"]).to eq([{ "output" => "private" }])
+  end
+
   it "sends the same positions on import and reconnect, even without message IDs" do
     cards.unshift(card("sys", "system"), card("other", "user", app_name: "Else"), card(nil, "user"))
     allow(socket).to receive(:prepare_apps_data).and_return({})

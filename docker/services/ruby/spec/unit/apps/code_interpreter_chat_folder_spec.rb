@@ -36,6 +36,10 @@ RSpec.describe 'code that runs in a run folder of the chat' do
     allow(Monadic::Utils::Environment).to receive(:state_path).and_return(@state)
     allow(Monadic::Utils::Environment).to receive(:in_container?).and_return(true)
     allow(MonadicSharedTools::WorkbenchTools).to receive(:show_file).and_return('{"status":"shown_in_work_screen"}')
+    # The chat's package environment is ready. Without a chat the real
+    # check runs.
+    allow(Monadic::Workspace::Packages).to receive(:with_env).and_call_original
+    allow(Monadic::Workspace::Packages).to receive(:with_env).with(workbench, any_args).and_yield({})
     # The container: it sees the shared folder at /monadic/data, and the
     # code writes the files of `writes` where it runs.
     allow(app).to receive(:capture_command) do |argv, chdir: nil, **|

@@ -8,7 +8,7 @@
   let pending = null;
 
   function t(key, fallback) {
-    return (typeof getTranslation === 'function') ? getTranslation('ui.codeRun.' + key, fallback) : fallback;
+    return (typeof getTranslation === 'function') ? getTranslation('ui.' + key, fallback) : fallback;
   }
 
   function closeChips() {
@@ -25,7 +25,7 @@
       role.value = 'user';
       $dispatch(role, 'change');
     }
-    const message = t('message', 'Confirmed: run code in this chat.');
+    const message = t('codeRun.message', 'Confirmed: run code in this chat.');
     pending = { id: data.offer_id, draft: box.value, text: message };
     box.value = message;
     send.click();
@@ -64,15 +64,16 @@
     const icon = document.createElement('i');
     icon.className = 'fas fa-terminal';
     icon.setAttribute('aria-hidden', 'true');
-    button.append(icon, ' ' + t('ask', 'Allow this'));
+    button.append(icon, ' ' + t('codeRun.ask', 'Allow this'));
     const skip = document.createElement('button');
     skip.type = 'button';
     skip.className = 'btn btn-secondary code-run-ask code-run-skip';
-    skip.textContent = t('skip', 'Set aside');
+    skip.textContent = t('codeRun.skip', 'Set aside');
     const choices = document.createElement('div');
     choices.className = 'offer-choices';
     choices.append(button, skip);
-    bar(body).replaceChildren(detail(t('detail', 'The AI asks to run code and commands in this chat. They run in the Python container, where they can read and change the shared folder, install packages and reach the network. Allowed once, it runs them for the rest of this chat.')), choices);
+    bar(body).replaceChildren(detail(t('codeRun.detail', 'The AI asks to run code and commands in this chat. They run in the Python container, where they can read and change the shared folder, install packages and reach the network. Allowed once, it runs them for the rest of this chat.') + ' ' +
+      t('aptShared', 'Packages installed with apt affect other chats in this Python container and remain after you delete the chat.')), choices);
     $on(button, 'click', function (event) {
       event.preventDefault();
       if (button.disabled) return;
@@ -85,7 +86,7 @@
       if (typeof window.safeWsSend === 'function') {
         window.safeWsSend({ message: 'OFFER_DECLINE', kind: 'code_run', offer_id: data.offer_id });
       }
-      bar(body).replaceChildren(detail(t('declined', 'The AI does not run code in this chat until you allow it.')));
+      bar(body).replaceChildren(detail(t('codeRun.declined', 'The AI does not run code in this chat until you allow it.')));
     });
   }
 

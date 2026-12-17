@@ -4,6 +4,7 @@ require 'securerandom'
 require 'set'
 require 'time'
 require_relative 'area'
+require_relative '../adapters/bash_command_helper'
 require_relative 'desk'
 require_relative '../only_tools'
 require_relative '../utils/secret_redactor'
@@ -145,13 +146,13 @@ module Monadic
       # folder; empty for an install) and what it printed. Kept only while
       # the chat is still in the epoch caller began in and does not hide
       # words. Never raises.
-      def record(caller, tool:, input:, folder:, output:, command: nil)
+      def record(caller, tool:, input:, folder:, output:, command: nil, packager: nil)
         chat_id = caller&.chat_id
         return false unless chat_id && RECORDED_TOOLS.include?(tool.to_s)
         return false unless Monadic::Utils::Privacy::Taint.allows?(chat_id, :work_screen)
 
         run = clean_runs([{ 'tool' => tool.to_s, 'input' => input.to_s, 'output' => output.to_s,
-                            'folder' => folder.to_s, 'command' => command.to_s, 'at' => Time.now.utc.iso8601 }]).first
+                            'packager' => packager, 'folder' => folder.to_s, 'command' => command.to_s, 'at' => Time.now.utc.iso8601 }]).first
         kept = pending(caller, late: true) do |entry|
           @sequence[chat_id] += 1
           run.merge!('seq' => @sequence[chat_id], 'id' => new_id, 'request_id' => caller.request_id,
@@ -255,6 +256,9 @@ module Monadic
                   'command' => clean(raw['command'])[0, 200], 'folder' => clean(raw['folder'])[0, FOLDER_CHARS],
                   'input_truncated' => raw['input_truncated'] == true || input.length > INPUT_CHARS,
                   'truncated' => raw['truncated'] == true || cut }
+          if raw['tool'] == 'lib_installer' && MonadicHelper::INSTALLERS.key?(raw['packager'])
+            run['packager'] = raw['packager']
+          end
           seq = raw['seq']
           run['seq'] = seq if seq.is_a?(Integer) && seq.positive?
           at = raw['at']
@@ -555,7 +559,7 @@ module Monadic
         code = run['tool'] == 'run_code'
         asker = run['asker']
         asked = !!(asker && tab && asker['tab'] == tab.to_s && asker['generation'] == generation)
-        run.slice('id', 'tool', 'command', 'folder', 'input_truncated', 'truncated', 'at')
+        run.slice('id', 'tool', 'packager', 'command', 'folder', 'input_truncated', 'truncated', 'at')
            .merge('input' => code ? nil : run['input'], 'code_lines' => code ? lines_of(run, 'code') : nil,
                   'output_lines' => lines_of(run, 'output'), 'asked' => asked || nil,
                   'voice' => (asked && asker['voice']) || nil, 'since' => asked ? asker['since'] : nil).compact

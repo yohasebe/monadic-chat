@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../workspace/shared_folder_preview'
+require_relative '../utils/shared_path_guard'
 
 module Monadic
   module Workbench
@@ -119,7 +120,7 @@ module Monadic
 
       def path?(path)
         path.is_a?(String) && path.valid_encoding? && !path.empty? && path.length <= PATH_LIMIT &&
-          !path.start_with?('/') && !path.include?("\0") && !path.include?('\\') &&
+          !Monadic::Utils::SharedPathGuard.package_path?(path) && !path.start_with?('/') && !path.include?("\0") && !path.include?('\\') &&
           path.split('/').none? { |part| part.empty? || part == '.' || part == '..' }
       end
 

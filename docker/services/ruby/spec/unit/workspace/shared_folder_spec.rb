@@ -4,6 +4,9 @@ require 'spec_helper'
 require 'tmpdir'
 require 'fileutils'
 require_relative '../../../lib/monadic/workspace'
+require_relative '../../../lib/monadic/workbench/made'
+require_relative '../../../lib/monadic/workbench/file_item'
+require_relative '../../../lib/monadic/workspace/chat_files'
 
 # The shared folder as the page lists it: what each entry is, what must not
 # be removed, what a chat is using, and folder sizes counted apart from the
@@ -25,6 +28,31 @@ RSpec.describe Monadic::Workspace::SharedFolder do
 
   let(:ids) { Monadic::Workspace::Ids }
   let(:ledger) { Monadic::Workspace::Ledger.new(File.join(@state, 'ledger.json')) }
+
+  it 'hides only the package tree directly under a conversation' do
+    folder = 'conversations/example'
+    path = "#{folder}/.packages/py/library.txt"
+    write(path)
+    write("#{folder}/work/.packages/note.txt")
+    expect(described_class.list(folder, ledger: ledger)[:items].map { |i| i[:name] }).to eq(['work'])
+    expect(described_class.matching(folder, ledger: ledger, query: 'packages')[:matched]).to eq(0)
+    expect(described_class.entry("#{folder}/work/.packages/note.txt", ledger: ledger)[:kind]).to eq('file')
+    expect { described_class.entry(path, ledger: ledger) }.to raise_error(described_class::Invalid)
+    expect { described_class.list("#{folder}/.PACKAGES", ledger: ledger) }.to raise_error(described_class::Invalid)
+    expect(Monadic::Utils::SharedPathGuard.resolve_in_shared(path)).to be_nil
+    expect(Monadic::Workbench::Made.clean([path])).to be_nil
+    expect(Monadic::Workbench::TurnTrash.inside(folder, path)).to be_nil
+    expect { Monadic::Workspace::SharedFolderPreview.open_file(path) }.to raise_error(Monadic::Workspace::SharedFolderPreview::Invalid)
+    expect { Monadic::Workbench::FileItem.entry_for(path) }.to raise_error(Monadic::Workbench::FileItem::Refused)
+    expect(Monadic::Workspace::Folders.real_path(path)).to be_nil
+    guard = Monadic::Utils::SharedPathGuard
+    expect { guard.write_file!(File.join(@data, path), 'new') }.to raise_error(guard::InvalidPath, /Reserved/)
+    expect { guard.write_file!(File.join(@data, folder, '.packages'), 'new') }.to raise_error(guard::InvalidPath, /Reserved/)
+    expect { guard.mkdir_p!(File.join(@data, folder, '.packages/new')) }.to raise_error(guard::InvalidPath, /Reserved/)
+    File.symlink(File.join(@data, path), File.join(@data, 'alias'))
+    expect(Monadic::Utils::SharedPathGuard.resolve_in_shared('alias')).to be_nil
+    expect { Monadic::Workspace::ChatFiles.shared_relative!("#{folder}/./.PACKAGES/x") }.to raise_error(Monadic::Workspace::ChatFiles::Refused)
+  end
 
   def write(relative, body = 'x')
     path = File.join(@data, relative)

@@ -30,6 +30,7 @@ describe('The chip that allows running code', () => {
     document.getElementById('send').addEventListener('click', () => { sending = document.getElementById('message').value; });
     window.CodeRunConsent.renderOffer({ mid: 'r1', offer_id: 'cr_1' });
     expect(chip()).toHaveLength(2);
+    expect(document.querySelector('#r1 .code-run-detail').textContent).toContain('apt affect other chats');
     chip()[0].click();
     expect(sending).toBe('Confirmed: run code in this chat.');
     expect(window.CodeRunConsent.takeAccept('something else')).toBeNull();

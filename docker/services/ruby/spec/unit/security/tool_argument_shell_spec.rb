@@ -63,6 +63,16 @@ RSpec.describe "tool arguments never reach a shell" do
     # The run folder of the chat the code runs in.
     let(:run_dir) { { path: @dir, relative: "conversations/c/artifacts/j_1" } }
 
+    it "passes the chat environment to code and shell commands only when supplied" do
+      env = { 'VIRTUAL_ENV' => 'chat/py' }
+      app.send(:send_code, code: "print(1)", command: "python", extension: "py", max_retries: 0, run_dir: run_dir.merge(env: env))
+      expect(app).to have_received(:capture_command).with(anything, hash_including(env: env, container: :python))
+      app.send(:send_command, command: "echo ok", env: env)
+      expect(app).to have_received(:capture_command).with(a_string_including("echo ok"), hash_including(env: env))
+      app.send(:send_command, command: %w[check_environment])
+      expect(app).to have_received(:capture_command).with(%w[check_environment], hash_including(env: {}))
+    end
+
     it "runs nothing without a run folder of a chat" do
       result = app.send(:send_code, code: "print(1)", command: "python", extension: "py", max_retries: 0)
       expect(result).to include("no chat folder")

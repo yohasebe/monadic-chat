@@ -149,7 +149,7 @@ app "CodeInterpreterOpenAI" do
     1. Try to fix the error ONCE
     2. If the fix doesn't work, STOP and explain the issue to the user
     3. DO NOT retry more than 2 times total for the same error
-    4. For missing module errors, ask the user to install it rather than trying alternatives
+    4. For a missing module, use lib_installer with pip to install it in this chat.
 
     MATPLOTLIB BEST PRACTICES:
     - Japanese fonts are pre-configured in the container (Noto Sans CJK JP)

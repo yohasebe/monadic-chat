@@ -10,6 +10,8 @@ module Monadic
     # Files used by tools belong to the active shared volume, never the CWD.
     # Unlike SharedFilePath (/data downloads), tools may use subdirectories.
     module SharedPathGuard
+      CONVERSATIONS = 'conversations'
+      PACKAGES = '.packages'
       CONTAINER_ROOT = Monadic::Shell::SHARED_VOLUME
       IMAGE_EXTENSIONS = %w[.jpg .jpeg .png .gif .webp].freeze
       AUDIO_EXTENSIONS = %w[.mp3 .mp4 .mpeg .mpga .m4a .wav .webm .ogg .flac].freeze
@@ -19,6 +21,12 @@ module Monadic
       USER_CODE_FLAG = "MONADIC_LOAD_USER_CODE"
 
       module_function
+
+      # Relative to the shared folder, after removing empty and dot components.
+      def package_path?(relative)
+        parts = relative.split('/', 4)
+        parts.size >= 3 && parts.first.casecmp?(CONVERSATIONS) && parts[2].casecmp?(PACKAGES)
+      end
 
       # Returns the canonical path, or nil. For output files, resolve the
       # nearest existing ancestor, including symlinks; dangling links fail.
@@ -51,6 +59,10 @@ module Monadic
         real_root = canonical_path(root)
         real_path = canonical_path(candidate)
         raise InvalidPath, "path must be within the shared volume" unless real_path.start_with?("#{real_root}/")
+        if package_path?(real_path.delete_prefix("#{real_root}/")) ||
+           package_path?(File.expand_path(candidate).delete_prefix("#{root}/"))
+          raise InvalidPath, "Reserved package folder"
+        end
         raise InvalidPath, "File not found or not a regular file" if must_exist && !File.file?(real_path)
         if allowed && !allowed.include?(File.extname(real_path).downcase)
           raise InvalidPath, "Unsupported #{kind} format: path must point to a #{allowed.join(', ')} file"
@@ -286,6 +298,8 @@ module Monadic
         lexical = lexical_path(checked_name!(path))
         name = File.basename(lexical)
         parts = shared_parts!(File.dirname(lexical), strict: strict)
+        raise InvalidPath, 'Reserved package folder' if package_path?((parts + [name]).join('/'))
+
         trusted = trusted_dir_ids
         SharedFs.in_dir(shared_root, parts, skip_dirs: trusted) do |dir|
           # The name itself may not be one of the code folders either: not
@@ -335,6 +349,7 @@ module Monadic
         raise InvalidPath, "path must be within the shared volume" unless real == root || real.start_with?("#{root}/")
 
         parts = real.delete_prefix(root).split("/").reject(&:empty?)
+        raise InvalidPath, 'Reserved package folder' if package_path?(parts.join('/'))
         if TRUSTED_CODE_DIRS.include?(parts.first.to_s.downcase)
           raise InvalidPath, "Files are not written to the apps, helpers, scripts or services folders"
         end

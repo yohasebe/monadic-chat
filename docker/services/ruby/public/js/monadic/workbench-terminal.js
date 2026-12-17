@@ -113,6 +113,9 @@
     }
     if (run.folder) head.appendChild(element('span', 'workbench-terminal-folder', run.folder));
     node.appendChild(head);
+    if (run.packager === 'apt') {
+      node.appendChild(element('p', 'workbench-terminal-note', t('ui.aptShared', 'Packages installed with apt affect other chats in this Python container and remain after you delete the chat.')));
+    }
     if (code) node.appendChild(partNode(run, 'code', 'workbench-terminal-input'));
     node.appendChild(partNode(run, 'output', 'workbench-terminal-output'));
     if (run.input_truncated) node.appendChild(element('div', 'workbench-terminal-note', t('ui.workbench.terminalInputShortened', 'What ran is shortened here.')));

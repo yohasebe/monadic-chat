@@ -166,9 +166,10 @@ module MonadicSharedTools
 
     # What the asking tab has selected in the work screen, read now
     # (Monadic::Workbench::Look): a Look::Result whose image, if any, the
-    # provider's helper places after the result, or a refusal.
-    def look_at_workbench(scope: 'visible', item: nil, workbench: nil)
-      Monadic::Workbench::Look.run(workbench, scope: scope, item: item)
+    # provider's helper places after the result, or a refusal. first_cell
+    # and last_cell: the cells of a notebook to read.
+    def look_at_workbench(scope: 'visible', item: nil, first_cell: nil, last_cell: nil, workbench: nil)
+      Monadic::Workbench::Look.run(workbench, scope: scope, item: item, cells: Monadic::Workbench::LookTool.cells(first_cell, last_cell))
     end
 
     # Puts an item of the work screen away (by its id): it leaves the desk,

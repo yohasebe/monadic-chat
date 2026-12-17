@@ -2621,6 +2621,11 @@
         details.push(t('ui.workbench.lookLines', 'lines {first}–{last}')
           .replace('{first}', String(lines.first)).replace('{last}', String(lines.last)));
       }
+      const cells = entry.kind === 'notebook' ? entry.cells : null;
+      if (cells && Number.isInteger(cells.first) && Number.isInteger(cells.last)) {
+        details.push(t('ui.workbench.lookCells', 'cells {first}–{last}')
+          .replace('{first}', String(cells.first)).replace('{last}', String(cells.last)));
+      }
       const pages = entry.kind === 'pdf' ? entry.pages : null;
       if (pages && Number.isInteger(pages.first)) {
         details.push(pages.first === pages.last
@@ -3060,27 +3065,37 @@
     return seen.bottom > seen.top && seen.right > seen.left ? seen : null;
   }
 
-  // The lines of a text box in view (frame: what of the box can be seen),
-  // as line numbers, measured now: the line elements are in order, so two
-  // binary searches find the first line that ends below the frame's top and
-  // the first that starts at or below its bottom. A line partly in view
-  // counts.
-  function linesInView(box, frame) {
-    const lines = box.querySelectorAll('.workbench-lines > li');
-    if (lines.length === 0) return null;
+  // Which of rows (elements one below another) are in view (frame: what of
+  // their box can be seen), measured now, as [first, last] indexes or null:
+  // they are in order, so two binary searches find the first that ends
+  // below the frame's top and the first that starts at or below its bottom.
+  // One partly in view counts.
+  function rowsInView(rows, frame) {
     const firstWhere = (test) => {
       let lo = 0;
-      let hi = lines.length;
+      let hi = rows.length;
       while (lo < hi) {
         const mid = (lo + hi) >> 1;
-        if (test(lines[mid].getBoundingClientRect())) hi = mid;
+        if (test(rows[mid].getBoundingClientRect())) hi = mid;
         else lo = mid + 1;
       }
       return lo;
     };
     const first = firstWhere((r) => r.bottom > frame.top);
     const after = firstWhere((r) => r.top >= frame.bottom);
-    return first < after ? { first_line: first + 1, last_line: after } : null;
+    return first < after ? [first, after - 1] : null;
+  }
+
+  // The lines of a text box in view, as line numbers.
+  function linesInView(box, frame) {
+    const found = rowsInView(box.querySelectorAll('.workbench-lines > li'), frame);
+    return found ? { first_line: found[0] + 1, last_line: found[1] + 1 } : null;
+  }
+
+  // The cells of a drawn notebook in view, by their numbers.
+  function cellsInView(cells, frame) {
+    const found = rowsInView(cells, frame);
+    return found ? { first_cell: Number(cells[found[0]].dataset.cell), last_cell: Number(cells[found[1]].dataset.cell) } : null;
   }
 
   // Characters (not UTF-16 units) the user selected inside node, at most
@@ -3120,8 +3135,16 @@
     if (drawn.failed || drawn.unshowable) return report(null, 'failed');
     const frame = visibleRect(drawn.node);
     if (!frame) return report(null, 'not_shown');
-    // Drawn, the text's lines are not what is in view.
-    if (kind === 'text' && drawn.mode === 'drawn') return report(null, 'rendered');
+    // Drawn, the text's lines are not what is in view; a notebook's cells are.
+    if (kind === 'text' && drawn.mode === 'drawn') {
+      const notebook = drawn.node.querySelector('.workbench-notebook');
+      if (!notebook) return report(null, 'rendered');
+      const cells = notebook.querySelectorAll('.workbench-nb-cell');
+      if (cells.length === 0) return report(null, 'empty');
+      const within = visibleRect(notebook);
+      const inView = within ? cellsInView(cells, within) : null;
+      return inView ? report(inView, null) : report(null, 'not_shown');
+    }
     if (kind === 'text') {
       if (!drawn.loaded) return report(null, 'drawing');
       const lines = linesInView(drawn.node, frame);
@@ -4221,6 +4244,7 @@
       if (chosen) out.selected_lines = chosen;
       return out;
     }
+    if (wants.includes('range') && now.range && Number.isInteger(now.range.first_cell)) return { range: now.range, note: null };
     return { range: null, note: now.note || 'unknown' };
   }
 

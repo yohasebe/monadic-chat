@@ -155,6 +155,19 @@ RSpec.describe Monadic::Workbench::Observation do
     end
   end
 
+  it "takes the cells in view of a notebook, and of no other file" do
+    report = lambda do |item, first, last|
+      { "item_id" => item["id"], "version" => item.dig("file", "sha256"), "range" => { "first_cell" => first, "last_cell" => last } }
+    end
+    text = open_file("a.txt", "a\n")
+    expect(selected(observe(report.call(text, 1, 2)))).to include("range_note" => "unknown")
+    notebook = open_file("n.ipynb", "{}")
+    expect(selected(observe(report.call(notebook, 2, 3)))).to include("range" => { "first_cell" => 2, "last_cell" => 3 })
+    [[3, 2], [0, 1], [1, Monadic::Workbench::Observation::CELLS_LIMIT + 1]].each do |first, last|
+      expect(selected(observe(report.call(notebook, first, last)))).to include("range_note" => "unknown")
+    end
+  end
+
   it "takes no report for another item or another version, and keeps only the known reasons for none" do
     item = open_file("a.txt", "a\n")
     sha = item.dig("file", "sha256")

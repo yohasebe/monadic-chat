@@ -179,6 +179,7 @@ module MonadicSharedTools
                          "for the browser, still its viewport, not the whole page). " \
                          "When a PDF's result says page_text_stopped 'time', reading ran out of time after pages.last " \
                          "and the later pages were not read; for one of them, ask the user to show it and look with scope 'visible'. " \
+                         "#{Monadic::Workbench::LookTool::NOTEBOOK_HINT} " \
                          "Read what the conversation needs: what is in view or marked first, the whole only when " \
                          "the question needs it (it takes more of the context). An item from the Library (kind " \
                          "'library') is read as the rest. " \
@@ -191,7 +192,9 @@ module MonadicSharedTools
                 description: "'visible' (default) or 'whole'",
                 required: false
               },
-              { name: :item, type: "string", description: Monadic::Workbench::LookTool::ITEM_PARAM, required: false }
+              { name: :item, type: "string", description: Monadic::Workbench::LookTool::ITEM_PARAM, required: false },
+              { name: :first_cell, type: "integer", description: Monadic::Workbench::LookTool::FIRST_CELL, required: false },
+              { name: :last_cell, type: "integer", description: Monadic::Workbench::LookTool::LAST_CELL, required: false }
             ]
           },
           {

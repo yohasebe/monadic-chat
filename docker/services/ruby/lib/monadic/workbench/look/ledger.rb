@@ -46,7 +46,7 @@ module Monadic
         ID = /look_[0-9a-f]{16}/
 
         Observation = Struct.new(:id, :tool_call_id, :item_id, :kind, :name, :path, :version, :scope, :at, :image,
-                                 :result, :caption, :text_chars, :lines, :truncated, :empty, :state, :image_sha256,
+                                 :result, :caption, :text_chars, :lines, :cells, :truncated, :empty, :state, :image_sha256,
                                  :source, :pages, :parts, :cuts, :stopped, :crop, :file, :file_sha256, keyword_init: true)
 
         @ledgers = {}
@@ -245,7 +245,7 @@ module Monadic
 
             # The characters it gives: of its text and of the text the user
             # selected, also with an image.
-            chars = seen[:text].to_s.length + seen[:selection].to_s.length
+            chars = seen[:text].to_s.length + seen[:selection].to_s.length + seen[:text_chars].to_i
             if @observations.sum { |o| o.text_chars.to_i } + chars > TEXT_CHARS
               raise Refused.new('too_large', 'this reply has looked at too much text')
             end
@@ -256,10 +256,11 @@ module Monadic
                         asked_first: seen[:asked_first], asked_last: seen[:asked_last],
                         partial: seen[:partial_line] || nil }.compact
                     end
+            cells = seen[:first_cell] && { first: seen[:first_cell], last: seen[:last_cell], total: seen[:total_cells] }
             @observations << Observation.new(
               id: id, item_id: seen[:item_id], kind: seen[:kind], name: seen[:name], path: seen[:path],
               version: seen[:version], scope: seen[:scope], at: Time.now.utc.iso8601, image: image,
-              result: seen[:result], caption: seen[:caption], text_chars: chars, lines: lines,
+              result: seen[:result], caption: seen[:caption], text_chars: chars, lines: lines, cells: cells,
               truncated: seen[:truncated], empty: seen[:empty], state: 'acquired',
               image_sha256: image&.sha256, source: image&.source || seen[:source], pages: seen[:pages], parts: seen[:parts],
               cuts: seen[:cuts].nil? || seen[:cuts].empty? ? nil : seen[:cuts], stopped: seen[:stopped], crop: seen[:crop],
@@ -376,6 +377,7 @@ module Monadic
                 'version' => o.version, 'image_sha256' => o.image_sha256, 'file_sha256' => o.file_sha256,
                 'source' => o.source,
                 'scope' => o.scope, 'at' => o.at, 'lines' => o.lines&.transform_keys(&:to_s),
+                'cells' => o.cells&.transform_keys(&:to_s),
                 'truncated' => o.truncated, 'empty' => o.empty, 'image' => !o.image_sha256.nil?,
                 'pages' => o.pages&.transform_keys(&:to_s)&.compact, 'parts' => o.parts, 'cuts' => o.cuts,
                 'stopped' => o.stopped,

@@ -213,7 +213,9 @@ module Monadic
       # provider): no image is kept, and the model is told so.
       # item: an item's id to look at, selected or not (one not selected
       # is read whole).
-      def run(caller, scope: 'visible', images: true, item: nil)
+      # cells: [first, last] (either nil) of a notebook's cells to read in
+      # place of those in view or all.
+      def run(caller, scope: 'visible', images: true, item: nil, cells: nil)
         scope = scope.to_s
         raise Refused.new('unsupported_kind', "scope must be one of #{SCOPES.join(', ')}") unless SCOPES.include?(scope)
         raise Refused.new('connection_gone', 'this reply cannot look at the work screen') unless caller
@@ -232,14 +234,16 @@ module Monadic
         return listed if listed
 
         selection, named = target_for(board, caller, item)
-        scope = 'whole' if named
+        cells = nil if cells.to_a.compact.empty?
+        scope = 'whole' if named || cells
         looked_at = selection.item
         unless Desk.allows?(Desk.for_session(caller.session), looked_at)
           raise Refused.new('not_in_this_app', Desk::NOT_IN_THIS_APP)
         end
         ledger = Ledger.for(caller.chat_id, caller.epoch, caller.request_id, session: caller.session, tab: caller.tab)
         ledger.one_at_a_time do
-          seen = read(board, selection, scope, caller: caller, deadline: deadline, named: named, files: images)
+          seen = read(board, selection, scope, caller: caller, deadline: deadline, named: named, files: images,
+                                                  cells: cells)
           seen = seen.merge(image: nil, image_withheld: true) if !images && seen[:image]
           if named
             unless board.still_there?(looked_at) && (seen[:holds].nil? || seen[:holds].call)
@@ -393,8 +397,11 @@ module Monadic
       # { item_id:, kind:, name:, path:, version:, image: | text: ... }.
       # named: an item the tab has not selected (no page to ask for its
       # picture or its view).
-      def read(board, selection, scope, caller:, deadline:, named: false, files: true)
+      def read(board, selection, scope, caller:, deadline:, named: false, files: true, cells: nil)
         item = selection.item
+        if cells && !Notebook.notebook?(item.dig('file', 'path').to_s)
+          raise Refused.new('unsupported_kind', 'only a Jupyter notebook has cells; look without first_cell and last_cell')
+        end
         if item['artifact']
           entry = item['artifact']
           read = Artifact.read(entry['id'], chat_id: board.chat_id)
@@ -450,7 +457,12 @@ module Monadic
           end
           lines = scope == 'visible' ? lines_in_view(board, selection, caller, deadline) : nil
           bytes = board.file_read(item['id'], sha256: file['sha256'])[:bytes]
-          content = lines ? visible_text(bytes, **lines) : whole_text(bytes)
+          if Notebook.notebook?(file['path']) && (lines.nil? || lines[:cells] || lines[:empty])
+            first, last = cells || lines&.dig(:cells)
+            notebook = Notebook.read(bytes, first: first, last: last, limit: TEXT_CHARS)
+            return seen(item, 'notebook', file['name'], file['path'], file['sha256'], **notebook) if notebook
+          end
+          content = lines && !lines[:cells] ? visible_text(bytes, **lines) : whole_text(bytes)
           seen(item, 'text', file['name'], file['path'], file['sha256'], **content)
         when 'file'
           unless ItemText.document?(file['path'])
@@ -680,7 +692,8 @@ module Monadic
       end
 
       # What the page of the caller's tab shows of the selected text now
-      # (Capture): { first:, last: } of the lines in view, or empty: true
+      # (Capture): { first:, last: } of the lines in view, { cells: [first,
+      # last] } of the cells in view of a notebook drawn, or empty: true
       # for a text with no line. Refused when the page does not say.
       # Whether a capture for the caller may still be taken: the chat and
       # the selection are the ones it was asked for.
@@ -706,6 +719,8 @@ module Monadic
           if first.is_a?(Integer) && last.is_a?(Integer) && first.between?(1, last)
             return { first: first, last: last, selected: selected_lines_of(answer['selected_lines']) }
           end
+          cells = range.values_at('first_cell', 'last_cell')
+          return { cells: cells } if cells.all?(Integer) && cells[0].between?(1, cells[1])
         end
         return { empty: true } if answer['note'] == 'empty' && range.nil?
 
@@ -908,6 +923,8 @@ module Monadic
           out['image'] = NO_IMAGE if seen[:image_withheld]
         elsif seen[:kind] == 'whiteboard'
           out.merge!(whiteboard_result(seen))
+        elsif seen[:kind] == 'notebook'
+          out.merge!(Notebook.result(seen))
         elsif seen[:kind] == 'video'
           out.merge!(video_result(seen))
         elsif seen[:image_withheld]
@@ -1047,3 +1064,4 @@ require_relative 'look/ledger'
 require_relative 'look/attempt'
 require_relative 'look/pdf'
 require_relative 'look/browser'
+require_relative 'look/notebook'

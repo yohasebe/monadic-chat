@@ -3654,6 +3654,31 @@ describe('Workbench', () => {
       expect(window.Workbench.rangeNow()).toMatchObject({ item_id: 'i_d', range: null, note: 'rendered' });
     });
 
+    test('says which cells of a drawn notebook are in view', async () => {
+      const heights = [[0, 40], [50, 90], null, [100, 140], [150, 400]];
+      const rect = (top, bottom) => () => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top });
+      window.WorkbenchRender.draw = (box) => {
+        const notebook = document.createElement('div');
+        notebook.className = 'workbench-notebook';
+        heights.forEach((at, i) => {
+          if (!at) return;
+          const cell = document.createElement('div');
+          cell.className = 'workbench-nb-cell';
+          cell.dataset.cell = String(i + 1);
+          cell.getBoundingClientRect = rect(at[0], at[1]);
+          notebook.appendChild(cell);
+        });
+        notebook.getBoundingClientRect = rect(60, 120);
+        box.replaceChildren(notebook);
+        return { done: Promise.resolve(), dispose: jest.fn() };
+      };
+      layout.pane = 'work';
+      viewDoc([doc({ render: 'notebook', name: 'n.ipynb' })]);
+      await settle();
+      document.querySelector('#workbench-view .workbench-drawable').getBoundingClientRect = rect(0, 400);
+      expect(window.Workbench.rangeNow()).toMatchObject({ item_id: 'i_d', range: { first_cell: 2, last_cell: 4 }, note: null });
+    });
+
     test('shows its numbered lines when switched, from the text view, and draws it again when switched back', async () => {
       viewDoc([doc()]);
       await settle();

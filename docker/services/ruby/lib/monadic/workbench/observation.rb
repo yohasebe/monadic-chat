@@ -35,6 +35,7 @@ module Monadic
       SELECTION_LIMIT = 100_000
       SECONDS_LIMIT = 10_000_000
       PAGES_LIMIT = 100_000
+      CELLS_LIMIT = 1_000
       # Why a range is not given. rendered: the page draws the text file
       # (Markdown, a table, a diagram), whose lines are not in view as such.
       NOTES = %w[not_shown drawing rendered failed empty unknown].freeze
@@ -352,7 +353,7 @@ module Monadic
           return [nil, NOTES.include?(note) ? note : 'unknown'] unless reported['range'].is_a?(Hash)
 
           range = case kind
-                  when 'text' then text_range(reported['range'], text)
+                  when 'text' then text_range(reported['range'], text) || cell_range(reported['range'], item)
                   when 'pdf' then pdf_range(reported['range'])
                   when 'audio', 'video' then media_range(reported['range'])
                   end
@@ -368,6 +369,15 @@ module Monadic
           return nil unless first && last && first >= 1 && first <= last
 
           { 'first_line' => first, 'last_line' => last, 'total_lines' => text[:lines], 'truncated' => text[:truncated] }
+        end
+
+        # The cells in view of a notebook drawn, by their numbers.
+        def cell_range(range, item)
+          return nil unless Monadic::Workspace::SharedFolderPreview.render_for(item[:name].to_s) == 'notebook'
+
+          first = count(range['first_cell'], CELLS_LIMIT)
+          last = count(range['last_cell'], CELLS_LIMIT)
+          first && last && first >= 1 && first <= last ? { 'first_cell' => first, 'last_cell' => last } : nil
         end
 
         def pdf_range(range)

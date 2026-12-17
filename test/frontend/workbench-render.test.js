@@ -216,7 +216,10 @@ describe('WorkbenchRender', () => {
       // The image is shown, not its text form.
       expect(cells[1].querySelector('img.workbench-nb-image').getAttribute('src')).toBe(`data:image/png;base64,${PNG}`);
       expect(cells[1].textContent).not.toContain('<Figure>');
-      expect(cells[2].textContent).toBe('raw text');
+      expect(cells[2].querySelector('.workbench-nb-source').textContent).toBe('raw text');
+      // Numbered by their place, whatever their run's number is.
+      expect(Array.from(cells, (c) => c.querySelector('.workbench-nb-number').textContent)).toEqual(['Cell 1', 'Cell 2', 'Cell 3']);
+      expect(Array.from(cells, (c) => c.dataset.cell)).toEqual(['1', '2', '3']);
     });
 
     test('runs nothing: HTML outputs are made safe, and one that is only a script is said to be interactive', async () => {
@@ -240,6 +243,11 @@ describe('WorkbenchRender', () => {
       ] }]);
       const error = box.querySelector('.workbench-nb-stderr');
       expect(error.textContent).toBe('ZeroDivisionError: division by zero');
+    });
+
+    test('keeps the numbers of the cells after one it cannot draw', async () => {
+      const box = await draw([{ cell_type: 'raw', source: 'a' }, null, { cell_type: 'raw', source: 'c' }]);
+      expect(Array.from(box.querySelectorAll('.workbench-nb-cell'), (c) => c.dataset.cell)).toEqual(['1', '3']);
     });
 
     test('says when a file is not a notebook it can read', async () => {

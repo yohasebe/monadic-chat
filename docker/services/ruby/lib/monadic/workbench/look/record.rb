@@ -10,7 +10,7 @@ module Monadic
       module Record
         LIMIT = 8
         STATES = %w[acquired embedded sent unsent refused unknown].freeze
-        KINDS = %w[image text pdf browser whiteboard video].freeze
+        KINDS = %w[image text pdf browser whiteboard video notebook].freeze
         PARTS = %w[image page_text selection file].freeze
         CROP = %w[x y width height sent_width sent_height].freeze
         # Why a part of a look could not be had (Look::Pdf).
@@ -58,10 +58,11 @@ module Monadic
             picked['partial'] = true if lines['partial'] == true && !picked.empty?
             out['lines'] = picked unless picked.empty?
           end
-          pages = entry['pages']
-          if pages.is_a?(Hash)
-            picked = pages.transform_keys(&:to_s).slice('first', 'last', 'total').select { |_, v| v.is_a?(Integer) && v >= 0 }
-            out['pages'] = picked unless picked.empty?
+          %w[pages cells].each do |key|
+            next unless entry[key].is_a?(Hash)
+
+            picked = entry[key].transform_keys(&:to_s).slice('first', 'last', 'total').select { |_, v| v.is_a?(Integer) && v >= 0 }
+            out[key] = picked unless picked.empty?
           end
           parts = entry['parts']
           if parts.is_a?(Hash)

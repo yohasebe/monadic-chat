@@ -249,7 +249,8 @@ module WebSocketHelper
     chat_id = caller.chat_id
     request_id = caller.request_id
     result = Monadic::Workbench::Look.run(caller, scope: (args["scope"] || "visible").to_s,
-                                                  images: STS_IMAGE_PROVIDERS.include?(provider.to_s), item: args["item"])
+                                                  images: STS_IMAGE_PROVIDERS.include?(provider.to_s), item: args["item"],
+                                                  cells: Monadic::Workbench::LookTool.cells(args["first_cell"], args["last_cell"]))
     return result.to_s unless result.is_a?(Monadic::Workbench::Look::Result)
 
     ledger = Monadic::Workbench::Look::Ledger.of_request(chat_id, request_id)
@@ -290,12 +291,15 @@ module WebSocketHelper
                    "in view with any part the user marked), an image. Call it whenever the user refers to " \
                    "something they are looking at (\"this\", \"here\", \"the list\", \"what I marked\"), " \
                    "before you answer about it. scope 'whole' reads a text file or a PDF from its beginning: use it " \
-                   "only when the question needs the whole (an item from the Library, kind 'library', too).",
+                   "only when the question needs the whole (an item from the Library, kind 'library', too). " \
+                   "#{Monadic::Workbench::LookTool::NOTEBOOK_HINT}",
       parameters: {
         type: "object",
         properties: {
           scope: { type: "string", enum: %w[visible whole], description: "visible (default) or whole" },
-          item: { type: "string", description: Monadic::Workbench::LookTool::ITEM_PARAM }
+          item: { type: "string", description: Monadic::Workbench::LookTool::ITEM_PARAM },
+          first_cell: { type: "integer", description: Monadic::Workbench::LookTool::FIRST_CELL },
+          last_cell: { type: "integer", description: Monadic::Workbench::LookTool::LAST_CELL }
         },
         additionalProperties: false
       },

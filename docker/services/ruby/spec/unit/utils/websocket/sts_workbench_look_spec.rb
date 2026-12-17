@@ -17,8 +17,8 @@ RSpec.describe 'Looking at the work screen in a Live Conversation' do
   let(:asked) { [] }
 
   before do
-    allow(Monadic::Workbench::Look).to receive(:run) do |caller, scope:, images:, item: nil|
-      asked << { caller: caller, scope: scope, images: images, item: item }
+    allow(Monadic::Workbench::Look).to receive(:run) do |caller, scope:, images:, item: nil, cells: nil|
+      asked << { caller: caller, scope: scope, images: images, item: item, cells: cells }
       Monadic::Workbench::Look::Result.new(observation_id: 'look_1', text: '{"status":"looked"}')
     end
     observation = double('observation', image: images_given ? image : nil, caption: 'The image below is what look_at_workbench looked at')
@@ -45,6 +45,13 @@ RSpec.describe 'Looking at the work screen in a Live Conversation' do
     expect(asked.last[:item]).to eq('i_0123456789abcdef0123')
     helper.sts_look_at_workbench({}, session, tab: 'tab-9', provider: 'openai')
     expect(asked.last[:item]).to be_nil
+  end
+
+  it 'looks at the cells of a notebook the model named' do
+    helper.sts_look_at_workbench({ 'first_cell' => 2, 'last_cell' => 4 }, session, tab: 'tab-9', provider: 'openai')
+    expect(asked.last[:cells]).to eq([2, 4])
+    helper.sts_look_at_workbench({}, session, tab: 'tab-9', provider: 'openai')
+    expect(asked.last[:cells]).to eq([nil, nil])
   end
 
   it 'gives OpenAI the text and the image' do

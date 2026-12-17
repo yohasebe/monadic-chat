@@ -6816,6 +6816,14 @@ body.side-pane-resizing {
 .workbench-nb-cell {
   min-width: 0;
 }
+.workbench-nb-head {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-xs);
+}
+.workbench-nb-number {
+  color: var(--text-secondary);
+}
 .workbench-nb-prompt {
   color: var(--text-secondary);
   font-family: var(--font-family-monospace, monospace);

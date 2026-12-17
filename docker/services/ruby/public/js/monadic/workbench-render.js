@@ -361,16 +361,24 @@
     const meta = notebook.metadata || {};
     const language = String((meta.language_info && meta.language_info.name) ||
       (meta.kernelspec && meta.kernelspec.language) || 'python').toLowerCase();
-    cells.slice(0, NOTEBOOK_CELLS).forEach((cell) => {
+    cells.slice(0, NOTEBOOK_CELLS).forEach((cell, index) => {
       if (!cell || typeof cell !== 'object') return;
       const source = joined(cell.source);
       const holder = element('div', `workbench-nb-cell workbench-nb-${cell.cell_type === 'code' ? 'code' : 'text'}`);
+      // Its place in the file, by which the user and the AI name it (the
+      // server numbers them the same way), then the number of its last run.
+      holder.dataset.cell = String(index + 1);
+      const head = element('div', 'workbench-nb-head');
+      head.appendChild(element('span', 'workbench-nb-number',
+        t('notebookCell', 'Cell {n}').replace('{n}', String(index + 1))));
+      holder.appendChild(head);
       if (cell.cell_type === 'markdown') {
-        holder.classList.add('workbench-markdown');
-        holder.appendChild(markdownFragment(source));
+        const words = element('div', 'workbench-markdown');
+        words.appendChild(markdownFragment(source));
+        holder.appendChild(words);
       } else if (cell.cell_type === 'code') {
         const count = Number.isInteger(cell.execution_count) ? String(cell.execution_count) : ' ';
-        holder.appendChild(element('div', 'workbench-nb-prompt', `[${count}]`));
+        head.appendChild(element('span', 'workbench-nb-prompt', `[${count}]`));
         const pre = element('pre', 'workbench-nb-source');
         const code = element('code', null);
         const text = cutText(source);

@@ -44,7 +44,7 @@ Monadic Chat のサーバーと Web 画面を動かします。どのアプリ�
 
 ### Selenium コンテナ（`monadic-chat-selenium-container`） :id=selenium-container
 アプリが操作する Chromium ブラウザーを動かし、Web ページを開いたりスクリーンショットを撮ったりします。
-- **ポート**：7900（**開く → noVNC を開く** でのブラウザーの表示）。WebDriver（4444）には、ほかのコンテナからだけつながります
+- **ポート**：ホストには公開しません。WebDriver（4444）には、ほかのコンテナからだけつながり、ブラウザーは作業画面で見ます
 - **使うアプリ**：作業画面のブラウザー、Auto Forge、Mermaid Grapher
 
 ### Qdrant コンテナ（`monadic-chat-qdrant-container`） :id=qdrant-container

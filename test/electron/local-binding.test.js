@@ -16,21 +16,27 @@ function composeFiles() {
     .flatMap((d) => fs.readdirSync(d).filter((f) => /^compose(\.dev)?\.yml$/.test(f)).map((f) => path.join(d, f)));
 }
 
-describe('published ports', () => {
-  test('every port mapping in the compose files is bound to 127.0.0.1', () => {
-    const mappings = [];
-    for (const file of composeFiles()) {
-      const text = fs.readFileSync(file, 'utf8');
-      const block = /^\s*ports:\s*\n((?:\s+(?:-.*|#.*)\n)+)/gm;
-      let m;
-      while ((m = block.exec(text)) !== null) {
-        for (const line of m[1].split('\n')) {
-          const item = line.match(/^\s*-\s*"([^"]+)"/);
-          if (item) mappings.push([path.relative(ROOT, file), item[1]]);
-        }
+// The port mappings written in files: [file, mapping].
+function mappingsIn(files) {
+  const mappings = [];
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    const block = /^\s*ports:\s*\n((?:\s+(?:-.*|#.*)\n)+)/gm;
+    let m;
+    while ((m = block.exec(text)) !== null) {
+      for (const line of m[1].split('\n')) {
+        const item = line.match(/^\s*-\s*"([^"]+)"/);
+        if (item) mappings.push([path.relative(ROOT, file), item[1]]);
       }
     }
-    expect(mappings.length).toBeGreaterThan(5);
+  }
+  return mappings;
+}
+
+describe('published ports', () => {
+  test('every port mapping in the compose files is bound to 127.0.0.1', () => {
+    const mappings = mappingsIn(composeFiles());
+    expect(mappings.length).toBeGreaterThan(0);
     for (const [file, mapping] of mappings) {
       expect(`${file}: ${mapping}`).toMatch(/: 127\.0\.0\.1:/);
     }
@@ -50,7 +56,12 @@ describe('published ports', () => {
     const out = execFileSync('docker', ['compose', '-f', path.join(SERVICES, 'compose.yml'), '--profile', '*', 'config', '--format', 'json'],
       { encoding: 'utf8', env: { ...process.env, HOST_BINDING: '0.0.0.0' }, stdio: ['ignore', 'pipe', 'ignore'] });
     const ports = Object.values(JSON.parse(out).services).flatMap((s) => s.ports || []);
-    expect(ports.length).toBeGreaterThan(3);
+    // As many as the services' compose files publish: none is lost or added
+    const published = mappingsIn(composeFiles().filter((f) => path.basename(f) === 'compose.yml'));
+    expect(published.length).toBeGreaterThan(0);
+    expect(ports.length).toBe(published.length);
+    // The browsers are seen only on the work screen
+    expect(JSON.parse(out).services.selenium_service.ports || []).toEqual([]);
     for (const p of ports) expect(p.host_ip).toBe('127.0.0.1');
   });
 });

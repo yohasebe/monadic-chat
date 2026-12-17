@@ -109,7 +109,7 @@ class StartTest(unittest.TestCase):
         return wd
 
     def args(self):
-        return mock.Mock(url="https://example.com", headless="true")
+        return mock.Mock(url="https://example.com")
 
     def test_a_failure_after_the_session_is_made_closes_it(self):
         with mock.patch.object(web_navigator, "_wd", side_effect=self.fake_wd(fail_on="/url")):
@@ -154,7 +154,7 @@ class OpenPageTest(unittest.TestCase):
         return {"value": "url"}
 
     def run_action(self, action):
-        args = mock.Mock(url="https://example.com", headless="true")
+        args = mock.Mock(url="https://example.com")
         with mock.patch.object(web_navigator, "_wd", side_effect=self.wd), \
              mock.patch.object(web_navigator, "_take_screenshot", return_value="s.png") as shot, \
              mock.patch.object(web_navigator, "_get_page_info", return_value={"title": "t"}), \
@@ -166,6 +166,12 @@ class OpenPageTest(unittest.TestCase):
     def test_a_session_waits_for_the_page_load(self):
         self.run_action(web_navigator.action_start)
         self.assertEqual(self.caps["capabilities"]["alwaysMatch"]["pageLoadStrategy"], "normal")
+
+    def test_a_session_is_headless_at_the_viewport_size(self):
+        self.run_action(web_navigator.action_start)
+        args = self.caps["capabilities"]["alwaysMatch"]["goog:chromeOptions"]["args"]
+        self.assertIn("--headless=new", args)
+        self.assertIn(f"--window-size={web_navigator.VIEWPORT_WIDTH},{web_navigator.VIEWPORT_HEIGHT}", args)
 
     def test_start_and_navigate_take_no_screenshot_and_give_the_page_info(self):
         for action in (web_navigator.action_start, web_navigator.action_navigate):

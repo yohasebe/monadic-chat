@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Interactive Web Navigator - W3C WebDriver HTTP API client
-Controls a Chrome browser via Selenium Grid for interactive web browsing.
-Supports both headless (default) and non-headless modes.
+Controls a headless Chrome browser via Selenium Grid for interactive web browsing.
 Session ID is persisted to allow multiple tool calls to share the same browser session.
 """
 
@@ -14,7 +13,6 @@ import time
 
 import requests
 
-import browser_display
 
 # Import trim utility (available alongside this script in cli_tools/)
 try:
@@ -31,6 +29,18 @@ SCREENSHOT_DIR = os.environ.get("MONADIC_OUTPUT_DIR") or "/tmp/monadic-browser"
 SESSION_FILE = "/tmp/monadic-browser/.browser_session_id"
 VIEWPORT_WIDTH = 1280
 VIEWPORT_HEIGHT = 900
+# The browser is headless, drawn at the viewport's size and twice its scale
+# for sharp screenshots.
+CHROME_ARGS = [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--disable-gpu",
+    "--headless=new",
+    f"--window-size={VIEWPORT_WIDTH},{VIEWPORT_HEIGHT}",
+    "--force-device-scale-factor=2",
+    "--high-dpi-support=1",
+    "--hide-scrollbars",
+]
 # The WebDriver session the caller says this browser is (the Monadic server
 # keeps it for the chat that owns the browser). Without one, the session file.
 REQUESTED_SESSION = None
@@ -162,20 +172,13 @@ def _get_page_info(session_id):
 
 
 def action_start(args):
-    """Start a new browser session and navigate to URL.
-    Supports headless (default) and non-headless modes."""
+    """Start a new browser session and navigate to URL."""
     # Unmanaged, close the session it replaces (one named, one left in the
     # file). Managed, the server has closed it already.
     if not MANAGED:
         for old_sid in {REQUESTED_SESSION, _file_session()} - {None}:
             _delete_session(old_sid)
         _clear_session()
-
-    headless = getattr(args, 'headless', 'true') == 'true'
-
-    # A visible browser fills the desktop at scale 1 (browser_display.py)
-    chrome_args = browser_display.chrome_args(
-        visible=not headless, width=VIEWPORT_WIDTH, height=VIEWPORT_HEIGHT, scale=2)
 
     caps = {
         "capabilities": {
@@ -184,7 +187,7 @@ def action_start(args):
                 # Opening an address returns once the page has loaded.
                 "pageLoadStrategy": "normal",
                 "goog:chromeOptions": {
-                    "args": chrome_args
+                    "args": CHROME_ARGS
                 }
             }
         }
@@ -196,7 +199,7 @@ def action_start(args):
 
     session_id = r["value"]["sessionId"]
     try:
-        result = _open_page(session_id, args, headless)
+        result = _open_page(session_id, args)
     except Exception as e:
         # The caller never learns of this session: close it here.
         _delete_session(session_id)
@@ -207,12 +210,10 @@ def action_start(args):
     return result
 
 
-def _open_page(session_id, args, headless):
+def _open_page(session_id, args):
     """Opens the start page in a new session; the start's result."""
-    if not headless:
-        _wd(f"/session/{session_id}/window/maximize", method="POST", body={})
 
-    result = {"success": True, "session_id": session_id, "headless": headless}
+    result = {"success": True, "session_id": session_id}
 
     # Without an address the browser stays on its blank page (the caller
     # opens the address next).
@@ -222,13 +223,6 @@ def _open_page(session_id, args, headless):
             raise RuntimeError(f"navigation failed: {r['error']}")
 
         result["page_info"] = _get_page_info(session_id)
-
-    # Only include noVNC URL for non-headless mode
-    if not headless:
-        result["novnc_url"] = "http://localhost:7900"
-        # Where the page is on the desktop the person sees
-        result["display"] = browser_display.display_geometry(
-            lambda script: _execute_js(session_id, script).get("value"))
 
     return result
 
@@ -496,8 +490,6 @@ def parse_args(argv=None):
     parser.add_argument("--action", required=True, choices=list(ACTIONS),
                         help="Action to perform")
     parser.add_argument("--url", help="URL for start/navigate actions")
-    parser.add_argument("--headless", choices=["true", "false"], default="true",
-                        help="Run browser in headless mode (default: true)")
     parser.add_argument("--session-id",
                         help="WebDriver session to use (unmanaged start: the one to close first)")
     parser.add_argument("--limit", type=int,

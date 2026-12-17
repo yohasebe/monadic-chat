@@ -18,6 +18,7 @@
     - In Live Conversation the AI can press a button on a page once you allow it above the browser on the work screen
     - The `Open` menu has `Open in Internal Browser`, which opens Monadic Chat in the internal browser window whatever `Browser Mode` is set to
     - `Open noVNC` is removed from the `Open` menu, and the Selenium container publishes no port; the browser is seen on the work screen
+    - A page's dialog in the work screen's browser is answered with `OK` or `Cancel` (with the text a prompt asks for), or `Leave` or `Stay`, in place of `Close`
     - The Workflow Viewer and the app's description show `Tools (Always)` and `Tools (Conditional)` closed, with a count; click one to open it
     - In the system settings, `Max Context Size` and `Max Output Tokens` are under `Limits`, beside the initial prompts
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed

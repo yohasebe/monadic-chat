@@ -7347,8 +7347,18 @@ body.side-pane-resizing {
   align-items: flex-start;
   gap: var(--spacing-xs);
 }
+.work-screen-live-dialog-origin,
 .work-screen-live-dialog-text {
   overflow-wrap: anywhere;
+}
+.work-screen-live-dialog-origin[hidden],
+.work-screen-live-dialog-input[hidden],
+.work-screen-live-dialog-buttons > [hidden] {
+  display: none;
+}
+.work-screen-live-dialog-buttons {
+  display: flex;
+  gap: var(--spacing-xs);
 }
 /* The question about running code under a live conversation's controls. */
 .lc-code-ask[hidden] {

@@ -120,7 +120,8 @@
   var ALT = 1;
   var CTRL = 2;
   var SHIFT = 8;
-  // Characters, and bytes of one message, of one text input.
+  // Characters, and bytes of one message, of one text input (also of an
+  // answer to a prompt).
   var TEXT_CHARS = 2000;
   var MESSAGE_BYTES = 8 * 1024;
   var MAX_CLICKS = 3;
@@ -153,6 +154,8 @@
   var composing = false;
   var committed = null;
   var dialogOpen = false;
+  // The number the server gave the dialog shown; an answer names it.
+  var dialogId = null;
   // An address opened from the URL dialog while no browser was drawn:
   // { at, timer, ending }, or null.
   var opening = null;
@@ -269,10 +272,23 @@
     v.dialog.setAttribute('role', 'alertdialog');
     v.dialog.hidden = true;
     v.dialogKind = el('strong', 'work-screen-live-dialog-kind');
+    // Who opened the dialog (the host of its frame), apart from its text.
+    v.dialogOrigin = el('div', 'work-screen-live-dialog-origin');
     v.dialogText = el('div', 'work-screen-live-dialog-text');
-    v.dialogClose = el('button', 'btn btn-sm btn-secondary', t('ui.workbench.browserDialogClose', 'Close'));
-    v.dialogClose.type = 'button';
-    v.dialog.append(v.dialogKind, v.dialogText, v.dialogClose);
+    // The text a prompt asks for, and the page's answer: OK or Cancel.
+    v.dialogInput = el('input', 'form-control form-control-sm work-screen-live-dialog-input');
+    v.dialogInput.type = 'text';
+    v.dialogInput.maxLength = TEXT_CHARS;
+    v.dialogInput.setAttribute('autocomplete', 'off');
+    v.dialogInput.setAttribute('aria-label', t('ui.workbench.browserDialogAnswer', 'Answer to the page'));
+    v.dialogInput.hidden = true;
+    v.dialogButtons = el('div', 'work-screen-live-dialog-buttons');
+    v.dialogOk = el('button', 'btn btn-sm btn-primary', t('ui.workbench.browserDialogOk', 'OK'));
+    v.dialogOk.type = 'button';
+    v.dialogCancel = el('button', 'btn btn-sm btn-secondary', t('ui.workbench.browserDialogCancel', 'Cancel'));
+    v.dialogCancel.type = 'button';
+    v.dialogButtons.append(v.dialogOk, v.dialogCancel);
+    v.dialog.append(v.dialogKind, v.dialogOrigin, v.dialogText, v.dialogInput, v.dialogButtons);
     // The question about a button the AI of a live conversation offered
     // to press (press_offer), above the page it is on.
     v.ask = el('div', 'work-screen-live-ask');
@@ -1332,11 +1348,16 @@
     drawOperating();
   }
 
+  // Each kind of dialog: what it says, and its OK and Cancel buttons
+  // (an alert has OK only).
   var DIALOGS = {
-    alert: ['browserDialogAlert', 'The page says:'],
-    confirm: ['browserDialogConfirm', 'The page asks (Close answers Cancel):'],
-    prompt: ['browserDialogConfirm', 'The page asks (Close answers Cancel):'],
-    beforeunload: ['browserDialogLeave', 'The page asks whether to leave it (Close stays):']
+    alert: { kind: ['browserDialogAlert', 'The page says:'], ok: ['browserDialogOk', 'OK'] },
+    confirm: { kind: ['browserDialogConfirm', 'The page asks:'], ok: ['browserDialogOk', 'OK'],
+      cancel: ['browserDialogCancel', 'Cancel'] },
+    prompt: { kind: ['browserDialogPrompt', 'The page asks for text:'], ok: ['browserDialogOk', 'OK'],
+      cancel: ['browserDialogCancel', 'Cancel'], input: true },
+    beforeunload: { kind: ['browserDialogLeave', 'The page asks whether to leave it:'],
+      ok: ['browserDialogLeaveOk', 'Leave'], cancel: ['browserDialogStay', 'Stay'] }
   };
 
   function onDialog(message) {
@@ -1348,16 +1369,34 @@
       return;
     }
     var kind = DIALOGS[message.kind] || DIALOGS.alert;
-    v.dialogKind.textContent = t('ui.workbench.' + kind[0], kind[1]);
+    dialogId = typeof message.id === 'number' ? message.id : null;
+    v.dialogKind.textContent = t('ui.workbench.' + kind.kind[0], kind.kind[1]);
+    v.dialogOrigin.textContent = typeof message.origin === 'string' ? message.origin : '';
+    v.dialogOrigin.hidden = !v.dialogOrigin.textContent;
     v.dialogText.textContent = typeof message.text === 'string' ? message.text : '';
+    v.dialogOk.textContent = t('ui.workbench.' + kind.ok[0], kind.ok[1]);
+    v.dialogCancel.hidden = !kind.cancel;
+    if (kind.cancel) v.dialogCancel.textContent = t('ui.workbench.' + kind.cancel[0], kind.cancel[1]);
+    v.dialogInput.value = '';
+    v.dialogInput.hidden = !kind.input;
     v.dialog.hidden = false;
     dialogOpen = true;
     drawNav();
   }
 
+  // The user's answer to the page's dialog (accept: OK); the keys take
+  // over again while the operation goes on.
+  function answerDialog(v, accept) {
+    if (stream === null || !dialogOpen || dialogId === null) return;
+    var text = accept && !v.dialogInput.hidden ? v.dialogInput.value : '';
+    send({ type: 'dialog-answer', stream: stream, id: dialogId, accept: accept, text: text });
+    if (operating) focusKeys(v);
+  }
+
   function hideDialog() {
     var was = dialogOpen;
     dialogOpen = false;
+    dialogId = null;
     views.forEach(function(v) {
       v.dialog.hidden = true;
       v.dialogText.textContent = '';
@@ -1701,7 +1740,10 @@
       var text = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
       sendText(v, text.replace(/\r\n?/g, '\n'));
     });
-    keys.addEventListener('blur', function() {
+    // Moving to the page's dialog keeps the operation; the dialog is
+    // answered within it.
+    keys.addEventListener('blur', function(e) {
+      if (dialogOpen && e.relatedTarget && v.dialog.contains(e.relatedTarget)) return;
       if (operating) endOperation();
     });
     // Enter on the item moves into it, ready for keys.
@@ -1720,8 +1762,19 @@
     wireScrollbar(v);
     v.back.addEventListener('click', function() { goHistory(v, 'back'); });
     v.forward.addEventListener('click', function() { goHistory(v, 'forward'); });
-    v.dialogClose.addEventListener('click', function() {
-      if (stream !== null) send({ type: 'dialog-close', stream: stream });
+    v.dialogOk.addEventListener('click', function() { answerDialog(v, true); });
+    v.dialogCancel.addEventListener('click', function() { answerDialog(v, false); });
+    v.dialogInput.addEventListener('keydown', function(e) {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') { e.preventDefault(); answerDialog(v, true); }
+      else if (e.key === 'Escape') { e.preventDefault(); answerDialog(v, false); }
+    });
+    // Leaving the dialog for anything but the keys ends the operation, as
+    // leaving the keys does.
+    v.dialog.addEventListener('focusout', function(e) {
+      var to = e.relatedTarget;
+      if (to && (v.dialog.contains(to) || to === v.keys)) return;
+      if (operating) endOperation();
     });
   }
 

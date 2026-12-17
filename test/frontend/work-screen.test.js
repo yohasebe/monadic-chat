@@ -58,7 +58,7 @@ const FIELDS = {
   text: ['stream', 'n', 'text'],
   history: ['stream', 'n', 'direction'],
   'operation-end': ['stream'],
-  'dialog-close': ['stream']
+  'dialog-answer': ['stream', 'id', 'accept', 'text']
 };
 
 describe('WorkScreen', () => {
@@ -153,7 +153,7 @@ describe('WorkScreen', () => {
   const GRACE_MS = 30000;
   // From here on the test moves the clock (after anything awaited on it).
   const clock = () => jest.useFakeTimers();
-  const inputs = (socket) => socket.sent.filter((m) => FIELDS[m.type] && m.type !== 'operation-end' && m.type !== 'dialog-close');
+  const inputs = (socket) => socket.sent.filter((m) => FIELDS[m.type] && m.type !== 'operation-end' && m.type !== 'dialog-answer');
 
   // The Work screen tab selected, a pass given, the socket open and live.
   function watching(streamNo = 1) {
@@ -741,20 +741,104 @@ describe('WorkScreen', () => {
       expect(status().textContent).toBe('Operating (Esc to stop)');
     });
 
-    test('shows a dialog\'s kind and text as text, closes it on request, and sends nothing while it is open', async () => {
+    const dialog = () => root().querySelector('.work-screen-live-dialog');
+    const dialogInput = () => dialog().querySelector('.work-screen-live-dialog-input');
+    const dialogButtons = () => [...dialog().querySelectorAll('.work-screen-live-dialog-buttons button')];
+    const shownButtons = () => dialogButtons().filter((b) => !b.hidden).map((b) => b.textContent);
+
+    test('shows a dialog\'s kind and text as text, answers Cancel on request, and sends nothing while it is open', async () => {
       const socket = watching();
       await drawn(socket);
-      socket.receive({ type: 'dialog', state: 'open', kind: 'confirm', text: '<b>Leave?</b>', stream: 1 });
-      const dialog = root().querySelector('.work-screen-live-dialog');
-      expect(dialog.hidden).toBe(false);
-      expect(dialog.querySelector('.work-screen-live-dialog-text').textContent).toBe('<b>Leave?</b>');
-      expect(dialog.querySelector('b')).toBeNull();
+      socket.receive({ type: 'dialog', state: 'open', id: 7, kind: 'confirm', text: '<b>Leave?</b>', stream: 1 });
+      expect(dialog().hidden).toBe(false);
+      expect(dialog().querySelector('.work-screen-live-dialog-text').textContent).toBe('<b>Leave?</b>');
+      expect(dialog().querySelector('b')).toBeNull();
       pointer('pointerdown', 300, 200);
       expect(socket.of('mouse')).toHaveLength(0);
-      dialog.querySelector('button').click();
-      expect(socket.of('dialog-close')).toEqual([{ type: 'dialog-close', stream: 1 }]);
+      dialogButtons()[1].click();
+      expect(socket.of('dialog-answer')).toEqual([{ type: 'dialog-answer', stream: 1, id: 7, accept: false, text: '' }]);
       socket.receive({ type: 'dialog', state: 'closed', stream: 1 });
-      expect(dialog.hidden).toBe(true);
+      expect(dialog().hidden).toBe(true);
+    });
+
+    test('shows who opened the dialog apart from its text, and answers only a dialog the server numbered', async () => {
+      const socket = watching();
+      await drawn(socket);
+      const origin = () => dialog().querySelector('.work-screen-live-dialog-origin');
+      socket.receive({ type: 'dialog', state: 'open', id: 3, kind: 'prompt', text: 'Password?', origin: '<b>example.com</b>', stream: 1 });
+      expect(origin().hidden).toBe(false);
+      expect(origin().textContent).toBe('<b>example.com</b>');
+      expect(origin().querySelector('b')).toBeNull();
+      dialogButtons()[1].click();
+      socket.receive({ type: 'dialog', state: 'closed', stream: 1 });
+      socket.receive({ type: 'dialog', state: 'open', kind: 'confirm', text: 'Sure?', stream: 1 });
+      expect(origin().hidden).toBe(true);
+      dialogButtons()[0].click();
+      expect(socket.of('dialog-answer').map((m) => m.id)).toEqual([3]);
+    });
+
+    test('offers the answers each kind of dialog takes', async () => {
+      const socket = watching();
+      await drawn(socket);
+      const kinds = {};
+      ['alert', 'confirm', 'prompt', 'beforeunload'].forEach((kind) => {
+        socket.receive({ type: 'dialog', state: 'open', id: 7, kind: kind, text: 'Q', stream: 1 });
+        kinds[kind] = { buttons: shownButtons(), input: !dialogInput().hidden };
+        socket.receive({ type: 'dialog', state: 'closed', stream: 1 });
+      });
+      expect(kinds).toEqual({
+        alert: { buttons: ['OK'], input: false },
+        confirm: { buttons: ['OK', 'Cancel'], input: false },
+        prompt: { buttons: ['OK', 'Cancel'], input: true },
+        beforeunload: { buttons: ['Leave', 'Stay'], input: false }
+      });
+    });
+
+    test('answers a prompt with the text typed, by OK or Enter, and keeps the operation', async () => {
+      const socket = watching();
+      await drawn(socket);
+      pointer('pointerdown', 300, 200);
+      pointer('pointerup', 300, 200);
+      socket.receive({ type: 'dialog', state: 'open', id: 7, kind: 'prompt', text: 'Name?', stream: 1 });
+      dialogInput().focus();
+      dialogInput().value = 'Ada';
+      dialogButtons()[0].focus();
+      dialogButtons()[0].click();
+      dialogInput().focus();
+      dialogInput().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(socket.of('dialog-answer')).toEqual([
+        { type: 'dialog-answer', stream: 1, id: 7, accept: true, text: 'Ada' },
+        { type: 'dialog-answer', stream: 1, id: 7, accept: true, text: 'Ada' }
+      ]);
+      expect(socket.of('operation-end')).toHaveLength(0);
+      expect(document.activeElement).toBe(keys());
+    });
+
+    test('sends no text with OK on a confirm, or with Cancel on a prompt', async () => {
+      const socket = watching();
+      await drawn(socket);
+      socket.receive({ type: 'dialog', state: 'open', id: 7, kind: 'prompt', text: 'Name?', stream: 1 });
+      dialogInput().value = 'Ada';
+      dialogInput().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      socket.receive({ type: 'dialog', state: 'closed', stream: 1 });
+      socket.receive({ type: 'dialog', state: 'open', id: 7, kind: 'confirm', text: 'Sure?', stream: 1 });
+      dialogButtons()[0].click();
+      expect(socket.of('dialog-answer').map((m) => [m.accept, m.text])).toEqual([[false, ''], [true, '']]);
+    });
+
+    test('ends the operation when the focus leaves the dialog for the rest of the page', async () => {
+      const socket = watching();
+      await drawn(socket);
+      pointer('pointerdown', 300, 200);
+      pointer('pointerup', 300, 200);
+      socket.receive({ type: 'dialog', state: 'open', id: 7, kind: 'prompt', text: 'Name?', stream: 1 });
+      dialogInput().focus();
+      expect(socket.of('operation-end')).toHaveLength(0);
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      outside.focus();
+      expect(socket.of('operation-end')).toEqual([{ type: 'operation-end', stream: 1 }]);
+      outside.remove();
     });
   });
   describe('the toolbar', () => {

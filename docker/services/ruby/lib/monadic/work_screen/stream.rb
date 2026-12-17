@@ -550,7 +550,7 @@ module Monadic
         live.relay = Relay.new(cdp, target,
                                allowed: -> { input_allowed?(live) },
                                on_sent: ->(kind) { sent_input(live) unless kind == :hover },
-                               on_failed: ->(reason) { end_operation(live, reason) },
+                               on_failed: ->(reason) { input_failed(live, reason) },
                                on_refused: ->(reason) { refuse(reason, { 'stream' => live.stream }) }).start
         @live = live
       end
@@ -674,6 +674,15 @@ module Monadic
       def user_ends(message)
         live = @live
         end_operation(live, 'user') if live && message['stream'] == live.stream
+      end
+
+      # An input the browser did not answer in time ends the operation,
+      # unless a dialog is open: the page waits for its answer before it
+      # answers the click or key that opened it.
+      def input_failed(live, reason)
+        return if reason == 'timeout' && @dialog
+
+        end_operation(live, reason)
       end
 
       # Ends the operation: an open dialog is closed and what was pressed is

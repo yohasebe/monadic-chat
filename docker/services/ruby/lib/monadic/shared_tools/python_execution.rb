@@ -2,6 +2,8 @@
 
 require 'cgi'
 require_relative '../workbench/terminal'
+require_relative '../workspace/packages'
+require_relative '../adapters/bash_command_helper'
 
 # Shared Python Execution Tools for Monadic Chat
 # Provides code execution, bash commands, and environment inspection
@@ -25,6 +27,8 @@ require_relative '../workbench/chat_output'
 module MonadicSharedTools
   module PythonExecution
     include MonadicHelper
+
+    Packages = Monadic::Workspace::Packages
 
     # Execute program code and return the output
     #
@@ -74,12 +78,17 @@ module MonadicSharedTools
         }
       end
 
-      job = code_run_folder(session, workbench)
-      return NO_CHAT_FOLDER unless job
+      job = nil
+      output = Packages.with_env(workbench, 'run_code') do |env|
+        job = code_run_folder(session, workbench)
+        return NO_CHAT_FOLDER unless job
 
-      output = super(code: code, command: command, extension: extension, session: session, run_dir: job)
+        super(code: code, command: command, extension: extension, session: session, run_dir: job.merge(env: env))
+      end
       Monadic::Workbench::Terminal.record(workbench, tool: "run_code", input: code, command: command, folder: job[:relative], output: output)
       output + run_folder_notice(job, workbench)
+    rescue Packages::Unavailable => e
+      "Error: #{e.message}"
     end
 
     # Execute a bash command in the Python container
@@ -92,9 +101,6 @@ module MonadicSharedTools
     #
     # @example List files
     #   run_bash_command(command: "ls -la /monadic/data")
-    #
-    # @example Install package
-    #   run_bash_command(command: "pip install requests")
     #
     # @example Check Python version
     #   run_bash_command(command: "python --version")
@@ -130,14 +136,18 @@ module MonadicSharedTools
       # The command runs in a run folder of the chat's folder, so what it
       # writes by a plain name stays in the chat (never at the top of the
       # shared folder).
-      job = code_run_folder(session, workbench)
-      return NO_CHAT_FOLDER unless job
+      job = nil
+      output = Packages.with_env(workbench, 'run_bash_command') do |env|
+        job = code_run_folder(session, workbench)
+        return NO_CHAT_FOLDER unless job
 
-      # The folder is the command's working directory, not part of its line.
-      folder = File.join(Monadic::Utils::SharedPathGuard::CONTAINER_ROOT, job[:relative])
-      output = bash_command_in(command, folder)
+        folder = File.join(Monadic::Utils::SharedPathGuard::CONTAINER_ROOT, job[:relative])
+        bash_command_in(command, folder, env: env)
+      end
       Monadic::Workbench::Terminal.record(workbench, tool: "run_bash_command", input: command, folder: job[:relative], output: output)
       output.to_s + run_folder_notice(job, workbench)
+    rescue Packages::Unavailable => e
+      "Error: #{e.message}"
     end
 
     # Check the Python container environment configuration
@@ -159,30 +169,21 @@ module MonadicSharedTools
       super()
     end
 
-    # Install a library using package manager
-    #
-    # Delegates to MonadicHelper#lib_installer for package installation
-    # in the Python container. Supports pip, uv, and apt package managers.
-    #
-    # @param command [String] Package name(s) to install
-    # @param packager [String] Package manager to use ("pip", "uv", or "apt")
-    # @param workbench [Monadic::Workbench::Caller] the chat, whose terminal shows the install
-    # @return [String] Installation output
-    #
-    # @example Install with pip
-    #   lib_installer(command: "numpy pandas", packager: "pip")
-    #
-    # @example Install with uv (faster pip alternative)
-    #   lib_installer(command: "matplotlib", packager: "uv")
-    #
-    # @example Install system package
-    #   lib_installer(command: "ffmpeg", packager: "apt")
+    # Only a validated installation in a ready environment counts as an attempt.
     def lib_installer(command:, packager: "pip", workbench: nil)
-      # Call existing MonadicHelper implementation
-      Monadic::Workbench::Terminal.installing(workbench)
-      output = super(command: command, packager: packager)
-      Monadic::Workbench::Terminal.record(workbench, tool: "lib_installer", input: [*MonadicHelper::INSTALLERS.fetch(packager.to_s, [packager.to_s]), command].join(" "), folder: "", output: output)
-      output
+      packager = packager.to_s
+      names = install_names(command, packager)
+      return names unless names.is_a?(Array)
+
+      Packages.with_env(workbench, 'lib_installer', packager: packager) do |env|
+        Monadic::Workbench::Terminal.installing(workbench)
+        output = install_packages(names, packager, env)
+        input = [*MonadicHelper::INSTALLERS.fetch(packager), command].join(" ")
+        Monadic::Workbench::Terminal.record(workbench, tool: "lib_installer", input: input, folder: "", output: output, packager: packager)
+        output
+      end
+    rescue Packages::Unavailable => e
+      "Error: #{e.message}"
     end
 
     private

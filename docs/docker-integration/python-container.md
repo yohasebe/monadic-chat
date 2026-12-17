@@ -2,6 +2,16 @@
 
 Monadic Chat runs Python tools in `monadic-chat-python-container`. AI agents execute Python code inside this container and return the results.
 
+## Packages for one chat :id=chat-packages
+
+Ask the AI to use the package installer for pip, uv or gem. Code and shell commands, including those in Live, can use both the chat’s packages and the Python libraries in the image. Ruby and gem are available only in some images. If npm is available, use `npm install -g` to keep modules for the chat. Without `-g`, npm installs modules in the current run folder.
+
+The hidden `.packages` folder stays with the chat folder. Deleting messages or removing a chat from history leaves the folder in place. Move the chat folder to the trash to remove its packages too. An exported chat omits the packages. Reinstall them after importing a chat. Python patch updates keep installed packages. If the Python major or minor version, binary interface (ABI) or CPU architecture changes, the tool tells the AI to reinstall the chat’s Python packages. Ruby gems and npm modules stay in place.
+
+If code in a chat keeps failing because its packages cannot be prepared, delete the `.packages` folder in the chat folder. The next run makes it again. Then reinstall the packages.
+
+Packages installed with apt affect other chats using the same Python container and remain after you delete the chat. The terminal marks apt runs made with the package installer. Commands run directly in a shell do not get this mark.
+
 ## Install Options :id=install-options
 
 **Actions → Install Options** in the console lets you add optional components to the Python container:

@@ -110,6 +110,16 @@ describe('The terminal tab', () => {
     expect(second.querySelector('.workbench-terminal-folder')).toBeNull();
   });
 
+  test('warns only for a recorded apt install, without guessing from the command', () => {
+    const install = { ...RUN, tool: 'lib_installer', input: 'apt-get install -y demo' };
+    view({ available: true, runs: [install, { ...install, id: 'tr_2', packager: 'apt' }] });
+    tab('terminal').click();
+    const [old, current] = log().querySelectorAll('.workbench-terminal-run');
+    expect(old.textContent).not.toContain('other chats');
+    expect(current.textContent).toContain('other chats');
+    expect(current.textContent).toContain('remain after you delete');
+  });
+
   test('says what it is for while the chat has no run', () => {
     view({ available: true, runs: [] });
     tab('terminal').click();

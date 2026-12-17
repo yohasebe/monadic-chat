@@ -51,6 +51,8 @@ module Monadic
           if Monadic::Workspace::Folders.real_path(child)
             [child]
           elsif Monadic::Workspace::Folders.real_path(child, :directory)
+            next [] if name == 'node_modules'
+
             depth.positive? ? walk(child, depth - 1) : [child]
           else
             []

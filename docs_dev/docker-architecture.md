@@ -18,6 +18,12 @@ included from `docker/services/compose.yml`):
 Native Ollama is not a container: the Ruby service reaches the host's
 Ollama via `host.docker.internal:11434`.
 
+### Packages used by chat code
+
+`Workspace::Packages` checks the caller’s chat, epoch and permission and locks the ledger workspace during setup and installation. The Python image creates a system-site-packages venv at the final path under `.packages/py`. The owner record binds the folder to the chat and workspace. The image ID keys the runtime cache. A compatible Python build change refreshes the copied interpreters in place. An incomplete venv or a change in Python major/minor version, SOABI or CPU architecture rebuilds only `py`. The tool result asks the AI to reinstall Python packages. Cleanup removes retired environments after the completion marker is written and resumes on the next setup after an interruption.
+
+Only chat code and shell runs, including parallel and Live runs, and the language package installers receive the chat environment. It includes the venv, Ruby gems when available, and the npm global prefix. This selects defaults for a process. Code can still write shared files. Bundled tools and apt use the image environment. Only validated calls to `lib_installer` mark an installation attempt. The terminal keeps the package manager when known.
+
 ### Storage and inference containers
 
 `monadic-chat-qdrant-container` does storage only (the Qdrant image).

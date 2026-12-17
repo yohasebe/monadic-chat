@@ -21,7 +21,7 @@ module Monadic
     # ledger, not the name, says which chat a folder belongs to: a renamed
     # folder is reported missing, never searched for.
     module Folders
-      ROOT_DIRNAME = 'conversations'
+      ROOT_DIRNAME = Monadic::Utils::SharedPathGuard::CONVERSATIONS
       SUBDIRS = %w[inputs work artifacts].freeze
       SLUG_MAX = 32
 
@@ -87,6 +87,8 @@ module Monadic
       # write of them goes through this, not only the first one.
       def real_path(relative, kind = :file)
         return nil if relative.to_s.empty? || relative.start_with?('/') || relative.split('/').include?('..')
+
+        return nil if Monadic::Utils::SharedPathGuard.package_path?(relative)
 
         expected = File.join(File.realpath(Monadic::Utils::Environment.data_path), relative)
         return nil unless File.realpath(expected) == expected

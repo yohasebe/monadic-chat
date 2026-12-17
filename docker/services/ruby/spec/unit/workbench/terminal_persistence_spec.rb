@@ -90,6 +90,23 @@ RSpec.describe Monadic::Workbench::Terminal, 'saved runs' do
     expect(terminal.runs(chat).first['output']).to eq('[redacted]')
   end
 
+  it 'keeps only known installation managers through history, export, import and display' do
+    run.merge!('tool' => 'lib_installer', 'packager' => 'apt')
+    session[:parameters]['app_name'] = 'ChatOpenAI'
+    session[:messages].each { |m| m['app_name'] = 'ChatOpenAI' }
+    Monadic::History.record(session)
+    restored = {}
+    socket.send(:put_history_chat, restored, chat, history.get(chat)['payload'])
+    [restored[:messages], export.fetch('messages')].each do |messages|
+      terminal.normalize!(messages)
+      saved = messages.last.fetch('workbench_runs').first
+      expect(terminal.shown(saved)['packager']).to eq('apt')
+    end
+    [nil, 'unknown'].each do |value|
+      expect(terminal.clean_runs([run.merge('packager' => value)]).first).not_to have_key('packager')
+    end
+  end
+
   it 'plans from restored history and exported attempts but not from masked messages' do
     session[:parameters]['app_name'] = 'ChatOpenAI'
     reply['workbench_installed'] = true
@@ -340,6 +357,7 @@ RSpec.describe Monadic::Workbench::Terminal, 'saved runs' do
   it 'keeps the install attempt when recording its output raises' do
     reply.delete('workbench_runs')
     tool = Class.new { include MonadicSharedTools::PythonExecution }.new
+    allow(Monadic::Workspace::Packages).to receive(:with_env).and_yield('VIRTUAL_ENV' => 'chat/py')
     allow(tool).to receive(:send_command).and_return('done')
     allow(terminal).to receive(:record).and_raise(IOError)
     expect { tool.lib_installer(command: 'example', workbench: source) }.to raise_error(IOError)

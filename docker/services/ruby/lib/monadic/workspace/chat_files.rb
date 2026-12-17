@@ -160,7 +160,10 @@ module Monadic
         parts = rest.split('/').reject { |part| part.empty? || part == '.' }
         raise Refused, 'The path is not valid (".." is not allowed).' if parts.include?('..')
 
-        parts.join('/')
+        relative = parts.join('/')
+        raise Refused, 'Reserved package folder.' if Monadic::Utils::SharedPathGuard.package_path?(relative)
+
+        relative
       end
 
       # Compared as macOS compares names: Unicode composed, case folded.

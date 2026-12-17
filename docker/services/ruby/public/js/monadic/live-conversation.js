@@ -1172,7 +1172,7 @@
       choices.append(allow, skip);
       box.replaceChildren(
         textDiv('lc-code-ask-question', t('ui.liveCodeRun.question', 'Allow the AI to run code and commands in this conversation?')),
-        textDiv('lc-code-ask-text', t('ui.liveCodeRun.scope', 'This also holds in typed Chat. You will not be asked again for each run. Answering aloud does not allow it.')),
+        textDiv('lc-code-ask-text', t('ui.liveCodeRun.scope', 'This also holds in typed Chat. You will not be asked again for each run. Answering aloud does not allow it.') + ' ' + t('ui.aptShared', 'Packages installed with apt affect other chats in this Python container and remain after you delete the chat.')),
         choices);
       box.hidden = false;
       const id = data.offer_id;

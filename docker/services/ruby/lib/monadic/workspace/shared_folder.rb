@@ -277,6 +277,8 @@ module Monadic
         parts = text.split('/')
         raise Invalid, 'the path has an empty, . or .. part' if parts.any? { |p| p.empty? || p == '.' || p == '..' }
 
+        raise Invalid, 'reserved package folder' if Monadic::Utils::SharedPathGuard.package_path?(parts.join('/'))
+
         parts
       end
 
@@ -481,6 +483,8 @@ module Monadic
       end
 
       def system_entry?(parts, name)
+        return true if parts.size == 2 && Monadic::Utils::SharedPathGuard.package_path?((parts + [name]).join('/'))
+
         lower = name.downcase
         SYSTEM_NAMES.include?(lower) || name.start_with?('._') ||
           (parts.empty? && name.start_with?('.') && PROTECTED.key?(lower))

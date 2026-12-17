@@ -3,6 +3,7 @@
 require 'time'
 require_relative '../utils/environment'
 require_relative '../utils/shared_fs'
+require_relative '../utils/shared_path_guard'
 
 module Monadic
   module Workbench
@@ -68,6 +69,7 @@ module Monadic
       # (or is its trash).
       def inside(folder_dir, path)
         return nil unless path.is_a?(String) && path.start_with?("#{folder_dir}/")
+        return nil if Monadic::Utils::SharedPathGuard.package_path?(path)
 
         rest = path.delete_prefix("#{folder_dir}/").split('/', -1)
         return nil if rest.empty? || rest.first == DIRNAME

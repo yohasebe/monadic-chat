@@ -5,6 +5,7 @@ require "tmpdir"
 require "open3"
 require "json"
 require_relative "../../../lib/monadic/app"
+require_relative "../../../lib/monadic/shared_tools/python_execution"
 require_relative "../../../lib/monadic/shell"
 require_relative "../../../lib/monadic/adapters/jupyter_helper"
 require_relative "../../../lib/monadic/adapters/bash_command_helper"
@@ -150,11 +151,29 @@ RSpec.describe "commands run as argv" do
   end
 
   describe "lib_installer" do
-    let(:helper) { recorder(MonadicHelper) }
+    let(:helper) { recorder(MonadicSharedTools::PythonExecution) }
+    let(:env) { { 'VIRTUAL_ENV' => 'chat/py' } }
+
+    before do
+      allow(Monadic::Workspace::Packages).to receive(:with_env).and_yield(env)
+    end
+
+    it "selects the chat interpreter for uv and keeps apt on the image" do
+      allow(helper).to receive(:send_command)
+      helper.lib_installer(command: 'demo', packager: 'uv')
+      expect(helper).to have_received(:send_command).with(hash_including(
+        command: %w[/usr/local/bin/uv pip install --no-cache --python chat/py/bin/python demo], env: env
+      ))
+      helper.lib_installer(command: 'demo', packager: 'gem')
+      expect(helper).to have_received(:send_command).with(hash_including(command: %w[/usr/bin/gem install --no-document demo], env: env))
+      helper.lib_installer(command: 'demo', packager: 'apt')
+      expect(helper).to have_received(:send_command).with(hash_including(command: %w[/usr/bin/apt-get install -y demo], env: {}))
+    end
 
     it "gives each package name as its own argument" do
       helper.lib_installer(command: "numpy; touch PWNED $(id)", packager: "pip")
-      expect(arrived(helper.calls.last[:command])).to eq(["install", "numpy;", "touch", "PWNED", "$(id)"])
+      expect(helper.calls.last[:command].first).to eq("chat/py/bin/python")
+      expect(arrived(helper.calls.last[:command])).to eq(["-I", "-m", "pip", "install", "numpy;", "touch", "PWNED", "$(id)"])
     end
 
     it "refuses a name that would be read as an option, and an unknown packager" do

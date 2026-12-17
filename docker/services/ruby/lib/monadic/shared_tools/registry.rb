@@ -265,7 +265,7 @@ module MonadicSharedTools
         tools: [
           {
             name: "run_code",
-            description: "Execute program code (Python, Ruby, Shell, etc.) and return the output",
+            description: "Run code with Python, bash or another installed interpreter. Use lib_installer for packages.",
             parameters: [
               {
                 name: :code,
@@ -289,7 +289,7 @@ module MonadicSharedTools
           },
           {
             name: "run_bash_command",
-            description: "Execute a bash command in the Python container",
+            description: "Execute a bash command in the Python container. Prefer lib_installer for packages. If npm is installed, use npm install -g to keep modules in this chat. A local install stays in this run folder.",
             parameters: [
               {
                 name: :command,
@@ -306,7 +306,7 @@ module MonadicSharedTools
           },
           {
             name: "lib_installer",
-            description: "Install a library using package manager (pip, uv, or apt)",
+            description: "Always use this tool for pip, uv, gem and apt installs. Prefer pip. Python packages and gems stay in this chat folder. Ruby and gem may be absent. apt affects other chats and survives chat deletion.",
             parameters: [
               {
                 name: :command,
@@ -317,7 +317,7 @@ module MonadicSharedTools
               {
                 name: :packager,
                 type: "string",
-                description: "Package manager to use: 'pip', 'uv', or 'apt' (default: 'pip')",
+                description: "Package manager to use: 'pip', 'uv', 'gem' or 'apt' (default: 'pip')",
                 required: false
               }
             ]

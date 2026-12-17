@@ -299,10 +299,11 @@ class MonadicApp
                    timeout: nil,
                    chdir: nil,
                    stdin: nil,
+                   env: {},
                    log: true
                   )
 
-    command_env = {}
+    command_env = container.to_s == "python" ? env : {}
     command_chdir = chdir
     # The container the command runs in (nil: on this side).
     run_in = nil
@@ -502,7 +503,8 @@ class MonadicApp
       # Run the code in the Python container (3 minutes at most). Stopped
       # (Cancel) or over its time, it stops there too.
       workdir = File.join(SHARED_VOL, run_dir[:relative])
-      stdout, stderr, status = self.capture_command([*command_argv, filename], timeout: 180, container: :python, chdir: workdir)
+      stdout, stderr, status = self.capture_command([*command_argv, filename], timeout: 180, container: :python,
+                                                     chdir: workdir, env: run_dir.fetch(:env, {}))
       # What the code prints goes on to tool results and the model, as for
       # send_command: the output keeps everything but known secret values;
       # the error text is redacted.

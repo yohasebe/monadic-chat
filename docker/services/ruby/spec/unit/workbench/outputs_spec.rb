@@ -42,6 +42,15 @@ RSpec.describe Monadic::Workbench::Outputs do
   end
 
   describe ".in_chat" do
+    it "skips dependency directories but keeps the project and other files" do
+      _, dir = new_chat
+      project = "#{dir}/artifacts/j_1"
+      write("#{project}/node_modules/package/index.js")
+      write("#{project}/src/app.js")
+      write("#{project}/src/node_modules")
+      expect(described_class.files_of(project)).to eq(["#{project}/src/app.js", "#{project}/src/node_modules"])
+    end
+
     it "lists what each reply made, by its turn, the files of a folder made and only what is there" do
       chat, dir = new_chat
       write("#{dir}/artifacts/j_1/chart.png")

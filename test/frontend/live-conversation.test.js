@@ -1968,6 +1968,7 @@ describe('the question about running code', () => {
     LC.onCodeRun({ type: 'live_code_run', event: 'ask', offer_id: ID });
     expect(box().hidden).toBe(false);
     expect(box().closest('#lc-panel')).not.toBeNull();
+    expect(box().textContent).toContain('apt affect other chats');
     const [allow, skip] = box().querySelectorAll('button');
     allow.click();
     allow.click();

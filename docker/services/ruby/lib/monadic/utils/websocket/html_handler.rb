@@ -284,10 +284,7 @@ module WebSocketHelper
           ws_session_id = Thread.current[:websocket_session_id]
 
           # Send HTML message (conversation content)
-          html_message = {
-            "type" => "html",
-            "content" => Monadic::Workbench::Terminal.without_runs(new_data)
-          }.to_json
+          html_message = Monadic::Workspace::TurnRange.html(session, new_data, pending: true).to_json
           send_or_broadcast(html_message, ws_session_id)
 
           session[:messages] << new_data

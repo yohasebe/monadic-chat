@@ -2730,7 +2730,7 @@ module WebSocketHelper
       # STS mode the client no longer echoes the transcript as a typed
       # message, so the server must send the card itself (rendered via the
       # client's user-role html path).
-      send_or_broadcast({ "type" => "html", "content" => user_message_data }.to_json, ws_session_id)
+      send_or_broadcast(Monadic::Workspace::TurnRange.html(session, user_message_data).to_json, ws_session_id)
       turn[:user_msg_ref] = user_message_data if turn
       sts_sync_session_state!(ws_session_id)
     end
@@ -3854,7 +3854,7 @@ module WebSocketHelper
     request_id = turn[:request_id]
     sts_keep_turn_records(turn, new_data)
 
-    send_or_broadcast({ "type" => "html", "content" => Monadic::Workbench::Terminal.without_runs(new_data) }.to_json, ws_session_id)
+    send_or_broadcast(Monadic::Workspace::TurnRange.html(session, new_data, pending: true).to_json, ws_session_id)
 
     session[:messages] ||= []
     session[:messages] << new_data

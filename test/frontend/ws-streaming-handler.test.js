@@ -282,7 +282,7 @@ describe('ws-streaming-handler', () => {
     });
 
     it('calls appendCard with user role', () => {
-      handlers.handleUser(userData);
+      handlers.handleUser({ ...userData, turn_number: 5 });
       expect(window.appendCard).toHaveBeenCalledWith(
         'user',
         expect.stringContaining('User'),
@@ -291,7 +291,7 @@ describe('ws-streaming-handler', () => {
         'msg-1',
         true,
         undefined,
-        expect.any(Number)
+        5
       );
     });
 

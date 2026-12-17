@@ -288,6 +288,9 @@ RSpec.describe "Attachments with a sample message" do
     sample("user", [{ "attachment_id" => id }])
     host.send(:handle_ws_sample, nil, { "content" => "an answer", "role" => "assistant" }, session)
     user, assistant = session[:messages]
+    samples = broadcasts.map { |msg| JSON.parse(msg) }.select { |data| %w[display_sample html].include?(data["type"]) }
+    expect(samples.map { |data| data["turn_number"] }).to eq([1, 1, 1, 1])
+    expect(session[:messages].to_json).not_to include("turn_number")
     expect(user["request_id"]).to match(/\Aq_[a-z0-9]{16}\z/)
     expect(user["request_snapshot"]).to include("request_id" => user["request_id"], "chat_id" => chat,
                                                "app_name" => "ChatOpenAI", "input_values" => {})

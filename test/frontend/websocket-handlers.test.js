@@ -364,7 +364,8 @@ describe('WebSocket Handlers', () => {
         }
       };
 
-      const result = handlers.handleHtmlMessage(data, createCard);
+      const result = handlers.handleHtmlMessage({ ...data, turn_number: 5 }, createCard);
+      expect(createCard.mock.calls[0][7]).toBe(5);
 
       expect(result).toBe(true);
       expect(createCard).toHaveBeenCalled();

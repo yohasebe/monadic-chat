@@ -189,7 +189,7 @@ module WebSocketHelper
     sess[:messages] << msg
     Monadic::Workbench::Terminal.seal(sess, job[:id], msg)
     sts_sync_session_state!(ws_session_id)
-    send_or_broadcast({ "type" => "html", "content" => Monadic::Workbench::Terminal.without_runs(msg) }.to_json, ws_session_id)
+    send_or_broadcast(Monadic::Workspace::TurnRange.html(sess, msg).to_json, ws_session_id)
     if offered && Monadic::Workbench::Channel.reply_recorded(sess, msg["mid"], job[:id], [offered.item_id])
       Monadic::Workbench::Channel.changed(offered.chat_id)
     end

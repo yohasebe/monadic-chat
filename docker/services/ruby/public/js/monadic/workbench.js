@@ -866,6 +866,15 @@
     refreshRelay();
   }
 
+  function updateTurnNumber(numbers) {
+    if (!past) return;
+    const number = numbers[past.mid];
+    if (!Number.isInteger(number)) return backToNow();
+    if (past.turn === String(number)) return;
+    past.turn = String(number);
+    if (window.WorkbenchTurn) window.WorkbenchTurn.renumber(past.turn);
+  }
+
   function backToNow() {
     dropPast();
     drawTabs();
@@ -5439,7 +5448,7 @@
     shownArea: () => (tabsShown() ? shownArea : null), onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
     showAttachment, onAttachmentOpened, showOwn, putDataFiles, openInJupyter, onJupyterOpened, jupyterPath, shownAttachment: () => (local ? Object.assign({}, local) : null),
     textLines, rangeNow, pictureNow, takesImages, drawPicture, onPicture, selectionNow, markGone, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,
-    showTurn, onTurnView, backToNow, turnShown: () => (past ? past.mid : null),
+    showTurn, onTurnView, backToNow, updateTurnNumber, turnShown: () => (past ? past.mid : null),
     // Something changed on the board elsewhere (a tool showed a file).
     onChanged: () => askView(true),
     // The chat whose work screen is shown, or null.

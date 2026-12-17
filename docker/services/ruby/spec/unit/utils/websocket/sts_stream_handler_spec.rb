@@ -312,6 +312,7 @@ RSpec.describe "WebSocketHelper STS bridge" do
       expect(types.index("stt")).to be < types.index("html")
       expect(types.index("html")).to be < types.index("fragment")
       user_card = payloads.find { |p| p["type"] == "html" }
+      expect(user_card["turn_number"]).to eq(1)
       expect(user_card["content"]).to include("role" => "user", "text" => "hi there")
       expect(payloads.find { |p| p["type"] == "fragment" }["content"]).to eq("assistant chunk")
     end
@@ -341,7 +342,7 @@ RSpec.describe "WebSocketHelper STS bridge" do
                  ])
 
       html = parsed_broadcasts(host).find { |p| p["type"] == "html" }
-      expect(html).not_to be_nil
+      expect(html["turn_number"]).to eq(1)
       card = html["content"]
       expect(card).to include(
         "role" => "assistant",

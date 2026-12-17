@@ -95,6 +95,7 @@ describe('ws-message-renderer', () => {
 
     it('renders user and assistant messages from history', () => {
       const data = {
+        turn_numbers: [null, 4, 5],
         content: [
           { role: 'system', text: 'You are helpful', mid: 'sys-1' },
           { role: 'user', text: 'Hello', mid: 'u-1', active: true },
@@ -112,6 +113,7 @@ describe('ws-message-renderer', () => {
       expect(global.mids.clear).toHaveBeenCalled();
       // Should create cards for user and assistant (not system at index 0)
       expect(global.createCard).toHaveBeenCalledTimes(2);
+      expect(global.createCard.mock.calls.map((call) => call[8])).toEqual([4, 5]);
       // Should add mids
       expect(global.mids.add).toHaveBeenCalledTimes(3);
     });
@@ -354,7 +356,7 @@ describe('ws-message-renderer', () => {
         }
       };
 
-      handlers.handleDisplaySample(data);
+      handlers.handleDisplaySample({ ...data, turn_number: 5 });
 
       expect(global.createCard).toHaveBeenCalledWith(
         'assistant',
@@ -362,7 +364,7 @@ describe('ws-message-renderer', () => {
         expect.any(String),
         'en',
         'sample-1',
-        true
+        true, [], false, 5
       );
       expect(window.SessionState.addMessage).toHaveBeenCalled();
     });

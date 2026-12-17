@@ -190,7 +190,7 @@ RSpec.describe "Live Conversation tools that run in the background" do
     expect(card).to include("role" => "assistant", "text" => Monadic::Workbench::Offer.reply_text(offered),
                             "artifacts" => [offered.entry],
                             "tools_used" => [{ "name" => "create_image", "status" => "done" }])
-    expect(sent).to eq([{ "type" => "html", "content" => card }])
+    expect(sent).to eq([{ "type" => "html", "content" => card, "turn_number" => 1 }])
     expect(Monadic::Workbench::Channel).to have_received(:reply_recorded).with(session, card["mid"], job[:id], ["i_1"])
     expect(Monadic::Workbench::Channel).to have_received(:changed).with(chat_id)
     expect(job[:handle]).to be_ended

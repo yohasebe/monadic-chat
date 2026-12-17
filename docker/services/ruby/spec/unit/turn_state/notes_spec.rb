@@ -55,10 +55,10 @@ RSpec.describe Monadic::TurnState::Notes do
     @reply = Monadic::Workbench::Caller.new(chat_id: chat, epoch: Monadic::Workspace::Chats.epoch(chat),
                                             request_id: request_id, session: session, tab: "tab-1", generation: 1)
     yield
-    message = { "mid" => SecureRandom.hex(4), "role" => "assistant", "text" => "ok" }
+    message = { "mid" => SecureRandom.hex(4), "role" => "assistant", "text" => "ok", "app_name" => session[:parameters]["app_name"] }
     changes = Monadic::TurnState.seal(request_id, session)
     message["state_changes"] = changes if changes
-    session[:messages] << { "mid" => SecureRandom.hex(4), "role" => "user", "text" => "go" } << message
+    session[:messages] << { "mid" => SecureRandom.hex(4), "role" => "user", "text" => "go", "app_name" => session[:parameters]["app_name"] } << message
     Monadic::TurnState.close(request_id)
     @reply = nil
     message
@@ -67,6 +67,12 @@ RSpec.describe Monadic::TurnState::Notes do
   def page
     path = described_class.refresh(session, show: true)
     path && File.read(File.join(@data, path))
+  end
+
+  it "counts a message whose reply was stopped as a turn, as the cards do" do
+    session[:messages] << { "mid" => "stopped", "role" => "user", "text" => "go", "app_name" => app_name }
+    run_reply { writer.add_character(name: "Alice", specification: "brave", role: "hero", session: session) }
+    expect(page).to include("### Alice (turn 2)")
   end
 
   it "shows the story's settings and characters with the turn that changed each" do

@@ -283,5 +283,9 @@
     last = null;
   }
 
-  window.WorkbenchTurn = { show, showArea, forget };
+  function renumber(turn) {
+    if (last && last.box.isConnected) show(last.box, last.data, Object.assign({}, last.opts, { turn }));
+  }
+
+  window.WorkbenchTurn = { show, showArea, renumber, forget };
 })(typeof window !== 'undefined' ? window : globalThis);

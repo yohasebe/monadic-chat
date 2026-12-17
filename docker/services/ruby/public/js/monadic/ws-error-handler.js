@@ -44,7 +44,7 @@ function handleError(data) {
       const editedMessage = list.find(function (m) { return m && m.mid === data.mid; });
       if (editedMessage) editedMessage.text = undo.text;
     }
-    if (data.reason === "restricted") setAlert(getTranslation("ui.editInstalled", "This reply cannot be edited after a later turn."), "warning");
+    if (data.reason === "restricted") window.CardNotice.show(getTranslation("ui.editInstalled", "This reply cannot be edited after a later turn."));
     else if (data.reason && data.reason !== "hidden" && window.CardDeletion) window.CardDeletion.notice(data.reason);
     else setAlert(data.content, 'error');
     return;

@@ -53,6 +53,19 @@ RSpec.describe "Reply state sent to the page" do
     session[:messages].find { |m| m["role"] == "user" }["request_id"]
   end
 
+  it "numbers a streamed prompt after a stopped prompt and its reply before recording" do
+    session[:messages] << { "role" => "user", "mid" => "old", "reply_stopped" => true, "app_name" => "FakeApp" }
+    app = fake_app
+    app.define_singleton_method(:api_request) do |_, rack, &block|
+      block.call("type" => "user", "content" => rack[:messages].last.dup)
+      [{ "choices" => [{ "message" => { "content" => "Done" }, "finish_reason" => "stop" }] }]
+    end
+    finish_turn(start_turn(app))
+    frames = broadcasts.map { |json| JSON.parse(json) }.select { |frame| %w[user html].include?(frame["type"]) }
+    expect(frames.map { |frame| frame["turn_number"] }).to eq([2, 2])
+    expect(session[:messages].to_json).not_to include("turn_number")
+  end
+
   it "says the answer is running, then done once it is recorded" do
     finish_turn(start_turn(fake_app))
     expect(states).to eq([{ "type" => "reply_state", "state" => "running", "request_id" => request_id },

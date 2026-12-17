@@ -995,6 +995,24 @@ blockquote ol {
 
 /* END: BLOCKQUOTE STYLE IMPROVEMENTS */
 
+#card-notice:not([hidden]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  font-size: 1rem;
+  color: var(--text-primary);
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-primary);
+}
+
+#card-notice [role="status"] {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 #status-message code {
   color: #0a58ca;
 }

@@ -234,12 +234,12 @@ module WebSocketHelper
   private def send_chat_to_page(connection, session)
     apps_data = prepare_apps_data(session[:parameters]["ui_language"], session: session)
     app_name = session[:parameters]["app_name"]
-    shown = session[:messages].filter { |m| m["type"] != "search" && m["app_name"] == app_name }
+    shown = Monadic::Workspace::TurnRange.visible(session[:messages], app_name)
     send_to_client(connection, { "type" => "apps", "content" => apps_data, "version" => session[:version], "docker" => session[:docker], "from_import" => true }) unless apps_data.empty?
     sleep(0.2)
     send_to_client(connection, { "type" => "parameters", "content" => session[:parameters], "from_import" => true }) unless session[:parameters].empty?
     sleep(0.05)
-    send_to_client(connection, { "type" => "past_messages", "content" => Monadic::Workbench::Terminal.page(shown), "from_import" => true })
+    send_to_client(connection, Monadic::Workspace::TurnRange.history(shown).merge("from_import" => true))
     # The app's state, as its notes page keeps it.
     Monadic::TurnState::Notes.refresh(session, show: true, tab: Thread.current[:websocket_session_id])
   end
@@ -437,8 +437,10 @@ module WebSocketHelper
       end
 
       # Send a dedicated message for immediate display
+      sample = Monadic::Workspace::TurnRange.html(session, new_data)
       display_message = {
         "type" => "display_sample",
+        "turn_number" => sample["turn_number"],
         "content" => {
           "mid" => message_id,
           "role" => obj["role"],
@@ -450,8 +452,7 @@ module WebSocketHelper
       send_or_broadcast(display_message, ws_session_id)
 
       # Also send HTML message for session history
-      html_message = { "type" => "html", "content" => new_data }.to_json
-      send_or_broadcast(html_message, ws_session_id)
+      send_or_broadcast(sample.to_json, ws_session_id)
 
       # Add a success response to confirm message was processed
       success_message = { "type" => "sample_success", "role" => obj["role"] }.to_json

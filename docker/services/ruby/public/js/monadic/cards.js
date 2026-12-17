@@ -591,49 +591,44 @@ function attachEventListeners(card) {
 
   // No duplicate click handler for .func-delete needed
 
-/**
- * Update turn numbers after removing a whole turn.
- * @param {number} deletedTurn - The turn number that was deleted (1-indexed)
- */
-function updateCardTurnNumbers(deletedTurn) {
-  if (!deletedTurn || deletedTurn < 1) return;
-
-  const turnLabelText = typeof webUIi18n !== "undefined"
-    ? webUIi18n.t("ui.messages.contextTurnLabel")
-    : "Turn";
-
-  // Find all cards with turn badges that have turn > deletedTurn
-  document.querySelectorAll('#discourse .card[data-turn]').forEach(function(cardEl) {
-    const currentTurn = parseInt(cardEl.getAttribute('data-turn'), 10);
-
-    if (currentTurn > deletedTurn) {
-      const newTurn = currentTurn - 1;
-      cardEl.setAttribute('data-turn', newTurn);
-
-      const badge = cardEl.querySelector('.card-turn-badge');
-      if (badge) {
-        badge.setAttribute('data-turn', newTurn);
-        const tip = window.MonadicTip && window.MonadicTip.get(badge);
-        if (tip) tip.setText(`${turnLabelText} ${newTurn}`);
-        else badge.setAttribute('title', `${turnLabelText} ${newTurn}`);
-        badge.textContent = `T${newTurn}`;
-      }
-    }
+// The server groups the surviving messages again, including orphan replies.
+function updateCardTurnNumbers(numbers) {
+  if (!numbers) return;
+  const label = typeof webUIi18n !== "undefined" ? webUIi18n.t("ui.messages.contextTurnLabel") : "Turn";
+  document.querySelectorAll('#discourse .card[data-turn]').forEach((card) => {
+    const number = numbers[card.id];
+    if (!Number.isInteger(number) || card.dataset.turn === String(number)) return;
+    card.dataset.turn = number;
+    const badge = card.querySelector('.card-turn-badge');
+    if (!badge) return;
+    badge.dataset.turn = number;
+    badge.textContent = `T${number}`;
+    const tip = window.MonadicTip && window.MonadicTip.get(badge);
+    if (tip) tip.setText(`${label} ${number}`);
+    else badge.title = `${label} ${number}`;
   });
+  if (window.Workbench && window.Workbench.updateTurnNumber) window.Workbench.updateTurnNumber(numbers);
 }
 
-/**
- * Get the turn number of an assistant card by its mid
- * @param {string} mid - The message ID
- * @returns {number|null} The turn number or null if not found
- */
-function getCardTurnNumber(mid) {
-  const cardEl = $id(mid);
-  if (!cardEl) return null;
+// Keep longer notices beside the composer without changing its focus.
+window.CardNotice = (function() {
+  function clear() {
+    const box = $id("card-notice");
+    if (!box) return;
+    box.hidden = true;
+    box.querySelector('[role="status"]').textContent = "";
+  }
 
-  const turn = cardEl.getAttribute('data-turn');
-  return turn ? parseInt(turn, 10) : null;
-}
+  function show(text) {
+    const box = $id("card-notice");
+    if (!box) return;
+    box.querySelector("button").onclick = clear;
+    box.hidden = false;
+    box.querySelector('[role="status"]').textContent = text;
+  }
+
+  return { show, clear };
+})();
 
 // Expose these functions globally so they can be called from other scripts
 // Note: createCard and escapeHtml are now exported from card-renderer.js
@@ -642,7 +637,6 @@ window.detachEventListeners = detachEventListeners;
 window.cancelEditMode = cancelEditMode;
 window.cleanupCardTextListeners = cleanupCardTextListeners;
 window.updateCardTurnNumbers = updateCardTurnNumbers;
-window.getCardTurnNumber = getCardTurnNumber;
 // The server chooses the scopes and the cards in each scope.
 window.CardDeletion = (function() {
   let pending = null;
@@ -709,7 +703,7 @@ window.CardDeletion = (function() {
     const text = getTranslation("ui.installMayRemain", "Packages the AI tried to install may still be in the environment.");
     const card = Array.from(document.querySelectorAll("#discourse .error-message-card")).find((el) => el.dataset.failedMid === mid);
     const body = card && card.querySelector(".error-message");
-    if (!body) return setAlert(text, "warning");
+    if (!body) return window.CardNotice.show(text);
     const note = document.createElement("div");
     note.textContent = text;
     body.appendChild(note);
@@ -784,7 +778,6 @@ window.CardDeletion = (function() {
 
   function remove(ids) {
     const gone = new Set(ids);
-    const turns = new Set();
     if (activeEditSession && gone.has(activeEditSession.mid)) {
       cancelEditMode(activeEditSession.cardText, activeEditSession.editButton);
       activeEditSession = null;
@@ -792,7 +785,6 @@ window.CardDeletion = (function() {
     for (const mid of gone) {
       const card = $id(mid);
       if (card) {
-        turns.add(getCardTurnNumber(mid));
         detachEventListeners(card);
         card.remove();
       }
@@ -804,11 +796,6 @@ window.CardDeletion = (function() {
       if (!gone.has(message.mid)) list[write++] = message;
     }
     list.length = write;
-    // A suffix has no later turns to renumber.
-    if (turns.size === 1) {
-      const [turn] = turns;
-      if (turn && !document.querySelector('#discourse .card[data-turn="' + turn + '"]')) updateCardTurnNumbers(turn);
-    }
   }
 
   function receive(data) {
@@ -830,6 +817,7 @@ window.CardDeletion = (function() {
     }
     if (data.type === "delete_plan") return show(data, onDone);
     remove(data.mids);
+    updateCardTurnNumbers(data.turn_numbers);
     if (onDone) onDone();
   }
 
@@ -966,7 +954,6 @@ if (typeof module !== 'undefined' && module.exports) {
     detachEventListeners,
     cancelEditMode,
     cleanupCardTextListeners,
-    updateCardTurnNumbers,
-    getCardTurnNumber
+    updateCardTurnNumbers
   };
 }

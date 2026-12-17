@@ -232,10 +232,8 @@ function handleUser(data) {
   }
 
   // Use appendCard helper to show the user message
-  const userDiscourse = $id('discourse');
-  const userTurnNumber = userDiscourse ? userDiscourse.querySelectorAll('.card:not(#temp-card) .role-assistant').length + 1 : 1;
   if (typeof window.appendCard === 'function') {
-    window.appendCard("user", "<span class='text-secondary'><i class='fas fa-face-smile'></i></span> <span class='fw-bold fs-6 user-color'>User</span>", "<p>" + content_text + "</p>", data["content"]["lang"], data["content"]["mid"], true, images, userTurnNumber);
+    window.appendCard("user", "<span class='text-secondary'><i class='fas fa-face-smile'></i></span> <span class='fw-bold fs-6 user-color'>User</span>", "<p>" + content_text + "</p>", data["content"]["lang"], data["content"]["mid"], true, images, data.turn_number);
   }
   if (typeof window.addAttachmentsToCard === 'function') {
     window.addAttachmentsToCard($id(data["content"]["mid"]), data["content"]["attachments"]);

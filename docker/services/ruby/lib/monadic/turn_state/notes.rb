@@ -6,6 +6,7 @@ require_relative '../workbench/board'
 require_relative '../workbench/channel'
 require_relative '../workbench/outputs'
 require_relative '../workspace/folders'
+require_relative '../workspace/turn_range'
 require_relative '../utils/shared_path_guard'
 
 module Monadic
@@ -118,7 +119,8 @@ module Monadic
 
       # The page in Markdown, or nil when the state holds nothing to show.
       def render(session, declaration, app = nil, part: nil, files: true)
-        turns = turn_numbers(session)
+        range = Monadic::Workspace::TurnRange
+        turns = range.numbers(range.visible(Array(session[:messages]), range.app_of(session)))
         parts = []
         value = declaration[:key] ? TurnState.value(session, declaration[:key].to_s) : { found: false }
         data = value[:found] && value[:data].is_a?(Hash) ? value[:data] : {}
@@ -187,16 +189,6 @@ module Monadic
         return data unless data.is_a?(Hash)
 
         data.values.reject { |value| blank?(value) }.map { |value| value.is_a?(String) ? value.strip : value.to_json }.join(' — ')
-      end
-
-      # The number of each reply among the chat's replies, by its mid.
-      def turn_numbers(session)
-        turn = 0
-        Array(session[:messages]).each_with_object({}) do |message, out|
-          next unless message.is_a?(Hash) && message['role'] == 'assistant'
-
-          out[message['mid']] = (turn += 1)
-        end
       end
 
       # A value as text on one line: what a model wrote is shown as written,

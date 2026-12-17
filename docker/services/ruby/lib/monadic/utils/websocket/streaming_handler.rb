@@ -737,7 +737,10 @@ module WebSocketHelper
             send_or_broadcast(fragment.to_json, ws_session_id)
           end
         else
-          # Handle other fragment types (including html, message, etc.)
+          if %w[user html].include?(fragment["type"])
+            number = Monadic::Workspace::TurnRange.number_for(session, fragment["content"])
+            fragment = fragment.merge("turn_number" => number) if number
+          end
           Monadic::Utils::ExtraLogger.log { "[WebSocket] Forwarding fragment type='#{fragment["type"]}' to frontend" }
           send_or_broadcast(fragment.to_json, ws_session_id)
         end

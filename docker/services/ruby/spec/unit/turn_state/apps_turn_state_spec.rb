@@ -51,10 +51,10 @@ RSpec.describe "the Monadic apps' state by turn" do
     @reply = Monadic::Workbench::Caller.new(chat_id: chat, epoch: Monadic::Workspace::Chats.epoch(chat),
                                             request_id: request_id, session: session, tab: "tab-1", generation: 1)
     yield
-    message = { "mid" => SecureRandom.hex(4), "role" => "assistant", "text" => "ok" }
+    message = { "mid" => SecureRandom.hex(4), "role" => "assistant", "text" => "ok", "app_name" => session[:parameters]["app_name"] }
     changes = Monadic::TurnState.seal(request_id, session)
     message["state_changes"] = changes if changes
-    session[:messages] << { "mid" => SecureRandom.hex(4), "role" => "user", "text" => "go" } << message
+    session[:messages] << { "mid" => SecureRandom.hex(4), "role" => "user", "text" => "go", "app_name" => session[:parameters]["app_name"] } << message
     Monadic::TurnState.close(request_id)
     @reply = nil
     message

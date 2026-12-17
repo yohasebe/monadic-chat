@@ -17,18 +17,58 @@ module Monadic
         messages.select { |m| m["type"] != "search" && m["app_name"] == app }
       end
 
-      def turns(cards)
-        cards.each_with_object([]) do |card, groups|
-          first = groups.last&.first
+      # The deletion groups and the page badges use the same first card.
+      def each_number(cards)
+        first = nil
+        number = 0
+        cards.each_with_index do |card, index|
+          next if card["role"] == "system"
+
           request = first && first["request_id"]
           reply = card["reply_to"]
-          if card["role"] == "assistant" && first && first["role"] == "user" &&
-             (!reply || !request || reply == request)
-            groups.last << card
-          else
-            groups << [card]
+          joins = card["role"] == "assistant" && first && first["role"] == "user" &&
+                  (!reply || !request || reply == request)
+          unless joins
+            first = card
+            number += 1
           end
+          yield card, number, index
         end
+      end
+
+      def turns(cards)
+        groups = []
+        each_number(cards) { |card, number| (groups[number - 1] ||= []) << card }
+        groups
+      end
+
+      def numbers(cards)
+        result = {}
+        each_number(cards) { |card, number| result[card["mid"]] = number if card["mid"] }
+        result
+      end
+
+      # Numbers travel on the envelope only. HTML can be sent before the
+      # reply is appended, while a provider's user card is already recorded.
+      def number_for(session, message, pending: false)
+        return unless message.is_a?(Hash) && message["mid"]
+
+        cards = visible(session[:messages] || [], message["app_name"] || app_of(session))
+        cards << message if pending
+        each_number(cards) { |card, number| return number if card["mid"] == message["mid"] }
+        nil
+      end
+
+      def html(session, message, pending: false)
+        { "type" => "html", "content" => Workbench::Terminal.without_runs(message),
+          "turn_number" => number_for(session, message, pending: pending) }.compact
+      end
+
+      def history(cards)
+        # Older imports can lack message IDs. Keep the page order, including system slots.
+        positions = Array.new(cards.size)
+        each_number(cards) { |_, number, index| positions[index] = number }
+        { "type" => "past_messages", "content" => Workbench::Terminal.page(cards), "turn_numbers" => positions }
       end
 
       def installed?(card)

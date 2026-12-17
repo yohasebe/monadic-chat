@@ -44,7 +44,7 @@ Runs Python code, command-line tools, and JupyterLab for the apps.
 
 ### Selenium Container (`monadic-chat-selenium-container`) :id=selenium-container
 Runs a Chromium browser that the apps control to open web pages and take screenshots.
-- **Ports**: 7900 (browser view through **Open → Open noVNC**). WebDriver (4444) is reached only from the other containers
+- **Ports**: none on the host. WebDriver (4444) is reached only from the other containers, and the browser is seen on the work screen
 - **Used by**: the browser on the work screen, Auto Forge, Mermaid Grapher
 
 ### Qdrant Container (`monadic-chat-qdrant-container`) :id=qdrant-container

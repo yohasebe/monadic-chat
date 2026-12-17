@@ -221,7 +221,7 @@ async function gracefulStopThenInstall() {
   // installInProgress stale flag, window.on('close') preventDefault...).
   // Empirically we cannot prove that no sixth path exists: tray handles,
   // will-quit listeners, orphan child processes, third-party module timers,
-  // novncWindow, etc. could each keep Node's event loop running.
+  // other windows, etc. could each keep Node's event loop running.
   //
   // The user has separately confirmed that manually quitting with Cmd+Q
   // after the Docker stop correctly triggers Squirrel's relaunch of the

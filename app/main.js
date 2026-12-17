@@ -146,8 +146,6 @@ const backgroundReplyController = createBackgroundReplyController({
   closeNotices: () => closeBackgroundNotices(),
   menuChanged: () => updateContextMenu()
 });
-// noVNC viewer window reference
-let novncWindow = null;
 // State for in-page search to filter invisible matches
 // State for in-page search (filtering invisible matches)
 let findState = { term: '', forward: true, requestId: null };
@@ -1576,10 +1574,6 @@ function cleanupAndQuit() {
       settingsWindow.close();
     }
 
-    if (novncWindow && !novncWindow.isDestroyed()) {
-      novncWindow.close();
-    }
-
     // Ensure we bypass any confirmation dialogs
     forceQuit = true;
     
@@ -2555,17 +2549,14 @@ function updateContextMenu(disableControls = false) {
       ...(backgroundReply.hidden ? [
         { label: i18n.t('menu.showWebUI'), click: () => showWebViewWindow() },
         { label: i18n.t('menu.closeWebUI'), click: () => closeWebViewWindow() }
-      ] : []),
+      ] : [{
+        label: i18n.t('menu.openInternalBrowser'),
+        click: () => { openWebViewWindow('http://localhost:4567'); },
+        enabled: disableControls ? false : (currentStatus === 'Running' || currentStatus === 'Ready')
+      }]),
       {
         label: i18n.t('menu.openBrowser'),
         click: () => { openWebUIInBrowser(); },
-        enabled: disableControls ? false : (currentStatus === 'Running' || currentStatus === 'Ready')
-      },
-      {
-        label: i18n.t('menu.openNoVNC'),
-        click: () => {
-          openNoVNCWindow();
-        },
         enabled: disableControls ? false : (currentStatus === 'Running' || currentStatus === 'Ready')
       },
       {
@@ -2975,15 +2966,13 @@ function updateApplicationMenu() {
           }
         },
         {
-          label: i18n.t('menu.openBrowser'),
-          click: () => { openWebUIInBrowser(); },
+          label: i18n.t('menu.openInternalBrowser'),
+          click: () => { openWebViewWindow('http://localhost:4567'); },
           enabled: currentStatus === 'Running' || currentStatus === 'Ready'
         },
         {
-          label: i18n.t('menu.openNoVNC'),
-          click: () => {
-            openNoVNCWindow();
-          },
+          label: i18n.t('menu.openBrowser'),
+          click: () => { openWebUIInBrowser(); },
           enabled: currentStatus === 'Running' || currentStatus === 'Ready'
         },
         { type: 'separator' },
@@ -3593,74 +3582,6 @@ async function openJupyterLab() {
   openMainWindow();
   await dockerManager.runCommand('start-jupyter', formatMessage(null, 'messages.startingJupyterLab'), 'Starting', 'Running');
   if (await jupyterAnswers()) shell.openExternal(`${JUPYTER_URL}/lab/tree`);
-}
-
-function openNoVNCWindow() {
-  if (novncWindow && !novncWindow.isDestroyed()) {
-    novncWindow.focus();
-    return;
-  }
-
-  novncWindow = new BrowserWindow({
-    width: 1300,
-    height: 900,
-    minWidth: 800,
-    minHeight: 600,
-    title: 'noVNC - Browser View',
-    webPreferences: {
-      nodeIntegration: false,
-      contextIsolation: true,
-      devTools: !app.isPackaged
-    }
-  });
-
-  const novncBaseUrl = 'http://localhost:7900';
-  const novncUrl = `${novncBaseUrl}/?autoconnect=1&resize=scale`;
-  novncWindow.loadURL(novncUrl);
-
-  // Hide the noVNC control bar once the page loads
-  novncWindow.webContents.on('did-finish-load', () => {
-    novncWindow.webContents.insertCSS(`
-      #noVNC_control_bar_anchor {
-        display: none !important;
-      }
-    `).catch(() => {});
-  });
-
-  // Block navigation away from noVNC (e.g., clicking external links in the noVNC UI)
-  novncWindow.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(novncBaseUrl)) {
-      event.preventDefault();
-      shell.openExternal(url).catch(err => console.error('Failed to open external link from noVNC:', err));
-    }
-  });
-
-  // Handle load failure (e.g., Selenium container not running)
-  novncWindow.webContents.on('did-fail-load', (_event, _errorCode, errorDescription) => {
-    console.warn(`[noVNC] Failed to load: ${errorDescription}`);
-    novncWindow.loadURL(`data:text/html,${encodeURIComponent(`
-      <!DOCTYPE html>
-      <html><head><meta charset="utf-8"><style>
-        body { font-family: -apple-system, system-ui, sans-serif; display: flex;
-               align-items: center; justify-content: center; height: 100vh; margin: 0;
-               background: #f5f5f5; color: #333; }
-        .msg { text-align: center; }
-        h2 { margin-bottom: 8px; }
-        button { margin-top: 16px; padding: 8px 20px; font-size: 14px; cursor: pointer;
-                 border: 1px solid #ccc; border-radius: 4px; background: #fff; }
-        button:hover { background: #e8e8e8; }
-      </style></head>
-      <body><div class="msg">
-        <h2>noVNC is not available</h2>
-        <p>The Selenium container may not be running yet.</p>
-        <button onclick="location.href='${novncUrl}'">Retry</button>
-      </div></body></html>
-    `)}`);
-  });
-
-  novncWindow.on('closed', () => {
-    novncWindow = null;
-  });
 }
 
 function openSettingsWindow(category = null) {
@@ -4997,10 +4918,6 @@ ipcMain.on('focus-main-window', () => {
 // Open external URLs in the default browser when requested by the renderer
 ipcMain.on('open-external', (_event, url) => {
   shell.openExternal(url).catch(err => console.error('Failed to open external link:', err));
-});
-// Open noVNC viewer window when requested by the webview
-ipcMain.on('open-novnc', () => {
-  openNoVNCWindow();
 });
 
 // ============================================

@@ -9,7 +9,11 @@ services:
     container_name: monadic-chat-selenium-container
     shm_size: 2gb
     environment:
-      - SE_VNC_NO_PASSWORD=true
+      # The browsers are headless and seen only on the work screen: no X
+      # display, no VNC server and no viewer in the container.
+      - SE_START_XVFB=false
+      - SE_START_VNC=false
+      - SE_START_NO_VNC=false
       # Up to three browser sessions at once (a chat's browser beside a
       # diagram preview or a page capture). A request with no free session
       # fails after 10 s instead of waiting; a session unused for 15 minutes
@@ -31,7 +35,5 @@ services:
       - ~/monadic/data/apps:/monadic/data/apps:ro
       - ~/monadic/data/helpers:/monadic/data/helpers:ro
       - ~/monadic/data/services:/monadic/data/services:ro
-    ports:
-      - "127.0.0.1:7900:7900"
     networks:
       - monadic-chat-network

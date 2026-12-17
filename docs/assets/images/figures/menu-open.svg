@@ -14,8 +14,8 @@
   <text x="376.5" y="41.0" font-size="13" fill="#2a2e33" text-anchor="middle">Window</text>
   <rect x="226.7" y="58" width="246.3" height="216" rx="6" fill="#ffffff" stroke="#8b939b"/>
   <text x="242.7" y="82.0" font-size="13" fill="#2a2e33">Open Console</text>
-  <text x="242.7" y="108.0" font-size="13" fill="#2a2e33">Open in External Browser</text>
-  <text x="242.7" y="134.0" font-size="13" fill="#2a2e33">Open noVNC</text>
+  <text x="242.7" y="108.0" font-size="13" fill="#2a2e33">Open in Internal Browser</text>
+  <text x="242.7" y="134.0" font-size="13" fill="#2a2e33">Open in External Browser</text>
   <line x1="236.7" y1="147.5" x2="463.0" y2="147.5" stroke="#dadee2"/>
   <text x="242.7" y="171.0" font-size="13" fill="#2a2e33">Open Shared Folder</text>
   <text x="242.7" y="197.0" font-size="13" fill="#2a2e33">Open Config Folder</text>

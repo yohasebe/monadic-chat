@@ -29,8 +29,7 @@ module Monadic
         uri = URI.parse(url.to_s)
         return '' unless %w[http https].include?(uri.scheme) && uri.host
 
-        port = uri.port == uri.default_port ? '' : ":#{uri.port}"
-        "#{uri.scheme}://#{uri.host}#{port}#{uri.path}"[0, URL_CHARS]
+        "#{uri.scheme}://#{host(uri)}#{uri.path}"[0, URL_CHARS]
       rescue URI::InvalidURIError
         ''
       end
@@ -42,13 +41,28 @@ module Monadic
         uri = URI.parse(url.to_s)
         return nil unless %w[http https].include?(uri.scheme) && uri.host
 
-        port = uri.port == uri.default_port ? '' : ":#{uri.port}"
-        text = "#{uri.scheme}://#{uri.host}#{port}#{uri.path}"
+        text = "#{uri.scheme}://#{host(uri)}#{uri.path}"
         text += "?#{uri.query}" if uri.query
         text += "##{uri.fragment}" if uri.fragment
         text.length <= HREF_CHARS ? text : nil
       rescue URI::InvalidURIError
         nil
+      end
+
+      # host[:port] of an http(s) address, as a browser names who is
+      # speaking in its own dialogs; '' for any other.
+      def origin(url)
+        uri = URI.parse(url.to_s)
+        return '' unless %w[http https].include?(uri.scheme) && uri.host
+
+        host(uri)[0, URL_CHARS]
+      rescue URI::InvalidURIError
+        ''
+      end
+
+      def host(uri)
+        port = uri.port == uri.default_port ? '' : ":#{uri.port}"
+        "#{uri.host}#{port}"
       end
     end
   end

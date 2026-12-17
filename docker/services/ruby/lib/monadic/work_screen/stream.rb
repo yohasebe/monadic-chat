@@ -64,10 +64,12 @@ module Monadic
     # fails, or the stream stops: what was pressed is let go on the same
     # target first, then BrowserOperator is told. While the browser may be
     # operated it is kept to what the tools may do (Safeguards), and a
-    # JavaScript dialog is shown on the page and closed by the user, after
+    # JavaScript dialog is shown on the page and answered by the user (OK,
+    # with the text typed for a prompt, or Cancel). It is dismissed after
     # DIALOG_LIMIT, when a reply begins or a tool reserves the browser, or
-    # when the stream stops. Refusals name a fixed reason; nothing typed,
-    # and no word of the browser's, is logged or sent back.
+    # when the stream stops (an alert is accepted). Refusals name a fixed
+    # reason; nothing typed, and no word of the browser's, is logged or sent
+    # back.
     #
     # Marking (freeze): the page may freeze a frame it drew (stream, n) to
     # mark parts of it, while the page is not loading, no reply of the chat
@@ -162,6 +164,7 @@ module Monadic
         @live = nil
         @op = nil
         @dialog = nil
+        @dialogs = 0
         @refused = {}
         @shown = nil
         @sent_frames = {}
@@ -181,7 +184,7 @@ module Monadic
           when 'frame-consumed' then consumed(message)
           when 'mouse', 'wheel', 'key', 'text', 'history' then input(message)
           when 'operation-end' then user_ends(message)
-          when 'dialog-close' then dialog_close(message)
+          when 'dialog-answer' then dialog_answer(message)
           when 'freeze' then freeze(message)
           when 'resume' then resume(message)
           else break # a second auth
@@ -238,7 +241,7 @@ module Monadic
         'text' => %w[stream n text],
         'history' => %w[stream n direction],
         'operation-end' => %w[stream],
-        'dialog-close' => %w[stream],
+        'dialog-answer' => %w[stream id accept text],
         'freeze' => %w[stream n],
         'resume' => %w[stream]
       }.freeze
@@ -261,6 +264,9 @@ module Monadic
           %w[down up].include?(message['action']) && Input::KEYS.key?(message['key']) && modifiers?(message['modifiers'])
         when 'text' then message['text'].is_a?(String)
         when 'history' then History::DIRECTIONS.key?(message['direction'])
+        when 'dialog-answer'
+          count?(message['id']) && [true, false].include?(message['accept']) && message['text'].is_a?(String) &&
+            message['text'].length <= Input::TEXT_CHARS
         else true
         end
       end
@@ -972,24 +978,31 @@ module Monadic
         write({ type: 'notice', reason: reason, stream: live.stream })
       end
 
-      # A JavaScript dialog opened: its kind and the start of its text go to
-      # the page only.
+      # A JavaScript dialog opened: its number, its kind, the start of its
+      # text and who opened it (the frame's host, as a browser shows it) go
+      # to the page only. An answer names the number, so it never reaches
+      # a dialog opened after the one the user saw.
       def open_dialog(live, params)
         params = {} unless params.is_a?(Hash)
         kind = DIALOG_KINDS.include?(params['type']) ? params['type'] : 'alert'
         text = params['message'].to_s.encode('UTF-8', invalid: :replace, undef: :replace)
                                 .gsub(/[[:cntrl:]]+/, ' ').strip[0, DIALOG_CHARS]
-        @dialog = { at: clock, kind: kind }
-        write({ type: 'dialog', state: 'open', kind: kind, text: text, stream: live.stream })
+        @dialogs += 1
+        @dialog = { at: clock, kind: kind, id: @dialogs }
+        write({ type: 'dialog', state: 'open', id: @dialogs, kind: kind, text: text,
+                origin: PageInfo.origin(params['url']), stream: live.stream })
       end
 
-      # Closes the open dialog: an alert is accepted, any other dismissed.
-      def close_dialog(live)
+      # Closes the open dialog. Unless the user answered it, an alert is
+      # accepted and any other dismissed; the text goes only to a prompt.
+      def close_dialog(live, accept: nil, text: nil)
         dialog = @dialog
         return unless dialog
 
+        answer = { accept: accept.nil? ? dialog[:kind] == 'alert' : accept }
+        answer[:promptText] = text if answer[:accept] && text && dialog[:kind] == 'prompt'
         begin
-          live.cdp.command('Page.handleJavaScriptDialog', { accept: dialog[:kind] == 'alert' },
+          live.cdp.command('Page.handleJavaScriptDialog', answer,
                            session_id: live.target, timeout: Relay::COMMAND_LIMIT)
         rescue Cdp::Error
           nil
@@ -1004,9 +1017,11 @@ module Monadic
         write({ type: 'dialog', state: 'closed', stream: live.stream })
       end
 
-      def dialog_close(message)
+      def dialog_answer(message)
         live = @live
-        close_dialog(live) if live && message['stream'] == live.stream
+        return unless live && message['stream'] == live.stream && @dialog && message['id'] == @dialog[:id]
+
+        close_dialog(live, accept: message['accept'], text: message['text'])
       end
 
       # While the user's inputs are recent, the page the browser shows is

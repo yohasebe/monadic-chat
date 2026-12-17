@@ -808,18 +808,78 @@ RSpec.describe "Operating the work screen's browser" do
       wait_until { socket.of('dialog').any? }
     end
 
-    it 'shows the dialog on the page only, takes no input while it is open, and closes it when asked' do
+    it 'shows the dialog on the page only, takes no input while it is open, and closes it on Cancel' do
       operating do |frame|
         open_dialog(cdps.first)
         socket.say(mouse(frame, 'down'))
         wait_until { socket.operation('refused').any? }
-        socket.say(type: 'dialog-close', stream: frame['stream'])
+        socket.say(type: 'dialog-answer', stream: frame['stream'], id: socket.of('dialog').first['id'], accept: false,
+                   text: 'ignored')
         wait_until { socket.of('dialog').size == 2 }
       end
-      expect(socket.of('dialog').first).to include('state' => 'open', 'kind' => 'confirm', 'text' => 'Leave? Really')
+      expect(socket.of('dialog').first).to include('state' => 'open', 'kind' => 'confirm', 'text' => 'Leave? Really',
+                                                   'origin' => 'example.com')
       expect(socket.operation('refused').first['reason']).to eq('dialog')
       expect(cdps.first.sent('Page.handleJavaScriptDialog').map { |c| c[1] }).to eq([{ accept: false }])
       expect(cdps.first.inputs).to be_empty
+    end
+
+    # What the browser was told when the user answered a dialog of type.
+    def answer(type, accept, text)
+      socket.sent.clear
+      operating do |frame|
+        open_dialog(cdps.last, type)
+        socket.say(type: 'dialog-answer', stream: frame['stream'], id: socket.of('dialog').first['id'], accept: accept,
+                   text: text)
+        wait_until { socket.of('dialog').size == 2 }
+      end
+      cdps.last.sent('Page.handleJavaScriptDialog').map { |c| c[1] }
+    end
+
+    it 'answers OK, with the text typed only for a prompt' do
+      expect(answer('confirm', true, 'not for a confirm')).to eq([{ accept: true }])
+      expect(answer('prompt', true, 'Ada')).to eq([{ accept: true, promptText: 'Ada' }])
+      expect(answer('beforeunload', true, '')).to eq([{ accept: true }])
+    end
+
+    it 'sends no text with a cancelled prompt' do
+      expect(answer('prompt', false, 'Ada')).to eq([{ accept: false }])
+    end
+
+    {
+      'for another stream' => ->(stream, id) { { stream: stream + 1, id: id, accept: true, text: '' } },
+      'for another dialog' => ->(stream, id) { { stream: stream, id: id + 1, accept: true, text: '' } },
+      'that is not true or false' => ->(stream, id) { { stream: stream, id: id, accept: 'yes', text: '' } },
+      'whose text is not text' => ->(stream, id) { { stream: stream, id: id, accept: true, text: 1 } },
+      'with too long a text' => lambda { |stream, id|
+        { stream: stream, id: id, accept: true, text: 'a' * (Monadic::WorkScreen::Input::TEXT_CHARS + 1) }
+      }
+    }.each do |what, fields|
+      it "takes no answer #{what}" do
+        operating do |frame|
+          open_dialog(cdps.first, 'prompt')
+          socket.say(type: 'dialog-answer', **fields.call(frame['stream'], socket.of('dialog').first['id']))
+        end
+        expect(cdps.first.sent('Page.handleJavaScriptDialog').map { |c| c[1] }).to eq([{ accept: false }])
+      end
+    end
+
+    it 'gives an answer to the dialog it names, never to one opened after it' do
+      stub_const('Monadic::WorkScreen::Stream::DIALOG_LIMIT', 0.3)
+      operating do |frame|
+        open_dialog(cdps.first, 'prompt')
+        first = socket.of('dialog').first['id']
+        wait_until { socket.of('dialog').last['state'] == 'closed' }
+        cdps.first.event('method' => 'Page.javascriptDialogOpening', 'sessionId' => 'S-W1',
+                         'params' => { 'type' => 'prompt', 'message' => 'Next', 'url' => 'https://other.example/' })
+        wait_until { socket.of('dialog').size == 3 }
+        socket.say(type: 'dialog-answer', stream: frame['stream'], id: first, accept: true, text: 'meant for the first')
+        wait_until { socket.of('dialog').size == 4 }
+      end
+      opened = socket.of('dialog').select { |m| m['state'] == 'open' }
+      expect(opened.map { |m| m['origin'] }).to eq(['example.com', 'other.example'])
+      expect(opened.map { |m| m['id'] }.uniq.size).to eq(2)
+      expect(cdps.first.sent('Page.handleJavaScriptDialog').map { |c| c[1] }).to eq([{ accept: false }] * 2)
     end
 
     it 'closes a dialog after its time, when a reply begins, and when the stream stops' do

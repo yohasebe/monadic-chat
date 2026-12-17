@@ -824,6 +824,42 @@ RSpec.describe "Operating the work screen's browser" do
       expect(cdps.first.inputs).to be_empty
     end
 
+    it 'keeps the operation and the dialog while the input that opened it waits for the answer' do
+      operating do |frame|
+        cdp = cdps.first
+        cdp.behave = lambda do |method, params|
+          next unless method == 'Input.dispatchMouseEvent' && params[:type] == 'mouseReleased'
+
+          cdp.event('method' => 'Page.javascriptDialogOpening', 'sessionId' => 'S-W1',
+                    'params' => { 'type' => 'confirm', 'message' => 'Sure?', 'url' => 'https://example.com/' })
+          wait_until { socket.of('dialog').any? }
+          raise Monadic::WorkScreen::Cdp::Timeout, 'no answer while the dialog is open'
+        end
+        socket.say(mouse(frame, 'down'))
+        socket.say(mouse(frame, 'up'))
+        wait_until { cdp.sent('Input.dispatchMouseEvent').size >= 2 && socket.of('dialog').any? }
+        sleep 0.1
+        socket.say(type: 'dialog-answer', stream: frame['stream'], id: socket.of('dialog').first['id'], accept: true,
+                   text: '')
+        wait_until { socket.of('dialog').size == 2 }
+        expect(socket.operation('ended')).to be_empty
+      end
+      expect(cdps.first.sent('Page.handleJavaScriptDialog').map { |c| c[1] }).to eq([{ accept: true }])
+    end
+
+    it 'ends the operation on an input with no answer when no dialog is open' do
+      operating do |frame|
+        cdps.first.behave = lambda do |method, params|
+          raise Monadic::WorkScreen::Cdp::Timeout, 'no answer' if method == 'Input.dispatchMouseEvent' &&
+                                                                   params[:type] == 'mouseReleased'
+        end
+        socket.say(mouse(frame, 'down'))
+        socket.say(mouse(frame, 'up'))
+        wait_until { socket.operation('ended').any? }
+      end
+      expect(socket.operation('ended').first['reason']).to eq('timeout')
+    end
+
     # What the browser was told when the user answered a dialog of type.
     def answer(type, accept, text)
       socket.sent.clear

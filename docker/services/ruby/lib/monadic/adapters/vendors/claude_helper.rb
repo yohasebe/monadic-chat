@@ -410,7 +410,7 @@ module ClaudeHelper
       sp = { type: "text", text: text }
 
       if system_prompts.empty?
-        Monadic::Utils::ExtraLogger.log { "[DEBUG] First system prompt created:\n  - Text length: #{text.length}\n  - First 200 chars: #{text[0..200].inspect}#{text.length > 200 ? "\n  - Last 200 chars: #{text[-200..-1].inspect}" : ""}" }
+        Monadic::Utils::ExtraLogger.log { "[DEBUG] First system prompt created:\n  - Text length: #{text.length}" }
       end
 
       system_prompts << sp

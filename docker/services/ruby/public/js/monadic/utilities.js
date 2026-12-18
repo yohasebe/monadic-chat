@@ -736,6 +736,10 @@ window.loadParams = function(params, calledFor = "loadParams") {
     initialPromptEl.value = params["initial_prompt"] || '';
     $dispatch(initialPromptEl, "input");
   }
+  // Whether the app these parameters are of takes an additional system prompt.
+  if (window.OwnInstructions) {
+    window.OwnInstructions.appChanged(params["app_name"], typeof apps !== 'undefined' && apps ? apps[params["app_name"]] : null);
+  }
   if (window.logTL) window.logTL('initial_prompt_set', {
     calledFor,
     length: (params["initial_prompt"] || '').length
@@ -1187,6 +1191,8 @@ function setParams() {
     params["vision_capability"] = null;
   }
 
+  // The additional system prompt goes with what is sent, in an app that takes it.
+  if (window.OwnInstructions) window.OwnInstructions.intoParams(params);
   return params;
 }
 

@@ -95,12 +95,28 @@
     }
   }
 
+  // The additional system prompt a next message would newly go with
+  // (own-instructions.js), or '': shown and searched with the message.
+  function changedInstructions() {
+    const own = typeof window !== 'undefined' ? window.OwnInstructions : null;
+    return own && own.pending() && own.value().trim() ? own.value() : '';
+  }
+
   function renderPreview() {
     const box = $id('word-table-preview');
     if (!box) return;
     const message = $id('message');
     box.textContent = '';
-    splitByWords(message ? message.value : '', hiddenWords()).forEach((part) => {
+    appendMarked(box, message ? message.value : '');
+    const instructions = changedInstructions();
+    if (instructions) {
+      box.appendChild(element('div', 'word-table-preview-label', t('ui.ownInstructions.label', 'Additional system prompt')));
+      appendMarked(box, instructions);
+    }
+  }
+
+  function appendMarked(box, text) {
+    splitByWords(text, hiddenWords()).forEach((part) => {
       if (!part.word) {
         box.appendChild(document.createTextNode(part.text));
         return;
@@ -289,7 +305,7 @@
     open();
     state.findFailed = false;
     const message = $id('message');
-    const text = message ? message.value : '';
+    const text = [message ? message.value : '', changedInstructions()].filter((part) => part.trim()).join('\n\n');
     if (!text.trim()) return;
     state.finding = ++state.seq;
     const result = window.safeWsSend({ message: 'WORDS_FIND', text: text, request: state.finding });
@@ -654,6 +670,7 @@
       this.setAttribute('aria-expanded', String(showing));
     });
     $on($id('message'), 'input', () => { if (state.open) renderPreview(); });
+    document.addEventListener('own-instructions-change', () => { if (state.open) renderPreview(); });
     $on($id('voice'), 'click', noticeNotHidden);
     watchShown();
     render();

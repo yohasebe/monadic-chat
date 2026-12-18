@@ -917,6 +917,14 @@
 
             <div class="row my-3">
               <div id="config-prompts">
+                <div id="own-instructions-box" class="own-instructions-box mb-3" style="display: none;">
+                  <div class="d-flex align-items-baseline justify-content-between">
+                    <label class="form-label mb-1" for="own-instructions" data-i18n="ui.ownInstructions.label">Additional system prompt</label>
+                    <span id="own-instructions-count" class="text-secondary" aria-live="off"></span>
+                  </div>
+                  <textarea class="form-control form-control-sm textarea-resizable" id="own-instructions" rows="3" autocomplete="off" aria-describedby="own-instructions-note" placeholder="Text added to the app's system prompt (for example: Answer in three sentences or fewer. Add a short explanation to technical terms.)" data-i18n-placeholder="ui.ownInstructions.placeholder"></textarea>
+                  <div id="own-instructions-note" class="text-secondary mt-1" role="status" style="display: none;"></div>
+                </div>
                 <div class="btn-panel flex-wrap mb-2" role="group">
                   <button type="button" class="btn btn-sm btn-tool text-start" id="prompt-toggle-assistant" aria-expanded="false" aria-controls="initial-prompt">
                     <i class="fas fa-chevron-right" id="prompt-icon-assistant"></i>

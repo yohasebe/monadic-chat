@@ -231,7 +231,7 @@ module BaseVendorHelper
   end
 
   USER_TURN_SERVER_FIELDS = %w[request_id attachments request_snapshot workbench_picture workbench_pictures
-                               workbench_selection].freeze
+                               workbench_selection own_instructions].freeze
 
   # Whether this send has a user turn to record and show: typed text, or
   # files attached to the message of the current request with no text.

@@ -455,6 +455,12 @@ module WebSocketHelper
     if [second_opinion_accept, browser_press_accept, code_run_accept].compact.size > 1
       second_opinion_accept = browser_press_accept = code_run_accept = nil
     end
+    # Own instructions that cannot be taken (not a text, or over the
+    # limit): the message is not accepted, and nothing of it is kept.
+    if Monadic::OwnInstructions.refused?(obj, Monadic::OwnInstructions.app_of(obj, session[:parameters]))
+      send_error(Monadic::OwnInstructions::REFUSED, ws_session_id, { "not_accepted" => true })
+      return nil
+    end
     request_id = Monadic::Workspace::Ids.generate(:request)
     # The user's own message: text, or attached files only (video or audio
     # as attachments, images and PDFs as images).
@@ -471,7 +477,8 @@ module WebSocketHelper
     # into the session's parameters.
     turn_settings = Monadic::TurnSettings.accepted(obj, session[:parameters])
 
-    session[:parameters].merge!(Monadic::OwnInstructions.without(obj))
+    answered_in = Monadic::OwnInstructions.app_of(obj, session[:parameters])
+    session[:parameters].merge!(Monadic::OwnInstructions.settings_of(obj, answered_in))
 
     # Guard: STS realtime models are voice-only — they have no chat
     # completions endpoint, so any normal-pipeline entry that still routes
@@ -486,6 +493,12 @@ module WebSocketHelper
                  "Please use the microphone to talk with it.", ws_session_id, { "not_accepted" => true })
       return nil
     end
+
+    # The message is accepted: the user's own instructions it is answered
+    # with are the ones a next message is sent with, until it names
+    # others, and its chat begins with the app's prompt.
+    Monadic::OwnInstructions.keep!(session[:parameters], turn_settings.own_instructions)
+    Monadic::OwnInstructions.base!(session, answered_in)
 
     # Start background token counting for the user message immediately
     message_text = obj["message"].to_s
@@ -508,6 +521,8 @@ module WebSocketHelper
         "active" => true
       }.merge(user_turn_fields(request_id: request_id, chat_id: chat_at_start,
                                app_name: params["app_name"], attachment_refs: attachment_refs))
+      own_instructions = turn_settings.own_instructions
+      user_message_data[Monadic::OwnInstructions::KEY] = own_instructions if own_instructions
       pictures = kept_workbench_pictures(pictures)
       user_message_data["workbench_pictures"] = pictures.map(&:reference) unless pictures.empty?
       user_message_data["workbench_selection"] = selection.reference if selection

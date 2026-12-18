@@ -1852,6 +1852,7 @@ document.addEventListener("DOMContentLoaded", function () {
       window.safeWsSend({ message: "RESET" });
       // The chat that begins takes its app's behavior (proceedWithAppChange).
       params["behavior"] = "";
+      if (window.OwnInstructions) window.OwnInstructions.reset();
     }
 
     proceedWithAppChange(selectedAppValue);
@@ -1920,6 +1921,7 @@ document.addEventListener("DOMContentLoaded", function () {
     window.safeWsSend({ message: "RESET" });
     // The chat that begins takes its app's behavior (proceedWithAppChange).
     params["behavior"] = "";
+    if (window.OwnInstructions) window.OwnInstructions.reset();
 
     // Reset to settings panel
     enterSettingsMode();
@@ -2006,6 +2008,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     Object.assign(params, apps[appValue]);
     params["app_name"] = appValue;
+    if (window.OwnInstructions) window.OwnInstructions.appChanged(appValue, apps[appValue]);
 
     // Fill initial_prompt from system_prompt if not present (common for Chat apps)
     if (!params["initial_prompt"] && apps[appValue]["system_prompt"]) {
@@ -2438,6 +2441,12 @@ document.addEventListener("DOMContentLoaded", function () {
       window.isProcessingImport = false;
     }
 
+    // An additional system prompt over the limit begins no chat: the
+    // settings view says so beside the field.
+    if (window.OwnInstructions && window.OwnInstructions.tooLong()) {
+      window.OwnInstructions.render();
+      return;
+    }
     if (checkParams()) {
       params = setParams();
     } else {
@@ -2488,12 +2497,16 @@ document.addEventListener("DOMContentLoaded", function () {
       // is not OPEN) is correct here: this fires on Start Session,
       // a deliberate user click that should fail loudly if the
       // connection is gone.
-      window.safeWsSend({
+      const beginning = {
         message: "SYSTEM_PROMPT",
         content: ($id("initial-prompt") || {}).value,
+        app_name: params["app_name"],
         jupyter: params["jupyter"],
         conversation_language: params["conversation_language"] || "auto",
-      });
+      };
+      // The additional system prompt the chat begins with.
+      if (window.OwnInstructions) window.OwnInstructions.intoParams(beginning);
+      window.safeWsSend(beginning);
 
       // Initialize audio before showing the UI
       audioInit();
@@ -2602,6 +2615,13 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
     if (message.value === "") {
+      return;
+    }
+    // An additional system prompt over the limit is not sent: the settings
+    // view says so beside the field.
+    if (window.OwnInstructions && window.OwnInstructions.tooLong()) {
+      window.OwnInstructions.render();
+      window.MainTabs.show("settings");
       return;
     }
     // Words decided on just now are taken before the message goes.
@@ -2772,6 +2792,7 @@ document.addEventListener("DOMContentLoaded", function () {
           if (accepted) draftBack();
           return;
         }
+        if (window.OwnInstructions) window.OwnInstructions.sentWith(outgoing);
         if (pictures) pictures.sent();
         else if (picture) picture.sent();
         if (browserMarks) browserMarks.sent();
@@ -2851,6 +2872,13 @@ document.addEventListener("DOMContentLoaded", function () {
     // that hides words.
     if (window.WsPrivacyHandler && typeof window.WsPrivacyHandler.openExportDialog === 'function') {
       window.WsPrivacyHandler.openExportDialog();
+      return;
+    }
+    // A chat with an additional system prompt is saved by the server only:
+    // the page does not hold what each message went with.
+    if (window.OwnInstructions && window.OwnInstructions.isAllowed()) {
+      const failed = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.exportFailed') : 'The export failed. Try again.';
+      if (typeof setAlert === 'function') setAlert(failed, 'error');
       return;
     }
 

@@ -719,4 +719,40 @@ describe('word table', () => {
       });
     });
   });
+
+  describe('with an additional system prompt not yet sent', () => {
+    afterEach(() => { delete window.OwnInstructions; });
+
+    const instructions = (text, pending = true) => {
+      window.OwnInstructions = { pending: () => pending, value: () => text };
+    };
+
+    it('searches it with the message, and shows it under its name with hidden words marked', () => {
+      instructions('Call me Ada.');
+      document.getElementById('message').value = 'Hi';
+      found([{ word: 'Ada', type: 'PERSON' }]);
+      expect(sent[0]).toMatchObject({ message: 'WORDS_FIND', text: 'Hi\n\nCall me Ada.' });
+      const preview = document.getElementById('word-table-preview');
+      expect(preview.querySelector('.word-table-preview-label').textContent).toBe('Additional system prompt');
+      expect(preview.textContent).toContain('Call me ');
+      expect(preview.querySelectorAll('mark.word-table-hidden').length).toBe(1);
+    });
+
+    it('searches it alone when the message is empty, and draws it again as it is typed', () => {
+      instructions('Call me Ada.');
+      document.getElementById('anonymize').click();
+      expect(lastSent()).toMatchObject({ message: 'WORDS_FIND', text: 'Call me Ada.' });
+      instructions('Call me Bo.');
+      document.dispatchEvent(new CustomEvent('own-instructions-change'));
+      expect(document.getElementById('word-table-preview').textContent).toContain('Call me Bo.');
+    });
+
+    it('leaves out one a message has gone with already', () => {
+      instructions('Call me Ada.', false);
+      document.getElementById('message').value = 'Hi';
+      document.getElementById('anonymize').click();
+      expect(lastSent()).toMatchObject({ message: 'WORDS_FIND', text: 'Hi' });
+      expect(document.getElementById('word-table-preview').querySelector('.word-table-preview-label')).toBeNull();
+    });
+  });
 });

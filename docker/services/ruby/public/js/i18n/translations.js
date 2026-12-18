@@ -396,6 +396,13 @@ const webUITranslations = {
       presencePenalty: "Presence Penalty",
       frequencyPenalty: "Frequency Penalty",
       initialPromptAssistant: "Initial Prompt for AI Assistant",
+      ownInstructions: {
+        label: "Additional system prompt",
+        placeholder: "Text added to the app's system prompt (for example: Answer in three sentences or fewer. Add a short explanation to technical terms.)",
+        pending: "Used from the next message.",
+        tooLong: "Shorten the text to 8,000 characters or fewer to send a message.",
+        appPrompt: "App system prompt"
+      },
       showInitialPromptAssistant: "Show Initial Prompt for Assistant",
       showThinking: "Show Thinking",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> No tool calling (Web Search, agentic features disabled)',
@@ -1113,6 +1120,13 @@ const webUITranslations = {
       presencePenalty: "存在ペナルティ",
       frequencyPenalty: "頻度ペナルティ",
       initialPromptAssistant: "AIアシスタントの初期プロンプト",
+      ownInstructions: {
+        label: "追加のシステムプロンプト",
+        placeholder: "アプリのシステムプロンプトに足す文を書きます（例：答えは 3 文以内で。専門用語には説明を添えて）",
+        pending: "次のメッセージから使われます。",
+        tooLong: "メッセージを送るには、8,000 文字以内に短くしてください。",
+        appPrompt: "アプリのシステムプロンプト"
+      },
       showInitialPromptAssistant: "アシスタントの初期プロンプトを表示",
       showThinking: "思考過程を表示",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> ツール呼び出し非対応（ウェブ検索やエージェント機能は無効）',
@@ -1797,6 +1811,13 @@ const webUITranslations = {
       presencePenalty: "存在惩罚",
       frequencyPenalty: "频率惩罚",
       initialPromptAssistant: "AI助手的初始提示",
+      ownInstructions: {
+        label: "附加系统提示",
+        placeholder: "写下要添加到应用系统提示的内容（例如：回答不超过三句。为专业术语附上简短说明）",
+        pending: "从下一条消息开始使用。",
+        tooLong: "请将文本缩短到 8,000 个字符以内后再发送消息。",
+        appPrompt: "应用的系统提示"
+      },
       showInitialPromptAssistant: "显示助手初始提示",
       showThinking: "显示思考过程",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> 不支持工具调用（网络搜索和代理功能已禁用）',
@@ -2514,6 +2535,13 @@ const webUITranslations = {
       presencePenalty: "존재 페널티",
       frequencyPenalty: "빈도 페널티",
       initialPromptAssistant: "AI 어시스턴트 초기 프롬프트",
+      ownInstructions: {
+        label: "추가 시스템 프롬프트",
+        placeholder: "앱의 시스템 프롬프트에 더할 내용을 적습니다(예: 답은 세 문장 이내로. 전문 용어에는 짧은 설명을 덧붙여 주세요)",
+        pending: "다음 메시지부터 사용됩니다.",
+        tooLong: "메시지를 보내려면 8,000자 이내로 줄여 주세요.",
+        appPrompt: "앱의 시스템 프롬프트"
+      },
       showInitialPromptAssistant: "어시스턴트 초기 프롬프트 표시",
       showThinking: "사고 과정 표시",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> 도구 호출 미지원 (웹 검색 및 에이전트 기능 비활성화)',
@@ -3229,6 +3257,13 @@ const webUITranslations = {
       presencePenalty: "Penalización de presencia",
       frequencyPenalty: "Penalización de frecuencia",
       initialPromptAssistant: "Prompt Inicial para el Asistente de IA",
+      ownInstructions: {
+        label: "Prompt de sistema adicional",
+        placeholder: "Texto que se añade al prompt de sistema de la aplicación (por ejemplo: Responde en tres frases como máximo. Añade una breve explicación a los términos técnicos.)",
+        pending: "Se usa a partir del siguiente mensaje.",
+        tooLong: "Acorta el texto a 8.000 caracteres o menos para enviar un mensaje.",
+        appPrompt: "Prompt de sistema de la aplicación"
+      },
       showInitialPromptAssistant: "Mostrar prompt inicial del asistente",
       showThinking: "Mostrar pensamiento",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> Sin invocación de herramientas (búsqueda web y funciones de agente deshabilitadas)',
@@ -3944,6 +3979,13 @@ const webUITranslations = {
       presencePenalty: "Pénalité de présence",
       frequencyPenalty: "Pénalité de fréquence",
       initialPromptAssistant: "Invite Initiale pour l'Assistant IA",
+      ownInstructions: {
+        label: "Invite système supplémentaire",
+        placeholder: "Texte ajouté à l'invite système de l'application (par exemple : Réponds en trois phrases au plus. Ajoute une brève explication aux termes techniques.)",
+        pending: "Utilisé à partir du prochain message.",
+        tooLong: "Raccourcissez le texte à 8 000 caractères ou moins pour envoyer un message.",
+        appPrompt: "Invite système de l'application"
+      },
       showInitialPromptAssistant: "Afficher le prompt initial de l'assistant",
       showThinking: "Afficher la réflexion",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> Pas d\'appel d\'outils (recherche web et fonctions agentiques désactivées)',
@@ -4659,6 +4701,13 @@ const webUITranslations = {
       presencePenalty: "Präsenzstrafe",
       frequencyPenalty: "Häufigkeitsstrafe",
       initialPromptAssistant: "Initiale Eingabe für den KI-Assistenten",
+      ownInstructions: {
+        label: "Zusätzlicher Systemprompt",
+        placeholder: "Text, der dem Systemprompt der App hinzugefügt wird (zum Beispiel: Antworte in höchstens drei Sätzen. Erkläre Fachbegriffe kurz.)",
+        pending: "Wird ab der nächsten Nachricht verwendet.",
+        tooLong: "Kürzen Sie den Text auf höchstens 8.000 Zeichen, um eine Nachricht zu senden.",
+        appPrompt: "Systemprompt der App"
+      },
       showInitialPromptAssistant: "Anfangsprompt des Assistenten anzeigen",
       showThinking: "Denkprozess anzeigen",
       modelLacksTools: '<i class="fas fa-triangle-exclamation"></i> Kein Tool-Aufruf (Websuche und Agent-Funktionen deaktiviert)',

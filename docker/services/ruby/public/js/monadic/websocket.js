@@ -1092,6 +1092,7 @@ window.loadedApp = "Chat";
 
       case "error": {
         if (data["not_accepted"] && window.BackgroundReply) window.BackgroundReply.onRefused();
+        if (data["not_accepted"] && window.OwnInstructions) window.OwnInstructions.notAccepted();
         const werr = window.WsErrorHandler;
         if (werr && typeof werr.handleError === 'function') {
           werr.handleError(data);

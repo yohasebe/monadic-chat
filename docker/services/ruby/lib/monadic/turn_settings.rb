@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'web_search_setting'
+require_relative 'own_instructions'
 
 module Monadic
   # The settings one message is answered with: read once from what the
@@ -21,10 +22,13 @@ module Monadic
   # max_completion_tokens is an output limit under the name one provider
   # reads before max_tokens. behavior is the way of working the message
   # names (Monadic::Behaviors, which says whether the chat takes it).
+  # own_instructions is the user's own instructions the message is answered
+  # with (Monadic::OwnInstructions): settled as the message is accepted,
+  # and nil for any other request.
   TurnSettings = Data.define(:model, :show_thinking, :websearch, :reasoning_effort, :reasoning_content,
                              :thinking_level, :verbosity, :temperature, :presence_penalty, :frequency_penalty,
                              :max_tokens, :max_completion_tokens, :context_size, :max_input_tokens,
-                             :behavior) do
+                             :behavior, :own_instructions) do
     # The settings of a message as it is accepted: its own, and for what a
     # chat keeps from message to message (the model, and how much of the
     # chat goes with a message) the chat's where the message leaves it out,
@@ -37,7 +41,7 @@ module Monadic
       app = kept['app_name'].to_s.empty? ? message['app_name'] : kept['app_name']
       of(message.merge(%w[model context_size max_input_tokens].to_h do |key|
         [key, message[key].to_s.empty? ? kept[key] : message[key]]
-      end)).with(websearch: WebSearchSetting.allowed?(app))
+      end)).with(websearch: WebSearchSetting.allowed?(app), own_instructions: OwnInstructions.settled(message, kept))
     end
 
     # given: the message as sent (a Hash with String keys), or the
@@ -58,7 +62,8 @@ module Monadic
           max_completion_tokens: count(given["max_completion_tokens"]),
           context_size: count(given["context_size"]),
           max_input_tokens: count(given["max_input_tokens"]),
-          behavior: text(given["behavior"]))
+          behavior: text(given["behavior"]),
+          own_instructions: nil)
     end
 
     # The settings a request made with the given parameters is sent with:

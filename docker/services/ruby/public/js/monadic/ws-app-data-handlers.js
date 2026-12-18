@@ -816,6 +816,10 @@ function handleParametersMessage(data) {
     return 'param_update';
   }
 
+  // The additional system prompt of the chat these parameters are of (an
+  // imported or reopened chat's replaces the field's text).
+  if (window.OwnInstructions) window.OwnInstructions.fromServer(data["content"], data["from_import"] === true);
+
   if (data["from_import"]) {
     if (typeof setAutoSpeechSuppressed === 'function') {
       setAutoSpeechSuppressed(true, { reason: 'parameters import' });

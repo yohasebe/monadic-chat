@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../../workspace'
+require_relative '../../own_instructions'
 require_relative '../privacy/outbound'
 require_relative '../../second_opinion'
 require_relative '../../browser_press'
@@ -470,7 +471,7 @@ module WebSocketHelper
     # into the session's parameters.
     turn_settings = Monadic::TurnSettings.accepted(obj, session[:parameters])
 
-    session[:parameters].merge! obj
+    session[:parameters].merge!(Monadic::OwnInstructions.without(obj))
 
     # Guard: STS realtime models are voice-only — they have no chat
     # completions endpoint, so any normal-pipeline entry that still routes

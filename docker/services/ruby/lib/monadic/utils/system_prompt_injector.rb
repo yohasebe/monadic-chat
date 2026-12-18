@@ -10,6 +10,8 @@ require_relative '../workbench/document'
 require_relative '../turn_state/notes'
 require_relative '../turn_state/model_state'
 require_relative '../behaviors'
+require_relative '../turn_settings'
+require_relative '../own_instructions'
 
 module Monadic
   module Utils
@@ -599,7 +601,22 @@ module Monadic
           separator ||= (context == :user ? USER_MESSAGE_SEPARATOR : DEFAULT_SEPARATOR)
 
           injections = build_injections(session: session, options: options, context: context)
+          base_prompt = with_own_instructions(base_prompt, session, separator) unless context == :user
           combine(base_prompt: base_prompt, injections: injections, separator: separator)
+        end
+
+        # base_prompt with the user's own instructions for the message being
+        # answered after it (Monadic::OwnInstructions), before anything the
+        # server adds; as it is when the message has none, and for a request
+        # that is not a message's answer. A word that cannot be replaced in a
+        # chat that hides words stops the request.
+        def with_own_instructions(base_prompt, session, separator)
+          params = session.respond_to?(:[]) ? session[:parameters] : nil
+          own = params.is_a?(Hash) ? Monadic::TurnSettings.current(params).own_instructions : nil
+          return base_prompt unless own
+
+          part = Monadic::OwnInstructions.part(own, ->(text) { text_as_sent(session, text) })
+          [base_prompt.to_s, part].reject(&:empty?).join(separator)
         end
 
         # Convenience method specifically for user messages

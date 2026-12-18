@@ -540,10 +540,13 @@ module OllamaHelper
           { "_look_message" => true, "role" => "user", "content" => parts.map { |p| p[:text] }.join("\n"),
             "images" => parts.filter_map { |p| p[:image]&.base64 } }
         end
-        body["messages"] = returns.map do |msg|
+        # Only the first system message is the one added to: a later one
+        # goes as it is.
+        first_system = returns.index { |m| m["role"] == "system" }
+        body["messages"] = returns.each_with_index.map do |msg, index|
           if msg["_look_message"]
             msg.except("_look_message")
-          elsif msg["role"] == "system" && system_message
+          elsif index == first_system && system_message
             system_message
           else
             tool_round_entry(msg, session, images: takes_images)

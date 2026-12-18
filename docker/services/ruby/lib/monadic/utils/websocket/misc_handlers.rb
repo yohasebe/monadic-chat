@@ -294,6 +294,12 @@ module WebSocketHelper
     end
 
     sanitized["app_name"] = sanitized["app_name"].to_s if sanitized.key?("app_name")
+    # In an app that takes the user's own instructions the prompt is the
+    # app's, not a setting of the page.
+    sanitized = Monadic::OwnInstructions.settings_of(sanitized, sanitized["app_name"] || current_app)
+    if new_app && new_app != current_app && Monadic::OwnInstructions.allowed?(new_app)
+      sanitized["initial_prompt"] = Monadic::Utils::AppNames.prompt_of(new_app).to_s
+    end
 
     # STS bridge lifecycle: the bridge pins model/voice/instructions at
     # creation time, so a change in any of them (or leaving the STS model
@@ -354,6 +360,30 @@ module WebSocketHelper
     # Note: Math rendering prompts are now handled by SystemPromptInjector
 
     params = get_session_params
+    # In an app that takes the user's own instructions, the prompt a chat
+    # begins with is the app's, whatever the page sent, and is put once;
+    # the instructions the page sent are the ones a new chat begins with.
+    own = Monadic::OwnInstructions
+    chat_params = session[:parameters] ||= {}
+    app_name = own.app_of(obj, chat_params)
+    if own.allowed?(app_name)
+      messages = session[:messages] ||= []
+      return if messages.first.is_a?(Hash) && messages.first["role"] == "system" && !messages.first["text"].to_s.strip.empty?
+      if own.refused?(obj, app_name)
+        return send_error(own::REFUSED, Thread.current[:websocket_session_id], { "not_accepted" => true })
+      end
+
+      new_chat = messages.empty?
+      own.base!(session, app_name)
+      if new_chat
+        chat_params["app_name"] ||= app_name
+        begun_with = own.settled(obj, chat_params)
+        own.keep!(chat_params, begun_with)
+        messages.first[own::KEY] = begun_with if begun_with
+      end
+      sync_session_state!
+      return
+    end
     new_data = { "mid" => SecureRandom.hex(4),
                  "role" => "system",
                  "text" => text,

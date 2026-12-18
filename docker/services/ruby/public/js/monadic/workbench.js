@@ -2623,8 +2623,10 @@
       }
       const cells = entry.kind === 'notebook' ? entry.cells : null;
       if (cells && Number.isInteger(cells.first) && Number.isInteger(cells.last)) {
-        details.push(t('ui.workbench.lookCells', 'cells {first}–{last}')
-          .replace('{first}', String(cells.first)).replace('{last}', String(cells.last)));
+        details.push(cells.first === cells.last
+          ? t('ui.workbench.lookCell', 'cell {cell}').replace('{cell}', String(cells.first))
+          : t('ui.workbench.lookCells', 'cells {first}–{last}')
+            .replace('{first}', String(cells.first)).replace('{last}', String(cells.last)));
       }
       const pages = entry.kind === 'pdf' ? entry.pages : null;
       if (pages && Number.isInteger(pages.first)) {

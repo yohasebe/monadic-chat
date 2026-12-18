@@ -752,6 +752,12 @@ describe('WorkScreen', () => {
       socket.receive({ type: 'dialog', state: 'open', id: 7, kind: 'confirm', text: '<b>Leave?</b>', stream: 1 });
       expect(dialog().hidden).toBe(false);
       expect(dialog().querySelector('.work-screen-live-dialog-text').textContent).toBe('<b>Leave?</b>');
+      // Not an alert: the alert styles take the frame off the field and the buttons.
+      expect(dialog().className).not.toMatch(/alert/);
+      // Its box is the one of the question the app asks there.
+      const css = require('fs').readFileSync(path.join(__dirname, '../../docker/services/ruby/public/css/monadic.css'), 'utf8');
+      const box = css.match(/\.work-screen-live-dialog,\s*\.work-screen-live-ask \{([^}]*)\}/);
+      expect(box && box[1]).toMatch(/display: flex;[^}]*border: 1px solid[^}]*background:/);
       expect(dialog().querySelector('b')).toBeNull();
       pointer('pointerdown', 300, 200);
       expect(socket.of('mouse')).toHaveLength(0);

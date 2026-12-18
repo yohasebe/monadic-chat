@@ -160,7 +160,19 @@ module Monadic
         dropped += 1 if KEYS.any? { |key| holder.key?(key) } && !fresh.key?(KEY)
         holder.replace(fresh)
       end
+      show_prompt_of!(params, messages)
       dropped
+    end
+
+    # In an app that takes the user's own instructions, the prompt shown
+    # for a chat taken in is the one its next request has: the text of its
+    # first system message, or the app's where base! would put it.
+    def show_prompt_of!(params, messages)
+      return unless params.is_a?(Hash) && allowed?(params['app_name'])
+
+      first = Array(messages).first
+      saved = first.is_a?(Hash) && first['role'] == 'system' && !first['text'].to_s.strip.empty?
+      params['initial_prompt'] = saved ? first['text'] : Monadic::Utils::AppNames.prompt_of(params['app_name']).to_s
     end
 
     def value_in(holder)

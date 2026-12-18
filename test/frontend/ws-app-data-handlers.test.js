@@ -628,6 +628,16 @@ describe('ws-app-data-handlers', () => {
       expect(global.params).toEqual({ app_name: 'ImageGeneratorOpenAI', model: 'image-model', auto_speech: false });
     });
 
+    it('takes the imported chat\'s prompt too, in an app whose prompt is shown read-only', () => {
+      global.params = { app_name: 'ChatOpenAI', initial_prompt: 'of the app shown before' };
+      window.apps = Object.assign({}, window.apps, { TakingApp: { allow_own_instructions: true } });
+      handlers.handleParametersMessage({
+        content: { app_name: 'TakingApp', initial_prompt: 'saved with the chat' },
+        from_import: true
+      });
+      expect(global.params).toEqual({ app_name: 'TakingApp', initial_prompt: 'saved with the chat' });
+    });
+
     it('stores pending parameters when apps not loaded', () => {
       window.apps = {};
       const data = {

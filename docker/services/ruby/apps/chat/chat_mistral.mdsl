@@ -72,6 +72,7 @@ app "ChatMistral" do
     easy_submit false
     auto_speech false
     anonymize true
+    allow_own_instructions true
     initiate_from_assistant false
   end
 

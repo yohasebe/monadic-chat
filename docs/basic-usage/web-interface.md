@@ -49,7 +49,7 @@ You can change the language at any time during a conversation. The choice is sto
 1. **Base App**: the app of the session.
 2. **Model**: the model to use. **All** lists every model of the provider.
 3. **Reasoning Effort** and **Show Thinking**: how deeply the model reasons, and whether its thinking is shown.
-4. **Initial Prompt for AI Assistant**: the system prompt, which you can read and edit.
+4. **Initial Prompt for AI Assistant**: the system prompt, which you can read and edit. In Chat it is **App system prompt**, read-only, with **Additional system prompt** for your own instructions.
 5. **Limits**: **Max Context Size** and **Max Output Tokens** — how many messages stay in the context, and how long a reply can be. Each has a switch.
 6. **Start Session**: starts the conversation with these settings.
 
@@ -69,6 +69,9 @@ Show or hide the model's thinking/reasoning trace as a collapsible "Thinking Pro
 
 **Initial Prompt for AI Assistant**<br />
 Display or edit the system prompt sent to the AI.
+
+**Additional system prompt**<br />
+In Chat, write instructions of your own for the chat in the **Current Settings** tab, up to 8,000 characters: for example the length, style or language of the replies. They are sent after the app's system prompt, which is shown read-only under **App system prompt**. A change made during a chat is used from the next message. The chat keeps the instructions its messages were sent with: they come back with a chat from the history and with an exported file. In a chat that hides words, the words are hidden in them too, and the **Anonymize** panel shows them when they changed.
 
 **Initial Prompt for AI User**<br />
 Display or edit the system prompt for the AI User feature.

@@ -927,6 +927,17 @@ module ClaudeHelper
   # The image types the Messages API takes.
   CLAUDE_IMAGE_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze
 
+  # parameters for the log, with the texts a user or an app wrote given as
+  # their lengths.
+  private def lengths_of_texts(parameters)
+    return parameters unless parameters.is_a?(Hash)
+
+    parameters.to_h do |key, value|
+      written = %w[message initial_prompt own_instructions].include?(key.to_s) && value.is_a?(String)
+      [key, written ? "(#{value.length} characters)" : value]
+    end
+  end
+
   # Build body["messages"] from context, handle images, PDFs, and initiate_from_assistant.
   # Returns nil on success, or an Array (early return) on an attachment it cannot send.
   private def build_claude_messages(body, context, obj, model, role, session, &block)
@@ -1147,7 +1158,7 @@ module ClaudeHelper
     current_call_depth = session[:call_depth_per_turn] || 0
     num_retrial = 0
 
-    Monadic::Utils::ExtraLogger.log { "\n=== Claude API Request Started ===\nRole: #{role}\nApp: #{session[:parameters]["app_name"]}\nSession parameters: #{workbench_loggable(session[:parameters]).inspect}" }
+    Monadic::Utils::ExtraLogger.log { "\n=== Claude API Request Started ===\nRole: #{role}\nApp: #{session[:parameters]["app_name"]}\nSession parameters: #{workbench_loggable(lengths_of_texts(session[:parameters])).inspect}" }
 
     api_key = CONFIG["ANTHROPIC_API_KEY"]
     obj = session[:parameters]

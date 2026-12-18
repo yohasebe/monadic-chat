@@ -201,6 +201,18 @@ describe('Workbench', () => {
     expect(lines[2].textContent).toContain('Sent to the AI provider from the work screen: shot.png');
   });
 
+  test('says which cells of a notebook a look read, one cell by its number alone', () => {
+    const el = card('m-1');
+    window.Workbench.drawLooks('m-1', [
+      { id: 'look_1', kind: 'notebook', name: 'n.ipynb', state: 'sent', cells: { first: 2, last: 5, total: 9 } },
+      { id: 'look_2', kind: 'notebook', name: 'n.ipynb', state: 'sent', cells: { first: 3, last: 3, total: 9 } }
+    ]);
+    const lines = el.querySelectorAll('.workbench-look-line');
+    expect(lines[0].textContent).toContain('cells 2–5');
+    expect(lines[1].textContent).toContain('cell 3');
+    expect(lines[1].textContent).not.toContain('3–3');
+  });
+
   test('says which pages of a PDF a look read and which of its parts it gave', () => {
     const el = card('m-1');
     window.Workbench.drawLooks('m-1', [

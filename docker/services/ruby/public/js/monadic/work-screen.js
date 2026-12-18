@@ -268,7 +268,7 @@
       v.bar.append(v.pointing.controls);
     }
     v.bar.append(v.resume, v.status, v.end);
-    v.dialog = el('div', 'work-screen-live-dialog alert alert-warning mb-2');
+    v.dialog = el('div', 'work-screen-live-dialog');
     v.dialog.setAttribute('role', 'alertdialog');
     v.dialog.hidden = true;
     v.dialogKind = el('strong', 'work-screen-live-dialog-kind');

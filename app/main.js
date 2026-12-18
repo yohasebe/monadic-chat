@@ -196,6 +196,7 @@ function withAppPolicy(headers, url) {
   return out;
 }
 function openWebViewWindow(url, forceReload = false) {
+  writeToScreen(formatMessage('success', 'messages.openingInternalBrowser'));
   if (webviewWindow && !webviewWindow.isDestroyed()) {
     if (forceReload) {
       // Force reload for restart

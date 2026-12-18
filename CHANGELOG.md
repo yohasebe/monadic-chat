@@ -267,6 +267,7 @@
     - Mistral Large 4 always reasons: `Reasoning Effort` offers `low`, `medium` and `high`, and `low` is used when no reasoning is asked for
     - The desktop app's windows follow the Web UI's theme setting and use its buttons and colors
     - Web UI dialogs have a `Cancel` button and buttons that delete are outlined in red; desktop app dialogs list `Cancel` last, Esc cancels them, and removing all Docker data is not the default
+    - A Web UI confirmation stays open when you press outside it; `Cancel` or Esc closes it
     - `Verify` does not check answers about images or attached files
     - Chats are kept on this computer, in `~/monadic/state` outside the shared folder, from the first message you send
     - The Privacy Filter is set before `Start Session` and stays as set for the session; press `Reset` to change it. A chat started with it on is Private

@@ -4888,9 +4888,11 @@ i.fas.fa-bolt,
 /* Start Session stays in view while the settings above it scroll: it sits
    below the workflow viewer, which on a window around 800px tall (or less)
    pushed it past the bottom edge. Sticky keeps it at the bottom of #main,
-   the scrolling column, without changing the order of the panels. */
+   the scrolling column, without changing the order of the panels. The
+   button stands at the left edge of the settings above it, and as far from
+   the bottom of the window as the tool buttons in its other corner. */
 #config-actions {
-  padding: 0.5rem;
+  padding: 0.5rem 1rem 10px;
   position: sticky;
   bottom: 0;
   z-index: 5;

@@ -1,11 +1,12 @@
 // MonadicDialog (dialog.js) in a real browser, with the view's delete
 // confirmation and the real stylesheets and scripts: opening (its name, its
 // first control, the page's mark), every way of closing ending once (Esc,
-// the backdrop but not a drag out of the panel, its buttons, close()
-// refused), opening again while it closes, the focus going back, Easy
-// Submit leaving Enter to it, a tooltip in it closed by the first Esc, and a
-// dialog that only its buttons close. Driven by support/dialog-browser.mjs
-// in a child process; a run that does not finish is a failure.
+// the backdrop but not a drag out of the panel nor on a confirmation, its
+// buttons, close() refused), opening again while it closes, the focus going
+// back, Easy Submit leaving Enter to it, a tooltip in it closed by the first
+// Esc, and a dialog that only its buttons close. Driven by
+// support/dialog-browser.mjs in a child process; a run that does not finish
+// is a failure.
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -61,10 +62,17 @@ describe('Dialogs in a browser', () => {
     expect(r.enterAfter.sent).toBe(1);
   });
 
-  test('a press on the backdrop closes it; a drag from the panel out does not', () => {
+  test('a drag from the panel out does not close it, nor does a press on the backdrop: it is a confirmation, and Esc closes it', () => {
     expect(r.dragged.open).toBe(true);
+    expect(r.kept.open).toBe(true);
+    expect(r.kept.log).toEqual([]);
+    expect(r.keptEscaped.open).toBe(false);
+    expect(r.keptEscaped.log).toEqual(['deleteConfirmation mdialog:hide esc', 'deleteConfirmation mdialog:hidden esc']);
+  });
+
+  test('a press on the backdrop closes a dialog that is not a confirmation', () => {
     expect(r.backdrop.open).toBe(false);
-    expect(r.backdrop.log).toEqual(['deleteConfirmation mdialog:hide backdrop', 'deleteConfirmation mdialog:hidden backdrop']);
+    expect(r.backdrop.log).toEqual(['plain mdialog:shown ', 'plain mdialog:hide backdrop', 'plain mdialog:hidden backdrop']);
   });
 
   test('a closing refused leaves it open, without a hidden; its Cancel closes it', () => {

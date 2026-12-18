@@ -13,6 +13,9 @@
  * close() — goes the same way and ends once.
  *
  * data-dialog-static: Esc and the backdrop do not close it (its buttons do).
+ * data-dialog-keep: a press on the backdrop does not close it (Esc and its
+ * buttons do): a confirmation, opened by a control that lies under the
+ * backdrop, is not closed by a second press there.
  * [data-dialog-initial] (or [autofocus]) is focused when it opens; else its
  * first field, else its first control after the close (×) button. When it
  * closes, the focus goes back to what opened it if that is still there.
@@ -147,6 +150,7 @@
         if ((reason === 'esc' || reason === 'backdrop') && el.hasAttribute('data-dialog-static')) {
           return Promise.resolve(false);
         }
+        if (reason === 'backdrop' && el.hasAttribute('data-dialog-keep')) return Promise.resolve(false);
         if (!fire(el, 'mdialog:hide', true, { reason: reason })) return Promise.resolve(false);
         var resolve;
         var promise = new Promise(function (r) { resolve = r; });

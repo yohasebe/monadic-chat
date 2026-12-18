@@ -32,6 +32,10 @@ ${DELETE}
   <div class="modal-body"><input id="phrase" type="password"></div>
   <div class="modal-footer"><button type="button" class="btn btn-sm btn-secondary" data-dialog-close id="still-cancel">Cancel</button></div>
 </div></div></dialog>
+<dialog class="mdialog" id="plain" aria-labelledby="plain-title"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h5 id="plain-title">Notes</h5></div>
+  <div class="modal-footer"><button type="button" class="btn btn-sm btn-secondary" data-dialog-close>Close</button></div>
+</div></div></dialog>
 <script src="/js/monadic/dom-helpers.js"></script>
 <script src="/js/monadic/tooltip.js"></script>
 <script src="/js/monadic/dialog.js"></script>
@@ -42,7 +46,7 @@ ${DELETE}
   window.voiced = 0;
   document.getElementById('voice').addEventListener('click', () => { window.voiced += 1; });
   window.log = [];
-  ['deleteConfirmation', 'still'].forEach((id) => ['mdialog:shown', 'mdialog:hide', 'mdialog:hidden'].forEach((type) =>
+  ['deleteConfirmation', 'still', 'plain'].forEach((id) => ['mdialog:shown', 'mdialog:hide', 'mdialog:hidden'].forEach((type) =>
     document.getElementById(id).addEventListener(type, (e) => window.log.push(id + ' ' + type + ' ' + (e.detail.reason || '')))));
 </script>
 </body></html>`;
@@ -117,8 +121,9 @@ async function main() {
     await wait(50);
     out.arrowAfter = await look();
 
-    // The backdrop: a press outside the panel closes it; a drag from inside
-    // to outside does not.
+    // The backdrop: a drag from inside the panel to outside does not close
+    // it. A press outside leaves a confirmation open (Esc closes it) and
+    // closes another dialog.
     await openIt();
     await wait(250);
     const { panel } = await look();
@@ -130,7 +135,15 @@ async function main() {
     out.dragged = await look();
     await page.mouse.click(5, 5);
     await wait(50);
-    out.backdrop = await look();
+    out.kept = await look();
+    await page.keyboard.press('Escape');
+    await wait(50);
+    out.keptEscaped = await look();
+    await page.evaluate(() => MonadicDialog.of(document.getElementById('plain')).open());
+    await wait(250);
+    await page.mouse.click(5, 5);
+    await wait(50);
+    out.backdrop = await page.evaluate(() => ({ open: document.getElementById('plain').open, log: window.log.splice(0) }));
 
     // Its Cancel button, and close() refused by mdialog:hide.
     await openIt();

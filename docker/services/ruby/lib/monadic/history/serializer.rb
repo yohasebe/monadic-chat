@@ -16,6 +16,7 @@ require_relative '../library/readings'
 require_relative '../turn_state/form'
 require_relative '../browser_press'
 require_relative '../second_opinion'
+require_relative '../own_instructions'
 
 module Monadic
   module History
@@ -31,6 +32,7 @@ module Monadic
       PARAMETER_FIELDS = %w[
         app_name model reasoning_effort context_size initial_prompt
         websearch math conversation_language temperature max_tokens
+        own_instructions
       ].freeze
       HEADING_LIMIT = 80
       SEARCH_TEXT_LIMIT = 200_000
@@ -40,14 +42,15 @@ module Monadic
       # The payload for a chat, or nil when there is nothing to keep yet
       # (no user message with words or attached files).
       def payload(session)
-        messages = Array(value_of(session, :messages)).filter_map { |m| message(m) }
+        params, raw_messages = Monadic::OwnInstructions.kept(value_of(session, :parameters), value_of(session, :messages))
+        messages = raw_messages.filter_map { |m| message(m) }
         return nil unless messages.any? { |m| m['role'] == 'user' && (!m['text'].to_s.strip.empty? || m['attachments']) }
 
         Monadic::Workbench::Terminal.cap!(messages)
         data = {
           'format_version' => FORMAT_VERSION,
           'messages' => messages,
-          'parameters' => pick(value_of(session, :parameters), PARAMETER_FIELDS),
+          'parameters' => pick(params, PARAMETER_FIELDS),
           'monadic_state' => Monadic::TurnState::Form.clean_base(value_of(session, :monadic_state)).first,
           'turn_state_schema' => Monadic::TurnState::Form::SCHEMA,
           'word_table' => Monadic::Utils::Privacy::Words.marked?(session) ? {} : nil
@@ -90,6 +93,10 @@ module Monadic
         out['attachments'] = refs unless refs.empty?
         # A user message whose reply was stopped (StoppedReplies): true only.
         out['reply_stopped'] = true if out['role'] == 'user' && (raw['reply_stopped'] || raw[:reply_stopped]) == true
+        # The user's own instructions it was sent with (the first system
+        # message: the ones the chat began with), as payload left them.
+        own = Monadic::OwnInstructions.of(raw)
+        out[Monadic::OwnInstructions::KEY] = own if own
         artifacts = Monadic::Workbench::Record.clean(raw['artifacts'] || raw[:artifacts])
         out['artifacts'] = artifacts if artifacts
         looks = Monadic::Workbench::Look::Record.clean(raw['workbench_looks'] || raw[:workbench_looks])

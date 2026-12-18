@@ -7,6 +7,7 @@
 require_relative '../../turn_state/notes'
 require_relative '../../workbench/sent'
 require_relative '../privacy/taint'
+require_relative '../../own_instructions'
 
 module WebSocketHelper
   private def handle_ws_check_token(connection, obj, session)
@@ -266,6 +267,7 @@ module WebSocketHelper
       # too (the page clears them when the app changes): the new chat must
       # not start with the previous one's words, Private or not.
       session[:messages] = []
+      Monadic::OwnInstructions::KEYS.each { |key| session[:parameters].delete(key) }
       Monadic::Workspace::Chats.begin_new!(session)
       Monadic::Utils::ExtraLogger.log { "[WebSocket] App changed from #{current_app} to #{new_app} - context reset" }
     end
@@ -286,6 +288,8 @@ module WebSocketHelper
       next if key.nil?
       normalized_key = key.to_s
       next if ["message", "images", "audio", "tts_request", "ws_session_id"].include?(normalized_key)
+      # The user's own instructions are a message's, not a setting's.
+      next if normalized_key == Monadic::OwnInstructions::KEY
       sanitized[normalized_key] = value
     end
 

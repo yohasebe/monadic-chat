@@ -17,6 +17,7 @@ require_relative '../privacy/export_cipher'
 require_relative '../privacy/outbound'
 require_relative '../privacy/taint'
 require_relative '../../second_opinion'
+require_relative '../../own_instructions'
 require_relative '../../browser_press'
 require_relative '../../workbench/record'
 require_relative '../../workbench/shown'
@@ -77,6 +78,7 @@ module WebSocketHelper
     Monadic::Workbench::Terminal.cap!(messages) if include_runs
 
     parameters = privacy_export_parameters(session)
+    parameters, messages = Monadic::OwnInstructions.kept(parameters, messages)
 
     # A masked file is masked by the chat's active words and holds no table;
     # only a restored file carries the table, so a shared one cannot be
@@ -86,6 +88,13 @@ module WebSocketHelper
     if content_kind == "masked" && !remask.empty?
       messages = privacy_remask_messages(messages, remask)
       parameters = privacy_remask_parameters(parameters, remask)
+      # Instructions a replaced word made longer than a chat takes would be
+      # left out when the file is read: the file is not written.
+      own_key = Monadic::OwnInstructions::KEY
+      too_long = [parameters, *messages].any? do |holder|
+        holder.is_a?(Hash) && holder[own_key].to_s.length > Monadic::OwnInstructions::LIMIT
+      end
+      raise ArgumentError, "instructions over the limit once their words are replaced" if too_long
     end
 
     legacy_mode = privacy_export_legacy_mode(encrypt, content_kind)
@@ -253,11 +262,11 @@ module WebSocketHelper
   PRIVACY_EXPORT_PARAMETER_KEYS = %w[
     app_name display_name model models provider
     temperature max_tokens reasoning_effort
-    initial_prompt tools ui_language stt_model tts_voice
+    initial_prompt own_instructions tools ui_language stt_model tts_voice
   ].freeze
 
   # Parameter values that are free text and must be remasked, not just copied.
-  PRIVACY_REMASK_PARAMETER_KEYS = %w[initial_prompt].freeze
+  PRIVACY_REMASK_PARAMETER_KEYS = %w[initial_prompt own_instructions].freeze
 
   private def privacy_export_parameters(session)
     source = session[:parameters].is_a?(Hash) ? session[:parameters] : {}
@@ -299,6 +308,7 @@ module WebSocketHelper
     workbench_picture workbench_pictures workbench_edit_inputs library_readings state_changes
     second_opinion second_opinion_result browser_press
     workbench_runs workbench_runs_omitted workbench_installed
+    own_instructions
   ].freeze
 
   # Reduce messages to the shared-export schema. Anything not named above is
@@ -351,7 +361,7 @@ module WebSocketHelper
   # Free-text fields a message can carry. Masking only `text` left the
   # detected values in the others: reasoning quotes the conversation, and the
   # rendered HTML is built from the restored body.
-  PRIVACY_REMASK_MESSAGE_FIELDS = %w[text thinking html].freeze
+  PRIVACY_REMASK_MESSAGE_FIELDS = %w[text thinking html own_instructions].freeze
 
   # The originals in text replaced by their placeholders, overlapping
   # occurrences as one (Outbound.replace_union), so no part of an original

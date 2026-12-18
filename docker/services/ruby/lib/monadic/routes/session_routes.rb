@@ -2,6 +2,7 @@
 
 require_relative "../utils/privacy/marks"
 require_relative "../utils/privacy/words"
+require_relative "../own_instructions"
 require_relative "../workbench/record"
 require_relative "../workbench/look/record"
 require_relative "../workbench/shown"
@@ -296,6 +297,10 @@ post "/load" do
           message_obj["tools_used"] = msg["tools_used"] if msg["tools_used"].is_a?(Array)
           # A user message whose reply was stopped: true only.
           message_obj["reply_stopped"] = true if message_obj["role"] == "user" && msg["reply_stopped"] == true
+          # The user's own instructions it was sent with; what does not fit
+          # is left out below.
+          own_key = Monadic::OwnInstructions::KEY
+          message_obj[own_key] = msg[own_key] if msg.key?(own_key)
           # What the file says the reply made: a record only,
           # which grants nothing here.
           artifacts = Monadic::Workbench::Record.clean(msg["artifacts"])
@@ -340,6 +345,7 @@ post "/load" do
         end.compact # Remove nil values from invalid messages
         Monadic::Workbench::Made.keep_of_one_chat!(imported[:messages])
         Monadic::Utils::AppNames.replace_removed_prompt!(saved_app, imported_params, imported[:messages])
+        Monadic::OwnInstructions.restore!(imported_params, imported[:messages])
 
         begin
           sent_images = Monadic::Workbench::Sent.import_table(json_data["sent_images"], imported[:messages])

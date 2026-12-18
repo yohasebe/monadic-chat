@@ -6,6 +6,7 @@ rescue LoadError
   # mdsl_validator is optional
 end
 require_relative 'utils/provider_model_cache'
+require_relative 'own_instructions'
 require_relative 'shared_tools/registry'
 require_relative 'shared_tools/file_operations'
 require_relative 'shared_tools/workbench_tools'
@@ -646,6 +647,12 @@ module MonadicDSL
       own_name = @state.settings[:display_name]
       instance_eval(&block)
       @state.settings[:display_name] = own_name
+      # Whether its chats take the user's own instructions is each app's to
+      # say, not the base's.
+      [@state.features, @state.settings].each do |declared|
+        declared.delete(Monadic::OwnInstructions::SETTING)
+        declared.delete(Monadic::OwnInstructions::SETTING.to_sym)
+      end
     end
 
     # Text added after the system prompt the app has so far (the one of

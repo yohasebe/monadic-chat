@@ -30,7 +30,7 @@ function sanitizeParamsForSync(source) {
     clone = Object.assign({}, source);
   }
   if (!clone || typeof clone !== 'object') return null;
-  const blacklist = new Set(["message", "images", "audio", "tts_request", "ws_session_id"]);
+  const blacklist = new Set(["message", "images", "audio", "tts_request", "ws_session_id", "own_instructions"]);
   Object.keys(clone).forEach((key) => {
     if (blacklist.has(key)) {
       delete clone[key];
@@ -970,7 +970,9 @@ document.addEventListener("DOMContentLoaded", function () {
           message: "AI_USER_QUERY",
           contents: {
             request_id: aiUserHandler && typeof aiUserHandler.beginRequest === 'function' ? aiUserHandler.beginRequest() : null,
-            params: params,
+            // The suggestion is not the chat's answer: it goes without the
+            // additional system prompt.
+            params: Object.assign({}, params, { own_instructions: undefined }),
             messages: messages.map(msg => {
               return { "role": msg["role"], "text": msg["text"] }
             })
@@ -2006,9 +2008,15 @@ document.addEventListener("DOMContentLoaded", function () {
     // If importing, we handle app selection earlier based on provider.
     const preservedGroup = null;
 
+    // The prompt of a chat being taken in, in an app whose prompt is shown
+    // read-only: the chat's own, not the app's.
+    const preservedPrompt = importingFlow ? params["initial_prompt"] : null;
     Object.assign(params, apps[appValue]);
     params["app_name"] = appValue;
-    if (window.OwnInstructions) window.OwnInstructions.appChanged(appValue, apps[appValue]);
+    if (window.OwnInstructions) {
+      window.OwnInstructions.appChanged(appValue, apps[appValue]);
+      if (preservedPrompt && window.OwnInstructions.isAllowed()) params["initial_prompt"] = preservedPrompt;
+    }
 
     // Fill initial_prompt from system_prompt if not present (common for Chat apps)
     if (!params["initial_prompt"] && apps[appValue]["system_prompt"]) {
@@ -2526,24 +2534,42 @@ document.addEventListener("DOMContentLoaded", function () {
         window.LiveConversation.isLcMode());
       if (($id("initiate-from-assistant") || {}).checked && messages.length === 0 &&
           !shouldSkipAssistant && !lcModeActive) {
-        $show($id("temp-card"));
-        $hide($id("user-panel"));
-        $show($id("monadic-spinner")); // Show spinner for initial assistant message
-        setAlert(`<i class='fas fa-spinner fa-spin'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.generatingResponse') : 'Generating response from assistant...'}`, "info");
-        $id('cancel_query').style.setProperty('display', 'flex', 'important');
-        reconnect_websocket(ws, function (_ws) {
-          // Ensure critical parameters are correctly set based on checkboxes
-          params["auto_speech"] = ($id("check-auto-speech") || {}).checked;
-          params["initiate_from_assistant"] = true;
-          // params has no `message` field, so the server falls
-          // through to `handle_ws_streaming` and triggers a fresh
-          // LLM call. Non-idempotent — fail-fast is the right
-          // posture even though reconnect_websocket has already
-          // re-established the socket above.
-          const startResult = window.BackgroundReply ? window.BackgroundReply.sendReply(params) : window.safeWsSend(params);
-          if (!(startResult && startResult.sent)) {
-            if (typeof window.restoreAfterUnsentMessage === 'function') window.restoreAfterUnsentMessage();
+        // Asked for once nothing waits to be decided in the Anonymize panel
+        // (first-reply.js); while something does, the message box stays.
+        window.FirstReply.request({
+          fresh: () => messages.length === 0,
+          stay: (view) => {
             $show($id("user-panel"));
+            ensureControlsEnabled();
+            if (view === "settings") window.MainTabs.show("settings");
+          },
+          begin: () => {
+            $show($id("temp-card"));
+            $hide($id("user-panel"));
+            $show($id("monadic-spinner")); // Show spinner for initial assistant message
+            setAlert(`<i class='fas fa-spinner fa-spin'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.generatingResponse') : 'Generating response from assistant...'}`, "info");
+            $id('cancel_query').style.setProperty('display', 'flex', 'important');
+          },
+          send: () => {
+            reconnect_websocket(ws, function (_ws) {
+              // Ensure critical parameters are correctly set based on checkboxes
+              params["auto_speech"] = ($id("check-auto-speech") || {}).checked;
+              params["initiate_from_assistant"] = true;
+              // The field as it is now: it may have changed while this waited.
+              if (window.OwnInstructions) window.OwnInstructions.intoParams(params);
+              // params has no `message` field, so the server falls
+              // through to `handle_ws_streaming` and triggers a fresh
+              // LLM call. Non-idempotent — fail-fast is the right
+              // posture even though reconnect_websocket has already
+              // re-established the socket above.
+              const startResult = window.BackgroundReply ? window.BackgroundReply.sendReply(params) : window.safeWsSend(params);
+              if (!(startResult && startResult.sent)) {
+                if (typeof window.restoreAfterUnsentMessage === 'function') window.restoreAfterUnsentMessage();
+                $show($id("user-panel"));
+              } else if (window.OwnInstructions) {
+                window.OwnInstructions.sentWith(params);
+              }
+            });
           }
         });
       } else {

@@ -836,6 +836,13 @@ function handleParametersMessage(data) {
       IMPORT_KEPT_PARAMS.forEach((key) => {
         if (Object.prototype.hasOwnProperty.call(data["content"], key)) params[key] = data["content"][key];
       });
+      // In an app whose prompt is shown read-only, the prompt shown is the
+      // chat's own too.
+      const taken = apps[data["content"]["app_name"]];
+      if (taken && [true, 'true'].includes(taken["allow_own_instructions"]) &&
+          Object.prototype.hasOwnProperty.call(data["content"], "initial_prompt")) {
+        params["initial_prompt"] = data["content"]["initial_prompt"];
+      }
     }
   }
 

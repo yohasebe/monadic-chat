@@ -211,6 +211,37 @@ RSpec.describe Monadic::OwnInstructions do
   end
 end
 
+RSpec.describe 'The apps that take own instructions' do
+  it 'are the Chat apps, each naming the setting in its own definition' do
+    apps = File.expand_path('../../apps', __dir__)
+    taking = Dir.glob(File.join(apps, '**', '*.mdsl')).select { |path| File.read(path).match?(/^\s*allow_own_instructions\s+true\b/) }
+    expect(taking.map { |path| File.basename(path) }.sort).to eq(Dir.glob(File.join(apps, 'chat', 'chat_*.mdsl')).map { |path| File.basename(path) }.sort)
+    expect(taking.size).to eq(8)
+  end
+
+  it 'shows a chat taken in the prompt it begins with' do
+    stub_const('APPS', { 'Taking' => Struct.new(:settings).new({ 'allow_own_instructions' => true,
+                                                                 'initial_prompt' => 'The app\'s.' }),
+                         'Plain' => Struct.new(:settings).new({}) })
+    messages = [{ 'role' => 'system', 'text' => 'Saved with the chat.' }, { 'role' => 'user', 'text' => 'Hi' }]
+    params = { 'app_name' => 'Taking', 'initial_prompt' => 'Another.' }
+    Monadic::OwnInstructions.restore!(params, messages)
+    expect(params['initial_prompt']).to eq('Saved with the chat.')
+
+    plain = { 'app_name' => 'Plain', 'initial_prompt' => 'Another.' }
+    Monadic::OwnInstructions.restore!(plain, messages.map(&:dup))
+    expect(plain['initial_prompt']).to eq('Another.')
+
+    empty = { 'app_name' => 'Taking', 'initial_prompt' => 'Another.' }
+    Monadic::OwnInstructions.restore!(empty, [{ 'role' => 'system', 'text' => ' ' }])
+    expect(empty['initial_prompt']).to eq('The app\'s.')
+
+    none = { 'app_name' => 'Taking', 'initial_prompt' => 'Another.' }
+    Monadic::OwnInstructions.restore!(none, [{ 'role' => 'user', 'text' => 'Hi' }])
+    expect(none['initial_prompt']).to eq('The app\'s.')
+  end
+end
+
 RSpec.describe 'MonadicDSL based_on and own instructions' do
   before do
     MonadicDSL.app('OwnInstructionsBase') do

@@ -126,6 +126,7 @@ const FILES = [
   "js/monadic/vocabulary-panel.js",
   "js/monadic/library-panel.js",
   "js/monadic/own-instructions.js",
+  "js/monadic/first-reply.js",
   "js/monadic/word-table.js",
   "js/monadic/short-paths.js",
   "js/monadic/row-menu.js",

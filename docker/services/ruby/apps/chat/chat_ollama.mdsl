@@ -64,6 +64,7 @@ app "ChatOllama" do
     easy_submit false
     auto_speech false
     anonymize true
+    allow_own_instructions true
     behaviors "iteration", "accumulation", "facilitation"
     initiate_from_assistant false
   end

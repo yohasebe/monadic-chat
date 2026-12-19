@@ -535,12 +535,22 @@ module BaseVendorHelper
     end
   end
 
-  # A record of a Responses API stream as a log may show it: the response it
-  # carries repeats the request (its instructions), so that is outlined.
-  def responses_record_loggable(json)
-    return json unless json.is_a?(Hash) && json["response"].is_a?(Hash)
+  # A record a provider answered with as a log may show it: outlined as a
+  # request is, with what says how the reply went (its status, an error,
+  # why it stopped) written. A response it carries repeats the request.
+  OUTLINE_STATE = %w[status error incomplete_details finish_reason finishReason stop_reason].freeze
 
-    json.merge("response" => json["response"].to_h { |k, v| [k, request_outline(v, k)] })
+  def record_outline(value, key = nil)
+    return value if OUTLINE_STATE.include?(key.to_s)
+
+    case value
+    when Hash
+      return request_outline(value, key) if OUTLINE_CLOSED.include?(key.to_s) && key.to_s != "response"
+
+      value.to_h { |k, v| [k, record_outline(v, k)] }
+    when Array then value.map { |v| record_outline(v, v.is_a?(Hash) ? nil : key) }
+    else request_outline(value, key)
+    end
   end
 
   # A tool result's call id in the Chat Completions shape (role "tool"),

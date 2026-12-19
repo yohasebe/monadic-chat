@@ -926,7 +926,7 @@ module GeminiHelper
         Monadic::Utils::UsageNormalizer.capture("gemini", parsed_response)
 
         # Debug logging
-        Monadic::Utils::ExtraLogger.log_json("GeminiHelper send_query: Full response structure", parsed_response)
+        Monadic::Utils::ExtraLogger.log_json("GeminiHelper send_query: Full response structure", record_outline(parsed_response))
         
         # Extract text from standard response format
         if parsed_response["candidates"] && 
@@ -1168,7 +1168,7 @@ module GeminiHelper
 
   # Gemini-specific websearch implementation using URL Context
   def websearch_agent(query: "")
-    DebugHelper.debug("Gemini websearch_agent called with query: #{query}", category: :web_search, level: :debug)
+    DebugHelper.debug("Gemini websearch_agent called with query: #{Monadic::Utils::ExtraLogger.head(query)}", category: :web_search, level: :debug)
     
     # For Gemini, we'll return a message indicating that URL Context handles search
     # The actual URL processing happens in the api_request method
@@ -1198,7 +1198,7 @@ module GeminiHelper
     # You could add more specialized URLs based on query patterns
     # For example, Wikipedia for general knowledge, news sites for current events, etc.
     
-    DebugHelper.debug("Gemini URL Context: Generated search URLs for query: #{query}", category: :api, level: :debug)
+    DebugHelper.debug("Gemini URL Context: Generated search URLs for query: #{Monadic::Utils::ExtraLogger.head(query)}", category: :api, level: :debug)
     search_urls
   end
   
@@ -2163,7 +2163,7 @@ module GeminiHelper
           body["tools"] << { "url_context" => {} }
 
           urls = message.scan(url_pattern)
-          DebugHelper.debug("Gemini: Found URLs: #{urls.inspect}", category: :api, level: :debug)
+          DebugHelper.debug("Gemini: Found URLs: #{urls.size}", category: :api, level: :debug)
         end
       end
     end  # end of role != "tool"
@@ -2422,7 +2422,7 @@ module GeminiHelper
     # A proc, not a lambda: its returns end the reply.
     handle = proc do |json_obj|
 
-      Monadic::Utils::ExtraLogger.log_json("Gemini streaming chunk", json_obj)
+      Monadic::Utils::ExtraLogger.log_json("Gemini streaming chunk", record_outline(json_obj))
 
       # Capture usage metadata if available
       # Gemini may return usageMetadata with keys like promptTokenCount and candidatesTokenCount
@@ -3012,7 +3012,7 @@ module GeminiHelper
 
   # Build HTML for grounding (web search) metadata display
   def build_grounding_metadata_html(grounding_data, source: "candidate")
-    Monadic::Utils::ExtraLogger.log { "[Gemini] Found grounding metadata at #{source} level:\n  - webSearchQueries: #{grounding_data["webSearchQueries"]&.inspect}\n  - groundingChunks count: #{grounding_data["groundingChunks"]&.length}" }
+    Monadic::Utils::ExtraLogger.log { "[Gemini] Found grounding metadata at #{source} level:\n  - webSearchQueries count: #{grounding_data["webSearchQueries"]&.length}\n  - groundingChunks count: #{grounding_data["groundingChunks"]&.length}" }
 
     return nil unless grounding_data["webSearchQueries"] && !grounding_data["webSearchQueries"].empty?
 
@@ -3045,7 +3045,7 @@ module GeminiHelper
 
     search_info += "</details></div>"
 
-    Monadic::Utils::ExtraLogger.log { "[Gemini] Grounding metadata HTML stored for final response (#{source} level)\n[Gemini] HTML preview: #{search_info[0..200]}..." }
+    Monadic::Utils::ExtraLogger.log { "[Gemini] Grounding metadata HTML stored for final response (#{source} level)\n[Gemini] HTML preview: #{Monadic::Utils::ExtraLogger.head(search_info)}" }
 
     search_info
   end
@@ -3280,7 +3280,7 @@ module GeminiHelper
       ]
       is_jupyter_tool = tool_calls.any? { |tc| jupyter_tools.include?(tc["name"]) }
 
-      Monadic::Utils::ExtraLogger.log { "[Jupyter Debug] is_jupyter_tool=#{is_jupyter_tool}, tool_result_content='#{tool_result_content[0..100]}'\n[Jupyter Debug] tool_calls=#{tool_calls.map { |tc| tc['name'] }.inspect}" }
+      Monadic::Utils::ExtraLogger.log { "[Jupyter Debug] is_jupyter_tool=#{is_jupyter_tool}, tool_result_content='#{Monadic::Utils::ExtraLogger.head(tool_result_content, 100)}'\n[Jupyter Debug] tool_calls=#{tool_calls.map { |tc| tc['name'] }.inspect}" }
 
       if is_jupyter_tool && tool_result_content == "[No additional content received from function call]"
         session_tool_results = session[:parameters]["tool_results"] || []
@@ -3439,7 +3439,7 @@ module GeminiHelper
           error_text: ->(e) { gemini_tool_error_text(e, function_name, &block) }, &block
         )
         function_return = run.value
-        Monadic::Utils::ExtraLogger.log { "[process_functions] #{function_name} returned #{workbench_loggable(function_return).to_s[0..200]}" }
+        Monadic::Utils::ExtraLogger.log { "[process_functions] #{function_name} returned #{Monadic::Utils::ExtraLogger.head(workbench_loggable(function_return))}" }
 
         # Process the returned content
         if function_return
@@ -3982,7 +3982,7 @@ module GeminiHelper
           original_image = images.first # Fallback to first image if no non-mask found
         end
         
-        Monadic::Utils::ExtraLogger.log { "Gemini Edit: Using natural language editing\n  Image: #{original_image['name']}\n  Edit prompt: #{prompt}" }
+        Monadic::Utils::ExtraLogger.log { "Gemini Edit: Using natural language editing\n  Image: #{original_image['name']}\n  Edit prompt: #{prompt.to_s.length} characters" }
         
         if original_image && original_image["data"] && original_image["data"].start_with?("data:image/")
           # Add original image

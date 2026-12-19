@@ -8,7 +8,7 @@ require_relative "../../../../lib/monadic/own_instructions"
 end
 
 # What the detail logs say of the requests a provider is sent for one
-# message.
+# message, and of what it answers.
 RSpec.describe "The log of a message's requests" do
   include TurnSettingsTurn
 
@@ -26,6 +26,10 @@ RSpec.describe "The log of a message's requests" do
 
   WRITTEN = { "the message" => "Zorvath", "the app's prompt" => "Quillon", "the own instructions" => "Brindlemoor",
               "an earlier message" => "Halcyrene" }.freeze
+  # Said by the model, and returned by the tool, after more text than a log
+  # line begins with.
+  ANSWERED = "Marigoldine"
+  RETURNED = "Thistlewick"
 
   let(:helper) { Class.new(MonadicApp) { include OpenAIHelper }.new }
 
@@ -61,16 +65,60 @@ RSpec.describe "The log of a message's requests" do
     end
   end
 
-  # The model's streams of a turn, each response in them repeating the
-  # request's instructions as the Responses API does.
-  def repeating(format, instructions)
-    [format.calls([["first_tool", {}]]), format.text(["Done."])].map do |records|
+  # The model's streams of a turn: a tool call, then a long answer. Each
+  # response in them repeats the request's instructions, as the Responses
+  # API does.
+  def streams(format, instructions)
+    [format.calls([["first_tool", {}]]), format.text(["a" * 250, " #{ANSWERED}."])].map do |records|
       records.map { |r| r["response"] ? r.merge("response" => r["response"].merge("instructions" => instructions)) : r }
     end
   end
 
+  describe "the outline of a record of a reply" do
+    it "has its texts as lengths and how the reply went as written" do
+      record = { "type" => "response.failed", "delta" => "Hello Ada",
+                 "response" => { "status" => "failed", "instructions" => "Be kind.",
+                                 "error" => { "code" => "server_error", "message" => "Try again." },
+                                 "incomplete_details" => { "reason" => "max_output_tokens" } },
+                 "choices" => [{ "finish_reason" => "length", "delta" => { "role" => "assistant", "content" => "Hi" } }],
+                 "candidates" => [{ "finishReason" => "MAX_TOKENS" }], "delta_end" => { "stop_reason" => "end_turn" } }
+      expect(helper.record_outline(record)).to eq(
+        "type" => "response.failed", "delta" => "(9 characters)",
+        "response" => { "status" => "failed", "instructions" => "(8 characters)",
+                        "error" => { "code" => "server_error", "message" => "Try again." },
+                        "incomplete_details" => { "reason" => "max_output_tokens" } },
+        "choices" => [{ "finish_reason" => "length", "delta" => { "role" => "assistant", "content" => "(2 characters)" } }],
+        "candidates" => [{ "finishReason" => "MAX_TOKENS" }], "delta_end" => { "stop_reason" => "end_turn" }
+      )
+    end
+
+    it "gives the arguments of a tool call as one length" do
+      record = { "candidates" => [{ "content" => { "parts" => [{ "functionCall" => { "name" => "cast", "args" => { "role" => "detective" } } }] } }] }
+      expect(JSON.generate(helper.record_outline(record))).not_to include("detective")
+    end
+  end
+
+  describe "the start of a text" do
+    it "is the text when short, and its first part with its length when long" do
+      logger = Monadic::Utils::ExtraLogger
+      expect(logger.head("done")).to eq("done")
+      expect(logger.head("a" * 200)).to eq("a" * 200)
+      expect(logger.head("#{'a' * 200}b")).to eq("#{'a' * 200}... (201 characters)")
+      expect(logger.head("abcdef", 3)).to eq("abc... (6 characters)")
+      expect(logger.head(nil)).to eq("")
+    end
+
+    it "has no part of a secret left at its end" do
+      key = "sk-#{'k' * 40}"
+      logger = Monadic::Utils::ExtraLogger
+      expect(logger.head("#{'a' * 180} #{key} after")).not_to include("sk-k")
+      expect(logger.error_body("#{'a' * 492} #{key} after")).not_to include("sk-k")
+      expect(logger.error_body("a" * 600).length).to eq(500)
+    end
+  end
+
   LOGGED.each do |name, (vendor, provider, key, format, kind)|
-    it "has none of the texts of a request to #{name}" do
+    it "has none of the texts of a request to #{name}, nor the end of a long answer or tool result" do
       lines = []
       logger = Monadic::Utils::ExtraLogger
       allow(logger).to receive(:enabled?).and_return(true)
@@ -87,9 +135,9 @@ RSpec.describe "The log of a message's requests" do
       messages = [{ "role" => "system", "text" => "Speak as Quillon.", "active" => true },
                   { "role" => "user", "text" => "Who is Halcyrene?", "active" => true },
                   { "role" => "assistant", "text" => "A name.", "active" => true }]
-      answers = format == StreamContract::Responses ? repeating(format, "Speak as Quillon. Call me Brindlemoor.") : nil
+      answers = streams(format, "Speak as Quillon. Call me Brindlemoor.")
       bodies = turn_bodies(vendor, format: format, kind: kind, key: key, models: [model], messages: messages,
-                                   answers: answers,
+                                   answers: answers, result: "#{'b' * 250} #{RETURNED}.",
                                    message: { "model" => model, "context_size" => "9", "max_tokens" => "300",
                                               "message" => "Where is Zorvath Lane?",
                                               "initial_prompt" => "Speak as Quillon.",
@@ -99,6 +147,10 @@ RSpec.describe "The log of a message's requests" do
       WRITTEN.each_value { |word| expect(sent).to include(word) }
       expect(logged).not_to be_empty
       WRITTEN.each { |what, word| expect(logged).not_to include(word), "the log has #{what}" }
+      expect(JSON.generate(answers)).to include(ANSWERED)
+      expect(logged).not_to include(ANSWERED)
+      expect(sent).to include(RETURNED)
+      expect(logged).not_to include(RETURNED)
     end
   end
 end

@@ -88,7 +88,7 @@ module Monadic
           parsed = JSON.parse(response.body)
           parsed["id"]
         else
-          Monadic::Utils::ExtraLogger.log { "[FileInputsCache] Upload failed (#{response.code}): #{response.body}" }
+          Monadic::Utils::ExtraLogger.log { "[FileInputsCache] Upload failed (#{response.code}): #{Monadic::Utils::ExtraLogger.error_body(response.body)}" }
           nil
         end
       rescue StandardError => e

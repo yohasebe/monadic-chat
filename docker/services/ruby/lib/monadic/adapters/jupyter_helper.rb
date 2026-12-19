@@ -319,7 +319,7 @@ module MonadicHelper
     capture_add_cells(cells)
     
     # Debug: Log after normalization
-    Monadic::Utils::ExtraLogger.log { "[DEBUG Jupyter] After normalization, cells: #{cells.inspect[0..500]}" }
+    Monadic::Utils::ExtraLogger.log { "[DEBUG Jupyter] After normalization, cells: #{Monadic::Utils::ExtraLogger.head(cells.inspect)}" }
 
     begin
       cells_in_json = cells.to_json

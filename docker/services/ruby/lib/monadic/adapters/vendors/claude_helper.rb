@@ -928,13 +928,15 @@ module ClaudeHelper
   CLAUDE_IMAGE_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze
 
   # parameters for the log, with the texts a user or an app wrote given as
-  # their lengths.
+  # their lengths, and what is kept in parts (the calls and results of
+  # tools) as its outline.
   private def lengths_of_texts(parameters)
     return parameters unless parameters.is_a?(Hash)
 
     parameters.to_h do |key, value|
       written = %w[message initial_prompt own_instructions].include?(key.to_s) && value.is_a?(String)
-      [key, written ? "(#{value.length} characters)" : value]
+      parts = value.is_a?(Hash) || value.is_a?(Array)
+      [key, written ? "(#{value.length} characters)" : (parts ? request_outline(value) : value)]
     end
   end
 
@@ -1115,7 +1117,7 @@ module ClaudeHelper
         return execute_claude_api_call(headers, body, app, session, call_depth, websearch_enabled, use_native_websearch, &block)
       end
 
-      Monadic::Utils::ExtraLogger.log { "[Claude API Error] #{error_report}" }
+      Monadic::Utils::ExtraLogger.log { "[Claude API Error] #{Monadic::Utils::ExtraLogger.error_body(error_report)}" }
       formatted_error = Monadic::Utils::ErrorFormatter.api_error(
         provider: "Claude",
         message: error_report["message"] || "Unknown API error",
@@ -1340,7 +1342,7 @@ module ClaudeHelper
     # Each record of the stream. A proc, not a lambda: its returns end the reply.
     handle = proc do |json|
 
-      Monadic::Utils::ExtraLogger.log_json("Claude stream chunk", json)
+      Monadic::Utils::ExtraLogger.log_json("Claude stream chunk", record_outline(json))
 
       # An error inside the stream (content filtering, overload) ends the reply.
       if json.dig("type") == "error"
@@ -1492,7 +1494,7 @@ module ClaudeHelper
           tool_calls.last["input"] << fragment
           
           # Debug logging for tool input accumulation
-          Monadic::Utils::ExtraLogger.log { "[Tool Input Fragment] Length: #{fragment.length}, Content: #{fragment[0..100].inspect}\n[Tool Input Total] Length: #{tool_calls.last["input"].length}" }
+          Monadic::Utils::ExtraLogger.log { "[Tool Input Fragment] Length: #{fragment.length}\n[Tool Input Total] Length: #{tool_calls.last["input"].length}" }
         end
         if json.dig("delta", "stop_reason")
           stop_reason = json.dig("delta", "stop_reason")
@@ -1782,14 +1784,14 @@ module ClaudeHelper
           input_hash = JSON.parse(tool_call["input"])
         end
       rescue JSON::ParserError => e
-        Monadic::Utils::ExtraLogger.log { "[Claude Tool Call JSON Parse Error]\nTool: #{tool_call["name"]}\nRaw input length: #{tool_call["input"].to_s.length}\nRaw input (first 500 chars): #{tool_call["input"].to_s[0..500].inspect}\nRaw input (last 100 chars): #{tool_call["input"].to_s[-100..-1].inspect}\nError: #{e.message}" }
+        Monadic::Utils::ExtraLogger.log { "[Claude Tool Call JSON Parse Error]\nTool: #{tool_call["name"]}\nRaw input: #{Monadic::Utils::ExtraLogger.head(tool_call["input"])}\nError: #{e.message}" }
 
         if tool_call["name"] == "run_script"
           input_hash = JSONRepair.extract_run_script_params(tool_call["input"])
-          Monadic::Utils::ExtraLogger.log { "Attempted JSON repair for run_script\nExtracted params: #{input_hash.inspect}\n#{'-' * 50}" }
+          Monadic::Utils::ExtraLogger.log { "Attempted JSON repair for run_script\nExtracted params: #{Monadic::Utils::ExtraLogger.head(input_hash.inspect)}\n#{'-' * 50}" }
         elsif tool_call["name"] == "run_code"
           input_hash = JSONRepair.extract_run_code_params(tool_call["input"])
-          Monadic::Utils::ExtraLogger.log { "Attempted JSON repair for run_code\nExtracted params: #{input_hash.inspect}\n#{'-' * 50}" }
+          Monadic::Utils::ExtraLogger.log { "Attempted JSON repair for run_code\nExtracted params: #{Monadic::Utils::ExtraLogger.head(input_hash.inspect)}\n#{'-' * 50}" }
         else
           input_hash = JSONRepair.attempt_repair(tool_call["input"])
         end
@@ -1861,14 +1863,14 @@ module ClaudeHelper
     end
 
     # Debug logging
-    Monadic::Utils::ExtraLogger.log { "\n=== Processing Function Call ===\nTool name: #{tool_name}\nRaw input: #{tool_call["input"].inspect}\nArgument hash before conversion: #{argument_hash.inspect}" }
+    Monadic::Utils::ExtraLogger.log { "\n=== Processing Function Call ===\nTool name: #{tool_name}\nRaw input: #{Monadic::Utils::ExtraLogger.head(tool_call["input"].inspect)}" }
 
     argument_hash = argument_hash.each_with_object({}) do |(k, v), memo|
       memo[k.to_sym] = v
       memo
     end
 
-    Monadic::Utils::ExtraLogger.log { "Argument hash after conversion: #{argument_hash.inspect}\nApp instance class: #{APPS[app].class}\nMethod exists?: #{APPS[app].respond_to?(tool_name.to_sym)}" }
+    Monadic::Utils::ExtraLogger.log { "Argument hash after conversion: #{argument_hash.inspect.length} characters\nApp instance class: #{APPS[app].class}\nMethod exists?: #{APPS[app].respond_to?(tool_name.to_sym)}" }
 
     result = run_tool_call(
       app, session, tool_name, argument_hash, call_id: tool_call["id"],
@@ -1879,7 +1881,7 @@ module ClaudeHelper
       }, &block
     )
     tool_return = result.value
-    Monadic::Utils::ExtraLogger.log { "[DEBUG Tools] #{tool_name} returned: #{workbench_loggable(tool_return).to_s[0..500]}" }
+    Monadic::Utils::ExtraLogger.log { "[DEBUG Tools] #{tool_name} returned: #{Monadic::Utils::ExtraLogger.head(workbench_loggable(tool_return))}" }
 
     # The same error too often: the round ends with what the tool said.
     if result.stop

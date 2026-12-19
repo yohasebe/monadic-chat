@@ -318,7 +318,7 @@ module InteractionUtils
             return { "type" => "audio", "content" => wav_base64, "mime_type" => "audio/wav" }
           else
             # Log detailed error for debugging
-            Monadic::Utils::ExtraLogger.log { "[DEBUG] Gemini TTS Error: Invalid response format (no inlineData)\n[DEBUG] Response structure: #{gemini_response.to_json[0..500]}" }
+            Monadic::Utils::ExtraLogger.log { "[DEBUG] Gemini TTS Error: Invalid response format (no inlineData)\n[DEBUG] Response structure: #{Monadic::Utils::ExtraLogger.head(gemini_response.to_json)}" }
             return { "type" => "error", "content" => "ERROR: Invalid response format from Gemini TTS API. The API may be experiencing issues." }
           end
         rescue JSON::ParserError, Monadic::Utils::TtsAudio::InvalidWav => e

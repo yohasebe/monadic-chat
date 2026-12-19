@@ -225,7 +225,7 @@ module WebSocketHelper
       }
     }
     body = payload.to_json
-    Monadic::Utils::ExtraLogger.log { "[AudioStream] session.update payload: #{body}" }
+    Monadic::Utils::ExtraLogger.log { "[AudioStream] session.update bytes=#{body.bytesize}" }
     conn.write(body)
     conn.flush
   end
@@ -253,13 +253,13 @@ module WebSocketHelper
         next if delta.empty?
         state[:partial] << delta
         Monadic::Utils::ExtraLogger.log do
-          "[AudioStream session=#{ws_session_id}] delta=#{delta.inspect} partial_len=#{state[:partial].length}"
+          "[AudioStream session=#{ws_session_id}] delta_len=#{delta.length} partial_len=#{state[:partial].length}"
         end
         send_or_broadcast({ "type" => "stt_partial", "content" => state[:partial].dup }.to_json, ws_session_id)
       when "conversation.item.input_audio_transcription.completed"
         final = payload["transcript"].to_s
         Monadic::Utils::ExtraLogger.log do
-          "[AudioStream session=#{ws_session_id}] completed transcript=#{final.inspect}"
+          "[AudioStream session=#{ws_session_id}] completed transcript_len=#{final.length}"
         end
         state[:partial].clear
         send_or_broadcast({ "type" => "stt", "content" => final, "logprob" => nil }.to_json, ws_session_id)

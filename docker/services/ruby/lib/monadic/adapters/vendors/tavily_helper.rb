@@ -19,7 +19,7 @@ module TavilyHelper
   # The actual implementation used by the application is in interaction_utils.rb
 
   def tavily_search(query:, n: 1)
-    DebugHelper.debug("tavily_search called with query: #{query}, n: #{n}", category: :web_search, level: :debug)
+    DebugHelper.debug("tavily_search called with query: #{Monadic::Utils::ExtraLogger.head(query)}, n: #{n}", category: :web_search, level: :debug)
     
     api_key = CONFIG["TAVILY_API_KEY"]
     

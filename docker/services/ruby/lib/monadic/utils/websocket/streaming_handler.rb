@@ -883,7 +883,7 @@ module WebSocketHelper
           reply_error.call(error_content)
         else
           # Debug logging for response structure (only with EXTRA_LOGGING)
-          Monadic::Utils::ExtraLogger.log { "WebSocket response structure:\nResponse class: #{response.class}\nResponse keys: #{response.is_a?(Hash) ? response.keys.inspect : 'N/A'}\nHas choices?: #{response.is_a?(Hash) ? response.key?("choices") : 'N/A'}\nResponse: #{response.inspect[0..500]}..." }
+          Monadic::Utils::ExtraLogger.log { "WebSocket response structure:\nResponse class: #{response.class}\nResponse keys: #{response.is_a?(Hash) ? response.keys.inspect : 'N/A'}\nHas choices?: #{response.is_a?(Hash) ? response.key?("choices") : 'N/A'}\nResponse: #{Monadic::Utils::ExtraLogger.head(response.inspect)}" }
 
           # Check for content in standard format or responses API format
           raw_content = nil
@@ -920,7 +920,7 @@ module WebSocketHelper
 
           # If still no content found
           if raw_content.nil?
-            Monadic::Utils::ExtraLogger.log { "ERROR: Content not found. Response structure: #{response.inspect[0..300]}..." }
+            Monadic::Utils::ExtraLogger.log { "ERROR: Content not found. Response structure: #{Monadic::Utils::ExtraLogger.head(response.inspect)}" }
             reply_error.call("content_not_found")
             break
           end

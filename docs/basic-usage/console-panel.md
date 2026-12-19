@@ -176,7 +176,7 @@ Keep Monadic Chat running in the menu bar instead of showing a console window (m
 Closing the internal browser window hides it, and the conversation stays as it is. **Browser**, or **Show Web UI** in the menu bar (system tray) menu, brings the window back. A reply being generated when the window was closed keeps coming in, and a notification says when it has arrived; click it to bring the window back. The notification never includes the text of the conversation. When the window is hidden, voice input and Live conversations stop and audio playback stops; while it is hidden, no audio plays and the microphone cannot be used. To end the conversation, use **Reset**, choose **Close Web UI** in the menu bar menu, or quit Monadic Chat. Turn this setting off to hide the window without notifications.
 
 **Extra Logging** <br />
-Select whether to enable additional logging. When enabled, each API request is logged as its field names and the lengths of its texts, and each response in detail. The log file is saved as `~/monadic/log/extra.log`.
+Select whether to enable additional logging. When enabled, each API request and each record of its response is logged as its field names and the lengths of its texts; a reply and a tool's result are logged by their first part. The log file is saved as `~/monadic/log/extra.log`.
 
 ### API Keys
 

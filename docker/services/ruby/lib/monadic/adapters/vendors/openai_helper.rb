@@ -1128,7 +1128,7 @@ module OpenAIHelper
       # A proxy or gateway can answer with a body that is not JSON.
       error_body = (JSON.parse(res.body) rescue nil)
       error_report = error_body.is_a?(Hash) ? error_body["error"] : nil
-      Monadic::Utils::ExtraLogger.log { "[OpenAI API Error] #{error_report || "HTTP #{res.status}"}" }
+      Monadic::Utils::ExtraLogger.log { "[OpenAI API Error] #{Monadic::Utils::ExtraLogger.error_body(error_report || "HTTP #{res.status}")}" }
       message = error_report.is_a?(Hash) ? error_report["message"] : error_report
       formatted_error = Monadic::Utils::ErrorFormatter.api_error(
         provider: "OpenAI",
@@ -1477,7 +1477,7 @@ module OpenAIHelper
     # Each record of the stream: one JSON object per data line.
     handle = lambda do |json|
 
-      Monadic::Utils::ExtraLogger.log_json("Chat API chunk", json)
+      Monadic::Utils::ExtraLogger.log_json("Chat API chunk", record_outline(json))
 
       # Check if response model differs from requested model
       response_model = json["model"]
@@ -1818,7 +1818,7 @@ module OpenAIHelper
       }, &block
     )
     function_return = result.value
-    Monadic::Utils::ExtraLogger.log { "[DEBUG Tools] #{function_name} returned: #{workbench_loggable(function_return).to_s[0..500]}" }
+    Monadic::Utils::ExtraLogger.log { "[DEBUG Tools] #{function_name} returned: #{Monadic::Utils::ExtraLogger.head(workbench_loggable(function_return))}" }
 
     if result.stop
       context << {
@@ -1846,8 +1846,8 @@ module OpenAIHelper
 
     if CONFIG["EXTRA_LOGGING"]
       duration_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - tool_start) * 1000).round(1)
-      query_preview = argument_hash[:text].to_s[0..80]
-      DebugHelper.debug("[ToolTiming] app=#{app} function=#{function_name} duration_ms=#{duration_ms} query=#{query_preview}", category: :metrics, level: :info)
+      query_length = argument_hash[:text].to_s.length
+      DebugHelper.debug("[ToolTiming] app=#{app} function=#{function_name} duration_ms=#{duration_ms} query_length=#{query_length}", category: :metrics, level: :info)
     end
 
     [function_return, function_name, argument_hash, pending_tool_images]
@@ -2082,7 +2082,7 @@ module OpenAIHelper
         event_start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
         json = JSON.parse(data)
 
-        Monadic::Utils::ExtraLogger.log_json("Responses API chunk", responses_record_loggable(json))
+        Monadic::Utils::ExtraLogger.log_json("Responses API chunk", record_outline(json))
 
         # Check if response model differs from requested model
         response_model = json["model"]
@@ -2197,7 +2197,7 @@ module OpenAIHelper
       if Monadic::Utils::ExtraLogger.enabled?
         current_model = state[:streaming_model] || json["model"] || query["model"] || Monadic::TurnSettings.current(obj).model
         if current_model && current_model.to_s.downcase.include?("gpt-5")
-          Monadic::Utils::ExtraLogger.log { "[OpenAI Streaming] response.output_text.delta for #{current_model} - fragment: #{fragment.inspect}, sequence: #{state[:fragment_sequence]}" }
+          Monadic::Utils::ExtraLogger.log { "[OpenAI Streaming] response.output_text.delta for #{current_model} - fragment: #{fragment.to_s.length} characters, sequence: #{state[:fragment_sequence]}" }
         end
       end
 

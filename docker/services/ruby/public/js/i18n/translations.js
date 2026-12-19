@@ -402,6 +402,7 @@ const webUITranslations = {
         pending: "Used from the next message.",
         pendingLive: "Used from the next time you start a live conversation.",
         tooLong: "Shorten the text to 8,000 characters or fewer to send a message.",
+        tooLongLive: "Shorten the text to 8,000 characters or fewer to start a live conversation.",
         appPrompt: "App system prompt"
       },
       showInitialPromptAssistant: "Show Initial Prompt for Assistant",
@@ -1127,6 +1128,7 @@ const webUITranslations = {
         pending: "次のメッセージから使われます。",
         pendingLive: "次にライブ会話を開始したときから使われます。",
         tooLong: "メッセージを送るには、8,000 文字以内に短くしてください。",
+        tooLongLive: "ライブ会話を開始するには、8,000 文字以内に短くしてください。",
         appPrompt: "アプリのシステムプロンプト"
       },
       showInitialPromptAssistant: "アシスタントの初期プロンプトを表示",
@@ -1819,6 +1821,7 @@ const webUITranslations = {
         pending: "从下一条消息开始使用。",
         pendingLive: "从下次开始实时对话时起使用。",
         tooLong: "请将文本缩短到 8,000 个字符以内后再发送消息。",
+        tooLongLive: "请将文本缩短到 8,000 个字符以内后再开始实时对话。",
         appPrompt: "应用的系统提示"
       },
       showInitialPromptAssistant: "显示助手初始提示",
@@ -2544,6 +2547,7 @@ const webUITranslations = {
         pending: "다음 메시지부터 사용됩니다.",
         pendingLive: "다음에 실시간 대화를 시작할 때부터 사용됩니다.",
         tooLong: "메시지를 보내려면 8,000자 이내로 줄여 주세요.",
+        tooLongLive: "실시간 대화를 시작하려면 8,000자 이내로 줄여 주세요.",
         appPrompt: "앱의 시스템 프롬프트"
       },
       showInitialPromptAssistant: "어시스턴트 초기 프롬프트 표시",
@@ -3267,6 +3271,7 @@ const webUITranslations = {
         pending: "Se usa a partir del siguiente mensaje.",
         pendingLive: "Se usa a partir de la próxima vez que inicies una conversación en vivo.",
         tooLong: "Acorta el texto a 8.000 caracteres o menos para enviar un mensaje.",
+        tooLongLive: "Acorta el texto a 8.000 caracteres o menos para iniciar una conversación en vivo.",
         appPrompt: "Prompt de sistema de la aplicación"
       },
       showInitialPromptAssistant: "Mostrar prompt inicial del asistente",
@@ -3990,6 +3995,7 @@ const webUITranslations = {
         pending: "Utilisé à partir du prochain message.",
         pendingLive: "Utilisé à partir du prochain démarrage d'une conversation en direct.",
         tooLong: "Raccourcissez le texte à 8 000 caractères ou moins pour envoyer un message.",
+        tooLongLive: "Raccourcissez le texte à 8 000 caractères ou moins pour démarrer une conversation en direct.",
         appPrompt: "Invite système de l'application"
       },
       showInitialPromptAssistant: "Afficher le prompt initial de l'assistant",
@@ -4713,6 +4719,7 @@ const webUITranslations = {
         pending: "Wird ab der nächsten Nachricht verwendet.",
         pendingLive: "Wird ab dem nächsten Start eines Live-Gesprächs verwendet.",
         tooLong: "Kürzen Sie den Text auf höchstens 8.000 Zeichen, um eine Nachricht zu senden.",
+        tooLongLive: "Kürzen Sie den Text auf höchstens 8.000 Zeichen, um ein Live-Gespräch zu starten.",
         appPrompt: "Systemprompt der App"
       },
       showInitialPromptAssistant: "Anfangsprompt des Assistenten anzeigen",

@@ -599,7 +599,7 @@ module StringUtils
 
     # Apply markdown normalization to ensure proper parsing
     text = normalize_markdown(text)
-    Monadic::Utils::ExtraLogger.log { "Markdown after normalize:\n#{text}" }
+    Monadic::Utils::ExtraLogger.log { "Markdown after normalize: #{text.length} characters" }
 
     # Pre-process to protect ALL bold markdown from smart punctuation
     # This is critical when mixing Japanese and English text with multiple bold items in one paragraph

@@ -511,6 +511,38 @@ module BaseVendorHelper
     end
   end
 
+  # value as a log may show it: its field names, with each text given as
+  # its length. A short word under a key that says what a part is (the
+  # model, a role, a type) is written. The arguments and the result of a
+  # tool call (Claude's input, Gemini's args and response) are given as one
+  # length: their field names are the model's or the user's words.
+  OUTLINE_WRITTEN = %w[model role type].freeze
+  OUTLINE_WORD = %r{\A[A-Za-z0-9_.:/-]{1,64}\z}
+  OUTLINE_CLOSED = %w[input args response].freeze
+
+  def request_outline(value, key = nil)
+    case value
+    when Hash
+      return "(#{JSON.generate(value).length} characters)" if OUTLINE_CLOSED.include?(key.to_s)
+
+      value.to_h { |k, v| [k, request_outline(v, k)] }
+    when Array then value.map { |v| request_outline(v, v.is_a?(Hash) ? nil : key) }
+    when Numeric, true, false, nil then value
+    when String, Symbol
+      text = value.to_s
+      OUTLINE_WRITTEN.include?(key.to_s) && text.match?(OUTLINE_WORD) ? text : "(#{text.length} characters)"
+    else "(#{value.class})"
+    end
+  end
+
+  # A record of a Responses API stream as a log may show it: the response it
+  # carries repeats the request (its instructions), so that is outlined.
+  def responses_record_loggable(json)
+    return json unless json.is_a?(Hash) && json["response"].is_a?(Hash)
+
+    json.merge("response" => json["response"].to_h { |k, v| [k, request_outline(v, k)] })
+  end
+
   # A tool result's call id in the Chat Completions shape (role "tool"),
   # or nil for any other message.
   def chat_tool_call_id(message)

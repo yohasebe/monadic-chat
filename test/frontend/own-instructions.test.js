@@ -198,4 +198,14 @@ describe('own instructions', () => {
     type('For the next message.');
     expect(note().textContent).toBe('Used from the next message.');
   });
+
+  it('says what a text over the limit keeps from being done', () => {
+    own.appChanged('A', { allow_own_instructions: true });
+    type('a'.repeat(own.LIMIT + 1));
+    expect(document.getElementById('own-instructions-note').textContent).toBe('Shorten the text to 8,000 characters or fewer to send a message.');
+
+    own.appChanged('Live', { allow_own_instructions: true, speech_to_speech: true });
+    type('a'.repeat(own.LIMIT + 1));
+    expect(document.getElementById('own-instructions-note').textContent).toBe('Shorten the text to 8,000 characters or fewer to start a live conversation.');
+  });
 });

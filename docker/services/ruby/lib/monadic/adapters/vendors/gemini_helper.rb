@@ -2393,7 +2393,7 @@ module GeminiHelper
   public
 
   def process_json_data(app:, session:, query:, res:, call_depth:, &block)
-    Monadic::Utils::ExtraLogger.log_json("Processing query (Call depth: #{call_depth})", workbench_loggable(query))
+    Monadic::Utils::ExtraLogger.log_json("Processing query (Call depth: #{call_depth})", request_outline(query))
     
     # For media generator apps, we'll need special processing to remove code blocks
     is_media_generator = app.to_s.include?("image_generator") || 

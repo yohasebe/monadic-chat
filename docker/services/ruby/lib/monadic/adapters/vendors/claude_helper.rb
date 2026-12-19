@@ -1784,14 +1784,14 @@ module ClaudeHelper
           input_hash = JSON.parse(tool_call["input"])
         end
       rescue JSON::ParserError => e
-        Monadic::Utils::ExtraLogger.log { "[Claude Tool Call JSON Parse Error]\nTool: #{tool_call["name"]}\nRaw input: #{Monadic::Utils::ExtraLogger.head(tool_call["input"])}\nError: #{e.message}" }
+        Monadic::Utils::ExtraLogger.log { "[Claude Tool Call JSON Parse Error]\nTool: #{tool_call["name"]}\nRaw input: #{tool_call["input"].to_s.length} characters\nError: #{e.class}" }
 
         if tool_call["name"] == "run_script"
           input_hash = JSONRepair.extract_run_script_params(tool_call["input"])
-          Monadic::Utils::ExtraLogger.log { "Attempted JSON repair for run_script\nExtracted params: #{Monadic::Utils::ExtraLogger.head(input_hash.inspect)}\n#{'-' * 50}" }
+          Monadic::Utils::ExtraLogger.log { "Attempted JSON repair for run_script\nExtracted params: #{input_hash.inspect.length} characters\n#{'-' * 50}" }
         elsif tool_call["name"] == "run_code"
           input_hash = JSONRepair.extract_run_code_params(tool_call["input"])
-          Monadic::Utils::ExtraLogger.log { "Attempted JSON repair for run_code\nExtracted params: #{Monadic::Utils::ExtraLogger.head(input_hash.inspect)}\n#{'-' * 50}" }
+          Monadic::Utils::ExtraLogger.log { "Attempted JSON repair for run_code\nExtracted params: #{input_hash.inspect.length} characters\n#{'-' * 50}" }
         else
           input_hash = JSONRepair.attempt_repair(tool_call["input"])
         end
@@ -1863,7 +1863,7 @@ module ClaudeHelper
     end
 
     # Debug logging
-    Monadic::Utils::ExtraLogger.log { "\n=== Processing Function Call ===\nTool name: #{tool_name}\nRaw input: #{Monadic::Utils::ExtraLogger.head(tool_call["input"].inspect)}" }
+    Monadic::Utils::ExtraLogger.log { "\n=== Processing Function Call ===\nTool name: #{tool_name}\nRaw input: #{tool_call["input"].inspect.length} characters" }
 
     argument_hash = argument_hash.each_with_object({}) do |(k, v), memo|
       memo[k.to_sym] = v
@@ -2046,7 +2046,7 @@ module ClaudeHelper
     # Log tool calls for debugging
     Monadic::Utils::ExtraLogger.log {
       msg = "[DEBUG Tools] Processing #{tools.length} tool calls:"
-      tools.each { |tc| msg += "\n  - #{tc['name']} with input: #{tc['input'].to_s[0..200]}" }
+      tools.each { |tc| msg += "\n  - #{tc['name']}" }
       msg
     }
 

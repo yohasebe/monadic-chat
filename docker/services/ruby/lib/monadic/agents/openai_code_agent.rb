@@ -185,7 +185,6 @@ module Monadic
           if defined?(CONFIG) && CONFIG && CONFIG["EXTRA_LOGGING"]
             puts "[OpenAICodeAgent] API Response received"
             puts "[OpenAICodeAgent] Results class: #{results.class}"
-            puts "[OpenAICodeAgent] Results: #{results.inspect[0..500]}"
           end
 
           if results && results.is_a?(Array) && results.first
@@ -199,9 +198,7 @@ module Monadic
             # Check if response contains an error (from API)
             if response.is_a?(Hash) && (response["error"] || response[:error])
               error_msg = response["error"] || response[:error]
-              if defined?(CONFIG) && CONFIG && CONFIG["EXTRA_LOGGING"]
-                puts "[OpenAICodeAgent] API returned error: #{error_msg}"
-              end
+              Monadic::Utils::ExtraLogger.log { "[OpenAICodeAgent] API returned error: #{Monadic::Utils::ExtraLogger.error_body(error_msg)}" }
               return {
                 error: error_msg,
                 success: false
@@ -210,9 +207,7 @@ module Monadic
 
             # Check if response is an API error string
             if response.is_a?(String) && response.include?("[OpenAI] API Error:")
-              if defined?(CONFIG) && CONFIG && CONFIG["EXTRA_LOGGING"]
-                puts "[OpenAICodeAgent] API error string: #{response}"
-              end
+              Monadic::Utils::ExtraLogger.log { "[OpenAICodeAgent] API error string: #{Monadic::Utils::ExtraLogger.error_body(response)}" }
               return {
                 error: response,
                 success: false
@@ -264,7 +259,7 @@ module Monadic
           cleanup_progress_thread(progress_thread) if progress_thread
 
           if defined?(CONFIG) && CONFIG && CONFIG["EXTRA_LOGGING"]
-            puts "[OpenAICodeAgent] EXCEPTION: #{e.class} - #{e.message}"
+            puts "[OpenAICodeAgent] EXCEPTION: #{e.class}"
             puts "[OpenAICodeAgent] Backtrace: #{e.backtrace.first(5).join("\n")}"
           end
           {
@@ -476,17 +471,7 @@ module Monadic
                     helper = ::WebSocketHelper
                     if helper.respond_to?(:send_progress_fragment)
                       helper.send_progress_fragment(fragment, session_id)
-
-                      if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
-                        if session_id
-                          puts "[OpenAICodeAgent] Sent progress to session #{session_id}: #{fragment["content"].to_s[0..50]}..."
-                        else
-                          puts "[OpenAICodeAgent] Broadcasting progress to all: #{fragment["content"].to_s[0..50]}..."
-                        end
-                      end
                     end
-                  elsif defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
-                    puts "[OpenAICodeAgent] Progress (no WebSocket): #{fragment["content"]}"
                   end
 
                   last_update = Time.now

@@ -1720,7 +1720,7 @@ module OpenAIHelper
 
     Monadic::Utils::ExtraLogger.log {
       lines = ["[DEBUG Tools] Processing #{tools.length} tool calls (depth: #{call_depth}):"]
-      tools.each { |tc| lines << "  - #{tc.dig('function', 'name')} with args: #{tc.dig('function', 'arguments').to_s[0..200]}" }
+      tools.each { |tc| lines << "  - #{tc.dig('function', 'name')}" }
       lines.join("\n")
     }
 
@@ -2041,9 +2041,8 @@ module OpenAIHelper
     Monadic::Utils::ExtraLogger.log {
       lines = ["[OpenAIHelper] Failed to parse tool arguments:"]
       lines << "  Tool: #{function_name || 'unknown'}"
-      lines << "  Error: #{error.class}: #{error.message}" if error
-      preview = arguments.to_s[0..500]
-      lines << "  Arguments preview: #{preview}"
+      lines << "  Error: #{error.class}" if error
+      lines << "  Arguments: #{arguments.to_s.length} characters"
       lines << "---"
       lines.join("\n")
     }
@@ -2258,23 +2257,14 @@ module OpenAIHelper
             next unless entry.is_a?(Hash) && entry["type"] == "summary_text"
 
             text = entry["text"]
-            if text.nil? || text.to_s.empty?
-              STDERR.puts "[OpenAI] Reasoning summary_text entry with no text: #{entry.inspect}" if ENV["EXTRA_LOGGING"] == "true"
-              next
-            end
+            next if text.nil? || text.to_s.empty?
 
             text.to_s
           end.join("\n\n")
 
-          if summary_text.empty?
-            STDERR.puts "[OpenAI] Reasoning summary array returned no text: #{item["summary"].inspect}" if ENV["EXTRA_LOGGING"] == "true"
-          else
-            segment[:text] << summary_text
-          end
+          segment[:text] << summary_text unless summary_text.empty?
         elsif item["content"]
           segment[:text] << extract_openai_reasoning_text(item["content"])
-        else
-          STDERR.puts "[OpenAI] Reasoning item has neither summary nor content: #{item.inspect}" if ENV["EXTRA_LOGGING"] == "true"
         end
       end
 
@@ -2318,23 +2308,14 @@ module OpenAIHelper
               next unless entry.is_a?(Hash) && entry["type"] == "summary_text"
 
               text = entry["text"]
-              if text.nil? || text.to_s.empty?
-                STDERR.puts "[OpenAI] Reasoning summary_text entry with no text: #{entry.inspect}" if ENV["EXTRA_LOGGING"] == "true"
-                next
-              end
+              next if text.nil? || text.to_s.empty?
 
               text.to_s
             end.join("\n\n")
 
-            if summary_text.empty?
-              STDERR.puts "[OpenAI] Reasoning summary array returned no text: #{item["summary"].inspect}" if ENV["EXTRA_LOGGING"] == "true"
-            else
-              segment[:text] = summary_text
-            end
+            segment[:text] = summary_text unless summary_text.empty?
           elsif item["content"]
             segment[:text] = extract_openai_reasoning_text(item["content"])
-          else
-            STDERR.puts "[OpenAI] Reasoning item has neither summary nor content: #{item.inspect}" if ENV["EXTRA_LOGGING"] == "true"
           end
         end
       end
@@ -2379,9 +2360,6 @@ module OpenAIHelper
           "content" => delta.to_s
         }
         block&.call res
-      else
-        # Log unexpected delta structure
-        STDERR.puts "[OpenAI] Reasoning delta event with no text: #{json.inspect}" if ENV["EXTRA_LOGGING"] == "true"
       end
 
     when "response.reasoning_summary_text.done", "response.reasoning_summary_part.done"

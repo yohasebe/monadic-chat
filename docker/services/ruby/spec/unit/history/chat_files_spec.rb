@@ -363,7 +363,8 @@ RSpec.describe "Files of a chat" do
       expect(killed[:status].termsig).to eq(Signal.list.fetch("KILL"))
       found = files_with(killed[:mark], killed[:home])
       expect(found.grep(%r{\Amonadic/state/history\.sqlite3})).not_to be_empty
-      expect(found).to include("monadic/log/extra.log", "monadic/log/command.log")
+      expect(found).to include("monadic/log/command.log")
+      expect(found).not_to include("monadic/log/extra.log") # the detail log has a reply once it is whole
       expect(printed(killed, "stderr")).to be >= 2
     end
   end

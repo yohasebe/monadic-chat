@@ -168,7 +168,6 @@ module AutoForge
 
     def existing_project_context(spec)
       data = fetch_context_data
-      puts "[AutoForge] Checking for existing project, context data: #{data.inspect}" if CONFIG && CONFIG["EXTRA_LOGGING"]
 
       manual_path = value_from_spec(spec, :project_path) || value_from_spec(spec, :project_dir)
       path = manual_path || data[:project_path]
@@ -290,12 +289,10 @@ module AutoForge
       end
 
       normalized_result = normalize_generation_result(generation_result)
-      puts "[AutoForge] Normalized result: #{normalized_result.inspect[0..200]}" if CONFIG && CONFIG["EXTRA_LOGGING"]
 
       case normalized_result
       in { mode: :error, error: error_msg, details: details }
-        puts "[AutoForge] Generation failed with error: #{error_msg}" if CONFIG && CONFIG["EXTRA_LOGGING"]
-        puts "[AutoForge] Error details: #{details.inspect}" if CONFIG && CONFIG["EXTRA_LOGGING"] && details
+        Monadic::Utils::ExtraLogger.log { "[AutoForge] Generation failed with error: #{Monadic::Utils::ExtraLogger.error_body(error_msg)}" }
         return { success: false, error: error_msg, details: details }
       in { mode: :patch, patch: patch_text }
         puts "[AutoForge] Applying patch to file" if CONFIG && CONFIG["EXTRA_LOGGING"]
@@ -304,7 +301,7 @@ module AutoForge
         puts "[AutoForge] Writing full file, content length: #{content.length}" if CONFIG && CONFIG["EXTRA_LOGGING"]
         write_full_file(file_path, content)
       else
-        puts "[AutoForge] Generator returned empty content - normalized_result: #{normalized_result.inspect}" if CONFIG && CONFIG["EXTRA_LOGGING"]
+        puts "[AutoForge] Generator returned empty content" if CONFIG && CONFIG["EXTRA_LOGGING"]
         { success: false, error: "Generator returned empty content" }
       end
     rescue => e
@@ -478,7 +475,6 @@ module AutoForge
       puts "[AutoForge] Content to write length: #{content&.length || 0}" if CONFIG && CONFIG["EXTRA_LOGGING"]
 
       write_result = write_file_with_verification(file_path, content)
-      puts "[AutoForge] write_file_with_verification result: #{write_result.inspect}" if CONFIG && CONFIG["EXTRA_LOGGING"]
 
       if write_result[:success]
         puts "[AutoForge] File write successful, recording artifacts" if CONFIG && CONFIG["EXTRA_LOGGING"]
@@ -497,7 +493,7 @@ module AutoForge
 
         { success: true, file: File.basename(file_path) }
       else
-        puts "[AutoForge] File write failed: #{write_result[:error]}" if CONFIG && CONFIG["EXTRA_LOGGING"]
+        puts "[AutoForge] File write failed" if CONFIG && CONFIG["EXTRA_LOGGING"]
         { success: false, error: "Failed to write file: #{write_result[:error]}" }
       end
     end

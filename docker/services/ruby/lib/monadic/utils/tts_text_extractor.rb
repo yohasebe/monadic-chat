@@ -52,10 +52,6 @@ module Monadic
         session[:tts_text] = tts_text.to_s
         session[:tts_reply_ended] = true if target_tool && succeeded?(function_return)
 
-        if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
-          puts "[TtsTextExtractor] Extracted tts_text from #{function_name}.#{target_param}: #{tts_text.to_s[0..100]}"
-        end
-
         tts_text.to_s
       end
 

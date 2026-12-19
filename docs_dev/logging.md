@@ -6,7 +6,7 @@ Common files:
 - `server.log` — the Falcon server log for the Ruby web app.
 - `docker_build.log`, `docker_startup.log` — docker lifecycle logs.
 - `command.log` — shell/code execution traces.
-- `jupyter.log` — Jupyter cell additions/run logs.
+- `jupyter.log` — Jupyter cell additions (their number and size) and errors.
 - `extra.log` — verbose, structured stream used for deep inspection (see below).
 
 Notes:
@@ -78,7 +78,7 @@ AUTO_REFRESH_RUBY_ON_HEALTH_FAIL=true
 - File path is centralized: `MonadicApp::EXTRA_LOG_FILE` (via `Monadic::Utils::Environment.extra_log_file`).
 - Many adapters/helpers append structured events here (e.g., provider requests/responses, tool invocations).
 - A request to a provider is written as its outline (`request_outline` in `lib/monadic/adapters/base_vendor_helper.rb`): its field names, with each text given as its length. A record of the reply is written the same way with its status, error and stop reason kept (`record_outline`). Tests: `spec/unit/adapters/vendors/request_log_spec.rb`.
-- A tool's arguments and result, and a search query, are written by their first part (`ExtraLogger.head`). What the user said aloud is written as its length, and a message to the page as its type and length (`WebSocketHelper.notice_for_log`).
+- A tool call is written as the tool's name and the length of its arguments. A tool's result and a search query are written by their first part (`ExtraLogger.head`). What the user said aloud is written as its length, and a message to the page as its type and length (`WebSocketHelper.notice_for_log`).
 - A reply is written once, by its first part (`streaming_handler.rb`). `ExtraLogger.head` replaces secrets before it cuts.
 - A provider's error text is written by its first part after `ErrorFormatter.scrub_identifiers` (`ExtraLogger.error_body`).
 

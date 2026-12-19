@@ -82,7 +82,7 @@ module MonadicHelper
       end
       File.open(JUPYTER_LOG_FILE, "a") do |f|
         f.puts "Time: #{Time.now}"
-        f.puts "Cells: #{Monadic::Utils::SecretRedactor.redact(cells_str)}"
+        f.puts "Cells: #{Array(cells).size} (#{cells_str.length} characters)"
         f.puts "-----------------------------------"
       end
       Monadic::Utils::ExtraLogger.log { "[DEBUG Jupyter] Logged to #{JUPYTER_LOG_FILE}" }
@@ -137,8 +137,8 @@ module MonadicHelper
         f.puts "ERROR Time: #{Time.now}"
         f.puts "Operation: #{operation}"
         f.puts "Filename: #{filename}"
-        f.puts "Error: #{Monadic::Utils::SecretRedactor.redact(error_message)}"
-        f.puts "Cells attempted: #{Monadic::Utils::SecretRedactor.redact(cells.inspect[0..500])}" # Limit length
+        f.puts "Error: #{Monadic::Utils::ExtraLogger.error_body(error_message)}"
+        f.puts "Cells attempted: #{Array(cells).size}"
         f.puts "==================================="
       end
     rescue StandardError
@@ -319,7 +319,7 @@ module MonadicHelper
     capture_add_cells(cells)
     
     # Debug: Log after normalization
-    Monadic::Utils::ExtraLogger.log { "[DEBUG Jupyter] After normalization, cells: #{Monadic::Utils::ExtraLogger.head(cells.inspect)}" }
+    Monadic::Utils::ExtraLogger.log { "[DEBUG Jupyter] After normalization, cells: #{Array(cells).size}" }
 
     begin
       cells_in_json = cells.to_json

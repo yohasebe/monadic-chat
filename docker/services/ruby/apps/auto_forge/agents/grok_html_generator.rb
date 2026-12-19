@@ -44,7 +44,6 @@ module AutoForge
           duration = end_time - start_time
           puts "[GrokHTMLGenerator] Grok-Code returned at #{end_time.strftime('%Y-%m-%d %H:%M:%S')}" if CONFIG && CONFIG["EXTRA_LOGGING"]
           puts "[GrokHTMLGenerator] Generation took #{duration.round(2)} seconds" if CONFIG && CONFIG["EXTRA_LOGGING"]
-          puts "[GrokHTMLGenerator] Grok-Code result: #{result.inspect[0..500]}" if CONFIG && CONFIG["EXTRA_LOGGING"]
 
           if result && result[:success]
             code = result[:code]
@@ -66,7 +65,6 @@ module AutoForge
               return { mode: :full, content: code }
             end
           else
-            puts "[GrokHTMLGenerator] Failed - result: #{result.inspect}" if CONFIG && CONFIG["EXTRA_LOGGING"]
             # Return detailed error information
             error_msg = if result && result[:error]
               result[:error]

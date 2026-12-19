@@ -1281,9 +1281,8 @@ module CohereHelper
           # Log error details if finish_reason is ERROR
           if json["delta"]["finish_reason"] == "ERROR"
             error_lines = ["\n=== COHERE API ERROR ===", "Finish reason: ERROR"]
-            error_lines << "Error message: #{json["delta"]["error"]}" if json["delta"]["error"]
+            error_lines << "Error message: #{Monadic::Utils::ExtraLogger.error_body(json["delta"]["error"])}" if json["delta"]["error"]
             error_lines << "Usage info: #{json["delta"]["usage"].inspect}" if json["delta"]["usage"]
-            error_lines << "Full delta: #{json["delta"].inspect}"
             error_lines << "=== END ERROR ===\n"
             Monadic::Utils::ExtraLogger.log { error_lines.join("\n") }
             stream_error = json["delta"]["error"] || "The reply ended with an error"

@@ -15,13 +15,13 @@ module TurnSettingsTurn
                            "parameters" => { "type" => "object", "properties" => {} } } }.freeze
 
   class ChangingApp
-    def initialize(session, change) = (@session, @change = session, change)
+    def initialize(session, change, result = "done") = (@session, @change, @result = session, change, result)
 
     def settings = { "tools" => [TOOL] }
 
     def first_tool(**)
       @session[:parameters].merge!(@change)
-      "done"
+      @result
     end
   end
 
@@ -51,10 +51,10 @@ module TurnSettingsTurn
   # (Workbench::Picture, left in @turn_picture); picture_chat: the chat it was
   # taken for, when not the session's. selection: text the user selected in
   # the work screen to send with the message (Workbench::Selection). hidden:
-  # words the chat hides (its word table).
+  # words the chat hides (its word table). result: what the tool returns.
   def turn_bodies(helper_module, format:, kind:, key:, message:, kept: {}, change: {}, history: [], models: [],
                   answering: nil, messages: nil, failing: 0, answers: nil, picture: nil, picture_chat: nil,
-                  selection: nil, hidden: [])
+                  selection: nil, hidden: [], result: "done")
     helper = Class.new(MonadicApp) { include helper_module }.new
     allow(helper).to receive(:sleep)
     # Whether the message may search is the server's (the setting and the
@@ -64,7 +64,7 @@ module TurnSettingsTurn
                             .merge(kept).merge(message),
                 messages: messages || ([{ "role" => "system", "text" => "S", "active" => true }] + history) }
     @turn_messages = session[:messages]
-    stub_const("APPS", { "SpecApp" => ChangingApp.new(session, change) })
+    stub_const("APPS", { "SpecApp" => ChangingApp.new(session, change, result) })
     stub_const("CONFIG", CONFIG.to_h.merge(key => "k")) if key
     answers = (answers || [format.calls([["first_tool", {}]]), format.text(["Done."])]).map { |a| encode_stream(kind, a) }
     bodies = []

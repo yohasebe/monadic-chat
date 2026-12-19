@@ -213,7 +213,7 @@ module GrokCompaction
     return nil if res.nil? || res.status.nil?
 
     unless res.status.success?
-      Monadic::Utils::ExtraLogger.log { "[Grok] compact endpoint HTTP #{res.status.code}: #{res.body.to_s[0..500]}" }
+      Monadic::Utils::ExtraLogger.log { "[Grok] compact endpoint HTTP #{res.status.code}: #{Monadic::Utils::ExtraLogger.error_body(res.body)}" }
       return nil
     end
 

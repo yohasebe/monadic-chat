@@ -48,6 +48,19 @@ module Monadic
           STDERR.puts "[ExtraLogger] Error writing to log: #{e.message}"
         end
 
+        # The start of text for a log line, with its whole length. Secrets
+        # are replaced before the cut, so none is left in part at its end.
+        def head(text, limit = 200)
+          text = SecretRedactor.redact(text.to_s)
+          text.length > limit ? "#{text[0, limit]}... (#{text.length} characters)" : text
+        end
+
+        # The start of a provider's error text for a log line, with secrets
+        # and account identifiers replaced before the cut.
+        def error_body(text, limit = 500)
+          ErrorFormatter.scrub_identifiers(text.to_s)[0, limit]
+        end
+
         # Log JSON data with pretty formatting
         # @param label [String] label for the log entry
         # @param data [Object] data to log as JSON

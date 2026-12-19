@@ -2826,7 +2826,7 @@ module WebSocketHelper
   def sts_handle_transcription_completed(state, payload, ws_session_id)
     final = payload["transcript"].to_s
     Monadic::Utils::ExtraLogger.log do
-      "[STS session=#{ws_session_id}] completed transcript=#{final.inspect}"
+      "[STS session=#{ws_session_id}] completed transcript_len=#{final.length}"
     end
 
     # Resolve by item id: utterance A's completed can arrive after

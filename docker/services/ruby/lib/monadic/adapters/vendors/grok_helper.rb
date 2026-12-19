@@ -497,7 +497,7 @@ module GrokHelper
     unless res.status.success?
       error_data = JSON.parse(res.body) rescue { "message" => res.body.to_s, "status" => res.status }
 
-      Monadic::Utils::ExtraLogger.log { "[Grok] API Error: Status #{res.status.code}, Body: #{res.body.to_s[0..2000]}" }
+      Monadic::Utils::ExtraLogger.log { "[Grok] API Error: Status #{res.status.code}, Body: #{Monadic::Utils::ExtraLogger.error_body(res.body, 2000)}" }
 
       formatted_error = Monadic::Utils::ErrorFormatter.api_error(
         provider: "xAI",
@@ -611,7 +611,7 @@ module GrokHelper
       amend: grok_follow_up, error_text: error_text, &block
     )
     function_return = result.value
-    Monadic::Utils::ExtraLogger.log { "Tool executed: #{function_name}, result: #{workbench_loggable(function_return).to_s[0..200]}..." }
+    Monadic::Utils::ExtraLogger.log { "Tool executed: #{function_name}, result: #{Monadic::Utils::ExtraLogger.head(workbench_loggable(function_return))}" }
 
     # The same error too often: the round ends with what the tool said.
     if result.stop
@@ -1226,7 +1226,7 @@ module GrokHelper
     # Each record of the stream. A proc, not a lambda: its returns end the reply.
     handle = proc do |json|
 
-      Monadic::Utils::ExtraLogger.log { JSON.pretty_generate(responses_record_loggable(json)) }
+      Monadic::Utils::ExtraLogger.log { JSON.pretty_generate(record_outline(json)) }
 
       # Check if response model differs from requested model
       response_model = json["model"]

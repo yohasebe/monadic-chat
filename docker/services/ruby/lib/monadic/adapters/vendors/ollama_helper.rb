@@ -629,7 +629,7 @@ module OllamaHelper
       rescue StandardError
         res.body.to_s
       end
-      Monadic::Utils::ExtraLogger.log { "[Ollama API Error] #{error_report}" }
+      Monadic::Utils::ExtraLogger.log { "[Ollama API Error] #{Monadic::Utils::ExtraLogger.error_body(error_report)}" }
       message = error_report.is_a?(Hash) ? (error_report["error"] || error_report).to_s : error_report.to_s
       res = { "type" => "error", "content" => Monadic::Utils::ErrorFormatter.api_error(provider: "Ollama", message: message) }
       block&.call res
@@ -719,7 +719,7 @@ module OllamaHelper
           "is_first" => fragment_sequence == 0
         }
 
-        Monadic::Utils::ExtraLogger.log { "Fragment: sequence=#{fragment_sequence}, length=#{content_fragment.length}, content=#{content_fragment.inspect}" }
+        Monadic::Utils::ExtraLogger.log { "Fragment: sequence=#{fragment_sequence}, length=#{content_fragment.length}" }
 
         fragment_sequence += 1
         block&.call res

@@ -518,7 +518,7 @@ module MistralHelper
         json = JSON.parse(data)
         if json["error"]
           stream_error = json["error"].is_a?(Hash) ? json["error"]["message"] : json["error"]
-          Monadic::Utils::ExtraLogger.log { "[Mistral] streaming error chunk: #{json['error'].inspect}" }
+          Monadic::Utils::ExtraLogger.log { "[Mistral] streaming error chunk: #{Monadic::Utils::ExtraLogger.error_body(json['error'].inspect)}" }
           throw :mistral_stream_end
         end
         handle.call(json)
@@ -700,7 +700,7 @@ module MistralHelper
         end
 
         unless res.status.success?
-          Monadic::Utils::ExtraLogger.log { "[Mistral] HTTP #{res.status} body: #{res.body.to_s[0,500]}" }
+          Monadic::Utils::ExtraLogger.log { "[Mistral] HTTP #{res.status} body: #{Monadic::Utils::ExtraLogger.error_body(res.body)}" }
           error_text = nil
           err_json = nil
           begin
@@ -1365,7 +1365,7 @@ module MistralHelper
     res = { "type" => "message", "content" => "DONE", "finish_reason" => finish_reason }
     block&.call res
 
-    Monadic::Utils::ExtraLogger.log { "[Mistral] content_buffer length: #{content_buffer.length}\n[Mistral] content_buffer first 500 chars: #{content_buffer[0..500]}\n[Mistral] content_buffer last 500 chars: #{content_buffer[-500..-1]}" }
+    Monadic::Utils::ExtraLogger.log { "[Mistral] content_buffer length: #{content_buffer.length}" }
 
     # Fall back to pre-tool content ONLY when the post-tool answer is empty.
     #

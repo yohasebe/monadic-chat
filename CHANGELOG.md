@@ -19,7 +19,7 @@
     - The main window says which browser it opens, the internal or the external one
     - In Chat and Live Conversation, the app's system prompt is read-only; write your own instructions in `Additional system prompt` in the current settings. They are sent after the app's prompt and saved with the chat
     - A live conversation uses the `Additional system prompt` it started with until you end it
-    - `extra.log` records each request to a provider as its field names and the lengths of its texts
+    - `extra.log` records each request to a provider and each record of its reply as field names and the lengths of their texts, and a reply and a tool's result by their first part
     - The `Open` menu has `Open in Internal Browser`, which opens Monadic Chat in the internal browser window whatever `Browser Mode` is set to
     - `Open noVNC` is removed from the `Open` menu, and the Selenium container publishes no port; the browser is seen on the work screen
     - A page's dialog in the work screen's browser shows its text field and its buttons with their frames

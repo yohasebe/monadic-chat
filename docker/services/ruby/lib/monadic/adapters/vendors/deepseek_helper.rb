@@ -435,7 +435,7 @@ module DeepSeekHelper
     # Each record of the stream: one JSON object per data line.
     handle = lambda do |json|
 
-      Monadic::Utils::ExtraLogger.log { JSON.pretty_generate(json) }
+      Monadic::Utils::ExtraLogger.log { JSON.pretty_generate(record_outline(json)) }
 
       # Process finish reason
       finish_reason = json.dig("choices", 0, "finish_reason")
@@ -532,8 +532,8 @@ module DeepSeekHelper
 
         # Process tool calls
         if delta["tool_calls"]
-          DebugHelper.debug("DeepSeek tool call detected: #{delta["tool_calls"].inspect}", category: :api, level: :debug)
-          DebugHelper.debug("Full JSON at tool call: #{json.inspect}", category: :api, level: :verbose)
+          DebugHelper.debug("DeepSeek tool call detected: #{record_outline(delta["tool_calls"]).inspect}", category: :api, level: :debug)
+          DebugHelper.debug("Full JSON at tool call: #{record_outline(json).inspect}", category: :api, level: :verbose)
           
           res = { "type" => "wait", "content" => "<i class='fas fa-cogs'></i> CALLING FUNCTIONS" }
           block&.call res
@@ -848,7 +848,7 @@ module DeepSeekHelper
 
     DebugHelper.debug("DeepSeek: Detected DSML format in response (model should use native tool_calls)", category: :api, level: :warn)
 
-    Monadic::Utils::ExtraLogger.log { "=== DeepSeek DSML Raw Content (first 500 chars) ===\n#{content[0..500]}\n=== End DSML Raw Content ===" }
+    Monadic::Utils::ExtraLogger.log { "DeepSeek DSML raw content: #{Monadic::Utils::ExtraLogger.head(content)}" }
 
     # Normalize DSML variations to a standard format
     normalized_content = content.dup
@@ -1243,7 +1243,7 @@ module DeepSeekHelper
     unless res.status.success?
       # A proxy or gateway can answer with a body that is not JSON.
       error_report = (JSON.parse(res.body) rescue nil) || { "error" => { "message" => "HTTP #{res.status}" } }
-      Monadic::Utils::ExtraLogger.log { "[DeepSeek] API error: #{error_report}" }
+      Monadic::Utils::ExtraLogger.log { "[DeepSeek] API error: #{Monadic::Utils::ExtraLogger.error_body(error_report)}" }
       formatted_error = format_api_error(error_report, "deepseek")
       res = { "type" => "error", "content" => "API ERROR: #{formatted_error}" }
       block&.call res

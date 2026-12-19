@@ -83,6 +83,11 @@ module WebSocketHelper
     end
   end
 
+  # A message to the page as a log may show it: its type and its length.
+  def self.notice_for_log(message)
+    "type=#{message.to_s[/"type"\s*:\s*"([A-Za-z0-9_.:-]{1,64})"/, 1]} #{message.to_s.length} characters"
+  end
+
   # Broadcast to all connected clients (thread-safe)
   def self.broadcast_to_all(message)
     connections_copy = @@ws_mutex.synchronize { @@ws_connections.dup }
@@ -93,7 +98,7 @@ module WebSocketHelper
       begin
         write_to(ws, message)
 
-        Monadic::Utils::ExtraLogger.log { "[WebSocketHelper] Broadcasted: #{message[0..100]}..." }
+        Monadic::Utils::ExtraLogger.log { "[WebSocketHelper] Broadcasted: #{notice_for_log(message)}" }
       rescue StandardError => e
         # Log WebSocket send error and remove dead connection
         Monadic::Utils::ExtraLogger.log { "[WebSocket] Send error: #{e.message}" }
@@ -497,7 +502,7 @@ module WebSocketHelper
       begin
         write_to(ws, message_json)
 
-        Monadic::Utils::ExtraLogger.log { "[WebSocketHelper] Sent to session #{session_id}: #{message_json[0..100]}..." }
+        Monadic::Utils::ExtraLogger.log { "[WebSocketHelper] Sent to session #{session_id}: #{notice_for_log(message_json)}" }
       rescue StandardError => e
         Monadic::Utils::ExtraLogger.log { "[WebSocketHelper] Error sending to session #{session_id}: #{e.message}" }
         to_remove << ws

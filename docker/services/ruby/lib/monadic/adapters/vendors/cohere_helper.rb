@@ -786,7 +786,7 @@ module CohereHelper
           break if res.status.success?
           if CONFIG["EXTRA_LOGGING"]
             body_preview = begin
-              res.body.to_s[0, 800]
+              Monadic::Utils::ExtraLogger.error_body(res.body, 800)
             rescue StandardError
               "(unreadable)"
             end
@@ -811,7 +811,7 @@ module CohereHelper
                     rescue StandardError
                       { "message" => "Unknown error occurred" }
                     end
-      Monadic::Utils::ExtraLogger.log { "[Cohere API Error] #{error_report}" }
+      Monadic::Utils::ExtraLogger.log { "[Cohere API Error] #{Monadic::Utils::ExtraLogger.error_body(error_report)}" }
       formatted_error = Monadic::Utils::ErrorFormatter.api_error(
         provider: "Cohere",
         message: error_report["message"] || "Unknown API error",
@@ -1165,7 +1165,7 @@ module CohereHelper
 
     # Each record of the stream.
     handle = lambda do |json|
-      Monadic::Utils::ExtraLogger.log_json("Cohere stream chunk", json)
+      Monadic::Utils::ExtraLogger.log_json("Cohere stream chunk", record_outline(json))
 
       # Handle different event types from v2 streaming API
       case json["type"]
@@ -1226,7 +1226,7 @@ module CohereHelper
 
           # Debug logging only - do NOT send fragments to UI
           if CONFIG["EXTRA_LOGGING"]
-            DebugHelper.debug("Cohere tool_plan: #{text}", category: :api, level: :debug)
+            DebugHelper.debug("Cohere tool_plan: #{Monadic::Utils::ExtraLogger.head(text)}", category: :api, level: :debug)
           end
         end
       when "tool-call-start"

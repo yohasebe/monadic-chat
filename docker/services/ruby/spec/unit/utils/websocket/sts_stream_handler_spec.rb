@@ -252,7 +252,7 @@ RSpec.describe "WebSocketHelper STS bridge" do
   end
 
   describe "missing API key" do
-    it "reports an error to the client and does not crash" do
+    it "reports an error to the client, says the conversation stopped and does not crash" do
       stub_const("CONFIG", {})
       state = fresh_state
       host.session[:_sts] = state
@@ -260,7 +260,8 @@ RSpec.describe "WebSocketHelper STS bridge" do
       expect { host.send(:run_sts_bridge!, state, "ws-test") }.not_to raise_error
 
       payloads = parsed_broadcasts(host)
-      expect(payloads.length).to eq(1)
+      expect(payloads.map { |p| p["type"] }).to eq(%w[error sts_session])
+      expect(payloads.last["state"]).to eq("stopped")
       expect(payloads.first["type"]).to eq("error")
       expect(payloads.first["content"]).to match(/OPENAI_API_KEY/)
       expect(host.session[:_sts]).to be_nil
@@ -1418,6 +1419,7 @@ RSpec.describe 'WebSocketHelper STS continuous mode' do
     # must reach the successor rather than stop every time.
     it 'starts the successor of a model the catalog marks as retired' do
       allow(harness).to receive(:run_sts_bridge!)
+      harness.session[WebSocketHelper::STS_SPAN] = {}
 
       state = harness.ensure_sts_state!({ 'chat_model' => 'grok-voice-think-fast-2.0' })
 
@@ -1430,6 +1432,7 @@ RSpec.describe 'WebSocketHelper STS continuous mode' do
       # The bridge itself is not under test — spawning it would open a real
       # upstream connection from a unit spec.
       allow(harness).to receive(:run_sts_bridge!)
+      harness.session[WebSocketHelper::STS_SPAN] = {}
 
       state = harness.ensure_sts_state!({ 'chat_model' => 'gpt-realtime-2.1' })
 

@@ -21,7 +21,7 @@ require_relative '../../turn_state/notes'
 
 module WebSocketHelper
   def card_change_busy?(rack, thread, queue)
-    rack[:_sts] || reply_busy?(thread) || (queue && !queue.empty?) || Replies.pending_for?(rack[:chat_id])
+    WebSocketHelper.sts_going?(rack) || reply_busy?(thread) || (queue && !queue.empty?) || Replies.pending_for?(rack[:chat_id])
   end
 
   # The connection reads one request at a time. An open chat cannot be

@@ -66,6 +66,8 @@ require 'uri'
 
 module WebSocketHelper
   REALTIME_STS_URL = "wss://api.openai.com/v1/realtime"
+  # Session key of the Live conversation going on: { own:, name: } (sts_begin).
+  STS_SPAN = :_sts_span
   REALTIME_STS_DEFAULT_MODEL = "gpt-realtime-2.1"
   REALTIME_STS_DEFAULT_VOICE = "alloy"
   # Voices the realtime API accepts. This is NOT the
@@ -1017,7 +1019,7 @@ module WebSocketHelper
   # Start a Live Conversation session. `greet` asks the assistant to open the
   # conversation (fresh sessions); resumes seed silently and wait listening.
   def handle_sts_start(_connection, obj)
-    state = ensure_sts_state!(obj)
+    state = sts_begin(obj)
     return unless state
 
     queue = state[:cmd_queue]
@@ -1044,18 +1046,157 @@ module WebSocketHelper
   # Stop a Live Conversation session: finalize any in-flight turn as
   # interrupted (its card carries the transcript so far), notify the client,
   # and tear the bridge down. The next Start rebuilds from session[:messages].
-  def handle_sts_stop(_connection, _obj)
+  def handle_sts_stop(_connection, obj)
     sess = session
     state = sess[:_sts]
     ws_session_id = Thread.current[:websocket_session_id]
+    # A Stop that names a conversation stops that one only: the one going
+    # on may be a later one, which is left as it is.
+    asked = WebSocketHelper.sts_span_name(obj)
+    going = WebSocketHelper.sts_span_of(sess)
+    if asked && going && asked != going
+      send_or_broadcast(sts_session_notice("stopped", asked, "merged" => false).to_json, ws_session_id)
+      return
+    end
     if state && (turn = state[:turn])
       sts_finalize_interrupted_turn(state, turn, ws_session_id)
       sts_notify_cancelled(turn, ws_session_id)
     end
-    merged = state ? sts_merge_conversation_fragments!(sess, state) : false
+    # The conversation's messages are folded also while its bridge is
+    # being made again.
+    span = sess[STS_SPAN]
+    folded = state || (span && { canon_start: span[:canon_start] })
+    merged = folded ? sts_merge_conversation_fragments!(sess, folded) : false
     teardown_sts_session(sess)
-    send_or_broadcast({ "type" => "sts_session", "state" => "stopped",
-                        "merged" => merged }.to_json, ws_session_id)
+    send_or_broadcast(sts_session_notice("stopped", asked || going, "merged" => merged).to_json, ws_session_id)
+  end
+
+  # Whether the session has a Live conversation: its bridge, or the
+  # conversation while its bridge is being made again.
+  def self.sts_going?(sess)
+    !!(sess[:_sts] || sess[STS_SPAN])
+  end
+
+  # The name of the session's Live conversation, or nil.
+  def self.sts_span_of(sess)
+    state = sess[:_sts]
+    (state.is_a?(Hash) && state[:span]) || sess[STS_SPAN]&.dig(:name)
+  end
+
+  # What the page is told of a Live conversation's state. span: the name
+  # the page gave the conversation as it started it; the page takes no
+  # notice of a conversation it has since stopped.
+  def sts_session_notice(state_name, span, more = {})
+    WebSocketHelper.sts_session_notice(state_name, span, more)
+  end
+
+  def self.sts_session_notice(state_name, span, more = {})
+    notice = { "type" => "sts_session", "state" => state_name }.merge(more)
+    span ? notice.merge("span" => span) : notice
+  end
+
+  # The name a Start gives its conversation, or nil.
+  def self.sts_span_name(obj)
+    name = obj.respond_to?(:[]) ? obj["span"] : nil
+    name.is_a?(String) && name.match?(/\A[A-Za-z0-9_-]{1,64}\z/) ? name : nil
+  end
+
+  # The bridge of a Start the server takes, or nil. A Live conversation
+  # (STS_SPAN) is from that Start to its Stop: the user's own instructions
+  # are settled here, as a typed message settles them, and stay the same
+  # for all of it, a connection made again included.
+  #
+  # A Start during the conversation begins nothing and returns nil: one of
+  # the same name has its bridge made again if it is gone, and one of
+  # another name is told it stopped. What can be known beforehand to keep
+  # the conversation from starting is told before anything is settled; the
+  # page is told the Start is taken before the bridge, which may yet fail
+  # and say so, is made.
+  def sts_begin(obj)
+    ws_session_id = Thread.current[:websocket_session_id]
+    name = WebSocketHelper.sts_span_name(obj)
+    span = session[STS_SPAN]
+    if span
+      if span[:name] == name
+        ensure_sts_state!(obj)
+      else
+        send_or_broadcast(sts_session_notice("stopped", name).to_json, ws_session_id)
+      end
+      return nil
+    end
+
+    params = get_session_params
+    app = params["app_name"]
+    # A bridge made for a conversation (it has the conversation's name) and
+    # left without it is not gone on with: it has that one's instructions.
+    left = session[:_sts]
+    teardown_sts_session(session) if left.is_a?(Hash) && left.key?(:span) && Monadic::OwnInstructions.allowed?(app)
+    refusal = sts_start_refusal(obj, params)
+    if refusal
+      send_error(refusal, ws_session_id) if refusal.is_a?(String)
+      send_or_broadcast(sts_session_notice("stopped", name).to_json, ws_session_id)
+      return nil
+    end
+
+    key = Monadic::OwnInstructions::KEY
+    given = obj.respond_to?(:key?) && obj.key?(key) ? { key => obj[key] } : {}
+    own = Monadic::OwnInstructions.settled(given, params)
+    Monadic::OwnInstructions.base!(session, app)
+    # canon_start: what the conversation adds to the chat begins here (its
+    # messages are folded at the Stop).
+    session[STS_SPAN] = { own: own, name: name, canon_start: session[:messages].to_a.length }
+    if Monadic::OwnInstructions.allowed?(app)
+      Monadic::OwnInstructions.keep!(session[:parameters], own)
+      sync_session_state!
+    end
+    send_or_broadcast(sts_session_notice("accepted", name).to_json, ws_session_id)
+    state = ensure_sts_state!(obj)
+    return state if state
+
+    session.delete(STS_SPAN)
+    send_or_broadcast(sts_session_notice("stopped", name).to_json, ws_session_id)
+    nil
+  end
+
+  # Why a Start is not taken, as far as it can be known before a bridge is
+  # made: a text for the page, true where the page was told already (a
+  # model that failed and would fail again), or nil.
+  def sts_start_refusal(obj, params)
+    return Monadic::OwnInstructions::REFUSED if Monadic::OwnInstructions.refused?(obj, params["app_name"])
+    return nil if session[:_sts]
+
+    model = sts_model_of(obj, params)
+    return true if session[:_sts_fatal] == model
+
+    env = STS_PROVIDER_PROFILES[sts_provider_for(model)][:api_key_env]
+    CONFIG[env].to_s.empty? ? "#{env} is not configured" : nil
+  end
+
+  # The model of a bridge: the one the message names or the chat's, and
+  # for one the provider retired, its successor.
+  def sts_model_of(obj, params)
+    hint = obj.respond_to?(:[]) ? (obj["chat_model"] || obj[:chat_model]).to_s : ""
+    model = hint.strip.empty? ? (params["model"] || params[:model]).to_s : hint
+    model = REALTIME_STS_DEFAULT_MODEL if model.strip.empty?
+    Monadic::Utils::ModelSpec.resolve_deprecated_model(model)
+  end
+
+  # The instructions of a Live conversation, built once as its bridge is
+  # made: in an app that takes the user's own instructions, the text of the
+  # chat's first system message and then those instructions under their
+  # heading; anywhere else the prompt of the parameters. The text is kept
+  # nowhere but the bridge.
+  def sts_instructions_of(params, span)
+    shown = params["initial_prompt"] || params[:initial_prompt]
+    return shown unless Monadic::OwnInstructions.allowed?(params["app_name"])
+
+    first = session[:messages].to_a.first
+    saved = first.is_a?(Hash) && first["role"] == "system" && !first["text"].to_s.strip.empty?
+    base = saved ? first["text"] : shown
+    own = span && span[:own]
+    return base unless own
+
+    [base.to_s, Monadic::OwnInstructions.part(own, ->(text) { text })].reject(&:empty?).join("\n\n")
   end
 
   # VAD-split turns leave several consecutive same-role cards ("The" / "Oh
@@ -1082,7 +1223,10 @@ module WebSocketHelper
       prev_role = prev && (prev["role"] || prev[:role]).to_s
       # A message with an item of its own on the work screen (the card of a
       # tool run in the background) stays a message.
-      if %w[user assistant].include?(role) && prev_role == role && prev.is_a?(Hash) && !msg.key?("artifacts")
+      # User messages said under different own instructions stay apart:
+      # each keeps the ones it was answered with.
+      same_own = role != "user" || Monadic::OwnInstructions.of(prev) == Monadic::OwnInstructions.of(msg)
+      if %w[user assistant].include?(role) && prev_role == role && prev.is_a?(Hash) && !msg.key?("artifacts") && same_own
         # Paragraph count of the predecessor BEFORE the join — the fragment
         # being folded in starts at this index (used to position tools_used
         # badges at the right paragraph boundary).
@@ -1159,7 +1303,7 @@ module WebSocketHelper
   # greet (response.create with instructions). Same defensive surface as a
   # bare commit: with no bridge state there is nothing to do.
   def handle_sts_initiate(_connection, obj)
-    state = ensure_sts_state!(obj)
+    state = sts_begin(obj)
     return unless state
 
     queue = state[:cmd_queue]
@@ -1173,8 +1317,8 @@ module WebSocketHelper
   # Unlike the STT bridge (which ends with each commit), the STS bridge is
   # long-lived by design — without this the upstream OpenAI socket would
   # outlive the client connection. Safe to call when no bridge exists.
-  def teardown_sts_session(sess)
-    WebSocketHelper.teardown_sts_session_for(sess)
+  def teardown_sts_session(sess, keep_span: false)
+    WebSocketHelper.teardown_sts_session_for(sess, keep_span: keep_span)
   end
 
   # Class-method form so non-WebSocket contexts (the HTTP import route) can
@@ -1277,7 +1421,10 @@ module WebSocketHelper
     send_to_connection(ask.tab, ask.generation, message.to_json, chat_id: ask.chat_id)
   end
 
-  def self.teardown_sts_session_for(sess)
+  # keep_span: the conversation goes on over a bridge made again (its model
+  # or voice changed), with the instructions it began with.
+  def self.teardown_sts_session_for(sess, keep_span: false)
+    sess.delete(STS_SPAN) unless keep_span
     state = sess[:_sts]
     return unless state
 
@@ -1306,12 +1453,14 @@ module WebSocketHelper
     return state if state && state[:cmd_queue] && state[:bridge_task] && !state[:bridge_task].finished?
 
     params = get_session_params
-    hint = obj.respond_to?(:[]) ? (obj["chat_model"] || obj[:chat_model]).to_s : ""
-    model = hint.strip.empty? ? (params["model"] || params[:model]).to_s : hint
-    model = REALTIME_STS_DEFAULT_MODEL if model.strip.empty?
+    # In an app that takes the user's own instructions, audio alone opens
+    # no bridge: a Start the server took settles them first.
+    span = session[STS_SPAN]
+    return nil if span.nil? && Monadic::OwnInstructions.allowed?(params["app_name"])
+
     # A model saved before the provider retired or renamed it (a restored
     # session, a stale parameter) goes to the successor the catalog names.
-    model = Monadic::Utils::ModelSpec.resolve_deprecated_model(model)
+    model = sts_model_of(obj, params)
 
     # A model that just failed fatally (e.g. xAI silent fallback) must not
     # be respawned by mic chunks still in flight after the stop — each
@@ -1340,7 +1489,7 @@ module WebSocketHelper
       default = profile[:default_voice] unless default.is_a?(String) && candidates.include?(default)
       voice = default
     end
-    instructions = params["initial_prompt"] || params[:initial_prompt]
+    instructions = sts_instructions_of(params, span)
     language = (params["conversation_language"] || params[:conversation_language]).to_s
     language = "auto" if language.strip.empty?
 
@@ -1369,6 +1518,10 @@ module WebSocketHelper
       speed: speed,
       tools_enabled: WebSocketHelper.sts_tools_on?(params),
       instructions: instructions,
+      # What each thing the user says in this conversation is answered with.
+      own_instructions: span && span[:own],
+      span: span && span[:name],
+      canon_start: span && span[:canon_start],
       language: language,
       # The chat the conversation is in (sts_left?: none yet is the first
       # the session has): a card is made for no other.
@@ -1391,6 +1544,7 @@ module WebSocketHelper
     api_key = CONFIG[profile[:api_key_env]]
     if api_key.nil? || api_key.empty?
       forward_sts_error("#{profile[:api_key_env]} is not configured", ws_session_id)
+      send_or_broadcast(sts_session_notice("stopped", state[:span]).to_json, ws_session_id)
       return
     end
 
@@ -1434,7 +1588,7 @@ module WebSocketHelper
         # A fatal condition (e.g. xAI silent model fallback) is deterministic:
         # reconnecting would only repeat it.
         if state[:fatal]
-          send_or_broadcast({ "type" => "sts_session", "state" => "stopped" }.to_json, ws_session_id)
+          send_or_broadcast(sts_session_notice("stopped", state[:span]).to_json, ws_session_id)
           break
         end
         attempts = 0 if state[:session_ready] && lived >= STS_HEALTHY_SESSION_SECONDS
@@ -1447,7 +1601,7 @@ module WebSocketHelper
           # Mirror handle_sts_stop's terminal signal: without it the client
           # stays in "listening" with the mic streaming into a dead bridge
           # The ensure below clears session[:_sts].
-          send_or_broadcast({ "type" => "sts_session", "state" => "stopped" }.to_json, ws_session_id)
+          send_or_broadcast(sts_session_notice("stopped", state[:span]).to_json, ws_session_id)
           break
         end
 
@@ -1464,7 +1618,7 @@ module WebSocketHelper
         # ride on the next accounting mark. Handshake time of
         # the new session still counts — small and genuinely billed.
         state[:billing_mark] = Process.clock_gettime(Process::CLOCK_MONOTONIC) if state[:provider] == "xai"
-        send_or_broadcast({ "type" => "sts_session", "state" => "reconnecting" }.to_json, ws_session_id)
+        send_or_broadcast(sts_session_notice("reconnecting", state[:span]).to_json, ws_session_id)
         Monadic::Utils::ExtraLogger.log do
           "[STS session=#{ws_session_id}] upstream disconnected; rebuilding session (attempt #{attempts}/#{STS_MAX_RECONNECTS})"
         end
@@ -1476,11 +1630,16 @@ module WebSocketHelper
       "[STS session=#{ws_session_id}] bridge error: #{e.class}: #{e.message}"
     end
     forward_sts_error("Speech-to-speech failed: #{e.message}", ws_session_id)
-    send_or_broadcast({ "type" => "sts_session", "state" => "stopped" }.to_json, ws_session_id)
+    send_or_broadcast(sts_session_notice("stopped", state && state[:span]).to_json, ws_session_id)
   ensure
     # The bridge ended however it did: a wait for the Python container ends.
     state&.delete(:code_run_python)
-    session[:_sts] = nil if session[:_sts].equal?(state)
+    # A bridge that ended by itself ends its conversation; one taken down
+    # (session[:_sts] is no longer it) left that to what took it down.
+    if session[:_sts].equal?(state)
+      session[:_sts] = nil
+      session.delete(STS_SPAN)
+    end
   end
 
   def sts_connect_and_run(state, ws_session_id, api_key)
@@ -1726,7 +1885,10 @@ module WebSocketHelper
 
   def send_sts_session_update(conn, state)
     body = build_sts_session_update_payload(state).to_json
-    Monadic::Utils::ExtraLogger.log { "[STS] session.update payload: #{body}" }
+    Monadic::Utils::ExtraLogger.log do
+      "[STS] session.update provider=#{state[:provider] || 'openai'} bytes=#{body.bytesize} " \
+        "instructions=#{state[:instructions].to_s.length}"
+    end
     conn.write(body)
     conn.flush
   end
@@ -1777,7 +1939,7 @@ module WebSocketHelper
         state[:ready].signal
         # Single source for the client's "live" state — also covers the
         # transparent reconnect path (reconnecting → started again).
-        send_or_broadcast({ "type" => "sts_session", "state" => "started" }.to_json, ws_session_id)
+        send_or_broadcast(sts_session_notice("started", state[:span]).to_json, ws_session_id)
         # Seed (or re-seed after rebuild) before any audio append: the
         # writer processes :seed in queue order and no-ops if already seeded.
         state[:cmd_queue].enqueue([:seed])
@@ -2728,6 +2890,8 @@ module WebSocketHelper
       # The turn worked on the work screen already: the card of the desk
       # as the user left it (sts_note_user_turn).
       user_message_data["request_id"] = turn[:desk_request] if turn && turn[:desk_request]
+      own = Monadic::OwnInstructions.clean(state[:own_instructions])
+      user_message_data[Monadic::OwnInstructions::KEY] = own if own
       session[:messages] ||= []
       session[:messages] << user_message_data
       # Deliver the user card so the utterance shows up in the timeline: in

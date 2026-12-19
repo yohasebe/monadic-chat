@@ -2,7 +2,8 @@
 // of an app that takes them (its allow_own_instructions setting), shown
 // there as the additional system prompt. The field's text goes with each
 // message; the server settles it as the message is accepted, so a change
-// counts from the next message.
+// counts from the next message. A Live conversation takes it as it is
+// started and has it until it is stopped.
 (function () {
   'use strict';
 
@@ -15,7 +16,8 @@
   // before: the one before that message, taken back when it is not
   // accepted. kept: what the server said of a chat being taken in ({ app,
   // text }), until the app it is of is shown.
-  const state = { app: null, allowed: false, sent: '', before: '', kept: null };
+  // live: the app is a Live conversation's (its speech_to_speech setting).
+  const state = { app: null, allowed: false, live: false, sent: '', before: '', kept: null };
 
   function t(key, fallback) {
     try {
@@ -78,7 +80,9 @@
       note.classList.toggle('text-secondary', !over);
       note.textContent = over
         ? t('ui.ownInstructions.tooLong', 'Shorten the text to 8,000 characters or fewer to send a message.')
-        : t('ui.ownInstructions.pending', 'Used from the next message.');
+        : state.live
+          ? t('ui.ownInstructions.pendingLive', 'Used from the next time you start a live conversation.')
+          : t('ui.ownInstructions.pending', 'Used from the next message.');
     }
   }
 
@@ -108,6 +112,7 @@
       put(allowed ? kept : '');
     }
     state.allowed = allowed;
+    state.live = !!settings && [true, 'true'].includes(settings.speech_to_speech);
     changed();
   }
 

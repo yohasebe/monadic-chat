@@ -42,6 +42,9 @@ app "LiveConversationOpenAI" do
     # pinned to the MDSL declaration above (show-all is ignored — mixing STS
     # and non-STS models in one selector is what sank the integrated design).
     speech_to_speech true
+    # The additional system prompt: a conversation takes it as it is
+    # started and has it until it is stopped.
+    allow_own_instructions true
     # Honored as the greeting toggle: ON = the assistant greets when a fresh
     # conversation starts; OFF = start listening silently. On resume
     # (messages present) there is never a greeting.

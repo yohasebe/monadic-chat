@@ -41,6 +41,9 @@ app "LiveConversationGemini" do
     # Live Conversation UI (Start/Stop, no text input) and the model list is
     # pinned to the MDSL declaration above (show-all is ignored).
     speech_to_speech true
+    # The additional system prompt: a conversation takes it as it is
+    # started and has it until it is stopped.
+    allow_own_instructions true
     # Greeting toggle: ON = the assistant greets when a fresh conversation
     # starts; OFF = start listening silently. Resume never greets.
     initiate_from_assistant true

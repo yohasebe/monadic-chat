@@ -102,10 +102,11 @@ module WebSocketHelper
   # Live Conversation sends the voice as it is, so it ends when the chat
   # begins to hide its words.
   private def stop_live_conversation_for_words(connection, session)
-    return unless session[:_sts]
+    return unless WebSocketHelper.sts_going?(session)
 
+    span = WebSocketHelper.sts_span_of(session)
     teardown_sts_session(session)
-    send_to_client(connection, { "type" => "sts_session", "state" => "stopped" })
+    send_to_client(connection, WebSocketHelper.sts_session_notice("stopped", span))
     notify_sts_privacy_blocked(connection, session)
   end
 

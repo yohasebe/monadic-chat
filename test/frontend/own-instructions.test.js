@@ -185,4 +185,17 @@ describe('own instructions', () => {
     expect(heard).toHaveBeenCalledTimes(6);
     document.removeEventListener('own-instructions-change', heard);
   });
+
+  it('says a change counts from the next start in a Live conversation app', () => {
+    const note = () => document.getElementById('own-instructions-note');
+    mode = 'active';
+    own.appChanged('Live', { allow_own_instructions: true, speech_to_speech: true });
+    type('For the next conversation.');
+    expect(shown('own-instructions-note')).toBe(true);
+    expect(note().textContent).toBe('Used from the next time you start a live conversation.');
+
+    own.appChanged('A', { allow_own_instructions: true });
+    type('For the next message.');
+    expect(note().textContent).toBe('Used from the next message.');
+  });
 });

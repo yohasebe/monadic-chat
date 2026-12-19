@@ -198,10 +198,38 @@ RSpec.describe "WebSocketHelper STS audio routing" do
     it "does not start a session either" do
       h = host.new(sts_capable: true)
       h.define_singleton_method(:handle_sts_start) { |_c, _o| calls << :handle_sts_start }
-      h.send(:route_sts_control, connection, table_session, { "message" => "STS_START" }, handler: :handle_sts_start)
+      h.send(:route_sts_control, connection, table_session, { "message" => "STS_START", "span" => "a1" }, handler: :handle_sts_start)
 
       expect(h.calls).to be_empty
-      expect(writes.size).to eq(1)
+      expect(writes.map { |w| JSON.parse(w) }.map { |p| p.slice("type", "state", "span") })
+        .to eq([{ "type" => "error" }, { "type" => "sts_session", "state" => "stopped", "span" => "a1" }])
+    end
+
+    # Each way a chat is closed to the voice, for each message that could
+    # open a conversation.
+    closed = {
+      "a table with no word in it" => ->(session) { Monadic::Utils::Privacy::Words.start!(session) },
+      "a table that cannot be read" => ->(session) { Monadic::Utils::Privacy::Words.restore!(session, "not a table") },
+      "a label and no table" => ->(session) { Monadic::Utils::Privacy::Taint.taint!(session) }
+    }
+    closed.each do |name, close|
+      it "opens nothing for a Start, an Initiate or audio in a chat with #{name}" do
+        taint = Monadic::Utils::Privacy::Taint
+        session = make_session(hides_words: false)
+        Monadic::Workspace::Chats.start_new!(session)
+        close.call(session)
+        h = host.new(sts_capable: true)
+        h.define_singleton_method(:handle_sts_start) { |_c, _o| calls << :handle_sts_start }
+
+        h.send(:route_sts_control, connection, session, { "message" => "STS_START" }, handler: :handle_sts_start)
+        h.send(:route_sts_control, connection, session, { "message" => "STS_INITIATE" }, handler: :handle_sts_initiate)
+        h.send(:route_audio_event, connection, session, obj,
+               sts_handler: :handle_sts_audio_chunk, fallback: :handle_audio_chunk)
+
+        expect(h.calls).to be_empty
+      ensure
+        taint::LOCK.synchronize { taint::CHATS.clear }
+      end
     end
   end
 
@@ -326,11 +354,19 @@ RSpec.describe "WebSocketHelper STS audio routing" do
       expect(writes).to be_empty
     end
 
+    it "says a Start that names its conversation stopped, outside STS sessions" do
+      h = host.new(sts_capable: false)
+      h.send(:route_sts_control, connection, make_session(hides_words: false),
+             { "message" => "STS_START", "span" => "a1" }, handler: :handle_sts_initiate)
+      expect(h.calls).to be_empty
+      expect(writes.map { |w| JSON.parse(w) }).to eq([{ "type" => "sts_session", "state" => "stopped", "span" => "a1" }])
+    end
+
     it "emits the notice instead of initiating in a chat that hides words" do
       h = host.new(sts_capable: true)
       h.send(:route_sts_control, connection, make_session(hides_words: true), obj, handler: :handle_sts_initiate)
       expect(h.calls).to be_empty
-      expect(writes.size).to eq(1)
+      expect(writes.map { |w| JSON.parse(w)["type"] }).to eq(%w[error sts_session])
     end
   end
 end

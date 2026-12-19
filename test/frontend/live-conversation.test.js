@@ -156,7 +156,7 @@ describe('start', () => {
     await LC.startConversation();
 
     const start = sent.find(m => m.message === 'STS_START');
-    expect(start).toEqual({ message: 'STS_START', chat_model: 'gpt-realtime-2.1', greet: true });
+    expect(start).toEqual({ message: 'STS_START', chat_model: 'gpt-realtime-2.1', greet: true, span: expect.any(String) });
   });
 
   // The app-switch reset confirmation keys on userHasInteractedInTab,
@@ -319,6 +319,254 @@ describe('start', () => {
     expect(document.body.classList.contains('lc-locked')).toBe(false);
     expect(sent.find(m => m.message === 'STS_START')).toBeUndefined();
     expect(window.setAlert).toHaveBeenCalled();
+  });
+});
+
+// The additional system prompt: a conversation takes the field's text as
+// it is started and has it until it is stopped.
+describe('additional system prompt', () => {
+  let own;
+  const starts = () => sent.filter(m => m.message === 'STS_START');
+
+  beforeEach(() => {
+    LC.setAppMode(lcApp);
+    own = {
+      text: 'Answer in one sentence.',
+      tooLong: jest.fn(() => false),
+      render: jest.fn(),
+      intoParams: jest.fn((params) => { params.own_instructions = own.text; return params; }),
+      sentWith: jest.fn()
+    };
+    window.OwnInstructions = own;
+  });
+
+  afterEach(() => { delete window.OwnInstructions; });
+
+  it('sends the text as it is at the press, however long the microphone takes', async () => {
+    let resolveCapture;
+    LC._setCaptureFactory(jest.fn(() => new Promise(res => { resolveCapture = res; })));
+
+    const starting = LC.startConversation();
+    own.text = 'Typed while the permission prompt was up.';
+    resolveCapture(capture);
+    await starting;
+
+    expect(starts()).toHaveLength(1);
+    expect(starts()[0].own_instructions).toBe('Answer in one sentence.');
+  });
+
+  it('starts nothing with a text over the limit', async () => {
+    own.tooLong.mockReturnValue(true);
+
+    await LC.startConversation();
+
+    expect(own.render).toHaveBeenCalled();
+    expect(LC.isActive()).toBe(false);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('counts the text as the chat\'s once the server took the Start, and not before', async () => {
+    await LC.startConversation();
+    const start = starts()[0];
+
+    LC.onStsSession({ state: 'started', span: start.span });
+    LC.onStsSession({ state: 'accepted', span: 'another' });
+    expect(own.sentWith).not.toHaveBeenCalled();
+
+    LC.onStsSession({ state: 'accepted', span: start.span });
+    expect(own.sentWith).toHaveBeenCalledTimes(1);
+    expect(own.sentWith).toHaveBeenCalledWith(start);
+  });
+
+  it('does not count it for a Start the server refused', async () => {
+    await LC.startConversation();
+    LC.onStsSession({ state: 'stopped', span: starts()[0].span });
+
+    expect(LC.isActive()).toBe(false);
+    expect(own.sentWith).not.toHaveBeenCalled();
+  });
+
+  it('takes no notice of a conversation stopped since', async () => {
+    await LC.startConversation();
+    const first = starts()[0].span;
+    LC.stopConversation();
+    await LC.startConversation();
+    expect(starts()[1].span).not.toBe(first);
+
+    LC.onStsSession({ state: 'stopped', span: first });
+    expect(LC.isActive()).toBe(true);
+
+    LC.onStsSession({ state: 'stopped' });
+    expect(LC.isActive()).toBe(false);
+  });
+
+  it('draws the folded messages once the server says the conversation stopped', async () => {
+    await LC.startConversation();
+    const name = starts()[0].span;
+    LC.stopConversation();
+    expect(sent.find(m => m.message === 'STS_STOP')).toEqual({ message: 'STS_STOP', span: name });
+
+    LC.onStsSession({ state: 'stopped', span: name, merged: true });
+    LC.onStsSession({ state: 'stopped', span: name, merged: true });
+
+    expect(sent.filter(m => m.message === 'LOAD')).toHaveLength(1);
+  });
+
+  it('draws them after the next conversation when that one is running by then', async () => {
+    await LC.startConversation();
+    const first = starts()[0].span;
+    LC.stopConversation();
+    await LC.startConversation();
+    const second = starts()[1].span;
+
+    LC.onStsSession({ state: 'stopped', span: first, merged: true });
+    expect(LC.isActive()).toBe(true);
+    expect(sent.find(m => m.message === 'LOAD')).toBeUndefined();
+
+    LC.stopConversation();
+    LC.onStsSession({ state: 'stopped', span: second, merged: false });
+    expect(sent.filter(m => m.message === 'LOAD')).toHaveLength(1);
+  });
+
+  it('tells the server of a Stop only when it told it of the Start', async () => {
+    let resolveCapture;
+    LC._setCaptureFactory(jest.fn(() => new Promise(res => { resolveCapture = res; })));
+    const starting = LC.startConversation();
+    LC.stopConversation();
+    resolveCapture(capture);
+    await starting;
+    expect(sent.find(m => m.message === 'STS_STOP')).toBeUndefined();
+
+    LC._setCaptureFactory(jest.fn(async () => capture));
+    await LC.startConversation();
+    LC.onStsSession({ state: 'stopped', span: starts()[0].span });
+    expect(LC.isActive()).toBe(false);
+    expect(sent.find(m => m.message === 'STS_STOP')).toBeUndefined();
+  });
+
+  it('runs nothing when the Start does not go', async () => {
+    window.safeWsSend = jest.fn((m) => {
+      sent.push(m);
+      return { sent: m.message !== 'STS_START', queued: false };
+    });
+
+    await LC.startConversation();
+    capture.onChunk(new ArrayBuffer(8));
+
+    expect(LC.isActive()).toBe(false);
+    expect(capture.stop).toHaveBeenCalled();
+    expect(document.body.classList.contains('lc-locked')).toBe(false);
+    expect(sent.find(m => m.message === 'AUDIO_CHUNK')).toBeUndefined();
+    expect(sent.find(m => m.message === 'STS_STOP')).toBeUndefined();
+    LC.onStsSession({ state: 'accepted', span: starts()[0].span });
+    expect(own.sentWith).not.toHaveBeenCalled();
+  });
+
+  it('counts the text of a conversation stopped before the server answered its Start', async () => {
+    await LC.startConversation();
+    const start = starts()[0];
+    LC.stopConversation();
+
+    LC.onStsSession({ state: 'accepted', span: start.span });
+
+    expect(own.sentWith).toHaveBeenCalledWith(start);
+  });
+
+  // The folded messages of a conversation wait while the next one is being
+  // started; a start that ends before it is sent has no answer to wait for.
+  describe('a start that ends before it is sent, with folded messages waiting', () => {
+    let resolveCapture;
+    let rejectCapture;
+    let starting;
+    const loads = () => sent.filter(m => m.message === 'LOAD');
+    const stops = () => sent.filter(m => m.message === 'STS_STOP');
+
+    beforeEach(async () => {
+      await LC.startConversation();
+      const first = starts()[0].span;
+      LC.stopConversation();
+      LC._setCaptureFactory(jest.fn(() => new Promise((res, rej) => { resolveCapture = res; rejectCapture = rej; })));
+      starting = LC.startConversation();
+      LC.onStsSession({ state: 'stopped', span: first, merged: true });
+      expect(loads()).toHaveLength(0);
+    });
+
+    it('draws them when the user stops it', async () => {
+      LC.stopConversation();
+      expect(loads()).toHaveLength(1);
+      resolveCapture(capture);
+      await starting;
+      expect(stops()).toHaveLength(1);
+      expect(starts()).toHaveLength(1);
+      expect(loads()).toHaveLength(1);
+    });
+
+    it('draws them when the microphone is refused', async () => {
+      const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+      rejectCapture(new Error('denied'));
+      await starting;
+      quiet.mockRestore();
+      expect(LC.isActive()).toBe(false);
+      expect(stops()).toHaveLength(1);
+      expect(loads()).toHaveLength(1);
+    });
+
+    it('draws them when the Start does not go', async () => {
+      window.safeWsSend = jest.fn((m) => {
+        sent.push(m);
+        return { sent: m.message !== 'STS_START', queued: false };
+      });
+      resolveCapture(capture);
+      await starting;
+      expect(LC.isActive()).toBe(false);
+      expect(stops()).toHaveLength(1);
+      expect(loads()).toHaveLength(1);
+    });
+  });
+
+  it('counts the text of each conversation stopped before its Start was answered', async () => {
+    await LC.startConversation();
+    LC.stopConversation();
+    await LC.startConversation();
+    LC.stopConversation();
+    const [first, second] = starts();
+
+    LC.onStsSession({ state: 'accepted', span: first.span });
+    LC.onStsSession({ state: 'stopped', span: first.span, merged: false });
+    LC.onStsSession({ state: 'stopped', span: second.span, merged: false });
+
+    expect(own.sentWith).toHaveBeenCalledTimes(1);
+    expect(own.sentWith).toHaveBeenCalledWith(first);
+    expect(sent.find(m => m.message === 'LOAD')).toBeUndefined();
+  });
+
+  it('sends no audio before the Start, and none of a start given up', async () => {
+    const resolvers = [];
+    const captures = [];
+    LC._setCaptureFactory(jest.fn((onChunk) => new Promise(res => {
+      const made = { stop: jest.fn(), onChunk: onChunk };
+      captures.push(made);
+      resolvers.push(() => res(made));
+    })));
+
+    const first = LC.startConversation();
+    LC.stopConversation();
+    const second = LC.startConversation();
+    captures[1].onChunk(new ArrayBuffer(8));
+    expect(sent.find(m => m.message === 'AUDIO_CHUNK')).toBeUndefined();
+
+    resolvers[0]();
+    await first;
+    expect(captures[0].stop).toHaveBeenCalled();
+    expect(starts()).toHaveLength(0);
+
+    resolvers[1]();
+    await second;
+    expect(starts()).toHaveLength(1);
+    captures[0].onChunk(new ArrayBuffer(8));
+    expect(sent.find(m => m.message === 'AUDIO_CHUNK')).toBeUndefined();
+    captures[1].onChunk(new ArrayBuffer(8));
+    expect(sent.filter(m => m.message === 'AUDIO_CHUNK')).toHaveLength(1);
   });
 });
 

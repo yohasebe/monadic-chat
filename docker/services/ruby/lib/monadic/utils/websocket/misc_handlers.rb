@@ -210,9 +210,10 @@ module WebSocketHelper
   # Speech of the chat being replaced (Live Conversation, reading aloud,
   # dictation) stops before another chat is put in its place.
   private def stop_speech_for_new_chat(connection, session, reason)
-    if session[:_sts]
+    if WebSocketHelper.sts_going?(session)
+      span = WebSocketHelper.sts_span_of(session)
       teardown_sts_session(session)
-      send_to_client(connection, { "type" => "sts_session", "state" => "stopped" })
+      send_to_client(connection, WebSocketHelper.sts_session_notice("stopped", span))
     end
     stop_reading_and_dictation(connection, session, reason)
   end
@@ -319,7 +320,8 @@ module WebSocketHelper
         "[WebSocket] Params changed (app/model/voice) - tearing down STS bridge " \
         "(rebuilt on next audio input)"
       end
-      teardown_sts_session(session)
+      # Another app ends the conversation; another model or voice does not.
+      teardown_sts_session(session, keep_span: !(new_app && current_app && new_app != current_app))
     end
     WebSocketHelper.sts_switch_tools_for(session) if sanitized.key?("sts_tools")
 
@@ -585,9 +587,10 @@ module WebSocketHelper
     # A live speech-to-speech bridge must not survive Reset: it would keep
     # the upstream socket (and billing) alive against a cleared canon, and
     # keep speaking into a conversation that no longer exists.
-    if session[:_sts]
+    if WebSocketHelper.sts_going?(session)
+      span = WebSocketHelper.sts_span_of(session)
       teardown_sts_session(session)
-      send_or_broadcast({ "type" => "sts_session", "state" => "stopped" }.to_json,
+      send_or_broadcast(WebSocketHelper.sts_session_notice("stopped", span).to_json,
                         Thread.current[:websocket_session_id])
     end
     # Speech still being made for the old chat is stopped, not played into the

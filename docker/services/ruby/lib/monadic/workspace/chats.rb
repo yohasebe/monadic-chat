@@ -147,7 +147,8 @@ module Monadic
 
       # Objects built for one connection's session (they hold that session
       # inside): a reconnecting tab builds its own again when it needs them.
-      RUNTIME_KEYS = %w[_privacy_pipeline _substitution_pipeline].freeze
+      # _sts_span is of a Live conversation, which ends with its connection.
+      RUNTIME_KEYS = %w[_privacy_pipeline _substitution_pipeline _sts_span].freeze
 
       # The rest of the chat's session, beside its messages and parameters,
       # as the tab keeps it between connections: data only. Keyed by symbol,

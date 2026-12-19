@@ -212,11 +212,12 @@ RSpec.describe Monadic::OwnInstructions do
 end
 
 RSpec.describe 'The apps that take own instructions' do
-  it 'are the Chat apps, each naming the setting in its own definition' do
+  it 'are the Chat and Live Conversation apps, each naming the setting in its own definition' do
     apps = File.expand_path('../../apps', __dir__)
     taking = Dir.glob(File.join(apps, '**', '*.mdsl')).select { |path| File.read(path).match?(/^\s*allow_own_instructions\s+true\b/) }
-    expect(taking.map { |path| File.basename(path) }.sort).to eq(Dir.glob(File.join(apps, 'chat', 'chat_*.mdsl')).map { |path| File.basename(path) }.sort)
-    expect(taking.size).to eq(8)
+    named = Dir.glob(File.join(apps, 'chat', 'chat_*.mdsl')) + Dir.glob(File.join(apps, 'live_conversation', 'live_conversation_*.mdsl'))
+    expect(taking.map { |path| File.basename(path) }.sort).to eq(named.map { |path| File.basename(path) }.sort)
+    expect(taking.size).to eq(11)
   end
 
   it 'shows a chat taken in the prompt it begins with' do

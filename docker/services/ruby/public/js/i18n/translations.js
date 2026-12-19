@@ -400,6 +400,7 @@ const webUITranslations = {
         label: "Additional system prompt",
         placeholder: "Text added to the app's system prompt (for example: Answer in three sentences or fewer. Add a short explanation to technical terms.)",
         pending: "Used from the next message.",
+        pendingLive: "Used from the next time you start a live conversation.",
         tooLong: "Shorten the text to 8,000 characters or fewer to send a message.",
         appPrompt: "App system prompt"
       },
@@ -1124,6 +1125,7 @@ const webUITranslations = {
         label: "追加のシステムプロンプト",
         placeholder: "アプリのシステムプロンプトに足す文を書きます（例：答えは 3 文以内で。専門用語には説明を添えて）",
         pending: "次のメッセージから使われます。",
+        pendingLive: "次にライブ会話を開始したときから使われます。",
         tooLong: "メッセージを送るには、8,000 文字以内に短くしてください。",
         appPrompt: "アプリのシステムプロンプト"
       },
@@ -1815,6 +1817,7 @@ const webUITranslations = {
         label: "附加系统提示",
         placeholder: "写下要添加到应用系统提示的内容（例如：回答不超过三句。为专业术语附上简短说明）",
         pending: "从下一条消息开始使用。",
+        pendingLive: "从下次开始实时对话时起使用。",
         tooLong: "请将文本缩短到 8,000 个字符以内后再发送消息。",
         appPrompt: "应用的系统提示"
       },
@@ -2539,6 +2542,7 @@ const webUITranslations = {
         label: "추가 시스템 프롬프트",
         placeholder: "앱의 시스템 프롬프트에 더할 내용을 적습니다(예: 답은 세 문장 이내로. 전문 용어에는 짧은 설명을 덧붙여 주세요)",
         pending: "다음 메시지부터 사용됩니다.",
+        pendingLive: "다음에 실시간 대화를 시작할 때부터 사용됩니다.",
         tooLong: "메시지를 보내려면 8,000자 이내로 줄여 주세요.",
         appPrompt: "앱의 시스템 프롬프트"
       },
@@ -3261,6 +3265,7 @@ const webUITranslations = {
         label: "Prompt de sistema adicional",
         placeholder: "Texto que se añade al prompt de sistema de la aplicación (por ejemplo: Responde en tres frases como máximo. Añade una breve explicación a los términos técnicos.)",
         pending: "Se usa a partir del siguiente mensaje.",
+        pendingLive: "Se usa a partir de la próxima vez que inicies una conversación en vivo.",
         tooLong: "Acorta el texto a 8.000 caracteres o menos para enviar un mensaje.",
         appPrompt: "Prompt de sistema de la aplicación"
       },
@@ -3983,6 +3988,7 @@ const webUITranslations = {
         label: "Invite système supplémentaire",
         placeholder: "Texte ajouté à l'invite système de l'application (par exemple : Réponds en trois phrases au plus. Ajoute une brève explication aux termes techniques.)",
         pending: "Utilisé à partir du prochain message.",
+        pendingLive: "Utilisé à partir du prochain démarrage d'une conversation en direct.",
         tooLong: "Raccourcissez le texte à 8 000 caractères ou moins pour envoyer un message.",
         appPrompt: "Invite système de l'application"
       },
@@ -4705,6 +4711,7 @@ const webUITranslations = {
         label: "Zusätzlicher Systemprompt",
         placeholder: "Text, der dem Systemprompt der App hinzugefügt wird (zum Beispiel: Antworte in höchstens drei Sätzen. Erkläre Fachbegriffe kurz.)",
         pending: "Wird ab der nächsten Nachricht verwendet.",
+        pendingLive: "Wird ab dem nächsten Start eines Live-Gesprächs verwendet.",
         tooLong: "Kürzen Sie den Text auf höchstens 8.000 Zeichen, um eine Nachricht zu senden.",
         appPrompt: "Systemprompt der App"
       },

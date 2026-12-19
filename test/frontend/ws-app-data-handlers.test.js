@@ -638,6 +638,18 @@ describe('ws-app-data-handlers', () => {
       expect(global.params).toEqual({ app_name: 'TakingApp', initial_prompt: 'saved with the chat' });
     });
 
+    it('does not take the imported chat\'s prompt in an app that is known and does not show it read-only', () => {
+      global.params = { app_name: 'ChatOpenAI' };
+      window.apps = Object.assign({}, window.apps, { PlainApp: { allow_own_instructions: false }, OtherApp: {} });
+      ['PlainApp', 'OtherApp'].forEach((name) => {
+        handlers.handleParametersMessage({
+          content: { app_name: name, initial_prompt: 'saved with the chat' },
+          from_import: true
+        });
+        expect(global.params).toEqual({ app_name: name });
+      });
+    });
+
     it('stores pending parameters when apps not loaded', () => {
       window.apps = {};
       const data = {

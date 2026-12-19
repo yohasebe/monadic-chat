@@ -644,11 +644,17 @@ module WebSocketHelper
       Monadic::Utils::ExtraLogger.log do
         "[WebSocket] #{obj['message']} ignored (session is not STS-capable)"
       end
+      # A Start that names its conversation is answered: the page has its
+      # microphone open for it.
+      name = WebSocketHelper.sts_span_name(obj)
+      send_to_client(connection, WebSocketHelper.sts_session_notice("stopped", name)) if name
       return
     end
 
     if sts_privacy_active?(session)
       notify_sts_privacy_blocked(connection, session)
+      # The page has its microphone open by now: the conversation did not start.
+      send_to_client(connection, WebSocketHelper.sts_session_notice("stopped", WebSocketHelper.sts_span_name(obj)))
     else
       send(handler, connection, obj)
     end

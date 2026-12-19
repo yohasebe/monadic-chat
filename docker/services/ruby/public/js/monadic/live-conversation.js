@@ -28,6 +28,15 @@
   let lcMode = false;        // current app is a speech-to-speech app
   let active = false;        // a conversation is running (Start pressed)
   let capture = null;        // { stream, audioCtx, workletNode, source, silentGain }
+  // The conversation being started or running: the name its notices from
+  // the server carry, and the Start message, sent or not yet.
+  let span = null;           // { name, start, sent }
+  // The conversations stopped and not yet said to be so by the server
+  // (name → Start message), and whether the cards wait to be drawn again
+  // from the folded messages.
+  const ended = new Map();
+  const ENDED_KEPT = 8;
+  let reloadDue = false;
   let userTempEl = null;     // live user-transcript card
   let assistantTalking = false;
 
@@ -867,6 +876,13 @@
   // ── Session lifecycle ──────────────────────────────────────────────
   async function startConversation() {
     if (active || !lcMode) return;
+    // An additional system prompt over the limit starts no conversation:
+    // the settings view says so beside the field.
+    const own = window.OwnInstructions;
+    if (own && own.tooLong()) {
+      own.render();
+      return;
+    }
     const chatModel = currentChatModel();
 
     // The app-switch reset confirmation keys on this flag ("the user built a
@@ -884,6 +900,12 @@
     // on a genuinely fresh conversation.
     const initiateEl = $id('initiate-from-assistant');
     const greet = !!(initiateEl && initiateEl.checked);
+    // The Start message as it is at the press, the additional system
+    // prompt included: the conversation has that text until it is stopped.
+    const start = { message: 'STS_START', chat_model: chatModel, greet: greet, span: newSpanName() };
+    if (own) own.intoParams(start);
+    const mine = { name: start.span, start: start, sent: false };
+    span = mine;
 
     active = true;
     renderControls();
@@ -900,7 +922,9 @@
       cap = await captureFactory(function(buf) {
         // Guard against a Stop that landed while capture was starting up:
         // orphaned worklet callbacks must not stream into a stopped bridge.
-        if (!active) return;
+        // No audio goes before the Start does: the server opens the
+        // conversation on the Start, not on audio.
+        if (!active || span !== mine || !mine.sent) return;
         if (echoGateBlocks(buf)) return;
         window.safeWsSend({
           message: 'AUDIO_CHUNK',
@@ -911,10 +935,13 @@
     } catch (err) {
       // No silent degradation: without the mic there is no conversation.
       console.error('[LiveConversation] capture failed:', err);
+      if (span !== mine) return;
+      span = null;
       active = false;
       renderControls();
       lockCards(false);
       setStatus('');
+      reloadFolded();
       if (typeof setAlert === 'function') {
         setAlert(`<i class='fas fa-circle-exclamation'></i> ${t('ui.messages.lcMicFailed', 'Microphone access failed. Check permissions and try again.')}`, 'error');
       }
@@ -924,7 +951,8 @@
     // Stop (or RESET) can land during the await above; getUserMedia's
     // permission prompt is arbitrarily long. In that case the capture we
     // just built is an orphan: release it and do NOT open the bridge.
-    if (!active) {
+    // A conversation started since is another one, with its own capture.
+    if (!active || span !== mine) {
       try { cap.stop(); } catch (_) { /* noop */ }
       return;
     }
@@ -935,17 +963,58 @@
     startHighlightWatch();
     // The server reads the switches from the parameters it was last sent.
     if (typeof window.broadcastParamsUpdate === 'function') window.broadcastParamsUpdate('sts_start');
-    window.safeWsSend({ message: 'STS_START', chat_model: chatModel, greet: greet });
+    const went = window.safeWsSend(start);
+    if (went === true || (went && went.sent === true)) {
+      mine.sent = true;
+    } else {
+      // The Start did not go: nothing is running, and nothing was sent with.
+      endLocally();
+      reloadFolded();
+    }
   }
 
+  // Stop-time consolidation folded VAD-split fragments into alternating
+  // turns: the discourse is drawn again from the canon. An edit already in
+  // progress must not be wiped by that (the canon is merged either way;
+  // the next reload shows the folded form).
+  function reloadFolded() {
+    if (!reloadDue) return;
+    reloadDue = false;
+    if (document.querySelector('.inline-edit-textarea')) return;
+    const uiLanguage = savedSetting('ui-language') || 'en';
+    window.safeWsSend({ message: 'LOAD', ui_language: uiLanguage });
+  }
+
+  function newSpanName() {
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  // The user's Stop: the server is told, when it was told of the Start.
   function stopConversation() {
+    const mine = active ? span : null;
+    if (active && !mine) {
+      try { window.safeWsSend({ message: 'STS_STOP' }); } catch (_) { /* socket may be gone */ }
+    } else if (mine && mine.sent) {
+      ended.set(mine.name, mine.start);
+      if (ended.size > ENDED_KEPT) ended.delete(ended.keys().next().value);
+      try { window.safeWsSend({ message: 'STS_STOP', span: mine.name }); } catch (_) { /* socket may be gone */ }
+    }
+    endLocally();
+    // A start given up before it was sent has no answer to wait for: what
+    // waited for this conversation to end is drawn now.
+    if (mine && !mine.sent) reloadFolded();
+  }
+
+  // The conversation ends on the page: the microphone, the player and the
+  // locks. The server is not told (it said so, or was never told).
+  function endLocally() {
     // A question about running code goes with the conversation.
     clearCodeAsk();
     if (!active) return;
     active = false;
+    span = null;
     stopIdleWatch();
     stopHighlightWatch();
-    try { window.safeWsSend({ message: 'STS_STOP' }); } catch (_) { /* socket may be gone */ }
     if (capture) { try { capture.stop(); } catch (_) { /* noop */ } capture = null; }
     const sts = window.WsStsPlayback;
     if (sts && typeof sts.stopAll === 'function') sts.stopAll();
@@ -1083,6 +1152,30 @@
 
   function onStsSession(data) {
     if (!lcMode) return;
+    // A notice that names a conversation is of that one: the one running,
+    // or one stopped and not yet answered. Any other is not acted on.
+    const was = data.span && ended.has(data.span) ? ended.get(data.span) : null;
+    if (data.span && !was && (!span || data.span !== span.name)) return;
+    switch (data.state) {
+      case 'accepted': {
+        // The server took the Start: the chat has the text it went with.
+        const taken = was || (span && span.start);
+        if (taken && window.OwnInstructions) window.OwnInstructions.sentWith(taken);
+        return;
+      }
+      default:
+        break;
+    }
+    if (was) {
+      // What the server says of a conversation stopped here: its folded
+      // messages are drawn, now or once the one running has stopped.
+      if (data.state === 'stopped') {
+        ended.delete(data.span);
+        if (data.merged) reloadDue = true;
+        if (!active) reloadFolded();
+      }
+      return;
+    }
     switch (data.state) {
       case 'started':
         if (active) setStatus(t('ui.messages.lcListening', 'Listening…'));
@@ -1093,16 +1186,9 @@
       case 'stopped':
         // Server-side stop (error give-up, teardown). Mirror locally so the
         // mic is not left streaming into a dead bridge.
-        if (active) stopConversation();
-        // Stop-time consolidation folded VAD-split fragments into
-        // alternating turns — re-render the discourse from the canon.
-        // Exception: an edit already in progress must not be wiped by the
-        // re-render (the canon is merged either way; the next reload shows
-        // the folded form).
-        if (data.merged && !document.querySelector('.inline-edit-textarea')) {
-          const uiLanguage = savedSetting('ui-language') || 'en';
-          window.safeWsSend({ message: 'LOAD', ui_language: uiLanguage });
-        }
+        endLocally();
+        if (data.merged) reloadDue = true;
+        reloadFolded();
         break;
       default:
         break;
@@ -1534,7 +1620,7 @@
     _setCaptureFactory: function(fn) { captureFactory = fn || defaultCaptureFactory; },
     _reset: function() {
       if (capture) { try { capture.stop(); } catch (_) { /* noop */ } }
-      capture = null; active = false; lcMode = false; assistantTalking = false;
+      capture = null; active = false; lcMode = false; assistantTalking = false; span = null; ended.clear(); reloadDue = false;
       clearCodeAsk();
       stopIdleWatch();
       stopHighlightWatch();

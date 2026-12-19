@@ -210,7 +210,7 @@ module Monadic
           # client can tell "fix your request" from "the server broke".
           json_rpc_error(id, "Invalid params", INVALID_PARAMS, e.message)
         rescue => e
-          Monadic::Utils::ExtraLogger.log { "[MCP] Error executing tool #{tool_name}: #{e.message}" }
+          Monadic::Utils::ExtraLogger.log { "[MCP] Error executing tool #{tool_name}: #{e.class}" }
           json_rpc_error(id, "Tool execution failed", INTERNAL_ERROR, e.message)
         end
       end

@@ -119,6 +119,62 @@ RSpec.describe "The log of a message's requests" do
     end
   end
 
+  # The lines of the detail log and of the output for one message, whose tool
+  # call the provider writes as given.
+  def logged_for(vendor, provider, key, format, kind, answers)
+    lines = []
+    printed = StringIO.new
+    stub_const("CONFIG", CONFIG.to_h.merge("EXTRA_LOGGING" => true))
+    logger = Monadic::Utils::ExtraLogger
+    allow(logger).to receive(:enabled?).and_return(true)
+    %i[log log_raw].each do |m|
+      allow(logger).to receive(m) { |message = nil, &block| lines << (block ? block.call : message).to_s }
+    end
+    allow(DebugHelper).to receive(:debug) { |message, **| lines << message.to_s }
+    model = Monadic::Utils::ModelSpec.get_provider_models(provider, "chat").first
+    begin
+      outputs = [$stdout, $stderr]
+      $stdout = $stderr = printed
+      turn_bodies(vendor, format: format, kind: kind, key: key, models: [model], answers: answers,
+                          message: { "model" => model, "message" => "Hello" })
+    ensure
+      $stdout, $stderr = outputs
+    end
+    (lines + [printed.string]).join("\n")
+  end
+
+  describe "a tool call that cannot be read" do
+    it "is written by Claude as its length when its arguments are not JSON" do
+      format = StreamContract::Claude
+      records = format.calls([["first_tool", { "note" => ARGUED }]]).map do |r|
+        json = r.dig("delta", "partial_json")
+        json&.end_with?("}") ? r.merge("delta" => r["delta"].merge("partial_json" => json.chomp("}"))) : r
+      end
+      logged = logged_for(ClaudeHelper, "anthropic", "ANTHROPIC_API_KEY", format, :sse, [records, format.text(["Done."])])
+      expect(logged).to include("JSON Parse Error")
+      expect(logged).not_to include(ARGUED)
+    end
+
+    it "is written by Gemini as the length of what it says of the call" do
+      format = StreamContract::Gemini
+      said = "Malformed function call: first_tool(note=\"#{ARGUED}\")"
+      records = [{ "candidates" => [{ "finishReason" => "MALFORMED_FUNCTION_CALL", "finishMessage" => said }] }]
+      logged = logged_for(GeminiHelper, "gemini", "GEMINI_API_KEY", format, :sse, [records, format.text(["Done."])])
+      expect(logged).to include("MALFORMED_FUNCTION_CALL")
+      expect(logged).not_to include(ARGUED)
+    end
+
+    it "is written by OpenAI as its length and the class of the error" do
+      lines = []
+      allow(Monadic::Utils::ExtraLogger).to receive(:log) { |&block| lines << block.call }
+      error = JSON::ParserError.new("unexpected token at '#{ARGUED}'")
+      arguments = %({"note": "#{ARGUED}")
+      helper.send(:log_tool_argument_failure, "first_tool", arguments, error: error)
+      expect(lines.join).to include("first_tool", "JSON::ParserError", "#{arguments.length} characters")
+      expect(lines.join).not_to include(ARGUED)
+    end
+  end
+
   LOGGED.each do |name, (vendor, provider, key, format, kind)|
     it "has none of the texts of a request to #{name}, of a tool's arguments, nor the end of a long answer or tool result" do
       lines = []

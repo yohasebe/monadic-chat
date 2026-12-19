@@ -578,7 +578,7 @@ module DeepSeekHelper
 
       res.each do |chunk|
         chunk_count += 1
-        Monadic::Utils::ExtraLogger.log { "Chunk #{chunk_count}: #{chunk.to_s.byteslice(0, 100).scrub}" } if chunk_count <= 3
+        Monadic::Utils::ExtraLogger.log { "Chunk #{chunk_count}: #{chunk.to_s.bytesize} bytes" } if chunk_count <= 3
         records.feed(chunk, &read)
       end
       records.finish(&read)

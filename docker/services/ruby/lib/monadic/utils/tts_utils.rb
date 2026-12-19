@@ -264,14 +264,14 @@ module InteractionUtils
         error_report = JSON.parse(res.body) rescue { "message" => res.body.to_s }
 
         # The request body holds the user's text: only the status and the error go to the log.
-        Monadic::Utils::ExtraLogger.log { "[TTS] #{provider} API error: #{res.status} - #{error_report}" }
+        Monadic::Utils::ExtraLogger.log { "[TTS] #{provider} API error: #{res.status} - #{Monadic::Utils::ExtraLogger.error_body(error_report)}" }
 
         # For ElevenLabs, suppress "something_went_wrong" errors since audio often still works
         if provider&.start_with?("elevenlabs") &&
            (error_report.dig("detail", "status") == "something_went_wrong" ||
             error_report["detail"].to_s.include?("something_went_wrong"))
           # Log the error but don't send to client
-          Monadic::Utils::ExtraLogger.log { "[TTS] ElevenLabs API warning (suppressed): #{error_report}" }
+          Monadic::Utils::ExtraLogger.log { "[TTS] ElevenLabs API warning (suppressed): #{Monadic::Utils::ExtraLogger.error_body(error_report)}" }
           # Return a silent success to avoid error display
           return { "type" => "audio", "content" => "" }
         end
@@ -287,7 +287,7 @@ module InteractionUtils
           # Debug logging for Gemini TTS response
           Monadic::Utils::ExtraLogger.log { "[DEBUG] Gemini TTS response keys: #{gemini_response.keys.inspect}" }
           if gemini_response["error"]
-            Monadic::Utils::ExtraLogger.log { "[DEBUG] Gemini TTS API error: #{gemini_response['error'].inspect}" }
+            Monadic::Utils::ExtraLogger.log { "[DEBUG] Gemini TTS API error: #{Monadic::Utils::ExtraLogger.error_body(gemini_response['error'].inspect)}" }
           end
 
           # Check for API error response

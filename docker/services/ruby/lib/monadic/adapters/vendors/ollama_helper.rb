@@ -744,7 +744,7 @@ module OllamaHelper
     records.finish(&read)
 
     if stream_error
-      Monadic::Utils::ExtraLogger.log { "[Ollama Streaming] Error record: #{stream_error}" }
+      Monadic::Utils::ExtraLogger.log { "[Ollama Streaming] Error record: #{Monadic::Utils::ExtraLogger.error_body(stream_error)}" }
       return StreamRecords.error_reply("Ollama", stream_error, &block)
     end
 

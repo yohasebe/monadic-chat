@@ -209,11 +209,12 @@ module WebSocketHelper
         else
           # Forward error to frontend so user sees what went wrong
           error_content = res_hash&.dig("content") || "Unknown TTS error"
+          puts "[TTS] Single request failed"
           Monadic::Utils::ExtraLogger.log { "[TTS] Single request failed: #{Monadic::Utils::ExtraLogger.error_body(error_content)}" }
           send_error(error_content, ws_session_id, speech_frame({}, reply_speech))
         end
       rescue StandardError => e
-        Monadic::Utils::ExtraLogger.log { "[TTS] Single request exception: #{e.class}" }
+        puts "[TTS] Single request exception: #{e.class}"
         Monadic::Utils::ExtraLogger.log { "[TTS] Backtrace: #{e.backtrace[0..3].join("\n")}" }
         # Forward exception as error to frontend
         send_error("TTS error: #{e.message}", ws_session_id, speech_frame({}, reply_speech))

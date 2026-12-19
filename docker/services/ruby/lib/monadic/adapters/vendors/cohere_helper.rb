@@ -1187,9 +1187,6 @@ module CohereHelper
                 "content" => thinking
               }
               block&.call res
-
-              # Debug logging
-              DebugHelper.debug("Cohere thinking: #{thinking}", category: :api, level: :debug) if CONFIG["EXTRA_LOGGING"]
             end
           end
 

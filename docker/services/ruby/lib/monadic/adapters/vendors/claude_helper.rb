@@ -1876,7 +1876,7 @@ module ClaudeHelper
       app, session, tool_name, argument_hash, call_id: tool_call["id"],
       amend: ->(value) { value || "Empty result" },
       error_text: lambda { |e|
-        Monadic::Utils::ExtraLogger.log { "ERROR calling function: #{e.class} - #{e.message}\nBacktrace: #{e.backtrace.first(5).join("\n")}" }
+        Monadic::Utils::ExtraLogger.log { "ERROR calling function: #{e.class}\nBacktrace: #{e.backtrace.first(5).join("\n")}" }
         Monadic::Utils::ErrorFormatter.tool_error(provider: "Claude", tool_name: tool_name, message: e.message)
       }, &block
     )

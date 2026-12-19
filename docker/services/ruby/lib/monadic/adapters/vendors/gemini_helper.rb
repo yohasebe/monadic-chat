@@ -2468,10 +2468,7 @@ module GeminiHelper
         when "MALFORMED_FUNCTION_CALL"
           # Gemini returned a malformed function call
           # With Gemini 3+ models, this should rarely occur
-          Monadic::Utils::ExtraLogger.log {
-            finish_message = candidate["finishMessage"]
-            "[MALFORMED_FUNCTION_CALL]\n  finishMessage (first 300 chars): #{finish_message&.[](0..300)}"
-          }
+          Monadic::Utils::ExtraLogger.log { "[MALFORMED_FUNCTION_CALL] finishMessage: #{candidate["finishMessage"].to_s.length} characters" }
 
           # The calls that arrived whole before the malformed one are run;
           # the model is asked again with their results.
@@ -3589,7 +3586,7 @@ module GeminiHelper
             res = { "type" => "message", "content" => "DONE", "finish_reason" => "stop" }
             block&.call res
 
-            Monadic::Utils::ExtraLogger.log { "Gemini: Media generation returned error, skipping recursive api_request\n  Error: #{error_msg}" }
+            Monadic::Utils::ExtraLogger.log { "Gemini: Media generation returned error, skipping recursive api_request\n  Error: #{Monadic::Utils::ExtraLogger.error_body(error_msg)}" }
 
             return replies_as_is([{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => error_msg } }] }])
           rescue JSON::ParserError

@@ -593,7 +593,7 @@ module GrokHelper
     end
 
     error_text = lambda { |e|
-      DebugHelper.debug("Function call error in #{function_name}: #{e.message}", category: :api, level: :error)
+      DebugHelper.debug("Function call error in #{function_name}: #{e.class}", category: :api, level: :error)
       Monadic::Utils::ErrorFormatter.tool_error(provider: "xAI", tool_name: function_name, message: e.message)
     }
     # What Grok's results need: an SVG file written with its markup escaped

@@ -128,6 +128,6 @@ module ToolRun
       app: app, function_name: function_name, argument_hash: given, session: session, function_return: value
     )
   rescue StandardError => e
-    Monadic::Utils::ExtraLogger.log { "[ToolRun] The reply's speech was not taken from #{function_name}: #{e.message}" }
+    Monadic::Utils::ExtraLogger.log { "[ToolRun] The reply's speech was not taken from #{function_name}: #{e.class}" }
   end
 end

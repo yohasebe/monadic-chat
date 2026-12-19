@@ -79,7 +79,9 @@
       note.classList.toggle('text-danger', over);
       note.classList.toggle('text-secondary', !over);
       note.textContent = over
-        ? t('ui.ownInstructions.tooLong', 'Shorten the text to 8,000 characters or fewer to send a message.')
+        ? (state.live
+          ? t('ui.ownInstructions.tooLongLive', 'Shorten the text to 8,000 characters or fewer to start a live conversation.')
+          : t('ui.ownInstructions.tooLong', 'Shorten the text to 8,000 characters or fewer to send a message.'))
         : state.live
           ? t('ui.ownInstructions.pendingLive', 'Used from the next time you start a live conversation.')
           : t('ui.ownInstructions.pending', 'Used from the next message.');

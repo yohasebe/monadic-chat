@@ -689,7 +689,7 @@ module MistralHelper
     hiding = hide_words_in_request!(body, session)
 
     # Log extra information if enabled
-    Monadic::Utils::ExtraLogger.log { "Processing Mistral query (Call depth: #{call_depth})\n#{JSON.pretty_generate(workbench_loggable(body))}" }
+    Monadic::Utils::ExtraLogger.log { "Processing Mistral query (Call depth: #{call_depth})\n#{JSON.pretty_generate(request_outline(body))}" }
 
     res = nil
     begin

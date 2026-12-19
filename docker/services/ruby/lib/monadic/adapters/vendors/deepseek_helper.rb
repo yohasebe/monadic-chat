@@ -129,7 +129,7 @@ module DeepSeekHelper
     
     # Debug the full request body
     unless Monadic::Utils::ContentFreeLogging.active?
-      DebugHelper.debug("DeepSeek API request body: #{JSON.pretty_generate(workbench_loggable(body))}", category: :api, level: :debug)
+      DebugHelper.debug("DeepSeek API request body: #{JSON.pretty_generate(request_outline(body))}", category: :api, level: :debug)
     end
     
     http = HTTP.headers(headers)
@@ -413,7 +413,7 @@ module DeepSeekHelper
   end
 
   def process_json_data(app:, session:, query:, res:, call_depth:, &block)
-    Monadic::Utils::ExtraLogger.log { "Processing query (Call depth: #{call_depth})\n#{JSON.pretty_generate(workbench_loggable(query))}" }
+    Monadic::Utils::ExtraLogger.log { "Processing query (Call depth: #{call_depth})\n#{JSON.pretty_generate(request_outline(query))}" }
 
     obj = session[:parameters]
 
@@ -1216,7 +1216,7 @@ module DeepSeekHelper
     target_uri = "#{API_ENDPOINT}/chat/completions"
     headers["Accept"] = "text/event-stream"
 
-    DebugHelper.debug("DeepSeek streaming API final body: #{JSON.pretty_generate(workbench_loggable(body))}", category: :api, level: :debug)
+    DebugHelper.debug("DeepSeek streaming API final body: #{JSON.pretty_generate(request_outline(body))}", category: :api, level: :debug)
 
     res = { "type" => "wait", "content" => "<i class='fas fa-spinner fa-pulse'></i> THINKING" }
     block&.call res

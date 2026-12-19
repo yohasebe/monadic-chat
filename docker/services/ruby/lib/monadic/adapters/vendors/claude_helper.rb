@@ -1315,7 +1315,7 @@ module ClaudeHelper
   end
 
   def process_json_data(app:, session:, query:, res:, call_depth:, &block)
-    Monadic::Utils::ExtraLogger.log_json("Processing query (Call depth: #{call_depth})", workbench_loggable(query))
+    Monadic::Utils::ExtraLogger.log_json("Processing query (Call depth: #{call_depth})", request_outline(query))
 
     # Processing JSON data for app: #{app}, call depth: #{call_depth}
 

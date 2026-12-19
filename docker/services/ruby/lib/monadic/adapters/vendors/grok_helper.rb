@@ -1200,7 +1200,7 @@ module GrokHelper
   end
 
   def process_responses_api_data(app:, session:, query:, res:, call_depth:, &block)
-    Monadic::Utils::ExtraLogger.log_json("Processing Grok Responses API query (Call depth: #{call_depth})", workbench_loggable(query))
+    Monadic::Utils::ExtraLogger.log_json("Processing Grok Responses API query (Call depth: #{call_depth})", request_outline(query))
 
     obj = session[:parameters]
     if obj.nil?
@@ -1226,7 +1226,7 @@ module GrokHelper
     # Each record of the stream. A proc, not a lambda: its returns end the reply.
     handle = proc do |json|
 
-      Monadic::Utils::ExtraLogger.log { JSON.pretty_generate(json) }
+      Monadic::Utils::ExtraLogger.log { JSON.pretty_generate(responses_record_loggable(json)) }
 
       # Check if response model differs from requested model
       response_model = json["model"]

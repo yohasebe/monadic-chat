@@ -655,7 +655,7 @@ module CohereHelper
         body["messages"] = [{ "role" => "user", "content" => conversation_text }]
         body["thinking"] = { "type" => "enabled" }
 
-        Monadic::Utils::ExtraLogger.log { "  Single text format applied. New message count: #{body["messages"].size}\n  Thinking enabled: #{body["thinking"].inspect}\n  Message preview (first 500 chars):\n  #{body["messages"][0]["content"][0..500]}...\n  Total message length: #{body["messages"][0]["content"].length} chars" }
+        Monadic::Utils::ExtraLogger.log { "  Single text format applied. New message count: #{body["messages"].size}\n  Thinking enabled: #{body["thinking"].inspect}\n  Total message length: #{body["messages"][0]["content"].length} chars" }
       else
         body["thinking"] = { "type" => "enabled" }
         DebugHelper.debug("Cohere: Reasoning enabled for #{turn.model} (no assistant messages)", category: :api, level: :info)
@@ -1137,7 +1137,7 @@ module CohereHelper
   # Process streaming JSON response data
   def process_json_data(app:, session:, query:, res:, call_depth:, &block)
     Monadic::Utils::ExtraLogger.log { "Processing query (Call depth: #{call_depth})" }
-    Monadic::Utils::ExtraLogger.log_json("Query", workbench_loggable(query))
+    Monadic::Utils::ExtraLogger.log_json("Query", request_outline(query))
 
     # Store the request parameters for constructing the final response
     obj = session[:parameters]

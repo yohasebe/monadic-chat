@@ -77,6 +77,7 @@ AUTO_REFRESH_RUBY_ON_HEALTH_FAIL=true
 - Forced to enabled in `rake server:debug` (`rakelib/server.rake` sets `EXTRA_LOGGING=true`).
 - File path is centralized: `MonadicApp::EXTRA_LOG_FILE` (via `Monadic::Utils::Environment.extra_log_file`).
 - Many adapters/helpers append structured events here (e.g., provider requests/responses, tool invocations).
+- A request to a provider is written as its outline (`request_outline` in `lib/monadic/adapters/base_vendor_helper.rb`): its field names, with each text given as its length. Tests: `spec/unit/adapters/vendors/request_log_spec.rb`.
 
 ### Log Rotation
 

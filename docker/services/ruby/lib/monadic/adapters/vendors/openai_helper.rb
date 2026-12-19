@@ -1461,7 +1461,7 @@ module OpenAIHelper
   end
 
   def process_json_data(app:, session:, query:, res:, call_depth:, &block)
-    Monadic::Utils::ExtraLogger.log_json("Processing query (Call depth: #{call_depth})", workbench_loggable(query))
+    Monadic::Utils::ExtraLogger.log_json("Processing query (Call depth: #{call_depth})", request_outline(query))
 
     obj = session[:parameters]
     # Determine reasoning model solely via model_spec
@@ -2050,7 +2050,7 @@ module OpenAIHelper
   end
 
   def process_responses_api_data(app:, session:, query:, res:, call_depth:, &block)
-    Monadic::Utils::ExtraLogger.log_json("Processing responses API query (Call depth: #{call_depth})", workbench_loggable(query))
+    Monadic::Utils::ExtraLogger.log_json("Processing responses API query (Call depth: #{call_depth})", request_outline(query))
 
     obj = session[:parameters]
     records = StreamRecords.new(:sse)
@@ -2082,7 +2082,7 @@ module OpenAIHelper
         event_start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
         json = JSON.parse(data)
 
-        Monadic::Utils::ExtraLogger.log_json("Responses API chunk", json)
+        Monadic::Utils::ExtraLogger.log_json("Responses API chunk", responses_record_loggable(json))
 
         # Check if response model differs from requested model
         response_model = json["model"]

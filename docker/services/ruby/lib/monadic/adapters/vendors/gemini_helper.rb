@@ -127,15 +127,9 @@ module GeminiHelper
 
         # Debug logging
         Monadic::Utils::ExtraLogger.log {
-          lines = ["  Latest message images type: #{inline_images.class}",
-                   "  Latest message images value: #{inline_images.inspect[0..200]}"]
+          lines = ["  Latest message images type: #{inline_images.class}"]
           if inline_images && inline_images.respond_to?(:size)
             lines << "  Found #{inline_images.size} image(s) in latest message"
-            inline_images.each_with_index do |img, idx|
-              img_name = img["name"] || img[:name] || "unnamed"
-              data_preview = (img["data"] || img[:data] || "")[0..50]
-              lines << "  Image #{idx + 1}: #{img_name} (data: #{data_preview}...)"
-            end
           else
             lines << "  inline_images is nil or not an array!"
           end
@@ -1021,11 +1015,8 @@ module GeminiHelper
 
         # Unable to extract text from response - log the structure
         Monadic::Utils::ExtraLogger.log {
-          msg = "GeminiHelper send_query ERROR: Unable to extract text. Response structure:\nCandidates: #{parsed_response["candidates"]&.inspect}"
-          if parsed_response["candidates"] && parsed_response["candidates"][0]
-            msg += "\nFirst candidate: #{parsed_response["candidates"][0].inspect}"
-          end
-          msg
+          "GeminiHelper send_query ERROR: Unable to extract text. Response structure:\n" \
+            "Candidates: #{record_outline(parsed_response["candidates"]).inspect}"
         }
         return Monadic::Utils::ErrorFormatter.parsing_error(
           provider: "Gemini",
@@ -2866,7 +2857,7 @@ module GeminiHelper
           lines = ["[Gemini Empty Result] has_successful_jupyter_result=#{has_successful_jupyter_result}"]
           tool_results.each_with_index do |r, idx|
             content = r.dig("functionResponse", "response", "content")
-            lines << "[Gemini Empty Result] tool_result[#{idx}] content preview: #{content.to_s[0..100]}..."
+            lines << "[Gemini Empty Result] tool_result[#{idx}] content: #{content.to_s.length} characters"
           end
           lines.join("\n")
         }
@@ -3288,8 +3279,8 @@ module GeminiHelper
         Monadic::Utils::ExtraLogger.log {
           lines = ["[Jupyter Debug] session_tool_results count=#{session_tool_results.length}"]
           session_tool_results.each_with_index do |r, idx|
-            content = r.dig("functionResponse", "response", "content").to_s[0..200]
-            lines << "[Jupyter Debug] result[#{idx}]: #{content}"
+            content = r.dig("functionResponse", "response", "content").to_s
+            lines << "[Jupyter Debug] result[#{idx}]: #{content.length} characters"
           end
           lines.join("\n")
         }
@@ -3417,7 +3408,7 @@ module GeminiHelper
     # Log tool calls for debugging
     Monadic::Utils::ExtraLogger.log {
       lines = ["[DEBUG Tools] Processing #{tool_calls.length} tool calls:"]
-      tool_calls.each { |tc| lines << "  - #{tc['name']} with args: #{tc['args'].inspect[0..200]}" }
+      tool_calls.each { |tc| lines << "  - #{tc['name']}" }
       lines.join("\n")
     }
     

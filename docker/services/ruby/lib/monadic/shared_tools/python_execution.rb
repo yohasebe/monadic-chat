@@ -129,7 +129,7 @@ module MonadicSharedTools
       # See code_interpreter_claude.mdsl "PATH CONVENTIONS" block.
       if command.to_s.include?('~/monadic/data')
         Monadic::Utils::ExtraLogger.log {
-          "[PythonExecution] ~/monadic/data detected in run_bash_command — model likely confused container vs host paths. Command: #{command.to_s[0..200]}"
+          "[PythonExecution] ~/monadic/data detected in run_bash_command — model likely confused container vs host paths."
         }
       end
 

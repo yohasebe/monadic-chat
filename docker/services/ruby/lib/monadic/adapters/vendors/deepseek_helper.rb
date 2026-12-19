@@ -1093,13 +1093,11 @@ module DeepSeekHelper
     if tools.any?
       finish_reason = nil
 
-      DebugHelper.debug("DeepSeek tools before processing: #{tools.inspect}", category: :api, level: :verbose)
-
       # Every call of the round: one entry per call from the stream, or one
       # entry holding them all when they were written as text.
       tools_data = tools.values.flat_map { |t| Array(t.dig("choices", 0, "message", "tool_calls")) }
 
-      DebugHelper.debug("DeepSeek tools_data after processing: #{tools_data.inspect}", category: :api, level: :debug)
+      DebugHelper.debug("DeepSeek tool calls: #{tools_data.map { |t| t.dig("function", "name") }.inspect}", category: :api, level: :debug)
 
       thinking_on = deepseek_thinking_on?(obj)
       reasoning_content = thinking_on ? text_result&.dig("choices", 0, "message", "reasoning_content").to_s : ""

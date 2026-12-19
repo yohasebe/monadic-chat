@@ -246,7 +246,7 @@ module WebSocketHelper
             obj = JSON.parse(message_data)
             obj = BooleanParser.parse_hash(obj)
           rescue JSON::ParserError => e
-            DebugHelper.debug("Invalid JSON in WebSocket message: #{message_data[0..100]}", category: :websocket, level: :error)
+            DebugHelper.debug("Invalid JSON in WebSocket message: #{message_data.to_s.bytesize} bytes", category: :websocket, level: :error)
             send_to_client(connection, { "type" => "error", "content" => "invalid_message_format" })
             next
           end

@@ -105,7 +105,6 @@ module WebSocketHelper
 
               if CONFIG["EXTRA_LOGGING"]
                 DebugHelper.debug("WebSocket: Extracted citation HTML from text", category: :api, level: :info)
-                DebugHelper.debug("WebSocket: Citation HTML: #{citation_html[0..100]}...", category: :api, level: :debug)
               end
             end
           elsif CONFIG["EXTRA_LOGGING"]

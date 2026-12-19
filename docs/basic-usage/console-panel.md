@@ -114,7 +114,7 @@ Open the `~/monadic/log` folder. This folder contains log files for Monadic Chat
 - `docker_startup.log`: Log file for Docker startup.
 - `server.log`: Log file for the Monadic Chat server.
 - `command.log`: Log file for command execution and code execution.
-- `jupyter.log`: Log file for cells added to jupyter notebook.
+- `jupyter.log`: Log file for cells added to jupyter notebook (their number and size).
 
 When `Extra Logging` is enabled in the settings panel, an additional `extra.log` records each chat as streaming JSON objects, from the start of Monadic Chat until it exits. It is intended for debugging.
 

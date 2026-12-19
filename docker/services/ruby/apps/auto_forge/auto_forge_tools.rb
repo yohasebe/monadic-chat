@@ -157,19 +157,12 @@ module AutoForgeTools
           begin
             # Send with session ID for targeted delivery
             helper_class.send_progress_fragment(fragment, session_id)
-
-            if CONFIG && CONFIG["EXTRA_LOGGING"]
-              puts "[AutoForgeTools] Sent progress to session #{session_id}: #{fragment["content"][0..50]}..." if fragment["content"]
-            end
           rescue => e
             if CONFIG && CONFIG["EXTRA_LOGGING"]
-              puts "[AutoForgeTools] Error sending progress: #{e.message}"
+              puts "[AutoForgeTools] Error sending progress: #{e.class}"
             end
           end
         end
-      elsif CONFIG && CONFIG["EXTRA_LOGGING"]
-        # Fallback to console output when WebSocketHelper not available
-        puts "[AutoForgeTools] Progress (no WebSocket): #{fragment["content"]}" if fragment["content"]
       end
     end
 

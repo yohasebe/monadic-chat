@@ -30,6 +30,8 @@ RSpec.describe "The log of a message's requests" do
   # line begins with.
   ANSWERED = "Marigoldine"
   RETURNED = "Thistlewick"
+  # Given to the tool by the model.
+  ARGUED = "Hawthornby"
 
   let(:helper) { Class.new(MonadicApp) { include OpenAIHelper }.new }
 
@@ -69,7 +71,7 @@ RSpec.describe "The log of a message's requests" do
   # response in them repeats the request's instructions, as the Responses
   # API does.
   def streams(format, instructions)
-    [format.calls([["first_tool", {}]]), format.text(["a" * 250, " #{ANSWERED}."])].map do |records|
+    [format.calls([["first_tool", { "note" => ARGUED }]]), format.text(["a" * 250, " #{ANSWERED}."])].map do |records|
       records.map { |r| r["response"] ? r.merge("response" => r["response"].merge("instructions" => instructions)) : r }
     end
   end
@@ -118,8 +120,10 @@ RSpec.describe "The log of a message's requests" do
   end
 
   LOGGED.each do |name, (vendor, provider, key, format, kind)|
-    it "has none of the texts of a request to #{name}, nor the end of a long answer or tool result" do
+    it "has none of the texts of a request to #{name}, of a tool's arguments, nor the end of a long answer or tool result" do
       lines = []
+      printed = StringIO.new
+      stub_const("CONFIG", CONFIG.to_h.merge("EXTRA_LOGGING" => true))
       logger = Monadic::Utils::ExtraLogger
       allow(logger).to receive(:enabled?).and_return(true)
       %i[log log_raw].each do |m|
@@ -136,14 +140,20 @@ RSpec.describe "The log of a message's requests" do
                   { "role" => "user", "text" => "Who is Halcyrene?", "active" => true },
                   { "role" => "assistant", "text" => "A name.", "active" => true }]
       answers = streams(format, "Speak as Quillon. Call me Brindlemoor.")
-      bodies = turn_bodies(vendor, format: format, kind: kind, key: key, models: [model], messages: messages,
-                                   answers: answers, result: "#{'b' * 250} #{RETURNED}.",
-                                   message: { "model" => model, "context_size" => "9", "max_tokens" => "300",
-                                              "message" => "Where is Zorvath Lane?",
-                                              "initial_prompt" => "Speak as Quillon.",
-                                              "own_instructions" => "Call me Brindlemoor." })
+      bodies = begin
+        outputs = [$stdout, $stderr]
+        $stdout = $stderr = printed
+        turn_bodies(vendor, format: format, kind: kind, key: key, models: [model], messages: messages,
+                            answers: answers, result: "#{'b' * 250} #{RETURNED}.",
+                            message: { "model" => model, "context_size" => "9", "max_tokens" => "300",
+                                       "message" => "Where is Zorvath Lane?",
+                                       "initial_prompt" => "Speak as Quillon.",
+                                       "own_instructions" => "Call me Brindlemoor." })
+      ensure
+        $stdout, $stderr = outputs
+      end
       sent = bodies.map { |body| JSON.generate(body) }.join
-      logged = lines.join("\n")
+      logged = (lines + [printed.string]).join("\n")
       WRITTEN.each_value { |word| expect(sent).to include(word) }
       expect(logged).not_to be_empty
       WRITTEN.each { |what, word| expect(logged).not_to include(word), "the log has #{what}" }
@@ -151,6 +161,8 @@ RSpec.describe "The log of a message's requests" do
       expect(logged).not_to include(ANSWERED)
       expect(sent).to include(RETURNED)
       expect(logged).not_to include(RETURNED)
+      expect(sent).to include(ARGUED)
+      expect(logged).not_to include(ARGUED)
     end
   end
 end

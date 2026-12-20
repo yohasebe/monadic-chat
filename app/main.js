@@ -758,6 +758,7 @@ function runMonadicWithInput(subcommand, input) {
 // Reads the references before the containers start, at most once per app
 // run unless they change or some could not be read. A key that could not be
 // read is reported by name and reason, and stays unset; the rest still work.
+// Keys that 1Password as a whole kept back are reported together.
 async function readSecretReferences() {
   const refs = opReferences.referencesIn(readEnvFile(getEnvPath()));
   const count = Object.keys(refs).length;
@@ -770,9 +771,9 @@ async function readSecretReferences() {
   }
   const { failures, fresh } = await secretCache.ensure(refs);
   if (!fresh) return;
-  for (const [key, code] of Object.entries(failures)) {
+  for (const { message, code, key, count } of opReferences.failureNotices(failures)) {
     const reason = i18n.t(`messages.opReferenceReasons.${code}`);
-    writeToScreen(formatMessage('warning', 'messages.opReferenceFailed', { key, reason }));
+    writeToScreen(formatMessage('warning', `messages.${message}`, { key, count, reason }));
   }
 }
 

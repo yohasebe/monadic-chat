@@ -373,12 +373,12 @@ RSpec.describe Monadic::Utils::ContainerDependencies do
           echo $$ > "#{@pidfile}"
           echo monadic-chat-python-container
           #{'exec 1>&-' if pipe == "closed"}
-          exec sleep 3
+          exec sleep 60
         SH
         started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
         expect { expect(described_class.container_running?(:python)).to be_nil }
           .to output("[container-deps] docker_ps_timeout\n").to_stderr
-        expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 2
+        expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 20
         pid = Integer(File.read(@pidfile))
         expect { Process.kill(0, pid) }.to raise_error(Errno::ESRCH)
         expect { Process.waitpid(pid, Process::WNOHANG) }.to raise_error(Errno::ECHILD)

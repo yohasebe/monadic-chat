@@ -196,13 +196,14 @@ RSpec.describe Monadic::Workbench::PdfText do
 
   it "leaves no thread of a run behind when it is stopped" do
     runs("slow")
-    before = Thread.list.size
+    before = Thread.list
     reading = Thread.new { pdf_text.extract("%PDF", first: 1, last: 1, deadline: soon) }
     sleep 0.05 until calls.any?
     reading.kill
     reading.join(10)
-    sleep 0.1
-    expect(Thread.list.size).to eq(before)
+    left = -> { (Thread.list - before - [reading]).select(&:alive?) }
+    20.times { left.call.empty? ? break : sleep(0.1) }
+    expect(left.call).to be_empty
   end
 
   {

@@ -178,6 +178,7 @@
     "opReferencesStaleContainer": "Der Ruby-Container wurde mit einer früheren Version erstellt und kann keine aus 1Password gelesenen Schlüssel verwenden; die Anbieter würden statt der Schlüssel die op://-Verweise erhalten. Erstellen Sie ihn mit <b>Actions → Build Ruby Container</b> neu und drücken Sie dann <b>Start</b>.",
     "requestCheckStaleContainer": "Der Ruby-Container wurde mit einer früheren Version erstellt und prüft nicht, wer ihm Anfragen sendet. Er wurde angehalten. Erstellen Sie ihn mit <b>Actions → Build Ruby Container</b> neu und drücken Sie dann <b>Start</b>.",
     "opReferenceFailed": "{{key}} konnte nicht aus 1Password gelesen werden: {{reason}}. Funktionen, die diesen Schlüssel benötigen, sind bis zum nächsten Start nicht verfügbar.",
+    "opReferencesIncomplete": "1Password hat die Anfrage nicht abgeschlossen: {{reason}}. Funktionen, die die {{count}} nicht gelesenen Schlüssel benötigen, sind bis zum nächsten Start nicht verfügbar.",
     "opReferenceReasons": {
       "opMissing": "die 1Password-CLI (op) wurde nicht gefunden",
       "notSignedIn": "1Password ist gesperrt oder die CLI ist nicht angemeldet",

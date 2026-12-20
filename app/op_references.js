@@ -97,14 +97,49 @@ function run(cmd, args, input, timeoutMs = OP_TIMEOUT_MS) {
 }
 
 // A reason code for a failed op call. op's own message is not shown: it can
-// repeat the reference.
+// repeat the reference. A reference that points nowhere is told from the
+// whole message. For the other reasons the names it quotes and the reference
+// are set aside first, so an item called "Locked" is not read as a locked
+// 1Password, and only what op says about its prompt counts as declined.
 function classify(stderr) {
-  const text = String(stderr || '').toLowerCase();
+  const whole = String(stderr || '').toLowerCase();
+  if (/isn't (an item|a vault|a field)|not found|could not find|no item|invalid secret reference|invalid reference/.test(whole)) return 'notFound';
+  const text = whole
+    .replace(/op:\/\/\S+/g, ' ')
+    .replace(/"[^"]*"|'[^']*'|`[^`]*`/g, ' ');
   if (text === 'timeout') return 'timeout';
   if (/not (currently )?signed in|sign in|session expired|no accounts|locked/.test(text)) return 'notSignedIn';
-  if (/dismiss|cancel|denied|authorization/.test(text)) return 'cancelled';
-  if (/isn't (an item|a vault|a field)|not found|could not find|no item|invalid secret reference|invalid reference/.test(text)) return 'notFound';
+  if (/prompt dismissed|authorization (denied|timeout|cancel)|cancell?ed by/.test(text)) return 'cancelled';
   return 'failed';
+}
+
+// Reasons that are about 1Password as a whole, not about one reference.
+const ACCESS_REASONS = new Set(['timeout', 'notSignedIn', 'cancelled']);
+function isAccessFailure(code) {
+  return ACCESS_REASONS.has(code);
+}
+
+// After these no further key is read: the user declined, or a prompt went
+// unanswered for the whole wait.
+const STOP_REASONS = new Set(['timeout', 'cancelled']);
+
+// After these a key is read once more when another key was read: 1Password
+// may have been unlocked in between.
+const AGAIN_REASONS = new Set(['notSignedIn', 'failed']);
+
+// What to tell the user about failed reads: one notice for each reason
+// 1Password as a whole kept keys back, then one for each other key.
+function failureNotices(failures) {
+  const entries = Object.entries(failures || {});
+  const notices = [];
+  for (const reason of ACCESS_REASONS) {
+    const count = entries.filter(([, code]) => code === reason).length;
+    if (count > 0) notices.push({ message: 'opReferencesIncomplete', code: reason, count });
+  }
+  for (const [key, code] of entries) {
+    if (!isAccessFailure(code)) notices.push({ message: 'opReferenceFailed', code, key });
+  }
+  return notices;
 }
 
 // The command for `op inject` with its template on stdin. op (2.41 and
@@ -124,7 +159,11 @@ function injectCall(op, platform = process.platform) {
 // op inject fails as a whole when any reference fails; only then is each one
 // read on its own, to tell which keys failed and why. Each of those reads is
 // an `op inject` of that reference alone, so the reference goes on stdin and
-// never in argv, where other processes can list it.
+// never in argv, where other processes can list it. No key is read after
+// 1Password declined or did not answer, in the read of all or of one, so the
+// prompt is not shown again for every key; the keys not yet read fail for
+// the same reason. A key op could not read while 1Password was locked, or
+// for no reason of its own, is read once more when another key was read.
 async function resolveReferences(refs, { op = locateOp(), runner = run, platform = process.platform } = {}) {
   const keys = Object.keys(refs);
   const values = {};
@@ -154,11 +193,36 @@ async function resolveReferences(refs, { op = locateOp(), runner = run, platform
     return { values, failures };
   }
 
-  for (const key of keys) {
+  const held = classify(all.stderr);
+  if (STOP_REASONS.has(held)) {
+    for (const key of keys) failures[key] = held;
+    return { values, failures };
+  }
+
+  const again = [];
+  const readOne = async key => {
     const one = await runner(cmd, args, `{{ ${refs[key]} }}\n`);
     const value = one.code === 0 ? injected(one.stdout) : '';
-    if (value) values[key] = value;
-    else failures[key] = one.code === 0 ? 'failed' : classify(one.stderr);
+    if (value) {
+      values[key] = value;
+      delete failures[key];
+      return null;
+    }
+    failures[key] = one.code === 0 ? 'failed' : classify(one.stderr);
+    if (one.code !== 0 && AGAIN_REASONS.has(failures[key])) again.push(key);
+    return failures[key];
+  };
+  const readEach = async list => {
+    for (const [index, key] of list.entries()) {
+      const reason = await readOne(key);
+      if (!STOP_REASONS.has(reason)) continue;
+      for (const rest of list.slice(index + 1)) failures[rest] = reason;
+      return false;
+    }
+    return true;
+  };
+  if (await readEach(keys) && Object.keys(values).length > 0) {
+    await readEach(again.splice(0));
   }
   return { values, failures };
 }
@@ -273,6 +337,8 @@ module.exports = {
   locateOp,
   run,
   classify,
+  isAccessFailure,
+  failureNotices,
   startedAtFrom,
   resolveReferences,
   resolveOne,

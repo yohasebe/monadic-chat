@@ -1120,6 +1120,31 @@ describe('live view (non-card display, default during active)', () => {
     expect(lv().style.display).toBe('none');
   });
 
+  it('follows the params when they are replaced while a conversation runs, and the box with them', async () => {
+    const box = () => document.getElementById('lc-cardview-toggle');
+    await start();
+    expect(discourse().style.display).toBe('none');
+
+    window.params['sts_card_view'] = true;
+    LC.onAssistantFragment({ content: 'Hello', is_first: true });
+    expect(discourse().style.display).not.toBe('none');
+    expect(lv().style.display).toBe('none');
+    expect(box().checked).toBe(true);
+
+    delete window.params['sts_card_view'];
+    LC.onSttPartial({ content: 'hi' });
+    expect(discourse().style.display).toBe('none');
+    expect(lv().style.display).not.toBe('none');
+    expect(box().checked).toBe(false);
+
+    window.params['sts_card_view'] = true;
+    LC.onCardAppended();
+    expect(discourse().style.display).not.toBe('none');
+    delete window.params['sts_card_view'];
+    LC.onStt({ content: 'hi there' });
+    expect(discourse().style.display).toBe('none');
+  });
+
   it('switches immediately when the card view toggle changes', async () => {
     await start();
     const toggle = document.getElementById('lc-cardview-toggle');

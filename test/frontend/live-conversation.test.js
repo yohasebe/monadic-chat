@@ -1072,6 +1072,23 @@ describe('live view (non-card display, default during active)', () => {
   it('hides discourse and shows the 2-zone live view while active (default)', async () => {
     await start();
     expect(discourse().style.display).toBe('none');
+    LC.onSttPartial({ content: 'hello' });
+    expect(lv().style.display).toBe('block');
+  });
+
+  it('keeps the live view out of sight until it has words, and again after a new Start', async () => {
+    await start();
+    expect(lv().style.display).toBe('none');
+    LC.onAssistantFragment({ content: 'Hello', is_first: true });
+    expect(lv().style.display).toBe('block');
+    expect(discourse().style.display).toBe('none');
+
+    LC.stopConversation();
+    await start();
+    expect(lv().style.display).toBe('none');
+    LC.onSttPartial({ content: '' });
+    expect(lv().style.display).toBe('none');
+    LC.onSttPartial({ content: 'hi' });
     expect(lv().style.display).toBe('block');
   });
 

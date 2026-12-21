@@ -439,7 +439,6 @@
     if (liveViewWanted()) {
       discourse.style.setProperty('display', 'none', 'important');
       lv.style.removeProperty('display');
-      lv.style.setProperty('display', 'block');
       renderLiveView();
     } else {
       lv.style.setProperty('display', 'none', 'important');
@@ -502,6 +501,10 @@
   function renderLiveView() {
     const prev = $id('lc-live-prev');
     const cur = $id('lc-live-current');
+    // Shown once there are words in it: an empty one reads as the user's
+    // turn to speak, while the conversation is still being opened.
+    const lv = $id('lc-liveview');
+    if (lv) lv.style.setProperty('display', liveCurrent.role ? 'block' : 'none');
     let prevEntry = livePrev;
     // Zone invariant: never show one utterance in both zones — a
     // same-role prev whose text is a prefix of (or equal to) the current

@@ -114,7 +114,9 @@ module Monadic
           },
           generator: ->(session, _options) {
             lang = session[:runtime_settings][:language]
-            Monadic::Utils::LanguageConfig.system_prompt_for_language(lang)
+            Monadic::Utils::LanguageConfig.system_prompt_for_language(
+              lang, interface: session.dig(:parameters, "ui_language")
+            )
           }
         },
         {

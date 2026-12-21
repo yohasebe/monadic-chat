@@ -44,6 +44,20 @@ RSpec.describe Monadic::Utils::LanguageConfig do
       expect(prompt).to include("Do NOT mention or acknowledge")
     end
 
+    it "begins 'auto' in the interface's language, and in English where that is not one it knows" do
+      expect(described_class.system_prompt_for_language("auto", interface: "ja"))
+        .to include("Default to Japanese when there is no prior user message")
+      [nil, "", "auto", "xyz"].each do |code|
+        expect(described_class.system_prompt_for_language("auto", interface: code))
+          .to include("Default to English when there is no prior user message")
+      end
+    end
+
+    it "keeps a language that was set, whatever the interface's is" do
+      expect(described_class.system_prompt_for_language("fr", interface: "ja"))
+        .to eq(described_class.system_prompt_for_language("fr"))
+    end
+
     it "returns empty string for nil" do
       expect(described_class.system_prompt_for_language(nil)).to eq("")
     end

@@ -419,11 +419,23 @@
     discourse.parentNode.insertBefore(lv, discourse);
   }
 
+  // Whether the view on the screen is the live one.
+  let liveShown = false;
+
+  // The params can be replaced while a conversation runs (a reset's come
+  // after its Start): what arrives is drawn in the view they name now.
+  function followView() {
+    if (active && liveShown !== liveViewWanted()) applyViewMode();
+  }
+
   function applyViewMode() {
     const discourse = $id('discourse');
     ensureLiveView();
     const lv = $id('lc-liveview');
+    const box = $id('lc-cardview-toggle');
+    if (box) box.checked = cardViewEnabled();
     if (!discourse || !lv) return;
+    liveShown = liveViewWanted();
     if (liveViewWanted()) {
       discourse.style.setProperty('display', 'none', 'important');
       lv.style.removeProperty('display');
@@ -1109,6 +1121,7 @@
   // ── Inbound message hooks (wired from websocket.js) ────────────────
   function onSttPartial(data) {
     if (!lcMode || !active) return;
+    followView();
     noteActivity();
     if (liveViewWanted()) {
       // Empty carries no bubble: the server sends blank stt when it
@@ -1127,6 +1140,7 @@
 
   function onStt(data) {
     if (!lcMode) return;
+    followView();
     if (liveViewWanted()) {
       // Same empty-guard as onSttPartial (hallucination-suppressed blank).
       const text = (data && data.content) || '';
@@ -1287,6 +1301,7 @@
   // transcript (an interrupting utterance is always newer than the
   // response it interrupts).
   function onCardAppended() {
+    followView();
     const discourse = $id('discourse');
     if (!discourse) return;
     const temp = $id('temp-card');
@@ -1418,6 +1433,7 @@
   // — except the first fragment of a tool's ANSWER, which liveAppend folds
   // into the same zone as a new paragraph (see liveAppend).
   function onAssistantFragment(data) {
+    followView();
     if (!liveViewWanted()) return;
     liveAppend('assistant', (data && data.content) || '', !!(data && data.is_first),
                data && data.segment_id, !!(data && data.tool_break));

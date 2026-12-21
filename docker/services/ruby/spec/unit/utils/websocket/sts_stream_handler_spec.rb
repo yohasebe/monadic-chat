@@ -582,6 +582,15 @@ RSpec.describe "WebSocketHelper STS bridge" do
   end
 
   describe "initiate_from_assistant (STS_INITIATE)" do
+    it "greets in the language of the interface when the conversation's language is automatic" do
+      host = build_host(params: { "app_name" => "VoiceChatOpenAI" })
+      state = fresh_state(instructions: "You are a friendly assistant.")
+      state[:language] = "auto"
+      state[:interface] = "ja"
+
+      expect(host.send(:sts_greeting_instructions, state)).to include("Default to Japanese")
+    end
+
     it "sends response.create with greeting instructions and opens the gate immediately" do
       host = build_host(params: { "app_name" => "VoiceChatOpenAI" })
       state = fresh_state(instructions: "You are a friendly assistant.")
@@ -649,6 +658,40 @@ RSpec.describe "WebSocketHelper STS bridge" do
       expect(nudge).to include(WebSocketHelper::STS_INITIATE_INSTRUCTIONS)
       expect(nudge).to include(
         Monadic::Utils::LanguageConfig.system_prompt_for_language("ja"))
+    end
+
+    it "begins the Gemini greeting nudge in the language of the interface when the language is automatic" do
+      host = build_host(params: { "app_name" => "LiveConversationGemini" })
+      state = fresh_state(instructions: "You are a friendly assistant.")
+      state.merge!(provider: "gemini", language: "auto", interface: "ja", session_ready: true, seeded: true,
+                   bridge_task: double(:bridge_task, finished?: false))
+      host.session[:_sts] = state
+
+      conn = StsFakeConn.new
+      Async do |task|
+        writer = task.async { host.send(:sts_writer_loop, conn, state, "ws-test") }
+        host.handle_sts_initiate(nil, {})
+        task.sleep(0.02)
+        state[:cmd_queue].enqueue(nil)
+        writer.wait
+      end
+
+      nudge = conn.parsed_writes.find { |w| w["clientContent"] }.dig("clientContent", "turns", 0, "parts", 0, "text")
+      expect(nudge).to include("Default to Japanese")
+    end
+
+    {
+      build_sts_session_update_payload: "gpt-realtime-2.1",
+      build_xai_session_update_payload: "grok-voice-3.0",
+      build_gemini_setup_payload: "gemini-live"
+    }.each do |builder, model|
+      it "begins in the language of the interface in what #{builder} sends, when the language is automatic" do
+        host = build_host(params: { "app_name" => "VoiceChatOpenAI" })
+        state = { model: model, voice: "alloy", instructions: "Speak slowly.", language: "auto", interface: "ja" }
+
+        expect(host.send(builder, state).to_json).to include("Default to Japanese")
+        expect(host.send(builder, state.merge(interface: nil)).to_json).to include("Default to English")
+      end
     end
 
     it "streams the assistant greeting as fragments without an stt message" do
@@ -1219,6 +1262,11 @@ RSpec.describe 'STS voice whitelist' do
   end
 
   let(:params) { { 'model' => 'gpt-realtime-2.1' } }
+
+  it "keeps the interface's language with the conversation" do
+    expect(state_for(params.merge('ui_language' => 'ja'))[:interface]).to eq('ja')
+    expect(state_for(params)[:interface]).to be_nil
+  end
 
   it 'keeps a voice the realtime API supports' do
     st = state_for({ 'model' => 'gpt-realtime-2.1', 'tts_voice' => 'coral' })

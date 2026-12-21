@@ -82,6 +82,18 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
         expect(result[0][:content]).to include('LANGUAGE MATCHING')
         expect(result[0][:content]).to include('Default to English')
       end
+
+      it 'begins in the language of the interface when set to auto' do
+        session = {
+          runtime_settings: { language: 'auto' },
+          parameters: { 'ui_language' => 'ja' }
+        }
+
+        result = described_class.build_injections(session: session, options: {})
+
+        expect(result[0][:name]).to eq(:language_preference)
+        expect(result[0][:content]).to include('Default to Japanese')
+      end
     end
 
     context 'with websearch enabled' do

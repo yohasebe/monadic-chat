@@ -112,7 +112,7 @@ module WebSocketHelper
   # prompt — see the :start branch in the writer.
   def sts_greeting_instructions(state)
     language_prompt = Monadic::Utils::LanguageConfig
-                      .system_prompt_for_language(state[:language] || "auto").to_s
+                      .system_prompt_for_language(state[:language] || "auto", interface: state[:interface]).to_s
     [state[:instructions].to_s, language_prompt, STS_INITIATE_INSTRUCTIONS]
       .map(&:strip).reject(&:empty?).join("\n\n")
   end
@@ -1523,6 +1523,7 @@ module WebSocketHelper
       span: span && span[:name],
       canon_start: span && span[:canon_start],
       language: language,
+      interface: params["ui_language"] || params[:ui_language],
       # The chat the conversation is in (sts_left?: none yet is the first
       # the session has): a card is made for no other.
       chat_id: session[Monadic::Workspace::Chats::SESSION_KEY],
@@ -1719,7 +1720,7 @@ module WebSocketHelper
     # same directive text the typed pipeline uses (LanguageConfig), so the
     # two pipelines cannot drift apart on wording.
     language_prompt = Monadic::Utils::LanguageConfig
-                      .system_prompt_for_language(state[:language] || "auto").to_s
+                      .system_prompt_for_language(state[:language] || "auto", interface: state[:interface]).to_s
     instructions = [state[:instructions].to_s, language_prompt]
                    .map(&:strip).reject(&:empty?).join("\n\n")
     instructions = sts_append_tools_guidance(instructions, state)
@@ -1763,7 +1764,7 @@ module WebSocketHelper
     audio_input[:transcription] = { language_hint: lang_code } if lang_code
 
     language_prompt = Monadic::Utils::LanguageConfig
-                      .system_prompt_for_language(state[:language] || "auto").to_s
+                      .system_prompt_for_language(state[:language] || "auto", interface: state[:interface]).to_s
     instructions = [state[:instructions].to_s, language_prompt]
                    .map(&:strip).reject(&:empty?).join("\n\n")
     instructions = sts_append_tools_guidance(instructions, state)
@@ -1791,7 +1792,7 @@ module WebSocketHelper
   # automaticActivityDetection where an equivalent exists.
   def build_gemini_setup_payload(state)
     language_prompt = Monadic::Utils::LanguageConfig
-                      .system_prompt_for_language(state[:language] || "auto").to_s
+                      .system_prompt_for_language(state[:language] || "auto", interface: state[:interface]).to_s
     instructions = [state[:instructions].to_s, language_prompt]
                    .map(&:strip).reject(&:empty?).join("\n\n")
     instructions = sts_append_tools_guidance(instructions, state)
@@ -2184,7 +2185,7 @@ module WebSocketHelper
             # language. The nudge text stays upstream-only — the canon is
             # untouched.
             nudge_language = Monadic::Utils::LanguageConfig
-                             .system_prompt_for_language(state[:language] || "auto").to_s
+                             .system_prompt_for_language(state[:language] || "auto", interface: state[:interface]).to_s
             nudge = [nudge_language, STS_INITIATE_INSTRUCTIONS]
                     .map(&:strip).reject(&:empty?).join("\n\n")
             conn.write({ clientContent: {

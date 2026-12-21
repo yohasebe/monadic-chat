@@ -93,15 +93,19 @@ module Monadic
         end
 
         # Generate system prompt addition for language preference
-        def system_prompt_for_language(language_code)
+        # @param interface [String, nil] the code of the interface's language:
+        #   what "auto" begins in, before the user has said anything
+        def system_prompt_for_language(language_code, interface: nil)
           return "" if language_code.nil?
 
           # For "auto" mode, instruct AI to match the user's language
           if language_code == "auto"
+            first = LANGUAGES.dig(interface.to_s, :english)
+            first = "English" if first.nil? || interface.to_s == "auto"
             return <<~PROMPT.strip
 
               LANGUAGE MATCHING: Respond in the same language as the user's message.
-              - Default to English when there is no prior user message
+              - Default to #{first} when there is no prior user message
               - Detect the language of each user message and respond in that language
               - If the user switches languages, follow their lead
               - Do NOT mention or acknowledge this language matching behavior in your response (e.g., avoid phrases like "I'll respond in English" or "Since you're writing in Japanese, I'll continue in Japanese")

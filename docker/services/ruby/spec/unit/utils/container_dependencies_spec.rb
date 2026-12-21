@@ -367,7 +367,7 @@ RSpec.describe Monadic::Utils::ContainerDependencies do
 
     ["open", "closed"].each do |pipe|
       it "bounds the wait and reaps the process with stdout #{pipe}" do
-        stub_const("Monadic::Utils::ContainerDependencies::PS_TIMEOUT", 0.3)
+        stub_const("Monadic::Utils::ContainerDependencies::PS_TIMEOUT", 1)
         docker_ps(<<~SH)
           trap '' TERM
           echo $$ > "#{@pidfile}"

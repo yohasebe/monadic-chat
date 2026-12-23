@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';">
   <script src="window-theme.js"></script>
   <title>Passphrase</title>
-  <link rel="stylesheet" href="vendor/montserrat/montserrat.css">
+  <link rel="stylesheet" href="vendor/inter/inter.css">
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <style>
     /* Laid out like a Web UI modal: the colors come from tokens.css (shared
@@ -13,7 +13,7 @@
        used if the shared file could not be loaded. */
     html { font-size: 14px; }
     body {
-      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans CJK JP", "Original Yu Gothic", "Yu Gothic", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Sans Emoji";
+      font-family: var(--font-sans, 'Inter', sans-serif);
       font-size: 0.95rem;
       margin: 0;
       background: var(--modal-bg, #ffffff);

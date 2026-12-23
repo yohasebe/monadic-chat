@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <script src="./window-theme.js"></script>
     <title>Monadic Chat Settings</title>
-    <link rel="stylesheet" href="vendor/montserrat/montserrat.css">
+    <link rel="stylesheet" href="vendor/inter/inter.css">
     <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
     <style>
     * { box-sizing: border-box; }
@@ -19,7 +19,7 @@
     }
 
     body, input, textarea, button, select, pre {
-      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans CJK JP", "Original Yu Gothic", "Yu Gothic", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Sans Emoji";
+      font-family: var(--font-sans, 'Inter', sans-serif);
     }
 
     /* ─── Grid Layout ─── */
@@ -1247,7 +1247,7 @@
               background-color: rgba(0,0,0,0.5); z-index: 3000; display: flex; align-items: center;
               justify-content: center;">
             <div class="confirm-dialog-box" style="border-radius: 10px; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-                padding: 24px; max-width: 420px; font-family: 'Montserrat', sans-serif;">
+                padding: 24px; max-width: 420px; font-family: var(--font-sans, 'Inter', sans-serif);">
               <h3 id="actionConfirmDialogTitle" class="confirm-dialog-text" style="margin-top: 0; font-size: 16px; font-weight: 600;">${settingsI18n.t('settings.messages.unsavedTitle')}</h3>
               <p class="confirm-dialog-text" style="margin-bottom: 20px; font-weight: normal; font-size: 14px;">
                 ${settingsI18n.t('settings.messages.actionConfirmMessage') || 'Save settings and execute?'}
@@ -1456,7 +1456,7 @@
               background-color: rgba(0,0,0,0.5); z-index: 3000; display: flex; align-items: center;
               justify-content: center;">
             <div class="confirm-dialog-box" style="border-radius: 10px; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-                padding: 24px; max-width: 420px; font-family: 'Montserrat', sans-serif;">
+                padding: 24px; max-width: 420px; font-family: var(--font-sans, 'Inter', sans-serif);">
               <h3 id="unsavedDialogTitle" class="confirm-dialog-text" style="margin-top: 0; font-size: 16px; font-weight: 600;">${settingsI18n.t('settings.messages.unsavedTitle') || 'Unsaved Changes'}</h3>
               <p class="confirm-dialog-text" style="margin-bottom: 20px; font-weight: normal; font-size: 14px;">
                 ${settingsI18n.t('settings.messages.unsavedMessage') || 'You have unsaved changes. Save before closing?'}

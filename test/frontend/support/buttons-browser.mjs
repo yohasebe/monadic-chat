@@ -28,6 +28,7 @@ const TOOLS = `${between('<div class="d-flex align-items-center flex-wrap messag
 const SEND = between('<button id="send"', '<button id="clear"') + between('<button id="clear"', '</button>') + '</button>';
 
 const WEB = `<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="/vendor/css/inter.css">
 <link rel="stylesheet" href="/vendor/css/montserrat.css">
 <link rel="stylesheet" href="/css/vendor-layers.css">
 <link rel="stylesheet" href="/css/tokens.css">

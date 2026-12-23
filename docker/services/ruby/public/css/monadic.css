@@ -130,8 +130,12 @@ html {
   margin: 0;
 }
 
+body,
+[lang] {
+  font-family: var(--font-sans);
+}
+
 body {
-  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans CJK JP", "Original Yu Gothic", "Yu Gothic", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Sans Emoji";
   color: var(--text-primary);
   background-color: var(--bg-body);
   line-height: 1.8;
@@ -356,6 +360,7 @@ textarea {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  line-height: 1.25;
 }
 
 /* Links - Theme-aware Colors (ID selectors have sufficient specificity) */
@@ -433,9 +438,12 @@ textarea {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
 }
 
+#main-nav .nav-text {
+  font-family: 'Montserrat', sans-serif;
+}
+
 #main-nav .nav-text .text-main {
   font-weight: 500;
-  font-family: 'Montserrat', sans-serif;
   color: #555;
   font-size: 1.7rem;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
@@ -765,7 +773,7 @@ div[class*="alert-"]::after {
 }
 
 span.status {
-  font-family: var(--bs-font-sans-serif);
+  font-family: var(--font-sans);
   font-size: inherit;
   font-weight: 400;
   line-height: 1.5;
@@ -1264,7 +1272,6 @@ div.diagram svg {
 .card-body table {
   border: 1px solid var(--border-tertiary);
   border-collapse: collapse;
-  width: 100%;
   background-color: var(--bg-input);
   margin: 1.5em 0;
   box-shadow: var(--shadow-sm);
@@ -1289,7 +1296,7 @@ div.diagram svg {
 
 .card-body table th,
 .card-body table td {
-  padding: 10px;
+  padding: 5px 10px;
   text-align: left;
   border: 1px solid var(--border-tertiary);
 }
@@ -1321,6 +1328,12 @@ legend {
 
 .card-text {
   line-height: 1.6;
+}
+
+.card-text:lang(ja),
+.card-text:lang(zh),
+.card-text:lang(ko) {
+  line-height: 1.7;
 }
 
 /* Reset and explicitly set equal margins for paragraphs */
@@ -5072,7 +5085,10 @@ small, .small,
 .message-tools { row-gap: 8px; }
 /* Voice input and its meter, beside the other tools (hidden by monadic.js
    where the browser cannot record). */
-.voice-input { display: inline-flex; align-items: center; }
+/* What was heard goes under the button where both do not fit, and takes no
+   room while there is none. */
+.voice-input { display: inline-flex; flex-wrap: wrap; align-items: center; }
+#user-panel #asr-p-value:empty { display: none; }
 /* A hidden word as the conversation shows it: its title says what was sent. */
 .word-table-shown { border-bottom: 1px dotted #4f78b8; cursor: help; }
 /* A shared folder path shown by its file name: its title is the whole path. */
@@ -6389,6 +6405,22 @@ body.side-pane-resizing {
     /* Apart as the side column's panels are. */
     gap: var(--spacing-lg);
     min-height: 0;
+  }
+  /* The terminal's log takes the height its bar leaves. */
+  .workbench-view-terminal > .workbench-terminal-wrap {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: var(--spacing-md);
+  }
+  .workbench-terminal-wrap > .workbench-terminal-bar {
+    flex: none;
+  }
+  .workbench-terminal-wrap > .workbench-terminal {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: none;
   }
 }
 /* Putting a file from the computer on the work screen (workbench.js): the

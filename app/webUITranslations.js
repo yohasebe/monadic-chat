@@ -391,6 +391,7 @@ const webUITranslations = {
       setLanguage(language) {
         if (this.translations[language]) {
           this.currentLanguage = language;
+          document.documentElement.lang = language;
           return true;
         }
         console.warn(`Language ${language} not found, using English`);

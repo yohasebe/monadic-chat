@@ -36,13 +36,21 @@ RSpec.describe 'the pinned vendor asset list' do
     expect(assets.map { |a| a[2] }.uniq.size).to eq(assets.size)
   end
 
-  it 'lists each file vendor_fetch writes, with the generated stylesheet' do
+  it 'lists each file vendor_fetch writes, with the generated stylesheets' do
     manifest = bash('vendor_manifest').split("\n").map { |l| l.split("\t") }
-    expect(manifest.size).to eq(assets.size + 1)
-    expect(manifest.map(&:first)).to include('css/montserrat.css', 'css/katex.min.css', 'fonts/KaTeX_Main-Regular.woff2',
+    expect(manifest.size).to eq(assets.size + 2)
+    expect(manifest.map(&:first)).to include('css/inter.css', 'css/montserrat.css', 'css/katex.min.css', 'fonts/KaTeX_Main-Regular.woff2',
                                              'pdfjs/pdf.min.mjs', 'pdfjs/pdf.worker.min.mjs',
                                              'soundfont/FluidR3_GM/acoustic_grand_piano-mp3/A4.mp3')
     manifest.each { |_path, sha| expect(sha).to match(/\A\h{64}\z/) }
+  end
+
+  it 'ships the license of each text font, named in its stylesheet' do
+    listed = bash('vendor_manifest').split("\n").map { |l| l.split("\t").first }
+    { 'Inter' => 'INTER_CSS', 'Montserrat' => 'MONTSERRAT_CSS' }.each do |font, sheet|
+      expect(listed).to include("fonts/#{font}-OFL.txt")
+      expect(bash("printf '%s' \"$#{sheet}\"")).to include("/vendor/fonts/#{font}-OFL.txt")
+    end
   end
 
   it 'refuses an error response or a mismatched file instead of saving it' do

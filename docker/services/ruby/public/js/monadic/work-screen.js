@@ -1838,9 +1838,9 @@
       pressText('detail', 'The AI would press "{text}" on the page in the work screen\'s browser.', offer.text));
     var parts = [detail];
     if (offer.host) parts.unshift(el('strong', 'work-screen-live-ask-host', offer.host));
-    var allow = el('button', 'btn btn-primary', t('ui.browserPress.ask', 'Allow this'));
+    var allow = el('button', 'btn btn-sm btn-primary', t('ui.browserPress.ask', 'Allow this'));
     allow.type = 'button';
-    var skip = el('button', 'btn btn-secondary', t('ui.browserPress.skip', 'Set aside'));
+    var skip = el('button', 'btn btn-sm btn-secondary', t('ui.browserPress.skip', 'Set aside'));
     skip.type = 'button';
     var choices = el('div', 'offer-choices');
     choices.append(allow, skip);

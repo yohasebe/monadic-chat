@@ -430,8 +430,9 @@
   // The tab in front as a message is sent with it (workbench_attention):
   // its name, and the item opened in it with its version and the number
   // of that selection (when the server answered it). The user's moves
-  // count from here again.
+  // count from here again, and an earlier turn's desk goes back to now.
   function attentionNow() {
+    if (past) backToNow();
     if (!tabsShown() || !board) return null;
     movedSinceSend = false;
     sideMovedSinceSend = false;
@@ -823,7 +824,8 @@
   // The turn shown from a card of the chat shown ({ mid, turn, request,
   // chat }), or null: the present desk is hidden meanwhile, so nothing of
   // it is said to be in view and nothing of the past one goes with a
-  // message. It never outlives its chat's work screen: another chat (a new
+  // message, and sending one goes back to the present desk. It never
+  // outlives its chat's work screen: another chat (a new
   // one, a reset, a load, one continued) and a connection's first view (a
   // reload, a reconnect) go back to the present desk.
   let past = null;

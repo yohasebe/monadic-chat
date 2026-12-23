@@ -27,6 +27,7 @@ const FILES = between('<div id="shared-files-pane"', '<div id="history-pane"')
 
 const filler = (n, word) => Array.from({ length: n }, (_, i) => `<p>${word} ${i}</p>`).join('');
 const PAGE = `<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="/vendor/css/inter.css">
 <link rel="stylesheet" href="/vendor/css/montserrat.css">
 <link rel="stylesheet" href="/css/vendor-layers.css">
 <link rel="stylesheet" href="/css/tokens.css">
@@ -173,6 +174,54 @@ async function wide(browser, base) {
   // The same width for every pane.
   await page.evaluate(() => window.LayoutController.setPane('work'));
   out.work = await page.evaluate(measure);
+  // A short table and one with long text, in a card.
+  out.tables = await page.evaluate(() => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.width = '600px';
+    const table = (text) => `<table><tr><th>No</th><th>Name</th></tr><tr><td>1</td><td>${text}</td></tr></table>`;
+    card.innerHTML = `<div class="card-body"><div class="card-text">${table('short')}${table('long text '.repeat(60))}</div></div>`;
+    document.body.appendChild(card);
+    const room = card.querySelector('.card-text').getBoundingClientRect().width;
+    const [short, long] = Array.from(card.querySelectorAll('table')).map((t) => t.getBoundingClientRect().width);
+    card.remove();
+    return { room, short, long };
+  });
+  // The fonts drawn with, for each language of a text.
+  out.fonts = await page.evaluate(async () => {
+    const lines = document.createElement('div');
+    lines.innerHTML = '<nav id="main-nav"><span class="nav-text"><span class="text-main">Monadic</span><span class="text-highlight">Chat</span></span></nav>'
+      + ['en', 'ja', 'zh', 'ko'].map((lang) => `<p lang="${lang}">text</p>`).join('');
+    document.body.appendChild(lines);
+    await document.fonts.ready;
+    const first = (el) => getComputedStyle(el).fontFamily.split(',').slice(0, 2).map((f) => f.trim().replace(/["']/g, ''));
+    const seen = {
+      logo: Array.from(lines.querySelectorAll('.nav-text > span')).map((el) => first(el)[0]),
+      text: Object.fromEntries(Array.from(lines.querySelectorAll('p')).map((el) => [el.lang, first(el)])),
+      loaded: Array.from(new Set(Array.from(document.fonts).filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, ''))))
+    };
+    lines.remove();
+    return seen;
+  });
+  // The terminal with a long log, without and with a line in the bar above
+  // it, and with that line wrapped over several.
+  out.terminal = await page.evaluate(async () => {
+    const pane = document.getElementById('work-screen-pane');
+    const measured = [];
+    for (const words of [0, 8, 120]) {
+      pane.innerHTML = '<div class="workbench-head"><div class="workbench-put mb-2"><div class="workbench-tabs rounded"><button type="button" class="workbench-tab">Terminal</button></div></div></div>'
+        + '<div class="workbench-view workbench-view-terminal"><div class="workbench-terminal-wrap">'
+        + `<div class="workbench-terminal-bar"><span>${'word '.repeat(words)}</span></div>`
+        + `<div class="workbench-terminal">${'<div class="workbench-terminal-line">line</div>'.repeat(200)}</div></div></div>`;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const log = pane.querySelector('.workbench-terminal');
+      const column = document.getElementById('menu').getBoundingClientRect();
+      const box = log.getBoundingClientRect();
+      measured.push({ below: Math.min(column.bottom, window.innerHeight) - box.bottom, height: box.height, scrolls: log.scrollHeight > log.clientHeight });
+    }
+    pane.replaceChildren();
+    return measured;
+  });
   await page.evaluate(() => window.LayoutController.setPane('files'));
   out.files = await page.evaluate(measure);
   // The Files pane scrolled: its controls stay right under the column's bar.

@@ -2,7 +2,7 @@
 
 The Electron pages (`app/index.html`, `app/settings.html`) load these files
 locally so that icons and text render the same without a network connection.
-Every file except `montserrat/montserrat.css` is a byte-for-byte copy from the
+Every file except `inter/inter.css` is a byte-for-byte copy from the
 npm package named below.
 
 ## Font Awesome Free 6.4.0
@@ -18,16 +18,16 @@ npm package named below.
   required attribution, and the file is identical to the CDN copy previously
   referenced with an integrity hash.
 
-## Montserrat (variable, 100–900)
+## Inter (variable, 100–900)
 
-- Source: `@fontsource-variable/montserrat@5.3.0` (npm integrity
-  `sha512-7PaZoxaxrWLAyrhO46v65An9LhUhfkTExWLhfbywYZCnZEgg/W1rEHnlNmZKjNZ3nJTVYyicqxlJt10z/26yTA==`)
+- Source: `@fontsource-variable/inter@5.3.2` (npm integrity
+  `sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==`)
 - Included: the Latin and Latin Extended subsets, normal and italic
-  (`montserrat-latin{,-ext}-wght-{normal,italic}.woff2`), and the license as
+  (`inter-latin{,-ext}-wght-{normal,italic}.woff2`), and the license as
   `OFL.txt`. Other scripts fall back to system fonts.
-- `montserrat.css` is written for this app: the package's `@font-face` rules
-  for those four files, renamed from `Montserrat Variable` to `Montserrat` and
-  pointing at files in the same directory.
+- `inter.css` is written for this app: the package's `@font-face` rules for
+  those four files, renamed from `Inter Variable` to `Inter` and pointing at
+  files in the same directory.
 - License: SIL OFL 1.1 (see `OFL.txt`)
 
 ## Updating

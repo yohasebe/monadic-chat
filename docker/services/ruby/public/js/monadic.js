@@ -3628,6 +3628,7 @@ document.addEventListener("DOMContentLoaded", function () {
   
   // Helper function to update RTL for message areas only (defined globally)
   function updateRTLInterface(langCode) {
+    if (window.WsSessionHandler) window.WsSessionHandler.setMessageLanguage(langCode);
     if (isRTLLanguage(langCode)) {
       document.body.classList.add("rtl-messages");
     } else {

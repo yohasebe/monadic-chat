@@ -1295,11 +1295,11 @@
       codeAsk = data.offer_id;
       const allow = document.createElement('button');
       allow.type = 'button';
-      allow.className = 'btn btn-primary';
+      allow.className = 'btn btn-sm btn-primary';
       allow.textContent = t('ui.liveCodeRun.allow', 'Allow in this conversation');
       const skip = document.createElement('button');
       skip.type = 'button';
-      skip.className = 'btn btn-secondary';
+      skip.className = 'btn btn-sm btn-secondary';
       skip.textContent = t('ui.liveCodeRun.skip', 'Not now');
       const choices = document.createElement('div');
       choices.className = 'offer-choices';

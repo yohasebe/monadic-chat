@@ -25,7 +25,7 @@ The web UI serves third-party libraries from `/vendor` so that it works offline.
 
 ## How Fetching Works
 
-`vendor_fetch` keeps a file whose hash matches its pin and downloads any other (`curl --fail`). A failed download or a hash mismatch stops with an error, so an HTTP error page is never saved as an asset. It also writes `css/montserrat.css` from `MONTSERRAT_CSS` and links `css/fonts` to `../fonts`, where `katex.min.css` looks for the KaTeX fonts.
+`vendor_fetch` keeps a file whose hash matches its pin and downloads any other (`curl --fail`). A failed download or a hash mismatch stops with an error, so an HTTP error page is never saved as an asset. It also writes `css/inter.css` and `css/montserrat.css` from `INTER_CSS` and `MONTSERRAT_CSS`, and links `css/fonts` to `../fonts`, where `katex.min.css` looks for the KaTeX fonts.
 
 maxGraph has no browser build to download. `npm run build:maxgraph` builds `vendor/js/maxgraph.bundle.js` from the locked `@maxgraph/core`.
 

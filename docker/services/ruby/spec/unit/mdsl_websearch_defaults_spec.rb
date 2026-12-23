@@ -110,20 +110,6 @@ RSpec.describe 'MDSL Web Search Default Settings' do
           mdsl_file = File.join(__dir__, "../../apps/#{app_name}/#{app_name}_#{provider}.mdsl")
           expect(parse_mdsl_websearch(mdsl_file)).to eq(true), "#{app_name}_#{provider}.mdsl should have websearch true"
         end
-
-        # The MDSL `websearch true` lets the app's chats search, but without
-        # a system prompt nudge
-        # the LLM (especially native-search providers like Claude /
-        # Gemini) often won't actually USE the tool. Each chat-style
-        # app must therefore advertise web search in its prompt the
-        # same way the Chat app does.
-        it "mentions web search in the system prompt of #{app_name}_#{provider}" do
-          mdsl_file = File.join(__dir__, "../../apps/#{app_name}/#{app_name}_#{provider}.mdsl")
-          content = MdslSource.system_prompt(mdsl_file)
-          expect(content).to match(/web search|search the web/i),
-            "#{app_name}_#{provider}.mdsl should mention web search in system_prompt " \
-            "so the model knows the tool is available"
-        end
       end
     end
   end

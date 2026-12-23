@@ -1329,7 +1329,7 @@ module GeminiHelper
       temperature: temperature, max_tokens: max_tokens,
       is_thinking_model: is_thinking_model, thinking_level: thinking_level,
       reasoning_effort: reasoning_effort, tool_capable: tool_capable,
-      system_message: system_message
+      system_message: system_message, use_native_websearch: use_native_websearch
     )
 
     # Build message contents (role translation, image/PDF injection, user message augmentation)
@@ -1721,7 +1721,7 @@ module GeminiHelper
   # Build the Gemini API request body (safety settings, generationConfig, thinkingConfig, systemInstruction)
   def build_gemini_request_body(obj:, model_name:, session:, context:, temperature:, max_tokens:,
                                 is_thinking_model:, thinking_level:, reasoning_effort:, tool_capable:,
-                                system_message:)
+                                system_message:, use_native_websearch:)
     # SSOT gate: only models whose spec advertises a "temperature" range accept
     # a user/MDSL temperature. No Gemini entry does — the Gemini 3 guide
     # mandates the default (1.0); lower values risk looping / degraded output —
@@ -1833,9 +1833,8 @@ module GeminiHelper
         base_prompt: system_message["text"],
         session: session,
         options: {
-          websearch_enabled: false,  # Gemini handles websearch differently
-          reasoning_model: false,
-          websearch_prompt: nil,
+          websearch_enabled: use_native_websearch,
+          websearch_prompt: Monadic::WebSearchSetting::NATIVE_PROMPT,
           system_prompt_suffix: obj["system_prompt_suffix"]
         },
         separator: "\n\n---\n\n"

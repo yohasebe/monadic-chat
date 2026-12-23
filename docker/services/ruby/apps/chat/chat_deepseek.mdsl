@@ -30,7 +30,7 @@ app "ChatDeepSeek" do
   end
   icon "comment"
 
-  system_prompt ChatPrompt.of(ChatPrompt::INTRODUCTION, ChatPrompt::NOTES, ChatPrompt::FILES, <<~GUIDELINES, ChatPrompt::WEB_SEARCH)
+  system_prompt ChatPrompt.of(ChatPrompt::INTRODUCTION, ChatPrompt::NOTES, ChatPrompt::FILES, <<~GUIDELINES)
     ## Guidelines
     - Generate ONE response only - do not repeat or rephrase your answer
     - Be concise yet comprehensive in your responses

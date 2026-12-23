@@ -45,6 +45,7 @@
     - The `Browser` tab (formerly `URL`) starts the chat's browser the first time it is shown and opens it on the page it showed when it closed, and the `Whiteboard` tab opens the whiteboard as it was left; the browser has an address bar, and its menu puts the main text of the page shown into the message box
     - The Knowledge Base is called the Library; every app searches it, and a conversation is kept from the `Library` tab
     - Web search and the Library are no longer switches in each chat; turn them off under `Sources the AI can use` in Settings (General)
+    - Chat, the apps built on it and Voice Chat tell the AI of web search only when it can search
     - DeepSeek chats search the web with their own search; `TAVILY_API_KEY` is used only by Cohere and Ollama chats
     - Live Conversation searches the web with its provider's own search, and on xAI also searches X
     - `Anonymize` hides words in the conversation's text only, also when they are written in another case or width or with other separators

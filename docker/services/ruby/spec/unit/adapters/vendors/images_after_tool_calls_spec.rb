@@ -45,7 +45,7 @@ RSpec.describe "Images in the request after tool calls" do
     def build(role)
       body = {}
       obj = { "model" => Monadic::Utils::ModelSpec.get_provider_models("xai", "chat")&.first, "function_returns" => [] }
-      messages, _containing_image = helper.send(:build_grok_messages, context, role, obj, {}, body, nil, nil, nil)
+      messages, _containing_image = helper.send(:build_grok_messages, context, role, obj, {}, body, nil, nil, nil, false)
       messages
     end
 

@@ -30,8 +30,7 @@ app "ChatGrok" do
   end
   icon "comment"
 
-  system_prompt ChatPrompt.of(ChatPrompt::INTRODUCTION, ChatPrompt::NOTES, ChatPrompt::FILES, ChatPrompt::GUIDELINES,
-                              ChatPrompt::WEB_SEARCH)
+  system_prompt ChatPrompt.of(ChatPrompt::INTRODUCTION, ChatPrompt::NOTES, ChatPrompt::FILES, ChatPrompt::GUIDELINES)
 
   llm do
     provider "xai"

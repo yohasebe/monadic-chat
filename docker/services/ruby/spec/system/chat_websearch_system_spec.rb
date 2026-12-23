@@ -31,26 +31,7 @@ RSpec.describe "Chat Apps Web Search Configuration", type: :system do
         
         features_content = features_match[1]
         
-        # Check websearch setting based on provider capabilities
-        if features_content.match(/websearch\s+(true|false)/)
-          websearch_enabled = features_content.match(/websearch\s+(true|false)/)[1] == "true"
-
-          # Native providers: openai, grok, xai, gemini, google, claude, anthropic
-          provider_normalized = provider.downcase
-          has_native_support = ['openai', 'grok', 'xai', 'gemini', 'google', 'claude', 'anthropic'].include?(provider_normalized)
-
-          expected_value = has_native_support
-
-          expect(websearch_enabled).to eq(expected_value),
-            "#{app_name} should have websearch #{expected_value} (provider: #{provider}, native support: #{has_native_support})"
-
-          # System prompt should still mention web search capability
-          expect(content).to match(/web\s+search|current\s+events|recent\s+information/i),
-            "#{app_name} should mention web search capability in prompt"
-        else
-          # If websearch is not explicitly set, it defaults to false
-          puts "#{app_name}: websearch not explicitly set (defaults to false)"
-        end
+        expect(features_content).to match(/websearch\s+true/), "#{app_name} should have websearch true"
       end
     end
   end
@@ -67,13 +48,9 @@ RSpec.describe "Chat Apps Web Search Configuration", type: :system do
         prompt = MdslSource.system_prompt(app_file)
         
         # Check for balanced approach (not too research-focused like Research Assistant)
-        # Even with websearch false, prompts should mention the capability
         expect(prompt).not_to match(/professional research assistant/i),
           "#{app_name} should remain a general chat app, not a research specialist"
         
-        # Should mention web search is available when needed
-        expect(prompt).to match(/web\s+search|when\s+needed/i),
-          "#{app_name} should mention web search is available when user enables it"
       end
     end
   end

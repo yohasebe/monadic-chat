@@ -26,7 +26,7 @@ RSpec.describe 'Gemini Show Thinking wiring' do
                        thinking_level: 'low',
                        reasoning_effort: nil,
                        tool_capable: false,
-                       system_message: nil)
+                       system_message: nil, use_native_websearch: false)
     body.dig('generationConfig', 'thinkingConfig', 'includeThoughts')
   end
 
@@ -53,7 +53,7 @@ RSpec.describe 'Gemini Show Thinking wiring' do
                        session: { parameters: {} }, context: [],
                        temperature: nil, max_tokens: 1000,
                        is_thinking_model: true, thinking_level: 'low',
-                       reasoning_effort: nil, tool_capable: false, system_message: nil)
+                       reasoning_effort: nil, tool_capable: false, system_message: nil, use_native_websearch: false)
     expect(body.dig('generationConfig', 'thinkingConfig', 'thinkingBudget')).to be > 0
   end
   %w[gemini-3.6-flash gemini-3.8-flash].each do |model|
@@ -64,7 +64,7 @@ RSpec.describe 'Gemini Show Thinking wiring' do
         obj: obj, model_name: model, session: { parameters: {} }, context: [],
         temperature: nil, max_tokens: 1000, is_thinking_model: caps[:is_thinking_model],
         thinking_level: caps[:thinking_level], reasoning_effort: caps[:reasoning_effort],
-        tool_capable: false, system_message: nil)
+        tool_capable: false, system_message: nil, use_native_websearch: false)
       config = body.dig('generationConfig', 'thinkingConfig')
       expect(config['thinkingBudget']).to eq(0)
       expect(config).not_to have_key('thinkingLevel')
@@ -77,7 +77,7 @@ RSpec.describe 'Gemini Show Thinking wiring' do
         obj: obj, model_name: model, session: { parameters: {} }, context: [],
         temperature: nil, max_tokens: 1000, is_thinking_model: caps[:is_thinking_model],
         thinking_level: caps[:thinking_level], reasoning_effort: caps[:reasoning_effort],
-        tool_capable: false, system_message: nil)
+        tool_capable: false, system_message: nil, use_native_websearch: false)
       expect(body.dig('generationConfig', 'thinkingConfig', 'thinkingBudget')).to eq(14000)
     end
 

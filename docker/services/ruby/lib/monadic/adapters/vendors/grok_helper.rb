@@ -289,7 +289,7 @@ module GrokHelper
 
   # Build context_messages array from context for the API request
   # Returns [context_messages, messages_containing_img]
-  private def build_grok_messages(context, role, obj, session, body, message_with_snippet, prompt_suffix, data, &block)
+  private def build_grok_messages(context, role, obj, session, body, message_with_snippet, prompt_suffix, data, websearch_native, &block)
     messages_containing_img = false
     system_message_modified = false
     context_messages = context.compact.map do |msg|
@@ -298,8 +298,8 @@ module GrokHelper
         augmented_text = Monadic::Utils::SystemPromptInjector.augment(
           base_prompt: msg["text"], session: session,
           options: {
-            websearch_enabled: false, reasoning_model: false,
-            websearch_prompt: nil, system_prompt_suffix: obj["system_prompt_suffix"]
+            websearch_enabled: websearch_native, websearch_prompt: Monadic::WebSearchSetting::NATIVE_PROMPT,
+            system_prompt_suffix: obj["system_prompt_suffix"]
           },
           separator: "\n\n---\n\n"
         )
@@ -1132,7 +1132,7 @@ module GrokHelper
 
     context = model_facing_context(context)
     context_messages, _messages_containing_img = build_grok_messages(
-      context, role, obj, session, body, message_with_snippet, prompt_suffix, data, &block
+      context, role, obj, session, body, message_with_snippet, prompt_suffix, data, websearch_native, &block
     )
 
     # Convert context_messages to Responses API input format

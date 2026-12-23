@@ -19,7 +19,7 @@ RSpec.describe "Grok tool rounds of a turn" do
   def sent(obj)
     session = { parameters: obj, messages: [] }
     context = [{ "role" => "system", "text" => "S" }, { "role" => "user", "text" => "Go" }]
-    messages, = helper.send(:build_grok_messages, context, "tool", obj, session, {}, nil, nil, nil)
+    messages, = helper.send(:build_grok_messages, context, "tool", obj, session, {}, nil, nil, nil, false)
     helper.convert_messages_to_input(messages).filter_map do |item|
       case item["type"]
       when "function_call" then [:call, item["call_id"]]
@@ -50,7 +50,7 @@ RSpec.describe "Grok tool rounds of a turn" do
     obj["function_returns"] = [{ "call_id" => "c1", "content" => "one" }]
     session = { parameters: obj, messages: [] }
     context = [{ "role" => "system", "text" => "S" }, { "role" => "user", "text" => "Go" }]
-    messages, = helper.send(:build_grok_messages, context, "tool", obj, session, {}, nil, nil, nil)
+    messages, = helper.send(:build_grok_messages, context, "tool", obj, session, {}, nil, nil, nil, false)
     types = helper.convert_messages_to_input(messages).map { |item| item["type"] }.compact
     expect(types.last(3)).to eq(%w[reasoning function_call function_call_output])
   end

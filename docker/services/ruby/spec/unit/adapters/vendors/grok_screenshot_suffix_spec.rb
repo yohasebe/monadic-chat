@@ -14,7 +14,7 @@ RSpec.describe "Grok prompt suffix and a screenshot after a tool" do
   end
 
   def build(role, obj, session)
-    helper.send(:build_grok_messages, context, role, obj, session, {}, nil, suffix, nil).first
+    helper.send(:build_grok_messages, context, role, obj, session, {}, nil, suffix, nil, false).first
   end
 
   it "adds the suffix to the user's message" do

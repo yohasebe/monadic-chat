@@ -141,7 +141,6 @@ module Monadic
           priority: 80,
           condition: ->(session, options) {
             options[:websearch_enabled] == true &&
-              options[:reasoning_model] != true &&
               !options[:websearch_prompt].to_s.empty?
           },
           generator: ->(_session, options) {
@@ -536,7 +535,6 @@ module Monadic
         # @param session [Hash] Session data containing runtime settings and parameters
         # @param options [Hash] Options hash containing:
         #   - websearch_enabled [Boolean] Whether web search is enabled
-        #   - reasoning_model [Boolean] Whether the model is a reasoning model
         #   - websearch_prompt [String] Provider-specific web search prompt
         #   - system_prompt_suffix [String] Custom system prompt suffix
         #   - prompt_suffix [String] User message suffix

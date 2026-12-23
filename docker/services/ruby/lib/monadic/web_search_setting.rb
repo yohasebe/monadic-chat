@@ -11,6 +11,13 @@ module Monadic
   module WebSearchSetting
     KEY = 'WEB_SEARCH_IN_CHATS'
 
+    # What a model that searches with its provider's own tool is told of it,
+    # in the requests that carry the tool.
+    NATIVE_PROMPT = <<~TEXT
+
+      Web search is available. Search when the user asks you to, or when the answer needs current information or a fact you should check; do not search for what you can answer as it is, or when the user asks you not to. When you use what you found, cite the sources as HTML links: `<a href="URL" target="_blank" rel="noopener noreferrer">Title</a>`.
+    TEXT
+
     module_function
 
     def on?

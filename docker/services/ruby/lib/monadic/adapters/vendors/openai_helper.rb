@@ -153,10 +153,7 @@ module OpenAIHelper
   # Pre-compiled regex for single-pass replacement (performance optimization)
   SMART_QUOTE_REGEX = Regexp.union(SMART_QUOTE_REPLACEMENTS.keys).freeze
 
-  WEBSEARCH_PROMPT = <<~TEXT
-
-    Web search is available. Search when the user asks you to, or when the answer needs current information or a fact you should check; do not search for what you can answer as it is, or when the user asks you not to. When you use what you found, cite the sources as HTML links: `<a href="URL" target="_blank" rel="noopener noreferrer">Title</a>`.
-  TEXT
+  WEBSEARCH_PROMPT = Monadic::WebSearchSetting::NATIVE_PROMPT
   
 
 
@@ -712,7 +709,6 @@ module OpenAIHelper
         session: session,
         options: {
           websearch_enabled: websearch_enabled,
-          reasoning_model: reasoning_model,
           websearch_prompt: websearch_prompt,
           system_prompt_suffix: obj["system_prompt_suffix"]
         },

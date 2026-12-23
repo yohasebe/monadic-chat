@@ -97,11 +97,10 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
     end
 
     context 'with websearch enabled' do
-      it 'includes websearch injection for non-reasoning models' do
+      it 'includes the websearch injection' do
         session = {}
         options = {
           websearch_enabled: true,
-          reasoning_model: false,
           websearch_prompt: 'Use web search effectively.'
         }
 
@@ -110,19 +109,6 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
         expect(result.length).to eq(2)
         expect(result[0][:name]).to eq(:websearch)
         expect(result[0][:content]).to eq('Use web search effectively.')
-      end
-
-      it 'excludes websearch injection for reasoning models' do
-        session = {}
-        options = {
-          websearch_enabled: true,
-          reasoning_model: true,
-          websearch_prompt: 'Use web search effectively.'
-        }
-
-        result = described_class.build_injections(session: session, options: options)
-
-        expect(result.map { |r| r[:name] }).to eq([:math])
       end
     end
 
@@ -470,7 +456,6 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
         }
         options = {
           websearch_enabled: true,
-          reasoning_model: false,
           websearch_prompt: 'Web search prompt',
           system_prompt_suffix: 'Custom suffix'
         }
@@ -495,7 +480,6 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
         }
         options = {
           websearch_enabled: true,
-          reasoning_model: false,
           websearch_prompt: 'Web search prompt'
         }
 

@@ -1,7 +1,9 @@
 /**
  * The terminal tab of the work screen: each run of code or a command the AI
- * made in the chat (run_code, run_bash_command, lib_installer), oldest first, as the server
- * keeps them (Monadic::Workbench::Terminal). Only read: the user asks for a
+ * made in its newest reply that ran any (run_code, run_bash_command,
+ * lib_installer), oldest first, as the server keeps them
+ * (Monadic::Workbench::Terminal). The runs of earlier replies (earlier) are
+ * read from their turns' cards. Only read: the user asks for a
  * run in the conversation. Every text is set as text, never as markup.
  *
  * The user marks lines of one part (the code or the output) of one run to
@@ -12,7 +14,7 @@
  * the AI to read when it looks at the work screen.
  *
  * WorkbenchTerminal.set(data): the view's terminal ({ available, runs });
- *   returns how many of its runs were not there before.
+ *   returns the latest new run shown that this page asked for, or null.
  * WorkbenchTerminal.available(): whether the chat's app has the terminal.
  * WorkbenchTerminal.render(box, t): shows the runs in box; the end stays
  *   in view while the user has not scrolled up from it.
@@ -33,8 +35,8 @@
   let runs = [];
   // What box shows now, to draw again only when the runs changed.
   let drawnKey = null;
-  // The ids of the runs the log shows.
-  let drawnIds = new Set();
+  // The ids of every run kept as the user began to mark lines.
+  let keptIds = new Set();
   // The lines marked: { run, part, first, last }, or null.
   let mark = null;
   // The user is told the marked run is no longer kept.
@@ -57,8 +59,8 @@
     return Array.isArray(value) ? value.filter((line) => typeof line === 'string') : [];
   }
 
-  // Returns the latest run this page asked for that is new since the last
-  // view (null when none): runs already there as the terminal becomes
+  // Returns the latest run shown that this page asked for and is new since
+  // the last view (null when none): runs already there as the terminal becomes
   // available again are not new.
   function set(data) {
     const before = new Set(runs.map((run) => String(run.id)));
@@ -73,12 +75,17 @@
       changed();
     }
     if (!was) return null;
-    const asked = runs.filter((run) => run.asked === true && !before.has(String(run.id)));
+    const asked = newest().filter((run) => run.asked === true && !before.has(String(run.id)));
     return asked.length ? asked[asked.length - 1] : null;
   }
 
+  // The runs the log shows: the newest reply's.
+  function newest() {
+    return runs.filter((run) => run.earlier !== true);
+  }
+
   function keyOf() {
-    return runs.map((run) => run.id).join(' ');
+    return newest().map((run) => run.id).join(' ');
   }
 
   // Whether the user is at the end of box (or near it).
@@ -146,8 +153,9 @@
       .find((el) => el.dataset.run === at.run && el.dataset.part === at.part && el.dataset.line === at.line) || null;
   }
 
+  // How many runs came since the user began to mark lines.
   function newRuns() {
-    return runs.filter((run) => !drawnIds.has(String(run.id))).length;
+    return runs.filter((run) => !keptIds.has(String(run.id))).length;
   }
 
   // The bar above the log: the mark, with × to take it off, how many runs
@@ -198,12 +206,12 @@
 
   function drawLog(log, t) {
     log.replaceChildren();
-    if (runs.length === 0) {
+    const shown = newest();
+    if (shown.length === 0) {
       log.appendChild(element('p', 'workbench-terminal-empty', t('ui.workbench.terminalEmpty', 'The code and commands the AI runs in this chat are shown here.')));
     } else {
-      runs.forEach((run) => log.appendChild(runNode(run, t)));
+      shown.forEach((run) => log.appendChild(runNode(run, t)));
     }
-    drawnIds = new Set(runs.map((run) => String(run.id)));
     drawnKey = keyOf();
   }
 
@@ -304,6 +312,7 @@
     const selection = typeof window.getSelection === 'function' ? window.getSelection() : null;
     const next = markOf(log, selection);
     if (!next) return;
+    if (!mark) keptIds = new Set(runs.map((run) => String(run.id)));
     mark = next;
     gone = false;
     expiredMark = false;
@@ -345,7 +354,6 @@
     available = false;
     runs = [];
     drawnKey = null;
-    drawnIds = new Set();
     const had = !!mark || gone;
     mark = null;
     gone = false;

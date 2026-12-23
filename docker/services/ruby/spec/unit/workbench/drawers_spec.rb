@@ -397,7 +397,7 @@ RSpec.describe "The work screen's drawers" do
       request = next_turn!
       expect([board.item(file["id"])["place"], board.item(kept_board["id"])["place"]]).to eq(%w[latest latest])
       put_file("late.txt", actor: :agent, request_id: Monadic::Workspace::Ids.generate(:request))
-      expect([board.item(file["id"])["place"], board.item(kept_board["id"])["place"]]).to eq(%w[previous latest])
+      expect([board.item(file["id"])["place"], board.item(kept_board["id"])["place"]]).to eq(%w[stash latest])
       expect(request).not_to be_nil
     end
   end

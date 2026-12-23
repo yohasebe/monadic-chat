@@ -58,7 +58,7 @@ module Monadic
       WHITEBOARD_LISTED = 200
       # The places of the desk, whose files a look lists when the user has
       # none opened, and what the list says.
-      DESK_PLACES = %w[current latest previous].freeze
+      DESK_PLACES = %w[current latest].freeze
       FILES_NOTE = 'The user has no file opened in the files tab, so none was looked at. To look at one, call ' \
                    'look_at_workbench again with item: its id.'
       # What a live voice session's look says of the desk's other files (it
@@ -214,7 +214,7 @@ module Monadic
       # item: an item's id to look at, selected or not (one not selected
       # is read whole).
       # cells: [first, last] (either nil) of a notebook's cells to read in
-      # place of those in view or all.
+      # place of those in view or all; not used for any other item.
       def run(caller, scope: 'visible', images: true, item: nil, cells: nil)
         scope = scope.to_s
         raise Refused.new('unsupported_kind', "scope must be one of #{SCOPES.join(', ')}") unless SCOPES.include?(scope)
@@ -234,9 +234,10 @@ module Monadic
         return listed if listed
 
         selection, named = target_for(board, caller, item)
-        cells = nil if cells.to_a.compact.empty?
-        scope = 'whole' if named || cells
         looked_at = selection.item
+        # A model may fill in the cells for any item: they are a notebook's only.
+        cells = nil if cells.to_a.compact.empty? || !Notebook.notebook?(looked_at.dig('file', 'path').to_s)
+        scope = 'whole' if named || cells
         unless Desk.allows?(Desk.for_session(caller.session), looked_at)
           raise Refused.new('not_in_this_app', Desk::NOT_IN_THIS_APP)
         end
@@ -399,9 +400,6 @@ module Monadic
       # picture or its view).
       def read(board, selection, scope, caller:, deadline:, named: false, files: true, cells: nil)
         item = selection.item
-        if cells && !Notebook.notebook?(item.dig('file', 'path').to_s)
-          raise Refused.new('unsupported_kind', 'only a Jupyter notebook has cells; look without first_cell and last_cell')
-        end
         if item['artifact']
           entry = item['artifact']
           read = Artifact.read(entry['id'], chat_id: board.chat_id)

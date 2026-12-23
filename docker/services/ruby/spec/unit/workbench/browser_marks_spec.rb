@@ -180,9 +180,6 @@ RSpec.describe Monadic::Workbench::BrowserMarks do
       item[:place] = "stash"
       refused("not_markable")
       hold
-      item[:place] = "previous"
-      refused("not_markable")
-      hold
       item[:place] = "current"
       item[:status] = "closed"
       refused("not_on_screen")

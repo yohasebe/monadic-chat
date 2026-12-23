@@ -9,21 +9,21 @@
  *
  * WorkbenchPlaces.build(container, t) → places:
  * - places.regions[name] (desk, stash): { root, head, body, title, count, name }
- * - places.fill(counts, info): counts { current: n, latest: n, previous: n, stash: n };
+ * - places.fill(counts, info): counts { current: n, latest: n, stash: n };
  *   info { limit, empty: { text, icon, action: { label, run, disabled }, drop } (what an
  *   empty desk says; drop: it is a drop area, whose click runs drop), stashName (the
  *   drawer's name) }
  * - places.fillStash(away): the drawer's count (away rows), hidden with none, narrowed by its box
  * - places.regionOf(node): the region a node is in, or null
  * WorkbenchPlaces.regionOf(place): the region an item of a place is shown
- * in (desk, stash), or null (Before is not shown).
+ * in (desk, stash), or null.
  */
 (function (window) {
   'use strict';
 
   const PLACES = ['desk', 'stash'];
-  // What the AI sees is on the desk: Now, Latest and Before.
-  const REGIONS = { current: 'desk', latest: 'desk', previous: 'desk', stash: 'stash' };
+  // What the AI sees is on the desk: Now and Latest.
+  const REGIONS = { current: 'desk', latest: 'desk', stash: 'stash' };
   const OPEN_KEY = 'monadic.workbench.drawer.open';
   const ICONS = { desk: 'fa-pencil', stash: 'fa-box-archive' };
 
@@ -164,7 +164,7 @@
     function fill(counts, info) {
       const given = info || {};
       const now = Number(counts && counts.current) || 0;
-      const latest = (Number(counts && counts.latest) || 0) + (Number(counts && counts.previous) || 0);
+      const latest = Number(counts && counts.latest) || 0;
       const away = Number(counts && counts.stash) || 0;
       const desk = regions.desk;
       // How many are in Now is shown only as it nears the limit.

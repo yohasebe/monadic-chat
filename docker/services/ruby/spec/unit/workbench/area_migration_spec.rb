@@ -110,6 +110,9 @@ RSpec.describe "Reading a work screen kept before items had an area" do
 
   def shared_files = Dir.glob(File.join(@data, "**", "*")).sort
 
+  # An item kept in the place under Latest is read as put away.
+  def placed(item) = item["place"] == "previous" ? item.merge("place" => "stash") : item
+
   def without_areas(items) = items.transform_values { |i| i.except("area") }
 
   # What a board shows of its items: ids in order, with place, kind and area.
@@ -130,13 +133,22 @@ RSpec.describe "Reading a work screen kept before items had an area" do
     expect(second).to eq(first)
     expect(first["items"].transform_values { |i| i["area"] }).to eq(areas_expected)
     expect(first["items"].keys).to eq(kept["items"].keys)
-    expect(without_areas(first["items"])).to eq(kept["items"])
+    expect(without_areas(first["items"])).to eq(kept["items"].transform_values { |i| placed(i) })
     expect(first.except("items")).to eq(kept.except("items"))
     expect(shared_files).to eq(files)
 
     # Saved as read, it reads the same.
     store.save(chat, first)
     expect(store.load(chat)).to eq(first)
+  end
+
+  it "keeps every item of a board with a layer under Latest, and only Latest's speaker" do
+    keep(manifest(layers: { "latest" => { "by" => "agent", "request_id" => request }, "previous" => { "by" => "user", "request_id" => "q" } }))
+
+    first = store.load(chat)
+    expect(first["layers"]).to eq("latest" => { "by" => "agent", "request_id" => request })
+    expect(first["items"].keys).to eq(old_items.map { |i| i["id"] })
+    expect(first["items"].values.map { |i| i["place"] }).not_to include("previous")
   end
 
   it "reads a manifest of the form before places with every item put away and given its area" do
@@ -156,7 +168,7 @@ RSpec.describe "Reading a work screen kept before items had an area" do
     board = Monadic::Workbench::Board.for(chat, store: store)
     once = shown(board)
     expect(once.map { |i| i[:id] }).to eq(old_items.map { |i| i["id"] })
-    expect(once.to_h { |i| [i[:id], i[:place]] }).to eq(old_items.to_h { |i| [i["id"], i["place"]] })
+    expect(once.to_h { |i| [i[:id], i[:place]] }).to eq(old_items.to_h { |i| [i["id"], placed(i)["place"]] })
     expect(once.to_h { |i| [i[:id], i[:area]] }).to eq(areas_expected)
     # A page a restart left waiting is a link, as before.
     expect(once.find { |i| i[:id] == "i_pending" }).to include(kind: "page", status: "link")
@@ -181,7 +193,7 @@ RSpec.describe "Reading a work screen kept before items had an area" do
 
   it "ends a reply a restart stopped as before, and the board read again after that is the same" do
     keep(manifest(reply_request: request))
-    kept = old_items.to_h { |i| [i["id"], i] }
+    kept = old_items.to_h { |i| [i["id"], placed(i)] }
 
     board = Monadic::Workbench::Board.for(chat, store: store)
     once = shown(board)
@@ -189,7 +201,7 @@ RSpec.describe "Reading a work screen kept before items had an area" do
     # copy in the whiteboard's drawer, the others in Now (the gone browser)
     # moved their layers down, the files (none in Now) stayed, and the
     # turns' copies left on the desk went to their drawers.
-    down = { "current" => "latest", "latest" => "previous", "previous" => "stash", "stash" => "stash" }
+    down = { "current" => "latest", "latest" => "stash", "stash" => "stash" }
     expected = kept.to_h do |id, i|
       place = if id == "i_board" then "current"
               elsif i["turn_copy"] then "stash"

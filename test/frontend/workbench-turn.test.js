@@ -74,7 +74,7 @@ describe('WorkbenchTurn', () => {
     expect(box.querySelector('.workbench-turn-item[data-item="sent_p1"] img')).not.toBeNull();
   });
 
-  test('lists Now, Latest then Before, each newest first', () => {
+  test('lists a record with a place under Latest (previous) last, each place newest first', () => {
     const items = [
       { id: 'i_c1', kind: 'file', preview: 'text', name: 'c1.txt', place: 'previous', by: 'user', now: 'same' },
       { id: 'i_a1', kind: 'file', preview: 'text', name: 'a1.txt', place: 'current', by: 'user', now: 'same' },

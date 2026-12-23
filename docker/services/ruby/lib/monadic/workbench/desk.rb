@@ -69,6 +69,18 @@ module Monadic
 
       module_function
 
+      # The FILE_TOOLS the requests of session's chat offer its model
+      # (BaseVendorHelper#offer_tools!).
+      def offered_file_tools(session)
+        app = Monadic::OnlyTools.app_of(session)
+        settings = Monadic::OnlyTools.settings_of(app) or return []
+        params = session[:parameters]
+        guard = Monadic::Utils::ToolDispatchGuard
+        left_out = Monadic::Utils::ProgressiveToolManager.withheld_tool_names(session, app: app).to_a +
+                   Monadic::Utils::ModelSpec.withheld_tools(settings[:provider] || settings['provider'], params['model'] || params[:model])
+        FILE_TOOLS & (guard.offered_names(settings[:tools] || settings['tools']).to_a - left_out)
+      end
+
       # The settings of a `desk` block (key => value, as written) with the
       # defaults for those not written, or a ConfigurationError naming the
       # app, the setting and the values it takes.

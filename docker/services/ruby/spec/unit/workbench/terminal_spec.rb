@@ -223,6 +223,120 @@ RSpec.describe Monadic::Workbench::Terminal do
       expect(terminal.view({ parameters: { "app_name" => "NoRuns" } }, chat_id)).to eq({ "available" => false })
     end
 
+    it "marks the runs of earlier replies, so the page shows those of the newest reply that ran something" do
+      apps(Runs: { tools: [tool("run_code")] })
+      session = { parameters: { "app_name" => "Runs" }, Monadic::Workspace::Chats::SESSION_KEY => chat_id,
+                  messages: [{ "role" => "assistant", "mid" => "m1", "text" => "one" }] }
+      seen = -> { terminal.view(session, chat_id)["runs"].map { |run| [run["output_lines"].first, run["earlier"]] } }
+      requests = Array.new(3) { Monadic::Workspace::Ids.generate(:request) }
+      caller.request_id = requests[0]
+      record("one")
+      record("two")
+      terminal.seal(session, requests[0], session[:messages].last)
+      expect(seen.call).to eq([["one", nil], ["two", nil]])
+
+      # A reply of text only changes nothing; the next one that runs
+      # something does, from its first run on.
+      session[:messages] << { "role" => "assistant", "mid" => "m2", "text" => "words" }
+      terminal.seal(session, requests[1], session[:messages].last)
+      expect(seen.call).to eq([["one", nil], ["two", nil]])
+      caller.request_id = requests[2]
+      record("three")
+      expect(seen.call).to eq([["one", true], ["two", true], ["three", nil]])
+      session[:messages] << { "role" => "assistant", "mid" => "m3", "text" => "three" }
+      terminal.seal(session, requests[2], session[:messages].last)
+      expect(seen.call).to eq([["one", true], ["two", true], ["three", nil]])
+
+      # Every run is still kept, and each turn's card shows those its
+      # terminal had.
+      expect(terminal.runs(chat_id).size).to eq(3)
+      outputs = ->(mid) { terminal.past(session, mid)["runs"].flat_map { |run| run["output_lines"] } }
+      expect(%w[m1 m2 m3].map(&outputs)).to eq([%w[one two], %w[one two], %w[three]])
+
+      # The newest one deleted, the one before is the newest.
+      gone = session[:messages].pop
+      terminal.changed!(session, removed: gone)
+      expect(seen.call).to eq([["one", nil], ["two", nil]])
+    end
+
+    it "shows the last reply that ran something in the order of the messages, whatever is added to an earlier card" do
+      apps(Runs: { tools: [tool("run_code")] })
+      session = { parameters: { "app_name" => "Runs" }, Monadic::Workspace::Chats::SESSION_KEY => chat_id, messages: [] }
+      caller.session = session
+      seen = -> { terminal.view(session, chat_id)["runs"].reject { |run| run["earlier"] }.flat_map { |run| run["output_lines"] } }
+      card = ->(mid) { terminal.past(session, mid)["runs"].flat_map { |run| run["output_lines"] } }
+      a, b, c = Array.new(3) { Monadic::Workspace::Ids.generate(:request) }
+      { a => %w[m1 one], b => %w[m2 two] }.each do |id, (mid, output)|
+        caller.request_id = id
+        record(output)
+        session[:messages] << { "role" => "assistant", "mid" => mid, "text" => output }
+        terminal.seal(session, id, session[:messages].last)
+      end
+      caller.request_id = a
+      record("three")
+      expect(seen.call).to eq(%w[two])
+      expect([card.call("m1"), card.call("m2")]).to eq([%w[one three], %w[two]])
+      terminal.replace_from_messages!(session)
+      expect(seen.call).to eq(%w[two])
+
+      # A request that runs something is shown from its first run, and an
+      # earlier card added to meanwhile does not take its place.
+      caller.request_id = c
+      record("four")
+      expect(seen.call).to eq(%w[four])
+      terminal.close(c)
+      gone = session[:messages].pop
+      terminal.changed!(session, removed: gone)
+      expect(seen.call).to eq(%w[one three])
+    end
+
+    it "keeps to the request that runs now while an earlier card is added to" do
+      apps(Runs: { tools: [tool("run_code")] })
+      session = { parameters: { "app_name" => "Runs" }, Monadic::Workspace::Chats::SESSION_KEY => chat_id,
+                  messages: [{ "role" => "assistant", "mid" => "m1", "text" => "one" }] }
+      caller.session = session
+      a, b = Array.new(2) { Monadic::Workspace::Ids.generate(:request) }
+      caller.request_id = a
+      record("one")
+      terminal.seal(session, a, session[:messages].last)
+      caller.request_id = b
+      record("two")
+      caller.request_id = a
+      record("three")
+      shown = terminal.view(session, chat_id)["runs"].reject { |run| run["earlier"] }
+      expect(shown.flat_map { |run| run["output_lines"] }).to eq(%w[two])
+    end
+
+    it "tells two replies apart before their messages are kept" do
+      apps(Runs: { tools: [tool("run_code")] })
+      session = { parameters: { "app_name" => "Runs" }, Monadic::Workspace::Chats::SESSION_KEY => chat_id }
+      %w[one two].each do |name|
+        caller.request_id = Monadic::Workspace::Ids.generate(:request)
+        record(name)
+      end
+      expect(terminal.view(session, chat_id)["runs"].map { |run| run["earlier"] }).to eq([true, nil])
+    end
+
+    it "shows the request that began to run something last, of two that run at once" do
+      apps(Runs: { tools: [tool("run_code")] })
+      session = { parameters: { "app_name" => "Runs" }, Monadic::Workspace::Chats::SESSION_KEY => chat_id }
+      a, b = Array.new(2) { Monadic::Workspace::Ids.generate(:request) }
+      [a, b, a].each do |id|
+        caller.request_id = id
+        record("out")
+      end
+      expect(terminal.view(session, chat_id)["runs"].map { |run| run["earlier"] }).to eq([true, nil, true])
+    end
+
+    it "counts on a turn's card only the runs its own reply lost" do
+      apps(Runs: { tools: [tool("run_code")] })
+      session = { parameters: { "app_name" => "Runs" }, Monadic::Workspace::Chats::SESSION_KEY => chat_id,
+                  messages: [{ "role" => "assistant", "mid" => "m1", terminal::OMITTED => 4 },
+                             { "role" => "assistant", "mid" => "m2", terminal::OMITTED => 1 },
+                             { "role" => "user", "mid" => "m3" }] }
+      expect(%w[m1 m2 m3].map { |mid| terminal.past(session, mid)["omitted"] }).to eq([4, 1, 1])
+    end
+
     it "goes to the page with the work screen's view" do
       apps(Runs: { tools: [tool("run_code")] })
       record("out\n")

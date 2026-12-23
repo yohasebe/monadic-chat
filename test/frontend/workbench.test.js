@@ -1594,10 +1594,6 @@ describe('Workbench', () => {
         expect(erasures.data).toEqual([{ item_id: 'i_g', version: 'e'.repeat(64), targets: [['m_aaaaaa', 1]], drawings: [] }]);
         erasures.sent();
         expect(window.Workbench.erasuresNow()).toBeNull();
-        // Before: still on the desk, to look at; marked only once brought into Now.
-        const before = Object.assign({}, marked, { place: 'previous' });
-        view([before], { board: { board_id: 'b1', chat_id: 'c_1', revision: 3, items: [before] } });
-        expect(document.querySelector('.workbench-section[data-item="i_g"] .workbench-info').textContent).toContain('Bring it into Now to mark it.');
       });
 
       test('sends the marks of an image in one picture, numbered, and forgets those drawn as earlier ones', () => {
@@ -2836,6 +2832,13 @@ describe('Workbench', () => {
       expect(window.Workbench.turnShown()).toBeNull();
     });
 
+    test('tags an item a record names in the place under Latest by who placed it only', () => {
+      view([]);
+      window.Workbench.showTurn('m_9', '4');
+      answer(turnAsk()[0].request, { items: [{ id: 'i_1', kind: 'image', name: 'a.png', place: 'previous', by: 'user', now: 'same' }] });
+      expect(document.querySelector('#workbench-turn .workbench-item-tag').textContent).toBe('You');
+    });
+
     test('shows the turn of the card from its line for a whiteboard drawn on since, and opens the file for any other', () => {
       document.getElementById('m_9').innerHTML = '<div class="card-text"></div>';
       global.fetch = jest.fn(() => new Promise(() => {}));
@@ -2894,17 +2897,17 @@ describe('Workbench', () => {
       .map((n) => n.dataset.item);
     const a = () => item({ id: 'i_a', artifact_id: 'r_a', name: 'a.png', place: 'current', by: 'user', fresh: true });
     const b = () => item({ id: 'i_b', artifact_id: 'r_b', name: 'b.png', sha256: 'b'.repeat(64), place: 'latest', by: 'agent' });
-    const c = () => item({ id: 'i_c', artifact_id: 'r_c', name: 'c.png', sha256: 'c'.repeat(64), place: 'previous', by: 'user' });
+    const c = () => item({ id: 'i_c', artifact_id: 'r_c', name: 'c.png', sha256: 'c'.repeat(64), place: 'latest', by: 'user' });
     const d = () => item({ id: 'i_d', artifact_id: 'r_d', name: 'd.png', sha256: 'd'.repeat(64), place: 'stash', by: 'user' });
     const board = (items, revision, extra = {}) => ({
-      board: Object.assign({ board_id: 'b1', chat_id: 'c_1', revision, items, layers: { latest: 'agent', previous: 'user' },
+      board: Object.assign({ board_id: 'b1', chat_id: 'c_1', revision, items, layers: { latest: 'agent' },
         now_limit: 10 }, extra), selected: null
     });
     const actions = () => payloads().filter((p) => p.message === 'WORKBENCH_ACTION');
 
-    test('shows Now, Latest then Before on the desk, each tagged, and put away as rows, newest first', () => {
+    test('shows Now then Latest on the desk, each tagged, and put away as rows, newest first', () => {
       const e = () => item({ id: 'i_e', artifact_id: 'r_e', name: 'e.png', sha256: 'e'.repeat(64), place: 'stash', by: 'agent' });
-      view([b(), a(), c(), d(), e()], board([b(), a(), c(), d(), e()], 1));
+      view([c(), b(), a(), d(), e()], board([c(), b(), a(), d(), e()], 1));
       expect(at('desk').filter(Boolean)).toEqual(['i_a', 'i_b', 'i_c']);
       expect(at('stash')).toEqual(['i_e', 'i_d']);
       expect(document.querySelector('.workbench-place-body[data-place="stash"] > .workbench-stash-row')).not.toBeNull();
@@ -2915,7 +2918,7 @@ describe('Workbench', () => {
       const section = (id) => document.querySelector(`.workbench-section[data-item="${id}"]`);
       expect(section('i_a').classList.contains('is-latest')).toBe(false);
       expect(section('i_b').classList.contains('is-latest')).toBe(true);
-      expect(section('i_c').classList.contains('is-previous')).toBe(true);
+      expect(section('i_c').classList.contains('is-latest')).toBe(true);
       expect(tag('i_c')).toBe('You');
       const count = (region) => document.querySelector(`.workbench-place[data-place="${region}"] .workbench-place-count`).textContent;
       expect(count('desk')).toBe('1 / 10');
@@ -3016,10 +3019,10 @@ describe('Workbench', () => {
       expect(menuEntry('i_a', 'Into Now')).toBeNull();
     });
 
-    test('shows the desk Now, Latest then Before, each newest first, and moves along it in that order', () => {
+    test('shows the desk Now then Latest, each newest first, and moves along it in that order', () => {
       const n = (id, place) => item({ id: id, artifact_id: `r_${id}`, name: `${id}.png`, sha256: id.slice(-1).repeat(64),
         place: place, by: 'user' });
-      const all = [n('i_c', 'previous'), n('i_a', 'current'), n('i_b', 'latest'), n('i_d', 'current'), n('i_e', 'latest')];
+      const all = [n('i_c', 'latest'), n('i_a', 'current'), n('i_b', 'latest'), n('i_d', 'current'), n('i_e', 'latest')];
       view(all, Object.assign(board(all, 1), { selected: 'i_d' }));
       expect(at('desk').filter(Boolean)).toEqual(['i_d', 'i_a', 'i_e', 'i_b', 'i_c']);
     });
@@ -3110,7 +3113,7 @@ describe('Workbench', () => {
       expect(actions()).toEqual([]);
     });
 
-    test('keeps a drawn item as it is when it moves on the desk (to Before too), and lets it go when it is put away', () => {
+    test('keeps a drawn item as it is when it moves on the desk (to Latest too), and lets it go when it is put away', () => {
       view([a(), b()], board([a(), b()], 1));
       window.Workbench.select('i_b');
       const img = document.querySelector('.workbench-section[data-item="i_b"] img');
@@ -3119,8 +3122,8 @@ describe('Workbench', () => {
       view([a(), brought], board([a(), brought], 2));
       expect(at('desk').filter(Boolean)).toEqual(['i_b', 'i_a']);
       expect(document.querySelector('.workbench-section[data-item="i_b"] img')).toBe(img);
-      const before = Object.assign(b(), { place: 'previous' });
-      view([a(), before], board([a(), before], 3));
+      const back = Object.assign(b(), { place: 'latest' });
+      view([a(), back], board([a(), back], 3));
       expect(document.querySelector('.workbench-section[data-item="i_b"] img')).toBe(img);
       window.Workbench.select('i_a');
       const away = Object.assign(b(), { place: 'stash' });
@@ -3171,8 +3174,8 @@ describe('Workbench', () => {
       layout.pane = 'work';
       const copy = (id, place) => item({ id, artifact_id: `r_${id}`, name: `${id}.png`, sha256: 'f'.repeat(64), place,
         by: 'user', turn_copy: true });
-      const copies = [copy('i_t1', 'current'), copy('i_t2', 'latest'), copy('i_t3', 'previous'), copy('i_t4', 'stash')];
-      const all = [a(), b(), c(), d()].concat(copies);
+      const copies = [copy('i_t1', 'current'), copy('i_t2', 'latest'), copy('i_t3', 'latest'), copy('i_t4', 'stash')];
+      const all = [a(), c(), b(), d()].concat(copies);
       view(all, Object.assign(board(all, 1), { selected: 'i_t2' }));
       expect(at('desk').filter(Boolean)).toEqual(['i_a', 'i_b', 'i_c']);
       expect(at('stash')).toEqual(['i_d']);
@@ -3201,7 +3204,7 @@ describe('Workbench', () => {
           by: 'user', turn_copy: true });
         const waiting = item({ id: 'i_pw', kind: 'page', artifact_id: undefined, status: 'pending', version: 'page:pending',
           place: 'latest', by: 'user', turn_copy: true });
-        const pictures = [picture('i_p1', 'latest'), picture('i_p2', 'previous'), picture('i_p3', 'stash'), waiting];
+        const pictures = [picture('i_p1', 'latest'), picture('i_p2', 'latest'), picture('i_p3', 'stash'), waiting];
         const all = [a(), open, d()].concat(pictures);
         view(all, Object.assign(board(all, 1), { selected: 'i_p1' }));
         expect(at('desk').filter(Boolean)).toEqual(['i_br', 'i_a']);

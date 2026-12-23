@@ -41,9 +41,9 @@ describe('WorkbenchPlaces', () => {
     expect(places.regionOf(places.regions.stash.body.appendChild(document.createElement('p')))).toBe('stash');
   });
 
-  test('shows Now, Latest and Before on the desk (what the AI sees), and Put away in the drawer', () => {
+  test('shows Now and Latest on the desk (what the AI sees), and Put away in the drawer', () => {
     const regionOf = window.WorkbenchPlaces.regionOf;
-    expect(['current', 'latest', 'previous', 'stash'].map(regionOf)).toEqual(['desk', 'desk', 'desk', 'stash']);
+    expect(['current', 'latest', 'stash'].map(regionOf)).toEqual(['desk', 'desk', 'stash']);
   });
 
   test('makes the drawer taller or shorter from the line along its top, kept while it is open', () => {
@@ -64,9 +64,9 @@ describe('WorkbenchPlaces', () => {
     expect(drawer.style.height).toBe('224px');
   });
 
-  test('takes a desk with only what the turn before last left as not empty', () => {
+  test('takes a desk with only what the last turn left as not empty', () => {
     const places = window.WorkbenchPlaces.build(container);
-    places.fill({ current: 0, latest: 0, previous: 1, stash: 0 }, { limit: 10 });
+    places.fill({ current: 0, latest: 1, stash: 0 }, { limit: 10 });
     expect(places.regions.desk.body.querySelector('.workbench-place-none')).toBeNull();
   });
 

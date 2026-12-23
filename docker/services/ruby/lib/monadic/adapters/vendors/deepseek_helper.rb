@@ -302,13 +302,11 @@ module DeepSeekHelper
         content = Monadic::Utils::SystemPromptInjector.augment(
           base_prompt: msg["text"], session: session,
           options: {
-            websearch_enabled: false, reasoning_model: false,
-            websearch_prompt: nil, system_prompt_suffix: obj["system_prompt_suffix"]
+            websearch_enabled: websearch, websearch_prompt: WEBSEARCH_PROMPT,
+            system_prompt_suffix: obj["system_prompt_suffix"]
           },
           separator: "\n\n---\n\n"
         )
-        # Add websearch prompt if enabled
-        content += "\n\n---\n\n" + WEBSEARCH_PROMPT if websearch
         # Add JSON format prompt in json mode (required by DeepSeek API)
         content += "\n\n---\n\n" + JSON_FORMAT_PROMPT if is_json
         { "role" => msg["role"], "content" => content }

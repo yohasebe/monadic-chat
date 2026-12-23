@@ -495,8 +495,7 @@ module OllamaHelper
           session: session,
           options: {
             websearch_enabled: websearch,
-            reasoning_model: false,
-            websearch_prompt: websearch ? WEBSEARCH_PROMPT : nil,
+            websearch_prompt: WEBSEARCH_PROMPT,
             system_prompt_suffix: obj["system_prompt_suffix"]
           },
           separator: "\n\n---\n\n"

@@ -452,17 +452,13 @@ module CohereHelper
     messages = []
     messages_containing_img = false
 
-    # Check if Progressive Tool Disclosure is enabled
-    ptd_active = APPS[obj["app_name"]]&.respond_to?(:settings) && APPS[obj["app_name"]].settings.dig(:progressive_tools)
-
     # Use unified system prompt injector
     initial_prompt_with_suffix = Monadic::Utils::SystemPromptInjector.augment(
       base_prompt: initial_prompt.to_s,
       session: session,
       options: {
         websearch_enabled: websearch,
-        reasoning_model: false,
-        websearch_prompt: ptd_active ? nil : WEBSEARCH_PROMPT,
+        websearch_prompt: WEBSEARCH_PROMPT,
         system_prompt_suffix: obj["system_prompt_suffix"]
       },
       separator: "\n\n---\n\n"

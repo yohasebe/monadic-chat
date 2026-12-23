@@ -24,7 +24,7 @@ RSpec.describe 'Gemini thinking level' do
       obj: obj, model_name: model, session: { parameters: {} }, context: [],
       temperature: nil, max_tokens: 1000, is_thinking_model: caps[:is_thinking_model],
       thinking_level: caps[:thinking_level], reasoning_effort: caps[:reasoning_effort],
-      tool_capable: false, system_message: nil)
+      tool_capable: false, system_message: nil, use_native_websearch: false)
     body.dig('generationConfig', 'thinkingConfig')
   end
 

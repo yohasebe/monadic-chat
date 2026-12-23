@@ -42,7 +42,7 @@ RSpec.describe 'Gemini temperature policy' do
                   thinking_level: nil,
                   reasoning_effort: nil,
                   tool_capable: false,
-                  system_message: nil)
+                  system_message: nil, use_native_websearch: false)
     end
 
     it 'drops an MDSL/user temperature for models without spec support' do

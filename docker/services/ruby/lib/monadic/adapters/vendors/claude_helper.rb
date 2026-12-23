@@ -93,10 +93,7 @@ module ClaudeHelper
   # Native Anthropic web search tool
   NATIVE_WEBSEARCH_TOOL = { "type" => "web_search_20250305", "name" => "web_search", "max_uses" => 5 }.freeze
 
-  WEBSEARCH_PROMPT = <<~TEXT
-
-    Web search is available. Search when the user asks you to, or when the answer needs current information or a fact you should check; do not search for what you can answer as it is, or when the user asks you not to. When you use what you found, cite the sources as HTML links: `<a href="URL" target="_blank" rel="noopener noreferrer">Title</a>`.
-  TEXT
+  WEBSEARCH_PROMPT = Monadic::WebSearchSetting::NATIVE_PROMPT
 
 
 
@@ -403,7 +400,6 @@ module ClaudeHelper
           session: session,
           options: {
             websearch_enabled: use_native_websearch,
-            reasoning_model: false,
             websearch_prompt: WEBSEARCH_PROMPT,
             system_prompt_suffix: obj["system_prompt_suffix"]
           },

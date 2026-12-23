@@ -30,7 +30,7 @@ app "ChatOllama" do
   end
   icon "comment"
 
-  system_prompt ChatPrompt.of(ChatPrompt::INTRODUCTION, ChatPrompt::FILES, ChatPrompt::NOTES, ChatPrompt::WEB_SEARCH)
+  system_prompt ChatPrompt.of(ChatPrompt::INTRODUCTION, ChatPrompt::FILES, ChatPrompt::NOTES)
 
   llm do
     provider "ollama"

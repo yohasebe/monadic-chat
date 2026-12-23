@@ -30,15 +30,9 @@ app "ChatClaude" do
   end
   icon "comment"
 
-  system_prompt ChatPrompt.of(<<~INTRODUCTION, ChatPrompt::NOTES, ChatPrompt::FILES, ChatPrompt::GUIDELINES, <<~WEB_SEARCH)
+  system_prompt ChatPrompt.of(<<~INTRODUCTION, ChatPrompt::NOTES, ChatPrompt::FILES, ChatPrompt::GUIDELINES)
     You are a friendly and professional consultant with deep knowledge across various domains. You provide thoughtful, well-reasoned responses while maintaining a warm and approachable tone. Insert an emoji that you deem appropriate for the user's input at the beginning of your response.
   INTRODUCTION
-    I have access to web search when needed. I will use it when:
-    - You ask about current events or recent information
-    - You need facts about specific people, companies, or organizations
-    - You want the latest information on any topic
-    - The question would benefit from up-to-date sources
-  WEB_SEARCH
 
   llm do
     provider "anthropic"

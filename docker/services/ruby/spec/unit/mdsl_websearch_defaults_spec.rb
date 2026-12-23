@@ -51,28 +51,6 @@ RSpec.describe 'MDSL Web Search Default Settings' do
 
   end
 
-  describe 'System prompt verification for web search' do
-    let(:apps_dir) { File.join(__dir__, '../../apps/chat') }
-
-    it 'includes web search description in Gemini system prompt' do
-      mdsl_file = File.join(apps_dir, 'chat_gemini.mdsl')
-      content = File.read(mdsl_file)
-
-      # Gemini's system prompt should mention web search when needed
-      expect(content).to match(/web search|current information|up-to-date sources/i),
-        "Gemini system prompt should mention web search capability"
-    end
-
-    it 'includes web search description in Grok system prompt' do
-      mdsl_file = File.join(apps_dir, 'chat_grok.mdsl')
-      content = File.read(mdsl_file)
-
-      # Grok's system prompt should mention web search capability
-      expect(content).to match(/web search|current events|recent information/i),
-        "Grok system prompt should mention web search capability"
-    end
-  end
-
   describe 'Configuration consistency' do
     it 'matches native-search apps having websearch true' do
       apps_dir = File.join(__dir__, '../../apps/chat')
@@ -120,6 +98,7 @@ RSpec.describe 'MDSL Web Search Default Settings' do
   # whether it can be is the provider's (a search of its own, or Tavily
   # with its key). An app that does not say `websearch true` does not search.
   CHAT_STYLE_APPS_AND_PROVIDERS = {
+    'chat' => %w[claude cohere deepseek gemini grok mistral ollama openai],
     'voice_chat' => %w[claude cohere deepseek gemini grok mistral ollama openai],
     'mail_composer' => %w[claude cohere deepseek gemini grok mistral ollama openai]
   }.freeze
@@ -140,7 +119,7 @@ RSpec.describe 'MDSL Web Search Default Settings' do
         # same way the Chat app does.
         it "mentions web search in the system prompt of #{app_name}_#{provider}" do
           mdsl_file = File.join(__dir__, "../../apps/#{app_name}/#{app_name}_#{provider}.mdsl")
-          content = MdslSource.read(mdsl_file)
+          content = MdslSource.system_prompt(mdsl_file)
           expect(content).to match(/web search|search the web/i),
             "#{app_name}_#{provider}.mdsl should mention web search in system_prompt " \
             "so the model knows the tool is available"

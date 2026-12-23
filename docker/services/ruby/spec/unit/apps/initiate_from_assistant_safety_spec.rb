@@ -81,26 +81,9 @@ RSpec.describe 'Initiate From Assistant Safety Validation' do
 
       context "#{relative_path}" do
         let(:file_content) { content }
-        let(:system_prompt) do
-          # Extract system_prompt content, with what the app adds to it
-          # Handle heredoc with any delimiter (TEXT, PROMPT, etc.) via backreference
-          if content =~ /system_prompt\s+<<~(\w+)\s*\n(.*?)\n\s*\1/m
-            [$2, *content.scan(/prompt_addition\s+<<~(\w+)\s*\n(.*?)\n\s*\1/m).map(&:last)].join("\n\n")
-          elsif content =~ /system_prompt\s+([A-Z][A-Za-z_0-9]+::[A-Z_]+)/
-            # Resolve constant reference (e.g. MathTutor::SYSTEM_PROMPT)
-            begin
-              Object.const_get($1)
-            rescue NameError
-              nil
-            end
-          else
-            nil
-          end
-        end
+        let(:system_prompt) { MdslSource.system_prompt(mdsl_file) }
 
         it 'does not have dangerous mandatory tool patterns without safeguards' do
-          skip "System prompt is a constant reference" if system_prompt.nil?
-
           dangerous_matches = DANGEROUS_PATTERNS.select { |pattern| system_prompt.match?(pattern) }
 
           if dangerous_matches.any?

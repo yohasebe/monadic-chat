@@ -71,8 +71,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
         expect(content).to match(/(description\s+<<~TEXT|description\s+\w+::\w+|description\s+do)/), "#{file} should have description"
         # Allow both inline icons and module references
         expect(content).to match(/(icon\s+"[^"]+"|icon\s+\w+::\w+)/), "#{file} should have icon"
-        # Allow both system_prompt formats and module references
-        expect(content).to match(/(system_prompt\s+<<~(TEXT|PROMPT)|system_prompt\s+\w+::\w+)/), "#{file} should have system_prompt"
+        expect(MdslSource.system_prompt(file).strip).not_to be_empty, "#{file} should have system_prompt"
         expect(content).to match(/llm\s+do/), "#{file} should have llm configuration"
         expect(content).to match(/features\s+do/), "#{file} should have features configuration"
       end

@@ -470,6 +470,8 @@
                 <% end %>
                 <% if MonadicDSL::ProviderConfig.offered?("mistral") %>
                 <option id="mistral-stt-voxtral" value="voxtral-mini-transcribe-3-0" disabled>Mistral Voxtral Transcribe</option>
+                <option id="mistral-stt-voxtral-3-1" value="voxtral-mini-transcribe-3-1" disabled>Mistral Voxtral Mini Transcribe 3.1</option>
+                <option id="mistral-stt-voxtral-small-3-1" value="voxtral-small-transcribe-3-1" disabled>Mistral Voxtral Small Transcribe 3.1</option>
                 <% end %>
                 <option id="xai-stt-option" value="xai-stt" disabled>xAI Speech-to-Text</option>
               </select>
@@ -488,6 +490,7 @@
                 <option id="gemini-flash-lite-provider-option" value="gemini-flash-lite" disabled>Gemini (Flash-Lite TTS)</option>
                 <% if MonadicDSL::ProviderConfig.offered?("mistral") %>
                 <option id="mistral-tts-provider-option" value="mistral" disabled>Mistral (Voxtral TTS)</option>
+                <option id="mistral-3-1-provider-option" value="mistral-3-1" disabled>Mistral (Voxtral TTS 3.1)</option>
                 <% end %>
                 <option id="grok-tts-provider-option" value="grok" disabled>Grok TTS</option>
                 <option id="webspeech-provider-option" value="webspeech" selected>Web Speech API</option>

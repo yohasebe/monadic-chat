@@ -585,6 +585,38 @@ const modelSpec = {
     "beta_flags": [],
     "unavailable_fallback": "claude-opus-5"
   },
+  // Opus 5.6: the request contract of Opus 5.5 (thinking always on, medium
+  // effort when none is sent). It needs 30-day data retention: an
+  // organization without it gets a 400, and goes on with the fallback.
+  "claude-opus-5-6": {
+    "context_window" : [1, 1000000],
+    "api_version": "2023-06-01",
+    "max_output_tokens" : [[1, 128000], 128000],
+    "reasoning_effort": [["low", "medium", "high", "xhigh", "max"], "medium"],
+    "tool_capability": true,
+    "vision_capability": true,
+    "supports_thinking": true,
+    "supports_adaptive_thinking": true,
+    "thinking_on_by_default": true,
+    "thinking_budget": {
+      "min": 1024,
+      "default": 10000,
+      "max": null
+    },
+    "rejects_sampling_params": true,
+    "rejects_forced_tool_choice": true,
+    "thinking_block_binding": true,
+    "thinking_display_default_omitted": true,
+    "supports_web_search": true,
+    "supports_pdf": true,
+    "supports_streaming": true,
+    "supports_context_management": true,
+    "structured_output": true,
+    "structured_output_mode": "json_schema",
+    "beta_flags": [],
+    "advisor_models": ["claude-mythos-5-2", "claude-fable-5-2", "claude-mythos-5-1", "claude-fable-5-1", "claude-mythos-5", "claude-fable-5", "claude-opus-5-6", "claude-opus-5-5", "claude-opus-5"],
+    "unavailable_fallback": "claude-opus-5-5"
+  },
   // Opus 5.5 uses adaptive thinking and prefix-bound thinking blocks.
   "claude-opus-5-5": {
     "context_window" : [1, 1000000],
@@ -689,6 +721,36 @@ const modelSpec = {
     "structured_output": true,
     "structured_output_mode": "json_schema",
     "beta_flags": []
+  },
+  // Sonnet 5.6: the request contract of Sonnet 5.5, with medium effort when
+  // none is sent and fewer models as its advisor.
+  "claude-sonnet-5-6": {
+    "context_window" : [1, 1000000],
+    "api_version": "2023-06-01",
+    "max_output_tokens" : [[1, 128000], 128000],
+    "reasoning_effort": [["low", "medium", "high", "xhigh", "max"], "medium"],
+    "tool_capability": true,
+    "vision_capability": true,
+    "supports_thinking": true,
+    "supports_adaptive_thinking": true,
+    "thinking_on_by_default": true,
+    "thinking_budget": {
+      "min": 1024,
+      "default": 10000,
+      "max": null
+    },
+    "rejects_sampling_params": true,
+    "rejects_forced_tool_choice": true,
+    "thinking_block_binding": true,
+    "thinking_display_default_omitted": true,
+    "supports_web_search": true,
+    "supports_pdf": true,
+    "supports_streaming": true,
+    "supports_context_management": true,
+    "structured_output": true,
+    "structured_output_mode": "json_schema",
+    "beta_flags": [],
+    "advisor_models": ["claude-mythos-5-2", "claude-fable-5-2", "claude-mythos-5-1", "claude-fable-5-1", "claude-mythos-5", "claude-fable-5", "claude-opus-5-6", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-6"]
   },
   // Claude Sonnet 5.5 — the current Sonnet, same price and limits as Sonnet 5.
   // `thinking: {type: "disabled"}`, non-default temperature and
@@ -814,7 +876,7 @@ const modelSpec = {
   "claude-sonnet-4-5-20250929": {
     "deprecated": true,
     "sunset_date": "2026-11-30",
-    "successor": "claude-sonnet-5-5",
+    "successor": "claude-sonnet-5-6",
     "context_window" : [1, 200000],
     "api_version": "2023-06-01",
     "max_output_tokens" : [[1, 64000], 64000],
@@ -1294,6 +1356,30 @@ const modelSpec = {
     "tool_capability": true,
     "vision_capability": true
   },
+  // Mistral 5 (2026-12-17, public preview): 1M context, takes images, and
+  // reasons at low, high or max (high when the field is missing).
+  "mistral-5-flash": {
+    "context_window": [1, 1048576],
+    "max_output_tokens" : [1, 256000],
+    "temperature": [[0.0, 1.0], 1.0],
+    "top_p": [[0.0, 1.0], 1.0],
+    "tool_capability": true,
+    "vision_capability": true,
+    "supports_structured_output": true,
+    "supports_thinking": true,
+    "reasoning_effort": [["low", "high", "max"], "low"]
+  },
+  "mistral-5-nano": {
+    "context_window": [1, 1048576],
+    "max_output_tokens" : [1, 256000],
+    "temperature": [[0.0, 1.0], 1.0],
+    "top_p": [[0.0, 1.0], 1.0],
+    "tool_capability": true,
+    "vision_capability": true,
+    "supports_structured_output": true,
+    "supports_thinking": true,
+    "reasoning_effort": [["low", "high", "max"], "low"]
+  },
   // Mistral Large 4 (public preview 2026-10-06): open-weight multimodal MoE
   // (1.05T total, 49B active). The API reports a 524,288-token context
   // (the model page says 1M). reasoning_effort accepts low/medium/high and
@@ -1324,6 +1410,18 @@ const modelSpec = {
     "top_p": [[0.0, 1.0], 1.0],
     "tool_capability": true,
     "vision_capability": false,
+    "supports_structured_output": true,
+    "supports_thinking": true,
+    "reasoning_effort": [["low", "high", "max"], "low"]
+  },
+  // GLM 5.4: as GLM 5.3, and it takes images.
+  "zai-glm-5-4": {
+    "context_window": [1, 1048576],
+    "max_output_tokens" : [1, 128000],
+    "temperature": [[0.0, 1.0], 0.3],
+    "top_p": [[0.0, 1.0], 1.0],
+    "tool_capability": true,
+    "vision_capability": true,
     "supports_structured_output": true,
     "supports_thinking": true,
     "reasoning_effort": [["low", "high", "max"], "low"]
@@ -1753,6 +1851,11 @@ const modelSpec = {
     "tts_capability": true,
     "tts_family": "mistral"
   },
+  // Voxtral 3.1 (2026-12-21, public preview): the same request as 3.0.
+  "voxtral-mini-tts-3-1": {
+    "tts_capability": true,
+    "tts_family": "mistral"
+  },
   // Eleven v4 and v4 Turbo (2026-09-28): play the same inline audio tags as
   // v3 ("[laughs]" is performed, not read); /stream refuses
   // optimize_streaming_latency (400).
@@ -1884,6 +1987,15 @@ const modelSpec = {
   },
   // Voxtral Mini Transcribe 3 (2026-10-20): the same request as 26.02.
   "voxtral-mini-transcribe-3-0": {
+    "stt_capability": true,
+    "stt_provider": "mistral"
+  },
+  // Voxtral Transcribe 3.1 (2026-12-21, public preview): the same request.
+  "voxtral-mini-transcribe-3-1": {
+    "stt_capability": true,
+    "stt_provider": "mistral"
+  },
+  "voxtral-small-transcribe-3-1": {
     "stt_capability": true,
     "stt_provider": "mistral"
   },
@@ -2068,7 +2180,7 @@ const modelSpec = {
  * Structure: { provider: { category: [model1, model2, ...] } }
  *   - First element = primary default (used when no model is explicitly specified)
  *   - List order = priority (fallback order)
- *   - Categories: chat, code, vision, audio_transcription, image, video, tts, embedding
+ *   - Categories: chat, code, vision, web_search, audio_transcription, image, video, tts, embedding
  *
  * How it's used:
  *   - MDSL apps without explicit `model` → providerDefaults[provider].chat[0]
@@ -2091,8 +2203,8 @@ const providerDefaults = {
     "tts": ["gpt-audio-1.5"]
   },
   "anthropic": {
-    "chat": ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-haiku-4-5-20251001"],
-    "code": ["claude-sonnet-5-5"],
+    "chat": ["claude-sonnet-5-6", "claude-haiku-5-5", "claude-haiku-4-5-20251001"],
+    "code": ["claude-sonnet-5-6"],
     "vision": ["claude-haiku-5-5"]
   },
   "gemini": {
@@ -2115,11 +2227,14 @@ const providerDefaults = {
     "audio_transcription": ["cohere-transcribe-03-2026"]
   },
   "mistral": {
-    "chat": ["mistral-large-4", "zai-glm-5-3", "zai-glm-5-3-flash"],
-    "code": ["mistral-large-4", "mistral-small-2603"],
-    "vision": ["mistral-small-2603"],
-    "tts": ["voxtral-mini-tts-3-0"],
-    "audio_transcription": ["voxtral-mini-transcribe-3-0"]
+    "chat": ["mistral-5-flash", "mistral-5-nano", "mistral-large-4", "zai-glm-5-4", "zai-glm-5-3", "zai-glm-5-3-flash"],
+    "code": ["mistral-5-flash", "mistral-large-4", "mistral-small-2603"],
+    "vision": ["mistral-5-flash", "mistral-small-2603"],
+    // The model that runs a chat's web searches (shared_tools/mistral_search.rb).
+    // The 5 models refuse Mistral's web search.
+    "web_search": ["mistral-large-4"],
+    "tts": ["voxtral-mini-tts-3-0", "voxtral-mini-tts-3-1"],
+    "audio_transcription": ["voxtral-mini-transcribe-3-0", "voxtral-mini-transcribe-3-1", "voxtral-small-transcribe-3-1"]
   },
   "xai": {
     // Fast and less costly first; Coding Assistant, Code Interpreter, Jupyter
@@ -2261,6 +2376,7 @@ const ttsChoices = {
   "gemini-flash": { "provider": "gemini", "model": "gemini-3.8-flash-tts" },
   "gemini-flash-lite": { "provider": "gemini", "model": "gemini-3.8-flash-lite-tts" },
   "mistral": { "provider": "mistral", "model": "voxtral-mini-tts-3-0" },
+  "mistral-3-1": { "provider": "mistral", "model": "voxtral-mini-tts-3-1" },
   "grok": { "provider": "xai", "model": "grok-tts" },
   "webspeech": { "provider": "webspeech", "model": null, "execution": "browser" },
   // Values saved by earlier versions

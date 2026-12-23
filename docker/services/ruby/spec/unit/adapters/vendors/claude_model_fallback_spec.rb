@@ -90,6 +90,60 @@ RSpec.describe 'ClaudeHelper model unavailable fallback' do
     expect(result.first['type']).to eq('error')
   end
 
+  describe 'an organization that does not keep data' do
+    let(:refusal) do
+      { 'error' => { 'type' => 'invalid_request_error', 'message' => 'This model requires 30-day data retention.' } }
+    end
+    let(:calls) { [] }
+
+    def advisor(model) = { 'type' => 'advisor_20260301', 'name' => 'advisor', 'model' => model }
+
+    before do
+      allow(helper).to receive(:post_json_with_retries) do |_http, _uri, body, **_|
+        named = [body['model'], *body['tools'].to_a.map { |tool| tool['model'] }]
+        calls << named
+        named.include?('claude-opus-5-6') ? response(400, refusal) : response(200, { 'content' => [] })
+      end
+    end
+
+    it 'goes on with the fallback of the model, and asks for it at once the next time' do
+      session = {}
+      2.times { expect(run({ 'model' => 'claude-opus-5-6', 'messages' => [] }, session)).to eq([:processed]) }
+      expect(calls).to eq([['claude-opus-5-6'], ['claude-opus-5-5'], ['claude-opus-5-5']])
+    end
+
+    it 'does the same for the model of the advisor, leaving the one that answers' do
+      session = {}
+      2.times do
+        run({ 'model' => 'claude-sonnet-5-6', 'messages' => [], 'tools' => [advisor('claude-opus-5-6')] }, session)
+      end
+      expect(calls).to eq([%w[claude-sonnet-5-6 claude-opus-5-6], %w[claude-sonnet-5-6 claude-opus-5-5],
+                           %w[claude-sonnet-5-6 claude-opus-5-5]])
+    end
+
+    it 'does the same for a request outside a chat' do
+      stub_const('CONFIG', { 'ANTHROPIC_API_KEY' => 'k' })
+      allow(helper).to receive(:post_json_with_retries) do |_http, _uri, body, **_|
+        calls << body['model']
+        next response(400, refusal) if body['model'] == 'claude-opus-5-6'
+
+        response(200, { 'content' => [{ 'type' => 'text', 'text' => 'done' }] })
+      end
+      asked = { 'messages' => [{ 'role' => 'user', 'content' => 'hello' }] }
+      expect(helper.send_query(asked, model: 'claude-opus-5-6')).to eq('done')
+      expect(calls).to eq(%w[claude-opus-5-6 claude-opus-5-5])
+    end
+
+    it 'returns any other 400 as it is' do
+      allow(helper).to receive(:post_json_with_retries) do |_http, _uri, body, **_|
+        calls << body['model']
+        response(400, { 'error' => { 'type' => 'invalid_request_error', 'message' => 'messages: too long' } })
+      end
+      expect(run({ 'model' => 'claude-opus-5-6', 'messages' => [] }, {}).first['type']).to eq('error')
+      expect(calls).to eq(['claude-opus-5-6'])
+    end
+  end
+
   it 'does not fall back on a non-404 error even if a fallback exists' do
     overloaded = { 'error' => { 'type' => 'overloaded_error', 'message' => 'busy' } }
     calls = []

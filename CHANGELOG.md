@@ -52,6 +52,10 @@
     - `Help Data` moves to `Settings` → `Actions`; the main window says so at startup when the help data is not installed
     - OpenAI text-to-speech uses OpenAI's audio model; chats set to the earlier OpenAI voices use it
     - GPT-6.2 Sol is the default OpenAI model for code, and Coding Assistant, Code Interpreter and Jupyter Notebook on OpenAI use it
+    - Claude Sonnet 5.6 and Claude Opus 5.6 take the place of 5.5 as the default Claude models; 5.5 stays in the list
+    - Claude Opus 5.6 needs an organization that keeps data for 30 days; a chat of one that does not goes on with Claude Opus 5.5
+    - Mistral 5 Flash is the default Mistral model; Mistral 5 Nano and GLM 5.4 are in the list
+    - Speech on Mistral offers Voxtral TTS 3.1, and transcription Voxtral Mini and Small Transcribe 3.1
     - Nano Banana 3 is the default Gemini image model; Nano Banana 2.1 and Pro stay in the list
     - Grok makes a video from a description with Grok Imagine Video 1.5 Lite
     - A Jupyter notebook on the work screen shows the number of each cell, and the AI reads it by those numbers

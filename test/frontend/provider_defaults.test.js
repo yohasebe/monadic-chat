@@ -95,8 +95,8 @@ describe('providerDefaults', () => {
       expect(providerDefaults.openai.code[0]).toBe('gpt-6.2-sol');
     });
 
-    it('anthropic chat default is claude-sonnet-5-5', () => {
-      expect(providerDefaults.anthropic.chat[0]).toBe('claude-sonnet-5-5');
+    it('anthropic chat default is claude-sonnet-5-6', () => {
+      expect(providerDefaults.anthropic.chat[0]).toBe('claude-sonnet-5-6');
     });
 
     it('gemini chat default is gemini-3.8-flash', () => {

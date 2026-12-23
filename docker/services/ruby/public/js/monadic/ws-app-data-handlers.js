@@ -128,11 +128,11 @@ function handleMistralVoices(data) {
   const rememberedVoice = savedSetting("mistral-tts-voice");
   const voices = data["content"];
 
-  if (voices.length > 0) {
-    // Enable Mistral TTS provider option
-    const providerOption = $id("mistral-tts-provider-option");
-    if (providerOption) providerOption.disabled = false;
+  Array.from(($id("tts-provider") || {}).options || []).filter(option =>
+    window.TtsProvider.providerOf(option.value) === "mistral"
+  ).forEach(option => { option.disabled = voices.length === 0; });
 
+  if (voices.length > 0) {
     // Populate the voice selector
     const voiceSelect = $id("mistral-tts-voice");
     if (voiceSelect) {
@@ -153,10 +153,6 @@ function handleMistralVoices(data) {
         voiceSelect.value = savedVoice;
       }
     }
-  } else {
-    // Disable Mistral TTS provider option if no voices
-    const providerOption = $id("mistral-tts-provider-option");
-    if (providerOption) providerOption.disabled = true;
   }
 
   // Restore saved value for provider if it was mistral

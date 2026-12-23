@@ -67,11 +67,20 @@ RSpec.describe Monadic::SharedTools::MistralSearch do
       expect(body).not_to have_key("stream")
     end
 
-    it "sends Mistral's default chat model when none is given" do
-      allow(SystemDefaults).to receive(:get_default_model).with("mistral").and_return("default-model")
+    it "sends the default web search model when none is given, whatever the default chat model" do
+      allow(Monadic::Utils::ModelSpec).to receive(:get_provider_default).and_call_original
+      allow(Monadic::Utils::ModelSpec).to receive(:get_provider_default).with("mistral", "chat").and_return("chat-model")
+      allow(Monadic::Utils::ModelSpec).to receive(:get_provider_default).with("mistral", "web_search").and_return("search-model")
+      stub_const("CONFIG", { "MISTRAL_DEFAULT_MODEL" => "chosen-chat-model" })
       sent = stub_requests([200, response(chunks)])
       described_class.search(query: "ruby", api_key: api_key)
-      expect(sent.first[2]["model"]).to eq("default-model")
+      expect(sent.first[2]["model"]).to eq("search-model")
+    end
+
+    it "names a web search model of the catalog as the default and as the fallback" do
+      default = Monadic::Utils::ModelSpec.get_provider_default("mistral", "web_search")
+      expect(Monadic::Utils::ModelSpec.model_exists?(default)).to be(true)
+      expect(described_class::FALLBACK_MODEL).to eq(default)
     end
 
     it "gives the model the answer, with each citation numbered by its source in order, and the sources once each" do

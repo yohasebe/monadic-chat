@@ -49,7 +49,7 @@ afterEach(() => {
 
 test('the page offers no speech option of a provider that is not offered', () => {
   const values = Array.from(document.querySelectorAll('#tts-provider option, #stt-model option')).map(o => o.value);
-  expect(values).not.toContain('mistral');
+  expect(values.filter(v => /mistral|voxtral/.test(v))).toEqual([]);
   expect(values).not.toContain('voxtral-mini-transcribe-3-0');
   expect(values).not.toContain('cohere-transcribe-03-2026');
   expect(values).toContain('openai-audio');

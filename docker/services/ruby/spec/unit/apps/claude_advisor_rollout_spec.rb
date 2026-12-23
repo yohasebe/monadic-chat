@@ -40,14 +40,14 @@ RSpec.describe 'Claude Advisor Tool rollout — integration' do
     end
 
     it 'sets Sonnet 5 as the executor (canonical advisor pairing)' do
-      expect(settings[:model] || settings['model']).to eq('claude-sonnet-5-5')
+      expect(settings[:model] || settings['model']).to eq('claude-sonnet-5-6')
     end
 
     it 'carries advisor_tool settings into the generated class' do
       advisor = settings[:advisor_tool] || settings['advisor_tool']
 
       expect(advisor).not_to be_nil
-      expect(advisor[:model] || advisor['model']).to eq('claude-opus-5-5')
+      expect(advisor[:model] || advisor['model']).to eq('claude-opus-5-6')
       expect(advisor[:max_uses] || advisor['max_uses']).to eq(expected_max_uses)
 
       caching = advisor[:caching] || advisor['caching']

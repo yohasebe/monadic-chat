@@ -4,7 +4,7 @@ require 'spec_helper'
 require_relative '../../../lib/monadic/dsl/loader'
 require_relative '../../support/mdsl_source'
 
-RSpec.describe 'Opus 5.5 app selections' do
+RSpec.describe 'Current Opus in the apps' do
   {
     'chat' => ['ChatClaude', :choice],
     'language_practice' => ['LanguagePracticeClaude', :choice],
@@ -22,12 +22,12 @@ RSpec.describe 'Opus 5.5 app selections' do
       settings = Object.const_get(class_name).instance_variable_get(:@settings)
       if selection == :advisor
         advisor = settings[:advisor_tool] || settings['advisor_tool']
-        expect(advisor[:model] || advisor['model']).to eq('claude-opus-5-5')
-        expect(settings[:model] || settings['model']).to eq('claude-sonnet-5-5')
+        expect(advisor[:model] || advisor['model']).to eq('claude-opus-5-6')
+        expect(settings[:model] || settings['model']).to eq('claude-sonnet-5-6')
       elsif selection == :choice
-        expect(settings[:models] || settings['models'] || settings[:model] || settings['model']).to include('claude-opus-5-5')
+        expect(settings[:models] || settings['models'] || settings[:model] || settings['model']).to include('claude-opus-5-6')
       else
-        expect(settings[:model] || settings['model']).to eq('claude-opus-5-5')
+        expect(settings[:model] || settings['model']).to eq('claude-opus-5-6')
       end
     end
   end

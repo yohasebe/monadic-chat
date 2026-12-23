@@ -54,6 +54,15 @@ describe('Settings Translations', () => {
     expect(availableLanguages).toEqual(EXPECTED_LANGUAGES.sort());
   });
 
+  test('the key check names every category of default models', () => {
+    const { providerDefaults } = require('../../docker/services/ruby/public/js/monadic/model_spec.js');
+    const used = [...new Set(Object.values(providerDefaults).flatMap(Object.keys))].sort();
+    const named = collectKeys(settingsTranslations.en)
+      .map(key => key.match(/keyCheck\.categories\.(.+)$/)?.[1])
+      .filter(Boolean);
+    expect(used.filter(category => !named.includes(category))).toEqual([]);
+  });
+
   test('all languages have the same key structure as English', () => {
     const enKeys = collectKeys(settingsTranslations.en);
     expect(enKeys.length).toBeGreaterThan(0);

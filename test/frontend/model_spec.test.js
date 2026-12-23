@@ -40,8 +40,8 @@ describe('Model Specification', () => {
   it('flags the Claude models that think when thinking is omitted', () => {
     const flagged = Object.keys(modelSpec).filter(m => m.startsWith('claude-') && modelSpec[m].thinking_on_by_default);
     expect(flagged.sort()).toEqual([
-      'claude-fable-5', 'claude-fable-5-1', 'claude-fable-5-2', 'claude-haiku-5-5', 'claude-opus-5', 'claude-opus-5-5', 'claude-sonnet-5',
-      'claude-sonnet-5-5'
+      'claude-fable-5', 'claude-fable-5-1', 'claude-fable-5-2', 'claude-haiku-5-5', 'claude-opus-5', 'claude-opus-5-5', 'claude-opus-5-6', 'claude-sonnet-5',
+      'claude-sonnet-5-5', 'claude-sonnet-5-6'
     ]);
     flagged.forEach(m => {
       expect(modelSpec[m].supports_adaptive_thinking).toBe(true);

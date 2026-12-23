@@ -94,6 +94,20 @@ RSpec.describe 'Notes added after the reply' do
     expect(Monadic::TurnState::Notes).to have_received(:refresh).with(session)
   end
 
+  it 'takes a job for the model that answered, where the one asked for could not be used' do
+    session[:_unavailable_models] = { 'refused-model' => 'spec-model' }
+    allow(keeper).to receive(:start)
+    jobs = []
+    allow(keeper).to receive(:enqueue) { |job| jobs << job.model }
+    Thread.current[:websocket_session_id] = 'tab-1'
+    %w[refused-model other-model].each do |model|
+      helper.keep_notes(session, user, reply, { model: model, text: user['text'] }, 'Nice!')
+    end
+    expect(jobs).to eq(%w[spec-model other-model])
+  ensure
+    Thread.current[:websocket_session_id] = nil
+  end
+
   it 'sends the exchange only, never the notes' do
     notes_now['notes'] = ['A private fact']
     run

@@ -4,7 +4,7 @@ require 'json'
 require_relative '../utils/http_client'
 require_relative '../utils/error_formatter'
 require_relative '../utils/extra_logger'
-require_relative '../utils/system_defaults'
+require_relative '../utils/model_spec'
 
 module Monadic
   module SharedTools
@@ -15,9 +15,9 @@ module Monadic
     # completions the Mistral helper sends. The chat model is offered one
     # function tool (mistral_web_search); a call of it sends a one-shot
     # Conversations request whose only tool is web_search (not stored, not
-    # streamed), with Mistral's default chat model (SystemDefaults: the
-    # MISTRAL_DEFAULT_MODEL setting, then providerDefaults), and gives the
-    # chat model the answer and its sources.
+    # streamed), with the model providerDefaults names for web_search (not
+    # every chat model can search), and gives the chat model the answer and
+    # its sources.
     #
     # Source of truth for:
     #   - The function schema that the Mistral helper offers when the
@@ -39,7 +39,7 @@ module Monadic
       # A search and the answer written from it are one request.
       TIMEOUTS = { connect: 10, read: 120, write: 30 }.freeze
 
-      FALLBACK_MODEL = "mistral-medium-latest"
+      FALLBACK_MODEL = "mistral-large-4"
 
       INSTRUCTIONS = "Search the web and report what you find, with sources."
 
@@ -94,7 +94,7 @@ module Monadic
 
       def request_body(query, model)
         model = model.to_s.strip
-        model = SystemDefaults.get_default_model("mistral").to_s.strip if model.empty?
+        model = Monadic::Utils::ModelSpec.get_provider_default("mistral", "web_search").to_s.strip if model.empty?
         model = FALLBACK_MODEL if model.empty?
         { "model" => model, "inputs" => query, "instructions" => INSTRUCTIONS,
           "tools" => [{ "type" => "web_search" }], "store" => false }

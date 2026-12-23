@@ -276,8 +276,16 @@ module ClaudeHelper
     # Make the request
     http = HTTP.headers(headers)
     
-    res = post_json_with_retries(http, target_uri, body,
-                                 max_retries: MAX_RETRIES, retry_delay: RETRY_DELAY)
+    post = -> { post_json_with_retries(http, target_uri, body, max_retries: MAX_RETRIES, retry_delay: RETRY_DELAY) }
+    res = post.call
+    # A model that cannot be used gives way to its fallback, as in a chat.
+    if res && !res.status.success?
+      error = (JSON.parse(res.body)["error"] rescue nil)
+      if error.is_a?(Hash) && (refused = claude_refused_model(res.status.code, error, body))
+        refused["model"] = Monadic::Utils::ModelSpec.get_model_property(refused["model"], "unavailable_fallback")
+        res = post.call
+      end
+    end
 
     # Process response
     if res && res.status && res.status.success?
@@ -754,7 +762,7 @@ module ClaudeHelper
     advisor_cfg = claude_advisor_settings(app)
     return unless advisor_cfg
 
-    model_value  = advisor_cfg[:model]    || advisor_cfg["model"]    || "claude-opus-5-5"
+    model_value  = advisor_cfg[:model]    || advisor_cfg["model"]    || "claude-opus-5-6"
     # An executor takes only the advisors model_spec.js lists for it
     # (advisor_models); any other is a 400, so the tool is left out.
     accepted = Monadic::Utils::ModelSpec.get_model_property(body["model"].to_s, "advisor_models")
@@ -1048,12 +1056,33 @@ module ClaudeHelper
     nil # success — messages set in body
   end
 
+  # The advisor tool among the request's tools, or nil.
+  private def claude_advisor_entry(body)
+    Array(body["tools"]).find { |tool| tool.is_a?(Hash) && tool["type"] == "advisor_20260301" }
+  end
+
+  # What names the model a failed request could not use, when the model spec
+  # gives that model an unavailable_fallback: the body, or its advisor tool.
+  # nil for any other failure.
+  private def claude_refused_model(code, error, body)
+    missing = code == 404 && error["type"] == "not_found_error"
+    not_kept = code == 400 && error["message"].to_s.match?(/\bretention\b/i)
+    return unless missing || not_kept
+
+    [body, (claude_advisor_entry(body) if not_kept)].compact.find do |named|
+      fallback = Monadic::Utils::ModelSpec.get_model_property(named["model"], "unavailable_fallback").to_s
+      !fallback.empty? && fallback != named["model"]
+    end
+  end
+
   # Execute the HTTP API call, handle retries, and route to streaming processing.
   private def execute_claude_api_call(headers, body, app, session, call_depth, websearch_enabled, use_native_websearch, &block)
     # A model found unavailable earlier in this session goes straight to its
     # fallback (a retried request does not ask for it again first).
-    known_fallback = session[:_unavailable_models]&.[](body["model"])
-    body["model"] = known_fallback if known_fallback
+    unavailable = session[:_unavailable_models].to_h
+    body["model"] = unavailable.fetch(body["model"], body["model"])
+    advisor = claude_advisor_entry(body)
+    advisor["model"] = unavailable.fetch(advisor["model"], advisor["model"]) if advisor
 
     target_uri = "#{API_ENDPOINT}/messages"
     headers["Accept"] = "text/event-stream"
@@ -1102,17 +1131,20 @@ module ClaudeHelper
       # model id changes. The `body["model"] != fallback_model` guard prevents
       # recursion if the fallback itself 404s. When the original model returns,
       # the 404 stops and it is used again with no code change.
-      fallback_model = Monadic::Utils::ModelSpec.get_model_property(body["model"], "unavailable_fallback")
-      if res.status.code == 404 && error_report["type"] == "not_found_error" &&
-         fallback_model && !fallback_model.to_s.empty? && body["model"] != fallback_model
+      # An organization that does not keep data for a model that needs it
+      # gets a 400 instead, for the advisor's model as for the body's.
+      refused = claude_refused_model(res.status.code, error_report, body)
+      if refused
+        model = refused["model"]
+        fallback_model = Monadic::Utils::ModelSpec.get_model_property(model, "unavailable_fallback")
         unless session[:_model_fallback_notified]
           session[:_model_fallback_notified] = true
           block&.call({ "type" => "system_info",
-                        "content" => "#{body["model"]} is currently unavailable; continuing with #{fallback_model}." })
+                        "content" => "#{model} is currently unavailable; continuing with #{fallback_model}." })
         end
-        Monadic::Utils::ExtraLogger.log { "[Claude] #{body["model"]} unavailable (404 not_found); falling back to #{fallback_model}" }
-        (session[:_unavailable_models] ||= {})[body["model"]] = fallback_model
-        body["model"] = fallback_model
+        Monadic::Utils::ExtraLogger.log { "[Claude] #{model} unavailable (#{res.status.code}); falling back to #{fallback_model}" }
+        (session[:_unavailable_models] ||= {})[model] = fallback_model
+        refused["model"] = fallback_model
         body["messages"] = unhidden if hiding
         return execute_claude_api_call(headers, body, app, session, call_depth, websearch_enabled, use_native_websearch, &block)
       end

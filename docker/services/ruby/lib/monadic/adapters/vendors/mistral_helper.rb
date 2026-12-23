@@ -78,7 +78,7 @@ module MistralHelper
 
   # Get default model
   def self.get_default_model
-    "mistral-large-4"
+    "mistral-5-flash"
   end
 
   # Order used to find the nearest effort a model accepts.

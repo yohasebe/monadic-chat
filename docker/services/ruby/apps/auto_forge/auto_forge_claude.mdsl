@@ -20,14 +20,14 @@ app "AutoForgeClaude" do
     # turn-around. The Anthropic Advisor Tool's canonical pairing is
     # "Sonnet executor + Opus advisor" — Sonnet handles the bulk of tool
     # calls while Opus is consulted only for strategic guidance.
-    model "claude-sonnet-5-5"
+    model "claude-sonnet-5-6"
   end
 
   # Advisor Tool (Anthropic beta): consult Opus for strategic guidance on
   # long autonomous loops. The advisor sees the full transcript and returns
   # a short plan or course correction; the executor (Sonnet) continues.
   advisor_tool do
-    model "claude-opus-5-5"
+    model "claude-opus-5-6"
     max_uses 3
     caching true
   end

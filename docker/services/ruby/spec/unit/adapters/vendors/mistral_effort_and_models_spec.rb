@@ -96,6 +96,10 @@ RSpec.describe MistralHelper do
         ["zai-glm-5-3", nil, "low"],
         ["zai-glm-5-3", "none", "low"],
         ["zai-glm-5-3", "max", "max"],
+        ["mistral-5-flash", nil, "low"],
+        ["mistral-5-flash", "none", "low"],
+        ["mistral-5-nano", "medium", "high"],
+        ["mistral-5-nano", "max", "max"],
         ["magistral-medium-latest", "high", nil],
         ["mistral-large-latest", "high", nil]
       ]
@@ -151,7 +155,7 @@ RSpec.describe MistralHelper do
 
   describe ".mistral_model_excluded?" do
     it "keeps models the model spec knows, whatever their names end with" do
-      %w[mistral-large-4 mistral-medium-3-5 mistral-small-2603 zai-glm-5-3].each do |id|
+      %w[mistral-5-flash mistral-5-nano zai-glm-5-4 mistral-large-4 mistral-medium-3-5 mistral-small-2603 zai-glm-5-3].each do |id|
         expect(described_class.mistral_model_excluded?(id)).to be(false), id
       end
     end
@@ -174,8 +178,8 @@ RSpec.describe MistralHelper do
     end
   end
 
-  it "uses Mistral Large 4 as the provider default" do
-    expect(Monadic::Utils::ModelSpec.get_provider_models("mistral", "chat").first).to eq("mistral-large-4")
-    expect(described_class.get_default_model).to eq("mistral-large-4")
+  it "uses Mistral 5 Flash as the provider default" do
+    expect(Monadic::Utils::ModelSpec.get_provider_models("mistral", "chat").first).to eq("mistral-5-flash")
+    expect(described_class.get_default_model).to eq("mistral-5-flash")
   end
 end

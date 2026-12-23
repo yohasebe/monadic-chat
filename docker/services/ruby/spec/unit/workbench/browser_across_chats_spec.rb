@@ -95,4 +95,17 @@ RSpec.describe "The browser's page, kept by each chat" do
     expect(reloaded.snapshot[:items].map { |i| i[:kind] }).not_to include("browser")
     expect(reloaded.last_page["url"]).to eq("https://example.com/a")
   end
+
+  # A live conversation opens no reply on the work screen.
+  it "puts a browser the assistant opened in a voice turn in Now, and leaves the files where they are" do
+    File.write(File.join(@data, "notes.md"), "notes")
+    epoch = owner.epoch(chat_x)
+    board = Monadic::Workbench::Board.for(chat_x)
+    spoken = { actor: :agent, source: :tool, tab: "tab-1", generation: 1 }
+    file, = board.add_file(path: "notes.md", origin: spoken.merge(request_id: Monadic::Workspace::Ids.generate(:request)), epoch: epoch)
+    place = board.item(file["id"])["place"]
+    browser = board.add_browser(instance: 7, origin: spoken.merge(request_id: Monadic::Workspace::Ids.generate(:request)), epoch: epoch)
+    expect(browser["place"]).to eq("current")
+    expect(board.item(file["id"])["place"]).to eq(place)
+  end
 end

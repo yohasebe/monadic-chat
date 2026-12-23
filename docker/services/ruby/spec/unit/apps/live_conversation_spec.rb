@@ -12,7 +12,7 @@ require_relative '../../../lib/monadic/dsl/loader'
 # apps never offer STS models) lives in computed_model_lists_spec.rb.
 LIVE_CONVERSATION_VARIANTS = {
   'LiveConversationOpenAI' => { file: 'live_conversation_openai.mdsl',
-                                models: ['gpt-realtime-2.1', 'gpt-realtime-2.1-mini'] },
+                                models: ['gpt-live-1.2', 'gpt-realtime-2.1', 'gpt-realtime-2.1-mini'] },
   'LiveConversationGrok' => { file: 'live_conversation_grok.mdsl',
                               models: ['grok-voice-3.0'] },
   'LiveConversationGemini' => { file: 'live_conversation_gemini.mdsl',
@@ -51,6 +51,13 @@ RSpec.describe 'Live Conversation app definitions' do
           expect(Monadic::Utils::ModelSpec.supports_speech_to_speech?(m)).to be(true),
                                                                              "#{m} missing supports_speech_to_speech in model_spec.js"
         end
+      end
+
+      it 'every pinned model has the Tools toggle' do
+        missing = expected[:models].reject do |m|
+          Monadic::Utils::ModelSpec.get_model_property(m, 'sts_tools_capability') == true
+        end
+        expect(missing).to eq([])
       end
     end
   end

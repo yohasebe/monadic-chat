@@ -1941,6 +1941,16 @@ const modelSpec = {
     "sts_tools_capability": true,
     "sts_audio_rates": { "input": 10.0, "output": 20.0 }
   },
+  // A session with no turns (v1/live/sessions), both sides speaking when
+  // they will: one voice. Its tools are those of the model behind it, given
+  // as the session starts.
+  "gpt-live-1.2": {
+    "supports_speech_to_speech": true,
+    "sts_provider": "openai_live",
+    "sts_tools_capability": true,
+    "sts_voice": "marin",
+    "sts_voices": ["marin"]
+  },
 
   // xAI realtime speech-to-speech (wss://api.x.ai/v1/realtime). Note: the
   // server silently substitutes another model for names it does not know

@@ -45,17 +45,26 @@ Three variants are available, one per provider: OpenAI, xAI Grok, and Google Gem
 ![Live Conversation controls](../assets/images/figures/live-conversation.svg)
 
 1. **Voice**: the assistant's voice.
-2. **Speed**: the playback speed (OpenAI only).
+2. **Speed**: the playback speed (GPT-Realtime models of OpenAI only).
 3. **Cards while talking**: shows the conversation as cards during the conversation.
 4. **Tools**: lets the assistant call tools during the conversation.
-5. **Turn detection**: how the end of your utterance is decided (OpenAI only).
+5. **Turn detection**: how the end of your utterance is decided (GPT-Realtime models of OpenAI only).
 6. **Start**: opens the conversation; the same button ends it.
+
+**Models on OpenAI**: The OpenAI variant starts with GPT-Live, and its GPT-Realtime models are in the model selector. With GPT-Live, one model talks with you, and a second one of OpenAI works for it: it searches the web and calls the tools while the conversation goes on. GPT-Live has one voice, and no speed or turn detection settings. What this page says of GPT-Live differs from the other models in these points:
+
+- **Tools**: it can tell the time, search the web, list the Library, look at the work screen, write, put a file, point and draw there, and open pages, scroll and go back and forward in its browser. It does not run code, press links or buttons, or make images, videos, music and audio files; choose a GPT-Realtime model for these.
+- **The `Tools` toggle**: with it off, the second model is not used, and the assistant does not look at the work screen either. Turning it off during a conversation stops further calls. A conversation started with it off has no tools until you end it and start again with it on.
+- **Stopping**: saying "stop" does not stop a tool that is running; `End` does. What it was making goes to the chat's trash.
+- **Going on**: when you start again in a chat, the assistant is given the latest part of the conversation so far, within **Max Context Size**.
+- **Session length**: it ends after 2 minutes of silence, and after 30 minutes in all.
+- **What OpenAI keeps**: OpenAI stores the replies of the second model, which can hold what the tools read and images of the work screen, for 30 days by default. Monadic Chat deletes them when the conversation ends. Some may stay: those of a conversation cut off because the app quit or the network failed, and one that began just as the conversation ended. You can see them in the logs of the OpenAI platform.
 
 **How it works**: Click `Start` to open the conversation, then speak naturally — the end of each utterance is detected automatically (voice activity detection) and the turn proceeds on its own. Click `End` to close the session. There is no text input in this app. Headphones are recommended: with speakers, the assistant's voice feeds back into the microphone and can trigger unintended turns.
 
-**Voice and speed**: Pick the assistant's voice from the selector in the app's control row (the text-to-speech settings in the Speech panel do not apply here). The number of available voices is 10 for OpenAI (default: alloy), 26 for xAI (default: eve), and 30 for Gemini (default: Kore). A playback speed slider (0.25–1.5) is available for OpenAI only. Your voice choice is remembered per provider.
+**Voice and speed**: Pick the assistant's voice from the selector in the app's control row (the text-to-speech settings in the Speech panel do not apply here). The number of available voices is 10 for the GPT-Realtime models of OpenAI (default: alloy), 26 for xAI (default: eve), and 30 for Gemini (default: Kore). A playback speed slider (0.25–1.5) is available for the GPT-Realtime models only. Your voice choice is remembered per provider.
 
-**Turn detection** (OpenAI variant only): Choose how the end of your utterance is decided. The default judges by silence; the "by meaning" modes (patient / balanced / quick) ask the model to wait until your point sounds complete instead. How much difference this makes depends on the language and on how you speak, so try both. The choice is remembered and applies from the next session.
+**Turn detection** (GPT-Realtime models only): Choose how the end of your utterance is decided. The default judges by silence; the "by meaning" modes (patient / balanced / quick) ask the model to wait until your point sounds complete instead. How much difference this makes depends on the language and on how you speak, so try both. The choice is remembered and applies from the next session.
 
 **Display**: During a conversation, the default live view shows two zones — the partner's previous utterance and the one in progress. Check `Cards while talking` to show the conversation as cards during the conversation instead. The setting applies only while a session is running: once it ends, the display always returns to the card list, where the conversation can be edited, saved, and loaded like any other.
 

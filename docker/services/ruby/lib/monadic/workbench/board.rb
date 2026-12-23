@@ -412,7 +412,7 @@ module Monadic
         used = SLOTS.fetch(kind)
         change do |data|
           check_epoch!(epoch)
-          target_place!(data, origin)
+          target_place!(data, origin, open: true)
           raise Refused, WHITEBOARD_OPEN if kind == 'whiteboard' && open_whiteboard(data)
 
           slots = (data['turn_slots'] ||= {})
@@ -994,7 +994,7 @@ module Monadic
             @texts.delete(found['id'])
             opened!(found) unless event
             # Opened again (not an edit of it): it comes into Now.
-            into_current!(data, found, origin) unless event || late?(origin)
+            into_current!(data, found, origin) unless event || (late?(origin) && !open_board)
             select_for_origin(origin, found['id'])
             record!(data, event.merge('item_id' => found['id']), origin) if event
             next [deep_dup(found), false]
@@ -1004,7 +1004,7 @@ module Monadic
 
           reopened!(data, entry['path']) if open_board
 
-          place = target_place!(data, origin)
+          place = target_place!(data, origin, open: open_board)
           item_id = "i_#{SecureRandom.hex(10)}"
           frozen = true if !open_board && Monadic::Workspace::SharedFolderPreview.render_for(entry['path'].to_s) == 'whiteboard'
           placed!(data, { 'id' => item_id, 'kind' => 'file', 'origin' => kept_origin(origin), 'mid' => nil,
@@ -1033,7 +1033,7 @@ module Monadic
             next deep_dup(found)
           end
 
-          place = target_place!(data, origin)
+          place = target_place!(data, origin, open: true)
           item_id = "i_#{SecureRandom.hex(10)}"
           placed!(data, { 'id' => item_id, 'kind' => 'browser', 'origin' => kept_origin(origin), 'mid' => nil,
                           'browser' => { 'instance' => instance } }, place, origin)
@@ -1671,12 +1671,14 @@ module Monadic
 
       # Where a new item of origin goes, checked before anything is placed:
       # current, or for the AI's placement after its reply ended (late?) the
-      # layer that reply made. Refused when the user acts while a reply runs
-      # (BUSY) and when the place is full (FULL): nothing is pushed out.
-      def target_place!(data, origin)
+      # layer that reply made. open: the open whiteboard or browser, which is
+      # in current whoever opens it and when (a voice turn opens no reply).
+      # Refused when the user acts while a reply runs (BUSY) and when the
+      # place is full (FULL): nothing is pushed out.
+      def target_place!(data, origin, open: false)
         raise Refused, BUSY if user?(origin) && @reply
 
-        place = late?(origin) ? late_layer!(data, origin[:request_id] || origin['request_id']) : 'current'
+        place = late?(origin) && !open ? late_layer!(data, origin[:request_id] || origin['request_id']) : 'current'
         raise Refused, FULL if count_in(data, place) >= NOW_LIMIT
 
         place

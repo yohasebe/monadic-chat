@@ -1,10 +1,10 @@
 app "LiveConversationOpenAI" do
   description do
     en <<~TEXT
-    Continuous voice conversation over OpenAI Realtime (speech-to-speech). Press Start and talk — turns are detected automatically until you press Stop. Headphones are recommended: with speakers, the assistant's voice can leak into the microphone and trigger false turns. Audio is sent directly to the provider, and a running cost estimate is shown while the session is open. Tools (current time, Python code, Library and web search, Wikipedia, Monadic Chat's manual, files of the shared folder, diagrams, music examples) are available when you switch them on; there is no text input. <a href="https://yohasebe.github.io/monadic-chat/#/apps/chat-apps?id=live-conversation" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    Continuous voice conversation with OpenAI's speech-to-speech models. Press Start and talk — turns are detected automatically until you press Stop. Headphones are recommended: with speakers, the assistant's voice can leak into the microphone and trigger false turns. Audio is sent directly to the provider, and a running cost estimate is shown while the session is open. Tools (current time, Python code, Library and web search, Wikipedia, Monadic Chat's manual, files of the shared folder, diagrams, music examples) are available when you switch them on; there is no text input. <a href="https://yohasebe.github.io/monadic-chat/#/apps/chat-apps?id=live-conversation" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
     ja <<~TEXT
-    OpenAI Realtime（speech-to-speech）による連続音声会話。Start を押して話しかけると、Stop までターンが自動で続きます。ヘッドホンの使用を推奨します（スピーカーだとアシスタントの音声がマイクに回り込み、誤ってターンが始まることがあります）。音声はプロバイダに直接送信されます。セッション中は料金の目安が画面に表示されます。ツール（現在時刻・Python コード実行・書庫の検索・ウェブ検索・Wikipedia・Monadic Chat のマニュアル・共有フォルダのファイル・図・音楽の例）はオンにしたときのみ使えます。テキスト入力はありません。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/chat-apps?id=live-conversation" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    OpenAI の speech-to-speech モデルによる連続音声会話。Start を押して話しかけると、Stop までターンが自動で続きます。ヘッドホンの使用を推奨します（スピーカーだとアシスタントの音声がマイクに回り込み、誤ってターンが始まることがあります）。音声はプロバイダに直接送信されます。セッション中は料金の目安が画面に表示されます。ツール（現在時刻・Python コード実行・書庫の検索・ウェブ検索・Wikipedia・Monadic Chat のマニュアル・共有フォルダのファイル・図・音楽の例）はオンにしたときのみ使えます。テキスト入力はありません。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/chat-apps?id=live-conversation" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
     TEXT
   end
 
@@ -33,7 +33,7 @@ app "LiveConversationOpenAI" do
 
   llm do
     provider "openai"
-    model ["gpt-realtime-2.1", "gpt-realtime-2.1-mini"]
+    model ["gpt-live-1.2", "gpt-realtime-2.1", "gpt-realtime-2.1-mini"]
   end
 
   features do

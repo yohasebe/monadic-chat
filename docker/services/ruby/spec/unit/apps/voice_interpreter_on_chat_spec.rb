@@ -19,7 +19,6 @@ RSpec.describe 'Voice Interpreter on Chat' do
   files = Dir.glob(File.join(apps_dir, 'voice_interpreter', '*.mdsl')).sort
 
   def settings_of(file)
-    Dir[File.join(File.dirname(file), '*.rb')].each { |f| require f }
     MdslSource.load(file)
     name = File.read(file)[/\Aapp "(\w+)"/, 1]
     Object.const_get(name).instance_variable_get(:@settings)

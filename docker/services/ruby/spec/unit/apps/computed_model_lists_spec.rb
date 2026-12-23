@@ -24,7 +24,6 @@ RSpec.describe 'MDSL apps computing model lists from providerDefaults' do
 
   def load_app(rel_path)
     path = File.expand_path("../../../apps/#{rel_path}", __dir__)
-    Dir[File.join(File.dirname(path), '*.rb')].each { |f| require f }
     MdslSource.load(path)
   end
 

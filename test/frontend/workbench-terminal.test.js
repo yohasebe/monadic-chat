@@ -423,20 +423,17 @@ describe('The terminal tab', () => {
       expect(inFront()).toBe('files');
     });
 
-    test('leaves the pane while the user is typing, or has turned switching off, and marks the tab', () => {
+    test('leaves the pane while the user is typing, and marks the tab', () => {
       const box = document.getElementById('message');
       box.value = 'half a sentence';
       box.focus();
       view({ available: true, runs: [RUN, RUN2] });
-      box.value = '';
-      window.savedSetting = () => 'false';
-      view({ available: true, runs: [RUN, RUN2, RUN3] });
       expect(window.LayoutController.setPane).not.toHaveBeenCalled();
       expect(inFront()).toBe('files');
       expect(marked('terminal')).toBe(true);
       // The focus the same work gives later keeps to the same rule.
-      view({ available: true, runs: [RUN, RUN2, RUN3] }, { focus: { area: 'terminal', serial: 1 } });
-      delete window.savedSetting;
+      view({ available: true, runs: [RUN, RUN2] }, { focus: { area: 'terminal', serial: 1 } });
+      box.value = '';
       expect(window.LayoutController.setPane).not.toHaveBeenCalled();
       expect(inFront()).toBe('files');
     });

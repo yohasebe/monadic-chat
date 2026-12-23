@@ -3611,44 +3611,17 @@ describe('Workbench', () => {
     });
   });
 
-  describe('the preference to show new items', () => {
-    let jar;
-
-    beforeEach(() => {
-      jar = {};
-      window.savedSetting = (name) => (name in jar ? jar[name] : null);
-      window.saveSetting = jest.fn((name, value) => { jar[name] = value; });
-    });
-
-    afterEach(() => {
-      delete window.savedSetting;
-      delete window.saveSetting;
-    });
-
-    test('when turned off, a new item does not take the pane, but what the user opens does', () => {
-      jar['work-screen-auto-switch'] = 'false';
+  test('a new item takes the pane whatever an earlier version kept of the removed option', () => {
+    window.savedSetting = (name) => (name === 'work-screen-auto-switch' ? 'false' : null);
+    try {
       view([item()]);
-      expect(window.LayoutController.setPane).not.toHaveBeenCalled();
-      expect(shown()).toBeNull();
-      expect(document.getElementById('workbench-status').textContent).not.toBe('');
-      window.Workbench.openFile('reports/notes.txt');
-      window.Workbench.onOpened({ type: 'workbench_opened', item_id: 'i_1', path: PATH, added: false });
       expect(window.LayoutController.setPane).toHaveBeenCalledWith('work');
       expect(shown()).toBe('i_1');
-    });
-
-    test('is kept from the switch in the menu', () => {
-      document.body.insertAdjacentHTML('beforeend', '<input type="checkbox" id="work-screen-auto-switch" checked>');
-      jest.resetModules();
-      require(js('monadic/workbench-places.js'));
-      require(js('monadic/workbench.js'));
-      const box = document.getElementById('work-screen-auto-switch');
-      expect(box.checked).toBe(true);
-      box.checked = false;
-      box.dispatchEvent(new Event('change'));
-      expect(window.saveSetting).toHaveBeenCalledWith('work-screen-auto-switch', 'false');
-    });
+    } finally {
+      delete window.savedSetting;
+    }
   });
+
   describe('a text file the work screen draws', () => {
     let drawn;
 

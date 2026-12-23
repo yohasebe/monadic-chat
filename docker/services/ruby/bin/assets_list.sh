@@ -248,14 +248,30 @@ ASSETS=(
   "webfont,https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/webfonts/fa-regular-400.woff2,fa-regular-400.woff2,e3456d1283b9d75337a773dfd147bf908fd02c01b4bf48576d8603a69b13cbe5"
   "webfont,https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/webfonts/fa-brands-400.woff2,fa-brands-400.woff2,d7236a19bf23cbb2027280e8f51dc99d6c45976a2ed60de73382b034b18a2b68"
 
-  # Montserrat Font files
-  "font,https://fonts.gstatic.com/s/montserrat/v25/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCtr6Hw5aXo.woff2,Montserrat-Regular.woff2,ddc148b8a0a27b1449fda6033f4a0defac9bd43210117b50d5d7ad1eda09f394"
+  # The license of each font, shipped beside it
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/LICENSE,Inter-OFL.txt,3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.3.0/LICENSE,Montserrat-OFL.txt,f429f739351287574c0c3175a9222bb3e49c7cad3f568a04f2c08d74c107724e"
+
+  # Inter, the text of every page: variable weight, one file for each range
+  # of letters (a page loads those it shows).
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-latin-wght-normal.woff2,inter-latin-wght-normal.woff2,7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-latin-ext-wght-normal.woff2,inter-latin-ext-wght-normal.woff2,8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-cyrillic-wght-normal.woff2,inter-cyrillic-wght-normal.woff2,1edcfd00add24ab7d3d5615c581ebcfcb05f18490679092d25ed39551dba086c"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-cyrillic-ext-wght-normal.woff2,inter-cyrillic-ext-wght-normal.woff2,3dbdfc81234bd786067d769931f1d0906c68d28680f642b5a3f2de7b46abb0fe"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-greek-wght-normal.woff2,inter-greek-wght-normal.woff2,3200c2fa36ae1ea9bf3090889e9c3fb97cab4422df551400eb46c2dca3c93ae3"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-greek-ext-wght-normal.woff2,inter-greek-ext-wght-normal.woff2,9f4d457df581f97116a801ebbb317f42fd18c15362ac63622dcd783d757de798"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-vietnamese-wght-normal.woff2,inter-vietnamese-wght-normal.woff2,b3d4ae8f6a279afbc6693def1554dfdd725aa35e3fef0ded09e227c644a858be"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-latin-wght-italic.woff2,inter-latin-wght-italic.woff2,94073473b0d3759d87f0e7553950f69e296c6def2164c83967e3bce5ea404ade"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-latin-ext-wght-italic.woff2,inter-latin-ext-wght-italic.woff2,7ebe1c7b50e945491741592799c5bc6095217f8f683e125a7bdd1eda6021d1eb"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-cyrillic-wght-italic.woff2,inter-cyrillic-wght-italic.woff2,afd287395ebe76e4d05ca731e1bd128f64375ae30b1bcd2fb0b26c3b793aa80f"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-cyrillic-ext-wght-italic.woff2,inter-cyrillic-ext-wght-italic.woff2,dfa9381011695d66bacda34c27d4d06ff0cb6cd4d3ce96a01fd7fbca79066b38"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-greek-wght-italic.woff2,inter-greek-wght-italic.woff2,b4dfbc2badd45224c9097bdf905c16c26955adf794b9987be57ba1f3741e5de3"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-greek-ext-wght-italic.woff2,inter-greek-ext-wght-italic.woff2,76ad34b01e090a033bdaa2f7e246c2973930d8a58339ad2472d5ae303fe7d8bd"
+  "font,https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-vietnamese-wght-italic.woff2,inter-vietnamese-wght-italic.woff2,315fe9c5d336067e676e3dea23b01c715f52e124943c306fd14b4a3ed3a3e97a"
+
+  # Montserrat, the name in the header
   "font,https://fonts.gstatic.com/s/montserrat/v25/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCtZ6Hw5aXo.woff2,Montserrat-Medium.woff2,ed121b1a8fbf30998a4ed0a7c8343abe9091ac4744f1c24b602b5d3f962bdb78"
-  "font,https://fonts.gstatic.com/s/montserrat/v25/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCu173w5aXo.woff2,Montserrat-SemiBold.woff2,98be19bc78b5bc5d419e4fa6ea055ebd4671a963e2cc644aeed4362f15d14c31"
   "font,https://fonts.gstatic.com/s/montserrat/v25/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCuM73w5aXo.woff2,Montserrat-Bold.woff2,f31b80562610135edd91a86ec7f243c5eeaec2ec08337e6a20c2d135d8e217da"
-  "font,https://fonts.gstatic.com/s/montserrat/v25/JTUFjIg1_i6t8kCHKm459Wx7xQYXK0vOoz6jq6R9WXZ0pg.woff2,Montserrat-Italic.woff2,55ac0fce6af393313fc9be2ff266ea61a91720d74a72209a6d2ca71b546bc565"
-  "font,https://fonts.gstatic.com/s/montserrat/v25/JTUFjIg1_i6t8kCHKm459Wx7xQYXK0vOoz6jq5Z9WXZ0pg.woff2,Montserrat-MediumItalic.woff2,18d22bb0c768dbf707429938d52fe552da2b4367a5b04ba53f9ebfd8d4eb64d1"
-  "font,https://fonts.gstatic.com/s/montserrat/v25/JTUFjIg1_i6t8kCHKm459Wx7xQYXK0vOoz6jq3p6WXZ0pg.woff2,Montserrat-SemiBoldItalic.woff2,e7c93612df5114e469ff5d43caa510cbe324f6b0158a919ec2d8ff20256b5c1b"
 
   # KaTeX fonts. katex.min.css loads them from fonts/ beside it, which
   # vendor_fetch links to vendor/fonts.
@@ -1256,16 +1272,141 @@ ASSETS=(
   "soundfont,https://raw.githubusercontent.com/paulrosen/midi-js-soundfonts/cbd6b6f6d1af89ebfb69402860741288f08ff8b7/FluidR3_GM/pad_2_warm-mp3/Gb7.mp3,FluidR3_GM/pad_2_warm-mp3/Gb7.mp3,eba711bb185af55b9493085df0fe8e149c7136c8315af7051169ad4900e23106"
 )
 
-# Montserrat CSS template with all font faces
-MONTSERRAT_CSS=$(cat <<'EOF'
-/* Montserrat Font */
+# Stylesheets with the font faces
+INTER_CSS=$(cat <<'EOF'
+/* Inter. Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter).
+   SIL Open Font License 1.1: /vendor/fonts/Inter-OFL.txt */
 @font-face {
-  font-family: 'Montserrat';
+  font-family: 'Inter';
   font-style: normal;
-  font-weight: 400;
-  src: url('/vendor/fonts/Montserrat-Regular.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-cyrillic-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;
 }
 
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-cyrillic-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-greek-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+1F00-1FFF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-greek-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-vietnamese-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-cyrillic-ext-wght-italic.woff2') format('woff2-variations');
+  unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-cyrillic-wght-italic.woff2') format('woff2-variations');
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-greek-ext-wght-italic.woff2') format('woff2-variations');
+  unicode-range: U+1F00-1FFF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-greek-wght-italic.woff2') format('woff2-variations');
+  unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-vietnamese-wght-italic.woff2') format('woff2-variations');
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-latin-ext-wght-italic.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/vendor/fonts/inter-latin-wght-italic.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+EOF
+)
+
+MONTSERRAT_CSS=$(cat <<'EOF'
+/* Montserrat. Copyright 2011 The Montserrat Project Authors
+   (https://github.com/JulietaUla/Montserrat).
+   SIL Open Font License 1.1: /vendor/fonts/Montserrat-OFL.txt */
 @font-face {
   font-family: 'Montserrat';
   font-style: normal;
@@ -1276,36 +1417,8 @@ MONTSERRAT_CSS=$(cat <<'EOF'
 @font-face {
   font-family: 'Montserrat';
   font-style: normal;
-  font-weight: 600;
-  src: url('/vendor/fonts/Montserrat-SemiBold.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
   font-weight: 700;
   src: url('/vendor/fonts/Montserrat-Bold.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Montserrat';
-  font-style: italic;
-  font-weight: 400;
-  src: url('/vendor/fonts/Montserrat-Italic.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Montserrat';
-  font-style: italic;
-  font-weight: 500;
-  src: url('/vendor/fonts/Montserrat-MediumItalic.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Montserrat';
-  font-style: italic;
-  font-weight: 600;
-  src: url('/vendor/fonts/Montserrat-SemiBoldItalic.woff2') format('woff2');
 }
 EOF
 )
@@ -1340,6 +1453,7 @@ vendor_manifest() {
     rel=$(vendor_asset_path "$type" "$filename") || return 1
     printf '%s\t%s\n' "$rel" "$sha"
   done
+  printf '%s\t%s\n' "css/inter.css" "$(printf '%s\n' "$INTER_CSS" | vendor_sha256)"
   printf '%s\t%s\n' "css/montserrat.css" "$(printf '%s\n' "$MONTSERRAT_CSS" | vendor_sha256)"
 }
 
@@ -1377,5 +1491,6 @@ vendor_fetch() {
   if [ ! -e "${dir}/css/fonts" ] || [ -L "${dir}/css/fonts" ]; then
     ln -sfn ../fonts "${dir}/css/fonts"
   fi
+  printf '%s\n' "$INTER_CSS" > "${dir}/css/inter.css"
   printf '%s\n' "$MONTSERRAT_CSS" > "${dir}/css/montserrat.css"
 }

@@ -31,6 +31,7 @@ function handleLanguageUpdated(data) {
     langSelect.value = data.language;
   }
 
+  setMessageLanguage(data.language);
   if (data.text_direction) {
     if (data.text_direction === "rtl") {
       document.body.classList.add("rtl-messages");
@@ -40,6 +41,18 @@ function handleLanguageUpdated(data) {
       if (window.debugWebSocket) console.log("LTR messages enabled for:", data.language);
     }
   }
+}
+
+/**
+ * Marks the messages with the conversation's language (their fonts follow
+ * it); with none chosen they keep the page's.
+ * @param {string} language - A language code, or "auto"
+ */
+function setMessageLanguage(language) {
+  const messages = $id('discourse');
+  if (!messages) return;
+  if (language && language !== 'auto') messages.setAttribute('lang', language);
+  else messages.removeAttribute('lang');
 }
 
 /**
@@ -350,6 +363,7 @@ function handleSampleSuccess(data) {
 // Export for browser environment
 window.WsSessionHandler = {
   handleLanguageUpdated,
+  setMessageLanguage,
   handleProcessingStatus,
   handleSystemInfo,
   handleSTT,

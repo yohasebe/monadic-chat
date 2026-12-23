@@ -1293,6 +1293,7 @@ class SettingsI18n {
   setLanguage(language) {
     if (this.translations[language]) {
       this.currentLanguage = language;
+      document.documentElement.lang = language;
       this.updateUIText();
       return true;
     }

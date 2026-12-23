@@ -197,7 +197,7 @@ const WorkflowViewer = (function () {
       shape: 'rectangle', rounded: true,
       fillColor: fill, strokeColor: stroke,
       fontColor: colours().text, fontSize: FONT_SIZE,
-      fontFamily: 'Montserrat, sans-serif',
+      fontFamily: 'Inter, sans-serif',
       whiteSpace: 'wrap', overflow: 'hidden',
       autoSize: false, resizable: false,
       align: 'left', verticalAlign: 'middle',
@@ -288,7 +288,7 @@ const WorkflowViewer = (function () {
     if (!measureEl) {
       measureEl = document.createElement('div');
       measureEl.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;white-space:nowrap;' +
-        'font-family:Montserrat, sans-serif;font-size:' + FONT_SIZE + 'px';
+        'font-family:Inter, sans-serif;font-size:' + FONT_SIZE + 'px';
       document.body.appendChild(measureEl);
     }
     measureEl.innerHTML = html;

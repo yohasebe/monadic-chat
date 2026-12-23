@@ -81,10 +81,10 @@
       return;
     }
     const vars = { provider: data.provider, model: data.model };
-    const button = node('button', 'btn btn-primary second-opinion-ask');
+    const button = node('button', 'btn btn-sm btn-primary second-opinion-ask');
     button.type = 'button';
     button.append(node('i', 'fas fa-paper-plane'), ' ' + t('ask', 'Send as shown'));
-    const skip = node('button', 'btn btn-secondary second-opinion-ask second-opinion-skip', t('skip', 'Set aside'));
+    const skip = node('button', 'btn btn-sm btn-secondary second-opinion-ask second-opinion-skip', t('skip', 'Set aside'));
     skip.type = 'button';
     const choices = node('div', 'offer-choices');
     choices.append(button, skip);

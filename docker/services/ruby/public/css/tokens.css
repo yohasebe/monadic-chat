@@ -9,6 +9,18 @@
 
 @layer base {
 
+/* Japanese, Chinese and Korean share characters drawn differently in each:
+   the font follows the language of the text (the lang attribute). */
+:lang(ja) {
+  --font-sans: "Inter", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Sans Emoji";
+}
+:lang(zh) {
+  --font-sans: "Inter", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Sans Emoji";
+}
+:lang(ko) {
+  --font-sans: "Inter", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Sans Emoji";
+}
+
 :root {
   /* ============================================ */
   /* Palette: five families, each one scale (soft background, line,
@@ -93,6 +105,10 @@
   --spacing-md: 0.75rem;
   --spacing-lg: 1rem;
   --spacing-xl: 1.5rem;
+
+  /* The text's font: Inter (Latin, Cyrillic, Greek and Vietnamese), then
+     the system's fonts for the other scripts. */
+  --font-sans: "Inter", "Geeza Pro", "Arial Hebrew", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Noto Sans", "Noto Sans Arabic", "Noto Sans Hebrew", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Sans Emoji";
 
   /* Font Sizes - Standardized */
   --font-size-xs: 0.75rem;

@@ -60,14 +60,14 @@
     }
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'btn btn-primary code-run-ask';
+    button.className = 'btn btn-sm btn-primary code-run-ask';
     const icon = document.createElement('i');
     icon.className = 'fas fa-terminal';
     icon.setAttribute('aria-hidden', 'true');
     button.append(icon, ' ' + t('codeRun.ask', 'Allow this'));
     const skip = document.createElement('button');
     skip.type = 'button';
-    skip.className = 'btn btn-secondary code-run-ask code-run-skip';
+    skip.className = 'btn btn-sm btn-secondary code-run-ask code-run-skip';
     skip.textContent = t('codeRun.skip', 'Set aside');
     const choices = document.createElement('div');
     choices.className = 'offer-choices';

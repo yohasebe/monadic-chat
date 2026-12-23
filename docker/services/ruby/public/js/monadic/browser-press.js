@@ -54,14 +54,14 @@
     }
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'btn btn-primary browser-press-ask';
+    button.className = 'btn btn-sm btn-primary browser-press-ask';
     const icon = document.createElement('i');
     icon.className = 'fas fa-hand-pointer';
     icon.setAttribute('aria-hidden', 'true');
     button.append(icon, ' ' + t('ask', 'Allow this'));
     const skip = document.createElement('button');
     skip.type = 'button';
-    skip.className = 'btn btn-secondary browser-press-ask browser-press-skip';
+    skip.className = 'btn btn-sm btn-secondary browser-press-ask browser-press-skip';
     skip.textContent = t('skip', 'Set aside');
     const choices = document.createElement('div');
     choices.className = 'offer-choices';

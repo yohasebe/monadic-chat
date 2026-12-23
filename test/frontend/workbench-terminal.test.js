@@ -450,6 +450,26 @@ describe('The terminal tab', () => {
       expect(marked('terminal')).toBe(true);
     });
 
+    test("comes forward when the message was sent with an earlier turn's desk shown, which goes back to now", () => {
+      window.Workbench.showTurn('m_1', '1');
+      window.LayoutController.setPane.mockClear();
+      expect(window.Workbench.turnShown()).toBe('m_1');
+      window.Workbench.attentionNow();
+      expect(window.Workbench.turnShown()).toBeNull();
+      view({ available: true, runs: [RUN, RUN2] });
+      expect(window.LayoutController.setPane).toHaveBeenCalledWith('work');
+      expect(inFront()).toBe('terminal');
+    });
+
+    test("leaves an earlier turn's desk opened after sending, and marks the tab", () => {
+      window.Workbench.attentionNow();
+      window.Workbench.showTurn('m_1', '1');
+      view({ available: true, runs: [RUN, RUN2] });
+      expect(window.Workbench.turnShown()).toBe('m_1');
+      expect(inFront()).not.toBe('terminal');
+      expect(marked('terminal')).toBe(true);
+    });
+
     test('in a voice turn, judges a move from the tab in front as the user began to speak', () => {
       tab('browser').click();
       view({ available: true, runs: [RUN, Object.assign({}, RUN2, { voice: true, since: 'browser' })] });

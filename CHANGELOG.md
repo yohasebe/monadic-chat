@@ -35,6 +35,10 @@
     - In Live Conversation, press `Allow in this conversation` under the conversation's controls once per chat to let the AI run code; the Python container starts then, or when Live Conversation begins in a chat already allowed, if it is not running
     - Select lines of a run's code or output in the `Terminal` tab to point at them with your next message; in Live Conversation the AI reads them when it looks at the work screen
     - A PDF page is shown whole on the work screen; a zoomed PDF page or image is moved with the hand button above it
+    - Sending a message while the work screen shows an earlier turn returns it to the present
+    - The text of the app is drawn in Inter, with the system's font for each other script
+    - A table in a message is as wide as its content
+    - Table rows, card headers and the buttons that answer the AI's questions take less height
     - An image on the work screen is zoomed with the `−` and `+` above it
     - A message's card opens the PDFs its turn left on the work screen
     - An item's × takes off what you placed in that turn (a file you put from your computer then, not yet sent, is moved to the chat's trash) and puts anything else away; the browser and the open whiteboard are closed wherever they are

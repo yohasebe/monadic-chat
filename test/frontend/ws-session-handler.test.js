@@ -103,6 +103,36 @@ describe('ws-session-handler', () => {
     });
   });
 
+  describe("the messages' language", () => {
+    const messages = () => document.getElementById('discourse');
+
+    beforeEach(() => {
+      const list = document.createElement('div');
+      list.id = 'discourse';
+      document.body.appendChild(list);
+    });
+
+    it('is the one chosen for the conversation', () => {
+      handlers.handleLanguageUpdated({ language: 'zh', text_direction: 'ltr' });
+      expect(messages().getAttribute('lang')).toBe('zh');
+    });
+
+    it("is the page's when none is chosen", () => {
+      handlers.setMessageLanguage('ko');
+      handlers.setMessageLanguage('auto');
+      expect(messages().hasAttribute('lang')).toBe(false);
+    });
+
+    it('is set by the page too, for the saved setting and a new choice', () => {
+      const source = require('fs').readFileSync(require('path').join(__dirname, '../../docker/services/ruby/public/js/monadic.js'), 'utf8');
+      const code = ['isRTLLanguage', 'updateRTLInterface'].map((name) => source.match(new RegExp(`  function ${name}\\([\\s\\S]*?\\n  }\\n`))[0]).join('');
+      new Function(`${code} updateRTLInterface('ar');`)();
+      expect(messages().getAttribute('lang')).toBe('ar');
+      expect(document.body.classList.contains('rtl-messages')).toBe(true);
+      document.body.classList.remove('rtl-messages');
+    });
+  });
+
   describe('handleProcessingStatus', () => {
     it('shows info alert with content', () => {
       handlers.handleProcessingStatus({ content: 'Processing...' });

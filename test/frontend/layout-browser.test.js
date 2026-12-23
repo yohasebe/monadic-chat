@@ -86,6 +86,27 @@ describe('The columns in a browser', () => {
     expect(r.files.menu.width).toBe(r.dragged.menu.width);
   });
 
+  test('makes a table in a message as wide as its content, up to the width of the card', () => {
+    expect(r.tables.short).toBeLessThan(r.tables.room / 2);
+    expect(Math.abs(r.tables.long - r.tables.room)).toBeLessThanOrEqual(1);
+  });
+
+  test("draws the text in Inter with a font of the text's language after it, and the name in the header in Montserrat", () => {
+    expect(r.fonts.loaded).toEqual(expect.arrayContaining(['Inter', 'Montserrat']));
+    expect(r.fonts.logo).toEqual(['Montserrat', 'Montserrat']);
+    expect(Object.values(r.fonts.text).map((f) => f[0])).toEqual(Array(4).fill('Inter'));
+    expect(new Set(Object.values(r.fonts.text).map((f) => f[1])).size).toBe(4);
+  });
+
+  test('keeps the end of the terminal in the column, whatever the bar above it holds', () => {
+    r.terminal.forEach((log) => {
+      expect(log.below).toBeGreaterThanOrEqual(0);
+      expect(log.below).toBeLessThanOrEqual(24);
+      expect(log.height).toBeGreaterThan(200);
+      expect(log.scrolls).toBe(true);
+    });
+  });
+
   test('gives the conversation the whole row with the side column hidden, and the width back after', () => {
     expect(r.hidden.menu.shown).toBe(false);
     expect(r.hidden.handle.shown).toBe(false);

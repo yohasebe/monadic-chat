@@ -139,7 +139,6 @@
   /* Tables */
   table {
     border-collapse: collapse;
-    width: 100%;
     margin: 1rem 0;
     page-break-inside: auto;
   }

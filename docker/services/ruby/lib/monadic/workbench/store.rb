@@ -23,7 +23,8 @@ module Monadic
     # form (LEGACY_SCHEMA, whose images were kept here) is read as no board:
     # a new one is made, and what that form left is not touched. Items kept
     # before items had an Area are given theirs when read (nothing else of
-    # them changes, and reading again gives the same).
+    # them changes, and reading again gives the same), and those kept in a
+    # third layer of the desk (LAST_LAYER) are read as put away.
     class Store
       DIRNAME = 'workbench'
       MANIFEST = 'manifest.json'
@@ -31,6 +32,7 @@ module Monadic
       # The form before the desk had places: read with every item put away.
       PLACELESS_SCHEMA = 2
       LEGACY_SCHEMA = 1
+      LAST_LAYER = 'previous'
 
       class Unreadable < StandardError; end
       # Nothing is made for a tainted chat (Privacy::Taint).
@@ -87,6 +89,8 @@ module Monadic
 
         # Items kept before they had an area are given theirs.
         Area.fill!(data['items'])
+        data['items'].each_value { |item| item['place'] = 'stash' if item['place'] == LAST_LAYER }
+        data['layers'].delete(LAST_LAYER) if data['layers'].is_a?(Hash)
         data
       rescue JSON::ParserError
         raise Unreadable, 'manifest is not JSON'

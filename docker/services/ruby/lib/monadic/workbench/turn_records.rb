@@ -17,9 +17,9 @@ module Monadic
     # (turns/<request>.<user|agent>.json), taken under the board's lock just
     # before its layers move, and deleted with the turn's message.
     #
-    # A record: { 'request_id', 'by', 'at', 'items' (the desk: Now, Latest,
-    # Before, in their order, each as the page draws it, with the marks
-    # shown on it then, and its Area), 'put_away' (how many were put away),
+    # A record: { 'request_id', 'by', 'at', 'items' (the desk: Now then
+    # Latest, each as the page draws it, with the marks shown on it then,
+    # and its Area; a record may also name a place under Latest, previous), 'put_away' (how many were put away),
     # and 'attention' (an Area name: for the user's turn the tab they had in
     # front as they sent, for the reply's the tab the AI's work brought
     # forward last), when there was one }.

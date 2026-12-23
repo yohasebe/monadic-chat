@@ -30,6 +30,10 @@ module Monadic
     # reply message loses its runs but can keep an installation attempt on
     # the user's message. The cache holds up to CHATS chats.
     #
+    # The tab shows the runs of the newest reply that ran something
+    # (newest_reply); those of earlier replies stay kept, and are read from
+    # their turn's card (past).
+    #
     # The page shows plain text. Escape sequences and other controls are
     # taken out, a carriage return starts a line and known secrets are
     # replaced. A chat that hides words keeps no runs and loses what it kept.
@@ -522,7 +526,8 @@ module Monadic
 
       # What the page is sent for the chat of session: whether its app has
       # the terminal and, when it has, the chat's runs, their parts as lines.
-      # The page of tab (of generation) is told which runs it asked for.
+      # The page of tab (of generation) is told which runs it asked for, and
+      # which are an earlier reply's (earlier: kept, not shown).
       def view(session, chat_id, tab: nil, generation: nil)
         return { 'available' => false } unless available_for_session?(session)
 
@@ -534,11 +539,35 @@ module Monadic
         if session[:messages] && !@lock.synchronize { @chats.key?(chat_id) }
           replace_from_messages!(session, fresh: false)
         end
-        { 'available' => true, 'runs' => runs(chat_id).map { |kept| shown(kept, tab: tab, generation: generation) } }
+        kept = runs(chat_id)
+        newest = newest_reply(kept, session[:messages])
+        { 'available' => true, 'runs' => kept.map do |run|
+          out = shown(run, tab: tab, generation: generation)
+          reply_of(run) == newest ? out : out.merge('earlier' => true)
+        end }
       end
 
-      # The runs and omitted count through the message mid, for reading
-      # only. Nil for an unknown message or a chat without a visible log.
+      # The reply whose runs the tab shows (reply_of): the request that ran
+      # something and has no message yet, the one that began to last, or the
+      # last of messages with runs. A run added to an earlier card changes
+      # neither.
+      def newest_reply(kept, messages)
+        open = kept.reject { |run| run['mid'] }
+        return open.uniq { |run| run['request_id'] }.last['request_id'] if open.any?
+
+        mids = kept.to_set { |run| run['mid'] }
+        Array(messages).reverse_each { |msg| return msg['mid'] if mids.include?(msg['mid']) }
+        reply_of(kept.last)
+      end
+
+      # The reply run is of: its message, or its request before it has one.
+      def reply_of(run)
+        run && (run['mid'] || run['request_id'])
+      end
+
+      # The terminal as the message mid left it, for reading only: the runs
+      # and omitted count of the newest reply up to it that ran something.
+      # Nil for an unknown message or a chat without a visible log.
       def past(session, mid)
         return unless available_for_session?(session) && Monadic::Utils::Privacy::Taint.allows?(session, :work_screen)
 
@@ -546,9 +575,8 @@ module Monadic
         index = messages.index { |msg| msg['mid'] == mid }
         return unless index
 
-        earlier = messages.take(index + 1)
-        kept = earlier.flat_map { |msg| Array(msg[RUNS]) }.sort_by { |run| run['seq'] }
-        { 'runs' => kept.map { |run| shown(run) }, 'omitted' => earlier.sum { |msg| msg.fetch(OMITTED, 0) } }
+        reply = messages.take(index + 1).reverse.find { |msg| msg[RUNS] || msg[OMITTED] } || {}
+        { 'runs' => Array(reply[RUNS]).map { |run| shown(run) }, 'omitted' => reply.fetch(OMITTED, 0) }
       end
 
       # A run as the page is sent it: what ran is a heading for a command,

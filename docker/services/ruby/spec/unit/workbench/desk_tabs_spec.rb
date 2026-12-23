@@ -291,6 +291,18 @@ RSpec.describe "The work screen's tabs" do
       expect(held).to be_nil
       expect(Monadic::Workbench::Look::Ledger.find(chat, request_id)).to be_nil
     end
+
+    it "lists the files of the desk's places, none that is put away" do
+      put_away(open_file("old.txt"))
+      earlier = open_file("earlier.txt")
+      board.begin_reply(request_id)
+      board.end_reply(request_id)
+      now = open_file("now.txt")
+      board.select(tab: "tab-1", generation: 1, item_id: nil)
+      listed = JSON.parse(look.run(caller_for(attention: "files")).to_s)
+      expect(listed["files"].map { |file| [file["id"], file["place"]] })
+        .to contain_exactly([earlier["id"], "latest"], [now["id"], "current"])
+    end
   end
 
   describe "the drawers by tab" do

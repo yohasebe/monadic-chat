@@ -120,6 +120,19 @@ describe('The terminal tab', () => {
     expect(current.textContent).toContain('remain after you delete');
   });
 
+  test('shows the runs of the newest reply that ran something, and leaves out those of earlier replies', () => {
+    const run = (id, earlier) => Object.assign({}, RUN, { id, output_lines: [`out ${id}`] }, earlier ? { earlier: true } : {});
+    const shown = () => Array.from(log().querySelectorAll('.workbench-terminal-run')).map((node) => node.dataset.run);
+    view({ available: true, runs: [run('tr_1'), run('tr_2')] });
+    tab('terminal').click();
+    expect(shown()).toEqual(['tr_1', 'tr_2']);
+    view({ available: true, runs: [run('tr_1', true), run('tr_2', true), run('tr_3')] });
+    expect(shown()).toEqual(['tr_3']);
+    // That reply deleted, the one before shows again.
+    view({ available: true, runs: [run('tr_1'), run('tr_2')] });
+    expect(shown()).toEqual(['tr_1', 'tr_2']);
+  });
+
   test('says what it is for while the chat has no run', () => {
     view({ available: true, runs: [] });
     tab('terminal').click();
@@ -184,6 +197,37 @@ describe('The terminal tab', () => {
       expect(window.WorkbenchTerminal.held()).toBeNull();
       expect(log().querySelector('[data-run="tr_1"]')).not.toBeNull();
       expect(bar().textContent).toBe('');
+    });
+
+    test('keeps the lines marked when a later reply runs something, until the mark is off', () => {
+      const before = Object.assign({}, RUN, { id: 'tr_0', earlier: true });
+      shown([before, CODE]);
+      select(line('output', 1).firstChild, 0, line('output', 1).firstChild, 1);
+      view({ available: true, runs: [before, Object.assign({ earlier: true }, CODE), RUN] });
+      expect(window.WorkbenchTerminal.held()).toMatchObject({ run: 'tr_c', first: 1 });
+      expect(line('output', 1)).not.toBeNull();
+      expect(bar().textContent).toContain('1 new runs');
+
+      bar().querySelector('.workbench-selection-aside').click();
+      expect(line('output', 1)).toBeNull();
+      expect(log().querySelector('[data-run="tr_1"]')).not.toBeNull();
+    });
+
+    test('counts every run that came while the lines are marked, whichever reply made it', () => {
+      const run = (id, earlier) => Object.assign({}, RUN, { id }, earlier ? { earlier: true } : {});
+      const old = run('tr_0', true);
+      const code = Object.assign({ earlier: true }, CODE);
+      shown([old, CODE]);
+      select(line('output', 1).firstChild, 0, line('output', 1).firstChild, 1);
+      view({ available: true, runs: [old, code, run('tr_1'), run('tr_2')] });
+      expect(bar().textContent).toContain('2 new runs');
+      // Marking other lines meanwhile keeps the count.
+      select(line('output', 3).firstChild, 0, line('output', 3).firstChild, 1);
+      view({ available: true, runs: [old, code, run('tr_1', true), run('tr_2', true), run('tr_3')] });
+      expect(bar().textContent).toContain('3 new runs');
+
+      bar().querySelector('.workbench-selection-aside').click();
+      expect(Array.from(log().querySelectorAll('.workbench-terminal-run')).map((node) => node.dataset.run)).toEqual(['tr_3']);
     });
 
     test('keeps the tab in front while lines are marked', () => {
@@ -348,6 +392,13 @@ describe('The terminal tab', () => {
       window.LayoutController.setPane.mockClear();
       view({ available: true, runs: [RUN, RUN2] });
       expect(window.LayoutController.setPane).not.toHaveBeenCalled();
+    });
+
+    test('stays for a new run of an earlier reply, which the terminal does not show', () => {
+      view({ available: true, runs: [RUN, Object.assign({ earlier: true }, RUN2)] });
+      expect(window.LayoutController.setPane).not.toHaveBeenCalled();
+      expect(inFront()).toBe('files');
+      expect(marked('terminal')).toBe(false);
     });
 
     test("only shows another page's run in the terminal", () => {

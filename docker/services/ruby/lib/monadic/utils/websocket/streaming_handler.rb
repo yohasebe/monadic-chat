@@ -250,7 +250,7 @@ module WebSocketHelper
     Monadic::Workbench::Observation.for_request(
       chat_id: chat_id, tab: Thread.current[:websocket_session_id], generation: session[:_ws_generation],
       request_id: request_id, reported: reported, desk: Monadic::Workbench::Desk.for_session(session),
-      attention: attention, attention_sent: sent
+      attention: attention, attention_sent: sent, tools: Monadic::Workbench::Desk.offered_file_tools(session)
     )
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[Workbench] No observation for the message: #{e.class}: #{e.message}" }

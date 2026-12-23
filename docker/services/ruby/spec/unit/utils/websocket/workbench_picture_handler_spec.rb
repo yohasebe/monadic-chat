@@ -152,7 +152,7 @@ RSpec.describe "The picture of the work screen sent with a message" do
   describe "of several marked items" do
     let(:image) { { id: "i_2", kind: "file", preview: "image", version: "x" * 64, place: "latest", name: "cat.png" } }
     let(:items) { [item, image, { id: "i_3", kind: "file", preview: "image", version: "y" * 64, place: "stash", name: "old.png" },
-                   { id: "i_4", kind: "file", preview: "image", version: "z" * 64, place: "previous", name: "before.png" }] }
+                   { id: "i_4", kind: "file", preview: "image", version: "z" * 64, place: "stash", name: "before.png" }] }
     let(:all_seen) { [] }
 
     def marked(id, version, extra = {})

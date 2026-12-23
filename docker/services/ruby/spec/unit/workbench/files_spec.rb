@@ -188,11 +188,12 @@ RSpec.describe "files of the shared folder on the workbench (board, channel, ass
       places = -> { board.snapshot[:items].to_h { |i| [i[:id], i[:place]] } }
       expect(places.call).to eq(mine["id"] => "latest", made["id"] => "current")
       board.end_reply(request)
-      expect(places.call).to eq(mine["id"] => "previous", made["id"] => "latest")
-      expect(board.snapshot[:layers]).to eq("latest" => "agent", "previous" => "user")
+      # The user's file, which the reply worked from, is put away.
+      expect(places.call).to eq(mine["id"] => "stash", made["id"] => "latest")
+      expect(board.snapshot[:layers]).to eq("latest" => "agent")
       # A turn of text only moves nothing.
       board.begin_reply(Monadic::Workspace::Ids.generate(:request))
-      expect(places.call).to eq(mine["id"] => "previous", made["id"] => "latest")
+      expect(places.call).to eq(mine["id"] => "stash", made["id"] => "latest")
     end
 
     it "keeps the user's turn while a reply runs, and brings an item into Now without moving the others" do
@@ -224,8 +225,12 @@ RSpec.describe "files of the shared folder on the workbench (board, channel, ass
       board.begin_reply(request)
       board.end_reply(request)
       late, = board.add_file(path: "b.txt", origin: { actor: :agent, source: :job, request_id: request }, epoch: epoch)
-      expect(board.snapshot[:items].to_h { |i| [i[:id], i[:place]] }).to eq(mine["id"] => "previous", late["id"] => "latest")
-      expect(board.snapshot[:layers]).to eq("latest" => "agent", "previous" => "user")
+      expect(board.snapshot[:items].to_h { |i| [i[:id], i[:place]] }).to eq(mine["id"] => "stash", late["id"] => "latest")
+      expect(board.snapshot[:layers]).to eq("latest" => "agent")
+      # Another of the same reply joins it.
+      write("c.txt", "c")
+      more, = board.add_file(path: "c.txt", origin: { actor: :agent, source: :job, request_id: request }, epoch: epoch)
+      expect([late, more].map { |item| board.item(item["id"])["place"] }).to eq(%w[latest latest])
     end
 
     it "keeps a reply's turn for a board first made while it runs, and ends it by its request" do

@@ -22,6 +22,7 @@ module MonadicSharedTools
     SHARED_PREFIXES = %r{\A/(?:monadic/)?data/}
     # What put_away_on_workbench says of an item of the whiteboard or the
     # browser.
+    PUT_AWAY_NOTE = 'The file is in the drawer of the files tab: a later turn placed what is on the desk.'
     FILES_ONLY = 'only files are put away: the whiteboard and the browser stay in their tabs'
 
     # workbench: who called (Monadic::Workbench::Caller), given by the
@@ -48,6 +49,9 @@ module MonadicSharedTools
       Monadic::Workbench::Shown.add(workbench.request_id, item) if item['file']
       Monadic::Workbench::Channel.changed(workbench.chat_id)
       entry = item['file'] || item['artifact'] || {}
+      if item['place'] == 'stash' && Monadic::Workbench::Area.of(item) == Monadic::Workbench::Area::FILES
+        return JSON.generate({ 'status' => 'put_away', 'item' => item['id'], 'name' => entry['name'], 'note' => PUT_AWAY_NOTE }.compact)
+      end
       JSON.generate({ 'status' => 'shown_in_work_screen', 'item' => item['id'], 'name' => entry['name'],
                       'note' => 'The item is brought before the user in the work screen (unless they are typing or ' \
                                 'turned this off; then they are told it is there).' }.compact)
@@ -66,6 +70,10 @@ module MonadicSharedTools
       item, = board.add_file(path: path.to_s.sub(SHARED_PREFIXES, ''), origin: workbench.origin, epoch: workbench.epoch)
       Monadic::Workbench::Shown.add(workbench.request_id, item)
       Monadic::Workbench::Channel.changed(workbench.chat_id)
+      if item['place'] == 'stash'
+        return JSON.generate({ 'status' => 'put_away', 'item' => item['id'], 'path' => item.dig('file', 'path'),
+                               'note' => PUT_AWAY_NOTE })
+      end
       JSON.generate({ 'status' => 'shown_in_work_screen', 'item' => item['id'], 'path' => item.dig('file', 'path'),
                       'note' => 'The file is shown in the work screen as it is now. It was not copied.' })
     rescue Monadic::Workbench::Board::Refused => e

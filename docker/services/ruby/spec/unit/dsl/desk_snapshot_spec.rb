@@ -148,7 +148,8 @@ RSpec.describe "What each app offers the model of the work screen" do
 
   def observe(app, chat)
     Monadic::Workbench::Observation.for_request(chat_id: chat, tab: "tab-1", generation: 1, request_id: "r_1",
-                                                reported: nil, desk: Monadic::Workbench::Desk.for_app(app))
+                                                reported: nil, desk: Monadic::Workbench::Desk.for_app(app),
+                                                tools: Monadic::Workbench::Desk.offered_file_tools(chat_session(app)))
   end
 
   def live_host(session)
@@ -227,6 +228,18 @@ RSpec.describe "What each app offers the model of the work screen" do
       expect(names).to include("show_on_workbench", "put_away_on_workbench", "find_on_workbench"), app
       expect(names).not_to include("tavily_search", "tavily_fetch"), app
       expect(offered.call(hiding_session(app), app) & opened).to be_empty, app
+    end
+  end
+
+  it "tells the AI of the desk's file tools exactly as its requests offer them" do
+    stub_const("APPS", registered_apps)
+    APPS.each_key do |app|
+      model = setting(APPS[app].settings, :model).to_s
+      [chat_session(app), hiding_session(app)].each do |session|
+        session[:parameters]["model"] = model
+        expect(Monadic::Workbench::Desk.offered_file_tools(session))
+          .to match_array(offered(app, session, model).to_a & Monadic::Workbench::Desk::FILE_TOOLS), app
+      end
     end
   end
 

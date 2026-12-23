@@ -6461,8 +6461,7 @@ body.side-pane-resizing {
   border-top: 0;
 }
 /* What the turns before left is a little lighter than what is new. */
-.workbench-section.is-latest > .workbench-body,
-.workbench-section.is-previous > .workbench-body {
+.workbench-section.is-latest > .workbench-body {
   opacity: 0.82;
 }
 /* An item folded to its head. */

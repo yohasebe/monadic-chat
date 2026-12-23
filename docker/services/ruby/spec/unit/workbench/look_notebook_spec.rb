@@ -189,13 +189,22 @@ RSpec.describe "looking at a Jupyter notebook on the work screen" do
     expect(JSON.parse(look.run(caller).to_s)).to include("text", "lines")
   end
 
-  it "refuses cells the notebook does not have, and cells of another file" do
+  it "refuses cells the notebook does not have" do
     open_notebook([raw("a")])
     [[2, nil], [0, nil], [nil, 0]].each do |cells|
       expect(look.run(caller, cells: cells)).to include("(range_unknown)").and include("1 to 1")
     end
-    open_text("one\n", name: "a.txt")
-    expect(look.run(caller, cells: [1, nil])).to include("(unsupported_kind)")
+  end
+
+  it "looks at another file as it would without the cells named" do
+    open_text("one\ntwo\n", name: "a.txt")
+    page_shows({ "first_line" => 2, "last_line" => 2 })
+    given = ->(**args) { JSON.parse(look.run(caller, **args).to_s).except("observation_id") }
+    %w[visible whole].each do |scope|
+      without = given.call(scope: scope)
+      expect(without["text"]).to include("two")
+      [[1, nil], [1, 1], [0, 0]].each { |cells| expect(given.call(scope: scope, cells: cells)).to eq(without) }
+    end
   end
 
   it "says when it has no cell, names a cell it cannot read, and gives a file that is no notebook as text" do

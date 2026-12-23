@@ -52,25 +52,32 @@ module Monadic
     # so none is kept here: an operation is accepted only at the chat's
     # current epoch.
     #
-    # The items are in four places, layered by turn: current (Now, what the
+    # The items are in three places, layered by turn: current (Now, what the
     # speaker of this turn places), latest (what the last turn that placed
-    # anything put out), previous (the turn before that) and stash (put
-    # away, everything older). A turn ends when the user's message is
-    # accepted (begin_reply) or the reply ends (end_reply); when current
-    # holds anything then, the layers move down one: current to latest,
-    # latest to previous, previous to stash. While a reply runs the user
-    # does not change the desk (one writer for current).
+    # anything put out) and stash (put away, everything older). A turn ends
+    # when the user's message is accepted (begin_reply) or the reply ends
+    # (end_reply); when current holds anything then, current moves to latest
+    # and latest to stash. While a reply runs the user does not change the
+    # desk (one writer for current).
+    #
+    # The turns that ended are numbered (ended_turns, the latest TURN_LIMIT;
+    # turn_seq), and Latest keeps the number it was placed at (turn), so
+    # that a file of a turn that ended before is told from a newer one's
+    # (late_layer!).
     #
     # Each item also belongs to an Area (files, whiteboard, browser), kept
     # with it from when it is placed and carried in its views; the app's
     # Desk reads it to say what the AI may use.
     class Board
-      PLACES = %w[current latest previous stash].freeze
-      LAYERS = %w[latest previous].freeze
-      # The most items in current (Now); latest and previous were Nows.
+      PLACES = %w[current latest stash].freeze
+      # Where the items of a place go as the turn ends.
+      DOWN = { 'current' => 'latest', 'latest' => 'stash' }.freeze
+      # The most items in current (Now); latest was a Now.
       NOW_LIMIT = 10
-      # The most items on the desk (current, latest, previous).
-      ITEM_LIMIT = NOW_LIMIT * 3
+      # The turns whose order is kept.
+      TURN_LIMIT = 200
+      # The most items on the desk (current, latest).
+      ITEM_LIMIT = NOW_LIMIT * 2
       BUSY = 'the assistant is replying: the work screen can be changed when the reply ends'
       FULL = "the work screen has #{NOW_LIMIT} items in Now: take one off or put one away first".freeze
       # One whiteboard or one address is made at a time (the user's, the AI's).
@@ -138,7 +145,10 @@ module Monadic
       # The chat of each reply running on a board (begin_reply), so that
       # its end (end_reply, by request only) finds the board.
       @replies = {}
-      # Its own lock: a board made under @boards_lock reads it.
+      # The turns of a chat that ended while its board was not loaded
+      # (turn_ended), for the board to take.
+      @ended = {}
+      # Their own lock: a board made under @boards_lock reads them.
       @replies_lock = Mutex.new
 
       class << self
@@ -179,6 +189,32 @@ module Monadic
           Area::TABS.include?(area) ? { 'attention' => area } : {}
         end
 
+        # The turn of request_id ended: a reply, a voice turn or a work of
+        # its own (ReplyHandle#end!). Its place among the chat's turns is
+        # kept, once. Never raises: what ends goes on to its end.
+        def turn_ended(chat_id, request_id)
+          return unless Monadic::Workspace::Ids.valid?(:chat, chat_id) && request_id
+
+          board = @boards_lock.synchronize { @boards[chat_id] }
+          return board.turn_ended(request_id) if board
+
+          @replies_lock.synchronize do
+            ids = (@ended[chat_id] ||= [])
+            ids << request_id unless ids.include?(request_id)
+            ids.shift while ids.size > TURN_LIMIT
+            @ended.shift while @ended.size > TURN_LIMIT
+          end
+          nil
+        rescue StandardError => e
+          Monadic::Utils::ExtraLogger.log { "[Workbench] turn's end not kept: #{e.class}" } if defined?(Monadic::Utils::ExtraLogger)
+          nil
+        end
+
+        # The turns turn_ended kept for a board being loaded.
+        def take_ended(chat_id)
+          @replies_lock.synchronize { @ended.delete(chat_id) } || []
+        end
+
         # The reply running for chat_id, or nil (a board loaded while it
         # runs takes it).
         def running_reply(chat_id)
@@ -193,7 +229,7 @@ module Monadic
           return nil unless chat_id
 
           board = @boards_lock.synchronize { @boards[chat_id] }
-          board&.end_reply(request_id)
+          board ? board.end_reply(request_id) : turn_ended(chat_id, request_id)
           chat_id
         end
 
@@ -227,7 +263,7 @@ module Monadic
         # For tests (the socket layer's live check goes too).
         def reset!
           @boards_lock.synchronize { @boards.clear }
-          @replies_lock.synchronize { @replies.clear }
+          @replies_lock.synchronize { [@replies, @ended].each(&:clear) }
           @live = nil
         end
 
@@ -281,6 +317,9 @@ module Monadic
         # What a text item shows of its version (note_text): its lines and
         # whether it is cut short.
         @texts = {}
+        # The files the running reply's message put away as it was sent.
+        @sent_away = []
+        self.class.take_ended(chat_id).each { |request_id| ended!(@data, request_id) }
         # A page whose picture a restart stopped is a link to it.
         @data['items'].each_value { |item| item['page']['status'] = 'link' if pending_page?(item) }
         # Nothing is being made after a restart.
@@ -339,7 +378,9 @@ module Monadic
           desk = turn_desk(data)
           data['reply_request'] = request_id
           links = {}
+          on_desk = desk_files(data)
           shift!(data, 'user', request_id, pictures, links)
+          @sent_away = on_desk - desk_files(data)
           turn_record!(request_id, 'user', desk, links, attention: attention)
           data['items'].each_value { |item| item.delete('fresh') }
           @reply = request_id
@@ -364,6 +405,7 @@ module Monadic
           desk = turn_desk(data)
           data.delete('reply_request')
           links = {}
+          ended!(data, request_id)
           changed = shift!(data, 'agent', request_id, pictures, links)
           turn_record!(request_id, 'agent', desk, links, attention: @reply_focus)
           @reply_focus = nil
@@ -371,6 +413,13 @@ module Monadic
         PagePictures.take_later(@chat_id, pictures)
         sweep_later
         changed
+      end
+
+      # The turn of request_id ended (Board.turn_ended). Saved with the next
+      # change: a board forgotten meanwhile (its chat deleted) is not written.
+      def turn_ended(request_id)
+        @lock.synchronize { ended!(@data, request_id) }
+        nil
       end
 
       # The turn of request_id ended with the layers where they are: the
@@ -857,20 +906,20 @@ module Monadic
       # together under the lock (the statuses are then read from the files).
       # nil for a connection that is no longer the tab's.
       def observe(tab:, generation:)
-        data, selected, text = @lock.synchronize do
+        data, selected, text, sent_away = @lock.synchronize do
           next nil unless live?(tab, generation)
 
           held = @selected[tab.to_s]
           id = held && held[:generation] == generation && @data['items'].key?(held[:item_id]) ? held[:item_id] : nil
           shown = id && @texts[id]
           version = id && version_of(@data.dig('items', id))
-          [deep_dup(@data), id, shown && shown[:sha256] == version ? shown.slice(:lines, :truncated) : nil]
+          [deep_dup(@data), id, shown && shown[:sha256] == version ? shown.slice(:lines, :truncated) : nil, @sent_away.dup]
         end
         return nil unless data
 
         told = data['told'].to_i
         kept = data['items'].values.reject { |item| item['retired'] }
-        { epoch: Monadic::Workspace::Chats.epoch(@chat_id), selected: selected, text: text,
+        { epoch: Monadic::Workspace::Chats.epoch(@chat_id), selected: selected, text: text, sent_away: sent_away,
           items: kept.map { |item| public_item(item) }, layers: public_layers(data),
           drawers: DRAWERS.to_h { |area| [area, kept.count { |item| in_drawer?(item, area) }] },
           events: Array(data['events']).select { |e| e['seq'].to_i > told },
@@ -923,7 +972,11 @@ module Monadic
                     'id' => item_id, 'kind' => 'image', 'origin' => kept_origin(origin), 'mid' => nil,
                     'artifact' => stringify(Artifact.entry(record).merge('width' => record[:width], 'height' => record[:height]))
                   }, place, origin)
-          select_for_origin(origin, item_id)
+          if place == 'stash'
+            record!(data, placed_event(item_id, place), origin)
+          else
+            select_for_origin(origin, item_id)
+          end
           deep_dup(data['items'][item_id])
         end
       rescue Artifact::NotPlaced => e
@@ -996,6 +1049,7 @@ module Monadic
             # Opened again (not an edit of it): it comes into Now.
             into_current!(data, found, origin) unless event || (late?(origin) && !open_board)
             select_for_origin(origin, found['id'])
+            bring_late!(data, found, origin) unless event || open_board
             record!(data, event.merge('item_id' => found['id']), origin) if event
             next [deep_dup(found), false]
           end
@@ -1010,8 +1064,8 @@ module Monadic
           placed!(data, { 'id' => item_id, 'kind' => 'file', 'origin' => kept_origin(origin), 'mid' => nil,
                           'file' => entry, 'draft' => (stringify(draft) if draft), 'frozen' => frozen,
                           'upload' => upload_mark(upload, entry, origin) }.compact, place, origin)
-          select_for_origin(origin, item_id)
-          record!(data, { 'kind' => 'placed', 'item_id' => item_id }, origin)
+          select_for_origin(origin, item_id) unless place == 'stash'
+          record!(data, placed_event(item_id, place), origin)
           [deep_dup(data['items'][item_id]), true]
         end
       rescue FileItem::Refused => e
@@ -1059,7 +1113,7 @@ module Monadic
             item['kind'] == 'library' && item.dig('library', 'id') == record['id'] && item.dig('library', 'version') == record['version']
           end
           if found
-            into_current!(data, found, origin) unless late?(origin)
+            late?(origin) ? bring_late!(data, found, origin) : into_current!(data, found, origin)
             select_for_origin(origin, found['id'])
             next [deep_dup(found), false]
           end
@@ -1068,8 +1122,8 @@ module Monadic
           item_id = "i_#{SecureRandom.hex(10)}"
           placed!(data, { 'id' => item_id, 'kind' => 'library', 'origin' => kept_origin(origin), 'mid' => nil,
                           'library' => record }, place, origin)
-          select_for_origin(origin, item_id)
-          record!(data, { 'kind' => 'placed', 'item_id' => item_id }, origin)
+          select_for_origin(origin, item_id) unless place == 'stash'
+          record!(data, placed_event(item_id, place), origin)
           [deep_dup(data['items'][item_id]), true]
         end
       end
@@ -1093,7 +1147,7 @@ module Monadic
           raise Refused, LEFT_DRAWER if item['retired']
 
           opened!(item)
-          into_current!(data, item, origin) unless late?(origin)
+          late?(origin) ? bring_late!(data, item, origin) : into_current!(data, item, origin)
           select_for_origin(origin, item['id'])
           deep_dup(data['items'][item['id']])
         end
@@ -1567,6 +1621,7 @@ module Monadic
             working = deep_dup(@data)
             result = yield working
             Area.fill!(working['items'])
+            settle_layers!(working)
             working['revision'] += 1
             @store.save(@chat_id, kept_data(working))
             @data = working
@@ -1684,6 +1739,24 @@ module Monadic
         place
       end
 
+      # An item the AI brings out for a reply that is not the one running
+      # (late?): a put-away file comes to Latest when late_layer! gives it.
+      def bring_late!(data, item, origin)
+        return unless late?(origin) && item['place'] == 'stash' && Area.of(item) == Area::FILES
+        raise Refused, LEFT_DRAWER if item['retired']
+
+        place = target_place!(data, origin)
+        return if place == 'stash'
+
+        moved!(data, item, place, origin)
+        item['by'] = actor_of(origin)
+      end
+
+      # The event of a new item; to: the drawer, for one put away as it came.
+      def placed_event(item_id, place)
+        { 'kind' => 'placed', 'item_id' => item_id, 'to' => (place if place == 'stash') }.compact
+      end
+
       # A new item in place, put there by origin's actor; the user's is
       # fresh (taken off, not put away, until the turn ends).
       def placed!(data, item, place, origin)
@@ -1791,18 +1864,12 @@ module Monadic
         others_move = others.any? { |item| item['place'] == 'current' }
         return false unless files_move || others_move || changed.any? || looked.any? || used.any?
 
-        down = { 'current' => 'latest', 'latest' => 'previous', 'previous' => 'stash' }
-        files.each { |item| item['place'] = down.fetch(item['place'], item['place']) } if files_move
-        others.each { |item| item['place'] = down.fetch(item['place'], item['place']) } if others_move
+        files.each { |item| item['place'] = DOWN.fetch(item['place'], item['place']) } if files_move
+        others.each { |item| item['place'] = DOWN.fetch(item['place'], item['place']) } if others_move
         copies.each { |item| item['place'] = 'stash' }
         leave_topics!(data, by, request_id, pictures, links, changed, looked, used)
         freeze_left!(data)
-        if files_move
-          layers = (data['layers'] ||= {})
-          layers['previous'] = layers['latest']
-          layers['latest'] = { 'by' => by, 'request_id' => request_id }
-          layers.compact!
-        end
+        data['layers'] = { 'latest' => { 'by' => by, 'request_id' => request_id, 'turn' => next_turn!(data) } } if files_move
         retire!(data)
         record!(data, { 'kind' => 'turn_ended' }, { actor: by })
         true
@@ -1852,31 +1919,57 @@ module Monadic
         browser_status(item) == 'open' || editable_whiteboard?(item)
       end
 
-      # The layer of the AI's reply request_id that ended (its items there
-      # still); a new latest layer when that reply placed nothing yet (the
-      # layers move down one, current stays).
+      # Where a file of the AI's request_id goes when it is not the reply
+      # running (current stays): with those it placed in Latest; in the
+      # drawer when it ended before Latest was placed; else Latest is its,
+      # and what was there is put away.
       def late_layer!(data, request_id)
-        layers = (data['layers'] ||= {})
-        found = LAYERS.find { |layer| layers.dig(layer, 'by') == 'agent' && layers.dig(layer, 'request_id') == request_id }
-        return found if found
+        latest = data.dig('layers', 'latest')
+        return 'latest' if latest && latest['by'] == 'agent' && latest['request_id'] == request_id
 
-        # The files' layers only (shift!).
+        turn = data.dig('ended_turns', request_id)
+        return 'stash' if latest && turn && turn < latest['turn'].to_i
+
+        # The files' layer only (shift!).
         data['items'].each_value do |item|
-          next unless Area.of(item) == Area::FILES
-
-          item['place'] = { 'latest' => 'previous', 'previous' => 'stash' }.fetch(item['place'], item['place'])
+          item['place'] = DOWN['latest'] if item['place'] == 'latest' && Area.of(item) == Area::FILES
         end
         freeze_left!(data)
-        layers['previous'] = layers['latest']
-        layers['latest'] = { 'by' => 'agent', 'request_id' => request_id }
-        layers.compact!
+        data['layers'] = { 'latest' => { 'by' => 'agent', 'request_id' => request_id, 'turn' => turn || next_turn!(data) } }
         'latest'
       end
 
-      # Whether origin is the AI's, placing after its reply's turn ended (a
-      # job that finished later): the item joins that reply's layer.
+      # The turn of the AI's request_id ended: its number, once. The files
+      # it placed in Latest are of the turn's end.
+      def ended!(data, request_id)
+        turns = (data['ended_turns'] ||= {})
+        return if turns.key?(request_id)
+
+        turns[request_id] = next_turn!(data)
+        turns.shift while turns.size > TURN_LIMIT
+        latest = data.dig('layers', 'latest')
+        latest['turn'] = turns[request_id] if latest && latest['by'] == 'agent' && latest['request_id'] == request_id
+      end
+
+      def next_turn!(data)
+        data['turn_seq'] = data['turn_seq'].to_i + 1
+      end
+
+      # Latest is no one's once no file is there.
+      def settle_layers!(data)
+        data.delete('layers') if data['items'].each_value.none? { |item| item['place'] == 'latest' && Area.of(item) == Area::FILES }
+      end
+
+      # The ids of the files on the desk.
+      def desk_files(data)
+        data['items'].each_value.select { |item| item['place'] != 'stash' && Area.of(item) == Area::FILES }.map { |item| item['id'] }
+      end
+
+      # Whether origin is the AI's for a reply that is not the one running: a
+      # job that finished after its reply, a voice turn, a live work.
       def late?(origin)
-        !user?(origin) && @reply.nil? && !(origin[:request_id] || origin['request_id']).nil?
+        request_id = origin[:request_id] || origin['request_id']
+        !user?(origin) && !request_id.nil? && request_id != @reply
       end
 
       def user?(origin)
@@ -2128,7 +2221,10 @@ module Monadic
         data['items'].each_value { |item| item['frozen'] = true if item['place'] != 'current' && whiteboard?(item) }
       end
 
+      # The items in place that count toward its limit: the drawer has none.
       def count_in(data, place)
+        return 0 if place == 'stash'
+
         data['items'].count { |_, item| item['place'] == place }
       end
 
@@ -2140,19 +2236,21 @@ module Monadic
 
         desk = turn_desk(@data)
         links = {}
+        ended!(@data, request_id)
         shift!(@data, 'agent', request_id, [], links)
         turn_record!(request_id, 'agent', desk, links)
         Area.fill!(@data['items'])
+        settle_layers!(@data)
         @data['revision'] += 1
         @store.save(@chat_id, kept_data(@data))
       end
 
       # The desk as the turn of by (request_id) leaves it, kept for its card
-      # (TurnRecords): Now, Latest and Before in their order, each with the
-      # marks shown on it, and how many are put away.
+      # (TurnRecords): Now then Latest, each item with the marks shown on it,
+      # and how many are put away.
       # The desk as the turn ends, before its layers move: { items, put_away }.
       def turn_desk(data)
-        desk = %w[current latest previous].flat_map do |place|
+        desk = %w[current latest].flat_map do |place|
           data['items'].values.select { |item| item['place'] == place }
         end
         # A drawing by its digests only (the shapes are kept once, by them).
@@ -2254,7 +2352,7 @@ module Monadic
       end
 
       def public_layers(data)
-        LAYERS.to_h { |layer| [layer, data.dig('layers', layer, 'by')] }.compact
+        { 'latest' => data.dig('layers', 'latest', 'by') }.compact
       end
 
       # The chat's open browser, when it is not on the board (it opened

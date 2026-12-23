@@ -5,7 +5,7 @@
  * saying which turn it is and that the AI sees the present work screen,
  * then the items of that turn's desk in the tab chosen with the work
  * screen's own tabs (Files, Whiteboard, Browser; first the turn's 'front'),
- * Now, Latest and Before, each newest first, each tagged with who placed it
+ * Now then Latest, each newest first, each tagged with who placed it
  * and where it was, with a line when it changed since or is no longer on
  * the work screen. What is still at that version is shown open, as it was:
  * an image with the marks it had then (lighter), a drawing or a text
@@ -92,8 +92,8 @@
       return;
     }
     const list = element('div', 'workbench-turn-items');
-    // Now, Latest then Before, each newest first, as the desk shows them;
-    // those of the tab shown.
+    // Now then Latest, each newest first, as the desk shows them (a record
+    // may also name a place under Latest, previous); those of the tab shown.
     const area = opts.area || null;
     const areaOf = typeof opts.areaOf === 'function' ? opts.areaOf : (item) => item.area;
     const given = (Array.isArray(data.items) ? data.items : []).filter((item) => !area || areaOf(item) === area);

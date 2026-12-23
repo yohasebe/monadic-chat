@@ -101,11 +101,12 @@ RSpec.describe Monadic::Workbench::Observation do
       end
       data = observe.data["work_screen"]
       expect(data["items"].map { |i| [i["name"], i["place"], i["by"]] })
-        .to eq([["made.md", "latest", "agent"], ["mine.txt", "previous", "user"]])
-      expect(data["places"]).to eq("latest" => "agent", "previous" => "user")
-      expect(data["put_away"]).to eq("items" => [{ "id" => old["id"], "kind" => "text", "name" => "old.txt" }], "count" => 1)
+        .to eq([["made.md", "latest", "agent"]])
+      expect(data["places"]).to eq("latest" => "agent")
+      expect(data["put_away"]).to eq("items" => [{ "id" => mine["id"], "kind" => "text", "name" => "mine.txt" },
+                                                 { "id" => old["id"], "kind" => "text", "name" => "old.txt" }], "count" => 2)
       expect(described_class::PREAMBLE).to include('"put_away"')
-      expect(mine["id"]).to eq(data["items"].last["id"])
+      expect(described_class::PREAMBLE).not_to include('"previous"')
     end
 
     it "tells only the newest put-away names, and leaves out put-away names before items of the desk" do
@@ -119,6 +120,35 @@ RSpec.describe Monadic::Workbench::Observation do
       expect(rendered["items"].map { |i| i["id"] }).to eq([desk["id"]])
       expect(rendered["put_away"]["items"].size).to be < 10
       expect(rendered["put_away"]["count"]).to eq(12)
+    end
+
+    it "tells the file open as the message was sent, when sending it put it away" do
+      earlier = open_file("earlier.txt", "e")
+      end_turn(:agent)
+      open_file("now.txt", "n")
+      board.select(tab: "tab-1", generation: 1, item_id: earlier["id"])
+      request = Monadic::Workspace::Ids.generate(:request)
+      board.begin_reply(request)
+      seen = described_class.for_request(chat_id: chat, tab: "tab-1", generation: 1, request_id: request)
+      expect(selected(seen)).to eq("id" => earlier["id"], "place" => "put_away")
+      expect(seen.render).to include(described_class::SELECTED_AWAY_NOTE)
+      board.end_reply(request)
+      # Put away before the next message, not by it.
+      board.begin_reply(Monadic::Workspace::Ids.generate(:request))
+      expect(selected(observe)).to be_nil
+      expect(observe.render).not_to include(described_class::SELECTED_AWAY_NOTE)
+    end
+
+    it "says how a put-away file is brought back, by the tools the request offers, only when there is one" do
+      say = lambda do |*tools|
+        described_class.for_request(chat_id: chat, tab: "tab-1", generation: 1, request_id: "r_1", tools: tools).render
+      end
+      item = open_file("a.txt", "a")
+      expect(say.call("show_on_workbench")).not_to match(/show_on_workbench|bring a put-away/)
+      remove(item)
+      expect(say.call).to include("Only the user can bring a put-away file back").and(satisfy { |t| !t.include?("_on_workbench") })
+      expect(say.call("show_on_workbench")).to include("show_on_workbench(item: its id)").and(satisfy { |t| !t.include?("find_on") })
+      expect(say.call("show_on_workbench", "find_on_workbench")).to include("find_on_workbench(name:")
     end
 
     it "does not tell a put-away item as selected or in view" do

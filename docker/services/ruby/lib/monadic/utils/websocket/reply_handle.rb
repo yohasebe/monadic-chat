@@ -185,6 +185,7 @@ module WebSocketHelper
       end
       Monadic::Utils::ExtraLogger.log { "[Reply] #{@request_id} ended after a stop that went past #{REPLY_STOP_WAIT}s" } if late
       Replies.forget(self)
+      Monadic::Workbench::Board.turn_ended(@chat_id, @request_id) if defined?(Monadic::Workbench::Board)
     end
 
     # Waits for what the HTML handler and Play wait for: the answer made

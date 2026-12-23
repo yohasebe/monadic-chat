@@ -643,11 +643,11 @@
     return rowItems().find((item) => item.id === id) || null;
   }
 
-  // The items as shown: the desk Now, Latest then Before, and the drawer,
+  // The items as shown: the desk Now then Latest, and the drawer,
   // each newest first (the row is in the order they came there).
   function shownLists(row) {
     const of = (place) => row.filter((item) => placeOf(item) === place).reverse();
-    return { desk: of('current').concat(of('latest'), of('previous')), stash: of('stash') };
+    return { desk: of('current').concat(of('latest')), stash: of('stash') };
   }
 
   // An item drawn by what its content is (a file, or an entry of the
@@ -700,10 +700,12 @@
   }
 
   // Where an item is: a place of the desk, or put away (an item the board
-  // names no place for is in Now).
+  // names no place for is in Now). An earlier turn's record may name a
+  // place under Latest (previous): it is tagged as Latest is.
   function placeOf(item) {
     if (!item) return 'stash';
-    return item.place === 'stash' ? 'stash' : (['current', 'latest', 'previous'].includes(item.place) ? item.place : 'current');
+    if (item.place === 'previous') return 'latest';
+    return ['stash', 'latest'].includes(item.place) ? item.place : 'current';
   }
 
   // Whether marks can be made on the item now (Now or Latest, no reply).
@@ -958,7 +960,7 @@
         if (opened(item)) nearby(node, body);
       });
     });
-    at.fill({ current: of('current').length, latest: of('latest').length, previous: of('previous').length, stash: lists.stash.length },
+    at.fill({ current: of('current').length, latest: of('latest').length, stash: lists.stash.length },
       Object.assign({ limit: board && board.now_limit }, tabsShown() ? tabPlaces() : {}));
     // The whiteboard's states and the browser's pages, with every drawing of
     // the drawer (which hides an empty one).
@@ -1213,7 +1215,6 @@
     // in its menu's export).
     head.textContent = filling(item) && isWhiteboard(item) ? areaName('whiteboard') : label(item);
     node.classList.toggle('is-latest', placeOf(item) === 'latest');
-    node.classList.toggle('is-previous', placeOf(item) === 'previous');
     const fixed = filling(item);
     node.classList.toggle('is-folded', !fixed && foldedHere().has(item.id));
     // The item's place in the shared folder, shown on the pointer.
@@ -1292,7 +1293,7 @@
   // the next work (awayOf says how).
   function awayButton(item) {
     const place = placeOf(item);
-    if (!['current', 'latest', 'previous'].includes(place) || !approvals[item.id]) return null;
+    if (!['current', 'latest'].includes(place) || !approvals[item.id]) return null;
     const button = element('button', 'btn btn-sm btn-icon sfp-row-menu workbench-item-away');
     button.type = 'button';
     const [, text] = awayOf(item);
@@ -1312,7 +1313,7 @@
   // turn before, the other side's or the user's own).
   function tagOf(item) {
     const place = placeOf(item);
-    if (!['current', 'latest', 'previous'].includes(place)) return null;
+    if (!['current', 'latest'].includes(place)) return null;
     const by = item.by;
     // Who placed it, and "this turn" for what this turn placed (Latest is
     // told by how light it is).
@@ -1468,11 +1469,6 @@
     headOf(node, item, true);
     if (window.MonadicTip) window.MonadicTip.disposeWithin(info);
     info.replaceChildren();
-    const place = placeOf(item);
-    if (place === 'previous') {
-      info.appendChild(element('div', 'text-secondary mt-1',
-        t('ui.workbench.beforeNoMarks', 'Bring it into Now to mark it.')));
-    }
     if (item.kind === 'browser') {
       dropFocusBody(item);
       show(held, browserBody(item));

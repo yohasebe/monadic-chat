@@ -39,6 +39,11 @@
   let reloadDue = false;
   let userTempEl = null;     // live user-transcript card
   let assistantTalking = false;
+  // Set while a conversation that opens with the assistant's greeting waits
+  // for it: the status says "listening" only once the greeting was heard,
+  // or did not come.
+  let greetingTimer = null;
+  const GREETING_WAIT_MS = 8000;
 
   // Test seam: capture is hardware-bound (getUserMedia + AudioWorklet), so
   // tests replace the factory rather than faking half the Web Audio API.
@@ -694,9 +699,16 @@
     }
   }
 
-  function setStatus(text) {
+  // busy: the line says what is being waited for, and turns while it is.
+  function setStatus(text, busy) {
     const el = $id('lc-status');
-    if (el) el.textContent = text || '';
+    if (!el) return;
+    el.textContent = text || '';
+    if (!busy || !text) return;
+    const turning = document.createElement('i');
+    turning.className = 'fas fa-spinner fa-spin me-2';
+    turning.setAttribute('aria-hidden', 'true');
+    el.prepend(turning);
   }
 
   // ── App-mode switch ────────────────────────────────────────────────
@@ -924,7 +936,7 @@
 
     active = true;
     renderControls();
-    setStatus(t('ui.messages.lcConnecting', 'Connecting…'));
+    setStatus(t('ui.messages.lcConnecting', 'Connecting…'), true);
     lockCards(true);
     liveReset();
     applyViewMode();
@@ -1037,6 +1049,7 @@
     removeAbsorbedTempCard();
     resetStreamingIndicators();
     assistantTalking = false;
+    greetingOver();
     renderControls();
     setStatus('');
     lockCards(false);
@@ -1167,6 +1180,18 @@
     }
   }
 
+  // Why the server ended the conversation by itself, where it is no error.
+  function tellWhyStopped(reason) {
+    const text = reason === 'idle'
+      ? t('ui.messages.lcIdleStopped', 'No speech for a while — the live conversation ended.')
+      : reason === 'time_limit'
+        ? t('ui.messages.lcTimeLimitStopped', 'The live conversation reached its time limit and ended.')
+        : null;
+    if (text && typeof setAlert === 'function') {
+      setAlert("<i class='fas fa-hourglass-end'></i> " + text, 'warning');
+    }
+  }
+
   function onStsSession(data) {
     if (!lcMode) return;
     // A notice that names a conversation is of that one: the one running,
@@ -1195,7 +1220,12 @@
     }
     switch (data.state) {
       case 'started':
-        if (active) setStatus(t('ui.messages.lcListening', 'Listening…'));
+        if (!active) break;
+        if (data.greeting) {
+          awaitGreeting();
+        } else {
+          setStatus(t('ui.messages.lcListening', 'Listening…'));
+        }
         break;
       case 'reconnecting':
         if (active) setStatus(t('ui.messages.lcReconnecting', 'Reconnecting…'));
@@ -1204,6 +1234,7 @@
         // Server-side stop (error give-up, teardown). Mirror locally so the
         // mic is not left streaming into a dead bridge.
         endLocally();
+        tellWhyStopped(data.reason);
         if (data.merged) reloadDue = true;
         reloadFolded();
         break;
@@ -1604,8 +1635,21 @@
     if (liveViewWanted()) renderLiveView();
   }
 
+  function awaitGreeting() {
+    greetingOver();
+    greetingTimer = setTimeout(function() {
+      greetingTimer = null;
+      if (active && !assistantTalking) setStatus(t('ui.messages.lcListening', 'Listening…'));
+    }, GREETING_WAIT_MS);
+  }
+
+  function greetingOver() {
+    if (greetingTimer !== null) { clearTimeout(greetingTimer); greetingTimer = null; }
+  }
+
   function onAssistantAudio() {
     if (!lcMode || !active) return;
+    greetingOver();
     noteActivity();
     assistantTalking = true;
     setStatus(t('ui.messages.lcAssistantSpeaking', 'Assistant is speaking…'));

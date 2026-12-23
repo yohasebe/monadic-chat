@@ -386,6 +386,17 @@ describe('additional system prompt', () => {
     expect(own.sentWith).not.toHaveBeenCalled();
   });
 
+  it('says why the server ended a conversation that ran out of speech or of time', async () => {
+    for (const [reason, said] of [['idle', true], ['time_limit', true], ['connection_lost', false], [undefined, false]]) {
+      window.setAlert.mockClear();
+      await LC.startConversation();
+      LC.onStsSession({ state: 'stopped', span: starts().pop().span, reason: reason });
+
+      expect(LC.isActive()).toBe(false);
+      expect(window.setAlert.mock.calls.length).toBe(said ? 1 : 0);
+    }
+  });
+
   it('takes no notice of a conversation stopped since', async () => {
     await LC.startConversation();
     const first = starts()[0].span;
@@ -906,6 +917,41 @@ describe('status line', () => {
 
     LC.onAssistantAudioEnd();
     expect(status()).toMatch(/listening/i);
+  });
+
+  it('does not say it listens before a greeting that was asked for, until the greeting or a while without one', () => {
+    jest.useFakeTimers();
+    try {
+      const before = status();
+      const turning = () => document.querySelector('#lc-status .fa-spinner');
+      expect(turning()).not.toBeNull();
+      LC.onStsSession({ state: 'started', greeting: true });
+      expect(status()).toBe(before);
+      expect(turning()).not.toBeNull();
+      jest.advanceTimersByTime(7999);
+      expect(turning()).not.toBeNull();
+      expect(status()).not.toMatch(/listening/i);
+      jest.advanceTimersByTime(1);
+      expect(turning()).toBeNull();
+      expect(status()).toMatch(/listening/i);
+
+      LC.onStsSession({ state: 'started', greeting: true });
+      LC.onAssistantAudio();
+      expect(status()).toMatch(/assistant/i);
+      jest.advanceTimersByTime(8000);
+      expect(status()).toMatch(/assistant/i);
+      LC.onAssistantAudioEnd();
+      expect(status()).toMatch(/listening/i);
+
+      LC.onStsSession({ state: 'started', greeting: true });
+      LC.onAssistantAudio();
+      LC.onAssistantAudioEnd();
+      LC.onStsSession({ state: 'reconnecting' });
+      jest.advanceTimersByTime(8000);
+      expect(status()).toMatch(/reconnecting/i);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('reports reconnecting and recovers on started', () => {

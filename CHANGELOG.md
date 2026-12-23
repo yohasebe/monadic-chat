@@ -56,6 +56,8 @@
     - Grok makes a video from a description with Grok Imagine Video 1.5 Lite
     - A Jupyter notebook on the work screen shows the number of each cell, and the AI reads it by those numbers
     - In Live Conversation the AI looks at the file you have in view on the work screen, and at another file of the desk when you name it
+    - Live Conversation on OpenAI uses GPT-Live, which searches the web and works on the work screen while it talks; **choose a GPT-Realtime model** to run code, press links and buttons, or make images and audio files
+    - With GPT-Live, OpenAI stores what the tools read during a conversation; Monadic Chat deletes it when the conversation ends
     - Live Conversation uses Gemini 4 Live on Gemini, with Gemini 3.8 Live in the list, and offers GPT-Realtime-2.1 mini on OpenAI
     - GPT-5, GPT-5 mini, GPT-5 nano, Gemini 4 Argon and Grok Build 0.1 are no longer offered: chats set to them use their successors
     - Chat keeps its notes for the AI in the chat's folder; apps whose notes are for you show them on the work screen

@@ -42,6 +42,7 @@ require_relative 'websocket/taint_handler'
 require_relative 'websocket/notes_keeper'
 require_relative 'websocket/history_handler'
 require_relative 'websocket/sts_stream_handler'
+require_relative 'websocket/sts_live_handler'
 
 Monadic::Utils::SSLConfiguration.configure! if defined?(Monadic::Utils::SSLConfiguration)
 

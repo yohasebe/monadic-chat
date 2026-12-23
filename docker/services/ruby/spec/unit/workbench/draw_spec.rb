@@ -435,4 +435,83 @@ RSpec.describe Monadic::Workbench::Draw do
     expect(MonadicSharedTools::WorkbenchTools.draw(caller_for, shapes: "", remove: nil, new_whiteboard: false))
       .to start_with("❌ Nothing was drawn")
   end
+
+  # A live conversation opens no reply on the work screen.
+  describe "in a voice turn" do
+    let(:spoken) { Monadic::Workspace::Ids.generate(:chat) }
+    let(:voice) do
+      Monadic::Workbench::Caller.new(chat_id: spoken, epoch: Monadic::Workspace::Chats.epoch(spoken),
+                                     request_id: Monadic::Workspace::Ids.generate(:request), session: session,
+                                     tab: "tab-1", generation: 1, voice: true)
+    end
+    let(:house) { [{ "type" => "box", "id" => "house", "x" => 100, "y" => 100, "w" => 200, "h" => 200 }] }
+    let(:board) { Monadic::Workbench::Board.for(spoken) }
+
+    it "draws on a new whiteboard, open in Now, when none is open" do
+      done = described_class.run(voice, shapes: house)
+      expect(done).to include(made: true, added: ["house"])
+      expect(board.item(done[:item]["id"])).to include("place" => "current")
+      expect(shapes_of(done[:item]).map { |shape| shape["id"] }).to eq(["house"])
+    end
+
+    it "draws on the same whiteboard in a later turn" do
+      first = described_class.run(voice, shapes: house)
+      later = voice.dup.tap { |one| one.request_id = Monadic::Workspace::Ids.generate(:request) }
+      again = described_class.run(later, shapes: [{ "type" => "ellipse", "id" => "tree", "x" => 600, "y" => 100 }])
+      expect(again).to include(made: false, added: ["tree"])
+      expect(again[:item]["id"]).to eq(first[:item]["id"])
+    end
+
+    it "opens the chat's whiteboard again as it was left" do
+      first = described_class.run(voice, shapes: house)
+      board.accept(item_id: first[:item]["id"], action: "remove", operation_id: "clear-board-1", epoch: voice.epoch,
+                   sha256: first[:item].dig("file", "sha256"))
+      expect(board.open_whiteboard_item).to be_nil
+      again = described_class.run(voice, shapes: [{ "type" => "ellipse", "id" => "tree", "x" => 600, "y" => 100 }])
+      expect(again).to include(made: false, reopened: { "ai" => 1 })
+      expect(board.item(again[:item]["id"])).to include("place" => "current")
+    end
+
+    it "brings the closed whiteboard into Now when its file is shown further down" do
+      first = described_class.run(voice, shapes: house)
+      path = first[:item].dig("file", "path")
+      board.accept(item_id: first[:item]["id"], action: "remove", operation_id: "clear-board-1", epoch: voice.epoch,
+                   sha256: first[:item].dig("file", "sha256"))
+      shown, = board.add_file(path: path, origin: voice.origin, epoch: voice.epoch)
+      expect(board.item(shown["id"])).to include("place" => "latest", "frozen" => true)
+      again = described_class.run(voice.dup.tap { |one| one.request_id = Monadic::Workspace::Ids.generate(:request) },
+                                  shapes: [{ "type" => "ellipse", "id" => "tree", "x" => 600, "y" => 100 }], new_board: true)
+      expect(board.item(again[:item]["id"])).to include("place" => "current")
+    end
+
+    it "leaves the files where they are when it takes the place of a page or a whiteboard" do
+      File.write(File.join(@data, "notes.md"), "notes")
+      file, = board.add_file(path: "notes.md", origin: voice.origin, epoch: voice.epoch)
+      later = voice.dup.tap { |one| one.request_id = Monadic::Workspace::Ids.generate(:request) }
+      %w[url whiteboard].each do |kind|
+        slot = board.reserve_slot(kind, origin: later.origin, epoch: later.epoch)
+        expect(board.item(file["id"])["place"]).to eq("latest")
+        board.release_slot(kind, slot)
+        expect(board.item(file["id"])["place"]).to eq("latest")
+      end
+    end
+
+    it "leaves a file put again where it is" do
+      File.write(File.join(@data, "notes.md"), "notes")
+      file, = board.add_file(path: "notes.md", origin: voice.origin, epoch: voice.epoch)
+      expect(board.item(file["id"])["place"]).to eq("latest")
+      again, added = board.add_file(path: "notes.md", origin: voice.origin, epoch: voice.epoch)
+      expect([again["id"], added]).to eq([file["id"], false])
+      expect(board.item(file["id"])["place"]).to eq("latest")
+    end
+
+    it "leaves the files where they are" do
+      File.write(File.join(@data, "notes.md"), "notes")
+      file, = board.add_file(path: "notes.md", origin: voice.origin, epoch: voice.epoch)
+      place = board.item(file["id"])["place"]
+      later = voice.dup.tap { |one| one.request_id = Monadic::Workspace::Ids.generate(:request) }
+      described_class.run(later, shapes: house)
+      expect(board.item(file["id"])["place"]).to eq(place)
+    end
+  end
 end

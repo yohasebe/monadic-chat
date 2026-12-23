@@ -18,6 +18,7 @@ require_relative "../../workbench/shown"
 require_relative "../../shared_tools/workbench_tools"
 require_relative "../../shared_tools/browser_tools"
 require_relative "../../shared_tools/openai_search"
+require_relative "../live_bridge"
 require_relative "sts_app_tools"
 require_relative "sts_background_tools"
 
@@ -246,12 +247,13 @@ module WebSocketHelper
   # typed reply. { output: the text for the model, image: { data_url:,
   # caption: } or nil } (the image only for a provider that takes one), or
   # a "❌" sentence.
-  def self.sts_look_at_workbench(args, session, tab:, provider:, attention: nil, view: nil)
+  def self.sts_look_at_workbench(args, session, tab:, provider:, attention: nil, view: nil, images: nil)
     caller = sts_caller(session, tab: tab, attention: attention, view: view)
     chat_id = caller.chat_id
     request_id = caller.request_id
+    images = STS_IMAGE_PROVIDERS.include?(provider.to_s) if images.nil?
     result = Monadic::Workbench::Look.run(caller, scope: (args["scope"] || "visible").to_s,
-                                                  images: STS_IMAGE_PROVIDERS.include?(provider.to_s), item: args["item"],
+                                                  images: images, item: args["item"],
                                                   cells: Monadic::Workbench::LookTool.cells(args["first_cell"], args["last_cell"]))
     return result.to_s unless result.is_a?(Monadic::Workbench::Look::Result)
 
@@ -309,7 +311,8 @@ module WebSocketHelper
       available?: ->(_provider, _session) { true },
       call: lambda { |args, session, context|
         WebSocketHelper.sts_look_at_workbench(args, session, tab: context[:tab], provider: context[:provider],
-                                                             attention: context[:attention], view: context[:view])
+                                                             attention: context[:attention], view: context[:view],
+                                                             images: context[:images])
       }
     },
     "write_section" => {
@@ -497,12 +500,12 @@ module WebSocketHelper
         required: ["query"],
         additionalProperties: false
       },
-      # For OpenAI, whose live session has no search of its own
+      # For OpenAI, whose live sessions have no search of their own
       # (STS_PROVIDER_SEARCH): a request to OpenAI's web search with the
       # session's key, while the setting allows web search.
       timeout: STS_SEARCH_TIMEOUT,
       available?: lambda { |provider, _session|
-        provider.to_s == "openai" && Monadic::WebSearchSetting.on? && !CONFIG["OPENAI_API_KEY"].to_s.strip.empty?
+        %w[openai openai_live].include?(provider.to_s) && Monadic::WebSearchSetting.on? && !CONFIG["OPENAI_API_KEY"].to_s.strip.empty?
       },
       call: lambda { |args, _session|
         Monadic::SharedTools::OpenAISearch.search(query: args["query"].to_s, api_key: CONFIG["OPENAI_API_KEY"]).to_json
@@ -754,12 +757,13 @@ module WebSocketHelper
      "To explain with a diagram, or when the user asks you to draw, draw it on a whiteboard with draw_on_whiteboard " \
      "and talk it through instead of reading out its parts. "],
     ["open_in_browser",
-     "When the user asks you to open a page, open it in the browser with open_in_browser; you can also press its " \
-     "links by their text, scroll it, and go back and forward, but not type into it; a button is pressed " \
-     "only after the user allows it on the screen. To find something out, search the web first when you can, " \
-     "and open the page a result names. When a page does not show what you look for, press the link that leads " \
-     "to it. When it needs typing to go on, say so, and tell the user what you already found by searching " \
-     "instead of stopping there."]
+     "When the user asks you to open a page, open it in the browser with open_in_browser; you can also " \
+     "scroll it, and go back and forward, but not type into it. To find something out, search the web first " \
+     "when you can, and open the page a result names. When it needs typing to go on, say so, and tell the user " \
+     "what you already found by searching instead of stopping there. "],
+    ["press_in_browser",
+     "You can also press the links of the page in the browser by their text; a button is pressed only after the " \
+     "user allows it on the screen. When a page does not show what you look for, press the link that leads to it."]
   ].freeze
 
   # The work screen guidance for the tools offered (names), or "" when it
@@ -837,6 +841,16 @@ module WebSocketHelper
       default_voice: "Kore",
       input_rate: 16_000,
       model_mismatch_fatal: false
+    },
+    # A session with no turns, held by Monadic::LiveBridge and not by the
+    # turn machinery of this file (sts_live_handler.rb).
+    "openai_live" => {
+      url: Monadic::LiveBridge::URL,
+      api_key_env: "OPENAI_API_KEY",
+      default_model: "gpt-live-1.2",
+      voices: [Monadic::LiveBridge::VOICE].freeze,
+      default_voice: Monadic::LiveBridge::VOICE,
+      model_mismatch_fatal: true
     }
   }.freeze
 
@@ -913,6 +927,9 @@ module WebSocketHelper
   Monadic::Workbench::Terminal.live = ->(sess) { WebSocketHelper.sts_session_capable?(sess) }
 
   def handle_sts_audio_chunk(_connection, obj)
+    live = WebSocketHelper.sts_live_of(session)
+    return live.audio(obj["content"]) if live
+
     state = ensure_sts_state!(obj)
     return unless state
 
@@ -922,8 +939,11 @@ module WebSocketHelper
     queue.enqueue([:append, obj["content"].to_s])
   end
 
-  def handle_sts_audio_commit(_connection, _obj)
+  def handle_sts_audio_commit(_connection, obj)
     state = session[:_sts]
+    # A live bridge has no turns to commit.
+    return if (state && state[:live]) || sts_live?(sts_model_of(obj, get_session_params))
+
     unless state && state[:cmd_queue]
       # Same defensive surface as the STT bridge: commit without any prior
       # chunk means the bridge never opened; tell the client so the UI resets.
@@ -1062,6 +1082,13 @@ module WebSocketHelper
       sts_finalize_interrupted_turn(state, turn, ws_session_id)
       sts_notify_cancelled(turn, ws_session_id)
     end
+    # A live bridge: what was said and is not yet a card becomes one, and
+    # the notice below is the one the page gets.
+    if state && state[:live]
+      state[:live].close(:stop, settle: true)
+      sts_live_give_left(sess, state, ws_session_id)
+      state[:told] = true
+    end
     # The conversation's messages are folded also while its bridge is
     # being made again.
     span = sess[STS_SPAN]
@@ -1150,6 +1177,8 @@ module WebSocketHelper
       sync_session_state!
     end
     send_or_broadcast(sts_session_notice("accepted", name).to_json, ws_session_id)
+    return sts_live_open(obj, params) if sts_live?(sts_model_of(obj, params))
+
     state = ensure_sts_state!(obj)
     return state if state
 
@@ -1303,6 +1332,9 @@ module WebSocketHelper
   # greet (response.create with instructions). Same defensive surface as a
   # bare commit: with no bridge state there is nothing to do.
   def handle_sts_initiate(_connection, obj)
+    # A live bridge is opened by a Start alone, and greets by itself or not.
+    return if sts_live?(sts_model_of(obj, get_session_params))
+
     state = sts_begin(obj)
     return unless state
 
@@ -1424,8 +1456,10 @@ module WebSocketHelper
   # keep_span: the conversation goes on over a bridge made again (its model
   # or voice changed), with the instructions it began with.
   def self.teardown_sts_session_for(sess, keep_span: false)
-    sess.delete(STS_SPAN) unless keep_span
     state = sess[:_sts]
+    return sts_live_take_down(sess, state) if state.is_a?(Hash) && state[:live]
+
+    sess.delete(STS_SPAN) unless keep_span
     return unless state
 
     # A turn still going: what its tools made and no card took.
@@ -1451,6 +1485,7 @@ module WebSocketHelper
   def ensure_sts_state!(obj)
     state = session[:_sts]
     return state if state && state[:cmd_queue] && state[:bridge_task] && !state[:bridge_task].finished?
+    return nil if state && state[:live]
 
     params = get_session_params
     # In an app that takes the user's own instructions, audio alone opens
@@ -1461,6 +1496,9 @@ module WebSocketHelper
     # A model saved before the provider retired or renamed it (a restored
     # session, a stale parameter) goes to the successor the catalog names.
     model = sts_model_of(obj, params)
+    # A live bridge is opened by a Start alone (sts_live_open), and a
+    # conversation begun with another model does not go on with this one.
+    return sts_live_end_span if sts_live?(model)
 
     # A model that just failed fatally (e.g. xAI silent fallback) must not
     # be respawned by mic chunks still in flight after the stop — each
@@ -2545,6 +2583,14 @@ module WebSocketHelper
     matched
   end
 
+  # The messages a live session is given of its chat: the first and the
+  # last context_size, as a typed turn's request has them.
+  def sts_history_window(messages, context_size)
+    context = [messages.first].compact
+    context += messages[1..].last(context_size).compact if messages.length > 1 && context_size.positive?
+    context
+  end
+
   # History seed/rebuild (task #8): session[:messages] is the source of
   # truth; the provider session is a rebuildable derivative. Sends prior
   # user/assistant text as conversation.item.create items, applying the
@@ -2557,10 +2603,7 @@ module WebSocketHelper
     params = get_session_params
     context_size = (params["context_size"] || params[:context_size]).to_i
 
-    context = [messages.first].compact
-    if messages.length > 1 && context_size > 0
-      context += messages[1..].last(context_size).compact
-    end
+    context = sts_history_window(messages, context_size)
 
     dropped = messages.length - context.length
     if dropped.positive?
@@ -3240,7 +3283,7 @@ module WebSocketHelper
                 "scroll_browser" => STS_LOOK_TIMEOUT, "browser_history" => STS_LOOK_TIMEOUT }
               .fetch(call[:name], entry[:timeout] || STS_TOOLS_TIMEOUT)
     context = { tab: ws_session_id, provider: state[:provider] || "openai", attention: call[:attention],
-                view: call[:view], bridge: state, generation: call[:generation] }
+                view: call[:view], bridge: state, generation: call[:generation], images: call[:images] }
     if entry[:records]
       context[:workbench] = call[:request_id] && WebSocketHelper.sts_caller(sess, tab: ws_session_id, request_id: call[:request_id],
                                                                                    attention: call[:attention])
@@ -3815,7 +3858,12 @@ module WebSocketHelper
     return if suppress_text && !attached && !kept
 
     sts_sync_session_state!(ws_session_id)
+    sts_refresh_card(msg, ws_session_id)
+  end
 
+  # The card of msg, shown already, is given its text and what its turn
+  # did as they are now.
+  def sts_refresh_card(msg, ws_session_id)
     out = { "type" => "sts_card_text", "mid" => msg["mid"], "content" => msg["text"] }
     out["tools_used"] = msg["tools_used"] if msg["tools_used"]
     out["workbench_shown"] = msg["workbench_shown"] if msg["workbench_shown"]
@@ -3892,7 +3940,7 @@ module WebSocketHelper
   # The request a turn's work on the work screen is recorded under, opened
   # as a running reply (WebSocketHelper::Replies) the first time a tool of
   # the turn makes something there; nil when the session is in no chat.
-  def sts_turn_request!(turn, ws_session_id, attention = nil)
+  def sts_turn_request!(turn, ws_session_id, attention = nil, worker: Thread.current)
     return nil unless turn.is_a?(Hash)
     return turn[:request_id] if turn[:request_id]
 
@@ -3902,7 +3950,7 @@ module WebSocketHelper
     request_id = Monadic::Workspace::Ids.generate(:request)
     handle, = WebSocketHelper::Replies.open(request_id: request_id, chat_id: chat_id, tab: ws_session_id,
                                             generation: session[:_ws_generation])
-    handle.attach(Thread.current)
+    handle.attach(worker)
     handle.begin!
     sts_note_user_turn(turn, request_id, chat_id, attention)
     turn[:request_id] = request_id

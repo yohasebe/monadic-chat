@@ -409,14 +409,14 @@
 
   // The AI's work on area (in a voice turn, with since: the tab in front
   // as the user began to speak) brings the work screen and the tab
-  // forward, unless the user is typing, turned this off, moved since the
+  // forward, unless the user is typing, moved since the
   // turn began, reads an earlier turn's desk or has marks waiting on
   // another tab: then the tab is only marked (and the side tab, out of
   // sight). Returns whether it came forward. The one rule for every way
   // the AI's work comes forward (takeFocus, bringTerminalForward).
   function comeForward(area, voice, since, by, offered) {
     const movedTab = voice ? (!!since && since !== shownArea) : movedSinceSend;
-    if (!writing() && autoSwitch() && !movedTab && !sideMovedSinceSend && !past && !heldElsewhere(area)) {
+    if (!writing() && !movedTab && !sideMovedSinceSend && !past && !heldElsewhere(area)) {
       showWorkPane();
       if (area !== shownArea) showArea(area, by, offered);
       return true;
@@ -2961,10 +2961,10 @@
   // column is, unless the user is typing (then only the announcement says
   // so).
   function bringForward(item) {
-    // The user is writing, or turned this off: the pane stays (the
+    // The user is writing: the pane stays (the
     // announcement says what came), and the server is told what this tab
     // still shows.
-    if (writing() || !autoSwitch()) {
+    if (writing()) {
       tellSelected();
       return;
     }
@@ -4316,32 +4316,6 @@
     }).catch(() => {});
   }
 
-  // ---- the user's preference -----------------------------------------
-
-  // Whether a new item brings the work screen forward. A display
-  // preference kept as a saved setting (like whether the side column is hidden),
-  // so resetting the Web UI keeps it. On unless the user turned it off.
-  const AUTO_SWITCH_SETTING = 'work-screen-auto-switch';
-
-  function autoSwitch() {
-    const value = typeof window.savedSetting === 'function' ? window.savedSetting(AUTO_SWITCH_SETTING) : null;
-    return value !== 'false';
-  }
-
-  function attachAutoSwitch() {
-    const box = $id('work-screen-auto-switch');
-    if (!box) return;
-    box.checked = autoSwitch();
-    box.addEventListener('change', () => {
-      if (typeof window.saveSetting === 'function') window.saveSetting(AUTO_SWITCH_SETTING, box.checked ? 'true' : 'false');
-    });
-  }
-
-  if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachAutoSwitch);
-    else attachAutoSwitch();
-  }
-
   // ---- messages from the server --------------------------------------
 
   // A chat that hides words receives no further work screen views.
@@ -4416,7 +4390,7 @@
     // the user's view stays as it is (bringForward).
     const opens = told && !!held && !data.selection_quiet && held !== selected && tabsShown() &&
       !!data.focus && data.focus.area === areaOf(rowItem(held)) && data.focus.area !== shownArea &&
-      !writing() && autoSwitch();
+      !writing();
     takeFocus(data.focus, data.initial, opens ? held : null);
     // What the server selected in a tab not in front waits there.
     const heldElsewhere = !!held && tabsShown() && areaOf(rowItem(held)) !== shownArea;
@@ -4433,7 +4407,7 @@
         firsts.clear();
         if (!selected && !local) {
           selected = held;
-          if (first && !writing() && autoSwitch()) showWorkPane();
+          if (first && !writing()) showWorkPane();
         } else {
           tellSelected();
         }

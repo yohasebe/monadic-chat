@@ -3,6 +3,7 @@
 require 'spec_helper'
 require 'active_support'
 require 'active_support/core_ext/hash/indifferent_access'
+require_relative '../../support/mdsl_source'
 
 # A group imported with visibility "internal" is kept for the app's own use:
 # its module and the state it declares stay, and its tools are never offered
@@ -99,7 +100,7 @@ RSpec.describe 'Internal tool groups' do
 
     Dir.glob(File.join(chat_dir, 'chat_*.mdsl')).sort.each do |path|
       it "add notes after the reply and offer only switching and removing them: #{File.basename(path)}" do
-        state = eval(File.read(path), TOPLEVEL_BINDING, path) # rubocop:disable Security/Eval
+        state = MdslSource.load(path)
         expect(names_of(state.settings[:tools]) & CONTEXT_TOOLS)
           .to match_array(%w[remove_from_context clear_context set_conversation_notes])
         expect(state.settings[:internal_tool_names]).to match_array(%w[get_context update_context])

@@ -36,6 +36,7 @@
     - Select lines of a run's code or output in the `Terminal` tab to point at them with your next message; in Live Conversation the AI reads them when it looks at the work screen
     - A PDF page is shown whole on the work screen; a zoomed PDF page or image is moved with the hand button above it
     - Sending a message while the work screen shows an earlier turn returns it to the present
+    - `Show new items in the work screen` is removed; what the AI shows comes forward unless you are typing or have moved to another tab
     - The text of the app is drawn in Inter, with the system's font for each other script
     - A table in a message is as wide as its content
     - Table rows, card headers and the buttons that answer the AI's questions take less height

@@ -41,11 +41,13 @@ module MdslSource
     (settings[:initial_prompt] || settings['initial_prompt']).to_s
   end
 
-  # Loads the definition in file after the one it is based on: loaded alone,
-  # an app based on another waits for it and defines nothing.
+  # Loads the definition in file after the one it is based on (loaded alone,
+  # an app based on another waits for it and defines nothing) and after the
+  # Ruby files beside it, whose modules it may name.
   def load(file)
     base = base_file(file)
     load(base) if base
+    Dir[File.join(File.dirname(file), '*.rb')].each { |path| require path }
     MonadicDSL::Loader.load(file)
   end
 

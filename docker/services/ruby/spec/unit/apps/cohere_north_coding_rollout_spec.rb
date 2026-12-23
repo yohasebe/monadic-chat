@@ -17,7 +17,6 @@ RSpec.describe 'Cohere North coding rollout — integration' do
     let(:mdsl_path) { File.expand_path("../../../apps/#{mdsl_rel_path}", __dir__) }
 
     before do
-      Dir[File.join(File.dirname(mdsl_path), '*.rb')].each { |f| require f }
       MdslSource.load(mdsl_path)
     end
 

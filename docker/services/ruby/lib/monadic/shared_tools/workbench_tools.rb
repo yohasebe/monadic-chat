@@ -53,8 +53,8 @@ module MonadicSharedTools
         return JSON.generate({ 'status' => 'put_away', 'item' => item['id'], 'name' => entry['name'], 'note' => PUT_AWAY_NOTE }.compact)
       end
       JSON.generate({ 'status' => 'shown_in_work_screen', 'item' => item['id'], 'name' => entry['name'],
-                      'note' => 'The item is brought before the user in the work screen (unless they are typing or ' \
-                                'turned this off; then they are told it is there).' }.compact)
+                      'note' => 'The item is brought before the user in the work screen (unless they are typing; ' \
+                                'then they are told it is there).' }.compact)
     rescue Monadic::Workbench::Board::Refused => e
       refusal(e.message)
     end

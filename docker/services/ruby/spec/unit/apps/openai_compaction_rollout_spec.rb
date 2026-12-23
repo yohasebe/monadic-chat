@@ -19,9 +19,6 @@ RSpec.describe 'OpenAI Compaction rollout — integration' do
     let(:mdsl_path) { File.expand_path("../../../apps/#{mdsl_rel_path}", __dir__) }
 
     before do
-      # Load sibling Ruby helpers (e.g. *_constants.rb, *_tools.rb) that define
-      # the module constants referenced by the MDSL file.
-      Dir[File.join(File.dirname(mdsl_path), '*.rb')].each { |f| require f }
       MdslSource.load(mdsl_path)
     end
 

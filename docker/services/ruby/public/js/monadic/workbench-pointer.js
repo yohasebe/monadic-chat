@@ -31,7 +31,10 @@
  * - dispose()
  *
  * WorkbenchPointer.control(...) and group(...) make the buttons and groups
- * of a view's bar, as the pointer's own are made.
+ * of a view's bar, as the pointer's own are made. selectHint() is a line
+ * for a text's bar saying its text can be selected to point at it, or null
+ * once the user has done so in this browser (selected() says they did, and
+ * takes the lines shown away).
  */
 (function (window) {
   'use strict';
@@ -107,6 +110,19 @@
     g.setAttribute('aria-label', label);
     g.append(...children);
     return g;
+  }
+
+  const SELECTED_KEY = 'monadic-selected-text';
+  function selectHint() {
+    try { if (window.localStorage.getItem(SELECTED_KEY)) return null; } catch (_) { /* said again */ }
+    const hint = element('span', 'workbench-select-hint text-secondary');
+    hint.append(element('i', 'fa-solid fa-i-cursor'),
+      element('span', null, t('ui.workbench.selectHint', 'Select text to point the AI at it')));
+    return hint;
+  }
+  function selected() {
+    try { window.localStorage.setItem(SELECTED_KEY, '1'); } catch (_) { /* said again next time */ }
+    document.querySelectorAll('.workbench-select-hint').forEach((hint) => hint.remove());
   }
 
   function attach({ surface, where, changed, drawingChanged }) {
@@ -515,5 +531,6 @@
     };
   }
 
-  window.WorkbenchPointer = { attach: attach, control: control, group: group, COLORS: COLORS };
+  window.WorkbenchPointer = { attach: attach, control: control, group: group, selectHint: selectHint, selected: selected,
+                              COLORS: COLORS };
 })(window);

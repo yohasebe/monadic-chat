@@ -5,7 +5,9 @@
  * ‹ and › (or ← and → while the PDF has the focus) move between pages; −
  * and + zoom. The page fits the pane's width, also when the pane's width
  * changes (a moment after it stops changing), until the user zooms; from
- * then on the scale they chose stays. The page shown stays.
+ * then on the scale they chose stays. The page shown stays. The page is
+ * shown whole; zoomed wider than the pane, it is shown in part, in a view
+ * of the size the whole page had, moved with the hand (workbench-pan.js).
  *
  * The bytes are the item's, taken whole from its address (the version the
  * item was opened at). Nothing in the PDF acts: no scripts, no forms, no
@@ -43,6 +45,8 @@
   const MIN_SCALE = 0.25;
   const MAX_SCALE = 4;
   const ZOOM_STEP = 1.25;
+  // Two scales closer than this are the same (rounding).
+  const SAME_SCALE = 1.01;
   // Milliseconds the pane's width must stay still before the page is fitted
   // to it again.
   const REFIT_DELAY = 150;
@@ -108,15 +112,18 @@
     const sheet = element('div', 'workbench-pdf-page');
     const canvas = element('canvas');
     sheet.append(canvas);
+    const view = element('div', 'workbench-zoom-view');
+    view.append(sheet);
+    const pan = window.WorkbenchPan.attach({ view, tips });
     // The pointer, over the page (above its text layer while a mark is
     // being drawn); a mark is shown on its own page only.
     const pointing = window.WorkbenchPointer.attach({
       surface: sheet, where: () => state.page, changed: () => { if (typeof onMark === 'function') onMark(); }
     });
-    bar.append(pointing.controls);
+    bar.append(pan.controls, pointing.controls);
     box.classList.add('workbench-pdf');
     box.setAttribute('tabindex', '0');
-    box.replaceChildren(bar, sheet);
+    box.replaceChildren(bar, view);
 
     function fail() {
       if (state.disposed) return;
@@ -136,6 +143,21 @@
       larger.disabled = state.scale >= MAX_SCALE;
     }
 
+    // The scale at which the page (its size at scale 1) is as wide as the
+    // pane, or null when the pane has no width.
+    let pageSize = null;
+    function fitScale() {
+      return pageSize && box.clientWidth > 0 && pageSize.width > 0 ? clamp(box.clientWidth / pageSize.width) : null;
+    }
+
+    // The view is the whole page's size, and shows a part of a wider page.
+    function frame() {
+      const fit = fitScale();
+      const part = !!fit && state.scale > fit * SAME_SCALE;
+      view.style.height = part ? `${Math.floor(pageSize.height * fit)}px` : '';
+      pan.setZoomed(part);
+    }
+
     async function draw() {
       const n = state.page;
       const mine = ++gen;
@@ -145,10 +167,10 @@
       // The text of the page drawn before goes now (and stops being drawn):
       // each drawing has a text layer of its own.
       stopText();
+      pageSize = page.getViewport({ scale: 1 });
       if (!state.scale) {
-        const width = page.getViewport({ scale: 1 }).width;
         fittedWidth = box.clientWidth;
-        state.scale = box.clientWidth > 0 && width > 0 ? clamp(box.clientWidth / width) : 1;
+        state.scale = fitScale() || 1;
       }
       const viewport = page.getViewport({ scale: state.scale });
       const ratio = Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_PIXELS / (viewport.width * viewport.height)));
@@ -160,6 +182,9 @@
       sheet.style.setProperty('--total-scale-factor', String(state.scale));
       sheet.style.setProperty('--scale-round-x', '1px');
       sheet.style.setProperty('--scale-round-y', '1px');
+      frame();
+      if (center) pan.showCenter(center);
+      center = null;
       label();
       const task = page.render({
         canvas: canvas, canvasContext: canvas.getContext('2d'), viewport: viewport,
@@ -230,14 +255,22 @@
       const page = Math.min(Math.max(state.page + delta, 1), state.pages);
       if (page === state.page) return;
       state.page = page;
+      view.scrollLeft = 0;
+      view.scrollTop = 0;
       redraw();
     }
 
+    // What was in the middle of the view stays there. Back at the pane's
+    // width, the page follows it again.
+    let center = null;
     function scaleBy(factor) {
       const scale = clamp(state.scale * factor);
       if (scale === state.scale) return;
-      state.fit = false;
-      state.scale = scale;
+      const fit = fitScale();
+      state.fit = !!fit && scale <= fit * SAME_SCALE && scale >= fit / SAME_SCALE;
+      if (state.fit) fittedWidth = box.clientWidth;
+      center = pan.center();
+      state.scale = state.fit ? fit : scale;
       redraw();
     }
 
@@ -255,7 +288,9 @@
       refitTimer = setTimeout(() => {
         refitTimer = null;
         const now = box.clientWidth;
-        if (state.disposed || !state.fit || !state.doc || !now || now === fittedWidth) return;
+        if (state.disposed || !state.doc || !now) return;
+        if (!state.fit && state.scale) frame();
+        if (!state.fit || now === fittedWidth) return;
         state.scale = null;
         redraw();
       }, REFIT_DELAY);
@@ -327,6 +362,7 @@
         state.disposed = true;
         tips.forEach((tip) => { try { tip.dispose(); } catch (_) { /* gone with the page */ } });
         pointing.dispose();
+        pan.dispose();
         if (watcher) watcher.disconnect();
         clearTimeout(refitTimer);
         stopRendering();

@@ -166,7 +166,11 @@
       bar.appendChild(element('span', 'workbench-terminal-gone', t('ui.workbench.terminalMarkGone', 'The marked lines are no longer kept. Mark them again.')));
       return;
     }
-    if (!mark) return;
+    if (!mark) {
+      const hint = newest().length > 0 && window.WorkbenchPointer ? window.WorkbenchPointer.selectHint() : null;
+      if (hint) bar.appendChild(hint);
+      return;
+    }
     const chip = element('span', 'workbench-selection-chip');
     chip.appendChild(element('i', 'fa-solid fa-i-cursor'));
     const part = mark.part === 'code' ? t('ui.workbench.terminalPartCode', 'code') : t('ui.workbench.terminalPartOutput', 'output');
@@ -314,6 +318,7 @@
     if (!next) return;
     if (!mark) keptIds = new Set(runs.map((run) => String(run.id)));
     mark = next;
+    if (window.WorkbenchPointer) window.WorkbenchPointer.selected();
     gone = false;
     expiredMark = false;
     if (typeof selection.removeAllRanges === 'function') selection.removeAllRanges();

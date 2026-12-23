@@ -37,9 +37,9 @@ function makePdf(total) {
   return Buffer.from(out, 'latin1').toString('base64');
 }
 
-const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
-const PAGE = '<!doctype html><meta charset="utf-8"><div id="box" style="width:600px"></div>'
-  + '<script src="/js/monadic/workbench-pointer.js"></script><script src="/js/monadic/workbench-pdf.js"></script>';
+const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
+const PAGE = '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/css/monadic.css"><div id="box" style="width:600px"></div>'
+  + '<script src="/js/monadic/workbench-pointer.js"></script><script src="/js/monadic/workbench-pan.js"></script><script src="/js/monadic/workbench-pdf.js"></script>';
 
 // The page, the work screen's scripts (the pointer, the PDF) and the pinned pdf.js only.
 function serve() {
@@ -51,7 +51,7 @@ function serve() {
       return;
     }
     let file = null;
-    if (url === '/js/monadic/workbench-pdf.js' || url === '/js/monadic/workbench-pointer.js') file = path.join(PUBLIC, url);
+    if (/^\/js\/monadic\/workbench-(pdf|pointer|pan)\.js$/.test(url) || url === '/css/monadic.css') file = path.join(PUBLIC, url);
     else if (url.startsWith('/vendor/pdfjs/')) file = path.join(VENDOR, url.slice('/vendor/pdfjs/'.length));
     if (!file || !file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       res.writeHead(404);
@@ -129,6 +129,66 @@ async function runCase(browser, base, pdfs, atOnce) {
   }
 }
 
+// One PDF, whole, zoomed in, dragged with the hand, and zoomed out again:
+// what each step shows of it.
+async function runZoom(browser, base, pdf) {
+  const page = await browser.newPage();
+  try {
+    await page.goto(base);
+    await page.evaluate((b64) => new Promise((resolve, reject) => {
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
+      window.__drawn = 0;
+      window.__handle = window.WorkbenchPdf.show(document.getElementById('box'), bytes, (shown) => {
+        if (shown.status === 'ready') { window.__drawn += 1; resolve(); }
+        if (shown.status === 'failed') reject(new Error('the PDF failed'));
+      });
+    }), pdf);
+    const look = () => page.evaluate(() => {
+      const box = document.getElementById('box');
+      const view = box.querySelector('.workbench-zoom-view');
+      const sheet = box.querySelector('.workbench-pdf-page');
+      return {
+        boxScrolls: box.scrollHeight > box.clientHeight + 1 && getComputedStyle(box).overflowY !== 'visible',
+        view: [view.clientWidth, view.clientHeight], sheet: [sheet.offsetWidth, sheet.offsetHeight],
+        at: [view.scrollLeft, view.scrollTop], bars: getComputedStyle(view).overflowY,
+        hand: !box.querySelector('.workbench-pan-toggle').parentElement.hidden,
+        on: view.classList.contains('is-pan'), selected: String(window.getSelection())
+      };
+    });
+    const press = async (selector) => {
+      const before = await page.evaluate(() => window.__drawn);
+      await page.evaluate((s) => document.querySelector(s).click(), selector);
+      await page.waitForFunction((n) => window.__drawn > n, { timeout: 20000 }, before);
+    };
+    const drag = async () => {
+      const at = await page.evaluate(() => {
+        const r = document.querySelector('.workbench-zoom-view').getBoundingClientRect();
+        return [r.left + r.width / 2, r.top + 150];
+      });
+      await page.mouse.move(at[0], at[1]);
+      await page.mouse.down();
+      await page.mouse.move(at[0] - 40, at[1] - 30, { steps: 4 });
+      await page.mouse.up();
+    };
+    const whole = await look();
+    await press('.workbench-pdf-in');
+    await press('.workbench-pdf-in');
+    const zoomed = await look();
+    await drag();
+    const dragged = await look();
+    await page.evaluate(() => document.querySelector('.workbench-pan-toggle').click());
+    await drag();
+    const handOff = await look();
+    await press('.workbench-pdf-out');
+    await press('.workbench-pdf-out');
+    return { whole, zoomed, dragged, handOff, back: await look() };
+  } catch (e) {
+    return { failed: e.message };
+  } finally {
+    await page.close();
+  }
+}
+
 // The browser and the server are closed whatever happens, each on its own:
 // a failure to close one still closes the other, and fails the run.
 const server = await serve();
@@ -139,7 +199,8 @@ try {
   const base = `http://127.0.0.1:${server.address().port}/`;
   const out = {
     afterDrawn: await runCase(browser, base, [makePdf(1), makePdf(3)], false),
-    whileLoading: await runCase(browser, base, [makePdf(2), makePdf(4)], true)
+    whileLoading: await runCase(browser, base, [makePdf(2), makePdf(4)], true),
+    zoom: await runZoom(browser, base, makePdf(1))
   };
   process.stdout.write(`RESULT ${JSON.stringify(out)}\n`);
 } catch (e) {

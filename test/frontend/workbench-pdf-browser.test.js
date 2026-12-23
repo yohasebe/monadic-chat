@@ -46,4 +46,22 @@ const hasPdfjs = fs.existsSync(path.join(VENDOR, 'pdf.min.mjs')) && fs.existsSyn
     expect(r.shown).toMatchObject({ status: 'ready', page: 1, pages: 4 });
     expect(r.text).toContain('Page 1 of 4');
   });
+
+  test('shows the page whole without scrolling inside, and zoomed, in a view of that size moved with the hand', () => {
+    const { failed, whole, zoomed, dragged, handOff, back } = result.zoom;
+    expect(failed).toBeUndefined();
+    expect(whole).toMatchObject({ boxScrolls: false, hand: false, on: false });
+    expect(whole.view[1]).toBe(whole.sheet[1]);
+    expect(zoomed).toMatchObject({ boxScrolls: false, hand: true, on: true, bars: 'hidden' });
+    expect(Math.abs(zoomed.view[1] - whole.view[1])).toBeLessThanOrEqual(1);
+    expect(zoomed.sheet[0]).toBeGreaterThan(zoomed.view[0]);
+    // What was in the middle stays in the middle.
+    expect(Math.abs(zoomed.at[0] - (zoomed.sheet[0] - zoomed.view[0]) / 2)).toBeLessThanOrEqual(2);
+    expect(Math.abs(zoomed.at[1] - (zoomed.sheet[1] - zoomed.view[1]) / 2)).toBeLessThanOrEqual(2);
+    expect(dragged.at[0] - zoomed.at[0]).toBeCloseTo(40, 0);
+    expect(dragged.at[1] - zoomed.at[1]).toBeCloseTo(30, 0);
+    expect(dragged.selected).toBe('');
+    expect(handOff).toMatchObject({ on: false, hand: true, at: dragged.at });
+    expect(back).toMatchObject({ hand: false, on: false, view: whole.view, sheet: whole.sheet });
+  });
 });

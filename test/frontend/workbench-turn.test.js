@@ -220,4 +220,33 @@ describe('WorkbenchTurn', () => {
     expect(parts[1].textContent).toContain('https://example.com/docs');
     expect(box.querySelector('iframe, canvas, video')).toBeNull();
   });
+
+  test('opens a PDF still the same, says how many marks it had, and lets it go with the view', async () => {
+    const bytes = new ArrayBuffer(4);
+    const handle = { dispose: jest.fn() };
+    window.WorkbenchPdf = { show: jest.fn(() => handle) };
+    global.fetch = jest.fn(() => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(bytes) }));
+    const pdf = { id: 'i_p', kind: 'file', preview: 'pdf', name: 'paper.pdf', place: 'current', by: 'user', now: 'same', marks: [{ id: 'm_a' }] };
+    window.WorkbenchTurn.show(box, { status: 'ok', by: 'user', items: [pdf], assets: { i_p: '/workbench/asset/p' } }, {});
+    await new Promise((r) => setTimeout(r, 0));
+    expect(global.fetch.mock.calls[0][0]).toBe('/workbench/asset/p');
+    expect(window.WorkbenchPdf.show).toHaveBeenCalledWith(box.querySelector('.workbench-pdf'), bytes);
+    expect(box.querySelector('.workbench-turn-state').textContent).toBe('1 marks then');
+    window.WorkbenchTurn.forget();
+    expect(handle.dispose).toHaveBeenCalled();
+    delete window.WorkbenchPdf;
+  });
+
+  test('does not open a PDF that arrives after another turn is shown', async () => {
+    window.WorkbenchPdf = { show: jest.fn(() => ({ dispose: () => {} })) };
+    let arrive;
+    global.fetch = jest.fn(() => new Promise((resolve) => { arrive = resolve; }));
+    const pdf = { id: 'i_p', kind: 'file', preview: 'pdf', name: 'paper.pdf', place: 'current', by: 'user', now: 'same' };
+    window.WorkbenchTurn.show(box, { status: 'ok', by: 'user', items: [pdf], assets: { i_p: '/workbench/asset/p' } }, {});
+    window.WorkbenchTurn.show(box, { status: 'ok', by: 'user', items: [], assets: {} }, {});
+    arrive({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(4)) });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(window.WorkbenchPdf.show).not.toHaveBeenCalled();
+    delete window.WorkbenchPdf;
+  });
 });

@@ -110,6 +110,7 @@ const FILES = [
   "js/monadic/background-reply.js",
   "js/monadic/work-screen.js",
   "js/monadic/workbench-pointer.js",
+  "js/monadic/workbench-pan.js",
   "js/monadic/workbench-pdf.js",
   "js/monadic/workbench-whiteboard.js",
   "js/monadic/workbench-render.js",

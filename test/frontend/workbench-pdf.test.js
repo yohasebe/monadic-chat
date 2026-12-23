@@ -81,6 +81,7 @@ describe('WorkbenchPdf', () => {
     HTMLCanvasElement.prototype.getContext = () => ({});
     delete global.webUIi18n;
     require(js('monadic/workbench-pointer.js'));
+    require(js('monadic/workbench-pan.js'));
     require(js('monadic/workbench-pdf.js'));
   });
 
@@ -280,6 +281,7 @@ describe('WorkbenchPdf', () => {
       };
       jest.resetModules();
       require(js('monadic/workbench-pointer.js'));
+    require(js('monadic/workbench-pan.js'));
     require(js('monadic/workbench-pdf.js'));
     });
     afterEach(() => {
@@ -361,6 +363,7 @@ describe('the pointer over a PDF page', () => {
     HTMLCanvasElement.prototype.getContext = () => ({});
     delete global.webUIi18n;
     require(js('monadic/workbench-pointer.js'));
+    require(js('monadic/workbench-pan.js'));
     require(js('monadic/workbench-pdf.js'));
   });
 
@@ -384,8 +387,8 @@ describe('the pointer over a PDF page', () => {
   test('puts the bar\'s buttons in three groups, each an icon button of one size named in a tooltip', async () => {
     await shown();
     const groups = [...box.querySelectorAll('.workbench-pdf-bar > .workbench-bar-group')];
-    expect(groups.map((g) => [...g.querySelectorAll(':scope > button')].map((b) => b.className.match(/workbench-(?:pdf|pointer)-(\w+)/)[1])))
-      .toEqual([['prev', 'next'], ['out', 'in'], ['point', 'look', 'unpoint']]);
+    expect(groups.map((g) => [...g.querySelectorAll(':scope > button')].map((b) => b.className.match(/workbench-(?:pdf|pan|pointer)-(\w+)/)[1])))
+      .toEqual([['prev', 'next'], ['out', 'in'], ['toggle'], ['point', 'look', 'unpoint']]);
     box.querySelectorAll('.workbench-pdf-bar button').forEach((b) => {
       expect(b.classList.contains('workbench-icon-btn')).toBe(true);
       // Each a square tool on its group's panel; pointing takes the mark's

@@ -2150,7 +2150,10 @@
   function keepWidth(frame, drawn) {
     if (drawn.width) frame.style.width = drawn.width;
     if (typeof ResizeObserver !== 'function') return;
-    const watch = new ResizeObserver(() => { if (frame.style.width) drawn.width = frame.style.width; });
+    // (Not the width a zoomed image has.)
+    const watch = new ResizeObserver(() => {
+      if (frame.style.width && !frame.classList.contains('is-zoomed')) drawn.width = frame.style.width;
+    });
     watch.observe(frame);
     (drawn.unwatch || (drawn.unwatch = [])).push(() => watch.disconnect());
   }
@@ -2175,7 +2178,10 @@
     box.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && (pointing.escape() || sketching.escape())) e.preventDefault();
     });
-    box.append(bar, frame);
+    const view = element('div', 'workbench-zoom-view workbench-image-zoom');
+    view.append(frame);
+    const zooming = zoomOn(view, frame, bar);
+    box.append(bar, view);
     drawn.image = {
       img: img,
       pointer: () => pointing.pointer(),
@@ -2189,9 +2195,50 @@
       dispose: () => {
         pointing.dispose();
         sketching.dispose();
+        zooming.dispose();
       }
     };
     return box;
+  }
+
+  // Zooming an image: − and + in its bar. Zoomed, it is shown in part, in a
+  // view of the size it had whole, moved with the hand (workbench-pan.js).
+  const IMAGE_ZOOM_STEP = 1.25;
+  const IMAGE_ZOOM_STEPS = 6;
+  function zoomOn(view, frame, bar) {
+    const { control, group } = window.WorkbenchPointer;
+    if (!window.WorkbenchPan || typeof control !== 'function' || typeof group !== 'function') return { dispose: () => {} };
+    const tips = [];
+    const pan = window.WorkbenchPan.attach({ view, tips });
+    const smaller = control('workbench-image-out', t('ui.workbench.zoomOut', 'Zoom out'), 'fa-solid fa-minus', { tips });
+    const larger = control('workbench-image-in', t('ui.workbench.zoomIn', 'Zoom in'), 'fa-solid fa-plus', { tips });
+    let steps = 0;
+    // The frame as it was whole: the width it was dragged to, and its size.
+    let whole = null;
+    function zoomTo(next) {
+      const center = pan.center();
+      if (steps === 0) whole = { style: frame.style.width, width: frame.offsetWidth, height: frame.offsetHeight };
+      steps = Math.min(Math.max(next, 0), IMAGE_ZOOM_STEPS);
+      const zoomed = steps > 0;
+      frame.classList.toggle('is-zoomed', zoomed);
+      frame.style.width = zoomed ? `${Math.round(whole.width * IMAGE_ZOOM_STEP ** steps)}px` : whole.style;
+      view.style.width = zoomed ? `${whole.width}px` : '';
+      view.style.height = zoomed ? `${whole.height}px` : '';
+      pan.setZoomed(zoomed);
+      if (zoomed) pan.showCenter(center);
+      smaller.disabled = !zoomed;
+      larger.disabled = steps === IMAGE_ZOOM_STEPS;
+    }
+    smaller.disabled = true;
+    smaller.addEventListener('click', () => zoomTo(steps - 1));
+    larger.addEventListener('click', () => zoomTo(steps + 1));
+    bar.prepend(group(t('ui.workbench.zoomIn', 'Zoom in'), smaller, larger), pan.controls);
+    return {
+      dispose: () => {
+        tips.forEach((tip) => { try { tip.dispose(); } catch (_) { /* gone with the view */ } });
+        pan.dispose();
+      }
+    };
   }
 
   // Drawing on an image (this turn's shapes, over the earlier turns' drawn
@@ -2353,7 +2400,11 @@
         list.appendChild(li);
       });
       // The bar the selected lines' chip goes in (empty, it shows nothing).
-      box.replaceChildren(element('div', 'workbench-text-bar'), list);
+      const bar = element('div', 'workbench-text-bar');
+      const pointer = window.WorkbenchPointer;
+      const hint = pointer && typeof pointer.selectHint === 'function' ? pointer.selectHint() : null;
+      if (hint) bar.appendChild(hint);
+      box.replaceChildren(bar, list);
       drawn.lines = list;
       drawn.loaded = true;
       showHeldLines();
@@ -3895,6 +3946,7 @@
       if (!range) return;
       const id = shownText.item.id;
       const version = shownText.item.version || shownText.item.sha256 || '';
+      if (window.WorkbenchPointer && typeof window.WorkbenchPointer.selected === 'function') window.WorkbenchPointer.selected();
       heldSelection = { key: `${id}|${version}|lines|${range[0]}|${range[1]}`, kind: 'text',
                         item_id: id, version: version, first: range[0], last: range[1] };
       showSelectionChip();

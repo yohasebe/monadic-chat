@@ -6962,9 +6962,43 @@ body.side-pane-resizing {
 }
 
 /* A PDF, a page at a time (workbench-pdf.js) */
-.workbench-pdf {
-  max-height: 75vh;
-  overflow: auto;
+/* What a zoomed page or image is seen through: no scroll bars, moved with
+   the hand (workbench-pan.js). */
+.workbench-zoom-view {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+}
+.workbench-zoom-view.is-pan {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.workbench-zoom-view.is-pan .workbench-zoomable {
+  cursor: inherit;
+}
+.workbench-zoom-view.is-pan .textLayer {
+  pointer-events: none;
+}
+.workbench-zoom-view.is-panning {
+  cursor: grabbing;
+}
+/* Sized at once: the view is placed by the new size. */
+.workbench-zoom-view,
+.workbench-zoom-view :is(.workbench-image-frame, img, .workbench-pdf-page, canvas) {
+  transition-property: none;
+}
+.workbench-image-frame.is-zoomed {
+  max-width: none;
+  resize: none;
+}
+.workbench-select-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+.workbench-text-bar:has(.workbench-selection-chip) .workbench-select-hint {
+  display: none;
 }
 /* The box takes focus only for the arrow keys (turning pages); its buttons
    show their own focus, the whole box none. */

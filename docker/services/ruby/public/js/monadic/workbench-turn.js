@@ -9,7 +9,7 @@
  * and where it was, with a line when it changed since or is no longer on
  * the work screen. What is still at that version is shown open, as it was:
  * an image with the marks it had then (lighter), a drawing or a text
- * drawn, a video or a sound to play.
+ * drawn, a PDF a page at a time, a video or a sound to play.
  *
  * WorkbenchTurn.show(box, data, { turn, back, t, area, areaOf, tag }):
  * - data: the server's answer ({ status, by, items, assets, renders, put_away, front }); an
@@ -184,7 +184,7 @@
       const shapes = item.drawing && Array.isArray(item.drawing.shapes) ? item.drawing.shapes : [];
       if (shapes.length > 0) paintOver(frame, img, shapes);
       part.appendChild(frame);
-    } else if (item.now === 'same' && openBody(item, data, part)) {
+    } else if (item.now === 'same' && openBody(item, data, part) && item.preview !== 'pdf') {
       // Shown open as it was.
     } else if (Array.isArray(item.marks) && item.marks.length > 0) {
       part.appendChild(element('div', 'workbench-turn-state text-secondary',
@@ -205,8 +205,9 @@
   }
 
   // What an item still at that version holds, shown open in part: a
-  // drawing or a text drawn (WorkbenchRender), a plain text, a video or a
-  // sound to play. Whether there was one to show.
+  // drawing or a text drawn (WorkbenchRender), a plain text, a PDF
+  // (WorkbenchPdf; its marks are only counted), a video or a sound to
+  // play. Whether there was one to show.
   function openBody(item, data, part) {
     const render = data.renders && data.renders[item.id];
     const asset = data.assets && data.assets[item.id];
@@ -236,6 +237,15 @@
       } else {
         part.appendChild(media);
       }
+      return true;
+    }
+    if (asset && item.preview === 'pdf' && window.WorkbenchPdf && typeof fetch === 'function') {
+      const box = element('div', 'workbench-pdf workbench-turn-body');
+      part.appendChild(box);
+      fetch(asset, { credentials: 'same-origin', cache: 'no-store' })
+        .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(String(response.status)))))
+        .then((bytes) => { if (box.isConnected) shown.push(window.WorkbenchPdf.show(box, bytes)); })
+        .catch(() => box.remove());
       return true;
     }
     if (asset && item.preview === 'text' && typeof fetch === 'function') {

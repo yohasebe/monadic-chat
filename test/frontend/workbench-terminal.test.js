@@ -133,6 +133,22 @@ describe('The terminal tab', () => {
     expect(shown()).toEqual(['tr_1', 'tr_2']);
   });
 
+  test('says its lines can be selected, once there are some, until the user has selected text', () => {
+    window.localStorage.clear();
+    require(js('monadic/workbench-pointer.js'));
+    const hint = () => document.querySelector('.workbench-terminal-bar .workbench-select-hint');
+    view({ available: true, runs: [] });
+    tab('terminal').click();
+    expect(hint()).toBeNull();
+    view({ available: true, runs: [RUN] });
+    expect(hint()).not.toBeNull();
+    window.WorkbenchPointer.selected();
+    expect(hint()).toBeNull();
+    view({ available: true, runs: [Object.assign({}, RUN, { id: 'tr_2' })] });
+    expect(hint()).toBeNull();
+    window.localStorage.clear();
+  });
+
   test('says what it is for while the chat has no run', () => {
     view({ available: true, runs: [] });
     tab('terminal').click();

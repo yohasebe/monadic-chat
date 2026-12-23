@@ -509,6 +509,16 @@ describe('Workbench', () => {
       expect(document.getElementById('workbench-view').textContent).toContain('Only the beginning');
     });
 
+    test('says above a text file that its text can be selected', async () => {
+      window.localStorage.clear();
+      jest.isolateModules(() => { require(js('monadic/workbench-pointer.js')); });
+      global.fetch = jest.fn(() => Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve('one'), headers: { get: () => null } }));
+      view([file()]);
+      await new Promise((r) => setTimeout(r, 0));
+      expect(document.querySelector('#workbench-view .workbench-text-bar .workbench-select-hint')).not.toBeNull();
+      delete window.WorkbenchPointer;
+    });
+
     test('moves along the items with their heads and the arrow keys, telling the server what the tab shows', () => {
       global.fetch = jest.fn(() => new Promise(() => {}));
       document.body.insertAdjacentHTML('beforeend', '<div id="work-screen-pane" tabindex="0"></div>');
@@ -1494,6 +1504,29 @@ describe('Workbench', () => {
         expect(controls.hidden).toBe(false);
         expect(document.querySelector('#workbench-view .workbench-image-frame img').draggable).toBe(false);
         expect(document.querySelector('#workbench-view .workbench-image-frame .workbench-pointer-layer')).not.toBeNull();
+      });
+
+      test('zooms an image in a view of the size it had whole, moved with the hand', async () => {
+        window.WorkbenchPointer = undefined;
+        jest.isolateModules(() => { require(js('monadic/workbench-pointer.js')); require(js('monadic/workbench-pan.js')); });
+        const other = Object.assign({}, photo, { id: 'i_z', name: 'z.png', path: 'z.png' });
+        view([other], { assets: { i_z: '/workbench/asset/z' }, selected: 'i_z', selection_serial: 4 });
+        await flush();
+        const box = document.querySelector('#workbench-view .workbench-image-view');
+        const frame = box.querySelector('.workbench-image-frame');
+        const zoomView = box.querySelector('.workbench-zoom-view');
+        const hand = box.querySelector('.workbench-pan-toggle').parentElement;
+        Object.defineProperty(frame, 'offsetWidth', { value: 400 });
+        Object.defineProperty(frame, 'offsetHeight', { value: 300 });
+        expect(hand.hidden).toBe(true);
+        expect(box.querySelector('.workbench-image-out').disabled).toBe(true);
+        box.querySelector('.workbench-image-in').click();
+        expect([zoomView.style.width, zoomView.style.height, frame.style.width]).toEqual(['400px', '300px', '500px']);
+        expect(hand.hidden).toBe(false);
+        box.querySelector('.workbench-image-out').click();
+        expect([zoomView.style.width, zoomView.style.height, frame.style.width]).toEqual(['', '', '']);
+        expect(hand.hidden).toBe(true);
+        delete window.WorkbenchPan;
       });
 
       test('gives the whole image with the mark drawn on it, and where the mark is', async () => {

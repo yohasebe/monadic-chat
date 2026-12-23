@@ -13,22 +13,6 @@ RSpec.describe 'Websearch Tavily Configuration' do
       all_providers = tavily_required_providers + native_websearch_providers
       expect(all_providers.uniq.size).to eq(all_providers.size)
     end
-
-    context 'with MDSL app configurations' do
-      let(:apps_dir) { File.join(File.dirname(__FILE__), '../../apps') }
-      let(:chat_apps) { Dir.glob(File.join(apps_dir, 'chat', 'chat_*.mdsl')) }
-
-      it 'Chat apps have appropriate web search mentions in prompts' do
-        chat_apps.each do |app_file|
-          content = File.read(app_file)
-          app_name = File.basename(app_file, '.mdsl')
-          
-          # Check for web search guidance in system prompt
-          expect(content).to match(/web search|search the web|internet search|online search/i),
-            "Expected #{app_name} to mention web search capabilities in prompt"
-        end
-      end
-    end
   end
 
   describe 'API endpoint integration' do

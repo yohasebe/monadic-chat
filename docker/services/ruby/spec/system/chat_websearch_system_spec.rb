@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../spec_helper"
+require_relative '../support/mdsl_source'
 
 RSpec.describe "Chat Apps Web Search Configuration", type: :system do
   let(:chat_apps) do
@@ -63,13 +64,7 @@ RSpec.describe "Chat Apps Web Search Configuration", type: :system do
         app_file = find_app_file(app_name, provider)
         next unless app_file
         
-        content = File.read(app_file)
-        
-        # Extract system prompt
-        prompt_match = content.match(/system_prompt\s+<<~\w+\s*(.*?)\s*^\s*\w+$/m)
-        next unless prompt_match
-        
-        prompt = prompt_match[1]
+        prompt = MdslSource.system_prompt(app_file)
         
         # Check for balanced approach (not too research-focused like Research Assistant)
         # Even with websearch false, prompts should mention the capability

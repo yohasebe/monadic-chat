@@ -29,6 +29,18 @@ module MdslSource
     read(file).scan(pattern).last&.first
   end
 
+  # The system prompt of the built-in app the file defines, as the app was
+  # loaded: whatever the definition puts it together from.
+  def system_prompt(file)
+    TestAppLoader.load_all_apps
+    name = File.read(file)[/^app\s+["']([^"']+)["']/, 1].gsub(/\s+/, '')
+    settings = MonadicApp.subclasses.map { |klass| klass.instance_variable_get(:@settings) || {} }
+                         .find { |given| (given[:app_name] || given['app_name']).to_s.gsub(/\s+/, '') == name }
+    raise "#{File.basename(file)}: no app '#{name}' is loaded" unless settings
+
+    (settings[:initial_prompt] || settings['initial_prompt']).to_s
+  end
+
   # Loads the definition in file after the one it is based on: loaded alone,
   # an app based on another waits for it and defines nothing.
   def load(file)

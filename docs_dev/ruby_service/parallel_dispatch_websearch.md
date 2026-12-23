@@ -43,7 +43,7 @@ DeepSeek:
 
 Mistral:
 
-- Uses `MISTRAL_API_KEY` (`Monadic::SharedTools::MistralSearch.search`) and Mistral's default chat model for the search; the subtask still runs on the selected model. Nothing goes to Tavily.
+- Uses `MISTRAL_API_KEY` (`Monadic::SharedTools::MistralSearch.search`) and the `web_search` model of `providerDefaults.mistral` for the search; the subtask still runs on the selected model. Nothing goes to Tavily.
 - Query: the prompt with whitespace collapsed, its first 400 characters.
 - An error leaves the prompt unchanged.
 

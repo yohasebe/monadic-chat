@@ -270,14 +270,14 @@ RSpec.describe AIUserAgent do
       expect(model).to eq("gpt-6.1-terra")
 
       model = agent.send(:default_model_for_provider, "anthropic")
-      expect(model).to eq("claude-sonnet-5-5")
+      expect(model).to eq("claude-sonnet-5-6")
     end
 
     it 'handles various provider names' do
       # These values should match providerDefaults in model_spec.js
       providers_and_defaults = {
         "gemini" => "gemini-3.8-flash",
-        "mistral" => "mistral-large-4",
+        "mistral" => "mistral-5-flash",
         "grok" => "grok-4.3",
         "deepseek" => "deepseek-flash",
         "cohere" => "command-a-plus-05-2026"

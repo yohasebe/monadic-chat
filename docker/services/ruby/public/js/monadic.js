@@ -791,10 +791,12 @@ document.addEventListener("DOMContentLoaded", function () {
     window.applyTtsSttEnablement = function(defs) {
       if (!defs) return;
       if (defs.mistral && defs.mistral.has_key) {
-        var mistralTtsOpt = $id("mistral-tts-provider-option");
-        if (mistralTtsOpt) mistralTtsOpt.disabled = false;
-        var mistralSttOpt = $id("mistral-stt-voxtral");
-        if (mistralSttOpt) mistralSttOpt.disabled = false;
+        document.querySelectorAll("#tts-provider option").forEach(function(opt) {
+          if (window.TtsProvider.providerOf(opt.value) === "mistral") opt.disabled = false;
+        });
+        document.querySelectorAll('#stt-model option[id^="mistral-stt-"]').forEach(function(opt) {
+          opt.disabled = false;
+        });
       }
       if (defs.cohere && defs.cohere.has_key) {
         var cohereSttOpt = $id("cohere-stt-transcribe");

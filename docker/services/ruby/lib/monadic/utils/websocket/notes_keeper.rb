@@ -34,9 +34,11 @@ module WebSocketHelper
     return unless chat_id && tab && user && reply && sent && user['text'].to_s == sent[:text]
     return unless Monadic::Utils::Privacy::Taint.allows?(session, :files)
 
+    # The model that answered, where the one asked for could not be used.
+    model = session[:_unavailable_models].to_h.fetch(sent[:model], sent[:model])
     keeper.enqueue(keeper::Job.new(
                      session: session, chat_id: chat_id, epoch: Monadic::Workspace::Chats.epoch(chat_id), tab: tab,
-                     generation: session[:_ws_generation], app_name: reply['app_name'].to_s, model: sent[:model],
+                     generation: session[:_ws_generation], app_name: reply['app_name'].to_s, model: model,
                      user_mid: user['mid'], reply_mid: reply['mid'], user_text: sent[:text],
                      reply_text: plain_reply(model_text), source: keeper.source_of(user, reply),
                      voids: keeper.voids(chat_id)

@@ -762,9 +762,9 @@ module MonadicDSL
 
     # Advisor Tool opt-in (Anthropic Advisor Tool beta).
     # Usage:
-    #   advisor_tool  # enable with defaults (claude-opus-5-5)
+    #   advisor_tool  # enable with defaults (claude-opus-5-6)
     #   advisor_tool do
-    #     model    "claude-opus-5-5"
+    #     model    "claude-opus-5-6"
     #     max_uses 3
     #     caching  true
     #   end

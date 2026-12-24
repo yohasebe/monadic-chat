@@ -26334,12 +26334,29 @@ VideoGeneratorGrok:
       hiding_words: []
 VoiceChatClaude:
   tools:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26358,14 +26375,27 @@ VoiceChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 77f9c9db169c6a0032e6fb2022004c0467977cd9d2bb17384fb91005a44c03c5
+  definitions: 69109368fb2f7c390ef201d127b4c7a5f596c6851ac42127219fe91acb6c0ada
   offered:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26381,20 +26411,36 @@ VoiceChatClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26409,7 +26455,7 @@ VoiceChatClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 2508774b0f2e8e7f4bfa317ba159663f35a078c3d3abcbada67b4df86fec320a
+  system_prompt: 89673067489885cbf5ee85cf9ff507fe36b70622f5953da0e4cb316548b4cbc1
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -26435,6 +26481,16 @@ VoiceChatClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -26478,6 +26534,16 @@ VoiceChatClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -26521,6 +26587,16 @@ VoiceChatClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -26543,12 +26619,19 @@ VoiceChatClaude:
       hiding_words: []
 VoiceChatCohere:
   tools:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26566,14 +26649,17 @@ VoiceChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 5260a4dba2c0e2a3206b2d2386254e6d6c9a9cfe4be936640dea5beef8e8154a
+  definitions: 0b633b60e0b5e42bb56b34802ac4efac071327c1f496cc1b8c49e190cd2ea980
   offered:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26589,20 +26675,26 @@ VoiceChatCohere:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26616,7 +26708,7 @@ VoiceChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 2508774b0f2e8e7f4bfa317ba159663f35a078c3d3abcbada67b4df86fec320a
+  system_prompt: 89673067489885cbf5ee85cf9ff507fe36b70622f5953da0e4cb316548b4cbc1
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -26750,12 +26842,19 @@ VoiceChatCohere:
       hiding_words: []
 VoiceChatDeepSeek:
   tools:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26773,14 +26872,17 @@ VoiceChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 5260a4dba2c0e2a3206b2d2386254e6d6c9a9cfe4be936640dea5beef8e8154a
+  definitions: 0b633b60e0b5e42bb56b34802ac4efac071327c1f496cc1b8c49e190cd2ea980
   offered:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26797,20 +26899,26 @@ VoiceChatDeepSeek:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26825,7 +26933,7 @@ VoiceChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 2508774b0f2e8e7f4bfa317ba159663f35a078c3d3abcbada67b4df86fec320a
+  system_prompt: 89673067489885cbf5ee85cf9ff507fe36b70622f5953da0e4cb316548b4cbc1
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -26959,12 +27067,32 @@ VoiceChatDeepSeek:
       hiding_words: []
 VoiceChatGemini:
   tools:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26983,14 +27111,30 @@ VoiceChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 80bf565b09c6190a5d568c74474e16da7aafabf8ce4767754a82501e4e90206b
+  definitions: 70eb9da5b0d5bfc9456a3e085eb43508691d15194e4c5eafcaf8ce5f65a75144
   offered:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27007,20 +27151,39 @@ VoiceChatGemini:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27035,7 +27198,7 @@ VoiceChatGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 2508774b0f2e8e7f4bfa317ba159663f35a078c3d3abcbada67b4df86fec320a
+  system_prompt: 89673067489885cbf5ee85cf9ff507fe36b70622f5953da0e4cb316548b4cbc1
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -27061,7 +27224,21 @@ VoiceChatGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27104,7 +27281,21 @@ VoiceChatGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27147,7 +27338,21 @@ VoiceChatGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27169,12 +27374,30 @@ VoiceChatGemini:
       hiding_words: []
 VoiceChatGrok:
   tools:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27193,14 +27416,28 @@ VoiceChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: fd504b981cba563a09e3fe4bfb7ccef2f620abcc0b2c771dfe07fd8a09df7b0a
+  definitions: 3c79f16293224e515e36a3ef7fdf81b9de028573625e89dbe302d2d36bbaf4e6
   offered:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27216,20 +27453,37 @@ VoiceChatGrok:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27244,7 +27498,7 @@ VoiceChatGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 2508774b0f2e8e7f4bfa317ba159663f35a078c3d3abcbada67b4df86fec320a
+  system_prompt: 89673067489885cbf5ee85cf9ff507fe36b70622f5953da0e4cb316548b4cbc1
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -27270,7 +27524,18 @@ VoiceChatGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27313,7 +27578,18 @@ VoiceChatGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27356,7 +27632,18 @@ VoiceChatGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -27378,12 +27665,19 @@ VoiceChatGrok:
       hiding_words: []
 VoiceChatMistral:
   tools:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27401,14 +27695,17 @@ VoiceChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 5260a4dba2c0e2a3206b2d2386254e6d6c9a9cfe4be936640dea5beef8e8154a
+  definitions: 0b633b60e0b5e42bb56b34802ac4efac071327c1f496cc1b8c49e190cd2ea980
   offered:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27425,20 +27722,26 @@ VoiceChatMistral:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27453,7 +27756,7 @@ VoiceChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 2508774b0f2e8e7f4bfa317ba159663f35a078c3d3abcbada67b4df86fec320a
+  system_prompt: 89673067489885cbf5ee85cf9ff507fe36b70622f5953da0e4cb316548b4cbc1
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -27587,12 +27890,19 @@ VoiceChatMistral:
       hiding_words: []
 VoiceChatOllama:
   tools:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27610,14 +27920,17 @@ VoiceChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 80e10c710d75ecf23c1769a6be09bea3173c85d8a3b16812f15b452856d0b644
+  definitions: 317eb186e9fa4df5a6f87c269e6f4102b36eda7445de6e1cf37c29fbd107f99f
   offered:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27633,20 +27946,26 @@ VoiceChatOllama:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27661,7 +27980,7 @@ VoiceChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 2508774b0f2e8e7f4bfa317ba159663f35a078c3d3abcbada67b4df86fec320a
+  system_prompt: 89673067489885cbf5ee85cf9ff507fe36b70622f5953da0e4cb316548b4cbc1
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -27795,12 +28114,32 @@ VoiceChatOllama:
       hiding_words: []
 VoiceChatOpenAI:
   tools:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27819,14 +28158,30 @@ VoiceChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: ba5e0caf45a97b8341ffe920ef967bf7df399a5dd7ee2e2a4c95fc5e26a19c9d
+  definitions: 4ac9e21a234e63e75b23b0aa4fa40cb1997427d03eedbab4db015c9cb4e496a5
   offered:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27843,20 +28198,39 @@ VoiceChatOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27871,7 +28245,7 @@ VoiceChatOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 2508774b0f2e8e7f4bfa317ba159663f35a078c3d3abcbada67b4df86fec320a
+  system_prompt: 89673067489885cbf5ee85cf9ff507fe36b70622f5953da0e4cb316548b4cbc1
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -27897,6 +28271,19 @@ VoiceChatOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -27940,6 +28327,19 @@ VoiceChatOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -27983,6 +28383,19 @@ VoiceChatOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time

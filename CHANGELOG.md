@@ -34,6 +34,7 @@
     - In Chat and Coding Assistant, press `Allow this` once per chat to let the AI run code and commands in the Python container
     - In Live Conversation, press `Allow in this conversation` under the conversation's controls once per chat to let the AI run code; the Python container starts then, or when Live Conversation begins in a chat already allowed, if it is not running
     - Select lines of a run's code or output in the `Terminal` tab to point at them with your next message; in Live Conversation the AI reads them when it looks at the work screen
+    - Voice Chat has the tools of Chat: ask by voice for a diagram, a file or code to run, shown on the work screen
     - Every app shows its `Behavior`: chosen in Chat, now also with Grok and Mistral, and fixed in the other apps
     - A PDF page is shown whole on the work screen; a zoomed PDF page or image is moved with the hand button above it
     - Sending a message while the work screen shows an earlier turn returns it to the present

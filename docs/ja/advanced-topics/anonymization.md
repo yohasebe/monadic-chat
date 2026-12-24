@@ -97,6 +97,6 @@
 
 ## 自作アプリ
 
-**匿名化** は、`features` ブロックに `anonymize true` があるアプリにだけ表示されます（[Monadic DSL](./monadic_dsl.md) を参照）。このようなアプリは文だけで使うもので、`work_screen` のモードや `auto_speech true` は持てません。
+**匿名化** は、`features` ブロックに `anonymize true` があるアプリにだけ表示されます（[Monadic DSL](./monadic_dsl.md) を参照）。このようなアプリは文だけで使うもので、`auto_speech true` は持てません。
 
 アプリの MDSL にある `privacy do` ブロックは効果がなく、アプリを読み込むときにサーバーが警告を出します。削除してください。`features` ブロックに `library_save false` と `library_search false` がないアプリは、書庫に保存し、検索できます。

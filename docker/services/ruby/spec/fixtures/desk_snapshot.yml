@@ -1780,6 +1780,7 @@ ChatGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -1791,7 +1792,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3c79f16293224e515e36a3ef7fdf81b9de028573625e89dbe302d2d36bbaf4e6
+  definitions: 5a0b41d106d91fd5f386c2d0247d509792d5fe7f6676881d3e35b7ff15b90837
   offered:
   - remove_from_context
   - clear_context
@@ -1879,7 +1880,6 @@ ChatGrok:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1910,7 +1910,7 @@ ChatGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
+      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1920,7 +1920,6 @@ ChatGrok:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1928,12 +1927,11 @@ ChatGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
+      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1964,7 +1962,7 @@ ChatGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
+      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -1974,7 +1972,6 @@ ChatGrok:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -1982,12 +1979,11 @@ ChatGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
+      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2018,7 +2014,7 @@ ChatGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
+      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2028,7 +2024,6 @@ ChatGrok:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2036,7 +2031,7 @@ ChatGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
+      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
       hiding_words: []
 ChatMistral:
   tools:
@@ -2060,6 +2055,7 @@ ChatMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -2070,7 +2066,7 @@ ChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0b633b60e0b5e42bb56b34802ac4efac071327c1f496cc1b8c49e190cd2ea980
+  definitions: fce87479ab7942091714e5dbd1273beb03a6d1d70031ff5694cfc00b1fbeaff3
   offered:
   - remove_from_context
   - clear_context
@@ -2137,7 +2133,6 @@ ChatMistral:
     openai/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2157,7 +2152,7 @@ ChatMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2167,7 +2162,6 @@ ChatMistral:
     openai/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2175,12 +2169,11 @@ ChatMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
+      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2200,7 +2193,7 @@ ChatMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2210,7 +2203,6 @@ ChatMistral:
     gemini/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2218,12 +2210,11 @@ ChatMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
+      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2243,7 +2234,7 @@ ChatMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2253,7 +2244,6 @@ ChatMistral:
     grok/no_tools:
       tools:
       - look_at_workbench
-      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -2261,7 +2251,7 @@ ChatMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
+      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
       hiding_words: []
 ChatOllama:
   tools:
@@ -4597,6 +4587,7 @@ CodingAssistantClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -4644,6 +4635,7 @@ CodingAssistantClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -4652,12 +4644,13 @@ CodingAssistantClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: a7770529dabdcb08a633451ddba3c9813dd400bc2f627ba7425e45a26730bed6
+  system_prompt: 9ae931596539a2ae50e34db887e01d9109c42989dc3fe1f1aa38282cac580ef8
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4687,7 +4680,7 @@ CodingAssistantClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4697,6 +4690,7 @@ CodingAssistantClaude:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4704,11 +4698,12 @@ CodingAssistantClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4738,7 +4733,7 @@ CodingAssistantClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4748,6 +4743,7 @@ CodingAssistantClaude:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4755,11 +4751,12 @@ CodingAssistantClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4789,7 +4786,7 @@ CodingAssistantClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4799,6 +4796,7 @@ CodingAssistantClaude:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4806,7 +4804,7 @@ CodingAssistantClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 CodingAssistantCohere:
   tools:
@@ -4859,6 +4857,7 @@ CodingAssistantCohere:
   - point_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -4895,6 +4894,7 @@ CodingAssistantCohere:
   - point_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -4903,12 +4903,13 @@ CodingAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 4cb97d78d2fe98a7b72b91e4bdf957740aa8cb5383ce1613acc393f5ee868eef
+  system_prompt: 52968c625884b536fe7506c8550c30104f50b20a09383b9bbb999f86bae74e10
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4928,7 +4929,7 @@ CodingAssistantCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4938,6 +4939,7 @@ CodingAssistantCohere:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4945,11 +4947,12 @@ CodingAssistantCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4969,7 +4972,7 @@ CodingAssistantCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4979,6 +4982,7 @@ CodingAssistantCohere:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -4986,11 +4990,12 @@ CodingAssistantCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5010,7 +5015,7 @@ CodingAssistantCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5020,6 +5025,7 @@ CodingAssistantCohere:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5027,7 +5033,7 @@ CodingAssistantCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 CodingAssistantDeepSeek:
   tools:
@@ -5082,6 +5088,7 @@ CodingAssistantDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5119,6 +5126,7 @@ CodingAssistantDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5127,12 +5135,13 @@ CodingAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: '0558fd31e02c60e50727123d8476db4c3fa4a45405d0132c2390453663457721'
+  system_prompt: 64317ae5893ac462e26a49f05401a8140845075d6047888c36e13583d41590a3
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5152,7 +5161,7 @@ CodingAssistantDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5162,6 +5171,7 @@ CodingAssistantDeepSeek:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5169,11 +5179,12 @@ CodingAssistantDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5193,7 +5204,7 @@ CodingAssistantDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5203,6 +5214,7 @@ CodingAssistantDeepSeek:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5210,11 +5222,12 @@ CodingAssistantDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5234,7 +5247,7 @@ CodingAssistantDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5244,6 +5257,7 @@ CodingAssistantDeepSeek:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5251,7 +5265,7 @@ CodingAssistantDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 CodingAssistantGemini:
   tools:
@@ -5333,6 +5347,7 @@ CodingAssistantGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5383,6 +5398,7 @@ CodingAssistantGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5391,12 +5407,13 @@ CodingAssistantGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 4cb97d78d2fe98a7b72b91e4bdf957740aa8cb5383ce1613acc393f5ee868eef
+  system_prompt: 52968c625884b536fe7506c8550c30104f50b20a09383b9bbb999f86bae74e10
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5430,7 +5447,7 @@ CodingAssistantGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5440,6 +5457,7 @@ CodingAssistantGemini:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5447,11 +5465,12 @@ CodingAssistantGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5485,7 +5504,7 @@ CodingAssistantGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5495,6 +5514,7 @@ CodingAssistantGemini:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5502,11 +5522,12 @@ CodingAssistantGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5540,7 +5561,7 @@ CodingAssistantGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5550,6 +5571,7 @@ CodingAssistantGemini:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5557,7 +5579,7 @@ CodingAssistantGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 CodingAssistantGrok:
   tools:
@@ -5636,6 +5658,7 @@ CodingAssistantGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5686,6 +5709,7 @@ CodingAssistantGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5694,12 +5718,13 @@ CodingAssistantGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 4cb97d78d2fe98a7b72b91e4bdf957740aa8cb5383ce1613acc393f5ee868eef
+  system_prompt: 52968c625884b536fe7506c8550c30104f50b20a09383b9bbb999f86bae74e10
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5730,7 +5755,7 @@ CodingAssistantGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5740,6 +5765,7 @@ CodingAssistantGrok:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5747,11 +5773,12 @@ CodingAssistantGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5782,7 +5809,7 @@ CodingAssistantGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5792,6 +5819,7 @@ CodingAssistantGrok:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5799,11 +5827,12 @@ CodingAssistantGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5834,7 +5863,7 @@ CodingAssistantGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5844,6 +5873,7 @@ CodingAssistantGrok:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5851,7 +5881,7 @@ CodingAssistantGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 CodingAssistantMistral:
   tools:
@@ -5906,6 +5936,7 @@ CodingAssistantMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5943,6 +5974,7 @@ CodingAssistantMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5951,12 +5983,13 @@ CodingAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 4cb97d78d2fe98a7b72b91e4bdf957740aa8cb5383ce1613acc393f5ee868eef
+  system_prompt: 52968c625884b536fe7506c8550c30104f50b20a09383b9bbb999f86bae74e10
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5976,7 +6009,7 @@ CodingAssistantMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -5986,6 +6019,7 @@ CodingAssistantMistral:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -5993,11 +6027,12 @@ CodingAssistantMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6017,7 +6052,7 @@ CodingAssistantMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6027,6 +6062,7 @@ CodingAssistantMistral:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6034,11 +6070,12 @@ CodingAssistantMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6058,7 +6095,7 @@ CodingAssistantMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6068,6 +6105,7 @@ CodingAssistantMistral:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6075,7 +6113,7 @@ CodingAssistantMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 CodingAssistantOllama:
   tools:
@@ -6129,6 +6167,7 @@ CodingAssistantOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -6166,6 +6205,7 @@ CodingAssistantOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -6174,12 +6214,13 @@ CodingAssistantOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 53a01a8891ceda97926c4e09ae566a95b9cecdd0ae10d8df338f22edfcc9adef
+  system_prompt: 3b6a95a24bfbd3ca34637e75c110798922040bdc16bf8d651206997b516dcf5a
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6199,7 +6240,7 @@ CodingAssistantOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6209,6 +6250,7 @@ CodingAssistantOllama:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6216,11 +6258,12 @@ CodingAssistantOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6240,7 +6283,7 @@ CodingAssistantOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6250,6 +6293,7 @@ CodingAssistantOllama:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6257,11 +6301,12 @@ CodingAssistantOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6281,7 +6326,7 @@ CodingAssistantOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6291,6 +6336,7 @@ CodingAssistantOllama:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6298,7 +6344,7 @@ CodingAssistantOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 CodingAssistantOpenAI:
   tools:
@@ -6382,6 +6428,7 @@ CodingAssistantOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -6434,6 +6481,7 @@ CodingAssistantOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -6442,12 +6490,13 @@ CodingAssistantOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: a59a574d983f5fa79e957213b90553322cc960d1a61c233dc6cc2126aa3ecb2e
+  system_prompt: eea0dcabcb375ca7230515fa79f8f13d639dce6fe81459aa83d3bc576dfa3d72
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6480,7 +6529,7 @@ CodingAssistantOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6490,6 +6539,7 @@ CodingAssistantOpenAI:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6497,11 +6547,12 @@ CodingAssistantOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6534,7 +6585,7 @@ CodingAssistantOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6544,6 +6595,7 @@ CodingAssistantOpenAI:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6551,11 +6603,12 @@ CodingAssistantOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6588,7 +6641,7 @@ CodingAssistantOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -6598,6 +6651,7 @@ CodingAssistantOpenAI:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -6605,7 +6659,7 @@ CodingAssistantOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 ConceptVisualizerClaude:
   tools:
@@ -12345,6 +12399,7 @@ MailComposerClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12390,6 +12445,7 @@ MailComposerClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12398,12 +12454,13 @@ MailComposerClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 8f9726720c509c984964197872f6c7577fe30d000ba260038c1b60c92a368f1f
+  system_prompt: b32b763daced6d5dc258c803752af071ac5f7fc3e97534b260c7b632a69faaf1
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12432,7 +12489,7 @@ MailComposerClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12442,6 +12499,7 @@ MailComposerClaude:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12449,11 +12507,12 @@ MailComposerClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12482,7 +12541,7 @@ MailComposerClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12492,6 +12551,7 @@ MailComposerClaude:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12499,11 +12559,12 @@ MailComposerClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12532,7 +12593,7 @@ MailComposerClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12542,6 +12603,7 @@ MailComposerClaude:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12549,7 +12611,7 @@ MailComposerClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MailComposerCohere:
   tools:
@@ -12601,6 +12663,7 @@ MailComposerCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12635,6 +12698,7 @@ MailComposerCohere:
   - point_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12643,12 +12707,13 @@ MailComposerCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dcdcb083a0b0af9361a5d52b599900e37e6df84aadb2d0b4c8ceb119fb27bfe7
+  system_prompt: 631e21df9e095ed31c9b1e251949a133988cbc3e79274b2a2b0adc7eef502ba5
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12667,7 +12732,7 @@ MailComposerCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12677,6 +12742,7 @@ MailComposerCohere:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12684,11 +12750,12 @@ MailComposerCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12707,7 +12774,7 @@ MailComposerCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12717,6 +12784,7 @@ MailComposerCohere:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12724,11 +12792,12 @@ MailComposerCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12747,7 +12816,7 @@ MailComposerCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12757,6 +12826,7 @@ MailComposerCohere:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12764,7 +12834,7 @@ MailComposerCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MailComposerDeepSeek:
   tools:
@@ -12817,6 +12887,7 @@ MailComposerDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12852,6 +12923,7 @@ MailComposerDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -12860,12 +12932,13 @@ MailComposerDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: b1faf2960164904039292300e77e8f389bb21f99a31ab4451a66e2fbc7f34656
+  system_prompt: 55a38c07043943cb30efbe8bb80517c60837c82976917c85be013069056dc713
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12884,7 +12957,7 @@ MailComposerDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12894,6 +12967,7 @@ MailComposerDeepSeek:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12901,11 +12975,12 @@ MailComposerDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12924,7 +12999,7 @@ MailComposerDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12934,6 +13009,7 @@ MailComposerDeepSeek:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12941,11 +13017,12 @@ MailComposerDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12964,7 +13041,7 @@ MailComposerDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -12974,6 +13051,7 @@ MailComposerDeepSeek:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -12981,7 +13059,7 @@ MailComposerDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MailComposerGemini:
   tools:
@@ -13061,6 +13139,7 @@ MailComposerGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13109,6 +13188,7 @@ MailComposerGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13117,12 +13197,13 @@ MailComposerGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dcdcb083a0b0af9361a5d52b599900e37e6df84aadb2d0b4c8ceb119fb27bfe7
+  system_prompt: 631e21df9e095ed31c9b1e251949a133988cbc3e79274b2a2b0adc7eef502ba5
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13155,7 +13236,7 @@ MailComposerGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13165,6 +13246,7 @@ MailComposerGemini:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13172,11 +13254,12 @@ MailComposerGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13209,7 +13292,7 @@ MailComposerGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13219,6 +13302,7 @@ MailComposerGemini:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13226,11 +13310,12 @@ MailComposerGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13263,7 +13348,7 @@ MailComposerGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13273,6 +13358,7 @@ MailComposerGemini:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13280,7 +13366,7 @@ MailComposerGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MailComposerGrok:
   tools:
@@ -13355,6 +13441,7 @@ MailComposerGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13401,6 +13488,7 @@ MailComposerGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13409,12 +13497,13 @@ MailComposerGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dcdcb083a0b0af9361a5d52b599900e37e6df84aadb2d0b4c8ceb119fb27bfe7
+  system_prompt: 631e21df9e095ed31c9b1e251949a133988cbc3e79274b2a2b0adc7eef502ba5
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13444,7 +13533,7 @@ MailComposerGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13454,6 +13543,7 @@ MailComposerGrok:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13461,11 +13551,12 @@ MailComposerGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13495,7 +13586,7 @@ MailComposerGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13505,6 +13596,7 @@ MailComposerGrok:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13512,11 +13604,12 @@ MailComposerGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13546,7 +13639,7 @@ MailComposerGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13556,6 +13649,7 @@ MailComposerGrok:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13563,7 +13657,7 @@ MailComposerGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MailComposerMistral:
   tools:
@@ -13616,6 +13710,7 @@ MailComposerMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13651,6 +13746,7 @@ MailComposerMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13659,12 +13755,13 @@ MailComposerMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: dcdcb083a0b0af9361a5d52b599900e37e6df84aadb2d0b4c8ceb119fb27bfe7
+  system_prompt: 631e21df9e095ed31c9b1e251949a133988cbc3e79274b2a2b0adc7eef502ba5
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13683,7 +13780,7 @@ MailComposerMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13693,6 +13790,7 @@ MailComposerMistral:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13700,11 +13798,12 @@ MailComposerMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13723,7 +13822,7 @@ MailComposerMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13733,6 +13832,7 @@ MailComposerMistral:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13740,11 +13840,12 @@ MailComposerMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13763,7 +13864,7 @@ MailComposerMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13773,6 +13874,7 @@ MailComposerMistral:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13780,7 +13882,7 @@ MailComposerMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MailComposerOllama:
   tools:
@@ -13832,6 +13934,7 @@ MailComposerOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13867,6 +13970,7 @@ MailComposerOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13875,12 +13979,13 @@ MailComposerOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f476dde8b9163ec4deae22b053140f31311f29388e6c5ebb0c6081b3d6a375cb
+  system_prompt: fbb5501219ee29b40255f082dac9dd177aa768ecef7e13bc8a07e622f8d3cfc2
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13899,7 +14004,7 @@ MailComposerOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13909,6 +14014,7 @@ MailComposerOllama:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13916,11 +14022,12 @@ MailComposerOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13939,7 +14046,7 @@ MailComposerOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13949,6 +14056,7 @@ MailComposerOllama:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13956,11 +14064,12 @@ MailComposerOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13979,7 +14088,7 @@ MailComposerOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -13989,6 +14098,7 @@ MailComposerOllama:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -13996,7 +14106,7 @@ MailComposerOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MailComposerOpenAI:
   tools:
@@ -14076,6 +14186,7 @@ MailComposerOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14124,6 +14235,7 @@ MailComposerOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14132,12 +14244,13 @@ MailComposerOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: f476dde8b9163ec4deae22b053140f31311f29388e6c5ebb0c6081b3d6a375cb
+  system_prompt: fbb5501219ee29b40255f082dac9dd177aa768ecef7e13bc8a07e622f8d3cfc2
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14169,7 +14282,7 @@ MailComposerOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14179,6 +14292,7 @@ MailComposerOpenAI:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14186,11 +14300,12 @@ MailComposerOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14222,7 +14337,7 @@ MailComposerOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14232,6 +14347,7 @@ MailComposerOpenAI:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14239,11 +14355,12 @@ MailComposerOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14275,7 +14392,7 @@ MailComposerOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14285,6 +14402,7 @@ MailComposerOpenAI:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14292,7 +14410,7 @@ MailComposerOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MathTutorClaude:
   tools:
@@ -14369,6 +14487,7 @@ MathTutorClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14418,6 +14537,7 @@ MathTutorClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14426,12 +14546,13 @@ MathTutorClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: ff4263a54df943bd1bf04bd4f0ab70c4b4655b8c11ad1bc9740664a32a67f68d
+  system_prompt: 9eda3ddc206da52aa1f167579cef69cf6cb8999306c36252eaab18908e6207a4
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14461,7 +14582,7 @@ MathTutorClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14471,6 +14592,7 @@ MathTutorClaude:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14478,11 +14600,12 @@ MathTutorClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14512,7 +14635,7 @@ MathTutorClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14522,6 +14645,7 @@ MathTutorClaude:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14529,11 +14653,12 @@ MathTutorClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14563,7 +14688,7 @@ MathTutorClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14573,6 +14698,7 @@ MathTutorClaude:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14580,7 +14706,7 @@ MathTutorClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MathTutorCohere:
   tools:
@@ -14636,6 +14762,7 @@ MathTutorCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14674,6 +14801,7 @@ MathTutorCohere:
   - point_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14682,12 +14810,13 @@ MathTutorCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 97e7230de0cc515a39a780fb3e44af08917562fa516e0729df2242afaf2454b1
+  system_prompt: 7c57feb5e6a9077b0603205ce86a0feb2f4f89b318694310b8d79c82a4922d95
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14707,7 +14836,7 @@ MathTutorCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14717,6 +14846,7 @@ MathTutorCohere:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14724,11 +14854,12 @@ MathTutorCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14748,7 +14879,7 @@ MathTutorCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14758,6 +14889,7 @@ MathTutorCohere:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14765,11 +14897,12 @@ MathTutorCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14789,7 +14922,7 @@ MathTutorCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14799,6 +14932,7 @@ MathTutorCohere:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14806,7 +14940,7 @@ MathTutorCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MathTutorDeepSeek:
   tools:
@@ -14863,6 +14997,7 @@ MathTutorDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14902,6 +15037,7 @@ MathTutorDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -14910,12 +15046,13 @@ MathTutorDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 542ef7e94ffec370fa7028b9ba01fbe97a1465a8e80e5d719cd5a0af0d831a2f
+  system_prompt: 3d921802e4250f03e64d161d36dbff85f3ca3fa9fb2886da1e0998b6bff88d87
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14935,7 +15072,7 @@ MathTutorDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14945,6 +15082,7 @@ MathTutorDeepSeek:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14952,11 +15090,12 @@ MathTutorDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14976,7 +15115,7 @@ MathTutorDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -14986,6 +15125,7 @@ MathTutorDeepSeek:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -14993,11 +15133,12 @@ MathTutorDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15017,7 +15158,7 @@ MathTutorDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15027,6 +15168,7 @@ MathTutorDeepSeek:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15034,7 +15176,7 @@ MathTutorDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MathTutorGemini:
   tools:
@@ -15118,6 +15260,7 @@ MathTutorGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -15170,6 +15313,7 @@ MathTutorGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -15178,12 +15322,13 @@ MathTutorGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 97e7230de0cc515a39a780fb3e44af08917562fa516e0729df2242afaf2454b1
+  system_prompt: 7c57feb5e6a9077b0603205ce86a0feb2f4f89b318694310b8d79c82a4922d95
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15217,7 +15362,7 @@ MathTutorGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15227,6 +15372,7 @@ MathTutorGemini:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15234,11 +15380,12 @@ MathTutorGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15272,7 +15419,7 @@ MathTutorGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15282,6 +15429,7 @@ MathTutorGemini:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15289,11 +15437,12 @@ MathTutorGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15327,7 +15476,7 @@ MathTutorGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15337,6 +15486,7 @@ MathTutorGemini:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15344,7 +15494,7 @@ MathTutorGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MathTutorGrok:
   tools:
@@ -15423,6 +15573,7 @@ MathTutorGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -15473,6 +15624,7 @@ MathTutorGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -15481,12 +15633,13 @@ MathTutorGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 97e7230de0cc515a39a780fb3e44af08917562fa516e0729df2242afaf2454b1
+  system_prompt: 7c57feb5e6a9077b0603205ce86a0feb2f4f89b318694310b8d79c82a4922d95
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15517,7 +15670,7 @@ MathTutorGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15527,6 +15680,7 @@ MathTutorGrok:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15534,11 +15688,12 @@ MathTutorGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15569,7 +15724,7 @@ MathTutorGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15579,6 +15734,7 @@ MathTutorGrok:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15586,11 +15742,12 @@ MathTutorGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15621,7 +15778,7 @@ MathTutorGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15631,6 +15788,7 @@ MathTutorGrok:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15638,7 +15796,7 @@ MathTutorGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MathTutorMistral:
   tools:
@@ -15695,6 +15853,7 @@ MathTutorMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -15734,6 +15893,7 @@ MathTutorMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -15742,12 +15902,13 @@ MathTutorMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 97e7230de0cc515a39a780fb3e44af08917562fa516e0729df2242afaf2454b1
+  system_prompt: 7c57feb5e6a9077b0603205ce86a0feb2f4f89b318694310b8d79c82a4922d95
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15767,7 +15928,7 @@ MathTutorMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15777,6 +15938,7 @@ MathTutorMistral:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15784,11 +15946,12 @@ MathTutorMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15808,7 +15971,7 @@ MathTutorMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15818,6 +15981,7 @@ MathTutorMistral:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15825,11 +15989,12 @@ MathTutorMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15849,7 +16014,7 @@ MathTutorMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -15859,6 +16024,7 @@ MathTutorMistral:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -15866,7 +16032,7 @@ MathTutorMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MathTutorOpenAI:
   tools:
@@ -15950,6 +16116,7 @@ MathTutorOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -16002,6 +16169,7 @@ MathTutorOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -16010,12 +16178,13 @@ MathTutorOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 248a0ab7eed8245b82ea1af65a8ab03998c5603e6b36f7e879bf693abe6d9e9d
+  system_prompt: bc698153a3ba2fbdd9fc43822fcbfaf7ce5f64046a47b160602fcfa9b5a4a8b7
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -16048,7 +16217,7 @@ MathTutorOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16058,6 +16227,7 @@ MathTutorOpenAI:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -16065,11 +16235,12 @@ MathTutorOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -16102,7 +16273,7 @@ MathTutorOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16112,6 +16283,7 @@ MathTutorOpenAI:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -16119,11 +16291,12 @@ MathTutorOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -16156,7 +16329,7 @@ MathTutorOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -16166,6 +16339,7 @@ MathTutorOpenAI:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -16173,7 +16347,7 @@ MathTutorOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 MermaidGrapherClaude:
   tools:
@@ -18633,6 +18807,7 @@ NovelWriterClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -18692,6 +18867,7 @@ NovelWriterClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -18700,12 +18876,13 @@ NovelWriterClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 38bb5ad0aa866aa265dfec270b8dc83ed29f0c7f199192dc45481d5fa7f8dec5
+  system_prompt: 11d4595796259cd96df7d22a5c5495f54b6e3978149b69b363a4399155cc241f
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -18734,7 +18911,7 @@ NovelWriterClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -18744,6 +18921,7 @@ NovelWriterClaude:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -18751,11 +18929,12 @@ NovelWriterClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -18784,7 +18963,7 @@ NovelWriterClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -18794,6 +18973,7 @@ NovelWriterClaude:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -18801,11 +18981,12 @@ NovelWriterClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -18834,7 +19015,7 @@ NovelWriterClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -18844,6 +19025,7 @@ NovelWriterClaude:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -18851,7 +19033,7 @@ NovelWriterClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 NovelWriterCohere:
   tools:
@@ -18917,6 +19099,7 @@ NovelWriterCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -18965,6 +19148,7 @@ NovelWriterCohere:
   - point_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -18973,12 +19157,13 @@ NovelWriterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 71f83f3d2b29fde1cd88ef0b3de1c425f5da4990972f86357448dbe68494b2af
+  system_prompt: f5f50ba05e0c19214899f12d24a1f0c0694f7b693b10569bfaccbbe584ca9ee3
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -18997,7 +19182,7 @@ NovelWriterCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -19007,6 +19192,7 @@ NovelWriterCohere:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19014,11 +19200,12 @@ NovelWriterCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19037,7 +19224,7 @@ NovelWriterCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -19047,6 +19234,7 @@ NovelWriterCohere:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19054,11 +19242,12 @@ NovelWriterCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19077,7 +19266,7 @@ NovelWriterCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -19087,6 +19276,7 @@ NovelWriterCohere:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19094,7 +19284,7 @@ NovelWriterCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 NovelWriterDeepSeek:
   tools:
@@ -19161,6 +19351,7 @@ NovelWriterDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -19210,6 +19401,7 @@ NovelWriterDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -19218,12 +19410,13 @@ NovelWriterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 6331c10d522ed269ebd4b1770b75526481596c94509e3ff1fb924bfd334f1db0
+  system_prompt: 684d385a1bdfc5e8784febfcebfb46e933244b5e1080a889b5cbf8347604cc3d
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19242,7 +19435,7 @@ NovelWriterDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -19252,6 +19445,7 @@ NovelWriterDeepSeek:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19259,11 +19453,12 @@ NovelWriterDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19282,7 +19477,7 @@ NovelWriterDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -19292,6 +19487,7 @@ NovelWriterDeepSeek:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19299,11 +19495,12 @@ NovelWriterDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19322,7 +19519,7 @@ NovelWriterDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -19332,6 +19529,7 @@ NovelWriterDeepSeek:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19339,7 +19537,7 @@ NovelWriterDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 NovelWriterGemini:
   tools:
@@ -19433,6 +19631,7 @@ NovelWriterGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -19495,6 +19694,7 @@ NovelWriterGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -19503,12 +19703,13 @@ NovelWriterGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 71f83f3d2b29fde1cd88ef0b3de1c425f5da4990972f86357448dbe68494b2af
+  system_prompt: f5f50ba05e0c19214899f12d24a1f0c0694f7b693b10569bfaccbbe584ca9ee3
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19541,7 +19742,7 @@ NovelWriterGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -19551,6 +19752,7 @@ NovelWriterGemini:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19558,11 +19760,12 @@ NovelWriterGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19595,7 +19798,7 @@ NovelWriterGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -19605,6 +19808,7 @@ NovelWriterGemini:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19612,11 +19816,12 @@ NovelWriterGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19649,7 +19854,7 @@ NovelWriterGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -19659,6 +19864,7 @@ NovelWriterGemini:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19666,7 +19872,7 @@ NovelWriterGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 NovelWriterGrok:
   tools:
@@ -19755,6 +19961,7 @@ NovelWriterGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -19815,6 +20022,7 @@ NovelWriterGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -19823,12 +20031,13 @@ NovelWriterGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 71f83f3d2b29fde1cd88ef0b3de1c425f5da4990972f86357448dbe68494b2af
+  system_prompt: f5f50ba05e0c19214899f12d24a1f0c0694f7b693b10569bfaccbbe584ca9ee3
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19858,7 +20067,7 @@ NovelWriterGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -19868,6 +20077,7 @@ NovelWriterGrok:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19875,11 +20085,12 @@ NovelWriterGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19909,7 +20120,7 @@ NovelWriterGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -19919,6 +20130,7 @@ NovelWriterGrok:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19926,11 +20138,12 @@ NovelWriterGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19960,7 +20173,7 @@ NovelWriterGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -19970,6 +20183,7 @@ NovelWriterGrok:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -19977,7 +20191,7 @@ NovelWriterGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 NovelWriterMistral:
   tools:
@@ -20044,6 +20258,7 @@ NovelWriterMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -20093,6 +20308,7 @@ NovelWriterMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -20101,12 +20317,13 @@ NovelWriterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 71f83f3d2b29fde1cd88ef0b3de1c425f5da4990972f86357448dbe68494b2af
+  system_prompt: f5f50ba05e0c19214899f12d24a1f0c0694f7b693b10569bfaccbbe584ca9ee3
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20125,7 +20342,7 @@ NovelWriterMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -20135,6 +20352,7 @@ NovelWriterMistral:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20142,11 +20360,12 @@ NovelWriterMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20165,7 +20384,7 @@ NovelWriterMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -20175,6 +20394,7 @@ NovelWriterMistral:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20182,11 +20402,12 @@ NovelWriterMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20205,7 +20426,7 @@ NovelWriterMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -20215,6 +20436,7 @@ NovelWriterMistral:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20222,7 +20444,7 @@ NovelWriterMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 NovelWriterOllama:
   tools:
@@ -20288,6 +20510,7 @@ NovelWriterOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -20337,6 +20560,7 @@ NovelWriterOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -20345,12 +20569,13 @@ NovelWriterOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 6a80b280783c68c91998c1bfccedc2f941d589099436288871cd74ce5026fe9a
+  system_prompt: d6e3683e5dd79507da4a1674532ee149b02b96faedb663a79210f233d3cf45c4
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20369,7 +20594,7 @@ NovelWriterOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -20379,6 +20604,7 @@ NovelWriterOllama:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20386,11 +20612,12 @@ NovelWriterOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20409,7 +20636,7 @@ NovelWriterOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -20419,6 +20646,7 @@ NovelWriterOllama:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20426,11 +20654,12 @@ NovelWriterOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20449,7 +20678,7 @@ NovelWriterOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -20459,6 +20688,7 @@ NovelWriterOllama:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20466,7 +20696,7 @@ NovelWriterOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 NovelWriterOpenAI:
   tools:
@@ -20560,6 +20790,7 @@ NovelWriterOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -20622,6 +20853,7 @@ NovelWriterOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -20630,12 +20862,13 @@ NovelWriterOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 6a80b280783c68c91998c1bfccedc2f941d589099436288871cd74ce5026fe9a
+  system_prompt: d6e3683e5dd79507da4a1674532ee149b02b96faedb663a79210f233d3cf45c4
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20667,7 +20900,7 @@ NovelWriterOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -20677,6 +20910,7 @@ NovelWriterOpenAI:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20684,11 +20918,12 @@ NovelWriterOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20720,7 +20955,7 @@ NovelWriterOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -20730,6 +20965,7 @@ NovelWriterOpenAI:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20737,11 +20973,12 @@ NovelWriterOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20773,7 +21010,7 @@ NovelWriterOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -20783,6 +21020,7 @@ NovelWriterOpenAI:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -20790,7 +21028,7 @@ NovelWriterOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 ResearchAssistantClaude:
   tools:
@@ -23518,6 +23756,7 @@ TranslateClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -23571,6 +23810,7 @@ TranslateClaude:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -23579,12 +23819,13 @@ TranslateClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: e018c5642edb8c151585323843f0162ae0fa8d1a4d5646025231a3acf72086c2
+  system_prompt: 99fbd2d4f92ba6d49d76d14fba20dfae51a9f44f2fd1d0220b3a2053fb483162
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -23613,7 +23854,7 @@ TranslateClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -23623,6 +23864,7 @@ TranslateClaude:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -23630,11 +23872,12 @@ TranslateClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -23663,7 +23906,7 @@ TranslateClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -23673,6 +23916,7 @@ TranslateClaude:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -23680,11 +23924,12 @@ TranslateClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -23713,7 +23958,7 @@ TranslateClaude:
       - play_progression
       - generate_backing_track
       - generate_concept_diagram
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -23723,6 +23968,7 @@ TranslateClaude:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -23730,7 +23976,7 @@ TranslateClaude:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 TranslateCohere:
   tools:
@@ -23790,6 +24036,7 @@ TranslateCohere:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -23832,6 +24079,7 @@ TranslateCohere:
   - point_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -23840,12 +24088,13 @@ TranslateCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: b9b16ef93180a17d9744350459d43a2be3807294c733b2a27e6b89c36b6fd529
+  system_prompt: a669db07dff3b62feb389ebbce19206a015837f926894a194906d69dbc189122
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -23864,7 +24113,7 @@ TranslateCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -23874,6 +24123,7 @@ TranslateCohere:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -23881,11 +24131,12 @@ TranslateCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -23904,7 +24155,7 @@ TranslateCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -23914,6 +24165,7 @@ TranslateCohere:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -23921,11 +24173,12 @@ TranslateCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -23944,7 +24197,7 @@ TranslateCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -23954,6 +24207,7 @@ TranslateCohere:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -23961,7 +24215,7 @@ TranslateCohere:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 TranslateDeepSeek:
   tools:
@@ -24022,6 +24276,7 @@ TranslateDeepSeek:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -24065,6 +24320,7 @@ TranslateDeepSeek:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -24073,12 +24329,13 @@ TranslateDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 1fd280542e44abfe1428eea04f202eff12f5855a337d7952678d6b282bda15cc
+  system_prompt: fe8302908e8b230ff02c832c53f6ff158902e85e29b5217ad278dcb0557d98bc
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24097,7 +24354,7 @@ TranslateDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -24107,6 +24364,7 @@ TranslateDeepSeek:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24114,11 +24372,12 @@ TranslateDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24137,7 +24396,7 @@ TranslateDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -24147,6 +24406,7 @@ TranslateDeepSeek:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24154,11 +24414,12 @@ TranslateDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24177,7 +24438,7 @@ TranslateDeepSeek:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -24187,6 +24448,7 @@ TranslateDeepSeek:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24194,7 +24456,7 @@ TranslateDeepSeek:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 TranslateGemini:
   tools:
@@ -24282,6 +24544,7 @@ TranslateGemini:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -24338,6 +24601,7 @@ TranslateGemini:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -24346,12 +24610,13 @@ TranslateGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: b9b16ef93180a17d9744350459d43a2be3807294c733b2a27e6b89c36b6fd529
+  system_prompt: a669db07dff3b62feb389ebbce19206a015837f926894a194906d69dbc189122
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24384,7 +24649,7 @@ TranslateGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -24394,6 +24659,7 @@ TranslateGemini:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24401,11 +24667,12 @@ TranslateGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24438,7 +24705,7 @@ TranslateGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -24448,6 +24715,7 @@ TranslateGemini:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24455,11 +24723,12 @@ TranslateGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24492,7 +24761,7 @@ TranslateGemini:
       - create_video
       - create_music
       - read_job_result
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -24502,6 +24771,7 @@ TranslateGemini:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24509,7 +24779,7 @@ TranslateGemini:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 TranslateGrok:
   tools:
@@ -24592,6 +24862,7 @@ TranslateGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -24646,6 +24917,7 @@ TranslateGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -24654,12 +24926,13 @@ TranslateGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: b9b16ef93180a17d9744350459d43a2be3807294c733b2a27e6b89c36b6fd529
+  system_prompt: a669db07dff3b62feb389ebbce19206a015837f926894a194906d69dbc189122
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24689,7 +24962,7 @@ TranslateGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -24699,6 +24972,7 @@ TranslateGrok:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24706,11 +24980,12 @@ TranslateGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24740,7 +25015,7 @@ TranslateGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -24750,6 +25025,7 @@ TranslateGrok:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24757,11 +25033,12 @@ TranslateGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24791,7 +25068,7 @@ TranslateGrok:
       - create_image
       - edit_image
       - create_video
-      instructions: 5494a70ac6e7fbfaaea3816c59238f084a944e75d99cf5f3e38587a59ac3d666
+      instructions: 3a8d802441ae109254f74771ab45b5c4da5f7a56848784113cde4c883c4b6c6c
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -24801,6 +25078,7 @@ TranslateGrok:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24808,7 +25086,7 @@ TranslateGrok:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 TranslateMistral:
   tools:
@@ -24869,6 +25147,7 @@ TranslateMistral:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -24912,6 +25191,7 @@ TranslateMistral:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -24920,12 +25200,13 @@ TranslateMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: b9b16ef93180a17d9744350459d43a2be3807294c733b2a27e6b89c36b6fd529
+  system_prompt: a669db07dff3b62feb389ebbce19206a015837f926894a194906d69dbc189122
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24944,7 +25225,7 @@ TranslateMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -24954,6 +25235,7 @@ TranslateMistral:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24961,11 +25243,12 @@ TranslateMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -24984,7 +25267,7 @@ TranslateMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -24994,6 +25277,7 @@ TranslateMistral:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25001,11 +25285,12 @@ TranslateMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25024,7 +25309,7 @@ TranslateMistral:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -25034,6 +25319,7 @@ TranslateMistral:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25041,7 +25327,7 @@ TranslateMistral:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 TranslateOllama:
   tools:
@@ -25101,6 +25387,7 @@ TranslateOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -25144,6 +25431,7 @@ TranslateOllama:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -25152,12 +25440,13 @@ TranslateOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 244f89abb578ec4dcdb8d146430c33851307ece7841aac7887204ad99d557d74
+  system_prompt: e19485d5731e4df5de6b6f06acfaad42261f3b785d4771e896409a8849e2bc55
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25176,7 +25465,7 @@ TranslateOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -25186,6 +25475,7 @@ TranslateOllama:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25193,11 +25483,12 @@ TranslateOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25216,7 +25507,7 @@ TranslateOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -25226,6 +25517,7 @@ TranslateOllama:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25233,11 +25525,12 @@ TranslateOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25256,7 +25549,7 @@ TranslateOllama:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -25266,6 +25559,7 @@ TranslateOllama:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25273,7 +25567,7 @@ TranslateOllama:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 TranslateOpenAI:
   tools:
@@ -25361,6 +25655,7 @@ TranslateOpenAI:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -25417,6 +25712,7 @@ TranslateOpenAI:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
+  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -25425,12 +25721,13 @@ TranslateOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 244f89abb578ec4dcdb8d146430c33851307ece7841aac7887204ad99d557d74
+  system_prompt: e19485d5731e4df5de6b6f06acfaad42261f3b785d4771e896409a8849e2bc55
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25462,7 +25759,7 @@ TranslateOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -25472,6 +25769,7 @@ TranslateOpenAI:
     openai/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25479,11 +25777,12 @@ TranslateOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     gemini/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25515,7 +25814,7 @@ TranslateOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -25525,6 +25824,7 @@ TranslateOpenAI:
     gemini/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25532,11 +25832,12 @@ TranslateOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
     grok/tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25568,7 +25869,7 @@ TranslateOpenAI:
       - edit_image
       - generate_concept_diagram
       - make_speech_file
-      instructions: 9bc6884bc2eea6d09bfbd4a163a2912ac64b00b54807ca842fe0fcaccea8554a
+      instructions: c64c6ecbf44242c73c5771f1381765fc82e96b4b12dfd6eb853b8021c2eab122
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -25578,6 +25879,7 @@ TranslateOpenAI:
     grok/no_tools:
       tools:
       - look_at_workbench
+      - write_section
       - put_on_workbench
       - point_at_workbench
       - draw_on_whiteboard
@@ -25585,7 +25887,7 @@ TranslateOpenAI:
       - press_in_browser
       - scroll_browser
       - browser_history
-      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      instructions: 14fc43c28758407601abc74b7e3fcfdd9804a979e9d87cb08cc5cbe40ff1f86e
       hiding_words: []
 VideoGeneratorGemini:
   tools:

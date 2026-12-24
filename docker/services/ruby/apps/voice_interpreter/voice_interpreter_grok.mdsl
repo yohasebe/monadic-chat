@@ -97,8 +97,6 @@ app "VoiceInterpreterGrok" do
   TEXT
 
   features do
-    # An interpreter, not work on a document: Chat's behaviors are not offered.
-    behaviors false
     # What is said is translated, not noted.
     keep_notes false
     websearch false

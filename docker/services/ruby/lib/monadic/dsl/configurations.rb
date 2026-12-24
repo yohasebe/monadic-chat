@@ -312,6 +312,12 @@ module MonadicDSL
       @state = state
     end
 
+    # Has no effect: an app says how its chats work with `behavior`.
+    def work_screen(*)
+      warn "[DSL] App '#{@state.name}': `work_screen` in `features` has no effect. " \
+           "Write `behavior \"iteration\"` in its place."
+    end
+
     def method_missing(method_name, *args)
       return if RETIRED.include?(method_name)
 

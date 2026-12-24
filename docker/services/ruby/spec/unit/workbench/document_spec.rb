@@ -182,9 +182,14 @@ RSpec.describe Monadic::Workbench::Document do
     let(:injector) { Monadic::Utils::SystemPromptInjector }
 
     before do
-      stub_const("APPS", { "NovelWriterOpenAI" => double(settings: { work_screen: "goal" }),
+      stub_const("APPS", { "NovelWriterOpenAI" => double(settings: { behavior: "facilitation" }),
                            "Led" => double(settings: { behaviors: ["facilitation"] }),
                            "Other" => double(settings: {}) })
+    end
+
+    # The text by itself: a chat that hides words is answered without it.
+    def text_of(chat)
+      injector.goal_document_prompt(chat)
     end
 
     def given(from = session)
@@ -216,6 +221,13 @@ RSpec.describe Monadic::Workbench::Document do
       expect(given(session.merge(parameters: { "app_name" => "Other" }))).to be_nil
     end
 
+    it "says nothing to a message that works by another behavior" do
+      stub_const("APPS", { "All" => double(settings: { behaviors: Monadic::Behaviors::KNOWN }) })
+      reply("Fractions", ["goal", "Add fractions."])
+      said = Monadic::Behaviors::KNOWN.select { |name| given(session.merge(parameters: { "app_name" => "All", "behavior" => name })) }
+      expect(said).to eq(["facilitation"])
+    end
+
     it "gives them to a message that chose to be led, and not in a chat that has no work screen" do
       reply("Fractions", ["goal", "Add fractions."])
       led = session.merge(parameters: { "app_name" => "Led", "behavior" => "facilitation" })
@@ -235,11 +247,11 @@ RSpec.describe Monadic::Workbench::Document do
       expect(given).to include("Tanaka adds fractions.")
 
       Monadic::Utils::Privacy::Words.start!(session).confirm_all!([%w[Tanaka PERSON]])
-      expect(given).to include("adds fractions.")
-      expect(given).not_to include("Tanaka")
+      expect(text_of(session)).to include("adds fractions.")
+      expect(text_of(session)).not_to include("Tanaka")
       session[:messages] << long
-      expect(given).to include("too long")
-      expect(given.downcase).not_to include("tanaka")
+      expect(text_of(session)).to include("too long")
+      expect(text_of(session).downcase).not_to include("tanaka")
     end
 
     it "gives nothing of a folder that is not the chat's own, named by a message read from a file" do
@@ -270,7 +282,7 @@ RSpec.describe Monadic::Workbench::Document do
 
       Monadic::Utils::Privacy::Words.start!(session).confirm_all!([%w[Tanaka PERSON]])
       expect(injector.text_as_sent(session, "Tanaka ").bytesize).to be > 8
-      expect(given).to include("too long")
+      expect(text_of(session)).to include("too long")
     end
 
     it "names the document instead when it is too long to give" do

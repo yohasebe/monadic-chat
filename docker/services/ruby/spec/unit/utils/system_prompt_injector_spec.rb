@@ -115,9 +115,8 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
     context 'with an app that puts its work on the work screen' do
       before do
         stub_const("APPS", {
-          'MailComposer' => double(settings: { work_screen: 'drafts' }),
-          'Coding' => double(settings: { work_screen: 'code' }),
-          'Odd' => double(settings: { work_screen: 'nothing like this' }),
+          'MailComposer' => double(settings: { behavior: 'iteration' }),
+          'Odd' => double(settings: { behavior: 'nothing like this' }),
           'Chat' => double(settings: {})
         })
       end
@@ -145,10 +144,6 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
         expect(text).to include('write_section', '"draft" as the section', 'same title and section')
         expect(text).not_to include('put_on_workbench')
         expect(text).to include('Do not repeat the draft in the chat')
-      end
-
-      it 'tells the model to put code with its explanation on the work screen' do
-        expect(work_screen_for('Coding')[:content]).to include('write_section', '"code" as the section', 'fenced code block')
       end
 
       it 'says nothing for an app without it, or with a way that is not known' do

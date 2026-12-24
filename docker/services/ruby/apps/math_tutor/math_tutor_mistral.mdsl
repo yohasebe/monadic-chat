@@ -78,7 +78,6 @@ app "MathTutorMistral" do
   TEXT
 
   features do
-    behaviors "facilitation"
     behavior "facilitation"
     initiate_from_assistant true
     # The goal and the progress are kept on the work screen, which a chat that hides words does not have.

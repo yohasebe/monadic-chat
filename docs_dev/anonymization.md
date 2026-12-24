@@ -49,6 +49,6 @@ Each chat may keep a word table: the words the user chose to hide, each with a t
 
 ## MDSL
 
-`anonymize true` in `features` offers hiding words (default false; `MonadicDSL.finalize_anonymize!` refuses it with a `work_screen` mode or `auto_speech true`). The page shows the Anonymize button by the body class `app-cap-anonymize`; `WORDS_CHANGE` refuses to hide a word in another app.
+`anonymize true` in `features` offers hiding words (default false; `MonadicDSL.finalize_anonymize!` refuses it with `auto_speech true`). The page shows the Anonymize button by the body class `app-cap-anonymize`; `WORDS_CHANGE` refuses to hide a word in another app.
 
 `privacy do` is accepted and ignored with a warning (`MonadicDSL::SimplifiedAppDefinition#privacy`).

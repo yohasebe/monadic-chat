@@ -34,6 +34,7 @@
     - In Chat and Coding Assistant, press `Allow this` once per chat to let the AI run code and commands in the Python container
     - In Live Conversation, press `Allow in this conversation` under the conversation's controls once per chat to let the AI run code; the Python container starts then, or when Live Conversation begins in a chat already allowed, if it is not running
     - Select lines of a run's code or output in the `Terminal` tab to point at them with your next message; in Live Conversation the AI reads them when it looks at the work screen
+    - Every app shows its `Behavior`: chosen in Chat, now also with Grok and Mistral, and fixed in the other apps
     - A PDF page is shown whole on the work screen; a zoomed PDF page or image is moved with the hand button above it
     - Sending a message while the work screen shows an earlier turn returns it to the present
     - `Show new items in the work screen` is removed; what the AI shows comes forward unless you are typing or have moved to another tab
@@ -145,6 +146,7 @@
     - An app's `desk` block takes `second_opinion` to leave the second opinion out
     - An app's `desk` block takes `diagrams` to leave diagrams out
     - An app's `desk` block takes `browser :operate`, the default; `browser :look` leaves out the AI's steps on the browser
+    - `work_screen` in an app's `features` has no effect and the server warns when the app is loaded: **write `behavior "iteration"` in its place**
     - `${LAST_UPLOADED_IMAGE}` is removed: **delete `use :last_uploaded_image` from your MDSL**
     - `SecondOpinionAgent` is removed: **delete `include_modules "SecondOpinionAgent"` from your MDSL**
     - The `web_automation` tool group is removed: **delete `import_shared_tools :web_automation` from your MDSL**

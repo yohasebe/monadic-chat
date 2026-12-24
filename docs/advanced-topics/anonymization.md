@@ -97,6 +97,6 @@ After editing `PRIVACY_FILTER` or `PRIVACY_LANGS` in the file directly, restart 
 
 ## Custom Apps
 
-**Anonymize** is shown only in an app whose `features` block has `anonymize true` (see [Monadic DSL](./monadic_dsl.md)). Such an app works with text alone: it cannot have a `work_screen` mode or `auto_speech true`.
+**Anonymize** is shown only in an app whose `features` block has `anonymize true` (see [Monadic DSL](./monadic_dsl.md)). Such an app works with text alone: it cannot have `auto_speech true`.
 
 A `privacy do` block in an app's MDSL has no effect, and the server prints a warning when the app is loaded. Remove it. An app without `library_save false` and `library_search false` in its `features` block can save to and search the Library.

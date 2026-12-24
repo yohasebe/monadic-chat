@@ -35,8 +35,8 @@ RSpec.describe 'MonadicDSL based_on' do
 
   it 'keeps the settings, features and tools of the app it names' do
     base = MonadicDSL.app('BasedOnSame') { based_on 'BasedOnBase' }
-    expect(derived.features).to include(behaviors: %w[iteration accumulation], easy_submit: false)
-    expect(tool_names(derived)).to eq(tool_names(base))
+    expect(derived.features).to include(easy_submit: false)
+    expect(tool_names(derived) - ['write_section']).to eq(tool_names(base))
     expect(derived.ui[:icon]).to eq(base.ui[:icon])
   end
 
@@ -44,8 +44,21 @@ RSpec.describe 'MonadicDSL based_on' do
     expect(derived.name).to eq('BasedOnDerived')
     expect(derived.settings[:display_name]).to eq('Derived')
     expect(derived.ui[:description]).to eq('the derived')
-    expect(derived.features[:behavior]).to eq('iteration')
     expect(MonadicDSL.app('BasedOnUnnamed') { based_on 'BasedOnBase' }.settings[:display_name]).to eq('BasedOnUnnamed')
+  end
+
+  it 'takes no way of working from the app it names, and has its own' do
+    expect(derived.features[:behavior]).to eq('iteration')
+    expect(derived.features).not_to have_key(:behaviors)
+    plain = MonadicDSL.app('BasedOnNoBehavior') { based_on 'BasedOnBase' }
+    expect(plain.features.keys).not_to include(:behaviors, :behavior)
+    expect(tool_names(plain)).not_to include('write_section')
+  end
+
+  it 'does not take the behavior an app always works by' do
+    fixed = derived.name
+    again = MonadicDSL.app('BasedOnFixed') { based_on fixed }
+    expect(again.features.keys).not_to include(:behaviors, :behavior)
   end
 
   it 'adds its text after the system prompt of the app it names' do

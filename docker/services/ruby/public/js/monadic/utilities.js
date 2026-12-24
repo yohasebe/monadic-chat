@@ -703,12 +703,12 @@ window.loadParams = function(params, calledFor = "loadParams") {
   const easySubmitCb = $id("check-easy-submit");
   if (easySubmitCb) easySubmitCb.checked = toBool(params["easy_submit"]);
   // The behavior the chat's last message was sent with, where the app offers
-  // it; before the first message, the one the app begins with.
+  // it; none before the first message.
   if (typeof window.fillBehaviors === "function") {
     const appName = params["app_name"] || ($id("apps") || {}).value;
     const app = (window.apps || {})[appName] || {};
     const begun = (window.messages || []).length > 0;
-    window.fillBehaviors(app.behaviors, begun ? params["behavior"] || "" : app.behavior || "");
+    window.fillBehaviors(app.behaviors, begun ? params["behavior"] || "" : "", app.behavior);
   }
 
   // Force Auto TTS OFF during import (regardless of app settings)
@@ -1155,10 +1155,10 @@ function setParams() {
     params["show_thinking"] = spShowThinking ? spShowThinking.checked : false;
   }
 
-  // The behavior the message is answered with: none where the app offers none.
+  // The behavior the user chose for the message. Where the app has nothing
+  // to choose, the server goes by the app's own (Monadic::Behaviors).
   const spBehavior = $id("behavior");
-  const spBehaviorContainer = $id("behavior-container");
-  params["behavior"] = spBehavior && spBehaviorContainer && spBehaviorContainer.style.display !== "none" ? spBehavior.value : "";
+  params["behavior"] = spBehavior && !spBehavior.disabled ? spBehavior.value : "";
 
   const getVal = (id) => { const el = $id(id); return el ? el.value : null; };
   params["tts_provider"] = getVal("tts-provider");

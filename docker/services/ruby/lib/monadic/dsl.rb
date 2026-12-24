@@ -212,30 +212,28 @@ module MonadicDSL
 
     finalize_anonymize!(state)
     finalize_behaviors!(state)
-    finalize_behavior!(state)
     finalize_desk!(state)
   end
 
-  # `behaviors` (default none): the ways of working a chat of the app can
-  # be switched to, message by message (Monadic::Behaviors). An app with a
-  # `work_screen` mode works that way in every chat, and offers none.
-  # `behaviors false` offers none in an app based on one that offers some.
+  # `behaviors`: the ways of working the user can choose from, message by
+  # message, in the app's chats. `behavior`: the one way every chat of the
+  # app works. An app declares one of the two, or neither to work by none
+  # (Monadic::Behaviors).
   def self.finalize_behaviors!(state)
-    return unless state.features.key?(:behaviors)
-
-    declared = state.features[:behaviors] == false ? [] : Array(state.features[:behaviors]).map(&:to_s)
-    unknown = declared - Monadic::Behaviors::KNOWN
+    offered = Array(state.features[:behaviors]).map(&:to_s).uniq
+    fixed = Array(state.features[:behavior]).map(&:to_s)
+    unknown = (offered + fixed) - Monadic::Behaviors::KNOWN
     unless unknown.empty?
       raise ConfigurationError,
-            "App '#{state.name}': behaviors has no '#{unknown.first}' (behaviors: #{Monadic::Behaviors::KNOWN.join(', ')})."
+            "App '#{state.name}': no behavior is named '#{unknown.first}' (behaviors: #{Monadic::Behaviors::KNOWN.join(', ')})."
+    end
+    if fixed.size > 1 || (fixed.any? && offered.any?)
+      raise ConfigurationError,
+            "App '#{state.name}': behavior names the one way its chats work; behaviors lists those the user can choose from. Declare one of the two."
     end
 
-    mode = (state.features[:work_screen] || state.settings[:work_screen]).to_s
-    if Monadic::Utils::SystemPromptInjector::WORK_SCREEN_PROMPTS.key?(mode)
-      raise ConfigurationError, "App '#{state.name}': behaviors cannot be used with a work_screen mode."
-    end
-
-    state.features[:behaviors] = declared.uniq
+    state.features[:behaviors] = offered if state.features.key?(:behaviors)
+    state.features[:behavior] = fixed.first if state.features.key?(:behavior)
   end
 
   # `only_tools` (default: no further limit): the tools the app's chats
@@ -258,19 +256,6 @@ module MonadicDSL
     state.features[:only_tools] = declared
   end
 
-  # `behavior` (default none): the one of the app's behaviors a chat of
-  # the app begins with. The user can still choose another, or none.
-  def self.finalize_behavior!(state)
-    return unless state.features.key?(:behavior)
-
-    name = state.features[:behavior].to_s
-    unless Array(state.features[:behaviors]).include?(name)
-      raise ConfigurationError, "App '#{state.name}': behavior '#{name}' is not one of the app's behaviors."
-    end
-
-    state.features[:behavior] = name
-  end
-
   # The app's `desk` block (Monadic::Workbench::Desk): kept only when it
   # differs from the defaults, so an app that writes the defaults is the
   # same app as one that writes nothing.
@@ -285,21 +270,15 @@ module MonadicDSL
   # `anonymize` (default false): the app offers hiding words in its chats
   # (the Anonymize button). A chat that hides words has no speech and no
   # work screen (Monadic::Utils::Privacy::Taint), so the app must work with
-  # text alone: it reads nothing aloud by itself and has no work screen mode.
+  # text alone: it reads nothing aloud by itself.
   def self.finalize_anonymize!(state)
     declared = state.features[:anonymize]
     unless [nil, true, false].include?(declared)
       raise ConfigurationError, "App '#{state.name}': anonymize must be true or false."
     end
 
-    if declared == true
-      mode = (state.features[:work_screen] || state.settings[:work_screen]).to_s
-      if Monadic::Utils::SystemPromptInjector::WORK_SCREEN_PROMPTS.key?(mode)
-        raise ConfigurationError, "App '#{state.name}': anonymize true cannot be used with a work_screen mode."
-      end
-      if [true, "true"].include?(state.features[:auto_speech])
-        raise ConfigurationError, "App '#{state.name}': anonymize true cannot be used with auto_speech true."
-      end
+    if declared == true && [true, "true"].include?(state.features[:auto_speech])
+      raise ConfigurationError, "App '#{state.name}': anonymize true cannot be used with auto_speech true."
     end
 
     state.features[:anonymize] = declared == true
@@ -360,15 +339,12 @@ module MonadicDSL
     (state.settings[:imported_tool_groups] || []).any? { |g| g[:name] == :documents }
   end
 
-  # An app that puts its work on the work screen (its `work_screen`
-  # feature, SystemPromptInjector::WORK_SCREEN_PROMPTS) writes it as a
-  # document (write_section). So does a chat of an app that offers a
-  # behavior which does; the tool is closed while the message does not
-  # choose it (Monadic::Behaviors.closed_tool_names).
+  # An app with a behavior that writes a document on the work screen gets
+  # the tool for it (write_section), closed for a message answered without
+  # one (Monadic::Behaviors.closed_tool_names).
   def self.inject_documents!(state)
-    mode = (state.features[:work_screen] || state.settings[:work_screen]).to_s
-    by_behavior = Array(state.features[:behaviors]).any? { |name| Monadic::Behaviors::TOOL_GROUPS[name] == :documents }
-    return unless by_behavior || Monadic::Utils::SystemPromptInjector::WORK_SCREEN_PROMPTS.key?(mode)
+    names = [*state.features[:behaviors], *state.features[:behavior]]
+    return unless names.any? { |name| Monadic::Behaviors::TOOL_GROUPS[name] == :documents }
 
     provider = state.settings[:provider].to_s.downcase.to_sym
     tool_config = ToolConfiguration.new(state, provider)
@@ -647,11 +623,13 @@ module MonadicDSL
       own_name = @state.settings[:display_name]
       instance_eval(&block)
       @state.settings[:display_name] = own_name
-      # Whether its chats take the user's own instructions is each app's to
-      # say, not the base's.
+      # Whether its chats take the user's own instructions, and the ways of
+      # working they have, are each app's to say, not the base's.
       [@state.features, @state.settings].each do |declared|
-        declared.delete(Monadic::OwnInstructions::SETTING)
-        declared.delete(Monadic::OwnInstructions::SETTING.to_sym)
+        [Monadic::OwnInstructions::SETTING, "behaviors", "behavior"].each do |key|
+          declared.delete(key)
+          declared.delete(key.to_sym)
+        end
       end
     end
 

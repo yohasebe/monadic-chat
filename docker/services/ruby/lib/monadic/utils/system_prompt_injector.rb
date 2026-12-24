@@ -71,25 +71,21 @@ module Monadic
         ✅ CORRECT: "That sounds like an exciting plan! Studying abroad can be both thrilling and challenging. How can I help you prepare?"
       PROMPT
 
-      # How an app puts its work on the work screen beside the chat, by the
-      # app's `work_screen` feature in its MDSL: the chat keeps the talk, the
-      # work screen the work.
+      # How a chat puts its work on the work screen beside it, by its
+      # behavior (Monadic::Behaviors): the chat keeps the talk, the work
+      # screen the work.
       WORK_SCREEN_PROMPTS = {
         # Texts written for the user and revised over turns.
-        "drafts" => <<~PROMPT.strip,
+        Monadic::Behaviors::ITERATION => <<~PROMPT.strip,
           WORK SCREEN: Each draft you write for the user (an email, a passage, a translation, a program, any text they will use) goes on the work screen beside the chat, not in the chat. Call write_section with the draft's title as the document (for example "Reply to Tanaka"), "draft" as the section, and the whole draft in Markdown as the content. Each revision is written whole the same way, with the same title and section: the work screen shows the newest, and the earlier versions stay with the turns that wrote them. In the chat, say in a few lines what the draft does or what changed, ask what you need to ask, and say that it is on the work screen (the reply names the file itself, so do not write its name or path). Do not repeat the draft in the chat. Answers and talk that are not a draft stay in the chat.
         PROMPT
         # A text that grows over the turns, a part at a time.
-        "parts" => <<~PROMPT.strip,
+        Monadic::Behaviors::ACCUMULATION => <<~PROMPT.strip,
           WORK SCREEN: What this chat builds up over its turns (a story told part by part, the notes of a meeting, a list of findings, a glossary) is one document on the work screen beside the chat, not in the chat. Call write_section with the document's title, the same in every call, as the document (for example "Meeting notes, May 12"), a name for the new part as the section (for example "1", "2", or its topic), and the whole text of the part in Markdown as the content. Each new part is a new section: the sections written before stay as they are, and the work screen shows them all in the order they were added. Write an earlier section again, under its own name and with its whole new text, only when the user asks to change it. In the chat, say in a few lines what was added, ask what you need to ask, and say that it is on the work screen (the reply names the file itself, so do not write its name or path). Do not repeat the part in the chat. Answers and talk that add nothing to the document stay in the chat.
         PROMPT
         # A goal the user works toward, the AI leading.
-        "goal" => <<~PROMPT.strip,
+        Monadic::Behaviors::FACILITATION => <<~PROMPT.strip
           WORK SCREEN: In this chat the user works toward a goal (learning something, practicing, getting a task done step by step) and you lead: each of your replies says how the user's last step went and ends with the one next step for them (a question, an exercise, a thing to do). Do not do the user's part for them unless they ask. The goal and where the work stands are one document on the work screen beside the chat. When the goal is clear (ask first if it is not), call write_section with a title for the goal as the document (for example "Past tense in Spanish"), "goal" as the section, and the goal with the steps you plan toward it in Markdown as the content. After each step the user takes, call write_section with the same title, "progress" as the section, and as the content the whole of where the work stands now: what is done, what went well, what is still weak or open. The work screen shows the newest, and the earlier versions stay with the turns that wrote them. In the chat, do not repeat the document (the reply names the file itself, so do not write its name or path). Talk that is not a step toward the goal is answered in the chat as usual.
-        PROMPT
-        # Code with its explanation.
-        "code" => <<~PROMPT.strip
-          WORK SCREEN: Code you write for the user goes on the work screen beside the chat with its explanation, not in the chat. Call write_section with a title for what the code is as the document (for example "CSV loader"), "code" as the section, and as the content one Markdown text that explains the code step by step, each part in a fenced code block with its language. A revision is written whole the same way, with the same title and section: the work screen shows the newest, and the earlier versions stay with the turns that wrote them. Separate programs get separate titles. In the chat, say in a few lines what the code does or what changed, ask what you need to ask, and say that it is on the work screen (the reply names the file itself, so do not write its name or path). A line or two of code that answers a quick question may stay in the chat.
         PROMPT
       }.freeze
 
@@ -269,10 +265,10 @@ module Monadic
           name: :work_screen,
           priority: 30,
           condition: ->(session, _options) {
-            !Monadic::Utils::SystemPromptInjector.work_screen_mode(session).nil?
+            !Monadic::Behaviors.chosen(session).nil?
           },
           generator: ->(session, _options) {
-            WORK_SCREEN_PROMPTS[Monadic::Utils::SystemPromptInjector.work_screen_mode(session)]
+            WORK_SCREEN_PROMPTS[Monadic::Behaviors.chosen(session)]
           }
         },
         # The work screen by the name the user's interface gives it
@@ -346,13 +342,13 @@ module Monadic
           }
         },
         # The goal and where the work stands, as the chat's document has
-        # them (the "goal" way of the work screen), last: each reply
+        # them (facilitation), last: each reply
         # writes them again.
         {
           name: :goal_document,
           priority: 12,
           condition: ->(session, _options) {
-            Monadic::Utils::SystemPromptInjector.work_screen_mode(session) == "goal"
+            Monadic::Behaviors.chosen(session) == Monadic::Behaviors::FACILITATION
           },
           generator: ->(session, _options) {
             Monadic::Utils::SystemPromptInjector.goal_document_prompt(session)
@@ -361,7 +357,7 @@ module Monadic
       ].freeze
 
       # The sections of a document that say its goal and where the work
-      # stands (WORK_SCREEN_PROMPTS["goal"]).
+      # stands (facilitation, WORK_SCREEN_PROMPTS).
       GOAL_SECTIONS = %w[goal progress].freeze
       # The most they take in the prompt (UTF-8 bytes).
       GOAL_DOCUMENT_LIMIT = 16 * 1024
@@ -467,19 +463,6 @@ module Monadic
 
           paths = sections.keys.map(&:first).uniq.filter_map { |document| titles.dig(document, 1) }
           paths.empty? ? nil : format(GOAL_DOCUMENT_LONG_PROMPT, paths: paths.map { |path| path_as_sent(session, path) }.join(', '))
-        end
-
-        # The way the work screen is used (WORK_SCREEN_PROMPTS): the app's
-        # `work_screen` feature when it names one, else that of the
-        # behavior the message chose (Monadic::Behaviors); nil otherwise.
-        def work_screen_mode(session)
-          params = session&.[](:parameters) || {}
-          app_name = params["app_name"] || params[:app_name]
-          app = (APPS[app_name] if defined?(APPS) && app_name)
-          mode = app&.settings&.[](:work_screen).to_s
-          return mode if WORK_SCREEN_PROMPTS.key?(mode)
-
-          Monadic::Behaviors.work_screen_mode(session)
         end
 
         # Shared gate for the two Expressive Speech rules. Returns true when

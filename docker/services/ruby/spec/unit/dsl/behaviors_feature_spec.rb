@@ -2,8 +2,9 @@
 
 require 'spec_helper'
 
-# An app's `behaviors` feature: the ways of working its chats can be
-# switched to. An app that offers one gets the tools it calls.
+# An app's `behaviors` feature, the ways of working the user can choose
+# from, and `behavior`, the one its chats always work by. An app with either
+# gets the tools it calls.
 RSpec.describe 'MonadicDSL behaviors feature' do
   def groups_of(state)
     Array(state.settings[:imported_tool_groups]).map { |g| g[:name] }
@@ -49,84 +50,89 @@ RSpec.describe 'MonadicDSL behaviors feature' do
         llm { provider 'openai' }
         features { behaviors 'drafts' }
       end
-    end.to raise_error(MonadicDSL::ConfigurationError, /behaviors has no 'drafts'/)
+    end.to raise_error(MonadicDSL::ConfigurationError, /no behavior is named 'drafts'/)
   end
 
-  it 'refuses an app that also names a work_screen mode' do
-    expect do
-      MonadicDSL.app('BehaviorsAndMode') do
-        description 'x'
-        llm { provider 'openai' }
-        features do
-          work_screen 'drafts'
-          behaviors 'iteration'
-        end
-      end
-    end.to raise_error(MonadicDSL::ConfigurationError, /work_screen/)
-  end
-
-  # Chat offers no behaviors where the provider's model does not yet keep to
-  # them; an app based on such a Chat offers the one it works by.
-  it 'is declared by Chat for the providers that offer all three, and there an app based on Chat names the one its chats begin with or offers none' do
-    apps = File.expand_path('../../../apps', __dir__)
-    files = Dir.glob(File.join(apps, '**', '*.mdsl'))
-    without = ->(file) { File.basename(file).match?(/_(grok|mistral)\.mdsl\z/) }
-    declaring = files.select { |file| File.read(file).match?(/^\s*behaviors\s+"/) }
-    chats = Dir.glob(File.join(apps, 'chat', 'chat_*.mdsl'))
-    expect(chats.size).to be >= 8
-    expect(chats.count(&without)).to eq(2)
-    expect(declaring.reject(&without).sort).to eq(chats.reject(&without).sort)
-    expect(chats.reject(&without).map { |file| File.read(file)[/^\s*behaviors\s+(.*)$/, 1] }.uniq).to eq(['"iteration", "accumulation", "facilitation"'])
-
-    based = files.select { |file| File.read(file).match?(/^\s*based_on\s/) }
-    expect(based.count { |file| !without.call(file) }).to be >= 30
-    expect(based.reject(&without).map { |file| File.read(file) }).to all(match(/^\s*behavior\s+"/).or(match(/^\s*behaviors\s+false$/)))
-  end
-
-  it 'is declared one at a time by the apps based on a Chat that declares none' do
-    apps = File.expand_path('../../../apps', __dir__)
-    files = Dir.glob(File.join(apps, '**', '*_{grok,mistral}.mdsl'))
-    expect(files.select { |file| File.basename(file).start_with?('chat_') }.map { |file| File.read(file) }).to all(satisfy { |text| !text.match?(/^\s*behaviors\s/) })
-    working = files.select { |file| File.read(file).match?(/^\s*based_on\s/) && !File.read(file).match?(/^\s*behaviors\s+false$/) }
-    expect(working.size).to be >= 10
-    expect(working.map { |file| File.read(file).scan(/^\s*behaviors\s+(.*)$/).flatten }).to all(match([a_string_matching(/\A"(iteration|accumulation|facilitation)"\z/)]))
-  end
-
-  it 'offers none in an app that says false, whatever was declared before' do
-    state = MonadicDSL.app('BehaviorsNone') do
+  it 'takes the one way the chats of an app always work, with its tools' do
+    state = MonadicDSL.app('BehaviorFixed') do
       description 'x'
       llm { provider 'openai' }
-      features do
-        behaviors 'iteration', 'accumulation'
-        behaviors false
-      end
-    end
-    expect(state.features[:behaviors]).to eq([])
-    expect(state.settings[:tools].to_s).not_to include('write_section')
-  end
-
-  it 'takes a behavior the app offers as the one its chats begin with' do
-    state = MonadicDSL.app('BehaviorsBeginning') do
-      description 'x'
-      llm { provider 'openai' }
-      features do
-        behaviors 'iteration', 'accumulation'
-        behavior 'accumulation'
-      end
+      features { behavior 'accumulation' }
     end
     expect(state.features[:behavior]).to eq('accumulation')
+    expect(Array(state.features[:behaviors])).to be_empty
+    expect(groups_of(state).count(:documents)).to eq(1)
   end
 
-  it 'refuses a beginning behavior the app does not offer' do
+  it 'gives an app that names neither no documents tools' do
+    state = MonadicDSL.app('BehaviorNeither') do
+      description 'x'
+      llm { provider 'openai' }
+    end
+    expect(groups_of(state)).not_to include(:documents)
+  end
+
+  it 'imports the documents tools once for an app that imports them itself' do
+    state = MonadicDSL.app('BehaviorOwnImport') do
+      description 'x'
+      llm { provider 'openai' }
+      features { behavior 'iteration' }
+      tools { import_shared_tools :documents, visibility: 'always' }
+    end
+    expect(groups_of(state).count(:documents)).to eq(1)
+  end
+
+  it 'refuses a fixed behavior that is not one, more than one, or one beside a choice' do
+    { ['drafts'] => /no behavior is named 'drafts'/, [%w[iteration accumulation]] => /one of the two/ }.each do |given, message|
+      expect do
+        MonadicDSL.app('BehaviorRefused') do
+          description 'x'
+          llm { provider 'openai' }
+          features { behavior(*given) }
+        end
+      end.to raise_error(MonadicDSL::ConfigurationError, message)
+    end
     expect do
-      MonadicDSL.app('BehaviorsBeginningOther') do
+      MonadicDSL.app('BehaviorBoth') do
         description 'x'
         llm { provider 'openai' }
         features do
-          behaviors 'iteration'
+          behaviors 'iteration', 'accumulation'
           behavior 'accumulation'
         end
       end
-    end.to raise_error(MonadicDSL::ConfigurationError, /behavior 'accumulation'/)
+    end.to raise_error(MonadicDSL::ConfigurationError, /one of the two/)
+  end
+
+  describe 'the built-in apps' do
+    before(:all) { TestAppLoader.load_all_apps }
+
+    def ways
+      MonadicApp.subclasses.filter_map do |klass|
+        settings = klass.instance_variable_get(:@settings) or next
+        app = (settings[:app_name] || settings['app_name']).to_s
+        [klass.name.to_s, app, Array(settings[:behaviors] || settings['behaviors']), settings[:behavior] || settings['behavior']]
+      end
+    end
+
+    it 'let the user choose in Chat, with every provider, and nowhere else' do
+      chats = Dir.glob(File.expand_path('../../../apps/chat/chat_*.mdsl', __dir__))
+                 .map { |file| File.read(file)[/^app\s+"(\w+)"/, 1] }
+      expect(chats.size).to be >= 8
+      choosing = ways.select { |name, _, offered, _| offered.any? && !name.start_with?('Behavior', 'BasedOn') }
+      expect(choosing.map(&:first)).to match_array(chats)
+      expect(choosing.map { |way| way[2] }).to all(eq(Monadic::Behaviors::KNOWN))
+    end
+
+    it 'work by one behavior where they grow a document, and by none elsewhere' do
+      fixed = { 'mail_composer' => 'iteration', 'translate' => 'iteration', 'coding_assistant' => 'iteration',
+                'novel_writer' => 'accumulation', 'math_tutor' => 'facilitation' }
+      by_class = ways.to_h { |name, _, _, behavior| [name, behavior] }
+      Dir.glob(File.expand_path('../../../apps/*/*.mdsl', __dir__)).each do |file|
+        name = File.read(file)[/^app\s+["']([^"']+)["']/, 1].gsub(/\s+/, '')
+        expect(by_class).to have_key(name), name
+        expect(by_class[name]).to eq(fixed[File.basename(File.dirname(file))]), name
+      end
+    end
   end
 end

@@ -177,7 +177,7 @@ features do
   websearch true          # The app's chats may search the web (unsaid: they do not; the Web search setting can turn it off for every app)
   library_save false      # No saving to the Library (default true)
   library_search false    # No Library retrieval (default true; needs library_save)
-  anonymize true          # Offer hiding words in the app's chats (default false; no work_screen mode or auto_speech true)
+  anonymize true          # Offer hiding words in the app's chats (default false; not with auto_speech true)
   allow_own_instructions true  # Show the additional system prompt field in the app's chats; the app's prompt becomes read-only (default false; not passed on by based_on)
   only_tools "load_context", "save_translation", "set_target_language"  # Of the tools the other settings offer, offer the model only those named, and no tool of the provider's own (default: no further limit)
 end
@@ -191,12 +191,14 @@ features do
   image_generation true   # Enable AI image generation tools in conversation
   initiate_from_assistant true # Allow assistant to send first message in conversation
   autonomy "high"         # Set autonomy level: "high", "medium" (default), or "low"
-  work_screen "drafts"    # Put the app's work on the work screen beside the chat:
-                          # "drafts" (texts revised over turns, written as documents with write_section,
-                          # the newest version shown and the earlier ones kept with their turns),
-                          # "code" (code with its explanation, as Markdown),
-                          # "parts" (a text that grows, a section added at a time)
-                          # or "goal" (a goal the AI leads the user to, with the progress kept current)
+  behavior "iteration"    # The one way the app's chats work on a document on the work screen,
+                          # written with write_section: "iteration" (a draft revised over the turns),
+                          # "accumulation" (a text that grows, a part added at a time) or
+                          # "facilitation" (a goal the AI leads the user to, with the progress kept current).
+                          # The user sees it and cannot change it. Default: none
+  behaviors "iteration", "accumulation", "facilitation"
+                          # In place of behavior: the ways the user can choose from, message by message,
+                          # beside none. Neither setting is passed on by based_on
   expressive_speech false # Opt this app out of Expressive Speech injection.
                           # Useful for apps with strict output formats (e.g. JSON-producing apps)
                           # where appended voice-marker instructions would collide with the system prompt.
@@ -230,7 +232,7 @@ OpenAI Live Conversation variant also lets the user choose
 `sts_vad_type`/`sts_vad_eagerness` from a turn-detection selector, and a
 chosen value overrides the MDSL default from the next session.
 
-Only an app with `anonymize true` shows the **Anonymize** button. A chat that hides words has no reading aloud, voice input or work screen, so an app that declares it together with a `work_screen` mode or `auto_speech true` does not load. See [Anonymization](./anonymization.md).
+Only an app with `anonymize true` shows the **Anonymize** button. A chat that hides words has no reading aloud, voice input or work screen, so an app that declares it together with `auto_speech true` does not load, and a behavior has no effect in such a chat. See [Anonymization](./anonymization.md).
 
 #### Autonomy Levels
 

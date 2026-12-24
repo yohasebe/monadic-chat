@@ -16,38 +16,36 @@ RSpec.describe MonadicSharedTools::Mermaid::Tools do
 
   before { allow(described_class).to receive(:library).and_return(library.gsub(%r{</script}i, '<\\/script')) }
 
-  %w[preview check].each do |kind|
-    describe "the #{kind} page" do
-      let(:page) { tools.send(:mermaid_page, code, error_box: kind == "check") }
+  describe "the page" do
+    let(:page) { tools.send(:mermaid_page, code) }
 
-      it "loads nothing: every script and style is in the page, under a policy that allows no load" do
-        policy = page[/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/, 1]
-        expect(policy).to eq(
-          "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; " \
-          "font-src 'none'; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
-        )
-        expect(page.index("Content-Security-Policy")).to be < page.index("<script")
-        expect(page).not_to match(/<script[^>]*\ssrc=|<link\b|@import|https?:/i)
-      end
+    it "loads nothing: every script and style is in the page, under a policy that allows no load" do
+      policy = page[/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/, 1]
+      expect(policy).to eq(
+        "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; " \
+        "font-src 'none'; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+      )
+      expect(page.index("Content-Security-Policy")).to be < page.index("<script")
+      expect(page).not_to match(/<script[^>]*\ssrc=|<link\b|@import|https?:/i)
+    end
 
-      it "carries the app's own Mermaid, which cannot end its script early" do
-        expect(page).to include("<script>window.mermaid = { initialize: function () {} }; var s = '<\\/script>';</script>")
-        expect(page.scan(%r{</script>}i).size).to eq(2)
-      end
+    it "carries the app's own Mermaid, which cannot end its script early" do
+      expect(page).to include("<script>window.mermaid = { initialize: function () {} }; var s = '<\\/script>';</script>")
+      expect(page.scan(%r{</script>}i).size).to eq(2)
+    end
 
-      it "draws with the work screen's settings" do
-        expect(page).to include(
-          "mermaid.initialize({ startOnLoad: true, securityLevel: 'strict', theme: 'default', " \
-          "maxTextSize: 50000, maxEdges: 500 });"
-        )
-        expect(page).not_to include("loose")
-      end
+    it "draws with the work screen's settings" do
+      expect(page).to include(
+        "mermaid.initialize({ startOnLoad: true, securityLevel: 'strict', theme: 'default', " \
+        "maxTextSize: 50000, maxEdges: 500 });"
+      )
+      expect(page).not_to include("loose")
+    end
 
-      it "holds the code as text" do
-        drawn = tools.send(:mermaid_page, %(flowchart TD\n  A["<img src=x onerror=alert(1)>"] --> B), error_box: kind == "check")
-        expect(drawn).to include("&lt;img src=x onerror=alert(1)&gt;")
-        expect(drawn).not_to include("<img")
-      end
+    it "holds the code as text" do
+      drawn = tools.send(:mermaid_page, %(flowchart TD\n  A["<img src=x onerror=alert(1)>"] --> B))
+      expect(drawn).to include("&lt;img src=x onerror=alert(1)&gt;")
+      expect(drawn).not_to include("<img")
     end
   end
 
@@ -63,12 +61,10 @@ RSpec.describe MonadicSharedTools::Mermaid::Tools do
       "---\nconfig:\n  securityLevel: loose\n---\nflowchart TD\n  A --> B" => "Settings inside a diagram",
       "flowchart TD\n  A[#{'x' * 50_001}] --> B" => "too long"
     }.each do |source, said|
-      %i[preview_tool validate_tool].each do |from|
-        result = tools.send(:run_full_validation, source, source: from)
-        expect(result[:success]).to be(false), source[0, 20]
-        expect(result[:errors].join).to include(said)
-      end
+      result = tools.send(:run_full_validation, source)
+      expect(result[:success]).to be(false), source[0, 20]
+      expect(result[:errors].join).to include(said)
     end
-    expect(tools.send(:run_full_validation, code, source: :preview_tool)[:success]).to be true
+    expect(tools.send(:run_full_validation, code)[:success]).to be true
   end
 end

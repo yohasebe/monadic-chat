@@ -8,7 +8,7 @@ require_relative '../workbench/chat_output'
 
 module MonadicSharedTools
   # A syntax tree drawn with RSyntaxTree: the tool of the `syntax_tree`
-  # group (Registry) and of the Syntax Tree app.
+  # group (Registry).
   module SyntaxTree
     module Tools
       # The name of a drawing whose notation holds no word to name it by, and

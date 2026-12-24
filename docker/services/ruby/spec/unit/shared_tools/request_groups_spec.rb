@@ -176,15 +176,6 @@ RSpec.describe "The tools Chat opens on request" do
     end
   end
 
-  it "keeps the DrawIO Grapher app's own tools as they were" do
-    settings = settings_of("DrawIOGrapherOpenAI")
-    names = guard.offered_names(entries(settings[:tools])).to_a
-    expect(names).to include("preview_drawio", "write_drawio_file")
-    expect(DrawIOGrapherOpenAI.new).to respond_to(:preview_drawio, :write_drawio_file)
-    expect(ChatOpenAI.new).to respond_to(:preview_drawio)
-    expect(ChatOpenAI.new).not_to respond_to(:write_drawio_file)
-  end
-
   it "tikz is not offered, opened or run while the Python container has no LaTeX" do
     allow(MonadicSharedTools::Tikz).to receive(:installed?).and_return(false)
     settings = register("ChatOpenAI")
@@ -213,26 +204,5 @@ RSpec.describe "The tools Chat opens on request" do
     names = guard.offered_names(entries(settings_of("MusicAnalystGemini")[:tools])).to_a
     expect(names).to include("analyze_audio_features", "critique_audio")
     expect(names).not_to include("measure_music")
-  end
-
-  it "keeps the Concept Visualizer app's own tools as they were" do
-    names = guard.offered_names(entries(settings_of("ConceptVisualizerOpenAI")[:tools])).to_a
-    expect(names).to include("generate_concept_diagram", "list_diagram_examples")
-    expect(ChatOpenAI.new).not_to respond_to(:list_diagram_examples)
-  end
-
-  it "keeps the Syntax Tree app's own tool as it was" do
-    %w[SyntaxTreeOpenAI SyntaxTreeClaude].each do |app|
-      names = guard.offered_names(entries(settings_of(app)[:tools])).to_a
-      expect(names).to include("render_syntax_tree"), app
-    end
-  end
-
-  it "keeps the Mermaid Grapher app's own tools as they were" do
-    settings = settings_of("MermaidGrapherOpenAI")
-    names = guard.offered_names(entries(settings[:tools])).to_a
-    expect(names).to include("preview_mermaid", "validate_mermaid_syntax", "analyze_mermaid_error", "fetch_mermaid_docs")
-    preview = entries(settings[:tools]).find { |t| guard.offered_names([t]).include?("preview_mermaid") }
-    expect(preview.to_s).not_to include("filename")
   end
 end

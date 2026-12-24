@@ -15,7 +15,7 @@ The fold rules must not include CJK characters that only look like Western punct
 
 The same rules exist twice and must stay equivalent:
 
-1. **Ruby**: `sanitize_mermaid_code` in `apps/mermaid_grapher/mermaid_grapher_tools.rb`.
+1. **Ruby**: `sanitize_mermaid_code` in `lib/monadic/shared_tools/mermaid.rb`.
 2. **JavaScript**: `sanitizeMermaidSource` in `public/js/monadic/ws-content-renderer.js`.
 
 Both carry a `CJK SAFETY` comment that points to this page.
@@ -27,6 +27,6 @@ Both carry a `CJK SAFETY` comment that points to this page.
 
 ## Render-Error Check in the Preview
 
-`preview_mermaid` validates with a static check (`run_full_validation(…, source: :preview_tool)`) and then renders the diagram in Selenium. Before taking the screenshot it runs `web_navigator.py --action check_render_error`, which reports whether the page shows Mermaid's error graphic (`svg[aria-roledescription="error"]`, `.error-icon`, `.error-text`). On an error, `preview_mermaid` returns a failure with the error text instead of a screenshot. Covered by `spec/unit/apps/mermaid_preview_render_error_spec.rb`.
+`preview_mermaid` validates with a static check (`run_full_validation`) and then renders the diagram in Selenium. Before taking the screenshot it runs `web_navigator.py --action check_render_error`, which reports whether the page shows Mermaid's error graphic (`svg[aria-roledescription="error"]`, `.error-icon`, `.error-text`). On an error, `preview_mermaid` returns a failure with the error text instead of a screenshot. Covered by `spec/unit/apps/mermaid_preview_render_error_spec.rb`.
 
-The preview page initializes Mermaid with `securityLevel: 'loose'`; the chat renderer uses `'strict'`.
+The preview page and the chat renderer both initialize Mermaid with `securityLevel: 'strict'`.

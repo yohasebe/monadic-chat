@@ -7032,15 +7032,29 @@ CodingAssistantOpenAI:
       hiding_words: []
 ConceptVisualizerClaude:
   tools:
-  - propose_plan
-  - generate_concept_diagram
-  - list_diagram_examples
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7059,22 +7073,31 @@ ConceptVisualizerClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cd607962c8d05154168265a022c696b3ce84d72256d1ca36e59d2575b87b302d
+  definitions: 69109368fb2f7c390ef201d127b4c7a5f596c6851ac42127219fe91acb6c0ada
   offered:
-  - propose_plan
-  - generate_concept_diagram
-  - list_diagram_examples
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
-  - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
   - search_manual
@@ -7086,25 +7109,36 @@ ConceptVisualizerClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - propose_plan
-  - list_diagram_examples
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - propose_plan
-  - generate_concept_diagram
-  - list_diagram_examples
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7119,7 +7153,7 @@ ConceptVisualizerClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 5a92adc0b6090bcfe46766cf96f62712ef21bad682dff5aecb2b3ea1c4d48f32
+  system_prompt: 963566ed9ae2eb24f5d02c54c0a0477576f51ff9b9ae2d913b34c13adec6ddd4
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -7145,6 +7179,16 @@ ConceptVisualizerClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -7188,6 +7232,16 @@ ConceptVisualizerClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -7231,6 +7285,16 @@ ConceptVisualizerClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -7253,15 +7317,32 @@ ConceptVisualizerClaude:
       hiding_words: []
 ConceptVisualizerOpenAI:
   tools:
-  - propose_plan
-  - generate_concept_diagram
-  - list_diagram_examples
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7280,17 +7361,30 @@ ConceptVisualizerOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 53dd566fab49793fa1619de048a141f0c3244ae9d4724e6efa918c47262a44db
+  definitions: 4ac9e21a234e63e75b23b0aa4fa40cb1997427d03eedbab4db015c9cb4e496a5
   offered:
-  - propose_plan
-  - generate_concept_diagram
-  - list_diagram_examples
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7307,25 +7401,39 @@ ConceptVisualizerOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - propose_plan
-  - list_diagram_examples
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - propose_plan
-  - generate_concept_diagram
-  - list_diagram_examples
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7340,7 +7448,7 @@ ConceptVisualizerOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 5a92adc0b6090bcfe46766cf96f62712ef21bad682dff5aecb2b3ea1c4d48f32
+  system_prompt: 4a8cdc261066ba5d123d77d0c7f895c5d21d27e054e77ed0c1c6c8121c267196
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -7366,6 +7474,19 @@ ConceptVisualizerOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -7409,6 +7530,19 @@ ConceptVisualizerOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -7452,6 +7586,19 @@ ConceptVisualizerOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -7687,15 +7834,29 @@ DocumentGeneratorClaude:
       hiding_words: []
 DrawIOGrapherClaude:
   tools:
-  - propose_plan
-  - preview_drawio
-  - write_drawio_file
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7714,17 +7875,27 @@ DrawIOGrapherClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6ce6281344f78c50f3cce6e18d37d15fd072830145b1b0e7c4af14b017749d92
+  definitions: 69109368fb2f7c390ef201d127b4c7a5f596c6851ac42127219fe91acb6c0ada
   offered:
-  - propose_plan
-  - preview_drawio
-  - write_drawio_file
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7740,25 +7911,36 @@ DrawIOGrapherClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - propose_plan
-  - write_drawio_file
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - propose_plan
-  - preview_drawio
-  - write_drawio_file
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7773,7 +7955,7 @@ DrawIOGrapherClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 20459127c0467cf08cfc77d42961cabfaf7cc95f6d38829e5d8d88841ea28a87
+  system_prompt: 4b39ec72d67f7ff227936e0a1d6cc58d98928d434cfb8f2e71cc88ac39733f73
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -7799,6 +7981,16 @@ DrawIOGrapherClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -7842,6 +8034,16 @@ DrawIOGrapherClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -7885,6 +8087,16 @@ DrawIOGrapherClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -7907,15 +8119,32 @@ DrawIOGrapherClaude:
       hiding_words: []
 DrawIOGrapherGemini:
   tools:
-  - propose_plan
-  - preview_drawio
-  - write_drawio_file
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7934,17 +8163,30 @@ DrawIOGrapherGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cd96131e1f83a6f1281339b5f4f081cb5d4e0f491d078f268ea1969e5ce2ae31
+  definitions: 70eb9da5b0d5bfc9456a3e085eb43508691d15194e4c5eafcaf8ce5f65a75144
   offered:
-  - propose_plan
-  - preview_drawio
-  - write_drawio_file
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7961,25 +8203,39 @@ DrawIOGrapherGemini:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - propose_plan
-  - write_drawio_file
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - propose_plan
-  - preview_drawio
-  - write_drawio_file
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7994,7 +8250,7 @@ DrawIOGrapherGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 3b80867d6f1a350dac7775aea50384e828cf8d4217029b8ac83e82150dce384b
+  system_prompt: c5aeba5d1dea405ca35fff4291f79aae7baa37c1c5681bcd2309f2523d41ef07
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -8020,7 +8276,21 @@ DrawIOGrapherGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8063,7 +8333,21 @@ DrawIOGrapherGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8106,7 +8390,21 @@ DrawIOGrapherGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8128,15 +8426,30 @@ DrawIOGrapherGemini:
       hiding_words: []
 DrawIOGrapherGrok:
   tools:
-  - propose_plan
-  - preview_drawio
-  - write_drawio_file
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8155,17 +8468,28 @@ DrawIOGrapherGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d536b3357de023bd8ea6cc3aec0a4926c3504e936eb719157b6530e36455ff8f
+  definitions: 3c79f16293224e515e36a3ef7fdf81b9de028573625e89dbe302d2d36bbaf4e6
   offered:
-  - propose_plan
-  - preview_drawio
-  - write_drawio_file
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8181,25 +8505,37 @@ DrawIOGrapherGrok:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - propose_plan
-  - write_drawio_file
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - propose_plan
-  - preview_drawio
-  - write_drawio_file
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8214,7 +8550,7 @@ DrawIOGrapherGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 3b80867d6f1a350dac7775aea50384e828cf8d4217029b8ac83e82150dce384b
+  system_prompt: c5aeba5d1dea405ca35fff4291f79aae7baa37c1c5681bcd2309f2523d41ef07
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -8240,7 +8576,18 @@ DrawIOGrapherGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8283,7 +8630,18 @@ DrawIOGrapherGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8326,7 +8684,18 @@ DrawIOGrapherGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -8348,15 +8717,32 @@ DrawIOGrapherGrok:
       hiding_words: []
 DrawIOGrapherOpenAI:
   tools:
-  - propose_plan
-  - preview_drawio
-  - write_drawio_file
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8375,17 +8761,30 @@ DrawIOGrapherOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e5bea5af4da8aef71ac5bd44fdc9ac061a2ad262bec41d2b8320419f3f2c3cd6
+  definitions: 4ac9e21a234e63e75b23b0aa4fa40cb1997427d03eedbab4db015c9cb4e496a5
   offered:
-  - propose_plan
-  - preview_drawio
-  - write_drawio_file
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8402,25 +8801,39 @@ DrawIOGrapherOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - propose_plan
-  - write_drawio_file
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - propose_plan
-  - preview_drawio
-  - write_drawio_file
-  - library_search
-  - library_list
-  - request_tool
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8435,7 +8848,7 @@ DrawIOGrapherOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 20459127c0467cf08cfc77d42961cabfaf7cc95f6d38829e5d8d88841ea28a87
+  system_prompt: 84c64a91879ec6ed852604b5d63d37f0432c2b2a3840046025c78aaba1440b2b
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -8461,6 +8874,19 @@ DrawIOGrapherOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -8504,6 +8930,19 @@ DrawIOGrapherOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -8547,6 +8986,19 @@ DrawIOGrapherOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -16720,22 +17172,29 @@ MathTutorOpenAI:
       hiding_words: []
 MermaidGrapherClaude:
   tools:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - preview_mermaid
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
-  - library_search
-  - library_list
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16754,29 +17213,31 @@ MermaidGrapherClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: f17d20a50583fda7e8267f71b188377c3c748ebc7987ce206024389e11a2c317
+  definitions: 69109368fb2f7c390ef201d127b4c7a5f596c6851ac42127219fe91acb6c0ada
   offered:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - preview_mermaid
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
-  - library_search
-  - library_list
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
-  - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
   - search_manual
@@ -16788,16 +17249,10 @@ MermaidGrapherClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
   - library_search
   - library_list
   - search_manual
@@ -16805,22 +17260,25 @@ MermaidGrapherClaude:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - preview_mermaid
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
-  - library_search
-  - library_list
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16835,7 +17293,7 @@ MermaidGrapherClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: e76133a82b6c4ba626bffcd0413d3df464db1045498daa9c012990c0c6d6ec79
+  system_prompt: 200a7baae84aea229eb2a0705a5859bd68dd1d1ac572883d1920a78e11e1540d
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -16861,7 +17319,16 @@ MermaidGrapherClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -16869,7 +17336,6 @@ MermaidGrapherClaude:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -16906,7 +17372,16 @@ MermaidGrapherClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -16914,7 +17389,6 @@ MermaidGrapherClaude:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -16951,7 +17425,16 @@ MermaidGrapherClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -16959,7 +17442,6 @@ MermaidGrapherClaude:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -16975,22 +17457,32 @@ MermaidGrapherClaude:
       hiding_words: []
 MermaidGrapherGemini:
   tools:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - preview_mermaid
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
-  - library_search
-  - library_list
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17009,24 +17501,30 @@ MermaidGrapherGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: f629af6ad6f6a54c6bc9a09a4edd82661f435e7ddea543733a07841f2d5a5bf2
+  definitions: 70eb9da5b0d5bfc9456a3e085eb43508691d15194e4c5eafcaf8ce5f65a75144
   offered:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - preview_mermaid
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
-  - library_search
-  - library_list
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17043,16 +17541,10 @@ MermaidGrapherGemini:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
   - library_search
   - library_list
   - search_manual
@@ -17060,22 +17552,28 @@ MermaidGrapherGemini:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - preview_mermaid
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
-  - library_search
-  - library_list
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17090,7 +17588,7 @@ MermaidGrapherGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: e76133a82b6c4ba626bffcd0413d3df464db1045498daa9c012990c0c6d6ec79
+  system_prompt: 75ad71559efb56da3ab84dbce73d880f10c5a09315badf9be108995bee79c5f5
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -17116,15 +17614,27 @@ MermaidGrapherGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -17161,15 +17671,27 @@ MermaidGrapherGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -17206,15 +17728,27 @@ MermaidGrapherGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -17230,22 +17764,30 @@ MermaidGrapherGemini:
       hiding_words: []
 MermaidGrapherGrok:
   tools:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - preview_mermaid
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
-  - library_search
-  - library_list
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17264,24 +17806,28 @@ MermaidGrapherGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 14f5ed12a4c06a0794c37108c1033420bbdaebe41b10b41aefcb9be0ab7de467
+  definitions: 3c79f16293224e515e36a3ef7fdf81b9de028573625e89dbe302d2d36bbaf4e6
   offered:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - preview_mermaid
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
-  - library_search
-  - library_list
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17297,16 +17843,10 @@ MermaidGrapherGrok:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
   - library_search
   - library_list
   - search_manual
@@ -17314,22 +17854,26 @@ MermaidGrapherGrok:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - preview_mermaid
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
-  - library_search
-  - library_list
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17344,7 +17888,7 @@ MermaidGrapherGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: e76133a82b6c4ba626bffcd0413d3df464db1045498daa9c012990c0c6d6ec79
+  system_prompt: 75ad71559efb56da3ab84dbce73d880f10c5a09315badf9be108995bee79c5f5
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -17370,15 +17914,24 @@ MermaidGrapherGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -17415,15 +17968,24 @@ MermaidGrapherGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -17460,15 +18022,24 @@ MermaidGrapherGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -17484,22 +18055,32 @@ MermaidGrapherGrok:
       hiding_words: []
 MermaidGrapherOpenAI:
   tools:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - preview_mermaid
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
-  - library_search
-  - library_list
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17518,24 +18099,30 @@ MermaidGrapherOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cda8b21900da22b1b6f9e382a7f9ec682fa237a264028b6f928bcf1fc8c6ed35
+  definitions: 4ac9e21a234e63e75b23b0aa4fa40cb1997427d03eedbab4db015c9cb4e496a5
   offered:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - preview_mermaid
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
-  - library_search
-  - library_list
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17552,16 +18139,10 @@ MermaidGrapherOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
   - library_search
   - library_list
   - search_manual
@@ -17569,22 +18150,28 @@ MermaidGrapherOpenAI:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
-  - propose_plan
-  - report_verification
-  - validate_mermaid_syntax
-  - preview_mermaid
-  - analyze_mermaid_error
-  - fetch_mermaid_docs
-  - library_search
-  - library_list
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
+  - library_search
+  - library_list
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17599,7 +18186,7 @@ MermaidGrapherOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: e76133a82b6c4ba626bffcd0413d3df464db1045498daa9c012990c0c6d6ec79
+  system_prompt: 5b13f5cae2d4b05f81662a86a0671984a27b4e44ae32a7e322d7b241ef25f9bc
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -17625,7 +18212,19 @@ MermaidGrapherOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -17633,7 +18232,6 @@ MermaidGrapherOpenAI:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -17670,7 +18268,19 @@ MermaidGrapherOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -17678,7 +18288,6 @@ MermaidGrapherOpenAI:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -17715,7 +18324,19 @@ MermaidGrapherOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -17723,7 +18344,6 @@ MermaidGrapherOpenAI:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -23895,14 +24515,29 @@ SpeechDraftHelperOpenAI:
       hiding_words: []
 SyntaxTreeClaude:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - propose_plan
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23921,21 +24556,31 @@ SyntaxTreeClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 763bf4a1fa9b08419479d97b7535b7fdb3a8dcf1610c8f555a15f9ab340c95b6
+  definitions: 69109368fb2f7c390ef201d127b4c7a5f596c6851ac42127219fe91acb6c0ada
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - propose_plan
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
   - draw_on_whiteboard
-  - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
   - search_manual
@@ -23947,23 +24592,36 @@ SyntaxTreeClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - propose_plan
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - propose_plan
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23978,7 +24636,7 @@ SyntaxTreeClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: '08c7b484ae6703d08860791349ab734ca84d956b90f49963b255018aae9c3897'
+  system_prompt: 191a0827ce3d16744c544bb8ccfc6f3513eed859e18c9469d61ada7ff4faab0f
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -24004,6 +24662,16 @@ SyntaxTreeClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -24047,6 +24715,16 @@ SyntaxTreeClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -24090,6 +24768,16 @@ SyntaxTreeClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -24112,14 +24800,32 @@ SyntaxTreeClaude:
       hiding_words: []
 SyntaxTreeOpenAI:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - propose_plan
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24138,16 +24844,30 @@ SyntaxTreeOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: f8416d17e7567db4ebcdd3176b7a8eaa3cd9c5aee234732d84480059e3555742
+  definitions: 4ac9e21a234e63e75b23b0aa4fa40cb1997427d03eedbab4db015c9cb4e496a5
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - propose_plan
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24164,23 +24884,39 @@ SyntaxTreeOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - propose_plan
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
-  - propose_plan
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
   - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - library_search
   - library_list
-  - request_tool
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24195,7 +24931,7 @@ SyntaxTreeOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: '08c7b484ae6703d08860791349ab734ca84d956b90f49963b255018aae9c3897'
+  system_prompt: b1f4459a740fd9481d8a057a1c22fca1c007180dac450261bf9df418b58f708a
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -24221,6 +24957,19 @@ SyntaxTreeOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -24264,6 +25013,19 @@ SyntaxTreeOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -24307,6 +25069,19 @@ SyntaxTreeOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time

@@ -15,77 +15,10 @@ require_relative '../workbench/chat_output'
 
 module MonadicSharedTools
   # A Mermaid diagram checked by drawing it in a browser: the tool of the
-  # `mermaid` group (Registry) and the tools of the Mermaid Grapher app.
+  # `mermaid` group (Registry).
   module Mermaid
     module Tools
-      # Opens a page (its file:// address is the first argument) in the Selenium
-      # browser and prints SUCCESS when Mermaid drew an SVG, or ERROR: and why.
       RENDER_NOT_CHECKED = "The diagram was drawn, but whether the browser showed it without an error could not be looked at"
-
-      MERMAID_CHECK = <<~'PYTHON'
-        import sys
-        import time
-        from selenium import webdriver
-        from selenium.webdriver.common.by import By
-
-        options = webdriver.ChromeOptions()
-        options.add_argument("--headless")
-        options.add_argument("--no-sandbox")
-        options.add_argument("--disable-dev-shm-usage")
-
-        # Try Docker network hostname first, fallback to localhost
-        selenium_urls = [
-            "http://monadic-chat-selenium-container:4444/wd/hub",
-            "http://localhost:4444/wd/hub"
-        ]
-
-        driver = None
-        for url in selenium_urls:
-            try:
-                driver = webdriver.Remote(command_executor=url, options=options)
-                break
-            except Exception:
-                continue
-
-        if not driver:
-            raise Exception("Failed to connect to Selenium")
-
-        try:
-            driver.get(sys.argv[1])
-            time.sleep(2)  # Wait for mermaid to render
-
-            # Check for errors
-            error_text = driver.find_element(By.ID, "error").text.strip()
-
-            if error_text:
-                print("ERROR: " + error_text)
-            else:
-                # Check if mermaid diagram was rendered
-                if driver.find_elements(By.TAG_NAME, "svg"):
-                    print("SUCCESS: Diagram rendered successfully")
-                else:
-                    print("ERROR: No SVG element found - diagram may have failed to render")
-        finally:
-            driver.quit()
-      PYTHON
-
-      def validate_mermaid_syntax(code:)
-        raise ArgumentError, "Code cannot be empty" if code.to_s.strip.empty?
-
-        sanitized_code = sanitize_mermaid_code(code)
-
-        result = run_full_validation(sanitized_code, source: :validate_tool)
-
-        format_tool_response(result)
-      rescue StandardError => e
-        format_tool_response(
-          build_validation_payload(
-            success: false,
-            error: "Validation failed: #{e.message}",
-            errors: [e.message]
-          )
-        )
-      end
 
       # Draws the diagram in a browser of its own to check it, and gives
       # the model an image of it. With filename (a plain name), the code
@@ -104,7 +37,7 @@ module MonadicSharedTools
         end
 
         # 1. Validate
-        validation_payload = run_full_validation(sanitized_code, source: :preview_tool)
+        validation_payload = run_full_validation(sanitized_code)
         return format_tool_response(validation_payload) unless validation_payload[:success]
 
         # 2. Generate HTML
@@ -221,94 +154,6 @@ module MonadicSharedTools
         end
       end
 
-      def analyze_mermaid_error(code:, error:)
-        error_str = error.to_s.downcase
-        suggestions = []
-
-        # Common error patterns and their fixes
-        error_patterns = {
-          "parse error" => [
-            "Check for missing semicolons or commas",
-            "Verify all brackets and quotes are properly closed",
-            "Ensure proper indentation (use spaces, not tabs)"
-          ],
-          "syntax error" => [
-            "Verify the diagram type is correctly specified",
-            "Check node and edge definitions match the diagram type",
-            "Ensure all IDs are alphanumeric without spaces"
-          ],
-          "unknown diagram" => [
-            "The diagram type might be misspelled",
-            "Use one of: flowchart, sequenceDiagram, classDiagram, etc.",
-            "Some diagram types require specific suffixes (e.g., stateDiagram-v2)"
-          ],
-          "invalid" => [
-            "Check for special characters in node IDs",
-            "Ensure labels with spaces are quoted",
-            "Verify arrow syntax matches diagram type"
-          ],
-          "sankey" => [
-            "Sankey diagrams use CSV format: source,target,value",
-            "Do not use arrow notation (-->) in Sankey diagrams",
-            "Each line should have exactly 3 comma-separated values"
-          ]
-        }
-
-        # Find matching patterns and collect suggestions
-        error_patterns.each do |pattern, fixes|
-          if error_str.include?(pattern)
-            suggestions.concat(fixes)
-          end
-        end
-
-        # Add general suggestions if no specific match
-        if suggestions.empty?
-          suggestions = [
-            "Verify the diagram type declaration is correct",
-            "Check for proper syntax according to diagram type",
-            "Ensure all special characters are properly escaped"
-          ]
-        end
-
-        format_tool_response(
-          {
-            success: true,
-            detected_error: error,
-            suggestions: suggestions,
-            quick_fixes: generate_quick_fixes(code, error),
-            workflow_status: 'analysis_completed',
-            next_action: 'apply_suggestions'
-          }
-        )
-      end
-
-      def fetch_mermaid_docs(diagram_type:)
-        # Map common names to documentation URLs
-        doc_urls = {
-          "flowchart" => "https://mermaid.js.org/syntax/flowchart.html",
-          "sequence" => "https://mermaid.js.org/syntax/sequenceDiagram.html",
-          "class" => "https://mermaid.js.org/syntax/classDiagram.html",
-          "state" => "https://mermaid.js.org/syntax/stateDiagram.html",
-          "er" => "https://mermaid.js.org/syntax/entityRelationshipDiagram.html",
-          "gantt" => "https://mermaid.js.org/syntax/gantt.html",
-          "pie" => "https://mermaid.js.org/syntax/pie.html",
-          "sankey" => "https://mermaid.js.org/syntax/sankey.html",
-          "mindmap" => "https://mermaid.js.org/syntax/mindmap.html"
-        }
-
-        url = doc_urls[diagram_type.downcase] || "https://mermaid.js.org/intro/"
-
-        format_tool_response(
-          {
-            success: true,
-            documentation_url: url,
-            hint: "Use fetch_web_content to read the latest syntax from this URL",
-            workflow_status: 'reference_info',
-            next_action: 'review_documentation'
-          }
-        )
-      end
-
       private
 
       BROWSER_STARTING = 'The browser that checks diagrams is starting. Call preview_mermaid again in a moment.'
@@ -406,37 +251,18 @@ module MonadicSharedTools
       end
 
       # The page that draws code to check it: Mermaid from the app's own
-      # copy, inside the page, which loads nothing from anywhere. error_box:
-      # a place where what Mermaid reports is written, and a dark page (the
-      # syntax check reads it).
-      def mermaid_page(code, error_box: false)
-        style = if error_box
-                  'body { background: #1e1e1e; display: flex; justify-content: center; align-items: center; ' \
-                    'min-height: 100vh; margin: 0; } ' \
-                    '#error { color: red; font-family: monospace; white-space: pre-wrap; padding: 20px; } ' \
-                    '.mermaid { background: white; padding: 20px; border-radius: 8px; }'
-                else
-                  'html, body { margin: 0; padding: 20px; background: white; } .mermaid { display: inline-block; }'
-                end
-        report = if error_box
-                   "window.addEventListener('error', function (e) { " \
-                     "document.getElementById('error').textContent = 'Error: ' + e.message; });\n" \
-                     "mermaid.parseError = function (err) { " \
-                     "document.getElementById('error').textContent = " \
-                     "'Mermaid Error: ' + ((err && (err.str || err.message)) || err); };\n"
-                 else
-                   ''
-                 end
+      # copy, inside the page, which loads nothing from anywhere.
+      def mermaid_page(code)
+        style = 'html, body { margin: 0; padding: 20px; background: white; } .mermaid { display: inline-block; }'
         [
           '<!DOCTYPE html>', '<html>', '<head>', '<meta charset="utf-8">',
           %(<meta http-equiv="Content-Security-Policy" content="#{PAGE_POLICY}">),
           "<style>#{style}</style>", '</head>', '<body>',
-          (error_box ? '<div id="error"></div>' : nil),
           '<div class="mermaid">', escape_mermaid_code_for_html(code), '</div>',
           "<script>#{Tools.library}</script>",
-          "<script>#{report}mermaid.initialize({ #{MERMAID_SETTINGS} });</script>",
+          "<script>mermaid.initialize({ #{MERMAID_SETTINGS} });</script>",
           '</body>', '</html>'
-        ].compact.join("\n")
+        ].join("\n")
       end
 
       # Build error response for preview failures
@@ -552,38 +378,16 @@ module MonadicSharedTools
         sanitized.lines.map { |line| line.rstrip }.reject(&:empty?).join("\n")
       end
 
-      def run_full_validation(code, source: nil)
-        puts "[DEBUG run_full_validation] Starting validation, source: #{source}" if ENV['DEBUG']
+      # What can be said of the code without drawing it; the preview draws it.
+      def run_full_validation(code)
         result = if settings_inside?(code)
-          build_validation_payload(valid: false, errors: [SETTINGS_INSIDE])
-        elsif code.length > DIAGRAM_CHARS
-          build_validation_payload(valid: false, errors: ['The diagram is too long to draw.'])
-        end
-        result ||= begin
-          if source == :preview_tool
-            # Static validation only: a preview tests rendering itself.
-            puts "[DEBUG run_full_validation] Using static validation" if ENV['DEBUG']
-            build_validation_payload(static_validation(code))
-          else
-            puts "[DEBUG run_full_validation] Attempting Selenium validation..." if ENV['DEBUG']
-            actual_validation = validate_with_mermaid_cli(code)
-            puts "[DEBUG run_full_validation] Selenium validation result: #{actual_validation.inspect}" if ENV['DEBUG']
-            build_validation_payload(actual_validation)
-          end
-        rescue => e
-          puts "[DEBUG run_full_validation] Selenium validation failed: #{e.message}, falling back to static validation" if ENV['DEBUG']
-          build_validation_payload(static_validation(code))
-        end
-
-        result[:validated_code] = code
-
-        unless result[:success]
-          result[:workflow_status] = 'validation_failed' if result[:workflow_status] == 'validation_passed'
-          result[:next_action] = 'revise_code' if result[:next_action] == 'request_preview'
-        end
-
-        puts "[DEBUG run_full_validation] Final result: success=#{result[:success]}, workflow_status=#{result[:workflow_status]}" if ENV['DEBUG']
-        result
+                   { valid: false, errors: [SETTINGS_INSIDE] }
+                 elsif code.length > DIAGRAM_CHARS
+                   { valid: false, errors: ['The diagram is too long to draw.'] }
+                 else
+                   static_validation(code)
+                 end
+        build_validation_payload(result).merge(validated_code: code)
       end
 
       # Front matter or a %%{...}%% directive in the code: Mermaid's own
@@ -596,79 +400,6 @@ module MonadicSharedTools
         return '' if code.nil?
 
         code.gsub('&', '&amp;').gsub('<', '&lt;').gsub('>', '&gt;')
-      end
-
-      def validate_with_mermaid_cli(code)
-        # Use Selenium to validate Mermaid diagram
-        # Unique per call, so concurrent checks never share a file name
-        # The page goes in the chat's capture folder; without a chat the check
-        # is not run (the caller falls back to the static check).
-        scratch = MonadicSharedTools::BrowserOwner.capture_dir
-        raise StandardError, "There is no chat folder for the check" unless scratch
-
-        html_filename = File.join(scratch, "mermaid_test_#{Time.now.to_i}_#{SecureRandom.hex(4)}.html")
-
-        # Determine correct path based on environment
-        shared_volume = Monadic::Utils::Environment.shared_volume
-
-        html_path = File.join(shared_volume, html_filename)
-
-        html_content = mermaid_page(code, error_box: true)
-
-        # Write HTML file
-        Monadic::Utils::SharedPathGuard.write_file!(html_path, html_content, strict: true)
-
-        # Use Selenium to check for errors. The page's address is one argument
-        # of a fixed script (MERMAID_CHECK); the command is not logged.
-        command = ["python", "-c", MERMAID_CHECK, "file://#{File.join(Monadic::Utils::SharedPathGuard::CONTAINER_ROOT, html_filename)}"]
-
-        # The check opens a browser session of its own: it takes a slot.
-        result = begin
-          MonadicSharedTools::BrowserOwner.with_job do
-            # Run from the bundled scripts' folder: python -c puts its working
-            # directory first on sys.path, and the shared folder is writable by
-            # code a model runs.
-            send_command(command: command, container: "python", chdir: "/monadic/scripts", log: false,
-                         success_with_output: "Command has been executed with the following output:\n")
-          end
-        ensure
-          remove_preview_page(html_filename)
-        end
-
-        puts "[DEBUG validate_with_mermaid_cli] Selenium result: #{result.inspect}" if ENV['DEBUG']
-
-        # Check for Selenium connection errors (raise to trigger fallback)
-        if result.is_a?(String) && result.include?("Failed to resolve 'monadic-chat-selenium-container'")
-          raise StandardError, "Selenium container not accessible (running outside Docker network)"
-        end
-
-        # send_command returns a string, not a hash
-        if result.is_a?(String)
-          puts "[DEBUG validate_with_mermaid_cli] Result is String, checking for SUCCESS..." if ENV['DEBUG']
-          if result.include?("SUCCESS")
-            {
-              valid: true,
-              message: "Diagram validated successfully with Selenium and Mermaid.js"
-            }
-          else
-            error_match = result.match(/ERROR: (.+)/)
-            error_msg = error_match ? error_match[1] : "Unknown validation error"
-            puts "[DEBUG validate_with_mermaid_cli] No SUCCESS or ERROR found. Returning validation failed." if ENV['DEBUG']
-            puts "[DEBUG validate_with_mermaid_cli] Result preview: #{result[0..200]}" if ENV['DEBUG']
-            {
-              valid: false,
-              errors: [error_msg]
-            }
-          end
-        else
-          puts "[DEBUG validate_with_mermaid_cli] Result is NOT a String: #{result.class}" if ENV['DEBUG']
-          {
-            valid: false,
-            errors: ["Selenium validation failed: #{result}"]
-          }
-        end
-      rescue StandardError => e
-        raise e  # Re-raise to be caught by validate_mermaid_syntax
       end
 
       def static_validation(code)
@@ -775,47 +506,6 @@ module MonadicSharedTools
         unless stack.empty?
           errors << "Unclosed brackets: #{stack.join(', ')}"
         end
-      end
-
-      def generate_quick_fixes(code, error)
-        fixes = []
-        error_str = error.to_s
-
-        # Auto-fix suggestions based on error type
-        if code.strip.start_with?("sankey-beta") && code.include?("-->")
-          lines = code.split("\n")
-          fixed_lines = lines.map do |line|
-            if line.strip == "sankey-beta" || line.strip.empty? || line.strip.start_with?("%%")
-              line
-            else
-              # Convert arrow notation to CSV
-              # Pattern: source[Label] value --> target[Label]
-              if match = line.match(/(\w+)(?:\[[^\]]+\])?\s*(\d+)?\s*-->\s*(\w+)(?:\[[^\]]+\])?/)
-                source = match[1]
-                value = match[2] || line[/\d+/] || "100"
-                target = match[3]
-                "#{source},#{target},#{value}"
-              else
-                line
-              end
-            end
-          end
-
-          fixes << {
-            description: "Convert Sankey arrow notation to CSV format",
-            fixed_code: fixed_lines.join("\n")
-          }
-        end
-
-        if error_str.include?("tab")
-          fixed_code = code.gsub("\t", "  ")
-          fixes << {
-            description: "Replace tabs with spaces",
-            fixed_code: fixed_code
-          }
-        end
-
-        fixes
       end
     end
   end

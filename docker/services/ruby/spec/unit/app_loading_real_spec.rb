@@ -152,7 +152,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
           clear_jupyter_outputs move_jupyter_cell insert_jupyter_cells
           websearch_agent list_providers_and_voices text_to_speech
           generate_video_with_gemini generate_video_with_veo generate_image_with_imagen generate_music_with_lyria
-          validate_mermaid_syntax analyze_mermaid_error preview_mermaid fetch_mermaid_docs
+          preview_mermaid
           current_time
           monadic_load_state monadic_save_state
           save_context get_context update_context remove_from_context clear_context

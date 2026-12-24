@@ -73,7 +73,7 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
     execute_and_fix_jupyter_cells list_jupyter_notebooks
     clear_jupyter_outputs
     move_jupyter_cell insert_jupyter_cells
-    validate_mermaid_syntax analyze_mermaid_error preview_mermaid fetch_mermaid_docs
+    preview_mermaid
     save_context get_context update_context remove_from_context clear_context
   ].freeze
 

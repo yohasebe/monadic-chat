@@ -6,7 +6,7 @@ require_relative '../workbench/chat_output'
 
 module MonadicSharedTools
   # An editable draw.io diagram on the work screen: the tool of the
-  # `drawio` group (Registry) and of the DrawIO Grapher app.
+  # `drawio` group (Registry).
   module Drawio
     module Tools
       # Template for a valid minimal Draw.io diagram

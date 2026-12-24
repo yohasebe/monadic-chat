@@ -6,7 +6,7 @@ require_relative '../workbench/chat_output'
 
 module MonadicSharedTools
   # A diagram compiled from TikZ in the Python container: the tool of the
-  # `tikz` group (Registry) and of the Concept Visualizer app.
+  # `tikz` group (Registry).
   module Tikz
     # Whether the Python container was built with LaTeX (Install Options).
     def self.installed?

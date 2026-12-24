@@ -59,7 +59,7 @@ These tools do not read, write or list other chats' folders.
 - Propose a plan for a task with several steps
 - The plan is shown to the user for approval before the work starts
 
-**Apps using this**: Most apps that use tools, for example Code Interpreter, Coding Assistant, Research Assistant, Jupyter Notebook, AutoForge (OpenAI, Grok), Mermaid Grapher and DrawIO Grapher
+**Apps using this**: Most apps that use tools, for example Code Interpreter, Coding Assistant, Research Assistant, Jupyter Notebook, and AutoForge (OpenAI, Grok)
 
 #### Parallel Python Execution (1 tool)
 - Execute 2-5 independent Python code snippets in parallel
@@ -82,7 +82,7 @@ These tools do not read, write or list other chats' folders.
 - The tool loop stops when the status is passed or fixed, or after 3 attempts
 - The status is shown in the temporary card while it runs
 
-**Apps using this**: Code Interpreter, Jupyter Notebook, Mermaid Grapher, AutoForge (OpenAI, Grok)
+**Apps using this**: Code Interpreter, Jupyter Notebook, AutoForge (OpenAI, Grok)
 
 #### App Creation (3 tools)
 - List the Monadic Chat apps
@@ -117,7 +117,7 @@ These tools do not read, write or list other chats' folders.
 
 The search tools of this group return results through Tavily. A provider's own web search is a separate feature, used while **Sources the AI can use** in Settings allows web search, and works without this group; see the [Provider Capabilities table](../basic-usage/basic-apps.md#provider-capabilities). Without `TAVILY_API_KEY`, the search tools of this group return no results.
 
-**Apps using this**: Research Assistant, Mermaid Grapher
+**Used by**: the `monadic_agent` tool of the MCP server, and user-defined apps that import it
 
 #### Audio Transcription (1 tool)
 **Requires**: an app on OpenAI, Gemini, or xAI, with that provider's API key

@@ -5,8 +5,7 @@ require "tmpdir"
 require "fileutils"
 require_relative "../../../lib/monadic/shared_tools/scratch_browser"
 require_relative "../../../lib/monadic/adapters/selenium_helper"
-require_relative "../../../apps/mermaid_grapher/mermaid_grapher_tools"
-require_relative "../../../apps/drawio_grapher/drawio_grapher_tools"
+require_relative "../../../lib/monadic/shared_tools/mermaid"
 
 # A diagram preview's browser session: its own, closed when it is done.
 RSpec.describe MonadicSharedTools::ScratchBrowser do
@@ -99,7 +98,7 @@ end
 
 RSpec.describe "Diagram preview pages" do
   let(:shared) { Dir.mktmpdir }
-  let(:tools) { Class.new.include(MermaidGrapherTools).new }
+  let(:tools) { Class.new.include(MonadicSharedTools::Mermaid::Tools).new }
 
   before do
     allow(Monadic::Utils::Environment).to receive(:shared_volume).and_return(shared)
@@ -121,7 +120,7 @@ RSpec.describe "Diagram preview pages" do
   it 'goes on when another preview removes its page while the old ones are swept' do
     gone = File.join(shared, 'mermaid_live_1_dddd.html')
     left = File.join(shared, 'mermaid_live_1_eeee.html')
-    old = Time.now - MermaidGrapherTools::PREVIEW_IMAGE_MAX_AGE - 1
+    old = Time.now - MonadicSharedTools::Mermaid::Tools::PREVIEW_IMAGE_MAX_AGE - 1
     [gone, left].each { |f| File.write(f, 'x'); File.utime(old, old, f) }
     allow(File).to receive(:lstat).and_call_original
     allow(File).to receive(:lstat).with(gone).and_raise(Errno::ENOENT)
@@ -132,7 +131,7 @@ RSpec.describe "Diagram preview pages" do
   it 'removes pages that earlier runs left' do
     left = File.join(shared, 'mermaid_test_1_cccc.html')
     File.write(left, 'x')
-    old = Time.now - MermaidGrapherTools::PREVIEW_IMAGE_MAX_AGE - 1
+    old = Time.now - MonadicSharedTools::Mermaid::Tools::PREVIEW_IMAGE_MAX_AGE - 1
     File.utime(old, old, left)
     tools.send(:cleanup_old_mermaid_files)
     expect(File.exist?(left)).to be(false)

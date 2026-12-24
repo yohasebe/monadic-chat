@@ -2,43 +2,10 @@ require 'spec_helper'
 require 'tmpdir'
 require 'fileutils'
 
-# Mock the base class and dependencies
-class MonadicApp; end
-module OpenAIHelper; end
-module ClaudeHelper; end
-module LatexHelper
-  def escape_latex(text)
-    return text if text.nil? || text.empty?
-    
-    text.gsub('\\', '\\textbackslash{}')
-        .gsub('_', '\\_')
-        .gsub('%', '\\%')
-        .gsub('$', '\\$')
-        .gsub('&', '\\&')
-        .gsub('#', '\\#')
-        .gsub('{', '\\{')
-        .gsub('}', '\\}')
-        .gsub('^', '\\^{}')
-        .gsub('~', '\\~{}')
-  end
-  
-  def decode_html_entities(text)
-    return text if text.nil? || text.empty?
-    
-    text.gsub('&amp;', '&')
-        .gsub('&lt;', '<')
-        .gsub('&gt;', '>')
-        .gsub('&quot;', '"')
-        .gsub('&#39;', "'")
-        .gsub('&apos;', "'")
-  end
-end
+require_relative '../../../lib/monadic/shared_tools/tikz'
 
-# Load the implementation
-require_relative '../../../apps/concept_visualizer/concept_visualizer_tools'
-
-RSpec.describe ConceptVisualizerOpenAI do
-  let(:app) { described_class.new }
+RSpec.describe MonadicSharedTools::Tikz::Tools do
+  let(:app) { Class.new { include MonadicSharedTools::Tikz::Tools }.new }
   
   # The TikZ is compiled in a run folder of the chat's folder, which keeps
   # the SVG and its LaTeX source; the SVG is shown on the work screen.
@@ -273,28 +240,6 @@ RSpec.describe ConceptVisualizerOpenAI do
     it 'preserves text without entities' do
       text = 'Normal text with no entities'
       expect(app.send(:decode_html_entities, text)).to eq(text)
-    end
-  end
-end
-
-RSpec.describe ConceptVisualizerClaude do
-  let(:app) { described_class.new }
-
-  describe '#generate_concept_diagram' do
-    it 'uses shared ConceptVisualizerTools module' do
-      # ConceptVisualizerClaude should include ConceptVisualizerTools
-      expect(described_class.ancestors).to include(ConceptVisualizerTools)
-    end
-
-    it 'validates TikZ code contains required commands' do
-      # Invalid TikZ code should return error
-      result = app.generate_concept_diagram(
-        diagram_type: 'flowchart',
-        tikz_code: '\\node {test};',  # Missing \begin{tikzpicture}
-        title: 'Test Chart',
-        language: 'english'
-      )
-      expect(result).to match(/❌ Invalid TikZ code/)
     end
   end
 end

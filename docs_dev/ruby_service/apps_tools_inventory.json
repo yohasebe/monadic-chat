@@ -116,11 +116,9 @@
           "description": "Fetch the full content of a URL using Tavily API"
         }
       ],
-      "used_by_apps": 3,
+      "used_by_apps": 1,
       "apps": [
-        "content_reader",
-        "mermaid_grapher",
-        "research_assistant"
+        "content_reader"
       ]
     },
     "image_analysis": {

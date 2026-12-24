@@ -1109,8 +1109,8 @@ module MistralHelper
     turn = Monadic::TurnSettings.current(obj)
     system_message_modified = false
     # The model is told of the search tools in the requests that carry them,
-    # and in no other (Research Assistant's own prompt tells of them).
-    search_told = !obj["app_name"].to_s.include?("ResearchAssistant") && Array(body["tools"]).any? do |tool|
+    # and in no other.
+    search_told = Array(body["tools"]).any? do |tool|
       tool.is_a?(Hash) &&
         Monadic::SharedTools::MistralSearch::TOOL_NAMES.include?((tool.dig(:function, :name) || tool.dig("function", "name")).to_s)
     end

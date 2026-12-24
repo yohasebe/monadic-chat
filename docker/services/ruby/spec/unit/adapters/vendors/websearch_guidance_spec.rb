@@ -42,8 +42,8 @@ RSpec.describe "What a model is told of web search" do
   it "is not part of the text of an app that searches without help from it" do
     require_relative "../../../support/mdsl_source"
     root = File.expand_path("../../../..", __dir__)
-    files = Dir[File.join(root, "apps/{chat,voice_chat}/*.mdsl")]
-    expect(files.size).to eq(16)
+    files = Dir[File.join(root, "apps/{chat,voice_chat,research_assistant}/*.mdsl")]
+    expect(files.size).to eq(23)
     files.each { |file| expect(MdslSource.system_prompt(file)).not_to match(/web search|up-to-date/i) }
   end
 end

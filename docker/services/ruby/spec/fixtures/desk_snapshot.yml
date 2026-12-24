@@ -21032,6 +21032,9 @@ NovelWriterOpenAI:
       hiding_words: []
 ResearchAssistantClaude:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -21039,16 +21042,22 @@ ResearchAssistantClaude:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -21077,8 +21086,11 @@ ResearchAssistantClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6f1aac299018af840cd8473cb727874b6e5cfed83b02edb66a5ea42507df361d
+  definitions: 333c90f934910a31380e1018b4d46a9f298d0e598fa20bc00f7eecae2eaaecc9
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -21086,16 +21098,22 @@ ResearchAssistantClaude:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -21121,16 +21139,15 @@ ResearchAssistantClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -21146,6 +21163,9 @@ ResearchAssistantClaude:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -21153,16 +21173,22 @@ ResearchAssistantClaude:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -21187,7 +21213,7 @@ ResearchAssistantClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: b81e26f5b1139fcb1b14e571b5d08d20952c6d0f919f9a7c2b822d230219fc3a
+  system_prompt: 938810260fde3d0593c6cfc02d41df1f10ff23e0f464e5f2679deb362ac31b88
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -21213,7 +21239,16 @@ ResearchAssistantClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -21221,7 +21256,6 @@ ResearchAssistantClaude:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -21258,7 +21292,16 @@ ResearchAssistantClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -21266,7 +21309,6 @@ ResearchAssistantClaude:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -21303,7 +21345,16 @@ ResearchAssistantClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -21311,7 +21362,6 @@ ResearchAssistantClaude:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -21327,6 +21377,9 @@ ResearchAssistantClaude:
       hiding_words: []
 ResearchAssistantCohere:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -21334,16 +21387,12 @@ ResearchAssistantCohere:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -21371,8 +21420,11 @@ ResearchAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 764ccf7eeebad45829b5de3c8040d2c9d370b2ff34d1a2b0aaea1de4f7754a12
+  definitions: 102fd4b5d70b83ab4d8df4b7e9729762fc9914721a002c1dc14f6871707cbc34
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -21380,16 +21432,12 @@ ResearchAssistantCohere:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -21415,16 +21463,15 @@ ResearchAssistantCohere:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -21440,6 +21487,9 @@ ResearchAssistantCohere:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -21447,16 +21497,12 @@ ResearchAssistantCohere:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -21480,7 +21526,7 @@ ResearchAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 98f526f1f37177ef0a83b03a034e7f9e084bffb4d9b7a7a3331e2ff8502d913e
+  system_prompt: 7abc15052d8e8fd89183e150087815e45e367a5f494aa3dacef41cb8afe155ef
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -21506,7 +21552,6 @@ ResearchAssistantCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -21514,7 +21559,6 @@ ResearchAssistantCohere:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -21551,7 +21595,6 @@ ResearchAssistantCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -21559,7 +21602,6 @@ ResearchAssistantCohere:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -21596,7 +21638,6 @@ ResearchAssistantCohere:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -21604,7 +21645,6 @@ ResearchAssistantCohere:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -21620,6 +21660,9 @@ ResearchAssistantCohere:
       hiding_words: []
 ResearchAssistantDeepSeek:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -21627,13 +21670,13 @@ ResearchAssistantDeepSeek:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
   - analyze_image
-  - request_tool
   - library_search
   - library_list
   - show_on_workbench
@@ -21653,8 +21696,11 @@ ResearchAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 2f069f505382fdcf43948b30a072f57677c55b45abb1a8c302fe0fbc201cdff8
+  definitions: f7e0eb30065664e92d39428fcfa56f41d1b2d274e019732f59f2967e3cae3947
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -21662,13 +21708,13 @@ ResearchAssistantDeepSeek:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
   - analyze_image
-  - request_tool
   - library_search
   - library_list
   - show_on_workbench
@@ -21687,13 +21733,16 @@ ResearchAssistantDeepSeek:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
   - analyze_image
-  - request_tool
   - library_search
   - library_list
   - search_manual
@@ -21701,6 +21750,9 @@ ResearchAssistantDeepSeek:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -21708,13 +21760,13 @@ ResearchAssistantDeepSeek:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
   - analyze_image
-  - request_tool
   - library_search
   - library_list
   - show_on_workbench
@@ -21731,7 +21783,7 @@ ResearchAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 3e4fd606705c8749054ff52cb5dd245c8624636ee5f2a293328f0e2675998a71
+  system_prompt: d29f22094378123a3a16c65ae9657d485fbb9f3a838836f1c3ada5f5f18a41d5
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -21865,6 +21917,9 @@ ResearchAssistantDeepSeek:
       hiding_words: []
 ResearchAssistantGemini:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -21872,13 +21927,26 @@ ResearchAssistantGemini:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
   - analyze_image
-  - request_tool
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -21906,8 +21974,11 @@ ResearchAssistantGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 849d36318c2d89f2ebcf38004f2dbe11ec4c7335b9a009a47f8901f2e930cb71
+  definitions: 9871a932c7a5b448efd562054164b95912d1f7250a5fad4085d714a5bda16c59
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -21915,13 +21986,26 @@ ResearchAssistantGemini:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
   - analyze_image
-  - request_tool
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -21947,13 +22031,16 @@ ResearchAssistantGemini:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
   - analyze_image
-  - request_tool
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -21968,6 +22055,9 @@ ResearchAssistantGemini:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -21975,13 +22065,26 @@ ResearchAssistantGemini:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
   - analyze_image
-  - request_tool
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -22005,7 +22108,7 @@ ResearchAssistantGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 885ae6ac0dcf5374afcac7f91e50660564f8a9309a3001da86f0928432576ac6
+  system_prompt: 7abc15052d8e8fd89183e150087815e45e367a5f494aa3dacef41cb8afe155ef
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -22031,7 +22134,21 @@ ResearchAssistantGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22074,7 +22191,21 @@ ResearchAssistantGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22117,7 +22248,21 @@ ResearchAssistantGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -22139,6 +22284,9 @@ ResearchAssistantGemini:
       hiding_words: []
 ResearchAssistantGrok:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -22146,16 +22294,23 @@ ResearchAssistantGrok:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -22185,8 +22340,11 @@ ResearchAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 42d7fd99074357e95c4d55c1cf121e0642054a62475d2c99f366137c636b1ece
+  definitions: d6729fe8a6c529360eb7e23e012ced0bcf521dbc3f2ff3a6496e47a33e1a8653
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -22194,16 +22352,23 @@ ResearchAssistantGrok:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -22230,16 +22395,15 @@ ResearchAssistantGrok:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -22256,6 +22420,9 @@ ResearchAssistantGrok:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -22263,16 +22430,23 @@ ResearchAssistantGrok:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -22298,7 +22472,7 @@ ResearchAssistantGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 8f4071d5e58c20d950e92800918bb9623d4319faa209bcd4109c0bbd760611e7
+  system_prompt: a2d1f036a5a1325af4c2fbfa7ed58aedb114f92db095d1e5fa4ac3c41ee1b065
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -22324,15 +22498,24 @@ ResearchAssistantGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -22369,15 +22552,24 @@ ResearchAssistantGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -22414,15 +22606,24 @@ ResearchAssistantGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench
@@ -22438,6 +22639,9 @@ ResearchAssistantGrok:
       hiding_words: []
 ResearchAssistantMistral:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -22445,13 +22649,13 @@ ResearchAssistantMistral:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
   - analyze_image
-  - request_tool
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -22478,8 +22682,11 @@ ResearchAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: f0f4dcb124c1b0723db65be5897c253852d1a85c68df9168fc12b44ba8c8d160
+  definitions: 102fd4b5d70b83ab4d8df4b7e9729762fc9914721a002c1dc14f6871707cbc34
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -22487,13 +22694,13 @@ ResearchAssistantMistral:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
   - analyze_image
-  - request_tool
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -22519,13 +22726,16 @@ ResearchAssistantMistral:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
   - analyze_image
-  - request_tool
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -22540,6 +22750,9 @@ ResearchAssistantMistral:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -22547,13 +22760,13 @@ ResearchAssistantMistral:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
   - analyze_image
-  - request_tool
   - load_research_progress
   - save_research_progress
   - add_finding
@@ -22577,7 +22790,7 @@ ResearchAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: b476577eb89c7aab8d4cf1ea3a6a5abe63b66b31226b9deff57e830b2252dd2c
+  system_prompt: 7abc15052d8e8fd89183e150087815e45e367a5f494aa3dacef41cb8afe155ef
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -22711,6 +22924,9 @@ ResearchAssistantMistral:
       hiding_words: []
 ResearchAssistantOpenAI:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -22718,16 +22934,25 @@ ResearchAssistantOpenAI:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -22757,8 +22982,11 @@ ResearchAssistantOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 0f9b938bc8470a45bad6551077d89a25abd45592f5a089c7ae640d25c51b9c57
+  definitions: b4db59fce60546f6a25974b0b2cb25f3ecbb6324ff7e24901abc2d3a4bb0a381
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -22766,16 +22994,25 @@ ResearchAssistantOpenAI:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -22803,16 +23040,15 @@ ResearchAssistantOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -22829,6 +23065,9 @@ ResearchAssistantOpenAI:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -22836,16 +23075,25 @@ ResearchAssistantOpenAI:
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - dispatch_parallel_tasks
-  - search_web
-  - fetch_web_content
-  - tavily_search
-  - tavily_fetch
-  - request_tool
   - analyze_image
   - load_research_progress
   - save_research_progress
@@ -22871,7 +23119,7 @@ ResearchAssistantOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: a15e0c65fc071b55a3f9fc301d0fb98ee2f39f79d528eb87e5eea298d26e6036
+  system_prompt: 457cdf9c30f825684ad6e96802f82669c244e854e0571082c9fe91bb8e5c215e
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -22897,7 +23145,19 @@ ResearchAssistantOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -22905,7 +23165,6 @@ ResearchAssistantOpenAI:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     openai/no_tools:
       tools:
       - look_at_workbench
@@ -22942,7 +23201,19 @@ ResearchAssistantOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -22950,7 +23221,6 @@ ResearchAssistantOpenAI:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     gemini/no_tools:
       tools:
       - look_at_workbench
@@ -22987,7 +23257,19 @@ ResearchAssistantOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      - fetch_web_content
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -22995,7 +23277,6 @@ ResearchAssistantOpenAI:
       - read_wikipedia_article
       - search_manual
       - read_manual_page
-      - fetch_web_content
     grok/no_tools:
       tools:
       - look_at_workbench

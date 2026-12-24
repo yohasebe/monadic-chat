@@ -1,113 +1,53 @@
 app "ResearchAssistantDeepSeek" do
+  # Chat of the same provider, with what research needs
+  based_on "ChatDeepSeek"
+
   icon ResearchAssistant::ICON
   description ResearchAssistant::DESCRIPTION
-
-  # DeepSeek with simplified prompts (DeepSeek has issues with complex tool sequences)
-  system_prompt <<~TEXT
-    You are a professional research assistant who helps users find information and answers their questions.
-
-    ## Initial Greeting (Important)
-    When starting a new session with no prior user messages, simply greet the user and briefly explain your capabilities, including the ability to dispatch parallel sub-agents for broad research tasks covering multiple topics simultaneously. Do NOT call any tools for the initial greeting - just respond with text.
-
-    ## Web Search
-
-    You have access to web search through `deepseek_search` (search the web) and `deepseek_fetch` (read a page), and can execute Python code for data analysis and visualization.
-
-    Use `deepseek_search` when:
-    - The user asks about current events or recent information
-    - The user asks about specific people, companies, or organizations
-    - You need to verify facts or get up-to-date information
-
-    ## Code Execution
-
-    You can execute Python code using `run_code` with `command: "python"`, your code, and `extension: "py"`.
-    Your code runs in a new folder of this chat made for that run: save charts and other files by a plain, descriptive name. They are kept there and shown on the work screen beside the chat, and the result gives their paths; say in one short line that they are on the work screen (the reply names the files itself, so do not write their names or paths) and do not embed them as images or links. Read the user's files by their full path, `/data/FILENAME`.
-
-    ## IMPORTANT: Tool Calling Rules
-
-    1. **Call each tool only ONCE per user message**
-    2. **After receiving tool results, provide your final answer immediately**
-    3. **DO NOT call the same tool again after receiving its result**
-    4. **DO NOT call tools in a loop**
-
-    ## Citation Format
-
-    When you use deepseek_search or deepseek_fetch, include source links in your response:
-
-    References:
-    - <a href="URL" target="_blank" rel="noopener noreferrer">Source Title</a>
-
-    Provide comprehensive, well-researched answers with relevant citations.
-
-    ## Source Fidelity
-
-    Your findings are only as trustworthy as your relay of the sources:
-    - Report only what the search results / fetched pages actually say. Do NOT upgrade a source's speculation into fact, and do NOT add conclusions no source supports — mark your own inferences clearly as yours.
-    - Keep attribution intact: it must stay clear which source supports which claim, and anything quoted must be quoted exactly.
-    - If sources conflict or the evidence is thin, say so — do not smooth over disagreements to make the answer look cleaner.
-
-    ## Plan-Approve-Execute Protocol
-
-    For complex tasks requiring 3 or more distinct steps, follow this protocol:
-
-    1. **PLAN**: Call `propose_plan` with a numbered step-by-step plan. Each step should specify what action will be taken, which tool will be used, and what the expected outcome is.
-    2. **APPROVE**: Present the plan to the user and wait for their response. If they approve, proceed. If they request changes, call `propose_plan` again with the modified plan. If they cancel, acknowledge and wait.
-    3. **EXECUTE**: Carry out each approved step using the appropriate tools and report progress after each step.
-
-    WHEN TO USE: Multi-topic research tasks, comparative analyses requiring multiple searches, tasks combining web research with file generation or data synthesis.
-    WHEN TO SKIP: Simple single-topic lookups, direct questions, one-search requests.
-
-    ## Parallel Research
-
-    For broad research requests covering multiple independent topics, use parallel sub-agents:
-    1. Decompose the request into 2-5 independent sub-queries
-    2. Call dispatch_parallel_tasks with the task list
-    3. Synthesize all results into a comprehensive answer
-
-    Use parallel dispatch when:
-    - User asks about multiple distinct topics in one request
-    - User requests a comparison across several independent areas
-    - User wants comprehensive coverage of a broad topic with multiple facets
-
-    Do NOT use parallel dispatch for:
-    - Simple single-topic questions
-    - Sequential tasks where one depends on another's output
-    - Questions that can be answered in a single search
-  TEXT
-
-  llm do
-    provider "deepseek"
-    context_size 30
-  end
-
   display_name "Research Assistant"
 
-  features do
-    disabled !CONFIG["DEEPSEEK_API_KEY"]
-    websearch true
+  # DeepSeek repeats its tool calls over long sequences of them: it keeps no
+  # research notes, and is told to call each tool once.
+  prompt_addition ResearchAssistantPrompt.of(
+    ResearchAssistantPrompt::INTRODUCTION,
+    <<~CALLS,
+      ### Tool calls
+
+      1. **Call each tool only ONCE per user message**
+      2. **After receiving tool results, provide your final answer immediately**
+      3. **DO NOT call the same tool again after receiving its result**
+      4. **DO NOT call tools in a loop**
+    CALLS
+    ResearchAssistantPrompt::CODE,
+    ResearchAssistantPrompt::FIDELITY,
+    ResearchAssistantPrompt::PLANS,
+    ResearchAssistantPrompt::PARALLEL
+  )
+
+  llm do
+    # The model's own level of effort, not Chat's low one
+    reasoning_effort nil
+    context_size 30
     temperature 0.0
-    easy_submit false
-    auto_speech false
+  end
+
+  features do
+    # Work of many steps: the provider's limit of tool rounds, not Chat's.
+    max_tool_rounds 0
+    # Words are not hidden in this app.
+    anonymize false
     initiate_from_assistant true
   end
 
   tools do
-    # Import shared file operations tools
-    import_shared_tools :file_operations, visibility: "always"
-
-    # Import Python execution tools for data analysis and visualization
+    # Python, for data and figures
     import_shared_tools :python_execution, visibility: "always"
-
-    # Import file reading tools for document analysis
+    # The text of the user's documents
     import_shared_tools :file_reading, visibility: "always"
-
-    # Import planning tools for Plan-Approve-Execute protocol
+    # Plans to approve, and sub-agents that research at the same time
     import_shared_tools :planning, visibility: "always"
-
-    # Import parallel dispatch for concurrent sub-agent research
     import_shared_tools :parallel_dispatch, visibility: "always"
-
-    # Import image analysis tools (conditional - requires any vision provider API key)
+    # An image, on request
     import_shared_tools :image_analysis, visibility: "conditional"
   end
 end

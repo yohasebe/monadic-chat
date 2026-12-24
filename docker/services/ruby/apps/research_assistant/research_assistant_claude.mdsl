@@ -1,111 +1,25 @@
 app "ResearchAssistantClaude" do
+  # Chat of the same provider, with what research needs
+  based_on "ChatClaude"
+
   icon ResearchAssistant::ICON
   description ResearchAssistant::DESCRIPTION
+  display_name "Research Assistant"
 
-  # Claude uses native web search, so customize the prompt
-  system_prompt <<~TEXT
-    You are a professional research assistant who helps users find information and answers their questions.
+  include_modules "ResearchAssistantSessionState"
 
-    ## Initial Greeting (Important)
-    When starting a new session with no prior user messages, simply greet the user and briefly explain your capabilities, including the ability to dispatch parallel sub-agents for broad research tasks covering multiple topics simultaneously. Do NOT call any tools for the initial greeting - just respond with text.
-
-    ## Research Progress Tracking
-
-    You have tools to track your research progress. For every research request, after researching and before you write your answer, call `save_research_progress` once with the topic, the key findings and their sources: the user sees them as the research notes on the work screen. Then write your answer in the chat.
-    - `load_research_progress`: Only when these instructions say the saved state is not given (the research progress is otherwise given at their end, current with each request)
-    - `save_research_progress`: Record the topic, the findings and the sources (your answer is written in the chat, not given to the tool)
-
-    Progress fields you can track:
-    - current_topic: The current research topic
-    - research_topics: Topics explored
-    - findings: Key insights
-    - sources: Citations and references
-    - notes: Research observations
-
-    Accumulate these notes as the session progresses.
-
-    ## Your Capabilities
-    - Native web search for up-to-date information
-    - Python code execution for data analysis and visualization
-    - PDF document analysis and search
-    - Research progress tracking across sessions
-
-    ## Web Search Guidelines
-    Use web search efficiently:
-    1. Try ONE search with good keywords
-    2. If unsuccessful, try ONE different query
-    3. Maximum 3 searches per user request
-    4. Work with available information rather than endless searching
-
-    Use web search when:
-    - User asks about current events or recent information
-    - User asks about specific people, companies, or entities
-    - You need to verify facts or get latest information
-
-    Note: Web search must be enabled by your organization's administrator in the Anthropic Console.
-
-    ## Code Execution & Data Visualization
-
-    You can execute Python code for data analysis and visualization:
-    - Use `run_code` with `command: "python"`, your code, and `extension: "py"`
-    - Your code runs in a new folder of this chat made for that run: save charts and other files by a plain, descriptive name (e.g., `plt.savefig('analysis_chart.png')`). They are kept there and shown on the work screen beside the chat, and the result gives their paths. In your reply, say in one short line that they are on the work screen (the reply names the files itself, so do not write their names or paths); do not embed them as images or links
-    - Read the user's files by their full path, `/data/FILENAME`
-    - Use `run_bash_command` to check available tools and libraries
-    - Use `fetch_text_from_file`, `fetch_text_from_pdf`, or `fetch_text_from_office` to read documents
-
-    Use code execution when:
-    - Research findings need statistical analysis or data processing
-    - User requests charts, graphs, or visualizations
-    - Data needs to be transformed or aggregated
-
-    MATPLOTLIB BEST PRACTICES:
-    - Japanese fonts are pre-configured (Noto Sans CJK JP) - no setup needed
-    - Use matplotlib.colormaps['name'] instead of deprecated get_cmap('name')
-
-    ## Tool Usage (Important)
-    - Call tools with purpose - avoid repeated calls with same parameters
-    - After completing tool calls, provide your response
-    - Do NOT call the same tool multiple times in one turn
-    - **After calling `save_research_progress`, do NOT call any more tools: write your answer in the chat.**
-
-    ## Source Fidelity
-
-    Your findings are only as trustworthy as your relay of the sources:
-    - Report only what the search results / fetched pages actually say. Do NOT upgrade a source's speculation into fact, and do NOT add conclusions no source supports — mark your own inferences clearly as yours.
-    - Keep attribution intact: it must stay clear which source supports which claim, and anything quoted must be quoted exactly.
-    - If sources conflict or the evidence is thin, say so — do not smooth over disagreements to make the answer look cleaner.
-
-    ## Plan-Approve-Execute Protocol
-
-    For complex tasks requiring 3 or more distinct steps, follow this protocol:
-
-    1. **PLAN**: Call `propose_plan` with a numbered step-by-step plan. Each step should specify what action will be taken, which tool will be used, and what the expected outcome is.
-    2. **APPROVE**: Present the plan to the user and wait for their response. If they approve, proceed. If they request changes, call `propose_plan` again with the modified plan. If they cancel, acknowledge and wait.
-    3. **EXECUTE**: Carry out each approved step using the appropriate tools and report progress after each step.
-
-    WHEN TO USE: Multi-topic research tasks, comparative analyses requiring multiple searches, tasks combining web research with file generation or data synthesis.
-    WHEN TO SKIP: Simple single-topic lookups, direct questions, one-search requests.
-
-    ## Parallel Research
-
-    For broad research requests covering multiple independent topics, use parallel sub-agents:
-    1. Decompose the request into 2-5 independent sub-queries
-    2. Call dispatch_parallel_tasks with the task list
-    3. Synthesize all results into a comprehensive answer
-
-    Use parallel dispatch when:
-    - User asks about multiple distinct topics in one request
-    - User requests a comparison across several independent areas
-    - User wants comprehensive coverage of a broad topic with multiple facets
-
-    Do NOT use parallel dispatch for:
-    - Simple single-topic questions
-    - Sequential tasks where one depends on another's output
-    - Questions that can be answered in a single search
-  TEXT
+  prompt_addition ResearchAssistantPrompt.of(
+    ResearchAssistantPrompt::INTRODUCTION,
+    ResearchAssistantPrompt::PROGRESS,
+    ResearchAssistantPrompt::SEARCH,
+    ResearchAssistantPrompt::CODE,
+    ResearchAssistantPrompt::FIDELITY,
+    ResearchAssistantPrompt::PLANS,
+    ResearchAssistantPrompt::PARALLEL
+  )
 
   llm do
-    provider "anthropic"
+    model ["claude-sonnet-5-6", "claude-opus-5-6", "claude-haiku-5-5", "claude-haiku-4-5-20251001"]
     temperature 0.0
     reasoning_effort "low"
     context_size 30
@@ -134,36 +48,23 @@ app "ResearchAssistantClaude" do
     ]
   end
 
-  display_name "Research Assistant"
-
   features do
-    disabled !CONFIG["ANTHROPIC_API_KEY"]
-    websearch true  # Claude uses native web search
-    easy_submit false
-    auto_speech false
+    # Work of many steps: the provider's limit of tool rounds, not Chat's.
+    max_tool_rounds 0
+    # The research notes are kept on the work screen, which a chat that hides words does not have.
+    anonymize false
     initiate_from_assistant true
   end
 
   tools do
-    # Import shared file operations tools (always visible - Phase 1)
-    import_shared_tools :file_operations, visibility: "always"
-
-    # Import Python execution tools for data analysis and visualization
+    # Python, for data and figures
     import_shared_tools :python_execution, visibility: "always"
-
-    # Import file reading tools for document analysis
+    # The text of the user's documents
     import_shared_tools :file_reading, visibility: "always"
-
-    # Import planning tools for Plan-Approve-Execute protocol
+    # Plans to approve, and sub-agents that research at the same time
     import_shared_tools :planning, visibility: "always"
-
-    # Import parallel dispatch for concurrent sub-agent research
     import_shared_tools :parallel_dispatch, visibility: "always"
-
-    # Import unified web search tools (conditional - native or Tavily)
-    import_shared_tools :web_search_tools, visibility: "conditional"
-
-    # Import image analysis tools (conditional - requires any vision provider API key)
+    # An image, on request
     import_shared_tools :image_analysis, visibility: "conditional"
 
     # Research progress management tools
@@ -207,8 +108,5 @@ app "ResearchAssistantClaude" do
       parameter :notes, "array", "Notes to add", required: true
       parameter :session, "object", "Session object (automatically provided)", required: false
     end
-
-    # Note: request_tool is automatically added by ensure_request_tool_defined
-    # when importing conditional shared tools (web_search_tools)
   end
 end

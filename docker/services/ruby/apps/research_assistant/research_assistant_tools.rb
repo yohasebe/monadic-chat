@@ -16,7 +16,8 @@ module ResearchAssistantSessionState
   # turn (what the research gathers): { field => the entry's field that names it }.
   LISTS = { "research_topics" => nil, "search_history" => nil, "findings" => nil, "sources" => nil, "notes" => nil }.freeze
 
-  # Save research progress and context to session state.
+  # Save research progress and context to session state. What each list is
+  # given is added to what it holds: the notes of earlier questions stay.
   #
   # @param current_topic [String] The current research topic
   # @param research_topics [Array<String>] Research topics explored
@@ -30,14 +31,10 @@ module ResearchAssistantSessionState
                              search_history: nil, findings: nil, sources: nil, notes: nil, session: nil)
     existing = load_research_internal(session)
 
-    context = {
-      current_topic: current_topic || existing[:current_topic],
-      research_topics: research_topics || existing[:research_topics] || [],
-      search_history: search_history || existing[:search_history] || [],
-      findings: findings || existing[:findings] || [],
-      sources: sources || existing[:sources] || [],
-      notes: notes || existing[:notes] || []
-    }
+    given = { research_topics: research_topics, search_history: search_history, findings: findings,
+              sources: sources, notes: notes }
+    context = given.to_h { |field, entries| [field, Array(existing[field]) | Array(entries)] }
+    context[:current_topic] = current_topic || existing[:current_topic]
 
     monadic_save_record(key: STATE_KEY, lists: LISTS, payload: context, session: session)
   end

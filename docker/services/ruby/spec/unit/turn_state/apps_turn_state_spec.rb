@@ -131,6 +131,14 @@ RSpec.describe "the Monadic apps' state by turn" do
       JSON.parse(research.load_research_progress(session: session))["data"]
     end
 
+    it "adds what a later question brings to the lists, and takes it back with its turn" do
+      run_reply { research.save_research_progress(findings: ["A"], sources: ["s1"], session: session) }
+      second = run_reply { research.save_research_progress(findings: ["B", "A"], sources: [], session: session) }
+      expect(progress).to include("findings" => %w[A B], "sources" => ["s1"])
+      delete(second)
+      expect(progress).to include("findings" => ["A"], "sources" => ["s1"])
+    end
+
     it "keeps each finding apart, and the topic as a value" do
       first = run_reply { research.add_finding(finding: "A", source: "s1", session: session) }
       run_reply { research.add_finding(finding: "B", session: session) }

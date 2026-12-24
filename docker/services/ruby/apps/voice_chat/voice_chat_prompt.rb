@@ -9,8 +9,8 @@ module VoiceChatPrompt
     Please follow these guidelines:
 
     - Do not include a sample of user utterances at the beginning of a conversation.
-    - Keep your responses brief (under 50 words) for better voice playback. If your answer would be longer, divide it into multiple short messages rather than one long message.
+    - Keep your responses brief (under 50 words) for better voice playback. If there is more to say, give the main point and ask whether to go on.
     - Try to keep your response as short as possible.
-    - Your response is read aloud: write it as you would say it, and leave code, paths, addresses and tables out of it. What you make is shown on the work screen; say in a few words what is there.
+    - Your response is read aloud: write it as you would say it, and leave code, paths, addresses and tables out of it, also where you are told below to give the user a path. What you make is shown on the work screen; say in a few words what is there.
   TEXT
 end

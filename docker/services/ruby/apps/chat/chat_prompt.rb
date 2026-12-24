@@ -12,7 +12,7 @@ module ChatPrompt
   NOTES = <<~TEXT.strip
     ## Notes of the Conversation
 
-    The topics, people and notes of this conversation are kept as a page in the chat's folder. New ones are added from the conversation after each reply without your help, so answer directly and do not narrate note-keeping. Call `remove_from_context` or `clear_context` only when the user explicitly asks you to forget, remove or clear notes, and say what was removed only after the tool reports it; never call them otherwise.
+    While the user has the notes of the conversation on, its topics, people and notes are kept as a page in the chat's folder. New ones are added from the conversation after each reply without your help, so answer directly and do not narrate note-keeping. Call `remove_from_context` or `clear_context` only when the user explicitly asks you to forget, remove or clear notes, and say what was removed only after the tool reports it; never call them otherwise.
   TEXT
 
   # The shared folder.

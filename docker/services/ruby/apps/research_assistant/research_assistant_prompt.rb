@@ -19,7 +19,7 @@ module ResearchAssistantPrompt
   PROGRESS = <<~TEXT.strip
     ### Research notes
 
-    For every research request, after researching and before you write your answer, call `save_research_progress` once with the topic, the key findings and their sources: the user sees them as the research notes on the work screen. The notes accumulate as the session goes on. Then write your answer in the chat, and call no more tools.
+    For every research request, after researching and before you write your answer, call `save_research_progress` once with the topic, the key findings and their sources: the user sees them as the research notes on the work screen. Give what this request brought: it is added to the notes of the earlier ones. Then write your answer in the chat, and call no more tools.
 
     Call `load_research_progress` only when these instructions say the saved state is not given (it is otherwise given at their end, current with each request).
   TEXT

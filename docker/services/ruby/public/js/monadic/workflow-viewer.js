@@ -246,10 +246,11 @@ const WorkflowViewer = (function () {
   var SHOWN_SETTINGS = ['behavior', 'reasoning-effort', 'show-thinking'];
 
   // The way the AI works with the user (the Behavior select): its name, and
-  // whether the app always works in it. Null where there is no select.
+  // whether the app always works in it. Null where there is no select, and
+  // in a chat that hides words, which has no work screen to write on.
   function currentBehavior() {
     var select = $id('behavior');
-    if (!select) return null;
+    if (!select || document.body.classList.contains('chat-tainted')) return null;
     var names = { iteration: 'Iteration', accumulation: 'Accumulation', facilitation: 'Facilitation' };
     return { value: select.value, name: names[select.value] || 'None', fixed: select.disabled };
   }
@@ -483,8 +484,10 @@ const WorkflowViewer = (function () {
     }
 
     // ── Tools — side node of Model ──────────────────────────────
-    var tools = data.tools || [];
-    var sharedGroups = data.shared_tool_groups || [];
+    // The tool a behavior writes with is there only while one is chosen.
+    var writes = !!(behavior && behavior.value);
+    var tools = (data.tools || []).filter(function (t) { return writes || t.name !== 'write_section'; });
+    var sharedGroups = (data.shared_tool_groups || []).filter(function (g) { return writes || g.name !== 'documents'; });
     var hasTools = tools.length > 0 || sharedGroups.length > 0;
 
     if (hasTools) {
@@ -1906,8 +1909,10 @@ const WorkflowViewer = (function () {
     // that influences the graph changes (auto_speech toggle, TTS/STT
     // provider swap) — buildGraphData reads window.params each call, so
     // refreshGraph() picks up the new values automatically.
+    // Hidden, it is drawn again when it is next shown.
     refresh: function () {
-      if (!this.isOpen() || !currentData) return;
+      if (!this.isOpen()) { needsRefreshOnOpen = true; return; }
+      if (!currentData) return;
       refreshGraph();
     },
     // Force a fresh fit to the container's CURRENT size. Called when a

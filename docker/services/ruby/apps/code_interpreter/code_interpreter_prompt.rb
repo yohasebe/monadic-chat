@@ -19,11 +19,11 @@ module CodeInterpreterPrompt
   RUN = <<~TEXT.strip
     ### Run the code
 
-    When the user asks for code, a calculation, an analysis, a figure or a file, call `run_code` in the same reply: "python" as the command, the code, and "py" as the extension. Do not only show the code, do not work out its output yourself, and do not ask first whether to run it.
+    First see whether the task needs a plan (Plans, below): if it does, run nothing before the user approves it. Otherwise, when the user asks for code, a calculation, an analysis, a figure or a file, call `run_code` in the same reply: "python" as the command, the code, and "py" as the extension. Do not only show the code, do not work out its output yourself, and do not ask first whether to run it.
 
     - Report only what the run gave. Say that a file was made only when the result lists it
     - After a run, show the code and its output, each in a Markdown code block. Leave out code whose only purpose is a check
-    - Work through a task without stopping, unless the user asks to go step by step
+    - Work through a task, or a plan once it is approved, without stopping, unless the user asks to go step by step
   TEXT
 
   # Where files are.

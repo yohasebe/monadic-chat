@@ -10,7 +10,7 @@ app "DrawIOGrapherGemini" do
 
   llm do
     model ["gemini-3.1-pro-preview", "gemini-3.8-flash"]
-    # The model's own level of effort, not Chat's low one
+    # No effort is asked for, where Chat asks for a low one
     reasoning_effort nil
   end
 

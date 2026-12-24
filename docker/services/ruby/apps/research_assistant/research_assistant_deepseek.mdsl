@@ -14,7 +14,7 @@ app "ResearchAssistantDeepSeek" do
       ### Tool calls
 
       1. **Call each tool only ONCE per user message**
-      2. **After receiving tool results, provide your final answer immediately**
+      2. **After receiving a tool's result, call a different tool if the task still needs one; otherwise give your final answer immediately**
       3. **DO NOT call the same tool again after receiving its result**
       4. **DO NOT call tools in a loop**
     CALLS
@@ -25,7 +25,7 @@ app "ResearchAssistantDeepSeek" do
   )
 
   llm do
-    # The model's own level of effort, not Chat's low one
+    # No effort is asked for, where Chat asks for a low one
     reasoning_effort nil
     context_size 30
     temperature 0.0

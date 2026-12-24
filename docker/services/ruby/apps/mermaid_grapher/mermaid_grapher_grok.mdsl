@@ -9,7 +9,7 @@ app "MermaidGrapherGrok" do
   prompt_addition MermaidGrapher::PROMPT
 
   llm do
-    # The model's own level of effort, not Chat's low one
+    # No effort is asked for, where Chat asks for a low one
     reasoning_effort nil
     temperature 0.0
   end

@@ -74,11 +74,11 @@ app "ResearchAssistantClaude" do
 
     define_tool "save_research_progress", "Save the research progress to session state, before the answer is written in the chat" do
       parameter :current_topic, "string", "The current research topic", required: false
-      parameter :research_topics, "array", "Research topics explored (accumulated)", required: false
-      parameter :search_history, "array", "Searches performed with results (accumulated)", required: false
-      parameter :findings, "array", "Key findings and insights (accumulated)", required: false
-      parameter :sources, "array", "Citations and references (accumulated)", required: false
-      parameter :notes, "array", "Research observations (accumulated)", required: false
+      parameter :research_topics, "array", "Research topics to add", required: false
+      parameter :search_history, "array", "Searches to add, each with its result in brief", required: false
+      parameter :findings, "array", "Key findings to add", required: false
+      parameter :sources, "array", "Citations and references to add", required: false
+      parameter :notes, "array", "Research observations to add", required: false
       parameter :session, "object", "Session object (automatically provided)", required: false
     end
 

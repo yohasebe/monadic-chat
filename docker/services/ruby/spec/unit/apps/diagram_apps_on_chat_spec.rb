@@ -39,6 +39,14 @@ RSpec.describe "The diagram apps, built on Chat" do
           expect(state.settings.dig(:progressive_tools, :always_visible)).to include(tool)
         end
 
+        it "records each tool group once, as it is offered" do
+          groups = state.settings[:imported_tool_groups]
+          expect(groups.map { |group| group[:name] }.tally.values.uniq).to eq([1])
+          own = groups.find { |group| MonadicSharedTools::Registry.tools_for(group[:name]).map(&:name).include?(tool) }
+          expect(own).to include(visibility: "always")
+          expect(own[:tool_count]).to be_positive
+        end
+
         it "adds its instructions to those of Chat" do
           expect(prompt).to start_with(chat.prompts[:initial].rstrip)
           expect(prompt).to include("`#{tool}`")

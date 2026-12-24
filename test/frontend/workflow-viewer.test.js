@@ -733,6 +733,46 @@ describe('WorkflowViewer graph structure', () => {
       expect(labelOf('gpt-4o').value).toContain('reasoning: high');
     });
 
+    test('a change made while the viewer is hidden is drawn when it is next shown', async () => {
+      control('<select id="behavior"><option value="" selected>x</option><option value="iteration">y</option></select>');
+      const settled = () => new Promise(r => setTimeout(r, 60));
+      global.fetch.mockResolvedValue({ ok: true, json: async () => SAMPLE_MINIMAL });
+      window.WorkflowViewer.setDisplayMode('hidden');
+      window.WorkflowViewer.setDisplayMode('floating');
+      await settled();
+      expect(labelOf('Behavior: None')).toBeDefined();
+      window.WorkflowViewer.setDisplayMode('hidden');
+      const behavior = document.getElementById('behavior');
+      behavior.value = 'iteration';
+      behavior.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(labelOf('Behavior: Iteration')).toBeUndefined();
+      window.WorkflowViewer.setDisplayMode('floating');
+      await settled();
+      expect(labelOf('Behavior: Iteration')).toBeDefined();
+    });
+
+    test('a chat that hides words has no behavior', async () => {
+      control('<select id="behavior"><option value="iteration" selected>x</option></select>');
+      document.body.classList.add('chat-tainted');
+      await loadAppWithData(SAMPLE_MINIMAL);
+      document.body.classList.remove('chat-tainted');
+      expect(labelOf('Behavior')).toBeUndefined();
+    });
+
+    test('the tool a behavior writes with is counted only while one is chosen', async () => {
+      control('<select id="behavior"><option value="" selected>x</option><option value="iteration">y</option></select>');
+      await loadAppWithData(Object.assign({}, SAMPLE_MINIMAL, {
+        tools: [{ name: 'write_section', visibility: 'always' }, { name: 'other_tool', visibility: 'always' }],
+        shared_tool_groups: [{ name: 'documents', visibility: 'always', tool_names: ['write_section'] }]
+      }));
+      expect(labelOf('Tools (Always)').value).toContain('\u00b7 1');
+      window.WorkflowViewer.setDisplayMode('floating');
+      const behavior = document.getElementById('behavior');
+      behavior.value = 'iteration';
+      behavior.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(labelOf('Tools (Always)').value).toContain('\u00b7 2');
+    });
+
     test('no effort is shown for a model that has none to choose', async () => {
       control('<select id="reasoning-effort" disabled><option selected>N/A</option></select>');
       await loadAppWithData(SAMPLE_MINIMAL);

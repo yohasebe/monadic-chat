@@ -327,13 +327,7 @@ module GrokHelper
 
     # Handle initiate_from_assistant case
     if context_messages.length == 1 && context_messages[0]["role"] == "system"
-      initial_message = if app_name = obj["app_name"]
-                          app_name.include?("CodeInterpreter") || app_name.include?("code_interpreter") ?
-                            "Use the check_environment function to verify the Python environment, then introduce yourself and explain what you can do." :
-                            "Please proceed according to your system instructions and introduce yourself."
-                        else
-                          "Please proceed according to your system instructions and introduce yourself."
-                        end
+      initial_message = "Please proceed according to your system instructions and introduce yourself."
       context_messages << { "role" => "user", "content" => [{ "type" => "text", "text" => initial_message }] }
     end
 

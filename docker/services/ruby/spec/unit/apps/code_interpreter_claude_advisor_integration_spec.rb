@@ -3,6 +3,7 @@
 require 'spec_helper'
 require_relative '../../../lib/monadic/dsl'
 require_relative '../../../lib/monadic/dsl/loader'
+require_relative '../../support/mdsl_source'
 
 # Integration check: verify code_interpreter_claude.mdsl loads cleanly with
 # the advisor_tool DSL block and that the generated class carries the
@@ -19,7 +20,7 @@ RSpec.describe 'Code Interpreter Claude advisor_tool integration' do
   # Force a fresh MDSL load before every example to avoid spec-ordering
   # issues where another spec has cached the class at a different state.
   before do
-    MonadicDSL::Loader.load(mdsl_path)
+    MdslSource.load(mdsl_path)
   end
 
   let(:settings) do

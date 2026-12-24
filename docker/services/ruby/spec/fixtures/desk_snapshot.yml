@@ -2773,10 +2773,27 @@ ChatOpenAI:
       hiding_words: []
 CodeInterpreterClaude:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -2784,12 +2801,8 @@ CodeInterpreterClaude:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2808,12 +2821,29 @@ CodeInterpreterClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: aff1374a35476395bbd26c6182272c7b0eda9dca62ac8c1b31c645fa798a46b3
+  definitions: 49f3341ab9d73a62293368ca4f1a99c7bf06176455abbeb11c61cee67929992b
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -2821,12 +2851,8 @@ CodeInterpreterClaude:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2842,13 +2868,16 @@ CodeInterpreterClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
   - analyze_image
-  - request_tool
   - library_search
   - library_list
   - search_manual
@@ -2856,10 +2885,27 @@ CodeInterpreterClaude:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -2867,12 +2913,8 @@ CodeInterpreterClaude:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2887,7 +2929,7 @@ CodeInterpreterClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: edee30aadb93e7bf80dbd0b631751eb29a3abd5d834c8b52f64d272718476517
+  system_prompt: 82d35d1872ca7aae2f900a4df6149fb180544bf0859601759ec9fa827bad8bc3
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -2913,6 +2955,16 @@ CodeInterpreterClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -2956,6 +3008,16 @@ CodeInterpreterClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -2999,6 +3061,16 @@ CodeInterpreterClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -3021,10 +3093,17 @@ CodeInterpreterClaude:
       hiding_words: []
 CodeInterpreterCohere:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3032,12 +3111,8 @@ CodeInterpreterCohere:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3055,12 +3130,19 @@ CodeInterpreterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 908ae7014d147cf01ed1b9ea3e94ee6ed1478314fbaa50e571c68f37a1f7a833
+  definitions: b1df63741b16c2bf025ba633bd910f2cc3aefe2a448efe78e71c89ae62772f8a
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3068,12 +3150,8 @@ CodeInterpreterCohere:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3088,13 +3166,16 @@ CodeInterpreterCohere:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
   - analyze_image
-  - request_tool
   - library_search
   - library_list
   - search_manual
@@ -3102,10 +3183,17 @@ CodeInterpreterCohere:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3113,12 +3201,8 @@ CodeInterpreterCohere:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3132,7 +3216,7 @@ CodeInterpreterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 441449dfe2a64a03421e66d65cc2c0793858ee3931b815562ee00daf381a7ad5
+  system_prompt: d57d8ae5dd07e69b857031624991968048d31113c3c144a0777eecf2303b4c4b
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -3266,10 +3350,17 @@ CodeInterpreterCohere:
       hiding_words: []
 CodeInterpreterDeepSeek:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3277,12 +3368,8 @@ CodeInterpreterDeepSeek:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3300,12 +3387,19 @@ CodeInterpreterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 908ae7014d147cf01ed1b9ea3e94ee6ed1478314fbaa50e571c68f37a1f7a833
+  definitions: b1df63741b16c2bf025ba633bd910f2cc3aefe2a448efe78e71c89ae62772f8a
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3313,12 +3407,8 @@ CodeInterpreterDeepSeek:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3335,13 +3425,16 @@ CodeInterpreterDeepSeek:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
   - analyze_image
-  - request_tool
   - library_search
   - library_list
   - search_manual
@@ -3349,10 +3442,17 @@ CodeInterpreterDeepSeek:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3360,12 +3460,8 @@ CodeInterpreterDeepSeek:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3380,7 +3476,7 @@ CodeInterpreterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 759e852348106dc53ce4dffa57cec8751d8ce87cc429a95d15cf465869bb179d
+  system_prompt: 2605a072e356649d99cfc621023e1385db67a64a26f9935838e578a9123cbdbc
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -3514,10 +3610,30 @@ CodeInterpreterDeepSeek:
       hiding_words: []
 CodeInterpreterGemini:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3525,12 +3641,8 @@ CodeInterpreterGemini:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3549,12 +3661,32 @@ CodeInterpreterGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a0166547bf800c6d30859f7110710b6778f831aa2ecb766c070e312ff1faca6a
+  definitions: 7610b6175a69b5ad719e45fbddac5222f727a002d54c75f5d98731553faf38ad
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3562,12 +3694,8 @@ CodeInterpreterGemini:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3584,13 +3712,16 @@ CodeInterpreterGemini:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
   - analyze_image
-  - request_tool
   - library_search
   - library_list
   - search_manual
@@ -3598,10 +3729,30 @@ CodeInterpreterGemini:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3609,12 +3760,8 @@ CodeInterpreterGemini:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3629,7 +3776,7 @@ CodeInterpreterGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 3229c65cdcee342037c53a1a1e5faf6c0d6e7f2dc7910b31682f440cfd4f8e03
+  system_prompt: d57d8ae5dd07e69b857031624991968048d31113c3c144a0777eecf2303b4c4b
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -3655,7 +3802,21 @@ CodeInterpreterGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3698,7 +3859,21 @@ CodeInterpreterGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3741,7 +3916,21 @@ CodeInterpreterGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3763,10 +3952,28 @@ CodeInterpreterGemini:
       hiding_words: []
 CodeInterpreterGrok:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3774,13 +3981,9 @@ CodeInterpreterGrok:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - grok_code_agent
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3799,12 +4002,30 @@ CodeInterpreterGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 0a5574c9059d24252c4b7f487ea399f1bca5f533edeb79d441a4ad8275c466f8
+  definitions: 948d8bb8d85f6533301bcf6a25d1a3b11252b62ca99f4997a2e7ca964f16d815
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3812,13 +4033,9 @@ CodeInterpreterGrok:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - grok_code_agent
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3834,13 +4051,16 @@ CodeInterpreterGrok:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
   - analyze_image
-  - request_tool
   - grok_code_agent
   - library_search
   - library_list
@@ -3849,10 +4069,28 @@ CodeInterpreterGrok:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3860,13 +4098,9 @@ CodeInterpreterGrok:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - grok_code_agent
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3881,7 +4115,7 @@ CodeInterpreterGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: fd1ea8f1f6bef123042e45201e0dcda7237d0504a29c1b28cd2313f46598f6d0
+  system_prompt: 72d4f988d663990eabac5bc5afc5117593e5e2ff982dae982722871bb622fdbd
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -3907,7 +4141,18 @@ CodeInterpreterGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3950,7 +4195,18 @@ CodeInterpreterGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -3993,7 +4249,18 @@ CodeInterpreterGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -4015,10 +4282,17 @@ CodeInterpreterGrok:
       hiding_words: []
 CodeInterpreterMistral:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -4026,12 +4300,8 @@ CodeInterpreterMistral:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4049,12 +4319,19 @@ CodeInterpreterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 908ae7014d147cf01ed1b9ea3e94ee6ed1478314fbaa50e571c68f37a1f7a833
+  definitions: b1df63741b16c2bf025ba633bd910f2cc3aefe2a448efe78e71c89ae62772f8a
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -4062,12 +4339,8 @@ CodeInterpreterMistral:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4084,13 +4357,16 @@ CodeInterpreterMistral:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
   - analyze_image
-  - request_tool
   - library_search
   - library_list
   - search_manual
@@ -4098,10 +4374,17 @@ CodeInterpreterMistral:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -4109,12 +4392,8 @@ CodeInterpreterMistral:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4129,7 +4408,7 @@ CodeInterpreterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 67f8b2f072940ab64976941c567acbe86d18aafd3ff35d837a69b5d5dcbd2f36
+  system_prompt: d57d8ae5dd07e69b857031624991968048d31113c3c144a0777eecf2303b4c4b
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -4263,10 +4542,30 @@ CodeInterpreterMistral:
       hiding_words: []
 CodeInterpreterOpenAI:
   tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -4274,13 +4573,9 @@ CodeInterpreterOpenAI:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - openai_code_agent
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4299,12 +4594,32 @@ CodeInterpreterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 34171306ce6bc59da5e4a4529760d942fc21cacf8133ed1753565f8a249061d8
+  definitions: 73c5a3df2997fdf65c9add37272040833a6a0038f411d86dc43c573252deadeb
   offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -4312,13 +4627,9 @@ CodeInterpreterOpenAI:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - openai_code_agent
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4335,13 +4646,16 @@ CodeInterpreterOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
   - propose_plan
   - report_verification
   - analyze_image
-  - request_tool
   - openai_code_agent
   - library_search
   - library_list
@@ -4350,10 +4664,30 @@ CodeInterpreterOpenAI:
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -4361,13 +4695,9 @@ CodeInterpreterOpenAI:
   - report_verification
   - parallel_run_code
   - analyze_image
-  - request_tool
   - openai_code_agent
   - library_search
   - library_list
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4382,7 +4712,7 @@ CodeInterpreterOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: a35e4485d293184c8dfdaed45ac3d5767180e28c08bba79d5e913428ee7e857d
+  system_prompt: 8855e1a8ff93f1175f8ac3ce4c7d508ce5d4ca629ee9eece365aaaaf8aa2befa
   observation: f19009443b8a0a0003680001a386ef08694e3b9085e860fb0f1ee1f0f118d4f8
   live:
     openai/tools:
@@ -4408,6 +4738,19 @@ CodeInterpreterOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -4451,6 +4794,19 @@ CodeInterpreterOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -4494,6 +4850,19 @@ CodeInterpreterOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time

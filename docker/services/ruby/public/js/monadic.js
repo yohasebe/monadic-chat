@@ -231,6 +231,7 @@ function fillBehaviors(offered, kept, fixed) {
     label.dataset.i18n = labelKey;
     label.textContent = t(labelKey, text);
   }
+  if (typeof window.WorkflowViewer !== "undefined" && window.WorkflowViewer.refresh) window.WorkflowViewer.refresh();
 }
 window.fillBehaviors = fillBehaviors;
 window.applyAppCapabilityClasses = applyAppCapabilityClasses;

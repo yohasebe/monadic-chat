@@ -34,6 +34,7 @@
     - In Chat and Coding Assistant, press `Allow this` once per chat to let the AI run code and commands in the Python container
     - In Live Conversation, press `Allow in this conversation` under the conversation's controls once per chat to let the AI run code; the Python container starts then, or when Live Conversation begins in a chat already allowed, if it is not running
     - Select lines of a run's code or output in the `Terminal` tab to point at them with your next message; in Live Conversation the AI reads them when it looks at the work screen
+    - Workflow Viewer shows the behavior, the reasoning effort, whether thinking is shown, and the additional system prompt
     - Code Interpreter has the tools of Chat
     - Research Assistant has the tools of Chat, and searches the web as Chat of the same provider does
     - Voice Chat has the tools of Chat: ask by voice for a diagram, a file or code to run, shown on the work screen

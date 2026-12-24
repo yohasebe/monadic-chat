@@ -42,6 +42,9 @@ const WorkflowViewer = (function () {
   let viewStates = {};       // Per-app saved view: { scale, tx, ty }
   let skipNextResize = false; // Suppress ResizeObserver after view restore
   let themeHandler = null;   // Stored for cleanup in destroy()
+  let settingHandler = null; // Stored for cleanup in destroy()
+  let additionalHandler = null; // Stored for cleanup in destroy()
+  let additionalShown = false; // Whether the diagram drawn names an additional system prompt
   let cellsByType = {};      // { 'input': cell, 'model': cell, ... }
   let toolCells = [];        // The boxes of tools, in the order drawn
   let edgesByKey = {};       // { 'input→prompt': edgeCell, ... }
@@ -237,6 +240,36 @@ const WorkflowViewer = (function () {
     });
   }
 
+  // ── The settings as they stand ───────────────────────────────
+
+  // The settings the diagram shows; a change of one draws it again.
+  var SHOWN_SETTINGS = ['behavior', 'reasoning-effort', 'show-thinking'];
+
+  // The way the AI works with the user (the Behavior select): its name, and
+  // whether the app always works in it. Null where there is no select.
+  function currentBehavior() {
+    var select = $id('behavior');
+    if (!select) return null;
+    var names = { iteration: 'Iteration', accumulation: 'Accumulation', facilitation: 'Facilitation' };
+    return { value: select.value, name: names[select.value] || 'None', fixed: select.disabled };
+  }
+
+  // What the model is asked for beside its name: how much it reasons, where
+  // it can be chosen, and whether its thinking is shown.
+  function currentReasoning() {
+    var lines = [];
+    var effort = $id('reasoning-effort');
+    if (effort && !effort.disabled && effort.value) lines.push('reasoning: ' + escHtml(effort.value));
+    var thinking = $id('show-thinking');
+    if (thinking && !thinking.disabled) lines.push('thinking: ' + (thinking.checked ? 'shown' : 'hidden'));
+    return lines;
+  }
+
+  // Whether the user has added a text of their own to the system prompt.
+  function hasAdditionalPrompt() {
+    return !!(window.OwnInstructions && window.OwnInstructions.value().trim());
+  }
+
   /**
    * Build an HTML label for a node.
    * opts: expandable, collapsible, separator, noBullets, scrollText, scrollHeight
@@ -383,15 +416,30 @@ const WorkflowViewer = (function () {
     // 2. System Prompt — expandable (scrollable when expanded)
     var promptId = nid();
     var promptExp = expanded.has('prompt');
+    additionalShown = hasAdditionalPrompt();
     nodes.push({
       id: promptId, type: 'prompt', heading: 'System Prompt',
-      body: [], flow: true,
+      body: additionalShown ? ['App', 'Additional system prompt'] : [], flow: true,
       promptText: promptExp ? (data.system_prompt || null) : null,
       expandKey: promptExp ? null : 'prompt',
       collapseKey: promptExp ? 'prompt' : null,
       tooltip: promptExp ? 'Click to collapse' : 'Click to show excerpt'
     });
     flowEdges.push({ from: inputId, to: promptId });
+
+    // The behavior — side node of System Prompt: it adds its instructions
+    // there, and has the AI write the document on the work screen.
+    var behavior = currentBehavior();
+    if (behavior) {
+      var bId = nid();
+      nodes.push({
+        id: bId, type: 'behavior', heading: 'Behavior: ' + behavior.name,
+        body: [behavior.fixed ? 'fixed by the app' : 'can be chosen']
+          .concat(behavior.value ? ['writes with: Write Section'] : []),
+        flow: false, sideOf: promptId, side: 'left'
+      });
+      sideEdges.push({ from: promptId, to: bId, dashed: true, noArrow: true, direction: 'left' });
+    }
 
     // 3. Model — expandable
     // The model chosen in the settings, where it is one of the app's.
@@ -400,12 +448,11 @@ const WorkflowViewer = (function () {
     var modelId = nid();
     var core = data.core || {};
     var modelExp = expanded.has('model');
-    var modelBody = [];
+    var modelBody = currentReasoning();
     if (modelExp) {
       if (data.provider) modelBody.push('provider: ' + data.provider);
       if ((data.models || []).length > 1) modelBody.push('models: ' + data.models.join(', '));
       if (core.temperature != null) modelBody.push('temperature: ' + core.temperature);
-      if (core.reasoning_effort) modelBody.push('reasoning: ' + core.reasoning_effort);
       if (core.context_size) modelBody.push('context: ' + core.context_size + ' msgs');
       if (core.max_tokens) modelBody.push('max tokens: ' + core.max_tokens);
     }
@@ -559,7 +606,7 @@ const WorkflowViewer = (function () {
       return makeStyle(c.input, c.inputBdr, { arcSize: 40 });
     case 'speech':
       return makeStyle(c.speech, c.speechBdr, { arcSize: 40 });
-    case 'prompt':
+    case 'prompt': case 'behavior':
       return makeStyle(c.prompt, c.promptBdr, { rounded: false });
     case 'model':
       return makeStyle(c.model, c.modelBdr);
@@ -612,7 +659,7 @@ const WorkflowViewer = (function () {
         var minW;
         if (hasScrollText) minW = 320;
         else if (n.isToolContainer) minW = 160;
-        else if (n.type === 'feature' || n.type === 'history') minW = 140;
+        else if (n.type === 'feature' || n.type === 'history' || n.type === 'behavior') minW = 140;
         else minW = 150;
         if (!hasScrollText) minW = Math.max(minW, labelWidth(lbl) + PAD * 2 + 4);
 
@@ -1688,6 +1735,16 @@ const WorkflowViewer = (function () {
           }, 80);
         }).observe(container);
       }
+      settingHandler = function (e) {
+        if (e.target && SHOWN_SETTINGS.indexOf(e.target.id) >= 0) self.refresh();
+      };
+      document.addEventListener('change', settingHandler);
+      // Told of each character typed there: drawn again only when a text
+      // appears or goes.
+      additionalHandler = function () {
+        if (hasAdditionalPrompt() !== additionalShown) self.refresh();
+      };
+      document.addEventListener('own-instructions-change', additionalHandler);
       initialised = true;
       // Self-subscribe to #apps change so the viewer reacts regardless of
       // when other listeners are registered. utilities.js also calls
@@ -1900,6 +1957,8 @@ const WorkflowViewer = (function () {
       hideTooltip();
       if (tooltip && tooltip.parentNode) { tooltip.parentNode.removeChild(tooltip); tooltip = null; }
       if (themeHandler) { window.removeEventListener('theme-applied', themeHandler); themeHandler = null; }
+      if (settingHandler) { document.removeEventListener('change', settingHandler); settingHandler = null; }
+      if (additionalHandler) { document.removeEventListener('own-instructions-change', additionalHandler); additionalHandler = null; }
       // Let go of the tooltips initButtonTooltips attached, so they do not
       // stay when the module is made again (e.g. in tests).
       if (window.MonadicTip) {

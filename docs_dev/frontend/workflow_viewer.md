@@ -7,13 +7,18 @@ The Workflow Viewer visualises each MDSL app's internal pipeline as an interacti
 | Type | Heading | Position | Colour | Description |
 |------|---------|----------|--------|-------------|
 | `input` | User Input | Flow (center) | Blue | Shows input types (Text, Image, PDF) |
-| `prompt` | System Prompt | Flow (center) | Purple | Expandable to show prompt excerpt |
-| `model` | Model name | Flow (center) | Green | Expandable to show parameters |
+| `prompt` | System Prompt | Flow (center) | Purple | Expandable to show prompt excerpt; lists the additional system prompt when there is one |
+| `behavior` | Behavior: its name | Side (left of System Prompt) | Purple | Read from the `#behavior` select: the value, and whether the app fixes it (the select is disabled) |
+| `model` | Model name | Flow (center) | Green | The chosen reasoning effort and thinking display; expandable to show parameters |
 | `response` | Response | Flow (center) | Blue | Shows output types (Text Output, HTML Output) |
 | `toolGroup` | Tools (Always), Tools (Conditional) | Side (right of Model) | Orange | One box per visibility, closed at first; collapsible tool groups inside |
 | `agent` | Agent name | Side (right of Model) | Red | Expandable to show backend model |
 | `feature` | Features | Side (right of Model) | Grey | Enabled feature flags |
 | `history` | Message History | Side (left of Response) | Yellow | Always present; conversation loop source |
+
+### Current Settings
+
+`SHOWN_SETTINGS` names the controls the diagram reads (`behavior`, `reasoning-effort`, `show-thinking`, `own-instructions`). A `change` event of one of them draws the diagram again, as does `fillBehaviors`.
 
 ### Message History
 

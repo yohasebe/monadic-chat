@@ -16,6 +16,12 @@ The toolbar inside the viewer provides Zoom out, Zoom in, Fit to view, Save as S
 
 Nodes are color-coded by role — the legend at the bottom lists the categories (Input/Response, Speech (STT/TTS), Prompt, Model, Tool, Agent, Feature, Context). The vertical spine shows the conversation flow (input → prompt → model → response, plus speech input/output when enabled); side nodes show the app's tools, agents, features, and Monadic context schema.
 
+The diagram follows the current settings:
+
+- **Behavior** — how the AI works with you, joined to the system prompt it adds to: the one chosen, or the one the app always works by.
+- **System Prompt** — lists the additional system prompt when you have written one. Click the node for an excerpt of the app's prompt.
+- **Model** — the reasoning effort, for models where it can be chosen, and whether thinking is shown. Click the node for the other parameters.
+
 ### Tools and skill groups
 
 The app's own tools and its shared skill groups are in two nodes, each closed at first and showing the number of its tools. Click a node to list what it holds, a group to expand or collapse it, and the node's heading to close it.

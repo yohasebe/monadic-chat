@@ -709,8 +709,7 @@ module OpenAIHelper
         session: session,
         options: {
           websearch_enabled: websearch_enabled,
-          websearch_prompt: websearch_prompt,
-          system_prompt_suffix: obj["system_prompt_suffix"]
+          websearch_prompt: websearch_prompt
         },
         separator: "\n\n"
       )

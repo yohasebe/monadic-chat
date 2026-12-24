@@ -302,8 +302,7 @@ module DeepSeekHelper
         content = Monadic::Utils::SystemPromptInjector.augment(
           base_prompt: msg["text"], session: session,
           options: {
-            websearch_enabled: websearch, websearch_prompt: WEBSEARCH_PROMPT,
-            system_prompt_suffix: obj["system_prompt_suffix"]
+            websearch_enabled: websearch, websearch_prompt: WEBSEARCH_PROMPT
           },
           separator: "\n\n---\n\n"
         )

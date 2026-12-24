@@ -1834,8 +1834,7 @@ module GeminiHelper
         session: session,
         options: {
           websearch_enabled: use_native_websearch,
-          websearch_prompt: Monadic::WebSearchSetting::NATIVE_PROMPT,
-          system_prompt_suffix: obj["system_prompt_suffix"]
+          websearch_prompt: Monadic::WebSearchSetting::NATIVE_PROMPT
         },
         separator: "\n\n---\n\n"
       )

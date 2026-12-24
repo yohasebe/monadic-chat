@@ -298,8 +298,7 @@ module GrokHelper
         augmented_text = Monadic::Utils::SystemPromptInjector.augment(
           base_prompt: msg["text"], session: session,
           options: {
-            websearch_enabled: websearch_native, websearch_prompt: Monadic::WebSearchSetting::NATIVE_PROMPT,
-            system_prompt_suffix: obj["system_prompt_suffix"]
+            websearch_enabled: websearch_native, websearch_prompt: Monadic::WebSearchSetting::NATIVE_PROMPT
           },
           separator: "\n\n---\n\n"
         )

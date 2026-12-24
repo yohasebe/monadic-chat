@@ -188,16 +188,6 @@ module Monadic
           condition: ->(_session, _options) { true },
           generator: ->(_session, _options) { MATH_PROMPT }
         },
-        {
-          name: :system_prompt_suffix,
-          priority: 40,
-          condition: ->(_session, options) {
-            !options[:system_prompt_suffix].to_s.strip.empty?
-          },
-          generator: ->(_session, options) {
-            options[:system_prompt_suffix].to_s.strip
-          }
-        },
         # Expressive Speech — appended at the very end so that prompt caches
         # (Anthropic, OpenAI) keep the stable prefix hot even when the user
         # switches TTS providers mid-conversation.
@@ -519,7 +509,6 @@ module Monadic
         # @param options [Hash] Options hash containing:
         #   - websearch_enabled [Boolean] Whether web search is enabled
         #   - websearch_prompt [String] Provider-specific web search prompt
-        #   - system_prompt_suffix [String] Custom system prompt suffix
         #   - prompt_suffix [String] User message suffix
         # @param context [Symbol] Context type (:system or :user), defaults to :system
         # @return [Array<Hash>] Array of injection parts with :name and :content

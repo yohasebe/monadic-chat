@@ -1132,8 +1132,7 @@ module MistralHelper
           session: session,
           options: {
             websearch_enabled: search_told,
-            websearch_prompt: WEBSEARCH_PROMPT,
-            system_prompt_suffix: obj["system_prompt_suffix"]
+            websearch_prompt: WEBSEARCH_PROMPT
           },
           separator: "\n\n---\n\n"
         )

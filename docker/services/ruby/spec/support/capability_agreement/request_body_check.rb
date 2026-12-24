@@ -23,7 +23,8 @@ require "base64"
 # client.
 RSpec.describe "Capability note in the request body" do
   header = "## What your tools can do now"
-  suffix = "Suffix of this app."
+  # A part of the system prompt that every app has.
+  math = Monadic::Utils::SystemPromptInjector::MATH_PROMPT.strip
   reader_tool = "fetch_text_from_pdf"
   called_tool = "look_up_term"
 
@@ -47,7 +48,6 @@ RSpec.describe "Capability note in the request body" do
   end
 
   define_method(:reply_body) { |text| reply_body.new(text) }
-  define_method(:suffix) { suffix }
 
   # The system prompt of a request body, in each provider's place for it.
   def system_text(body)
@@ -198,8 +198,7 @@ RSpec.describe "Capability note in the request body" do
     end
 
     session = { parameters: { "app_name" => "NotesApp", "model" => model, "context_size" => "5", "max_tokens" => "100",
-                              "message" => "Define it", "tools" => tools.to_json, "temperature" => "0.5",
-                              "system_prompt_suffix" => suffix },
+                              "message" => "Define it", "tools" => tools.to_json, "temperature" => "0.5" },
                 messages: [{ "role" => "system", "text" => "S", "active" => true },
                            { "role" => "user", "text" => "Define it", "active" => true }] }
     request_ids.each do |request_id|
@@ -233,7 +232,7 @@ RSpec.describe "Capability note in the request body" do
           expect(system).to start_with("S")
           expect(system.scan(header).size).to eq(1)
           expect(system).to include("Reading documents with #{reader_tool}: not ready")
-          expect(system.scan(suffix).size).to eq(1)
+          expect(system.scan(math).size).to eq(1)
           expect(JSON.generate(body).scan(header).size).to eq(1)
         end
         expect(JSON.generate(bodies.last)).to include("term found")
@@ -244,7 +243,7 @@ RSpec.describe "Capability note in the request body" do
         expect(@tool_calls).to eq([:ran])
         expect(bodies.size).to eq(2)
         expect(bodies.map { |b| JSON.generate(b) }.join).not_to include(header)
-        expect(bodies.map { |b| system_text(b).scan(suffix).size }).to eq([1, 1])
+        expect(bodies.map { |b| system_text(b).scan(math).size }).to eq([1, 1])
         expect(Monadic::Utils::ContainerProbe).not_to have_received(:check)
       end
     end
@@ -295,7 +294,7 @@ RSpec.describe "Capability note in the request body" do
     session = { parameters: {}, chat_id: Monadic::Workspace::Ids.generate(:chat),
                 messages: [{ "role" => "system", "text" => "S", "active" => true }] }
     page = { "app_name" => "NotesApp", "model" => model, "context_size" => "5", "max_tokens" => "100",
-             "tools" => tools.to_json, "temperature" => "0.5", "system_prompt_suffix" => suffix }
+             "tools" => tools.to_json, "temperature" => "0.5" }
     queue = Queue.new
     # The connection's session, as the server sets it when the page connects.
     Thread.current[:rack_session] = session
@@ -319,7 +318,7 @@ RSpec.describe "Capability note in the request body" do
         system = system_text(body)
         expect(system).to start_with("S")
         expect(system.scan(header).size).to eq(1)
-        expect(system.scan(suffix).size).to eq(1)
+        expect(system.scan(math).size).to eq(1)
         expect(JSON.generate(body).scan(header).size).to eq(1)
       end
       # The second message's request carries the first exchange as history.

@@ -37,8 +37,4 @@ RSpec.describe DeepSeekHelper do
       .with(hash_including(base_prompt: "BASE PROMPT")).and_call_original
     expect(sent_system_prompt({})).to start_with("BASE PROMPT")
   end
-
-  it "includes the app's system_prompt_suffix" do
-    expect(sent_system_prompt({ "system_prompt_suffix" => "SUFFIX RULE" })).to include("SUFFIX RULE")
-  end
 end

@@ -49,6 +49,16 @@ describe('system settings layout', () => {
     expect(button.parentElement).toBe(page.getElementById('prompt-toggle-assistant').parentElement);
   });
 
+  it('keeps the additional system prompt closed under a button beside them', () => {
+    const button = page.getElementById('own-instructions-toggle');
+    expect(button.hasAttribute('data-disclosure')).toBe(true);
+    expect(button.parentElement).toBe(page.getElementById('prompt-toggle-assistant').parentElement);
+    const part = page.getElementById(button.getAttribute('aria-controls'));
+    expect(part.contains(page.getElementById('own-instructions'))).toBe(true);
+    expect(part.classList.contains('collapse')).toBe(true);
+    expect(part.classList.contains('show')).toBe(false);
+  });
+
   it('names the button in every language of the page', () => {
     const languages = (translations.match(/^\s*initialPromptAIUser:/gm) || []).length;
     expect(languages).toBeGreaterThan(1);

@@ -1,6 +1,7 @@
 // The user's own instructions for a chat: the field in the settings view
 // of an app that takes them (its allow_own_instructions setting), shown
-// there as the additional system prompt. The field's text goes with each
+// there as the additional system prompt. The field starts closed under its
+// button, open in a chat that has a text. The field's text goes with each
 // message; the server settles it as the message is accepted, so a change
 // counts from the next message. A Live conversation takes it as it is
 // started and has it until it is stopped.
@@ -52,10 +53,21 @@
       typeof window.MainTabs.mode === 'function' && window.MainTabs.mode() === 'active';
   }
 
+  // Shows or closes the field, and its button says which.
+  function open(on) {
+    const box = $id('own-instructions-box');
+    if (box) box.classList.toggle('show', on);
+    const button = $id('own-instructions-toggle');
+    if (button) button.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+
   function render() {
     const box = $id('own-instructions-box');
     if (!box) return;
-    $toggle(box, state.allowed);
+    $toggle($id('own-instructions-toggle'), state.allowed);
+    $toggle($id('own-instructions-set'), !!value().trim());
+    // What keeps a message from being sent is not left out of sight.
+    if (tooLong()) open(true);
     const label = document.querySelector('#prompt-toggle-assistant span');
     if (label) {
       // The key too, so that a change of language keeps the name.
@@ -99,6 +111,7 @@
     if (el) el.value = text;
     state.sent = text;
     state.before = text;
+    open(!!text.trim());
   }
 
   // The app shown (its name, and its settings as the server sent them):

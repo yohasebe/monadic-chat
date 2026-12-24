@@ -3239,45 +3239,58 @@ img.base64-image,
 
 /* Status message enhancements: as tall as the small buttons beside it
    (buttons.css), its corners theirs. */
+/* One line, as wide as its text up to a part of the bar; a text cut even so
+   is shown whole in #status-notice. */
 #status-message {
   height: var(--btn-h-sm);
+  line-height: calc(var(--btn-h-sm) - 2px);
   padding: 0 0.5rem;
   border-radius: var(--radius-control);
   border: 1px solid #dee2e6;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
   font-size: inherit;
-  width: 250px;
-  max-width: 250px;
+  min-width: 250px;
+  max-width: max(250px, 40vw);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   background-color: #f8f9fa;
-  line-height: normal;
   box-sizing: border-box;
-  flex-shrink: 1;
-  min-width: 0;
 }
 
-#status-message > * {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex-shrink: 1;
-  min-width: 0;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-}
-
-#status-message i {
+#status-message i,
+.status-notice i {
   margin-right: 0.5rem;
+}
+
+.status-notice {
+  position: fixed;
+  top: calc(65px + var(--spacing-xs));
+  right: var(--spacing-md);
+  z-index: 1045;
   display: flex;
-  align-items: center;
-  line-height: 1;
-  flex-shrink: 0;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  max-width: min(36rem, calc(100vw - 2 * var(--spacing-md)));
+  padding: var(--spacing-sm);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  border: var(--border-width) solid var(--border-tertiary);
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-lg);
+}
+
+.status-notice[hidden] {
+  display: none;
+}
+
+#status-notice-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0.25rem;
+}
+
+#status-notice-close {
+  flex: none;
 }
 
 /* Unified status styling */
@@ -4809,19 +4822,22 @@ i.fas.fa-bolt,
 /* Status message responsive widths */
 @media (max-width: 900px) {
   #status-message {
-    width: 180px;
+    min-width: 180px;
+    max-width: 180px;
   }
 }
 
 @media (max-width: 800px) {
   #status-message {
-    width: 140px;
+    min-width: 140px;
+    max-width: 140px;
   }
 }
 
 @media (max-width: 768px) {
   #status-message {
     width: 0 !important;
+    min-width: 0 !important;
     padding: 0 !important;
     border: none !important;
     overflow: hidden !important;
@@ -5404,12 +5420,12 @@ body.chat-tainted .func-play { display: none !important; }
   min-width: 0;
 }
 
-/* The button that opens the limits turns its arrow down while they show */
-#config-limits-toggle .config-limits-icon {
+/* A button that opens a part turns its arrow down while the part shows */
+[data-disclosure] > .disclosure-icon {
   transition: transform 0.2s ease;
 }
 
-#config-limits-toggle[aria-expanded="true"] .config-limits-icon {
+[data-disclosure][aria-expanded="true"] > .disclosure-icon {
   transform: rotate(90deg);
 }
 

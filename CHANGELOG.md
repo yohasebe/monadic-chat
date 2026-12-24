@@ -17,7 +17,7 @@
     - The theme, languages and voices return to their defaults once: **choose them again**
     - In Live Conversation the AI can press a button on a page once you allow it above the browser on the work screen
     - The main window says which browser it opens, the internal or the external one
-    - In Chat and Live Conversation, the app's system prompt is read-only; write your own instructions in `Additional system prompt` in the current settings. They are sent after the app's prompt and saved with the chat
+    - In Chat and Live Conversation, the app's system prompt is read-only; press `Additional system prompt` in the current settings to write your own instructions. They are sent after the app's prompt and saved with the chat
     - A live conversation uses the `Additional system prompt` it started with until you end it
     - `extra.log` records each request to a provider and each record of its reply as field names and the lengths of their texts, and a reply and a tool's result by their first part
     - `jupyter.log` records the number and size of the cells added to a notebook
@@ -45,6 +45,7 @@
     - `Show new items in the work screen` is removed; what the AI shows comes forward unless you are typing or have moved to another tab
     - The text of the app is drawn in Inter, with the system's font for each other script
     - A table in a message is as wide as its content
+    - A message too long for the status line at the top right is shown whole under it
     - Table rows, card headers and the buttons that answer the AI's questions take less height
     - An image on the work screen is zoomed with the `−` and `+` above it
     - A message's card opens the PDFs its turn left on the work screen

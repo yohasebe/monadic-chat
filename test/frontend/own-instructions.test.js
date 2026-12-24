@@ -16,7 +16,8 @@ describe('own instructions', () => {
   beforeEach(() => {
     jest.resetModules();
     document.body.innerHTML = `
-      <div id="own-instructions-box" style="display: none;">
+      <button id="own-instructions-toggle" aria-expanded="false" style="display: none;"><i id="own-instructions-set" style="display: none;"></i></button>
+      <div id="own-instructions-box" class="collapse">
         <span id="own-instructions-count"></span>
         <textarea id="own-instructions"></textarea>
         <div id="own-instructions-note" style="display: none;"></div>
@@ -34,20 +35,48 @@ describe('own instructions', () => {
   const label = () => document.querySelector('#prompt-toggle-assistant span');
 
   it('shows the field only in an app that takes it, and names the app\'s prompt', () => {
-    expect(shown('own-instructions-box')).toBe(false);
+    expect(shown('own-instructions-toggle')).toBe(false);
     own.appChanged('A', { allow_own_instructions: true });
-    expect(shown('own-instructions-box')).toBe(true);
+    expect(shown('own-instructions-toggle')).toBe(true);
     expect(label().textContent).toBe('App system prompt');
     expect(label().getAttribute('data-i18n')).toBe('ui.ownInstructions.appPrompt');
     expect(document.getElementById('initial-prompt').readOnly).toBe(true);
 
     own.appChanged('B', { allow_own_instructions: 'false' });
-    expect(shown('own-instructions-box')).toBe(false);
+    expect(shown('own-instructions-toggle')).toBe(false);
     expect(label().textContent).toBe('Initial Prompt for AI Assistant');
     expect(label().getAttribute('data-i18n')).toBe('ui.initialPromptAssistant');
     expect(document.getElementById('initial-prompt').readOnly).toBe(false);
     own.appChanged('C', null);
     expect(own.isAllowed()).toBe(false);
+  });
+
+  it('starts closed, and is open in a chat that has a text', () => {
+    const open = () => [document.getElementById('own-instructions-box').classList.contains('show'),
+      document.getElementById('own-instructions-toggle').getAttribute('aria-expanded')];
+    own.appChanged('A', { allow_own_instructions: true });
+    expect(open()).toEqual([false, 'false']);
+    own.fromServer({ app_name: 'A', own_instructions: 'Two sentences.' }, true);
+    expect(open()).toEqual([true, 'true']);
+    own.reset();
+    expect(open()).toEqual([false, 'false']);
+    own.fromServer({ app_name: 'A', own_instructions: 'Two sentences.' }, true);
+    own.appChanged('B', {});
+    expect(open()).toEqual([false, 'false']);
+  });
+
+  it('marks its button while there is a text, and opens for one over the limit', () => {
+    const box = document.getElementById('own-instructions-box');
+    own.appChanged('A', { allow_own_instructions: true });
+    expect(shown('own-instructions-set')).toBe(false);
+    type('Two sentences.');
+    expect(shown('own-instructions-set')).toBe(true);
+    type('  ');
+    expect(shown('own-instructions-set')).toBe(false);
+    type('x'.repeat(own.LIMIT + 1));
+    box.classList.remove('show');
+    own.render();
+    expect(box.classList.contains('show')).toBe(true);
   });
 
   it('sends the field\'s text with a message, and no key from an app that does not take it', () => {

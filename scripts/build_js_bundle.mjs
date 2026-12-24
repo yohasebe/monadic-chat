@@ -67,6 +67,7 @@ const FILES = [
   "js/monadic/model-capabilities.js",
   "js/monadic/json-tree-toggle.js",
   "js/monadic/alert-manager.js",
+  "js/monadic/status-notice.js",
   "js/monadic/utilities.js",
   "js/monadic/badge-renderer.js",
   "js/monadic/shims.js",

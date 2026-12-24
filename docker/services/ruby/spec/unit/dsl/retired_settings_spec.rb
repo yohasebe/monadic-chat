@@ -35,6 +35,14 @@ RSpec.describe 'MDSL settings that are no longer used' do
     expect(settings.keys).not_to include(:monadic, :turn_state)
   end
 
+  it 'does not keep work_screen, and says what to write in its place' do
+    settings = nil
+    expect { settings = load_app('RetiredWorkScreenOpenAI', feature_lines: 'work_screen "drafts"') }
+      .to output(/RetiredWorkScreenOpenAI.*`work_screen` in `features` has no effect.*behavior "iteration"/).to_stderr
+    expect(settings).to include(easy_submit: true)
+    expect(settings.keys).not_to include(:work_screen, :behavior)
+  end
+
   it 'does not keep monadic or context_schema written at the top' do
     settings = load_app('RetiredAtTopOpenAI', top_lines: <<~LINES)
       monadic true

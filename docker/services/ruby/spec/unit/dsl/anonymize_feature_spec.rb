@@ -57,16 +57,6 @@ RSpec.describe 'The anonymize feature of an app' do
     expect { MonadicDSL.finalize_anonymize!(state) }.to raise_error(MonadicDSL::ConfigurationError, /true or false/)
   end
 
-  it 'is refused for an app with a work screen mode' do
-    mode = Monadic::Utils::SystemPromptInjector::WORK_SCREEN_PROMPTS.keys.first
-    state = state_of('Desk') do
-      anonymize true
-      work_screen mode
-    end
-
-    expect { MonadicDSL.finalize_anonymize!(state) }.to raise_error(MonadicDSL::ConfigurationError, /work_screen/)
-  end
-
   it 'is refused for an app that reads aloud by itself' do
     state = state_of('Voice') do
       anonymize true

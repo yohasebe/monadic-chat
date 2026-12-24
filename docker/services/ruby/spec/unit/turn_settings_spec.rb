@@ -101,9 +101,19 @@ RSpec.describe Monadic::TurnSettings do
       expect(of({}).behavior).to be_nil
     end
 
+    it "is, once accepted, the app's own or the one named of those the app offers" do
+      stub_const("APPS", { "Fixed" => double(settings: { behavior: "accumulation" }),
+                           "Offers" => double(settings: { behaviors: ["iteration"] }) })
+      accepted = ->(app, name) { described_class.accepted({ "behavior" => name }, { "app_name" => app }).behavior }
+      expect(accepted.call("Fixed", "iteration")).to eq("accumulation")
+      expect(accepted.call("Offers", "iteration")).to eq("iteration")
+      expect(accepted.call("Offers", "accumulation")).to be_nil
+    end
+
     it "is the message's own: not taken from what the chat keeps" do
-      expect(described_class.accepted({ "behavior" => "" }, { "behavior" => "iteration" }).behavior).to be_nil
-      expect(described_class.accepted({}, { "behavior" => "iteration" }).behavior).to be_nil
+      stub_const("APPS", { "Offers" => double(settings: { behaviors: ["iteration"] }) })
+      expect(described_class.accepted({ "behavior" => "" }, { "app_name" => "Offers", "behavior" => "iteration" }).behavior).to be_nil
+      expect(described_class.accepted({}, { "app_name" => "Offers", "behavior" => "iteration" }).behavior).to be_nil
     end
   end
 

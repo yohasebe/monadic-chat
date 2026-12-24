@@ -38,11 +38,6 @@ RSpec.describe 'Tool Method Invocation Validation' do
         # Jupyter tools require Docker, skip in unit tests
       },
 
-      # Mermaid Grapher tools
-      'MermaidGrapherOpenAI' => {
-        'validate_mermaid_syntax' => { code: 'graph TD\nA-->B' }
-      },
-
       # Concept Visualizer
       'ConceptVisualizerOpenAI' => {
         # Most tools require LaTeX or external services
@@ -201,21 +196,6 @@ RSpec.describe 'Tool Method Invocation Validation' do
         expect(instance).to respond_to(:generate_backing_track)
       end
     end
-
-    context 'MermaidGrapherOpenAI' do
-      let(:app_class) do
-        if Object.const_defined?('MermaidGrapherOpenAI')
-          Object.const_get('MermaidGrapherOpenAI')
-        end
-      end
-
-      it 'has validate_mermaid_syntax method' do
-        skip 'MermaidGrapherOpenAI not loaded' unless app_class
-
-        instance = app_class.new
-        expect(instance).to respond_to(:validate_mermaid_syntax)
-      end
-    end
   end
 
   describe 'Tool Definition Consistency' do
@@ -258,7 +238,7 @@ RSpec.describe 'Tool Method Invocation Validation' do
             execute_and_fix_jupyter_cells list_jupyter_notebooks
             clear_jupyter_outputs
             move_jupyter_cell insert_jupyter_cells
-            validate_mermaid_syntax analyze_mermaid_error preview_mermaid fetch_mermaid_docs
+            preview_mermaid
             save_context get_context update_context remove_from_context clear_context
             openai_code_agent claude_code_agent grok_code_agent
             parallel_run_code

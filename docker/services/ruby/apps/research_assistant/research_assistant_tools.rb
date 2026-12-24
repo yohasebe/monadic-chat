@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
-# Facade methods for Research Assistant apps
-# Web search is now provided via import_shared_tools :web_search_tools
+# Research Assistant's own tools: the research notes, and the code agents of
+# the providers that have one. The apps are Chat of the same provider with
+# these added (include_modules).
 
 require_relative '../../lib/monadic/agents/openai_code_agent'
 require_relative '../../lib/monadic/agents/grok_code_agent'
 
-# Session State tools for Research Assistant
+# The research notes, kept in the session's state
 module ResearchAssistantSessionState
   include Monadic::SharedTools::MonadicSessionState
 
@@ -15,7 +16,8 @@ module ResearchAssistantSessionState
   # turn (what the research gathers): { field => the entry's field that names it }.
   LISTS = { "research_topics" => nil, "search_history" => nil, "findings" => nil, "sources" => nil, "notes" => nil }.freeze
 
-  # Save research progress and context to session state.
+  # Save research progress and context to session state. What each list is
+  # given is added to what it holds: the notes of earlier questions stay.
   #
   # @param current_topic [String] The current research topic
   # @param research_topics [Array<String>] Research topics explored
@@ -29,14 +31,10 @@ module ResearchAssistantSessionState
                              search_history: nil, findings: nil, sources: nil, notes: nil, session: nil)
     existing = load_research_internal(session)
 
-    context = {
-      current_topic: current_topic || existing[:current_topic],
-      research_topics: research_topics || existing[:research_topics] || [],
-      search_history: search_history || existing[:search_history] || [],
-      findings: findings || existing[:findings] || [],
-      sources: sources || existing[:sources] || [],
-      notes: notes || existing[:notes] || []
-    }
+    given = { research_topics: research_topics, search_history: search_history, findings: findings,
+              sources: sources, notes: notes }
+    context = given.to_h { |field, entries| [field, Array(existing[field]) | Array(entries)] }
+    context[:current_topic] = current_topic || existing[:current_topic]
 
     monadic_save_record(key: STATE_KEY, lists: LISTS, payload: context, session: session)
   end
@@ -175,106 +173,22 @@ module ResearchAssistantSessionState
   end
 end
 
-module ResearchAssistantTools
+module ResearchAssistantOpenAITools
   include MonadicHelper
-  include MonadicSharedTools::FileOperations
   include Monadic::Agents::OpenAICodeAgent
-  include ResearchAssistantSessionState
 
-  # Call GPT-5-Codex agent for code generation in research context
   def openai_code_agent(task:, research_context: nil, data_structure: nil)
-    # Build prompt using the shared helper
-    prompt = build_openai_code_prompt(
-      task: task,
-      context: research_context,
-      current_code: data_structure
-    )
-
-    # Call the shared GPT-5-Codex implementation
+    prompt = build_openai_code_prompt(task: task, context: research_context, current_code: data_structure)
     call_openai_code(prompt: prompt, app_name: "ResearchAssistant")
   end
 end
 
 module ResearchAssistantGrokTools
   include MonadicHelper
-  include MonadicSharedTools::FileOperations
   include Monadic::Agents::GrokCodeAgent
-  include ResearchAssistantSessionState
 
-  # Call Grok-Code agent for code generation in research context
   def grok_code_agent(task:, research_context: nil, data_structure: nil)
-    # Build prompt using the shared helper
-    prompt = build_grok_code_prompt(
-      task: task,
-      context: research_context,
-      current_code: data_structure
-    )
-
-    # Call the shared Grok-Code implementation
+    prompt = build_grok_code_prompt(task: task, context: research_context, current_code: data_structure)
     call_grok_code(prompt: prompt, app_name: "ResearchAssistantGrok")
   end
 end
-
-# Base module for providers without code agents
-module ResearchAssistantBaseTools
-  include MonadicHelper
-  include MonadicSharedTools::FileOperations
-  include ResearchAssistantSessionState
-end
-
-class ResearchAssistantOpenAI < MonadicApp
-  include OpenAIHelper
-  include ResearchAssistantTools
-  include MonadicSharedTools::WebSearchTools
-
-  # Request access to a locked tool (Progressive Tool Disclosure)
-  # @param tool_name [String] Name of the tool to unlock
-  # @return [String] Confirmation message
-  def request_tool(tool_name:)
-    "Tool '#{tool_name}' has been unlocked. You can now use it in your next function call."
-  end
-end
-
-class ResearchAssistantClaude < MonadicApp
-  include ClaudeHelper
-  include ResearchAssistantBaseTools
-  include MonadicSharedTools::WebSearchTools
-end
-
-class ResearchAssistantGemini < MonadicApp
-  include GeminiHelper
-  include ResearchAssistantBaseTools
-  include MonadicSharedTools::WebSearchTools
-end
-
-class ResearchAssistantGrok < MonadicApp
-  include GrokHelper
-  include ResearchAssistantGrokTools
-  include MonadicSharedTools::WebSearchTools
-
-  # Request access to a locked tool (Progressive Tool Disclosure)
-  # @param tool_name [String] Name of the tool to unlock
-  # @return [String] Confirmation message
-  def request_tool(tool_name:)
-    "Tool '#{tool_name}' has been unlocked. You can now use it in your next function call."
-  end
-end
-
-class ResearchAssistantCohere < MonadicApp
-  include CohereHelper
-  include ResearchAssistantBaseTools
-  include MonadicSharedTools::WebSearchTools
-  include TavilyHelper
-end
-
-class ResearchAssistantMistral < MonadicApp
-  include MistralHelper
-  include ResearchAssistantBaseTools
-end
-
-class ResearchAssistantDeepSeek < MonadicApp
-  include DeepSeekHelper
-  include ResearchAssistantBaseTools
-end
-
-# Ollama doesn't support web search, so no Research Assistant for Ollama

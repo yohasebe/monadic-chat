@@ -2,6 +2,8 @@
 
 Apps that turn descriptions and data into diagrams — Mermaid and Draw.io charts, linguistic syntax trees, and LaTeX/TikZ concept visualizations.
 
+Each app is Chat of the same provider with its diagram tool ready from the start, so the other tools of Chat, such as reading a file or running code, can be used in the same conversation. Chat draws these diagrams too when you ask for one.
+
 ## Mermaid Grapher
 
 ![Mermaid Grapher app icon](../assets/icons/diagram-draft.png ':size=40')
@@ -14,8 +16,7 @@ In the chat, a diagram is shown as an image with **Download SVG**; the switch ab
 - **Diagram type selection**: The AI chooses a diagram type that suits your data (flowchart, sequence, class, state, ER, Gantt, pie, Sankey, mindmap, and others)
 - **Render check**: Before the diagram is shown, it is drawn with Mermaid.js in a browser in the Selenium container. If Mermaid reports an error, the AI corrects the code and tries again
 - **Visual check**: The AI looks at a screenshot of the drawn diagram to find layout problems before it answers
-- **Error analysis**: When the code has syntax errors, the AI analyzes them and suggests fixes
-- **Web search**: The AI can look up the Mermaid.js documentation for less common diagram types
+- **Web search**: The AI can look up the syntax of less common diagram types
 
 Mermaid Grapher supports each provider shown in the [availability table](../basic-usage/basic-apps.md#app-availability).
 

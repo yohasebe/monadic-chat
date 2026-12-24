@@ -102,8 +102,6 @@ app "LanguagePracticeMistralAI" do
   TEXT
 
   features do
-    # A conversation, not work on a document: Chat's behaviors are not offered.
-    behaviors false
     show_thinking false
     easy_submit true
     auto_speech true

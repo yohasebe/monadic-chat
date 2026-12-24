@@ -150,25 +150,47 @@ describe('fillBehaviors (the Behavior select)', () => {
   });
 
   beforeEach(() => {
-    document.body.innerHTML = '<div id="behavior-container" style="display: none;"><select id="behavior"></select></div>';
+    document.body.innerHTML = '<div id="behavior-container"><label for="behavior">Behavior</label><select id="behavior"></select></div>';
   });
 
   const values = () => [...document.getElementById('behavior').options].map((option) => option.value);
 
-  it('offers none and each behavior the app names, and shows the select', () => {
-    fillBehaviors('iteration');
+  const select = () => document.getElementById('behavior');
+  const label = () => document.querySelector('label[for="behavior"]');
+
+  it('lets the user choose none or a behavior the app names, leaving out a name it does not know', () => {
+    fillBehaviors('iteration,something-else');
     expect(values()).toEqual(['', 'iteration']);
-    expect(document.getElementById('behavior').value).toBe('');
-    expect(document.getElementById('behavior-container').style.display).not.toBe('none');
+    expect(select().value).toBe('');
+    expect(select().disabled).toBe(false);
+    expect(label().dataset.i18n).toBe('ui.behavior');
+    expect(select().dataset.i18nTitle).toBe('ui.behaviorHelp');
   });
 
-  it('hides the select in an app that offers none, and leaves out a name it does not know', () => {
-    fillBehaviors(undefined);
-    expect(values()).toEqual(['']);
-    expect(document.getElementById('behavior-container').style.display).toBe('none');
-    fillBehaviors('something-else');
-    expect(values()).toEqual(['']);
-    expect(document.getElementById('behavior-container').style.display).toBe('none');
+  it('shows the one way an app always works, and says that it is fixed', () => {
+    fillBehaviors(undefined, 'iteration', 'accumulation');
+    expect(values()).toEqual(['accumulation']);
+    expect(select().value).toBe('accumulation');
+    expect(select().disabled).toBe(true);
+    expect(label().dataset.i18n).toBe('ui.behaviorFixed');
+    expect(select().dataset.i18nTitle).toBe('ui.behaviorFixedHelp');
+  });
+
+  it('shows none as fixed in an app that names no behavior, or one it does not know', () => {
+    [undefined, 'something-else'].forEach((fixed) => {
+      fillBehaviors(undefined, undefined, fixed);
+      expect(values()).toEqual(['']);
+      expect(select().options[0].dataset.i18n).toBe('ui.behaviorNone');
+      expect(select().disabled).toBe(true);
+    });
+  });
+
+  it('can be chosen from again after an app where it was fixed', () => {
+    fillBehaviors(undefined, undefined, 'accumulation');
+    fillBehaviors('iteration,accumulation', '');
+    expect(values()).toEqual(['', 'iteration', 'accumulation']);
+    expect(select().value).toBe('');
+    expect(select().disabled).toBe(false);
   });
 
   it('keeps the one chosen while the app offers it, and drops it when it does not', () => {

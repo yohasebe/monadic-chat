@@ -388,6 +388,16 @@ module MonadicDSL
           added_tool_count += 1
         end
 
+        # A group already recorded (from the app this one is based on) keeps
+        # its one record, always visible once it is imported so.
+        recorded = @state.settings[:imported_tool_groups].find { |g| g[:name] == group }
+        if recorded
+          recorded[:visibility] = visibility if visibility.to_s == "always"
+          recorded[:tool_count] += added_tool_count
+          ensure_request_tool_defined if visibility == "conditional"
+          next
+        end
+
         # Record tool group metadata for UI (with actual count of added tools)
         metadata = {
           name: group,

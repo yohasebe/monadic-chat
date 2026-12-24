@@ -1,78 +1,27 @@
 app "MermaidGrapherGrok" do
-  description do
-    en <<~TEXT
-    Create diagrams using Mermaid markdown syntax.
-    TEXT
+  # Chat of the same provider, with the diagram tool open from the start
+  based_on "ChatGrok"
 
-    ja <<~TEXT
-    Mermaidマークダウン構文での図表作成。
-    TEXT
-
-    zh <<~TEXT
-    使用Mermaid markdown语法创建图表。
-    TEXT
-
-    ko <<~TEXT
-    Mermaid 마크다운 구문으로 다이어그램 생성.
-    TEXT
-
-    es <<~TEXT
-    Crear diagramas usando sintaxis Mermaid markdown.
-    TEXT
-
-    fr <<~TEXT
-    Créer des diagrammes avec la syntaxe Mermaid markdown.
-    TEXT
-
-    de <<~TEXT
-    Diagramme mit Mermaid-Markdown-Syntax erstellen.
-    TEXT
-  end
   icon MermaidGrapher::ICON
-  display_name MermaidGrapher::DISPLAY_NAME
+  description MermaidGrapher::DESCRIPTION
+  display_name "Mermaid Grapher"
 
-  system_prompt MermaidGrapher::SYSTEM_PROMPT
+  prompt_addition MermaidGrapher::PROMPT
 
   llm do
-    provider "xai"
+    # No effort is asked for, where Chat asks for a low one
+    reasoning_effort nil
     temperature 0.0
   end
 
   features do
-    websearch true
-    disabled !CONFIG["XAI_API_KEY"]
-    mermaid true
-    easy_submit false
-    auto_speech false
-    initiate_from_assistant false
+    # Words are not hidden in this app.
+    anonymize false
     autonomy "high"
   end
 
   tools do
-    # Import unified web search tools (conditional - native or Tavily)
-    import_shared_tools :web_search_tools, visibility: "conditional"
-
-    # Import planning tools for Plan-Approve-Execute protocol
-    import_shared_tools :planning, visibility: "always"
-
-    # Import verification tools for Self-Verification protocol
-    import_shared_tools :verification, visibility: "always"
-
-    define_tool "validate_mermaid_syntax", "Validate Mermaid diagram syntax without rendering" do
-      parameter :code, "string", "Mermaid diagram code to validate", required: true
-    end
-
-    define_tool "preview_mermaid", "Validate and render Mermaid diagram, capturing a screenshot for verification" do
-      parameter :code, "string", "Mermaid diagram code to validate and preview", required: true
-    end
-
-    define_tool "analyze_mermaid_error", "Analyze Mermaid diagram error and provide fix suggestions" do
-      parameter :code, "string", "Mermaid diagram code that caused the error", required: true
-      parameter :error, "string", "Error message to analyze", required: true
-    end
-
-    define_tool "fetch_mermaid_docs", "Get documentation URL for a Mermaid diagram type" do
-      parameter :diagram_type, "string", "Mermaid diagram type (flowchart, sequence, class, state, er, gantt, pie, sankey, mindmap)", required: true
-    end
+    # A diagram defined in text
+    import_shared_tools :mermaid, visibility: "always"
   end
 end

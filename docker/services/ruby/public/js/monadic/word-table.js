@@ -524,6 +524,7 @@
     if (typeof document === 'undefined' || !document.body) return;
     const was = document.body.classList.contains('chat-tainted');
     document.body.classList.toggle('chat-tainted', state.tainted);
+    if (was !== state.tainted && window.WorkflowViewer) window.WorkflowViewer.refresh();
     if (!state.tainted) return;
     // The chat has left the history.
     if (!was && window.HistoryPanel && typeof window.HistoryPanel.refreshSoon === 'function') {

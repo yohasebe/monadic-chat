@@ -49,7 +49,7 @@ RSpec.describe 'Voice Interpreter on Chat' do
         expect(setting(settings, :temperature)).to eq(0.0) unless file.end_with?('_gemini.mdsl')
         expect(setting(settings, :context_size)).to eq(20)
         expect(setting(settings, :websearch)).to be false
-        expect(Array(setting(settings, :behaviors))).to be_empty
+        expect([*setting(settings, :behaviors), *setting(settings, :behavior)]).to be_empty
         expect(setting(settings, :anonymize)).to be false
         expect(setting(settings, :library_search)).to be false
       end

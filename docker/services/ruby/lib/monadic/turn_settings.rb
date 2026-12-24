@@ -2,6 +2,7 @@
 
 require_relative 'web_search_setting'
 require_relative 'own_instructions'
+require_relative 'behaviors'
 
 module Monadic
   # The settings one message is answered with: read once from what the
@@ -20,8 +21,8 @@ module Monadic
   # a model has one beside the effort ("enabled", "disabled"); thinking_level
   # is a level an app names for a model that takes levels of its own.
   # max_completion_tokens is an output limit under the name one provider
-  # reads before max_tokens. behavior is the way of working the message
-  # names (Monadic::Behaviors, which says whether the chat takes it).
+  # reads before max_tokens. behavior is the way of working the message is
+  # answered by (Monadic::Behaviors.settled), settled as it is accepted.
   # own_instructions is the user's own instructions the message is answered
   # with (Monadic::OwnInstructions): settled as the message is accepted,
   # and nil for any other request.
@@ -39,9 +40,11 @@ module Monadic
       message ||= {}
       kept ||= {}
       app = kept['app_name'].to_s.empty? ? message['app_name'] : kept['app_name']
+      behavior = Behaviors.settled(OwnInstructions.app_of(message, kept), message['behavior'])
       of(message.merge(%w[model context_size max_input_tokens].to_h do |key|
         [key, message[key].to_s.empty? ? kept[key] : message[key]]
-      end)).with(websearch: WebSearchSetting.allowed?(app), own_instructions: OwnInstructions.settled(message, kept))
+      end)).with(websearch: WebSearchSetting.allowed?(app), behavior: behavior,
+               own_instructions: OwnInstructions.settled(message, kept))
     end
 
     # given: the message as sent (a Hash with String keys), or the

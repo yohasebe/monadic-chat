@@ -115,9 +115,8 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
     context 'with an app that puts its work on the work screen' do
       before do
         stub_const("APPS", {
-          'MailComposer' => double(settings: { work_screen: 'drafts' }),
-          'Coding' => double(settings: { work_screen: 'code' }),
-          'Odd' => double(settings: { work_screen: 'nothing like this' }),
+          'MailComposer' => double(settings: { behavior: 'iteration' }),
+          'Odd' => double(settings: { behavior: 'nothing like this' }),
           'Chat' => double(settings: {})
         })
       end
@@ -145,10 +144,6 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
         expect(text).to include('write_section', '"draft" as the section', 'same title and section')
         expect(text).not_to include('put_on_workbench')
         expect(text).to include('Do not repeat the draft in the chat')
-      end
-
-      it 'tells the model to put code with its explanation on the work screen' do
-        expect(work_screen_for('Coding')[:content]).to include('write_section', '"code" as the section', 'fenced code block')
       end
 
       it 'says nothing for an app without it, or with a way that is not known' do
@@ -226,32 +221,6 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
           expect(result.first[:content]).to eq(described_class::MATH_PROMPT)
           expect(result.first[:content]).to include('\\( ... \\)', '\\[ ... \\]', '$$ ... $$')
         end
-      end
-    end
-
-    context 'with system_prompt_suffix' do
-      it 'includes system_prompt_suffix when provided' do
-        session = {}
-        options = {
-          system_prompt_suffix: 'Always be concise.'
-        }
-
-        result = described_class.build_injections(session: session, options: options)
-
-        expect(result.length).to eq(2)
-        expect(result[1][:name]).to eq(:system_prompt_suffix)
-        expect(result[1][:content]).to eq('Always be concise.')
-      end
-
-      it 'excludes system_prompt_suffix when empty' do
-        session = {}
-        options = {
-          system_prompt_suffix: ''
-        }
-
-        result = described_class.build_injections(session: session, options: options)
-
-        expect(result.map { |r| r[:name] }).to eq([:math])
       end
     end
 
@@ -456,19 +425,17 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
         }
         options = {
           websearch_enabled: true,
-          websearch_prompt: 'Web search prompt',
-          system_prompt_suffix: 'Custom suffix'
+          websearch_prompt: 'Web search prompt'
         }
 
         result = described_class.build_injections(session: session, options: options)
 
-        expect(result.length).to eq(5)
-        # Check priority order: language(100) > websearch(80) > diarization(60) > math(50) > suffix(40)
+        expect(result.length).to eq(4)
+        # Check priority order: language(100) > websearch(80) > diarization(60) > math(50)
         expect(result[0][:name]).to eq(:language_preference)
         expect(result[1][:name]).to eq(:websearch)
         expect(result[2][:name]).to eq(:stt_diarization_warning)
         expect(result[3][:name]).to eq(:math)
-        expect(result[4][:name]).to eq(:system_prompt_suffix)
       end
 
       it 'includes autonomy in correct priority order' do
@@ -603,7 +570,8 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
         runtime_settings: { language: 'ja' }
       }
       options = {
-        system_prompt_suffix: 'Be brief.'
+        websearch_enabled: true,
+        websearch_prompt: 'Cite the sources.'
       }
 
       result = described_class.augment(
@@ -615,7 +583,7 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
 
       expect(result).to include('You are helpful.')
       expect(result).to include('Japanese')
-      expect(result).to include('Be brief.')
+      expect(result).to include('Cite the sources.')
     end
 
     it 'builds and combines in one call for user context' do

@@ -187,32 +187,51 @@ function applyAppCapabilityClasses(appName) {
   // Hiding words (the Anonymize button) only where the app offers it.
   const offersAnonymize = settings.anonymize === true || settings.anonymize === "true";
   document.body.classList.toggle("app-cap-anonymize", offersAnonymize);
-  if (typeof window.fillBehaviors === "function") window.fillBehaviors(settings.behaviors);
+  if (typeof window.fillBehaviors === "function") window.fillBehaviors(settings.behaviors, undefined, settings.behavior);
 }
 
-// The ways of working the app offers (its `behaviors` feature, names
-// joined by commas), as the options of the Behavior select: none first,
-// and the one chosen kept while the app still offers it. `kept`, when
-// given, is the one to choose: what the chat's last message was sent with.
-function fillBehaviors(offered, kept) {
+// The Behavior select, shown in every app: none and the ways of working the
+// user can choose from (the app's `behaviors` feature, names joined by
+// commas), or, where the app has nothing to choose, the one way it always
+// works (its `behavior` feature, or none), to be read only. The one chosen
+// is kept while the app still offers it. `kept`, when given, is the one to
+// choose: what the chat's last message was sent with.
+function fillBehaviors(offered, kept, fixed) {
   const labels = {
+    "": ["ui.behaviorNone", "None"],
     iteration: ["ui.behaviorIteration", "Iteration"],
     accumulation: ["ui.behaviorAccumulation", "Accumulation"],
     facilitation: ["ui.behaviorFacilitation", "Facilitation"]
   };
   const select = $id("behavior");
   if (!select) return;
-  const names = String(offered || "").split(",").filter((name) => labels[name]);
   const t = (key, fallback) => {
     const text = typeof webUIi18n !== "undefined" && webUIi18n.t ? webUIi18n.t(key) : key;
     return text && text !== key ? text : fallback;
   };
-  const wanted = kept === undefined ? select.value : String(kept || "");
-  const chosen = names.includes(wanted) ? wanted : "";
-  select.replaceChildren(new Option(t("ui.behaviorNone", "None"), ""),
-    ...names.map((name) => new Option(t(...labels[name]), name)));
-  select.value = chosen;
-  $toggle($id("behavior-container"), names.length > 0);
+  const names = String(offered || "").split(",").filter((name) => name && labels[name]);
+  const isFixed = names.length === 0;
+  const wanted = isFixed ? String(fixed || "") : kept === undefined ? select.value : String(kept || "");
+  const values = isFixed ? [labels[wanted] ? wanted : ""] : ["", ...names];
+  select.replaceChildren(...values.map((name) => {
+    const option = new Option(t(...labels[name]), name);
+    option.dataset.i18n = labels[name][0];
+    return option;
+  }));
+  select.value = values.includes(wanted) ? wanted : values[0];
+  select.disabled = isFixed;
+  const [titleKey, title] = isFixed
+    ? ["ui.behaviorFixedHelp", "This app always works in this way. In Chat, you can choose."]
+    : ["ui.behaviorHelp", "How the AI works with you from the next message on"];
+  select.dataset.i18nTitle = titleKey;
+  select.title = t(titleKey, title);
+  const label = document.querySelector('label[for="behavior"]');
+  if (label) {
+    const [labelKey, text] = isFixed ? ["ui.behaviorFixed", "Behavior (fixed)"] : ["ui.behavior", "Behavior"];
+    label.dataset.i18n = labelKey;
+    label.textContent = t(labelKey, text);
+  }
+  if (typeof window.WorkflowViewer !== "undefined" && window.WorkflowViewer.refresh) window.WorkflowViewer.refresh();
 }
 window.fillBehaviors = fillBehaviors;
 window.applyAppCapabilityClasses = applyAppCapabilityClasses;
@@ -1854,7 +1873,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       // Send server-side RESET to clear session
       window.safeWsSend({ message: "RESET" });
-      // The chat that begins takes its app's behavior (proceedWithAppChange).
+      // The chat that begins has no behavior chosen (proceedWithAppChange).
       params["behavior"] = "";
       if (window.OwnInstructions) window.OwnInstructions.reset();
     }
@@ -1923,7 +1942,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     // Send server-side RESET to clear session
     window.safeWsSend({ message: "RESET" });
-    // The chat that begins takes its app's behavior (proceedWithAppChange).
+    // The chat that begins has no behavior chosen (proceedWithAppChange).
     params["behavior"] = "";
     if (window.OwnInstructions) window.OwnInstructions.reset();
 
@@ -2092,10 +2111,9 @@ document.addEventListener("DOMContentLoaded", function () {
       window.updateExpressiveSpeechIndicator();
     }
 
-    // A chat with no message yet is shown with the behavior its app
-    // begins with (the app's `behavior` feature), or none.
+    // A chat with no message yet begins with no behavior chosen.
     if ((window.messages || []).length === 0 && !window.isLoadingParams) {
-      fillBehaviors(selectedApp.behaviors, selectedApp.behavior || "");
+      fillBehaviors(selectedApp.behaviors, "", selectedApp.behavior);
     }
     if (typeof window.applyAppCapabilityClasses === "function") window.applyAppCapabilityClasses(appValue);
 

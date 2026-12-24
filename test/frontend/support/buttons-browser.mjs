@@ -195,6 +195,35 @@ async function main() {
           return { id: el.id || el.getAttribute('data-layout'), height: r.height, middle: r.top + r.height / 2 };
         }));
     }
+    // The status line: a state, a sentence and a sentence no bar holds, and
+    // the notice under the bar.
+    out.status = {};
+    for (const width of [1600, 1280, 390]) {
+      await look(page, `${base}/view`, [], { width });
+      const scripts = ['dom-helpers.js', 'status-notice.js'].map((f) => fs.readFileSync(path.join(PUBLIC, 'js/monadic', f), 'utf8'));
+      out.status[width] = await page.evaluate(async (sources) => {
+        sources.forEach((src) => { (0, eval)(src); });
+        const line = document.getElementById('status-message');
+        const notice = document.getElementById('status-notice');
+        const seen = async (text) => {
+          line.innerHTML = `<i class="fas fa-check"></i> ${text}`;
+          await new Promise((resolve) => { setTimeout(resolve, 300); });
+          const r = notice.getBoundingClientRect();
+          const bar = document.getElementById('main-nav').getBoundingClientRect();
+          return {
+            line: line.getBoundingClientRect().width, cut: line.scrollWidth - line.clientWidth > 1, notice: r.width > 0,
+            whole: notice.textContent.trim() === text && notice.scrollWidth <= notice.clientWidth,
+            inside: r.left >= 0 && r.right <= window.innerWidth && r.top >= bar.bottom - 1
+          };
+        };
+        const long = 'A sentence that says what to do next. '.repeat(6).trim();
+        const result = { state: await seen('Ready'), sentence: await seen('Open the page again from the menu of the app.'), long: await seen(long) };
+        document.getElementById('status-notice-close').click();
+        result.closed = await seen(long);
+        result.next = await seen(`${long} Again.`);
+        return result;
+      }, scripts);
+    }
     // The floating groups at the bottom right.
     await look(page, `${base}/view`, []);
     out.floating = await page.evaluate((script) => {

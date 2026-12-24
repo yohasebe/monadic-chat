@@ -4,22 +4,22 @@ require "spec_helper"
 require "json"
 require "tmpdir"
 require "fileutils"
-require_relative "../../../apps/mermaid_grapher/mermaid_grapher_tools"
+require_relative "../../../lib/monadic/shared_tools/mermaid"
 
 # Verifies that preview_mermaid treats a browser-side render error as a failure
 # instead of presenting Mermaid's error graphic as a finished diagram.
 #
 # Background (2026-06-02 follow-up): the preview path pre-validates with a
-# lenient static check (run_full_validation source: :preview_tool) and then
+# lenient static check (run_full_validation) and then
 # screenshots whatever the browser drew. Mermaid emits an <svg> even on a parse
 # failure (the "bomb" icon, aria-roledescription="error"), so a passing static
 # check followed by a successful screenshot reported success while the user saw
 # an error. The new check_render_error web_navigator action is consulted between
 # render and screenshot; these specs pin that the result gates the response.
-RSpec.describe "MermaidGrapherTools#preview_mermaid render-error gating" do
+RSpec.describe "Mermaid tools#preview_mermaid render-error gating" do
   let(:test_class) do
     Class.new do
-      include MermaidGrapherTools
+      include MonadicSharedTools::Mermaid::Tools
 
       attr_reader :commands
 
@@ -29,7 +29,7 @@ RSpec.describe "MermaidGrapherTools#preview_mermaid render-error gating" do
 
       # Static pre-validation always passes here; we are exercising the
       # post-render error gate, not the static validator.
-      def run_full_validation(_code, source: nil)
+      def run_full_validation(_code)
         { success: true, workflow_status: "validation_passed" }
       end
 

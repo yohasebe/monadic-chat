@@ -697,6 +697,125 @@ describe('WorkflowViewer graph structure', () => {
     });
   });
 
+  describe('The settings as they stand', () => {
+    function control(html) {
+      document.body.insertAdjacentHTML('beforeend', html);
+    }
+    const labelOf = (text) => [...insertedVertices].reverse().find(v => v.value.includes(text));
+
+    test('a behavior the user can choose is a box joined to the system prompt', async () => {
+      control('<select id="behavior"><option value="">None</option><option value="iteration" selected>x</option></select>');
+      await loadAppWithData(SAMPLE_MINIMAL);
+      const box = labelOf('Behavior: Iteration');
+      expect(box.value).toContain('can be chosen');
+      expect(box.value).toContain('Write Section');
+      expect(insertedEdges.some(e => e.target === box && e.source.value.includes('System Prompt'))).toBe(true);
+    });
+
+    test('a behavior fixed by the app is shown as such, none included', async () => {
+      control('<select id="behavior" disabled><option value="" selected>x</option></select>');
+      await loadAppWithData(SAMPLE_MINIMAL);
+      expect(labelOf('Behavior: None').value).toContain('fixed by the app');
+      expect(labelOf('Behavior: None').value).not.toContain('Write Section');
+    });
+
+    test('the model shows the effort and the thinking display chosen, and a change draws them again', async () => {
+      control('<select id="reasoning-effort"><option selected>low</option><option>high</option></select>' +
+              '<input type="checkbox" id="show-thinking" checked>');
+      await loadAppWithData(SAMPLE_MINIMAL);
+      expect(labelOf('gpt-4o').value).toContain('reasoning: low');
+      expect(labelOf('gpt-4o').value).toContain('thinking: shown');
+
+      window.WorkflowViewer.setDisplayMode('floating');
+      const effort = document.getElementById('reasoning-effort');
+      effort.value = 'high';
+      effort.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(labelOf('gpt-4o').value).toContain('reasoning: high');
+    });
+
+    test('a change made while the viewer is hidden is drawn when it is next shown', async () => {
+      control('<select id="behavior"><option value="" selected>x</option><option value="iteration">y</option></select>');
+      const settled = () => new Promise(r => setTimeout(r, 60));
+      global.fetch.mockResolvedValue({ ok: true, json: async () => SAMPLE_MINIMAL });
+      window.WorkflowViewer.setDisplayMode('hidden');
+      window.WorkflowViewer.setDisplayMode('floating');
+      await settled();
+      expect(labelOf('Behavior: None')).toBeDefined();
+      window.WorkflowViewer.setDisplayMode('hidden');
+      const behavior = document.getElementById('behavior');
+      behavior.value = 'iteration';
+      behavior.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(labelOf('Behavior: Iteration')).toBeUndefined();
+      window.WorkflowViewer.setDisplayMode('floating');
+      await settled();
+      expect(labelOf('Behavior: Iteration')).toBeDefined();
+    });
+
+    test('a chat that hides words has no behavior', async () => {
+      control('<select id="behavior"><option value="iteration" selected>x</option></select>');
+      document.body.classList.add('chat-tainted');
+      await loadAppWithData(SAMPLE_MINIMAL);
+      document.body.classList.remove('chat-tainted');
+      expect(labelOf('Behavior')).toBeUndefined();
+    });
+
+    test('the tool a behavior writes with is counted only while one is chosen', async () => {
+      control('<select id="behavior"><option value="" selected>x</option><option value="iteration">y</option></select>');
+      await loadAppWithData(Object.assign({}, SAMPLE_MINIMAL, {
+        tools: [{ name: 'write_section', visibility: 'always' }, { name: 'other_tool', visibility: 'always' }],
+        shared_tool_groups: [{ name: 'documents', visibility: 'always', tool_names: ['write_section'] }]
+      }));
+      expect(labelOf('Tools (Always)').value).toContain('\u00b7 1');
+      window.WorkflowViewer.setDisplayMode('floating');
+      const behavior = document.getElementById('behavior');
+      behavior.value = 'iteration';
+      behavior.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(labelOf('Tools (Always)').value).toContain('\u00b7 2');
+    });
+
+    test('no effort is shown for a model that has none to choose', async () => {
+      control('<select id="reasoning-effort" disabled><option selected>N/A</option></select>');
+      await loadAppWithData(SAMPLE_MINIMAL);
+      expect(labelOf('gpt-4o').value).not.toContain('reasoning');
+    });
+
+    describe('the additional system prompt', () => {
+      let text;
+      const write = (value) => {
+        text = value;
+        document.dispatchEvent(new CustomEvent('own-instructions-change'));
+      };
+      beforeEach(() => { text = ''; window.OwnInstructions = { value: () => text }; });
+      afterEach(() => { delete window.OwnInstructions; });
+
+      test('is listed while there is one, without its words', async () => {
+        await loadAppWithData(SAMPLE_MINIMAL);
+        expect(labelOf('System Prompt').value).not.toContain('Additional system prompt');
+        window.WorkflowViewer.setDisplayMode('floating');
+        write('Answer in rhyme.');
+        expect(labelOf('System Prompt').value).toContain('Additional system prompt');
+        expect(labelOf('System Prompt').value).not.toContain('rhyme');
+        write('');
+        expect(labelOf('System Prompt').value).not.toContain('Additional system prompt');
+      });
+
+      test('does not draw the diagram again for each character', async () => {
+        await loadAppWithData(SAMPLE_MINIMAL);
+        window.WorkflowViewer.setDisplayMode('floating');
+        write('A');
+        const drawn = insertedVertices.length;
+        write('An');
+        expect(insertedVertices.length).toBe(drawn);
+      });
+    });
+
+    test('no thinking display is shown for a model that has none to choose', async () => {
+      control('<input type="checkbox" id="show-thinking" disabled>');
+      await loadAppWithData(SAMPLE_MINIMAL);
+      expect(labelOf('gpt-4o').value).not.toContain('thinking');
+    });
+  });
+
   // Runtime-aware features: the Workflow Viewer reads window.params at
   // render time, so STT/TTS nodes and the Expressive Speech entry reflect
   // the user's live settings, not just the MDSL-declared defaults.

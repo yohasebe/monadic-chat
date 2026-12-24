@@ -298,8 +298,7 @@ module GrokHelper
         augmented_text = Monadic::Utils::SystemPromptInjector.augment(
           base_prompt: msg["text"], session: session,
           options: {
-            websearch_enabled: websearch_native, websearch_prompt: Monadic::WebSearchSetting::NATIVE_PROMPT,
-            system_prompt_suffix: obj["system_prompt_suffix"]
+            websearch_enabled: websearch_native, websearch_prompt: Monadic::WebSearchSetting::NATIVE_PROMPT
           },
           separator: "\n\n---\n\n"
         )
@@ -327,13 +326,7 @@ module GrokHelper
 
     # Handle initiate_from_assistant case
     if context_messages.length == 1 && context_messages[0]["role"] == "system"
-      initial_message = if app_name = obj["app_name"]
-                          app_name.include?("CodeInterpreter") || app_name.include?("code_interpreter") ?
-                            "Use the check_environment function to verify the Python environment, then introduce yourself and explain what you can do." :
-                            "Please proceed according to your system instructions and introduce yourself."
-                        else
-                          "Please proceed according to your system instructions and introduce yourself."
-                        end
+      initial_message = "Please proceed according to your system instructions and introduce yourself."
       context_messages << { "role" => "user", "content" => [{ "type" => "text", "text" => initial_message }] }
     end
 

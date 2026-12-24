@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require_relative '../../support/mdsl_source'
 
 # The apps whose code keeps what it makes in the chat's folder: none tells
 # the model to embed a generated file in its reply.
@@ -9,14 +10,11 @@ RSpec.describe 'apps whose code output stays in the chat folder' do
 
   %w[research_assistant math_tutor].each do |app|
     files = Dir.glob(File.join(apps_dir, app, '*.mdsl')).sort
-    # A prompt kept in the app's constants is the prompt of every provider.
-    constants = File.join(apps_dir, app, "#{app}_constants.rb")
-    shared = File.exist?(constants) ? File.read(constants) : ''
 
     it "#{app}: no provider embeds a generated file in the reply" do
       expect(files).not_to be_empty
       files.each do |file|
-        text = File.read(file) + shared
+        text = MdslSource.system_prompt(file)
         expect(text).not_to include('<img src="/data/FILENAME"'), file
         expect(text).not_to include('automatically displayed'), file
         expect(text).not_to include('<a href="/data/FILENAME"'), file

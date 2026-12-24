@@ -3,11 +3,11 @@
 require 'spec_helper'
 require 'tmpdir'
 require 'fileutils'
-require_relative '../../../apps/drawio_grapher/drawio_grapher_tools'
+require_relative '../../../lib/monadic/shared_tools/drawio'
 
 # A diagram is kept in a run folder of the chat's folder and shown on the
 # work screen; the reply carries only a notice with its path.
-RSpec.describe DrawIOGrapher do
+RSpec.describe MonadicSharedTools::Drawio::Tools do
   around do |example|
     Dir.mktmpdir('drawio-work-screen-spec') do |dir|
       @data = File.join(dir, 'data')
@@ -24,7 +24,7 @@ RSpec.describe DrawIOGrapher do
     allow(MonadicSharedTools::WorkbenchTools).to receive(:show_file).and_return('{"status":"shown_in_work_screen"}')
   end
 
-  let(:app) { Class.new { include DrawIOGrapher }.new }
+  let(:app) { Class.new { include MonadicSharedTools::Drawio::Tools }.new }
   let(:chat) { Monadic::Workspace::Ids.generate(:chat) }
   let(:workbench) { Struct.new(:chat_id).new(chat) }
   let(:diagram) do

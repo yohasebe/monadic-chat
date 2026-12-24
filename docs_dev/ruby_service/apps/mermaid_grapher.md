@@ -1,15 +1,10 @@
 # Mermaid Grapher
 
-Mermaid Grapher has OpenAI, Claude, Gemini and Grok variants. All use `MermaidGrapherTools` (`apps/mermaid_grapher/mermaid_grapher_tools.rb`) and differ only in their LLM settings.
+Mermaid Grapher has OpenAI, Claude, Gemini and Grok variants. Each is Chat of the same provider (`based_on`) with the `mermaid` group always visible and the instructions of `MermaidGrapher::PROMPT` (`apps/mermaid_grapher/mermaid_grapher_constants.rb`) added.
 
-## Tools
+## Tool
 
-| Tool | What it does |
-|---|---|
-| `validate_mermaid_syntax(code:)` | Validates with Mermaid in a headless Selenium session of its own (`mermaid_test_<time>_<hex>.html`, removed after use); static checks when Selenium fails or no browser slot is free |
-| `preview_mermaid(code:)` | Renders the diagram in a browser session of its own and returns a screenshot to the model |
-| `analyze_mermaid_error(code:, error:)` | Suggests fixes for an error message |
-| `fetch_mermaid_docs(diagram_type:)` | Returns the mermaid.js.org syntax page URL for a diagram type (the introduction page for unknown types) |
+`preview_mermaid(code:, filename:)` (`lib/monadic/shared_tools/mermaid.rb`) checks the code, draws it in a browser session of its own, returns a screenshot to the model, keeps the code as a `.mmd` file in the chat's folder and shows it on the work screen.
 
 ## Preview
 

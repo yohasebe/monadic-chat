@@ -6,8 +6,8 @@ require_relative "../../lib/monadic/workspace/request_context"
 require_relative "../../lib/monadic/utils/progressive_tool_manager"
 require_relative "../../lib/monadic/utils/system_prompt_injector"
 
-# A behavior: the way of working a message names, in a chat of an app that
-# offers it. Its instructions and the tools they call follow from the one
+# A behavior: the way of working an app fixes for its chats, or a message
+# names in a chat of an app that offers it. Its instructions and the tools they call follow from the one
 # value.
 RSpec.describe Monadic::Behaviors do
   let(:taint) { Monadic::Utils::Privacy::Taint }
@@ -15,7 +15,7 @@ RSpec.describe Monadic::Behaviors do
     { "Offers" => double(settings: { behaviors: ["iteration"] }),
       "All" => double(settings: { behaviors: described_class::KNOWN }),
       "Plain" => double(settings: {}),
-      "Drafts" => double(settings: { work_screen: "drafts" }) }
+      "Fixed" => double(settings: { "behavior" => "accumulation" }) }
   end
   let(:document_tools) do
     MonadicSharedTools::Registry::TOOL_GROUPS.fetch(:documents)[:tools].map { |tool| tool[:name].to_s }
@@ -63,7 +63,18 @@ RSpec.describe Monadic::Behaviors do
 
     it "is none in an app that does not offer it" do
       expect(described_class.chosen(session("Plain", "iteration"))).to be_nil
-      expect(described_class.chosen(session("Drafts", "iteration"))).to be_nil
+    end
+
+    it "is the one the app always works by, whatever the message names" do
+      [nil, "", "iteration", "other"].each do |named|
+        expect(described_class.chosen(session("Fixed", named))).to eq("accumulation")
+      end
+    end
+
+    it "is none in a chat without a work screen, also in an app that always works by one" do
+      chat = session("Fixed")
+      allow(taint).to receive(:allows?).with(chat, :work_screen).and_return(false)
+      expect(described_class.chosen(chat)).to be_nil
     end
 
     it "is none in a chat that has no work screen" do
@@ -89,6 +100,40 @@ RSpec.describe Monadic::Behaviors do
     end
   end
 
+  describe "a message, when the chat's app changes while it is answered" do
+    def answering(message, chat)
+      settings = Monadic::TurnSettings.accepted(message, chat[:parameters])
+      chat[:parameters].merge!(message)
+      context = Monadic::Workspace::RequestContext.new(chat_id: "c", settings: settings, parameters: chat[:parameters])
+      Monadic::Workspace::RequestContext.with(context) { yield }
+    end
+
+    it "keeps to none in an app without a behavior" do
+      chat = session("Offers")
+      answering({ "app_name" => "Offers", "behavior" => "" }, chat) do
+        chat[:parameters]["app_name"] = "Fixed"
+        expect(described_class.chosen(chat)).to be_nil
+        expect(described_class.closed_tool_names(chat, "Offers").to_a).to match_array(document_tools)
+      end
+    end
+
+    it "keeps to the behavior of the app it was sent to" do
+      chat = session("Fixed")
+      answering({ "app_name" => "Fixed", "behavior" => "iteration" }, chat) do
+        chat[:parameters]["app_name"] = "Plain"
+        expect(described_class.chosen(chat)).to eq("accumulation")
+        expect(described_class.closed_tool_names(chat, "Fixed")).to be_empty
+      end
+    end
+
+    it "works as the app it names does, not the one the chat had" do
+      chat = session("Fixed")
+      answering({ "app_name" => "Plain", "behavior" => "iteration" }, chat) do
+        expect(described_class.chosen(chat)).to be_nil
+      end
+    end
+  end
+
   describe ".closed_tool_names" do
     it "closes the behavior's tools while the message does not choose it" do
       expect(described_class.closed_tool_names(session("Offers")).to_a).to match_array(document_tools)
@@ -101,7 +146,14 @@ RSpec.describe Monadic::Behaviors do
 
     it "closes none in an app that offers no behavior" do
       expect(described_class.closed_tool_names(session("Plain"))).to be_empty
-      expect(described_class.closed_tool_names(session("Drafts"))).to be_empty
+    end
+
+    it "closes none in an app that always works by a behavior, until its chat has no work screen" do
+      chat = session("Fixed")
+      expect(described_class.closed_tool_names(chat)).to be_empty
+      allow(taint).to receive(:allows?).and_call_original
+      allow(taint).to receive(:allows?).with(chat, :work_screen).and_return(false)
+      expect(described_class.closed_tool_names(chat).to_a).to match_array(document_tools)
     end
 
     it "closes none of the tools the chosen behavior shares with the others" do
@@ -131,43 +183,40 @@ RSpec.describe Monadic::Behaviors do
       expect(manager.closed_tool_names(session("Offers", "iteration"))).not_to include(*document_tools)
     end
 
-    it "leaves them in for an app that works on the work screen in every chat" do
-      expect(manager.closed_tool_names(session("Drafts"))).not_to include(*document_tools)
+    it "leaves them in for an app that always works by the behavior" do
+      expect(manager.closed_tool_names(session("Fixed"))).not_to include(*document_tools)
     end
   end
 
   describe "the instructions" do
     let(:injector) { Monadic::Utils::SystemPromptInjector }
 
-    it "are those of the behavior's work screen mode while the message chooses it" do
-      expect(injector.work_screen_mode(session("Offers", "iteration"))).to eq("drafts")
-      expect(injector.work_screen_mode(session("Offers"))).to be_nil
-      expect(injector.work_screen_mode(session("Plain", "iteration"))).to be_nil
+    def said(chat)
+      injector.build_injections(session: chat, options: {}).find { |given| given[:name] == :work_screen }&.dig(:content)
     end
 
-    it "stay the app's own where it names a work screen mode" do
-      expect(injector.work_screen_mode(session("Drafts"))).to eq("drafts")
+    it "are those of the behavior the message is answered with" do
+      expect(said(session("Offers", "iteration"))).to eq(injector::WORK_SCREEN_PROMPTS["iteration"])
+      expect(said(session("Fixed", "iteration"))).to eq(injector::WORK_SCREEN_PROMPTS["accumulation"])
+      expect(said(session("Offers"))).to be_nil
+      expect(said(session("Plain", "iteration"))).to be_nil
     end
 
-    it "are each behavior's own" do
-      modes = described_class::KNOWN.map { |name| injector.work_screen_mode(session("All", name)) }
-      expect(modes).to eq(%w[drafts parts goal])
-    end
-
-    it "name a tool the same message is offered" do
-      described_class::KNOWN.each do |name|
+    it "are each behavior's own, and name a tool the same message is offered" do
+      texts = described_class::KNOWN.map do |name|
         chat = session("All", name)
-        mode = injector.work_screen_mode(chat)
-        expect(injector::WORK_SCREEN_PROMPTS.fetch(mode)).to include("write_section")
         expect(Monadic::Utils::ProgressiveToolManager.closed_tool_names(chat)).not_to include("write_section")
+        said(chat)
       end
+      expect(texts).to all(include("write_section"))
+      expect(texts.uniq.size).to eq(texts.size)
     end
   end
 
-  it "has a tool group and a work screen mode for every behavior" do
+  it "has a tool group and instructions for every behavior" do
     described_class::KNOWN.each do |name|
       expect(MonadicSharedTools::Registry::TOOL_GROUPS).to have_key(described_class::TOOL_GROUPS.fetch(name))
-      expect(Monadic::Utils::SystemPromptInjector::WORK_SCREEN_PROMPTS).to have_key(described_class::WORK_SCREEN_MODES.fetch(name))
     end
+    expect(Monadic::Utils::SystemPromptInjector::WORK_SCREEN_PROMPTS.keys).to match_array(described_class::KNOWN)
   end
 end

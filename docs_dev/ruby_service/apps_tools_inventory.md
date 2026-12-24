@@ -47,23 +47,23 @@ Groups without a note are always visible. A provider list after a group or tool 
 | Chat | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | `session_context`, `file_operations`, `python_execution` (conditional) | — |
 | Code Interpreter | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek | `python_execution`, `file_reading`, `planning`, `verification`, `parallel_python_execution`, `image_analysis` (conditional) | `grok_code_agent` (Grok), `openai_code_agent` (OpenAI) |
 | Coding Assistant | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | `file_operations`, `planning`, `python_execution` (conditional, from Chat) | `grok_code_agent` (Grok), `openai_code_agent` (OpenAI) |
-| Concept Visualizer | OpenAI, Claude | `planning` | `generate_concept_diagram`, `list_diagram_examples` |
+| Concept Visualizer | OpenAI, Claude | those of Chat, with `tikz` always visible | — |
 | Document Generator | Claude | `planning`, `file_operations` | — |
-| DrawIO Grapher | OpenAI, Claude, Gemini, Grok | `planning` | `preview_drawio`, `write_drawio_file` |
+| DrawIO Grapher | OpenAI, Claude, Gemini, Grok | those of Chat, with `drawio` always visible | — |
 | Image Generator | OpenAI, Gemini, Grok | `planning` | `generate_image_with_gemini` (Gemini), `monadic_load_state`, `generate_image_with_grok` (Grok), `generate_image_with_openai` (OpenAI) |
 | Jupyter Notebook | OpenAI, Claude, Gemini, Grok | `jupyter_operations`, `python_execution`, `file_operations`, `file_reading`, `planning`, `verification` | `monadic_load_state`, `create_and_populate_jupyter_notebook` (Gemini, Grok), `grok_code_agent` (Grok), `openai_code_agent` (OpenAI) |
 | Language Practice | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | — | `load_context`, `save_response`, `set_target_language` |
 | Live Conversation | OpenAI, Gemini, Grok | — | — |
 | Mail Composer | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | `file_operations` | — |
 | Math Tutor | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek | `python_execution` | — |
-| Mermaid Grapher | OpenAI, Claude, Gemini, Grok | `web_search_tools` (conditional), `planning`, `verification` | `validate_mermaid_syntax`, `preview_mermaid`, `analyze_mermaid_error`, `fetch_mermaid_docs` |
+| Mermaid Grapher | OpenAI, Claude, Gemini, Grok | those of Chat, with `mermaid` always visible | — |
 | Music Analyst | Gemini | — | `analyze_audio_features`, `critique_audio` |
 | Music Generator | Gemini | `planning` | `generate_music_with_lyria`, `generate_music_with_elevenlabs` |
 | Music Tutor | OpenAI, Claude, Gemini, Grok | — | `play_chord`, `play_scale`, `play_interval`, `play_progression`, `generate_backing_track`, `analyze_audio_file` |
 | Novel Writer | OpenAI, Mistral, DeepSeek | `file_operations`, `planning` | `count_num_of_words`, `count_num_of_chars`, `load_novel_context`, `save_novel_context`, `add_character`, `update_progress`, `update_summary` |
 | Research Assistant | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek | `file_operations`, `python_execution`, `file_reading`, `planning`, `parallel_dispatch`, `web_search_tools` (conditional) (OpenAI, Claude, Grok, Cohere only), `image_analysis` (conditional) | `load_research_progress` (OpenAI, Claude, Gemini, Grok, Mistral, Cohere), `save_research_progress` (OpenAI, Claude, Gemini, Grok, Mistral, Cohere), `add_finding` (OpenAI, Claude, Gemini, Grok, Mistral, Cohere), `add_research_topics` (OpenAI, Claude, Gemini, Grok, Mistral, Cohere), `add_search` (OpenAI, Claude, Gemini, Grok, Mistral, Cohere), `add_sources` (OpenAI, Claude, Gemini, Grok, Mistral, Cohere), `add_research_notes` (OpenAI, Claude, Gemini, Grok, Mistral, Cohere), `grok_code_agent` (Grok), `openai_code_agent` (OpenAI) |
 | Speech Draft Helper | OpenAI | `file_operations`, `audio_transcription` (conditional), `image_analysis` (conditional) | `fetch_text_from_file`, `fetch_text_from_pdf`, `fetch_text_from_office`, `list_providers_and_voices`, `text_to_speech` |
-| Syntax Tree | OpenAI, Claude | `file_operations`, `planning` | `render_syntax_tree` |
+| Syntax Tree | OpenAI, Claude | those of Chat, with `syntax_tree` always visible | — |
 | Translate | OpenAI, Cohere, DeepSeek | — | `load_translation_context`, `save_translation_context`, `add_vocabulary_entry`, `clear_vocabulary` |
 | Video Generator | Gemini, Grok | `planning` | `generate_video_with_gemini` (Gemini; `generate_video_with_veo` is accepted as its earlier name), `monadic_load_state`, `generate_video_with_grok_imagine` (Grok) |
 | Voice Chat | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | — | — |

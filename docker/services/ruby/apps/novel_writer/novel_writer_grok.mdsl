@@ -78,7 +78,6 @@ app "NovelWriterGrok" do
   TEXT
 
   features do
-    behaviors "accumulation"
     behavior "accumulation"
     initiate_from_assistant true
     # The story is written on the work screen, which a chat that hides words does not have.

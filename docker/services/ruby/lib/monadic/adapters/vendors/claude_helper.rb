@@ -400,8 +400,7 @@ module ClaudeHelper
           session: session,
           options: {
             websearch_enabled: use_native_websearch,
-            websearch_prompt: WEBSEARCH_PROMPT,
-            system_prompt_suffix: obj["system_prompt_suffix"]
+            websearch_prompt: WEBSEARCH_PROMPT
           },
           separator: "\n\n"
         )

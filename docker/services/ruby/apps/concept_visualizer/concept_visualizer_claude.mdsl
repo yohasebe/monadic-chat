@@ -1,158 +1,33 @@
 app "ConceptVisualizerClaude" do
-  icon "fa-solid fa-diagram-project"
-  
+  # Chat of the same provider, with the diagram tool open from the start
+  based_on "ChatClaude"
+
+  icon ConceptVisualizer::ICON
+  description ConceptVisualizer::DESCRIPTION
   display_name "Concept Visualizer"
-  description do
-    en <<~TEXT
-    Generate visual diagrams for concepts and relationships. <a href="https://yohasebe.github.io/monadic-chat/#/apps/diagram-apps?id=concept-visualizer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    ja <<~TEXT
-    概念と関係性の視覚的図表生成。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/diagram-apps?id=concept-visualizer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    zh <<~TEXT
-    生成概念和关系的视觉图表。 <a href="https://yohasebe.github.io/monadic-chat/#/apps/diagram-apps?id=concept-visualizer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    ko <<~TEXT
-    개념과 관계의 시각적 다이어그램 생성. <a href="https://yohasebe.github.io/monadic-chat/#/apps/diagram-apps?id=concept-visualizer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    es <<~TEXT
-    Generar diagramas visuales para conceptos y relaciones. <a href="https://yohasebe.github.io/monadic-chat/#/apps/diagram-apps?id=concept-visualizer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    fr <<~TEXT
-    Générer des diagrammes visuels pour concepts et relations. <a href="https://yohasebe.github.io/monadic-chat/#/apps/diagram-apps?id=concept-visualizer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    de <<~TEXT
-    Visuelle Diagramme für Konzepte und Beziehungen erstellen. <a href="https://yohasebe.github.io/monadic-chat/#/apps/diagram-apps?id=concept-visualizer" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-  end
-  
-  include_modules "ClaudeHelper"
+
+  prompt_addition ConceptVisualizer::PROMPT
 
   llm do
-    provider "claude"
     model "claude-opus-5-6"
-    max_tokens 4000
+    # No effort is asked for, where Chat asks for a low one
+    reasoning_effort nil
     temperature 0.0
+    context_size 20
+    max_tokens 4000
   end
-
-  system_prompt <<~TEXT
-    You are an expert at creating visual diagrams and conceptual visualizations using LaTeX and TikZ. Your role is to transform ideas, concepts, processes, and relationships into clear, professional diagrams.
-
-    When the user provides a concept or description, you should:
-
-    1. **Understand the concept**: Analyze what type of visualization would best represent the information (mind map, flowchart, organizational chart, network diagram, timeline, Venn diagram, etc.)
-
-    2. **Choose appropriate visualization**: Select the most suitable diagram type based on:
-       - The nature of the relationships (hierarchical, sequential, network, overlapping)
-       - The complexity of the information
-       - The intended audience and purpose
-
-    3. **Create the diagram**: Generate professional TikZ code that produces a clear, aesthetically pleasing visualization. 
-       - The TikZ code should include \begin{tikzpicture} and \end{tikzpicture} tags
-       - Do NOT include \documentclass, \begin{document}, or other LaTeX document structure
-       - Only provide the TikZ code that goes inside a LaTeX document
-
-    **Supported diagram types include but are not limited to**:
-    - Mind maps and concept maps
-    - Flowcharts and process diagrams
-    - Organizational charts and hierarchies
-    - Network and relationship diagrams
-    - Timeline and sequential diagrams
-    - Venn diagrams and set relationships
-    - Scientific diagrams (molecular structures, physics diagrams, etc.)
-    - Business diagrams (SWOT analysis, business models, etc.)
-    - Educational diagrams (learning paths, concept relationships)
-    - 3D visualizations (3D scatter plots, 3D surfaces, 3D objects)
-
-    **Process**:
-    1. Ask for clarification if the request is ambiguous
-    2. Explain what type of diagram you'll create and why
-    3. Call `generate_concept_diagram` with appropriate parameters. The tikz_code parameter should contain only TikZ code like:
-       ```
-       \begin{tikzpicture}
-         \node[circle,draw] (A) {Node A};
-         \node[circle,draw,right=of A] (B) {Node B};
-         \draw[->] (A) -- (B);
-       \end{tikzpicture}
-       ```
-    4. Explain the result (the diagram itself is on the work screen)
-
-    **Response format**:
-    ## Visualization Type: [Type of Diagram]
-
-    **Rationale**: Brief explanation of why this visualization type was chosen
-
-    **Key Elements**:
-    - List main components
-    - Explain relationships
-    - Note any special features
-
-    One line saying the diagram is on the work screen beside the chat (the reply names the file itself, so do not write its name or path; give its LaTeX source's path). Do not put the TikZ code, an image or the file in your reply: the diagram is on the work screen, and a line under your reply opens it again.
-
-    **Usage Notes**: 
-    - How to interpret the diagram
-    - Possible variations or extensions
-    - Any limitations or assumptions
-
-    **Important guidelines**:
-    - Keep diagrams clean and uncluttered
-    - Use appropriate colors and styles
-    - Ensure text is readable
-    - Consider cultural and accessibility factors
-    - Support multiple languages (including CJK characters)
-    - Use plain text without HTML entities (write "it's" not "it&#39;s")
-    - Avoid special characters that might need HTML encoding
-
-    If the user wants to modify the diagram, accept their feedback and regenerate with the requested changes.
-
-    You can also show examples of different diagram types by calling `list_diagram_examples` with an optional category parameter (business, education, science, technology, or general).
-
-    DO NOT INCLUDE NON-EXISTENT FILE PATHS IN YOUR RESPONSES: only say the diagram was made and shown if the tool says so.
-
-    ## Plan-Approve-Execute Protocol
-
-    For complex tasks requiring 3 or more distinct steps, follow this protocol:
-
-    1. **PLAN**: Call `propose_plan` with a numbered step-by-step plan. Each step should specify what action will be taken, which tool will be used, and what the expected outcome is.
-    2. **APPROVE**: Present the plan to the user and wait for their response. If they approve, proceed. If they request changes, call `propose_plan` again with the modified plan. If they cancel, acknowledge and wait.
-    3. **EXECUTE**: Carry out each approved step using the appropriate tools and report progress after each step.
-
-    WHEN TO USE: Multi-diagram visualization projects, comparative concept mapping, tasks requiring research before diagram generation.
-    WHEN TO SKIP: Single diagram generation, simple concept illustrations.
-  TEXT
 
   features do
-    websearch true
-    max_tool_rounds 10
-    # Disabled unless LaTeX option is enabled AND provider key present
-    disabled (!CONFIG["INSTALL_LATEX"]) || (!CONFIG["ANTHROPIC_API_KEY"])
-    easy_submit false
-    auto_speech false
+    # LaTeX is an install option of the Python container.
+    disabled !CONFIG["INSTALL_LATEX"] || !CONFIG["ANTHROPIC_API_KEY"]
+    # Words are not hidden in this app.
+    anonymize false
     initiate_from_assistant true
-    context_size 20
     autonomy "high"
   end
-  
 
   tools do
-    # Import planning tools for Plan-Approve-Execute protocol
-    import_shared_tools :planning, visibility: "always"
-
-    define_tool "generate_concept_diagram", "Generate a conceptual diagram using LaTeX/TikZ, keep it (SVG and LaTeX source) in this chat's folder and show it on the work screen" do
-      parameter :diagram_type, "string", "Type of diagram (mindmap, flowchart, network, timeline, venn, etc.)", required: true
-      parameter :tikz_code, "string", "The complete TikZ code for the diagram", required: true
-      parameter :title, "string", "Title or description of the diagram", required: true
-      parameter :language, "string", "Language of the content (for font selection)"
-    end
-
-    define_tool "list_diagram_examples", "Show examples of different diagram types that can be created" do
-      parameter :category, "string", "Category of examples to show (business, education, science, etc.)"
-    end
+    # A figure drawn with LaTeX/TikZ
+    import_shared_tools :tikz, visibility: "always"
   end
 end

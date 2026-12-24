@@ -279,6 +279,11 @@
         </div>
       </div>
     </nav>
+    <%# The status line's whole text when the line cannot show it (status-notice.js). %>
+    <div id="status-notice" class="status-notice" role="status" hidden>
+      <div id="status-notice-text"></div>
+      <button type="button" id="status-notice-close" class="btn-close" aria-label="Close" data-i18n-aria-label="ui.wordTable.close"></button>
+    </div>
     <%# Shown while the AI drives a work screen: what runs and how to stop it. %>
     <div id="work-run-strip" class="work-run-strip" role="status" hidden></div>
     <%# Announces a new image on the workbench, and what is done with one (workbench.js). %>
@@ -847,10 +852,10 @@
                 </div>
               </div>
 
-              <!-- The way of working the next message is answered with, in an
-                   app that offers one (its `behaviors` feature); the options
-                   are filled by applyAppCapabilityClasses() in monadic.js. -->
-              <div id="behavior-container" style="display: none;">
+              <!-- The way of working the next message is answered with: chosen
+                   here in an app that offers a choice, and shown as fixed in
+                   any other. Filled by fillBehaviors() in monadic.js. -->
+              <div id="behavior-container">
                 <label class="form-label text-nowrap" for="behavior" data-i18n="ui.behavior">Behavior</label>
                 <select class="form-select form-select-sm" id="behavior" data-i18n-title="ui.behaviorHelp" title="How the AI works with you from the next message on"></select>
               </div>
@@ -916,15 +921,12 @@
 
             <div class="row my-3">
               <div id="config-prompts">
-                <div id="own-instructions-box" class="own-instructions-box mb-3" style="display: none;">
-                  <div class="d-flex align-items-baseline justify-content-between">
-                    <label class="form-label mb-1" for="own-instructions" data-i18n="ui.ownInstructions.label">Additional system prompt</label>
-                    <span id="own-instructions-count" class="text-secondary" aria-live="off"></span>
-                  </div>
-                  <textarea class="form-control form-control-sm textarea-resizable" id="own-instructions" rows="3" autocomplete="off" aria-describedby="own-instructions-note" placeholder="Text added to the app's system prompt" data-i18n-placeholder="ui.ownInstructions.placeholder"></textarea>
-                  <div id="own-instructions-note" class="text-secondary mt-1" role="status" style="display: none;"></div>
-                </div>
                 <div class="btn-panel flex-wrap mb-2" role="group">
+                  <button type="button" class="btn btn-sm btn-tool text-start" id="own-instructions-toggle" data-disclosure aria-expanded="false" aria-controls="own-instructions-box" aria-describedby="own-instructions-count" style="display: none;">
+                    <i class="fas fa-chevron-right disclosure-icon"></i>
+                    <span data-i18n="ui.ownInstructions.label">Additional system prompt</span>
+                    <i class="fas fa-check" id="own-instructions-set" aria-hidden="true" style="display: none;"></i>
+                  </button>
                   <button type="button" class="btn btn-sm btn-tool text-start" id="prompt-toggle-assistant" aria-expanded="false" aria-controls="initial-prompt">
                     <i class="fas fa-chevron-right" id="prompt-icon-assistant"></i>
                     <span data-i18n="ui.initialPromptAssistant">Initial Prompt for AI Assistant</span>
@@ -934,9 +936,17 @@
                     <span data-i18n="ui.initialPromptAIUser">Initial Prompt for AI User</span>
                   </button>
                   <button type="button" class="btn btn-sm btn-tool text-start" id="config-limits-toggle" data-disclosure aria-expanded="false" aria-controls="config-limits">
-                    <i class="fas fa-chevron-right config-limits-icon"></i>
+                    <i class="fas fa-chevron-right disclosure-icon"></i>
                     <span data-i18n="ui.limits">Limits</span>
                   </button>
+                </div>
+                <div id="own-instructions-box" class="collapse mb-3">
+                  <div class="d-flex align-items-baseline justify-content-between">
+                    <label class="form-label mb-1" for="own-instructions" data-i18n="ui.ownInstructions.label">Additional system prompt</label>
+                    <span id="own-instructions-count" class="text-secondary" aria-live="off"></span>
+                  </div>
+                  <textarea class="form-control form-control-sm textarea-resizable" id="own-instructions" rows="3" autocomplete="off" aria-describedby="own-instructions-note" placeholder="Text added to the app's system prompt" data-i18n-placeholder="ui.ownInstructions.placeholder"></textarea>
+                  <div id="own-instructions-note" class="text-secondary mt-1" role="status" style="display: none;"></div>
                 </div>
                 <div class="collapse settings-grid mb-2" id="config-limits">
                   <div id="context-size-col">

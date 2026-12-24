@@ -159,40 +159,6 @@ RSpec.describe 'Tool Method Behavior' do
   end
 
   # ============================================
-  # Syntax Tree Tools
-  # ============================================
-  describe 'SyntaxTree Tools' do
-    before(:all) do
-      tools_file = File.join(File.expand_path('../../../apps/syntax_tree', __dir__), 'syntax_tree_tools.rb')
-      require tools_file if File.exist?(tools_file)
-    end
-
-    let(:app_class) do
-      Object.const_get('SyntaxTreeOpenAI') if Object.const_defined?('SyntaxTreeOpenAI')
-    end
-
-    let(:instance) { app_class&.new }
-
-    describe '#render_syntax_tree' do
-      it 'accepts tree data and renders', :integration do
-        skip 'SyntaxTreeOpenAI not loaded' unless instance
-        skip 'render_syntax_tree not defined' unless instance.respond_to?(:render_syntax_tree)
-
-        # This may require LaTeX, so it's an integration test
-        # Method requires: bracket_notation, language
-        tree_data = "[S [NP [Det the] [N cat]] [VP [V sat]]]"
-
-        result = instance.render_syntax_tree(
-          bracket_notation: tree_data,
-          language: "English"
-        )
-
-        expect(result).to be_a(Hash).or be_a(String)
-      end
-    end
-  end
-
-  # ============================================
   # Language Practice Tools
   # ============================================
   describe 'LanguagePractice Tools' do

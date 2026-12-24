@@ -4,24 +4,24 @@ require "spec_helper"
 require "json"
 require "tmpdir"
 require "fileutils"
-require_relative "../../../apps/mermaid_grapher/mermaid_grapher_tools"
+require_relative "../../../lib/monadic/shared_tools/mermaid"
 
 # The preview image is returned as _image and read by the vendor helper after
 # the tool returns, so preview_mermaid must not delete it on the way out.
-RSpec.describe "MermaidGrapherTools#preview_mermaid preview image retention" do
+RSpec.describe "Mermaid tools#preview_mermaid preview image retention" do
   let(:shared) { File.realpath(Dir.mktmpdir) }
   # The chat's capture folder, where the preview's files go.
   let(:capture) { "conversations/c/work/.browser" }
   let(:folder) { File.join(shared, capture) }
   let(:test_class) do
     Class.new do
-      include MermaidGrapherTools
+      include MonadicSharedTools::Mermaid::Tools
 
       def initialize(folder)
         @folder = folder
       end
 
-      def run_full_validation(_code, source: nil)
+      def run_full_validation(_code)
         { success: true, workflow_status: "validation_passed" }
       end
 

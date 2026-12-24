@@ -165,6 +165,23 @@ describe('The shared buttons in a browser', () => {
     expect(r.webDisabled).toBe(DISABLED);
   });
 
+  test('the status line grows with its text, and a text it cuts is shown whole under the bar until closed', () => {
+    [1600, 1280].forEach((width) => {
+      const seen = r.status[width];
+      expect(seen.state).toMatchObject({ line: 250, cut: false, notice: false });
+      expect(seen.sentence.line).toBeGreaterThan(250);
+      expect(seen.sentence).toMatchObject({ cut: false, notice: false });
+      expect(seen.long).toMatchObject({ cut: true, notice: true, whole: true, inside: true });
+    });
+    // The line is not shown on a narrow screen: a sentence is, a state is not.
+    expect(r.status[390].state.notice).toBe(false);
+    expect(r.status[390].sentence).toMatchObject({ notice: true, whole: true, inside: true });
+    [1600, 1280, 390].forEach((width) => {
+      expect(r.status[width].closed.notice).toBe(false);
+      expect(r.status[width].next.notice).toBe(true);
+    });
+  });
+
   test('at a narrow width long labels wrap and make the buttons taller, nothing sticks out', () => {
     expect(r.webNarrow.out).toEqual([]);
     TOOLS.forEach((id) => {

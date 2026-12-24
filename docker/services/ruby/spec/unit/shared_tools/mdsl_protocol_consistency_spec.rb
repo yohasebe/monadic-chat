@@ -1,20 +1,15 @@
 # frozen_string_literal: true
 
 require_relative "../../spec_helper"
+require_relative "../../support/mdsl_source"
 
 RSpec.describe "MDSL Protocol Consistency" do
   let(:apps_dir) { File.expand_path("../../../apps", __dir__) }
   let(:mdsl_files) { Dir.glob(File.join(apps_dir, "**", "*.mdsl")) }
 
-  # Some apps reference shared constants (e.g., MathTutor::SYSTEM_PROMPT)
-  # defined in *_constants.rb files. This helper reads the MDSL content and,
-  # if the system prompt is a constant reference, also reads the constants file.
+  # What the app's model is told, wherever the text is written.
   def effective_content(mdsl_file)
-    content = File.read(mdsl_file)
-    app_dir = File.dirname(mdsl_file)
-    constants_files = Dir.glob(File.join(app_dir, "*_constants.rb"))
-    constants_content = constants_files.map { |f| File.read(f) }.join("\n")
-    content + "\n" + constants_content
+    MdslSource.system_prompt(mdsl_file)
   end
 
   describe "Plan-Approve-Execute Protocol" do

@@ -39,16 +39,6 @@ RSpec.describe 'Comprehensive Tool Validation' do
       agents: %w[openai_code_agent grok_code_agent],
       providers: %w[OpenAI Grok]
     },
-    'concept_visualizer' => {
-      tools: %w[generate_concept_diagram list_diagram_examples],
-      agents: [],
-      providers: %w[OpenAI Claude]
-    },
-    'drawio_grapher' => {
-      tools: %w[write_drawio_file],
-      agents: [],
-      providers: %w[OpenAI Claude Gemini Grok Mistral Cohere DeepSeek]
-    },
     'image_generator' => {
       tools: %w[generate_image_with_openai generate_image_with_grok generate_image_with_gemini3_preview],
       agents: [],
@@ -64,11 +54,6 @@ RSpec.describe 'Comprehensive Tool Validation' do
       agents: [],
       providers: %w[OpenAI Claude Gemini Grok Mistral Cohere DeepSeek Ollama]
     },
-    'mermaid_grapher' => {
-      tools: %w[preview_mermaid],
-      agents: [],
-      providers: %w[OpenAI Claude Gemini Grok Mistral Cohere DeepSeek]
-    },
     'novel_writer' => {
       tools: %w[add_character count_num_of_chars count_num_of_words load_novel_context save_novel_context update_progress update_summary],
       agents: [],
@@ -83,11 +68,6 @@ RSpec.describe 'Comprehensive Tool Validation' do
       tools: %w[list_providers_and_voices text_to_speech],
       agents: [],
       providers: %w[OpenAI]
-    },
-    'syntax_tree' => {
-      tools: %w[render_syntax_tree],
-      agents: [],
-      providers: %w[OpenAI Claude]
     },
     'translate' => {
       tools: %w[add_vocabulary_entry clear_vocabulary load_translation_context save_translation_context],
@@ -569,7 +549,7 @@ RSpec.describe 'Comprehensive Tool Validation' do
     execute_and_fix_jupyter_cells list_jupyter_notebooks
     clear_jupyter_outputs
     move_jupyter_cell insert_jupyter_cells
-    validate_mermaid_syntax analyze_mermaid_error preview_mermaid fetch_mermaid_docs
+    preview_mermaid
     save_context get_context update_context remove_from_context clear_context
     openai_code_agent claude_code_agent grok_code_agent
     parallel_run_code

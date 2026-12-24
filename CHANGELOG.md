@@ -17,7 +17,7 @@
     - The theme, languages and voices return to their defaults once: **choose them again**
     - In Live Conversation the AI can press a button on a page once you allow it above the browser on the work screen
     - The main window says which browser it opens, the internal or the external one
-    - In Chat and Live Conversation, the app's system prompt is read-only; write your own instructions in `Additional system prompt` in the current settings. They are sent after the app's prompt and saved with the chat
+    - In Chat and Live Conversation, the app's system prompt is read-only; press `Additional system prompt` in the current settings to write your own instructions. They are sent after the app's prompt and saved with the chat
     - A live conversation uses the `Additional system prompt` it started with until you end it
     - `extra.log` records each request to a provider and each record of its reply as field names and the lengths of their texts, and a reply and a tool's result by their first part
     - `jupyter.log` records the number and size of the cells added to a notebook
@@ -34,11 +34,18 @@
     - In Chat and Coding Assistant, press `Allow this` once per chat to let the AI run code and commands in the Python container
     - In Live Conversation, press `Allow in this conversation` under the conversation's controls once per chat to let the AI run code; the Python container starts then, or when Live Conversation begins in a chat already allowed, if it is not running
     - Select lines of a run's code or output in the `Terminal` tab to point at them with your next message; in Live Conversation the AI reads them when it looks at the work screen
+    - Workflow Viewer shows the behavior, the reasoning effort, whether thinking is shown, and the additional system prompt
+    - DrawIO Grapher, Mermaid Grapher, Syntax Tree and Concept Visualizer have the tools of Chat; each draws with its own diagram tool from the start
+    - Code Interpreter has the tools of Chat
+    - Research Assistant has the tools of Chat, and searches the web as Chat of the same provider does
+    - Voice Chat has the tools of Chat: ask by voice for a diagram, a file or code to run, shown on the work screen
+    - Every app shows its `Behavior`: chosen in Chat, now also with Grok and Mistral, and fixed in the other apps
     - A PDF page is shown whole on the work screen; a zoomed PDF page or image is moved with the hand button above it
     - Sending a message while the work screen shows an earlier turn returns it to the present
     - `Show new items in the work screen` is removed; what the AI shows comes forward unless you are typing or have moved to another tab
     - The text of the app is drawn in Inter, with the system's font for each other script
     - A table in a message is as wide as its content
+    - A message too long for the status line at the top right is shown whole under it
     - Table rows, card headers and the buttons that answer the AI's questions take less height
     - An image on the work screen is zoomed with the `−` and `+` above it
     - A message's card opens the PDFs its turn left on the work screen
@@ -145,6 +152,7 @@
     - An app's `desk` block takes `second_opinion` to leave the second opinion out
     - An app's `desk` block takes `diagrams` to leave diagrams out
     - An app's `desk` block takes `browser :operate`, the default; `browser :look` leaves out the AI's steps on the browser
+    - `work_screen` in an app's `features` has no effect and the server warns when the app is loaded: **write `behavior "iteration"` in its place**
     - `${LAST_UPLOADED_IMAGE}` is removed: **delete `use :last_uploaded_image` from your MDSL**
     - `SecondOpinionAgent` is removed: **delete `include_modules "SecondOpinionAgent"` from your MDSL**
     - The `web_automation` tool group is removed: **delete `import_shared_tools :web_automation` from your MDSL**

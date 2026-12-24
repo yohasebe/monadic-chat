@@ -3,16 +3,10 @@ require 'tmpdir'
 require 'fileutils'
 require 'json'
 
-# Mock the base class and dependencies
-class MonadicApp; end
-module OpenAIHelper; end
-module ClaudeHelper; end
+require_relative '../../../lib/monadic/shared_tools/syntax_tree'
 
-# Load the implementation
-require_relative '../../../apps/syntax_tree/syntax_tree_tools'
-
-RSpec.describe SyntaxTreeOpenAI do
-  let(:app) { described_class.new }
+RSpec.describe MonadicSharedTools::SyntaxTree::Tools do
+  let(:app) { Class.new { include MonadicSharedTools::SyntaxTree::Tools }.new }
 
   describe '#render_syntax_tree' do
     it 'returns an error message when bracket_notation is empty or nil' do
@@ -100,7 +94,7 @@ RSpec.describe SyntaxTreeOpenAI do
       app.render_syntax_tree(bracket_notation: notation, language: 'english', workbench: workbench)
       expect(runs.map { |run| run[:argv].first }.uniq).to eq(['rsyntaxtree'])
       expect(runs.map { |run| run[:notation] }.uniq).to eq([notation])
-      expect(drawings.map { |run| run[:argv] }).to all(include(*SyntaxTreeTools::STYLE))
+      expect(drawings.map { |run| run[:argv] }).to all(include(*described_class::STYLE))
       expect(drawings.first[:argv]).not_to include('--mirror')
       expect(runs.first[:env]).to include('BUNDLE_GEMFILE' => nil) if ENV.key?('BUNDLE_GEMFILE')
     end
@@ -154,10 +148,6 @@ RSpec.describe SyntaxTreeOpenAI do
       expect(drawings).to be_empty
     end
   end
-end
-
-RSpec.describe SyntaxTreeTools do
-  let(:app) { SyntaxTreeOpenAI.new }
 
   describe '#indented' do
     it 'opens each node with nodes below it on a line of its own, two spaces deeper per level' do
@@ -186,12 +176,5 @@ RSpec.describe SyntaxTreeTools do
     it 'gives notation whose brackets do not pair back as it is' do
       ['[S [NP a]', '[S a]]', 'S a'].each { |text| expect(app.send(:indented, text)).to eq(text) }
     end
-  end
-end
-
-RSpec.describe SyntaxTreeClaude do
-  it 'uses the same implementation as SyntaxTreeOpenAI' do
-    expect(described_class.instance_method(:render_syntax_tree).owner).to eq(MonadicSharedTools::SyntaxTree::Tools)
-    expect(SyntaxTreeOpenAI.instance_method(:render_syntax_tree).owner).to eq(MonadicSharedTools::SyntaxTree::Tools)
   end
 end

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require_relative '../../support/mdsl_source'
 
 # Guards the relay-fidelity guardrails added after the Music Analyst incident:
 # orchestrator LLMs were found embellishing or reinterpreting authoritative
@@ -39,7 +40,7 @@ RSpec.describe 'Relay-fidelity prompt guardrails' do
   describe 'Research Assistant (all variants)' do
     variants(apps_root, 'research_assistant', 'research_assistant_*.mdsl').each do |path|
       context File.basename(path) do
-        let(:content) { File.read(path) }
+        let(:content) { MdslSource.system_prompt(path) }
 
         it 'pins the Source Fidelity section' do
           expect(content).to match(/## Source Fidelity/i)

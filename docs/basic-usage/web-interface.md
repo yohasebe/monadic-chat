@@ -58,6 +58,16 @@ This screen is where you choose the app and model for a session and adjust the c
 **Base App** <br />
 Select one of the basic apps. Each app has different default parameters and initial prompts. See [Base Apps](./basic-apps.md) for details.
 
+**Behavior** <br />
+How the AI works with you on a document on the work screen from the next message on. In Chat, choose one:
+
+- **None**: no document is kept from turn to turn.
+- **Iteration**: a draft goes on the work screen and is revised there.
+- **Accumulation**: a text grows on the work screen, a part added at a time.
+- **Facilitation**: the AI leads you step by step toward a goal and keeps your progress on the work screen.
+
+Every other app always works in its own way, shown as **Behavior (fixed)**: Mail Composer, Translate and Coding Assistant by iteration, Novel Writer by accumulation, Math Tutor by facilitation, and the rest by none.
+
 **Model** <br />
 Select the AI model to use. Available models depend on the selected app; turn on **All** to list every model of the provider. Deprecated models are not listed.
 
@@ -71,7 +81,7 @@ Show or hide the model's thinking/reasoning trace as a collapsible "Thinking Pro
 Display or edit the system prompt sent to the AI.
 
 **Additional system prompt**<br />
-In Chat and Live Conversation, write instructions of your own for the chat in the **Current Settings** tab, up to 8,000 characters: for example the length, style or language of the replies. They are sent after the app's system prompt, which is shown read-only under **App system prompt**. In Chat, a change made during a chat is used from the next message. A live conversation takes the instructions when you start it and has them until you end it; a change is used from the next time you start one. The chat keeps the instructions its messages were sent with: they come back with a chat from the history and with an exported file. In a chat that hides words, the words are hidden in them too, and the **Anonymize** panel shows them when they changed.
+In Chat and Live Conversation, press this button in the **Current Settings** tab to open a field for instructions of your own for the chat, up to 8,000 characters: for example the length, style or language of the replies. The button has a check mark while the field has text. They are sent after the app's system prompt, which is shown read-only under **App system prompt**. In Chat, a change made during a chat is used from the next message. A live conversation takes the instructions when you start it and has them until you end it; a change is used from the next time you start one. The chat keeps the instructions its messages were sent with: they come back with a chat from the history and with an exported file. In a chat that hides words, the words are hidden in them too, and the **Anonymize** panel shows them when they changed.
 
 **Initial Prompt for AI User**<br />
 Display or edit the system prompt for the AI User feature.

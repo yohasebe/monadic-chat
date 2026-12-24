@@ -14,7 +14,7 @@ require_relative '../../../lib/monadic/shared_tools/file_operations'
 require_relative '../../../lib/monadic/agents/audio_transcription_agent'
 require_relative '../../../lib/monadic/agents/image_analysis_agent'
 require_relative '../../../lib/monadic/mcp/conduit'
-require_relative '../../../apps/drawio_grapher/drawio_grapher_tools'
+require_relative '../../../lib/monadic/shared_tools/drawio'
 require_relative '../../../lib/monadic/utils/selenium_helper'
 require_relative '../../../apps/auto_forge/auto_forge_debugger'
 require_relative '../../../lib/monadic/adapters/jupyter_helper'
@@ -40,8 +40,8 @@ RSpec.describe 'Tool input boundaries' do
   let(:drawio) do
     me = chat_caller
     Class.new do
-      include DrawIOGrapher
-      define_method(:write_drawio_file) { |**args| super(**{ workbench: me }.merge(args)) }
+      include MonadicSharedTools::Drawio::Tools
+      define_method(:preview_drawio) { |**args| super(**{ workbench: me }.merge(args)) }
     end.new
   end
   let(:conduit) { Monadic::MCP::Conduit }
@@ -67,7 +67,7 @@ RSpec.describe 'Tool input boundaries' do
     allow(Monadic::MCP::CostGuard).to receive(:reserve!)
       .and_return(instance_double(Monadic::MCP::CostGuard::Reservation, settle: nil, close: nil, charge: true, held: 0))
     allow(Monadic::MCP::CostGuard).to receive(:status).and_return({})
-    allow(drawio).to receive(:sleep)
+    allow(MonadicSharedTools::WorkbenchTools).to receive(:show_file).and_return('{"status":"shown_in_work_screen"}')
     allow(File).to receive(:read).and_call_original
     # Fail before any accidental real provider call.
     allow(HTTP).to receive(:headers) { raise 'Unexpected HTTP request' }
@@ -294,35 +294,31 @@ RSpec.describe 'Tool input boundaries' do
         expect(File.read(File.join(@root, result[:saved_as]))).to eq('literal')
       end
       shell_names('.drawio').each do |name|
-        said = drawio.write_drawio_file(content: '<mxCell id="2" value="A" vertex="1" parent="1"/>', filename: name)
-        next expect(said).to(start_with('❌')) if name.include?("\n")
-
-        expect(said).to include('saved successfully')
-        saved = said[%r{as (conversations/[^/]+/work/.+)\.\z}m, 1]
+        said = drawio.preview_drawio(content: '<mxCell id="2" value="A" vertex="1" parent="1"/>', filename: name)
+        saved = said[%r{conversations/[^/]+/artifacts/[^/]+/.+?\.drawio}m]
         expect(File.file?(File.join(@root, saved))).to be(true)
       end
       expect(File.exist?(File.join(@root, 'sentinel'))).to be(false)
     end
 
-    %i[write_drawio_file preview_drawio].each do |method|
+    %i[preview_drawio].each do |method|
       it "#{method}: refuses external paths and never starts a preview" do
         allow(drawio).to receive(:send_command) { raise 'Unexpected preview command' }
         outside_inputs('.drawio').each do |path|
           said = drawio.public_send(method, content: '<mxCell id="2" value="A" vertex="1" parent="1"/>', filename: path)
-          # Refused, or kept in this chat's work folder: never where the path points.
-          expect(said.start_with?('❌') || said.match?(%r{as conversations/[^/]+/work/})).to be(true), path
+          # Refused, or kept in this chat's folder: never where the path points.
+          expect(said.start_with?('❌') || said.match?(%r{as conversations/[^/]+/artifacts/})).to be(true), path
         end
         expect(File.read(File.join(@outside, 'private.drawio'))).to eq('fixture')
         expect(drawio).not_to have_received(:send_command)
       end
     end
 
-    it 'writes legitimate diagrams and never returns backtraces on write failure' do
-      FileUtils.mkdir_p(File.join(@root, '日本語 folder'))
-      result = drawio.write_drawio_file(content: '<mxCell id="2" value="A" vertex="1" parent="1"/>', filename: '日本語 folder/space name')
-      expect(result).to include('saved successfully')
+    it 'keeps legitimate diagrams and never returns backtraces on write failure' do
+      result = drawio.preview_drawio(content: '<mxCell id="2" value="A" vertex="1" parent="1"/>', filename: '日本語 space name')
+      expect(result).to match(%r{conversations/[^/]+/artifacts/})
       allow(Monadic::Utils::SharedPathGuard).to receive(:write_file!).and_raise(Errno::EACCES, 'private diagnostic')
-      result = drawio.write_drawio_file(content: '<mxCell id="2" value="A" vertex="1" parent="1"/>', filename: 'denied')
+      result = drawio.preview_drawio(content: '<mxCell id="2" value="A" vertex="1" parent="1"/>', filename: 'denied')
       expect(result).to start_with('❌')
       expect(result).not_to match(/Backtrace|private diagnostic|\.rb:/)
     end

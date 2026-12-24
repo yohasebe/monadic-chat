@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require_relative "../../../apps/mermaid_grapher/mermaid_grapher_tools"
+require_relative "../../../lib/monadic/shared_tools/mermaid"
 
 # CJK-safety invariant for Mermaid source sanitization.
 #
@@ -17,8 +17,8 @@ require_relative "../../../apps/mermaid_grapher/mermaid_grapher_tools"
 # different text. These specs pin the corrected behavior so the regression
 # cannot silently return. The frontend half is pinned by the matching Jest
 # spec in test/frontend/websocket-utilities.test.js.
-RSpec.describe "MermaidGrapherTools#sanitize_mermaid_code CJK safety" do
-  let(:test_class) { Class.new { include MermaidGrapherTools } }
+RSpec.describe "Mermaid tools#sanitize_mermaid_code CJK safety" do
+  let(:test_class) { Class.new { include MonadicSharedTools::Mermaid::Tools } }
   let(:tools) { test_class.new }
 
   def sanitize(code)

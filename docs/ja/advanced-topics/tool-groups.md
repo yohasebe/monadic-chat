@@ -59,7 +59,7 @@
 - いくつもの手順がある作業の計画を示す
 - 作業を始める前に、計画を利用者に見せて承認を得る
 
-**使っているアプリ**：ツールを使うアプリの多く。たとえば Code Interpreter、Coding Assistant、Research Assistant、Jupyter Notebook、AutoForge（OpenAI、Grok）、Mermaid Grapher、DrawIO Grapher
+**使っているアプリ**：ツールを使うアプリの多く。たとえば Code Interpreter、Coding Assistant、Research Assistant、Jupyter Notebook、AutoForge（OpenAI、Grok）
 
 #### Parallel Python Execution（1 ツール）
 - 互いに独立した 2〜5 個の Python のコードを並行して実行する
@@ -82,7 +82,7 @@
 - 状態が passed か fixed になるか、3 回試すと、ツールの繰り返しが止まる
 - 実行中は、状態が一時的なカードに表示される
 
-**使っているアプリ**：Code Interpreter、Jupyter Notebook、Mermaid Grapher、AutoForge（OpenAI、Grok）
+**使っているアプリ**：Code Interpreter、Jupyter Notebook、AutoForge（OpenAI、Grok）
 
 #### App Creation（3 ツール）
 - Monadic Chat のアプリの一覧を得る
@@ -117,7 +117,7 @@
 
 このグループの検索のツールは、Tavily を通して結果を返します。プロバイダー自身の Web 検索は、設定の **AI が使える情報源** が Web 検索を許している間に使われる別の機能で、このグループがなくても使えます。[プロバイダー機能の表](../basic-usage/basic-apps.md#provider-capabilities)を参照してください。`TAVILY_API_KEY` がないときは、このグループの検索のツールは結果を返しません。
 
-**使っているアプリ**：Research Assistant、Mermaid Grapher
+**使う所**：MCP サーバーの `monadic_agent` ツールと、このグループを取り込んだユーザー定義のアプリ
 
 #### Audio Transcription（1 ツール）
 **必要なもの**：OpenAI、Gemini、xAI のどれかで動くアプリと、そのプロバイダーの API キー

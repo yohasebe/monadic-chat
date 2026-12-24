@@ -27,6 +27,8 @@ AI と会話をするアプリです。AI は適切な絵文字を付けて応�
 
 声で AI と会話するアプリです。話した内容は音声パネルで選んだ **音声認識モデル** で文字に起こされ、応答は同じパネルで選んだ **テキスト読み上げプロバイダー** で読み上げられます。読み上げの既定はブラウザ内蔵の Web Speech API で、API キーは要りません。代わりに OpenAI、ElevenLabs、Gemini、Mistral、xAI Grok の声も選べます。会話のプロバイダーと音声のプロバイダーは自由に組み合わせられます（例：会話は Claude、声は xAI Grok）。
 
+Voice Chat では、同じプロバイダーの [Chat](#chat) の道具を使えます。図やファイルの作成、コードの実行を声で頼むと、結果は作業画面に表示され、応答ではそこにあるものが短く伝えられます。会話ではじめてコードを実行するときは、会話の中のボタンで許可します。
+
 話している間は波形が表示されます。文字起こしのモデルが確からしさの値を返すときは、話し終えた後に p-value が表示されます。[音声入力](../basic-usage/message-input.md#speech-input)を参照してください。
 
 Voice Chat の対応プロバイダーは[モデル対応状況の表](../basic-usage/basic-apps.md#app-availability)を参照してください。音声の設定は [音声パネル](../basic-usage/web-interface.md#speech-settings-panel)を参照してください。
@@ -94,6 +96,6 @@ Math Tutor は一歩ずつ導き、Python のコードを実行して計算で�
 
 ![Research Assistant app icon](../assets/icons/research-assistant.png ':size=40')
 
-学術・科学の調査のためのアシスタントです。Web を検索し、情報源を読んで分析し、セッションで調べたトピック・わかったこと・情報源・検索を記録し、作業画面に **Research notes** のページとして表示します。最新の情報を探す、事実を確かめる、トピックをまとめる、といった用途に使えます。Python のコードが作ったグラフなどのファイルは、会話のフォルダに保存され、会話の横の[作業画面](../basic-usage/web-interface.md#work-screen)に表示されます。返答では、そのパスが示されます。
+学術・科学の調査のためのアシスタントです。Web を検索し、情報源を読んで分析し、セッションで調べたトピック・わかったこと・情報源・検索を記録し、作業画面に **Research notes** のページとして表示します（DeepSeek では Research notes を記録しません）。最新の情報を探す、事実を確かめる、トピックをまとめる、といった用途に使えます。同じプロバイダーの [Chat](#chat) の道具も使えます。Python のコードが作ったグラフなどのファイルは、会話のフォルダに保存され、会話の横の[作業画面](../basic-usage/web-interface.md#work-screen)に表示されます。返答では、そのパスが示されます。
 
 Research Assistant の対応プロバイダーは[モデル対応状況の表](../basic-usage/basic-apps.md#app-availability)を参照してください。Web 検索でプロバイダー自身の検索と Tavily API（`TAVILY_API_KEY` が必要）のどちらを使うかは、[プロバイダー機能概要の表](../basic-usage/basic-apps.md#provider-capabilities)のとおりです。Web ページをメッセージに読み込む方法は、[Web ページ](../basic-usage/message-input.md#reading-text-from-urls)を参照してください。

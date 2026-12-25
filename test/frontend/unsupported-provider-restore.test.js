@@ -51,7 +51,7 @@ test('the page offers no speech option of a provider that is not offered', () =>
   const values = Array.from(document.querySelectorAll('#tts-provider option, #stt-model option')).map(o => o.value);
   expect(values.filter(v => /mistral|voxtral/.test(v))).toEqual([]);
   expect(values).not.toContain('voxtral-mini-transcribe-3-0');
-  expect(values).not.toContain('cohere-transcribe-03-2026');
+  expect(values).not.toContain('cohere-transcribe-2.0');
   expect(values).toContain('openai-audio');
 });
 
@@ -64,7 +64,7 @@ test('a saved text-to-speech choice of theirs gives the default choice', () => {
 test('a saved choice of a provider that is offered is kept', () => {
   page({});
   const values = Array.from(document.querySelectorAll('#tts-provider option, #stt-model option')).map(o => o.value);
-  expect(values).toEqual(expect.arrayContaining(['mistral', 'voxtral-mini-transcribe-3-0', 'cohere-transcribe-03-2026']));
+  expect(values).toEqual(expect.arrayContaining(['mistral', 'voxtral-mini-transcribe-3-0', 'cohere-transcribe-2.0']));
   cookie.saveSetting('tts-provider', 'mistral');
   cookie.applySavedSettings();
   expect(document.getElementById('tts-provider').value).toBe('mistral');

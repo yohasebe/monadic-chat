@@ -21,20 +21,6 @@ module InteractionUtils
     "xai" => :xai_stt_api_request
   }.freeze
 
-  # Providers whose STT takes a language and cannot detect one.
-  STT_LANGUAGE_REQUIRED = %w[cohere].freeze
-
-  # The language to transcribe in: the one chosen for the conversation, or,
-  # when that is left to detection and the model cannot detect, the page's.
-  def stt_language(lang_code, model, page_language)
-    chosen = lang_code.to_s.strip
-    return lang_code unless chosen.empty? || chosen == "auto"
-    return lang_code unless STT_LANGUAGE_REQUIRED.include?(Monadic::Utils::ModelSpec.stt_provider(model))
-
-    page = page_language.to_s.strip
-    page.empty? ? lang_code : page
-  end
-
   # Convert audio blob to a supported format via ffmpeg if needed.
   # Returns [upload_tempfile, converted_tempfile_or_nil].
   # Caller must close/unlink both files in ensure block.
@@ -250,7 +236,7 @@ module InteractionUtils
   # @param blob [String] The audio data
   # @param format [String] The audio format (e.g., "mp3", "wav", "ogg", "flac")
   # @param lang_code [String] The language code (e.g., "en", "ja")
-  # @param model [String] The model to use (e.g., "cohere-transcribe-03-2026")
+  # @param model [String] The model to use (e.g., "cohere-transcribe-2.0")
   # @return [Hash] The transcription result or error
   def cohere_stt_api_request(blob, format, lang_code, model)
     api_key = CONFIG["COHERE_API_KEY"]
@@ -259,9 +245,8 @@ module InteractionUtils
     url = "https://api.cohere.com/v2/audio/transcriptions"
     cohere_supported = %w[flac mp3 mpeg mpga ogg wav]
 
-    # Cohere requires a language code (no auto-detect)
-    # Default to "en" if not specified or "auto"
-    effective_lang = (lang_code && lang_code != "auto") ? lang_code : "en"
+    # The language field is required; "auto" leaves it to the model.
+    language = lang_code.to_s.strip.empty? ? "auto" : lang_code
 
     num_retrial = 0
 
@@ -271,7 +256,7 @@ module InteractionUtils
       # Cohere requires form fields BEFORE the file part in multipart body
       options = {
         "model" => model,
-        "language" => effective_lang,
+        "language" => language,
         "file" => HTTP::FormData::File.new(upload_file.path)
       }
 

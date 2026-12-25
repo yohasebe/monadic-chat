@@ -165,29 +165,36 @@ RSpec.describe 'STT provider routing' do
   end
 end
 
-# A model that cannot detect the language is given the page's when the
-# conversation's is left to detection; every other case is as chosen.
-RSpec.describe 'STT language' do
+# The language of the request to Cohere, which has a field for it always.
+RSpec.describe 'Cohere transcription language' do
   let(:host) { Class.new { include InteractionUtils }.new }
-  let(:needs_language) do
-    Monadic::Utils::ModelSpec.default_audio_model(InteractionUtils::STT_LANGUAGE_REQUIRED.first)
-  end
-  let(:detects) { Monadic::Utils::ModelSpec.default_audio_model('openai') }
+  let(:model) { Monadic::Utils::ModelSpec.default_audio_model('cohere') }
+  let(:sent) { [] }
 
-  it 'uses the page language for a model that cannot detect one' do
-    expect(host.stt_language('auto', needs_language, 'ja')).to eq('ja')
-    expect(host.stt_language(nil, needs_language, 'ja')).to eq('ja')
+  before do
+    stub_const('CONFIG', { 'COHERE_API_KEY' => 'test-key' })
+    allow(host).to receive(:convert_audio_if_needed) do
+      upload = Tempfile.new(['speech', '.wav'])
+      [upload, upload, nil]
+    end
+    allow(HTTP::FormData).to receive(:create).and_wrap_original do |original, fields|
+      sent << fields
+      original.call(fields)
+    end
+    client = double('client')
+    allow(HTTP).to receive(:headers).and_return(client)
+    allow(client).to receive(:timeout).and_return(client)
+    allow(client).to receive(:post)
+      .and_return(double('response', status: double(success?: true), body: '{"text":"hello"}'))
   end
 
-  it 'keeps the language chosen for the conversation' do
-    expect(host.stt_language('fr', needs_language, 'ja')).to eq('fr')
+  it 'is left to the model when none is chosen' do
+    ['auto', '', nil].each { |chosen| host.cohere_stt_api_request('audio', 'wav', chosen, model) }
+    expect(sent.map { |fields| fields['language'] }).to eq(%w[auto auto auto])
   end
 
-  it 'leaves detection to a model that detects' do
-    expect(host.stt_language('auto', detects, 'ja')).to eq('auto')
-  end
-
-  it 'keeps what was sent when the page language is unknown' do
-    expect(host.stt_language('auto', needs_language, nil)).to eq('auto')
+  it 'is the one chosen for the conversation' do
+    expect(host.cohere_stt_api_request('audio', 'wav', 'fr', model)).to eq('text' => 'hello')
+    expect(sent.last).to include('language' => 'fr', 'model' => model)
   end
 end

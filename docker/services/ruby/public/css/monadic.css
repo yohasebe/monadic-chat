@@ -3293,61 +3293,36 @@ img.base64-image,
   flex: none;
 }
 
-/* Unified status styling */
-#status-message {
-  background-color: #e9ecef !important;
-  border: 1px solid #ced4da !important;
+/* The kind of message: its hue's text on its pale face. */
+#status-message,
+#status-message.text-secondary {
+  color: var(--pal-grey-text) !important;
+  background-color: var(--pal-grey-soft) !important;
+  border: 1px solid var(--pal-grey-line) !important;
 }
 
 #status-message.text-success {
-  color: #1a8a4a !important;
+  color: var(--pal-green-text) !important;
+  background-color: var(--pal-green-soft) !important;
+  border-color: var(--pal-green-line) !important;
 }
 
 #status-message.text-warning {
-  color: #c47a00 !important;
+  color: var(--pal-amber-text) !important;
+  background-color: var(--pal-amber-soft) !important;
+  border-color: var(--pal-amber-line) !important;
 }
 
 #status-message.text-danger {
-  color: #c62828 !important;
+  color: var(--pal-red-text) !important;
+  background-color: var(--pal-red-soft) !important;
+  border-color: var(--pal-red-line) !important;
 }
 
 #status-message.text-info {
-  color: #1565c0 !important;
-}
-
-/* Dark: in this layer, next to the light rules. Both are !important, and for
-   !important declarations an earlier layer wins, so in the dark-theme layer
-   these lost to the light ones. In the same layer the more specific win. */
-
-.dark-theme #status-message {
-  background-color: #2b2b2b !important;
-  border: 1px solid #444444 !important;
-}
-
-/* Dark mode: Status type colors (ID + class selectors have high specificity) */
-
-.dark-theme #status-message.text-success {
-  color: #7fd89f !important;
-}
-
-.dark-theme #status-message.text-warning {
-  color: #f59e0b !important;
-}
-
-.dark-theme #status-message.text-danger {
-  color: #ef5350 !important;
-}
-
-.dark-theme #status-message.text-info {
-  color: #60a5fa !important;
-}
-
-.dark-theme #status-message.text-secondary {
-  color: #d0d0d0 !important;
-}
-
-#status-message.text-secondary {
-  color: #546e7a !important;
+  color: var(--pal-accent-text) !important;
+  background-color: var(--pal-accent-soft) !important;
+  border-color: var(--pal-accent-line) !important;
 }
 
 #status-message[data-mtip] {
@@ -6311,6 +6286,10 @@ body.side-pane-resizing {
 .workbench-turn-body {
   margin-top: var(--spacing-sm);
 }
+.workbench-turn-body.workbench-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .workbench-turn-image {
   position: relative;
   margin-top: var(--spacing-sm);
@@ -6376,11 +6355,6 @@ body.side-pane-resizing {
   color: var(--text-primary);
   font-weight: 600;
 }
-.workbench-grip {
-  padding: 0 var(--spacing-xs);
-  color: var(--text-secondary);
-  cursor: grab;
-}
 .workbench-stash-row {
   padding: var(--spacing-xs) 0;
 }
@@ -6406,7 +6380,8 @@ body.side-pane-resizing {
     flex-direction: column;
     height: calc(100vh - 65px - var(--bs-gutter-y, 12px));
     overflow: hidden;
-    padding-bottom: 0;
+    /* Under its panels, the space beside them. */
+    padding-bottom: var(--spacing-md);
   }
   #menu:has(> #work-screen-pane:not([hidden])) > #work-screen-pane {
     display: flex;
@@ -6428,7 +6403,6 @@ body.side-pane-resizing {
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
-    padding-bottom: var(--spacing-md);
   }
   .workbench-terminal-wrap > .workbench-terminal-bar {
     flex: none;
@@ -6642,10 +6616,9 @@ body.side-pane-resizing {
   width: 100%;
   max-height: none;
 }
-/* A drawing in its frame is not scrolled inside its box: the corner stays in reach. */
-.workbench-rendered:has(> .workbench-sizable) {
-  max-height: none;
-  overflow: visible;
+/* A drawing narrower than its box is in the middle of it. */
+.workbench-rendered > .workbench-sizable {
+  margin-inline: auto;
 }
 /* Drawing on an image (workbench.js sketchOn): a clear whiteboard over it,
    taking the pointer only while Draw is on (under the pointer's marks). */
@@ -6709,9 +6682,8 @@ body.side-pane-resizing {
   display: block;
   width: 100%;
 }
+/* A text or a drawn file is as tall as what it holds: its place scrolls. */
 .workbench-text {
-  max-height: 70vh;
-  overflow: auto;
   border: var(--border-width) solid var(--border-light);
   border-radius: var(--radius-container);
   background: var(--bg-panel);
@@ -6849,8 +6821,6 @@ body.side-pane-resizing {
 /* A text file drawn (workbench-render.js): Markdown, a table, an image
    made from SVG, a diagram or a chart, a page in a frame */
 .workbench-rendered {
-  max-height: 70vh;
-  overflow: auto;
   outline-offset: 2px;
   border: var(--border-width) solid var(--border-light);
   border-radius: var(--radius-container);

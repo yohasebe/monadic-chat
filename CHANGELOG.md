@@ -39,6 +39,7 @@
     - Code Interpreter has the tools of Chat
     - Research Assistant has the tools of Chat, and searches the web as Chat of the same provider does
     - Voice Chat has the tools of Chat: ask by voice for a diagram, a file or code to run, shown on the work screen
+    - Voice Chat on Claude starts with Claude Haiku 5.5
     - Every app shows its `Behavior`: chosen in Chat, now also with Grok and Mistral, and fixed in the other apps
     - A PDF page is shown whole on the work screen; a zoomed PDF page or image is moved with the hand button above it
     - Sending a message while the work screen shows an earlier turn returns it to the present
@@ -46,6 +47,8 @@
     - The text of the app is drawn in Inter, with the system's font for each other script
     - A table in a message is as wide as its content
     - A message too long for the status line at the top right is shown whole under it
+    - Texts and drawn documents on the work screen are shown at their whole height and scroll with the tab, and drawings are centered
+    - Items on the work screen have no drag handle; move them with their menu or ×
     - Table rows, card headers and the buttons that answer the AI's questions take less height
     - An image on the work screen is zoomed with the `−` and `+` above it
     - A message's card opens the PDFs its turn left on the work screen
@@ -72,6 +75,7 @@
     - Claude Opus 5.6 needs an organization that keeps data for 30 days; a chat of one that does not goes on with Claude Opus 5.5
     - Mistral 5 Flash is the default Mistral model; Mistral 5 Nano and GLM 5.4 are in the list
     - Speech on Mistral offers Voxtral TTS 3.1, and transcription Voxtral Mini and Small Transcribe 3.1
+    - Cohere Transcribe detects the language when `Conversation Language` is automatic; a saved selection moves to the new model
     - Nano Banana 3 is the default Gemini image model; Nano Banana 2.1 and Pro stay in the list
     - Grok makes a video from a description with Grok Imagine Video 1.5 Lite
     - A Jupyter notebook on the work screen shows the number of each cell, and the AI reads it by those numbers
@@ -130,6 +134,8 @@
     - Chat on OpenAI reads a text file on the work screen aloud into an audio file when you ask for one
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
+    - Speech input with `GPT Realtime Whisper` is transcribed again
+    - Speech input stopped before the recording begins no longer leaves the page processing
     - A page that was sent several messages at once no longer stops showing replies
     - A line selected in a text file that is too long to send whole goes to the AI with a note that it was cut
     - Grok apps send images with a message

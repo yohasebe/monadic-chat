@@ -467,7 +467,7 @@
                 <option id="elevenlabs-stt-scribe-v2" value="scribe_v2" disabled>ElevenLabs Scribe v2</option>
                 <%# Options of a provider that is not offered (unsupportedProviders in model_spec.js) are not rendered %>
                 <% if MonadicDSL::ProviderConfig.offered?("cohere") %>
-                <option id="cohere-stt-transcribe" value="cohere-transcribe-03-2026" disabled>Cohere Transcribe</option>
+                <option id="cohere-stt-transcribe" value="cohere-transcribe-2.0" disabled>Cohere Transcribe</option>
                 <% end %>
                 <% if MonadicDSL::ProviderConfig.offered?("mistral") %>
                 <option id="mistral-stt-voxtral" value="voxtral-mini-transcribe-3-0" disabled>Mistral Voxtral Transcribe</option>

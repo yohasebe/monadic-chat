@@ -89,7 +89,7 @@ describe('isRealtimeSttEnabled (capability gate)', () => {
   // stale localStorage debug back door is set from a prior OpenAI-realtime run.
   describe('non-OpenAI STT models never enter realtime (batch fallback)', () => {
     const nonOpenAiModels = [
-      'scribe_v2', 'scribe_v1', 'gemini-2.5-flash', 'cohere-transcribe-03-2026',
+      'scribe_v2', 'scribe_v1', 'gemini-2.5-flash', 'cohere-transcribe-2.0',
       'voxtral-mini-transcribe-26-02', 'xai-stt-1'
     ];
 

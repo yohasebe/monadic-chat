@@ -32,6 +32,22 @@ describe('The work screen in a browser', () => {
     expect(r.keys.home).toEqual({ focus: 'workbench-tab-files', front: 'files' });
   });
 
+  test('a text and a drawn document scroll only with their place, to their end, and are found where they were read to', () => {
+    [r.documents.text, r.documents.markdown].forEach((shown) => {
+      expect(shown).toMatchObject({ inside: 0, placeScrolls: true, endShown: true });
+      expect(shown.below).toBeGreaterThanOrEqual(10);
+    });
+    expect(Math.abs(r.documents.back - r.documents.markdown.at)).toBeLessThanOrEqual(1);
+  });
+
+  test('a tall drawing is shown whole in the middle of its box', () => {
+    const { box, frame, img, window: height } = r.documents.drawing;
+    expect(img.height).toBeLessThanOrEqual(height * 0.7 + 1);
+    expect(img.height / img.width).toBeCloseTo(4, 1);
+    expect(Math.abs(frame.width - img.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs((frame.left - box.left) - (box.right - frame.right))).toBeLessThanOrEqual(1);
+  });
+
   test("the drawer's top line moves the boundary between the desk and the drawer: the pane's bottom stays put", () => {
     const { before, up, down, key } = r.grip;
     const near = (a, b) => expect(Math.abs(a - b)).toBeLessThanOrEqual(1);

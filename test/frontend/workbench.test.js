@@ -3121,31 +3121,6 @@ describe('Workbench', () => {
       }
     });
 
-    test('takes an item dragged onto the desk (into Now) or the drawer, once, and leaves files from the computer to the pane', () => {
-      view([b(), d()], board([b(), d()], 1));
-      sent.length = 0;
-      const types = ['application/x-monadic-workbench-item'];
-      const drop = (place, id) => {
-        const root = document.querySelector(`.workbench-place[data-place="${place}"]`);
-        const event = new Event('drop', { bubbles: true, cancelable: true });
-        event.dataTransfer = { types, getData: () => id };
-        root.dispatchEvent(event);
-      };
-      drop('desk', 'i_d');
-      drop('stash', 'i_b');
-      drop('desk', 'i_b');
-      expect(actions().map((p) => [p.item_id, p.action])).toEqual([['i_d', 'bring'], ['i_b', 'stash'], ['i_b', 'bring']]);
-      // An item dropped where it already is: nothing.
-      sent.length = 0;
-      drop('stash', 'i_d');
-      expect(actions()).toEqual([]);
-      // Files from the computer are not this kind of drop.
-      const files = new Event('drop', { bubbles: true, cancelable: true });
-      files.dataTransfer = { types: ['Files'], getData: () => '' };
-      document.querySelector('.workbench-place[data-place="desk"]').dispatchEvent(files);
-      expect(actions()).toEqual([]);
-    });
-
     test('keeps a drawn item as it is when it moves on the desk (to Latest too), and lets it go when it is put away', () => {
       view([a(), b()], board([a(), b()], 1));
       window.Workbench.select('i_b');
@@ -3727,17 +3702,31 @@ describe('Workbench', () => {
     test('keeps where the drawing and the lines were scrolled to, each, when switched between them', async () => {
       viewDoc([doc()]);
       await settle();
-      const pane = () => document.getElementById('workbench-view');
-      pane().querySelector('.workbench-rendered').scrollTop = 120;
-      menuEntry('i_d', 'Show the source').action();
-      await settle();
-      pane().querySelector('.workbench-text').scrollTop = 40;
-      menuEntry('i_d', 'Show it drawn').action();
-      await settle();
-      expect(pane().querySelector('.workbench-rendered').scrollTop).toBe(120);
-      menuEntry('i_d', 'Show the source').action();
-      await settle();
-      expect(pane().querySelector('.workbench-text').scrollTop).toBe(40);
+      // The document begins at the top of its place, which scrolls.
+      const place = document.querySelector('#workbench-view .workbench-rendered').closest('.workbench-place-body');
+      const rect = Element.prototype.getBoundingClientRect;
+      const height = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
+      Element.prototype.getBoundingClientRect = function () {
+        return { top: this.matches('.workbench-rendered, .workbench-text') ? -place.scrollTop : 0 };
+      };
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => 1000 });
+      const turnTo = async (label) => {
+        menuEntry('i_d', label).action();
+        place.scrollTop = 0;
+        await settle();
+      };
+      try {
+        place.scrollTop = 120;
+        await turnTo('Show the source');
+        place.scrollTop = 40;
+        await turnTo('Show it drawn');
+        expect(place.scrollTop).toBe(120);
+        await turnTo('Show the source');
+        expect(place.scrollTop).toBe(40);
+      } finally {
+        Element.prototype.getBoundingClientRect = rect;
+        Object.defineProperty(HTMLElement.prototype, 'offsetHeight', height);
+      }
     });
 
     test('offers its lines when it is too large to draw, or when drawing it failed', async () => {
@@ -3820,9 +3809,9 @@ describe('Workbench', () => {
         viewDoc([story]);
         await settle();
         await settle();
-        const box = document.querySelector('#workbench-view .workbench-rendered');
+        const place = document.querySelector('#workbench-view .workbench-rendered').closest('.workbench-place-body');
         expect(marks).toContain('§ 2');
-        expect(box.scrollTop).toBe(200);
+        expect(place.scrollTop).toBe(200);
       } finally {
         Element.prototype.getBoundingClientRect = rect;
       }

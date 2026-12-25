@@ -30,7 +30,7 @@ RSpec.describe "Voice input without a speech-to-text model" do
   after { Thread.current[:rack_session] = nil }
 
   def audio(model)
-    { "content" => Base64.strict_encode64("audio"), "stt_model" => model }
+    { "content" => Base64.strict_encode64("audio"), "stt_model" => model, "lang_code" => "en" }
   end
 
   it "says that none is available when none was chosen and there is no key for the default" do
@@ -44,7 +44,6 @@ RSpec.describe "Voice input without a speech-to-text model" do
 
   it "uses the default when none was chosen and its key is set" do
     stub_const("CONFIG", { "OPENAI_API_KEY" => "test-key" })
-    allow(host).to receive(:stt_language).and_return("en")
     expect(host).to receive(:process_transcription)
       .with(nil, "audio", "webm", "en", Monadic::Utils::ModelSpec.default_audio_model("openai"), anything)
 
@@ -55,7 +54,6 @@ RSpec.describe "Voice input without a speech-to-text model" do
 
   it "uses the chosen model without the key of the default" do
     stub_const("CONFIG", {})
-    allow(host).to receive(:stt_language).and_return("en")
     expect(host).to receive(:process_transcription).with(nil, "audio", "webm", "en", "scribe_v3", anything)
 
     host.handle_audio_message(nil, audio("scribe_v3"))

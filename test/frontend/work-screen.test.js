@@ -977,11 +977,11 @@ describe('WorkScreen', () => {
       WS.onNoKeptPage();
       expect(desk.firstChild).toBe(card());
       expect(desk.querySelector(':scope > .work-screen-new-browser:not([hidden])')).toBe(card());
-      // Its head as a browser item's: its name first (nothing to drag or fold yet), "You", ×.
+      // Its head as a browser item's: its name first (nothing to fold yet), "You", ×.
       const bar = card().querySelector(':scope > .workbench-section-bar');
       expect(Array.from(bar.children).map((n) => n.className)).toEqual(['workbench-section-head',
         'workbench-item-tag is-current is-by-user', 'workbench-section-moves']);
-      expect(bar.querySelector('.workbench-grip, .workbench-fold')).toBeNull();
+      expect(bar.querySelector('.workbench-fold')).toBeNull();
       expect(bar.querySelector('.workbench-section-head').textContent).toBe('Browser');
       expect(bar.querySelector('.workbench-item-tag').textContent).toBe('You');
       expect(bar.querySelector('.workbench-item-away').className).toBe('btn btn-sm btn-icon sfp-row-menu workbench-item-away');

@@ -169,6 +169,10 @@ let silenceDetected = true;
 // file's top-level DOM attachments under jsdom.
 let streamingSession = null;
 
+// The recording being prepared (the microphone, the encoder), until it runs.
+// Stop pressed meanwhile marks it cancelled, and it does not begin.
+let captureStart = null;
+
 // One-shot warning so we don't spam the console — but the first time we
 // fall through to `false` because SttGate is missing, we want a clear
 // breadcrumb for whoever is debugging the bundle. Silent `false` would
@@ -226,6 +230,39 @@ function clearPartialOverlay() {
   }
 }
 
+// The page as it is when nothing is recorded or transcribed.
+function resetVoiceInput() {
+  const messageEl = $id("message");
+  const placeholder = (messageEl && messageEl.dataset.originalPlaceholder) || (typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messagePlaceholder') : "Type your message or click Speech Input button to use voice . . .");
+  if (messageEl) messageEl.setAttribute("placeholder", placeholder);
+  const voiceEl = $id("voice");
+  if (voiceEl) voiceEl.innerHTML = '<i class="fas fa-microphone"></i> Speech Input';
+  ['send', 'clear', 'voice'].forEach(id => { const el = $id(id); if (el) el.disabled = false; });
+  $hide($id("amplitude"));
+  $hide($id("monadic-spinner"));
+  $hide($id("cancel_query"));
+}
+
+// A recording that could not begin: the button is as before it was pressed.
+function giveUpCapture() {
+  captureStart = null;
+  isListening = false;
+  stopLocalStream();
+  voiceButton.classList.toggle("btn-warning");
+  voiceButton.classList.toggle("btn-danger");
+  resetVoiceInput();
+}
+
+function reportNoAudio() {
+  setAlert(getTranslation('ui.messages.noAudioDetected', 'NO AUDIO DETECTED: Check your microphone settings'), "error");
+  resetVoiceInput();
+}
+
+function stopLocalStream() {
+  try { if (localStream) localStream.getTracks().forEach(track => track.stop()); } catch (_) {}
+  localStream = null;
+}
+
 let workerOptions = {};
 
 // Build complete URL to properly load WASM file inside Worker
@@ -250,7 +287,7 @@ if (!(NativeMediaRecorder && typeof NativeMediaRecorder.isTypeSupported === 'fun
 // posts ~100 ms chunks as `AUDIO_CHUNK` WebSocket messages. The legacy
 // `startAudioCapture()` (MediaRecorder + one-shot AUDIO at stop) is kept
 // intact for all non-streaming providers and as a fallback.
-async function startAudioStream() {
+async function startAudioStream(start) {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
     throw new Error('Media devices API not available');
   }
@@ -263,11 +300,24 @@ async function startAudioStream() {
     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, deviceId: 'default' }
   };
   const stream = await navigator.mediaDevices.getUserMedia(constraints);
+  if (start.cancelled) {
+    stream.getTracks().forEach(track => track.stop());
+    return;
+  }
   localStream = stream;
 
   const AudioCtor = window.AudioContext || window.webkitAudioContext;
   const audioCtx = new AudioCtor();
-  await audioCtx.audioWorklet.addModule('/js/monadic/audio-pcm-encoder-worklet.js');
+  try {
+    await audioCtx.audioWorklet.addModule('/js/monadic/audio-pcm-encoder-worklet.js');
+  } catch (err) {
+    audioCtx.close();
+    throw err;
+  }
+  if (start.cancelled) {
+    audioCtx.close();
+    return;
+  }
 
   const source = audioCtx.createMediaStreamSource(stream);
   const workletNode = new AudioWorkletNode(audioCtx, 'pcm-encoder', {
@@ -313,7 +363,7 @@ async function startAudioStream() {
         // suppression window is active). Carrying the chat model here makes
         // the routing input deterministic; the server still capability-checks
         // it against model_spec before switching pipelines.
-        chat_model: currentChatModel()
+        chat_model: window.SttGate.selectedChatModel()
       });
     } catch (err) {
       console.warn('[STT realtime] AUDIO_CHUNK send failed:', err);
@@ -333,24 +383,17 @@ async function startAudioStream() {
   // observer that calls it cleans the silence detector. teardownStreamingSession
   // is the canonical path for streaming-mode cleanup.
   localStream.closeAudioContext = closeSilence;
+  captureStart = null;
 }
 
 // Function to start audio capture
-function startAudioCapture() {
+function startAudioCapture(start) {
   // Check if navigator.mediaDevices is available
   if (typeof navigator === 'undefined' || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
     const errorMsg = "Media devices API is not available in this environment";
     console.error(errorMsg);
     setAlert(`<i class='fas fa-exclamation-triangle'></i> ${errorMsg}`, "danger");
-    // Reset button state
-    const voiceEl = $id("voice");
-    if (voiceEl) {
-      voiceEl.classList.toggle("btn-warning");
-      voiceEl.classList.toggle("btn-danger");
-      voiceEl.innerHTML = '<i class="fas fa-microphone"></i> Speech Input';
-    }
-    ['send', 'clear', 'voice'].forEach(id => { const el = $id(id); if (el) el.disabled = false; });
-    isListening = false;
+    giveUpCapture();
     return;
   }
 
@@ -367,6 +410,10 @@ function startAudioCapture() {
 
   navigator.mediaDevices.getUserMedia(constraints)
     .then(function (stream) {
+      if (start.cancelled) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       localStream = stream;
       // Check which STT model is selected
       const sttModelSelect = $id("stt-model");
@@ -402,6 +449,7 @@ function startAudioCapture() {
       }
 
       mediaRecorder.start();
+      captureStart = null;
 
       // Detect silence and stop recording if silence lasts more than the specified duration
       const silenceDuration = 5000; // 5000 milliseconds (5 seconds)
@@ -416,20 +464,11 @@ function startAudioCapture() {
       localStream.closeAudioContext = closeAudioContext;
 
     }).catch(function (err) {
+      if (start.cancelled) return;
       console.error("Error accessing microphone:", err);
       const micErrorText = getTranslation('ui.messages.microphoneAccessError', 'MICROPHONE ACCESS ERROR');
       setAlert(`${micErrorText}: ${err.message}`, "error");
-
-      // Restore button state on error
-      voiceButton.classList.toggle("btn-warning");
-      voiceButton.classList.toggle("btn-danger");
-      voiceButton.innerHTML = '<i class="fas fa-microphone"></i> Speech Input';
-      ['send', 'clear'].forEach(id => { const el = $id(id); if (el) el.disabled = false; });
-      isListening = false;
-      const spinnerEl = $id("monadic-spinner");
-      $hide(spinnerEl);
-      const amplitudeEl = $id("amplitude");
-      $hide(amplitudeEl);
+      giveUpCapture();
     });
 }
 
@@ -480,12 +519,15 @@ voiceButton.addEventListener("click", function () {
     const spinnerSpan = document.querySelector("#monadic-spinner span");
     if (spinnerSpan) spinnerSpan.innerHTML = `<i class="fas fa-microphone fa-pulse"></i> ${listeningSpinnerText}`;
     isListening = true;
+    const start = { cancelled: false };
+    captureStart = start;
 
     // Branch chooser: gates the realtime STT path uniformly across the
     // Electron and standard-browser entrypoints. Must be applied AFTER
     // microphone permission is settled in the Electron branch — same
     // semantics as the legacy `startAudioCapture()` it replaces.
     const beginCapture = function () {
+      if (start.cancelled) return;
       // A speech-to-speech chat model needs chunked streaming regardless of
       // the STT model selection: the server routes AUDIO_CHUNK to the STS
       // bridge based on the chat model. Falling back to the one-shot AUDIO
@@ -495,8 +537,10 @@ voiceButton.addEventListener("click", function () {
         && window.SttGate.isStsModelSelected());
 
       if (stsMode || isRealtimeSttEnabled()) {
-        startAudioStream().catch(function (err) {
+        startAudioStream(start).catch(function (err) {
+          if (start.cancelled) return;
           teardownStreamingSession();
+          stopLocalStream();
           clearPartialOverlay();
           if (stsMode) {
             // No silent fallback for STS (UI honesty): batch capture cannot
@@ -505,18 +549,16 @@ voiceButton.addEventListener("click", function () {
             console.error('[STS] startAudioStream failed:', err);
             const stsFailedText = getTranslation('ui.messages.stsStreamStartFailed', 'Speech-to-speech audio capture failed. Check microphone access, or switch to a non-realtime model.');
             setAlert(`<i class='fa-solid fa-circle-exclamation'></i> ${stsFailedText}`, 'error');
-            const failSpinner = $id("monadic-spinner");
-            $hide(failSpinner);
-            isListening = false;
+            giveUpCapture();
             return;
           }
           console.warn('[STT realtime] startAudioStream failed, falling back to batch:', err);
           const fallbackText = getTranslation('ui.messages.sttRealtimeFallback', 'Realtime STT unavailable; falling back to standard mode');
           setAlert(`<i class='fa-solid fa-triangle-exclamation'></i> ${fallbackText}`, 'warning');
-          startAudioCapture();
+          startAudioCapture(start);
         });
       } else {
-        startAudioCapture();
+        startAudioCapture(start);
       }
     };
 
@@ -589,22 +631,30 @@ voiceButton.addEventListener("click", function () {
     $show(cancelQueryEl);
     isListening = false;
 
-    if (streamingSession) {
+    if (captureStart) {
+      captureStart.cancelled = true;
+      captureStart = null;
+      stopLocalStream();
+      reportNoAudio();
+    } else if (streamingSession) {
       // Realtime streaming stop: signal commit, tear down audio graph, and
       // wait for the backend to emit the `stt` event (handled by existing
       // handleSTT in ws-session-handler.js). No blob is read here.
+      let committed = false;
       try {
-        window.safeWsSend({ message: 'AUDIO_COMMIT', chat_model: currentChatModel() });
+        const result = window.safeWsSend({ message: 'AUDIO_COMMIT', chat_model: window.SttGate.selectedChatModel() });
+        committed = !!(result && (result.sent || result.queued));
       } catch (err) {
         console.warn('[STT realtime] AUDIO_COMMIT send failed:', err);
       }
       teardownStreamingSession();
-      try { if (localStream) localStream.getTracks().forEach(t => t.stop()); } catch (_) {}
-      localStream = null;
+      stopLocalStream();
       const asrPValueEl = $id("asr-p-value");
       $show(asrPValueEl);
       const ampElDone = $id("amplitude");
       $hide(ampElDone);
+      // No answer comes to an end that was not sent.
+      if (!committed) resetVoiceInput();
     } else if(mediaRecorder){
       try {
         // Set the event listener before stopping the mediaRecorder
@@ -613,35 +663,13 @@ voiceButton.addEventListener("click", function () {
           // Increased threshold to 100 bytes to better detect empty recordings
           if (event.data.size <= 100) { // Increased from 44 bytes for better detection
             console.warn("No audio data detected or recording too small. Size: " + event.data.size + " bytes");
-            const noAudioText = getTranslation('ui.messages.noAudioDetected', 'NO AUDIO DETECTED: Check your microphone settings');
-            setAlert(noAudioText, "error");
-            // Restore original placeholder
-            const msgElNoAudio = $id("message");
-            const origPlaceholder = (msgElNoAudio && msgElNoAudio.dataset.originalPlaceholder) || (typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messagePlaceholder') : "Type your message or click Speech Input button to use voice . . .");
-            if (msgElNoAudio) msgElNoAudio.setAttribute("placeholder", origPlaceholder);
-
-            const voiceElNoAudio = $id("voice");
-            if (voiceElNoAudio) voiceElNoAudio.innerHTML = '<i class="fas fa-microphone"></i> Speech Input';
-            ['send', 'clear', 'voice'].forEach(id => { const el = $id(id); if (el) el.disabled = false; });
-            const ampElNoAudio = $id("amplitude");
-            $hide(ampElNoAudio);
-            const spinElNoAudio = $id("monadic-spinner");
-            $hide(spinElNoAudio);
+            reportNoAudio();
             return; // This prevents further processing
           }
           
           soundToBase64(event.data, function (base64) {
             if (typeof window.isForegroundTab === 'function' && !window.isForegroundTab()) {
-              const msgElBg = $id("message");
-              const origPlaceholder = (msgElBg && msgElBg.dataset.originalPlaceholder) || (typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messagePlaceholder') : "Type your message or click Speech Input button to use voice . . .");
-              if (msgElBg) msgElBg.setAttribute("placeholder", origPlaceholder);
-              const voiceElBg = $id("voice");
-              if (voiceElBg) voiceElBg.innerHTML = '<i class="fas fa-microphone"></i> Speech Input';
-              ['send', 'clear', 'voice'].forEach(id => { const el = $id(id); if (el) el.disabled = false; });
-              const ampElBg = $id("amplitude");
-              $hide(ampElBg);
-              const spinElBg = $id("monadic-spinner");
-              $hide(spinElBg);
+              resetVoiceInput();
               return;
             }
             // Double-check the base64 length to ensure we have actual content
@@ -649,18 +677,7 @@ voiceButton.addEventListener("click", function () {
               console.warn("Base64 audio data too small. Canceling STT processing.");
               const audioFailedText = getTranslation('ui.messages.audioProcessingFailed', 'AUDIO PROCESSING FAILED');
               setAlert(audioFailedText, "error");
-              // Restore original placeholder
-              const msgElFail = $id("message");
-              const origPlaceholderFail = (msgElFail && msgElFail.dataset.originalPlaceholder) || (typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messagePlaceholder') : "Type your message or click Speech Input button to use voice . . .");
-              if (msgElFail) msgElFail.setAttribute("placeholder", origPlaceholderFail);
-
-              const voiceElFail = $id("voice");
-              if (voiceElFail) voiceElFail.innerHTML = '<i class="fas fa-microphone"></i> Speech Input';
-              ['send', 'clear', 'voice'].forEach(id => { const el = $id(id); if (el) el.disabled = false; });
-              const ampElFail = $id("amplitude");
-              $hide(ampElFail);
-              const spinElFail = $id("monadic-spinner");
-              $hide(spinElFail);
+              resetVoiceInput();
               return;
             }
             
@@ -764,12 +781,11 @@ voiceButton.addEventListener("click", function () {
       // When server-side VAD lands in Phase 2 this branch becomes
       // ceremonial — OpenAI commits on its own EoS. For Phase 1 we keep
       // semantics conservative (no auto-commit on silence).
-      try { window.safeWsSend({ message: 'AUDIO_ABORT', chat_model: currentChatModel() }); }
+      try { window.safeWsSend({ message: 'AUDIO_ABORT', chat_model: window.SttGate.selectedChatModel() }); }
       catch (err) { console.warn('[STT realtime] AUDIO_ABORT send failed:', err); }
       teardownStreamingSession();
       clearPartialOverlay();
-      try { if (localStream) localStream.getTracks().forEach(track => track.stop()); } catch (_) {}
-      localStream = null;
+      stopLocalStream();
       const ampElSilenceDone = $id("amplitude");
       $hide(ampElSilenceDone);
       return;

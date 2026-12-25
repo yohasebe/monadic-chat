@@ -66,6 +66,13 @@ function isRealtimeSttEnabled() {
   catch (_) { return false; }
 }
 
+// The chat model selected on the page. Sent with each audio message: the
+// server chooses between transcription and speech-to-speech by it.
+function selectedChatModel() {
+  const modelEl = (typeof $id === 'function') ? $id('model') : document.getElementById('model');
+  return modelEl ? modelEl.value : '';
+}
+
 // ─── Speech-to-speech session gate ───
 //
 // True when the selected CHAT model runs a speech-to-speech session
@@ -79,8 +86,7 @@ function isRealtimeSttEnabled() {
 // path sent a one-shot AUDIO, the transcript went through the ordinary
 // chat pipeline, and the realtime-only model failed at request time.
 function isStsModelSelected() {
-  const modelEl = (typeof $id === 'function') ? $id('model') : document.getElementById('model');
-  const model = modelEl ? modelEl.value : '';
+  const model = selectedChatModel();
   if (!model) return false;
   return !!(typeof window !== 'undefined' && window.modelSpec
     && window.modelSpec[model]
@@ -157,7 +163,7 @@ if (typeof document !== 'undefined') {
   }
 }
 
-const SttGate = { isRealtimeSttEnabled, isStsModelSelected, isSttModelAvailable, updateSttEmptyState, initSttEmptyStateObserver };
+const SttGate = { isRealtimeSttEnabled, selectedChatModel, isStsModelSelected, isSttModelAvailable, updateSttEmptyState, initSttEmptyStateObserver };
 
 if (typeof window !== 'undefined') {
   window.SttGate = SttGate;

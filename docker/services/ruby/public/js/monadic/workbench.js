@@ -981,8 +981,6 @@
   function stashRow(item) {
     const node = element('div', 'workbench-stash-row');
     node.dataset.item = item.id;
-    const grip = gripOf(item);
-    if (grip) node.appendChild(grip);
     const open = element('button', 'workbench-stash-open');
     open.type = 'button';
     open.appendChild(element('i', `fa-solid ${kindIcon(item)} me-1`));
@@ -1105,44 +1103,7 @@
     return group;
   }
 
-  // What an item is dragged by: into Now or to Put away.
-  const DRAG_TYPE = 'application/x-monadic-workbench-item';
-  function gripOf(item) {
-    if (!approvals[item.id]) return null;
-    const grip = element('span', 'workbench-grip');
-    grip.draggable = true;
-    grip.title = t('ui.workbench.dragToMove', 'Drag into Now or Put away');
-    grip.appendChild(element('i', 'fa-solid fa-grip-vertical'));
-    grip.addEventListener('dragstart', (e) => {
-      if (!e.dataTransfer || locked()) {
-        e.preventDefault();
-        return;
-      }
-      e.dataTransfer.setData(DRAG_TYPE, item.id);
-      e.dataTransfer.effectAllowed = 'move';
-    });
-    return grip;
-  }
-
-  // The desk (into Now) and the drawer (put away) take a dragged item; a
-  // file from the computer is the pane's (wirePut).
   function wirePlaces(at) {
-    [['desk', 'current', 'bring'], ['stash', 'stash', 'stash']].forEach(([region, place, action]) => {
-      const root = at.regions[region].root;
-      const carries = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes(DRAG_TYPE);
-      root.addEventListener('dragover', (e) => {
-        if (!carries(e)) return;
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-      });
-      root.addEventListener('drop', (e) => {
-        if (!carries(e)) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const item = itemById(e.dataTransfer.getData(DRAG_TYPE));
-        if (item && placeOf(item) !== place) act(item, action);
-      });
-    });
     window.WorkbenchPlaces.PLACES.forEach((region) => {
       $on(at.regions[region].body, 'scroll', () => {
         unpin();
@@ -1182,12 +1143,12 @@
     return node;
   }
 
-  // An item's fold, menu, ×, grip, the browser's toolbar, or its frame's
+  // An item's fold, menu, ×, the browser's toolbar, or its frame's
   // own corner (the frame itself, not what it shows, takes the pointer
   // there).
   function barControl(target) {
     if (!target || typeof target.closest !== 'function') return false;
-    if (target.closest('.workbench-fold, .workbench-section-moves, .workbench-grip, .work-screen-live-bar')) return true;
+    if (target.closest('.workbench-fold, .workbench-section-moves, .work-screen-live-bar')) return true;
     return !!(target.classList && (target.classList.contains('workbench-sizable') || target.classList.contains('workbench-image-frame')));
   }
 
@@ -1222,10 +1183,8 @@
     // The item's place in the shared folder, shown on the pointer.
     if (item.path) head.title = item.path; else head.removeAttribute('title');
     head.setAttribute('aria-current', focused ? 'true' : 'false');
-    Array.from(bar.querySelectorAll(':scope > .workbench-grip, :scope > .workbench-fold, :scope > .workbench-item-tag, ' +
+    Array.from(bar.querySelectorAll(':scope > .workbench-fold, :scope > .workbench-item-tag, ' +
       ':scope > .workbench-section-moves')).forEach((el) => el.remove());
-    const grip = fixed ? null : gripOf(item);
-    if (grip) bar.insertBefore(grip, head);
     if (!fixed) bar.insertBefore(foldOf(item, node), head);
     const tag = tagOf(item);
     if (tag) bar.appendChild(tag);
@@ -1235,7 +1194,7 @@
   }
 
   // The whiteboard's and the browser's tabs show their one item filling
-  // the tab: it is neither dragged nor folded there.
+  // the tab: it is not folded there.
   function filling(item) {
     return tabsShown() && areaOf(item) !== 'files';
   }
@@ -2502,8 +2461,9 @@
     return box;
   }
 
-  // The part of a drawing that scrolls (a text's lines or a drawn file).
-  function scroller(drawn) {
+  // A text's lines or a drawn file, shown at its whole height: the place it
+  // is in scrolls (scrollerOf).
+  function documentBox(drawn) {
     const node = drawn && drawn.node;
     if (!node || !node.matches) return null;
     return node.matches('.workbench-text, .workbench-rendered') ? node : node.querySelector('.workbench-rendered, .workbench-text');
@@ -2514,31 +2474,44 @@
     return Array.from(root.querySelectorAll('h6')).find((h) => h.textContent.trim() === `§ ${section}`) || null;
   }
 
+  function scrollerOf(box) {
+    return box ? box.closest('.workbench-place-body') : null;
+  }
+
+  // How far the top of what the place shows is below the top of node.
+  function passed(node, scroller) {
+    return scroller.getBoundingClientRect().top - node.getBoundingClientRect().top;
+  }
+
   // The drawn document at path, in box, scrolled to the section asked for
   // (pendingSection), once.
   function scrollToSection(box, path) {
     if (!box || !pendingSection || pendingSection.path !== path) return false;
     const mark = sectionMark(box, pendingSection.section);
     pendingSection = null;
-    if (!mark) return false;
-    box.scrollTop += mark.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    const scroller = scrollerOf(box);
+    if (!mark || !scroller) return false;
+    scroller.scrollTop -= passed(mark, scroller);
     return true;
   }
 
-  // Back where the drawing was left, once its content is in.
+  // Back where the reading of the document was left, once its content is in.
   function restoreScroll(drawn, box) {
-    const top = scrolls.get(drawn.key);
-    if (top && box) box.scrollTop = top;
+    const read = scrolls.get(drawn.key);
+    const scroller = scrollerOf(box);
+    if (read && scroller) scroller.scrollTop += read - passed(box, scroller);
   }
 
-  // What was drawn is no longer shown: where it was scrolled to is kept; a
-  // PDF lets its document go.
+  // What was drawn is no longer shown: how far a document was read is kept,
+  // while it was the one at the top of its place; a PDF lets its document go.
   function letGo(drawn) {
     if (!drawn) return;
-    const box = !drawn.gone && drawn.loaded ? scroller(drawn) : null;
-    if (box) {
+    const box = !drawn.gone && drawn.loaded ? documentBox(drawn) : null;
+    const scroller = scrollerOf(box);
+    if (scroller) {
+      const read = passed(box, scroller);
       scrolls.delete(drawn.key);
-      scrolls.set(drawn.key, box.scrollTop);
+      if (read > 0 && read < box.offsetHeight) scrolls.set(drawn.key, read);
       while (scrolls.size > SCROLLS_KEPT) scrolls.delete(scrolls.keys().next().value);
     }
     drawn.gone = true;
@@ -5249,7 +5222,7 @@
             return;
           }
           openItem(doc.id);
-          if (drawnBody && drawnBody.loaded && selected === doc.id) scrollToSection(scroller(drawnBody), entry.path);
+          if (drawnBody && drawnBody.loaded && selected === doc.id) scrollToSection(documentBox(drawnBody), entry.path);
           return;
         }
         const item = rowItems().find((i) => i.kind === 'file' && i.path === entry.path && i.sha256 === entry.sha256);

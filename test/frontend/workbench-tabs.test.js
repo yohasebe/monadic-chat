@@ -180,13 +180,11 @@ describe('Work screen tabs', () => {
     expect(named()).toBe('Whiteboard');
   });
 
-  test("the whiteboard in its tab is neither dragged nor folded; a file in Files is", () => {
+  test("the whiteboard in its tab is not folded; a file in Files is", () => {
     view([NEW, BOARD]);
     const bar = (id) => document.querySelector(`.workbench-section[data-item="${id}"] > .workbench-section-bar`);
-    expect(bar(NEW.id).querySelector('.workbench-grip')).not.toBeNull();
     expect(bar(NEW.id).querySelector('.workbench-fold')).not.toBeNull();
     tab('whiteboard').click();
-    expect(bar(BOARD.id).querySelector('.workbench-grip')).toBeNull();
     expect(bar(BOARD.id).querySelector('.workbench-fold')).toBeNull();
     expect(document.querySelector(`.workbench-section[data-item="${BOARD.id}"]`).classList.contains('is-folded')).toBe(false);
   });

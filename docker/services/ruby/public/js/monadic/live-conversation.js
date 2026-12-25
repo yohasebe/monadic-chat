@@ -65,11 +65,6 @@
     return (typeof webUIi18n !== 'undefined') ? (webUIi18n.t(key) || fallback) : fallback;
   }
 
-  function currentChatModel() {
-    const el = $id('model');
-    return (el && el.value) ? el.value : '';
-  }
-
   // ── Panel ──────────────────────────────────────────────────────────
   // Injected INSIDE #user-panel so its visibility follows the existing
   // session lifecycle ($show/$hide of the panel); CSS hides the sibling
@@ -910,7 +905,7 @@
       own.render();
       return;
     }
-    const chatModel = currentChatModel();
+    const chatModel = window.SttGate.selectedChatModel();
 
     // The app-switch reset confirmation keys on this flag ("the user built a
     // conversation in this tab"), but it is only set by the TEXT submit

@@ -190,7 +190,6 @@ RSpec.describe 'A tainted chat at each way out' do
 
         it 'takes it for a clean chat' do
           Thread.current[:rack_session] = chat
-          allow(host).to receive(:stt_language).and_return('en')
           expect(host).to receive(:process_transcription)
 
           host.handle_audio_message(nil, audio)

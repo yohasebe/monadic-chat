@@ -14,6 +14,15 @@ const PUBLIC = path.join(here, '../../../docker/services/ruby/public');
 const VIEW = fs.readFileSync(path.join(here, '../../../docker/services/ruby/views/index.erb'), 'utf8');
 const between = (from, to) => VIEW.slice(VIEW.indexOf(from), VIEW.indexOf(to, VIEW.indexOf(from))).replace(/<%#[\s\S]*?%>/g, '');
 const PANE = between('<div id="work-screen-pane"', '<div id="shared-files-pane"').replace('aria-labelledby="side-tab-work" hidden>', 'aria-labelledby="side-tab-work">');
+const FORMATS = fs.readFileSync(path.join(here, '../../../docker/services/ruby/lib/monadic/render_formats.json'), 'utf8');
+
+// The files of the documents' case: longer than the pane, and a tall drawing.
+const SVG = (width, height) => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="teal"/></svg>`;
+const CONTENTS = {
+  '/files/long.md': Array.from({ length: 120 }, (_, i) => `Paragraph ${i + 1}`).join('\n\n'),
+  '/files/long.txt': Array.from({ length: 200 }, (_, i) => `line ${i + 1}`).join('\n'),
+  '/files/tall.svg': SVG(400, 1600)
+};
 
 const PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="/css/vendor-layers.css">
@@ -38,6 +47,12 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8">
   window.LayoutController = { isMenuHidden: () => false, setMenuHidden: () => {}, selectedPane: () => 'work', setPane: () => {} };
 </script>
 <script src="/js/monadic/dom-helpers.js"></script>
+<script type="application/json" id="render-formats">${FORMATS}</script>
+<script src="/vendor/js/purify.min.js"></script>
+<script src="/vendor/js/markdown-it.min.js"></script>
+<script src="/js/monadic/text-utils.js"></script>
+<script src="/js/monadic/workbench-render.js"></script>
+<script src="/js/monadic/render-registry.js"></script>
 <script src="/js/monadic/workbench-places.js"></script>
 <script src="/js/monadic/workbench.js"></script>
 <script src="/js/monadic/work-screen.js"></script>
@@ -63,6 +78,11 @@ function serve() {
     if (pages[url]) {
       res.writeHead(200, { 'content-type': 'text/html' });
       res.end(pages[url]);
+      return;
+    }
+    if (CONTENTS[url]) {
+      res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end(CONTENTS[url]);
       return;
     }
     const file = path.join(PUBLIC, url);
@@ -200,6 +220,64 @@ async function floating(page, base) {
   return out;
 }
 
+// One file on the desk at a time: what of it scrolls, whether its end can be
+// reached, where it was read to after it was shown another way and back, and
+// where a drawing stands in its box.
+async function documents(page) {
+  const show = async (name, render) => {
+    await page.evaluate((file, kind) => {
+      const item = { id: `i_${file}`, kind: 'file', preview: 'text', status: 'ok', by: 'ai', area: 'files', place: 'current',
+        name: file, path: file, sha256: 'c'.repeat(64), version: 'c'.repeat(64) };
+      if (kind) item.render = kind;
+      window.Workbench.onView({ board: { board_id: 'b1', chat_id: `c_${file}`, revision: 1, items: [item] },
+        approvals: { [item.id]: 'tok' }, assets: { [item.id]: `/files/${file}` },
+        renders: kind ? { [item.id]: `/files/${file}` } : {}, selected: item.id });
+    }, name, render);
+    await page.waitForSelector(render === 'svg' ? '.workbench-svg' : '.workbench-lines li, .workbench-markdown p');
+    await page.evaluate(() => Promise.all(Array.from(document.images).map((img) => img.decode().catch(() => {}))));
+  };
+  const read = () => page.evaluate(async () => {
+    const box = document.querySelector('.workbench-rendered, .workbench-text');
+    const place = box.closest('.workbench-place-body');
+    const inside = [box, ...box.querySelectorAll('*')].filter((n) => n.scrollHeight > n.clientHeight + 1
+      && ['auto', 'scroll'].includes(getComputedStyle(n).overflowY)).length;
+    place.scrollTop = place.scrollHeight;
+    const last = Array.from(box.querySelectorAll('li, p')).pop().getBoundingClientRect();
+    const column = document.getElementById('menu').getBoundingClientRect();
+    const panel = place.closest('.workbench-place').getBoundingClientRect();
+    const out = { inside, below: column.bottom - panel.bottom, placeScrolls: place.scrollHeight > place.clientHeight, endShown: last.bottom <= place.getBoundingClientRect().bottom + 1 };
+    place.scrollTop = 700;
+    out.at = box.getBoundingClientRect().top - place.getBoundingClientRect().top;
+    return out;
+  });
+  const out = {};
+  await show('long.txt', null);
+  out.text = await read();
+  await show('long.md', 'markdown');
+  out.markdown = await read();
+  // Its lines, and drawn again (as its menu switches it).
+  const turnTo = async (label, shown) => {
+    await page.evaluate((name) => {
+      window.RowMenu = { open: (button, actions) => actions.find((a) => a.label === name).action() };
+      document.querySelector('.workbench-place[data-place="desk"] .workbench-section .fa-ellipsis').closest('button').click();
+    }, label);
+    await page.waitForSelector(shown);
+  };
+  await turnTo('Show the source', '.workbench-lines li');
+  await page.evaluate(() => { document.querySelector('.workbench-text').closest('.workbench-place-body').scrollTop = 0; });
+  await turnTo('Show it drawn', '.workbench-markdown p');
+  out.back = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => {
+    const box = document.querySelector('.workbench-rendered');
+    done(box.getBoundingClientRect().top - box.closest('.workbench-place-body').getBoundingClientRect().top);
+  })));
+  await show('tall.svg', 'svg');
+  out.drawing = await page.evaluate(() => {
+    const rect = (selector) => { const r = document.querySelector(selector).getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, height: r.height }; };
+    return { box: rect('.workbench-rendered'), frame: rect('.workbench-sizable'), img: rect('.workbench-svg'), window: innerHeight };
+  });
+  return out;
+}
+
 const server = await serve();
 let browser = null;
 let failed = false;
@@ -208,7 +286,7 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
   await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' });
-  const out = { keys: await keys(page), grip: await grip(page) };
+  const out = { keys: await keys(page), grip: await grip(page), documents: await documents(page) };
   out.floating = await floating(page, `http://127.0.0.1:${server.address().port}`);
   process.stdout.write(`RESULT ${JSON.stringify(out)}\n`);
 } catch (e) {

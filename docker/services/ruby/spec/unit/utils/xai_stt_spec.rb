@@ -12,7 +12,7 @@ RSpec.describe "xAI STT Integration" do
     end
 
     it "does not route other providers to the xAI branch" do
-      %w[scribe_v2 whisper-1 gemini-3-flash-preview voxtral-mini-transcribe-2507 cohere-transcribe-03-2026].each do |model|
+      %w[scribe_v2 whisper-1 gemini-3-flash-preview voxtral-mini-transcribe-2507 cohere-transcribe-2.0].each do |model|
         expect(model.start_with?("xai-stt")).to be false
       end
     end

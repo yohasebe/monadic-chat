@@ -1971,7 +1971,14 @@ const modelSpec = {
     "stt_capability": true,
     "stt_provider": "elevenlabs"
   },
+  // Takes no "auto" as the language; a saved model follows the successor.
   "cohere-transcribe-03-2026": {
+    "stt_capability": true,
+    "stt_provider": "cohere",
+    "deprecated": true,
+    "successor": "cohere-transcribe-2.0"
+  },
+  "cohere-transcribe-2.0": {
     "stt_capability": true,
     "stt_provider": "cohere"
   },
@@ -2224,7 +2231,7 @@ const providerDefaults = {
   "cohere": {
     "chat": ["command-a-plus-05-2026", "command-a-03-2025", "command-a-reasoning-08-2025"],
     "vision": ["command-a-plus-05-2026"],
-    "audio_transcription": ["cohere-transcribe-03-2026"]
+    "audio_transcription": ["cohere-transcribe-2.0"]
   },
   "mistral": {
     "chat": ["mistral-5-flash", "mistral-5-nano", "mistral-large-4", "zai-glm-5-4", "zai-glm-5-3", "zai-glm-5-3-flash"],

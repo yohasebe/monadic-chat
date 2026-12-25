@@ -32,6 +32,13 @@ RSpec.describe "Voice Chat, built on Chat" do
         expect(prompt).not_to include("emoji", ChatPrompt::GUIDELINES)
       end
 
+      it "starts with the small model at its least effort" do
+        model = state.settings[:model]
+        expect(model).to include("haiku")
+        expect(state.settings[:reasoning_effort])
+          .to eq(Monadic::Utils::ModelSpec.get_reasoning_effort_options(model)[:options].first)
+      end if file.end_with?("_claude.mdsl")
+
       it "asks for no more reasoning than the provider's own default, where Chat asks for some" do
         expect(state.settings[:reasoning_effort]).to be_nil
       end if file.match?(/_(deepseek|grok)\.mdsl\z/)

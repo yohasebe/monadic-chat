@@ -39,6 +39,7 @@ beforeEach(() => {
   window.messages = [];
   window.setAlert = jest.fn();
 
+  require('../../docker/services/ruby/public/js/monadic/stt-gate');
   LC = require('../../docker/services/ruby/public/js/monadic/live-conversation');
   capture = { stop: jest.fn() };
   LC._setCaptureFactory(jest.fn(async (onChunk) => {

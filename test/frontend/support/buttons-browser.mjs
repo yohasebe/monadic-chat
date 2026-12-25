@@ -100,8 +100,9 @@ const measure = (ids) => {
   return out;
 };
 
-// Past the buttons' color transition.
-const settled = () => new Promise((resolve) => { setTimeout(resolve, 300); });
+// Past the buttons' color transition: every one that runs has ended.
+const settled = (page) => page.evaluate(() => Promise.all(document.getAnimations()
+  .filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {}))).then(() => {}));
 
 // Every btn: its size class and what it measures, and the ones never
 // shown (none expected).
@@ -170,7 +171,7 @@ async function look(page, url, ids, { dark = false, width = 1280 } = {}) {
   if (dark) await page.evaluate(() => document.documentElement.classList.add('dark-theme'));
   // The page as in an app that offers hiding words (its Anonymize button).
   await page.evaluate(() => document.body.classList.add('app-cap-anonymize'));
-  await settled();
+  await settled(page);
   return page.evaluate(measure, ids);
 }
 
@@ -301,16 +302,16 @@ async function main() {
     out.choice = { start: await labels() };
     await page.focus('#reasoning-on');
     await page.keyboard.press('ArrowLeft');
-    await settled();
+    await settled(page);
     out.choice.arrowed = await labels();
     await page.click('label[for="reasoning-on"]');
-    await settled();
+    await settled(page);
     out.choice.clicked = await labels();
     out.web = await look(page, `${base}/web`, [...TOOL_IDS, 'send']);
     out.webDark = await look(page, `${base}/web`, TOOL_IDS, { dark: true });
     // Hover, then the keyboard's focus ring.
     await page.hover('#anonymize');
-    await settled();
+    await settled(page);
     out.webHover = await page.evaluate(() => getComputedStyle(document.getElementById('anonymize')).backgroundColor);
     await page.mouse.move(0, 0);
     await page.focus('#anonymize');

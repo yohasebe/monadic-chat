@@ -83,16 +83,17 @@ RSpec.describe "Providers that are not offered" do
     end
 
     it "a speech-to-text model of theirs is refused, not sent to another provider" do
-      expect(host.stt_request_model("cohere-transcribe-03-2026")).to be_nil
+      expect(host.stt_request_model("cohere-transcribe-2.0")).to be_nil
       expect(host.stt_request_model("voxtral-mini-transcribe-3-0")).to be_nil
       expect(host.stt_request_model("gemini-3.8-flash")).to eq("gemini-3.8-flash")
       expect(host).not_to receive(:send)
-      result = host.stt_api_request("audio", "webm", "auto", "cohere-transcribe-03-2026")
+      result = host.stt_api_request("audio", "webm", "auto", "cohere-transcribe-2.0")
       expect(result).to include("type" => "error")
       expect(result["content"]).to include("not available")
 
       offer_every_provider
-      expect(host.stt_request_model("cohere-transcribe-03-2026")).to eq("cohere-transcribe-03-2026")
+      expect(host.stt_request_model("cohere-transcribe-2.0")).to eq("cohere-transcribe-2.0")
+      expect(host.stt_request_model("cohere-transcribe-03-2026")).to eq("cohere-transcribe-2.0")
     end
   end
 

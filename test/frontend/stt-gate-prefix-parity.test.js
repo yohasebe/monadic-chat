@@ -80,7 +80,7 @@ describe('Realtime STT denylist ↔ batch router prefix parity', () => {
     const samples = {
       'gemini-': 'gemini-2.5-flash',
       'scribe': 'scribe_v2',
-      'cohere-transcribe': 'cohere-transcribe-03-2026',
+      'cohere-transcribe': 'cohere-transcribe-2.0',
       'voxtral': 'voxtral-mini-transcribe-26-02',
       'xai-stt': 'xai-stt-1'
     };

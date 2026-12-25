@@ -24,7 +24,7 @@ function buildSelect({ enabledIds = [], selectedValue = '' } = {}) {
       <option id="stt-model-placeholder" value="" disabled selected hidden>No STT models available (API key required)</option>
       <option id="openai-stt-4o-mini" value="gpt-4o-mini-transcribe-2025-12-15" disabled>GPT-4o Mini Transcribe</option>
       <option id="gemini-stt-flash" value="gemini-2.5-flash" disabled>Gemini 2.5 Flash</option>
-      <option id="cohere-stt-transcribe" value="cohere-transcribe-03-2026" disabled>Cohere Transcribe</option>
+      <option id="cohere-stt-transcribe" value="cohere-transcribe-2.0" disabled>Cohere Transcribe</option>
     </select>
   `;
   enabledIds.forEach((id) => {
@@ -86,7 +86,7 @@ describe('updateSttEmptyState', () => {
     });
     const SttGate = loadSttGate();
     SttGate.updateSttEmptyState();
-    expect(sel.value).toBe('cohere-transcribe-03-2026');
+    expect(sel.value).toBe('cohere-transcribe-2.0');
   });
 
   test('leaves a valid enabled selection untouched', () => {

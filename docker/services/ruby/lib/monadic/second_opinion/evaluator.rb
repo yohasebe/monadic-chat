@@ -210,8 +210,9 @@ module Monadic
         TEXT
       end
 
-      # The request: the one message, the model, the output limit, no
-      # thinking (thinking tokens would cut the structured answer short).
+      # The request: the one message, the model, the output limit, and as
+      # little thinking as the provider's helper can ask the model for
+      # (thinking tokens would cut the structured answer short).
       def request(provider, model, text, configure: nil, temperature: nil)
         parameters = { 'messages' => [{ 'role' => 'user', 'content' => text }], 'model' => model }
         if provider == 'openai'

@@ -35,7 +35,7 @@ RSpec.describe Monadic::Utils::ModelSpec, 'provider defaults' do
     end
 
     it 'returns the first model for gemini chat' do
-      expect(described_class.get_provider_default("gemini", "chat")).to eq("gemini-3.8-flash")
+      expect(described_class.get_provider_default("gemini", "chat")).to eq("gemini-4-hydrogen")
     end
 
     it 'returns the first model for xai code' do

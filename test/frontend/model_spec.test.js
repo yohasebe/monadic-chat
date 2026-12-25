@@ -167,9 +167,8 @@ describe('Model Specification', () => {
       ['vision', 'audio_transcription'].forEach((kind) => {
         expect(d.gemini[kind].slice(0, 2)).toEqual(['gemini-3.8-flash', 'gemini-3.6-flash']);
       });
-      // Gemini 4 Neon is offered next to the default, which stays 3.8 Flash;
-      // Gemini 4 Argon ends and goes to Gemini 4 Carbon.
-      expect(d.gemini.chat.slice(0, 3)).toEqual(['gemini-3.8-flash', 'gemini-4-neon', 'gemini-3.6-flash']);
+      // Gemini 4 Hydrogen is the chat default; Gemini 4 Argon ends and goes to Gemini 4 Carbon.
+      expect(d.gemini.chat.slice(0, 3)).toEqual(['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-4-neon']);
       expect(modelSpec['gemini-4-argon']).toMatchObject({deprecated: true, successor: 'gemini-4-carbon'});
       expect(modelSpec['gemini-3.7-flash']).toBeUndefined();
     });

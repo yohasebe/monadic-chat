@@ -3,7 +3,7 @@ require_relative "../../lib/monadic/utils/model_spec"
 
 RSpec.describe Monadic::Utils::ModelSpec do
   describe "normalization and accessors" do
-    it "exposes the measured Grok effort vocabulary without changing defaults" do
+    it "exposes the measured Grok effort vocabulary of the models offered first" do
       %w[grok-4.6 grok-4.7].each do |model|
         expect(described_class.get_model_property(model, "reasoning_effort"))
           .to eq([%w[low medium high xhigh], "low"])
@@ -23,7 +23,7 @@ RSpec.describe Monadic::Utils::ModelSpec do
           "presets" => {"low" => 8000, "medium" => 14000, "high" => 20000})
       end
       expect(described_class.get_provider_models("gemini", "chat").first(2))
-        .to eq(%w[gemini-3.8-flash gemini-4-neon])
+        .to eq(%w[gemini-4-hydrogen gemini-3.8-flash])
     end
 
     it "normalizes reasoning_model to is_reasoning_model (Cohere)" do

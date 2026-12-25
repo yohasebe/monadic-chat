@@ -17,7 +17,7 @@ app "AutoForgeOpenAI" do
 
   llm do
     provider "openai"
-    model ["gpt-5.4", "gpt-5.4-mini", "gpt-5.2", "gpt-6-sol"]
+    model ["gpt-6.2-sol", "gpt-6-sol", "gpt-5.4", "gpt-5.4-mini"]
     reasoning_effort "none"
   end
 

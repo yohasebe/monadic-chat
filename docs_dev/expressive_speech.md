@@ -62,9 +62,9 @@ Brackets that are not known markers (`[1]`, `[TODO]`) are left in place. For `xa
 
 `TtsTextProcessors.sanitize_for_display(provider, text)` and `TtsTagSanitizer.sanitizeForDisplay` (JS) run when the selected provider has an entry in `DISPLAY_SANITIZE` (`xai`, `elevenlabs-v3`, `gemini`, `openai-instruction`):
 
-- The selected family's sanitizer runs in full. The ElevenLabs v3 and Gemini sanitizers include a lowercase catch-all for improvised descriptors; the Gemini and `openai-instruction` sanitizers also remove a leading `<<TTS:...>>` block.
+- The selected family's sanitizer runs in full. The ElevenLabs v3 and Gemini sanitizers include a lowercase catch-all for improvised descriptors; the Gemini and `openai-instruction` sanitizers also remove `<<TTS:...>>` blocks.
 - The other families' markers are removed with their fixed lists only (`*_STRICT_RE`), so brackets like `[done]` stay.
-- A leading `<<TTS:...>>` block is removed for every other family too.
+- A `<<TTS:...>>` block, leading or written again after a tool, is removed for every other family too.
 
 `markdown-renderer.js` calls the JS sanitizer in `render()`, so finished cards (streamed or loaded) are clean. While a reply streams, fragments are shown as they arrive and can show markers until the card is rendered.
 

@@ -649,6 +649,9 @@ module WebSocketHelper
       end
       buffer = []
       cutoff = false
+      reading = ReplySpeech.new
+      earlier_speech = nil
+      speech_over = -> { reading.stopped? || chat_changed.call }
 
       # Save the original auto_speech value before it might be overwritten
       # This will be used for final segment processing after streaming completes
@@ -678,6 +681,19 @@ module WebSocketHelper
         Monadic::Utils::TtsMarkerVocabulary.instruction_capable?(obj["tts_provider"])
       sentinel_state = sentinel_hold_back_active ? :scanning : :passthrough
       sentinel_held = +""
+      sentinel_later = false
+
+      # A piece of the text for the page. A paragraph that ended is parted from
+      # the next one when that comes: until then there is no empty line.
+      paragraph_ended = false
+      show = lambda do |piece|
+        content = piece["content"].to_s
+        if paragraph_ended && !content.strip.empty?
+          paragraph_ended = false
+          piece = piece.merge("content" => "\n\n#{content.lstrip}") unless piece["is_first"]
+        end
+        send_or_broadcast(piece.to_json, ws_session_id)
+      end
 
       # Show Thinking off (the user's toggle, or the app's default where the
       # model has no toggle): the model's thinking is not sent to the page
@@ -698,10 +714,33 @@ module WebSocketHelper
           error_content = fragment["content"] || fragment.to_s
           reply_error.call(error_content)
           break
+        elsif fragment["type"] == "tool_says"
+          # A tool that takes a while is about to run: what its call says to the
+          # user is shown, unless the model wrote it itself, and what was
+          # written so far is read now.
+          if (said = reading.say(buffer.join, fragment["content"]))
+            buffer << said
+            show.call({ "type" => "fragment", "content" => said.rstrip })
+            paragraph_ended = true
+          end
+
+          if [true, "true"].include?(original_auto_speech) &&
+             (text = reading.take_early(buffer.join, limit: auto_tts_max_bytes))
+            stop_tts_threads("a new answer") unless earlier_speech
+            @reply_speech = reading
+            style = reading.style if Monadic::Utils::TtsMarkerVocabulary.instruction_capable?(provider)
+            earlier_speech = start_reply_speech(handle, after: earlier_speech, over: speech_over) do
+              start_tts_playback(text: text, provider: provider, voice: voice, speed: speed,
+                                 response_format: response_format, language: language, ws_session_id: ws_session_id,
+                                 instructions: style, reply_speech: request_id, reply_continues: true)
+            end
+          end
         elsif fragment["type"] == "clear_fragments"
           # Clear server-side buffers before post-tool response streaming
           # This prevents pre-tool text from being concatenated with post-tool response
           buffer.clear
+          reading.restart
+          paragraph_ended = false
 
           # Send clear_fragments to frontend to clear the UI temp-card
           clear_msg = { "type" => "clear_fragments" }.to_json
@@ -725,10 +764,12 @@ module WebSocketHelper
               _instructions, remainder = consumed
               sentinel_state = :passthrough
               sentinel_held = +""
+              # One written after a tool ends the paragraph before it.
+              remainder = "\n\n#{remainder}" if sentinel_later
               next if remainder.nil? || remainder.empty?
               forward_fragment = fragment.dup
               forward_fragment["content"] = remainder
-              send_or_broadcast(forward_fragment.to_json, ws_session_id)
+              show.call(forward_fragment)
             elsif Monadic::Utils::TtsInstructionExtractor.possibly_sentinel_start?(sentinel_held)
               # Still could grow into a sentinel — keep holding back.
               next
@@ -738,10 +779,10 @@ module WebSocketHelper
               flush_fragment = fragment.dup
               flush_fragment["content"] = sentinel_held
               sentinel_held = +""
-              send_or_broadcast(flush_fragment.to_json, ws_session_id)
+              show.call(flush_fragment)
             end
           else
-            send_or_broadcast(fragment.to_json, ws_session_id)
+            show.call(fragment)
           end
         else
           if %w[user html].include?(fragment["type"])
@@ -750,6 +791,13 @@ module WebSocketHelper
           end
           Monadic::Utils::ExtraLogger.log { "[WebSocket] Forwarding fragment type='#{fragment["type"]}' to frontend" }
           send_or_broadcast(fragment.to_json, ws_session_id)
+
+          # The reply can begin again, with a directive, after a tool.
+          if fragment["type"] == "tool_executing" && sentinel_state == :passthrough && sentinel_hold_back_active
+            sentinel_state = :scanning
+            sentinel_later = buffer.any?
+            buffer << "\n\n" if sentinel_later
+          end
         end
         sleep 0.001  # Reduced from 0.01 for faster streaming
       end
@@ -802,15 +850,14 @@ module WebSocketHelper
       Monadic::Utils::ExtraLogger.log { "[DEBUG] POST-COMPLETION MODE conditions:\n[DEBUG]   original_auto_speech=#{original_auto_speech.inspect}, auto_speech_enabled=#{auto_speech_enabled.inspect}\n[DEBUG]   cutoff=#{cutoff.inspect}\n[DEBUG]   tts_text_from_target=#{tts_text_from_target ? 'present' : 'nil'}\n[DEBUG]   tts_allowed=#{tts_allowed.inspect}" }
 
       if tts_allowed
-        # Stop any existing TTS thread first
-        if defined?(@tts_thread) && @tts_thread && @tts_thread.alive?
-          @tts_thread.kill
-          @tts_thread = nil
-        end
+        # Speech of an answer before this one ends; this answer's own (read
+        # before a tool) goes on, and the rest follows it.
+        stop_tts_threads("a new answer") unless earlier_speech
 
         # Get TTS text: prefer tts_target extraction (from session[:tts_text]) over full buffer
         # This allows apps to specify a specific tool parameter for TTS instead of the full response
-        text = tts_text_from_target || buffer.join
+        text = tts_text_from_target || reading.take_rest(buffer.join)
+        text = Monadic::Workbench::Offer.spoken(text, session.dig(:parameters, "ui_language"))
 
         Monadic::Utils::ExtraLogger.log { "[DEBUG] POST-COMPLETION TTS: Using #{tts_text_from_target ? 'tts_target extracted text' : 'buffer.join'}" }
 
@@ -829,7 +876,7 @@ module WebSocketHelper
         if tts_text_from_target
           tts_instructions = target_instructions if capable
         elsif capable
-          text, tts_instructions = Monadic::Utils::TtsInstructionExtractor.extract(text)
+          tts_instructions = reading.style
           if CONFIG["EXTRA_LOGGING"] && tts_instructions.nil?
             Monadic::Utils::ExtraLogger.log { "[ExpressiveSpeech] instruction-capable parse returned no directive; falling back to plain TTS (provider=#{provider})" }
           end
@@ -837,7 +884,7 @@ module WebSocketHelper
 
         # Only process if there's actual text
         if text.strip != ""
-          start_reply_speech(handle) do
+          start_reply_speech(handle, after: earlier_speech, over: speech_over) do
             start_tts_playback(
               text: text,
               provider: provider,
@@ -847,8 +894,16 @@ module WebSocketHelper
               language: language,
               ws_session_id: ws_session_id,
               instructions: tts_instructions,
-              reply_speech: request_id
+              reply_speech: request_id,
+              max_bytes: auto_tts_max_bytes - reading.early_bytes
             )
+          end
+        elsif earlier_speech
+          # Nothing is left to read: what was read before the tool was all.
+          start_reply_speech(handle, after: earlier_speech, over: speech_over) do
+            done = speech_frame({ "type" => "tts_complete", "total_segments" => 0 }, request_id)
+            send_or_broadcast(done.to_json, ws_session_id)
+            nil
           end
         end
       end
@@ -922,6 +977,7 @@ module WebSocketHelper
           if Monadic::Utils::Privacy::Words.marked?(session)
             raw_content = Monadic::Utils::Privacy::Words.restore_reply(response, raw_content)
           end
+          raw_content = reading.with_said(raw_content)
           # Fix sandbox URL paths with a more precise regex that ensures we only replace complete paths
           content = raw_content.gsub(%r{\bsandbox:/([^\s"'<>]+)}, '/\1')
           # Fix mount paths in the same way
@@ -1037,16 +1093,26 @@ module WebSocketHelper
   # The thread that starts it waits until it is held, and is never killed
   # (it may be writing to the page) nor waited for: it keeps the speech it
   # made where a stop finds it, then stops that speech itself when the
-  # answer was cancelled meanwhile. A thread takes the interrupt mask of the
+  # answer was cancelled meanwhile. Speech after another of the same answer
+  # (after: its starter, as returned here) waits until that one was sent, and
+  # is not started when it is over by then (over: the user stopped the
+  # reading, or the chat changed). A thread takes the interrupt mask of the
   # one that makes it, so the starter lifts it: the speech it makes can be
   # stopped.
-  private def start_reply_speech(handle)
+  private def start_reply_speech(handle, after: nil, over: nil)
+    starter = nil
     Thread.handle_interrupt(Object => :never) do
       gate = Queue.new
       starter = Thread.new do
         Thread.handle_interrupt(Object => :immediate) do
           next unless gate.pop
-          next if handle.cancelled?
+
+          if after
+            after.join
+            before = after[:tts_thread]
+            before.join if before.is_a?(Thread)
+          end
+          next if handle.cancelled? || over&.call
 
           Thread.current[:tts_thread] = yield
           Replies.stop_speech(Thread.current[:tts_thread]) if handle.cancelled?
@@ -1059,5 +1125,6 @@ module WebSocketHelper
       gate << false
       Monadic::Utils::ExtraLogger.log { "[TTS] speech for an answer was not started: #{e.class}" }
     end
+    starter
   end
 end

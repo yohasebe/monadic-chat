@@ -44,9 +44,11 @@
 
   // ── addToAudioQueue ────────────────────────────────────────────────
   // options.playbackRate: the speed to play it at (a speech whose provider
-  // has no speed of its own), with the pitch kept.
+  // has no speed of its own), with the pitch kept. options.replyContinues:
+  // it is read while its answer goes on (before a tool).
   function addToAudioQueue(audioData, sequenceId, mimeType, options) {
     const playbackRate = options && Number(options.playbackRate) > 0 ? Number(options.playbackRate) : null;
+    const replyContinues = !!options && options.replyContinues === true;
     if (!audioData || (audioData.length !== undefined && audioData.length === 0)) {
       console.warn('[AudioQueue] Ignoring empty audio data, sequenceId:', sequenceId);
       return;
@@ -73,7 +75,8 @@
         sequenceNum: null,
         timestamp: Date.now(),
         mimeType: mimeType,
-        playbackRate: playbackRate
+        playbackRate: playbackRate,
+        replyContinues: replyContinues
       });
       if (!isProcessingAudioQueue) {
         try { processGlobalAudioQueue(); } catch (e) {
@@ -176,6 +179,8 @@
 
       isProcessingAudioQueue = false;
       currentAudioSequenceId = null;
+      // The answer goes on: the spinner stays, and the rest is yet to be read.
+      if (window._replyContinues) return;
 
       if (typeof window.removeStopButtonHighlight === 'function') {
         window.removeStopButtonHighlight();
@@ -200,6 +205,7 @@
     isProcessingAudioQueue = true;
     const audioItem = globalAudioQueue.shift();
     currentAudioSequenceId = audioItem.sequenceId;
+    window._replyContinues = audioItem.replyContinues === true;
 
     if (window.isIOS || window.basicAudioMode) {
       playAudioForIOSFromQueue(audioItem.data, audioItem.playbackRate);
@@ -406,6 +412,7 @@
     isProcessingAudioQueue = false;
     currentAudioSequenceId = null;
     window._ttsPartsPending = false;
+    window._replyContinues = false;
 
     nextExpectedSequence = 1;
     pendingAudioSegments = {};
@@ -443,6 +450,12 @@
 
     window.autoSpeechActive = false;
     window.autoPlayAudio = false;
+  }
+
+  // The answer whose speech was read before a tool is over (an error, no
+  // reply, a new answer): what still plays of it is the last.
+  function answerOver() {
+    window._replyContinues = false;
   }
 
   // ── resetSequenceTracking (lightweight) ────────────────────────────
@@ -501,6 +514,8 @@
   }
 
   function setTtsPlaybackStartedFn(value) {
+    // Speech before a tool is not the speech the end of the answer waits for.
+    if (value && window._replyContinues) return;
     ttsPlaybackStarted = value;
     window._ttsPlaybackStarted = value;
   }
@@ -511,6 +526,7 @@
     processSequentialAudio: processSequentialAudio,
     processGlobalAudioQueue: processGlobalAudioQueue,
     clearAudioQueue: clearAudioQueue,
+    answerOver: answerOver,
     playAudioFromQueue: playAudioFromQueue,
     playAudioForIOSFromQueue: playAudioForIOSFromQueue,
     processIOSAudioBufferWithQueue: processIOSAudioBufferWithQueue,

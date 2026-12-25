@@ -340,6 +340,7 @@ function handleTokenVerification(data) {
  */
 function handleErrorMessage(data) {
   if (data && data.type === 'error') {
+    if (window.WsAudioQueue && window.WsAudioQueue.answerOver) window.WsAudioQueue.answerOver();
     // First enable all basic controls
     ['send', 'clear', 'voice'].forEach(id => {
       const el = $id(id);
@@ -504,7 +505,7 @@ function handleAudioMessage(data, processAudio) {
         // whether more parts come, and the speed to play them at.
         if (typeof data.parts_pending === 'boolean') window._ttsPartsPending = data.parts_pending;
         if (typeof addToAudioQueue === 'function') {
-          addToAudioQueue(audioData, sequenceId, data.mime_type, { playbackRate: data.playback_rate });
+          addToAudioQueue(audioData, sequenceId, data.mime_type, { playbackRate: data.playback_rate, replyContinues: data.reply_continues });
         } else if (typeof processAudio === 'function') {
           // Fallback to direct processing
           processAudio(audioData);

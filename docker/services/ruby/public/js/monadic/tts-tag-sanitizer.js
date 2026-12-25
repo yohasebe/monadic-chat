@@ -121,6 +121,12 @@
   // JS regex has no `m` flag equivalent to Ruby's `.` matching newlines, so
   // we use `[\s\S]` instead of `.` to traverse multi-line directive blocks.
   var INSTRUCTION_SENTINEL_DISPLAY_RE = /^\s*<<TTS:[\s\S]*?>>\n?/;
+  // One that begins a later paragraph: the reply went on after a tool.
+  var LATER_SENTINEL_RE = /(\S)[ \t]*\n\s*<<TTS:[\s\S]*?>>\s*/g;
+
+  function withoutSentinels(text) {
+    return String(text).replace(INSTRUCTION_SENTINEL_DISPLAY_RE, "").replace(LATER_SENTINEL_RE, "$1\n\n");
+  }
 
   var DISPLAY_SANITIZE = {
     "xai": function(text) {
@@ -145,8 +151,7 @@
       // so the reply card displays only the spoken content. The trim at
       // the end removes whitespace left by tags sitting right after the
       // directive newline or at the end of the reply.
-      return String(text)
-        .replace(INSTRUCTION_SENTINEL_DISPLAY_RE, "")
+      return withoutSentinels(text)
         .replace(GEMINI_INLINE_RE, "")
         .replace(/[ \t]{2,}/g, " ")
         .replace(/\s+([,.!?;:])/g, "$1")
@@ -155,7 +160,7 @@
     // Expressive Speech instruction mode (OpenAI gpt-4o-mini-tts):
     // strip the leading `<<TTS:...>>` directive from display.
     "openai-instruction": function(text) {
-      return String(text).replace(INSTRUCTION_SENTINEL_DISPLAY_RE, "");
+      return withoutSentinels(text);
     }
   };
 
@@ -201,7 +206,7 @@
     // openai-instruction and gemini handle the strip in their own
     // sanitizer; every other family needs the cross-family sweep.
     if (fam !== "openai-instruction" && fam !== "gemini") {
-      result = result.replace(INSTRUCTION_SENTINEL_DISPLAY_RE, "");
+      result = withoutSentinels(result);
     }
     return result.replace(/[ \t]{2,}/g, " ").replace(/\s+([,.!?;:])/g, "$1");
   }

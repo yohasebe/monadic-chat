@@ -54,4 +54,17 @@ RSpec.describe "Grok tool rounds of a turn" do
     types = helper.convert_messages_to_input(messages).map { |item| item["type"] }.compact
     expect(types.last(3)).to eq(%w[reasoning function_call function_call_output])
   end
+
+  it "sends the text of a message that called tools, and nothing for one without text" do
+    said = lambda do |content|
+      message = { "role" => "assistant", "content" => content, "assistant_function_calls" => [call("c1")] }
+      items = helper.convert_messages_to_input([message])
+      expect(items.last["type"]).to eq("function_call")
+      items[0...-1].map { |item| item["content"] }
+    end
+    expect(said.call([{ "type" => "text", "text" => "" }])).to eq([])
+    expect(said.call("")).to eq([])
+    expect(said.call([{ "type" => "text", "text" => "I will." }])).to eq([[{ "type" => "output_text", "text" => "I will." }]])
+    expect(said.call("I will.")).to eq([[{ "type" => "output_text", "text" => "I will." }]])
+  end
 end

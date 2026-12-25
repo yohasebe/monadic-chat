@@ -5,7 +5,7 @@ module Monadic
     # Takes the Expressive Speech directive off a reply (see
     # `docs_dev/expressive_speech_instruction_mode.md`): the LLM begins the
     # reply with a `<<TTS:...>>` block, and the rest of the text is the
-    # reply.
+    # reply. A reply that goes on after a tool can have another block there.
     #
     # All entry points are total: on a missing block they return the
     # original text with `nil` for instructions, never raising.
@@ -17,6 +17,10 @@ module Monadic
       # the first `>>` closes the block. Multi-line enabled for the `.`.
       SENTINEL_RE = /\A\s*<<TTS:(.*?)>>\s*/m
 
+      # A block that begins a later paragraph, with the space around it. One
+      # within a line is text about it.
+      LATER_BLOCK_RE = /(?<=\S)[ \t]*\n\s*<<TTS:.*?>>\s*/m
+
       # Cheap prefix check used by the streaming state machine to decide
       # whether a growing buffer is "possibly a sentinel start". Matches if
       # the buffer could still grow into a sentinel (prefix of `<<TTS:`).
@@ -25,24 +29,23 @@ module Monadic
       # -- Extractors --------------------------------------------------------
 
       # Returns [message_text, instructions_or_nil]: the reply without its
-      # leading `<<TTS:...>>` block, and the block's text.
+      # `<<TTS:...>>` blocks, and the text of the leading one.
       def extract(text)
         return [text, nil] if text.nil? || text.to_s.empty?
         m = text.match(SENTINEL_RE)
-        return [text, nil] unless m
+        return [strip_from_history(text), nil] unless m
         instructions = m[1].to_s.strip
         instructions = nil if instructions.empty?
-        cleaned = text.sub(SENTINEL_RE, '')
-        [cleaned, instructions]
+        [strip_from_history(text), instructions]
       end
 
-      # Strip a leading `<<TTS:...>>` block from a reply being stored, so
-      # the next-turn LLM context starts from the user-facing reply. No-op
-      # when the block is absent.
+      # Strip the `<<TTS:...>>` blocks from a reply being stored or shown, so
+      # the next-turn LLM context has the user-facing reply. Where one stood
+      # between two texts, a paragraph ends. No-op when there is none.
       def strip_from_history(text)
         return text unless text.is_a?(String)
 
-        text.sub(SENTINEL_RE, '')
+        text.sub(SENTINEL_RE, '').gsub(LATER_BLOCK_RE, "\n\n")
       end
 
       # -- Streaming helpers -------------------------------------------------

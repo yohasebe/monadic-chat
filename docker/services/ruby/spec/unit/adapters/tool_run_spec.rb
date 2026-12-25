@@ -34,6 +34,11 @@ RSpec.describe ToolRun do
         { success: true, _image: "model_view_1.png", gallery_html: "<p>g</p>", note: "n" }
       end
 
+      def create_video(prompt:, session: nil)
+        @calls << [:create_video, prompt]
+        "made"
+      end
+
       def broken
         raise ArgumentError, "it broke"
       end
@@ -183,5 +188,52 @@ RSpec.describe ToolRun do
 
     expect(run("broken").stop).to be(false)
     expect(run("broken").stop).to be(true)
+  end
+
+  describe "a tool whose call carries a sentence for the user" do
+    let(:told) { [] }
+
+    def call(name, arguments)
+      helper.run_tool_call("Probe", session, name, arguments, call_id: "c1", error_text: error_text) { |f| told << f }
+    end
+
+    it "gives the sentence to the reply before the tool runs, and not to the tool" do
+      allow(app).to receive(:create_video).and_wrap_original do |tool, **given|
+        told << :ran
+        tool.call(**given)
+      end
+      expect(call("create_video", { prompt: "a cat", say: " A cat, then. " }).value).to eq("made")
+      expect(told).to eq([{ "type" => "tool_says", "content" => "A cat, then." }, :ran])
+      expect(app.calls).to eq([[:create_video, "a cat"]])
+    end
+
+    it "says so without one too, and is silent for other tools" do
+      call("create_video", { prompt: "a cat" })
+      expect(told.map { |f| f["content"] }).to eq([""])
+      told.clear
+      call("plain", { text: "x" })
+      expect(told).to eq([])
+    end
+
+    it "has the hidden words put back in the sentence, whose other tokens stay as written" do
+      words = Monadic::Utils::Privacy::Words
+      table = words.start!({ parameters: {}, monadic_chat_id: Monadic::Workspace::Ids.generate(:chat) })
+      table.confirm!("Ada Lovelace", "PERSON")
+      words.request do
+        words.sent_with(table.snapshot)
+        call("create_video", { prompt: "a cat", say: "For <<PERSON_1>>, in ${SHARED}/x." })
+        nil
+      end
+      expect(told.map { |f| f["content"] }).to eq(["For Ada Lovelace, in ${SHARED}/x."])
+    end
+
+    it "is not told of when the tool is refused, and counts the same call as the same whatever the sentence" do
+      allow(Monadic::Utils::ToolDispatchGuard).to receive(:refusal).and_return("no")
+      call("create_video", { prompt: "a cat", say: "A cat." })
+      expect(told).to eq([])
+      allow(Monadic::Utils::ToolDispatchGuard).to receive(:refusal).and_return(nil)
+      values = Array.new(ErrorPatternDetector::REPEAT_LIMIT) { |n| call("create_video", { prompt: "a cat", say: "Cat #{n}." }).value }
+      expect(values.last).to include("was already called")
+    end
   end
 end

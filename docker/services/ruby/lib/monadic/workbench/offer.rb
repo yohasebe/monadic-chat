@@ -23,6 +23,19 @@ module Monadic
       ITEMS_KEY = 'workbench_items'
       ARTIFACTS_KEY = 'workbench_artifacts'
 
+      # What the page shows for the reply's line about its image, read aloud
+      # in the language of the page (offerLine of translations.js).
+      LINE = 'The image is in the work screen and in the shared folder'
+      SPOKEN = {
+        'en' => "#{LINE}.",
+        'ja' => '画像は作業画面と共有フォルダにあります。',
+        'zh' => '图像已放在工作区和共享文件夹中。',
+        'ko' => '이미지는 작업 화면과 공유 폴더에 있습니다.',
+        'es' => 'La imagen está en la pantalla de trabajo y en la carpeta compartida.',
+        'fr' => 'L’image est sur l’écran de travail et dans le dossier partagé.',
+        'de' => 'Das Bild ist auf dem Arbeitsbildschirm und im freigegebenen Ordner.'
+      }.freeze
+
       @closed = {}
       @in_flight = {}
       @lock = Mutex.new
@@ -31,8 +44,14 @@ module Monadic
 
       # The reply's own words when it ends with an image on the workbench.
       def reply_text(offered)
-        text = "The image is in the work screen and in the shared folder: `#{offered.path}`"
+        text = "#{LINE}: `#{offered.path}`"
         offered.notice ? "#{offered.notice}\n\n#{text}" : text
+      end
+
+      # The reply's text as it is read aloud: its line about the image as the
+      # page shows it, without the path.
+      def spoken(text, language)
+        text&.gsub(/#{LINE}: `[^`]*`/) { SPOKEN[language.to_s] || SPOKEN['en'] }
       end
 
       # Ends a reply whose tool put an image on the workbench, for every

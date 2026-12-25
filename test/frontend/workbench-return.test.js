@@ -149,6 +149,14 @@ describe("An earlier turn's item back on the present work screen", () => {
     expect(of('WORKBENCH_WHITEBOARD_RESTORE')).toEqual([]);
   });
 
+  test('another whiteboard open when the answer comes is not restored', () => {
+    askWithNoneOpen();
+    opened();
+    view([board()]);
+    view([MADE]);
+    expect(of('WORKBENCH_WHITEBOARD_RESTORE')).toEqual([]);
+  });
+
   test('a state that waits goes with its chat', () => {
     askWithNoneOpen();
     opened();

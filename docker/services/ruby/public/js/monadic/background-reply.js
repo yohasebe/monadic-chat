@@ -48,6 +48,8 @@
   // taken up with nothing sent from this page), the latest few; speech for
   // one older than that is dropped too.
   var speechFor = [];
+  // The answer whose speech has begun before a tool, with more to come.
+  var readInParts = null;
   var SPEECH_KEPT = 16;
 
   function bridge() {
@@ -84,6 +86,7 @@
 
   function onReplyState(data) {
     if (!data || typeof data.request_id !== 'string') return;
+    if (data.state === 'running' || data.outcome !== 'done') speechOver();
     if (data.state === 'running') {
       running.add(data.request_id);
       latest = { id: data.request_id };
@@ -151,9 +154,24 @@
     return true;
   }
 
+  // The user stopped the reading: the rest of an answer read in parts is not
+  // taken (the server may read the stop only after it sent more). Another
+  // answer still being made is read as usual.
+  function stopSpeech() {
+    speechFor = speechFor.filter(function(id) { return id !== readInParts; });
+  }
+
+  // Speech read before a tool waits for the rest of its answer no longer.
+  function speechOver() {
+    if (window.WsAudioQueue && window.WsAudioQueue.answerOver) window.WsAudioQueue.answerOver();
+  }
+
   // Whether a message is speech for an answer whose speech is not taken.
   function refusesSpeech(data) {
-    return !!data && typeof data.reply_speech === 'string' && speechFor.indexOf(data.reply_speech) === -1;
+    if (!data || typeof data.reply_speech !== 'string') return false;
+    if (speechFor.indexOf(data.reply_speech) === -1) return true;
+    if (data.reply_continues) readInParts = data.reply_speech;
+    return false;
   }
 
   // The answer was stopped another way (the server said it was cancelled,
@@ -285,6 +303,7 @@
     forgetFailedPrompt: forgetFailedPrompt,
     onReplyToken: onReplyToken,
     stopAnswer: stopAnswer,
+    stopSpeech: stopSpeech,
     forgetStopToken: forgetStopToken,
     refusesSpeech: refusesSpeech,
     onRefused: onRefused,

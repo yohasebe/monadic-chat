@@ -22,8 +22,8 @@
  */
 function handleWebSpeech(data) {
   window.lastTTSMode = 'web_speech';
-  var spinnerEl = $id("monadic-spinner");
-  $hide(spinnerEl);
+  // Speech read before a tool: its answer is still being made.
+  if (!data.reply_continues) $hide($id("monadic-spinner"));
   // A chat that hides words is not read aloud (word-table.js).
   if (window.WordTable && typeof window.WordTable.isTainted === 'function' && window.WordTable.isTainted()) return;
 
@@ -84,9 +84,10 @@ function handleWebSpeech(data) {
 /**
  * Handle "tts_progress" WebSocket message.
  * Updates the spinner to show audio processing state.
- * @param {Object} _data - Message data (unused)
+ * @param {Object} data - Message data (reply_continues: read before a tool)
  */
-function handleTTSProgress(_data) {
+function handleTTSProgress(data) {
+  if (data && data.reply_continues) return;
   var spinnerEl = $id("monadic-spinner");
   if (spinnerEl) {
     var span = spinnerEl.querySelector("span");
@@ -97,12 +98,18 @@ function handleTTSProgress(_data) {
 /**
  * Handle "tts_complete" WebSocket message.
  * Hides spinner for manual TTS; auto TTS keeps spinner until playback.
- * @param {Object} _data - Message data (unused)
+ * Speech read before a tool (reply_continues) leaves the spinner to its answer.
+ * @param {Object} data - Message data
  */
-function handleTTSComplete(_data) {
+function handleTTSComplete(data) {
   var spinnerEl = $id("monadic-spinner");
+  var continues = !!data && data.reply_continues === true;
+  // The rest of the answer was read, or there was none: what was read
+  // before its tool is no longer followed by more.
+  var ended = !continues && window._replyContinues === true;
+  if (ended) window._replyContinues = false;
   // No more parts of this speech come: an empty queue now means it ended.
-  if (window._ttsPartsPending) {
+  if (window._ttsPartsPending || ended) {
     window._ttsPartsPending = false;
     var queue = window.WsAudioQueue;
     if (queue && typeof queue.processGlobalAudioQueue === 'function' && !queue.getIsProcessingAudioQueue() &&
@@ -110,6 +117,7 @@ function handleTTSComplete(_data) {
       queue.processGlobalAudioQueue();
     }
   }
+  if (continues) return;
   if (!window.autoSpeechActive && !window.autoPlayAudio) {
     // Manual TTS: hide spinner immediately
     if (spinnerEl) {
@@ -146,6 +154,7 @@ function handleTTSNotice(data) {
  */
 function handleTTSStopped(_data) {
   window._ttsPartsPending = false;
+  window._replyContinues = false;
   var spinnerEl = $id("monadic-spinner");
   $hide(spinnerEl);
 

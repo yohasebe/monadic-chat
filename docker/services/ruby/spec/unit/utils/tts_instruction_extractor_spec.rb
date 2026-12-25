@@ -131,5 +131,11 @@ RSpec.describe Monadic::Utils::TtsInstructionExtractor do
       result = described_class.try_consume_sentinel("  <<TTS:Voice: calm.>>Rest")
       expect(result).to eq(['Voice: calm.', 'Rest'])
     end
+
+    it 'takes off a directive written again after a tool, the paragraph ending there' do
+      text = "<<TTS:calm>>I will.\n\n<<TTS:warm\nslow>>\n\nDone."
+      expect(described_class.extract(text)).to eq(["I will.\n\nDone.", 'calm'])
+      expect(described_class.strip_from_history(text)).to eq("I will.\n\nDone.")
+    end
   end
 end

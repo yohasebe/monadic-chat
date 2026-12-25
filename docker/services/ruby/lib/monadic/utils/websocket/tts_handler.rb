@@ -211,13 +211,13 @@ module WebSocketHelper
           error_content = res_hash&.dig("content") || "Unknown TTS error"
           puts "[TTS] Single request failed"
           Monadic::Utils::ExtraLogger.log { "[TTS] Single request failed: #{Monadic::Utils::ExtraLogger.error_body(error_content)}" }
-          send_error(error_content, ws_session_id, speech_frame({}, reply_speech))
+          speech_error(error_content, ws_session_id, reply_speech)
         end
       rescue StandardError => e
         puts "[TTS] Single request exception: #{e.class}"
         Monadic::Utils::ExtraLogger.log { "[TTS] Backtrace: #{e.backtrace[0..3].join("\n")}" }
         # Forward exception as error to frontend
-        send_error("TTS error: #{e.message}", ws_session_id, speech_frame({}, reply_speech))
+        speech_error("TTS error: #{e.message}", ws_session_id, reply_speech)
       end
 
       # Send completion message (not into a chat this speech was not for:
@@ -304,14 +304,14 @@ module WebSocketHelper
           skipped += 1
         else
           Monadic::Utils::ExtraLogger.log { "[TTS] OpenAI speech stopped: #{result[:reason]}" }
-          send_error("OpenAI speech failed (#{result[:reason]}).", ws_session_id, speech_frame({}, reply_speech))
+          speech_error("OpenAI speech failed (#{result[:reason]}).", ws_session_id, reply_speech)
           break
         end
       end
       done = true
     rescue StandardError => e
       Monadic::Utils::ExtraLogger.log { "[TTS] OpenAI speech failed: #{e.class}" }
-      send_error("OpenAI speech failed.", ws_session_id, speech_frame({}, reply_speech))
+      speech_error("OpenAI speech failed.", ws_session_id, reply_speech)
       done = true
     ensure
       Array(Thread.current[:tts_futures]).each { |worker| worker.kill if worker.alive? }
@@ -332,7 +332,24 @@ module WebSocketHelper
   # the page drops what comes for an answer it cancelled, even what was on
   # its way when it did.
   private def speech_frame(hash, reply_speech)
-    reply_speech ? hash.merge("reply_speech" => reply_speech) : hash
+    case reply_speech
+    when nil then hash
+    when Hash then hash.merge(reply_speech)
+    else hash.merge("reply_speech" => reply_speech)
+    end
+  end
+
+  # An error of a speech. One of speech read while its answer goes on is not
+  # told: the page would take it for the end of the answer.
+  private def speech_error(content, ws_session_id, reply_speech)
+    return if reply_speech.is_a?(Hash) && reply_speech["reply_continues"]
+
+    send_error(content, ws_session_id, speech_frame({}, reply_speech))
+  end
+
+  # The most text of one answer that is read aloud by itself.
+  private def auto_tts_max_bytes
+    CONFIG["AUTO_TTS_MAX_BYTES"] || 4000
   end
 
   # Common TTS playback processing for PLAY_TTS and Auto Speech.
@@ -346,8 +363,14 @@ module WebSocketHelper
   # @param language [String] Language code
   # @param manual_play [Boolean] If true, this is a manual Play button click - no byte limit applied
   # @param ws_session_id [String, nil] WebSocket session ID for targeted audio delivery
-  def start_tts_playback(text:, provider:, voice:, speed:, response_format:, language:, manual_play: false, ws_session_id: nil, instructions: nil, reply_speech: nil)
+  # @param reply_continues [Boolean] The text is read while its answer goes on
+  #   (before a tool): the page keeps showing that the answer is being made
+  # @param max_bytes [Integer] The most text to read (not for manual_play)
+  def start_tts_playback(text:, provider:, voice:, speed:, response_format:, language:, manual_play: false, ws_session_id: nil, instructions: nil, reply_speech: nil,
+                         reply_continues: false, max_bytes: auto_tts_max_bytes)
     return if speech_closed?
+
+    reply_speech = { "reply_speech" => reply_speech, "reply_continues" => true } if reply_continues
 
     # Use passed ws_session_id or fall back to thread-local variable
     ws_session_id ||= Thread.current[:websocket_session_id]
@@ -385,7 +408,6 @@ module WebSocketHelper
 
     # Auto TTS path: cap payload with AUTO_TTS_MAX_BYTES, trimming at sentence
     # boundaries when necessary, then send as a single TTS request.
-    max_bytes = CONFIG["AUTO_TTS_MAX_BYTES"] || 4000
     text_bytes = text.bytesize
 
     Monadic::Utils::ExtraLogger.log { "[TTS] Auto TTS: text_bytes=#{text_bytes}, max_bytes=#{max_bytes}" }
@@ -561,7 +583,10 @@ module WebSocketHelper
   end
 
   # Stops the running TTS thread and its prefetch threads (STOP_TTS, Reset).
+  # What is left of an answer read in parts (before a tool, then the rest) is
+  # not read either, whether or not a part is being made now.
   private def stop_tts_threads(reason)
+    @reply_speech&.stop!
     if defined?(@tts_thread) && @tts_thread && @tts_thread.alive?
       # Kill all prefetch subthreads first
       begin
@@ -598,10 +623,7 @@ module WebSocketHelper
     ws_session_id = Thread.current[:websocket_session_id]
 
     # Stop any existing TTS thread first
-    if defined?(@tts_thread) && @tts_thread && @tts_thread.alive?
-      @tts_thread.kill
-      @tts_thread = nil
-    end
+    stop_tts_threads("PLAY_TTS")
 
     # The answer being written is made first (not taken by this: the HTML
     # handler records it).

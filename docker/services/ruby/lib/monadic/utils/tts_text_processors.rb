@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "tts_instruction_extractor"
 require_relative "tts_provider"
 require_relative "model_spec"
 
@@ -227,12 +228,15 @@ module Monadic
         "gemini"        => ->(text) { Monadic::Utils::TtsTextProcessors.translate_markers(text, "gemini") }
       }.freeze
 
-      # Strip the `<<TTS:...>>` sentinel block (non-Monadic instruction
-      # mode). The sentinel always sits at the start of the response (leading
-      # whitespace allowed) with a non-greedy body — the first `>>` closes
-      # it. A single trailing newline after `>>` is also consumed so the
-      # visible message does not lead with a blank line.
+      # Strip the `<<TTS:...>>` sentinel blocks (non-Monadic instruction
+      # mode): at the start of the response, with a single trailing newline so
+      # that the visible message does not lead with a blank line, and where the
+      # response went on after a tool.
       INSTRUCTION_SENTINEL_DISPLAY_RE = /\A\s*<<TTS:.*?>>\n?/m
+
+      def self.without_sentinels(text)
+        text.to_s.sub(INSTRUCTION_SENTINEL_DISPLAY_RE, "").gsub(TtsInstructionExtractor::LATER_BLOCK_RE, "\n\n")
+      end
 
       DISPLAY_SANITIZE = {
         "xai" => ->(text) {
@@ -257,8 +261,7 @@ module Monadic
         # `strip` removes whitespace left by tags that sat right after
         # the directive newline or at the end of the reply.
         "gemini" => ->(text) {
-          text.to_s
-              .sub(INSTRUCTION_SENTINEL_DISPLAY_RE, "")
+          Monadic::Utils::TtsTextProcessors.without_sentinels(text)
               .gsub(GEMINI_INLINE_RE, "")
               .gsub(/[ \t]{2,}/, " ")
               .gsub(/\s+([,.!?;:])/, '\1')
@@ -268,7 +271,7 @@ module Monadic
         # strip the leading `<<TTS:...>>` directive block from display.
         # The directive is metadata for the TTS engine, not user-facing text.
         "openai-instruction" => ->(text) {
-          text.to_s.sub(INSTRUCTION_SENTINEL_DISPLAY_RE, "")
+          Monadic::Utils::TtsTextProcessors.without_sentinels(text)
         }
       }.freeze
 
@@ -306,7 +309,7 @@ module Monadic
         # surface in the transcript. Both families' own sanitizers already
         # remove it, so this sweep only runs for the others.
         unless fam == "openai-instruction" || fam == "gemini"
-          result = result.sub(INSTRUCTION_SENTINEL_DISPLAY_RE, "")
+          result = without_sentinels(result)
         end
         result.gsub(/[ \t]{2,}/, " ").gsub(/\s+([,.!?;:])/, '\1')
       end

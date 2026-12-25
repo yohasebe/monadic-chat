@@ -280,6 +280,7 @@ window.loadedApp = "Chat";
       window.UIState.set('wsConnected', true);
       window.UIState.set('wsReconnecting', false);
     }
+    window.StatusBar.online();
     // Drain any messages that safeWsSend queued while we were
     // disconnected. Done first so an idempotent RESET/LOAD/DELETE
     // queued by the user lands before the standard CHECK_TOKEN flow.
@@ -289,7 +290,7 @@ window.loadedApp = "Chat";
     }
     const verifyingText = typeof webUIi18n !== 'undefined' ?
       webUIi18n.t('ui.messages.verifyingToken') : 'Verifying token';
-    setAlert(`<i class='fa-solid fa-bolt'></i> ${verifyingText}`, "warning");
+    setAlert(`<i class='fa-solid fa-bolt'></i> ${verifyingText}`, "progress");
     if (!isForegroundTab()) {
       const spinnerEl = $id('monadic-spinner');
       $hide(spinnerEl);
@@ -634,6 +635,10 @@ window.loadedApp = "Chat";
     // its progress or end shown.
     if (window.BackgroundReply && typeof window.BackgroundReply.refusesSpeech === 'function' &&
         window.BackgroundReply.refusesSpeech(data)) {
+      return;
+    }
+    if (window.BackgroundReply && typeof window.BackgroundReply.refusesPiece === 'function' &&
+        window.BackgroundReply.refusesPiece(data)) {
       return;
     }
     switch (data["type"]) {
@@ -1425,7 +1430,7 @@ window.loadedApp = "Chat";
     // started again) says how to come back, and does not try again.
     if (window.MonadicWs && window.MonadicWs.notLetIn()) {
       const againText = getTranslation('ui.messages.openFromAppAgain', 'Open Monadic Chat from the app again (Open in External Browser).');
-      setAlert(`<i class='fa-solid fa-right-to-bracket'></i> ${againText}`, "warning");
+      setAlert(`<i class='fa-solid fa-right-to-bracket'></i> ${againText}`, "stopped");
       if (window.UIState) window.UIState.set('wsReconnecting', false);
       try { stopPing(); } catch(_) { console.warn("[WebSocket] Ping stop failed:", _); }
       return;
@@ -1434,16 +1439,16 @@ window.loadedApp = "Chat";
     // as "Stopped"; anything else gets the usual "Connection lost" notice
     if (window.silentReconnectMode || stoppedOnPurpose()) {
       const stoppedText = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.stopped') : 'Stopped';
-      setAlert(`<i class='fa-solid fa-circle-pause'></i> ${stoppedText}`, "warning");
+      setAlert(`<i class='fa-solid fa-circle-pause'></i> ${stoppedText}`, "stopped");
       // Do not attempt reconnection in silent mode
       try { stopPing(); } catch(_) { console.warn("[WebSocket] Ping stop failed:", _); }
       return;
     } else if (repliesLost > 0) {
       const interruptedText = getTranslation('ui.messages.replyInterrupted', 'The connection was lost before the reply was complete. Send the message again.');
-      setAlert(`<i class='fa-solid fa-server'></i> ${interruptedText}`, "warning");
+      setAlert(`<i class='fa-solid fa-server'></i> ${interruptedText}`, "offline");
     } else {
       const lostText = getTranslation('ui.messages.connectionLost', 'Connection lost');
-      setAlert(`<i class='fa-solid fa-server'></i> ${lostText}`, "warning");
+      setAlert(`<i class='fa-solid fa-server'></i> ${lostText}`, "offline");
     }
     reconnect_websocket(ws);
   }
@@ -1466,11 +1471,11 @@ window.loadedApp = "Chat";
 
       // Show helpful error message
       const connectionFailedText = getTranslation('ui.messages.connectionFailed', 'Connection failed');
-      setAlert(`<i class='fa-solid fa-circle-exclamation'></i> ${connectionFailedText} - ${host}:${port}`, "danger");
+      setAlert(`<i class='fa-solid fa-circle-exclamation'></i> ${connectionFailedText} - ${host}:${port}`, "offline");
     } else {
       // Generic error for localhost
       const connectionFailedText = getTranslation('ui.messages.connectionFailed', 'Connection failed');
-      setAlert(`<i class='fa-solid fa-circle-exclamation'></i> ${connectionFailedText}`, "danger");
+      setAlert(`<i class='fa-solid fa-circle-exclamation'></i> ${connectionFailedText}`, "offline");
     }
 
     ws.close();

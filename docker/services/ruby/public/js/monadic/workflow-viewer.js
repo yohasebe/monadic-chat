@@ -1134,7 +1134,8 @@ const WorkflowViewer = (function () {
       ? startActions.offsetHeight
       : 48;
     var reservedBelow = startHeight + 32; // ~16px gap above + ~16px below
-    var available = window.innerHeight - hostRect.top - reservedBelow;
+    var statusBar = $id('status-bar');
+    var available = window.innerHeight - (statusBar ? statusBar.offsetHeight : 0) - hostRect.top - reservedBelow;
     return Math.max(MIN_PANEL_H, available);
   }
 

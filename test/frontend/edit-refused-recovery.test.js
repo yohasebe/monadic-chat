@@ -87,7 +87,7 @@ describe('a refused edit', () => {
     editAndSave(first, 'first ⟦bad');
     first.querySelector('.func-edit').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(first.querySelector('.inline-edit-textarea')).toBeNull();
-    expect(global.setAlert).toHaveBeenLastCalledWith(expect.stringContaining('still being saved'), 'warning');
+    expect(global.setAlert).toHaveBeenLastCalledWith(expect.stringContaining('still being saved'), 'info');
     editAndSave(second, 'a better answer');
     expect(window.safeWsSend).toHaveBeenCalledTimes(2);
 

@@ -89,7 +89,7 @@
       // In silent mode, keep showing 'Stopped'; otherwise show failure
       if (!window.silentReconnectMode) {
         const connectionFailedRefreshText = getTranslation('ui.messages.connectionFailedRefresh', 'Connection failed - please refresh page');
-        setAlert(`<i class='fa-solid fa-server'></i> ${connectionFailedRefreshText}`, "danger");
+        setAlert(`<i class='fa-solid fa-server'></i> ${connectionFailedRefreshText}`, "stopped");
       }
 
       // Properly clean up any pending timers
@@ -139,7 +139,7 @@
             if (currentWs) currentWs._isReconnecting = false;
             giveUp();
             const connectionFailedRefreshText = getTranslation('ui.messages.connectionFailedRefresh', 'Connection failed - please refresh page');
-            setAlert(`<i class='fa-solid fa-server'></i> ${connectionFailedRefreshText}`, "danger");
+            setAlert(`<i class='fa-solid fa-server'></i> ${connectionFailedRefreshText}`, "stopped");
             return; // Exit without creating new connection
           }
 
@@ -158,7 +158,7 @@
           // In silent mode, do not spam connection messages
           if (!window.silentReconnectMode) {
             const message = `<i class='fa-solid fa-sync fa-spin'></i> Connecting${connectionDetails}...`;
-            setAlert(message, "warning");
+            setAlert(message, "offline");
           }
 
           // Clear audio state before reconnection to prevent stale sequences

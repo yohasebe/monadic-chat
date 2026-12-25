@@ -26,7 +26,7 @@ function handleError(data) {
     // A tool's offer the message agreed to is still open: its button and
     // what was typed before it was pressed are back.
     if (window.ToolOffer) window.ToolOffer.reopen();
-    setAlert(getTranslation('ui.messages.answerStillRunning', 'The previous answer is still running. Send again when it has finished, or stop it first.'), 'warning');
+    setAlert(getTranslation('ui.messages.answerStillRunning', 'The previous answer is still running. Send again when it has finished, or stop it first.'), 'info');
     return;
   }
 
@@ -143,12 +143,6 @@ function handleError(data) {
   if (handled) {
     const selectRole = $id("select-role");
     if (selectRole) selectRole.disabled = false;
-
-    // Only update status-message if system is not busy
-    if (!isSystemBusy()) {
-      const statusMsg = $id("status-message");
-      if (statusMsg) statusMsg.innerHTML = getTranslation('ui.messages.inputMessage', 'Input a message.');
-    }
 
     // Reset UI panels and indicators
     clearToolStatus();
@@ -280,8 +274,6 @@ function handleCancel(data) {
       if (el) el.disabled = false;
     });
 
-    const cancelStatusMsg = $id("status-message");
-    if (cancelStatusMsg) cancelStatusMsg.innerHTML = getTranslation('ui.messages.inputMessage', 'Input a message.');
     $id('cancel_query').style.setProperty('display', 'none', 'important');
 
     // Hide loading indicators
@@ -301,7 +293,7 @@ function handleCancel(data) {
 
     // Show canceled message
     const operationCanceledText = getTranslation('ui.messages.operationCanceled', 'Operation canceled');
-    setAlert(`<i class='fa-solid fa-ban' style='color: #FF7F07;'></i> ${operationCanceledText}`, "warning");
+    setAlert(`<i class='fa-solid fa-ban' style='color: #FF7F07;'></i> ${operationCanceledText}`, "info");
 
     setInputFocus();
   }

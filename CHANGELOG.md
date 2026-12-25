@@ -47,7 +47,9 @@
     - `Show new items in the work screen` is removed; what the AI shows comes forward unless you are typing or have moved to another tab
     - The text of the app is drawn in Inter, with the system's font for each other script
     - A table in a message is as wide as its content
-    - A message too long for the status line at the top right is shown whole under it
+    - The status, the progress of the AI's work and `Cancel` are in a bar at the foot of the page, in place of the box at the top right and the spinner over the page
+    - A notice stays in the status bar until you close it, and waits behind a button while the AI is working
+    - While the page is not connected, a message says so above the message box
     - Texts and drawn documents on the work screen are shown at their whole height and scroll with the tab, and drawings are centered
     - Items on the work screen have no drag handle; move them with their menu or ×
     - Table rows, card headers and the buttons that answer the AI's questions take less height
@@ -138,6 +140,7 @@
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
     - Second Opinion works with Grok 4.6 and 4.7, and AI User asks them for their lowest reasoning level
+    - `Cancel` takes the half-written reply away
     - The line that says where a new image is gets read aloud in the language of the interface
     - The speaking style the AI writes for the voice no longer appears in a reply that used a tool
     - Speech input with `GPT Realtime Whisper` is transcribed again

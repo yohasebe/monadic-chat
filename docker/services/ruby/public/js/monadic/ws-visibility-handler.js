@@ -136,10 +136,10 @@
             // Show reconnection message unless in silent stopped mode
             if (!window.silentReconnectMode) {
               const alertMessage = `<i class='fa-solid fa-server'></i> ${getTranslation('ui.messages.connectionLost','Connection lost')}${connectionMessage}`;
-              setAlert(alertMessage, "warning");
+              setAlert(alertMessage, "offline");
             } else {
               const stoppedText = getTranslation('ui.messages.stopped', 'Stopped');
-              setAlert(`<i class='fa-solid fa-circle-pause'></i> ${stoppedText}`, "warning");
+              setAlert(`<i class='fa-solid fa-circle-pause'></i> ${stoppedText}`, "stopped");
             }
 
             // Clear audio state before reconnection to prevent stale sequences

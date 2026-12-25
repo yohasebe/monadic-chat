@@ -79,11 +79,10 @@ describe('accumulation', () => {
     expect(indicator().innerHTML).toContain('$0.00');
   });
 
-  it('keeps the navbar spacing class when rendering', () => {
+  it('keeps its class when rendering', () => {
     Usage.record({ estimated_cost_usd: 0.02 });
 
-    expect(indicator().className).toContain('me-2');
-    expect(indicator().className).toContain('sts-usage-indicator');
+    expect(indicator().className).toBe('sts-usage-indicator');
   });
 
   it('ignores a malformed cost rather than poisoning the total with NaN', () => {

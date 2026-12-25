@@ -165,7 +165,7 @@ describe('ws-tool-handler', () => {
     it('shows regular wait messages as alerts', () => {
       global.setAlert = jest.fn();
       handlers.handleWait({ content: 'Please wait...' });
-      expect(global.setAlert).toHaveBeenCalledWith('Please wait...', 'warning');
+      expect(global.setAlert).toHaveBeenCalledWith('Please wait...', 'progress');
     });
 
     it('translates generating_ai_user_response key', () => {

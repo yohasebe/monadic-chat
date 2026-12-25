@@ -57,6 +57,11 @@ function setupTextarea(textarea, initialHeight) {
 const SCROLL_BUTTONS_BOTTOM = 60;
 const SCROLL_BUTTONS_GAP = 8;
 
+function statusBarHeight() {
+  const bar = $id('status-bar');
+  return bar ? bar.offsetHeight : 0;
+}
+
 function adjustScrollButtons() {
   try {
     const mainPanel = $id('main');
@@ -99,7 +104,7 @@ function adjustScrollButtons() {
   // Above the message box while it is in view, so they never cover it.
   const box = $id('message');
   const boxTop = box && box.offsetParent ? box.getBoundingClientRect().top : Infinity;
-  const lift = Math.max(SCROLL_BUTTONS_BOTTOM, window.innerHeight - boxTop + SCROLL_BUTTONS_GAP);
+  const lift = Math.max(SCROLL_BUTTONS_BOTTOM + statusBarHeight(), window.innerHeight - boxTop + SCROLL_BUTTONS_GAP);
   if (backToBottomBtn) backToBottomBtn.style.bottom = lift + "px";
   if (backToTopBtn) backToTopBtn.style.bottom = `calc(${lift}px + var(--btn-h-sm) + var(--spacing-xs))`;
 

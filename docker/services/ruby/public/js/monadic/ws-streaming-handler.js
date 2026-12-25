@@ -118,7 +118,7 @@ function handleDefaultMessage(data) {
     if (!window.responseStarted) {
       const respondingText = typeof webUIi18n !== 'undefined' ?
         webUIi18n.t('ui.messages.responding') : 'RESPONDING';
-      setAlert(`<i class='fas fa-pencil-alt'></i> ${respondingText}`, "warning");
+      setAlert(`<i class='fas fa-pencil-alt'></i> ${respondingText}`, "progress");
       window.responseStarted = true;
       window.streamingResponse = true;
       if (window.UIState) {
@@ -158,7 +158,7 @@ function handleDefaultMessage(data) {
     if (!window.responseStarted || window.callingFunction) {
       const respondingText = typeof webUIi18n !== 'undefined' ?
         webUIi18n.t('ui.messages.responding') : 'RESPONDING';
-      setAlert(`<i class='fas fa-pencil-alt'></i> ${respondingText}`, "warning");
+      setAlert(`<i class='fas fa-pencil-alt'></i> ${respondingText}`, "progress");
       window.callingFunction = false;
       window.responseStarted = true;
       window.streamingResponse = true;

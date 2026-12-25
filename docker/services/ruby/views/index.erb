@@ -263,13 +263,6 @@
           <span class="nav-text"><span class="text-main">Monadic</span><span class="text-highlight"> Chat</span></span>
         </a>
         <div class="ms-auto d-flex align-items-center nav-actions">
-          <button id="cancel_query" type="button" class="btn btn-sm btn-secondary me-2" aria-label="Cancel Query" title="Cancel current operation" data-i18n-title="ui.cancelQuery">
-            <i class="fas fa-ban"></i><span data-i18n="ui.cancelQuery">CANCEL</span>
-          </button>
-          <%# Indicators that come and go sit left of the status line, so the
-              status line keeps its place (the group is aligned right). %>
-          <span id="sts-usage-indicator" class="me-2" style="display:none;"></span>
-          <div id="status-message" class="me-2" data-i18n="ui.notStarted">Not started</div>
           <%# How the columns are shown, at the bar's right end: left only, side by side, right only; layout-controller.js presses the mode chosen. %>
           <div id="layout-mode" class="btn-panel layout-mode" role="group" aria-label="Layout" data-i18n-aria-label="ui.layout.label">
             <button type="button" class="btn btn-sm btn-tool btn-icon" data-layout="left" aria-pressed="false" aria-label="Left only" data-i18n-aria-label="ui.layout.left" title="Show only the conversation, at the full width" data-i18n-title="ui.layout.leftHelp"><i class="fa-solid fa-square-caret-left" aria-hidden="true"></i></button>
@@ -279,11 +272,6 @@
         </div>
       </div>
     </nav>
-    <%# The status line's whole text when the line cannot show it (status-notice.js). %>
-    <div id="status-notice" class="status-notice" role="status" hidden>
-      <div id="status-notice-text"></div>
-      <button type="button" id="status-notice-close" class="btn-close" aria-label="Close" data-i18n-aria-label="ui.wordTable.close"></button>
-    </div>
     <%# Shown while the AI drives a work screen: what runs and how to stop it. %>
     <div id="work-run-strip" class="work-run-strip" role="status" hidden></div>
     <%# Announces a new image on the workbench, and what is done with one (workbench.js). %>
@@ -1000,6 +988,7 @@
 
           <!-- Start button (outside collapse, always visible until session starts) -->
           <div id="config-actions" class="mt-2 mb-2">
+            <div class="connection-band" role="alert" hidden></div>
             <button id="start" class="btn btn-sm btn-primary" disabled="disabled" title="Start or continue chat session"><i class="fas fa-rocket"></i> <span id="start-label">Start Session</span></button>
           </div>
           </div><!-- end #config-wrapper -->
@@ -1073,6 +1062,7 @@
               </div>
               <div class="row">
                 <div class="col-12 h-25 mt-3">
+                  <div class="connection-band" role="alert" hidden></div>
                   <div id="card-notice" class="shaded-panel rounded mb-2" hidden>
                     <span role="status" aria-atomic="true"></span>
                     <button type="button" class="btn-close" aria-label="Close" data-i18n-aria-label="ui.wordTable.close"></button>
@@ -1472,10 +1462,26 @@
       </div>
     </dialog>
 
-    <!-- FontAwesome Spinner `#spinner i`-->
-    <div id="monadic-spinner" style="display: none;">
-      <span data-i18n="ui.messages.spinnerStarting"><i class="fas fa-comment fa-pulse"></i> Starting</span>
-    </div>
+    <%# What goes on, how to stop it, and what the user has to know
+        (status-bar.js decides which of them shows). %>
+    <footer id="status-bar" data-i18n-aria-label="ui.statusBar.label" aria-label="Status">
+      <div id="status-line">
+        <div id="monadic-spinner" style="display: none;">
+          <span data-i18n="ui.messages.spinnerStarting"><i class="fas fa-comment fa-pulse"></i> Starting</span>
+        </div>
+        <div id="status-message" data-i18n="ui.notStarted">Not started</div>
+      </div>
+      <button type="button" id="status-full" class="btn btn-sm btn-secondary" aria-controls="status-detail" aria-expanded="false" data-i18n="ui.statusBar.full" hidden>Full text</button>
+      <button type="button" id="status-notices" class="btn btn-sm btn-secondary" aria-controls="status-detail" aria-expanded="false" hidden><i class="fa-solid fa-triangle-exclamation"></i><span></span></button>
+      <span id="sts-usage-indicator" style="display:none;"></span>
+      <span id="status-elapsed" aria-hidden="true"></span>
+      <button id="cancel_query" type="button" class="btn btn-sm btn-secondary" style="display: none;" title="Cancel current operation" data-i18n-title="ui.cancelQuery" aria-label="Cancel Query" data-i18n-aria-label="ui.cancelQuery">
+        <i class="fas fa-ban"></i><span data-i18n="ui.cancel">Cancel</span>
+      </button>
+      <button type="button" id="status-close" class="btn-close" aria-label="Close" data-i18n-aria-label="ui.wordTable.close" hidden></button>
+    </footer>
+    <div id="status-detail" hidden><div id="status-detail-items"></div></div>
+    <div id="status-live" class="visually-hidden" role="status"></div>
 
     <!-- JavaScript -->
     <!-- Bootstrap JS -->

@@ -58,12 +58,12 @@ describe('ws-ai-user-handler', () => {
   beforeEach(() => { rid = handlers.beginRequest(); });
 
   describe('handleAIUserStarted', () => {
-    it('shows warning alert with generating message', () => {
+    it('tells the generating message as progress', () => {
       handlers.handleAIUserStarted({ request_id: rid });
 
       expect(global.setAlert).toHaveBeenCalledWith(
         expect.stringContaining('Generating AI user response'),
-        'warning'
+        'progress'
       );
     });
 

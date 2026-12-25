@@ -22,6 +22,11 @@
 }
 
 :root {
+  /* The bars at the top (65px) and the foot of the page, and the height
+     between them */
+  --status-bar-height: 42px;
+  --page-height: calc(100vh - 65px - var(--status-bar-height));
+
   /* ============================================ */
   /* Palette: five families, each one scale (soft background, line,
      mid, strong fill, strong fill on hover, text). The accent and the
@@ -132,7 +137,7 @@
   --bg-code: #f8f8f8;
   --bg-blockquote: #f8f8f8;
   --bg-hover: #f2f2f2;
-  --bg-navbar: #f9fafb;
+  --bg-navbar: #e9ecf0;
   --bg-input: #ffffff;
 
   /* Text Colors */
@@ -281,7 +286,7 @@
   --tts-active-color: var(--pal-red-mid);
 
   /* Navbar */
-  --navbar-border: #d5d5d5;
+  --navbar-border: #c9ced5;
 
   /* JSON Display Colors */
   --json-label-primary: #495057;
@@ -328,7 +333,7 @@
   --bg-code: #2a2a2a;
   --bg-blockquote: #2a2a2a;
   --bg-hover: #3a3a3a;
-  --bg-navbar: #25272a;
+  --bg-navbar: #2f3338;
   --bg-input: #2a2a2a;
 
   /* Text Colors */
@@ -450,7 +455,7 @@
   --tts-active-color: var(--pal-red-mid);
 
   /* Navbar */
-  --navbar-border: #4a4a4a;
+  --navbar-border: rgba(255, 255, 255, 0.18);
 
   /* JSON Display Colors */
   --json-label-primary: #b0b0b0;

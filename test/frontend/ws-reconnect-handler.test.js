@@ -121,7 +121,7 @@ describe('WsReconnectHandler', () => {
       expect(window.connect_websocket).not.toHaveBeenCalled();
       expect(global.setAlert).toHaveBeenCalledWith(
         expect.stringContaining('Connection failed'),
-        'danger'
+        'stopped'
       );
     });
 

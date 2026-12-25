@@ -44,6 +44,9 @@
   var held = false;
   var streams = new Set();
   var stopToken = null;
+  // From a stop asked for here until the server says the answer has stopped.
+  var stopping = false;
+  var PIECES = ['fragment', 'clear_fragments', 'thinking', 'reasoning', 'wait', 'tool_executing', 'processing_status'];
   // The answers whose speech is taken: those sent since the last Cancel (or
   // taken up with nothing sent from this page), the latest few; speech for
   // one older than that is dropped too.
@@ -89,8 +92,11 @@
     if (data.state === 'running' || data.outcome !== 'done') speechOver();
     if (data.state === 'running') {
       running.add(data.request_id);
+      // An answer sent before the stop is stopped too, even one taken up after it.
+      var wanted = takenUp();
+      if (wanted) stopping = false;
       latest = { id: data.request_id };
-      if (takenUp() && speechFor.indexOf(data.request_id) === -1) speechFor.push(data.request_id);
+      if (wanted && speechFor.indexOf(data.request_id) === -1) speechFor.push(data.request_id);
       if (speechFor.length > SPEECH_KEPT) speechFor = speechFor.slice(-SPEECH_KEPT);
       report();
     } else if (data.state === 'finished' && running.delete(data.request_id)) {
@@ -143,6 +149,7 @@
   // came on the socket the page uses now. What comes of it is not waited
   // for: the Cancel sent on the connection follows anyway.
   function stopAnswer(socket) {
+    stopping = Boolean(socket) && socket.readyState === 1;
     speechFor = [];
     pending.forEach(function(sent) { sent.speech = false; });
     var given = stopToken;
@@ -166,6 +173,13 @@
     if (window.WsAudioQueue && window.WsAudioQueue.answerOver) window.WsAudioQueue.answerOver();
   }
 
+  // Whether a message is a piece of the answer just stopped. The server sends
+  // them until it has stopped it and says so (cancel); shown, they would
+  // bring the half-written card back.
+  function refusesPiece(data) {
+    return stopping && !!data && PIECES.indexOf(data.type) !== -1;
+  }
+
   // Whether a message is speech for an answer whose speech is not taken.
   function refusesSpeech(data) {
     if (!data || typeof data.reply_speech !== 'string') return false;
@@ -179,12 +193,14 @@
   function forgetStopToken() {
     forgetFailedPrompt();
     stopToken = null;
+    stopping = false;
   }
 
   // Returns how many answers ended with the connection.
   function onConnectionLost() {
     latest = null;
     stopToken = null;
+    stopping = false;
     var ids = Array.from(running).concat(pending.map(function(sent) { return sent.id; }));
     running.clear();
     pending = [];
@@ -306,6 +322,7 @@
     stopSpeech: stopSpeech,
     forgetStopToken: forgetStopToken,
     refusesSpeech: refusesSpeech,
+    refusesPiece: refusesPiece,
     onRefused: onRefused,
     onConnectionLost: onConnectionLost,
     isHeld: function() { return held; },

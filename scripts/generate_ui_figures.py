@@ -632,21 +632,23 @@ def status_example(name, key):
 
 
 def status_kinds(table, color, title):
-    """The kinds of status the top bar shows, each with an example from the page."""
+    """The kinds of status the status bar shows, each with an example from the page."""
     figure = Figure(color, title)
-    config = read('public', 'js', 'monadic', 'status-config.js')
-    colors = dict(re.findall(r"(\w+): \{ icon: '[^']+', color: 'var\(--([a-z0-9-]+)\)' \}", config))
+    css = read('public', 'css', 'monadic.css')
+    colors = {}
+    for kinds, ink in re.findall(r'((?:#status-bar\[data-kind="\w+"\],?\s*)+)\{[^}]*?--status-icon: var\(--([a-z0-9-]+)\)', css):
+        for kind in re.findall(r'data-kind="(\w+)"', kinds):
+            colors[kind] = ink
     examples = [('websocket-handlers.js', 'ui.messages.readyForInput'),
                 ('ws-streaming-handler.js', 'ui.messages.responding'),
-                ('websocket-handlers.js', 'ui.messages.operationCanceled'),
-                ('ws-ai-user-handler.js', 'ui.messages.aiUserRequiresConversation'),
-                ('ws-visibility-handler.js', 'ui.messages.connected'),
-                ('websocket-handlers.js', 'ui.messages.voiceRecognitionFinished')]
-    x, y, width = 20, 20, 340
+                ('websocket.js', 'ui.messages.operationTimedOut'),
+                ('websocket.js', 'ui.messages.connectionLost')]
+    x, y = 20, 20
+    width = max([340] + [int(text_width(label(table, key), TEXT)) + 60 for _, key in examples])
     for i, (name, key) in enumerate(examples):
         icon, kind = status_example(name, key)
         if kind not in colors:
-            raise SystemExit('status-config.js no longer colors the %s status' % kind)
+            raise SystemExit('monadic.css no longer colors the %s status' % kind)
         ink = color(colors[kind])
         row = y + i * 46
         figure.add('<rect x="%d" y="%d" width="%d" height="36" rx="6" fill="#ffffff" stroke="%s"/>'
@@ -774,19 +776,10 @@ def web_interface(table, color, title):
     used = figure.text(68, 63, 'Monadic', 17, ink, '600')
     figure.text(68 + used + 5, 63, 'Chat', 17, color('pal-amber-strong'), '700')
     figure.callout(90, 21)
-    # The status at the right, and the layout buttons, one group in the
-    # middle of the bar, the mode chosen filled
+    # The layout buttons at the right, one group, the mode chosen filled
     buttons = layout_buttons()
     gw = 26 * len(buttons)
-    gx = 450 - gw / 2
-    status = word('ui.messages.readyForInput')
-    sw = text_width(status) + 46
-    sx = 868 - sw
-    figure.add('<rect x="%.1f" y="45" width="%.1f" height="24" rx="4" fill="%s" stroke="%s"/>'
-               % (sx, sw, color('pal-grey-soft'), line))
-    figure.icon('fas', 'fa-circle-check', sx + 10, 51, 12, color('pal-green-strong'))
-    figure.text(sx + 28, 62, status)
-    figure.callout(sx + sw / 2, 21)
+    gx = 868 - gw
     figure.add('<rect x="%.1f" y="45" width="%d" height="24" rx="4" fill="%s" stroke="%s"/>'
                % (gx, gw, color('tool-panel-bg'), line))
     for i, (_, style, icon, pressed) in enumerate(buttons):
@@ -855,7 +848,13 @@ def web_interface(table, color, title):
         figure.add('<rect x="576" y="%d" width="120" height="10" rx="5" fill="%s"/>' % (top + 16, color('pal-grey-mid')))
         figure.lines(576, top + 42, [270, 220, 250][:max(1, (h - 50) // 22)])
     figure.callout(860, 172)
-    figure.grow(880, 602)
+
+    # The status bar at the foot
+    panel(20, 616, 860, 34)
+    used = figure.icon('fas', 'fa-circle-check', 34, 627, 12, color('pal-green-text'))
+    figure.text(34 + used + 8, 638, word('ui.messages.readyForInput'))
+    figure.callout(860, 633)
+    figure.grow(880, 650)
     return figure
 
 

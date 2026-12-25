@@ -143,7 +143,7 @@ function handleTokenNotVerified(_data) {
   });
 
   const tokenNotSetText = getTranslation('ui.messages.validTokenNotSet', 'Valid OpenAI token not set');
-  setAlert(`<i class='fa-solid fa-bolt'></i> ${tokenNotSetText}`, "warning");
+  setAlert(`<i class='fa-solid fa-bolt'></i> ${tokenNotSetText}`, "info");
 }
 
 /**

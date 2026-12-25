@@ -928,7 +928,7 @@ function handleParametersMessage(data) {
                 console.warn(`[Session] Model "${targetModel}" is deprecated, migrating to "${successor}"`);
                 setTimeout(() => {
                   if (typeof setAlert === 'function') {
-                    setAlert(`<i class="fas fa-exchange-alt"></i> Model "${targetModel}" has been replaced with "${successor}" (deprecated model).`, "warning");
+                    setAlert(`<i class="fas fa-exchange-alt"></i> Model "${targetModel}" has been replaced with "${successor}" (deprecated model).`, "info");
                   }
                 }, 1000);
                 targetModel = successor;

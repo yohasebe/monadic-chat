@@ -202,7 +202,7 @@ describe('ws-streaming-handler', () => {
         handlers.handleDefaultMessage({ type: 'fragment', content: 'test' });
         expect(global.setAlert).toHaveBeenCalledWith(
           expect.stringContaining('RESPONDING'),
-          'warning'
+          'progress'
         );
       });
 

@@ -432,10 +432,15 @@ function openWebViewWindow(url, forceReload = false) {
         // The grip moves the buttons where they cover nothing: dragged, or
         // with the arrow keys (Shift: farther, Home: back to the corner).
         // Their place (from the window's bottom right) is kept for the next
-        // page, and never leaves the window.
+        // page, and never leaves the window or covers the status bar.
         const PLACE_KEY = 'monadic.floatingTools.place';
         const MARGIN = 10;
-        let place = { right: MARGIN, bottom: MARGIN };
+        function statusBarHeight() {
+          const bar = document.getElementById('status-bar');
+          return bar ? bar.offsetHeight : 0;
+        }
+        const corner = () => ({ right: MARGIN, bottom: statusBarHeight() + MARGIN });
+        let place = corner();
         try {
           const kept = JSON.parse(window.localStorage.getItem(PLACE_KEY) || 'null');
           if (kept && Number.isFinite(kept.right) && Number.isFinite(kept.bottom)) place = kept;
@@ -449,7 +454,7 @@ function openWebViewWindow(url, forceReload = false) {
           const most = (size, own) => Math.max(0, size - own);
           place = {
             right: Math.round(Math.min(most(window.innerWidth, box.width), Math.max(0, next.right))),
-            bottom: Math.round(Math.min(most(window.innerHeight, box.height), Math.max(0, next.bottom)))
+            bottom: Math.round(Math.min(most(window.innerHeight, box.height), Math.max(statusBarHeight(), next.bottom)))
           };
           container.style.right = place.right + 'px';
           container.style.bottom = place.bottom + 'px';
@@ -477,7 +482,7 @@ function openWebViewWindow(url, forceReload = false) {
         grip.addEventListener('keydown', (e) => {
           const by = e.shiftKey ? 50 : 10;
           const steps = { ArrowLeft: [by, 0], ArrowRight: [-by, 0], ArrowUp: [0, by], ArrowDown: [0, -by] };
-          if (e.key === 'Home') putAt({ right: MARGIN, bottom: MARGIN });
+          if (e.key === 'Home') putAt(corner());
           else if (steps[e.key]) putAt({ right: place.right + steps[e.key][0], bottom: place.bottom + steps[e.key][1] });
           else return;
           e.preventDefault();

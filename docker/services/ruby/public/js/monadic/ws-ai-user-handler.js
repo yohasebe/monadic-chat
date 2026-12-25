@@ -55,7 +55,7 @@ function handleAIUserStarted(data) {
   if (!isCurrent(data)) return;
   inProgress = true;
   const generatingText = getTranslation('ui.messages.generatingAIUserResponse', 'Generating AI user response...');
-  setAlert(`<i class='fas fa-spinner fa-spin'></i> ${generatingText}`, "warning");
+  setAlert(`<i class='fas fa-spinner fa-spin'></i> ${generatingText}`, "progress");
 
   // Show the cancel button
   $id('cancel_query').style.setProperty('display', 'flex', 'important');

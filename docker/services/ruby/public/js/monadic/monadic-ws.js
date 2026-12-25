@@ -97,7 +97,7 @@
     // readable during the i18n catch-up phase.
     const display = (text === 'ui.messages.reconnecting') ? 'Reconnecting…' : text;
     try {
-      window.setAlert(`<i class='fa-solid fa-spinner fa-spin'></i> ${display}`, 'warning');
+      window.setAlert(`<i class='fa-solid fa-spinner fa-spin'></i> ${display}`, 'offline');
     } catch (_) { /* never let the alert path break the send path */ }
   }
 

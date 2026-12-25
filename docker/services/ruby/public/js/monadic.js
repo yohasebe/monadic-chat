@@ -1022,7 +1022,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const providerName = providerSel ? providerSel.options[providerSel.selectedIndex].text : '';
         const analyzingText = getTranslation('ui.messages.analyzingConversation', 'Analyzing conversation');
         const alertMessage = `<i class='fas fa-spinner fa-spin'></i> ${analyzingText}`;
-        setAlert(alertMessage, "warning");
+        setAlert(alertMessage, "progress");
 
         // Disable UI elements manually here to ensure they're disabled even if websocket events fail
         ["message", "send", "clear", "voice", "select-role"].forEach(function(id) {
@@ -2374,7 +2374,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Optimize scrollable container to use full height
     document.querySelectorAll(".scrollable").forEach(function(_el) {
-      _el.style.height = "calc(100vh - 80px)";
+      _el.style.height = "calc(var(--page-height) - 15px)";
       _el.style.paddingBottom = "0";
       _el.style.marginBottom = "0";
       _el.style.overflowY = "auto";
@@ -2382,8 +2382,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Ensure content container has correct height
     { const el = $id("contents"); if (el) {
-      el.style.height = "calc(100vh - 80px)";
-      el.style.minHeight = "calc(100vh - 80px)";
+      el.style.height = "calc(var(--page-height) - 15px)";
+      el.style.minHeight = "calc(var(--page-height) - 15px)";
       el.style.paddingBottom = "12px";
       el.style.paddingTop = "0";
       el.style.marginBottom = "0";
@@ -2567,7 +2567,7 @@ document.addEventListener("DOMContentLoaded", function () {
             $show($id("temp-card"));
             $hide($id("user-panel"));
             $show($id("monadic-spinner")); // Show spinner for initial assistant message
-            setAlert(`<i class='fas fa-spinner fa-spin'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.generatingResponse') : 'Generating response from assistant...'}`, "info");
+            setAlert(`<i class='fas fa-spinner fa-spin'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.generatingResponse') : 'Generating response from assistant...'}`, "progress");
             $id('cancel_query').style.setProperty('display', 'flex', 'important');
           },
           send: () => {
@@ -2613,7 +2613,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (window.WsAIUserHandler && typeof window.WsAIUserHandler.abandonAIUser === 'function') {
       window.WsAIUserHandler.abandonAIUser();
     }
-    setAlert(`<i class='fa-solid fa-ban' style='color: #ffc107;'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.operationCanceled') : 'Operation canceled'}`, "warning");
+    setAlert(`<i class='fa-solid fa-ban' style='color: #ffc107;'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.operationCanceled') : 'Operation canceled'}`, "info");
     ttsStop();
 
     responseStarted = false;
@@ -2695,7 +2695,7 @@ document.addEventListener("DOMContentLoaded", function () {
       clearAudioQueue();
     }
 
-    setAlert(`<i class='fas fa-robot'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.thinking') : 'THINKING'}`, "warning");
+    setAlert(`<i class='fas fa-robot'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.thinking') : 'THINKING'}`, "progress");
     params = setParams();
     // The text as typed. Files go on the work screen, not with the message.
     const typedText = ($id("message") || {}).value;
@@ -2734,7 +2734,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (($id("select-role") || {}).value !== "user") {
       // Show spinner to indicate processing
-      setAlert(`<i class='fas fa-spinner fa-spin'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.processingMessage') : 'Processing sample message'}`, "warning");
+      setAlert(`<i class='fas fa-spinner fa-spin'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.processingMessage') : 'Processing sample message'}`, "progress");
       
       // Set a reasonable timeout to avoid UI getting stuck
       let sampleTimeoutId = setTimeout(function() {

@@ -159,7 +159,7 @@ describe('WsVisibilityHandler', () => {
       handler.handleVisibilityChange();
       expect(global.setAlert).toHaveBeenCalledWith(
         expect.stringContaining('Stopped'),
-        'warning'
+        'stopped'
       );
     });
 

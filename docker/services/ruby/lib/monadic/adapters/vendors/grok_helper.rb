@@ -422,7 +422,7 @@ module GrokHelper
           rescue StandardError
             []
           end
-          preferred = %w[grok-4.6 grok-4.5 grok-4.3] if preferred.empty?
+          preferred = %w[grok-4.7 grok-4.6 grok-4.5 grok-4.3] if preferred.empty?
           vision_model = preferred.find { |m| candidates.include?(m) } || candidates.first
         rescue StandardError
           vision_model = nil
@@ -784,17 +784,8 @@ module GrokHelper
     body["frequency_penalty"] = options["frequency_penalty"] if options["frequency_penalty"]
     body["presence_penalty"] = options["presence_penalty"] if options["presence_penalty"]
 
-    # Reasoning effort for models that expose it (currently grok-4.3). xAI's
-    # Responses API takes a nested reasoning object ({"effort": ...}); valid
-    # values are none/low/medium/high. Gate strictly on the model spec so we
-    # never send it to models that reject it (or where effort means something
-    # else, e.g. grok-4.20-multi-agent's agent count).
-    grok_effort = options["reasoning_effort"].to_s.strip
-    if !grok_effort.empty? &&
-       (Monadic::Utils::ModelSpec.model_has_property?(model, "reasoning_effort") rescue false)
-      body["reasoning"] = { "effort" => grok_effort }
-    end
-
+    effort = grok_query_effort(model, options["reasoning_effort"])
+    body["reasoning"] = { "effort" => effort } if effort
 
     # Handle websearch via search tools
     websearch = [true, "true"].include?(options["websearch"]) && Monadic::WebSearchSetting.on? &&
@@ -908,6 +899,21 @@ module GrokHelper
     end
     obj["assistant_function_calls"] = calls
     obj["function_returns"] = []
+  end
+
+  # The reasoning effort of a single request (send_query). A listed value is
+  # sent as is; "none" or "minimal" on a model that does not list it becomes
+  # the lowest level (xAI refuses it); without a value the catalog's default is
+  # sent, xAI's own being higher. nil for a model without levels.
+  def grok_query_effort(model, value)
+    levels = Monadic::Utils::ModelSpec.get_reasoning_effort_options(model)
+    options = levels&.dig(:options)
+    return unless options.is_a?(Array) && options.any?
+
+    effort = value.to_s.strip
+    return effort if options.include?(effort)
+
+    %w[none minimal].include?(effort) ? options.first : levels[:default]
   end
 
   # The reasoning effort to ask a model for: the value given when the catalog

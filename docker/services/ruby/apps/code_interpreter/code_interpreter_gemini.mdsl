@@ -18,7 +18,7 @@ app "CodeInterpreterGemini" do
   )
 
   llm do
-    model ["gemini-3.1-pro-preview", "gemini-3.8-flash"]
+    model ["gemini-4-neon", "gemini-3.1-pro-preview", "gemini-3.8-flash"]
     reasoning_effort "low"
     max_tokens 8192
   end

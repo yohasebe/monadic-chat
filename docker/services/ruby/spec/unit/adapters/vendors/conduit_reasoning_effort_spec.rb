@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'monadic/second_opinion/evaluator'
 
 # The Conduit simple-query path (send_query) must honor reasoning_effort for the
 # providers whose APIs expose it. These tests stub the HTTP layer
@@ -64,6 +65,23 @@ RSpec.describe 'send_query reasoning_effort wiring (Conduit path)' do
         'grok-4.3'
       )
       expect(body['reasoning']).to eq('effort' => 'low')
+    end
+
+    it 'asks a model for a level it takes, whatever is asked for' do
+      model = 'grok-4.7'
+      levels = Monadic::Utils::ModelSpec.get_reasoning_effort_options(model)
+      sent = lambda do |effort|
+        capture_body({ 'messages' => [{ 'role' => 'user', 'content' => 'hi' }], 'reasoning_effort' => effort }.compact, model)['reasoning']
+      end
+      expect(sent.call('high')).to eq('effort' => 'high')
+      %w[none minimal].each { |effort| expect(sent.call(effort)).to eq('effort' => levels[:options].first) }
+      [nil, '', 'other'].each { |effort| expect(sent.call(effort)).to eq('effort' => levels[:default]) }
+    end
+
+    it 'has a second opinion ask for the lowest level of the model' do
+      model = 'grok-4.7'
+      parameters = Monadic::SecondOpinion::Evaluator.send(:request, 'grok', model, 'Is it so?')
+      expect(capture_body(parameters, model)['reasoning']).to eq('effort' => Monadic::Utils::ModelSpec.get_reasoning_effort_options(model)[:options].first)
     end
 
     it 'omits reasoning for a model that does not expose reasoning_effort' do

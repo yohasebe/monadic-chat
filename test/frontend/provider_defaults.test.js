@@ -99,8 +99,8 @@ describe('providerDefaults', () => {
       expect(providerDefaults.anthropic.chat[0]).toBe('claude-sonnet-5-6');
     });
 
-    it('gemini chat default is gemini-3.8-flash', () => {
-      expect(providerDefaults.gemini.chat[0]).toBe('gemini-3.8-flash');
+    it('gemini chat default is gemini-4-hydrogen', () => {
+      expect(providerDefaults.gemini.chat[0]).toBe('gemini-4-hydrogen');
     });
 
     it('xai code default is grok-4.7', () => {

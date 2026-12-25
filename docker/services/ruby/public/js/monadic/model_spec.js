@@ -1633,7 +1633,7 @@ const modelSpec = {
   // ~$0.50 cached per 1M (long-context tier ~doubles above the 200K threshold).
   // presence_penalty / frequency_penalty omitted to match the grok-4.3
   // sampling-restriction posture.
-  // grok-4.6 — xAI chat default. Same base pricing as grok-4.5, but
+  // grok-4.6 — same base pricing as grok-4.5, but
   // cached input costs more ($0.50/$1.00 vs $0.30/$0.60), so a cache-heavy
   // workload is not automatically cheaper on the newer model. It has no
   // alias: "grok-4.6-latest" fails rather than resolving.
@@ -2215,7 +2215,7 @@ const providerDefaults = {
     "vision": ["claude-haiku-5-5"]
   },
   "gemini": {
-    "chat": ["gemini-3.8-flash", "gemini-4-neon", "gemini-3.6-flash", "gemini-3.1-pro-preview"],
+    "chat": ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-4-neon", "gemini-3.6-flash", "gemini-3.1-pro-preview"],
     "vision": ["gemini-3.8-flash", "gemini-3.6-flash"],
     "audio_transcription": ["gemini-3.8-flash", "gemini-3.6-flash"],
     // Imagen 4.0 is retired, so only the conversational image models

@@ -74,6 +74,8 @@
     - GPT-6.2 Sol is the default OpenAI model for code, and Coding Assistant, Code Interpreter and Jupyter Notebook on OpenAI use it
     - Claude Sonnet 5.6 and Claude Opus 5.6 take the place of 5.5 as the default Claude models; 5.5 stays in the list
     - Claude Opus 5.6 needs an organization that keeps data for 30 days; a chat of one that does not goes on with Claude Opus 5.5
+    - Gemini 4 Hydrogen is the default Gemini model; Coding Assistant, Code Interpreter and Jupyter Notebook on Gemini start with Gemini 4 Neon; the earlier models stay in the list
+    - AutoForge on OpenAI starts with GPT-6.2 Sol
     - Mistral 5 Flash is the default Mistral model; Mistral 5 Nano and GLM 5.4 are in the list
     - Speech on Mistral offers Voxtral TTS 3.1, and transcription Voxtral Mini and Small Transcribe 3.1
     - Cohere Transcribe detects the language when `Conversation Language` is automatic; a saved selection moves to the new model
@@ -135,6 +137,7 @@
     - Chat on OpenAI reads a text file on the work screen aloud into an audio file when you ask for one
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
+    - Second Opinion works with Grok 4.6 and 4.7, and AI User asks them for their lowest reasoning level
     - The line that says where a new image is gets read aloud in the language of the interface
     - The speaking style the AI writes for the voice no longer appears in a reply that used a tool
     - Speech input with `GPT Realtime Whisper` is transcribed again

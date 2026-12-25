@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1050" height="366" viewBox="0 0 1050 366" font-family="-apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Helvetica Neue', Arial, sans-serif">
+  <title>What happens to the work screen as a turn ends</title>
+  <defs>
+
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6e7781"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="1049" height="365" rx="12" fill="#eef0f2" stroke="#dadee2"/>
+  <rect x="20" y="30" width="250" height="156" rx="6" fill="#ffffff" stroke="#3a7a58" stroke-width="1.5"/>
+  <text x="34.0" y="55.0" font-size="15" fill="#2a2e33" font-weight="700">The user prepares</text>
+  <text x="34.0" y="78.0" font-size="13" fill="#58616b">Places files, draws, marks</text>
+  <text x="34.0" y="98.0" font-size="13" fill="#58616b">Now is the user&#x27;s</text>
+  <rect x="400" y="30" width="250" height="156" rx="6" fill="#ffffff" stroke="#3a68a6" stroke-width="1.5"/>
+  <text x="414.0" y="55.0" font-size="15" fill="#2a2e33" font-weight="700">The AI replies</text>
+  <text x="414.0" y="78.0" font-size="13" fill="#58616b">Places files, draws, looks</text>
+  <text x="414.0" y="98.0" font-size="13" fill="#58616b">Now is the AI&#x27;s</text>
+  <text x="414.0" y="118.0" font-size="13" fill="#58616b">The user can look, but not</text>
+  <text x="414.0" y="138.0" font-size="13" fill="#58616b">change the desk</text>
+  <rect x="780" y="30" width="250" height="156" rx="6" fill="#ffffff" stroke="#3a7a58" stroke-width="1.5"/>
+  <text x="794.0" y="55.0" font-size="15" fill="#2a2e33" font-weight="700">The user prepares</text>
+  <text x="794.0" y="78.0" font-size="13" fill="#58616b">The next turn</text>
+  <path d="M272 100 L398 100" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="335.0" y="90.0" font-size="13" fill="#2a2e33" text-anchor="middle">message accepted</text>
+  <path d="M335 104 L335 226" fill="none" stroke="#6e7781" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <rect x="210" y="230" width="250" height="116" rx="6" fill="#ffffff" stroke="#ecc04f" stroke-width="1.5"/>
+  <text x="224.0" y="255.0" font-size="15" fill="#2a2e33" font-weight="700">begin_reply</text>
+  <text x="224.0" y="278.0" font-size="13" fill="#58616b">1. The user&#x27;s turn is recorded</text>
+  <text x="224.0" y="298.0" font-size="13" fill="#58616b">2. The files move down</text>
+  <text x="224.0" y="318.0" font-size="13" fill="#58616b">3. The AI is told the desk</text>
+  <path d="M652 100 L778 100" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="715.0" y="90.0" font-size="13" fill="#2a2e33" text-anchor="middle">reply ends</text>
+  <path d="M715 104 L715 226" fill="none" stroke="#6e7781" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <rect x="590" y="230" width="250" height="96" rx="6" fill="#ffffff" stroke="#ecc04f" stroke-width="1.5"/>
+  <text x="604.0" y="255.0" font-size="15" fill="#2a2e33" font-weight="700">end_reply</text>
+  <text x="604.0" y="278.0" font-size="13" fill="#58616b">1. The reply&#x27;s turn is recorded</text>
+  <text x="604.0" y="298.0" font-size="13" fill="#58616b">2. The files move down</text>
+</svg>

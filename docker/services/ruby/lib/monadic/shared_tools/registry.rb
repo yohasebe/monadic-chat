@@ -210,13 +210,13 @@ module MonadicSharedTools
           },
           {
             name: "find_on_workbench",
-            description: "Find items in the drawer of a tab of the work screen by a part of their name (any case), the " \
-                         "newest first: their ids, kinds and names, and the drawer searched (area). Bring one into Now " \
+            description: "Find items put away of a tab of the work screen by a part of their name (any case), the " \
+                         "newest first: their ids, kinds and names, and the tab searched (area). Bring one into Now " \
                          "with show_on_workbench(item: its id) to look at it.",
             parameters: [
               { name: :name, type: "string", description: "A part of the item's name", required: true },
               { name: :area, type: "string",
-                description: "The drawer to search: 'files' (default: the files put away), 'whiteboard' (the " \
+                description: "The tab to search: 'files' (default: the files put away), 'whiteboard' (the " \
                              "whiteboard's states) or 'browser' (the browser's pages)",
                 required: false }
             ]

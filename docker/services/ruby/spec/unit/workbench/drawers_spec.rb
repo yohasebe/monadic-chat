@@ -79,11 +79,29 @@ RSpec.describe "The work screen's drawers" do
     request
   end
 
-  def states = board.drawer("whiteboard")
+  # What is kept of an area for the turns' cards, the newest first.
+  def drawer(area)
+    data["items"].values.reverse.select do |item|
+      item["place"] == "stash" && !item["retired"] && Monadic::Workbench::Area.of(item).to_s == area
+    end
+  end
+
+  def states
+    drawer("whiteboard").map { |item| { "id" => item["id"], "name" => item.dig("file", "name"), "state_version" => item.dig("state", "sha256") } }
+  end
 
   def restore(state, item: live, version: item.dig("file", "sha256"), state_version: state["state_version"])
     whiteboard.restore(chat, item_id: item["id"], version: version, state_id: state["id"], state_version: state_version,
                              app_name: "ChatOpenAI", origin: origin, epoch: epoch)
+  end
+
+  # How the item of area goes back from the view of the user's turn request.
+  def back_from(request, area)
+    session = { chat_id: chat, _ws_generation: 1, messages: [{ "mid" => "m_user", "role" => "user", "request_id" => request }] }
+    view = Monadic::Workbench::Channel.turn_view(session, mid: "m_user", tab: "tab-1", generation: 1, live: ->(_t) { 1 })
+    shown = view["items"].select { |item| item["area"] == area }
+    expect(shown.size).to eq(1)
+    shown.first["way_back"]
   end
 
   def refused(reason)
@@ -109,22 +127,29 @@ RSpec.describe "The work screen's drawers" do
       expect(record["items"]).to include(include("id" => live["id"], "picture" => states.first["id"]))
     end
 
-    it "names a state by the message of the turn that left it, and none for the board a restore kept" do
+    it "goes back from each turn to the state that turn left, and not from the turn whose state the board is in" do
+      open_board
+      left = [1, 2, 3].map do |x|
+        draw(x)
+        [next_turn!, states.first]
+      end
+      ways = left.map { |request, _| back_from(request, "whiteboard") }
+      expect(ways.first(2)).to eq(left.first(2).map do |_, state|
+        { "action" => "restore", "item_id" => state["id"], "version" => state["state_version"] }
+      end)
+      expect(ways.last).to be_nil
+    end
+
+    it "does not go back to a board a turn left with nothing on it" do
       open_board
       draw(1)
-      request = next_turn!
-      draw(1, 2)
-      restore(states.first)
-      session = { chat_id: chat, messages: [{ "mid" => "m_user", "role" => "user", "request_id" => request },
-                                            { "mid" => "m_reply", "role" => "assistant", "reply_to" => request }] }
-      listed = Monadic::Workbench::Channel.drawer({ "area" => "whiteboard" }, session, tab: "tab-1", generation: 1, live: ->(_t) { 1 })
-      # Drawn before the message: the user's turn left it.
-      expect(listed["entries"].map { |e| e["mid"] }).to eq([nil, "m_user"])
-      expect(listed["entries"]).to all(satisfy { |e| !e.key?("turn") })
-      # Its message deleted: the state is listed without one.
-      session[:messages].shift
-      listed = Monadic::Workbench::Channel.drawer({ "area" => "whiteboard" }, session, tab: "tab-1", generation: 1, live: ->(_t) { 1 })
-      expect(listed["entries"].map { |e| e["mid"] }).to eq([nil, nil])
+      next_turn!
+      draw
+      blank = next_turn!
+      expect(data["items"].values.count { |item| item["blank"] }).to eq(1)
+      draw(2)
+      next_turn!
+      expect(back_from(blank, "whiteboard")).to be_nil
     end
 
     it "restores the open board to a state, keeping the board as it was as a state first, as a change at a new version" do
@@ -319,6 +344,16 @@ RSpec.describe "The work screen's drawers" do
       [requests, data["items"].values.select { |item| item["retired"] }]
     end
 
+    it "offers no way back to a state that left the drawer, from the turn that still shows it" do
+      requests, retired = overfill!
+      expect(retired.size).to eq(2)
+      ways = requests.first(3).map { |request| back_from(request, "whiteboard") }
+      expect(ways).to match([nil, nil, include("action" => "restore", "item_id" => states.last["id"])])
+      # Nor one that a view names itself.
+      named = [retired.first["id"], states.last["id"]].map { |id| board.way_back({ "id" => id }, requests.first, "user") }
+      expect(named).to eq([nil, { "action" => "bring", "item_id" => states.last["id"] }])
+    end
+
     it "keeps what a look's line names when what left the drawer is swept" do
       requests, retired = overfill!
       requests.first(2).each { |request| %w[user agent].each { |by| Monadic::Workbench::TurnRecords.delete(chat, request, by) } }
@@ -340,7 +375,7 @@ RSpec.describe "The work screen's drawers" do
         board.accept(item_id: item["id"], action: "bring", operation_id: "op-left-0001", epoch: epoch, sha256: item.dig("file", "sha256"))
       end.to left
       expect(board.item(item["id"])).to include("place" => "stash", "retired" => true)
-      expect(board.drawer("whiteboard").map { |e| e["id"] }).not_to include(item["id"])
+      expect(drawer("whiteboard").map { |e| e["id"] }).not_to include(item["id"])
 
       opened, added = board.add_file(path: item.dig("file", "path"), origin: origin, epoch: epoch, wait: 0)
       expect(added).to be(true)
@@ -450,13 +485,18 @@ RSpec.describe "The work screen's drawers" do
       pictures.note(chat, { success: true, page_info: { url: url, title: title } })
     end
 
-    def pages = board.drawer("browser")
+    def pages
+      drawer("browser").map do |item|
+        { "id" => item["id"], "title" => item.dig("page", "title"), "url" => item.dig("page", "url"),
+          "picture" => item["kind"] == "file", "revisit" => !board.bookmark_href(item["id"]).nil? }
+      end
+    end
 
     def told
       Monadic::Workbench::Observation.for_request(chat_id: chat, tab: "tab-1", generation: 1, request_id: "r_1").render
     end
 
-    it "keeps the address to open a page again with it, never in a view, a card, the drawer or what the AI is told" do
+    it "keeps the address to open a page again with it, never in a view, a card or what the AI is told" do
       shots << { png: png, url: "https://user:pw@example.com/a?q=secret#frag", title: "Results\nof\tthe search" }
       visit!("https://user:pw@example.com/a?q=secret#frag", "Results\nof\tthe search")
       request = next_turn!
@@ -464,11 +504,53 @@ RSpec.describe "The work screen's drawers" do
       expect(page).to include("title" => "Results of the search", "url" => "https://example.com/a", "picture" => true,
                               "revisit" => true)
       expect(board.bookmark_href(page["id"])).to eq("https://example.com/a?q=secret#frag")
-      shown = [JSON.generate(board.snapshot), JSON.generate(pages), told.to_s,
+      shown = [JSON.generate(board.snapshot), told.to_s,
                JSON.generate(Monadic::Workbench::TurnRecords.read(chat, request, "user")),
                JSON.generate(Monadic::Workbench::TurnRecords.read(chat, request, "agent"))]
       shown.each { |text| expect(text).not_to include("secret", "frag", "user:pw") }
       expect(told).to include('"bookmarks":1')
+    end
+
+    it "goes back from each turn to the page that turn left, with a picture or without" do
+      left = %w[a b c].map do |name|
+        shots << { png: png(1280, 800 + name.ord), url: "https://example.com/#{name}", title: name } unless name == "b"
+        visit!("https://example.com/#{name}", name)
+        [next_turn!, pages.first]
+      end
+      expect(left.map { |_, page| [page["title"], page["picture"]] }).to eq([["a", true], ["b", false], ["c", true]])
+      expect(left.map { |request, _| back_from(request, "browser") })
+        .to eq(left.map { |_, page| { "action" => "page", "item_id" => page["id"] } })
+    end
+
+    it "goes back to the one page kept for turns that left it looking the same" do
+      requests = Array.new(2) do
+        shots << { png: png, url: "https://example.com/a", title: "A" }
+        visit!("https://example.com/a", "A")
+        next_turn!
+      end
+      expect(pages.size).to eq(1)
+      expect(requests.map { |request| back_from(request, "browser") })
+        .to all(eq("action" => "page", "item_id" => pages.first["id"]))
+    end
+
+    it "offers no way back to a page with no address kept" do
+      visit!("https://example.com/a", "A")
+      request = next_turn!
+      expect(back_from(request, "browser")).to include("action" => "page")
+      data["items"][pages.first["id"]].delete("href")
+      expect(back_from(request, "browser")).to be_nil
+    end
+
+    it "goes back to the page of the turn when its record names no page" do
+      requests = %w[a b].map do |name|
+        visit!("https://example.com/#{name}", name)
+        next_turn!
+      end
+      page = pages.last
+      record = Monadic::Workbench::TurnRecords.read(chat, requests.first, "user")
+      bare = record["items"].map { |item| item.except("picture") }
+      Monadic::Workbench::TurnRecords.write(chat, requests.first, "user", record.merge("items" => bare))
+      expect(back_from(requests.first, "browser")).to eq("action" => "page", "item_id" => page["id"])
     end
 
     it "opens a page again when no picture of it was kept" do
@@ -499,19 +581,6 @@ RSpec.describe "The work screen's drawers" do
       paths = pages.map { |page| board.item(page["id"]).dig("file", "path") }
       expect(paths.uniq.size).to eq(1)
       expect(pages.map { |page| board.bookmark_href(page["id"]) }).to eq(%w[https://example.com/b https://example.com/a])
-    end
-
-    it "lists its pages and states for this tab only, by the areas that have a drawer" do
-      visit!("https://example.com/c", "C")
-      next_turn!
-      session = { chat_id: chat, _ws_generation: 1 }
-      listed = Monadic::Workbench::Channel.drawer({ "area" => "browser" }, session, tab: "tab-1", generation: 1, live: ->(_t) { 1 })
-      expect(listed).to include("type" => "workbench_drawer", "area" => "browser", "status" => "ok")
-      expect(listed["entries"].map { |e| e["title"] }).to eq(["C"])
-      expect(Monadic::Workbench::Channel.drawer({ "area" => "files" }, session, tab: "tab-1", generation: 1, live: ->(_t) { 1 }))
-        .to include("status" => "refused")
-      expect(Monadic::Workbench::Channel.drawer({ "area" => "browser" }, session, tab: "tab-1", generation: 1, live: ->(_t) { 2 }))
-        .to include("status" => "refused")
     end
 
     it "counts the drawers to the AI only for the areas the app's desk lets it see" do

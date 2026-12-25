@@ -31,6 +31,8 @@
   * [Auto Forge Internals](auto_forge_internals.md)
   * [Library Subsystem](library_subsystem.md)
   * [Shared Folder Panel](shared_folder_panel.md)
+  * [Work Screen Layers](work_screen_layers.md)
+  * [Drawing in the Page](workbench_rendering.md)
   * [Anonymization (Word Tables)](anonymization.md)
   * [Substitution Pipeline](substitution_pipeline.md)
   * [SSOT Normalization](ssot_normalization_and_accessors.md)

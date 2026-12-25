@@ -132,6 +132,44 @@ RSpec.describe "An earlier turn's desk by tabs" do
     expect(records.read(chat, other, "user", store: store)).not_to have_key("attention")
   end
 
+  describe "how an item goes back to the present work screen" do
+    let(:board) { Monadic::Workbench::Board.for(chat) }
+    let(:epoch) { Monadic::Workspace::Chats.epoch(chat) }
+
+    def place(name, text = name)
+      File.write(File.join(@data, name), text)
+      board.add_file(path: name, origin: user, epoch: epoch).first
+    end
+
+    def turn_with(name, id = Monadic::Workspace::Ids.generate(:request))
+      placed = place(name)
+      board.begin_reply(id)
+      board.end_reply(id)
+      placed
+    end
+
+    it "is brought into Now once it was put away, not while it is on the desk" do
+      placed = turn_with("old.txt", request)
+      back = -> { view["items"].find { |shown| shown["id"] == placed["id"] }["way_back"] }
+      expect(board.item(placed["id"])["place"]).to eq("latest")
+      expect(back.call).to be_nil
+
+      turn_with("newer.txt")
+      expect(board.item(placed["id"])["place"]).to eq("stash")
+      expect(back.call).to eq("action" => "bring", "item_id" => placed["id"])
+
+      board.bring(item_id: placed["id"], origin: user, epoch: epoch)
+      expect(board.item(placed["id"])["place"]).to eq("current")
+      expect(back.call).to be_nil
+    end
+
+    it "is not said of an item the board no longer has" do
+      records.write(chat, request, "user", { "at" => "2026-01-01T00:00:00Z", "items" => old_items, "put_away" => 0 }, store: store)
+      place("other.txt")
+      expect(view["items"].map { |shown| shown["way_back"] }).to all(be_nil)
+    end
+  end
+
   describe "the pictures of the browser the user's message was sent with" do
     def png = "\x89PNG\r\n\x1A\n".b + [13].pack("N") + "IHDR".b + [4, 3].pack("NN") + "\x08\x02\x00\x00\x00".b
 
@@ -159,6 +197,7 @@ RSpec.describe "An earlier turn's desk by tabs" do
       sent = shown["items"].select { |i| i["sent"] }
       expect(sent.map { |i| i["id"] }).to eq(["sent_#{browser}", "sent_#{marked}"])
       expect(sent).to all(include("area" => "browser", "kind" => "image", "preview" => "image", "now" => "same", "by" => "user"))
+      expect(sent.map { |i| i["way_back"] }).to all(be_nil)
       sent.each { |i| expect(shown["assets"][i["id"]]).to eq("data:image/png;base64,#{Base64.strict_encode64(png)}") }
       expect(shown).to include("front" => "browser")
       # The reply's turn shows them too: they are what it answered.

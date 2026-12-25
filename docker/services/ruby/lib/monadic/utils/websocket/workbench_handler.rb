@@ -80,7 +80,7 @@ module WebSocketHelper
     workbench_open_url(connection, session, kept['url'].to_s, restore: true)
   end
 
-  # A page of the browser's drawer opened again (obj['item_id']): the
+  # A page a turn left the browser on opened again (obj['item_id']): the
   # address kept with it (Board#bookmark_href), through the same checks as
   # an address the user types, checked again now. The address stays here;
   # the page is told when none is kept.
@@ -475,13 +475,6 @@ module WebSocketHelper
   rescue Monadic::Workspace::Folders::Unavailable, Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError => e
     Monadic::Utils::ExtraLogger.log { "[Workbench] whiteboard not restored: #{e.class}" }
     send_to_client(connection, reply.merge('status' => 'refused', 'reason' => 'unwritable'))
-  end
-
-  # The drawer of an area (whiteboard or browser) for this tab
-  # (Workbench::Channel.drawer).
-  def handle_ws_workbench_drawer(connection, obj, session)
-    workbench_deliver(connection).call(Monadic::Workbench::Channel.drawer(obj, session, **workbench_connection(session),
-                                                                                      live: WORKBENCH_LIVE))
   end
 
   # The work screen as the turn of a message (mid) left it, for this tab

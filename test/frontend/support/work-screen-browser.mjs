@@ -134,52 +134,6 @@ async function keys(page) {
   return out;
 }
 
-// The drawer's top line, dragged and moved with the arrow keys: where the
-// desk, the drawer and the pane end.
-async function grip(page) {
-  await page.evaluate(() => {
-    try { localStorage.setItem('monadic.workbench.drawer.open', 'true'); } catch (_) { /* folded: opened below */ }
-    const item = (n) => ({ id: `i_away${n}`, kind: 'file', preview: 'text', status: 'ok', by: 'user', area: 'files', place: 'stash',
-                           name: `away-${n}.txt`, path: `away-${n}.txt`, sha256: 'b'.repeat(64), version: 'b'.repeat(64) });
-    const items = [{ id: 'i_file', kind: 'file', preview: 'text', status: 'ok', by: 'user', area: 'files', place: 'current',
-                     name: 'notes.txt', path: 'notes.txt', sha256: 'a'.repeat(64), version: 'a'.repeat(64) }]
-      .concat(Array.from({ length: 12 }, (_, n) => item(n)));
-    window.Workbench.showArea('files', 'user');
-    window.Workbench.onView({ board: { board_id: 'b1', chat_id: 'c_1', revision: 2, items: items },
-      approvals: Object.fromEntries(items.map((i) => [i.id, `tok-${i.id}`])), assets: {}, selected: null });
-    const drawer = document.querySelector('.workbench-place-stash');
-    if (drawer.classList.contains('is-folded')) drawer.querySelector('.workbench-place-head').click();
-  });
-  // Measured once the page has drawn what was set.
-  const measure = () => page.evaluate(async () => {
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const box = (el) => el.getBoundingClientRect();
-    const view = box(document.getElementById('workbench-view'));
-    const desk = box(document.querySelector('.workbench-place-desk'));
-    const drawer = box(document.querySelector('.workbench-place-stash'));
-    return { viewBottom: view.bottom, deskTop: desk.top, deskBottom: desk.bottom, drawerTop: drawer.top, drawerBottom: drawer.bottom };
-  });
-  const out = { before: await measure() };
-  const line = await page.$('.workbench-drawer-grip');
-  const at = await line.boundingBox();
-  const x = at.x + at.width / 2;
-  const y = at.y + at.height / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x, y - 60, { steps: 4 });
-  await page.mouse.up();
-  out.up = await measure();
-  await page.mouse.move(x, y - 60);
-  await page.mouse.down();
-  await page.mouse.move(x, y - 20, { steps: 4 });
-  await page.mouse.up();
-  out.down = await measure();
-  await page.focus('.workbench-drawer-grip');
-  await page.keyboard.press('ArrowUp');
-  out.key = await measure();
-  return out;
-}
-
 // The floating buttons moved by their grip: dragged, past the window's
 // edge, with the arrow keys and Home, and their place after a reload.
 async function floating(page, base) {
@@ -259,7 +213,7 @@ async function documents(page) {
   const turnTo = async (label, shown) => {
     await page.evaluate((name) => {
       window.RowMenu = { open: (button, actions) => actions.find((a) => a.label === name).action() };
-      document.querySelector('.workbench-place[data-place="desk"] .workbench-section .fa-ellipsis').closest('button').click();
+      document.querySelector('.workbench-place .workbench-section .fa-ellipsis').closest('button').click();
     }, label);
     await page.waitForSelector(shown);
   };
@@ -286,7 +240,7 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
   await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' });
-  const out = { keys: await keys(page), grip: await grip(page), documents: await documents(page) };
+  const out = { keys: await keys(page), documents: await documents(page) };
   out.floating = await floating(page, `http://127.0.0.1:${server.address().port}`);
   process.stdout.write(`RESULT ${JSON.stringify(out)}\n`);
 } catch (e) {

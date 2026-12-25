@@ -688,21 +688,6 @@ module Monadic
         @lock.synchronize { Array(@data['closed_boards']).dup }
       end
 
-      # What the drawer of area (a DRAWERS one) holds, the newest first, at
-      # most DRAWER_LIMIT: for the whiteboard its states (state_version:
-      # the version a restore names, nil for one that cannot be restored),
-      # for the browser its pages (title and address as shown, whether a
-      # picture and an address to open it again are kept). No full address.
-      def drawer(area)
-        raise Refused, 'unknown area' unless DRAWERS.include?(area)
-
-        @lock.synchronize do
-          @data['items'].values.reverse.select { |item| in_drawer?(item, area) }.first(DRAWER_LIMIT).map do |item|
-            area == Area::WHITEBOARD ? state_entry(item) : bookmark_entry(item)
-          end
-        end
-      end
-
       # The kept state of a whiteboard state item_id in the drawer, at
       # version ({ 'path', 'sha256', 'dev', 'ino' }). Refused 'not_kept' for
       # an item that keeps none, 'stale' for another version.
@@ -838,6 +823,40 @@ module Monadic
 
         @lock.synchronize do
           @data['items'].values.reverse.find { |item| item['turn_copy'] == version && !item['blank'] }&.fetch('id')
+        end
+      end
+
+      # How an item of an earlier turn's desk (as the turn's record or
+      # Channel.turn_view has it; the turn of by, request_id) goes back to
+      # the present work screen: { 'action', 'item_id' } with action bring
+      # (into Now, as it is now), restore (the open whiteboard is made the
+      # state the turn left, 'version' naming it) or page (the address the
+      # browser was at opens again); nil for one on the desk already or no
+      # longer kept.
+      def way_back(item, request_id, by)
+        @lock.synchronize do
+          if item['render'] == 'whiteboard' && item['place'] == 'current' && !item['frozen']
+            next if @data['items'].dig(item['id'], 'file', 'sha256') == item['version'] && open_whiteboard(@data)
+
+            state = @data['items'].values.reverse.find do |kept|
+              in_drawer?(kept, Area::WHITEBOARD) && kept['state'].is_a?(Hash) && !kept['blank'] &&
+                (kept['id'] == item['picture'] || kept['turn_copy'] == item['version'])
+            end
+            next state && { 'action' => 'restore', 'item_id' => state['id'], 'version' => state.dig('state', 'sha256') }
+          end
+
+          if item['kind'] == 'browser'
+            turn = { 'request_id' => request_id, 'by' => by }
+            named = [item['id'], item['picture']].compact
+            page = @data['items'].values.reverse.find do |kept|
+              in_drawer?(kept, Area::BROWSER) && kept['href'] &&
+                (named.include?(kept['id']) || Array(kept['repeats']).intersect?(named) || kept['turn'] == turn)
+            end
+            next page && { 'action' => 'page', 'item_id' => page['id'] }
+          end
+
+          kept = @data['items'][item['id']]
+          { 'action' => 'bring', 'item_id' => kept['id'] } if kept && kept['place'] == 'stash' && !kept['retired']
         end
       end
 
@@ -2137,22 +2156,6 @@ module Monadic
         entry = item['file']
         files << entry.slice('path', 'sha256', 'ino') if item['kind'] == 'file' && entry.is_a?(Hash) && entry['path']
         files.uniq { |file| file['path'] }
-      end
-
-      # A whiteboard state as its drawer lists it (turn: the turn that left
-      # it, for Channel.drawer to name by its message; none for the state a
-      # restore keeps of the board).
-      def state_entry(item)
-        { 'id' => item['id'], 'name' => name_of(item), 'by' => item['by'], 'blank' => item['blank'] ? true : nil,
-          'state_version' => item.dig('state', 'sha256'), 'turn' => deep_dup(item['turn']) }.compact
-      end
-
-      # A browser page as its drawer lists it: its title and address as a
-      # look gives them (made so when the page was noted), never in full.
-      def bookmark_entry(item)
-        page = item['page'] || {}
-        { 'id' => item['id'], 'title' => page['title'], 'url' => page['url'], 'by' => item['by'],
-          'picture' => item['kind'] == 'file', 'revisit' => !item['href'].nil? }.compact
       end
 
       # After a restore (write_whiteboard's restored: the state's id): what

@@ -110,6 +110,9 @@ RSpec.describe Monadic::Workbench::PagePictures do
     expect(shown.size).to eq(1)
     expect(shown.first).to include("kind" => "browser", "preview" => "image", "now" => "same")
     expect(view.call["assets"][shown.first["id"]]).to be_a(String)
+    # The page of the turn opens again, at the address a tool told of it.
+    expect(shown.first["way_back"]).to eq("action" => "page", "item_id" => page[:id])
+    expect(board.bookmark_href(page[:id])).to eq("https://example.com/t")
 
     # A record that does not name the browser (it was not on the desk).
     record = Monadic::Workbench::TurnRecords.read(chat, request, "user")
@@ -119,6 +122,7 @@ RSpec.describe Monadic::Workbench::PagePictures do
                                              "preview" => "image", "now" => "same", "name" => page[:name]))
     expect(view.call["assets"][page[:id]]).to be_a(String)
     expect(view.call["front"]).to eq("browser")
+    expect(shown.first["way_back"]).to eq("action" => "page", "item_id" => page[:id])
   end
 
   it "leaves nothing for a turn the open browser was not a topic of, and does not move the layers for it" do

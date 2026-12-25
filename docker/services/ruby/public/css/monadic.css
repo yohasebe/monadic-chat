@@ -3141,7 +3141,7 @@ img.base64-image,
   margin-top: 1.5rem !important;
 }
 
-/* A work-screen place's head sits at its top, under the drawer's grip too. */
+/* A work-screen place's head sits at its top. */
 #work-screen-pane .workbench-place > h5.workbench-place-head {
   margin-top: 0 !important;
 }
@@ -6065,50 +6065,13 @@ body.side-pane-resizing {
   display: none;
 }
 /* The work screen's present desk (workbench-places.js): Now and Latest
-   in one panel taking the height the drawer leaves (scrolling within it
-   when more is on it), and at the bottom the drawer of what was put away,
-   its head only while folded, at most a third of the height open until
-   its top line is dragged: that line is the boundary between the two.
-   Each scrolls on its own. */
+   in one panel taking the pane's height, scrolling within it. */
 .workbench-place {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-}
-.workbench-place-desk {
-  flex: 1 1 auto;
-}
-.workbench-place-stash {
-  flex: 0 1 auto;
-  max-height: 33%;
-}
-/* Once its height is dragged, the drawer keeps it. */
-.workbench-place-stash[style*="height"] {
-  flex: 0 0 auto;
-  max-height: none;
-}
-/* The line the drawer's height is dragged by, along its top. */
-.workbench-drawer-grip {
-  flex: 0 0 auto;
-  height: 8px;
-  margin: 0 auto;
-  width: 3rem;
-  border-radius: var(--radius-control);
-  cursor: ns-resize;
-  touch-action: none;
-  background: var(--border-light);
-}
-.workbench-place-stash.is-folded > .workbench-drawer-grip {
-  display: none;
-}
-.workbench-drawer-grip:hover,
-.workbench-drawer-grip:focus-visible {
-  background: var(--border-color);
-  outline: none;
-}
-.workbench-place-stash.is-folded {
-  flex: 0 0 auto;
 }
 .workbench-place-head {
   display: flex;
@@ -6203,29 +6166,11 @@ body.side-pane-resizing {
 #work-screen-pane.workbench-dropping:has(.workbench-place-drop) .workbench-drop-hint {
   display: none;
 }
-/* Nothing put away: the drawer is not shown. */
-.workbench-place-stash.is-empty {
-  display: none;
-}
 .workbench-place-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   padding: 0 var(--spacing-md) var(--spacing-md);
-}
-.workbench-place.is-folded > .workbench-place-body,
-.workbench-place.is-folded > .workbench-stash-filter {
-  display: none;
-}
-/* The whiteboard's states and the browser's pages, under what was put away. */
-.workbench-drawer-head {
-  padding: var(--spacing-sm) 0;
-  color: var(--text-secondary);
-}
-.workbench-stash-filter {
-  flex: 0 0 auto;
-  width: auto;
-  margin: 0 var(--spacing-md) var(--spacing-sm);
 }
 /* Who placed a desk item and when (You · Now, AI · Latest), beside its name. */
 .workbench-item-tag {
@@ -6274,6 +6219,7 @@ body.side-pane-resizing {
 }
 .workbench-turn-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-sm);
 }
@@ -6282,6 +6228,10 @@ body.side-pane-resizing {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* What takes the item back to the present work screen, at the bar's end. */
+.workbench-turn-bring {
+  margin-left: auto;
 }
 .workbench-turn-body {
   margin-top: var(--spacing-sm);
@@ -6331,8 +6281,7 @@ body.side-pane-resizing {
   border-radius: 50%;
 }
 /* A section's bar: its grip, its name (choosing it) and its move buttons. */
-.workbench-section-bar,
-.workbench-stash-row {
+.workbench-section-bar {
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
@@ -6342,7 +6291,7 @@ body.side-pane-resizing {
   gap: var(--spacing-xs);
   margin-left: auto;
 }
-/* An item's × (put away): quiet until the item is pointed at or chosen. */
+/* An item's ×: quiet until the item is pointed at or chosen. */
 .workbench-item-away {
   opacity: 0.45;
 }
@@ -6354,23 +6303,6 @@ body.side-pane-resizing {
 .workbench-section-head[aria-current="true"] {
   color: var(--text-primary);
   font-weight: 600;
-}
-.workbench-stash-row {
-  padding: var(--spacing-xs) 0;
-}
-.workbench-stash-open {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-primary);
-  background: transparent;
-  border: 0;
 }
 @media (min-width: 768px) {
   /* While the work screen is shown, it takes the side column's height and

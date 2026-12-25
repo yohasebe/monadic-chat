@@ -19,6 +19,9 @@
  * - area: the tab shown (null: every item, for a page without tabs)
  * - areaOf(item): the tab an item is in; tag(item): its tag (the present
  *   desk's), or null
+ * - bringBack(item): takes the item back to the present work screen, as its
+ *   way_back (the server's: bring, restore or page) says; an item without
+ *   one has no button for it
  * WorkbenchTurn.showArea(area): the same turn in another tab.
  * WorkbenchTurn.forget(): the turn shown goes (back to now, another chat,
  *   a connection's first view).
@@ -106,11 +109,6 @@
     }
     items.forEach((item) => list.appendChild(itemOf(item, data, opts, say)));
     box.appendChild(list);
-    // How many files were put away (the Files tab's drawer).
-    if ((!area || area === 'files') && Number(data.put_away) > 0) {
-      box.appendChild(element('div', 'workbench-turn-away text-secondary',
-        say('ui.workbench.turnPutAway', '{n} put away then').replace('{n}', String(data.put_away))));
-    }
   }
 
   function itemOf(item, data, opts, say) {
@@ -136,6 +134,7 @@
       const who = item.by === 'agent' ? say('ui.workbench.placeByAgent', 'AI') : say('ui.workbench.placeByUser', 'You');
       bar.appendChild(element('span', `workbench-item-tag is-by-${item.by === 'agent' ? 'agent' : 'user'}`, who));
     }
+    if (item.way_back && typeof opts.bringBack === 'function') bar.appendChild(backButton(item, label, opts, say));
     part.appendChild(bar);
 
     // A page of the browser: the address it was at (the browser then is not
@@ -191,6 +190,23 @@
         say('ui.workbench.turnMarks', '{n} marks then').replace('{n}', String(item.marks.length))));
     }
     return part;
+  }
+
+  // What takes the item back to the present work screen, by how it goes.
+  const BACK = {
+    bring: ['ui.workbench.turnBring', 'Return to the present work screen'],
+    restore: ['ui.workbench.turnRestore', 'Return the whiteboard to this state'],
+    page: ['ui.workbench.turnPage', 'Open this page again']
+  };
+
+  function backButton(item, label, opts, say) {
+    const text = say(...(BACK[item.way_back.action] || BACK.bring));
+    const button = element('button', 'btn btn-sm btn-secondary workbench-turn-bring');
+    button.type = 'button';
+    button.append(element('i', 'fa-solid fa-arrow-turn-up'), document.createTextNode(` ${text}`));
+    button.setAttribute('aria-label', `${text}: ${label}`);
+    button.addEventListener('click', () => opts.bringBack(item));
+    return button;
   }
 
   // The whiteboard open in Now then (shown as a picture of the board).

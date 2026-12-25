@@ -139,7 +139,7 @@
   //
   // The work screen shows one tab at a time (#workbench-tabs, when the
   // page has it): the files the user and the AI put out (newest on top),
-  // the chat's whiteboard, or the chat's browser, each with its drawer.
+  // the chat's whiteboard, or the chat's browser.
   // The tab in front when a message is sent is that message's attention
   // (attentionNow). The AI's work on a tab brings it forward once (the
   // view's focus), with the side column turned to the work screen, unless
@@ -275,7 +275,7 @@
     else if (!current) openedIn.delete(was);
     shownArea = area;
     drawTabs();
-    if (by === 'item') return;
+    if (by === 'item') return true;
     let next = null;
     const given = offered ? rowItem(offered) : null;
     if (given && areaOf(given) === area) {
@@ -293,7 +293,6 @@
     selected = next;
     tellSelected();
     draw();
-    askDrawers();
     openLive(area);
     return true;
   }
@@ -509,18 +508,17 @@
     }
   }
 
-  // What the desk and the drawer of the tab in front say (WorkbenchPlaces
-  // fill): an empty whiteboard or browser tab offers to open its own, and
-  // the drawer is named for what it keeps.
+  // What the desk of the tab in front says (WorkbenchPlaces fill): an empty
+  // whiteboard or browser tab offers to open its own.
   function tabPlaces() {
     if (shownArea === 'whiteboard') {
-      return { stashName: t('ui.workbench.drawerStates', 'Whiteboard states'), title: areaName('whiteboard'),
+      return { title: areaName('whiteboard'),
                empty: { text: t('ui.workbench.wbClosedNote', 'The whiteboard is not open.'), icon: 'fa-chalkboard',
                         action: { label: t('ui.workbench.wbOpenHere', 'Open the whiteboard'), run: () => newWhiteboard(),
                                   disabled: locked() } } };
     }
     if (shownArea === 'browser') {
-      return { stashName: t('ui.workbench.drawerPages', 'Pages'), title: areaName('browser'),
+      return { title: areaName('browser'),
                empty: { text: t('ui.workbench.browserClosedNote', 'The browser is not open.'), icon: 'fa-globe',
                         action: { label: t('ui.workbench.browserOpenHere', 'Open the browser'), run: () => openAgain('browser'),
                                   disabled: locked() } } };
@@ -635,8 +633,10 @@
   // open whiteboard, or picture of the open browser, is not among them:
   // the board or the browser itself is on the desk, and the copy is shown
   // on its turn's card (a board's is still made an image, paintBoardImages).
+  // Nor is one put away: it is shown on the cards of the turns that had it.
   function rowItems() {
-    return items().filter((item) => ['image', 'file', 'library', 'browser', 'page'].includes(item.kind) && !item.turn_copy);
+    return items().filter((item) => ['image', 'file', 'library', 'browser', 'page'].includes(item.kind) && !item.turn_copy &&
+      placeOf(item) !== 'stash');
   }
 
   // The item id names, while it is shown in the row.
@@ -644,11 +644,11 @@
     return rowItems().find((item) => item.id === id) || null;
   }
 
-  // The items as shown: the desk Now then Latest, and the drawer,
-  // each newest first (the row is in the order they came there).
-  function shownLists(row) {
+  // The items as shown: Now then Latest, each newest first (the row is in
+  // the order they came there).
+  function shownList(row) {
     const of = (place) => row.filter((item) => placeOf(item) === place).reverse();
-    return { desk: of('current').concat(of('latest')), stash: of('stash') };
+    return of('current').concat(of('latest'));
   }
 
   // An item drawn by what its content is (a file, or an entry of the
@@ -860,7 +860,7 @@
     // or the first that held something), read only.
     past.area = tabsShown() ? (AREAS.includes(data.front) ? data.front : 'files') : null;
     window.WorkbenchTurn.show(box, data, {
-      turn: past.turn, t: t, back: backToNow, area: past.area, areaOf: areaOf, tag: tagOf
+      turn: past.turn, t: t, back: backToNow, area: past.area, areaOf: areaOf, tag: tagOf, bringBack: bringBack
     });
     drawTabs();
     box.hidden = false;
@@ -868,6 +868,32 @@
     const view = $id('workbench-view');
     if (view) view.hidden = true;
     refreshRelay();
+  }
+
+  // An item of the turn shown goes back to the present work screen, which
+  // is shown again: a file into Now, the whiteboard to the state the turn
+  // left (opened first when none is open), a page opened again. The server
+  // said how (way_back), and checks each as when done from the desk.
+  function bringBack(item) {
+    const back = item && item.way_back;
+    if (!back) return;
+    if (locked()) {
+      warn(lockText());
+      return;
+    }
+    backToNow();
+    if (back.action === 'bring') {
+      act(itemById(back.item_id), 'bring');
+      showOwn(back.item_id);
+      return;
+    }
+    // Its tab, with what is open in it chosen (and nothing opened besides).
+    const area = back.action === 'page' ? 'browser' : 'whiteboard';
+    if (tabsShown() && !showArea(area, 'item')) return;
+    const open = area === 'browser' ? rowItems().find(liveBrowser) : openWhiteboard();
+    select(open ? open.id : null);
+    if (back.action === 'page') openPage({ id: back.item_id });
+    else restoreState({ id: back.item_id, state_version: back.version });
   }
 
   function updateTurnNumber(numbers) {
@@ -908,10 +934,10 @@
     if (card) card.classList.add('is-turn-shown');
   }
 
-  // The desk and the drawer in view (WorkbenchPlaces), made once for it.
+  // The desk in view (WorkbenchPlaces), made once for it.
   let places = null;
   function placesIn(view) {
-    if (!places || !view.contains(places.regions.desk.root)) {
+    if (!places || !view.contains(places.root)) {
       places = window.WorkbenchPlaces.build(view, t);
       nearObservers.clear();
       wirePlaces(places);
@@ -928,79 +954,37 @@
   // The present desk: Now, then Latest, one under another, each tagged with
   // who placed it and when; the one chosen (the tab's focus) with its
   // buttons and its pointer, the others as they are, drawn once they come
-  // near the view. Put away, in the drawer, newest first, a row each (the
-  // one chosen opened in its place, to read). Before is not shown: an
-  // earlier turn's desk is shown from its card in the conversation.
+  // near the view. What was put away is not shown: an earlier turn's desk is
+  // shown from its card in the conversation, and gives it back (bringBack).
   function drawSections(view, focus) {
     const at = placesIn(view);
-    const row = rowItems().filter(inShownArea);
-    const regionOf = (item) => window.WorkbenchPlaces.regionOf(placeOf(item));
-    const opened = (item) => regionOf(item) === 'desk' || (regionOf(item) === 'stash' && !!focus && item.id === focus.id);
-    const shownIds = new Set(row.filter(opened).map((item) => item.id));
+    const list = shownList(rowItems().filter(inShownArea));
+    const shownIds = new Set(list.map((item) => item.id));
     const kept = new Map();
-    window.WorkbenchPlaces.PLACES.forEach((region) => {
-      Array.from(at.regions[region].body.children).forEach((node) => {
-        if (node.classList.contains('workbench-section') && shownIds.has(node.dataset.item)) kept.set(node.dataset.item, node);
-        else node.remove();
-      });
+    Array.from(at.body.children).forEach((node) => {
+      if (node.classList.contains('workbench-section') && shownIds.has(node.dataset.item)) kept.set(node.dataset.item, node);
+      else node.remove();
     });
     others.forEach((drawn, id) => {
       if (shownIds.has(id)) return;
       letGo(drawn);
       others.delete(id);
     });
-    const lists = shownLists(row);
-    // The whiteboard's and the browser's drawers list their states and
-    // pages (drawDrawers), not rows of their own.
-    if (tabsShown() && shownArea !== 'files') lists.stash = [];
-    const of = (place) => row.filter((item) => placeOf(item) === place);
-    window.WorkbenchPlaces.PLACES.forEach((region) => {
-      const body = at.regions[region].body;
-      lists[region].forEach((item, index) => {
-        const node = opened(item) ? (kept.get(item.id) || section(item)) : stashRow(item);
-        if (body.children[index] !== node) body.insertBefore(node, body.children[index] || null);
-        if (opened(item)) nearby(node, body);
-      });
+    list.forEach((item, index) => {
+      const node = kept.get(item.id) || section(item);
+      if (at.body.children[index] !== node) at.body.insertBefore(node, at.body.children[index] || null);
+      nearby(node, at.body);
     });
-    at.fill({ current: of('current').length, latest: of('latest').length, stash: lists.stash.length },
+    const count = (place) => list.filter((item) => placeOf(item) === place).length;
+    at.fill({ current: count('current'), latest: count('latest') },
       Object.assign({ limit: board && board.now_limit }, tabsShown() ? tabPlaces() : {}));
-    // The whiteboard's states and the browser's pages, with every drawing of
-    // the drawer (which hides an empty one).
-    drawDrawers();
     // The one chosen first: what was drawn for the one before is kept for
     // it among the others.
     if (focus && shownIds.has(focus.id)) drawFocus(focus, kept.get(focus.id) || sectionOf(focus.id));
-    row.forEach((item) => {
-      if ((focus && item.id === focus.id) || !opened(item)) return;
+    list.forEach((item) => {
+      if (focus && item.id === focus.id) return;
       drawOther(item, sectionOf(item.id));
     });
-  }
-
-  // A put-away item: its kind, its name (opening it here, to read) and
-  // a button that brings it into Now.
-  function stashRow(item) {
-    const node = element('div', 'workbench-stash-row');
-    node.dataset.item = item.id;
-    const open = element('button', 'workbench-stash-open');
-    open.type = 'button';
-    open.appendChild(element('i', `fa-solid ${kindIcon(item)} me-1`));
-    open.appendChild(element('span', 'workbench-stash-name', label(item)));
-    open.title = t('ui.workbench.stashOpen', 'Open it here to read (the AI does not read it)');
-    open.addEventListener('click', () => select(item.id));
-    node.appendChild(open);
-    node.appendChild(movesOf(item));
-    return node;
-  }
-
-  function kindIcon(item) {
-    if (item.kind === 'page') return 'fa-globe';
-    if (item.kind === 'image' || item.preview === 'image') return 'fa-image';
-    if (item.kind === 'browser') return 'fa-globe';
-    if (item.kind === 'library') return 'fa-book';
-    if (item.preview === 'pdf') return 'fa-file-pdf';
-    if (item.preview === 'audio') return 'fa-file-audio';
-    if (item.preview === 'video') return 'fa-file-video';
-    return 'fa-file-lines';
   }
 
   // Everything done with an item, in one menu beside its name (as the
@@ -1104,13 +1088,11 @@
   }
 
   function wirePlaces(at) {
-    window.WorkbenchPlaces.PLACES.forEach((region) => {
-      $on(at.regions[region].body, 'scroll', () => {
-        unpin();
-        placeJump();
-        viewSoon();
-      }, { passive: true });
-    });
+    $on(at.body, 'scroll', () => {
+      unpin();
+      placeJump();
+      viewSoon();
+    }, { passive: true });
   }
 
   // An item's part of the view: its name (choosing it; the one chosen is
@@ -1121,8 +1103,7 @@
     const bar = element('div', 'workbench-section-bar');
     const head = element('button', 'workbench-section-head');
     head.type = 'button';
-    // A put-away item opened to read closes from its name again.
-    head.addEventListener('click', () => { if (!closeOpened(node)) choose(node); });
+    head.addEventListener('click', () => choose(node));
     bar.appendChild(head);
     node.append(bar, element('div', 'workbench-body'), element('div', 'workbench-info'));
     // Touching another item, or moving to it with the keyboard, makes it
@@ -1150,15 +1131,6 @@
     if (!target || typeof target.closest !== 'function') return false;
     if (target.closest('.workbench-fold, .workbench-section-moves, .work-screen-live-bar')) return true;
     return !!(target.classList && (target.classList.contains('workbench-sizable') || target.classList.contains('workbench-image-frame')));
-  }
-
-  // A put-away item opened in the drawer, shut again (back to its row).
-  function closeOpened(node) {
-    const id = node.dataset.item;
-    const item = itemById(id);
-    if (id !== selected || !item || placeOf(item) !== 'stash') return false;
-    select(null);
-    return true;
   }
 
   // Choosing another item by touching it: that touch only chooses (a click
@@ -1223,7 +1195,6 @@
     button.appendChild(element('i', `fa-solid ${shut ? 'fa-chevron-right' : 'fa-chevron-down'}`));
     button.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (closeOpened(node)) return;
       const here = foldedHere();
       if (here.has(item.id)) here.delete(item.id); else here.add(item.id);
       headOf(node, itemById(item.id) || item, node.classList.contains('is-focus'));
@@ -1247,7 +1218,7 @@
     }
     if (open && open.id === item.id) return ['remove', t('ui.workbench.wbClose', 'Close the whiteboard')];
     if (placeOf(item) === 'current' && item.fresh) return ['remove', t('ui.workbench.remove', 'Remove from the work screen')];
-    return ['stash', t('ui.workbench.stash', 'Put away')];
+    return ['stash', t('ui.workbench.stash', 'Take off the work screen (its turn brings it back)')];
   }
 
   // The × of an item on the desk: one click clears it from the desk for
@@ -1296,18 +1267,16 @@
   function nearNow() {
     if (!places || !workPaneShown()) return;
     let came = false;
-    window.WorkbenchPlaces.PLACES.forEach((region) => {
-      const body = places.regions[region].body;
-      const box = body.getBoundingClientRect();
-      if (!(box.height > 0)) return;
-      body.querySelectorAll(':scope > .workbench-section').forEach((node) => {
-        if (node.dataset.near === 'true') return;
-        const rect = node.getBoundingClientRect();
-        if (rect.bottom < box.top - NEAR_MARGIN || rect.top > box.bottom + NEAR_MARGIN) return;
-        node.dataset.near = 'true';
-        if (nearObservers.has(body)) nearObservers.get(body).unobserve(node);
-        came = true;
-      });
+    const body = places.body;
+    const box = body.getBoundingClientRect();
+    if (!(box.height > 0)) return;
+    body.querySelectorAll(':scope > .workbench-section').forEach((node) => {
+      if (node.dataset.near === 'true') return;
+      const rect = node.getBoundingClientRect();
+      if (rect.bottom < box.top - NEAR_MARGIN || rect.top > box.bottom + NEAR_MARGIN) return;
+      node.dataset.near = 'true';
+      if (nearObservers.has(body)) nearObservers.get(body).unobserve(node);
+      came = true;
     });
     if (came) drawView();
   }
@@ -1709,6 +1678,12 @@
     if (!drawn) {
       const made = !!data && whiteboardNews.delete(data.request);
       if (made && data.status === 'saved' && data.item_id) showOwn(data.item_id);
+      if (made && restoreWaiting && restoreWaiting.request === data.request) {
+        if (data.status === 'saved' && data.item_id) {
+          restoreWaiting.made = data.item_id;
+          restoreMade();
+        } else restoreWaiting = null;
+      }
       if (data && data.status === 'refused') whiteboardRefused(data.reason);
       return;
     }
@@ -2788,26 +2763,20 @@
 
   // ---- to the top and the end ----------------------------------------
 
-  // The two buttons, while the place of the item chosen (Now when none is)
-  // is longer than its view: each kept from where it would not move.
+  // The two buttons, while the desk is longer than its view: each kept
+  // from where it would not move.
   const AT_END = 4;
-  function jumpPlace() {
-    const item = selected ? itemById(selected) : null;
-    const region = (item && window.WorkbenchPlaces.regionOf(placeOf(item))) || 'desk';
-    return places ? { place: region, scroller: places.regions[region].body } : null;
-  }
 
   function placeJump() {
     const group = document.querySelector('#work-screen-pane .workbench-jump');
-    const at = jumpPlace();
     if (!group) return;
-    const scroller = at && at.scroller;
+    const scroller = places && places.body;
     const room = scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
     group.hidden = !(room > AT_END);
     if (group.hidden) return;
     const top = $id('workbench-top');
     const bottom = $id('workbench-bottom');
-    const name = places.regions[at.place].name;
+    const name = places.name;
     if (top) {
       top.disabled = scroller.scrollTop <= AT_END;
       top.setAttribute('aria-label', `${t('ui.workbench.toTop', 'To the top of the work screen')}: ${name}`);
@@ -2819,9 +2788,8 @@
   }
 
   function jump(toEnd) {
-    const at = jumpPlace();
-    if (!at) return;
-    at.scroller.scrollTo({ top: toEnd ? at.scroller.scrollHeight : 0, behavior: 'smooth' });
+    if (!places) return;
+    places.body.scrollTo({ top: toEnd ? places.body.scrollHeight : 0, behavior: 'smooth' });
   }
 
   function wireJump() {
@@ -2865,7 +2833,7 @@
 
   // The item's part at the top of its place's view.
   function bringIntoView(id) {
-    const node = sectionOf(id) || (places && Array.from(places.regions.stash.body.children).find((n) => n.dataset.item === id));
+    const node = sectionOf(id);
     const scroller = node && node.parentElement;
     if (!node || !scroller || typeof scroller.scrollBy !== 'function') return;
     const by = node.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 4;
@@ -2900,8 +2868,7 @@
 
   // One step along the row (from the browser, to the first item).
   function step(delta) {
-    const lists = shownLists(rowItems().filter(inShownArea));
-    const row = lists.desk.concat(lists.stash);
+    const row = shownList(rowItems().filter(inShownArea));
     if (row.length === 0) return;
     const at = row.findIndex((item) => item.id === selected);
     const next = at < 0 ? 0 : Math.min(Math.max(at + delta, 0), row.length - 1);
@@ -2996,9 +2963,7 @@
     dropPast();
     clearLocal();
     versionsOf = null;
-    drawers.whiteboard = [];
-    drawers.browser = [];
-    drawersAsked = null;
+    restoreWaiting = null;
     shownArea = 'files';
     openedIn.clear();
     marked.clear();
@@ -3198,7 +3163,7 @@
     const view = $id('workbench-view');
     if (!view || view.hidden || !places) return [];
     // What is in view now on the desk, place by place (never put away).
-    return Array.from(places.regions.desk.body.children)
+    return Array.from(places.body.children)
       .filter((node) => node.classList.contains('workbench-section') && visibleRect(node))
       .map((node) => itemById(node.dataset.item)).filter((item) => item && placeOf(item) !== 'stash').map(of);
   }
@@ -4424,7 +4389,8 @@
     }
     if (news.length > 0) announce(news.join(' '));
     draw();
-    askDrawers();
+    // The whiteboard opened for a state to restore is here.
+    restoreMade();
     paintBoardImages();
     if (resumedChat && next.chat_id === resumedChat) {
       resumedChat = null;
@@ -4897,19 +4863,23 @@
         removed.add(data.item_id);
         announce(t('ui.workbench.removed', 'Removed from the work screen'));
       } else if (data.state === 'stashed') {
-        announce(t('ui.workbench.stashed', 'Put away'));
+        announce(t('ui.workbench.stashed', 'Taken off the work screen. Open its turn to bring it back.'));
       } else if (data.state === 'brought') {
-        announce(t('ui.workbench.brought', 'Brought into Now'));
+        announce(t('ui.workbench.brought', 'Returned to the present work screen'));
       }
       return;
     }
-    if (data.status === 'refused') warn(refusalText(data.reason));
+    if (data.status === 'refused') {
+      // What was to be shown once brought does not come.
+      pendingOpen = null;
+      warn(refusalText(data.reason));
+    }
   }
 
   // Why an operation was not taken (Channel::REFUSALS).
   function refusalText(reason) {
     if (reason === 'replying') return lockText();
-    if (reason === 'now_full') return t('ui.workbench.nowFull', 'Now is full: take an item off or put one away first.');
+    if (reason === 'now_full') return t('ui.workbench.nowFull', 'Now is full: take an item off first.');
     if (reason === 'whiteboard_used') {
       return t('ui.workbench.wbUsed', 'A whiteboard is being made now: draw on it once it is on the work screen.');
     }
@@ -5343,94 +5313,24 @@
     drawNote(mid);
   }
 
-  // ---- the whiteboard's and the browser's drawers ---------------------
+  // ---- what an earlier turn left of the whiteboard and the browser ----
 
-  // The states the whiteboard was left in and the pages the browser was
-  // left on (WORKBENCH_DRAWER), listed in the drawer under what was put
-  // away (found by name as those are): a state restores the open
-  // whiteboard, a page opens again in the browser.
-  const drawers = { whiteboard: [], browser: [] };
-  let drawersAsked = null;
-
-  // Asked for once per revision of the board, while something is put away
-  // of the whiteboard or the browser.
-  function askDrawers() {
-    if (!board || typeof window.safeWsSend !== 'function') return;
-    const kept = items().some((item) => placeOf(item) === 'stash' && Object.prototype.hasOwnProperty.call(drawers, item.area));
-    if (!kept) {
-      drawers.whiteboard = [];
-      drawers.browser = [];
-      drawDrawers();
-      return;
-    }
-    const key = `${board.chat_id}:${board.board_id}:${board.revision}`;
-    if (key === drawersAsked) return;
-    drawersAsked = key;
-    Object.keys(drawers).forEach((area) => window.safeWsSend({ message: 'WORKBENCH_DRAWER', area: area }));
-  }
-
-  function onDrawer(data) {
-    if (!data || data.status !== 'ok' || !Object.prototype.hasOwnProperty.call(drawers, data.area)) return;
-    drawers[data.area] = Array.isArray(data.entries) ? data.entries : [];
-    drawDrawers();
-  }
-
-  // A row of the drawer: its name (tip: what else names it, as a file
-  // name or an address) and its button.
-  function drawerRow(icon, name, action, label, title, tip) {
-    const row = element('div', 'workbench-stash-row workbench-drawer-row');
-    const shown = element('span', 'workbench-stash-open');
-    shown.appendChild(element('i', `fa-solid ${icon} me-1`));
-    shown.appendChild(element('span', 'workbench-stash-name', name));
-    if (tip && tip !== name) shown.title = tip;
-    row.appendChild(shown);
-    if (action) {
-      const go = button(label, 'btn-secondary btn-outline workbench-drawer-action', action);
-      if (title) go.title = title;
-      go.disabled = locked();
-      row.appendChild(go);
-    }
-    return row;
-  }
-
-  function drawDrawers() {
-    const stash = places && places.regions.stash;
-    if (!stash) return;
-    stash.body.querySelectorAll(':scope > .workbench-drawer-head, :scope > .workbench-drawer-row').forEach((node) => node.remove());
-    const rows = [];
-    // With tabs, each tab's drawer has its own, named by the drawer's head.
-    const shows = (area) => !tabsShown() || shownArea === area;
-    const head = (text) => { if (!tabsShown()) rows.push(element('div', 'workbench-drawer-head', text)); };
-    const states = shows('whiteboard') ? drawers.whiteboard.filter((entry) => entry.state_version) : [];
-    if (states.length > 0) {
-      head(t('ui.workbench.drawerStates', 'Whiteboard states'));
-      states.forEach((entry) => rows.push(drawerRow('fa-chalkboard', stateName(entry), () => restoreState(entry),
-        t('ui.workbench.restoreState', 'Restore'),
-        t('ui.workbench.restoreStateTitle', 'Make the open whiteboard this state (the whiteboard as it is now is kept here first)'),
-        entry.name)));
-    }
-    if (shows('browser') && drawers.browser.length > 0) {
-      head(t('ui.workbench.drawerPages', 'Pages'));
-      drawers.browser.forEach((entry) => rows.push(drawerRow('fa-globe', entry.title || entry.url || '',
-        entry.revisit ? () => openPage(entry) : null, t('ui.workbench.openPage', 'Open'), entry.url || '', entry.url)));
-    }
-    stash.body.append(...rows);
-    places.fillStash(stash.body.querySelectorAll(':scope > .workbench-stash-row, :scope > .workbench-section').length);
-  }
-
-  // A state by the turn that left it ("Whiteboard, T5": the number its
-  // message's card shows), or the whiteboard's name when that message is
-  // not in the conversation.
-  function stateName(entry) {
-    const card = entry.mid ? $id(entry.mid) : null;
-    const turn = card ? card.getAttribute('data-turn') : null;
-    const name = t('ui.workbench.wbNewShort', 'Whiteboard');
-    return turn ? t('ui.workbench.stateOfTurn', '{name}, T{turn}').replace('{name}', name).replace('{turn}', turn) : name;
-  }
-
-  // The open whiteboard (in Now, not kept as it was), or null.
   function openBoard() {
     return items().find((item) => item.render === 'whiteboard' && placeOf(item) === 'current' && !item.frozen) || null;
+  }
+
+  // A state to restore (entry) once the whiteboard asked for it (request) is
+  // answered (made: its item) and is on the desk.
+  let restoreWaiting = null;
+
+  // Restores the waiting state to the whiteboard opened for it, once: never
+  // to another one, nor later when it cannot be restored now.
+  function restoreMade() {
+    const open = restoreWaiting && restoreWaiting.made ? openBoard() : null;
+    if (!open) return;
+    const { made, entry } = restoreWaiting;
+    restoreWaiting = null;
+    if (open.id === made) restoreState(entry);
   }
 
   function restoreState(entry) {
@@ -5440,9 +5340,11 @@
     }
     const open = openBoard();
     if (!open) {
-      warn(t('ui.workbench.restoreNoBoard', 'Open the whiteboard to restore a state to it.'));
+      newWhiteboard();
+      restoreWaiting = { entry, request: whiteboardRequest, made: null };
       return;
     }
+    restoreWaiting = null;
     // What was drawn goes first: the board is restored from what is saved.
     if (afterWhiteboardSaves(() => restoreState(entry))) return;
     window.safeWsSend({ message: 'WORKBENCH_WHITEBOARD_RESTORE', item_id: open.id, version: open.version,
@@ -5459,7 +5361,7 @@
     else warn(t('ui.workbench.restoreFailed', 'The whiteboard was not restored.'));
   }
 
-  // A page of the drawer opens again in the browser; the server keeps its
+  // A page a turn left opens again in the browser; the server keeps its
   // address and checks it as one the user types.
   function openPage(entry) {
     if (typeof window.safeWsSend !== 'function') return;
@@ -5467,7 +5369,7 @@
   }
 
   window.Workbench = {
-    onView, expectResumed, onDrawer, registerMarks, pendingMarksArea, marksChanged, onWhiteboardRestore, attentionNow, speechStarted, showArea, browserStarting,
+    onView, expectResumed, registerMarks, pendingMarksArea, marksChanged, onWhiteboardRestore, attentionNow, speechStarted, showArea, browserStarting,
     shownArea: () => (tabsShown() ? shownArea : null), onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
     showAttachment, onAttachmentOpened, showOwn, putDataFiles, openInJupyter, onJupyterOpened, jupyterPath, shownAttachment: () => (local ? Object.assign({}, local) : null),
     textLines, rangeNow, pictureNow, takesImages, drawPicture, onPicture, selectionNow, markGone, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,

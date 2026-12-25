@@ -270,6 +270,8 @@ RSpec.describe "a whiteboard made an image" do
       view = turn_view("m_u", messages)
       expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same", "preview" => "image"))
       expect(view["assets"].keys).to eq([item["id"]])
+      # The open board is as the turn left it: there is nothing to restore.
+      expect(view["items"].first).not_to have_key("way_back")
       # The reply left it untouched: its card shows the board by the state
       # kept of the same version.
       view = turn_view("m_a", messages)
@@ -304,6 +306,10 @@ RSpec.describe "a whiteboard made an image" do
       whiteboard.save(chat, item_id: item["id"], version: now.dig("file", "sha256"), app_name: "ChatOpenAI",
                             origin: origin, epoch: epoch, data: { "shapes" => [rect.merge("w" => 20)] })
       view = turn_view("m_a", [{ "mid" => "m_a", "role" => "assistant", "reply_to" => second }])
+      # The open board can be made that state again.
+      state = copies.first[:id]
+      expect(view["items"].first["way_back"]).to eq("action" => "restore", "item_id" => state, "version" => now.dig("file", "sha256"))
+      expect(board.whiteboard_state(state, version: now.dig("file", "sha256"))["sha256"]).to eq(now.dig("file", "sha256"))
       expect(view["items"]).to contain_exactly(include("id" => item["id"], "now" => "same", "preview" => "image"))
       expect(view["assets"].keys).to eq([item["id"]])
     end

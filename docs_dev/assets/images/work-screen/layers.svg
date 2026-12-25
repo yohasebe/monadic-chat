@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="920" height="256" viewBox="0 0 920 256" font-family="-apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Helvetica Neue', Arial, sans-serif">
+  <title>The places of files on the work screen</title>
+  <defs>
+
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6e7781"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="919" height="255" rx="12" fill="#eef0f2" stroke="#dadee2"/>
+  <rect x="20" y="20" width="220" height="136" rx="6" fill="#ffffff" stroke="#3a68a6" stroke-width="1.5"/>
+  <text x="34.0" y="45.0" font-size="15" fill="#2a2e33" font-weight="700">current: Now</text>
+  <text x="34.0" y="68.0" font-size="13" fill="#58616b">What this turn placed</text>
+  <text x="34.0" y="88.0" font-size="13" fill="#58616b">At most 10 items</text>
+  <text x="34.0" y="108.0" font-size="13" fill="#58616b">The AI is told each item</text>
+  <text x="34.0" y="128.0" font-size="13" fill="#58616b">The user sees it in Files</text>
+  <rect x="350" y="20" width="220" height="136" rx="6" fill="#ffffff" stroke="#3a68a6" stroke-width="1.5"/>
+  <text x="364.0" y="45.0" font-size="15" fill="#2a2e33" font-weight="700">latest: Latest</text>
+  <text x="364.0" y="68.0" font-size="13" fill="#58616b">What the last turn that</text>
+  <text x="364.0" y="88.0" font-size="13" fill="#58616b">placed files put there</text>
+  <text x="364.0" y="108.0" font-size="13" fill="#58616b">The AI is told each item</text>
+  <text x="364.0" y="128.0" font-size="13" fill="#58616b">The user sees it in Files</text>
+  <rect x="680" y="20" width="220" height="136" rx="6" fill="#ffffff" stroke="#8b939b" stroke-width="1.5"/>
+  <text x="694.0" y="45.0" font-size="15" fill="#2a2e33" font-weight="700">stash: put away</text>
+  <text x="694.0" y="68.0" font-size="13" fill="#58616b">Everything older</text>
+  <text x="694.0" y="88.0" font-size="13" fill="#58616b">The AI is told id, name, kind</text>
+  <text x="694.0" y="108.0" font-size="13" fill="#58616b">The user sees it in the</text>
+  <text x="694.0" y="128.0" font-size="13" fill="#58616b">view of a turn that had it</text>
+  <path d="M242 70 L348 70" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="295.0" y="60.0" font-size="13" fill="#2a2e33" text-anchor="middle">a turn ends</text>
+  <path d="M572 70 L678 70" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="625.0" y="60.0" font-size="13" fill="#2a2e33" text-anchor="middle">a turn ends</text>
+  <path d="M790 158 L790 210 L130 210 L130 160" fill="none" stroke="#6e7781" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="460.0" y="202.0" font-size="13" fill="#2a2e33" text-anchor="middle">The user: &quot;Return to the present work screen&quot;</text>
+  <text x="460.0" y="230.0" font-size="13" fill="#2a2e33" text-anchor="middle">The AI: show_on_workbench(item: id)</text>
+</svg>

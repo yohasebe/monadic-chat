@@ -268,7 +268,6 @@ export default [
         websearchTavilyCheck: "readonly",
 
         // ── Alert & status (alert-manager.js) ──
-        setAlertClass: "readonly",
         clearStatusMessage: "readonly",
         clearErrorCards: "readonly",
 

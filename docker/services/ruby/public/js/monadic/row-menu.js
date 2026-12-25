@@ -8,9 +8,12 @@
  * and is its own layer (overflow, transform), which would cut it off.
  *
  *   RowMenu.open(button, items, opts): items are { label, icon, action,
- *     disabled, title, danger } (or 'divider'). ↑ and ↓ move between them,
- *     Enter or Space runs one, Esc or Tab closes. opts.restore: where the
- *     focus goes back when the button is gone (its list was drawn anew).
+ *     disabled, title, note, danger, checked } (or 'divider'). note: a line
+ *     under the label. checked: one of a set, marked when true. ↑ and ↓ move
+ *     between them, Enter or Space runs one, Esc or Tab closes. opts.restore:
+ *     where the focus goes back when the button is gone (its list was drawn
+ *     anew). opts.search { label, none }: a field over a long set of choices
+ *     that shows those whose label or entry.words hold what is typed.
  *   RowMenu.openPanel(button, node): node (a form) is shown as it is; Esc
  *     closes. Changes in it act at once (no Apply).
  *   RowMenu.close()
@@ -22,6 +25,8 @@
  */
 (function () {
   'use strict';
+
+  const CHOSEN = '[aria-checked="true"], [aria-selected="true"]';
 
   let current = null; // { box, button, onClose }
 
@@ -49,11 +54,12 @@
   }
 
   function items() {
-    return current ? Array.from(current.box.querySelectorAll('.dropdown-item:not(:disabled)')) : [];
+    return current ? Array.from(current.box.querySelectorAll('.dropdown-item:not(:disabled):not([hidden])')) : [];
   }
 
   function onKey(e) {
-    if (!current) return;
+    // A key that belongs to an input method's conversion is not the menu's.
+    if (!current || e.isComposing) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -66,7 +72,8 @@
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if (!list.length) return;
-      const next = at < 0 ? 0 : (at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+      const chosen = Math.max(0, list.findIndex((item) => item.matches(CHOSEN)));
+      const next = at < 0 ? chosen : (at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
       list[next].focus();
     } else if (e.key === 'Tab') {
       // The menu is at the end of the page: the focus goes back to its
@@ -93,7 +100,7 @@
     box.classList.add('row-menu', 'dropdown-menu', 'show');
     box.style.position = 'fixed';
     box.style.margin = '0';
-    box.style.maxHeight = 'calc(100vh - 8px)';
+    box.style.maxHeight = list ? 'min(28rem, calc(100vh - 8px))' : 'calc(100vh - 8px)';
     box.style.overflowY = 'auto';
     document.body.appendChild(box);
     current = { box: box, button: button, list: list, onClose: onClose, restore: restore };
@@ -125,35 +132,110 @@
     if (typeof onClose === 'function') onClose();
   }
 
+  // Without accents (francais finds français); the marks of other scripts,
+  // which tell letters apart, stay.
+  const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  // The field over the choices: it shows those that hold what is typed.
+  function searchField(list, words) {
+    const field = element('input', 'form-control form-control-sm row-menu-search');
+    field.type = 'search';
+    field.placeholder = words.label;
+    field.setAttribute('aria-label', words.label);
+    const none = element('div', 'row-menu-none');
+    none.setAttribute('role', 'status');
+    list.after(none);
+    field.addEventListener('input', function () {
+      const typed = plain(field.value.trim());
+      let shown = 0;
+      list.querySelectorAll('.dropdown-item').forEach(function (item) {
+        item.hidden = !item.dataset.words.includes(typed);
+        if (!item.hidden) shown += 1;
+      });
+      none.textContent = shown ? '' : words.none;
+      list.scrollTop = 0;
+    });
+    field.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      if (field.value.trim() && items()[0]) items()[0].click();
+    });
+    return field;
+  }
+
+  // The chosen item in the middle of its list, the others around it.
+  function showChosen(list, item) {
+    const l = list.getBoundingClientRect();
+    const i = item.getBoundingClientRect();
+    list.scrollTop += i.top - l.top - (l.height - i.height) / 2;
+  }
+
   function open(button, entries, opts) {
     if (current && current.button === button) { close(true); return; }
+    const search = opts && opts.search;
     const box = element('div');
-    box.setAttribute('role', 'menu');
+    const list = search ? element('div', 'row-menu-list') : box;
+    const name = button.getAttribute('aria-label') || button.textContent.trim() || button.title;
+    list.setAttribute('role', search ? 'listbox' : 'menu');
+    list.setAttribute('aria-label', name);
+    if (search) {
+      box.classList.add('row-menu-searched');
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-label', name);
+      box.appendChild(list);
+      box.prepend(searchField(list, search));
+    }
     (entries || []).forEach(function (entry) {
       if (entry === 'divider') {
-        box.appendChild(element('hr', 'dropdown-divider'));
+        list.appendChild(element('hr', 'dropdown-divider'));
         return;
       }
-      const item = element('button', `dropdown-item${entry.danger ? ' text-danger' : ''}`);
+      const item = element('button', `dropdown-item${entry.danger ? ' row-menu-danger' : ''}`);
       item.type = 'button';
-      item.setAttribute('role', 'menuitem');
+      if (search) {
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', String(!!entry.checked));
+        item.dataset.words = plain([entry.label].concat(entry.words || []).join('\n'));
+      } else if (entry.checked === undefined) {
+        item.setAttribute('role', 'menuitem');
+      } else {
+        item.setAttribute('role', 'menuitemradio');
+        item.setAttribute('aria-checked', String(entry.checked));
+      }
       if (entry.icon) {
         const i = element('i', `${entry.icon} me-2`);
         i.setAttribute('aria-hidden', 'true');
         item.appendChild(i);
       }
-      item.appendChild(document.createTextNode(entry.label));
+      if (entry.note) {
+        item.classList.add('row-menu-noted');
+        const text = element('span');
+        text.append(element('span', 'row-menu-label', entry.label), element('span', 'row-menu-note', entry.note));
+        item.appendChild(text);
+      } else {
+        item.appendChild(document.createTextNode(entry.label));
+      }
+      if (entry.checked !== undefined) {
+        const mark = element('i', 'fa-solid fa-check row-menu-check');
+        mark.setAttribute('aria-hidden', 'true');
+        item.appendChild(mark);
+      }
       if (entry.title) item.title = entry.title;
       item.disabled = !!entry.disabled;
       item.addEventListener('click', function () {
         close(true);
         if (typeof entry.action === 'function') entry.action();
       });
-      box.appendChild(item);
+      list.appendChild(item);
     });
     show(button, box, true, null, opts && opts.restore);
-    const first = items()[0];
-    if (first) first.focus({ preventScroll: true });
+    const first = box.querySelector(CHOSEN) || items()[0];
+    if (search) box.style.width = `${box.offsetWidth}px`; // as it is while the list gets shorter
+    if (first) showChosen(list, first);
+    // On a touch screen the field would bring up the keyboard over the list.
+    const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    const start = search && !touch ? box.querySelector('.row-menu-search') : first;
+    if (start) start.focus({ preventScroll: true });
   }
 
   function openPanel(button, node, onClose) {

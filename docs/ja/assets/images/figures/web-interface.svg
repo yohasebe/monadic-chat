@@ -5,7 +5,10 @@
     <symbol id="i-solid-comment" viewBox="0 -448 512 512"><path transform="scale(1 -1)" d="M512 208Q511 150 477 103Q443 56 385 28Q328 1 256 0Q200 0 152 18Q133 4 98 -13Q60 -30 16 -32Q6 -32 1 -22Q-2 -12 5 -5Q5 -5 5 -5Q5 -5 5 -5Q5 -5 5 -5Q5 -5 5 -5Q5 -5 5 -5Q5 -5 5 -5Q5 -5 5 -5Q5 -5 5 -5V-4Q5 -4 5 -4Q5 -4 6 -3Q8 -1 11 3Q18 10 26 24Q43 50 48 87Q1 139 0 208Q1 266 35 313Q69 360 127 388Q184 415 256 416Q328 415 385 388Q443 360 477 313Q511 266 512 208Z"/></symbol>
     <symbol id="i-solid-comments" viewBox="0 -448 640 512"><path transform="scale(1 -1)" d="M208 96Q296 98 355 148Q414 197 416 272Q414 347 355 396Q296 446 208 448Q120 446 61 396Q2 347 0 272Q1 213 40 169Q34 154 25 144Q18 135 12 130Q9 127 8 126Q7 125 7 125H6Q6 125 6 125Q6 125 6 125Q-2 118 1 107Q5 97 16 96Q50 97 78 108Q92 114 103 120Q150 97 208 96ZM448 272Q445 186 384 130Q322 74 232 65Q251 8 305 -27Q359 -63 432 -64Q490 -63 537 -40Q548 -46 562 -52Q590 -63 624 -64Q635 -63 639 -53Q642 -42 633 -35Q633 -35 633 -35Q633 -35 633 -35Q633 -35 633 -35Q633 -35 633 -35Q633 -35 633 -34Q632 -34 632 -34Q631 -33 628 -30Q622 -25 615 -16Q606 -5 600 9Q639 53 640 112Q638 183 584 232Q530 281 447 288Q448 280 448 272Z"/></symbol>
     <symbol id="i-solid-face-smile" viewBox="0 -448 512 512"><path transform="scale(1 -1)" d="M256 -64Q326 -63 384 -30Q442 4 478 64Q512 125 512 192Q512 259 478 320Q442 380 384 414Q326 447 256 448Q186 447 128 414Q70 380 34 320Q0 259 0 192Q0 125 34 64Q70 4 128 -30Q186 -63 256 -64ZM164 122Q178 106 200 93Q223 81 256 80Q289 81 312 93Q334 106 348 122Q359 133 371 124Q381 113 372 101Q355 81 326 65Q297 49 256 48Q215 49 186 65Q157 81 140 101Q131 113 142 124Q153 133 164 122ZM144 240Q145 254 154 263Q163 272 176 272Q190 272 199 263Q208 254 208 240Q208 226 199 217Q190 208 176 208Q163 208 154 217Q145 226 144 240ZM336 272Q350 272 359 263Q368 254 368 240Q368 226 359 217Q350 208 336 208Q323 208 314 217Q305 226 304 240Q305 254 314 263Q323 272 336 272Z"/></symbol>
+    <symbol id="i-solid-globe" viewBox="0 -448 512 512"><path transform="scale(1 -1)" d="M352 192Q352 159 349 128H163Q160 159 160 192Q160 225 163 256H349Q352 225 352 192ZM381 256H504H381H504Q512 225 512 192Q512 159 504 128H381Q384 159 384 192Q384 225 381 256ZM493 288H377H493H377Q361 386 321 440Q381 423 426 384Q470 344 493 288ZM344 288H168H344H168Q177 343 195 383Q211 418 228 434Q245 449 256 448Q267 449 284 434Q301 418 317 383Q335 343 344 288ZM135 288H19H135H19Q42 344 86 384Q131 423 191 440Q151 386 135 288ZM8 256H131H8H131Q128 225 128 192Q128 159 131 128H8Q0 159 0 192Q0 225 8 256ZM195 1Q177 41 168 96H344Q335 41 317 1Q301 -34 284 -50Q267 -65 256 -64Q245 -65 228 -50Q211 -34 195 1ZM135 96Q151 -2 191 -56Q131 -39 86 0Q42 40 19 96H135ZM493 96Q470 40 426 0Q381 -39 322 -56Q361 -2 377 96H494Z"/></symbol>
+    <symbol id="i-solid-palette" viewBox="0 -448 512 512"><path transform="scale(1 -1)" d="M512 192Q512 191 512 191Q512 190 512 189Q511 162 490 145Q470 128 442 128H344Q324 127 310 114Q297 100 296 80Q296 75 297 70Q300 56 307 42Q307 41 308 40Q318 20 320 -2Q320 -26 305 -44Q291 -62 267 -64Q261 -64 256 -64Q184 -63 127 -29Q69 5 35 63Q1 120 0 192Q1 264 35 321Q69 379 127 413Q184 447 256 448Q328 447 385 413Q443 379 477 321Q511 264 512 192ZM128 160Q128 174 119 183Q110 192 96 192Q82 192 73 183Q64 174 64 160Q64 146 73 137Q82 128 96 128Q110 128 119 137Q128 146 128 160ZM128 256Q142 256 151 265Q160 274 160 288Q160 302 151 311Q142 320 128 320Q114 320 105 311Q96 302 96 288Q96 274 105 265Q114 256 128 256ZM288 352Q288 366 279 375Q270 384 256 384Q242 384 233 375Q224 366 224 352Q224 338 233 329Q242 320 256 320Q270 320 279 329Q288 338 288 352ZM384 256Q398 256 407 265Q416 274 416 288Q416 302 407 311Q398 320 384 320Q370 320 361 311Q352 302 352 288Q352 274 361 265Q370 256 384 256Z"/></symbol>
     <symbol id="i-solid-robot" viewBox="0 -448 640 512"><path transform="scale(1 -1)" d="M320 448Q334 448 343 439Q352 430 352 416V352H472Q503 351 523 331Q543 311 544 280V8Q543 -23 523 -43Q503 -63 472 -64H168Q137 -63 117 -43Q97 -23 96 8V280Q97 311 117 331Q137 351 168 352H288V416Q288 430 297 439Q306 448 320 448ZM208 64Q193 63 192 48Q193 33 208 32H240Q255 33 256 48Q255 63 240 64H208ZM304 64Q289 63 288 48Q289 33 304 32H336Q351 33 352 48Q351 63 336 64H304ZM400 64Q385 63 384 48Q385 33 400 32H432Q447 33 448 48Q447 63 432 64H400ZM264 192Q263 215 244 227Q224 237 204 227Q185 215 184 192Q185 169 204 157Q224 147 244 157Q263 169 264 192ZM416 152Q439 153 451 172Q461 192 451 212Q439 231 416 232Q393 231 381 212Q371 192 381 172Q393 153 416 152ZM48 224H64H48H64V32H48Q28 33 14 46Q1 60 0 80V176Q1 196 14 210Q28 223 48 224ZM592 224Q612 223 626 210Q639 196 640 176V80Q639 60 626 46Q612 33 592 32H576V224H592Z"/></symbol>
+    <symbol id="i-solid-sliders" viewBox="0 -448 512 512"><path transform="scale(1 -1)" d="M0 32Q0 18 9 9Q18 0 32 0H87Q96 -22 116 -35Q135 -48 160 -48Q185 -48 204 -35Q224 -22 233 0H480Q494 0 503 9Q512 18 512 32Q512 46 503 55Q494 64 480 64H233Q224 86 204 99Q185 112 160 112Q135 112 116 99Q96 86 87 64H32Q18 64 9 55Q0 46 0 32ZM128 32Q128 46 137 55Q146 64 160 64Q174 64 183 55Q192 46 192 32Q192 18 183 9Q174 0 160 0Q146 0 137 9Q128 18 128 32ZM320 192Q320 206 329 215Q338 224 352 224Q366 224 375 215Q384 206 384 192Q384 178 375 169Q366 160 352 160Q338 160 329 169Q320 178 320 192ZM352 272Q327 272 308 259Q288 246 279 224H32Q18 224 9 215Q0 206 0 192Q0 178 9 169Q18 160 32 160H279Q288 138 308 125Q327 112 352 112Q377 112 396 125Q416 138 425 160H480Q494 160 503 169Q512 178 512 192Q512 206 503 215Q494 224 480 224H425Q416 246 396 259Q377 272 352 272ZM192 320Q178 320 169 329Q160 338 160 352Q160 366 169 375Q178 384 192 384Q206 384 215 375Q224 366 224 352Q224 338 215 329Q206 320 192 320ZM265 384Q256 406 236 419Q217 432 192 432Q167 432 148 419Q128 406 119 384H32Q18 384 9 375Q0 366 0 352Q0 338 9 329Q18 320 32 320H119Q128 298 148 285Q167 272 192 272Q217 272 236 285Q256 298 265 320H480Q494 320 503 329Q512 338 512 352Q512 366 503 375Q494 384 480 384H265Z"/></symbol>
     <symbol id="i-solid-square-caret-left" viewBox="0 -448 448 512"><path transform="scale(1 -1)" d="M0 32Q1 5 19 -13Q37 -31 64 -32H384Q411 -31 429 -13Q447 5 448 32V352Q447 379 429 397Q411 415 384 416H64Q37 415 19 397Q1 379 0 352V32ZM128 192Q128 202 136 210L248 314Q259 324 274 318Q287 311 288 296V88Q287 73 274 66Q259 60 248 70L136 174Q128 182 128 192Z"/></symbol>
     <symbol id="i-solid-square-caret-right" viewBox="0 -448 448 512"><path transform="scale(1 -1)" d="M448 352Q447 379 429 397Q411 415 384 416H64Q37 415 19 397Q1 379 0 352V32Q1 5 19 -13Q37 -31 64 -32H384Q411 -31 429 -13Q447 5 448 32V352ZM320 192Q320 182 312 174L200 70Q189 60 174 66Q161 73 160 88V296Q161 311 174 318Q189 324 200 314L312 210Q320 202 320 192Z"/></symbol>
     <symbol id="i-solid-table-columns" viewBox="0 -448 512 512"><path transform="scale(1 -1)" d="M0 352Q1 379 19 397Q37 415 64 416H448Q475 415 493 397Q511 379 512 352V32Q511 5 493 -13Q475 -31 448 -32H64Q37 -31 19 -13Q1 5 0 32V352ZM64 288V32V288V32H224V288H64ZM448 288H288H448H288V32H448V288Z"/></symbol>
@@ -17,13 +20,22 @@
   <text x="152.7" y="63.0" font-size="17" fill="#b3862a" font-weight="700">Chat</text>
   <circle cx="90.0" cy="21.0" r="9" fill="#2a2e33"/>
   <text x="90.0" y="25.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+  <rect x="496.0" y="45" width="282.0" height="24" rx="4" fill="#eceff3" stroke="#dadee2"/>
+  <circle cx="637.0" cy="21.0" r="9" fill="#2a2e33"/>
+  <text x="637.0" y="25.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+  <use href="#i-solid-sliders" x="506.0" y="51.0" width="12.0" height="12" fill="#4f5864"/>
+  <text x="524.0" y="61.0" font-size="12" fill="#4f5864" font-weight="600">セッション操作</text>
+  <use href="#i-solid-globe" x="628.0" y="51.0" width="12.0" height="12" fill="#4f5864"/>
+  <text x="646.0" y="61.0" font-size="12" fill="#4f5864" font-weight="600">会話言語</text>
+  <use href="#i-solid-palette" x="714.0" y="51.0" width="12.0" height="12" fill="#4f5864"/>
+  <text x="732.0" y="61.0" font-size="12" fill="#4f5864" font-weight="600">テーマ</text>
   <rect x="790.0" y="45" width="78" height="24" rx="4" fill="#eceff3" stroke="#dadee2"/>
   <use href="#i-solid-square-caret-left" x="797.8" y="51.0" width="10.5" height="12" fill="#4f5864"/>
   <rect x="816.0" y="46" width="26" height="22" rx="3" fill="#3a68a6"/>
   <use href="#i-solid-table-columns" x="823.0" y="51.0" width="12.0" height="12" fill="#ffffff"/>
   <use href="#i-solid-square-caret-right" x="849.8" y="51.0" width="10.5" height="12" fill="#4f5864"/>
   <circle cx="829.0" cy="21.0" r="9" fill="#2a2e33"/>
-  <text x="829.0" y="25.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+  <text x="829.0" y="25.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
   <rect x="20" y="106" width="520" height="40" rx="6" fill="#dadee2"/>
   <text x="68.0" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">現在の設定</text>
   <rect x="112.0" y="112" width="80.0" height="28" rx="5" fill="#ffffff"/>
@@ -32,12 +44,12 @@
   <text x="225.0" y="131.0" font-size="13" fill="#2a2e33" font-weight="700">Chat</text>
   <rect x="269.8" y="122" width="90" height="8" rx="4" fill="#8b939b"/>
   <circle cx="520.0" cy="93.0" r="9" fill="#2a2e33"/>
-  <text x="520.0" y="97.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+  <text x="520.0" y="97.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
   <rect x="20" y="158" width="520" height="300" rx="6" fill="#ffffff" stroke="#dadee2"/>
   <use href="#i-solid-comments" x="36.0" y="172.0" width="17.5" height="14" fill="#ecc04f"/>
   <text x="61.5" y="184.0" font-size="14" fill="#2a2e33" font-weight="600">会話</text>
   <circle cx="520.0" cy="172.0" r="9" fill="#2a2e33"/>
-  <text x="520.0" y="176.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
+  <text x="520.0" y="176.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
   <rect x="36" y="198" width="488" height="96" rx="6" fill="#f6f8ff" stroke="#dadee2"/>
   <path d="M42 198 H518 A6 6 0 0 1 524 204 V230 H36 V204 A6 6 0 0 1 42 198 Z" fill="#ffffff"/>
   <rect x="36" y="198" width="488" height="96" rx="6" fill="none" stroke="#dadee2"/>
@@ -54,7 +66,7 @@
   <rect x="50.0" y="374.0" width="380.0" height="8" rx="4" fill="#dadee2"/>
   <rect x="20.0" y="470.0" width="520.0" height="56.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
   <circle cx="520.0" cy="484.0" r="9" fill="#2a2e33"/>
-  <text x="520.0" y="488.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
+  <text x="520.0" y="488.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
   <rect x="20" y="538" width="70" height="26" rx="4" fill="#ecc04f"/>
   <rect x="98" y="538" width="130" height="26" rx="4" fill="#ecc04f"/>
   <rect x="236" y="538" width="92" height="26" rx="4" fill="#ecc04f"/>
@@ -63,14 +75,14 @@
   <rect x="20" y="576" width="70" height="26" rx="4" fill="#3a68a6"/>
   <rect x="98" y="576" width="76" height="26" rx="4" fill="#6e7781"/>
   <rect x="560" y="106" width="320" height="40" rx="6" fill="#dadee2"/>
-  <rect x="568.0" y="112" width="67.2" height="28" rx="5" fill="#ffffff"/>
-  <text x="601.6" y="131.0" font-size="12" fill="#2a2e33" font-weight="600" text-anchor="middle">メニュー</text>
-  <text x="672.8" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">作業画面</text>
-  <text x="744.0" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">ファイル</text>
-  <text x="803.2" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">履歴</text>
-  <text x="850.4" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">書庫</text>
+  <rect x="568.0" y="112" width="44.0" height="28" rx="5" fill="#ffffff"/>
+  <text x="590.0" y="131.0" font-size="12" fill="#2a2e33" font-weight="600" text-anchor="middle">情報</text>
+  <text x="650.0" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">作業画面</text>
+  <text x="722.0" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">ファイル</text>
+  <text x="782.0" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">履歴</text>
+  <text x="830.0" y="131.0" font-size="12" fill="#58616b" text-anchor="middle">書庫</text>
   <circle cx="860.0" cy="93.0" r="9" fill="#2a2e33"/>
-  <text x="860.0" y="97.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
+  <text x="860.0" y="97.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">7</text>
   <rect x="560" y="158" width="320" height="150" rx="6" fill="#ffffff" stroke="#dadee2"/>
   <rect x="576" y="174" width="120" height="10" rx="5" fill="#8b939b"/>
   <rect x="576.0" y="200.0" width="270.0" height="8" rx="4" fill="#dadee2"/>
@@ -86,10 +98,10 @@
   <rect x="576.0" y="500.0" width="220.0" height="8" rx="4" fill="#dadee2"/>
   <rect x="576.0" y="516.0" width="250.0" height="8" rx="4" fill="#dadee2"/>
   <circle cx="860.0" cy="172.0" r="9" fill="#2a2e33"/>
-  <text x="860.0" y="176.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">7</text>
+  <text x="860.0" y="176.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">8</text>
   <rect x="20" y="616" width="860" height="34" rx="6" fill="#ffffff" stroke="#dadee2"/>
   <use href="#i-solid-circle-check" x="34.0" y="627.0" width="12.0" height="12" fill="#326a4c"/>
   <text x="54.0" y="638.0" font-size="13" fill="#2a2e33">入力可能</text>
   <circle cx="860.0" cy="633.0" r="9" fill="#2a2e33"/>
-  <text x="860.0" y="637.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">8</text>
+  <text x="860.0" y="637.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">9</text>
 </svg>

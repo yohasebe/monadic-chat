@@ -6,12 +6,12 @@
   </defs>
   <rect x="0.5" y="0.5" width="519" height="357" rx="12" fill="#eef0f2" stroke="#dadee2"/>
   <rect x="20" y="20" width="480" height="38" rx="6" fill="#dadee2"/>
-  <text x="67.0" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">メニュー</text>
-  <rect x="112.0" y="25.0" width="82.0" height="28" rx="5" fill="#ffffff"/>
-  <text x="153.0" y="44.0" font-size="14" fill="#2a2e33" font-weight="600" text-anchor="middle">作業画面</text>
-  <text x="239.0" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">ファイル</text>
-  <text x="311.0" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">履歴</text>
-  <text x="369.0" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">書庫</text>
+  <text x="53.0" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">情報</text>
+  <rect x="84.0" y="25.0" width="82.0" height="28" rx="5" fill="#ffffff"/>
+  <text x="125.0" y="44.0" font-size="14" fill="#2a2e33" font-weight="600" text-anchor="middle">作業画面</text>
+  <text x="211.0" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">ファイル</text>
+  <text x="283.0" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">履歴</text>
+  <text x="341.0" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">書庫</text>
   <rect x="20" y="76" width="480" height="262" rx="6" fill="#ffffff" stroke="#dadee2"/>
   <circle cx="34.0" cy="90.0" r="9" fill="#2a2e33"/>
   <text x="34.0" y="94.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>

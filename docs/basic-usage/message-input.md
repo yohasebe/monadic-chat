@@ -13,7 +13,7 @@ The text of a document and of a web page are taken in from the [work screen](web
 
 Enter a message in the text area and click the **Send** button to send it. For voice input, see [Speech Input](#speech-input) below.
 
-?> To chat smoothly with the AI agent using voice input and speech synthesis, turn on **Auto speech** and **Easy submit** in the Interaction panel of the sidebar. They are on by default in the [Voice Chat](../apps/chat-apps.md#voice-chat) app.
+?> To chat smoothly with the AI agent using voice input and speech synthesis, turn on **Auto speech** and **Easy submit** in the [Interaction panel](web-interface.md#interaction-panel) of the current settings. They are on by default in the [Voice Chat](../apps/chat-apps.md#voice-chat) app.
 
 ?> The **Role** selector sets the role of the message. Normally, select **User**. **User (to add to past messages)** and **Assistant (to add to past messages)** add a message to the conversation without sending it, and **System (to provide additional direction)** adds an instruction. For more information, see the [FAQ](../faq/faq-user-interface.md).
 

@@ -1,41 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" width="520" height="358" viewBox="0 0 520 358" font-family="-apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Helvetica Neue', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="552" height="358" viewBox="0 0 552 358" font-family="-apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Helvetica Neue', Arial, sans-serif">
   <title>The work screen</title>
   <defs>
     <symbol id="i-solid-ellipsis" viewBox="0 -448 448 512"><path transform="scale(1 -1)" d="M8 192Q9 224 36 240Q64 256 92 240Q119 224 120 192Q119 160 92 144Q64 128 36 144Q9 160 8 192ZM168 192Q169 224 196 240Q224 256 252 240Q279 224 280 192Q279 160 252 144Q224 128 196 144Q169 160 168 192ZM384 248Q416 247 432 220Q448 192 432 164Q416 137 384 136Q352 137 336 164Q320 192 336 220Q352 247 384 248Z"/></symbol>
     <symbol id="i-solid-xmark" viewBox="0 -448 384 512"><path transform="scale(1 -1)" d="M343 297Q352 307 352 320Q352 333 343 343Q333 352 320 352Q307 352 297 343L192 237L87 343Q77 352 64 352Q51 352 41 343Q32 333 32 320Q32 307 41 297L147 192L41 87Q32 77 32 64Q32 51 41 41Q51 32 64 32Q77 32 87 41L192 147L297 41Q307 32 320 32Q333 32 343 41Q352 51 352 64Q352 77 343 87L237 192L343 297Z"/></symbol>
   </defs>
-  <rect x="0.5" y="0.5" width="519" height="357" rx="12" fill="#eef0f2" stroke="#dadee2"/>
-  <rect x="20" y="20" width="480" height="38" rx="6" fill="#dadee2"/>
-  <text x="56.1" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">Menu</text>
-  <rect x="90.2" y="25.0" width="119.9" height="28" rx="5" fill="#ffffff"/>
-  <text x="150.1" y="44.0" font-size="14" fill="#2a2e33" font-weight="600" text-anchor="middle">Work screen</text>
-  <text x="248.4" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">Files</text>
-  <text x="329.7" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">History</text>
-  <text x="419.5" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">Library</text>
-  <rect x="20" y="76" width="480" height="262" rx="6" fill="#ffffff" stroke="#dadee2"/>
+  <rect x="0.5" y="0.5" width="551" height="357" rx="12" fill="#eef0f2" stroke="#dadee2"/>
+  <rect x="20" y="20" width="512" height="38" rx="6" fill="#dadee2"/>
+  <text x="86.0" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">Information</text>
+  <rect x="149.9" y="25.0" width="119.9" height="28" rx="5" fill="#ffffff"/>
+  <text x="209.9" y="44.0" font-size="14" fill="#2a2e33" font-weight="600" text-anchor="middle">Work screen</text>
+  <text x="308.2" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">Files</text>
+  <text x="389.5" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">History</text>
+  <text x="479.2" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">Library</text>
+  <rect x="20" y="76" width="512" height="262" rx="6" fill="#ffffff" stroke="#dadee2"/>
   <circle cx="34.0" cy="90.0" r="9" fill="#2a2e33"/>
   <text x="34.0" y="94.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
   <text x="34.0" y="128.0" font-size="13" fill="#2a2e33" font-weight="600">notes.md</text>
-  <rect x="406.6" y="114" width="29.4" height="20" rx="10" fill="#ffffff" stroke="#dadee2"/>
-  <text x="421.3" y="128.0" font-size="11" fill="#58616b" text-anchor="middle">AI</text>
-  <use href="#i-solid-ellipsis" x="450.0" y="117.0" width="12.2" height="14" fill="#58616b"/>
-  <use href="#i-solid-xmark" x="476.0" y="117.0" width="10.5" height="14" fill="#58616b"/>
-  <circle cx="421.3" cy="102.0" r="9" fill="#2a2e33"/>
-  <text x="421.3" y="106.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
-  <circle cx="468.0" cy="102.0" r="9" fill="#2a2e33"/>
-  <text x="468.0" y="106.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
-  <rect x="34" y="138" width="452" height="104" rx="6" fill="#ffffff" stroke="#dadee2"/>
+  <rect x="438.7" y="114" width="29.4" height="20" rx="10" fill="#ffffff" stroke="#dadee2"/>
+  <text x="453.4" y="128.0" font-size="11" fill="#58616b" text-anchor="middle">AI</text>
+  <use href="#i-solid-ellipsis" x="482.1" y="117.0" width="12.2" height="14" fill="#58616b"/>
+  <use href="#i-solid-xmark" x="508.1" y="117.0" width="10.5" height="14" fill="#58616b"/>
+  <circle cx="453.4" cy="102.0" r="9" fill="#2a2e33"/>
+  <text x="453.4" y="106.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+  <circle cx="500.1" cy="102.0" r="9" fill="#2a2e33"/>
+  <text x="500.1" y="106.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+  <rect x="34" y="138" width="484" height="104" rx="6" fill="#ffffff" stroke="#dadee2"/>
   <rect x="50" y="156" width="150" height="12" rx="6" fill="#8b939b"/>
-  <rect x="50.0" y="182.0" width="388.0" height="8" rx="4" fill="#dadee2"/>
-  <rect x="50.0" y="198.0" width="338.0" height="8" rx="4" fill="#dadee2"/>
-  <rect x="50.0" y="214.0" width="368.0" height="8" rx="4" fill="#dadee2"/>
+  <rect x="50.0" y="182.0" width="420.1" height="8" rx="4" fill="#dadee2"/>
+  <rect x="50.0" y="198.0" width="370.1" height="8" rx="4" fill="#dadee2"/>
+  <rect x="50.0" y="214.0" width="400.1" height="8" rx="4" fill="#dadee2"/>
   <rect x="20" y="110" width="2" height="132" fill="#6a92c8" opacity="0.45"/>
   <circle cx="16.0" cy="102.0" r="9" fill="#2a2e33"/>
   <text x="16.0" y="106.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
   <text x="34.0" y="272.0" font-size="13" fill="#2a2e33" font-weight="600">chart.png</text>
-  <rect x="399.9" y="258" width="36.1" height="20" rx="10" fill="#ffffff" stroke="#dadee2"/>
-  <text x="417.9" y="272.0" font-size="11" fill="#58616b" text-anchor="middle">You</text>
-  <use href="#i-solid-ellipsis" x="450.0" y="261.0" width="12.2" height="14" fill="#58616b"/>
-  <use href="#i-solid-xmark" x="476.0" y="261.0" width="10.5" height="14" fill="#58616b"/>
+  <rect x="432.0" y="258" width="36.1" height="20" rx="10" fill="#ffffff" stroke="#dadee2"/>
+  <text x="450.1" y="272.0" font-size="11" fill="#58616b" text-anchor="middle">You</text>
+  <use href="#i-solid-ellipsis" x="482.1" y="261.0" width="12.2" height="14" fill="#58616b"/>
+  <use href="#i-solid-xmark" x="508.1" y="261.0" width="10.5" height="14" fill="#58616b"/>
   <rect x="34" y="282" width="160" height="26" rx="6" fill="#eef0f2" opacity="0.6"/>
 </svg>

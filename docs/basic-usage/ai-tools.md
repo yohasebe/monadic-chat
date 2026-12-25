@@ -4,7 +4,7 @@ This page describes what the AI in a chat sees and can use. It is written for yo
 
 ## The Sidebar :id=sidebar
 
-The sidebar beside the conversation has five tabs: **Menu** (the chat's settings and panels), **Work screen**, **Files** (the shared folder), **History** (the kept chats) and **Library**. The work screen is shared with the AI. The AI does not see the other tabs; it reaches files of the shared folder and the Library through its tools. See [Sidebar Panels](web-interface.md#info-panel).
+The sidebar beside the conversation has five tabs: **Information** (the app, the models and the statistics), **Work screen**, **Files** (the shared folder), **History** (the kept chats) and **Library**. The work screen is shared with the AI. The AI does not see the other tabs; it reaches files of the shared folder and the Library through its tools. See [Sidebar Panels](web-interface.md#info-panel).
 
 ## The Work Screen and Its Tabs :id=tabs
 

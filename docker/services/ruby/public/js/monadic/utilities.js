@@ -370,8 +370,6 @@ function listModels(models, openai = false, opts = {}) {
 
   // removeCode, removeMarkdown, removeEmojis → extracted to text-utils.js
 
-  // setAlertClass → extracted to alert-manager.js
-
   // setAlert, setStats, clearStatusMessage, clearErrorCards, deleteMessage → extracted to alert-manager.js
 
 //////////////////////////////

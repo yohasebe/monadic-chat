@@ -3,13 +3,14 @@
 ![The web interface](../assets/images/figures/web-interface.svg)
 
 1. The name of the app. Click it to reset the chat (the current app is kept).
-2. The layout: the conversation and the sidebar side by side, the conversation only, or the sidebar only.
-3. **Current settings** and **Session**, with the app and model of the session. See [System Settings Screen](#system-settings-screen).
-4. The conversation, one card for each message. See [Message Cards](#message-cards).
-5. The message box and its buttons. See [Message Input](message-input.md).
-6. The sidebar's tabs: **Menu**, **Work screen**, **Files**, **History** and **Library**.
-7. The panels of the chosen tab. See [Sidebar Panels](#info-panel).
-8. The status bar: what Monadic Chat is doing now. See [Status Bar](#status-bar).
+2. The menus **Session Controls**, **Conversation Language** and **Theme**. See [Header Menus](#header-menus).
+3. The layout: the conversation and the sidebar side by side, the conversation only, or the sidebar only.
+4. **Current settings** and **Session**, with the app and model of the session. See [System Settings Screen](#system-settings-screen).
+5. The conversation, one card for each message. See [Message Cards](#message-cards).
+6. The message box and its buttons. See [Message Input](message-input.md).
+7. The sidebar's tabs: **Information**, **Work screen**, **Files**, **History** and **Library**.
+8. The panels of the chosen tab. See [Sidebar Panels](#info-panel).
+9. The status bar: what Monadic Chat is doing now. See [Status Bar](#status-bar).
 
 The web interface is made up of the conversation area, the message input area, a set of side panels, and the status bar.
 
@@ -21,12 +22,13 @@ Monadic Chat supports two different browser modes for accessing its web interfac
 
 The internal browser mode runs within the Electron desktop application, providing a dedicated window with Monadic Chat-specific features.
 
-In internal browser mode, five buttons appear at the bottom-right corner (hover over each for its name). To move them off what they cover, drag the grip at their left, or press the arrow keys on it (Home puts them back in the corner); they stay where you put them, inside the window, above the status bar:
-- **Zoom In**: Increase the page zoom factor
-- **Zoom Out**: Decrease the page zoom factor
-- **Reset Zoom**: Reset page zoom to default
-- **Reset All**: After you confirm, clear the page's stored data (local storage and caches) and reload it, returning to the initial app selection. Cookies, such as the theme, the conversation language and the layout, are kept
-- **Monadic Chat Console**: Show the main console window
+In internal browser mode, four buttons are at the right of the status bar (hover over each for its name):
+- **Zoom out**: Decrease the page zoom factor
+- **Actual size**: Reset page zoom to default
+- **Zoom in**: Increase the page zoom factor
+- **Console**: Show the main console window
+
+On a narrow window, **Zoom out** and **Zoom in** are not shown. **Session Controls** has **Reset All** in this mode (see [Header Menus](#header-menus)).
 
 ### External Browser Mode :id=external-browser-mode
 
@@ -38,9 +40,9 @@ An HTML page of the shared folder opens in the external browser, not in the Mona
 
 ## Language Settings :id=language-settings
 
-Select the **Conversation Language** in the Monadic Chat Info panel. It sets the language for speech-to-text, text-to-speech and the AI's responses. 57 languages are available, plus **Automatic**. Right-to-Left (RTL) text display is applied for Arabic, Hebrew, Persian, and Urdu.
+Select the **Conversation Language** in the header: click it and choose from the list, or type part of the language's name to find it. It sets the language for speech-to-text, text-to-speech and the AI's responses. 57 languages are available, plus **Automatic**. Right-to-Left (RTL) text display is applied for Arabic, Hebrew, Persian, and Urdu.
 
-You can change the language at any time during a conversation. The choice is stored in a browser cookie. The language of the interface itself is set with **UI Language** in the settings window (see [Console Panel](./console-panel.md#settings-panel)).
+You can change the language at any time during a conversation. The choice is kept in the browser. The language of the interface itself is set with **UI Language** in the settings window (see [Console Panel](./console-panel.md#settings-panel)).
 
 ## System Settings Screen :id=system-settings-screen
 
@@ -104,6 +106,23 @@ Start a new chat or continue your current conversation.
 **Session Indicator Badges**<br />
 The bar at the top shows the current reasoning effort (when it is not off). In [Live Conversation](../apps/chat-apps.md#live-conversation), some of these settings have no UI, so the corresponding badges do not appear.
 
+## Header Menus :id=header-menus
+
+Three menus are at the right of the header. On a narrow window, only their icons are shown.
+
+**Session Controls**<br />
+- **Import**: Load conversation data from a JSON file. If the saved session uses a deprecated model that has a successor, the successor is used and a notification is shown
+- **Export**: Save the current conversation to a JSON file
+- **PDF Export**: Save the current conversation as a PDF file with syntax highlighting and formatting
+- **Reset Conversation**: Clear the current conversation and reset parameters to defaults while keeping your app selection
+- **Reset All**: After you confirm, reload the page and return to the initial app selection. Saved settings, such as the theme, the conversation language and the layout, and the history are kept. Shown in the internal browser
+
+**Conversation Language**<br />
+See [Language Settings](#language-settings).
+
+**Theme**<br />
+System, Light or Dark.
+
 ## Status Bar :id=status-bar
 
 The bar at the foot of the page shows what Monadic Chat is doing now:
@@ -113,7 +132,7 @@ The bar at the foot of the page shows what Monadic Chat is doing now:
 1. Ready, or a step is done.
 2. Work under way. The time it has taken is at the right, with **Cancel** to stop it.
 3. A notice, in amber or red. It stays until you close it with ×.
-4. The page is not connected to Monadic Chat. The same message is shown above the message box; the page connects again by itself, and what you typed stays there. When the message asks you to reload the page, copy what you typed first: reloading clears it.
+4. The page is not connected to Monadic Chat. The same message is shown above the message box; in the internal browser, the page connects by itself once Monadic Chat runs, and what you typed stays there. In an external browser, after Monadic Chat was stopped, copy what you typed and open the page from the app again.
 
 A notice that comes while the AI is working waits behind a button that counts the notices; click it to read them. When the bar cannot show the whole text, click **Full text**. The details of an error are shown in the conversation.
 
@@ -140,37 +159,17 @@ A user's card has **Copy**, **Delete** and **Edit**.
 
 ![Tabs of the side column](../assets/images/figures/side-column.svg)
 
-The sidebar has five tabs at the top: **Menu**, which holds the following panels from top to bottom, **Work screen** (see [Work Screen](#work-screen) below), **Files** (see [Files Tab](#shared-folder-panel)), **History** (see [History Tab](#chat-history-panel), shown while chats are kept) and **Library** (see [Library Tab](#library-tab)). The page opens on Menu. Click a panel's title to collapse or expand it.
+The sidebar has five tabs at the top: **Information**, which holds the two panels below, **Work screen** (see [Work Screen](#work-screen) below), **Files** (see [Files Tab](#shared-folder-panel)), **History** (see [History Tab](#chat-history-panel), shown while chats are kept) and **Library** (see [Library Tab](#library-tab)). The page opens on Information. Click a panel's title to collapse or expand it.
 
 The tabs, and the bar with **Current settings** above the conversation, stay at the top while the column under them scrolls. Drag the border between the conversation and the sidebar to change the sidebar's width; you can also select the border with the Tab key and use ← and → (Home and End for the narrowest and widest). The width is kept, and is the same for every tab.
 
 The three buttons at the right of the top bar choose the layout: **Side by side** shows the conversation and the sidebar, **Left only** the conversation alone, and **Right only** the sidebar alone, at the full width. Back to side by side, the sidebar has the width you set. The layout is kept. When only the conversation is shown and you open something in the sidebar (for example an item of the work screen from a line in the conversation), the layout returns to side by side. On a narrow window, the sidebar and the conversation take turns at the full width: **Left only** and **Right only** show one of them, and **Side by side** shows the conversation first; press it again to switch to the sidebar.
 
 **Monadic Chat Info**<br />
-Links to the homepage and GitHub, the current version, the **Conversation Language** selector, the name and description of the current base app, and the list of **Available Variables**.
+Links to the homepage and GitHub, the current version, the name and description of the current base app, and the list of **Available Variables**.
 
 **AI Assistant & AI User**<br />
 The models in use for the assistant and for the AI User feature, and the statistics of the current session (message and token counts).
-
-**Session Controls**<br />
-- **Reset**: Clear the current conversation and reset parameters to defaults while keeping your app selection. To also clear the page's stored data and return to the initial app selection, use **Reset All** in the internal browser
-- **Import**: Load conversation data from a JSON file. If the saved session uses a deprecated model that has a successor, the successor is used and a notification is shown
-- **Export**: Save the current conversation to a JSON file
-- **PDF Export**: Save the current conversation as a PDF file with syntax highlighting and formatting
-
-**Theme**<br />
-System, Light or Dark.
-
-**Interaction**<br />
-- **Auto speech**: Automatically read the assistant's response aloud using synthesized speech
-- **Easy submit**: Send messages with the Enter key, or by clicking **Stop** after speech input
-- **Auto scroll while streaming**: Follow the response as it is written
-- **Start from assistant**: The assistant makes the first message when starting a conversation
-
-These controls are hidden in [Live Conversation](../apps/chat-apps.md#live-conversation), which manages audio itself.
-
-**Speech**<br />
-See [Speech Panel](#speech-settings-panel) below.
 
 ## Work Screen :id=work-screen
 
@@ -237,7 +236,20 @@ A model that reads images but cannot use tools cannot look at the work screen it
 
 When the AI shows something new, the work screen shows it, unless you are typing a message. What you open yourself is always shown. If only the conversation is shown, the sidebar stays hidden. When something new comes or an item is updated while another tab is shown, the **Work screen** tab shows a dot until you open it. The work screen keeps up to eight items: when a new one comes, the oldest item is removed from the work screen (its file stays in the shared folder). The item an open page (a web browser tab) is showing, the latest image and an open browser are kept. When every item is kept, remove one with its × before opening another; a browser that opens then is shown once you remove one.
 
+## Interaction Panel :id=interaction-panel
+
+The panel is under the system settings, in **Current settings**.
+
+- **Auto speech**: Automatically read the assistant's response aloud using synthesized speech
+- **Easy submit**: Send messages with the Enter key, or by clicking **Stop** after speech input
+- **Auto scroll while streaming**: Follow the response as it is written
+- **Start from assistant**: The assistant makes the first message when starting a conversation
+
+These controls are hidden in [Live Conversation](../apps/chat-apps.md#live-conversation), which manages audio itself.
+
 ## Speech Panel :id=speech-settings-panel
+
+The panel is under the system settings, in **Current settings**. During a conversation, **Speech Settings** below the message box opens the same settings with **Auto speech**.
 
 ![Speech panel](../assets/images/figures/speech-panel.svg)
 

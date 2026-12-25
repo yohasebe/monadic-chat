@@ -11,7 +11,7 @@ Call `setAlert(html, kind)` (`alert-manager.js`). The kind says what the message
 | `progress` | Work under way | Until the next progress or result |
 | `success`, `info`, `secondary` | A result | Until the next progress or result |
 | `warning`, `danger` | A notice the user has to see | Until closed, or `StatusBar.clear()` |
-| `offline`, `stopped` | The page cannot talk to the server | Until `StatusBar.online()` |
+| `offline`, `stopped` | The page cannot talk to the server: it connects again by itself, or not | Until `StatusBar.online()` |
 | `error` | A failure: a card in the conversation, and a short line in the bar | As a result |
 
 `websocket.js` calls `StatusBar.online()` when a connection opens.
@@ -28,6 +28,10 @@ The first of these that applies:
 The handlers show and hide `#monadic-spinner` and `#cancel_query`; the bar observes both. Notices that are not shown are counted on `#status-notices`. The time runs while `#cancel_query` is shown.
 
 Do not write to `#status-message` directly.
+
+## The Desktop App's Buttons
+
+`#app-tools`, at the end of the bar, holds the page's zoom and the console button. `app-tools.js` shows them, and `#reset-all`, only where the desktop app's bridge (`window.electronAPI`) is present.
 
 ## Height
 

@@ -31,6 +31,7 @@
   // ── Reconnect constants ────────────────────────────────────────────
   var maxReconnectAttempts = 5;
   var baseReconnectDelay = 1000;
+  var slowReconnectDelay = 15000;
 
   // ── WebSocket timing constants ────────────────────────────────────
   var PING_INTERVAL_MS = 30000;
@@ -62,6 +63,7 @@
     MAX_SEQUENCE_RETRIES: MAX_SEQUENCE_RETRIES,
     maxReconnectAttempts: maxReconnectAttempts,
     baseReconnectDelay: baseReconnectDelay,
+    slowReconnectDelay: slowReconnectDelay,
     PING_INTERVAL_MS: PING_INTERVAL_MS,
     TOKEN_VERIFY_TIMEOUT_MS: TOKEN_VERIFY_TIMEOUT_MS,
     VERIFY_CHECK_INTERVAL_MS: VERIFY_CHECK_INTERVAL_MS,

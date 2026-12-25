@@ -166,6 +166,24 @@ describe('the status bar', () => {
     expect($('status-notices').textContent).toBe('Notices: 1');
   });
 
+  it('leaves an Escape that something else has taken', () => {
+    bar.say('Not saved', 'warning');
+    bar.say('Not sent', 'warning');
+    $('status-notices').click();
+    expect($('status-detail').hidden).toBe(false);
+    const taken = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    taken.preventDefault();
+    document.dispatchEvent(taken);
+    expect($('status-detail').hidden).toBe(false);
+  });
+
+  it('keeps what it shows as it is when the same is said again', () => {
+    bar.say("<i class='fas fa-sync fa-spin'></i> Connecting", 'progress');
+    const icon = $('status-message').querySelector('i');
+    bar.say("<i class='fas fa-sync fa-spin'></i> Connecting", 'progress');
+    expect($('status-message').querySelector('i')).toBe(icon);
+  });
+
   it('counts the time of the work over its steps, and starts again with the next', () => {
     jest.useFakeTimers();
     work();

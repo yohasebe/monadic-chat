@@ -263,6 +263,12 @@
           <span class="nav-text"><span class="text-main">Monadic</span><span class="text-highlight"> Chat</span></span>
         </a>
         <div class="ms-auto d-flex align-items-center nav-actions">
+          <%# Each opens its panel (menu-panels.js), kept in #menu-panels while closed. %>
+          <div id="header-menus" class="btn-panel header-menus" role="group" aria-label="Session" data-i18n-aria-label="ui.sessionLabel">
+            <button type="button" id="header-session" class="btn btn-sm btn-tool" aria-haspopup="menu" aria-expanded="false" title="Session Controls" data-i18n-title="ui.sessionLabel"><i class="fas fa-sliders" aria-hidden="true"></i> <span class="header-menu-label" data-i18n="ui.sessionLabel">Session Controls</span></button>
+            <button type="button" id="header-language" class="btn btn-sm btn-tool" aria-haspopup="menu" aria-expanded="false" title="Conversation Language" data-i18n-title="ui.conversationLanguage"><i class="fa-solid fa-globe" aria-hidden="true"></i> <span class="header-menu-label" data-i18n="ui.conversationLanguage">Conversation Language</span><span id="header-language-name"></span></button>
+            <button type="button" id="header-theme" class="btn btn-sm btn-tool" aria-haspopup="menu" aria-expanded="false" title="Theme" data-i18n-title="ui.theme"><i class="fas fa-palette" aria-hidden="true"></i> <span class="header-menu-label" data-i18n="ui.theme">Theme</span></button>
+          </div>
           <%# How the columns are shown, at the bar's right end: left only, side by side, right only; layout-controller.js presses the mode chosen. %>
           <div id="layout-mode" class="btn-panel layout-mode" role="group" aria-label="Layout" data-i18n-aria-label="ui.layout.label">
             <button type="button" class="btn btn-sm btn-tool btn-icon" data-layout="left" aria-pressed="false" aria-label="Left only" data-i18n-aria-label="ui.layout.left" title="Show only the conversation, at the full width" data-i18n-title="ui.layout.leftHelp"><i class="fa-solid fa-square-caret-left" aria-hidden="true"></i></button>
@@ -272,6 +278,28 @@
         </div>
       </div>
     </nav>
+    <%# What the header's menus do (menu-panels.js); the menus name these and press them. %>
+    <div id="menu-panels" hidden>
+      <div id="control-panel">
+        <button type="button" id="load" title="Import conversation from file" data-i18n="ui.import"><i class="fas fa-file-import"></i> Import</button>
+        <button type="button" id="save" title="Export conversation to file" data-i18n="ui.export"><i class="fas fa-file-export"></i> Export</button>
+        <button type="button" id="export-pdf" title="Export conversation as PDF" data-i18n="ui.exportPDF"><i class="fas fa-file-pdf"></i> PDF Export</button>
+        <button type="button" id="reset" title="Reset Conversation" data-i18n="ui.resetConversation"><i class="fas fa-stop"></i> Reset Conversation</button>
+        <%# Only in the desktop app (app-tools.js). %>
+        <button type="button" id="reset-all" data-i18n="ui.resetAll" hidden><i class="fas fa-arrows-rotate"></i> Reset All</button>
+        <input type="file" id="fileInput">
+      </div>
+      <select id="conversation-language">
+        <% Monadic::Utils::LanguageConfig.all_languages.each do |lang| %>
+          <option value="<%= lang[:code] %>" data-native="<%= lang[:native] %>"><%= lang[:display] %></option>
+        <% end %>
+      </select>
+      <div id="theme-panel">
+        <button type="button" id="theme-system" aria-pressed="false" title="Follow system theme preference" data-i18n="ui.themeSystem"><i class="fas fa-desktop"></i> System</button>
+        <button type="button" id="theme-light" aria-pressed="false" title="Use light theme" data-i18n="ui.themeLight"><i class="fas fa-sun"></i> Light</button>
+        <button type="button" id="theme-dark" aria-pressed="false" title="Use dark theme" data-i18n="ui.themeDark"><i class="fas fa-moon"></i> Dark</button>
+      </div>
+    </div>
     <%# Shown while the AI drives a work screen: what runs and how to stop it. %>
     <div id="work-run-strip" class="work-run-strip" role="status" hidden></div>
     <%# Announces a new image on the workbench, and what is done with one (workbench.js). %>
@@ -282,7 +310,7 @@
           <%# The side column holds four panes; layout-controller.js shows one. History is shown while the server keeps one. %>
           <div class="column-bar">
             <div id="side-pane-tabs" class="side-pane-tabs rounded" role="tablist" aria-label="Side panel" data-i18n-aria-label="ui.sidePane.label">
-              <button type="button" id="side-tab-settings" class="side-pane-tab" role="tab" aria-selected="true" aria-controls="settings-pane" data-pane="settings" data-i18n="ui.sidePane.menu">Menu</button>
+              <button type="button" id="side-tab-settings" class="side-pane-tab" role="tab" aria-selected="true" aria-controls="settings-pane" data-pane="settings" data-i18n="ui.sidePane.info">Information</button>
               <button type="button" id="side-tab-work" class="side-pane-tab" role="tab" aria-selected="false" aria-controls="work-screen-pane" data-pane="work" tabindex="-1"><span data-i18n="ui.sidePane.workScreen">Work screen</span><span id="side-tab-work-new" class="side-pane-tab-new" hidden><span class="visually-hidden" data-i18n="ui.workbench.announceNew">Something new is in the work screen.</span></span></button>
               <button type="button" id="side-tab-files" class="side-pane-tab" role="tab" aria-selected="false" aria-controls="shared-files-pane" data-pane="files" tabindex="-1"><span data-i18n="ui.sidePane.files">Files</span></button>
               <button type="button" id="side-tab-history" class="side-pane-tab" role="tab" aria-selected="false" aria-controls="history-pane" data-pane="history" tabindex="-1" hidden><span data-i18n="ui.sidePane.history">History</span></button>
@@ -315,16 +343,6 @@
               </div>
             </div>
             
-            <div class="mb-3">
-              <label for="conversation-language" class="div-label mb-1" data-i18n="ui.conversationLanguage"><i class="fa-solid fa-globe"></i> Conversation Language</label>
-              <select class="form-select form-select-sm" id="conversation-language">
-                <% Monadic::Utils::LanguageConfig.all_languages.each do |lang| %>
-                  <option value="<%= lang[:code] %>"><%= lang[:display] %></option>
-                <% end %>
-              </select>
-              <div class="mt-2 textbox-caption" data-i18n="ui.uiLanguageNote">UI language can be changed in system settings.</div>
-            </div>
-
             <h5 data-i18n="ui.currentBaseApp"><span class="text"><i class="fas fa-bolt"></i></span> Current Base App</h5>
             <div class="flex-container">
               <div class="icon-container">
@@ -373,259 +391,6 @@
             <h5><span class="text" data-i18n="ui.statistics"><i class="fas fa-chart-line"></i> Statistics</span></h5>
             <div id="stats-message" class="mt-3 text" data-i18n="ui.noDataAvailable">No data available</div>
             </div><!-- end #ai-status-panel-body -->
-          </div>
-
-          <div id="control-panel" class="mb-3 rounded shaded-panel overflow-hidden">
-            <h5 class="sidebar-collapse-toggle p-3 mb-0" role="button" tabindex="0" data-disclosure aria-controls="control-panel-body" aria-expanded="true">
-              <span class="text" data-i18n="ui.sessionLabel"><i class="fas fa-sliders"></i> Session Controls</span>
-              <i class="fas fa-chevron-down sidebar-collapse-icon"></i>
-            </h5>
-            <div id="control-panel-body" class="collapse show px-3 pb-3">
-            <div class="session-buttons d-flex align-items-center flex-wrap">
-              <button class="btn btn-sm btn-warning" id="reset" title="Reset Conversation" data-i18n="ui.reset"><i class="fas fa-stop" ></i> Reset</button>
-              <button class="btn btn-sm btn-secondary" id="load" title="Import conversation from file" data-i18n="ui.import"><i class="fas fa-file-import"></i> Import</button>
-              <button class="btn btn-sm btn-secondary" id="save" title="Export conversation to file" data-i18n="ui.export"><i class="fas fa-file-export"></i> Export</button>
-              <button class="btn btn-sm btn-secondary" id="export-pdf" title="Export conversation as PDF" data-i18n="ui.exportPDF"><i class="fas fa-file-pdf"></i> PDF Export</button>
-            </div>
-            <input type="file" id="fileInput" style="display:none;">
-            <div class="mt-3 mb-1 textbox-caption" data-i18n="ui.resetDescription"> Press "Reset" to clear conversation and reset parameters to defaults while keeping current app selection.</div>
-            </div><!-- end #control-panel-body -->
-          </div>
-
-          <div id="theme-panel" class="mb-3 rounded shaded-panel overflow-hidden">
-            <h5 class="sidebar-collapse-toggle p-3 mb-0" role="button" tabindex="0" data-disclosure aria-controls="theme-panel-body" aria-expanded="true">
-              <span class="text" data-i18n="ui.theme"><i class="fas fa-palette"></i> Theme</span>
-              <i class="fas fa-chevron-down sidebar-collapse-icon"></i>
-            </h5>
-            <div id="theme-panel-body" class="collapse show px-3 pb-3">
-            <%# One of three, chosen as the layout buttons are (theme-ui.js presses it). %>
-            <div class="theme-buttons btn-panel" role="group" aria-label="Theme" data-i18n-aria-label="ui.theme">
-              <button type="button" class="btn btn-sm btn-tool" id="theme-system" aria-pressed="false" title="Follow system theme preference" data-i18n="ui.themeSystem"><i class="fas fa-desktop"></i> System</button>
-              <button type="button" class="btn btn-sm btn-tool" id="theme-light" aria-pressed="false" title="Use light theme" data-i18n="ui.themeLight"><i class="fas fa-sun"></i> Light</button>
-              <button type="button" class="btn btn-sm btn-tool" id="theme-dark" aria-pressed="false" title="Use dark theme" data-i18n="ui.themeDark"><i class="fas fa-moon"></i> Dark</button>
-            </div>
-            <div class="mt-3 mb-1 textbox-caption" data-i18n="ui.themeDescription">Select your preferred color theme or follow system settings.</div>
-            </div><!-- end #theme-panel-body -->
-          </div>
-
-          <div id="interaction-panel" class="mb-3 rounded shaded-panel overflow-hidden">
-            <h5 class="sidebar-collapse-toggle p-3 mb-0" role="button" tabindex="0" data-disclosure aria-controls="interaction-panel-body" aria-expanded="true">
-              <span class="text" data-i18n="ui.interactionControls"><i class="fas fa-hand-pointer"></i> Interaction</span>
-              <i class="fas fa-chevron-down sidebar-collapse-icon"></i>
-            </h5>
-            <div id="interaction-panel-body" class="collapse show px-3 pb-3">
-            <div class="form-check form-switch mb-2" id="auto-speech-form">
-              <input class="form-check-input" type="checkbox" id="check-auto-speech">
-              <label class="form-check-label" for="check-auto-speech" data-i18n="ui.autoSpeech">Auto speech</label>
-            </div>
-            <div class="form-check form-switch mb-2" id="easy-submit-form">
-              <input class="form-check-input" type="checkbox" id="check-easy-submit">
-              <label class="form-check-label" for="check-easy-submit"><span data-i18n="ui.easySubmit">Easy submit</span> <small data-i18n="ui.easySubmitHint">(with Enter key or Stop button)</small></label>
-            </div>
-            <div class="form-check form-switch mb-2" id="config-auto-scroll">
-              <input class="form-check-input" type="checkbox" id="auto-scroll-toggle" checked>
-              <label class="form-check-label" for="auto-scroll-toggle" data-i18n="ui.autoScroll">Auto scroll while streaming</label>
-            </div>
-            <!-- Conversation initiation mode — sibling of the other interaction
-                 toggles since "who speaks first" is an interaction behavior, not
-                 a model parameter. -->
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="initiate-from-assistant">
-              <label class="form-check-label" for="initiate-from-assistant" data-i18n="ui.startFromAssistant">Start from assistant</label>
-            </div>
-            </div><!-- end #interaction-panel-body -->
-          </div>
-
-          <div id="voice-panel" class="mb-3 rounded shaded-panel overflow-hidden">
-            <h5 class="sidebar-collapse-toggle p-3 mb-0" role="button" tabindex="0" data-disclosure aria-controls="voice-panel-body" aria-expanded="true">
-              <span class="text" data-i18n="ui.speech"><i class="fas fa-comment-dots"></i> Speech</span>
-              <i class="fas fa-chevron-down sidebar-collapse-icon"></i>
-            </h5>
-            <div id="voice-panel-body" class="collapse show px-3 pb-3">
-
-            <div class="my-1">
-              <label for="stt-model" class="div-label my-2" data-i18n="ui.speechToTextModel">Speech-to-Text Model</label>
-              <select class="form-select form-select-sm" id="stt-model">
-                <option id="stt-model-placeholder" value="" disabled selected hidden data-i18n="ui.sttNoModelsAvailable">No STT models available (API key required)</option>
-                <option id="openai-stt-transcribe" value="gpt-transcribe" disabled>GPT Transcribe</option>
-                <option id="openai-stt-4o-diarize" value="gpt-4o-transcribe-diarize" disabled>GPT-4o Transcribe (Diarize)</option>
-                <option id="openai-stt-realtime-whisper" value="gpt-realtime-whisper" disabled>GPT Realtime Whisper &#9889;</option>
-                <option id="gemini-stt-flash" value="gemini-3.8-flash" disabled>Gemini 3.8 Flash</option>
-                <option id="elevenlabs-stt-scribe-v3" value="scribe_v3" disabled>ElevenLabs Scribe v3</option>
-                <option id="elevenlabs-stt-scribe-v2" value="scribe_v2" disabled>ElevenLabs Scribe v2</option>
-                <%# Options of a provider that is not offered (unsupportedProviders in model_spec.js) are not rendered %>
-                <% if MonadicDSL::ProviderConfig.offered?("cohere") %>
-                <option id="cohere-stt-transcribe" value="cohere-transcribe-2.0" disabled>Cohere Transcribe</option>
-                <% end %>
-                <% if MonadicDSL::ProviderConfig.offered?("mistral") %>
-                <option id="mistral-stt-voxtral" value="voxtral-mini-transcribe-3-0" disabled>Mistral Voxtral Transcribe</option>
-                <option id="mistral-stt-voxtral-3-1" value="voxtral-mini-transcribe-3-1" disabled>Mistral Voxtral Mini Transcribe 3.1</option>
-                <option id="mistral-stt-voxtral-small-3-1" value="voxtral-small-transcribe-3-1" disabled>Mistral Voxtral Small Transcribe 3.1</option>
-                <% end %>
-                <option id="xai-stt-option" value="xai-stt" disabled>xAI Speech-to-Text</option>
-              </select>
-            </div>
-
-            <div class="my-1">
-              <label for="tts-provider" class="div-label my-2" data-i18n="ui.textToSpeechProvider">Text-to-Speech Provider</label>
-              <select class="form-select form-select-sm" id="tts-provider">
-                <option id="openai-audio" value="openai-audio" disabled>OpenAI (gpt-audio)</option>
-                <option id="elevenlabs-flash-provider-option" value="elevenlabs-flash" disabled>ElevenLabs (Flash v2.5)</option>
-                <option id="elevenlabs-multilingual-provider-option" value="elevenlabs-multilingual" disabled>ElevenLabs (Multilingual v2)</option>
-                <option id="elevenlabs-v3-provider-option" value="elevenlabs-v3" disabled>ElevenLabs (v3)</option>
-                <option id="elevenlabs-v4-provider-option" value="elevenlabs-v4" disabled>ElevenLabs (v4)</option>
-                <option id="elevenlabs-v4-turbo-provider-option" value="elevenlabs-v4-turbo" disabled>ElevenLabs (v4 Turbo)</option>
-                <option id="gemini-flash-provider-option" value="gemini-flash" disabled>Gemini (Flash TTS)</option>
-                <option id="gemini-flash-lite-provider-option" value="gemini-flash-lite" disabled>Gemini (Flash-Lite TTS)</option>
-                <% if MonadicDSL::ProviderConfig.offered?("mistral") %>
-                <option id="mistral-tts-provider-option" value="mistral" disabled>Mistral (Voxtral TTS)</option>
-                <option id="mistral-3-1-provider-option" value="mistral-3-1" disabled>Mistral (Voxtral TTS 3.1)</option>
-                <% end %>
-                <option id="grok-tts-provider-option" value="grok" disabled>Grok TTS</option>
-                <option id="webspeech-provider-option" value="webspeech" selected>Web Speech API</option>
-              </select>
-              <div id="expressive-speech-indicator" class="mt-2" style="display: none;">
-                <span class="mc-badge mc-badge--grey"
-                      role="status"
-                      data-i18n-title="ui.expressiveSpeechTooltip"
-                      title="The selected TTS engine interprets speech markers that the assistant weaves into its replies.">
-                  <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
-                  <span data-i18n="ui.expressiveSpeech">Expressive Speech</span>
-                </span>
-              </div>
-            </div>
-
-            <div id="mistral-voices" class="my-1" style="display: none;">
-              <label for="mistral-tts-voice" class="div-label my-2">Mistral Text-to-Speech Voice</label>
-              <select class="form-select form-select-sm" id="mistral-tts-voice">
-                <!-- Voices populated by JavaScript from websocket mistral_voices message -->
-              </select>
-            </div>
-
-            <div id="elevenlabs-voices" class="my-1" style="display: none;">
-              <label for="elevenlabs-tts-voice" class="div-label my-2" data-i18n="ui.elevenLabsVoice">Elevenlabs Text-to-Speech Voice</label>
-              <select class="form-select form-select-sm" id="elevenlabs-tts-voice">
-              </select>
-            </div>
-
-            <div id="openai-voices" class="my-1">
-              <label for="tts-voice" class="div-label my-2" data-i18n="ui.openAIVoice">OpenAI Text-to-Speech Voice</label>
-              <select class="form-select form-select-sm" id="tts-voice">
-                <!--
-                  Voices listed here cover the union of OpenAI TTS models.
-                  Those marked data-tts-4o-only are exclusive to
-                  gpt-4o-mini-tts; JavaScript toggles them off when the
-                  user selects OpenAI TTS / TTS HD (tts-1 / tts-1-hd).
-                -->
-                <option value="alloy">Alloy</option>
-                <option value="ash">Ash</option>
-                <option value="ballad" data-tts-4o-only="true">Ballad</option>
-                <option value="coral">Coral</option>
-                <option value="echo">Echo</option>
-                <option value="fable">Fable</option>
-                <option value="onyx">Onyx</option>
-                <option value="nova">Nova</option>
-                <option value="sage">Sage</option>
-                <option value="shimmer">Shimmer</option>
-                <option value="verse" data-tts-4o-only="true">Verse</option>
-                <option value="marin" data-tts-4o-only="true">Marin</option>
-                <option value="cedar" data-tts-4o-only="true">Cedar</option>
-              </select>
-            </div>
-            
-            <div id="gemini-voices" class="my-1" style="display: none;">
-              <label for="gemini-tts-voice" class="div-label my-2" data-i18n="ui.geminiVoice">Gemini Text-to-Speech Voice</label>
-              <select class="form-select form-select-sm" id="gemini-tts-voice">
-                <!-- Voices will be populated by JavaScript from websocket gemini_voices message -->
-                <option value="zephyr">Zephyr</option>
-                <option value="puck">Puck</option>
-                <option value="charon">Charon</option>
-                <option value="kore">Kore</option>
-                <option value="fenrir">Fenrir</option>
-                <option value="leda">Leda</option>
-                <option value="orus">Orus</option>
-                <option value="aoede">Aoede</option>
-                <option value="callirrhoe">Callirrhoe</option>
-                <option value="autonoe">Autonoe</option>
-                <option value="enceladus">Enceladus</option>
-                <option value="iapetus">Iapetus</option>
-                <option value="umbriel">Umbriel</option>
-                <option value="algieba">Algieba</option>
-                <option value="despina">Despina</option>
-                <option value="erinome">Erinome</option>
-                <option value="algenib">Algenib</option>
-                <option value="rasalgethi">Rasalgethi</option>
-                <option value="laomedeia">Laomedeia</option>
-                <option value="achernar">Achernar</option>
-                <option value="alnilam">Alnilam</option>
-                <option value="schedar">Schedar</option>
-                <option value="gacrux">Gacrux</option>
-                <option value="pulcherrima">Pulcherrima</option>
-                <option value="achird">Achird</option>
-                <option value="zubenelgenubi">Zubenelgenubi</option>
-                <option value="vindemiatrix">Vindemiatrix</option>
-                <option value="sadachbia">Sadachbia</option>
-                <option value="sadaltager">Sadaltager</option>
-                <option value="sulafat">Sulafat</option>
-              </select>
-            </div>
-
-            <div id="grok-voices" class="my-1" style="display: none;">
-              <label for="grok-tts-voice" class="div-label my-2">Grok Text-to-Speech Voice</label>
-              <select class="form-select form-select-sm" id="grok-tts-voice">
-                <!--
-                  xAI flagship voices (grok-tts). All voices are natively
-                  multilingual; grouped by the gender reported by the
-                  authoritative GET /v1/tts/voices roster. `eve` is the xAI
-                  default. Keep this list in sync with model_spec.js
-                  `grok-tts` → `tts_voices` (a Jest drift guard enforces it).
-                -->
-                <optgroup label="Female">
-                  <option value="ara">Ara</option>
-                  <option value="carina">Carina</option>
-                  <option value="celeste">Celeste</option>
-                  <option value="eve" selected>Eve</option>
-                  <option value="iris">Iris</option>
-                  <option value="luna">Luna</option>
-                  <option value="ursa">Ursa</option>
-                </optgroup>
-                <optgroup label="Male">
-                  <option value="altair">Altair</option>
-                  <option value="atlas">Atlas</option>
-                  <option value="castor">Castor</option>
-                  <option value="cosmo">Cosmo</option>
-                  <option value="helios">Helios</option>
-                  <option value="helix">Helix</option>
-                  <option value="kepler">Kepler</option>
-                  <option value="leo">Leo</option>
-                  <option value="lumen">Lumen</option>
-                  <option value="lux">Lux</option>
-                  <option value="naksh">Naksh</option>
-                  <option value="orion">Orion</option>
-                  <option value="perseus">Perseus</option>
-                  <option value="rex">Rex</option>
-                  <option value="rigel">Rigel</option>
-                  <option value="sal">Sal</option>
-                  <option value="sirius">Sirius</option>
-                  <option value="zagan">Zagan</option>
-                  <option value="zenith">Zenith</option>
-                </optgroup>
-              </select>
-            </div>
-
-            <div id="webspeech-voices" class="my-1" style="display: none;">
-              <label for="webspeech-voice" class="div-label my-2" data-i18n="ui.webSpeechVoice">Web Speech API Voice</label>
-              <select class="form-select form-select-sm" id="webspeech-voice">
-                <!-- Voice options will be populated by JavaScript -->
-              </select>
-            </div>
-
-            <div class="my-1" id="tts-speed-container">
-              <label for="tts-speed" class="div-label my-2" data-i18n="ui.ttsSpeed">TTS Speed (<span id="tts-speed-value">1.00</span>)</label><br />
-              <input type="range" class="div-range" min="0.70" max="1.20" step="0.01" value="1.00" id="tts-speed">
-            </div>
-
-            </div><!-- end #voice-panel-body -->
           </div>
 
           <div class="mx-2 me-1 flex-end">
@@ -984,6 +749,226 @@
             </div>
 
           </div>
+          <div id="voice-panel" class="mb-3 rounded shaded-panel overflow-hidden">
+            <h5 class="sidebar-collapse-toggle p-3 mb-0" role="button" tabindex="0" data-disclosure aria-controls="voice-panel-body" aria-expanded="true">
+              <span class="text" data-i18n="ui.speech"><i class="fas fa-comment-dots"></i> Speech</span>
+              <i class="fas fa-chevron-down sidebar-collapse-icon"></i>
+            </h5>
+            <div id="voice-panel-body" class="collapse show px-3 pb-3">
+
+            <div class="my-1">
+              <label for="stt-model" class="div-label my-2" data-i18n="ui.speechToTextModel">Speech-to-Text Model</label>
+              <select class="form-select form-select-sm" id="stt-model">
+                <option id="stt-model-placeholder" value="" disabled selected hidden data-i18n="ui.sttNoModelsAvailable">No STT models available (API key required)</option>
+                <option id="openai-stt-transcribe" value="gpt-transcribe" disabled>GPT Transcribe</option>
+                <option id="openai-stt-4o-diarize" value="gpt-4o-transcribe-diarize" disabled>GPT-4o Transcribe (Diarize)</option>
+                <option id="openai-stt-realtime-whisper" value="gpt-realtime-whisper" disabled>GPT Realtime Whisper &#9889;</option>
+                <option id="gemini-stt-flash" value="gemini-3.8-flash" disabled>Gemini 3.8 Flash</option>
+                <option id="elevenlabs-stt-scribe-v3" value="scribe_v3" disabled>ElevenLabs Scribe v3</option>
+                <option id="elevenlabs-stt-scribe-v2" value="scribe_v2" disabled>ElevenLabs Scribe v2</option>
+                <%# Options of a provider that is not offered (unsupportedProviders in model_spec.js) are not rendered %>
+                <% if MonadicDSL::ProviderConfig.offered?("cohere") %>
+                <option id="cohere-stt-transcribe" value="cohere-transcribe-2.0" disabled>Cohere Transcribe</option>
+                <% end %>
+                <% if MonadicDSL::ProviderConfig.offered?("mistral") %>
+                <option id="mistral-stt-voxtral" value="voxtral-mini-transcribe-3-0" disabled>Mistral Voxtral Transcribe</option>
+                <option id="mistral-stt-voxtral-3-1" value="voxtral-mini-transcribe-3-1" disabled>Mistral Voxtral Mini Transcribe 3.1</option>
+                <option id="mistral-stt-voxtral-small-3-1" value="voxtral-small-transcribe-3-1" disabled>Mistral Voxtral Small Transcribe 3.1</option>
+                <% end %>
+                <option id="xai-stt-option" value="xai-stt" disabled>xAI Speech-to-Text</option>
+              </select>
+            </div>
+
+            <div class="my-1">
+              <label for="tts-provider" class="div-label my-2" data-i18n="ui.textToSpeechProvider">Text-to-Speech Provider</label>
+              <select class="form-select form-select-sm" id="tts-provider">
+                <option id="openai-audio" value="openai-audio" disabled>OpenAI (gpt-audio)</option>
+                <option id="elevenlabs-flash-provider-option" value="elevenlabs-flash" disabled>ElevenLabs (Flash v2.5)</option>
+                <option id="elevenlabs-multilingual-provider-option" value="elevenlabs-multilingual" disabled>ElevenLabs (Multilingual v2)</option>
+                <option id="elevenlabs-v3-provider-option" value="elevenlabs-v3" disabled>ElevenLabs (v3)</option>
+                <option id="elevenlabs-v4-provider-option" value="elevenlabs-v4" disabled>ElevenLabs (v4)</option>
+                <option id="elevenlabs-v4-turbo-provider-option" value="elevenlabs-v4-turbo" disabled>ElevenLabs (v4 Turbo)</option>
+                <option id="gemini-flash-provider-option" value="gemini-flash" disabled>Gemini (Flash TTS)</option>
+                <option id="gemini-flash-lite-provider-option" value="gemini-flash-lite" disabled>Gemini (Flash-Lite TTS)</option>
+                <% if MonadicDSL::ProviderConfig.offered?("mistral") %>
+                <option id="mistral-tts-provider-option" value="mistral" disabled>Mistral (Voxtral TTS)</option>
+                <option id="mistral-3-1-provider-option" value="mistral-3-1" disabled>Mistral (Voxtral TTS 3.1)</option>
+                <% end %>
+                <option id="grok-tts-provider-option" value="grok" disabled>Grok TTS</option>
+                <option id="webspeech-provider-option" value="webspeech" selected>Web Speech API</option>
+              </select>
+              <div id="expressive-speech-indicator" class="mt-2" style="display: none;">
+                <span class="mc-badge mc-badge--grey"
+                      role="status"
+                      data-i18n-title="ui.expressiveSpeechTooltip"
+                      title="The selected TTS engine interprets speech markers that the assistant weaves into its replies.">
+                  <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
+                  <span data-i18n="ui.expressiveSpeech">Expressive Speech</span>
+                </span>
+              </div>
+            </div>
+
+            <div id="mistral-voices" class="my-1" style="display: none;">
+              <label for="mistral-tts-voice" class="div-label my-2">Mistral Text-to-Speech Voice</label>
+              <select class="form-select form-select-sm" id="mistral-tts-voice">
+                <!-- Voices populated by JavaScript from websocket mistral_voices message -->
+              </select>
+            </div>
+
+            <div id="elevenlabs-voices" class="my-1" style="display: none;">
+              <label for="elevenlabs-tts-voice" class="div-label my-2" data-i18n="ui.elevenLabsVoice">Elevenlabs Text-to-Speech Voice</label>
+              <select class="form-select form-select-sm" id="elevenlabs-tts-voice">
+              </select>
+            </div>
+
+            <div id="openai-voices" class="my-1">
+              <label for="tts-voice" class="div-label my-2" data-i18n="ui.openAIVoice">OpenAI Text-to-Speech Voice</label>
+              <select class="form-select form-select-sm" id="tts-voice">
+                <!--
+                  Voices listed here cover the union of OpenAI TTS models.
+                  Those marked data-tts-4o-only are exclusive to
+                  gpt-4o-mini-tts; JavaScript toggles them off when the
+                  user selects OpenAI TTS / TTS HD (tts-1 / tts-1-hd).
+                -->
+                <option value="alloy">Alloy</option>
+                <option value="ash">Ash</option>
+                <option value="ballad" data-tts-4o-only="true">Ballad</option>
+                <option value="coral">Coral</option>
+                <option value="echo">Echo</option>
+                <option value="fable">Fable</option>
+                <option value="onyx">Onyx</option>
+                <option value="nova">Nova</option>
+                <option value="sage">Sage</option>
+                <option value="shimmer">Shimmer</option>
+                <option value="verse" data-tts-4o-only="true">Verse</option>
+                <option value="marin" data-tts-4o-only="true">Marin</option>
+                <option value="cedar" data-tts-4o-only="true">Cedar</option>
+              </select>
+            </div>
+            
+            <div id="gemini-voices" class="my-1" style="display: none;">
+              <label for="gemini-tts-voice" class="div-label my-2" data-i18n="ui.geminiVoice">Gemini Text-to-Speech Voice</label>
+              <select class="form-select form-select-sm" id="gemini-tts-voice">
+                <!-- Voices will be populated by JavaScript from websocket gemini_voices message -->
+                <option value="zephyr">Zephyr</option>
+                <option value="puck">Puck</option>
+                <option value="charon">Charon</option>
+                <option value="kore">Kore</option>
+                <option value="fenrir">Fenrir</option>
+                <option value="leda">Leda</option>
+                <option value="orus">Orus</option>
+                <option value="aoede">Aoede</option>
+                <option value="callirrhoe">Callirrhoe</option>
+                <option value="autonoe">Autonoe</option>
+                <option value="enceladus">Enceladus</option>
+                <option value="iapetus">Iapetus</option>
+                <option value="umbriel">Umbriel</option>
+                <option value="algieba">Algieba</option>
+                <option value="despina">Despina</option>
+                <option value="erinome">Erinome</option>
+                <option value="algenib">Algenib</option>
+                <option value="rasalgethi">Rasalgethi</option>
+                <option value="laomedeia">Laomedeia</option>
+                <option value="achernar">Achernar</option>
+                <option value="alnilam">Alnilam</option>
+                <option value="schedar">Schedar</option>
+                <option value="gacrux">Gacrux</option>
+                <option value="pulcherrima">Pulcherrima</option>
+                <option value="achird">Achird</option>
+                <option value="zubenelgenubi">Zubenelgenubi</option>
+                <option value="vindemiatrix">Vindemiatrix</option>
+                <option value="sadachbia">Sadachbia</option>
+                <option value="sadaltager">Sadaltager</option>
+                <option value="sulafat">Sulafat</option>
+              </select>
+            </div>
+
+            <div id="grok-voices" class="my-1" style="display: none;">
+              <label for="grok-tts-voice" class="div-label my-2">Grok Text-to-Speech Voice</label>
+              <select class="form-select form-select-sm" id="grok-tts-voice">
+                <!--
+                  xAI flagship voices (grok-tts). All voices are natively
+                  multilingual; grouped by the gender reported by the
+                  authoritative GET /v1/tts/voices roster. `eve` is the xAI
+                  default. Keep this list in sync with model_spec.js
+                  `grok-tts` → `tts_voices` (a Jest drift guard enforces it).
+                -->
+                <optgroup label="Female">
+                  <option value="ara">Ara</option>
+                  <option value="carina">Carina</option>
+                  <option value="celeste">Celeste</option>
+                  <option value="eve" selected>Eve</option>
+                  <option value="iris">Iris</option>
+                  <option value="luna">Luna</option>
+                  <option value="ursa">Ursa</option>
+                </optgroup>
+                <optgroup label="Male">
+                  <option value="altair">Altair</option>
+                  <option value="atlas">Atlas</option>
+                  <option value="castor">Castor</option>
+                  <option value="cosmo">Cosmo</option>
+                  <option value="helios">Helios</option>
+                  <option value="helix">Helix</option>
+                  <option value="kepler">Kepler</option>
+                  <option value="leo">Leo</option>
+                  <option value="lumen">Lumen</option>
+                  <option value="lux">Lux</option>
+                  <option value="naksh">Naksh</option>
+                  <option value="orion">Orion</option>
+                  <option value="perseus">Perseus</option>
+                  <option value="rex">Rex</option>
+                  <option value="rigel">Rigel</option>
+                  <option value="sal">Sal</option>
+                  <option value="sirius">Sirius</option>
+                  <option value="zagan">Zagan</option>
+                  <option value="zenith">Zenith</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div id="webspeech-voices" class="my-1" style="display: none;">
+              <label for="webspeech-voice" class="div-label my-2" data-i18n="ui.webSpeechVoice">Web Speech API Voice</label>
+              <select class="form-select form-select-sm" id="webspeech-voice">
+                <!-- Voice options will be populated by JavaScript -->
+              </select>
+            </div>
+
+            <div class="my-1" id="tts-speed-container">
+              <label for="tts-speed" class="div-label my-2" data-i18n="ui.ttsSpeed">TTS Speed (<span id="tts-speed-value">1.00</span>)</label><br />
+              <input type="range" class="div-range" min="0.70" max="1.20" step="0.01" value="1.00" id="tts-speed">
+            </div>
+
+            </div><!-- end #voice-panel-body -->
+          </div>
+
+          <div id="interaction-panel" class="mb-3 rounded shaded-panel overflow-hidden">
+            <h5 class="sidebar-collapse-toggle p-3 mb-0" role="button" tabindex="0" data-disclosure aria-controls="interaction-panel-body" aria-expanded="true">
+              <span class="text" data-i18n="ui.interactionControls"><i class="fas fa-hand-pointer"></i> Interaction</span>
+              <i class="fas fa-chevron-down sidebar-collapse-icon"></i>
+            </h5>
+            <div id="interaction-panel-body" class="collapse show px-3 pb-3">
+            <div class="form-check form-switch mb-2" id="auto-speech-form">
+              <input class="form-check-input" type="checkbox" id="check-auto-speech">
+              <label class="form-check-label" for="check-auto-speech" data-i18n="ui.autoSpeech">Auto speech</label>
+            </div>
+            <div class="form-check form-switch mb-2" id="easy-submit-form">
+              <input class="form-check-input" type="checkbox" id="check-easy-submit">
+              <label class="form-check-label" for="check-easy-submit"><span data-i18n="ui.easySubmit">Easy submit</span> <small data-i18n="ui.easySubmitHint">(with Enter key or Stop button)</small></label>
+            </div>
+            <div class="form-check form-switch mb-2" id="config-auto-scroll">
+              <input class="form-check-input" type="checkbox" id="auto-scroll-toggle" checked>
+              <label class="form-check-label" for="auto-scroll-toggle" data-i18n="ui.autoScroll">Auto scroll while streaming</label>
+            </div>
+            <!-- Conversation initiation mode — sibling of the other interaction
+                 toggles since "who speaks first" is an interaction behavior, not
+                 a model parameter. -->
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="initiate-from-assistant">
+              <label class="form-check-label" for="initiate-from-assistant" data-i18n="ui.startFromAssistant">Start from assistant</label>
+            </div>
+            </div><!-- end #interaction-panel-body -->
+          </div>
+
           </div><!-- end #config-body -->
 
           <!-- Start button (outside collapse, always visible until session starts) -->
@@ -1087,6 +1072,7 @@
                       </div>
                       <div id="asr-p-value" class="textbox-caption me-2"></div>
                     </span>
+                    <button type="button" id="speech-settings" class="btn btn-sm btn-secondary me-2" data-menu-panel="auto-speech-form voice-panel-body" aria-haspopup="dialog" aria-expanded="false" title="Speech Settings" data-i18n-title="ui.speechSettings"><i class="fas fa-comment-dots" aria-hidden="true"></i> <span data-i18n="ui.speechSettings">Speech Settings</span></button>
                     <button id="word-table-status" type="button" class="word-table-status me-2" style="display: none;"></button>
                   </div>
                 </div>
@@ -1479,6 +1465,13 @@
         <i class="fas fa-ban"></i><span data-i18n="ui.cancel">Cancel</span>
       </button>
       <button type="button" id="status-close" class="btn-close" aria-label="Close" data-i18n-aria-label="ui.wordTable.close" hidden></button>
+      <%# The desktop app's own controls; hidden in another browser (app-tools.js). %>
+      <div id="app-tools" class="btn-panel" role="group" aria-label="App" data-i18n-aria-label="ui.appTools.label" hidden>
+        <button type="button" id="app-zoom-out" class="btn btn-sm btn-tool btn-icon" title="Zoom out" aria-label="Zoom out" data-i18n-title="ui.appTools.zoomOut" data-i18n-aria-label="ui.appTools.zoomOut"><i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i></button>
+        <button type="button" id="app-zoom-reset" class="btn btn-sm btn-tool btn-icon" title="Actual size" aria-label="Actual size" data-i18n-title="ui.appTools.zoomReset" data-i18n-aria-label="ui.appTools.zoomReset"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+        <button type="button" id="app-zoom-in" class="btn btn-sm btn-tool btn-icon" title="Zoom in" aria-label="Zoom in" data-i18n-title="ui.appTools.zoomIn" data-i18n-aria-label="ui.appTools.zoomIn"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i></button>
+        <button type="button" id="app-console" class="btn btn-sm btn-tool btn-icon" title="Console" aria-label="Console" data-i18n-title="ui.appTools.console" data-i18n-aria-label="ui.appTools.console"><i class="fa-solid fa-terminal" aria-hidden="true"></i></button>
+      </div>
     </footer>
     <div id="status-detail" hidden><div id="status-detail-items"></div></div>
     <div id="status-live" class="visually-hidden" role="status"></div>

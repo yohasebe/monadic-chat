@@ -50,7 +50,7 @@ describe('disclosures', () => {
 
   test('in the view, every panel heading names its panel and is in the keyboard\'s order, without Bootstrap\'s collapse', () => {
     const headings = Array.from(VIEW.matchAll(/<h5\b[^>]*data-disclosure[^>]*>/g), (m) => m[0]);
-    expect(headings.length).toBeGreaterThan(5);
+    expect(headings.length).toBe(4);
     headings.forEach((h) => {
       expect(h).toMatch(/tabindex="0"/);
       const id = h.match(/aria-controls="([^"]+)"/)[1];

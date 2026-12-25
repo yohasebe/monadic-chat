@@ -53,11 +53,6 @@ const settingsPage = (shared) => SETTINGS.replace('<head>', `<head><base href="/
 const VIEW_PAGE = VIEW.replace(/<%#[\s\S]*?%>/g, '').replace(/<%=[\s\S]*?%>/g, '').replace(/<%[\s\S]*?%>/g, '')
   .replace(/<script\b[\s\S]*?<\/script>/g, '');
 
-// The buttons the app's main process puts over the Web UI (main.js), run
-// as it runs them.
-const MAIN = fs.readFileSync(path.join(APP, 'main.js'), 'utf8');
-const FLOATING = MAIN.match(/const injectButtonJS = `([\s\S]*?)`;/)[1];
-
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
 
 function serve() {
@@ -263,21 +258,41 @@ async function main() {
         return { header: { face: css('main-nav').backgroundColor, line: css('main-nav').borderBottomColor }, group: css('layout-mode').backgroundColor, page: getComputedStyle(document.body).backgroundColor, bars };
       }, scripts);
     }
-    // The floating groups at the bottom right.
-    await look(page, `${base}/view`, []);
-    out.floating = await page.evaluate((script) => {
-      window.electronAPI = {};
-      (0, eval)(script);
-      const groups = Array.from(document.querySelectorAll('body > div > .btn-panel.btn-fab'));
-      return groups.map((g) => {
-        const panel = getComputedStyle(g).backgroundColor;
-        return Array.from(g.querySelectorAll('button')).map((b) => {
-          const r = b.getBoundingClientRect();
-          const cs = getComputedStyle(b);
-          return { label: b.getAttribute('aria-label'), width: r.width, height: r.height, fg: cs.color, bg: cs.backgroundColor, panel };
-        });
-      });
-    }, FLOATING);
+    // The header at each width with one of its menus open: its parts apart,
+    // the menu inside the window; where the keyboard is, and the open mark.
+    out.headerMenus = {};
+    for (const [width, id, dark] of [[1400, 'header-session', false], [1024, 'header-language', true], [820, 'header-theme', false], [390, 'header-session', true], [320, 'header-language', false]]) {
+      await look(page, `${base}/view`, [], { width, dark });
+      const scripts = ['js/monadic/dom-helpers.js', 'js/monadic/row-menu.js', 'js/monadic/menu-panels.js', 'js/monadic/app-tools.js'].map((f) => fs.readFileSync(path.join(PUBLIC, f), 'utf8'));
+      await page.evaluate((sources) => {
+        window.getTranslation = (_key, fallback) => fallback;
+        window.electronAPI = { zoomReset() {} };
+        const select = document.getElementById('conversation-language');
+        select.replaceChildren(...Array.from({ length: 58 }, (_, i) => new Option(`Language ${i}`, `x${i}`, false, i === 30)));
+        sources.forEach((src) => { (0, eval)(src); });
+      }, scripts);
+      await page.focus(`#${id}`);
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('ArrowDown');
+      await settled(page);
+      out.headerMenus[width] = await page.evaluate((button) => {
+        const box = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+        const css = (el) => getComputedStyle(el);
+        const menu = document.querySelector('.row-menu');
+        const list = menu.querySelector('.row-menu-list');
+        const at = document.activeElement;
+        const chosen = list && list.querySelector('[aria-selected="true"]');
+        return {
+          parts: [document.querySelector('.navbar-brand'), document.getElementById('header-menus'), document.getElementById('layout-mode')].map(box),
+          wide: document.documentElement.scrollWidth, window: { width: window.innerWidth, height: window.innerHeight },
+          menu: box(menu), under: box(document.getElementById(button)).bottom,
+          ring: { item: at.classList.contains('dropdown-item'), style: css(at).outlineStyle, face: css(at).backgroundColor },
+          mark: css(document.getElementById(button)).backgroundImage, rest: css(document.querySelector('#header-menus .btn[aria-expanded="false"]')).backgroundImage,
+          names: Array.from(document.querySelectorAll('#header-menus .btn')).map((b) => b.textContent.trim().length > 0 && css(b.querySelector('.header-menu-label')).display !== 'none'),
+          middle: chosen && Math.abs((box(chosen).top + box(chosen).bottom) / 2 - (box(list).top + box(list).bottom) / 2)
+        };
+      }, id);
+    }
     // Live Conversation: its button where the page focuses after a start,
     // Enter pressing it; its colors, at rest and live, in both themes.
     out.live = {};

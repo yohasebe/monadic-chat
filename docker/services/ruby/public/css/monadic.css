@@ -2029,7 +2029,7 @@ pre code {
   margin-bottom: 1rem;
 }
 
-#monadic-info-panel, #ai-status-panel, #control-panel, #theme-panel, #interaction-panel, #voice-panel {
+#monadic-info-panel, #ai-status-panel, #interaction-panel, #voice-panel {
   border: none;
   border-bottom: 1px solid var(--border-light);
   margin-bottom: 1rem;
@@ -2037,7 +2037,7 @@ pre code {
 
 /* Remove border from last section */
 
-#voice-panel {
+#interaction-panel {
   border-bottom: none;
 }
 
@@ -3298,7 +3298,7 @@ img.base64-image,
 
 /* Beside the message box and Start Session while the page is not connected. */
 .connection-band {
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
   padding: var(--spacing-xs) var(--spacing-sm);
   border: 1px solid var(--pal-red-line);
   border-radius: var(--radius-control);
@@ -4326,14 +4326,6 @@ i.fas.fa-bolt,
   }
   
   
-  /* Session buttons (reset/load/save) should be horizontal on mobile */
-  #control-panel button.btn {
-    display: inline-block;
-    width: auto;
-    margin: 5px 10px 5px 0; /* Increased right margin for better spacing */
-    padding: 6px 12px; /* Slightly increased padding */
-    font-size: inherit;
-  }
   
   /* Media/content buttons should be horizontal on mobile */
   #user-panel .row .col-auto {
@@ -4579,7 +4571,7 @@ i.fas.fa-bolt,
   }
   
   /* Optimize panel spacing on mobile */
-  #monadic-info-panel, #control-panel, #ai-status-panel, #voice-panel {
+  #monadic-info-panel, #ai-status-panel {
     margin-bottom: 0.6rem; /* Further reduce space between panels */
     padding-top: 0.6rem; /* Less padding to reduce overall spacing */
     padding-bottom: 0.6rem;
@@ -5291,7 +5283,8 @@ body.chat-tainted .func-play { display: none !important; }
    panel stays: "Start from assistant" is the greeting toggle. */
 .lc-app #auto-speech-form,
 .lc-app #easy-submit-form,
-.lc-app #voice-panel {
+.lc-app #voice-panel,
+.lc-app #speech-settings {
   display: none !important;
 }
 
@@ -5871,11 +5864,164 @@ body.side-pane-resizing {
    rule for every button makes a button inline and centers what it holds). */
 .dropdown-menu .dropdown-item {
   display: flex;
+  align-items: center;
   justify-content: flex-start;
+}
+.row-menu:not(.row-menu-panel):not(:has(> .row-menu-panel)) {
+  padding: var(--spacing-xs);
+}
+.row-menu .dropdown-item {
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+}
+.row-menu .dropdown-item > i:first-child:not(.row-menu-check) {
+  flex: none;
+  inline-size: 1.25rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.row-menu .dropdown-item:hover:not(:disabled) {
+  background-color: var(--tool-panel-bg);
+}
+/* Where the keyboard is, apart from the pointer's shade and the check. */
+.row-menu .dropdown-item:focus {
+  background-color: transparent;
+  box-shadow: none;
+}
+.row-menu .dropdown-item:focus-visible {
+  outline: 2px solid var(--text-secondary);
+  outline-offset: -2px;
+}
+.row-menu .dropdown-item[hidden] {
+  display: none;
+}
+.row-menu-label,
+.row-menu-note {
+  display: block;
+}
+.row-menu .row-menu-noted.dropdown-item {
+  align-items: flex-start;
+}
+.row-menu-noted > i:first-child {
+  line-height: inherit;
+}
+.row-menu-note {
+  max-width: 20rem;
+  color: var(--text-secondary);
+  white-space: normal;
+}
+/* A long set of choices: the field stays, the list under it scrolls. */
+.row-menu-searched.show {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+.row-menu-list {
+  min-height: 0;
+  overflow-y: auto;
+}
+.row-menu-search {
+  flex: none;
+}
+.row-menu-none:not(:empty) {
+  padding: 0.4rem 0.75rem;
+  color: var(--text-secondary);
+}
+.row-menu .row-menu-danger.dropdown-item,
+.row-menu .row-menu-danger.dropdown-item > i:first-child {
+  color: var(--pal-red-text);
 }
 .row-menu-panel {
   padding: var(--spacing-sm) var(--spacing-md);
   min-width: 15rem;
+}
+
+/* The header's buttons and the panel each opens (menu-panels.js). */
+.header-menus {
+  margin-right: var(--spacing-md);
+  background: var(--bg-panel);
+}
+.row-menu-check {
+  margin-inline-start: auto;
+  padding-inline-start: var(--spacing-lg);
+  color: var(--pal-accent-text);
+  visibility: hidden;
+}
+[aria-checked="true"] > .row-menu-check,
+[aria-selected="true"] > .row-menu-check {
+  visibility: visible;
+}
+.row-menu-panel #auto-speech-form {
+  margin-inline-start: 1rem; /* the settings under it are set in as much */
+  margin-bottom: var(--spacing-sm);
+}
+.row-menu-panel #voice-panel-body {
+  display: block;
+  width: min(24rem, calc(100vw - 3rem));
+}
+#header-language-name:not(:empty)::before {
+  content: ": ";
+}
+/* An open menu's button has a line under it, between its round corners: the
+   strong color is the layout's choice beside it. */
+.header-menus .btn[aria-expanded="true"] {
+  background: linear-gradient(var(--pal-accent-text), var(--pal-accent-text)) center bottom / calc(100% - 1rem) 2px no-repeat var(--tool-panel-bg);
+  color: var(--text-primary);
+}
+#main-nav,
+#main-nav .container-fluid {
+  min-width: 0;
+}
+@media (max-width: 479px) {
+  #main-nav .nav-text {
+    display: none;
+  }
+  #main-nav .navbar-brand {
+    margin-inline-start: 0 !important;
+  }
+}
+@media (max-width: 991px) {
+  /* Not shown, but still the button's name. */
+  .header-menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  #header-language-name:not(:empty)::before {
+    content: none;
+  }
+  .header-menus {
+    margin-right: var(--spacing-sm);
+  }
+}
+@media (max-width: 767px) {
+  #header-language-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .header-menus {
+    /* Beside the layout buttons, which are fixed at the right. */
+    margin-right: calc(3 * var(--btn-h-sm) + var(--spacing-md));
+    padding: 0;
+    gap: 0;
+    border: 0;
+  }
+  .header-menus .btn {
+    inline-size: var(--btn-h-sm);
+    padding-inline: 0;
+  }
+  #app-zoom-in,
+  #app-zoom-out {
+    display: none;
+  }
 }
 
 /* Side column tabs: Settings and the work screen (layout-controller.js).
@@ -6060,7 +6206,7 @@ body.side-pane-resizing {
 .workbench-place-desk.has-title:has(> .workbench-place-body > .work-screen-new-browser:not([hidden]):not(.is-away)) > .workbench-place-body {
   padding-top: var(--spacing-md);
 }
-/* An empty desk: where to drop a file, in the middle of a dashed area. */
+/* An empty desk: what to do, in the middle of a framed area. */
 .workbench-place-none {
   display: flex;
   flex-direction: column;
@@ -6069,8 +6215,9 @@ body.side-pane-resizing {
   gap: var(--spacing-sm);
   min-height: 9rem;
   padding: var(--spacing-md);
-  border: 1px dashed var(--border-color);
+  border: 1px solid var(--pal-accent-line);
   border-radius: var(--radius-container);
+  background: color-mix(in srgb, var(--pal-accent-soft) 60%, transparent);
   color: var(--text-secondary);
   text-align: center;
 }
@@ -6086,8 +6233,11 @@ body.side-pane-resizing {
 .workbench-place-none.workbench-place-press {
   aspect-ratio: 16 / 10;
   min-height: 0;
-  border: 2px dashed color-mix(in srgb, var(--pal-accent-mid) 60%, var(--border-color));
   cursor: pointer;
+}
+.workbench-place-none.workbench-place-drop {
+  aspect-ratio: auto;
+  min-height: 10rem;
 }
 .workbench-place-press[aria-disabled="true"] {
   cursor: default;
@@ -6101,7 +6251,8 @@ body.side-pane-resizing {
 .workbench-place-press:not([aria-disabled="true"]):focus-visible,
 #work-screen-pane.workbench-dropping .workbench-place-drop {
   border-color: var(--pal-accent-mid);
-  background: color-mix(in srgb, var(--pal-accent-soft) 25%, transparent);
+  background: var(--pal-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--pal-accent-mid);
   color: var(--pal-accent-text);
   outline: none;
 }

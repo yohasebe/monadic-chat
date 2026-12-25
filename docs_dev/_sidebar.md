@@ -46,6 +46,7 @@
   * [Frontend Details](frontend/)
   * [Safe WebSocket Send](frontend/safe_ws_send.md)
   * [Status Bar](frontend/status_bar.md)
+  * [Header Menus](frontend/header_menus.md)
 
 * ⚙️ Backend
   * [MDSL](mdsl/)

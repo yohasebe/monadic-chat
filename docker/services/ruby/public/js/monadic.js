@@ -476,8 +476,8 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   // if on Firefox, disable the #voice-panel
   if (runningOnFirefox) {
-    const voicePanel = $id("voice-panel");
-    $hide(voicePanel); }
+    $hide($id("voice-panel"));
+    $hide($id("speech-settings")); }
 });
 
 // Fallback implementations are now in shims.js
@@ -1795,8 +1795,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
 
-  // Choosing another app shows the menu in the side column: its settings
-  // are what the user looks at next.
+  // Choosing another app shows what the app is, in the side column.
   function showMenuPane() {
     const lc = window.LayoutController;
     if (lc && typeof lc.setPane === 'function' && lc.selectedPane() !== 'settings') lc.setPane('settings');

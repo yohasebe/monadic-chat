@@ -49,6 +49,7 @@ Component-specific documentation:
 - **[Frontend](frontend/)** - JavaScript modules and UI components
 - **[Safe WebSocket Send](frontend/safe_ws_send.md)** - The one way to send WebSocket messages
 - **[Status Bar](frontend/status_bar.md)** - What the line at the foot of the page shows
+- **[Header Menus](frontend/header_menus.md)** - The header's menus and the speech settings by the message box
 - **[Backend](ruby_service/)** - Ruby service implementation
 - **[Python Service](python_service/)** - Python service (JupyterLab & tools)
 - **[MDSL](mdsl/)** - Monadic DSL documentation

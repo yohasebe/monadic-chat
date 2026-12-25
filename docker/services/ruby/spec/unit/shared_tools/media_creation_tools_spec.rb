@@ -126,14 +126,14 @@ RSpec.describe MonadicSharedTools::MediaCreation do
   describe "the groups" do
     let(:groups) { %i[video_creation_gemini video_creation_xai music_creation_gemini] }
 
-    it "are registered with the tools' modules, and the settings a tool takes are the ones its group declares" do
+    it "are registered with the tools' modules, and the settings a tool takes are the ones its group declares, besides the sentence for the user" do
       groups.each do |name|
         group = MonadicSharedTools::Registry::TOOL_GROUPS.fetch(name)
         mod = Object.const_get(group[:module_name])
         entry = group[:tools].first
         taken = mod.instance_method(entry[:name]).parameters.map(&:last) - %i[session workbench]
 
-        expect(entry[:parameters].map { |p| p[:name] }).to match_array(taken), name.to_s
+        expect(entry[:parameters].map { |p| p[:name] }).to match_array(taken + [:say]), name.to_s
       end
     end
 

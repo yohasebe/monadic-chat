@@ -543,6 +543,250 @@ RSpec.describe "Stopping an answer" do
       words::LOCK.synchronize { words::TABLES.clear }
     end
 
+    describe "read before a tool that takes a while" do
+      # An app that writes before, calls tool, and writes after.
+      def maker_app(before:, tool:, after:, says: "", clears: false)
+        Object.new.tap do |app|
+          app.define_singleton_method(:api_request) do |_role, _session, &block|
+            block.call({ "type" => "fragment", "content" => before }) unless before.empty?
+            block.call({ "type" => "tool_executing", "content" => tool })
+            block.call({ "type" => "tool_says", "content" => says }) if says
+            block.call({ "type" => "clear_fragments" }) if clears
+            block.call({ "type" => "fragment", "content" => after }) unless after.empty?
+            [{ "choices" => [{ "message" => { "content" => before + after }, "finish_reason" => "stop" }] }]
+          end
+          app.define_singleton_method(:settings) { {} }
+        end
+      end
+
+      # The speech frames of a turn, up to the end of its last speech.
+      def speech_of(app, auto: true, limit: 400, provider: "webspeech", instructions: false)
+        allow(Monadic::Utils::TtsMarkerVocabulary).to receive(:instruction_capable?).and_return(true) if instructions
+        allow(CONFIG).to receive(:[]).and_call_original
+        allow(CONFIG).to receive(:[]).with("AUTO_TTS_MAX_BYTES").and_return(limit)
+        stub_const("APPS", { "FakeApp" => app })
+        obj = { "message" => "Hi", "app_name" => "FakeApp", "auto_speech" => auto, "tts_provider" => provider }
+        thread = host.send(:handle_ws_streaming, nil, obj, session, queue)
+        frames = []
+        over = ->(f) { auto ? f["type"] == "tts_complete" && !f["reply_continues"] : f["type"] == "streaming_complete" }
+        Timeout.timeout(5) { frames << JSON.parse(broadcasts.pop) until frames.any?(&over) }
+        frames
+      ensure
+        host.send(:stop_reply_work, thread) if thread
+      end
+
+      def said(frames)
+        frames.select { |f| f["type"] == "web_speech" }.map { |f| [f["content"].strip, f["reply_continues"] == true] }
+      end
+
+      it "is what was written so far, and the end of the answer reads only the rest" do
+        frames = speech_of(maker_app(before: "I will make a cat.", tool: "create_video", after: " Here it is."))
+        expect(said(frames)).to eq([["I will make a cat.", true], ["Here it is.", false]])
+        expect(frames.select { |f| f.key?("reply_continues") }.map { |f| f["type"] }).to eq(%w[web_speech tts_complete])
+      end
+
+      it "leaves the rest when the text before the tool was cleared" do
+        frames = speech_of(maker_app(before: "I will make a cat.", tool: "create_music", after: "Here it is.", clears: true))
+        expect(said(frames)).to eq([["I will make a cat.", true], ["Here it is.", false]])
+      end
+
+      it "is the sentence of the tool's call when nothing was written, shown and kept with the answer" do
+        frames = speech_of(maker_app(before: "", tool: "create_video", says: "A cat, then.", after: "Here it is."))
+        expect(said(frames)).to eq([["A cat, then.", true], ["Here it is.", false]])
+        expect(frames.select { |f| f["type"] == "fragment" }.map { |f| f["content"] }).to eq(["A cat, then.", "\n\nHere it is."])
+        expect(frames.map { |f| f["type"] }).not_to include("tool_says")
+        answer = Timeout.timeout(5) { queue.pop }
+        expect(answer.dig("responses", 0, "choices", 0, "message", "content")).to eq("A cat, then.\n\nHere it is.")
+      end
+
+      it "shows and reads no directive the model writes again after the tool" do
+        directive = "<<TTS:Voice: warm.\nPacing: steady.>>"
+        app = maker_app(before: "#{directive}I will make a cat.", tool: "create_video", after: "#{directive}Here it is.")
+        frames = speech_of(app, provider: "webspeech", instructions: true)
+        shown = frames.select { |f| f["type"] == "fragment" }.map { |f| f["content"] }.join
+        expect(shown).to eq("I will make a cat.\n\nHere it is.")
+        expect(said(frames)).to eq([["I will make a cat.", true], ["Here it is.", false]])
+
+        app = maker_app(before: "#{directive}I will look.", tool: "tavily_search", says: nil, after: "#{directive}Done.")
+        expect(said(speech_of(app, instructions: true))).to eq([["I will look. Done.", false]])
+      end
+
+      it "reads the line of a reply that made an image in the language of the page, without the path" do
+        offer = Monadic::Workbench::Offer
+        session[:parameters]["ui_language"] = "de"
+        line = offer.reply_text(Struct.new(:path, :notice).new("a/b.jpg", nil))
+        frames = speech_of(maker_app(before: "", tool: "create_image", says: "A cat, then.", after: line))
+        expect(said(frames)).to eq([["A cat, then.", true], [offer::SPOKEN["de"], false]])
+      end
+
+      it "ends the speech when nothing follows the tool" do
+        frames = speech_of(maker_app(before: "I will make a cat.", tool: "create_image", after: ""))
+        expect(said(frames)).to eq([["I will make a cat.", true]])
+        expect(frames.last).to include("type" => "tts_complete", "total_segments" => 0)
+      end
+
+      it "is left for the end before any other tool, with nothing written, or past the limit" do
+        frames = speech_of(maker_app(before: "I will look.", tool: "tavily_search", after: " Done.", says: nil))
+        expect(said(frames)).to eq([["I will look. Done.", false]])
+        frames = speech_of(maker_app(before: "", tool: "create_video", after: "Done."))
+        expect(said(frames)).to eq([["Done.", false]])
+        frames = speech_of(maker_app(before: "I will make a cat.", tool: "create_video", after: " Done."), limit: 10)
+        expect(said(frames).map(&:last)).to eq([false])
+      end
+
+      # What a turn asks to be read: the arguments of each speech, to its end.
+      def readings_of(app, count:, auto: true)
+        allow(CONFIG).to receive(:[]).and_call_original
+        allow(CONFIG).to receive(:[]).with("AUTO_TTS_MAX_BYTES").and_return(100)
+        allow(Monadic::Utils::TtsMarkerVocabulary).to receive(:instruction_capable?).and_return(true)
+        asked = Queue.new
+        allow(host).to receive(:start_tts_playback) { |**args| asked << args && nil }
+        allow(host).to receive(:start_reply_speech).and_call_original
+        allow(host).to receive(:stop_tts_threads).and_call_original
+        stub_const("APPS", { "FakeApp" => app })
+        obj = { "message" => "Hi", "app_name" => "FakeApp", "auto_speech" => auto, "tts_provider" => "webspeech" }
+        thread = host.send(:handle_ws_streaming, nil, obj, session, queue)
+        wait_for_answer_made(thread)
+        readings = Array.new(count) { Timeout.timeout(5) { asked.pop } }
+        sleep 0.05 if count.zero?
+        expect(asked).to be_empty
+        readings
+      ensure
+        host.send(:stop_reply_work, thread) if thread
+      end
+
+      it "is not read with reading aloud off, nor is anything else" do
+        app = maker_app(before: "I will make a cat.", tool: "create_video", after: " Done.")
+        expect(readings_of(app, count: 0, auto: false)).to eq([])
+        expect(host).not_to have_received(:start_reply_speech)
+      end
+
+      it "leaves the rest what the limit of the answer has left, spoken the same way" do
+        app = maker_app(before: "<<TTS:warm>>I will make a cat.", tool: "create_video", after: " Done.")
+        first, rest = readings_of(app, count: 2)
+        expect(first).to include(text: "I will make a cat.", instructions: "warm", reply_continues: true)
+        expect(rest).to include(text: "Done.", instructions: "warm", max_bytes: 100 - "I will make a cat.".bytesize)
+      end
+
+      it "stops the speech of the answer before it once, and not its own" do
+        before = Thread.new { sleep }
+        host.instance_variable_set(:@tts_thread, before)
+        readings_of(maker_app(before: "I will make a cat.", tool: "create_video", after: " Done."), count: 2)
+        expect(before.join(5)).not_to be_nil
+        expect(host).to have_received(:stop_tts_threads).with("a new answer").once
+      end
+
+      it "is held, as the rest is, to the chat it began in" do
+        begun = Queue.new
+        allow(CONFIG).to receive(:[]).and_call_original
+        allow(CONFIG).to receive(:[]).with("AUTO_TTS_MAX_BYTES").and_return(400)
+        allow(host).to receive(:start_reply_speech) do |_handle, over:, **|
+          begun << over
+          Thread.new {}
+        end
+        stub_const("APPS", { "FakeApp" => maker_app(before: "I will make a cat.", tool: "create_video", after: " Done.") })
+        obj = { "message" => "Hi", "app_name" => "FakeApp", "auto_speech" => true, "tts_provider" => "webspeech" }
+        thread = host.send(:handle_ws_streaming, nil, obj, session, queue)
+        overs = Array.new(2) { Timeout.timeout(5) { begun.pop } }
+        expect(overs.map(&:call)).to eq([false, false])
+        session[Monadic::Workspace::Chats::SESSION_KEY] = Monadic::Workspace::Ids.generate(:chat)
+        expect(overs.map(&:call)).to all(be(true))
+      ensure
+        host.send(:stop_reply_work, thread) if thread
+      end
+
+      it "is the last that is read when the user stops the reading after it was sent" do
+        release = Queue.new
+        app = Object.new.tap do |a|
+          a.define_singleton_method(:api_request) do |_role, _session, &block|
+            block.call({ "type" => "fragment", "content" => "I will make a cat." })
+            block.call({ "type" => "tool_says", "content" => "" })
+            release.pop
+            block.call({ "type" => "fragment", "content" => " Done." })
+            [{ "choices" => [{ "message" => { "content" => "I will make a cat. Done." }, "finish_reason" => "stop" }] }]
+          end
+          a.define_singleton_method(:settings) { {} }
+        end
+        allow(CONFIG).to receive(:[]).and_call_original
+        allow(CONFIG).to receive(:[]).with("AUTO_TTS_MAX_BYTES").and_return(400)
+        stub_const("APPS", { "FakeApp" => app })
+        obj = { "message" => "Hi", "app_name" => "FakeApp", "auto_speech" => true, "tts_provider" => "webspeech" }
+        thread = host.send(:handle_ws_streaming, nil, obj, session, queue)
+        frames = []
+        Timeout.timeout(5) { frames << JSON.parse(broadcasts.pop) until frames.any? { |f| f["type"] == "tts_complete" } }
+        host.send(:handle_ws_stop_tts, nil, {}, session)
+        release << true
+        wait_for_answer_made(thread)
+        sleep 0.05
+        expect(said(frames + sent)).to eq([["I will make a cat.", true]])
+      ensure
+        host.send(:stop_reply_work, thread) if thread
+      end
+
+      it "tells no error when it fails: the page would take the answer for over" do
+        speaking = lambda do |text, **|
+          text.include?("cat") ? { "type" => "error", "content" => "no speech" } : { "type" => "audio", "content" => "QQ==" }
+        end
+        allow(host).to receive(:tts_api_request, &speaking)
+        audio = Queue.new
+        allow(WebSocketHelper).to receive(:send_audio_to_session) { |json, _| audio << JSON.parse(json) }
+        errors = []
+        allow(host).to receive(:send_error) { |content, *_| errors << content }
+        speech_of(maker_app(before: "I will make a cat.", tool: "create_video", after: " Done."), provider: "elevenlabs-v3")
+        expect(errors).to eq([])
+        expect(audio.pop).not_to have_key("reply_continues")
+        expect(audio).to be_empty
+      end
+    end
+
+    describe "after another of the same answer" do
+      let(:started) { Queue.new }
+      let(:go_on) { Queue.new }
+
+      def first_speech
+        host.send(:start_reply_speech, handle) do
+          thread = Thread.new { go_on.pop }
+          host.instance_variable_set(:@tts_thread, thread)
+          started << thread
+          thread
+        end
+      end
+
+      it "waits until that one was sent" do
+        first = first_speech
+        started.pop
+        second = host.send(:start_reply_speech, handle, after: first) { started << :second }
+        sleep 0.05
+        expect(started).to be_empty
+        go_on << true
+        expect(second.join(5)).not_to be_nil
+        expect(started.pop).to eq(:second)
+      end
+
+      it "is not started when it is over by then" do
+        first = first_speech
+        started.pop
+        over = false
+        second = host.send(:start_reply_speech, handle, after: first, over: -> { over }) { started << :second }
+        first.join(5)
+        over = true
+        go_on << true
+        expect(second.join(5)).not_to be_nil
+        expect(started).to be_empty
+      end
+
+      it "is not started when the answer was cancelled meanwhile" do
+        first = first_speech
+        speech = started.pop
+        second = host.send(:start_reply_speech, handle, after: first) { started << :second }
+        first.join(5)
+        WebSocketHelper::Replies.cancel(handle)
+        expect(speech.join(5)).not_to be_nil
+        expect(second.join(5)).not_to be_nil
+        expect(started).to be_empty
+      end
+    end
+
     it "played by hand names no answer" do
       host.send(:start_tts_playback, text: "Hello there.", provider: "webspeech", voice: nil, speed: 1,
                                      response_format: "mp3", language: "en", manual_play: true, ws_session_id: "tab-1")

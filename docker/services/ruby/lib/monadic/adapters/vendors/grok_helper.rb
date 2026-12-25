@@ -105,17 +105,7 @@ module GrokHelper
         tool_calls = msg["tool_calls"] || msg[:tool_calls]
         output_items = []
 
-        # Add text content as a message item
-        output_items << {
-          "type" => "message",
-          "role" => "assistant",
-          "content" => [
-            {
-              "type" => "output_text",
-              "text" => content.to_s
-            }
-          ]
-        }
+        output_items << grok_assistant_text(content)
 
         # Add function calls
         tool_calls.each do |tool_call|
@@ -135,17 +125,7 @@ module GrokHelper
         func_calls = msg["assistant_function_calls"] || msg[:assistant_function_calls]
         output_items = []
 
-        # Add text content as a message item
-        output_items << {
-          "type" => "message",
-          "role" => "assistant",
-          "content" => [
-            {
-              "type" => "output_text",
-              "text" => content.to_s
-            }
-          ]
-        }
+        output_items << grok_assistant_text(content)
 
         # Add function calls (already in Responses API format)
         func_calls.each do |fc|
@@ -175,6 +155,15 @@ module GrokHelper
         end
       end
     end.flatten.compact
+  end
+
+  # The text of an assistant message that called tools, as a message item; nil
+  # when it has none, only calls.
+  private def grok_assistant_text(content)
+    text = content.is_a?(Array) ? content.filter_map { |part| part["text"] || part[:text] }.join : content.to_s
+    return if text.strip.empty?
+
+    { "type" => "message", "role" => "assistant", "content" => [{ "type" => "output_text", "text" => text }] }
   end
 
   # Configure tools for the API request body (app tools + PTD + SSOT + websearch)

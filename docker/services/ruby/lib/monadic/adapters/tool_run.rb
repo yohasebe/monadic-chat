@@ -6,8 +6,10 @@ require_relative '../utils/error_pattern_detector'
 require_relative '../utils/progressive_tool_manager'
 require_relative '../utils/error_formatter'
 require_relative '../utils/tts_text_extractor'
+require_relative '../utils/privacy/words'
 require_relative '../workbench/caller'
 require_relative '../workbench/focus'
+require_relative '../shared_tools/say_first'
 
 # One run of a tool the model called, the same for every provider. The
 # provider's helper reads the call from its API's response (name and
@@ -49,6 +51,9 @@ module ToolRun
   # amend: what the provider makes of the result before it is counted and
   #   returned (the result is given).
   #
+  # What a tool that takes a while has the reply say first (SayFirst) goes
+  # to the block as `tool_says` just before the tool runs.
+  #
   # The reply's text is taken from the tool an app names for it
   # (tts_target): when that tool succeeded, the reply ends with it, and the
   # provider's round does not ask the model again
@@ -61,12 +66,18 @@ module ToolRun
     end
 
     settings = APPS[app]&.settings
+    said, arguments = MonadicSharedTools::SayFirst.split(function_name, arguments)
     given = arguments
     ErrorPatternDetector.note_arguments(session, function_name, arguments)
     value = Monadic::Utils::ToolDispatchGuard.refusal(session, app, function_name) || refuse&.call ||
             ErrorPatternDetector.repeat_refusal(session, function_name, arguments)
     value ||= begin
       given = tool_arguments_as_taken(app, session, function_name, arguments, settings)
+      if said
+        # Text of the reply, not an argument: tokens such as ${SHARED} stay.
+        said = Monadic::Utils::Privacy::Words.put_back(said)
+        block&.call({ "type" => "tool_says", "content" => said })
+      end
       if function_name == 'request_tool'
         Monadic::Utils::ProgressiveToolManager.handle_request_tool(
           session: session, app_name: app, app_settings: settings || {}, argument_hash: given

@@ -405,5 +405,12 @@ RSpec.describe Monadic::Utils::TtsTextProcessors do
     it 'reports true for openai-tts-4o (instruction-mode display sanitizer)' do
       expect(described_class.tag_aware?('openai-tts-4o')).to be true
     end
+
+    it 'shows no directive written again after a tool, whichever provider speaks' do
+      text = "I will.\n\n<<TTS:warm\nslow>>\n\nDone."
+      %w[openai-tts-4o gemini-flash grok].each do |provider|
+        expect(described_class.sanitize_for_display(provider, text)).to eq("I will.\n\nDone.")
+      end
+    end
   end
 end

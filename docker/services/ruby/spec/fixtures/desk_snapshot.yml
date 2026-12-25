@@ -1492,7 +1492,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e16827c9d2ab10fe3ce50bb649ed874683255782fc0cc7868e3b2ebd570a9153
+  definitions: 39f2c0a0e261e915595c1b21886ac3d1f31088f20c4a2a0a92775f994e854db5
   offered:
   - remove_from_context
   - clear_context
@@ -1792,7 +1792,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: dcf49e044f1d49ad3cc979112b936eb37c4fb90004b0416c8400b3b9dec88da5
+  definitions: 2775288c25b5df3f760e274668fb2d2356e5c929be1806685ff8acd95c5a528c
   offered:
   - remove_from_context
   - clear_context
@@ -2519,7 +2519,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 4acedbda03d0d5dec6098371af2afb2691ee9d48bf612da267cb14650bc180f1
+  definitions: fd4099549b81108c3b46109e7557f15616ab45328fbf051a6b4690978d60705e
   offered:
   - remove_from_context
   - clear_context
@@ -3661,7 +3661,7 @@ CodeInterpreterGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 8138e9b56a9c0a0b5d806e5c3766399b3c2bdb18c97a81bb7d62e75af1bb47f6
+  definitions: a84bc3b14411d205295172364f0054da78b4c78e15b9212ec46a6511452bf1bc
   offered:
   - remove_from_context
   - clear_context
@@ -4002,7 +4002,7 @@ CodeInterpreterGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d91beab857bc6bbb2787dfaa70a79fa095e9fd00385529fc719aaa569b7ac89c
+  definitions: 3ed8b7cbb9bafcb76fe4ff90a47abe042ca1de07d463a3ac65f8dc7dfbfd0d3c
   offered:
   - remove_from_context
   - clear_context
@@ -4594,7 +4594,7 @@ CodeInterpreterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a683ad6295c3e8ebf0558ae03a316f5983ff8b346738413ed2f4026233ad420c
+  definitions: aa61257169c4e5713472bf83340a52f4ea61451f197643d5700c0221d31ffe53
   offered:
   - remove_from_context
   - clear_context
@@ -5684,7 +5684,7 @@ CodingAssistantGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a462c12a796253b74322e079b3e1a3d3458c4ad011f5743789af30b27c728062
+  definitions: d2cec76b54a46ca9806324b2b01272572547c5da98bfd96f7e26314dfe0d5fe2
   offered:
   - remove_from_context
   - clear_context
@@ -5997,7 +5997,7 @@ CodingAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 243f66a45142c1f84b43d96661c20450a3a184fa3a58a2db9b4882f7da6cf217
+  definitions: 47d5224c73b5e094bedeb5b9ef4765a293d9c78cac033cdd8a411360ea121228
   offered:
   - remove_from_context
   - clear_context
@@ -6764,7 +6764,7 @@ CodingAssistantOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 949ee019c3d41a2417512139e88ed0bf2e9d9dfc4773cdf66c99e3c1f0667605
+  definitions: b5ed9cdd09c484e11baa9dab7c8a2d96eab4d88b280d9eb2ea78d13ad05b5885
   offered:
   - remove_from_context
   - clear_context
@@ -7361,7 +7361,7 @@ ConceptVisualizerOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 144fae63d0de31a8b958c75e51056522438b9c852c07e3c407eba0e3c7083398
+  definitions: 39ff4f0de3134b5092e2b379a87b0ec88f17a2b19bb159af5f09adb28c01ef08
   offered:
   - remove_from_context
   - clear_context
@@ -8163,7 +8163,7 @@ DrawIOGrapherGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a21e091026b488516b4bd086928fbb9c3b378c620ccfe5bd1ce34255e3591ff7
+  definitions: 9795833778a8f777324060e5e05e9ed61279fe55b1d66096babc295c393ae8a8
   offered:
   - remove_from_context
   - clear_context
@@ -8468,7 +8468,7 @@ DrawIOGrapherGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b190c557d9ec0b28df5e62f864f260c80866a244fe954a9b85853e43125f6522
+  definitions: bde238236eb9cae10cf96595e97954d2db2cebd7c55d2da8fb83a5a20cea99ea
   offered:
   - remove_from_context
   - clear_context
@@ -8761,7 +8761,7 @@ DrawIOGrapherOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 144fae63d0de31a8b958c75e51056522438b9c852c07e3c407eba0e3c7083398
+  definitions: 39ff4f0de3134b5092e2b379a87b0ec88f17a2b19bb159af5f09adb28c01ef08
   offered:
   - remove_from_context
   - clear_context
@@ -11421,7 +11421,7 @@ LanguagePracticeGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 0c6c56302553477aeb78116270acb1308d4f0334489abed98c063770dcdc7d94
+  definitions: 7bba3975ab4d3426eea0f7a2f1677936a73f44de0f97f04f3eb55bb0e657bc18
   offered:
   - remove_from_context
   - clear_context
@@ -11629,7 +11629,7 @@ LanguagePracticeGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: bbd2195809b21c843bfb32422774909dcc7f7282768821bb9f41a3070d49b6ad
+  definitions: 66bbcee73b3816c39ad3297aec80a11d88f75132f4e092f440b7cccbda689b0e
   offered:
   - remove_from_context
   - clear_context
@@ -12164,7 +12164,7 @@ LanguagePracticeOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c1fda9592312ebb7b1814dfb5c45d0c49e720cee807559fc079cdaed3ae10e9c
+  definitions: b44b9a647b0d26da27389dc535db32dd8200dcc24b58434333ded5ce01b800f7
   offered:
   - remove_from_context
   - clear_context
@@ -12366,7 +12366,7 @@ LiveConversationGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d535e8b6913aa3f57ffcbff289ec6fab289f0123205c241746a848c81bbe40fd
+  definitions: db625851506d8f5d29093efc8eb71cd43c41371259db0e9a12fbd60290a3dccd
   offered:
   - preview_drawio
   - request_tool
@@ -12638,7 +12638,7 @@ LiveConversationGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 8fb48748a31384fedea1472d91f0a33d53d7b982484ccd6b2a1ed46edb8bfff7
+  definitions: 0c1b0fc5392bb4a7ff324c3dc7fd6ccd823d8e525b610442f7c918aaedd50d15
   offered:
   - preview_drawio
   - request_tool
@@ -12907,7 +12907,7 @@ LiveConversationOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: ddc5abef73c578717b9cb18bb7229fbd8c85b98d827f6b088996237790acf2b8
+  definitions: 3ce0cd971d98dc9ea010d0f09f2786e4360c222ec9df18ba7ed6535bf1dbbb32
   offered:
   - preview_drawio
   - request_tool
@@ -13929,7 +13929,7 @@ MailComposerGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e16827c9d2ab10fe3ce50bb649ed874683255782fc0cc7868e3b2ebd570a9153
+  definitions: 39f2c0a0e261e915595c1b21886ac3d1f31088f20c4a2a0a92775f994e854db5
   offered:
   - remove_from_context
   - clear_context
@@ -14234,7 +14234,7 @@ MailComposerGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: dcf49e044f1d49ad3cc979112b936eb37c4fb90004b0416c8400b3b9dec88da5
+  definitions: 2775288c25b5df3f760e274668fb2d2356e5c929be1806685ff8acd95c5a528c
   offered:
   - remove_from_context
   - clear_context
@@ -14976,7 +14976,7 @@ MailComposerOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 4acedbda03d0d5dec6098371af2afb2691ee9d48bf612da267cb14650bc180f1
+  definitions: fd4099549b81108c3b46109e7557f15616ab45328fbf051a6b4690978d60705e
   offered:
   - remove_from_context
   - clear_context
@@ -16046,7 +16046,7 @@ MathTutorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e16827c9d2ab10fe3ce50bb649ed874683255782fc0cc7868e3b2ebd570a9153
+  definitions: 39f2c0a0e261e915595c1b21886ac3d1f31088f20c4a2a0a92775f994e854db5
   offered:
   - remove_from_context
   - clear_context
@@ -16362,7 +16362,7 @@ MathTutorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: dcf49e044f1d49ad3cc979112b936eb37c4fb90004b0416c8400b3b9dec88da5
+  definitions: 2775288c25b5df3f760e274668fb2d2356e5c929be1806685ff8acd95c5a528c
   offered:
   - remove_from_context
   - clear_context
@@ -16902,7 +16902,7 @@ MathTutorOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 4acedbda03d0d5dec6098371af2afb2691ee9d48bf612da267cb14650bc180f1
+  definitions: fd4099549b81108c3b46109e7557f15616ab45328fbf051a6b4690978d60705e
   offered:
   - remove_from_context
   - clear_context
@@ -17501,7 +17501,7 @@ MermaidGrapherGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a21e091026b488516b4bd086928fbb9c3b378c620ccfe5bd1ce34255e3591ff7
+  definitions: 9795833778a8f777324060e5e05e9ed61279fe55b1d66096babc295c393ae8a8
   offered:
   - remove_from_context
   - clear_context
@@ -17806,7 +17806,7 @@ MermaidGrapherGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b190c557d9ec0b28df5e62f864f260c80866a244fe954a9b85853e43125f6522
+  definitions: bde238236eb9cae10cf96595e97954d2db2cebd7c55d2da8fb83a5a20cea99ea
   offered:
   - remove_from_context
   - clear_context
@@ -18099,7 +18099,7 @@ MermaidGrapherOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 144fae63d0de31a8b958c75e51056522438b9c852c07e3c407eba0e3c7083398
+  definitions: 39ff4f0de3134b5092e2b379a87b0ec88f17a2b19bb159af5f09adb28c01ef08
   offered:
   - remove_from_context
   - clear_context
@@ -20582,7 +20582,7 @@ NovelWriterGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: '0340934483172e8db290e460bc40a39f72a7ea4a7f7dff81b5e6cb507df390c6'
+  definitions: a30d58fd4a9ed8e996fc3113a9973953f78a793954bfec8f90f746085a2d5ec2
   offered:
   - remove_from_context
   - clear_context
@@ -20915,7 +20915,7 @@ NovelWriterGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cfd3a16f948634e72fcb31e85df3a7fccd33e4799a6b0c15b22b21dde0e36999
+  definitions: c394e7c6e52f387eb9521773658145e66cb27daae481cedf8598141d5a9d306f
   offered:
   - remove_from_context
   - clear_context
@@ -21741,7 +21741,7 @@ NovelWriterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e14f8fab8cadb8f04989f03461b0e4ce95c572efabe67cedff87f37b74948ca8
+  definitions: bfd92ffb064f982321d3204974ef16557f8d3f95ba75d6e3dee0bd4b48014242
   offered:
   - remove_from_context
   - clear_context
@@ -22963,7 +22963,7 @@ ResearchAssistantGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 36c8db6b51e0198fbd0625fef52cb123586b41e51260af3a9d1012b28d240dbd
+  definitions: 1a30df12cc87e2cab000c6d3a8e1d8fec044dd2dc58294c14d09dd7206026fb0
   offered:
   - remove_from_context
   - clear_context
@@ -23329,7 +23329,7 @@ ResearchAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3b84111381b989b532feebc3e8e4802844fd287ef808ebc09207238588b2a5f5
+  definitions: 306e27fe7a2a0477beb0e51e673b4f8cae46d11a0781441970b445483acbf7e9
   offered:
   - remove_from_context
   - clear_context
@@ -23971,7 +23971,7 @@ ResearchAssistantOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3d7e0cfb9ae2d54aede98dab8831a729e376de3448229d261f4a6460d415b038
+  definitions: 76958953ae92c03d1ee82f5aded73dc223b54cd403a9b3b6c815ed4b7411f3bf
   offered:
   - remove_from_context
   - clear_context
@@ -24844,7 +24844,7 @@ SyntaxTreeOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 144fae63d0de31a8b958c75e51056522438b9c852c07e3c407eba0e3c7083398
+  definitions: 39ff4f0de3134b5092e2b379a87b0ec88f17a2b19bb159af5f09adb28c01ef08
   offered:
   - remove_from_context
   - clear_context
@@ -25934,7 +25934,7 @@ TranslateGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6b81df53424a6bb7cc1a356d727376bfadfdae5d74c8e816f4bce795fc4906e7
+  definitions: 06fede4f363e99ad057aa84cdd89568f8a46fcaa170e76726c42be5281fe681c
   offered:
   - remove_from_context
   - clear_context
@@ -26255,7 +26255,7 @@ TranslateGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 5a589a9383dcd3840aebdd7853a39de9e30b0a35646e75dd9b879b147fa661b1
+  definitions: c29a25bdb843736977e3b21de5a7bf4925276acd005c5366506a14ee066f94d6
   offered:
   - remove_from_context
   - clear_context
@@ -27045,7 +27045,7 @@ TranslateOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 84e13e17b9c90b905fe6c9287e24ad97985c42457da2b93a89ad6d93cb19abd4
+  definitions: f7a724674d42e36b1f23b3b932546e4bae37da2be3e4b1669e3d396fa2664b11
   offered:
   - remove_from_context
   - clear_context
@@ -28536,7 +28536,7 @@ VoiceChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a21e091026b488516b4bd086928fbb9c3b378c620ccfe5bd1ce34255e3591ff7
+  definitions: 9795833778a8f777324060e5e05e9ed61279fe55b1d66096babc295c393ae8a8
   offered:
   - remove_from_context
   - clear_context
@@ -28841,7 +28841,7 @@ VoiceChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b190c557d9ec0b28df5e62f864f260c80866a244fe954a9b85853e43125f6522
+  definitions: bde238236eb9cae10cf96595e97954d2db2cebd7c55d2da8fb83a5a20cea99ea
   offered:
   - remove_from_context
   - clear_context
@@ -29583,7 +29583,7 @@ VoiceChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 144fae63d0de31a8b958c75e51056522438b9c852c07e3c407eba0e3c7083398
+  definitions: 39ff4f0de3134b5092e2b379a87b0ec88f17a2b19bb159af5f09adb28c01ef08
   offered:
   - remove_from_context
   - clear_context
@@ -30118,7 +30118,7 @@ VoiceInterpreterGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d6d41f172718a0e3c7e75f8a8bd3404bdbd47e87aa9c1b5c537a35efe7581647
+  definitions: 160bdc49214201cb866a699b692dabb6d0c33eec7d3bda78244173e86e5ddb2d
   offered:
   - load_context
   - save_translation
@@ -30203,7 +30203,7 @@ VoiceInterpreterGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 981f9f2baa6ba2b8276a375854b902259015ba4402d4332726bc517ba5679a15
+  definitions: 6b9aff5698584708a945a13ca31790c97aea1a7abb868c35e54482b274f1b18c
   offered:
   - load_context
   - save_translation
@@ -30436,7 +30436,7 @@ VoiceInterpreterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a4bd1490c9553e67cf1a366fc3aa3f4298398e85364ba66fa428e3a1425f346e
+  definitions: 9aa094a501fcc8671fd29f1a8cd14c481aaabb8344cdb449f7ce1a1d7e28b31a
   offered:
   - load_context
   - save_translation

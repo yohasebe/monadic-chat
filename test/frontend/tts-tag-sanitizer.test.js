@@ -183,6 +183,13 @@ describe('TtsTagSanitizer', () => {
         .toBe('Hello, how can I help?');
     });
 
+    it('shows no directive written again after a tool, whichever provider speaks', () => {
+      const input = 'I will.\n\n<<TTS:warm\nslow>>\n\nDone.';
+      ['openai-tts-4o', 'gemini-flash', 'grok'].forEach((provider) => {
+        expect(window.TtsTagSanitizer.sanitizeForDisplay(input, provider)).toBe('I will.\n\nDone.');
+      });
+    });
+
     it('strips a leftover <<TTS:...>> sentinel for a cross-family active provider', () => {
       // Session was on openai-tts-4o, now on grok — leftover sentinel in
       // a prior message should still not surface in the transcript.

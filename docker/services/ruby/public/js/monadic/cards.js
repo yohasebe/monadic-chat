@@ -177,6 +177,7 @@ function attachEventListeners(card) {
       // silentDrop avoids alerting the user about something that
       // already isn't happening. Replaces the prior manual null-guard.
       window.safeWsSend({ message: "STOP_TTS" }, { silentDrop: true });
+      if (window.BackgroundReply && window.BackgroundReply.stopSpeech) window.BackgroundReply.stopSpeech();
 
       if (typeof window.responseStarted !== 'undefined') {
         window.responseStarted = false;

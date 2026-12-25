@@ -340,6 +340,43 @@ describe('BackgroundReply (page)', () => {
     expect(BackgroundReply._state().running).toBe(1);
     expect(bridge.report).not.toHaveBeenCalled();
   });
+
+  describe('speech read before a tool of an answer', () => {
+    const state = (extra) => BackgroundReply.onReplyState(Object.assign({ type: 'reply_state', request_id: 'a' }, extra));
+
+    beforeEach(() => {
+      window.WsAudioQueue = { answerOver: jest.fn() };
+      load();
+      state({ state: 'running' });
+      window.WsAudioQueue.answerOver.mockClear();
+    });
+
+    afterEach(() => { delete window.WsAudioQueue; });
+
+    test('waits for the rest when the answer is done, and no longer when it ended without one', () => {
+      state({ state: 'finished', outcome: 'done' });
+      expect(window.WsAudioQueue.answerOver).not.toHaveBeenCalled();
+      state({ state: 'running', request_id: 'b' });
+      window.WsAudioQueue.answerOver.mockClear();
+      state({ state: 'finished', outcome: 'no_reply', request_id: 'b' });
+      expect(window.WsAudioQueue.answerOver).toHaveBeenCalledTimes(1);
+    });
+
+    test('leaves an answer of which nothing was read yet as it is, when another is stopped', () => {
+      BackgroundReply.stopSpeech();
+      expect(BackgroundReply.refusesSpeech({ type: 'audio', reply_speech: 'a' })).toBe(false);
+    });
+
+    test('is the last taken once the user stopped the reading, until the next answer', () => {
+      const speech = (id, extra) => BackgroundReply.refusesSpeech(Object.assign({ type: 'audio', reply_speech: id }, extra));
+      expect(speech('a', { reply_continues: true })).toBe(false);
+      BackgroundReply.stopSpeech();
+      expect(speech('a')).toBe(true);
+      state({ state: 'finished', outcome: 'done' });
+      state({ state: 'running', request_id: 'b' });
+      expect(speech('b')).toBe(false);
+    });
+  });
 });
 
 // websocket.js is not loaded in these tests: the close handler is pinned in

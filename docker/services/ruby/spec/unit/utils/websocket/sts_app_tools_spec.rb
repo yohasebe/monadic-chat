@@ -248,6 +248,9 @@ RSpec.describe "Live Conversation tools of the session's app" do
       expect(tools[name]).to include(background: true, answers: true)
     end
     expect(tools["create_image"]).to include(background: true, answers: false)
+    # The model speaks itself: the call has no sentence for the reply.
+    expect(tools["create_image"][:parameters].to_s).to include("prompt")
+    expect(tools["create_image"][:parameters].to_s).not_to include("say")
   end
 
   it "lets one take longer than a live session's own short tools, and one that draws longer still" do

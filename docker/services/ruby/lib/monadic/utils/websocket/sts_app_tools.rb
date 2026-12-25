@@ -83,6 +83,8 @@ module WebSocketHelper
                .map { |group| (group[:name] || group["name"]).to_sym }
     table = (STS_APP_TOOL_GROUPS & imported).each_with_object({}) do |group, tools|
       MonadicSharedTools::Registry.tools_for(group).each do |spec|
+        # The model speaks itself: it is not asked for the sentence a reply shows first.
+        spec.parameters = spec.parameters.reject { |param| param == MonadicSharedTools::SayFirst::PARAMETER }
         next if STS_TOOLS.key?(spec.name) || STS_APP_TOOLS_LEFT_OUT.include?(spec.name) || !app.respond_to?(spec.name)
 
         tools[spec.name] = sts_app_tool_entry(app, spec, group)

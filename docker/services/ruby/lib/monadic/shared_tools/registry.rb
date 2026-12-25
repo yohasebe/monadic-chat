@@ -8,6 +8,7 @@ require_relative '../workbench/draw_tool'
 require_relative '../workbench/look_tool'
 require_relative 'manual'
 require_relative 'music_examples'
+require_relative 'say_first'
 require_relative 'wikipedia'
 require_relative 'second_opinion'
 
@@ -1681,6 +1682,7 @@ module MonadicSharedTools
                          "not sent again when it fails. Do not call it twice in one reply. When the image " \
                          "is made, say that OpenAI's image model made it.",
             parameters: [
+              SayFirst::PARAMETER,
               { name: :prompt, type: "string",
                 description: "The description of the image, in the user's words where they gave them, at most " \
                              "1000 characters.", required: true },
@@ -1700,9 +1702,10 @@ module MonadicSharedTools
                          "drawn on an image, whose drawing marks where to change. That image is sent to " \
                          "OpenAI; the item itself stays as it is, and the new image is shown beside it. Call it " \
                          "only when the user asks to change a picture that is on the work screen. A call " \
-                         "makes one image in one request, which is not sent again when it fails. Do not " \
-                         "call it twice in one reply. When the image is made, say that OpenAI's image model made it.",
+                         "makes one image in one request, which is not sent again when it fails. " \
+                         "Do not call it twice in one reply. When the image is made, say that OpenAI's image model made it.",
             parameters: [
+              SayFirst::PARAMETER,
               { name: :item, type: "string",
                 description: "The id of the image item on the work screen (from the work screen observation, " \
                              "or from the result of the tool that put it there).", required: true },
@@ -1733,6 +1736,7 @@ module MonadicSharedTools
                          "not sent again when it fails. Do not call it twice in one reply. When the image " \
                          "is made, say that Gemini's image model made it.",
             parameters: [
+              SayFirst::PARAMETER,
               { name: :prompt, type: "string",
                 description: "The description of the image, in the user's words where they gave them, at most " \
                              "1000 characters, with the proportions when the user asked for some.", required: true }
@@ -1746,9 +1750,10 @@ module MonadicSharedTools
                          "drawn on an image, whose drawing marks where to change. That image is sent to " \
                          "Gemini; the item itself stays as it is, and the new image is shown beside it. Call it " \
                          "only when the user asks to change a picture that is on the work screen. A call " \
-                         "makes one image in one request, which is not sent again when it fails. Do not " \
-                         "call it twice in one reply. When the image is made, say that Gemini's image model made it.",
+                         "makes one image in one request, which is not sent again when it fails. " \
+                         "Do not call it twice in one reply. When the image is made, say that Gemini's image model made it.",
             parameters: [
+              SayFirst::PARAMETER,
               { name: :item, type: "string",
                 description: "The id of the image item on the work screen (from the work screen observation, " \
                              "or from the result of the tool that put it there).", required: true },
@@ -1773,6 +1778,7 @@ module MonadicSharedTools
                          "not sent again when it fails. Do not call it twice in one reply. When the image " \
                          "is made, say that xAI's image model made it.",
             parameters: [
+              SayFirst::PARAMETER,
               { name: :prompt, type: "string",
                 description: "The description of the image, in the user's words where they gave them, at most " \
                              "1000 characters.", required: true },
@@ -1792,9 +1798,10 @@ module MonadicSharedTools
                          "drawn on an image, whose drawing marks where to change. That image is sent to " \
                          "xAI; the item itself stays as it is, and the new image is shown beside it. Call it " \
                          "only when the user asks to change a picture that is on the work screen. A call " \
-                         "makes one image in one request, which is not sent again when it fails. Do not " \
-                         "call it twice in one reply. When the image is made, say that xAI's image model made it.",
+                         "makes one image in one request, which is not sent again when it fails. " \
+                         "Do not call it twice in one reply. When the image is made, say that xAI's image model made it.",
             parameters: [
+              SayFirst::PARAMETER,
               { name: :item, type: "string",
                 description: "The id of the image item on the work screen (from the work screen observation, " \
                              "or from the result of the tool that put it there).", required: true },
@@ -1820,6 +1827,7 @@ module MonadicSharedTools
             name: "create_video",
             description: "Have Gemini's video model make one new video (720p, 3 to 10 seconds, with sound) from a description, or from the description and one image of the work screen; it is shown on the work screen. Call it only when the user asks for a video to be generated. A call makes one video in one request and takes a few minutes; it costs more than an image, so say so in a few words when the user asks for several. The request is not sent again when it fails. Do not call it twice in one reply. When the video is made, say that Gemini's video model made it.",
             parameters: [
+              SayFirst::PARAMETER,
               { name: :prompt, type: "string",
                 description: "The description of what to make, in the user's words where they gave them, at most 2000 characters.",
                 required: true },
@@ -1844,6 +1852,7 @@ module MonadicSharedTools
             name: "create_video",
             description: "Have xAI's video model make one new video (with sound) from a description, or from the description and one image of the work screen; it is shown on the work screen. Call it only when the user asks for a video to be generated. A call makes one video in one request and takes a few minutes; it costs more than an image, so say so in a few words when the user asks for several. The request is not sent again when it fails. Do not call it twice in one reply. When the video is made, say that xAI's video model made it.",
             parameters: [
+              SayFirst::PARAMETER,
               { name: :prompt, type: "string",
                 description: "The description of what to make, in the user's words where they gave them, at most 2000 characters.",
                 required: true },
@@ -1871,6 +1880,7 @@ module MonadicSharedTools
             name: "create_music",
             description: "Have Google's music model make one new piece of music from a description; the track, and its lyrics when it has them, are shown on the work screen. Call it only when the user asks for music to be generated. A call makes one track in one request and takes a few minutes. The request is not sent again when it fails. Do not call it twice in one reply. When the track is made, say that Google's music model made it.",
             parameters: [
+              SayFirst::PARAMETER,
               { name: :prompt, type: "string",
                 description: "The description of the music (genre, mood, instruments, tempo, and lyrics for a song), at most 2000 characters.",
                 required: true },

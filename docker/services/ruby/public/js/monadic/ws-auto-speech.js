@@ -224,6 +224,9 @@
     const reasoningActive = typeof window.isReasoningStreamActive === 'function' && window.isReasoningStreamActive();
     const streamingActive = window.streamingResponse === true;
 
+    // Speech read before a tool: its answer is still being made.
+    if (window._replyContinues) return;
+
     if (reasoningActive || streamingActive) {
       ensureThinkingSpinnerVisible();
       return;

@@ -154,6 +154,16 @@ def layout_buttons():
     return [(mode, style, icon, pressed == 'true') for mode, pressed, style, icon in found]
 
 
+def header_menus():
+    """The header's menus, in the page's order: [(style, icon, label key)]."""
+    html = read('views', 'index.erb')
+    found = re.findall(r'<button\b[^>]*\bid="header-[a-z]+"[^>]*>\s*<i class="(fas|far|fa-solid|fa-regular) (fa-[a-z0-9-]+)"[^>]*></i>\s*'
+                       r'<span class="header-menu-label" data-i18n="([\w.]+)"', html)
+    if len(found) != 3:
+        raise SystemExit('views/index.erb has the header menus in a way the figure does not read')
+    return found
+
+
 def card_functions():
     """The assistant card's functions, in the card's order: [(name, style, icon)]."""
     source = read('public', 'js', 'monadic', 'card-renderer.js')
@@ -734,7 +744,7 @@ def system_settings(table, color, title):
 
 
 def speech_panel(table, color, title):
-    """The Speech panel of the menu."""
+    """The Speech panel of the current settings."""
     figure = Figure(color, title)
     page_keys(['ui.speech', 'ui.speechToTextModel', 'ui.textToSpeechProvider', 'ui.webSpeechVoice', 'ui.ttsSpeed'])
     word = lambda key: plain(label(table, key))  # noqa: E731
@@ -776,10 +786,21 @@ def web_interface(table, color, title):
     used = figure.text(68, 63, 'Monadic', 17, ink, '600')
     figure.text(68 + used + 5, 63, 'Chat', 17, color('pal-amber-strong'), '700')
     figure.callout(90, 21)
-    # The layout buttons at the right, one group, the mode chosen filled
+    # The menus, left of the layout buttons
     buttons = layout_buttons()
     gw = 26 * len(buttons)
     gx = 868 - gw
+    menus = [(style, icon, plain(label(table, key))) for style, icon, key in header_menus()]
+    mw = sum(12 + 6 + text_width(text, 12, '600') + 20 for _, _, text in menus)
+    mx = gx - 12 - mw
+    figure.add('<rect x="%.1f" y="45" width="%.1f" height="24" rx="4" fill="%s" stroke="%s"/>'
+               % (mx, mw, color('tool-panel-bg'), line))
+    figure.callout(mx + mw / 2, 21)
+    for style, icon, text in menus:
+        figure.icon(style, icon, mx + 10, 51, 12, color('tool-fg'))
+        used = figure.text(mx + 28, 61, text, 12, color('tool-fg'), '600')
+        mx += 12 + 6 + used + 20
+    # The layout buttons at the right, one group, the mode chosen filled
     figure.add('<rect x="%.1f" y="45" width="%d" height="24" rx="4" fill="%s" stroke="%s"/>'
                % (gx, gw, color('tool-panel-bg'), line))
     for i, (_, style, icon, pressed) in enumerate(buttons):

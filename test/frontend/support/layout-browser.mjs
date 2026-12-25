@@ -94,7 +94,10 @@ function serve() {
 // reaches the columns' computed flex in the next frame, so two frames are
 // waited for first.
 const measure = async () => {
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  await frames();
+  await Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {})));
+  await frames();
   const box = (id) => {
     const el = document.getElementById(id);
     if (!el) return null;

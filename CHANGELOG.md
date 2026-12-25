@@ -49,6 +49,11 @@
     - A table in a message is as wide as its content
     - The status, the progress of the AI's work and `Cancel` are in a bar at the foot of the page, in place of the box at the top right and the spinner over the page
     - A notice stays in the status bar until you close it, and waits behind a button while the AI is working
+    - `Session Controls`, `Conversation Language` and `Theme` are menus in the header; the language list has a search field
+    - `Speech` and `Interaction` are in the current settings; `Speech Settings` below the message box opens the speech settings during a conversation
+    - The `Menu` tab is called `Information`
+    - In the internal browser, the zoom and console buttons are in the status bar, and `Reset All` is in `Session Controls`
+    - When Monadic Chat stops and starts again, the internal browser's page connects by itself; open an external browser from the app again
     - While the page is not connected, a message says so above the message box
     - Texts and drawn documents on the work screen are shown at their whole height and scroll with the tab, and drawings are centered
     - Items on the work screen have no drag handle; move them with their menu or ×

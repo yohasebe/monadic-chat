@@ -76,6 +76,7 @@ describe('WsAudioConstants Module', () => {
   test('provides reconnect constants', () => {
     expect(constants.maxReconnectAttempts).toBe(5);
     expect(constants.baseReconnectDelay).toBe(1000);
+    expect(constants.slowReconnectDelay).toBe(15000);
   });
 
   test('sets backward-compat window properties', () => {

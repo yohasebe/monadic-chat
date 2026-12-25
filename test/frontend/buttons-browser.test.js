@@ -82,15 +82,26 @@ describe('The shared buttons in a browser', () => {
     bar.forEach((b) => near(b.height, SMALL));
   });
 
-  test('the floating buttons over the Web UI are two groups of small square tools, without colors of their own', () => {
-    expect(r.floating.map((g) => g.map((b) => b.label))).toEqual([
-      ['Zoom In', 'Zoom Out', 'Reset Zoom'], ['Reset All', 'Monadic Chat Console']
-    ]);
-    r.floating.flat().forEach((b) => {
-      near(b.width, SMALL);
-      near(b.height, SMALL);
-      expect(b.bg).toBe('rgba(0, 0, 0, 0)');
-      expect(contrast(b.fg, b.panel)).toBeGreaterThanOrEqual(4.5);
+  test.each(['1400', '1024', '820', '390', '320'])('at %s px the header\'s parts are apart and an open menu is inside the window under its button', (width) => {
+    const h = r.headerMenus[width];
+    h.parts.forEach((part, i) => {
+      if (i) expect(part.left).toBeGreaterThanOrEqual(h.parts[i - 1].right);
+      expect(part.right).toBeLessThanOrEqual(h.window.width);
+    });
+    expect(h.wide).toBeLessThanOrEqual(h.window.width);
+    expect(h.menu.left).toBeGreaterThanOrEqual(0);
+    expect(h.menu.right).toBeLessThanOrEqual(h.window.width);
+    expect(h.menu.top).toBeGreaterThanOrEqual(h.under);
+    expect(h.menu.bottom).toBeLessThanOrEqual(h.window.height);
+    expect(h.names).toEqual([true, true, true]);
+  });
+
+  test('a menu frames where the keyboard is, its button is marked while it is open, and a long list opens at its chosen one', () => {
+    Object.values(r.headerMenus).forEach((h) => {
+      expect(h.ring).toEqual({ item: true, style: 'solid', face: 'rgba(0, 0, 0, 0)' });
+      expect(h.mark).toMatch(/linear-gradient/);
+      expect(h.rest).not.toMatch(/linear-gradient/);
+      if (h.middle !== null) expect(h.middle).toBeLessThanOrEqual(1);
     });
   });
 

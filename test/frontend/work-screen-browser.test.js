@@ -1,7 +1,6 @@
 // The work screen in a real browser, with the real stylesheets and the
 // scripts that run it: the keyboard on its tabs, the documents
-// shown on its desk, and the floating buttons the app puts over the page
-// (moved off what they cover). Driven by
+// shown on its desk. Driven by
 // support/work-screen-browser.mjs in a child process; a run that does not
 // finish is a failure.
 const path = require('path');
@@ -46,16 +45,5 @@ describe('The work screen in a browser', () => {
     expect(img.height / img.width).toBeCloseTo(4, 1);
     expect(Math.abs(frame.width - img.width)).toBeLessThanOrEqual(1);
     expect(Math.abs((frame.left - box.left) - (box.right - frame.right))).toBeLessThanOrEqual(1);
-  });
-
-  test('the floating buttons move by their grip, dragged or with the keys, are kept in place, and never leave the window', () => {
-    const { start, dragged, reloaded, past, key, home } = r.floating;
-    expect(start).toMatchObject({ right: 10, bottom: 10, groups: 2 });
-    expect(start.label).toBe('Move these buttons (drag, or the arrow keys)');
-    expect(dragged).toMatchObject({ right: 210, bottom: 110 });
-    expect(reloaded).toMatchObject({ right: 210, bottom: 110 });
-    expect(past).toMatchObject({ left: 0, top: 0 });
-    expect(key).toMatchObject({ left: 0, top: 10 });
-    expect(home).toMatchObject({ right: 10, bottom: 10 });
   });
 });

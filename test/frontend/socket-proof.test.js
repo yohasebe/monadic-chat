@@ -252,7 +252,7 @@ describe('trying to connect again', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     window.MonadicWs = { notLetIn: () => false, usable: (ws) => ws.readyState === 1 && ws.monadicProven !== false };
-    window.WsAudioConstants = { maxReconnectAttempts: 5, baseReconnectDelay: 1000 };
+    window.WsAudioConstants = { maxReconnectAttempts: 5, baseReconnectDelay: 1000, slowReconnectDelay: 12000 };
     global.setAlert = jest.fn();
     global.getTranslation = (_key, fallback) => fallback;
     global.stoppedOnPurpose = () => false;
@@ -268,10 +268,10 @@ describe('trying to connect again', () => {
     ['setAlert', 'getTranslation', 'stoppedOnPurpose', 'forgetForSession'].forEach((name) => { delete global[name]; });
   });
 
-  test('counts the tries across the connections it makes, waits longer each time and stops at the limit', () => {
+  test('counts the tries across the connections it makes, waits longer each time, and after the quick tries goes on at one pace', () => {
     let lost = { readyState: 3 };
     const waits = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 8; i++) {
       const before = window.connect_websocket.mock.calls.length;
       window.reconnect_websocket(lost);
       let waited = 0;
@@ -281,9 +281,9 @@ describe('trying to connect again', () => {
     }
 
     expect(waits[0]).toBe(0);
-    expect(waits.slice(1, 4).every((wait, i, all) => wait > 0 && (i === 0 || wait > all[i - 1]))).toBe(true);
-    expect(waits.slice(4)).toEqual([null, null]);
-    expect(window.connect_websocket).toHaveBeenCalledTimes(4);
+    expect(waits.slice(1, 5).every((wait, i, all) => wait > 0 && (i === 0 || wait > all[i - 1]))).toBe(true);
+    expect(waits.slice(5)).toEqual([12000, 12000, 12000]);
+    expect(window.connect_websocket).toHaveBeenCalledTimes(8);
   });
 
   test('runs the callback of an open connection only once it is proved', () => {

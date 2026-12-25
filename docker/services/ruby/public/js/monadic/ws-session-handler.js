@@ -49,6 +49,7 @@ function handleLanguageUpdated(data) {
  * @param {string} language - A language code, or "auto"
  */
 function setMessageLanguage(language) {
+  if (window.MenuPanels) window.MenuPanels.showLanguage();
   const messages = $id('discourse');
   if (!messages) return;
   if (language && language !== 'auto') messages.setAttribute('lang', language);

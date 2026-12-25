@@ -39,12 +39,20 @@
   }
 
   // No connection will come of this try (not let in, stopped on purpose,
-  // tries used up): what waited is handed over now, once, and not kept for
+  // tried for long): what waited is handed over now, once, and not kept for
   // a later connection. Each such send goes through safeWsSend, which on a
   // connection that is not open sends nothing, says so and leaves the
   // input as it was.
   function giveUp() {
     runWaiting(window.ws);
+  }
+
+  // The app's own window is let in again when Monadic Chat is started
+  // again; another browser has to be opened from the app.
+  function cannotConnect() {
+    return window.electronAPI
+      ? [getTranslation('ui.messages.connectionRetrying', 'Cannot connect to Monadic Chat. Start it if it is stopped; this page connects by itself.'), 'offline']
+      : [getTranslation('ui.messages.connectionReopen', 'Cannot connect to Monadic Chat. If it was stopped, copy what you typed, start it, and open this page from the app again.'), 'stopped'];
   }
 
   function reconnect_websocket(currentWs, callback) {
@@ -69,6 +77,8 @@
     // Prevent multiple reconnection attempts for the same WebSocket
     if (currentWs && currentWs._isReconnecting) {
       if (window.debugWebSocket) console.log("Already attempting to reconnect, skipping duplicate attempt");
+      // Between slow tries a send is not held: it is told at once.
+      if (currentWs._reconnectAttempts > ((window.WsAudioConstants || {}).maxReconnectAttempts || 5)) giveUp();
       return;
     }
 
@@ -82,24 +92,10 @@
     const maxReconnectAttempts = (window.WsAudioConstants || {}).maxReconnectAttempts || 5;
     const baseReconnectDelay = (window.WsAudioConstants || {}).baseReconnectDelay || 1000;
 
-    // Limit maximum reconnection attempts
-    if (currentWs && currentWs._reconnectAttempts >= maxReconnectAttempts) {
-      console.error(`Maximum reconnection attempts (${maxReconnectAttempts}) reached.`);
-      giveUp();
-      // In silent mode, keep showing 'Stopped'; otherwise show failure
-      if (!window.silentReconnectMode) {
-        const connectionFailedRefreshText = getTranslation('ui.messages.connectionFailedRefresh', 'Connection failed - please refresh page');
-        setAlert(`<i class='fa-solid fa-server'></i> ${connectionFailedRefreshText}`, "stopped");
-      }
-
-      // Properly clean up any pending timers
-      currentWs._isReconnecting = false;
-      if (window._wsReconnectionTimer) {
-        clearTimeout(window._wsReconnectionTimer);
-        window._wsReconnectionTimer = null;
-      }
-      return;
-    }
+    // After the quick tries the page goes on trying, slowly, until the
+    // server is there again. What waited is handed over at each such try.
+    const slow = Boolean(currentWs && currentWs._reconnectAttempts >= maxReconnectAttempts);
+    if (slow) giveUp();
 
     // Mark as reconnecting
     if (currentWs) {
@@ -108,7 +104,11 @@
 
     // Calculate exponential backoff delay (use currentWs for attempt tracking, fallback to 0)
     const attemptCount = (currentWs && currentWs._reconnectAttempts) || 0;
-    const delay = baseReconnectDelay * Math.pow(1.5, attemptCount);
+    const slowReconnectDelay = (window.WsAudioConstants || {}).slowReconnectDelay || 15000;
+    const delay = slow ? slowReconnectDelay : baseReconnectDelay * Math.pow(1.5, attemptCount);
+
+    // A connection on its way is looked at again soon, also between slow tries.
+    const soon = slow ? baseReconnectDelay : delay;
 
     // Clear any existing reconnection timer
     if (window._wsReconnectionTimer) {
@@ -133,15 +133,7 @@
             window.stopPing();
           }
 
-          // After maximum attempts, just show final error and don't reconnect
           const currentAttempts = currentWs ? currentWs._reconnectAttempts : 0;
-          if (currentAttempts >= maxReconnectAttempts) {
-            if (currentWs) currentWs._isReconnecting = false;
-            giveUp();
-            const connectionFailedRefreshText = getTranslation('ui.messages.connectionFailedRefresh', 'Connection failed - please refresh page');
-            setAlert(`<i class='fa-solid fa-server'></i> ${connectionFailedRefreshText}`, "stopped");
-            return; // Exit without creating new connection
-          }
 
           // Get connection details
           let connectionDetails = "";
@@ -157,8 +149,12 @@
 
           // In silent mode, do not spam connection messages
           if (!window.silentReconnectMode) {
-            const message = `<i class='fa-solid fa-sync fa-spin'></i> Connecting${connectionDetails}...`;
-            setAlert(message, "offline");
+            if (slow) {
+              const [text, kind] = cannotConnect();
+              setAlert(`<i class='fa-solid fa-server'></i> ${text}`, kind);
+            } else {
+              setAlert(`<i class='fa-solid fa-sync fa-spin'></i> Connecting${connectionDetails}...`, "offline");
+            }
           }
 
           // Clear audio state before reconnection to prevent stale sequences
@@ -200,24 +196,24 @@
 
         case WebSocket.CLOSING:
           // Wait for socket to fully close before reconnecting
-          if (window.debugWebSocket) console.log(`Socket is closing. Waiting ${delay}ms before reconnection attempt.`);
+          if (window.debugWebSocket) console.log(`Socket is closing. Waiting ${soon}ms before reconnection attempt.`);
           later(() => {
             if (currentWs) {
               currentWs._isReconnecting = false; // Reset flag before next attempt
             }
             reconnect_websocket(currentWs);
-          }, delay);
+          }, soon);
           break;
 
         case WebSocket.CONNECTING:
           // Socket is still trying to connect, wait a bit before checking again
-          if (window.debugWebSocket) console.log(`Socket is connecting. Checking again in ${delay}ms.`);
+          if (window.debugWebSocket) console.log(`Socket is connecting. Checking again in ${soon}ms.`);
           later(() => {
             if (currentWs) {
               currentWs._isReconnecting = false; // Reset flag before next attempt
             }
             reconnect_websocket(currentWs);
-          }, delay);
+          }, soon);
           break;
 
         case WebSocket.OPEN:

@@ -103,7 +103,7 @@ The Chat app keeps a context alongside the conversation. Deleting a turn takes b
 Can you write a short Python script that generates a Fibonacci sequence?
 ```
 
-2. Copy the code with the copy icon on the message, or save the whole conversation with **Export** in the Session Controls panel
+2. Copy the code with the copy icon on the message, or save the whole conversation with **Export** in **Session Controls** in the header
 
 ## Step 5: Code Execution
 
@@ -131,7 +131,7 @@ Browse [all available apps and provider capabilities](../basic-usage/basic-apps.
 
 ## Tips for Success
 
-1. **Save your conversations**: Use **Export** in the Session Controls panel to save a chat as a JSON file, or **Keep this conversation** in the **Library** tab to keep it in the Library as a document. The exported file carries the app's parameter settings as well, so importing it restores them
+1. **Save your conversations**: Use **Export** in **Session Controls** in the header to save a chat as a JSON file, or **Keep this conversation** in the **Library** tab to keep it in the Library as a document. The exported file carries the app's parameter settings as well, so importing it restores them
 2. **Check the logs**: If something goes wrong, the console shows what happened
 3. **Run the same task on different providers**: Most apps exist in several provider variants, so the same prompt can be compared side by side — see [Comparing Providers](../reference/providers.md#comparing-providers)
 

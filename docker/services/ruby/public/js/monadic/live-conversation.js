@@ -56,7 +56,7 @@
   // any stylesheet state.
   const HIDDEN_IN_LC = [
     'ai-user-row', 'ai-status-panel', 'auto-speech-form', 'easy-submit-form',
-    'voice-panel', 'reasoning-effort-container',
+    'voice-panel', 'speech-settings', 'reasoning-effort-container',
     'thinking-display-container', 'model_parameters',
     'context-size-col', 'max-tokens-col', 'config-limits-toggle', 'show-all-models-form'
   ];

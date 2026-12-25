@@ -59,6 +59,7 @@ describe('WsReconnectHandler', () => {
   afterEach(() => {
     jest.useRealTimers();
     delete window._wsReconnectionTimer;
+    delete window.electronAPI;
     delete window.silentReconnectMode;
     delete window.debugWebSocket;
     delete window.ws;
@@ -114,15 +115,35 @@ describe('WsReconnectHandler', () => {
       expect(window.connect_websocket).not.toHaveBeenCalled();
     });
 
-    it('should stop after max reconnection attempts', () => {
+    it('asks another browser to open the page from the app again', () => {
+      loadHandler().reconnect_websocket({ readyState: 3, _reconnectAttempts: 5 });
+      expect(global.setAlert).toHaveBeenCalledWith(expect.stringContaining('open this page from the app again'), 'stopped');
+    });
+
+    it.each([0, 2])('looks again soon at a connection on its way (state %i) between slow tries', (state) => {
       const handler = loadHandler();
-      const mockWs = { readyState: 3, _reconnectAttempts: 5 };
-      handler.reconnect_websocket(mockWs);
+      const opening = { readyState: state, _reconnectAttempts: 6 };
+      window.ws = opening;
+      handler.reconnect_websocket(opening);
+      opening.readyState = 1;
+      const send = jest.fn();
+      opening._isReconnecting = true;
+      opening._reconnectAttempts = 0;
+      handler.reconnect_websocket(opening, send);
+      expect(send).not.toHaveBeenCalled();
+      jest.advanceTimersByTime(1000);
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it('goes on slowly after the quick tries, and in the app\'s window says that the page connects by itself', () => {
+      window.electronAPI = {};
+      const handler = loadHandler();
+      handler.reconnect_websocket({ readyState: 3, _reconnectAttempts: 5 });
+      expect(global.setAlert).toHaveBeenCalledWith(expect.stringContaining('connects by itself'), 'offline');
+      jest.advanceTimersByTime(14999);
       expect(window.connect_websocket).not.toHaveBeenCalled();
-      expect(global.setAlert).toHaveBeenCalledWith(
-        expect.stringContaining('Connection failed'),
-        'stopped'
-      );
+      jest.advanceTimersByTime(1);
+      expect(window.connect_websocket).toHaveBeenCalledTimes(1);
     });
 
     it('should create new connection when socket is closed', () => {
@@ -321,19 +342,22 @@ describe('WsReconnectHandler', () => {
       jest.runOnlyPendingTimers();
     };
 
-    it('hands over what waited once when the tries are used up, and not again on a later connection', () => {
+    it('hands over what waited once when the quick tries are used up, at once between slow ones, and not again', () => {
       const handler = loadHandler();
       const send = jest.fn();
-      const closed = { readyState: 3, _reconnectAttempts: 4 };
+      const closed = { readyState: 3, _reconnectAttempts: 5 };
       window.ws = closed;
       handler.reconnect_websocket(closed, send);
 
       expect(send).toHaveBeenCalledTimes(1);
       expect(send).toHaveBeenCalledWith(closed);
-      expect(closed._isReconnecting).toBe(false);
       expect(window.connect_websocket).not.toHaveBeenCalled();
+      const another = jest.fn();
+      handler.reconnect_websocket(closed, another);
+      expect(another).toHaveBeenCalledTimes(1);
       laterOpen(handler);
       expect(send).toHaveBeenCalledTimes(1);
+      expect(another).toHaveBeenCalledTimes(1);
     });
 
     it('does the same for a page that is not let in', () => {

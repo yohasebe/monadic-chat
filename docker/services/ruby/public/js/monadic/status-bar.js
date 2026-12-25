@@ -124,8 +124,13 @@
     }, SPOKEN_AFTER_MS);
   }
 
+  // What each line was last given. The browser writes the same markup back
+  // another way, and a line put in anew starts its turning icon over.
+  const given = new WeakMap();
+
   function put(line, message) {
-    if (line.innerHTML !== message.html) line.innerHTML = message.html;
+    if (given.get(line) !== message.html || !line.innerHTML) line.innerHTML = message.html;
+    given.set(line, message.html);
     // From here on the text is the bar's, not the page's first one.
     line.removeAttribute('data-i18n');
   }

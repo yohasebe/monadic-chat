@@ -303,7 +303,7 @@ let callingFunction = false;    // Calling function
 
 // Spinner display logic
 if (!callingFunction && !streamingResponse) {
-  $("#monadic-spinner").hide();
+  $hide($id("monadic-spinner"));
 }
 ```
 

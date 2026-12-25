@@ -2,10 +2,9 @@
  * Alert & Status Message Manager for Monadic Chat
  *
  * Manages UI status messages, error notifications, and error card lifecycle.
- * - setAlertClass: Apply Bootstrap alert color classes
  * - setAlert: Display status/error messages with cards for errors
  * - setStats: Update token stats display
- * - clearStatusMessage: Clear status text and classes
+ * - clearStatusMessage: Clear the status bar
  * - clearErrorCards: Remove all error cards from discourse
  * - deleteMessage: Delete a message by ID and notify server
  *
@@ -21,47 +20,14 @@
 'use strict';
 
 /**
- * Apply Bootstrap alert color class to #status-message.
- * Maps "error" to "danger" for Bootstrap consistency.
- * @param {string} alertType - Alert type (success, warning, error, info, etc.)
- */
-function setAlertClass(alertType) {
-  if (alertType === undefined) alertType = "error";
-
-  var el = $id('status-message');
-  if (!el) return;
-
-  // Remove all existing text-* classes
-  var classes = el.className.match(/\btext-\S+/g);
-  if (classes) {
-    classes.forEach(function(cls) { el.classList.remove(cls); });
-  }
-
-  // Map error to danger for consistency with Bootstrap
-  if (alertType === "error") {
-    alertType = "danger";
-  }
-
-  // Validate status type if StatusConfig is available
-  if (typeof window.StatusConfig !== 'undefined' && !window.StatusConfig.isValidStatusType(alertType)) {
-    console.warn('[setAlertClass] Invalid status type: "' + alertType + '".');
-    alertType = 'secondary';
-  }
-
-  el.classList.add("text-" + alertType);
-
-  // Inline with !important to override Bootstrap's @layer; the color is a
-  // palette token, so it follows a theme switch by itself.
-  var color = window.StatusConfig ? window.StatusConfig.getTextColor(alertType) : 'var(--text-secondary)';
-  el.style.setProperty('color', color, 'important');
-}
-
-/**
  * Display a status message or create an error card.
  * For error type: creates a card with delete button.
- * For other types: updates #status-message with translated text.
+ * Every type is told to the status bar (status-bar.js), which decides what
+ * it shows: progress (work under way), warning and danger (a notice, kept
+ * until closed), offline and stopped (the connection), and the results
+ * success, info and secondary.
  * @param {string|Object} text - Message text or object with content property
- * @param {string} alertType - Alert type (success, warning, error, info)
+ * @param {string} alertType - One of the types above, or error
  */
 function setAlert(text, alertType) {
   if (text === undefined) text = "";
@@ -107,9 +73,7 @@ function setAlert(text, alertType) {
           mids.delete(mid);
         }
 
-        var statusMsg = $id('status-message');
-        if (statusMsg) statusMsg.innerHTML = "<i class='fas fa-circle-check'></i> Error message removed";
-        setAlertClass("success");
+        window.StatusBar.say("<i class='fas fa-circle-check'></i> " + getTranslation('ui.statusBar.errorRemoved', 'Error message removed'), 'success');
         return false;
       };
     }
@@ -122,6 +86,7 @@ function setAlert(text, alertType) {
 
     var discourse = $id('discourse');
     if (discourse && errorCardEl) discourse.appendChild(errorCardEl);
+    window.StatusBar.say("<i class='fa-solid fa-circle-exclamation'></i> " + getTranslation('ui.statusBar.errorInChat', 'An error occurred: see the message in the conversation.'), 'error');
   } else {
     // Translate known status messages
     var displayText = text;
@@ -150,17 +115,7 @@ function setAlert(text, alertType) {
       }
     }
 
-    var statusEl = $id('status-message');
-    if (statusEl) statusEl.innerHTML = displayText;
-    setAlertClass(alertType);
-
-    // The full text as the status line's tooltip
-    var plainText = displayText.replace(/<[^>]*>/g, '');
-    if (statusEl && window.MonadicTip) {
-      var tip = window.MonadicTip.get(statusEl);
-      if (tip) tip.setText(plainText);
-      else window.MonadicTip.attach(statusEl, { placement: 'bottom', delay: { show: 500, hide: 100 }, title: plainText });
-    }
+    window.StatusBar.say(displayText, alertType);
   }
 }
 
@@ -175,16 +130,10 @@ function setStats(text) {
 }
 
 /**
- * Clear status message text and remove all status type classes.
+ * Clear the status bar's messages and notices.
  */
 function clearStatusMessage() {
-  var el = $id('status-message');
-  if (!el) return;
-  el.innerHTML = "";
-  var classes = el.className.match(/\btext-\S+/g);
-  if (classes) {
-    classes.forEach(function(cls) { el.classList.remove(cls); });
-  }
+  window.StatusBar.clear();
 }
 
 /**
@@ -219,7 +168,6 @@ window.deleteMessage = deleteMessage;
 // Support for Jest testing environment (CommonJS)
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    setAlertClass,
     setAlert,
     setStats,
     clearStatusMessage,

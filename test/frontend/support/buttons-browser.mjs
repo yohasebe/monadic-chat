@@ -187,42 +187,80 @@ async function main() {
     for (const [name, options] of Object.entries({ wide: {}, narrow: { width: 390 }, dark: { dark: true } })) {
       await look(page, `${base}/view`, [], options);
       out.view[name] = await page.evaluate(everyButton);
-      // The top bar: the status label beside its buttons, the layout
-      // buttons' group and each of them.
-      out.view[name].bar = await page.evaluate(() => ['#status-message', '#cancel_query', '#layout-mode', '#layout-mode > button']
+      // The layout buttons at the top, and Cancel in the status bar.
+      out.view[name].bar = await page.evaluate(() => ['#cancel_query', '#layout-mode', '#layout-mode > button']
         .flatMap((selector) => Array.from(document.querySelectorAll(selector))).map((el) => {
           if (el.style.display === 'none') el.style.removeProperty('display');
           const r = el.getBoundingClientRect();
           return { id: el.id || el.getAttribute('data-layout'), height: r.height, middle: r.top + r.height / 2 };
         }));
     }
-    // The status line: a state, a sentence and a sentence no bar holds, and
-    // the notice under the bar.
+    // The status bar at each width: a state, the work under way with a
+    // notice waiting, and a text the bar cuts; what the columns leave to it.
     out.status = {};
-    for (const width of [1600, 1280, 390]) {
+    for (const width of [1280, 768, 767, 390, 320]) {
       await look(page, `${base}/view`, [], { width });
-      const scripts = ['dom-helpers.js', 'status-notice.js'].map((f) => fs.readFileSync(path.join(PUBLIC, 'js/monadic', f), 'utf8'));
+      const scripts = ['dom-helpers.js', 'status-bar.js'].map((f) => fs.readFileSync(path.join(PUBLIC, 'js/monadic', f), 'utf8'));
       out.status[width] = await page.evaluate(async (sources) => {
+        window.getTranslation = (_key, fallback) => fallback;
         sources.forEach((src) => { (0, eval)(src); });
-        const line = document.getElementById('status-message');
-        const notice = document.getElementById('status-notice');
-        const seen = async (text) => {
-          line.innerHTML = `<i class="fas fa-check"></i> ${text}`;
-          await new Promise((resolve) => { setTimeout(resolve, 300); });
-          const r = notice.getBoundingClientRect();
-          const bar = document.getElementById('main-nav').getBoundingClientRect();
+        const $ = (id) => document.getElementById(id);
+        const box = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+        const settle = () => new Promise((resolve) => { setTimeout(resolve, 100); });
+        const seen = async () => {
+          await settle();
+          const bar = box($('status-bar'));
+          const parts = Array.from($('status-bar').children).filter((el) => el.offsetWidth > 0).map((el) => ({ id: el.id, ...box(el) }));
           return {
-            line: line.getBoundingClientRect().width, cut: line.scrollWidth - line.clientWidth > 1, notice: r.width > 0,
-            whole: notice.textContent.trim() === text && notice.scrollWidth <= notice.clientWidth,
-            inside: r.left >= 0 && r.right <= window.innerWidth && r.top >= bar.bottom - 1
+            bar, shows: $('status-bar').dataset.shows, parts: parts.map((p) => p.id),
+            inside: parts.every((p) => p.left >= 0 && p.right <= window.innerWidth && p.top >= bar.top && p.bottom <= bar.bottom),
+            apart: parts.every((p, i) => i === 0 || p.left >= parts[i - 1].right),
+            line: box($('status-line')).width, named: Boolean($('cancel_query').getAttribute('aria-label')), full: !$('status-full').hidden
           };
         };
-        const long = 'A sentence that says what to do next. '.repeat(6).trim();
-        const result = { state: await seen('Ready'), sentence: await seen('Open the page again from the menu of the app.'), long: await seen(long) };
-        document.getElementById('status-notice-close').click();
-        result.closed = await seen(long);
-        result.next = await seen(`${long} Again.`);
+        const result = { window: window.innerHeight };
+        window.StatusBar.say('<i class="fas fa-check"></i> Ready', 'success');
+        result.state = await seen();
+        result.columns = ['main', 'menu'].map((id) => $(id)).filter((el) => el.offsetWidth > 0).map((el) => {
+          el.insertAdjacentHTML('beforeend', '<div style="height: 3000px"></div>');
+          return box(el).bottom;
+        });
+        $('monadic-spinner').style.display = '';
+        $('cancel_query').style.setProperty('display', 'flex', 'important');
+        window.StatusBar.say('Not saved', 'warning');
+        result.work = await seen();
+        $('monadic-spinner').style.display = 'none';
+        $('cancel_query').style.setProperty('display', 'none', 'important');
+        const long = 'A sentence that says what to do next. '.repeat(8).trim();
+        window.StatusBar.say(long, 'warning');
+        result.long = await seen();
+        $('status-full').click();
+        await settle();
+        const panel = box($('status-detail'));
+        result.detail = { whole: $('status-detail').textContent === long, inside: panel.left >= 0 && panel.right <= window.innerWidth && panel.top >= 0 && panel.bottom <= result.long.bar.top };
         return result;
+      }, scripts);
+    }
+    // The colors of the header and of the status bar, for each kind of message.
+    out.statusColors = {};
+    for (const dark of [false, true]) {
+      await look(page, `${base}/view`, [], { dark });
+      const scripts = ['dom-helpers.js', 'status-bar.js'].map((f) => fs.readFileSync(path.join(PUBLIC, 'js/monadic', f), 'utf8'));
+      out.statusColors[dark ? 'dark' : 'light'] = await page.evaluate(async (sources) => {
+        window.getTranslation = (_key, fallback) => fallback;
+        sources.forEach((src) => { (0, eval)(src); });
+        document.getElementById('monadic-spinner').style.display = 'none';
+        const css = (id) => getComputedStyle(document.getElementById(id));
+        const bars = [];
+        for (const kind of ['success', 'progress', 'warning', 'danger', 'stopped', 'offline']) {
+          window.StatusBar.clear();
+          window.StatusBar.online();
+          window.StatusBar.say('A message', kind);
+          // Colors change over a moment.
+          await new Promise((resolve) => { setTimeout(resolve, 100); });
+          bars.push({ kind, face: css('status-bar').backgroundColor, line: css('status-bar').borderTopColor, ink: css('status-message').color });
+        }
+        return { header: { face: css('main-nav').backgroundColor, line: css('main-nav').borderBottomColor }, group: css('layout-mode').backgroundColor, page: getComputedStyle(document.body).backgroundColor, bars };
       }, scripts);
     }
     // The floating groups at the bottom right.

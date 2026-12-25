@@ -199,7 +199,7 @@ describe('ws-error-handler', () => {
       handlers.handleError({ content: 'answer_still_running', not_accepted: true, busy: true });
       expect(document.getElementById('message').value).toBe('and this');
       expect(window.pendingSend).toBeNull();
-      expect(global.setAlert).toHaveBeenCalledWith(expect.stringContaining('still running'), 'warning');
+      expect(global.setAlert).toHaveBeenCalledWith(expect.stringContaining('still running'), 'info');
       expect(window.streamingResponse).toBe(true);
       expect(document.getElementById('temp-card').style.display).toBe('');
       expect(global.deleteMessage).not.toHaveBeenCalled();
@@ -241,7 +241,7 @@ describe('ws-error-handler', () => {
       handlers.handleCancel({});
       expect(global.setAlert).toHaveBeenCalledWith(
         expect.stringContaining('Operation canceled'),
-        'warning'
+        'info'
       );
     });
 

@@ -656,11 +656,11 @@ div.card-body.role-system {
 }
 
 #back_to_top {
-  bottom: calc(60px + var(--btn-h-sm) + var(--spacing-xs));
+  bottom: calc(var(--status-bar-height) + 60px + var(--btn-h-sm) + var(--spacing-xs));
 }
 
 #back_to_bottom {
-  bottom: 60px;
+  bottom: calc(var(--status-bar-height) + 60px);
 }
 
 /* Simplified alert styles - remove ALL backgrounds and borders, keep only icon and text color */
@@ -819,7 +819,7 @@ button.fixed-width {
 #error-box-wrapper,
 #alert-box-wrapper {
   position: fixed;
-  bottom: 12px;
+  bottom: calc(var(--status-bar-height) + 12px);
   right: 12px;
   pointer-events: none;
 }
@@ -845,7 +845,6 @@ button.fixed-width {
   background-color: var(--bg-panel);
 }
 
-#status-message table td,
 #stats-message table td {
   padding-left: 0;
   border-bottom: 0;
@@ -931,15 +930,18 @@ h5 i,
   gap: 0;
   border: 0;
   border-radius: var(--btn-radius);
+  /* On the header's color; the line takes no room. */
+  background: var(--bg-panel);
+  box-shadow: 0 0 0 1px var(--border-primary);
 }
 
 #main {
   padding-bottom: 0;
   /* Ensure full height for all views to prevent gray area. Below the 65px
      navbar the column also has the row's gutter above it (--bs-gutter-y);
-     a min-height of 100vh - 65px overrode the max-height below and pushed
+     a min-height without it overrode the max-height below and pushed
      the column's bottom edge, and the sticky Start Session bar, off-screen. */
-  min-height: calc(100vh - 65px - var(--bs-gutter-y, 12px));
+  min-height: calc(var(--page-height) - var(--bs-gutter-y, 12px));
   margin-bottom: 0;
 }
 
@@ -948,7 +950,7 @@ h5 i,
 .scrollable {
   overflow-y: auto; /* Use auto instead of scroll for better performance */
   /* The space below the 65px navbar, less the row gutter above the column */
-  max-height: calc(100vh - 65px - var(--bs-gutter-y, 12px));
+  max-height: calc(var(--page-height) - var(--bs-gutter-y, 12px));
   -webkit-overflow-scrolling: touch;
   padding-top: 10px; /* Keep top padding for visual spacing */
   padding-bottom: 50px; /* Add bottom padding to prevent content from being cut off */
@@ -1020,21 +1022,6 @@ blockquote ol {
   overflow-wrap: anywhere;
   white-space: normal;
 }
-
-#status-message code {
-  color: #0a58ca;
-}
-
-#status-message {
-  font-weight: 600;
-  background: var(--bg-input);
-  padding: 6px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--border-light);
-  color: var(--json-label-primary); /* Darker gray for better contrast with gray background */
-}
-
-/* Legacy message-{type} classes removed - now using unified text-{type} system */
 
 .textbox-caption {
   font-size: inherit;
@@ -1566,41 +1553,6 @@ legend {
   margin: 10px 0;
 }
 
-#monadic-spinner {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1000;
-  background-color: var(--spinner-bg);
-  color: white;
-  opacity: var(--opacity-hover);
-  padding: 12px 12px 8px 12px;
-  border-radius: var(--radius-container);
-}
-
-#monadic-spinner i {
-  font-size: 1.8em;
-  color: var(--color-icon-primary);
-  vertical-align: middle;
-  margin-right: 5px;
-}
-
-/* Enhance pulse animation for icons */
-
-#monadic-spinner i.fa-brain {
-  animation-duration: 1.2s;
-}
-
-#monadic-spinner i.fa-comments {
-  animation-duration: 1.0s;
-}
-
-#monadic-spinner span {
-  display: inline-flex;
-  align-items: center;
-}
-
 /* Improve temp-card styling - reduce unnecessary bottom padding */
 
 #temp-card .card-body {
@@ -1633,7 +1585,7 @@ legend {
   /* Desktop navbar height */
   height: 65px;
   border-top: none;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--navbar-border);
   background-color: var(--bg-navbar);
 }
 
@@ -2652,7 +2604,7 @@ img.base64-image,
 #main-nav,
 #main-nav.navbar {
   border-top: none;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--navbar-border);
   box-shadow: none;
   margin: 0;
   padding: 0;
@@ -2988,7 +2940,7 @@ img.base64-image,
   margin-bottom: 0;
   padding-bottom: 12px;
   position: relative;
-  min-height: calc(100vh - 65px);
+  min-height: var(--page-height);
 }
 
 /* Row without bottom margin */
@@ -3237,96 +3189,122 @@ img.base64-image,
   margin-right: .5rem;
 }
 
-/* Status message enhancements: as tall as the small buttons beside it
-   (buttons.css), its corners theirs. */
-/* One line, as wide as its text up to a part of the bar; a text cut even so
-   is shown whole in #status-notice. */
-#status-message {
-  height: var(--btn-h-sm);
-  line-height: calc(var(--btn-h-sm) - 2px);
-  padding: 0 0.5rem;
-  border-radius: var(--radius-control);
-  border: 1px solid #dee2e6;
-  font-size: inherit;
-  min-width: 250px;
-  max-width: max(250px, 40vw);
+/* The status bar (status-bar.js): one line at the foot of the page. */
+#status-bar {
+  --status-ink: var(--text-primary);
+  --status-icon: var(--text-secondary);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1045;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  height: var(--status-bar-height);
+  box-sizing: border-box;
+  padding: 0 1rem;
+  background-color: var(--bg-navbar);
+  border-top: 1px solid var(--navbar-border);
+  color: var(--status-ink);
+}
+
+/* The kind of message, by its icon and text; the bar keeps the header's color. */
+#status-bar[data-kind="success"] { --status-icon: var(--pal-green-text); }
+#status-bar[data-kind="info"],
+#status-bar[data-kind="progress"] { --status-icon: var(--pal-accent-text); }
+#status-bar[data-kind="warning"],
+#status-bar[data-kind="stopped"] { --status-icon: var(--pal-amber-text); --status-ink: var(--pal-amber-text); }
+#status-bar[data-kind="error"],
+#status-bar[data-kind="danger"],
+#status-bar[data-kind="offline"] { --status-icon: var(--pal-red-text); --status-ink: var(--pal-red-text); }
+
+#status-line {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#status-message,
+#monadic-spinner {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background-color: #f8f9fa;
-  box-sizing: border-box;
 }
 
-#status-message i,
-.status-notice i {
+#status-line i {
   margin-right: 0.5rem;
+  color: var(--status-icon) !important;
 }
 
-.status-notice {
-  position: fixed;
-  top: calc(65px + var(--spacing-xs));
-  right: var(--spacing-md);
-  z-index: 1045;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-sm);
-  max-width: min(36rem, calc(100vw - 2 * var(--spacing-md)));
-  padding: var(--spacing-sm);
-  background: var(--bg-panel);
-  color: var(--text-primary);
-  border: var(--border-width) solid var(--border-tertiary);
-  border-radius: var(--radius-container);
-  box-shadow: var(--shadow-lg);
+/* One of the two texts at a time; the other keeps its place in the page. */
+#status-bar[data-shows="spinner"] #status-message,
+#status-bar:not([data-shows="spinner"]) #monadic-spinner {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
 }
 
-.status-notice[hidden] {
-  display: none;
-}
-
-#status-notice-text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  padding: 0.25rem;
-}
-
-#status-notice-close {
+#status-bar > :not(#status-line) {
   flex: none;
 }
 
-/* The kind of message: its hue's text on its pale face. */
-#status-message,
-#status-message.text-secondary {
-  color: var(--pal-grey-text) !important;
-  background-color: var(--pal-grey-soft) !important;
-  border: 1px solid var(--pal-grey-line) !important;
+#status-elapsed {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+#status-elapsed:empty {
+  display: none;
 }
 
-#status-message.text-success {
-  color: var(--pal-green-text) !important;
-  background-color: var(--pal-green-soft) !important;
-  border-color: var(--pal-green-line) !important;
+#status-notices {
+  --btn-bg: var(--pal-amber-soft);
+  --btn-border-color: var(--pal-amber-line);
+  --btn-fg: var(--pal-amber-text);
 }
 
-#status-message.text-warning {
-  color: var(--pal-amber-text) !important;
-  background-color: var(--pal-amber-soft) !important;
-  border-color: var(--pal-amber-line) !important;
+/* A message whole, or the notices not shown, above the bar. */
+#status-detail {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(var(--status-bar-height) + var(--spacing-xs));
+  z-index: 1045;
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: 50vh;
+  overflow: auto;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-lg);
+}
+.status-detail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--text-primary);
+}
+.status-detail-item + .status-detail-item {
+  border-top: 1px solid var(--border-light);
+}
+.status-detail-item > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.status-detail-item i {
+  margin-right: 0.5rem;
 }
 
-#status-message.text-danger {
-  color: var(--pal-red-text) !important;
-  background-color: var(--pal-red-soft) !important;
-  border-color: var(--pal-red-line) !important;
-}
-
-#status-message.text-info {
-  color: var(--pal-accent-text) !important;
-  background-color: var(--pal-accent-soft) !important;
-  border-color: var(--pal-accent-line) !important;
-}
-
-#status-message[data-mtip] {
-  cursor: default;
+/* Beside the message box and Start Session while the page is not connected. */
+.connection-band {
+  margin-bottom: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--pal-red-line);
+  border-radius: var(--radius-control);
+  background-color: var(--pal-red-soft);
+  color: var(--pal-red-text);
+  white-space: pre-line;
 }
 
 /* Minimum width for Send button */
@@ -3419,7 +3397,6 @@ img.base64-image,
   border-radius: var(--radius-container);
 }
 
-.dark-theme #status-message table td,
 .dark-theme #stats-message table td {
   color: rgba(255, 255, 255, .7);
 }
@@ -3893,11 +3870,6 @@ i.fas.fa-bolt,
   text-decoration: underline;
 }
 
-.dark-theme #main-nav,
-.dark-theme #main-nav.navbar {
-  border-top: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-}
 
 
 /* Dark mode for turn grouping */
@@ -4067,12 +4039,6 @@ i.fas.fa-bolt,
   color: #e5e5e5;
 }
 
-/* Dark mode: Navbar improvements (ID selectors have high specificity) */
-
-.dark-theme #main-nav {
-  background-color: #2b2b2b;
-  border-bottom: 1px solid #444;
-}
 
 
 
@@ -4239,7 +4205,7 @@ i.fas.fa-bolt,
     padding-bottom: 0; /* Remove bottom padding on mobile */
     margin-bottom: 0;
     /* Ensure consistent height on mobile */
-    min-height: calc(100vh - 65px);
+    min-height: calc(var(--page-height) - var(--bs-gutter-y, 12px));
   }
 
   #main > div:last-child {
@@ -4247,7 +4213,7 @@ i.fas.fa-bolt,
   }
 
   .scrollable {
-    max-height: calc(100vh - 65px - 12px); /* Use max-height for mobile too */
+    max-height: calc(var(--page-height) - var(--bs-gutter-y, 12px)); /* Use max-height for mobile too */
     padding-bottom: 20px; /* Add bottom padding to prevent content from being cut off */
     overflow-y: auto; /* Use auto instead of scroll to only show scrollbar when needed */
     margin-bottom: 0; /* Remove margin at the bottom */
@@ -4607,7 +4573,7 @@ i.fas.fa-bolt,
     margin-top: 65px; /* Match navbar height */
     padding-top: 0; /* Remove top padding completely */
     padding-bottom: 0; /* Remove bottom padding on mobile */
-    height: calc(100vh - 65px); /* Full viewport height minus navbar */
+    height: var(--page-height); /* Full viewport height minus navbar */
     box-sizing: border-box;
     overflow: hidden;
   }
@@ -4633,7 +4599,7 @@ i.fas.fa-bolt,
   /* Make menu take full screen when visible */
   body.menu-visible #menu {
     display: block;
-    height: calc(100vh - 65px); /* Full height minus navbar */
+    height: calc(var(--page-height) - var(--bs-gutter-y, 12px)); /* Below the row's gutter */
     overflow-y: auto;
   }
   
@@ -4687,7 +4653,7 @@ i.fas.fa-bolt,
   }
 }
 
-/* Narrow windows: the layout buttons and Cancel stay at the top bar's right. */
+/* Narrow windows: the layout buttons stay at the top bar's right. */
 
 @media (max-width: 767px) {
   #layout-mode {
@@ -4699,13 +4665,6 @@ i.fas.fa-bolt,
     z-index: 1100;
   }
 
-  /* Left of the layout buttons (three small buttons wide), with a gap */
-  #cancel_query {
-    position: fixed;
-    top: calc((65px - var(--btn-h-sm)) / 2); /* As the layout buttons */
-    right: calc(15px + 3 * var(--btn-h-sm) + 0.5rem);
-    z-index: 1100;
-  }
 }
 
 /* A checkbox is a mark: rounded as one (Bootstrap rounds it by its own em). */
@@ -4751,7 +4710,7 @@ i.fas.fa-bolt,
 @media (max-width: 767px) {
   /* CRITICAL: Maintain scrollable area on mobile with minimal bottom padding */
   #main.scrollable {
-    max-height: calc(100vh - 65px);
+    max-height: calc(var(--page-height) - var(--bs-gutter-y, 12px));
     overflow-y: auto;
     padding-bottom: 20px;
   }
@@ -4794,30 +4753,16 @@ i.fas.fa-bolt,
   }
 }
 
-/* Status message responsive widths */
-@media (max-width: 900px) {
-  #status-message {
-    min-width: 180px;
-    max-width: 180px;
+@media (max-width: 767px) {
+  #status-bar {
+    padding: 0 0.6rem;
   }
-}
-
-@media (max-width: 800px) {
-  #status-message {
-    min-width: 140px;
-    max-width: 140px;
+  #status-elapsed,
+  #status-notices span {
+    display: none;
   }
-}
-
-@media (max-width: 768px) {
-  #status-message {
-    width: 0 !important;
-    min-width: 0 !important;
-    padding: 0 !important;
-    border: none !important;
-    overflow: hidden !important;
-    opacity: 0 !important;
-    margin: 0 !important;
+  #status-notices::after {
+    content: attr(data-count);
   }
 }
 
@@ -4825,9 +4770,7 @@ i.fas.fa-bolt,
   #cancel_query span {
     display: none;
   }
-
 }
-
 
 } /* end @layer responsive */
 
@@ -5095,8 +5038,7 @@ small, .small,
 .dark-theme .word-table-putback { border-color: #454b55; }
 .dark-theme .word-table-shown { border-bottom-color: #a9c1e8; }
 
-/* Speech-to-speech session cost readout. Sits next to the status line
-   and follows its shape; hidden via inline style="display:none" until the
+/* Speech-to-speech session cost readout, in the status bar; hidden via inline style="display:none" until the
    first STS turn completes. Deliberately low-contrast: it is a standing
    reference figure, not an alert. */
 .sts-usage-indicator {
@@ -6310,7 +6252,7 @@ body.side-pane-resizing {
   #menu:has(> #work-screen-pane:not([hidden])) {
     display: flex;
     flex-direction: column;
-    height: calc(100vh - 65px - var(--bs-gutter-y, 12px));
+    height: calc(var(--page-height) - var(--bs-gutter-y, 12px));
     overflow: hidden;
     /* Under its panels, the space beside them. */
     padding-bottom: var(--spacing-md);
@@ -6671,7 +6613,7 @@ body.side-pane-resizing {
   color: var(--text-secondary);
 }
 .workbench-terminal {
-  max-height: calc(100vh - 14rem);
+  max-height: calc(var(--page-height) - 14rem + 65px);
   overflow: auto;
   scrollbar-gutter: stable;
   padding: var(--spacing-sm);

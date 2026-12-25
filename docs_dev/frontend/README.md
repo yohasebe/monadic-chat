@@ -11,6 +11,7 @@ Internal documentation for the browser side of Monadic Chat: plain JavaScript in
 - [UI State Synchronization](ui_synchronization.md) - Badge updates, `loadParams()` and the reasoning UI
 - [Client-Side Rendering Pipeline](client_side_rendering.md) - Markdown, Monadic, ABC, Mermaid and math rendering
 - [Safe WebSocket Send](safe_ws_send.md) - `safeWsSend`, its queue and the replayable message types
+- [Status Bar](status_bar.md) - What the line at the foot of the page shows, and the kinds of `setAlert`
 - [Tab Isolation](tab_isolation.md) - Per-tab sessions
 - [Workflow Viewer](workflow_viewer.md) - App workflow graph
 

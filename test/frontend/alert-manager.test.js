@@ -8,7 +8,7 @@
 document.body.innerHTML = `
   <div id="status-message"></div>
   <div id="stats-message"></div>
-  <div id="monadic-spinner"></div>
+  <div id="monadic-spinner" style="display: none"></div>
   <div id="discourse"></div>
 `;
 
@@ -26,10 +26,9 @@ global.window.safeWsSend = jest.fn(() => ({ sent: true, state: 'OPEN' }));
 global.mids = new Set();
 global.messages = [];
 global.window.SessionState = { removeMessage: jest.fn() };
-global.window.StatusConfig = undefined;
+require('../../docker/services/ruby/public/js/monadic/status-bar');
 
 const {
-  setAlertClass,
   setAlert,
   setStats,
   clearStatusMessage,
@@ -48,23 +47,6 @@ describe('alert-manager', () => {
     global.mids = new Set();
   });
 
-  describe('setAlertClass', () => {
-    it('adds text-success class', () => {
-      setAlertClass('success');
-      expect(document.getElementById('status-message').classList.contains('text-success')).toBe(true);
-    });
-
-    it('maps error to danger', () => {
-      setAlertClass('error');
-      expect(document.getElementById('status-message').classList.contains('text-danger')).toBe(true);
-    });
-
-    it('adds text-warning class', () => {
-      setAlertClass('warning');
-      expect(document.getElementById('status-message').classList.contains('text-warning')).toBe(true);
-    });
-  });
-
   describe('setAlert', () => {
     it('displays success message in status-message', () => {
       setAlert('<i class="fa"></i> Ready', 'success');
@@ -72,12 +54,12 @@ describe('alert-manager', () => {
     });
 
     it('translates CALLING FUNCTIONS message', () => {
-      setAlert('CALLING FUNCTIONS', 'warning');
+      setAlert('CALLING FUNCTIONS', 'progress');
       expect(document.getElementById('status-message').innerHTML).toContain('Calling functions');
     });
 
     it('translates SEARCHING WEB message', () => {
-      setAlert('SEARCHING WEB', 'warning');
+      setAlert('SEARCHING WEB', 'progress');
       expect(document.getElementById('status-message').innerHTML).toContain('Searching web');
     });
 
@@ -97,6 +79,12 @@ describe('alert-manager', () => {
       setAlert('Something broke', 'error');
       const errorCards = document.querySelectorAll('.error-message-card');
       expect(errorCards.length).toBe(1);
+    });
+
+    it('says in the status bar where the error is', () => {
+      setAlert('Something broke', 'error');
+      const line = document.getElementById('status-message');
+      expect(line.textContent).toContain('An error occurred: see the message in the conversation.');
     });
   });
 

@@ -180,7 +180,7 @@ describe('ws-connection-handler', () => {
 
       expect(global.setAlert).toHaveBeenCalledWith(
         expect.stringContaining('Valid OpenAI token not set'),
-        'warning'
+        'info'
       );
     });
   });

@@ -511,7 +511,7 @@ voiceButton.addEventListener("click", function () {
     const stopText = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.stopButton') : 'Stop';
     voiceButton.innerHTML = `<i class="fas fa-microphone"></i> ${stopText}`;
     const listeningText = getTranslation('ui.messages.listeningStatus', 'LISTENING . . .');
-    setAlert(`<i class='fas fa-microphone'></i> ${listeningText}`, "info");
+    setAlert(`<i class='fas fa-microphone'></i> ${listeningText}`, "progress");
     ['send', 'clear'].forEach(id => { const el = $id(id); if (el) el.disabled = true; });
     const spinnerEl = $id("monadic-spinner");
     $show(spinnerEl);
@@ -617,7 +617,7 @@ voiceButton.addEventListener("click", function () {
     voiceButton.classList.toggle("btn-danger");
     voiceButton.innerHTML = '<i class="fas fa-microphone"></i> Speech Input';
     const processingText = getTranslation('ui.messages.processingStatus', 'PROCESSING ...');
-    setAlert(`<i class='fas fa-cogs'></i> ${processingText}`, "warning");
+    setAlert(`<i class='fas fa-cogs'></i> ${processingText}`, "progress");
     ['send', 'clear', 'voice'].forEach(id => { const el = $id(id); if (el) el.disabled = true; });
     // Update spinner to show processing state
     const processingSpeechText = getTranslation('ui.messages.spinnerProcessingSpeech', 'Processing speech...');

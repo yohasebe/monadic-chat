@@ -741,9 +741,15 @@ describe('WebSocket Handlers', () => {
       global.setAlert = jest.fn();
       handlers.handleCancelMessage({ type: 'cancel' });
       expect(cancelEl.style.getPropertyValue('display')).toBe('none');
-      expect(global.setAlert).toHaveBeenCalledWith(expect.stringContaining('Operation canceled'), 'warning');
+      expect(global.setAlert).toHaveBeenCalledWith(expect.stringContaining('Operation canceled'), 'info');
       expect(window.responseStarted).toBe(false);
       delete global.setAlert;
+    });
+
+    it('takes the half-written card away', () => {
+      document.getElementById('temp-card').style.display = '';
+      handlers.handleCancelMessage({ type: 'cancel' });
+      expect(document.getElementById('temp-card').style.display).toBe('none');
     });
 
     it('leaves the status a user cancel has already set', () => {

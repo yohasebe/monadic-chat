@@ -33,7 +33,7 @@ The agent works on the notebooks of the chat you are in. To work on a notebook a
 
 A notebook the agent makes or changes is shown on the [work screen](../basic-usage/web-interface.md#work-screen) with the outputs of its cells, including plots.
 
-Each run starts a new kernel and runs every cell of the notebook. To stop a run, click **Cancel Query**.
+Each run starts a new kernel and runs every cell of the notebook. To stop a run, click **Cancel**.
 
 For a task with several steps, the app first proposes a numbered plan and waits for your approval before carrying it out.
 

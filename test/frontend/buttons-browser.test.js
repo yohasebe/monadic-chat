@@ -76,14 +76,10 @@ describe('The shared buttons in a browser', () => {
     });
   });
 
-  test('the top bar\'s status label is as tall as the small buttons beside it, on one line with them', () => {
-    const [status, ...buttons] = r.view.wide.bar;
-    expect(buttons.map((b) => b.id)).toEqual(['cancel_query', 'layout-mode', 'left', 'both', 'right']);
-    near(status.height, SMALL);
-    buttons.forEach((b) => {
-      near(b.height, SMALL);
-      near(b.middle, status.middle);
-    });
+  test('Cancel and the layout buttons are as tall as the small buttons', () => {
+    const { bar } = r.view.wide;
+    expect(bar.map((b) => b.id)).toEqual(['cancel_query', 'layout-mode', 'left', 'both', 'right']);
+    bar.forEach((b) => near(b.height, SMALL));
   });
 
   test('the floating buttons over the Web UI are two groups of small square tools, without colors of their own', () => {
@@ -165,20 +161,38 @@ describe('The shared buttons in a browser', () => {
     expect(r.webDisabled).toBe(DISABLED);
   });
 
-  test('the status line grows with its text, and a text it cuts is shown whole under the bar until closed', () => {
-    [1600, 1280].forEach((width) => {
-      const seen = r.status[width];
-      expect(seen.state).toMatchObject({ line: 250, cut: false, notice: false });
-      expect(seen.sentence.line).toBeGreaterThan(250);
-      expect(seen.sentence).toMatchObject({ cut: false, notice: false });
-      expect(seen.long).toMatchObject({ cut: true, notice: true, whole: true, inside: true });
+  test('the status bar stays one line at the foot, its parts inside it and apart, below both columns', () => {
+    Object.values(r.status).forEach((seen) => {
+      [seen.state, seen.work, seen.long].forEach((s) => {
+        expect(s).toMatchObject({ inside: true, apart: true });
+        near(s.bar.bottom, seen.window);
+        near(s.bar.height, seen.state.bar.height);
+        expect(s.line).toBeGreaterThan(60);
+      });
+      expect(seen.columns.length).toBeGreaterThan(0);
+      seen.columns.forEach((bottom) => { expect(bottom).toBeLessThanOrEqual(seen.state.bar.top + 0.5); });
     });
-    // The line is not shown on a narrow screen: a sentence is, a state is not.
-    expect(r.status[390].state.notice).toBe(false);
-    expect(r.status[390].sentence).toMatchObject({ notice: true, whole: true, inside: true });
-    [1600, 1280, 390].forEach((width) => {
-      expect(r.status[width].closed.notice).toBe(false);
-      expect(r.status[width].next.notice).toBe(true);
+  });
+
+  test('the status bar has the header\'s color for every kind of message, and tells the kind by its text', () => {
+    Object.values(r.statusColors).forEach(({ header, group, page, bars }) => {
+      expect(new Set([header.face, group, page]).size).toBe(3);
+      bars.forEach((bar) => { expect(bar).toMatchObject(header); });
+      const ink = Object.fromEntries(bars.map((bar) => [bar.kind, bar.ink]));
+      expect(ink.stopped).toBe(ink.warning);
+      expect(ink.offline).toBe(ink.danger);
+      expect(new Set([ink.success, ink.warning, ink.danger]).size).toBe(3);
+    });
+  });
+
+  test('the status bar keeps Cancel beside a waiting notice, and opens a text it cuts above itself', () => {
+    Object.values(r.status).forEach((seen) => {
+      expect(seen.work.shows).toBe('spinner');
+      expect(seen.work.parts).toEqual(expect.arrayContaining(['cancel_query', 'status-notices']));
+      expect(seen.state.full).toBe(false);
+      expect(seen.long).toMatchObject({ shows: 'notice', full: true });
+      expect(seen.long.parts).toContain('status-close');
+      expect(seen.detail).toEqual({ whole: true, inside: true });
     });
   });
 

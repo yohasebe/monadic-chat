@@ -255,7 +255,7 @@ function handleWait(data) {
     $show(tempCardEl);
   } else {
     // Regular wait messages go to status-message
-    setAlert(waitContent, "warning");
+    setAlert(waitContent, "progress");
   }
 
   // Show the spinner and update its message

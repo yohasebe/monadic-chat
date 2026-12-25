@@ -302,7 +302,7 @@ function attachEventListeners(card) {
       // message, so a second one would take the first one's way back.
       if (window.pendingEdits && window.pendingEdits[mid]) {
         const fallback = 'The previous edit of this message is still being saved. Edit it again when it has been saved.';
-        setAlert(typeof getTranslation === 'function' ? getTranslation('ui.messages.editStillSaving', fallback) : fallback, 'warning');
+        setAlert(typeof getTranslation === 'function' ? getTranslation('ui.messages.editStillSaving', fallback) : fallback, 'info');
         return;
       }
 
@@ -647,7 +647,7 @@ window.CardDeletion = (function() {
 
   function notice(reason) {
     if (reason === "busy") {
-      setAlert(getTranslation("ui.deleteBusy", "Wait for the reply to finish or end Live Conversation."), "warning");
+      setAlert(getTranslation("ui.deleteBusy", "Wait for the reply to finish or end Live Conversation."), "info");
     } else {
       setAlert(getTranslation("ui.deleteFailed", "Could not confirm deletion. Check the conversation and try again."), "warning");
     }

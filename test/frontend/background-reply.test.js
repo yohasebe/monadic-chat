@@ -381,6 +381,52 @@ describe('BackgroundReply (page)', () => {
 
 // websocket.js is not loaded in these tests: the close handler is pinned in
 // its source.
+describe('the pieces of a stopped answer', () => {
+  const OPEN = { readyState: 1 };
+  const piece = { type: 'fragment', content: 'late' };
+  let BackgroundReply;
+
+  beforeEach(() => {
+    jest.isolateModules(() => { BackgroundReply = require(MODULE); });
+    BackgroundReply.onReplyState({ state: 'running', request_id: 'a' });
+  });
+  afterEach(() => { delete window.BackgroundReply; });
+
+  test('are refused from Cancel until the server says it stopped', () => {
+    expect(BackgroundReply.refusesPiece(piece)).toBe(false);
+    BackgroundReply.stopAnswer(OPEN);
+    ['fragment', 'clear_fragments', 'thinking', 'reasoning', 'wait', 'tool_executing', 'processing_status']
+      .forEach((type) => { expect(BackgroundReply.refusesPiece({ type })).toBe(true); });
+    ['html', 'cancel', 'error', 'reply_state'].forEach((type) => { expect(BackgroundReply.refusesPiece({ type })).toBe(false); });
+    BackgroundReply.forgetStopToken();
+    expect(BackgroundReply.refusesPiece(piece)).toBe(false);
+  });
+
+  test('are taken again for the next answer, and after the connection was lost', () => {
+    BackgroundReply.stopAnswer(OPEN);
+    BackgroundReply.onReplyState({ state: 'running', request_id: 'b' });
+    expect(BackgroundReply.refusesPiece(piece)).toBe(false);
+    BackgroundReply.stopAnswer(OPEN);
+    BackgroundReply.onConnectionLost();
+    expect(BackgroundReply.refusesPiece(piece)).toBe(false);
+  });
+
+  test('are refused for an answer stopped before the server took it up, and taken for the one sent after', () => {
+    BackgroundReply.expectReply();
+    BackgroundReply.stopAnswer(OPEN);
+    BackgroundReply.expectReply();
+    BackgroundReply.onReplyState({ state: 'running', request_id: 'stopped' });
+    expect(BackgroundReply.refusesPiece(piece)).toBe(true);
+    BackgroundReply.onReplyState({ state: 'running', request_id: 'next' });
+    expect(BackgroundReply.refusesPiece(piece)).toBe(false);
+  });
+
+  test('are not waited for on a closed connection', () => {
+    BackgroundReply.stopAnswer({ readyState: 3 });
+    expect(BackgroundReply.refusesPiece(piece)).toBe(false);
+  });
+});
+
 describe('the socket close', () => {
   const fs = require('fs');
   const path = require('path');
@@ -405,6 +451,20 @@ describe('where the token is taken and used', () => {
     const source = js('monadic/websocket.js');
     const branch = source.slice(source.indexOf('case "reply_cancel"'));
     expect(branch).toMatch(/^case "reply_cancel": \{[\s\S]{0,200}window\.BackgroundReply\.onReplyToken\(ws, data\)/);
+  });
+
+  test('the server saying it stopped ends the refusal', () => {
+    const source = js('monadic/websocket.js');
+    const at = source.indexOf('case "cancel": {');
+    expect(at).toBeGreaterThan(-1);
+    expect(source.slice(at, source.indexOf('break;', at))).toContain('window.BackgroundReply.forgetStopToken()');
+  });
+
+  test('a refused piece is dropped before any handler takes it', () => {
+    const source = js('monadic/websocket.js');
+    const refusal = source.search(/window\.BackgroundReply\.refusesPiece\(data\)\) \{\s*return;/);
+    expect(refusal).toBeGreaterThan(-1);
+    expect(refusal).toBeLessThan(source.indexOf('switch (data["type"])'));
   });
 
   test('the token goes before each RESET is sent', () => {

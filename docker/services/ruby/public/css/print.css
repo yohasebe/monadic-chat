@@ -20,7 +20,9 @@
   .card-header .status,
   #back_to_bottom,
   #back_to_top,
-  #monadic-spinner {
+  #status-bar,
+  #status-detail,
+  .connection-band {
     display: none !important;
   }
 

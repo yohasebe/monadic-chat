@@ -45,6 +45,7 @@
   * [External Libraries](external-libs.md)
   * [Frontend Details](frontend/)
   * [Safe WebSocket Send](frontend/safe_ws_send.md)
+  * [Status Bar](frontend/status_bar.md)
 
 * ⚙️ Backend
   * [MDSL](mdsl/)

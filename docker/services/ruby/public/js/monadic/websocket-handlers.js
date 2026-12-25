@@ -827,9 +827,11 @@ function handleCancelMessage(data) {
     if (window.responseStarted || window.streamingResponse || window.callingFunction) {
       if (typeof setAlert === 'function') {
         const canceledText = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.operationCanceled') : 'Operation canceled';
-        setAlert(`<i class='fa-solid fa-ban' style='color: #ffc107;'></i> ${canceledText}`, 'warning');
+        setAlert(`<i class='fa-solid fa-ban' style='color: #ffc107;'></i> ${canceledText}`, 'info');
       }
     }
+    // What was written of it is not kept, so its card goes too.
+    $hide($id('temp-card'));
     restoreInput();
     return true;
   }

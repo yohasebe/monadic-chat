@@ -61,9 +61,7 @@
       ? t('ui.messages.stsEstimatedCostPerMinute', 'Estimated cost (per-minute billing)')
       : t('ui.messages.stsEstimatedCost', 'Estimated cost (upper bound)');
     el.style.display = '';
-    // Keep the layout class the markup was created with; replacing className
-    // outright would drop the navbar spacing.
-    el.className = 'me-2 sts-usage-indicator';
+    el.className = 'sts-usage-indicator';
     el.setAttribute('title', label);
 
     // "—" rather than "$0.00" when nothing usable was reported: an unknown

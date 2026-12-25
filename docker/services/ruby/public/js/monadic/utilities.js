@@ -561,7 +561,7 @@ window.loadParams = function(params, calledFor = "loadParams") {
           modelToSet = successor;
           setTimeout(() => {
             if (typeof setAlert === 'function') {
-              setAlert(`<i class="fas fa-exchange-alt"></i> Model "${deprecatedModel}" has been replaced with "${successor}" (deprecated model).`, "warning");
+              setAlert(`<i class="fas fa-exchange-alt"></i> Model "${deprecatedModel}" has been replaced with "${successor}" (deprecated model).`, "info");
             }
           }, 1000);
         } else {

@@ -3,15 +3,15 @@
 ![The web interface](../assets/images/figures/web-interface.svg)
 
 1. The name of the app. Click it to reset the chat (the current app is kept).
-2. The status: what Monadic Chat is doing now.
-3. The layout: the conversation and the sidebar side by side, the conversation only, or the sidebar only.
-4. **Current settings** and **Session**, with the app and model of the session. See [System Settings Screen](#system-settings-screen).
-5. The conversation, one card for each message. See [Message Cards](#message-cards).
-6. The message box and its buttons. See [Message Input](message-input.md).
-7. The sidebar's tabs: **Menu**, **Work screen**, **Files**, **History** and **Library**.
-8. The panels of the chosen tab. See [Sidebar Panels](#info-panel).
+2. The layout: the conversation and the sidebar side by side, the conversation only, or the sidebar only.
+3. **Current settings** and **Session**, with the app and model of the session. See [System Settings Screen](#system-settings-screen).
+4. The conversation, one card for each message. See [Message Cards](#message-cards).
+5. The message box and its buttons. See [Message Input](message-input.md).
+6. The sidebar's tabs: **Menu**, **Work screen**, **Files**, **History** and **Library**.
+7. The panels of the chosen tab. See [Sidebar Panels](#info-panel).
+8. The status bar: what Monadic Chat is doing now. See [Status Bar](#status-bar).
 
-The web interface is made up of the conversation area, the message input area, and a set of side panels.
+The web interface is made up of the conversation area, the message input area, a set of side panels, and the status bar.
 
 ## Browser Modes :id=browser-modes
 
@@ -21,7 +21,7 @@ Monadic Chat supports two different browser modes for accessing its web interfac
 
 The internal browser mode runs within the Electron desktop application, providing a dedicated window with Monadic Chat-specific features.
 
-In internal browser mode, five buttons appear at the bottom-right corner (hover over each for its name). To move them off what they cover, drag the grip at their left, or press the arrow keys on it (Home puts them back in the corner); they stay where you put them, inside the window:
+In internal browser mode, five buttons appear at the bottom-right corner (hover over each for its name). To move them off what they cover, drag the grip at their left, or press the arrow keys on it (Home puts them back in the corner); they stay where you put them, inside the window, above the status bar:
 - **Zoom In**: Increase the page zoom factor
 - **Zoom Out**: Decrease the page zoom factor
 - **Reset Zoom**: Reset page zoom to default
@@ -104,16 +104,18 @@ Start a new chat or continue your current conversation.
 **Session Indicator Badges**<br />
 The bar at the top shows the current reasoning effort (when it is not off). In [Live Conversation](../apps/chat-apps.md#live-conversation), some of these settings have no UI, so the corresponding badges do not appear.
 
-The top bar of the page shows the conversation status. Its color tells what kind of status it is:
+## Status Bar :id=status-bar
+
+The bar at the foot of the page shows what Monadic Chat is doing now:
 
 ![Kinds of status](../assets/images/figures/status-kinds.svg)
 
-1. Green: ready, or a step is done.
-2. Amber: the AI is working on a reply.
-3. Amber: something stopped or needs your attention.
-4. Red: something failed or cannot be done now.
-5. Blue: information, such as the connection to the server.
-6. Grey: a step of your own input is done.
+1. Ready, or a step is done.
+2. Work under way. The time it has taken is at the right, with **Cancel** to stop it.
+3. A notice, in amber or red. It stays until you close it with ×.
+4. The page is not connected to Monadic Chat. The same message is shown above the message box; the page connects again by itself, and what you typed stays there. When the message asks you to reload the page, copy what you typed first: reloading clears it.
+
+A notice that comes while the AI is working waits behind a button that counts the notices; click it to read them. When the bar cannot show the whole text, click **Full text**. The details of an error are shown in the conversation.
 
 ## Message Cards :id=message-cards
 
@@ -142,7 +144,7 @@ The sidebar has five tabs at the top: **Menu**, which holds the following panels
 
 The tabs, and the bar with **Current settings** above the conversation, stay at the top while the column under them scrolls. Drag the border between the conversation and the sidebar to change the sidebar's width; you can also select the border with the Tab key and use ← and → (Home and End for the narrowest and widest). The width is kept, and is the same for every tab.
 
-The three buttons in the middle of the top bar choose the layout (at the top right in a narrow window): **Side by side** shows the conversation and the sidebar, **Left only** the conversation alone, and **Right only** the sidebar alone, at the full width. Back to side by side, the sidebar has the width you set. The layout is kept. When only the conversation is shown and you open something in the sidebar (for example an item of the work screen from a line in the conversation), the layout returns to side by side. On a narrow window, the sidebar and the conversation take turns at the full width: **Left only** and **Right only** show one of them, and **Side by side** shows the conversation first; press it again to switch to the sidebar.
+The three buttons at the right of the top bar choose the layout: **Side by side** shows the conversation and the sidebar, **Left only** the conversation alone, and **Right only** the sidebar alone, at the full width. Back to side by side, the sidebar has the width you set. The layout is kept. When only the conversation is shown and you open something in the sidebar (for example an item of the work screen from a line in the conversation), the layout returns to side by side. On a narrow window, the sidebar and the conversation take turns at the full width: **Left only** and **Right only** show one of them, and **Side by side** shows the conversation first; press it again to switch to the sidebar.
 
 **Monadic Chat Info**<br />
 Links to the homepage and GitHub, the current version, the **Conversation Language** selector, the name and description of the current base app, and the list of **Available Variables**.

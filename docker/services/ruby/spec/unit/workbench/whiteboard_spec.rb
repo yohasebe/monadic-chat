@@ -177,7 +177,7 @@ RSpec.describe Monadic::Workbench::Whiteboard do
     expect(record["items"]).to include(include("id" => item["id"], "picture" => copy[:id]))
     # The look kept no new state: the drawer holds the one copy.
     expect(board.item(copy[:id])).to include("place" => "stash")
-    expect(board.drawer("whiteboard").map { |e| e["id"] }).to eq([copy[:id]])
+    expect(board.snapshot[:items].select { |i| i[:place] == "stash" && i[:area] == "whiteboard" }.map { |i| i[:id] }).to eq([copy[:id]])
   end
 
   it "shows a reply a restart stopped the copy of the board it drew on" do

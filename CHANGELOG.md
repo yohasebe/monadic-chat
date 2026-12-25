@@ -29,7 +29,7 @@
     - The Workflow Viewer and the app's description show `Tools (Always)` and `Tools (Conditional)` closed, with a count; click one to open it
     - In the system settings, `Max Context Size` and `Max Output Tokens` are under `Limits`, beside the initial prompts
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
-    - The work screen has the tabs `Files`, `Whiteboard` and `Browser`, each with its drawer; `Files` shows the desk of the present turn (`Now`, `Latest`), newest first, and a message's card shows the desk its turn left
+    - The work screen has the tabs `Files`, `Whiteboard` and `Browser`; `Files` shows the desk of the present turn (`Now`, `Latest`), newest first, and a message's card shows the desk its turn left
     - In an app that runs code, the work screen has a `Terminal` tab with the code, commands and installs the AI ran and what they printed; it comes forward on the screen you asked from when the AI runs something
     - In Chat and Coding Assistant, press `Allow this` once per chat to let the AI run code and commands in the Python container
     - In Live Conversation, press `Allow in this conversation` under the conversation's controls once per chat to let the AI run code; the Python container starts then, or when Live Conversation begins in a chat already allowed, if it is not running
@@ -107,13 +107,13 @@
     - Draw on an image on the work screen to point at a part or to guide an image edit
     - The AI is told what changed on the work screen and which tab you have in front, and can look at an item, bring it back or point at it; its work on a tab brings that tab to the front
     - Open a web page on the work screen and operate it there (click, hover, scroll, type, paste, back and forward) while no reply runs; an open browser or whiteboard stays in `Now` across turns and leaves a picture only in a turn that used it, shown on that message's card
-    - The `Whiteboard` and `Browser` tabs keep the whiteboard's states and the browser's pages in their drawers (50 of each): restore the whiteboard to a state, or open a page again
+    - From the work screen an earlier turn left, return a file to the present work screen, return the whiteboard to that state, or open a page of the browser again (the newest 50 states and 50 pages)
     - The work screen takes files from your computer, Word, Excel and PowerPoint documents, and video and audio up to 2 GB
     - Claude, Gemini and OpenAI models are given a whole PDF on the work screen as it is
     - The AI can use the work screen in Live Conversation
     - Live Conversation's `Search and compute` is now `Tools` and is on by default; with it on, Live Conversation can also search and read Wikipedia and Monadic Chat's manual, read and write files of the shared folder, and make diagrams and music examples
     - Turning `Tools` on or off takes effect in the Live Conversation that is running
-    - With `Tools` on, Live Conversation can also show a file on the work screen, put an item away and find one in a drawer
+    - With `Tools` on, Live Conversation can also show a file on the work screen, put an item away and find one that was put away
     - In Live Conversation the assistant says in a word when an image or file it was making is ready or failed, unless you are speaking
     - In Live Conversation the AI analyzes a video or audio file on the work screen, and on Gemini critiques a recording, while the conversation goes on, and tells you what it found
     - With `Tools` on, Live Conversation can make an image, and with OpenAI a LaTeX/TikZ diagram and a speech file, while the conversation goes on; the result comes in a card of its own

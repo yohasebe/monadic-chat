@@ -1007,13 +1007,7 @@ window.loadedApp = "Chat";
         break;
       }
 
-      // The states of the whiteboard's drawer, or the pages of the browser's.
-      case "workbench_drawer": {
-        if (window.Workbench && typeof window.Workbench.onDrawer === 'function') window.Workbench.onDrawer(data);
-        break;
-      }
-
-      // The answer to restoring the whiteboard to a state of its drawer.
+      // The answer to restoring the whiteboard to a state a turn left.
       case "workbench_whiteboard_restore": {
         if (window.Workbench && typeof window.Workbench.onWhiteboardRestore === 'function') window.Workbench.onWhiteboardRestore(data);
         break;

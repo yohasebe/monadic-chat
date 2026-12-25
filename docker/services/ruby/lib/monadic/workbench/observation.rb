@@ -50,9 +50,10 @@ module Monadic
                  'and "selected" the item they had opened there (none when they had none opened). ' \
                  '"items" are on the desk, by place: "current" is what the ' \
                  'speaker of this turn put out, and "latest" what the last turn that placed anything put out ' \
-                 '("places" says who); what earlier turns placed is put away. "put_away" lists put-away files by id, name ' \
+                 '("places" says who); what earlier turns placed is put away: off the ' \
+                 'present work screen, for the user to bring back from the card of a turn that had it. "put_away" lists put-away files by id, name ' \
                  'and kind only. "whiteboard_states" and "bookmarks" count the ' \
-                 'whiteboard states and browser pages kept in their drawers. ' \
+                 'whiteboard states and browser pages kept of earlier turns. ' \
                  '"marks" counts the marks the user sent on an item ' \
                  'with this message (new) and earlier (shown there before). ' \
                  'Statuses are the server\'s; "range" is what the user\'s page reported it shows of the selected item; ' \
@@ -144,7 +145,7 @@ module Monadic
 
           desk = DESK.flat_map { |place| seen[:items].select { |item| item[:place] == place } }
           # The files put away; the whiteboard's states and the browser's
-          # pages are in drawers of their own, counted.
+          # pages are kept apart (Board::DRAWERS), counted.
           put_away = seen[:items].select { |item| item[:place] == 'stash' && Desk.area_of(item) == :files }
           selected_id = attention ? attention.item_id : seen[:selected]
           selected = desk.find { |item| item[:id] == selected_id }

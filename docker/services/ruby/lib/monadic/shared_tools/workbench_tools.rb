@@ -22,7 +22,7 @@ module MonadicSharedTools
     SHARED_PREFIXES = %r{\A/(?:monadic/)?data/}
     # What put_away_on_workbench says of an item of the whiteboard or the
     # browser.
-    PUT_AWAY_NOTE = 'The file is in the drawer of the files tab: a later turn placed what is on the desk.'
+    PUT_AWAY_NOTE = 'The file is put away: a later turn placed what is on the desk. The user can open it from the card of your reply.'
     FILES_ONLY = 'only files are put away: the whiteboard and the browser stay in their tabs'
 
     # workbench: who called (Monadic::Workbench::Caller), given by the
@@ -199,11 +199,11 @@ module MonadicSharedTools
       WorkbenchTools.moved_refusal(e.message)
     end
 
-    # The items in the drawer of a tab (area: files, the default: the files
+    # The items put away of a tab (area: files, the default: the files
     # put away; whiteboard: its states; browser: its pages) whose name holds
     # name (any case), the newest first: their ids, kinds and names, to
     # bring one back with show_on_workbench(item:). The answer names the
-    # drawer searched. A tab the app's desk leaves out is not searched.
+    # tab searched. A tab the app's desk leaves out is not searched.
     def find_on_workbench(name:, area: nil, workbench: nil)
       return WorkbenchTools.moved_refusal('this reply cannot use the work screen') unless workbench
 

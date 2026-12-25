@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" width="520" height="400" viewBox="0 0 520 400" font-family="-apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Helvetica Neue', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="520" height="358" viewBox="0 0 520 358" font-family="-apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Helvetica Neue', Arial, sans-serif">
   <title>作業画面</title>
   <defs>
     <symbol id="i-solid-ellipsis" viewBox="0 -448 448 512"><path transform="scale(1 -1)" d="M8 192Q9 224 36 240Q64 256 92 240Q119 224 120 192Q119 160 92 144Q64 128 36 144Q9 160 8 192ZM168 192Q169 224 196 240Q224 256 252 240Q279 224 280 192Q279 160 252 144Q224 128 196 144Q169 160 168 192ZM384 248Q416 247 432 220Q448 192 432 164Q416 137 384 136Q352 137 336 164Q320 192 336 220Q352 247 384 248Z"/></symbol>
     <symbol id="i-solid-xmark" viewBox="0 -448 384 512"><path transform="scale(1 -1)" d="M343 297Q352 307 352 320Q352 333 343 343Q333 352 320 352Q307 352 297 343L192 237L87 343Q77 352 64 352Q51 352 41 343Q32 333 32 320Q32 307 41 297L147 192L41 87Q32 77 32 64Q32 51 41 41Q51 32 64 32Q77 32 87 41L192 147L297 41Q307 32 320 32Q333 32 343 41Q352 51 352 64Q352 77 343 87L237 192L343 297Z"/></symbol>
   </defs>
-  <rect x="0.5" y="0.5" width="519" height="399" rx="12" fill="#eef0f2" stroke="#dadee2"/>
+  <rect x="0.5" y="0.5" width="519" height="357" rx="12" fill="#eef0f2" stroke="#dadee2"/>
   <rect x="20" y="20" width="480" height="38" rx="6" fill="#dadee2"/>
   <text x="67.0" y="44.0" font-size="14" fill="#58616b" text-anchor="middle">メニュー</text>
   <rect x="112.0" y="25.0" width="82.0" height="28" rx="5" fill="#ffffff"/>
@@ -38,9 +38,4 @@
   <use href="#i-solid-ellipsis" x="450.0" y="261.0" width="12.2" height="14" fill="#58616b"/>
   <use href="#i-solid-xmark" x="476.0" y="261.0" width="10.5" height="14" fill="#58616b"/>
   <rect x="34" y="282" width="160" height="26" rx="6" fill="#eef0f2" opacity="0.6"/>
-  <rect x="20" y="346" width="480" height="34" rx="6" fill="#ffffff" stroke="#dadee2"/>
-  <text x="32.0" y="368.0" font-size="13" fill="#58616b" font-weight="600">しまったもの</text>
-  <text x="470.0" y="368.0" font-size="13" fill="#58616b">2</text>
-  <circle cx="126.0" cy="363.0" r="9" fill="#2a2e33"/>
-  <text x="126.0" y="367.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
 </svg>

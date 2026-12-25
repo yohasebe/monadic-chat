@@ -23,8 +23,6 @@ describe('Work screen tabs', () => {
   const BOARD = { id: 'i_wb', kind: 'file', preview: 'text', render: 'whiteboard', area: 'whiteboard', place: 'current',
                   by: 'user', name: 'whiteboard-1.wb.json', path: 'whiteboard-1.wb.json', sha256: 'c'.repeat(64),
                   version: 'c'.repeat(64), status: 'ok' };
-  const STATE = Object.assign({}, BOARD, { id: 'i_state', place: 'stash', turn_copy: true, frozen: true,
-                                            name: 'whiteboard-1-t1.wb.json' });
 
   function view(items, extra = {}) {
     revision += 1;
@@ -217,20 +215,6 @@ describe('Work screen tabs', () => {
     expect(tab('browser').getAttribute('aria-busy')).toBe('true');
     window.Workbench.browserStarting(false);
     expect(tab('browser').querySelector('.workbench-tab-busy').hidden).toBe(true);
-  });
-
-  test('each tab shows its own drawer', () => {
-    view([OLD, BOARD, STATE, Object.assign({}, NEW, { place: 'stash' })]);
-    window.Workbench.onDrawer({ area: 'whiteboard', status: 'ok',
-      entries: [{ id: 'i_state', name: 'whiteboard-1-t1.wb.json', state_version: 'c'.repeat(64) }] });
-    window.Workbench.onDrawer({ area: 'browser', status: 'ok', entries: [{ id: 'i_page', title: 'Docs', revisit: true }] });
-    const rows = () => Array.from(document.querySelectorAll('.workbench-stash-row')).map((row) => row.textContent);
-    expect(rows()).toEqual(['new.txt']);
-    tab('whiteboard').click();
-    expect(rows()).toEqual(['WhiteboardRestore']);
-    expect(document.querySelector('.workbench-place-stash .workbench-place-title').textContent.trim()).toBe('Whiteboard states');
-    tab('browser').click();
-    expect(rows()).toEqual(['DocsOpen']);
   });
 
   describe('attention', () => {
@@ -604,7 +588,7 @@ describe('Work screen tabs', () => {
       expect(turnBox().querySelector('.workbench-turn-state code').textContent).toBe('https://example.com/tides');
     });
 
-    test('is only looked at: no put button, nothing opened or selected by its tabs, no drawer', () => {
+    test('is only looked at: no put button, nothing opened or selected by its tabs', () => {
       view([OLD, NEW]);
       openPast();
       const before = sent.length;
@@ -618,16 +602,13 @@ describe('Work screen tabs', () => {
       expect(turnBox().querySelector('button:not(.workbench-turn-back)')).toBeNull();
     });
 
-    test('Files lists the files of that turn tagged as the desk tags them, and how many were put away then', () => {
+    test('Files lists the files of that turn tagged as the desk tags them', () => {
       view([OLD]);
       openPast();
       tab('files').click();
       expect(pastItems()).toEqual(['p_notes', 'p_old']);
       expect(Array.from(turnBox().querySelectorAll('.workbench-item-tag')).map((n) => n.textContent))
         .toEqual(['You · This turn', 'AI']);
-      expect(turnBox().querySelector('.workbench-turn-away').textContent).toBe('2 put away then');
-      tab('whiteboard').click();
-      expect(turnBox().querySelector('.workbench-turn-away')).toBeNull();
     });
 
     test('moves along its tabs by the arrow keys, Home and End', () => {

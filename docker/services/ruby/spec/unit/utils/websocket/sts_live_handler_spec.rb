@@ -594,6 +594,7 @@ RSpec.describe 'A live conversation with no turns' do
       let(:on_line) { [true] }
 
       before do
+        WebSocketHelper::Replies.reset!
         allow(Thread.current).to receive(:[]).with(:websocket_session_id).and_return('tab-1')
         harness.session[chat_key] = chat
         harness.session[:_ws_generation] = 4

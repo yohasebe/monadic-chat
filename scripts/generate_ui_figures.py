@@ -456,14 +456,14 @@ def side_column(table, color, title):
 
 
 def work_screen(table, color, title):
-    """The work screen: the desk (the item chosen, a drawn file, and another), each with its tag and menu, and the drawer."""
+    """The work screen: the desk (the item chosen, a drawn file, and another), each with its tag and menu."""
     figure = Figure(color, title)
     source = read('public', 'js', 'monadic', 'workbench.js')
     for needed in ("t('ui.workbench.showSource'", "fa-solid fa-ellipsis", "workbench-item-tag", "'is-focus'", "workbench-item-away"):
         if needed not in source:
             raise SystemExit('workbench.js no longer has %s' % needed)
     places = read('public', 'js', 'monadic', 'workbench-places.js')
-    for needed in ("'ui.workbench.placeDesk'", "'ui.workbench.placeStash'"):
+    for needed in ("'ui.workbench.placeDesk'",):
         if needed not in places:
             raise SystemExit('workbench-places.js no longer has %s' % needed)
     if 'id="workbench-view"' not in read('views', 'index.erb'):
@@ -508,13 +508,7 @@ def work_screen(table, color, title):
     # What the turn before left, a little lighter
     figure.add('<rect x="%d" y="%d" width="%d" height="26" rx="6" fill="%s" opacity="0.6"/>'
                % (x + 14, second + 28, 160, color('pal-grey-soft')))
-    # The drawer of what was put away, folded
-    drawer = desk + desk_height + 8
-    figure.add('<rect x="%d" y="%d" width="%d" height="34" rx="6" fill="#ffffff" stroke="%s"/>' % (x, drawer, width, line))
-    figure.text(x + 12, drawer + 22, word('ui.workbench.placeStash'), TEXT, quiet, '600')
-    figure.text(x + width - 30, drawer + 22, '2', TEXT, quiet)
-    figure.callout(x + 12 + text_width(word('ui.workbench.placeStash'), TEXT, '600') + 16, drawer + 17)
-    figure.grow(x + width, drawer + 34)
+    figure.grow(x + width, desk + desk_height)
     return figure
 
 

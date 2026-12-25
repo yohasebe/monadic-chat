@@ -784,10 +784,10 @@ describe('Workbench', () => {
       }
     });
 
-    test('with nothing selected, shows the places', () => {
+    test('with nothing selected, shows the desk', () => {
       view([item()], { selected: null });
       expect(shown()).toBeNull();
-      expect(document.querySelectorAll('#workbench-view .workbench-place').length).toBe(2);
+      expect(document.querySelectorAll('#workbench-view .workbench-place').length).toBe(1);
     });
   });
   describe('the mark on the work screen tab', () => {
@@ -2778,16 +2778,12 @@ describe('Workbench', () => {
       partOf('i_b').dispatchEvent(new Event('pointerdown', { bubbles: true }));
       expect(partOf('i_b').classList.contains('is-focus')).toBe(true);
       expect(mark.hidden).toBe(false);
-      // Once it is put away, opened in the drawer to read, its mark stays and cannot be moved.
+      // Once it is put away, it is off the desk with its mark, and cannot be chosen.
       const before = Object.assign({}, a, { place: 'stash' });
       view([before, b], { selected: 'i_b', board: { board_id: 'b1', chat_id: 'c_1', revision: 2, items: [before, b] } });
+      expect(partOf('i_a')).toBeFalsy();
       window.Workbench.select('i_a');
-      expect(partOf('i_a').classList.contains('is-focus')).toBe(true);
-      expect(mark.hidden).toBe(false);
-      expect(partOf('i_a').querySelector('.workbench-pointer-controls').hidden).toBe(true);
-      mark.dispatchEvent(new MouseEvent('pointerdown', { clientX: 40, clientY: 30, button: 0, bubbles: true }));
-      expect(mark.classList.contains('workbench-pointer-held')).toBe(false);
-      expect(partOf('i_a').querySelector('.workbench-info').textContent).toBe('');
+      expect(document.querySelector('.workbench-section.is-focus[data-item="i_a"]')).toBeNull();
       delete window.WorkbenchPointer;
     });
 
@@ -2925,7 +2921,7 @@ describe('Workbench', () => {
     });
   });
 
-  describe('the present desk and the drawer', () => {
+  describe('the present desk', () => {
     const at = (place) => Array.from(document.querySelectorAll(`.workbench-place-body[data-place="${place}"] > *`))
       .map((n) => n.dataset.item);
     const a = () => item({ id: 'i_a', artifact_id: 'r_a', name: 'a.png', place: 'current', by: 'user', fresh: true });
@@ -2938,13 +2934,11 @@ describe('Workbench', () => {
     });
     const actions = () => payloads().filter((p) => p.message === 'WORKBENCH_ACTION');
 
-    test('shows Now then Latest on the desk, each tagged, and put away as rows, newest first', () => {
+    test('shows Now then Latest on the desk, each tagged, and nothing of what was put away', () => {
       const e = () => item({ id: 'i_e', artifact_id: 'r_e', name: 'e.png', sha256: 'e'.repeat(64), place: 'stash', by: 'agent' });
       view([c(), b(), a(), d(), e()], board([c(), b(), a(), d(), e()], 1));
       expect(at('desk').filter(Boolean)).toEqual(['i_a', 'i_b', 'i_c']);
-      expect(at('stash')).toEqual(['i_e', 'i_d']);
-      expect(document.querySelector('.workbench-place-body[data-place="stash"] > .workbench-stash-row')).not.toBeNull();
-      expect(document.querySelector('.workbench-place-body[data-place="stash"] img')).toBeNull();
+      expect(document.querySelector('#workbench-view [data-item="i_d"], #workbench-view [data-item="i_e"]')).toBeNull();
       const tag = (id) => document.querySelector(`.workbench-section[data-item="${id}"] .workbench-item-tag`).textContent;
       expect(tag('i_a')).toBe('You · This turn');
       expect(tag('i_b')).toBe('AI');
@@ -2953,20 +2947,8 @@ describe('Workbench', () => {
       expect(section('i_b').classList.contains('is-latest')).toBe(true);
       expect(section('i_c').classList.contains('is-latest')).toBe(true);
       expect(tag('i_c')).toBe('You');
-      const count = (region) => document.querySelector(`.workbench-place[data-place="${region}"] .workbench-place-count`).textContent;
-      expect(count('desk')).toBe('1 / 10');
-      expect(count('stash')).toBe('2');
-    });
-
-    test('opens a put-away item to read from its row, and shuts it again from its name', () => {
-      const away = Object.assign(b(), { place: 'stash' });
-      view([a(), away], board([a(), away], 1));
-      document.querySelector('.workbench-stash-row[data-item="i_b"] .workbench-stash-open, [data-item="i_b"] .workbench-stash-open').click();
-      expect(document.querySelector('.workbench-section[data-item="i_b"]')).not.toBeNull();
-      sent.length = 0;
-      document.querySelector('.workbench-section[data-item="i_b"] .workbench-section-head').click();
-      expect(payloads()).toContainEqual({ message: 'WORKBENCH_SELECT', item_id: null });
-      expect(document.querySelector('.workbench-section[data-item="i_b"]')).toBeNull();
+      const count = () => document.querySelector('.workbench-place .workbench-place-count').textContent;
+      expect(count()).toBe('1 / 10');
     });
 
     test('folds an item to its head from its chevron, and opens it again', () => {
@@ -3037,9 +3019,9 @@ describe('Workbench', () => {
       const says = (id) => [awayOf(id).title, awayOf(id).getAttribute('aria-label')];
       expect(says('i_a')).toEqual(['Remove from the work screen', 'Remove from the work screen: a.png']);
       // In Now but not placed this turn: the server puts it away.
-      expect(says('i_n')[0]).toBe('Put away');
-      expect(says('i_b')[0]).toBe('Put away');
-      expect(says('i_c')[0]).toBe('Put away');
+      expect(says('i_n')[0]).toBe('Take off the work screen (its turn brings it back)');
+      expect(says('i_b')[0]).toBe('Take off the work screen (its turn brings it back)');
+      expect(says('i_c')[0]).toBe('Take off the work screen (its turn brings it back)');
       sent.length = 0;
       ['i_a', 'i_n', 'i_b', 'i_c'].forEach((id) => awayOf(id).click());
       expect(actions().map((p) => [p.item_id, p.action])).toEqual([['i_a', 'remove'], ['i_n', 'stash'], ['i_b', 'stash'],
@@ -3047,7 +3029,7 @@ describe('Workbench', () => {
       ['i_a', 'i_n', 'i_b', 'i_c'].forEach((id) => {
         const labels = menuOf(id).map((e) => e.label);
         expect(labels).not.toContain('Remove from the work screen');
-        expect(labels).not.toContain('Put away');
+        expect(labels.some((text) => text.startsWith('Take off'))).toBe(false);
       });
       expect(menuEntry('i_a', 'Into Now')).toBeNull();
     });
@@ -3058,16 +3040,6 @@ describe('Workbench', () => {
       const all = [n('i_c', 'latest'), n('i_a', 'current'), n('i_b', 'latest'), n('i_d', 'current'), n('i_e', 'latest')];
       view(all, Object.assign(board(all, 1), { selected: 'i_d' }));
       expect(at('desk').filter(Boolean)).toEqual(['i_d', 'i_a', 'i_e', 'i_b', 'i_c']);
-    });
-
-    test('shows the drawer once something is put away into it, without loading the page again', () => {
-      const drawer = () => document.querySelector('.workbench-place[data-place="stash"]');
-      view([a()], board([a()], 1));
-      expect(drawer().classList.contains('is-empty')).toBe(true);
-      const away = Object.assign(a(), { place: 'stash', fresh: undefined });
-      view([away], board([away], 2));
-      expect(drawer().classList.contains('is-empty')).toBe(false);
-      expect(at('stash')).toEqual(['i_a']);
     });
 
     test('the × closes the browser in any layer, whoever opened it', () => {
@@ -3156,29 +3128,17 @@ describe('Workbench', () => {
       expect(document.getElementById('workbench-put').disabled).toBe(false);
     });
 
-    test('opens a put-away item here to read, and sends nothing of it with a message', () => {
-      layout.pane = 'work';
-      view([d()], board([d()], 1));
-      document.querySelector('.workbench-stash-row[data-item="i_d"] .workbench-stash-open').click();
-      expect(shown()).toBe('i_d');
-      const part = document.querySelector('.workbench-place-body[data-place="stash"] .workbench-section[data-item="i_d"]');
-      expect(part.querySelector('img')).not.toBeNull();
-      expect(part.querySelector('.workbench-info').textContent).toBe('');
-      expect(window.Workbench.rangeNow()).toBeNull();
-      expect(window.Workbench.pictureNow()).toBeNull();
-    });
-
     test('names in view the items of the desk only, place by place', () => {
       layout.pane = 'work';
       view([a(), b(), d()], board([a(), b(), d()], 1));
       window.Workbench.select('i_a');
       const box = { top: 0, bottom: 200, left: 0, right: 400 };
-      document.querySelectorAll('#workbench-view .workbench-section, #workbench-view .workbench-stash-row')
+      document.querySelectorAll('#workbench-view .workbench-section')
         .forEach((n) => { n.getBoundingClientRect = () => box; });
       expect(window.Workbench.rangeNow().in_view.map((v) => v.item_id)).toEqual(['i_a', 'i_b']);
     });
 
-    test('shows no turn copy of the whiteboard on the desk or in the drawer, and counts, selects and names in view none', () => {
+    test('shows no turn copy of the whiteboard on the desk, and counts, selects and names in view none', () => {
       layout.pane = 'work';
       const copy = (id, place) => item({ id, artifact_id: `r_${id}`, name: `${id}.png`, sha256: 'f'.repeat(64), place,
         by: 'user', turn_copy: true });
@@ -3186,22 +3146,20 @@ describe('Workbench', () => {
       const all = [a(), c(), b(), d()].concat(copies);
       view(all, Object.assign(board(all, 1), { selected: 'i_t2' }));
       expect(at('desk').filter(Boolean)).toEqual(['i_a', 'i_b', 'i_c']);
-      expect(at('stash')).toEqual(['i_d']);
-      const count = (region) => document.querySelector(`.workbench-place[data-place="${region}"] .workbench-place-count`).textContent;
-      expect(count('desk')).toBe('1 / 10');
-      expect(count('stash')).toBe('1');
+      const count = () => document.querySelector('.workbench-place .workbench-place-count').textContent;
+      expect(count()).toBe('1 / 10');
       expect(window.Workbench.rangeNow()).toBeNull();
       window.Workbench.select('i_t2');
       expect(window.Workbench.rangeNow()).toBeNull();
       window.Workbench.select('i_a');
       const box = { top: 0, bottom: 200, left: 0, right: 400 };
-      document.querySelectorAll('#workbench-view .workbench-section, #workbench-view .workbench-stash-row')
+      document.querySelectorAll('#workbench-view .workbench-section')
         .forEach((n) => { n.getBoundingClientRect = () => box; });
       expect(window.Workbench.rangeNow().in_view.map((v) => v.item_id)).toEqual(['i_a', 'i_b', 'i_c']);
       expect(document.querySelector('[data-item^="i_t"]')).toBeNull();
     });
 
-    test('shows the open browser and none of its turn pictures on the desk or in the drawer, the browser itself while another item is chosen', () => {
+    test('shows the open browser and none of its turn pictures on the desk, the browser itself while another item is chosen', () => {
       layout.pane = 'work';
       const live = document.createElement('div');
       window.WorkScreen = { refresh: jest.fn(), view: (n) => (n === 3 ? live : null) };
@@ -3216,17 +3174,15 @@ describe('Workbench', () => {
         const all = [a(), open, d()].concat(pictures);
         view(all, Object.assign(board(all, 1), { selected: 'i_p1' }));
         expect(at('desk').filter(Boolean)).toEqual(['i_br', 'i_a']);
-        expect(at('stash')).toEqual(['i_d']);
-        const count = (region) => document.querySelector(`.workbench-place[data-place="${region}"] .workbench-place-count`).textContent;
-        expect(count('desk')).toBe('2 / 10');
-        expect(count('stash')).toBe('1');
+        const count = () => document.querySelector('.workbench-place .workbench-place-count').textContent;
+        expect(count()).toBe('2 / 10');
         expect(document.querySelector('[data-item^="i_p"]')).toBeNull();
         window.Workbench.select('i_p1');
         expect(window.Workbench.rangeNow()).toBeNull();
         window.Workbench.select('i_a');
         expect(document.querySelector('.workbench-section[data-item="i_br"] .workbench-body').firstChild).toBe(live);
         const box = { top: 0, bottom: 200, left: 0, right: 400 };
-        document.querySelectorAll('#workbench-view .workbench-section, #workbench-view .workbench-stash-row')
+        document.querySelectorAll('#workbench-view .workbench-section')
           .forEach((n) => { n.getBoundingClientRect = () => box; });
         expect(window.Workbench.rangeNow().in_view.map((v) => v.item_id)).toEqual(['i_br', 'i_a']);
       } finally {
@@ -3242,49 +3198,36 @@ describe('Workbench', () => {
     });
   });
 
-  describe('to the top and the end of a place', () => {
-    test('shows the two while the place of the item chosen is longer than it shows, each kept from where it would not move', () => {
+  describe('to the top and the end of the desk', () => {
+    test('shows the two while the desk is longer than it shows, each kept from where it would not move', () => {
       document.getElementById('work-screen-pane').insertAdjacentHTML('beforeend',
         '<span class="workbench-jump" hidden><button id="workbench-top"></button><button id="workbench-bottom"></button></span>');
       jest.resetModules();
       require(js('monadic/workbench-places.js'));
       require(js('monadic/workbench.js'));
-      const old = item({ id: 'i_o', artifact_id: 'r_o', name: 'old.png', sha256: 'b'.repeat(64), place: 'stash' });
-      view([item(), old], { selected: 'i_1' });
-      const bodyOf = (place) => document.querySelector(`.workbench-place-body[data-place="${place}"]`);
-      const sizes = new Map();
-      ['desk', 'stash'].forEach((place) => {
-        const body = bodyOf(place);
-        const size = { scrollHeight: 300, clientHeight: 300 };
-        sizes.set(place, size);
-        Object.defineProperty(body, 'scrollHeight', { get: () => size.scrollHeight });
-        Object.defineProperty(body, 'clientHeight', { get: () => size.clientHeight });
-        body.scrollTo = jest.fn(({ top }) => { body.scrollTop = top; body.dispatchEvent(new Event('scroll')); });
-      });
+      view([item()], { selected: 'i_1' });
+      const body = document.querySelector('.workbench-place-body');
+      const size = { scrollHeight: 300, clientHeight: 300 };
+      Object.defineProperty(body, 'scrollHeight', { get: () => size.scrollHeight });
+      Object.defineProperty(body, 'clientHeight', { get: () => size.clientHeight });
+      body.scrollTo = jest.fn(({ top }) => { body.scrollTop = top; body.dispatchEvent(new Event('scroll')); });
       const group = document.querySelector('.workbench-jump');
       const top = document.getElementById('workbench-top');
       const bottom = document.getElementById('workbench-bottom');
       window.dispatchEvent(new Event('resize'));
       expect(group.hidden).toBe(true);
-      sizes.get('desk').scrollHeight = 1000;
+      size.scrollHeight = 1000;
       window.dispatchEvent(new Event('resize'));
       expect(group.hidden).toBe(false);
       expect(top.disabled).toBe(true);
       expect(bottom.disabled).toBe(false);
       expect(bottom.getAttribute('aria-label')).toContain('On the desk');
       bottom.click();
-      expect(bodyOf('desk').scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: 'smooth' });
-      bodyOf('desk').scrollTop = 700;
-      bodyOf('desk').dispatchEvent(new Event('scroll'));
+      expect(body.scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: 'smooth' });
+      body.scrollTop = 700;
+      body.dispatchEvent(new Event('scroll'));
       expect(top.disabled).toBe(false);
       expect(bottom.disabled).toBe(true);
-      // The item chosen is put away: the two act on Put away.
-      sizes.get('stash').scrollHeight = 900;
-      window.Workbench.select('i_o');
-      expect(bottom.getAttribute('aria-label')).toContain('Put away');
-      bottom.click();
-      expect(bodyOf('stash').scrollTo).toHaveBeenLastCalledWith({ top: 900, behavior: 'smooth' });
-      expect(bodyOf('desk').scrollTo).toHaveBeenCalledTimes(1);
     });
   });
 

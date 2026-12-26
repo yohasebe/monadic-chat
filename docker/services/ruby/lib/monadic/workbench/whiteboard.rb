@@ -50,7 +50,7 @@ module Monadic
                   white silver gray brown peach olive teal navy purple magenta].freeze
       # A width or size is taken as the nearest of these.
       STROKES = [3, 6, 12, 24].freeze
-      SIZES = [20, 32, 48, 72].freeze
+      SIZES = [20, 24, 32, 40, 48, 72, 96].freeze
       # How a pen stroke, a rectangle or an ellipse is filled (true: light).
       FILLS = %w[none light solid].freeze
       ROUTES = %w[straight elbow].freeze

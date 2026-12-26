@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative 'whiteboard'
+
 module Monadic
   module Workbench
     # How draw_on_whiteboard is described to a model, the same in a chat and
@@ -15,7 +17,9 @@ module Monadic
         'The board is 1600 wide and 1000 high; x goes right and y down ' \
         'from its top left. shapes is a JSON array of shapes, each with a type: ' \
         '"box" (a rectangle) or "ellipse" with x, y, and optionally w, h (it grows to hold its text), a text written in ' \
-        'its middle (\n starts a new line), size (20, 32, 48 or 72) and fill ("none", "light" or "solid"); ' \
+        'its middle (\n starts a new line), ' \
+        "size (#{Whiteboard::SIZES[0..-2].join(', ')} or #{Whiteboard::SIZES.last}) " \
+        'and fill ("none", "light" or "solid"); ' \
         '"arrow" or "line" with from and to, the ids of the two shapes it joins (drawn with right angles round the ' \
         'boxes in its way, and following them when they move; route "straight" for a straight one), or with x1, y1, ' \
         'x2, y2, and an optional text written by it (such as "yes" or "no"); ' \

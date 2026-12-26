@@ -62,6 +62,7 @@ describe('Easy Submit keys while a dialog is open', () => {
       <textarea id="message">a draft</textarea>
       <button id="send"></button>
       <button id="voice"></button>
+      <input type="text" id="search">
       <div id="main-panel"></div>
       <dialog id="dialog"><button id="cancel">Cancel</button></dialog>`;
     global.$id = (id) => document.getElementById(id);
@@ -71,9 +72,9 @@ describe('Easy Submit keys while a dialog is open', () => {
     require('../../docker/services/ruby/public/js/monadic/ws-input-handler.js');
   });
   beforeEach(() => { sent.mockClear(); voiced.mockClear(); document.getElementById('cancel').focus(); });
-  const press = (key) => {
+  const press = (key, id = 'cancel') => {
     const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-    document.getElementById('cancel').dispatchEvent(e);
+    document.getElementById(id).dispatchEvent(e);
     return e;
   };
 
@@ -91,5 +92,26 @@ describe('Easy Submit keys while a dialog is open', () => {
     document.documentElement.removeAttribute('data-dialog-open');
     press('Enter');
     expect(sent).toHaveBeenCalledTimes(1);
+  });
+
+  test('the keys are the chat\'s from the checkbox that turns Easy Submit on, and not from a text field', () => {
+    document.documentElement.removeAttribute('data-dialog-open');
+    press('ArrowRight', 'check-easy-submit');
+    expect(voiced).toHaveBeenCalledTimes(1);
+    press('ArrowRight', 'search');
+    press('Enter', 'search');
+    expect(voiced).toHaveBeenCalledTimes(1);
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  test('a key another part of the page has taken is not the chat\'s', () => {
+    document.documentElement.removeAttribute('data-dialog-open');
+    const taking = (e) => e.preventDefault();
+    document.getElementById('cancel').addEventListener('keydown', taking);
+    press('ArrowRight');
+    press('Enter');
+    document.getElementById('cancel').removeEventListener('keydown', taking);
+    expect(voiced).not.toHaveBeenCalled();
+    expect(sent).not.toHaveBeenCalled();
   });
 });

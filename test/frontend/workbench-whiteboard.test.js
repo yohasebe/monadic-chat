@@ -353,6 +353,9 @@ describe('WorkbenchWhiteboard', () => {
       // A text is moved and restyled, not resized.
       expect(box.querySelectorAll('.workbench-whiteboard-handle')).toHaveLength(0);
       box.querySelector('.workbench-whiteboard-stroke[data-stroke="24"]').click();
+      expect(board.data().shapes[0]).toMatchObject({ size: 20 });
+      expect(box.querySelector('.workbench-whiteboard-sizes').textContent).toBe('20');
+      box.querySelector('.workbench-whiteboard-size[data-size="72"]').click();
       expect(board.data().shapes[0]).toMatchObject({ size: 72 });
       key('Escape');
       expect(box.querySelector('.workbench-whiteboard-selection')).toBeNull();
@@ -743,6 +746,41 @@ describe('WorkbenchWhiteboard', () => {
       const moved = board.data().shapes[2];
       expect(moved).not.toHaveProperty('from');
       expect(moved).toMatchObject({ x1: 309, y1: 200, x2: 591, y2: 200 });
+    });
+
+    test('a text is typed in the size chosen, which the picker changes while it is typed', () => {
+      show(null);
+      tool('text');
+      ['pointerdown', 'pointerup'].forEach((type) => box.querySelector('.workbench-whiteboard-canvas')
+        .dispatchEvent(new MouseEvent(type, { clientX: 100, clientY: 100, button: 0, bubbles: true })));
+      const input = box.querySelector('.workbench-whiteboard-input');
+      expect(input).not.toBeNull();
+      const before = parseFloat(input.style.fontSize);
+      const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+      box.querySelector('.workbench-whiteboard-sizes').dispatchEvent(press);
+      expect(press.defaultPrevented).toBe(true);
+      box.querySelector('.workbench-whiteboard-size[data-size="96"]').click();
+      expect(parseFloat(input.style.fontSize)).toBeCloseTo(before * 96 / 40);
+      expect(box.querySelector('.workbench-whiteboard-sizes').textContent).toBe('96');
+      input.value = 'Plan';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(board.data().shapes[0]).toMatchObject({ type: 'text', text: 'Plan', size: 96 });
+    });
+
+    test('a text keeps the size it was saved with, and is hidden on the board while it is written again', () => {
+      [20, 24, 32, 40, 48, 72, 96].forEach((size) => {
+        show({ shapes: [{ id: 't', type: 'text', x: 100, y: 100, text: 'Plan', size }] });
+        tool('select');
+        const drawn = () => box.querySelector('[data-id="t"]');
+        drawn().dispatchEvent(new MouseEvent('dblclick', { clientX: 60, clientY: 60, bubbles: true }));
+        const input = box.querySelector('.workbench-whiteboard-input');
+        expect(box.querySelector('.workbench-whiteboard-sizes').textContent).toBe(String(size));
+        expect(drawn().classList.contains('is-typed')).toBe(true);
+        input.value = 'Plans';
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        expect(board.data().shapes[0]).toMatchObject({ text: 'Plans', size });
+        expect(drawn().classList.contains('is-typed')).toBe(false);
+      });
     });
 
     test('writes a box\'s text again on a double click, and takes it off when left empty', () => {

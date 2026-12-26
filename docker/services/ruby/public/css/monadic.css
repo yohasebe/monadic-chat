@@ -7810,10 +7810,25 @@ body.side-pane-resizing {
 }
 .workbench-whiteboard-input {
   position: absolute;
-  width: auto;
-  min-width: 12em;
+  box-sizing: border-box;
+  min-width: 3em;
+  min-height: 0;
+  /* Its letters begin where the text is drawn. */
+  margin: -3px 0 0 -5px;
   padding: 2px 4px;
-  font-size: 1rem;
+  font-family: sans-serif;
+  line-height: 1.25;
+  white-space: pre;
+  overflow: hidden;
+  resize: none;
   background: rgba(255, 255, 255, 0.95);
   z-index: 2;
+}
+.workbench-whiteboard-shape.is-typed,
+.workbench-whiteboard-sheet.is-typing .workbench-whiteboard-chrome {
+  display: none;
+}
+.workbench-whiteboard-size-face {
+  margin-left: 4px;
+  min-width: 1.3em;
 }

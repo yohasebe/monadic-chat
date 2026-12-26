@@ -53,7 +53,7 @@
   };
   // A width or size is taken as the nearest of these.
   const STROKES = [3, 6, 12, 24];
-  const SIZES = [20, 32, 48, 72];
+  const SIZES = [20, 24, 32, 40, 48, 72, 96];
   const FILLS = ['none', 'light', 'solid'];
   // How light a light fill is; a marker's width (times its stroke's) and
   // how light it is.
@@ -741,7 +741,7 @@
     let board = boardOf(data, overlay);
     const past = [];
     const future = [];
-    const state = { zoom: 1, tool: 'pen', color: 'black', stroke: STROKES[1], size: SIZES[1], fill: 'none', grid: overlay ? false : gridKept(),
+    const state = { zoom: 1, tool: 'pen', color: 'black', stroke: STROKES[1], size: 40, fill: 'none', grid: overlay ? false : gridKept(),
       disposed: false };
     const tips = [];
 
@@ -826,8 +826,18 @@
       b.setAttribute('aria-label', label);
       b.title = label;
       b.addEventListener('click', () => {
-        choose({ stroke: width, size: SIZES[i] });
-        restyle({ stroke: width, size: SIZES[i] });
+        choose({ stroke: width });
+        restyle({ stroke: width });
+      });
+      return b;
+    });
+    const sizes = SIZES.map((size) => {
+      const b = element('button', 'btn btn-sm btn-tool workbench-whiteboard-size', String(size));
+      b.type = 'button';
+      b.dataset.size = String(size);
+      b.addEventListener('click', () => {
+        choose({ size: size });
+        restyle({ size: size });
       });
       return b;
     });
@@ -859,7 +869,8 @@
     });
     const colorPicker = picker('workbench-whiteboard-colors', t('ui.workbench.wb_colors', 'Color'), swatches);
     const insidePicker = picker('workbench-whiteboard-insides', t('ui.workbench.wb_insides', 'Color inside'), insides);
-    const strokePicker = picker('workbench-whiteboard-strokes', t('ui.workbench.wb_strokes', 'Size'), strokes);
+    const strokePicker = picker('workbench-whiteboard-strokes', t('ui.workbench.wb_strokes', 'Width'), strokes);
+    const sizePicker = picker('workbench-whiteboard-sizes', t('ui.workbench.wb_sizes', 'Text size'), sizes);
     const fillPicker = picker('workbench-whiteboard-fills', t('ui.workbench.wb_fills', 'Fill'), fills);
     const zoomOut = control('workbench-whiteboard-zoom-out', t('ui.workbench.wb_zoom_out', 'Zoom out'),
       'fa-solid fa-magnifying-glass-minus');
@@ -904,12 +915,12 @@
     } else if (overlay) {
       // Over an image: the view follows the image's (no zoom or grid).
       bar.append(group(t('ui.workbench.wb_tools', 'Tools'), ...toolButtons),
-        group(t('ui.workbench.wb_style', 'Color, size and fill'), colorPicker.wrap, strokePicker.wrap, fillPicker.wrap),
+        group(t('ui.workbench.wb_style', 'Color, width, text size and fill'), colorPicker.wrap, strokePicker.wrap, sizePicker.wrap, fillPicker.wrap),
         chosenGroup(),
         group(t('ui.workbench.wb_history', 'Undo and redo'), undo, redo, clear));
     } else {
       bar.append(group(t('ui.workbench.wb_tools', 'Tools'), ...toolButtons),
-        group(t('ui.workbench.wb_style', 'Color, size and fill'), colorPicker.wrap, strokePicker.wrap, fillPicker.wrap),
+        group(t('ui.workbench.wb_style', 'Color, width, text size and fill'), colorPicker.wrap, strokePicker.wrap, sizePicker.wrap, fillPicker.wrap),
         chosenGroup(),
         group(t('ui.workbench.wb_view', 'View'), zoomOut, zoomLevel, zoomIn, grid),
         group(t('ui.workbench.wb_history', 'Undo and redo'), undo, redo, clear));
@@ -1073,6 +1084,8 @@
       strokes.forEach((b) => b.classList.toggle('active', Number(b.dataset.stroke) === state.stroke));
       fills.forEach((b) => b.classList.toggle('active', b.dataset.fill === state.fill));
       colorPicker.face.innerHTML = `<span class="workbench-whiteboard-color-face" style="--wb-color:${COLORS[state.color]}"></span>`;
+      showSize();
+      if (typing) typing.restyle(next);
       strokePicker.face.innerHTML = strokeDot(STROKES.indexOf(state.stroke));
       fillPicker.face.innerHTML = fillSwatch(state.fill);
       grid.classList.toggle('active', state.grid);
@@ -1084,6 +1097,13 @@
         drawChrome();
       }
     }
+
+    // The text being typed on the board (editText), or null: a press on the
+    // pickers leaves the box as it is.
+    let typing = null;
+    bar.addEventListener('mousedown', (e) => {
+      if (typing && e.target.closest('.workbench-whiteboard-picker')) e.preventDefault();
+    });
 
     // The shapes chosen with the select tool (their ids), each drawn with a
     // box; one alone also has its handles. chosen: that one, or null when
@@ -1137,9 +1157,19 @@
       });
     }
 
+    // The text size on its picker: the chosen texts' when they share one,
+    // otherwise the one a new text takes.
+    function showSize() {
+      const shared = new Set(chosenAll().filter((s) => s.text).map(sizeOf));
+      const size = shared.size === 1 ? [...shared][0] : state.size;
+      sizes.forEach((b) => b.classList.toggle('active', Number(b.dataset.size) === size));
+      sizePicker.face.innerHTML = `<i class="fa-solid fa-text-height"></i><span class="workbench-whiteboard-size-face">${size}</span>`;
+    }
+
     // The chosen shape's buttons: off without one, the color inside for a
     // path only, and no way further up or down than the board has.
     function showChosen(all) {
+      showSize();
       const n = all.length;
       const indices = all.map((s) => board.shapes.indexOf(s));
       copy.disabled = n === 0;
@@ -1184,7 +1214,7 @@
     }
 
     // The chosen shape restyled as the user picked (its color, its width or
-    // a text's size, its fill), as one change.
+    // the size of its text, its fill), as one change.
     function restyle(next) {
       const all = chosenAll();
       if (all.length === 0) return;
@@ -1192,10 +1222,8 @@
         // A path without a line takes the color inside.
         if (next.color && shape.type === 'path' && shape.color === 'none') shape.fill_color = next.color;
         else if (next.color) shape.color = next.color;
-        if (next.stroke) {
-          if (shape.type === 'text') shape.size = next.size;
-          else shape.stroke = next.stroke;
-        }
+        if (next.stroke && shape.type !== 'text') shape.stroke = next.stroke;
+        if (next.size && shape.text) shape.size = next.size;
         if (next.fill && ['pen', 'rect', 'ellipse'].includes(shape.type)) shape.fill = next.fill;
       }));
     }
@@ -1260,10 +1288,17 @@
     function redraw() {
       const shapes = byId(board.shapes);
       layer.replaceChildren(...board.shapes.map((s) => shapeElement(s, shapes, board.height)).filter(Boolean));
+      hideTyped();
       drawChrome();
       undo.disabled = past.length === 0;
       redo.disabled = future.length === 0;
       clear.disabled = board.shapes.length === 0;
+    }
+
+    // The text typed again now is seen in its box only.
+    function hideTyped() {
+      sheet.classList.toggle('is-typing', !!typing);
+      [...layer.children].forEach((el) => el.classList.toggle('is-typed', !!typing && el.getAttribute('data-id') === typing.id));
     }
 
     const snapshot = () => JSON.stringify(board.shapes);
@@ -1589,23 +1624,42 @@
     // A text typed in a box over the board at point (its top left): Enter
     // keeps it (Shift+Enter starts a new line), so does leaving the box, and
     // Esc lets it go. keep(text) is given what was typed (maybe empty).
-    function editText(point, { initial = '', size = state.size, colorName = state.color, keep }) {
+    // The box is as large as what is typed, its letters where they are drawn
+    // after; id: the text written again. The bar's pickers restyle it.
+    function editText(point, { initial = '', colorName = state.color, id = null, keep }) {
       const rect = canvas.getBoundingClientRect();
       const input = element('textarea', 'form-control workbench-whiteboard-input');
-      input.rows = Math.max(1, initial.split('\n').length);
+      input.rows = 1;
+      input.wrap = 'off';
       input.value = initial;
       input.style.left = `${(point[0] / board.width) * rect.width}px`;
       input.style.top = `${(point[1] / board.height) * rect.height}px`;
-      input.style.color = COLORS[colorName] || COLORS.black;
-      input.style.fontSize = `${(size / board.height) * rect.height}px`;
+      const fit = () => {
+        input.style.width = '0';
+        input.style.height = '0';
+        // Room for the next letter on the right.
+        input.style.width = `${Math.ceil(input.scrollWidth + parseFloat(input.style.fontSize) / 2)}px`;
+        input.style.height = `${input.scrollHeight + 2}px`;
+      };
+      const dress = ({ size, color }) => {
+        if (size) input.style.fontSize = `${(size / board.height) * rect.height}px`;
+        if (color) input.style.color = COLORS[color] || COLORS.black;
+        if (size) fit();
+      };
       input.setAttribute('aria-label', t('ui.workbench.wb_text', 'Text'));
       sheet.appendChild(input);
+      typing = { id: id, restyle: dress };
+      dress({ size: state.size, color: colorName });
+      hideTyped();
+      input.addEventListener('input', fit);
       let done = false;
       const finish = (save) => {
         if (done) return;
         done = true;
         const text = input.value.replace(/\s+$/, '').slice(0, 1000);
         input.remove();
+        typing = null;
+        hideTyped();
         if (save) keep(text);
       };
       input.addEventListener('keydown', (e) => {
@@ -1643,8 +1697,9 @@
       if (!shape || !['rect', 'ellipse', 'text'].includes(shape.type)) return;
       e.preventDefault();
       const b = bounds(shape);
+      if (shape.text) choose({ size: sizeOf(shape) });
       editText([b.x, b.y], {
-        initial: shape.text || '', size: sizeOf(shape), colorName: shape.color,
+        initial: shape.text || '', colorName: shape.color, id: shape.type === 'text' ? id : null,
         keep: (text) => {
           if ((shape.text || '') === text) return;
           change(() => {
@@ -1652,7 +1707,7 @@
             if (!now) return;
             if (text.trim()) {
               now.text = text;
-              now.size = sizeOf(now);
+              now.size = state.size;
             } else if (now.type === 'text') {
               board.shapes = board.shapes.filter((s) => s.id !== id);
             } else {

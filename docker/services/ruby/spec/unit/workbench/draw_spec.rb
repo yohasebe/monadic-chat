@@ -212,6 +212,8 @@ RSpec.describe Monadic::Workbench::Draw do
     expect(text).to start_with("Draw on the whiteboard open in Now on the work screen")
     expect(text).to include("one is open at a time")
     expect(text).to include('give layout "right"')
+    sizes = Monadic::Workbench::Whiteboard::SIZES
+    expect(text).to include("size (#{sizes[0..-2].join(', ')} or #{sizes.last})")
     expect(text).to end_with("what was there before stays.")
   end
 

@@ -492,3 +492,71 @@ describe('a reply the user stopped', () => {
   });
 });
 });
+
+describe('where a finished reply is shown', () => {
+  function finish({ cardTop, cardBottom = 400, viewTop = 100, role = 'assistant', more = false }) {
+    const view = createDOMElement('div', 'main');
+    const card = createDOMElement('div', 'm1');
+    view.getBoundingClientRect = () => ({ top: viewTop, bottom: 700 });
+    card.getBoundingClientRect = () => ({ top: cardTop, bottom: cardBottom });
+    card.scrollIntoView = jest.fn();
+    handlers.handleHtml({ content: { role, html: '<p>x</p>', text: 'x', mid: 'm1', lang: 'en' }, more_coming: more });
+    return card.scrollIntoView;
+  }
+
+  test('one that begins above the view is shown from its first line, after the message box takes the focus', () => {
+    const scrolled = finish({ cardTop: -400 });
+    expect(scrolled).toHaveBeenCalledWith({ block: 'start' });
+    expect(global.setInputFocus.mock.invocationCallOrder[0]).toBeLessThan(scrolled.mock.invocationCallOrder[0]);
+  });
+
+  test('one that goes on below the view is shown from the view\'s top, and one wholly in view is not moved', () => {
+    expect(finish({ cardTop: 500, cardBottom: 1500 })).toHaveBeenCalledWith({ block: 'start' });
+    expect(finish({ cardTop: 200, cardBottom: 600 })).not.toHaveBeenCalled();
+  });
+
+  test('one whose first line is under the bar at the top of the view is shown below it', () => {
+    const real = window.getComputedStyle;
+    window.getComputedStyle = () => ({ scrollPaddingTop: '50px' });
+    try {
+      expect(finish({ cardTop: 120 })).toHaveBeenCalledWith({ block: 'start' });
+      expect(finish({ cardTop: 160 })).not.toHaveBeenCalled();
+    } finally {
+      window.getComputedStyle = real;
+    }
+  });
+
+  test('a reply the page\'s other handler drew is shown the same way', () => {
+    const before = window.wsHandlers;
+    window.wsHandlers = { handleHtmlMessage: jest.fn().mockReturnValue(true) };
+    try {
+      expect(finish({ cardTop: -400 })).toHaveBeenCalledWith({ block: 'start' });
+    } finally {
+      window.wsHandlers = before;
+    }
+  });
+
+  test('with auto scroll off, the view stays where it is', () => {
+    window.autoScroll = false;
+    global.isElementInViewport.mockReturnValue(false);
+    window.mainPanel.scrollIntoView = jest.fn();
+    try {
+      expect(finish({ cardTop: -400 })).not.toHaveBeenCalled();
+      expect(window.mainPanel.scrollIntoView).not.toHaveBeenCalled();
+    } finally {
+      delete window.autoScroll;
+    }
+  });
+
+  test('one whose first line is in view stays where it is', () => {
+    expect(finish({ cardTop: 150 })).not.toHaveBeenCalled();
+  });
+
+  test('one that goes on after a tool is followed on', () => {
+    expect(finish({ cardTop: -400, more: true })).not.toHaveBeenCalled();
+  });
+
+  test("the user's own message is not scrolled", () => {
+    expect(finish({ cardTop: -400, role: 'user' })).not.toHaveBeenCalled();
+  });
+});

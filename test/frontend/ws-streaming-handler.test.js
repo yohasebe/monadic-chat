@@ -152,11 +152,11 @@ describe('ws-streaming-handler', () => {
       expect(document.getElementById('message').disabled).toBe(false);
     });
 
-    it('calls setInputFocus after delay', () => {
+    it('gives the message box the focus after delay, and leaves the view where it is', () => {
       handlers.handleStreamingComplete({});
       jest.advanceTimersByTime(250);
 
-      expect(global.setInputFocus).toHaveBeenCalled();
+      expect(global.setInputFocus).toHaveBeenCalledWith({ preventScroll: true });
     });
 
     it('resets sequence tracking after delay', () => {

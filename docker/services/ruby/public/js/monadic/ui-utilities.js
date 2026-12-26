@@ -56,6 +56,8 @@ function setupTextarea(textarea, initialHeight) {
 // room they keep above the message box.
 const SCROLL_BUTTONS_BOTTOM = 60;
 const SCROLL_BUTTONS_GAP = 8;
+// Both buttons, one over the other, with the space between them.
+const SCROLL_BUTTONS_HEIGHT = 72;
 
 function statusBarHeight() {
   const bar = $id('status-bar');
@@ -101,10 +103,13 @@ function adjustScrollButtons() {
     if (backToBottomBtn) backToBottomBtn.style.right = buttonRight + "px";
   }
 
-  // Above the message box while it is in view, so they never cover it.
+  // At the foot of the view; above the message box where they would cover it.
   const box = $id('message');
-  const boxTop = box && box.offsetParent ? box.getBoundingClientRect().top : Infinity;
-  const lift = Math.max(SCROLL_BUTTONS_BOTTOM + statusBarHeight(), window.innerHeight - boxTop + SCROLL_BUTTONS_GAP);
+  const boxRect = box && box.offsetParent ? box.getBoundingClientRect() : null;
+  const foot = SCROLL_BUTTONS_BOTTOM + statusBarHeight();
+  const low = window.innerHeight - foot;
+  const covers = boxRect && boxRect.top < low && boxRect.bottom > low - SCROLL_BUTTONS_HEIGHT;
+  const lift = covers ? window.innerHeight - boxRect.top + SCROLL_BUTTONS_GAP : foot;
   if (backToBottomBtn) backToBottomBtn.style.bottom = lift + "px";
   if (backToTopBtn) backToTopBtn.style.bottom = `calc(${lift}px + var(--btn-h-sm) + var(--spacing-xs))`;
 

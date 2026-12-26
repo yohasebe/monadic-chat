@@ -149,7 +149,7 @@ function handleHtml(data) {
     if (messageInput) messageInput.disabled = false;
 
     const mainPanel = window.mainPanel;
-    if (mainPanel && typeof isElementInViewport === 'function' && !isElementInViewport(mainPanel)) {
+    if (window.autoScroll !== false && mainPanel && typeof isElementInViewport === 'function' && !isElementInViewport(mainPanel)) {
       mainPanel.scrollIntoView(false);
     }
 
@@ -157,6 +157,8 @@ function handleHtml(data) {
       setInputFocus();
     }
   }
+
+  if (data["content"]["role"] === "assistant" && !moreComing) _showReplyStart(data["content"]["mid"]);
 
   _decorateVocabulary(data["content"]);
 }
@@ -318,6 +320,23 @@ function _handleAssistantRole(data, html, moreComing) {
     // Final message - normal completion flow
     _handleFinalAssistantMessage(data);
   }
+}
+
+/**
+ * Shows a finished reply from its first line: one that is not wholly in the
+ * view (the page followed it down as it was written) is scrolled to its top.
+ * With auto scroll off, the view stays where it is.
+ * @param {string} mid - The message's id
+ * @private
+ */
+function _showReplyStart(mid) {
+  const card = mid ? $id(mid) : null;
+  const view = $id("main");
+  if (!card || !view || window.autoScroll === false) return;
+  const [reply, seen] = [card.getBoundingClientRect(), view.getBoundingClientRect()];
+  // The bar at the top of the view covers what is under it.
+  const top = seen.top + (parseFloat(getComputedStyle(view).scrollPaddingTop) || 0);
+  if (reply.top < top || reply.bottom > seen.bottom) card.scrollIntoView({ block: 'start' });
 }
 
 /**

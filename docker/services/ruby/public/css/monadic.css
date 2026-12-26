@@ -5512,6 +5512,8 @@ body.chat-tainted .func-play { display: none !important; }
   #contents > .row > #menu,
   #contents > .row > #main {
     padding-top: 0;
+    /* What is scrolled to the top stops below the bar. */
+    scroll-padding-top: calc(var(--side-pane-tabs-height) + var(--spacing-sm));
   }
   .column-bar {
     position: sticky;

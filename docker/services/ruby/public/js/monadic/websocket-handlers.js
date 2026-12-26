@@ -905,7 +905,7 @@ function restoreInput() {
   
   // Set focus back to input field if function is available
   if (typeof setInputFocus === 'function') {
-    setInputFocus();
+    setInputFocus({ preventScroll: true });
   }
 }
 

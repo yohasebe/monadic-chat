@@ -96,8 +96,8 @@ function handleStreamingComplete(_data) {
       if (el) el.disabled = false;
     });
 
-    // Focus on the message input
-    setInputFocus();
+    // Focus on the message input; the view stays on the reply's first line
+    setInputFocus({ preventScroll: true });
 
     // Reset sequence tracking for next message (realtime TTS)
     if (typeof window.resetSequenceTracking === 'function') {

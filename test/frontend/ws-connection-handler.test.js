@@ -107,12 +107,6 @@ describe('ws-connection-handler', () => {
       expect(document.getElementById('openai-stt-4o-diarize').disabled).toBe(false);
     });
 
-    it('sets default STT model from providerDefaults', () => {
-      handlers.handleTokenVerified({ token: 'sk-test', ai_user_initial_prompt: '' });
-
-      expect(document.getElementById('stt-model').value).toBe('gpt-4o-mini-transcribe');
-    });
-
     it('switches TTS from webspeech to openai', () => {
       handlers.handleTokenVerified({ token: 'sk-test', ai_user_initial_prompt: '' });
 

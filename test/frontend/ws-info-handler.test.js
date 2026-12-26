@@ -116,8 +116,19 @@ describe('ws-info-handler', () => {
         );
       });
 
+      it('says nothing of the apps before their list has come', () => {
+        window.apps = {};
+        window.appsMessageCount = 0;
+        document.getElementById('apps').innerHTML = '';
+
+        handlers.handleInfo({ content: {} });
+
+        expect(global.setAlert).not.toHaveBeenCalled();
+      });
+
       it('shows warning when no apps available', () => {
         window.apps = {};
+        window.appsMessageCount = 1;
         // Clear the select options
         document.getElementById('apps').innerHTML = '';
 

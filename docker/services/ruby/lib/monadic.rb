@@ -153,8 +153,8 @@ begin
 
   Monadic::Utils::EnvFile.accepted(Paths::ENV_PATH).each do |key, value|
     # A 1Password reference (op://...) stands for the value; an unresolved
-    # one leaves the key unset rather than passing the reference on.
-    if Monadic::Utils::SecretReferences.reference?(value)
+    # or malformed one leaves the key unset rather than passing it on.
+    unless value.nil?
       value = Monadic::Utils::SecretReferences.resolve(key, value)
       if value.nil?
         unresolved_references << key

@@ -3370,7 +3370,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   $on($id("stt-model"), "change", function() {
     params["stt_model"] = ($id("stt-model") || {}).value;
-    saveSetting("stt-model", params["stt_model"]);
+    if (!window.SttGate.isSttChosenByPage()) saveSetting("stt-model", params["stt_model"]);
     if (typeof window.WorkflowViewer !== 'undefined' && window.WorkflowViewer.refresh) {
       window.WorkflowViewer.refresh();
     }

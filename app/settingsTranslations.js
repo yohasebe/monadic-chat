@@ -136,6 +136,7 @@ const settingsTranslations = {
           unreachable: "Could not reach the provider",
           unexpected: "The provider's answer could not be read",
           invalidInput: "Enter a key first",
+          badReference: "A 1Password reference has to start with op://",
           opFailed: "Could not read the key from 1Password",
           busy: "Already checking",
           unsupported: "This key cannot be checked"
@@ -319,6 +320,7 @@ const settingsTranslations = {
           unreachable: "提供元に接続できませんでした",
           unexpected: "提供元の応答を読めませんでした",
           invalidInput: "先にキーを入力してください",
+          badReference: "1Passwordの参照は op:// で始まる形で入力してください",
           opFailed: "1Password からキーを読めませんでした",
           busy: "確認中です",
           unsupported: "このキーは確認できません"
@@ -502,6 +504,7 @@ const settingsTranslations = {
           unreachable: "无法连接到提供商",
           unexpected: "无法读取提供商的响应",
           invalidInput: "请先输入密钥",
+          badReference: "1Password 引用必须以 op:// 开头",
           opFailed: "无法从 1Password 读取密钥",
           busy: "正在检查",
           unsupported: "无法检查此密钥"
@@ -685,6 +688,7 @@ const settingsTranslations = {
           unreachable: "제공자에 연결할 수 없습니다",
           unexpected: "제공자의 응답을 읽을 수 없습니다",
           invalidInput: "먼저 키를 입력하세요",
+          badReference: "1Password 참조는 op://로 시작해야 합니다",
           opFailed: "1Password에서 키를 읽을 수 없습니다",
           busy: "확인 중입니다",
           unsupported: "이 키는 확인할 수 없습니다"
@@ -868,6 +872,7 @@ const settingsTranslations = {
           unreachable: "No se pudo conectar con el proveedor",
           unexpected: "No se pudo leer la respuesta del proveedor",
           invalidInput: "Introduzca primero una clave",
+          badReference: "Una referencia de 1Password debe empezar por op://",
           opFailed: "No se pudo leer la clave de 1Password",
           busy: "Ya se está comprobando",
           unsupported: "Esta clave no se puede comprobar"
@@ -1051,6 +1056,7 @@ const settingsTranslations = {
           unreachable: "Impossible de joindre le fournisseur",
           unexpected: "Impossible de lire la réponse du fournisseur",
           invalidInput: "Saisissez d'abord une clé",
+          badReference: "Une référence 1Password doit commencer par op://",
           opFailed: "Impossible de lire la clé depuis 1Password",
           busy: "Vérification déjà en cours",
           unsupported: "Cette clé ne peut pas être vérifiée"
@@ -1234,6 +1240,7 @@ const settingsTranslations = {
           unreachable: "Anbieter nicht erreichbar",
           unexpected: "Die Antwort des Anbieters konnte nicht gelesen werden",
           invalidInput: "Zuerst einen Schlüssel eingeben",
+          badReference: "Ein 1Password-Verweis muss mit op:// beginnen",
           opFailed: "Schlüssel konnte nicht aus 1Password gelesen werden",
           busy: "Wird bereits geprüft",
           unsupported: "Dieser Schlüssel kann nicht geprüft werden"

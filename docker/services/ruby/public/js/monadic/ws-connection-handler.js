@@ -48,19 +48,6 @@ function handleTokenVerified(data) {
       if (el) el.disabled = false;
     });
 
-    // Set default STT model if none selected or current selection is disabled
-    const sttModelEl = $id("stt-model");
-    if (sttModelEl) {
-      const currentSTTModel = sttModelEl.value;
-      const selectedOption = sttModelEl.querySelector("option:checked");
-      if (!currentSTTModel || (selectedOption && selectedOption.disabled)) {
-        const defaultSTTModel = window.providerDefaults?.openai?.audio_transcription?.[0]
-          || "gpt-transcribe";
-        sttModelEl.value = defaultSTTModel;
-        $dispatch(sttModelEl, "change");
-      }
-    }
-
     // Set OpenAI TTS as default when it becomes available
     const ttsProviderEl = $id("tts-provider");
     if (ttsProviderEl && ttsProviderEl.value === "webspeech") {

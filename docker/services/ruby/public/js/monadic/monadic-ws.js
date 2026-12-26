@@ -115,10 +115,25 @@
     } catch (_) { /* never let the alert path break the caller */ }
   }
 
+  // What the user did themselves: they are told when it was not carried out.
+  const USER_ACTIONS = new Set(['RESET', 'DELETE', 'EDIT', 'LIBRARY_DELETE', 'LIBRARY_RENAME']);
+
   function pruneExpired(now) {
     if (queue.length === 0) return;
     const cutoff = now - QUEUE_TTL_MS;
+    const dropped = queue.filter(function (entry) { return entry.queuedAt < cutoff; });
     queue = queue.filter(function (entry) { return entry.queuedAt >= cutoff; });
+    if (dropped.some(function (entry) { return USER_ACTIONS.has(entry.payload.message); })) notifyDropped();
+  }
+
+  function notifyDropped() {
+    if (typeof window.setAlert !== 'function') return;
+    const key = 'ui.messages.actionDropped';
+    const text = window.webUIi18n && window.webUIi18n.t ? window.webUIi18n.t(key) : key;
+    const display = text === key ? 'What you did while the connection was lost was not carried out. Do it again.' : text;
+    try {
+      window.setAlert(`<i class='fa-solid fa-circle-exclamation'></i> ${display}`, 'warning');
+    } catch (_) { /* never let the alert path break the send path */ }
   }
 
   function enforceCap() {

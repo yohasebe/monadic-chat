@@ -204,6 +204,29 @@ describe('safeWsSend', () => {
     expect(MonadicWs._peekQueue().length).toBe(1);
   });
 
+  test('says so once when what the user did is dropped, and not for what the page did', () => {
+    jest.useFakeTimers();
+    window.ws = makeMockWs(WebSocket.CONNECTING);
+    const said = () => setAlertSpy.mock.calls.filter(([, kind]) => kind === 'warning').length;
+    const outlast = () => {
+      jest.advanceTimersByTime(MonadicWs._config.QUEUE_TTL_MS + 1000);
+      window.ws = makeMockWs(WebSocket.OPEN);
+      MonadicWs.drainQueue();
+      expect(window.ws.send).not.toHaveBeenCalled();
+      window.ws = makeMockWs(WebSocket.CONNECTING);
+    };
+
+    safeWsSend({ message: 'HISTORY_LIST' });
+    outlast();
+    expect(said()).toBe(0);
+
+    safeWsSend({ message: 'DELETE', mid: 'm1' });
+    safeWsSend({ message: 'RESET' });
+    outlast();
+    expect(said()).toBe(1);
+    jest.useRealTimers();
+  });
+
   test('TTL expiry: stale entries dropped on next prune', () => {
     jest.useFakeTimers();
     window.ws = makeMockWs(WebSocket.CONNECTING);

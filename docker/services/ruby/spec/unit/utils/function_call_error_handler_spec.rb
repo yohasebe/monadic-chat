@@ -194,7 +194,17 @@ RSpec.describe FunctionCallErrorHandler do
     it 'reports repeated errors when no cycle stopped the turn' do
       session[:parameters] = { "stop_retrying" => true }
       reply = handler.stop_reply(session)
-      expect(reply.dig(0, "choices", 0, "message", "content")).to eq('Repeated errors detected. Stopping.')
+      expect(reply.dig(0, "choices", 0, "message", "content")).to eq(ErrorPatternDetector::STOPPED["en"][:errors])
+    end
+
+    it 'speaks the language of the interface' do
+      session[:parameters] = { "stop_retrying" => true, "ui_language" => "ja" }
+      said = -> { handler.stop_reply(session).dig(0, "choices", 0, "message", "content") }
+      expect(said.call).to eq(ErrorPatternDetector::STOPPED["ja"][:errors])
+      ErrorPatternDetector.begin_turn(session)
+      8.times { handler.record_tool_call(session, 'update_context') }
+      expect(said.call).to match(/（update_context.*）、返答を止めました/)
+      expect(ErrorPatternDetector::STOPPED.values.map { |text| [text.keys, text[:cycle].scan("%{tools}").size] }.uniq).to eq([[%i[cycle errors], 1]])
     end
   end
 

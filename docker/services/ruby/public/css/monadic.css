@@ -171,16 +171,6 @@ textarea {
 
 /* Focus-visible for keyboard navigation */
 
-.btn-hover-lift:focus-visible {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  outline: 2px solid var(--focus-outline);
-  outline-offset: 2px;
-}
-
-.dark-theme .btn-hover-lift:focus-visible {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-}
-
 } /* end @layer base */
 
 /* ============================================ */
@@ -2212,24 +2202,6 @@ h1 {
   background-color: #f8f8f8;
 }
 
-/* Mask container styles */
-
-.mask-container {
-  margin: 5px 0;
-  padding: 5px;
-  border: 1px dashed #aaa;
-  border-radius: var(--radius-container);
-  background-color: rgba(0,0,0,0.02);
-}
-
-.mask-container img.mask {
-  max-height: 100px;
-  max-width: 100px;
-  border: 1px solid #ddd;
-  border-radius: var(--radius-container);
-  margin-right: 10px;
-}
-
 /* Mask overlay styles */
 
 .mask-overlay-container {
@@ -2267,24 +2239,6 @@ h1 {
   font-size: inherit;
   border-radius: 0 var(--radius-container) 0 var(--radius-container);
   z-index: 10; /* UI_ZINDEX.ELEVATED */
-}
-
-.mask-controls {
-  margin-top: 5px;
-  display: flex;
-  align-items: center;
-}
-
-.mask-controls .btn {
-  margin-right: 5px;
-}
-
-/* Mask editor */
-
-#maskCanvas {
-  cursor: crosshair;
-  max-width: 100%;
-  background-color: #f8f8f8;
 }
 
 /* Generated images: shared frame styling. One from the shared folder
@@ -2566,18 +2520,6 @@ img.base64-image,
 /* ============================================== */
 
 /* Base hover lift class - adds subtle elevation on hover */
-
-.btn-hover-lift {
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-  will-change: transform, box-shadow;
-}
-
-/* Disabled state - no hover effect */
-
-.btn-hover-lift:disabled {
-  cursor: not-allowed;
-  opacity: var(--opacity-disabled);
-}
 
 /* The Initial-Prompt toggles in #config-prompts are shared tool buttons on
    a panel (buttons.css); the one whose prompt shows is chosen. */
@@ -3140,16 +3082,6 @@ img.base64-image,
   outline: none;
   box-shadow: none;
 }
-
-/* Session buttons layout with proper wrapping */
-.session-buttons {
-  gap: 0.5rem;
-}
-
-.session-buttons .btn {
-  margin: 0;
-}
-
 
 /* Initial prompt toggle buttons */
 #initial-prompt-toggle,
@@ -4655,18 +4587,6 @@ i.fas.fa-bolt,
 
 /* Hover effect - only on devices that support hover */
 
-@media (hover: hover) {
-  .btn-hover-lift:hover:not(:disabled) {
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  }
-
-  /* Dark mode - lighter shadow for better visibility */
-  .dark-theme .btn-hover-lift:hover:not(:disabled) {
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-  }
-
-}
-
 @media (max-width: 767px) {
   #main-nav .navbar-container,
   #main-nav .container-fluid {
@@ -5467,7 +5387,6 @@ body.chat-tainted .func-play { display: none !important; }
   margin: 0 0 1rem;
 }
 
-/* Type menu of the Mask button: a compact list of actions (not links). */
 /* The two columns side by side (768 px and wider): the side column is
    --side-pane-width of the row, the same for each of its panes, and the
    conversation takes the rest; layout-controller.js sets the width from the

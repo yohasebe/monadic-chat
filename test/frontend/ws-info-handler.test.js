@@ -126,6 +126,17 @@ describe('ws-info-handler', () => {
         expect(global.setAlert).not.toHaveBeenCalled();
       });
 
+      it('uses the words of a chat waiting for input when a chat has messages', () => {
+        window.apps = { Chat: { app_name: 'Chat', group: 'OpenAI' } };
+        const words = () => global.setAlert.mock.calls.at(-1)[0];
+        window.messages = [];
+        handlers.handleInfo({ content: {} });
+        expect(words()).not.toContain('Ready for input');
+        window.messages = [{ text: 'hello' }];
+        handlers.handleInfo({ content: {} });
+        expect(words()).toContain('Ready for input');
+      });
+
       it('shows warning when no apps available', () => {
         window.apps = {};
         window.appsMessageCount = 1;

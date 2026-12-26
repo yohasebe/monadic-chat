@@ -85,8 +85,7 @@ module FunctionCallErrorHandler
   # repeated errors were explained by the suggestion sent when they stopped.
   def stop_reply(session, &block)
     block&.call({ "type" => "message", "content" => "DONE", "finish_reason" => "stop" })
-    text = ErrorPatternDetector.tool_cycle_message(session) || "Repeated errors detected. Stopping."
-    [{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => text } }] }]
+    [{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => ErrorPatternDetector.stopped_message(session) } }] }]
   end
 
   # Reset error tracking for a new conversation

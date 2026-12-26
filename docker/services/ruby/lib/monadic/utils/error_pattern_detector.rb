@@ -346,11 +346,29 @@ module ErrorPatternDetector
     params.delete("stop_retrying") if params.respond_to?(:delete)
   end
 
-  def self.tool_cycle_message(session)
+  # What a reply stopped by its tools says, in the language of the interface:
+  # they were called round and round (cycle), or kept failing (errors).
+  STOPPED = {
+    "en" => { cycle: "The same tools were called again and again (%{tools}), so the reply was stopped. Say what you need, and another way can be tried.",
+              errors: "The same error came back several times, so the reply was stopped. Say how to go on, or ask for another way." },
+    "ja" => { cycle: "同じツールの呼び出しが繰り返されたため（%{tools}）、返答を止めました。必要なことを伝えると、別の方法を試します。",
+              errors: "同じエラーが続いたため、返答を止めました。どう進めるかを伝えるか、別の方法を頼んでください。" },
+    "zh" => { cycle: "同样的工具被反复调用（%{tools}），因此已停止回复。请说明您的需求，可以换一种方法。",
+              errors: "同样的错误多次出现，因此已停止回复。请说明如何继续，或要求换一种方法。" },
+    "ko" => { cycle: "같은 도구가 반복해서 호출되어(%{tools}) 답변을 중지했습니다. 필요한 내용을 알려 주시면 다른 방법을 시도합니다.",
+              errors: "같은 오류가 여러 번 발생하여 답변을 중지했습니다. 어떻게 진행할지 알려 주시거나 다른 방법을 요청해 주세요." },
+    "es" => { cycle: "Se llamó una y otra vez a las mismas herramientas (%{tools}), por lo que se detuvo la respuesta. Diga qué necesita y se probará otra forma.",
+              errors: "El mismo error se repitió varias veces, por lo que se detuvo la respuesta. Diga cómo continuar o pida otra forma." },
+    "fr" => { cycle: "Les mêmes outils ont été appelés en boucle (%{tools}), la réponse a donc été arrêtée. Dites ce dont vous avez besoin et une autre méthode sera essayée.",
+              errors: "La même erreur est revenue plusieurs fois, la réponse a donc été arrêtée. Dites comment continuer ou demandez une autre méthode." },
+    "de" => { cycle: "Dieselben Werkzeuge wurden immer wieder aufgerufen (%{tools}), daher wurde die Antwort beendet. Sagen Sie, was Sie brauchen, dann wird ein anderer Weg versucht.",
+              errors: "Derselbe Fehler trat mehrmals auf, daher wurde die Antwort beendet. Sagen Sie, wie es weitergehen soll, oder bitten Sie um einen anderen Weg." }
+  }.freeze
+
+  def self.stopped_message(session)
+    said = STOPPED[(session[:parameters] || {})["ui_language"].to_s] || STOPPED["en"]
     cycle = detect_tool_call_cycle(session)
-    return nil unless cycle
-    tools = cycle.join(" → ")
-    "Repeated tool call cycle detected (#{tools}). Stopping to prevent an infinite loop. Please describe what you need and I will try a different approach."
+    cycle ? format(said[:cycle], tools: cycle.join(" → ")) : said[:errors]
   end
 
   private

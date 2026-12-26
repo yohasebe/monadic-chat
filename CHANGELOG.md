@@ -160,6 +160,8 @@
     - A 1Password reference pasted with quotation marks works in the settings, and `Check` sends no text that contains a reference
     - The speech-to-text model you chose is kept when the app starts: **choose it again if another one is shown**
     - The notice that no apps are available no longer appears after a restart when there are apps
+    - A reply stopped because its tools kept failing says so in the language of the interface
+    - You are told when an action done while the connection was lost was not carried out
     - The line that says where a new image is gets read aloud in the language of the interface
     - Voice Interpreter shows the reply with Gemini, and with Grok also when a language was set
     - Live Conversation with GPT-Live does not greet again when a chat goes on

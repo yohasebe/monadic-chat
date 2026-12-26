@@ -63,6 +63,24 @@ RSpec.describe BaseVendorHelper do
       expect(calls.call).to eq(3)
     end
 
+    it 'sends a refused request once, and one that may pass later again' do
+      answer = ->(code) { double('Response', status: HTTP::Response::Status.new(code)) }
+      { 400 => 1, 401 => 1, 404 => 1, 422 => 1, 408 => 3, 409 => 3, 425 => 3, 429 => 3, 500 => 3, 529 => 3 }.each do |code, times|
+        refused = answer.call(code)
+        http, calls = http_yielding(refused)
+        expect(helper.post_json_with_retries(http, "http://x", {}, max_retries: 3, retry_delay: 0)).to equal(refused)
+        expect([code, calls.call]).to eq([code, times])
+      end
+    end
+
+    it 'waits between the attempts, not after the last one' do
+      http, = http_yielding(failure_response)
+      waits = []
+      allow(helper).to receive(:sleep) { |seconds| waits << seconds }
+      helper.post_json_with_retries(http, "http://x", {}, max_retries: 3, retry_delay: 2)
+      expect(waits).to eq([2, 2])
+    end
+
     it 'swallows and retries exceptions listed in rescue_errors' do
       http, calls = http_yielding(HTTP::Error, success_response)
       result = helper.post_json_with_retries(http, "http://x", {},

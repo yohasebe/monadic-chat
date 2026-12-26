@@ -298,10 +298,9 @@ module OllamaHelper
         res = http.timeout(connect: open_timeout,
                            write: write_timeout,
                            read: read_timeout).post(target_uri, json: body)
-        if res.status.success?
-          last_error = nil
-          break
-        end
+        last_error = nil
+        break if res.status.success? || request_refused?(res)
+
         sleep RETRY_DELAY
       rescue HTTP::Error, HTTP::TimeoutError => e
         last_error = e
@@ -598,10 +597,9 @@ module OllamaHelper
           res = post_with_workbench_looks(session, provider: "ollama", model: body["model"]) do
             http.timeout(connect: open_timeout, write: write_timeout, read: read_timeout).post(target_uri, json: body)
           end
-          if res.status.success?
-            last_error = nil
-            break
-          end
+          last_error = nil
+          break if res.status.success? || request_refused?(res)
+
           sleep RETRY_DELAY
         rescue HTTP::Error, HTTP::TimeoutError => e
           last_error = e

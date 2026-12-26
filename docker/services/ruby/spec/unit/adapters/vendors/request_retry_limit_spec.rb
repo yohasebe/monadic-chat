@@ -54,6 +54,90 @@ RSpec.describe "Retrying a chat request that keeps failing" do
     end
   end
 
+  # The same request is refused again; a server that is busy may take it later
+  # (MistralHelper tries again only when no answer came).
+  PROVIDERS_FOR_RETRY.merge(CohereHelper => ["cohere", "COHERE_API_KEY"]).each do |mod, (prov, key)|
+    it "#{mod.name} sends a refused request once" + (mod == MistralHelper ? "" : ", and one a busy server did not take MAX_RETRIES times") do
+      model = Monadic::Utils::ModelSpec.get_provider_models(prov, "chat")&.first
+      stub_const("APPS", { "SpecApp" => Struct.new(:settings).new({ "tools" => [], tools: [] }) })
+      stub_const("CONFIG", { key => "k" })
+      { 400 => 1, 503 => mod == MistralHelper ? 1 : mod::MAX_RETRIES }.each do |code, times|
+        h = Class.new(MonadicApp) { include mod }.new
+        allow(h).to receive(:sleep)
+        attempts = 0
+        chain = double("http")
+        %i[timeout headers via].each { |m| allow(chain).to receive(m).and_return(chain) }
+        allow(chain).to receive(:post) do
+          attempts += 1
+          double("res", status: HTTP::Response::Status.new(code), body: { "error" => { "message" => "not taken" } }.to_json,
+                        code: code, headers: {})
+        end
+        allow(HTTP).to receive(:headers).and_return(chain)
+        allow(HTTP).to receive(:timeout).and_return(chain)
+        s = { parameters: { "app_name" => "SpecApp", "model" => model, "context_size" => "5", "max_tokens" => "100",
+                            "message" => "hi", "temperature" => "0.5" },
+              messages: [{ "role" => "system", "text" => "S", "active" => true }] }
+        expect(Array(h.api_request("user", s) { |_| }).last["type"]).to eq("error")
+        expect([code, attempts]).to eq([code, times])
+      end
+    end
+  end
+
+  # Ollama finds its server again before each attempt.
+  describe OllamaHelper do
+    let(:helper) { Class.new(MonadicApp) { include OllamaHelper }.new }
+    let(:posted) { [] }
+
+    # answers: a status code, or an error to raise, of each attempt.
+    def answer_with(*answers)
+      allow(OllamaHelper).to receive(:find_endpoint).and_return("http://ollama.test/api")
+      allow(helper).to receive(:sleep)
+      allow(helper).to receive(:list_models).and_return([])
+      allow(OllamaHelper).to receive(:list_models).and_return([])
+      chain = double("http")
+      allow(chain).to receive(:timeout).and_return(chain)
+      allow(chain).to receive(:get).and_raise(HTTP::ConnectionError.new("no list")) # its models, asked for beside the chat
+      allow(chain).to receive(:post) do
+        posted << :sent
+        answer = answers[posted.size - 1] || answers.last
+        raise answer if answer.is_a?(Exception)
+
+        double("res", status: HTTP::Response::Status.new(answer), body: { "error" => "model not found" }.to_json)
+      end
+      allow(HTTP).to receive(:headers).and_return(chain)
+    end
+
+    def chat
+      stub_const("APPS", { "SpecApp" => Struct.new(:settings).new({ "tools" => [], tools: [] }) })
+      session = { parameters: { "app_name" => "SpecApp", "model" => "spec-model", "context_size" => "5", "message" => "hi" },
+                  messages: [{ "role" => "system", "text" => "S", "active" => true }] }
+      Array(helper.api_request("user", session) { |_| }).last["content"]
+    end
+
+    def query
+      helper.send_query({ "messages" => [{ "role" => "user", "content" => "hi" }] }, model: "spec-model")
+    end
+
+    %i[chat query].each do |way|
+      it "sends a refused #{way} once and says why, also after an attempt that did not reach it" do
+        answer_with(404)
+        expect(send(way)).to include("model not found")
+        expect(posted.size).to eq(1)
+
+        posted.clear
+        answer_with(HTTP::ConnectionError.new("gone"), 404)
+        expect(send(way)).to include("model not found")
+        expect(posted.size).to eq(2)
+      end
+
+      it "sends a #{way} again while the server is busy" do
+        answer_with(503)
+        send(way)
+        expect(posted.size).to eq(OllamaHelper::MAX_RETRIES)
+      end
+    end
+  end
+
   # A proxy or gateway can answer with an HTML page instead of JSON.
   { OpenAIHelper => ["openai", "OPENAI_API_KEY"], GeminiHelper => ["gemini", "GEMINI_API_KEY"],
     DeepSeekHelper => ["deepseek", "DEEPSEEK_API_KEY"] }.each do |mod, (prov, key)|

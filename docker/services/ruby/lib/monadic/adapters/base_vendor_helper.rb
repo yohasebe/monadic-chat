@@ -842,10 +842,23 @@ module BaseVendorHelper
     end
   end
 
+  # HTTP errors of the client's side that the same request may still get past
+  # later: a timeout, a conflict, too early, too many requests.
+  PASSING_CLIENT_ERRORS = [408, 409, 425, 429].freeze
+
+  # Whether a response says that the request itself is refused (a wrong key,
+  # a model that is not there, a field not taken): sent again, it is refused
+  # again.
+  def request_refused?(response)
+    code = response.status.respond_to?(:code) ? response.status.code.to_i : 0
+    code.between?(400, 499) && !PASSING_CLIENT_ERRORS.include?(code)
+  end
+
   # Shared non-streaming POST with retries. Mirrors the inline retry loop
   # vendor helpers use for plain JSON requests: POST, stop as soon as an
-  # HTTP-success response arrives, otherwise sleep and try again, and hand
-  # the last response (or nil) back to the caller for status handling.
+  # HTTP-success response arrives or the request is refused
+  # (request_refused?), otherwise sleep and try again, and hand the last
+  # response (or nil) back to the caller for status handling.
   #
   # Timeouts come from the helper's define_timeouts methods. rescue_errors
   # controls which exceptions count as "retry" (default: none — exceptions
@@ -855,7 +868,8 @@ module BaseVendorHelper
   # the work screen: each post of it is checked (post_with_workbench_looks).
   def post_json_with_retries(http, target_uri, body, max_retries:, retry_delay:, rescue_errors: [], looks: nil)
     response = nil
-    max_retries.times do
+    max_retries.times do |attempt|
+      sleep retry_delay if attempt.positive?
       begin
         post = -> { http.timeout(connect: open_timeout, write: write_timeout, read: read_timeout).post(target_uri, json: body) }
         response = if looks
@@ -863,13 +877,12 @@ module BaseVendorHelper
                    else
                      post.call
                    end
-        break if response && response.status && response.status.success?
+        break if response && response.status && (response.status.success? || request_refused?(response))
       rescue Monadic::Utils::Privacy::Outbound::Refused, Monadic::Workbench::Look::Withheld
         raise # nothing was sent, and trying again would not change that
       rescue *rescue_errors
-        # Transient request failure — retry after the delay below.
+        # Transient request failure — retry after the delay.
       end
-      sleep retry_delay
     end
     response
   end

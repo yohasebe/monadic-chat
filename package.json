@@ -27,8 +27,7 @@
     "build:vega": "node scripts/vega/build.mjs",
     "build:maxgraph": "esbuild node_modules/@maxgraph/core/lib/esm/index.js --bundle --format=iife --global-name=maxgraph --outfile=docker/services/ruby/public/vendor/js/maxgraph.bundle.js --minify",
     "build:js": "node scripts/build_js_bundle.mjs",
-    "build:js:verify": "node scripts/build_js_bundle.mjs --verify",
-    "generate:workflows": "node scripts/generate_workflow_svgs.mjs"
+    "build:js:verify": "node scripts/build_js_bundle.mjs --verify"
   },
   "keywords": [],
   "author": "Yoichiro Hasebe <yohasebe@gmail.com>",

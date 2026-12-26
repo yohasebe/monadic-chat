@@ -63,6 +63,13 @@ RSpec.describe "looking at the browser on the work screen" do
     Monadic::Workbench::Look::Ledger.find(chat, request_id)
   end
 
+  it "takes no picture while the user operates the browser" do
+    open_browser
+    allow(MonadicSharedTools::BrowserOperator).to receive(:operating?).with(chat).and_return(true)
+    expect(look.run(caller_for).to_s).to start_with("❌").and include("the user is operating the browser now")
+    expect(Monadic::WorkScreen::Snapshot).not_to have_received(:take)
+  end
+
   it "gives a picture of the viewport, the page's title and its address without what may identify the user" do
     item = open_browser
     out = JSON.parse(look.run(caller_for).to_s)

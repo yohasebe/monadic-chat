@@ -39,7 +39,7 @@ module Monadic
       REASONS = %w[
         private vision_unsupported tools_unsupported transport_unsupported connection_gone no_selection
         selection_changed changed missing range_unknown not_shown drawing rendered capture_timeout
-        browser_unavailable pdf_text_unavailable unsupported_kind too_large busy cancelled not_on_screen
+        browser_unavailable user_operating pdf_text_unavailable unsupported_kind too_large busy cancelled not_on_screen
         put_away no_picture not_in_this_app local_page
       ].freeze
 
@@ -780,17 +780,27 @@ module Monadic
           nil
         end : nil
         { image: image, texts: texts.first(200), shapes: shapes.group_by { |s| s['type'].to_s }.transform_values(&:size),
-          list: shapes.first(WHITEBOARD_LISTED).map { |s| listed_shape(s) }, frame: frame, on_picture: !background.nil? }
+          list: shapes.first(WHITEBOARD_LISTED).map { |s| listed_shape(s, shapes, frame) }, frame: frame, on_picture: !background.nil? }
       rescue JSON::ParserError
         raise Refused.new('unsupported_kind', 'the whiteboard could not be read')
       end
 
       # A shape of a whiteboard as the result lists it: its id, type, who
       # drew it, where it is and its text or the shapes it joins (a pen's
-      # stroke by its box, not its points).
-      def listed_shape(shape)
+      # stroke by its box, not its points; a line with right angles by the
+      # points it goes through among shapes).
+      def listed_shape(shape, shapes, frame)
         out = shape.slice('id', 'type', 'by', 'color', 'fill_color', 'x', 'y', 'w', 'h', 'x1', 'y1', 'x2', 'y2', 'from', 'to',
-                          'text')
+                          'text', 'size', 'fill')
+        case shape['type']
+        when 'text'
+          w, h = WhiteboardLayout.text_size(shape['text'], shape['size'] || Whiteboard::SIZES[0])
+          out['w'] = w.round(1)
+          out['h'] = h.round(1)
+        when 'line', 'arrow'
+          path = WhiteboardLayout.path_of(shape, shapes, frame: frame)
+          out['path'] = path if path.size > 2 || shape['route'] == 'elbow'
+        end
         if shape['outline'].is_a?(Array)
           x, y, w, h = WhiteboardLayout.bounds(shape)
           out.merge!('x' => x, 'y' => y, 'w' => w.round(1), 'h' => h.round(1))

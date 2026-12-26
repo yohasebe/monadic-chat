@@ -112,7 +112,7 @@ describe('WorkbenchTurn', () => {
       img.dispatchEvent(new Event('load'));
       const canvas = box.querySelector('.workbench-turn-drawing');
       expect([canvas.width, canvas.height]).toEqual([300, 400]);
-      expect(painted).toContain('rect');
+      expect(painted).toContain('roundRect');
     } finally {
       getContext.mockRestore();
       delete window.WorkbenchWhiteboard;

@@ -111,6 +111,9 @@
   - New
     - GPT-6.2 Astra and GPT-6.2 Sol (OpenAI) and Gemini 4 Neon are in the model list
     - The AI draws pictures on the whiteboard with outlines that have a line color and a color inside, and they stay where it draws them
+    - Diagrams the AI draws on the whiteboard have thin lines, lightly filled boxes and larger texts
+    - The AI can have a whiteboard diagram laid out, or one on the board set in order, and then move its parts; lines between shapes run from edge to edge
+    - The AI looks at the files and the whiteboard on the work screen when what is there matters, without being asked; the browser only when you talk about its page or after the AI used it
     - Duplicate a chosen shape on the whiteboard, bring it to the front or send it to the back, and pick the color inside a path
     - Choose several shapes on the whiteboard with Shift-click, a box or Ctrl+A / Cmd+A, and move, restyle, duplicate, reorder or delete them together
     - Choose the size of a text on the whiteboard apart from the width of lines, also while you type it

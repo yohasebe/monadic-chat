@@ -1676,7 +1676,7 @@ describe('Workbench', () => {
         // A canvas that takes every call the board's painter makes.
         HTMLCanvasElement.prototype.getContext.mockImplementation(() => new Proxy({}, {
           get: (_t, name) => (name === 'drawImage' ? drawImage : (...args) => {
-            if (name === 'rect' || name === 'ellipse') drawnShapes.push([name, ...args]);
+            if (name === 'roundRect' || name === 'ellipse') drawnShapes.push([name, ...args]);
             return { width: 10 };
           }),
           set: () => true
@@ -1692,7 +1692,7 @@ describe('Workbench', () => {
           const forEdit = await answer(['drawn']);
           expect(forEdit).toMatchObject({ image: 'QUJD', drawing: ['d'.repeat(64)] });
           expect(forEdit.mark).toBeUndefined();
-          expect(drawnShapes.map((d) => d[0])).toContain('rect');
+          expect(drawnShapes.map((d) => d[0])).toContain('roundRect');
           const forLook = await answer(['image']);
           expect(forLook).toMatchObject({ image: 'QUJD', drawing: ['d'.repeat(64)] });
         } finally {

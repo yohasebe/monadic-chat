@@ -40,6 +40,7 @@
 
   const WIDTH = 1600;
   const HEIGHT = 1000;
+  const SHEET = { width: WIDTH, height: HEIGHT };
   // The longer side of a sheet drawn on a picture.
   const LONG_SIDE = 1600;
   const SVG = 'http://www.w3.org/2000/svg';
@@ -58,6 +59,7 @@
   // How light a light fill is; a marker's width (times its stroke's) and
   // how light it is.
   const LIGHT = 0.2;
+  const LIGHT_OF_DARK = 0.1;
   const MARKER_WIDTH = 3;
   const MARKER_ALPHA = 0.35;
   const GRID = 40;
@@ -120,7 +122,12 @@
   const widthOf = (shape) => nearest(shape.stroke, STROKES, STROKES[1]) * (shape.type === 'marker' ? MARKER_WIDTH : 1);
   const sizeOf = (shape) => nearest(shape.size, SIZES, SIZES[0]);
   const fillOf = (shape) => (shape.fill === true ? 'light' : FILLS.includes(shape.fill) ? shape.fill : 'none');
-  const fillAlpha = (shape) => (fillOf(shape) === 'solid' ? 1 : LIGHT);
+  // How bright a color looks, 0 to 255.
+  function brightness(hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return 0.299 * r + 0.587 * g + 0.114 * b;
+  }
+  const fillAlpha = (shape) => (fillOf(shape) === 'solid' ? 1 : brightness(color(shape)) < 80 ? LIGHT_OF_DARK : LIGHT);
   const textLines = (shape) => String(shape.text || '').split('\n');
   // A path's outline: segments ['M', x, y], ['L', x, y], ['Q', …4],
   // ['C', …6] or ['Z'], as the server keeps them. Its places (and control
@@ -273,6 +280,11 @@
   // server, which checks the same routes for lines through boxes).
   const ROUTE_MIN = 20;
   const LANE = 30;
+  // How round a line's turns and a rectangle's corners are.
+  const TURN = 16;
+  const CORNER = 14;
+  // What the sides of two boxes share, at least, for a straight line.
+  const LEVEL_MIN = 12;
   const asBox = (b) => [b.x, b.y, b.w, b.h];
 
   // Whether the segment a–b passes through box [x, y, w, h] (Liang–Barsky).
@@ -302,49 +314,109 @@
     return [a, [mx, a[1]], [mx, b[1]], b];
   }
 
-  function sideways(s, e) {
+  // Where a line from s to e (numbers) turns: half way, or, with a text to
+  // write (label long), near its start, so that the text has its last step,
+  // which it shares with no other line from there.
+  function turnAt(s, e, label) {
+    return label > 0 && Math.abs(e - s) >= ROUTE_MIN * 2 ? s + Math.sign(e - s) * ROUTE_MIN : (s + e) / 2;
+  }
+
+  function sideways(s, e, label) {
     if (s[1] === e[1]) return [s, e];
-    const mx = (s[0] + e[0]) / 2;
+    const mx = turnAt(s[0], e[0], label[0]);
     return [s, [mx, s[1]], [mx, e[1]], e];
   }
 
-  function upright(s, e) {
+  function upright(s, e, label) {
     if (s[0] === e[0]) return [s, e];
-    const my = (s[1] + e[1]) / 2;
+    const my = turnAt(s[1], e[1], label[1]);
     return [s, [s[0], my], [e[0], my], e];
+  }
+
+  // The two ends s and e, on one line (along axis: 0 x, 1 y) when the sides
+  // of a and b face each other there and little is between them.
+  function level(s, e, a, b, axis) {
+    const low = Math.max(a[axis], b[axis]);
+    const high = Math.min(a[axis] + a[axis + 2], b[axis] + b[axis + 2]);
+    const near = Math.abs(s[axis] - e[axis]) <= ROUTE_MIN || Math.abs(s[1 - axis] - e[1 - axis]) < ROUTE_MIN;
+    if (!near || high - low < LEVEL_MIN) return [s, e];
+    const at = Math.max(low + LEVEL_MIN / 2, Math.min(high - LEVEL_MIN / 2, (s[axis] + e[axis]) / 2));
+    return [s, e].map((p) => (axis === 0 ? [at, p[1]] : [p[0], at]));
   }
 
   // The right-angled route from box a to box b ([x, y, w, h]) that goes
   // through none of obstacles: out of the side facing b and into the side
-  // facing a (sideways first, then up or down), else round below them,
-  // else round above them; the first when every one goes through one.
-  function route(a, b, obstacles, height = HEIGHT) {
+  // facing a (sideways first, then up or down; straight when they face each
+  // other there), else round below them, else round above them, else round
+  // beside them; the first when every one goes through one.
+  // flow 'down': up or down first, and round beside them before below.
+  // round: round them first. label: the size of the line's text ([w, h]),
+  // which a way round leaves room for. sheet: the board's width and height.
+  function route(a, b, obstacles, { sheet = SHEET, flow = null, round: around = false, label = [0, 0] } = {}) {
     const ac = [a[0] + a[2] / 2, a[1] + a[3] / 2];
     const bc = [b[0] + b[2] / 2, b[1] + b[3] / 2];
-    const candidates = [];
-    if (b[0] >= a[0] + a[2] + ROUTE_MIN) candidates.push(sideways([a[0] + a[2], ac[1]], [b[0], bc[1]]));
-    else if (b[0] + b[2] <= a[0] - ROUTE_MIN) candidates.push(sideways([a[0], ac[1]], [b[0] + b[2], bc[1]]));
-    if (b[1] >= a[1] + a[3] + ROUTE_MIN) candidates.push(upright([ac[0], a[1] + a[3]], [bc[0], b[1]]));
-    else if (b[1] + b[3] <= a[1] - ROUTE_MIN) candidates.push(upright([ac[0], a[1]], [bc[0], b[1] + b[3]]));
-    if (candidates.length === 0) candidates.push([ac, bc]);
-    const low = Math.min(ac[0], bc[0]);
-    const high = Math.max(ac[0], bc[0]);
-    const span = [a, b].concat(obstacles.filter((o) => o[0] <= high && o[0] + o[2] >= low));
-    const below = Math.max(...span.map((o) => o[1] + o[3])) + LANE;
-    const above = Math.min(...span.map((o) => o[1])) - LANE;
-    if (below <= height) candidates.push([[ac[0], a[1] + a[3]], [ac[0], below], [bc[0], below], [bc[0], b[1] + b[3]]]);
-    if (above >= 0) candidates.push([[ac[0], a[1]], [ac[0], above], [bc[0], above], [bc[0], b[1]]]);
+    const direct = [];
+    // Beside and above each other first with room to turn, then without.
+    [ROUTE_MIN, 0].forEach((room) => {
+      const beside = [];
+      const above = [];
+      if (b[0] - (a[0] + a[2]) >= room) beside.push(sideways(...level([a[0] + a[2], ac[1]], [b[0], bc[1]], a, b, 1), label));
+      else if (a[0] - (b[0] + b[2]) >= room) beside.push(sideways(...level([a[0], ac[1]], [b[0] + b[2], bc[1]], a, b, 1), label));
+      if (b[1] - (a[1] + a[3]) >= room) above.push(upright(...level([ac[0], a[1] + a[3]], [bc[0], b[1]], a, b, 0), label));
+      else if (a[1] - (b[1] + b[3]) >= room) above.push(upright(...level([ac[0], a[1]], [bc[0], b[1] + b[3]], a, b, 0), label));
+      direct.push(...(flow === 'down' ? above.concat(beside) : beside.concat(above)));
+    });
+    if (direct.length === 0) direct.push([ac, bc]);
+    const ways = [roundAlong(a, b, obstacles, 0, sheet.height, LANE + label[1] / 2),
+      roundAlong(a, b, obstacles, 1, sheet.width, LANE + label[0] / 2)];
+    const turns = (flow === 'down' ? ways.reverse() : ways).flat();
+    const candidates = around ? turns.concat(direct) : direct.concat(turns);
     const clear = candidates.find((points) => points.slice(1).every((q, i) =>
       obstacles.every((o) => !through(points[i], q, [o[0] + 4, o[1] + 4, o[2] - 8, o[3] - 8]))));
     return (clear || candidates[0]).map(([x, y]) => [round(x), round(y)]);
+  }
+
+  // The ways round a, b and what is between them, lane away: below, then
+  // above (axis 0), or on the right, then on the left (axis 1), on a sheet
+  // limit long. None where the middles of a and b meet, since such a way
+  // would go through one of them.
+  function roundAlong(a, b, obstacles, axis, limit, lane) {
+    const across = 1 - axis;
+    const from = a[axis] + a[axis + 2] / 2;
+    const to = b[axis] + b[axis + 2] / 2;
+    if (Math.abs(from - to) < LEVEL_MIN) return [];
+    const low = Math.min(from, to);
+    const high = Math.max(from, to);
+    const span = [a, b].concat(obstacles.filter((o) => o[axis] <= high && o[axis] + o[axis + 2] >= low));
+    const point = (along, at) => (axis === 0 ? [along, at] : [at, along]);
+    const far = Math.max(...span.map((o) => o[across] + o[across + 2])) + lane;
+    const near = Math.min(...span.map((o) => o[across])) - lane;
+    const out = [];
+    if (far <= limit) out.push([point(from, a[across] + a[across + 2]), point(from, far), point(to, far), point(to, b[across] + b[across + 2])]);
+    if (near >= 0) out.push([point(from, a[across]), point(from, near), point(to, near), point(to, b[across])]);
+    return out;
+  }
+
+  // Whether a line goes round the two shapes it joins, as another joins
+  // them straight: the one that leads back (to the left, or up where they
+  // are one above the other), or, when both lead the same way, the later.
+  function leadsRound(shape, shapes) {
+    const lines = Array.from(shapes.values()).filter((s) => (s.type === 'line' || s.type === 'arrow') && s.route === 'elbow');
+    const others = lines.filter((s) => s.id !== shape.id &&
+      ((s.from === shape.from && s.to === shape.to) || (s.from === shape.to && s.to === shape.from)));
+    if (others.length === 0) return false;
+    if (others.some((s) => s.from === shape.from)) return lines.findIndex((s) => s.id === shape.id) > lines.findIndex((s) => s.id === others[0].id);
+    const [a, b] = [shape.from, shape.to].map((id) => bounds(shapes.get(id)));
+    const [dx, dy] = [b.x + b.w / 2 - a.x - a.w / 2, b.y + b.h / 2 - a.y - a.h / 2];
+    return Math.abs(dx) >= LEVEL_MIN ? dx < 0 : dy < 0;
   }
 
   // A shape as it is drawn: a line or an arrow joining shapes (from, to)
   // has its ends at their edges, facing each other, or (route 'elbow') goes
   // with right angles between them, round the boxes in its way; its points
   // are in path. Ends whose shape is gone stay where they were kept.
-  // shapes: the board's, by id; height: its sheet's.
-  function placed(shape, shapes, height = HEIGHT) {
+  // shapes: the board's, by id; sheet: its width and height.
+  function placed(shape, shapes, sheet = SHEET) {
     if (!(shape.type === 'line' || shape.type === 'arrow')) return shape;
     const from = shape.from && shapes.get(shape.from);
     const to = shape.to && shapes.get(shape.to);
@@ -354,7 +426,8 @@
       const obstacles = Array.from(shapes.values())
         .filter((s) => s.id !== from.id && s.id !== to.id && s.id !== shape.id && s.type !== 'line' && s.type !== 'arrow')
         .map((s) => asBox(bounds(s)));
-      return ends(route(asBox(bounds(from)), asBox(bounds(to)), obstacles, height));
+      return ends(route(asBox(bounds(from)), asBox(bounds(to)), obstacles, { sheet: sheet, flow: shape.flow,
+        round: leadsRound(shape, shapes), label: shape.text ? textSize(shape.text, sizeOf(shape)) : undefined }));
     }
     if (!from && !to) return ends(shape.route === 'elbow' ? elbow([shape.x1, shape.y1], [shape.x2, shape.y2])
       : [[shape.x1, shape.y1], [shape.x2, shape.y2]]);
@@ -384,9 +457,7 @@
   // fill, black or white as the fill is light or dark.
   function labelColor(shape) {
     if (fillOf(shape) !== 'solid') return color(shape);
-    const hex = color(shape).slice(1);
-    const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
-    return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#222222' : '#ffffff';
+    return brightness(color(shape)) > 150 ? '#222222' : '#ffffff';
   }
 
   // ---- drawing a shape ------------------------------------------------
@@ -405,6 +476,24 @@
     return out;
   }
 
+  // A line through points, its turns rounded, in the same steps.
+  function turned(points) {
+    const out = [['M', ...points[0]]];
+    for (let i = 1; i < points.length - 1; i += 1) {
+      const at = points[i];
+      const toward = (p) => {
+        const length = Math.hypot(p[0] - at[0], p[1] - at[1]);
+        const k = length === 0 ? 0 : Math.min(TURN, length / 2) / length;
+        return [round(at[0] + (p[0] - at[0]) * k), round(at[1] + (p[1] - at[1]) * k)];
+      };
+      out.push(['L', ...toward(points[i - 1])], ['Q', ...at, ...toward(points[i + 1])]);
+    }
+    out.push(['L', ...points[points.length - 1]]);
+    return out;
+  }
+
+  const cornerOf = (shape) => Math.min(CORNER, shape.w / 4, shape.h / 4);
+
   function trace(context, steps) {
     steps.forEach(([command, ...n]) => {
       if (command === 'M') context.moveTo(n[0], n[1]);
@@ -416,8 +505,8 @@
   }
 
   // The SVG element of a shape (its id in data-id), among shapes (by id).
-  function shapeElement(given, shapes, height = HEIGHT) {
-    const shape = placed(given, shapes || new Map(), height);
+  function shapeElement(given, shapes, sheet = SHEET) {
+    const shape = placed(given, shapes || new Map(), sheet);
     const stroke = color(shape);
     const width = widthOf(shape);
     let el;
@@ -445,7 +534,7 @@
       case 'arrow': {
         const path = shape.path;
         const group = svg('g');
-        group.appendChild(svg('polyline', { points: path.map((p) => p.join(',')).join(' '), fill: 'none', stroke: stroke,
+        group.appendChild(svg('path', { d: turned(path).map(([command, ...n]) => command + n.join(' ')).join(' '), fill: 'none', stroke: stroke,
           'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
         if (shape.type === 'arrow') {
           group.appendChild(svg('polygon', { points: arrowHead(path, width).map((p) => p.join(',')).join(' '), fill: stroke }));
@@ -469,7 +558,7 @@
       case 'rect':
       case 'ellipse':
         el = shape.type === 'rect'
-          ? svg('rect', { x: shape.x, y: shape.y, width: shape.w, height: shape.h, rx: 6 })
+          ? svg('rect', { x: shape.x, y: shape.y, width: shape.w, height: shape.h, rx: cornerOf(shape) })
           : svg('ellipse', { cx: shape.x + shape.w / 2, cy: shape.y + shape.h / 2, rx: shape.w / 2, ry: shape.h / 2 });
         el.setAttribute('stroke', stroke);
         el.setAttribute('stroke-width', String(width));
@@ -525,21 +614,23 @@
     ];
   }
 
-  // Where a line's text goes: the middle of its longest step, on a box a
-  // little larger than the text.
+  // Where a line's text goes: the middle of its last step when it has room
+  // for the text there, else of its longest, on a box a little larger than
+  // the text.
   function lineLabel(shape) {
     const path = shape.path;
-    let best = 0;
-    for (let i = 1; i < path.length; i += 1) {
-      const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
-      const bestD = Math.hypot(path[best + 1][0] - path[best][0], path[best + 1][1] - path[best][1]);
-      if (d > bestD) best = i - 1;
-    }
-    const cx = round((path[best][0] + path[best + 1][0]) / 2);
-    const cy = round((path[best][1] + path[best + 1][1]) / 2);
     const size = sizeOf(shape);
     const lines = textLines(shape);
     const [w, h] = textSize(shape.text, size);
+    const step = (i) => Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]);
+    let best = path.length - 2;
+    const level = path[best][1] === path[best + 1][1];
+    if (step(best) < (level ? w : h) + ROUTE_MIN * 2) {
+      best = 0;
+      for (let i = 1; i < path.length - 1; i += 1) if (step(i) > step(best)) best = i;
+    }
+    const cx = round((path[best][0] + path[best + 1][0]) / 2);
+    const cy = round((path[best][1] + path[best + 1][1]) / 2);
     return { cx: cx, cy: cy, size: size, lines: lines, x: round(cx - w / 2 - 6), y: round(cy - h / 2 - 3), w: round(w + 12), h: round(h + 6) };
   }
 
@@ -567,7 +658,7 @@
     context.lineJoin = 'round';
     const shapes = byId(board.shapes);
     board.shapes.forEach((given) => {
-      const shape = placed(given, shapes, board.height);
+      const shape = placed(given, shapes, board);
       const stroke = color(shape);
       const lineWidth = widthOf(shape);
       context.strokeStyle = stroke;
@@ -604,7 +695,7 @@
           break;
         case 'line':
         case 'arrow':
-          shape.path.forEach((p, i) => (i === 0 ? context.moveTo(p[0], p[1]) : context.lineTo(p[0], p[1])));
+          trace(context, turned(shape.path));
           context.stroke();
           if (shape.type === 'arrow') {
             const head = arrowHead(shape.path, lineWidth);
@@ -631,7 +722,7 @@
           break;
         case 'rect':
         case 'ellipse':
-          if (shape.type === 'rect') context.rect(shape.x, shape.y, shape.w, shape.h);
+          if (shape.type === 'rect') context.roundRect(shape.x, shape.y, shape.w, shape.h, cornerOf(shape));
           else context.ellipse(shape.x + shape.w / 2, shape.y + shape.h / 2, shape.w / 2, shape.h / 2, 0, 0, Math.PI * 2);
           if (fillOf(shape) !== 'none') {
             context.globalAlpha = fillAlpha(shape);
@@ -680,7 +771,7 @@
         preserveAspectRatio: 'none' }));
     }
     const shapes = byId(board.shapes);
-    board.shapes.map((s) => shapeElement(s, shapes, board.height)).filter(Boolean).forEach((el) => root.appendChild(el));
+    board.shapes.map((s) => shapeElement(s, shapes, board)).filter(Boolean).forEach((el) => root.appendChild(el));
     return new XMLSerializer().serializeToString(root);
   }
 
@@ -943,7 +1034,7 @@
       sheet.classList.add('is-overlay');
       const earlier = Array.isArray(overlay.earlier) ? overlay.earlier.filter((s) => s && typeof s === 'object' && s.id) : [];
       const earlierById = byId(earlier);
-      earlierLayer.replaceChildren(...earlier.map((s) => shapeElement(s, earlierById, board.height)).filter(Boolean));
+      earlierLayer.replaceChildren(...earlier.map((s) => shapeElement(s, earlierById, board)).filter(Boolean));
     }
     // Says while the picture under the board is being had, or that it
     // could not be.
@@ -1116,7 +1207,7 @@
     };
     // A shape as it is drawn now (a joined line's ends at its shapes), and
     // the same let go of what it joins: moved, it stays where it is put.
-    const drawnAs = (shape) => placed(shape, byId(board.shapes), board.height);
+    const drawnAs = (shape) => placed(shape, byId(board.shapes), board);
     const loose = (shape) => {
       const out = Object.assign({}, drawnAs(shape));
       delete out.from;
@@ -1287,7 +1378,7 @@
 
     function redraw() {
       const shapes = byId(board.shapes);
-      layer.replaceChildren(...board.shapes.map((s) => shapeElement(s, shapes, board.height)).filter(Boolean));
+      layer.replaceChildren(...board.shapes.map((s) => shapeElement(s, shapes, board)).filter(Boolean));
       hideTyped();
       drawChrome();
       undo.disabled = past.length === 0;

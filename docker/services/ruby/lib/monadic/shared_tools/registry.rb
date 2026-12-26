@@ -162,7 +162,9 @@ module MonadicSharedTools
                 items: { type: "string" } },
               { name: :new_whiteboard, type: "boolean", description: Monadic::Workbench::DrawTool::NEW_BOARD,
                 required: false },
-              { name: :layout, type: "string", description: Monadic::Workbench::DrawTool::LAYOUT, required: false }
+              { name: :layout, type: "string", description: Monadic::Workbench::DrawTool::LAYOUT, required: false },
+              { name: :arrange, type: "array", description: Monadic::Workbench::DrawTool::ARRANGE, required: false,
+                items: { type: "string" } }
             ]
           },
           {
@@ -184,7 +186,11 @@ module MonadicSharedTools
                          "Read what the conversation needs: what is in view or marked first, the whole only when " \
                          "the question needs it (it takes more of the context). An item from the Library (kind " \
                          "'library') is read as the rest. " \
-                         "Use it when the user refers to what they are looking at. " \
+                         "The work screen is a desk you share with the user: look at its files and whiteboard whenever what is there matters " \
+                         "to what you say or do, without being asked to: when the user refers to it, when they changed " \
+                         "it, and after you put or drew something there whose look matters. " \
+                         "The browser is different, since it may show pages the user is signed in to: look at it only when the " \
+                         "conversation is about its page, or after you opened or pressed something in it. " \
                          "#{Monadic::Workbench::LookTool::CHANGES_HINT} Looking is not the user's approval of anything.",
             parameters: [
               {

@@ -145,17 +145,19 @@ module MonadicSharedTools
       "❌ Nothing was pointed at: #{e.message}."
     end
 
-    def draw_on_whiteboard(shapes: nil, remove: nil, new_whiteboard: false, layout: nil, workbench: nil)
-      WorkbenchTools.draw(workbench, shapes: shapes, remove: remove, new_whiteboard: new_whiteboard, layout: layout)
+    def draw_on_whiteboard(shapes: nil, remove: nil, new_whiteboard: false, layout: nil, arrange: nil, workbench: nil)
+      WorkbenchTools.draw(workbench, shapes: shapes, remove: remove, new_whiteboard: new_whiteboard, layout: layout,
+                                     arrange: arrange)
     end
 
     REOPENED_NOTE = "None was open, so the chat's whiteboard was opened again as it was left; " \
                     'your shapes were drawn on it with what was already there. ' \
                     'To start from a blank board, ask the user first.'
 
-    def self.draw(workbench, shapes:, remove:, new_whiteboard:, layout: nil)
+    def self.draw(workbench, shapes:, remove:, new_whiteboard:, layout: nil, arrange: nil)
       done = Monadic::Workbench::Draw.run(workbench, shapes: shapes, remove: remove,
-                                                     new_board: [true, 'true'].include?(new_whiteboard), layout: layout)
+                                                     new_board: [true, 'true'].include?(new_whiteboard), layout: layout,
+                                                     arrange: arrange)
       out = { 'status' => 'drawn', 'name' => done[:item].dig('file', 'name') }
       # None was open: the shapes went on a new, blank whiteboard, or on the
       # chat's whiteboard opened again as it was left (who drew what was on it).
@@ -166,7 +168,7 @@ module MonadicSharedTools
           'shapes_already_on_it' => { 'by_user' => done[:reopened]['user'].to_i, 'by_you' => done[:reopened]['ai'].to_i }
         }
       end
-      %i[added changed removed adjusted issues].each { |key| out[key.to_s] = done[key] unless done[key].empty? }
+      %i[added changed removed adjusted placed issues].each { |key| out[key.to_s] = done[key] unless done[key].empty? }
       JSON.generate(out)
     rescue Monadic::Workbench::Draw::Refused => e
       "❌ Nothing was drawn: #{e.message}."

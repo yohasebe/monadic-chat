@@ -643,11 +643,15 @@ describe('WorkbenchWhiteboard', () => {
     });
   });
 
+  // The points a drawn line goes through: its ends and its (rounded) turns.
+  const pointsOf = (path) => path.getAttribute('d').match(/[MLQ][^MLQ]*/g).map((step) => [step[0], step.slice(1).trim().split(/\s+/).map(Number)])
+    .filter(([command], i, all) => command !== 'L' || i === all.length - 1).map(([, n]) => n.slice(0, 2));
+
   describe('the routes and text sizes the server computes too', () => {
     const cases = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../fixtures/whiteboard_route_cases.json'), 'utf8'));
 
     test.each(cases.routes.map((c) => [c.name, c]))('routes %s as the shared cases say', (_name, c) => {
-      expect(window.WorkbenchWhiteboard.route(c.a, c.b, c.obstacles)).toEqual(c.route);
+      expect(window.WorkbenchWhiteboard.route(c.a, c.b, c.obstacles, { flow: c.flow, round: c.round, label: c.label })).toEqual(c.route);
     });
 
     test('sizes texts as the shared cases say', () => {
@@ -661,7 +665,30 @@ describe('WorkbenchWhiteboard', () => {
       { id: 'b', type: 'rect', x: 400, y: 300, w: 160, h: 60 },
       Object.assign({ id: 'j', type: 'arrow', x1: 0, y1: 0, x2: 0, y2: 0, from: 'a', to: 'b', route: route, stroke: 6 }, extra)
     ];
-    const points = (id) => box.querySelector(`[data-id="${id}"] polyline`).getAttribute('points').split(' ').map((p) => p.split(',').map(Number));
+    const points = (id) => pointsOf(box.querySelector(`[data-id="${id}"] path`));
+
+    test('the texts of two lines from one shape are each written by the shape their line leads to', () => {
+      const to = (id, y) => [{ id: id, type: 'rect', x: 600, y: y, w: 160, h: 60 },
+        { id: `to-${id}`, type: 'arrow', x1: 0, y1: 0, x2: 0, y2: 0, from: 'a', to: id, route: 'elbow', text: 'maybe', size: 40, stroke: 3 }];
+      show({ shapes: [{ id: 'a', type: 'rect', x: 100, y: 200, w: 160, h: 60 }, ...to('up', 100), ...to('low', 300)] });
+      const at = (id) => box.querySelector(`[data-id="${id}"] tspan`);
+      expect([at('to-up'), at('to-low')].map((e) => Number(e.getAttribute('y')))).toEqual([130, 330]);
+      expect(points('to-up')[1][0]).toBe(280);
+    });
+
+    test('a light fill is lighter in a dark color', () => {
+      const fill = (color) => {
+        show({ shapes: [{ id: 'a', type: 'rect', x: 100, y: 100, w: 160, h: 60, color: color, fill: 'light' }] });
+        return Number(box.querySelector('[data-id="a"]').getAttribute('fill-opacity'));
+      };
+      expect(fill('navy')).toBeLessThan(fill('yellow'));
+    });
+
+    test('of two between the same shapes, the one that leads back goes round them', () => {
+      show({ shapes: two('elbow').concat({ id: 'k', type: 'arrow', x1: 0, y1: 0, x2: 0, y2: 0, from: 'b', to: 'a', route: 'elbow', stroke: 3 }) });
+      expect(points('j')).toEqual([[260, 130], [330, 130], [330, 330], [400, 330]]);
+      expect(points('k')).toEqual([[480, 360], [480, 390], [180, 390], [180, 160]]);
+    });
 
     test('goes with right angles round to the other shape when its route is elbow, and follows it', () => {
       show({ shapes: two('elbow') });
@@ -689,9 +716,9 @@ describe('WorkbenchWhiteboard', () => {
       show({ shapes: two('elbow', { text: 'yes' }) });
       const group = box.querySelector('[data-id="j"]');
       expect(group.querySelector('text').textContent).toBe('yes');
-      // The longest step is the upright one, at x 330, between y 130 and 330.
-      expect(group.querySelector('tspan').getAttribute('x')).toBe('330');
-      expect(group.querySelector('tspan').getAttribute('y')).toBe('230');
+      // The last step is the level one, at y 330, between x 280 and 400.
+      expect(group.querySelector('tspan').getAttribute('x')).toBe('340');
+      expect(group.querySelector('tspan').getAttribute('y')).toBe('330');
       expect(group.querySelector('rect').getAttribute('fill')).toBe('#ffffff');
     });
   });
@@ -720,7 +747,7 @@ describe('WorkbenchWhiteboard', () => {
       show({ shapes: boxes });
       // The ends of the joining line, as drawn.
       const ends = () => {
-        const points = box.querySelector('[data-id="j"] polyline').getAttribute('points').split(' ').map((p) => p.split(',').map(Number));
+        const points = pointsOf(box.querySelector('[data-id="j"] path'));
         return { x1: points[0][0], y1: points[0][1], x2: points[points.length - 1][0], y2: points[points.length - 1][1] };
       };
       // From the rectangle's right edge (300) and the ellipse's left (600),
@@ -739,7 +766,7 @@ describe('WorkbenchWhiteboard', () => {
     test('lets an arrow moved by itself go of the shapes it joined', () => {
       show({ shapes: boxes });
       tool('select');
-      const arrow = box.querySelector('[data-id="j"] polyline');
+      const arrow = box.querySelector('[data-id="j"] path');
       arrow.dispatchEvent(new MouseEvent('pointerdown', { clientX: 225, clientY: 75, button: 0, bubbles: true }));
       pointer('pointermove', 225, 100);
       pointer('pointerup', 225, 100);

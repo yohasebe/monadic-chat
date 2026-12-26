@@ -22,8 +22,10 @@ module Monadic
     # Where the shapes go is set right after they are drawn
     # (WhiteboardLayout): boxes grow to hold their texts, a new shape that
     # partly covers another moves to a free place, and with layout 'right'
-    # or 'down' the new boxes are placed in columns or rows by the arrows
-    # between them. What was moved and what is still wrong is told back.
+    # or 'down' (only when the AI asks) the new boxes, and the shapes named
+    # in arrange, are placed in columns or rows by the lines between them.
+    # What was moved, where the laid-out ones stand and what is still wrong
+    # is told back.
     #
     # What a reply added is kept for its message (KEY): { "path", "ids" }
     # per whiteboard. Deleting the message, or a reply that ends without
@@ -36,8 +38,11 @@ module Monadic
       LIMIT = 20
       IDS_LIMIT = Whiteboard::SHAPES_LIMIT
       CLOSED_LIMIT = 1000
-      # The color of what the AI draws when it names none.
-      COLOR = 'violet'
+      # How what the AI draws looks where it says nothing: thin lines in one
+      # color, boxes lightly filled with it, and texts of the size the page
+      # gives the user's (a smaller one for a diagram that needs the room).
+      LOOK = { 'color' => 'navy', 'stroke' => 3 }.freeze
+      TEXT_SIZES = [40, 32, 24].freeze
       # How long setting the shapes right after a call may take (it holds the
       # chat's whiteboard lock); what is left is told, not done.
       TIDY_SECONDS = 2.0
@@ -57,15 +62,18 @@ module Monadic
       # Draws shapes (a JSON array of shapes, or the array) and removes the
       # shapes of ids in remove, on the whiteboard caller's tab shows (when
       # it shows none, or for new_board, the chat's whiteboard opened: the
-      # one closed last as it was left, or a new one). Returns { item:,
+      # one closed last as it was left, or a new one). layout: how the new
+      # boxes are placed; arrange: ids on the board to lay out with them.
+      # Returns { item:,
       # added:, changed:, removed:, made:, reopened: } (reopened: the shapes
       # by whom it held before, { 'user' => n, 'ai' => n }), or Refused (why).
-      def run(caller, shapes: nil, remove: nil, new_board: false, layout: nil)
+      def run(caller, shapes: nil, remove: nil, new_board: false, layout: nil, arrange: nil)
         raise Refused, 'this reply cannot draw on the work screen' unless caller
 
         list = parse(shapes)
         removing = Array(remove).map(&:to_s).reject(&:empty?)
-        raise Refused, 'give shapes to draw or ids to remove' if list.empty? && removing.empty?
+        arranging = Array(arrange).map(&:to_s).reject(&:empty?).uniq
+        raise Refused, 'give shapes to draw, or ids to arrange or remove' if list.empty? && removing.empty? && arranging.empty?
         raise Refused, "at most #{SHAPES_LIMIT} shapes in one call" if list.size > SHAPES_LIMIT
 
         layout = layout.to_s.strip
@@ -73,6 +81,7 @@ module Monadic
         unless layout.nil? || layout == WhiteboardLayout::EXACT || WhiteboardLayout::DIRECTIONS.include?(layout)
           raise Refused, "layout is 'right', 'down', 'exact' or 'none'"
         end
+        raise Refused, "arrange needs layout 'right' or 'down'" if arranging.any? && !WhiteboardLayout::DIRECTIONS.include?(layout)
 
         app_name = caller.session&.dig(:parameters, 'app_name').to_s
         raise Refused, open_refusal(caller.chat_id) if new_board && Board.existing(caller.chat_id)&.open_whiteboard_item
@@ -82,10 +91,11 @@ module Monadic
         reopened = nil
         if made
           raise Refused, 'no whiteboard is open to remove shapes from' if list.empty?
+          raise Refused, 'no whiteboard is open to arrange shapes on' if arranging.any?
 
           # A new board is made only for shapes that can be drawn: they are
           # tried first on a blank sheet, so a refusal leaves no empty board.
-          apply([], JSON.parse(JSON.generate(list)), [], { added: [], changed: [], removed: [], adjusted: [], issues: [] },
+          apply([], JSON.parse(JSON.generate(list)), [], blank_result,
                 layout, Whiteboard::PLAIN)
           kept = Board.existing(caller.chat_id)&.closed_boards&.last
           item = Whiteboard.create(caller.chat_id, app_name: app_name, origin: caller.origin, epoch: caller.epoch)
@@ -96,12 +106,12 @@ module Monadic
           end
         end
         path = item.dig('file', 'path')
-        done = { added: [], changed: [], removed: [], adjusted: [], issues: [] }
+        done = blank_result
         begin
           edited = Whiteboard.edit(caller.chat_id, path, app_name: app_name, origin: caller.origin,
                                                          epoch: caller.epoch, topic: true) do |board_shapes, frame|
             board_shapes.each { |shape| reopened[shape['by'].to_s] = reopened[shape['by'].to_s].to_i + 1 } if reopened
-            apply(board_shapes, list, removing, done, layout, frame)
+            apply(board_shapes, list, removing, done, layout, frame, arranging)
           end
         rescue StandardError
           # The board made for this call goes again when nothing was drawn
@@ -118,6 +128,10 @@ module Monadic
         done.merge(item: item, made: made, reopened: reopened)
       rescue Whiteboard::Refused => e
         raise Refused, e.message == Board::WHITEBOARD_OPEN ? open_refusal(caller.chat_id) : e.message
+      end
+
+      def blank_result
+        { added: [], changed: [], removed: [], adjusted: [], placed: [], issues: [] }
       end
 
       # Why a new whiteboard is not made: the one open, by its id.
@@ -144,10 +158,10 @@ module Monadic
       # Removes, then adds or changes, in place: shapes joined to others
       # last, so they can join shapes of the same call. On the board's
       # sheet (frame).
-      def apply(board_shapes, list, removing, done, layout = nil, frame = Whiteboard::PLAIN)
+      def apply(board_shapes, list, removing, done, layout = nil, frame = Whiteboard::PLAIN, arrange = [])
         removing.each { |id| done[:removed] << id if board_shapes.reject! { |s| s['id'] == id } }
         exact = layout == WhiteboardLayout::EXACT
-        laid = layout && !exact ? lay_out(board_shapes, list, layout, done, frame) : []
+        laid = layout && !exact ? lay_out(board_shapes, list, layout, done, frame, arrange) : []
         joined, others = list.partition { |s| %w[line arrow].include?(s['type']) && (s['from'] || s['to']) }
         (others + joined).each do |input|
           id = input['id'].is_a?(String) && input['id'].match?(Whiteboard::ID) ? input['id'] : new_id(board_shapes)
@@ -156,38 +170,82 @@ module Monadic
             board_shapes[at] = shape(board_shapes[at].merge(input).merge('id' => id), board_shapes, frame)
             done[:changed] << id
           else
-            board_shapes << shape({ 'color' => COLOR }.merge(input).merge('id' => id, 'by' => 'ai'), board_shapes, frame)
+            board_shapes << shape(look_of(input, exact).merge(input).merge('id' => id, 'by' => 'ai'), board_shapes, frame)
             done[:added] << id
           end
         end
         tidy(board_shapes, done, laid, frame, exact: exact)
+        done[:changed].uniq!
+        done[:placed] = board_shapes.select { |s| laid.include?(s['id']) }.map do |s|
+          { 'id' => s['id'] }.merge(%w[x y w h].zip(WhiteboardLayout.bounds(s).map(&:round)).to_h)
+        end
       rescue Whiteboard::Refused => e
-        raise Refused, "a shape was not drawn: #{e.message}"
+        # What the layout said of the shapes tells what to change.
+        raise Refused, ["a shape was not drawn: #{e.message}", *done[:issues]].join("; ")
       end
 
-      # The new boxes of list placed by the arrows of list between them
-      # (WhiteboardLayout.layout!), in a free part of the board. Their ids
-      # (given now to those without one).
-      def lay_out(board_shapes, list, direction, done, frame)
-        on_board = board_shapes.to_h { |s| [s['id'], true] }
-        boxes = list.select do |s|
-          %w[box rect ellipse].include?(s['type']) && !(s['id'].is_a?(String) && on_board[s['id']])
-        end
-        return [] if boxes.empty?
+      # How a new shape looks where input says nothing. In a picture (exact)
+      # a box is not filled unasked.
+      def look_of(input, exact)
+        look = LOOK.merge('size' => TEXT_SIZES[0])
+        !exact && %w[box rect ellipse].include?(input['type']) ? look.merge('fill' => 'light') : look
+      end
 
-        boxes.each do |b|
+      # The nodes of a diagram placed by the lines between them
+      # (WhiteboardLayout.layout!): the new boxes of list, its new texts that
+      # a line joins, and the boxes and texts of the board named in arrange
+      # (which stay about where they are when there is room). In a free part
+      # of the board. Their ids (given now to those without one).
+      def lay_out(board_shapes, list, direction, done, frame, arrange = [])
+        moved = arrange.map { |id| arranged(board_shapes, id) }
+        on_board = board_shapes.to_h { |s| [s['id'], true] }
+        added = list.reject { |s| s['id'].is_a?(String) && on_board[s['id']] }
+        links = (board_shapes + list).select { |s| WhiteboardLayout::LINES.include?(s['type']) && s['from'] && s['to'] }
+        joined = links.flat_map { |s| [s['from'], s['to']] }
+        boxes = added.select { |s| %w[box rect ellipse].include?(s['type']) }
+        texts = added.select { |s| s['type'] == 'text' && s['text'].is_a?(String) && joined.include?(s['id']) }
+        return [] if (boxes + texts + moved).empty?
+
+        (boxes + texts).each do |b|
           b['id'] = new_id(board_shapes + list) unless b['id'].is_a?(String) && b['id'].match?(Whiteboard::ID)
           b['type'] = 'rect' if b['type'] == 'box'
           %w[w h size].each { |k| b[k] = b[k].to_f if b[k].is_a?(String) && b[k].match?(/\A\d+(\.\d+)?\z/) }
-          b.delete('w') unless b['w'].is_a?(Numeric)
-          b.delete('h') unless b['h'].is_a?(Numeric)
+          %w[w h size].each { |k| b.delete(k) unless b[k].is_a?(Numeric) }
         end
-        edges = list.filter_map { |s| [s['from'], s['to']] if %w[line arrow].include?(s['type']) && s['from'] && s['to'] }
-        occupied = board_shapes.select { |s| WhiteboardLayout::SOLID.include?(s['type']) }
+        nodes = moved + boxes + texts
+        ids = nodes.map { |n| n['id'] }
+        links = links.select { |s| ids.include?(s['from']) && ids.include?(s['to']) }
+        links.each { |s| direction == 'down' ? s['flow'] = 'down' : s.delete('flow') }
+        arrows, lines = links.partition { |s| s['type'] == 'arrow' }.map { |g| g.map { |s| [s['from'], s['to']] } }
+        occupied = board_shapes.select { |s| WhiteboardLayout::SOLID.include?(s['type']) && !ids.include?(s['id']) }
                                .map { |s| WhiteboardLayout.bounds(s) }
-        issue = WhiteboardLayout.layout!(boxes, edges, direction, occupied, frame: frame)
+        at = moved.map { |s| WhiteboardLayout.bounds(s).first(2) }.transpose.map(&:min) unless moved.empty?
+        lay = lambda do |boxes_, links_|
+          label = links_.map { |s| s['text'] ? WhiteboardLayout.text_size(s['text'], s['size'].to_f.positive? ? s['size'] : Whiteboard::SIZES[0])[0] : 0 }.max
+          WhiteboardLayout.layout!(boxes_, arrows, direction, occupied, lines: lines, label: label || 0, at: at, frame: frame)
+        end
+        # Texts given no size: the largest with which the diagram has room.
+        unsized = lambda { |list_| list_.select { |s| !s['size'] && !on_board[s['id']] } }
+        size = TEXT_SIZES.find do |try|
+          copies = [nodes, links].map { |list_| list_.map(&:dup) }
+          copies.each { |list_| unsized.call(list_).each { |s| s['size'] = try } }
+          lay.call(*copies).nil? && copies[0].none? { |n| occupied.any? { |o| WhiteboardLayout.overlap?(WhiteboardLayout.bounds(n), o) } }
+        end
+        [nodes, links].each { |list_| unsized.call(list_).each { |s| s['size'] = size || TEXT_SIZES.last } }
+        issue = lay.call(nodes, links)
+        # Shapes on the board are not moved off it: nothing is changed then.
+        raise Refused, "nothing was moved: #{issue}" if issue && moved.any?
         done[:issues] << issue if issue
-        boxes.map { |b| b['id'] }
+        done[:changed].concat(moved.map { |s| s['id'] })
+        ids
+      end
+
+      # The box or the text of the board named to be arranged.
+      def arranged(board_shapes, id)
+        shape = board_shapes.find { |s| s['id'] == id }
+        return shape if shape && WhiteboardLayout::PLACED.include?(shape['type'])
+
+        raise Refused, "arrange names no box, ellipse or text on the whiteboard (#{id})"
       end
 
       # After drawing: boxes drawn or changed grow to hold their texts; a
@@ -196,7 +254,8 @@ module Monadic
       # wrong is told (an overlap, a line through a box).
       def tidy(board_shapes, done, laid, frame, exact: false)
         by_id = board_shapes.to_h { |s| [s['id'], s] }
-        touched = (done[:added] + done[:changed]).uniq
+        links = board_shapes.select { |s| WhiteboardLayout::LINES.include?(s['type']) && (laid.include?(s['from']) || laid.include?(s['to'])) }
+        touched = (done[:added] + done[:changed] + links.map { |s| s['id'] }).uniq
         touched.each do |id|
           shape = by_id[id] or next
           done[:adjusted] << { 'id' => id, 'grew' => [shape['w'], shape['h']] } if WhiteboardLayout.fit!(shape, frame: frame)
@@ -227,6 +286,9 @@ module Monadic
           if WhiteboardLayout::LINES.include?(shape['type'])
             through = WhiteboardLayout.crossings(shape, others, frame: frame)
             done[:issues] << "#{id} goes through #{through.join(', ')}" unless through.empty?
+            ends = [by_id[shape['from']], by_id[shape['to']]]
+            room = WhiteboardLayout.space(*ends.map { |s| WhiteboardLayout.bounds(s) }) if ends.all?
+            done[:issues] << "#{id} has little room between #{shape['from']} and #{shape['to']}" if room && room < WhiteboardLayout::LINE_ROOM
           elsif WhiteboardLayout::PLACED.include?(shape['type'])
             covers = WhiteboardLayout.overlaps(shape, others)
             done[:issues] << "#{id} overlaps #{covers.join(', ')}" unless covers.empty?
@@ -240,12 +302,13 @@ module Monadic
       def shape(input, board_shapes, frame = Whiteboard::PLAIN)
         out = input.dup
         out['type'] = 'rect' if out['type'] == 'box'
-        # A box given no size takes one, and grows to its text (tidy).
-        if WhiteboardLayout::BOXES.include?(out['type'])
-          out['w'] ||= WhiteboardLayout::BOX_W
-          out['h'] ||= WhiteboardLayout::BOX_H
-        end
         NUMBERS.each { |key| out[key] = out[key].to_f if out[key].is_a?(String) && out[key].match?(/\A-?\d+(\.\d+)?\z/) }
+        # A box given no size takes one that holds its text, from its place on.
+        if WhiteboardLayout::BOXES.include?(out['type']) && !(out['w'] && out['h'])
+          w, h = WhiteboardLayout.needed(out.merge('w' => out['w'] || WhiteboardLayout::BOX_W, 'h' => out['h'] || WhiteboardLayout::BOX_H))
+          out['w'] ||= w
+          out['h'] ||= h
+        end
         path!(out) if out['type'] == 'path'
         if %w[line arrow].include?(out['type'])
           # Joined lines are drawn with right angles unless asked straight.

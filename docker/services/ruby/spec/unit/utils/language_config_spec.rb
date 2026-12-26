@@ -24,6 +24,19 @@ RSpec.describe Monadic::Utils::LanguageConfig do
     end
   end
 
+  describe ".opening_request" do
+    def opening(language, interface)
+      described_class.opening_request(runtime_settings: { language: language }, parameters: { "ui_language" => interface })
+    end
+
+    it "names the chosen language, else the interface's, else English" do
+      expect(opening("fr", "ja")).to include("in French.")
+      expect(opening("auto", "ja")).to include("in Japanese.")
+      [nil, "", "auto", "xx"].each { |code| expect(opening("auto", code)).to include("in English.") }
+      expect(described_class.opening_request({})).to include("in English.")
+    end
+  end
+
   describe ".system_prompt_for_language" do
     it "returns language instruction for valid language codes" do
       prompt = described_class.system_prompt_for_language("ja")

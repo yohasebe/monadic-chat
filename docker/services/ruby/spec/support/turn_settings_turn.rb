@@ -42,6 +42,7 @@ module TurnSettingsTurn
   # own); the request then has no message of its own.
   # messages: the messages of a chat to go on from (left in @turn_messages
   # after a turn), in place of a new chat's.
+  # What the turn returned is left in @turn_results.
   # failing: how many of the first requests fail on the network, each after
   # the change is made to the chat's kept parameters (their bodies are left
   # in @turn_failed, not among those given back).
@@ -84,6 +85,11 @@ module TurnSettingsTurn
       body = Object.new.tap do |o|
         o.define_singleton_method(:each) { |&blk| blk.call(answer.dup) }
         o.define_singleton_method(:to_s) { answer.dup }
+        # Asked without a stream (Responses API): the finished response alone.
+        o.define_singleton_method(:to_str) do
+          done = answer.lines.find { |line| line.include?('"response.completed"') }
+          JSON.generate(JSON.parse(done[/\{.*\}/m]).fetch("response"))
+        end
       end
       double("res", status: HTTP::Response::Status.new(200), body: body, code: 200, headers: {})
     end
@@ -125,7 +131,7 @@ module TurnSettingsTurn
                                                        settings: Monadic::TurnSettings.accepted(message, kept),
                                                        **pointed)
               end
-    Monadic::Workspace::RequestContext.with(context) { helper.api_request("user", session) { |_| } }
+    Monadic::Workspace::RequestContext.with(context) { @turn_results = helper.api_request("user", session) { |_| } }
     bodies
   end
 end

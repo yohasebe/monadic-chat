@@ -315,8 +315,7 @@ module GrokHelper
 
     # Handle initiate_from_assistant case
     if context_messages.length == 1 && context_messages[0]["role"] == "system"
-      initial_message = "Please proceed according to your system instructions and introduce yourself."
-      context_messages << { "role" => "user", "content" => [{ "type" => "text", "text" => initial_message }] }
+      context_messages << { "role" => "user", "content" => [{ "type" => "text", "text" => Monadic::Utils::LanguageConfig.opening_request(session) }] }
     end
 
     # The turn's own message, before the rounds of tool calls that follow it.
@@ -1740,6 +1739,9 @@ module GrokHelper
 
     is_inadequate = new_results.nil? || new_results.empty? ||
                     (content_check.empty? && (tool_calls_check.nil? || tool_calls_check.empty?))
+
+    # Empty, as the reply's text is what a tool was given.
+    is_inadequate &&= !Monadic::Utils::TtsTextExtractor.text_taken?(session)
 
     if is_inadequate
       fallback_content = response_content || "Tools executed successfully."

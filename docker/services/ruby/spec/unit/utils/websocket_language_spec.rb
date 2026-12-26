@@ -51,103 +51,37 @@ RSpec.describe "WebSocket Language Handling" do
   end
 
   describe "UPDATE_LANGUAGE handler" do
+    let(:sent) { [] }
+    let(:handler) do
+      out = sent
+      Object.new.extend(WebSocketHelper).tap do |h|
+        h.define_singleton_method(:send_or_broadcast) { |message, _id = nil| out << JSON.parse(message) }
+      end
+    end
+
     before do
-      session[:runtime_settings] = {
-        language: "en",
-        language_updated_at: nil
-      }
+      session[:parameters] = { "ui_language" => "ja" }
+      session[:runtime_settings] = { language: "en", language_updated_at: nil }
     end
 
-    it "updates language in runtime_settings" do
-      allow(channel).to receive(:push)
-      
-      # Simulate UPDATE_LANGUAGE handling
-      new_language = "ja"
-      old_language = session[:runtime_settings][:language]
-      
-      if old_language != new_language
-        session[:runtime_settings][:language] = new_language
-        session[:runtime_settings][:language_updated_at] = Time.now
-      end
-      
-      expect(session[:runtime_settings][:language]).to eq("ja")
-      expect(session[:runtime_settings][:language_updated_at]).not_to be_nil
-    end
+    def update(language) = handler.send(:handle_ws_update_language, nil, { "new_language" => language }, session)
 
-    it "sends notification to client when language changes" do
-      expected_response = {
-        "type" => "language_updated",
-        "language" => "ja",
-        "language_name" => "Japanese"
-      }
-      
-      expect(channel).to receive(:push).with(expected_response.to_json)
-      
-      # Simulate UPDATE_LANGUAGE handling with notification
-      new_language = "ja"
-      old_language = session[:runtime_settings][:language]
-      
-      if old_language != new_language
-        session[:runtime_settings][:language] = new_language
-        session[:runtime_settings][:language_updated_at] = Time.now
-        
-        language_name = Monadic::Utils::LanguageConfig::LANGUAGES[new_language][:english]
-        
-        channel.push({
-          "type" => "language_updated",
-          "language" => new_language,
-          "language_name" => language_name
-        }.to_json)
+    it "keeps the new language, tells the page, and leaves the interface's language as it is" do
+      { "fr" => ["French", "ltr"], "ar" => ["Arabic", "rtl"], "auto" => ["Automatic", "ltr"] }.each do |code, (name, direction)|
+        sent.clear
+        update(code)
+        expect(session[:runtime_settings][:language]).to eq(code)
+        expect(session[:runtime_settings][:language_updated_at]).not_to be_nil
+        expect(sent).to eq([{ "type" => "language_updated", "language" => code, "language_name" => name,
+                              "text_direction" => direction }])
+        expect(session[:parameters]).to eq("ui_language" => "ja")
       end
     end
 
-    it "does not update when language is the same" do
-      expect(channel).not_to receive(:push)
-      
-      # Simulate UPDATE_LANGUAGE handling
-      new_language = "en"  # Same as current
-      old_language = session[:runtime_settings][:language]
-      
-      if old_language != new_language
-        session[:runtime_settings][:language] = new_language
-        session[:runtime_settings][:language_updated_at] = Time.now
-      end
-      
-      expect(session[:runtime_settings][:language]).to eq("en")
+    it "does nothing when the language is the same" do
+      update("en")
+      expect(sent).to be_empty
       expect(session[:runtime_settings][:language_updated_at]).to be_nil
-    end
-
-    it "handles 'auto' language correctly" do
-      expected_response = {
-        "type" => "language_updated",
-        "language" => "auto",
-        "language_name" => "Automatic"
-      }
-      
-      expect(channel).to receive(:push).with(expected_response.to_json)
-      
-      # Simulate UPDATE_LANGUAGE handling
-      new_language = "auto"
-      old_language = session[:runtime_settings][:language]
-      
-      if old_language != new_language
-        session[:runtime_settings][:language] = new_language
-        session[:runtime_settings][:language_updated_at] = Time.now
-        
-        language_name = if new_language == "auto"
-                          "Automatic"
-                        else
-                          Monadic::Utils::LanguageConfig::LANGUAGES[new_language][:english]
-                        end
-        
-        channel.push({
-          "type" => "language_updated",
-          "language" => new_language,
-          "language_name" => language_name
-        }.to_json)
-      end
-      
-      expect(session[:runtime_settings][:language]).to eq("auto")
     end
   end
 

@@ -347,7 +347,7 @@ module DeepSeekHelper
     if is_initial_greeting
       body["messages"] << {
         "role" => "user",
-        "content" => "Please proceed according to your system instructions and introduce yourself."
+        "content" => Monadic::Utils::LanguageConfig.opening_request(session)
       }
     end
 

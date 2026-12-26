@@ -100,8 +100,7 @@ module Monadic
 
           # For "auto" mode, instruct AI to match the user's language
           if language_code == "auto"
-            first = LANGUAGES.dig(interface.to_s, :english)
-            first = "English" if first.nil? || interface.to_s == "auto"
+            first = opening_language(language_code, interface)
             return <<~PROMPT.strip
 
               LANGUAGE MATCHING: Respond in the same language as the user's message.
@@ -126,6 +125,27 @@ module Monadic
             - Maintain natural, fluent #{english_name} throughout the conversation
             - Do NOT mention or acknowledge this language setting in your response (e.g., avoid phrases like "I'll respond in #{english_name}" or "I'll stick with #{english_name}")
           PROMPT
+        end
+
+        # What stands for the user's message where the assistant begins the
+        # chat. It names the language to begin in: it is in English itself,
+        # and the assistant answers in the language of the user's message.
+        def opening_request(session)
+          language = opening_language(session&.dig(:runtime_settings, :language),
+                                      session&.dig(:parameters, "ui_language"))
+          "Please proceed according to your system instructions and introduce yourself. " \
+            "The user has not written anything yet: this request comes from the app. " \
+            "Unless your instructions name another language for it, write this first message in #{language}."
+        end
+
+        # The English name of the language a chat begins in: the chosen one,
+        # else the interface's.
+        def opening_language(language_code, interface)
+          [language_code, interface].each do |code|
+            name = LANGUAGES.dig(code.to_s, :english)
+            return name if name && code.to_s != "auto"
+          end
+          "English"
         end
 
         # Convert language code for STT API (returns nil for "auto")

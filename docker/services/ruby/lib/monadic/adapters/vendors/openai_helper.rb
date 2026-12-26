@@ -649,6 +649,17 @@ module OpenAIHelper
     # The turn's own message, before the rounds of tool calls that follow it.
     turn_message = body["messages"].last
 
+    # The assistant begins the chat (its greeting takes no prompt_suffix).
+    # What stands for the user's message comes before the rounds, too.
+    is_initial_greeting = body["messages"].length == 1 &&
+                          (body["messages"][0]["role"] == "system" || body["messages"][0]["role"] == "developer")
+    if is_initial_greeting
+      body["messages"] << {
+        "role" => "user",
+        "content" => [{ "type" => "text", "text" => Monadic::Utils::LanguageConfig.opening_request(session) }]
+      }
+    end
+
     if role == "tool"
       body["messages"] += with_workbench_looks(obj["function_returns"], session, tool_id: method(:chat_tool_call_id),
                                                                  files: true) do |looks|
@@ -678,10 +689,6 @@ module OpenAIHelper
       # below), never into the session's message.
       last_text = last_text.to_s + img_references_text
     end
-
-    # Detect initiate_from_assistant initial greeting (skip prompt_suffix)
-    is_initial_greeting = body["messages"].length == 1 &&
-                          (body["messages"][0]["role"] == "system" || body["messages"][0]["role"] == "developer")
 
     # The turn's message takes the suffix in every request of the turn, also
     # those that send tool results back after it.
@@ -742,16 +749,6 @@ module OpenAIHelper
       end
 
       body.delete("stop")
-    end
-
-    # Handle initiate_from_assistant case where only system message exists
-    if body["messages"].length == 1 && body["messages"][0]["role"] == "system"
-      initial_message = "Please proceed according to your system instructions and introduce yourself."
-
-      body["messages"] << {
-        "role" => "user",
-        "content" => [{ "type" => "text", "text" => initial_message }]
-      }
     end
 
     messages_containing_img

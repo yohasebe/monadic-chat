@@ -522,7 +522,7 @@ module OllamaHelper
     # Handle initiate_from_assistant case where only system message exists:
     # the greeting, which takes no suffix.
     greeting_request = { "role" => "user",
-                         "content" => "Please proceed according to your system instructions and introduce yourself." }
+                         "content" => Monadic::Utils::LanguageConfig.opening_request(session) }
     is_initial_greeting = body["messages"].length == 1 && body["messages"][0]["role"] == "system"
     body["messages"] << greeting_request.dup if is_initial_greeting
 

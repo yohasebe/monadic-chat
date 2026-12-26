@@ -40,7 +40,7 @@ An HTML page of the shared folder opens in the external browser, not in the Mona
 
 ## Language Settings :id=language-settings
 
-Select the **Conversation Language** in the header: click it and choose from the list, or type part of the language's name to find it. It sets the language for speech-to-text, text-to-speech and the AI's responses. 57 languages are available, plus **Automatic**. Right-to-Left (RTL) text display is applied for Arabic, Hebrew, Persian, and Urdu.
+Select the **Conversation Language** in the header: click it and choose from the list, or type part of the language's name to find it. It sets the language for speech-to-text, text-to-speech and the AI's responses. 57 languages are available, plus **Automatic**: the AI answers in the language you write in, and where it speaks first, it begins in the language of the interface. Right-to-Left (RTL) text display is applied for Arabic, Hebrew, Persian, and Urdu.
 
 You can change the language at any time during a conversation. The choice is kept in the browser. The language of the interface itself is set with **UI Language** in the settings window (see [Console Panel](./console-panel.md#settings-panel)).
 

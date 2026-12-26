@@ -9,6 +9,7 @@ require_relative '../utils/tts_text_extractor'
 require_relative '../utils/privacy/words'
 require_relative '../workbench/caller'
 require_relative '../workbench/focus'
+require_relative '../workbench/unfinished'
 require_relative '../shared_tools/say_first'
 
 # One run of a tool the model called, the same for every provider. The
@@ -92,6 +93,8 @@ module ToolRun
       send_verification_notification(session, &block)
     end
     value = amend.call(value) if amend
+    # What it made is whole: a stop from here on leaves it to the reply.
+    Monadic::Workbench::Unfinished.settle(Monadic::Workspace::RequestContext.current&.request_id)
     # Work done on a tab of the work screen brings that tab before the user.
     Monadic::Workbench::Focus.after_tool(Monadic::Workbench::Caller.current(session), function_name, given, value)
 

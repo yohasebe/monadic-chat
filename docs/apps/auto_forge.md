@@ -22,7 +22,7 @@ Examples of web applications: calculators, to-do lists that keep their data in t
 
 To change an application, ask for the changes using the same application name. Auto Forge updates the latest version of that project in the chat. To build it again from scratch under the same name, ask for a fresh start; a new project folder is created.
 
-Before a turn changes a project, the project is kept as it was. Delete that turn and the project goes back to how it was before it; delete the turn that made the project and the whole project moves to the `trash` folder of the chat's folder. The same happens when a reply is stopped before it ends.
+Before a turn changes a project, the project is kept as it was. Delete that turn and the project goes back to how it was before it; delete the turn that made the project and the whole project moves to the `trash` folder of the chat's folder. When you stop a reply, what its finished tools changed stays with the stopped reply; delete the turn to take it back.
 
 To see the projects of the chat, ask Auto Forge to list them.
 

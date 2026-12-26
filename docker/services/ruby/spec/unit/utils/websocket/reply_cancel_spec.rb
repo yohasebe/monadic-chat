@@ -115,7 +115,7 @@ RSpec.describe "Stopping an answer" do
   end
 
   describe "by HTTP" do
-    it "stops an answer still being written: nothing is recorded, it ends once, and the HTML wait is over" do
+    it "stops an answer still being written: what was written is kept, it ends once, and the HTML wait is over" do
       began = Queue.new
       release = Queue.new
       thread = start_turn(held_app(began: began, release: release))
@@ -129,7 +129,7 @@ RSpec.describe "Stopping an answer" do
       expect(html.join(5)).not_to be_nil
       expect(thread.join(5)).not_to be_nil
       expect(thread[:reply_handle]).to be_ended
-      expect(assistant_texts).to be_empty
+      expect(assistant_texts).to eq(["Hello"])
       expect(ends(sent)).to eq(["no_reply"])
     end
 
@@ -144,9 +144,9 @@ RSpec.describe "Stopping an answer" do
       expect(thread.join(5)).not_to be_nil
       expect(ends(sent)).to eq(["no_reply"])
       expect(WebSocketHelper::Replies.by_token(tokens.first["token"])).to be_nil
-      # What is left in the queue is not recorded when the HTML comes later.
+      # What is left in the queue is not recorded again when the HTML comes later.
       host.send(:handle_ws_html, nil, {}, session, thread, queue)
-      expect(assistant_texts).to be_empty
+      expect(assistant_texts).to eq(["FINAL"])
       expect(ends(sent)).to eq([])
     end
 

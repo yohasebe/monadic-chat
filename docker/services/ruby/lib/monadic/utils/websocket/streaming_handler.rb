@@ -648,6 +648,8 @@ module WebSocketHelper
         send_error(content, ws_session_id, { "reply_request_id" => request_id, "failed_mid" => user_message_data&.[]("mid") })
       end
       buffer = []
+      # What the chat's words in buffer were hidden with, for a stop.
+      hidden_with = nil
       cutoff = false
       reading = ReplySpeech.new
       earlier_speech = nil
@@ -706,6 +708,8 @@ module WebSocketHelper
         next if thinking_hidden && %w[thinking reasoning].include?(fragment["type"])
 
         next if chat_changed.call
+
+        hidden_with = Monadic::Utils::Privacy::Words.current_snapshot || hidden_with
 
         # DEBUG: Log all fragment arrivals
         Monadic::Utils::ExtraLogger.log { "[DEBUG] Fragment arrived: type='#{fragment["type"]}', auto_speech=#{obj["auto_speech"]}, cutoff=#{cutoff}" }
@@ -978,12 +982,7 @@ module WebSocketHelper
             raw_content = Monadic::Utils::Privacy::Words.restore_reply(response, raw_content)
           end
           raw_content = reading.with_said(raw_content)
-          # Fix sandbox URL paths with a more precise regex that ensures we only replace complete paths
-          content = raw_content.gsub(%r{\bsandbox:/([^\s"'<>]+)}, '/\1')
-          # Fix mount paths in the same way
-          content = content.gsub(%r{^/mnt/([^\s"'<>]+)}, '/\1')
-
-          response.dig("choices", 0, "message")["content"] = content
+          response.dig("choices", 0, "message")["content"] = with_local_paths(raw_content)
           # Vocabulary: ship the token -> resolved-path map so the frontend can
           # decorate ${TOKEN}s in the rendered card (incl. inside markdown code),
           # show the resolved path on hover, and open it in the file explorer on
@@ -995,16 +994,8 @@ module WebSocketHelper
           # and providers that did not invoke a tool this turn would ship no map
           # and tokens would render literally. WebSocketHelper does not mix in
           # BaseVendorHelper, so we call the shared builder module method here.
-          app_name = session.dig(:parameters, "app_name")
-          app_settings = (defined?(APPS) && app_name) ? APPS[app_name]&.settings : nil
-          require_relative '../../substitution/vocabulary'
-          vocab_pipeline = session[:_substitution_pipeline] ||
-                           Monadic::Substitution::Vocabulary.build_pipeline(session, app_settings)
-          if vocab_pipeline
-            vocabulary_map = vocab_pipeline.vocabulary_map
-            if vocabulary_map && !vocabulary_map.empty?
-              response["choices"][0]["message"]["vocabulary_map"] = vocabulary_map
-            end
+          if (vocabulary_map = vocabulary_map_of(session))
+            response["choices"][0]["message"]["vocabulary_map"] = vocabulary_map
           end
 
           # Note: TTS for Session State apps is handled via tts_target feature
@@ -1054,6 +1045,12 @@ module WebSocketHelper
       # the end is given whole.
       Thread.handle_interrupt(Object => :never) do
         if handle.worker_owns_end!
+          if buffer && handle.keep?
+            ending_step("stopped answer") do
+              keep_stopped_answer(connection, obj, session, handle, answers: (answers if replied), text: buffer.join,
+                                                                    hidden_with: hidden_with, settings: request_context.settings)
+            end
+          end
           finish_reply(request_id, "no_reply", ws_session_id, handle: handle, rack: session)
         end
       end

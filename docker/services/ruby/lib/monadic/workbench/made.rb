@@ -31,6 +31,8 @@ module Monadic
       @revised = {}
       @chats = {}
       @closed = {}
+      # request id => how many paths and revisions its finished tools left.
+      @settled = {}
       @lock = Mutex.new
 
       module_function
@@ -75,6 +77,26 @@ module Monadic
         end
       end
 
+      # A tool of the reply ran to its end: what is recorded is whole.
+      def settle(request_id)
+        @lock.synchronize do
+          next unless @open.key?(request_id) || @revised.key?(request_id)
+
+          @settled[request_id] = [@open[request_id].to_a.size, @revised[request_id].to_a.size]
+        end
+        nil
+      end
+
+      # Moves what was recorded since the last finished tool to the chat's
+      # trash and puts back what was changed in place. Returns the paths.
+      def close_unsettled(request_id)
+        chat_id, paths, revisions = @lock.synchronize do
+          made, revised = @settled.delete(request_id) || [0, 0]
+          [@chats[request_id], @open[request_id].to_a.slice!(made..), @revised[request_id].to_a.slice!(revised..)]
+        end
+        take_back(request_id, chat_id, clean(paths), clean_revisions(revisions))
+      end
+
       # The reply's revisions, once: its message takes them.
       def seal_revisions(request_id)
         @lock.synchronize { @revised.delete(request_id) || [] }
@@ -95,6 +117,7 @@ module Monadic
           @closed[request_id] = true
           @closed.shift while @closed.size > CLOSED_LIMIT
           @chats.delete(request_id)
+          @settled.delete(request_id)
           @open.delete(request_id) || []
         end
       end
@@ -104,8 +127,12 @@ module Monadic
       # moved.
       def close(request_id)
         chat_id = @lock.synchronize { @chats[request_id] }
-        left = clean(seal(request_id))
-        revisions = clean_revisions(seal_revisions(request_id))
+        take_back(request_id, chat_id, clean(seal(request_id)), clean_revisions(seal_revisions(request_id)))
+      end
+
+      # What a reply made (left) goes to its chat's trash, and what it
+      # changed in place is put back. Returns the paths.
+      def take_back(request_id, chat_id, left, revisions)
         return [] unless left || revisions
 
         folder = (left || revisions.map { |rev| rev['path'] }).first.split('/').first(2).join('/')
@@ -185,6 +212,7 @@ module Monadic
           @revised.clear
           @open.clear
           @chats.clear
+          @settled.clear
           @closed.clear
         end
       end

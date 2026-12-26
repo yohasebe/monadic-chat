@@ -70,6 +70,22 @@ module Monadic
         end
       end
 
+      # The paths the running reply showed so far.
+      def pending(request_id)
+        @lock.synchronize { (@open[request_id] || []).map { |record| record['path'] } }
+      end
+
+      # Forgets what the reply showed of paths (files, or what lies in
+      # folders) that are gone.
+      def drop(request_id, paths)
+        @lock.synchronize do
+          @open[request_id]&.reject! do |record|
+            paths.any? { |path| record['path'] == path || record['path'].start_with?("#{path}/") }
+          end
+        end
+        nil
+      end
+
       # The reply ended (with or without a message): nothing is kept.
       def close(request_id)
         seal(request_id)

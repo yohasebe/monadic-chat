@@ -20,6 +20,11 @@
  * @param {Object} data - Message data with content (role, html, text, mid, lang, etc.)
  */
 function handleHtml(data) {
+  if (data.stopped) {
+    _handleStopped(data);
+    return;
+  }
+
   window.responseStarted = false;
 
   // Reset completion tracking flags at start of new response
@@ -153,10 +158,19 @@ function handleHtml(data) {
     }
   }
 
+  _decorateVocabulary(data["content"]);
+}
+
+/**
+ * Marks the app's tokens in the cards, from the paths a message came with.
+ * @param {Object} content - The message
+ * @private
+ */
+function _decorateVocabulary(content) {
   // Vocabulary: decorate ${TOKEN}s (hover = resolved path, click = open in file
   // explorer). Same setTimeout(0) ordering as the privacy walker so it runs
   // after the MarkdownRenderer pass.
-  const vocabularyMap = data && data["content"] && data["content"]["vocabulary_map"];
+  const vocabularyMap = content && content["vocabulary_map"];
   if (vocabularyMap && Object.keys(vocabularyMap).length &&
       window.WsVocabularyHandler &&
       typeof window.WsVocabularyHandler.decorateTokens === 'function') {
@@ -175,6 +189,26 @@ function handleHtml(data) {
       typeof window.VocabularyPanel.updateValues === 'function') {
     window.VocabularyPanel.updateValues(vocabularyMap);
   }
+}
+
+/**
+ * What was written of a reply the user stopped, as its card. The page took
+ * input again when Cancel was pressed: only the card is added.
+ * @param {Object} data - Full message data
+ * @private
+ */
+function _handleStopped(data) {
+  const content = data["content"];
+  ["temp-card", "temp-reasoning-card"].forEach(id => {
+    const el = $id(id);
+    if (el) el.remove();
+  });
+  window.SessionState.addMessage(content);
+  window.appendCard("assistant", window.assistantBadge(content), window.MarkdownRenderer.render(content["text"]),
+    content["lang"], content["mid"], true, [], data.turn_number);
+  _drawReplyRecords(content);
+  _decorateVocabulary(content);
+  if (typeof window.updateAIUserButtonState === 'function') window.updateAIUserButtonState(window.messages);
 }
 
 /**

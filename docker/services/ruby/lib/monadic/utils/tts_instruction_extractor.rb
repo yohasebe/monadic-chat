@@ -48,6 +48,15 @@ module Monadic
         text.sub(SENTINEL_RE, '').gsub(LATER_BLOCK_RE, "\n\n")
       end
 
+      # A block, or the start of one, that a stopped reply ends in.
+      CUT_BLOCK_RE = /(?:\A|\n)[ \t]*<(?:<(?:T(?:T(?:S(?::(?:(?!>>).)*)?)?)?)?)?\z/m
+
+      # The text of a reply that was stopped, without its blocks and without
+      # one it was stopped in.
+      def strip_cut_short(text)
+        strip_from_history(text.sub(CUT_BLOCK_RE, ''))
+      end
+
       # -- Streaming helpers -------------------------------------------------
 
       # State-machine-friendly check: "could this buffer grow into a valid

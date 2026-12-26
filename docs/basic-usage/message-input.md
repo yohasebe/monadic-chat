@@ -98,7 +98,7 @@ A streaming mode is available for the **GPT Realtime Whisper ⚡** entry in the 
 ## Text-to-Speech Playback
 
 **Playback controls**<br />
-Click the **Start TTS** icon on any AI response to listen to synthesized speech, and **Stop TTS** to halt playback (hover over the icons to see their names). **Cancel** stops the response being written and its speech, including speech still being generated; what was written so far is not kept.
+Click the **Start TTS** icon on any AI response to listen to synthesized speech, and **Stop TTS** to halt playback (hover over the icons to see their names). **Cancel** stops the response being written and its speech, including speech still being generated. What was written so far stays as a card marked **Stopped midway**, with the files that finished tools made; what a tool had begun is discarded. When nothing was written or made, no card is added. To have the rest written, ask the AI to go on.
 
 **Auto speech**<br />
 When **Auto speech** is on in the Interaction panel, AI responses are read aloud automatically when they end. What the AI writes before it makes an image, a video or music is read at once, while it is being made. Useful for voice conversations when combined with **Easy submit**.

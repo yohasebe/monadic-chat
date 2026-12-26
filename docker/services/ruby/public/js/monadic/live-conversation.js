@@ -90,6 +90,7 @@
       '<button id="lc-toggle" class="btn btn-sm btn-lc" type="button">' +
       '<span id="lc-toggle-label"></span>' +
       '<i id="lc-action-icon" class="fas fa-play ms-1"></i></button>' +
+      '<canvas id="lc-wave" class="ms-3" width="150" height="28" aria-hidden="true" hidden></canvas>' +
       '<div id="lc-status" class="text-secondary small ms-3"></div>' +
       '</div>';
     userPanel.prepend(panel);
@@ -694,6 +695,43 @@
     }
   }
 
+  // ── The wave: how loud the microphone was, newest at the right ──────
+  // Each bar is one chunk of sound given to the conversation; where the
+  // sound does not reach it the bars are dots.
+  const WAVE_BARS = 25;
+  let wave = [];
+
+  function drawWave() {
+    const canvas = $id('lc-wave');
+    if (!canvas) return;
+    canvas.hidden = !active;
+    const context = active ? canvas.getContext('2d') : null;
+    if (!context) return;
+    const step = canvas.width / WAVE_BARS;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = getComputedStyle(canvas).color;
+    for (let i = 0; i < WAVE_BARS; i++) {
+      const height = 3 + (wave[i] || 0) * (canvas.height - 3);
+      context.fillRect(i * step, (canvas.height - height) / 2, step / 2, height);
+    }
+  }
+
+  // A chunk's loudness (0 to 1) as the ear takes it: speech near a
+  // microphone (about -50 to -14 dB) fills the height.
+  function waveOf(rms) {
+    return rms > 0 ? Math.min(1, Math.max(0, (20 * Math.log10(rms) + 50) / 36)) : 0;
+  }
+
+  function addToWave(rms) {
+    wave = wave.concat(waveOf(rms)).slice(-WAVE_BARS);
+    drawWave();
+  }
+
+  function resetWave() {
+    wave = new Array(WAVE_BARS).fill(0);
+    drawWave();
+  }
+
   // busy: the line says what is being waited for, and turns while it is.
   function setStatus(text, busy) {
     const el = $id('lc-status');
@@ -930,6 +968,7 @@
     span = mine;
 
     active = true;
+    resetWave();
     renderControls();
     setStatus(t('ui.messages.lcConnecting', 'Connecting…'), true);
     lockCards(true);
@@ -947,7 +986,9 @@
         // No audio goes before the Start does: the server opens the
         // conversation on the Start, not on audio.
         if (!active || span !== mine || !mine.sent) return;
-        if (echoGateBlocks(buf)) return;
+        const blocked = echoGateBlocks(buf);
+        addToWave(blocked ? 0 : chunkRms(buf));
+        if (blocked) return;
         window.safeWsSend({
           message: 'AUDIO_CHUNK',
           content: bufToBase64(buf),
@@ -960,6 +1001,7 @@
       if (span !== mine) return;
       span = null;
       active = false;
+      resetWave();
       renderControls();
       lockCards(false);
       setStatus('');
@@ -1045,6 +1087,7 @@
     resetStreamingIndicators();
     assistantTalking = false;
     greetingOver();
+    resetWave();
     renderControls();
     setStatus('');
     lockCards(false);
@@ -1375,7 +1418,7 @@
     const shown = Array.isArray(data.workbench_shown) ? data.workbench_shown : null;
     // The text before the lines the card keeps under it (the files shown on
     // the work screen, what it read from the Library).
-    const notes = [...body.querySelectorAll(':scope > .workbench-shown-note, :scope > .workbench-reading-note')];
+    const notes = [...body.querySelectorAll(':scope > .workbench-shown-note, :scope > .workbench-look-note, :scope > .workbench-reading-note')];
     const noteChars = notes.reduce((n, el) => n + el.textContent.length, 0);
     const written = body.textContent.slice(0, body.textContent.length - noteChars);
     const grows = text.length > written.trim().length;

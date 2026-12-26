@@ -83,6 +83,15 @@
     render();
   }
 
+  // A notice that no longer holds.
+  function withdraw(html) {
+    const kept = notices.filter((n) => plain(n.html) !== plain(html));
+    if (kept.length === notices.length) return;
+    notices = kept;
+    if (!notices.length) detail = null;
+    render();
+  }
+
   // What the bar shows, and as what.
   function current() {
     const spinner = $id('monadic-spinner');
@@ -243,7 +252,7 @@
     render();
   }
 
-  window.StatusBar = { say, online, clear, render };
+  window.StatusBar = { say, online, clear, withdraw, render };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

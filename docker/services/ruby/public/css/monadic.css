@@ -920,19 +920,8 @@ h5 i,
   color: var(--color-icon-primary);
 }
 
-/* The top bar's Cancel and layout buttons are shared buttons (buttons.css).
-   The layout buttons are one group on its panel (btn-panel), with no
-   padding or border, so it is as tall as the status line beside it. */
-
 #layout-mode {
   flex: 0 0 auto;
-  padding: 0;
-  gap: 0;
-  border: 0;
-  border-radius: var(--btn-radius);
-  /* On the header's color; the line takes no room. */
-  background: var(--bg-panel);
-  box-shadow: 0 0 0 1px var(--border-primary);
 }
 
 #main {
@@ -4652,8 +4641,8 @@ i.fas.fa-bolt,
     position: fixed;
     margin: 0;
     /* The navbar's height (65px) less the group's, halved. */
-    top: calc((65px - var(--btn-h-sm)) / 2);
-    right: 15px;
+    top: calc((65px - var(--btn-h-sm) - 6px) / 2);
+    right: 9px;
     z-index: 1100;
   }
 
@@ -6129,6 +6118,7 @@ body.side-pane-resizing {
    the app's other links: colored, underlined on hover. */
 .workbench-open,
 .workbench-sent-open,
+.workbench-seen-open,
 .workbench-picture-open,
 .workbench-selection-open,
 .workbench-shown-open,
@@ -6137,11 +6127,30 @@ body.side-pane-resizing {
 }
 .workbench-open:hover,
 .workbench-sent-open:hover,
+.workbench-seen-open:hover,
 .workbench-picture-open:hover,
 .workbench-selection-open:hover,
 .workbench-shown-open:hover,
 .workbench-reading-open:hover {
   text-decoration: underline;
+}
+/* What the AI looked at, opened: each look, in a row that wraps. */
+.workbench-seen-open i {
+  margin-left: 0.4em;
+  font-size: 0.75em;
+}
+.workbench-seen-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--spacing-md);
+  padding-left: 1.6em;
+}
+.workbench-seen-list[hidden] {
+  display: none;
+}
+#lc-wave {
+  color: var(--pal-accent-text);
 }
 /* The buttons under a work screen item (Save as, Reload, ...), apart. */
 .workbench-actions {

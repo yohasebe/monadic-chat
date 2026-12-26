@@ -161,10 +161,6 @@ RSpec.describe 'All Providers × All Apps Matrix', :api, :matrix do
       prompt: 'What is 5 times 6?',
       expectation: 'The answer 30'
     },
-    'LanguagePractice' => {
-      prompt: 'How do you say "thank you" in Spanish?',
-      expectation: 'Response about Spanish or languages'
-    },
 
     # Specialized apps
     'MusicLab' => {

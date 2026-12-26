@@ -14,68 +14,7 @@ RSpec.describe "Monadic Apps Context Display", :e2e, :no_api do
     stop_monadic_chat_server
   end
   
-  describe "Language Practice context display" do
-    it "shows language advice in context section for GPT-5" do
-      # This would require Selenium or similar for full E2E
-      # For now, we'll test the API response directly
-      
-      payload = {
-        "app" => "language_practice_openai",
-        "model" => "gpt-5",
-        "messages" => [
-          { "role" => "user", "content" => "Hello, I want to learn Japanese" }
-        ],
-        "monadic" => true
-      }
-      
-      # Simulate API call
-      response = make_api_request("/completions", payload)
-      
-      if response && response["choices"] && response["choices"][0]
-        content = response["choices"][0]["message"]["content"]
-        
-        # Content should be valid JSON with context
-        begin
-          parsed = JSON.parse(content)
-          expect(parsed).to have_key("message")
-          expect(parsed).to have_key("context")
-          expect(parsed["context"]).to have_key("target_lang")
-          expect(parsed["context"]).to have_key("language_advice")
-        rescue JSON::ParserError
-          fail "Response content is not valid JSON: #{content}"
-        end
-      end
-    end
-    
-    it "shows language advice in context section for GPT-4.1" do
-      payload = {
-        "app" => "language_practice_openai",
-        "model" => "gpt-4.1",
-        "messages" => [
-          { "role" => "user", "content" => "Hello, I want to learn Japanese" }
-        ],
-        "monadic" => true
-      }
-      
-      response = make_api_request("/completions", payload)
-      
-      if response && response["choices"] && response["choices"][0]
-        content = response["choices"][0]["message"]["content"]
-        
-        begin
-          parsed = JSON.parse(content)
-          expect(parsed).to have_key("message")
-          expect(parsed).to have_key("context")
-          expect(parsed["context"]).to have_key("target_lang")
-          expect(parsed["context"]).to have_key("language_advice")
-        rescue JSON::ParserError
-          fail "Response content is not valid JSON: #{content}"
-        end
-      end
-    end
-  end
-  
-  describe "Chat context display" do
+describe "Chat context display" do
     it "shows reasoning and topics in context for GPT-5" do
       payload = {
         "app" => "chat_openai",
@@ -109,7 +48,6 @@ RSpec.describe "Monadic Apps Context Display", :e2e, :no_api do
   describe "Regression test for context loss bug" do
     it "preserves context for all monadic apps using Responses API" do
       monadic_apps = [
-        "language_practice_openai",
         "chat_openai",
         "novel_writer_openai",
         "voice_interpreter_openai",
@@ -147,7 +85,6 @@ RSpec.describe "Monadic Apps Context Display", :e2e, :no_api do
     
     it "preserves context for all monadic apps using Chat Completions API" do
       monadic_apps = [
-        "language_practice_openai",
         "chat_openai",
         "novel_writer_openai",
         "voice_interpreter_openai",

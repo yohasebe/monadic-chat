@@ -47,11 +47,6 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
       mdsl_patterns: ['syntax_tree_*.mdsl'],
       ruby_patterns: ['../../lib/monadic/shared_tools/syntax_tree.rb'],
       expected_tools: %w[render_syntax_tree]
-    },
-    'language_practice' => {
-      mdsl_patterns: ['language_practice_*.mdsl'],
-      ruby_patterns: ['language_practice_tools.rb'],
-      expected_tools: %w[set_target_language save_response load_context]
     }
   }.freeze
 

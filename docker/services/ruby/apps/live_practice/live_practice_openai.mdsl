@@ -1,0 +1,47 @@
+app "LivePracticeOpenAI" do
+  # Live Conversation of the same provider, with a language teacher in the partner's place
+  based_on "LiveConversationOpenAI"
+
+  description do
+    en <<~TEXT
+    Practise a language by speaking with a teacher who hears your voice. Press Start and say which language you are learning: have a conversation, or repeat after the teacher. To ask about something in writing, write it on the whiteboard and speak about it. Headphones are recommended. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=language-practice" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    ja <<~TEXT
+    声を直接聞く先生と話して、言語を練習します。Start を押して、学んでいる言語を伝えてください。会話の練習も、先生のあとに続けて言う練習もできます。文字で訊きたいことは、ホワイトボードに書いて声で訊けます。ヘッドホンの使用を推奨します。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/language-apps?id=language-practice" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    zh <<~TEXT
+    与直接聆听您声音的老师对话，练习语言。按 Start 并说出您正在学习的语言：可以进行会话，也可以跟着老师重复。想用文字提问时，写在白板上再用声音询问。建议使用耳机。 <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=language-practice" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    ko <<~TEXT
+    목소리를 직접 듣는 선생님과 말하며 언어를 연습합니다. Start를 누르고 배우고 있는 언어를 말하세요. 회화 연습도, 선생님을 따라 말하는 연습도 할 수 있습니다. 글자로 묻고 싶은 것은 화이트보드에 쓰고 말로 물어보세요. 헤드폰 사용을 권장합니다. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=language-practice" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    es <<~TEXT
+    Practica un idioma hablando con un profesor que oye tu voz. Pulsa Start y di qué idioma aprendes: conversa o repite después del profesor. Para preguntar por algo escrito, escríbelo en la pizarra y habla de ello. Se recomiendan auriculares. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=language-practice" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    fr <<~TEXT
+    Pratiquez une langue en parlant avec un professeur qui entend votre voix. Appuyez sur Start et dites quelle langue vous apprenez : conversez ou répétez après le professeur. Pour une question par écrit, écrivez sur le tableau blanc et parlez-en. Un casque est recommandé. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=language-practice" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    de <<~TEXT
+    Üben Sie eine Sprache im Gespräch mit einem Lehrer, der Ihre Stimme hört. Drücken Sie Start und nennen Sie die Sprache, die Sie lernen: Unterhalten Sie sich oder sprechen Sie nach. Für schriftliche Fragen schreiben Sie auf das Whiteboard und sprechen darüber. Kopfhörer werden empfohlen. <a href="https://yohasebe.github.io/monadic-chat/#/apps/language-apps?id=language-practice" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+  end
+
+  icon "chalkboard-user"
+  display_name "Language Practice"
+
+  system_prompt LivePracticePrompt::TEXT
+
+  features do
+    allow_own_instructions true
+    # The language chosen for the conversation is the one of the explanations.
+    language_practice true
+    # A learner stops to look for words: a longer silence ends the turn.
+    sts_vad_silence_ms 1800
+  end
+end

@@ -6,11 +6,17 @@ Apps for practicing, translating, and interpreting languages, with speech synthe
 
 ![Language Practice app icon](../assets/icons/language-practice.png ':size=40')
 
-Practice a language in a conversation that the assistant starts. The assistant first asks which language you want to practice. The assistant's replies are read aloud. To answer by voice, press the Right Arrow key or click the voice input button to start speaking, and click the button again to finish; your speech is then sent.
+Practice a language by talking with a teacher who hears your voice. It works as [Live Conversation](./chat-apps.md#live-conversation) does: press `Start`, speak, and press `End` to finish. The teacher asks which language you are learning, and whether you want a conversation or to repeat after the teacher.
 
-The replies keep to the conversation. Corrections and advice on your language use are collected on the [work screen](../basic-usage/web-interface.md#work-screen) as the **Practice notes** page, together with the language you practice. With an Ollama model without the `tools` capability, the assistant only converses: there is no Practice notes page.
+- **Corrections**: the teacher corrects one thing at a time, by voice, and lets you say it again.
+- **Explanations**: they are in the **Conversation Language**, or in the language of the interface when it is Automatic. You can ask a question in that language at any time; the language you practice stays the same.
+- **Pronunciation**: the teacher says what it heard and what to try, or that it could not tell. It gives no scores. The text of your speech is made automatically and can differ from what you said.
+- **Asking in writing**: write a word or a sentence on the whiteboard of the [work screen](../basic-usage/web-interface.md#work-screen) and ask about it by voice. With GPT-Live this needs the `Tools` toggle.
+- **Summary**: ask for one, and the teacher saves the sentences to use next time as a file. This needs the `Tools` toggle.
+- **Pauses**: the app waits longer than Live Conversation before it takes your turn as finished. GPT-Live decides this by itself.
 
-Language Practice supports the providers indicated in the [availability table](../basic-usage/basic-apps.md#app-availability). For the speech settings, see [Speech Panel](../basic-usage/web-interface.md#speech-settings-panel).
+Language Practice is available for OpenAI, Google Gemini and xAI Grok. For the controls, the cost and what is sent to the provider, see [Live Conversation](./chat-apps.md#live-conversation). To practice by typing, or with another provider, ask [Chat](./chat-apps.md#chat), for example: "Talk with me in simple French, and correct one mistake in each of my messages."
+
 
 
 ## Translate

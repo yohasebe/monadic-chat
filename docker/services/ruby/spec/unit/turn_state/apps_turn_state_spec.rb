@@ -9,7 +9,6 @@ require_relative "../../../lib/monadic/substitution/vocabulary"
 require_relative "../../../lib/monadic/utils/tool_image_utils"
 require_relative "../../../apps/translate/translate_tools"
 require_relative "../../../apps/research_assistant/research_assistant_tools"
-require_relative "../../../apps/language_practice/language_practice_tools"
 require_relative "../../../apps/voice_interpreter/voice_interpreter_tools"
 require_relative "../../../lib/monadic/turn_state/notes"
 require_relative "../../../lib/monadic/turn_state/model_state"
@@ -149,62 +148,6 @@ RSpec.describe "the Monadic apps' state by turn" do
       expect(progress["findings"]).to eq(["B"])
       expect(progress["sources"]).to eq([])
       expect(progress["current_topic"]).to eq("T")
-    end
-  end
-
-  describe "Language Practice's advice" do
-    let(:app) { "LanguagePracticeOpenAI" }
-    let(:practice) { Class.new { include LanguagePracticeStateTools }.new }
-
-    def advice
-      Monadic::TurnState.items(session, "language_advice").map { |item| item[:data] }
-    end
-
-    it "adds each turn's advice to the log, which the model does not read back, and takes a turn's advice back with it" do
-      first = run_reply do
-        practice.save_response(message: "Bonjour", target_lang: "French", language_advice: ["Say 'tu' to a friend"], session: session)
-      end
-      run_reply { practice.save_response(message: "Bien", language_advice: ["'bien' is an adverb", "Say 'tu' to a friend"], session: session) }
-
-      expect(advice).to eq(["Say 'tu' to a friend", "'bien' is an adverb"])
-      loaded = JSON.parse(practice.load_context(session: session))["data"]
-      expect(loaded).to eq("target_lang" => "French", "last_message" => "Bien")
-
-      delete(first)
-      expect(advice).to eq(["'bien' is an adverb"])
-    end
-
-    it "keeps advice given as objects as texts, and the message without its speech directive" do
-      run_reply do
-        practice.save_response(message: "<<TTS:Voice: warm.>>\nGood try!", target_lang: "English",
-                               language_advice: [{ "original" => "goed", "correction" => "went", "explanation" => "irregular" }],
-                               session: session)
-      end
-
-      expect(advice).to eq(["goed — went — irregular"])
-      expect(JSON.parse(practice.load_context(session: session))["data"]["last_message"]).to eq("Good try!")
-    end
-
-    it "gives the model what load_context returns, and names that tool" do
-      run_reply { practice.save_response(message: "Hola", target_lang: "Spanish", language_advice: ["Roll the r"], session: session) }
-
-      declared = practice.send(:state_for_model, session)
-
-      expect(declared[:load_tool]).to eq("load_context")
-      stored = JSON.parse(practice.load_context(session: session))["data"]
-      expect(JSON.parse(JSON.generate(declared[:data]))).to eq(stored.merge("advice_language" => "English"))
-    end
-
-    it "names the interface's language as the advice language" do
-      session[:parameters]["ui_language"] = "ja"
-      expect(practice.send(:state_for_model, session)[:data]["advice_language"]).to eq("Japanese")
-    end
-
-    it "shows the language and the advice on its notes" do
-      run_reply { practice.save_response(message: "Hola", target_lang: "Spanish", language_advice: ["Roll the r"], session: session) }
-
-      page = Monadic::TurnState::Notes.render(session, practice.send(:state_notes), practice)
-      expect(page).to include("# Practice notes", "- **Language**: Spanish", "## Advice", "- Roll the r (turn 1)")
     end
   end
 

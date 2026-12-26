@@ -150,7 +150,7 @@ The search tools of this group return results through Tavily. A provider's own w
 - Read a page of the manual by its path, a part at a time
 - Read on this computer; nothing is sent outside. When the help data is not installed, the tools say how to install it
 
-**Apps using this**: Every app, unless its `desk` sets `help false` (Voice Interpreter and Language Practice do). See [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia)
+**Apps using this**: Every app, unless its `desk` sets `help false` (Voice Interpreter does). See [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia)
 
 #### Wikipedia (2 tools)
 **Requires**: **Wikipedia, in chats** on under **Sources the AI can use** in Settings
@@ -159,7 +159,7 @@ The search tools of this group return results through Tavily. A provider's own w
 - Read an article as plain text, a part at a time
 - The search words and article titles go to Wikipedia
 
-**Apps using this**: Every app, unless its `desk` sets `wikipedia false` (Voice Interpreter and Language Practice do)
+**Apps using this**: Every app, unless its `desk` sets `wikipedia false` (Voice Interpreter does)
 
 #### Browser (4 tools)
 **Requires**: the work screen (Selenium and Python containers, started when a page is opened)
@@ -169,7 +169,7 @@ The search tools of this group return results through Tavily. A provider's own w
 - Scroll the page, and go back and forward in its history
 - Pages on a local or private network are not opened or pressed
 
-**Apps using this**: Every app, unless its `desk` sets `browser :look` or `browser :off` (Voice Interpreter and Language Practice set `:look`). See [The Browser](../basic-usage/ai-tools.md#browser)
+**Apps using this**: Every app, unless its `desk` sets `browser :look` or `browser :off` (Voice Interpreter sets `:look`). See [The Browser](../basic-usage/ai-tools.md#browser)
 
 #### Media (1 tool)
 **Requires**: an app on OpenAI, Anthropic, Gemini, or xAI, with that provider's API key

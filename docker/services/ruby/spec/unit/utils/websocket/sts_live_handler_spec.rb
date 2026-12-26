@@ -152,6 +152,18 @@ RSpec.describe 'A live conversation with no turns' do
     end
   end
 
+  it 'tells a conversation of a practice app its two languages, and another app none' do
+    [[{ 'language_practice' => true }, true], [{}, false]].each do |settings, told|
+      stub_const('APPS', { 'Live' => Struct.new(:settings).new(settings) })
+      Async do
+        instructions = begun.sent.first['session']['instructions']
+        expect(instructions.include?('LANGUAGES: The language being practised')).to be(told)
+        harness.handle_sts_stop(nil, {})
+        closed
+      end
+    end
+  end
+
   it 'opens nothing at audio alone, before a Start or after a Stop' do
     Async do
       harness.handle_sts_audio_chunk(nil, { 'content' => audio, 'chat_model' => 'gpt-live-1.2' })
@@ -345,14 +357,12 @@ RSpec.describe 'A live conversation with no turns' do
 
     before { harness.session[:parameters]['context_size'] = 100 }
 
-    it "begins with the texts of the user's and the assistant's cards, in their order, and the greeting after them" do
+    it "begins with the texts of the user's and the assistant's cards, in their order, and greets nobody again" do
       harness.session[:messages].concat(earlier.map(&:dup))
       Async do
         conn = begun('greet' => true)
         expect(given(conn)).to eq([message('user', 'Where is Ashcombe?'), message('assistant', 'In the north.'),
-                                   message('user', 'And Brackenhall?'),
-                                   { 'type' => 'message', 'role' => 'developer',
-                                     'content' => [{ 'type' => 'input_text', 'text' => WebSocketHelper::STS_LIVE_GREETING }] }])
+                                   message('user', 'And Brackenhall?')])
         expect(conn.writes.first).not_to include('SWxsdW1icmE=', 'A search card.', 'The app prompt.\n\nThe app prompt.')
         harness.handle_sts_stop(nil, {})
         closed
@@ -385,12 +395,12 @@ RSpec.describe 'A live conversation with no turns' do
       Async do
         conn = begun('greet' => true)
         expect(given(conn).size).to eq(limit)
-        expect(given(conn)[-2]).to eq(message('user', "Fernhollow #{limit + 4}"))
-        expect(given(conn).first).to eq(message('user', 'Fernhollow 6'))
+        expect(given(conn).last).to eq(message('user', "Fernhollow #{limit + 4}"))
+        expect(given(conn).first).to eq(message('assistant', 'Fernhollow 5'))
         harness.handle_sts_stop(nil, {})
         closed
       end
-      expect(logged).to include("[Live session=] history given=#{limit - 1} left out=6")
+      expect(logged).to include("[Live session=] history given=#{limit} left out=5")
       expect(logged.grep(/history given/).join).not_to include('Fernhollow')
     end
 

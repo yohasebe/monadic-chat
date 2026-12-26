@@ -77,7 +77,8 @@ module WebSocketHelper
     language = (params["conversation_language"] || params[:conversation_language]).to_s
     language = "auto" if language.strip.empty?
     said_in = Monadic::Utils::LanguageConfig
-              .system_prompt_for_language(language, interface: params["ui_language"] || params[:ui_language])
+              .system_prompt_for_language(language, interface: params["ui_language"] || params[:ui_language],
+                                                    practice: sts_practice?)
     [sts_instructions_of(params, span).to_s, said_in.to_s]
   end
 
@@ -139,7 +140,8 @@ module WebSocketHelper
     # An image of the work screen goes to a backend whose model takes one.
     state[:sees] = !backend.nil? && Monadic::Utils::ModelSpec.get_model_property(backend[:model], "vision_capability") == true
     instructions = sts_live_instructions(params, span, state[:offered_tool_names])
-    greeting = [true, "true"].include?(obj["greet"]) ? STS_LIVE_GREETING : nil
+    # A conversation gone on with is not greeted again.
+    greeting = [true, "true"].include?(obj["greet"]) && sts_fresh? ? STS_LIVE_GREETING : nil
     said = sts_live_history(sess, params)
     history = Monadic::LiveBridge.input_of(said, greeting: greeting)
     Monadic::Utils::ExtraLogger.log do

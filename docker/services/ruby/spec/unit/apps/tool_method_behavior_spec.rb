@@ -159,43 +159,6 @@ RSpec.describe 'Tool Method Behavior' do
   end
 
   # ============================================
-  # Language Practice Tools
-  # ============================================
-  describe 'LanguagePractice Tools' do
-    before(:all) do
-      tools_file = File.join(File.expand_path('../../../apps/language_practice', __dir__), 'language_practice_tools.rb')
-      require tools_file if File.exist?(tools_file)
-    end
-
-    let(:app_class) do
-      Object.const_get('LanguagePracticeOpenAI') if Object.const_defined?('LanguagePracticeOpenAI')
-    end
-
-    let(:instance) { app_class&.new }
-
-    describe '#set_target_language' do
-      it 'accepts target_lang setting' do
-        skip 'LanguagePracticeOpenAI not loaded' unless instance
-        skip 'set_target_language not defined' unless instance.respond_to?(:set_target_language)
-
-        # Note: parameter is :target_lang, not :language
-        result = instance.set_target_language(target_lang: "French")
-
-        expect(result).to be_a(Hash).or be_a(String)
-      end
-    end
-
-    it 'has the practice tools for every provider' do
-      tools = %i[load_context save_response set_target_language]
-      %w[OpenAI Claude Gemini Grok MistralAI DeepSeek Cohere Ollama].each do |provider|
-        name = "LanguagePractice#{provider}"
-        skip "#{name} not loaded" unless Object.const_defined?(name)
-        expect(Object.const_get(name).instance_methods).to include(*tools), "#{name} lacks the practice tools"
-      end
-    end
-  end
-
-  # ============================================
   # Generic Tool Return Value Tests
   # ============================================
   describe 'Tool Return Value Consistency' do

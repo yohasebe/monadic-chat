@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require_relative '../../support/mdsl_source'
 require_relative '../../../lib/monadic/dsl'
 require_relative '../../../lib/monadic/dsl/loader'
 
@@ -42,7 +43,8 @@ Dir["#{APPS_DIR}/**/*.rb"].sort.each do |f|
   end
 end
 
-ALL_MDSL_FILES = Dir["#{APPS_DIR}/**/*.mdsl"].sort.freeze
+# An app based on another comes after it: alone, it waits for it.
+ALL_MDSL_FILES = Dir["#{APPS_DIR}/**/*.mdsl"].sort_by { |path| [MdslSource.base_file(path) ? 1 : 0, path] }.freeze
 
 # Hand-maintained allocation of every MDSL into one of three capability
 # groups. Sizes are sanity-pinned (the counts in the shared examples are
@@ -89,14 +91,6 @@ KB_SEARCH_MDSLS = %w[
   jupyter_notebook/jupyter_notebook_gemini.mdsl
   jupyter_notebook/jupyter_notebook_grok.mdsl
   jupyter_notebook/jupyter_notebook_openai.mdsl
-  language_practice/language_practice_claude.mdsl
-  language_practice/language_practice_cohere.mdsl
-  language_practice/language_practice_deepseek.mdsl
-  language_practice/language_practice_gemini.mdsl
-  language_practice/language_practice_grok.mdsl
-  language_practice/language_practice_mistral.mdsl
-  language_practice/language_practice_ollama.mdsl
-  language_practice/language_practice_openai.mdsl
   mail_composer/mail_composer_claude.mdsl
   mail_composer/mail_composer_cohere.mdsl
   mail_composer/mail_composer_deepseek.mdsl
@@ -164,6 +158,9 @@ KB_SAVE_ONLY_MDSLS = %w[
   live_conversation/live_conversation_gemini.mdsl
   live_conversation/live_conversation_grok.mdsl
   live_conversation/live_conversation_openai.mdsl
+  live_practice/live_practice_gemini.mdsl
+  live_practice/live_practice_grok.mdsl
+  live_practice/live_practice_openai.mdsl
   voice_interpreter/voice_interpreter_claude.mdsl
   voice_interpreter/voice_interpreter_cohere.mdsl
   voice_interpreter/voice_interpreter_deepseek.mdsl
@@ -270,8 +267,8 @@ RSpec.describe 'MonadicDSL capability consistency (Phase 5)' do
     # situation we want to surface in code review. Update these when
     # consciously moving an app between groups.
     {
-      'KB search'    => [KB_SEARCH_MDSLS, 109],
-      'KB save only' => [KB_SAVE_ONLY_MDSLS, 11],
+      'KB search'    => [KB_SEARCH_MDSLS, 101],
+      'KB save only' => [KB_SAVE_ONLY_MDSLS, 14],
       'Neither'      => [NEITHER_MDSLS, 0]
     }.each do |label, (list, expected_size)|
       it "#{label}: list size is #{expected_size}" do

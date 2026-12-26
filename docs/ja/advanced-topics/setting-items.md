@@ -85,6 +85,7 @@ featuresブロック内のすべての設定はオプションです：
 - `sts_vad_silence_ms` - ターンの終わりと判定する無音の長さ（ミリ秒）
 - `sts_vad_type` - ターン判定方式: `server_vad`（既定・無音ベース）または `semantic_vad`（意味の完結を待つ。OpenAI のみ）
 - `sts_vad_eagerness` - `semantic_vad` がターンを閉じる速さ: `low`、`medium`、`high`、`auto`（OpenAI のみ。それ以外では無視）
+- `language_practice` - 言語を練習するアプリにする。**会話言語** は説明の言語になり、利用者の発話は言語を決めずに文字にする
 - `sts_idle_stop_seconds` - 無操作がこの秒数続いたらセッションを自動停止（既定 180、0 で無効）
 
 `sts_vad_*` は省略するとプロバイダ既定値が使われます。またすべてのプロバイダがすべてのキーを解釈するわけではありません（xAI は `sts_vad_prefix_ms` を無視します）。OpenAI 変種の Live Conversation では `sts_vad_type` / `sts_vad_eagerness` をユーザーがターン判定セレクタから選ぶこともでき、選択した値は次のセッションで MDSL の既定より優先されます。

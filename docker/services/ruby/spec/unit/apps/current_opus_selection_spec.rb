@@ -7,7 +7,6 @@ require_relative '../../support/mdsl_source'
 RSpec.describe 'Current Opus in the apps' do
   {
     'chat' => ['ChatClaude', :choice],
-    'language_practice' => ['LanguagePracticeClaude', :choice],
     'coding_assistant' => ['CodingAssistantClaude', :advisor],
     'code_interpreter' => ['CodeInterpreterClaude', :advisor],
     'jupyter_notebook' => ['JupyterNotebookClaude', :advisor],

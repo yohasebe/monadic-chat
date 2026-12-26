@@ -49,11 +49,6 @@ RSpec.describe 'Comprehensive Tool Validation' do
       agents: %w[openai_code_agent grok_code_agent],
       providers: %w[OpenAI Claude Gemini Grok]
     },
-    'language_practice' => {
-      tools: %w[set_target_language save_response load_context],
-      agents: [],
-      providers: %w[OpenAI Claude Gemini Grok Mistral Cohere DeepSeek Ollama]
-    },
     'novel_writer' => {
       tools: %w[add_character count_num_of_chars count_num_of_words load_novel_context save_novel_context update_progress update_summary],
       agents: [],

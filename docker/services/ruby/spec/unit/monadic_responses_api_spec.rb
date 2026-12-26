@@ -26,29 +26,6 @@ RSpec.describe "Monadic Responses API JSON Handling" do
       expect(parsed["context"]).to have_key("language_advice")
     end
     
-    it "handles Language Practice JSON format" do
-      # Actual format from Language Practice
-      language_practice_json = {
-        "message" => "いいですね！初級で、目的は趣味、そしてアニメが好きなんですね😊📺",
-        "context" => {
-          "target_lang" => "Japanese",
-          "language_advice" => [
-            "Your bullet list is fine, but to make full sentences in Japanese...",
-            "When listing preferences, use が to mark what you like..."
-          ]
-        }
-      }
-      
-      json_string = JSON.generate(language_practice_json)
-      parsed = JSON.parse(json_string)
-      
-      # Ensure all parts are preserved
-      expect(parsed["message"]).to include("いいですね")
-      expect(parsed["context"]["target_lang"]).to eq("Japanese")
-      expect(parsed["context"]["language_advice"]).to be_an(Array)
-      expect(parsed["context"]["language_advice"].length).to eq(2)
-    end
-    
     it "handles JSON with nested context" do
       nested_json = {
         "message" => "I can help you with that",

@@ -47,8 +47,8 @@ RSpec.describe "The terminal in each app" do
   end
 
   it "has no terminal where nothing is run" do
-    apps = %w[Translate NovelWriter LanguagePractice MailComposer VoiceInterpreter].flat_map { |prefix| family(prefix) }
-    expect(apps.size).to be >= 40
+    apps = %w[Translate NovelWriter MailComposer VoiceInterpreter].flat_map { |prefix| family(prefix) }
+    expect(apps.size).to be >= 32
     apps.each { |app| expect(terminal.available?(app)).to be(false), app }
   end
 end

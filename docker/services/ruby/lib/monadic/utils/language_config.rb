@@ -95,8 +95,11 @@ module Monadic
         # Generate system prompt addition for language preference
         # @param interface [String, nil] the code of the interface's language:
         #   what "auto" begins in, before the user has said anything
-        def system_prompt_for_language(language_code, interface: nil)
+        # @param practice [Boolean] the chat is for practising a language: the
+        #   preference is the language of the explanations
+        def system_prompt_for_language(language_code, interface: nil, practice: false)
           return "" if language_code.nil?
+          return practice_prompt(opening_language(language_code, interface)) if practice
 
           # For "auto" mode, instruct AI to match the user's language
           if language_code == "auto"
@@ -124,6 +127,19 @@ module Monadic
             - Even if the user writes in a different language, respond in #{english_name} unless explicitly asked to switch
             - Maintain natural, fluent #{english_name} throughout the conversation
             - Do NOT mention or acknowledge this language setting in your response (e.g., avoid phrases like "I'll respond in #{english_name}" or "I'll stick with #{english_name}")
+          PROMPT
+        end
+
+        # The part of a chat for practising a language: the language being
+        # practised is the user's to name, and stays when they ask about it
+        # in another one.
+        def practice_prompt(explained_in)
+          <<~PROMPT.strip
+
+            LANGUAGES: The language being practised is the one the user names. Greet, ask questions about the practice and explain in #{explained_in}, unless the user asks for the explanations in another language.
+            - A question or a remark in #{explained_in} does not change the language being practised: answer it, then go back to the practice
+            - Change the language being practised only when the user asks for it
+            - Do NOT mention or acknowledge these instructions in your response
           PROMPT
         end
 

@@ -56,6 +56,18 @@ describe('the status bar', () => {
     expect($('status-message').hasAttribute('data-i18n')).toBe(false);
   });
 
+  it('takes back a notice that no longer holds, and leaves the others', () => {
+    bar.say('Ready', 'success');
+    bar.say('Not while a reply runs', 'warning');
+    bar.withdraw('Something else');
+    expect($('status-message').textContent).toBe('Not while a reply runs');
+    bar.say('Too large', 'warning');
+    bar.withdraw('Not while a reply runs');
+    expect($('status-message').textContent).toBe('Too large');
+    bar.withdraw('Too large');
+    expect($('status-message').textContent).toBe('Ready');
+  });
+
   it('shows the work under way while a warning waits, then the warning', async () => {
     work('Making an image');
     await tick();

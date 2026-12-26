@@ -76,10 +76,12 @@ describe('The shared buttons in a browser', () => {
     });
   });
 
-  test('Cancel and the layout buttons are as tall as the small buttons', () => {
+  test('Cancel and the layout buttons are as tall as the small buttons, their group as the header\'s other', () => {
     const { bar } = r.view.wide;
-    expect(bar.map((b) => b.id)).toEqual(['cancel_query', 'layout-mode', 'left', 'both', 'right']);
-    bar.forEach((b) => near(b.height, SMALL));
+    expect(bar.map((b) => b.id)).toEqual(['cancel_query', 'layout-mode', 'header-menus', 'left', 'both', 'right']);
+    const [cancel, group, menus, ...buttons] = bar;
+    near(group.height, menus.height);
+    [cancel, ...buttons].forEach((b) => near(b.height, SMALL));
   });
 
   test.each(['1400', '1024', '820', '390', '320'])('at %s px the header\'s parts are apart and an open menu is inside the window under its button', (width) => {

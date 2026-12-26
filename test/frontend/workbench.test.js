@@ -177,13 +177,13 @@ describe('Workbench', () => {
     expect(lines[0].textContent).toContain('Sent to the AI provider');
     expect(lines[0].textContent).toContain('shot.png');
     expect(lines[0].textContent).toContain('abcdef123456');
-    expect(lines[1].textContent).toContain('whether it arrived is not known');
-    expect(lines[1].textContent).toContain('lines 1–3');
-    expect(lines[1].textContent).toContain('cut short');
-    expect(lines[2].textContent).toContain('empty');
+    expect(lines[1].textContent).toContain('empty');
+    expect(lines[2].textContent).toContain('whether it arrived is not known');
+    expect(lines[2].textContent).toContain('lines 1–3');
+    expect(lines[2].textContent).toContain('cut short');
     // A name is shown as text, never as markup.
-    expect(lines[1].querySelector('code').textContent).toBe('<b>n</b>.txt');
-    expect(lines[1].querySelector('b')).toBeNull();
+    expect(lines[2].querySelector('code').textContent).toBe('<b>n</b>.txt');
+    expect(lines[2].querySelector('b')).toBeNull();
     window.Workbench.drawLooks('m-1', []);
     expect(el.querySelector('.workbench-look-note')).toBeNull();
   });
@@ -196,9 +196,9 @@ describe('Workbench', () => {
       { id: 'look_3', kind: 'image', name: 'shot.png', state: 'sent' }
     ]);
     const lines = el.querySelectorAll('.workbench-look-line');
-    expect(lines[0].textContent).toContain('The page the AI looked at again, sent to the AI provider: Posts');
-    expect(lines[1].textContent).toContain('whether it arrived is not known');
-    expect(lines[2].textContent).toContain('Sent to the AI provider from the work screen: shot.png');
+    expect(lines[0].textContent).toMatch(/^Posts.*The page the AI looked at again, sent to the AI provider/);
+    expect(lines[1].textContent).toMatch(/^shot\.png.*Sent to the AI provider from the work screen/);
+    expect(lines[2].textContent).toContain('whether it arrived is not known: Posts');
   });
 
   test('says which cells of a notebook a look read, one cell by its number alone', () => {
@@ -207,10 +207,78 @@ describe('Workbench', () => {
       { id: 'look_1', kind: 'notebook', name: 'n.ipynb', state: 'sent', cells: { first: 2, last: 5, total: 9 } },
       { id: 'look_2', kind: 'notebook', name: 'n.ipynb', state: 'sent', cells: { first: 3, last: 3, total: 9 } }
     ]);
-    const lines = el.querySelectorAll('.workbench-look-line');
-    expect(lines[0].textContent).toContain('cells 2–5');
-    expect(lines[1].textContent).toContain('cell 3');
-    expect(lines[1].textContent).not.toContain('3–3');
+    const parts = [...el.querySelectorAll('.workbench-look-line .workbench-seen-list > span')].map((e) => e.textContent);
+    expect(parts.slice(1)).toEqual(['cells 2–5', 'cell 3']);
+  });
+
+  test('takes back the notice that the work screen cannot be changed when the reply ends', () => {
+    window.StatusBar = { withdraw: jest.fn() };
+    try {
+      const at = (revision, replying) => view([item()], { board: { board_id: 'b1', chat_id: 'c_1', revision, replying, items: [item()] } });
+      at(1, true);
+      expect(window.StatusBar.withdraw).not.toHaveBeenCalled();
+      at(2, false);
+      expect(window.StatusBar.withdraw).toHaveBeenCalledWith('The work screen can be changed when the reply ends.');
+    } finally {
+      delete window.StatusBar;
+    }
+  });
+
+  test('says the looks at one item in one line, with the file shown, and lists them when it is opened', () => {
+    const el = card('m-1');
+    const board = { path: 'c/whiteboards/whiteboard-1.wb.json', name: 'whiteboard-1.wb.json', preview: 'whiteboard' };
+    const look = (n) => ({ id: `look_${n}`, kind: 'whiteboard', name: board.name, path: board.path, state: 'sent', version: `v${n}`, image_sha256: String(n).repeat(64) });
+    window.Workbench.drawShown('m-1', ['a', 'b', 'c'].map((c) => Object.assign({ sha256: c.repeat(64) }, board)));
+    window.Workbench.drawLooks('m-1', [look(1), look(2)]);
+    expect(el.querySelector('.workbench-look-note')).toBeNull();
+    const lines = () => el.querySelectorAll('.workbench-shown-note .workbench-note-line');
+    expect(lines()).toHaveLength(1);
+    expect(lines()[0].textContent).toContain('sent to the AI (2×)');
+    expect(lines()[0].textContent).not.toContain('.wb.json');
+    const list = () => el.querySelector('.workbench-seen-list');
+    const open = () => el.querySelector('.workbench-seen-open');
+    expect(list().hidden).toBe(true);
+    open().click();
+    expect([list().hidden, open().getAttribute('aria-expanded')]).toEqual([false, 'true']);
+    expect([...list().querySelectorAll('.workbench-sent-open')].map((b) => b.textContent)).toEqual(['v1', 'v2']);
+    // Drawn again as another look comes, it stays open.
+    window.Workbench.drawLooks('m-1', [look(1), look(2), look(3)]);
+    expect(lines()[0].textContent).toContain('sent to the AI (3×)');
+    expect(list().hidden).toBe(false);
+    // One not sent is never among them.
+    window.Workbench.drawLooks('m-1', [look(1), Object.assign(look(2), { state: 'unsent' })]);
+    expect(lines()[0].textContent).toContain('sent to the AI (1×)');
+    expect(el.querySelector('.workbench-look-note').textContent).toContain('not sent to the assistant');
+    window.Workbench.drawShown('m-1', []);
+    expect(el.querySelectorAll('.workbench-look-line')).toHaveLength(2);
+  });
+
+  test('never says a look on the line of another item with the same name', () => {
+    const el = card('m-1');
+    const file = (path, preview = 'text') => ({ path, name: path.split('/').pop(), sha256: 'a'.repeat(64), preview });
+    const look = (n, kind, path, name) => ({ id: `look_${n}`, kind, path, name, state: 'sent' });
+    window.Workbench.drawShown('m-1', [file('c/a/notes.md')]);
+    window.Workbench.drawLooks('m-1', [
+      look(1, 'browser', 'https://example.com/', 'notes.md'), look(2, 'browser', 'https://example.org/', 'Plan.wb.json'),
+      look(3, 'text', 'c/b/notes.md', 'notes.md'), look(4, 'text', 'c/a/notes.md', 'notes.md')
+    ]);
+    const said = (l) => l.textContent.split('×')[0];
+    const shownLines = [...el.querySelectorAll('.workbench-shown-note .workbench-note-line')];
+    expect(shownLines.map(said)).toEqual(['notes.md · sent to the AI (1']);
+    expect([...el.querySelectorAll('.workbench-look-line')].map(said)).toEqual([
+      'notes.md · sent to the AI (1', 'Plan.wb.json · sent to the AI (1', 'notes.md · sent to the AI (1'
+    ]);
+  });
+
+  test('names the file of a whiteboard when the card tells of more than one', () => {
+    const el = card('m-1');
+    const look = (n) => ({ id: `look_${n}`, kind: 'whiteboard', path: `c/whiteboards/whiteboard-${n}.wb.json`, name: `whiteboard-${n}.wb.json`, state: 'sent' });
+    window.Workbench.drawLooks('m-1', [look(1)]);
+    expect(el.querySelector('.workbench-look-line').textContent).not.toContain('.wb.json');
+    window.Workbench.drawLooks('m-1', [look(1), look(2)]);
+    const lines = [...el.querySelectorAll('.workbench-look-line')].map((l) => l.textContent);
+    expect(lines[0]).toContain('whiteboard-1.wb.json');
+    expect(lines[1]).toContain('whiteboard-2.wb.json');
   });
 
   test('says which pages of a PDF a look read and which of its parts it gave', () => {

@@ -183,7 +183,7 @@ async function main() {
       await look(page, `${base}/view`, [], options);
       out.view[name] = await page.evaluate(everyButton);
       // The layout buttons at the top, and Cancel in the status bar.
-      out.view[name].bar = await page.evaluate(() => ['#cancel_query', '#layout-mode', '#layout-mode > button']
+      out.view[name].bar = await page.evaluate(() => ['#cancel_query', '#layout-mode', '#header-menus', '#layout-mode > button']
         .flatMap((selector) => Array.from(document.querySelectorAll(selector))).map((el) => {
           if (el.style.display === 'none') el.style.removeProperty('display');
           const r = el.getBoundingClientRect();

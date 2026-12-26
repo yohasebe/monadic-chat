@@ -800,6 +800,8 @@
     drawSections(view, item);
   }
 
+  let lockWas = false;
+
   // While a reply runs: a line says so, and what changes the work screen
   // is not offered (each of those checks again when used).
   function drawLock() {
@@ -817,6 +819,9 @@
       head.appendChild(line);
     }
     if (line) line.hidden = !on;
+    // The notice that it cannot be changed yet goes with the reply.
+    if (lockWas && !on && window.StatusBar) window.StatusBar.withdraw(lockText());
+    lockWas = on;
   }
 
   // ---- an earlier turn's desk -----------------------------------------
@@ -2583,80 +2588,182 @@
     acquired: ['lookAcquired', 'Read from the work screen, not sent yet']
   };
 
-  // One line for each look of the reply: how far it went, what it was
-  // (the name, the version, the lines), from the message's record.
+  // What the reply looked at, from the message's record. Looks that were
+  // sent are one line for each item, said beside the line of a file the
+  // reply showed when it is the same one: how many times, and, opened, each
+  // of them. Any other look has a line of its own, saying how far it went.
   function drawLooks(mid, list) {
-    const card = mid ? $id(mid) : null;
-    const text = card ? card.querySelector('.card-text') : null;
+    if (!mid) return;
     const entries = Array.isArray(list) ? list.filter((e) => e && LOOK_STATES[e.state] && e.name) : [];
     if (entries.length === 0) looks.delete(mid); else looks.set(mid, entries);
-    if (!text) return;
-    let el = text.querySelector(':scope > .workbench-look-note');
-    if (entries.length === 0) {
+    drawShownLines(mid);
+    drawLookLines(mid);
+  }
+
+  // The note of a card that is its child of this class, made (empty) when
+  // it has something to say, else taken away.
+  function noteOf(mid, name, wanted) {
+    const card = $id(mid);
+    const text = card ? card.querySelector('.card-text') : null;
+    if (!text) return null;
+    let el = text.querySelector(`:scope > .${name}`);
+    if (!wanted) {
       if (el) el.remove();
-      return;
+      return null;
     }
     if (!el) {
-      el = element('div', 'workbench-look-note small text-secondary mt-2');
+      el = element('div', `${name} small text-secondary mt-2`);
       text.appendChild(el);
     }
     el.replaceChildren();
+    return el;
+  }
+
+  const WHITEBOARD_FILE = /\.wb\.json$/;
+
+  // How a line of the message's card calls an item: the whiteboard by the
+  // name of its tab (with its file when the card names more than one), any
+  // other by its own.
+  function calledOf(mid, name, isBoard) {
+    if (!isBoard) return element('code', null, name);
+    const called = element('span', null, areaName('whiteboard'));
+    const boards = new Set();
+    (shownRecords.get(mid) || []).forEach((e) => { if (WHITEBOARD_FILE.test(e.path)) boards.add(e.path); });
+    (looks.get(mid) || []).forEach((e) => { if (e.kind === 'whiteboard') boards.add(e.path || e.name); });
+    if (boards.size > 1) called.append(' ', element('code', null, name));
+    return called;
+  }
+
+  // The looks sent whose lists are open, by message and item.
+  const openedLooks = new Set();
+
+  function drawLookLines(mid) {
+    const card = $id(mid);
+    if (!card) return;
+    const entries = looks.get(mid) || [];
+    const sent = new Map();
+    const others = [];
     entries.forEach((entry) => {
-      // A look at the browser sent is the page the AI looked at again (the
-      // page the user marked went with their message).
-      const [key, fallback] = entry.kind === 'browser' && entry.state === 'sent'
-        ? ['lookSentBrowser', 'The page the AI looked at again, sent to the AI provider']
-        : LOOK_STATES[entry.state];
+      if (entry.state !== 'sent') {
+        others.push(entry);
+        return;
+      }
+      const key = `${entry.kind}|${entry.path || entry.item_id || entry.name}`;
+      sent.set(key, (sent.get(key) || []).concat(entry));
+    });
+    const lines = [];
+    sent.forEach((group, key) => {
+      // A page's address is never a file's path.
+      const { kind, path, name } = group[0];
+      const shownLine = kind !== 'browser' && path &&
+        [...card.querySelectorAll('.workbench-shown-note > .workbench-note-line')].find((l) => l.dataset.path === path);
+      if (shownLine) {
+        shownLine.append(...seenParts(mid, key, group));
+        return;
+      }
+      const line = element('div', 'workbench-look-line');
+      line.append(element('i', 'fa-solid fa-eye me-1'), calledOf(mid, String(name), kind === 'whiteboard'), ...seenParts(mid, key, group));
+      lines.push(line);
+    });
+    others.forEach((entry) => {
       const line = element('div', 'workbench-look-line');
       line.appendChild(element('i', 'fa-solid fa-eye me-1'));
+      const [key, fallback] = LOOK_STATES[entry.state];
       line.appendChild(document.createTextNode(`${t(`ui.workbench.${key}`, fallback)}: `));
       line.appendChild(element('code', null, String(entry.name)));
-      const details = [];
-      if (entry.version) details.push(String(entry.version).slice(0, 12));
-      const lines = entry.lines;
-      if (lines && Number.isInteger(lines.first) && Number.isInteger(lines.last)) {
-        details.push(t('ui.workbench.lookLines', 'lines {first}–{last}')
-          .replace('{first}', String(lines.first)).replace('{last}', String(lines.last)));
-      }
-      const cells = entry.kind === 'notebook' ? entry.cells : null;
-      if (cells && Number.isInteger(cells.first) && Number.isInteger(cells.last)) {
-        details.push(cells.first === cells.last
-          ? t('ui.workbench.lookCell', 'cell {cell}').replace('{cell}', String(cells.first))
-          : t('ui.workbench.lookCells', 'cells {first}–{last}')
-            .replace('{first}', String(cells.first)).replace('{last}', String(cells.last)));
-      }
-      const pages = entry.kind === 'pdf' ? entry.pages : null;
-      if (pages && Number.isInteger(pages.first)) {
-        details.push(pages.first === pages.last
-          ? t('ui.workbench.lookPage', 'page {page}').replace('{page}', String(pages.first))
-          : t('ui.workbench.lookPages', 'pages {first}–{last} of {total}').replace('{first}', String(pages.first))
-            .replace('{last}', String(pages.last)).replace('{total}', Number.isInteger(pages.total) ? String(pages.total) : '?'));
-      }
-      const parts = entry.kind === 'pdf' && entry.parts ? entry.parts : {};
-      [['image', 'lookImage', 'image of the part in view'], ['page_text', 'lookPageText', 'text of the page'],
-        ['selection', 'lookSelection', 'selected text']].forEach(([part, key, fallback]) => {
-        if (parts[part] === true) details.push(t(`ui.workbench.${key}`, fallback));
-      });
-      // A PDF's text that stops because the time ran out says so; any other
-      // cut is "cut short".
-      if (entry.kind === 'pdf' && entry.stopped === 'time') {
-        details.push(t('ui.workbench.lookStoppedTime', 'stopped: out of time'));
-      } else if (entry.truncated || (lines && lines.partial)) {
-        details.push(t('ui.workbench.lookCut', 'cut short'));
-      }
-      if (entry.empty) {
-        details.push(entry.kind === 'pdf' ? t('ui.workbench.lookNoText', 'no text extracted') : t('ui.workbench.lookEmpty', 'empty'));
-      }
-      const at = entry.at ? new Date(entry.at) : null;
-      if (at && !Number.isNaN(at.getTime())) details.push(at.toLocaleTimeString());
+      const details = lookDetails(entry);
       if (details.length) line.appendChild(document.createTextNode(` (${details.join(', ')})`));
-      // The image it sent, as kept in the chat's folder.
-      if (typeof entry.image_sha256 === 'string' && SENT_STATES.includes(entry.state)) {
-        line.appendChild(document.createTextNode(' '));
-        line.appendChild(sentImageButton(mid, entry.image_sha256, t('ui.workbench.lookShowImage', 'Show the image sent')));
+      if (sentImage(entry)) {
+        line.append(' ', sentImageButton(mid, entry.image_sha256, t('ui.workbench.lookShowImage', 'Show the image sent')));
       }
-      el.appendChild(line);
+      lines.push(line);
     });
+    const el = noteOf(mid, 'workbench-look-note', lines.length > 0);
+    if (el) el.append(...lines);
+  }
+
+  // How many times an item was sent to the AI, as a button that opens the
+  // list of these looks, and the list.
+  function seenParts(mid, key, group) {
+    const id = `${mid}|${key}`;
+    const button = element('button', 'btn btn-link btn-sm p-0 align-baseline workbench-seen-open');
+    button.type = 'button';
+    const arrow = element('i', 'fa-solid fa-chevron-right');
+    button.append(element('span', null, t('ui.workbench.lookSeen', 'sent to the AI ({n}×)').replace('{n}', String(group.length))), arrow);
+    const list = element('div', 'workbench-seen-list');
+    const [said, fallback] = group[0].kind === 'browser'
+      ? ['lookSentBrowser', 'The page the AI looked at again, sent to the AI provider']
+      : LOOK_STATES.sent;
+    list.appendChild(element('span', null, `${t(`ui.workbench.${said}`, fallback)}:`));
+    group.forEach((entry) => {
+      // The version is named only where nothing else tells the look apart.
+      const { version, ...rest } = entry;
+      const details = (lookDetails(rest).length ? lookDetails(rest) : lookDetails(entry)).join(', ');
+      const about = version ? [String(version).slice(0, 12)] : [];
+      const part = sentImage(entry)
+        ? sentImageButton(mid, entry.image_sha256, details || t('ui.workbench.lookShowImage', 'Show the image sent'))
+        : element('span', null, details);
+      if (sentImage(entry)) about.unshift(t('ui.workbench.lookShowImage', 'Show the image sent'));
+      if (about.length) part.title = about.join(' · ');
+      if (part.textContent) list.appendChild(part);
+    });
+    const show = (on) => {
+      list.hidden = !on;
+      button.setAttribute('aria-expanded', String(on));
+      arrow.className = `fa-solid fa-chevron-${on ? 'down' : 'right'}`;
+      if (on) openedLooks.add(id); else openedLooks.delete(id);
+    };
+    button.addEventListener('click', () => show(list.hidden));
+    show(openedLooks.has(id));
+    return [document.createTextNode(' · '), button, list];
+  }
+
+  // Whether the image a look sent is kept in the chat's folder.
+  function sentImage(entry) {
+    return typeof entry.image_sha256 === 'string' && SENT_STATES.includes(entry.state);
+  }
+
+  // What part of the item a look read, which version, and when.
+  function lookDetails(entry) {
+    const details = [];
+    if (entry.version) details.push(String(entry.version).slice(0, 12));
+    const lines = entry.lines;
+    if (lines && Number.isInteger(lines.first) && Number.isInteger(lines.last)) {
+      details.push(t('ui.workbench.lookLines', 'lines {first}–{last}')
+        .replace('{first}', String(lines.first)).replace('{last}', String(lines.last)));
+    }
+    const cells = entry.kind === 'notebook' ? entry.cells : null;
+    if (cells && Number.isInteger(cells.first) && Number.isInteger(cells.last)) {
+      details.push(cells.first === cells.last
+        ? t('ui.workbench.lookCell', 'cell {cell}').replace('{cell}', String(cells.first))
+        : t('ui.workbench.lookCells', 'cells {first}–{last}')
+          .replace('{first}', String(cells.first)).replace('{last}', String(cells.last)));
+    }
+    const pages = entry.kind === 'pdf' ? entry.pages : null;
+    if (pages && Number.isInteger(pages.first)) {
+      details.push(pages.first === pages.last
+        ? t('ui.workbench.lookPage', 'page {page}').replace('{page}', String(pages.first))
+        : t('ui.workbench.lookPages', 'pages {first}–{last} of {total}').replace('{first}', String(pages.first))
+          .replace('{last}', String(pages.last)).replace('{total}', Number.isInteger(pages.total) ? String(pages.total) : '?'));
+    }
+    const parts = entry.kind === 'pdf' && entry.parts ? entry.parts : {};
+    [['image', 'lookImage', 'image of the part in view'], ['page_text', 'lookPageText', 'text of the page'],
+      ['selection', 'lookSelection', 'selected text']].forEach(([part, key, fallback]) => {
+      if (parts[part] === true) details.push(t(`ui.workbench.${key}`, fallback));
+    });
+    // A PDF's text that stops because the time ran out says so; any other
+    // cut is "cut short".
+    if (entry.kind === 'pdf' && entry.stopped === 'time') {
+      details.push(t('ui.workbench.lookStoppedTime', 'stopped: out of time'));
+    } else if (entry.truncated || (lines && lines.partial)) {
+      details.push(t('ui.workbench.lookCut', 'cut short'));
+    }
+    if (entry.empty) {
+      details.push(entry.kind === 'pdf' ? t('ui.workbench.lookNoText', 'no text extracted') : t('ui.workbench.lookEmpty', 'empty'));
+    }
+    const at = entry.at ? new Date(entry.at) : null;
+    if (at && !Number.isNaN(at.getTime())) details.push(at.toLocaleTimeString());
+    return details;
   }
 
   // The states of a look whose image left for the provider.
@@ -5140,36 +5247,39 @@
                      title: t('ui.workbench.sentImageTitle', 'The image sent') });
   }
 
+  // The files the reply showed on the work screen, one line for each (a
+  // file written again in the reply is named once, as it was last).
   function drawShown(mid, list) {
     if (!mid) return;
-    const entries = (Array.isArray(list) ? list : []).filter((e) => e && typeof e.path === 'string' && typeof e.sha256 === 'string');
+    const given = (Array.isArray(list) ? list : []).filter((e) => e && typeof e.path === 'string' && typeof e.sha256 === 'string');
+    const whole = (e) => !e.point && typeof e.section !== 'string';
+    const entries = given.filter((e, i) => !whole(e) || !given.slice(i + 1).some((later) => whole(later) && later.path === e.path));
     if (entries.length === 0) shownRecords.delete(mid);
     else shownRecords.set(mid, entries);
+    drawShownLines(mid);
+    drawLookLines(mid);
+  }
+
+  function drawShownLines(mid) {
     const card = $id(mid);
-    const text = card ? card.querySelector('.card-text') : null;
-    if (!text) return;
-    let el = text.querySelector(':scope > .workbench-shown-note');
-    if (entries.length === 0) {
-      if (el) el.remove();
-      return;
-    }
-    if (!el) {
-      el = element('div', 'workbench-shown-note small text-secondary mt-2');
-      text.appendChild(el);
-    }
-    localizeReadyLine(text);
-    el.replaceChildren();
+    const entries = shownRecords.get(mid) || [];
+    const el = noteOf(mid, 'workbench-shown-note', entries.length > 0);
+    if (!el) return;
+    localizeReadyLine(el.parentElement);
     entries.forEach((entry) => {
       const line = element('div', 'workbench-note-line');
       const pointed = entry.point && typeof entry.point === 'object' ? entry.point : null;
-      line.appendChild(element('i', pointed ? 'fa-solid fa-location-crosshairs me-1' : 'fa-solid fa-display me-1'));
-      line.appendChild(document.createTextNode(pointed
-        ? `${t('ui.workbench.pointedOn', 'Pointed at in the work screen')}: `
-        : `${t('ui.workbench.shownOn', 'Shown in the work screen')}: `));
+      const icon = element('i', pointed ? 'fa-solid fa-location-crosshairs me-1' : 'fa-solid fa-display me-1');
+      line.appendChild(icon);
+      if (pointed) line.appendChild(document.createTextNode(`${t('ui.workbench.pointedOn', 'Pointed at in the work screen')}: `));
+      else {
+        line.dataset.path = entry.path;
+        icon.title = t('ui.workbench.shownOn', 'Shown in the work screen');
+      }
       const open = element('button', 'btn btn-link btn-sm p-0 align-baseline workbench-shown-open');
       open.type = 'button';
       open.title = t('ui.workbench.open', 'Show in the work screen');
-      open.appendChild(element('code', null, String(entry.name || entry.path)));
+      open.appendChild(calledOf(mid, String(entry.name || entry.path), WHITEBOARD_FILE.test(entry.path)));
       shortenPaths(open);
       // The section beside the path, so the path alone is shown by its name.
       if (typeof entry.section === 'string') open.appendChild(element('span', null, ` § ${entry.section}`));

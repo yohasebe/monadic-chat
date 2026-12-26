@@ -227,6 +227,37 @@ describe('start', () => {
     expect(typeof chunk.content).toBe('string');
   });
 
+  it('draws how loud the sound given to the conversation is, dots where none reaches it', async () => {
+    let heights = [];
+    const getContext = jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      clearRect: () => { heights = []; }, fillRect: (_x, _y, _w, h) => { heights.push(h); }
+    });
+    try {
+      const canvas = document.getElementById('lc-wave');
+      expect(canvas.hidden).toBe(true);
+      await LC.startConversation();
+      expect(canvas.hidden).toBe(false);
+      const sound = (level) => new Int16Array(100).fill(level * 32767).buffer;
+      capture.onChunk(sound(0));
+      capture.onChunk(sound(0.02));
+      capture.onChunk(sound(0.1));
+      const [none, soft, loud] = heights.slice(-3);
+      expect(none).toBe(3);
+      expect(soft).toBeGreaterThan(none);
+      expect(loud).toBeGreaterThan(soft);
+      // Quiet sound held back while the assistant is heard is not given.
+      window.WsStsPlayback = { isPlaying: () => true };
+      capture.onChunk(sound(0.01));
+      expect(heights.at(-1)).toBe(3);
+      delete window.WsStsPlayback;
+      LC.stopConversation();
+      expect(canvas.hidden).toBe(true);
+    } finally {
+      getContext.mockRestore();
+      delete window.WsStsPlayback;
+    }
+  });
+
   // getUserMedia's permission prompt is arbitrarily
   // long; a Stop (or RESET) landing during the await must leave no orphaned
   // capture streaming and must not open the bridge.

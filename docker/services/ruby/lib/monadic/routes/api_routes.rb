@@ -137,27 +137,6 @@ get "/lctags" do
   return { "languages" => languages, "countries" => countries }.to_json
 end
 
-# API: Deduplicated app list for batch SVG export
-get "/api/apps/graph_list" do
-  content_type :json
-  begin
-    by_display = {}
-    APPS.each do |app_name, app|
-      s = app.settings
-      dn = (s[:display_name] || s["display_name"] || app_name).to_s
-      provider = (s[:provider] || s["provider"] || s[:group] || s["group"]).to_s.downcase
-      existing = by_display[dn]
-      if existing.nil? || (provider == "openai" && existing[:provider] != "openai")
-        by_display[dn] = { app_name: app_name, display_name: dn, provider: provider }
-      end
-    end
-    by_display.values.sort_by { |e| e[:display_name] }.to_json
-  rescue StandardError => e
-    status 500
-    { error: e.message }.to_json
-  end
-end
-
 # API: Graph data for Workflow Viewer
 get "/api/app/:name/graph" do
   content_type :json

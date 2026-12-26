@@ -117,7 +117,6 @@ docs/index.html
 docs/**/*.{md,png,svg}
 docs/**/favicon/{favicon.ico,site.webmanifest}
 docs/**/.gitkeep
-docs/assets/images/workflows/manifest.json
 docs/examples/*.example
 docs_dev/.nojekyll
 docs_dev/index.html

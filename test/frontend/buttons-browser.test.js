@@ -17,6 +17,7 @@ const token = (name) => {
   return ref ? token(ref[1]) : value;
 };
 const SMALL = parseFloat(token('--btn-h-sm'));
+const GROUPED = 24; // in a group: 30 less its padding and border
 const MEDIUM = parseFloat(token('--btn-h-md'));
 const RADIUS = token('--btn-radius');
 const DISABLED = token('--opacity-disabled');
@@ -65,8 +66,9 @@ describe('The shared buttons in a browser', () => {
     buttons.forEach((b) => {
       const label = `${b.id}`;
       // A link is as tall as its line.
-      if (!b.link) expect({ label, at: b.height >= (b.small ? SMALL : MEDIUM) - 0.5 }).toEqual({ label, at: true });
-      if (b.icon) near(b.width, b.small ? SMALL : MEDIUM);
+      const least = b.grouped ? GROUPED : b.small ? SMALL : MEDIUM;
+      if (!b.link) expect({ label, at: b.height >= least - 0.5 }).toEqual({ label, at: true });
+      if (b.icon) near(b.width, least);
       expect({ label, cut: b.cut }).toEqual({ label, cut: 0 });
       // A meaning color, or a tool on its group's panel.
       const part = b.classes.some((c) => PARTS[c]);
@@ -76,12 +78,12 @@ describe('The shared buttons in a browser', () => {
     });
   });
 
-  test('Cancel and the layout buttons are as tall as the small buttons, their group as the header\'s other', () => {
+  test('Cancel and the header\'s groups are as tall as the small buttons, and a group\'s buttons fit inside it', () => {
     const { bar } = r.view.wide;
     expect(bar.map((b) => b.id)).toEqual(['cancel_query', 'layout-mode', 'header-menus', 'left', 'both', 'right']);
     const [cancel, group, menus, ...buttons] = bar;
-    near(group.height, menus.height);
-    [cancel, ...buttons].forEach((b) => near(b.height, SMALL));
+    [cancel, group, menus].forEach((b) => near(b.height, SMALL));
+    buttons.forEach((b) => near(b.height, GROUPED));
   });
 
   test.each(['1400', '1024', '820', '390', '320'])('at %s px the header\'s parts are apart and an open menu is inside the window under its button', (width) => {
@@ -147,7 +149,7 @@ describe('The shared buttons in a browser', () => {
     expect(r.choice.start.map((l) => [l.checked, filled(l)])).toEqual([[false, false], [true, true]]);
     expect(r.choice.arrowed.map((l) => [l.checked, filled(l), l.outline])).toEqual([[true, true, 'solid'], [false, false, 'none']]);
     expect(r.choice.clicked.map((l) => [l.checked, filled(l)])).toEqual([[false, false], [true, true]]);
-    r.choice.start.forEach((l) => near(l.height, SMALL));
+    r.choice.start.forEach((l) => near(l.height, GROUPED));
   });
 
   test('the message tools are one row of small buttons, one height and one look', () => {

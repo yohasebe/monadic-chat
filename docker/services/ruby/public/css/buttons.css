@@ -115,11 +115,15 @@
   }
 
   /* Forms. */
+  /* A group is as tall as a small button or field beside it (--group-h),
+     and the controls in it fit inside its padding (--group-item-h). */
   .btn-panel {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    padding: 2px;
+    box-sizing: border-box;
+    min-block-size: var(--group-h);
+    gap: var(--group-pad);
+    padding: var(--group-pad);
     background: var(--tool-panel-bg);
     border: var(--border-width, 1px) solid var(--tool-panel-border);
     border-radius: var(--radius-container);
@@ -199,5 +203,15 @@
   }
   .btn.btn-sm.btn-icon {
     min-inline-size: var(--btn-h-sm);
+  }
+  /* In a group: what the panel's padding and border leave. */
+  .btn-panel > .btn,
+  .btn-panel > * > .btn {
+    min-block-size: var(--group-item-h);
+    padding-block: 0;
+  }
+  .btn-panel > .btn.btn-icon,
+  .btn-panel > * > .btn.btn-icon {
+    min-inline-size: var(--group-item-h);
   }
 }

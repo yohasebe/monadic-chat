@@ -1,4 +1,4 @@
-// The work screen's toolbars share one height: a group on its panel (a
+// The groups of buttons share one height: a group on its panel (a
 // btn-panel) is as tall as a small button or field beside it, and the
 // controls in it fit inside its padding. The work screen's tabs are as tall
 // as the side column's. The browser's block is
@@ -11,6 +11,7 @@ const path = require('path');
 const CSS = path.join(__dirname, '../../docker/services/ruby/public/css');
 const tokens = fs.readFileSync(path.join(CSS, 'tokens.css'), 'utf8');
 const monadic = fs.readFileSync(path.join(CSS, 'monadic.css'), 'utf8');
+const buttons = fs.readFileSync(path.join(CSS, 'buttons.css'), 'utf8');
 
 // The declarations of the rule whose selector list is exactly selectors.
 function rule(css, selectors) {
@@ -30,14 +31,13 @@ describe("the work screen's controls", () => {
     expect(tokens).toMatch(/--group-h:\s*var\(--btn-h-sm\);/);
     expect(tokens).toMatch(/--group-pad:\s*2px;/);
     expect(tokens).toMatch(/--group-item-h:\s*calc\(var\(--group-h\) - 2 \* var\(--group-pad\) - 2 \* var\(--border-width\)\);/);
-    expect(rule(monadic, ['#work-screen-pane .btn-panel'])).toMatchObject({
+    expect(rule(buttons, ['.btn-panel'])).toMatchObject({
       'box-sizing': 'border-box', 'min-block-size': 'var(--group-h)', padding: 'var(--group-pad)'
     });
-    expect(rule(monadic, ['#work-screen-pane .btn-panel > .btn',
-      '#work-screen-pane .btn-panel > * > .btn'])).toMatchObject({
-      'box-sizing': 'border-box', 'min-block-size': 'var(--group-item-h)', 'block-size': 'var(--group-item-h)',
-      'padding-block': '0'
+    expect(rule(buttons, ['.btn-panel > .btn', '.btn-panel > * > .btn'])).toMatchObject({
+      'min-block-size': 'var(--group-item-h)', 'padding-block': '0'
     });
+    expect(monadic).not.toMatch(/#work-screen-pane \.btn-panel[^{]*\{[^}]*block-size/);
   });
 
   test("the work screen's tabs are as tall as the side column's", () => {
@@ -53,7 +53,7 @@ describe("the work screen's controls", () => {
   });
 
   test('stand-alone small controls are the group height', () => {
-    expect(fs.readFileSync(path.join(CSS, 'buttons.css'), 'utf8')).toMatch(/\.btn\.btn-sm \{\s*min-block-size: var\(--btn-h-sm\);/);
+    expect(buttons).toMatch(/\.btn\.btn-sm \{\s*min-block-size: var\(--btn-h-sm\);/);
     expect(monadic).toMatch(/\.form-control-sm, \.form-select-sm \{ min-height: var\(--btn-h-sm\); \}/);
   });
 

@@ -109,6 +109,7 @@ const everyButton = () => {
     const cs = getComputedStyle(b);
     seen.set(b, {
       id: b.id || b.className, classes: Array.from(b.classList), small: b.classList.contains('btn-sm'), icon: b.classList.contains('btn-icon'), link: b.classList.contains('btn-link'),
+      grouped: b.matches('.btn-panel > .btn, .btn-panel > * > .btn'),
       height: r.height, width: r.width, cut: b.scrollWidth - b.clientWidth,
       meaning: ['btn-primary', 'btn-secondary', 'btn-danger', 'btn-warning'].find((k) => b.classList.contains(k)) || null,
       tool: b.classList.contains('btn-tool'),

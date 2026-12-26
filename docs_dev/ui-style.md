@@ -22,7 +22,7 @@ A choice of one among a few (layout, theme) is a group of tool buttons on one pa
 ## Text and controls
 
 - No text smaller than the body's; what does not fit goes in a tooltip or a popup.
-- Buttons follow `buttons.css` (meaning by color, two heights); controls side by side are one height.
+- Buttons follow `buttons.css` (meaning by color, two heights); controls side by side are one height. A group (`btn-panel`) is as tall as a small button (`--group-h`), and its buttons fit inside it.
 - A select is as wide as its longest choice; the field beside it gives up the room.
 - Headings use `--text-secondary` in both themes, never a fixed grey.
 - A code block is one box on the code ground (`--bg-code`); highlight.js colors it with the GitHub palette, GitHub Dark's in the dark theme (`syntax-themes.css`). Table cells read from the left.

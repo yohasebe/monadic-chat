@@ -168,6 +168,8 @@ end
 
 **One answer at a time on a connection:** the WebSocket loop does not accept a send while the connection's answer thread is alive; it answers with an error carrying `not_accepted` and `busy`, and the page gives back the text, the attachments and the images without touching the running answer. Cancel, Reset and a closed connection stop that thread. A tab that reconnects gets a new connection, which does not see the old one's thread.
 
+**A reply the user stops:** the page's Cancel (`ReplyCancelServer`, and `CANCEL` on the connection) stops the answer with `keep: true`; Reset, another app and a closed connection stop it without, and then nothing of it is kept (`ReplyHandle#keep?`). For a kept one the worker, before it gives the end, records the text streamed so far as an assistant message with `interrupted: true` (`keep_stopped_answer` in `websocket/stopped_answer.rb`, through `record_answer`, which also records finished answers). `ToolRun` calls `Workbench::Unfinished.settle` after each tool; at the stop, what was made or drawn after the last settle is taken off, and the rest belongs to the message. With no text, the message names the files made; with neither, there is no message. The page gets the card as `html` with `stopped: true`. No notes and no offers follow. The user's message is marked `reply_stopped` in every case (`StoppedReplies`).
+
 ---
 
 ### 6. `process_functions(app, session, tools, context, call_depth, &block)` (instance method)

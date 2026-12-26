@@ -32,6 +32,7 @@ require_relative 'websocket/workbench_handler'
 require_relative 'websocket/jupyter_handler'
 require_relative 'websocket/library_handler'
 require_relative 'websocket/reply_state'
+require_relative 'websocket/stopped_answer'
 require_relative 'websocket/reply_handle'
 require_relative 'websocket/reply_speech'
 require_relative 'websocket/streaming_handler'
@@ -273,7 +274,7 @@ module WebSocketHelper
       when "TTS"
           handle_ws_tts(connection, obj, session)
         when "CANCEL"
-          stop_reply_work(thread)
+          stop_reply_work(thread, keep: true)
           thread = nil
           stop_reply_work(suggestion)
           suggestion = nil

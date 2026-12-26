@@ -36,7 +36,7 @@ module Monadic
         handle = WebSocketHelper::Replies.by_token(token)
         return CapabilityRequest.not_found unless handle
 
-        WebSocketHelper::Replies.cancel(handle)
+        WebSocketHelper::Replies.cancel(handle, keep: true)
         CapabilityRequest.taken
       end
 

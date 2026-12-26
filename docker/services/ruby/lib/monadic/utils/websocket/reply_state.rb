@@ -131,11 +131,12 @@ module WebSocketHelper
   # was stopped before it ran (its own ensure never runs then). An answer
   # (a thread with a ReplyHandle) is not ended here: it is cancelled and
   # waited for until its worker ended it (Replies.stop_and_settle).
-  private def stop_reply_work(thread, ws_session_id = Thread.current[:websocket_session_id])
+  # keep: the user stopped it, and what was written stays (ReplyHandle#keep?).
+  private def stop_reply_work(thread, ws_session_id = Thread.current[:websocket_session_id], keep: false)
     return unless thread
 
     if (handle = thread[:reply_handle])
-      Replies.stop_and_settle(handle)
+      Replies.stop_and_settle(handle, keep: keep)
       return
     end
 

@@ -71,6 +71,14 @@ RSpec.describe ToolRun do
     expect(result).to have_attributes(name: "plain", value: "said hello", images: nil, stop: false)
   end
 
+  it "settles what the reply made once the tool ran, whatever came of it" do
+    Monadic::Workspace::RequestContext.with(Monadic::Workspace::RequestContext.new(chat_id: "c", request_id: "r")) do
+      expect(Monadic::Workbench::Unfinished).to receive(:settle).with("r").twice
+      run("plain")
+      run("broken")
+    end
+  end
+
   it "runs a tool without arguments" do
     expect(run("plain").value).to eq("said x")
   end

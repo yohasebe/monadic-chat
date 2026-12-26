@@ -5209,7 +5209,8 @@ body.chat-tainted .func-play { display: none !important; }
    title's heading, and of regular weight: the role's name is what stands
    out there. */
 .card-header .card-title .mc-badge {
-  font-size: 1rem;
+  padding: 0.15rem 0.5rem;
+  font-size: var(--font-size-sm);
   font-weight: 400;
 }
 /* What an app has (its tools and capabilities, in the menu) is a list to

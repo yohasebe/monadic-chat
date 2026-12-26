@@ -11,6 +11,7 @@
   - Changes you may notice
     - The installer keeps Python packages and Ruby gems in the chat folder. Packages installed with apt stay shared
     - A message whose reply you stopped counts as a turn in the turn numbers
+    - `Cancel` keeps what was written so far as a card marked `Stopped midway`, with the files finished tools made
     - If the AI attempted an installation in a turn with later turns, delete it together with all later turns, even if you stopped the reply. Installed packages stay in the environment, and a warning says so when your last message returns to the input box
     - The chat keeps recent terminal runs with their output. Clear **Include terminal output** to leave them out of an export
     - The menu item that opens the system browser is called `Open in External Browser`; `Browser` in the main window follows `Browser Mode`

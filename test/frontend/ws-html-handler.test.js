@@ -236,13 +236,13 @@ describe('ws-html-handler', () => {
 
       const badge = window.appendCard.mock.calls[0][1];
       expect(badge).toContain('Assistant');
-      expect(badge).toMatch(/interrupted/i);
+      expect(badge).toMatch(/stopped midway/i);
     });
 
     it('leaves an ordinary card unmarked', () => {
       handlers.handleHtml(assistantData);
 
-      expect(window.appendCard.mock.calls[0][1]).not.toMatch(/interrupted/i);
+      expect(window.appendCard.mock.calls[0][1]).not.toMatch(/stopped midway/i);
     });
 
     it('resets streaming state on final message', () => {
@@ -470,4 +470,25 @@ describe('ws-html-handler', () => {
       expect(typeof window.WsHtmlHandler.handleHtml).toBe('function');
     });
   });
+
+describe('a reply the user stopped', () => {
+  it('adds its card and leaves the input and the status as they are', () => {
+    window.assistantBadge = jest.fn().mockReturnValue('badge');
+    window.MarkdownRenderer = { render: jest.fn(text => `<p>${text}</p>`) };
+    $id('message').value = 'next question';
+
+    window.WsHtmlHandler.handleHtml({
+      type: 'html', stopped: true, turn_number: 2,
+      content: { role: 'assistant', text: 'So far', mid: 'm1', lang: 'en', interrupted: true }
+    });
+
+    expect(window.appendCard).toHaveBeenCalledWith('assistant', 'badge', '<p>So far</p>', 'en', 'm1', true, [], 2);
+    expect(window.assistantBadge).toHaveBeenCalledWith(expect.objectContaining({ interrupted: true }));
+    expect(window.SessionState.addMessage).toHaveBeenCalledTimes(1);
+    expect($id('temp-card')).toBeNull();
+    expect($id('message').value).toBe('next question');
+    expect(global.setAlert).not.toHaveBeenCalled();
+    expect(window.setTextResponseCompleted).not.toHaveBeenCalled();
+  });
+});
 });

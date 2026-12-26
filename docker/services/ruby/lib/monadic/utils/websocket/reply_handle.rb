@@ -34,6 +34,8 @@ module WebSocketHelper
       @changed = ConditionVariable.new
       @phase = :waiting
       @cancelled = false
+      # Whether what was written before the stop is kept (keep?).
+      @keep = false
       # The worker gave its end: what it made can no longer be taken.
       @closed = false
       @thread = nil
@@ -48,6 +50,13 @@ module WebSocketHelper
 
     def cancelled?
       @lock.synchronize { @cancelled }
+    end
+
+    # Whether what was written by the time it was stopped is kept in the
+    # chat: the user stopped it, and nothing that leaves the chat (Reset,
+    # another app, a closed connection) stopped it too.
+    def keep?
+      @lock.synchronize { @cancelled && @keep }
     end
 
     def ended?
@@ -143,11 +152,13 @@ module WebSocketHelper
     # what the caller stops, outside the lock: the worker's thread when it is
     # running (a worker that has not begun ends at its gate, and one that has
     # answered ends when woken), and the work it started of its own.
-    def cancel!
+    # keep: the user stopped it (keep?).
+    def cancel!(keep: false)
       @lock.synchronize do
         next [nil, []] if @phase == :saving || @phase == :ended
 
         first = !@cancelled
+        @keep = keep && (first || @keep)
         @cancelled = true
         @stop_asked_at ||= clock
         @changed.broadcast
@@ -286,8 +297,9 @@ module WebSocketHelper
       end
 
       # Cancels the answer and stops what it runs, without waiting.
-      def cancel(handle)
-        thread, children = handle.cancel!
+      # keep: ReplyHandle#keep?.
+      def cancel(handle, keep: false)
+        thread, children = handle.cancel!(keep: keep)
         # The stop is known from now on to whatever next builds a request
         # for the chat (a new connection of the tab too), before the worker
         # has ended; a failure to note it never keeps the answer running.
@@ -308,8 +320,8 @@ module WebSocketHelper
 
       # Cancels the answer and waits until it has ended: what comes next in
       # the tab's chat does not overlap with what the answer still writes.
-      def stop_and_settle(handle)
-        cancel(handle)
+      def stop_and_settle(handle, keep: false)
+        cancel(handle, keep: keep)
         handle.wait_ended
       end
 

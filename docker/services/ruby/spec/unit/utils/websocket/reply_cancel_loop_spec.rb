@@ -60,12 +60,14 @@ RSpec.describe "Stopping an answer while the connection waits for it" do
     hold = Thread::Queue.new
     hold_next = [false]
     calls = []
-    APPS["ChatOpenAI"].define_singleton_method(:api_request) do |_role, session, &_block|
+    writes = []
+    APPS["ChatOpenAI"].define_singleton_method(:api_request) do |_role, session, &block|
       users = session[:messages].select { |m| m["role"] == "user" }
       calls << { "user_texts" => users.map { |m| m["text"] },
                  "assistant_texts" => session[:messages].select { |m| m["role"] == "assistant" }.map { |m| m["text"] } }
       held = hold_next[0]
       hold_next[0] = false
+      block.call({ "type" => "fragment", "content" => writes.shift }) if writes.any?
       entered << true
       begin
         release.pop
@@ -176,6 +178,21 @@ RSpec.describe "Stopping an answer while the connection waits for it" do
         say.call(d, { "message" => "next", "app_name" => "ChatOpenAI" })
         out["after_reload_started"] = waited.call(entered)
         out["after_reload_call"] = calls.last
+
+        # The Cancel of the connection keeps what was written.
+        say.call(d, { "message" => "CANCEL" })
+        waited.call(ended)
+        frame.call(d) { |f| f["type"] == "reply_state" && f["state"] == "finished" }
+        writes << "So far"
+        say.call(d, { "message" => "written", "app_name" => "ChatOpenAI" })
+        waited.call(entered)
+        say.call(d, { "message" => "CANCEL" })
+        waited.call(ended)
+        kept = frame.call(d) { |f| f["type"] == "html" }
+        out["cancel_kept"] = [kept["stopped"], kept.dig("content", "text")]
+        say.call(d, { "message" => "go on", "app_name" => "ChatOpenAI" })
+        waited.call(entered)
+        out["after_cancel_call"] = calls.last
         d.close
         waited.call(ended)
 
@@ -236,6 +253,11 @@ RSpec.describe "Stopping an answer while the connection waits for it" do
 
   it "records nothing for the stopped answer, and the Reset sent after it holds" do
     expect(@result["second_call"]).to eq("user_texts" => ["second"], "assistant_texts" => [])
+  end
+
+  it "keeps what was written when the connection's Cancel stops it" do
+    expect(@result["cancel_kept"]).to eq([true, "So far"])
+    expect(@result["after_cancel_call"]["assistant_texts"].last(2)).to eq(["ok", "So far"])
   end
 
   it "does not take the token once its answer ended" do

@@ -93,6 +93,8 @@ module Monadic
         out['attachments'] = refs unless refs.empty?
         # A user message whose reply was stopped (StoppedReplies): true only.
         out['reply_stopped'] = true if out['role'] == 'user' && (raw['reply_stopped'] || raw[:reply_stopped]) == true
+        # A reply cut short, by Cancel or by speaking over it: true only.
+        out['interrupted'] = true if out['role'] == 'assistant' && (raw['interrupted'] || raw[:interrupted]) == true
         # The user's own instructions it was sent with (the first system
         # message: the ones the chat began with), as payload left them.
         own = Monadic::OwnInstructions.of(raw)

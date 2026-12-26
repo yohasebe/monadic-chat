@@ -259,7 +259,7 @@ function assistantBadge(content) {
   if (content && content.interrupted) {
     const label = (typeof webUIi18n !== 'undefined')
       ? webUIi18n.t('ui.messages.responseInterrupted')
-      : 'Interrupted';
+      : 'Stopped midway';
     // mc-badge (the app's muted badge vocabulary — soft grey fill, quiet
     // text, dark-mode aware) instead of Bootstrap's solid bg-secondary,
     // which read too loud next to the card header.

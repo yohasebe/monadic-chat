@@ -39,14 +39,14 @@ describe('assistantBadge', () => {
     const badge = assistantBadge({ role: 'assistant', text: 'hi' });
 
     expect(badge).toContain('Assistant');
-    expect(badge).not.toMatch(/interrupted/i);
+    expect(badge).not.toMatch(/stopped midway/i);
   });
 
   it('marks a card the server flagged as interrupted', () => {
     const badge = assistantBadge({ role: 'assistant', text: 'partial', interrupted: true });
 
     expect(badge).toContain('Assistant');
-    expect(badge).toMatch(/interrupted/i);
+    expect(badge).toMatch(/stopped midway/i);
   });
 
   it('tolerates a missing content hash', () => {
@@ -55,16 +55,16 @@ describe('assistantBadge', () => {
   });
 
   it('uses the translated label when i18n is available', () => {
-    global.webUIi18n = { t: jest.fn().mockReturnValue('中断されました') };
+    global.webUIi18n = { t: jest.fn().mockReturnValue('途中で停止') };
 
     const badge = assistantBadge({ interrupted: true });
 
     expect(global.webUIi18n.t).toHaveBeenCalledWith('ui.messages.responseInterrupted');
-    expect(badge).toContain('中断されました');
+    expect(badge).toContain('途中で停止');
   });
 
   it('falls back to English when i18n is absent', () => {
-    expect(assistantBadge({ interrupted: true })).toContain('Interrupted');
+    expect(assistantBadge({ interrupted: true })).toContain('Stopped midway');
   });
 });
 

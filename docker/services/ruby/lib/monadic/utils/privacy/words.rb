@@ -280,6 +280,11 @@ module Monadic
           frame.snapshot = snapshot if frame
         end
 
+        # What the request being made was hidden with, or nil.
+        def current_snapshot
+          Fiber[REQUEST_KEY]&.snapshot
+        end
+
         # Texts sent outside a chat request (a second opinion, the context
         # of a chat), hidden as text with one snapshot of the table, made
         # again once if the table changed meanwhile: [snapshot, texts].
@@ -309,7 +314,7 @@ module Monadic
         # chat keeps replies: with the placeholders the request was sent
         # with put back (as it is outside a request, or before it is hidden).
         def put_back(text)
-          snapshot = Fiber[REQUEST_KEY]&.snapshot
+          snapshot = current_snapshot
           snapshot ? snapshot.restore(text) : text
         end
 

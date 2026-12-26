@@ -830,7 +830,7 @@ function handleCancelMessage(data) {
         setAlert(`<i class='fa-solid fa-ban' style='color: #ffc107;'></i> ${canceledText}`, 'info');
       }
     }
-    // What was written of it is not kept, so its card goes too.
+    // What is kept of it came as a card of its own.
     $hide($id('temp-card'));
     restoreInput();
     return true;

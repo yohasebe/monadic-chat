@@ -47,6 +47,8 @@ module Monadic
 
       @open = {}
       @chats = {}
+      # request id => { path => ids } its finished tools drew.
+      @settled = {}
       @closed = {}
       @lock = Mutex.new
 
@@ -355,8 +357,35 @@ module Monadic
           @closed[request_id] = true
           @closed.shift while @closed.size > CLOSED_LIMIT
           @chats.delete(request_id)
+          @settled.delete(request_id)
           @open.delete(request_id) || []
         end
+      end
+
+      # A tool of the reply ran to its end: what it drew is whole.
+      def settle(request_id)
+        @lock.synchronize do
+          list = @open[request_id] or next
+          @settled[request_id] = list.to_h { |entry| [entry['path'], entry['ids']] }
+        end
+        nil
+      end
+
+      # The whiteboards the running reply drew on so far.
+      def pending(request_id)
+        @lock.synchronize { (@open[request_id] || []).map { |entry| entry['path'] } }
+      end
+
+      # Takes off what was drawn since the last finished tool.
+      def close_unsettled(request_id, app_name: '')
+        chat_id, drawn = @lock.synchronize do
+          kept = @settled.delete(request_id) || {}
+          list = @open[request_id] || []
+          late = list.map { |entry| entry.merge('ids' => entry['ids'] - kept[entry['path']].to_a) }
+          @open[request_id] = list.filter_map { |entry| entry.merge('ids' => kept[entry['path']]) if kept[entry['path']] }
+          [@chats[request_id], late.reject { |entry| entry['ids'].empty? }]
+        end
+        undo(chat_id, drawn, app_name: app_name) if chat_id && !drawn.empty?
       end
 
       # The reply ended. What it drew and no message took (a reply stopped
@@ -410,6 +439,7 @@ module Monadic
         @lock.synchronize do
           @open.clear
           @chats.clear
+          @settled.clear
           @closed.clear
         end
       end

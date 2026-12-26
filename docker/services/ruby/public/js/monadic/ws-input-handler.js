@@ -13,6 +13,11 @@
 (function() {
   'use strict';
 
+  // A checkbox takes neither the arrows nor Enter.
+  function isField(target) {
+    return Boolean(target && target.closest && target.closest('input:not([type="checkbox"]), textarea, select, [contenteditable]:not([contenteditable="false"])'));
+  }
+
   function init() {
     var message = $id('message');
     if (!message) return;
@@ -35,6 +40,11 @@
       // to its fields and buttons, not to the chat (MonadicDialog marks the
       // page's root while one is open).
       if (document.documentElement.hasAttribute('data-dialog-open')) return;
+
+      // A key typed in another field (a text on the whiteboard, a search), or
+      // taken by what it was pressed on (tabs, a chosen shape), is not for
+      // the chat.
+      if (event.defaultPrevented || (event.target !== messageEl && isField(event.target))) return;
 
       // Right Arrow — activate voice input while the session is running
       if (easySubmitChecked && !messageHasFocus && event.key === 'ArrowRight') {

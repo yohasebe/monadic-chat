@@ -113,6 +113,7 @@
     - The AI draws pictures on the whiteboard with outlines that have a line color and a color inside, and they stay where it draws them
     - Duplicate a chosen shape on the whiteboard, bring it to the front or send it to the back, and pick the color inside a path
     - Choose several shapes on the whiteboard with Shift-click, a box or Ctrl+A / Cmd+A, and move, restyle, duplicate, reorder or delete them together
+    - Choose the size of a text on the whiteboard apart from the width of lines, also while you type it
     - A whiteboard on the work screen that you and the AI draw on; one is open at a time, a message's card shows it as its turn left it, and it opens again as it was left
     - Point at a part of a PDF page or an image, at lines of a text file, or at selected PDF text, and send it with your message
     - Mark parts of the page the browser on the work screen shows, and send them with your message
@@ -171,6 +172,7 @@
     - Concept Visualizer draws shadings, blended fills and the links of mind maps
     - DrawIO Grapher asks for the diagram again instead of keeping an empty one
     - The check of a Mermaid diagram loads nothing from the network, and takes no settings written inside the diagram
+    - On the whiteboard, the right arrow key moves the caret of a text being typed when `Easy submit` is on, and its box is as large as the text
     - The console window no longer reloads with `Cmd+R`, `Ctrl+R` or `F5`, and keeps its messages, statuses and buttons when its page loads again
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out

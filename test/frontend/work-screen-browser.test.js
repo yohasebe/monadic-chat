@@ -31,6 +31,27 @@ describe('The work screen in a browser', () => {
     expect(r.keys.home).toEqual({ focus: 'workbench-tab-files', front: 'files' });
   });
 
+  test('a text typed on a whiteboard has a box as large as its letters, drawn where it was typed', () => {
+    const { typed, larger, lines, drawn } = r.text;
+    [typed, larger, lines].forEach((box) => expect(box.scrolls).toBe(false));
+    expect(typed.height).toBeLessThan(typed.size * 1.25 + 10);
+    expect(larger.size).toBeCloseTo(typed.size * 72 / 40, 1);
+    [typed, larger].forEach((box) => expect(box.width - box.letters).toBeGreaterThan(box.size / 2));
+    expect(larger.width).toBeGreaterThan(typed.width * 1.7);
+    expect(larger.height).toBeLessThan(larger.size * 1.25 + 10);
+    expect(lines.height).toBeGreaterThan(larger.height + larger.size);
+    expect(Math.abs(drawn.left - (larger.left + 5))).toBeLessThan(3);
+    expect(Math.abs(drawn.width - larger.letters)).toBeLessThan(8);
+  });
+
+  test('the arrow keys move the caret of a text typed on a whiteboard, with Easy submit on', () => {
+    expect(r.text.typed.caret).toBe(10);
+    expect(r.text.left).toBe(8);
+    expect(r.text.right).toBe(9);
+    expect(r.text.larger.caret).toBe(9);
+    expect(r.text.voiced).toBe(0);
+  });
+
   test('a text and a drawn document scroll only with their place, to their end, and are found where they were read to', () => {
     [r.documents.text, r.documents.markdown].forEach((shown) => {
       expect(shown).toMatchObject({ inside: 0, placeScrolls: true, endShown: true });

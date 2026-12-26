@@ -34,7 +34,7 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <nav class="navbar fixed-top" style="height:65px"></nav>
 <div class="container-fluid pt-0 p-3" id="contents">
   <div class="row g-3 mt-0 mb-0 row-no-bottom-margin">
-    <div id="main" class="order-md-1 scrollable"><div id="discourse"></div><textarea id="message"></textarea></div>
+    <div id="main" class="order-md-1 scrollable"><input type="checkbox" id="check-easy-submit" checked hidden><div id="main-panel"></div><button id="voice" hidden></button><div id="discourse"></div><textarea id="message"></textarea></div>
     <div id="menu" class="order-md-2 scrollable">${PANE}</div>
   </div>
 </div>
@@ -56,6 +56,9 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <script src="/js/monadic/workbench-places.js"></script>
 <script src="/js/monadic/workbench.js"></script>
 <script src="/js/monadic/work-screen.js"></script>
+<script src="/js/monadic/workbench-pointer.js"></script>
+<script src="/js/monadic/workbench-whiteboard.js"></script>
+<script src="/js/monadic/ws-input-handler.js"></script>
 </body></html>`;
 
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
@@ -181,6 +184,58 @@ async function documents(page) {
   return out;
 }
 
+// A text typed on a whiteboard, with Easy submit on: its box as large as its
+// letters, the arrow keys its own, and the drawn text where it was typed.
+async function text(page) {
+  await page.evaluate(() => {
+    window.voiced = 0;
+    document.getElementById('voice').addEventListener('click', () => { window.voiced += 1; });
+    const box = document.createElement('div');
+    box.id = 'text-board';
+    box.style.cssText = 'position:fixed;left:0;top:70px;width:900px;z-index:5000;background:#fff';
+    document.body.appendChild(box);
+    window.WorkbenchWhiteboard.show(box, null, {});
+    box.querySelector('[data-tool="text"]').click();
+  });
+  const canvas = await page.$('#text-board .workbench-whiteboard-canvas');
+  const at = await canvas.boundingBox();
+  await page.mouse.click(at.x + 200, at.y + 150);
+  await page.waitForFunction(() => document.activeElement.classList.contains('workbench-whiteboard-input'));
+  const measure = () => page.evaluate(() => {
+    const input = document.activeElement;
+    const box = input.getBoundingClientRect();
+    const pen = document.createElement('canvas').getContext('2d');
+    pen.font = `${getComputedStyle(input).fontSize} sans-serif`;
+    return { letters: Math.max(...input.value.split('\n').map((line) => pen.measureText(line).width)), value: input.value, caret: input.selectionStart, width: box.width, height: box.height, left: box.left, top: box.top,
+      size: parseFloat(getComputedStyle(input).fontSize), scrolls: input.scrollWidth > input.clientWidth || input.scrollHeight > input.clientHeight };
+  });
+  const out = {};
+  await page.keyboard.type('Lovely day');
+  out.typed = await measure();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  out.left = (await measure()).caret;
+  await page.keyboard.press('ArrowRight');
+  out.right = (await measure()).caret;
+  await page.click('#text-board .workbench-whiteboard-sizes');
+  await page.click('#text-board .workbench-whiteboard-size[data-size="72"]');
+  out.larger = await measure();
+  if (process.env.WHITEBOARD_PICTURE) await page.screenshot({ path: process.env.WHITEBOARD_PICTURE });
+  await page.keyboard.down('Shift');
+  await page.keyboard.press('Enter');
+  await page.keyboard.up('Shift');
+  out.lines = await measure();
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Enter');
+  out.drawn = await page.evaluate(() => {
+    const box = document.querySelector('#text-board text').getBoundingClientRect();
+    return { left: box.left, top: box.top, width: box.width, height: box.height };
+  });
+  out.voiced = await page.evaluate(() => window.voiced);
+  await page.evaluate(() => document.getElementById('text-board').remove());
+  return out;
+}
+
 const server = await serve();
 let browser = null;
 let failed = false;
@@ -189,7 +244,7 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
   await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' });
-  const out = { keys: await keys(page), documents: await documents(page) };
+  const out = { keys: await keys(page), documents: await documents(page), text: await text(page) };
   process.stdout.write(`RESULT ${JSON.stringify(out)}\n`);
 } catch (e) {
   failed = true;

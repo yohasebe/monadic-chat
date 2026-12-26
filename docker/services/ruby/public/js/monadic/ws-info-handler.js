@@ -75,7 +75,10 @@ function handleInfo(data) {
   } else {
     // Show "Ready" unless we're calling functions or streaming
     if (!window.callingFunction && !window.streamingResponse) {
-      const readyMsg = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.ready') : 'Ready';
+      // In a chat, the words the other handlers use for the same state.
+      const inChat = (window.messages || []).length > 0;
+      const readyMsg = typeof webUIi18n === 'undefined' ? (inChat ? 'Ready for input' : 'Ready')
+        : webUIi18n.t(inChat ? 'ui.messages.readyForInput' : 'ui.messages.ready');
       setAlert(`<i class='fa-solid fa-circle-check'></i> ${readyMsg}`, "success");
     }
   }

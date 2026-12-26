@@ -125,8 +125,7 @@ module MonadicSharedTools
       # container path) because the system prompt mentions both. Inside
       # the container, `~` expands to `/root`, so the lookup silently
       # fails and the model may improvise with fake data. Flag this in
-      # the logs so the MDSL PATH CONVENTIONS guidance can be audited.
-      # See code_interpreter_claude.mdsl "PATH CONVENTIONS" block.
+      # the logs.
       if command.to_s.include?('~/monadic/data')
         Monadic::Utils::ExtraLogger.log {
           "[PythonExecution] ~/monadic/data detected in run_bash_command — model likely confused container vs host paths."

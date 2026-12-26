@@ -123,7 +123,6 @@ docs_dev/.nojekyll
 docs_dev/index.html
 docs_dev/assets/images/work-screen/*.svg
 docs_dev/**/*.md
-docs_dev/ruby_service/apps_tools_inventory.json
 
 # --- Icons ------------------------------------------------------------------
 icons/**/*.{png,svg,icns,ico}

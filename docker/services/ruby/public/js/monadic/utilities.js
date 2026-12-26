@@ -334,20 +334,21 @@ function listModels(models, openai = false, opts = {}) {
 // otherwise set focus on the message input
 //////////////////////////////
 
-  function setInputFocus() {
+  // options: those of focus() (preventScroll where the view is to stay).
+  function setInputFocus(options) {
     const startEl = $id("start");
     const liveEl = $id("lc-toggle");
     const easySubmitEl = $id("check-easy-submit");
     const autoSpeechEl = $id("check-auto-speech");
     if (startEl && startEl.offsetParent !== null) {
-      startEl.focus();
+      startEl.focus(options);
     } else if (liveEl && liveEl.offsetParent !== null) {
       // A live conversation has no text to type: Enter starts and ends it.
-      liveEl.focus();
+      liveEl.focus(options);
     } else if (easySubmitEl && easySubmitEl.checked && autoSpeechEl && autoSpeechEl.checked) {
       const voiceEl = $id("voice");
       const voiceNoteEl = $id("voice-note");
-      if (voiceEl) voiceEl.focus();
+      if (voiceEl) voiceEl.focus(options);
       // show #voice-note but set it to hide when the voice button is unfocused
       $show(voiceNoteEl);
       if (voiceEl) {
@@ -360,7 +361,7 @@ function listModels(models, openai = false, opts = {}) {
       }
     } else {
       const messageEl = $id("message");
-      if (messageEl) messageEl.focus();
+      if (messageEl) messageEl.focus(options);
     }
   }
 

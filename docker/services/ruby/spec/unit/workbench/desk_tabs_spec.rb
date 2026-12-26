@@ -254,6 +254,59 @@ RSpec.describe "The work screen's tabs" do
     end
   end
 
+  describe "the end of a reply that ran something" do
+    let(:agent) { { actor: :agent, source: "tool", tab: "tab-1", generation: 1, request_id: request_id } }
+    let(:held) { -> { board.focus_for(tab: "tab-1", generation: 1) } }
+
+    def made(name, origin)
+      File.write(File.join(@data, name), "x\n")
+      board.add_file(path: name, origin: origin, epoch: epoch).first
+    end
+
+    it "brings the files tab forward last when the reply made files" do
+      board.begin_reply(request_id)
+      made("chart.txt", agent)
+      board.focus!(tab: "tab-1", generation: 1, area: "terminal", request_id: request_id)
+      serial = held.call["serial"]
+      board.end_reply(request_id)
+      expect(held.call["area"]).to eq("files")
+      expect(held.call["serial"]).to be > serial
+    end
+
+    it "leaves the terminal in front when the reply made none" do
+      open_file("notes.txt")
+      board.begin_reply(request_id)
+      board.focus!(tab: "tab-1", generation: 1, area: "terminal", request_id: request_id)
+      before = held.call
+      board.end_reply(request_id)
+      expect(held.call).to eq(before)
+    end
+
+    it "leaves another tab the AI worked on last in front" do
+      board.begin_reply(request_id)
+      made("chart.txt", agent)
+      board.focus!(tab: "tab-1", generation: 1, area: "terminal", request_id: request_id)
+      board.focus!(tab: "tab-1", generation: 1, area: "whiteboard", request_id: request_id)
+      board.end_reply(request_id)
+      expect(held.call["area"]).to eq("whiteboard")
+    end
+
+    it "moves nothing for a connection an earlier reply brought the terminal to" do
+      live_tabs["tab-2"] = 1
+      board.begin_reply(request_id)
+      board.focus!(tab: "tab-1", generation: 1, area: "terminal", request_id: request_id)
+      board.end_reply(request_id)
+      before = held.call
+      later = Monadic::Workspace::Ids.generate(:request)
+      board.begin_reply(later)
+      made("chart.txt", agent.merge(tab: "tab-2", request_id: later))
+      board.focus!(tab: "tab-2", generation: 1, area: "terminal", request_id: later)
+      board.end_reply(later)
+      expect(held.call).to eq(before)
+      expect(board.focus_for(tab: "tab-2", generation: 1)["area"]).to eq("files")
+    end
+  end
+
   describe "a look by tab" do
     it "reads the whiteboard open in its tab when the user has a file in front, and only at its version" do
       notes = open_file("notes.txt")

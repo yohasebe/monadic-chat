@@ -401,6 +401,7 @@ module Monadic
         change do |data|
           next unless @reply == request_id
 
+          files_forward!(data, request_id)
           @reply = nil
           desk = turn_desk(data)
           data.delete('reply_request')
@@ -1434,6 +1435,7 @@ module Monadic
 
           @focus_serial += 1
           @focus[tab.to_s] = { generation: generation, area: area, serial: @focus_serial, voice: voice,
+                               request_id: (request_id unless voice),
                                since: Area::TABS.include?(since) ? since : nil }
           @reply_focus = area unless voice
           true
@@ -1977,6 +1979,24 @@ module Monadic
       # Latest is no one's once no file is there.
       def settle_layers!(data)
         data.delete('layers') if data['items'].each_value.none? { |item| item['place'] == 'latest' && Area.of(item) == Area::FILES }
+      end
+
+      # A reply that ends with the terminal brought forward and has put files
+      # on the desk (what its code made) brings the files tab forward last,
+      # for each connection it brought the terminal to.
+      def files_forward!(data, request_id)
+        return unless @reply_focus == Area::TERMINAL
+        return unless data['items'].each_value.any? do |item|
+          Area.of(item) == Area::FILES && item['place'] != 'stash' && item.dig('origin', 'request_id') == request_id
+        end
+
+        @focus.each_value do |held|
+          next unless held[:request_id] == request_id && held[:area] == Area::TERMINAL
+
+          held[:area] = Area::FILES
+          held[:serial] = (@focus_serial += 1)
+        end
+        @reply_focus = Area::FILES
       end
 
       # The ids of the files on the desk.

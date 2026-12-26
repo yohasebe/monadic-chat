@@ -30,6 +30,9 @@
     - A page's dialog in the work screen's browser is answered with `OK` or `Cancel` (with the text a prompt asks for), or `Leave` or `Stay`, in place of `Close`
     - The Workflow Viewer and the app's description show `Tools (Always)` and `Tools (Conditional)` closed, with a count; click one to open it
     - In the system settings, `Max Context Size` and `Max Output Tokens` are under `Limits`, beside the initial prompts
+    - A finished reply is shown from its first line
+    - The buttons to the top and the end of the chat stay at the foot of the view
+    - When code the AI ran leaves files, the `Files` tab comes forward at the end of the reply
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
     - The work screen has the tabs `Files`, `Whiteboard` and `Browser`; `Files` shows the desk of the present turn (`Now`, `Latest`), newest first, and a message's card shows the desk its turn left
     - In an app that runs code, the work screen has a `Terminal` tab with the code, commands and installs the AI ran and what they printed; it comes forward on the screen you asked from when the AI runs something

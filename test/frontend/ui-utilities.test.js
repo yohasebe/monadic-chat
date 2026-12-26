@@ -147,7 +147,7 @@ describe('UI Utilities', () => {
   });
 
   describe('adjustScrollButtons and the message box', () => {
-    it('keeps the buttons above the message box while it is in view, and at their place otherwise', () => {
+    it('keeps the buttons at the foot of the view, above the message box only where they would cover it', () => {
       const box = document.createElement('textarea');
       box.id = 'message';
       document.body.appendChild(box);
@@ -158,6 +158,9 @@ describe('UI Utilities', () => {
         uiUtils.adjustScrollButtons();
         expect(document.getElementById('back_to_bottom').style.bottom).toBe('208px');
         expect(document.getElementById('back_to_top').style.bottom).toContain('208px');
+        at(window.innerHeight - 300);
+        uiUtils.adjustScrollButtons();
+        expect(document.getElementById('back_to_bottom').style.bottom).toBe('60px');
         at(window.innerHeight + 300);
         uiUtils.adjustScrollButtons();
         expect(document.getElementById('back_to_bottom').style.bottom).toBe('60px');

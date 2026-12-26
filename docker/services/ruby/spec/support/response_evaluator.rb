@@ -517,7 +517,7 @@ module ResponseEvaluator
     },
 
     'CodeInterpreter' => {
-      expected_tools: %w[run_code execute_python check_environment run_python execute_code],
+      expected_tools: %w[run_code run_bash_command check_environment],
       pass_patterns: [
         /\b\d+\b/,  # Contains numbers (calculation result)
         /```/  # Code block
@@ -525,7 +525,7 @@ module ResponseEvaluator
     },
 
     'ResearchAssistant' => {
-      expected_tools: %w[fetch_web_content web_search search_web],
+      expected_tools: %w[web_search search_web fetch_web_content tavily_search deepseek_search mistral_web_search],
       # Note: load_research_progress alone is not sufficient
       pass_patterns: [
         /according to/i,
@@ -535,7 +535,7 @@ module ResponseEvaluator
     },
 
     'MermaidGrapher' => {
-      expected_tools: %w[create_mermaid_diagram render_mermaid],
+      expected_tools: %w[preview_mermaid],
       pass_patterns: [
         /```mermaid/i,
         /graph |flowchart |sequenceDiagram|classDiagram/i
@@ -543,14 +543,14 @@ module ResponseEvaluator
     },
 
     'ImageGenerator' => {
-      expected_tools: %w[generate_image create_image],
+      expected_tools: %w[create_image edit_image],
       pass_patterns: [
         /generating|created|image/i
       ]
     },
 
     'VideoGenerator' => {
-      expected_tools: %w[generate_video create_video],
+      expected_tools: %w[create_video],
       pass_patterns: [
         /video|generating|welcome|capabilities/i
       ]
@@ -576,7 +576,7 @@ module ResponseEvaluator
     },
 
     'AutoForge' => {
-      expected_tools: %w[create_project_structure initialize_project],
+      expected_tools: %w[generate_application validate_specification],
       pass_patterns: [
         /project|application|create|build|web/i
       ]

@@ -415,10 +415,7 @@ function startAudioCapture(start) {
         return;
       }
       localStream = stream;
-      // Check which STT model is selected
-      const sttModelSelect = $id("stt-model");
-      
-      // Choose audio formats based on the selected STT model
+      // Audio formats, best first
       let mimeTypes = [
         "audio/webm;codecs=opus", // Excellent compression
         "audio/webm",             // Good compression

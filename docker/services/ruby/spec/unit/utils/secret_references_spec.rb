@@ -53,6 +53,14 @@ RSpec.describe Monadic::Utils::SecretReferences do
       expect(refs.unresolved_keys([["GEMINI_API_KEY", "op://Vault/GEMINI/credential"], ["A", "plain"]]))
         .to eq(["GEMINI_API_KEY"])
     end
+
+    it "gives no credential whose text holds a reference among other characters, and names its key" do
+      ["\u201Cop://Test/A/f\u201D", "'\"op://Test/A/f\"'", "OPENAI_API_KEY=op://Test/A/f", " op://Test/A/f"].each do |text|
+        expect(refs.resolve("OPENAI_API_KEY", text)).to be_nil, text
+        expect(refs.unresolved_keys([["OPENAI_API_KEY", text]])).to eq(["OPENAI_API_KEY"])
+      end
+      expect(refs.resolve("SOME_NOTE", "see op://Test/A/f")).to eq("see op://Test/A/f")
+    end
   end
 
   describe ".read_delivered" do
@@ -148,6 +156,12 @@ RSpec.describe Monadic::Utils::SecretReferences do
       expect(refs.config_value("GEMINI_API_KEY", env)).to be_nil
       expect(refs.config_value("ABSENT_API_KEY", env)).to be_nil
     end
+
+    it "returns no malformed reference as a key" do
+      path = File.join(@dir, "malformed-env")
+      File.write(path, "A_API_KEY=\u201Cop://V/I/f\u201D\nB_API_KEY='\"op://V/I/f\"'\nC_API_KEY=KEY=op://V/I/f\n")
+      %w[A_API_KEY B_API_KEY C_API_KEY].each { |key| expect(refs.config_value(key, path)).to be_nil, key }
+    end
   end
 
   describe ".config_value without a file on disk" do
@@ -192,7 +206,8 @@ RSpec.describe Monadic::Utils::SecretReferences do
 
   describe ".scrub_env!" do
     it "removes references that Dotenv copied into ENV and keeps everything else" do
-      env = { "OPENAI_API_KEY" => "op://Test/OPENAI/credential", "XAI_API_KEY" => "xai-plain", "HOME" => "/root" }
+      env = { "OPENAI_API_KEY" => "op://Test/OPENAI/credential", "GROQ_API_KEY" => "\u201Cop://Test/GROQ/credential\u201D",
+              "XAI_API_KEY" => "xai-plain", "HOME" => "/root" }
       refs.scrub_env!(env)
       expect(env).to eq("XAI_API_KEY" => "xai-plain", "HOME" => "/root")
     end

@@ -132,18 +132,30 @@ function updateSttEmptyState() {
     if (placeholder) sel.value = '';
     return;
   }
-  const selectedOption = sel.options[sel.selectedIndex];
-  if (!sel.value || (selectedOption && selectedOption.disabled)) {
-    // Same policy as the TTS provider select: move to a REAL enabled
-    // option rather than leaving the placeholder or a disabled model
-    // selected
-    sel.value = enabled[0].value;
+  // The model the user chose, once its key enables it; until then, and
+  // without a choice, the first enabled one. The keys are confirmed one
+  // after another, so the selection is decided anew each time.
+  const chosen = typeof savedSetting === 'function' ? savedSetting('stt-model') : null;
+  const target = (enabled.find(function(o) { return o.value === chosen; }) || enabled[0]).value;
+  if (sel.value === target) return;
+  sel.value = target;
+  choosing = true;
+  try {
     if (typeof $dispatch === 'function') {
       $dispatch(sel, 'change');
     } else {
       sel.dispatchEvent(new Event('change', { bubbles: true }));
     }
+  } finally {
+    choosing = false;
   }
+}
+
+// Whether the change under way is the page's own, not the user's choice
+// (it is not saved).
+let choosing = false;
+function isSttChosenByPage() {
+  return choosing;
 }
 
 function initSttEmptyStateObserver() {
@@ -163,7 +175,7 @@ if (typeof document !== 'undefined') {
   }
 }
 
-const SttGate = { isRealtimeSttEnabled, selectedChatModel, isStsModelSelected, isSttModelAvailable, updateSttEmptyState, initSttEmptyStateObserver };
+const SttGate = { isRealtimeSttEnabled, selectedChatModel, isStsModelSelected, isSttModelAvailable, updateSttEmptyState, isSttChosenByPage, initSttEmptyStateObserver };
 
 if (typeof window !== 'undefined') {
   window.SttGate = SttGate;

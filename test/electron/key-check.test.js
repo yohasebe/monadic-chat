@@ -113,6 +113,15 @@ describe('provider table', () => {
     expect(answer.status).toBe('invalidInput');
     expect(calls).toHaveLength(0);
   });
+
+  it('does not send text with a 1Password reference in it', async () => {
+    const fetchImpl = jest.fn();
+    for (const key of ['"op://V/I/f"', 'KEY=op://V/I/f']) {
+      const answer = await keyCheck.checkKey({ envKey: 'OPENAI_API_KEY', key, fetchImpl });
+      expect(answer.status).toBe('badReference');
+    }
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
 });
 
 describe('key status', () => {

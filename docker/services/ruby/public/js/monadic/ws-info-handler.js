@@ -66,7 +66,10 @@ function handleInfo(data) {
   const appsSelect = $id("apps");
   const hasDOMOptions = appsSelect ? appsSelect.querySelectorAll("option").length > 0 : false;
 
-  if (!hasAppsData && !hasDOMOptions) {
+  if (!hasAppsData && !hasDOMOptions && !window.appsMessageCount) {
+    // The app list has not come yet: an answer to an earlier connection of
+    // this tab can arrive before it.
+  } else if (!hasAppsData && !hasDOMOptions) {
     const noAppsMsg = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.noAppsAvailable') : 'No apps available - check API keys in settings';
     setAlert(`<i class='fa-solid fa-bolt'></i> ${noAppsMsg}`, "warning");
   } else {

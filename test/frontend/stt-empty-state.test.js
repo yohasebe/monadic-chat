@@ -42,6 +42,8 @@ function loadSttGate() {
   return require(STT_GATE_PATH);
 }
 
+afterEach(() => { delete global.savedSetting; });
+
 describe('isSttModelAvailable', () => {
   test('is false while every model is disabled, the placeholder not counted', () => {
     buildSelect();
@@ -89,7 +91,8 @@ describe('updateSttEmptyState', () => {
     expect(sel.value).toBe('cohere-transcribe-2.0');
   });
 
-  test('leaves a valid enabled selection untouched', () => {
+  test('keeps the model the user chose', () => {
+    global.savedSetting = () => 'gemini-2.5-flash';
     const sel = buildSelect({
       enabledIds: ['openai-stt-4o-mini', 'gemini-stt-flash'],
       selectedValue: 'gemini-2.5-flash'
@@ -100,6 +103,45 @@ describe('updateSttEmptyState', () => {
     SttGate.updateSttEmptyState();
     expect(sel.value).toBe('gemini-2.5-flash');
     expect(changed).not.toHaveBeenCalled();
+  });
+
+  test('returns to the chosen model when its key is confirmed after another', () => {
+    global.savedSetting = () => 'gemini-2.5-flash';
+    const sel = buildSelect({ enabledIds: ['cohere-stt-transcribe'], selectedValue: 'gemini-2.5-flash' });
+    const SttGate = loadSttGate();
+    SttGate.updateSttEmptyState();
+    expect(sel.value).toBe('cohere-transcribe-2.0');
+
+    document.getElementById('gemini-stt-flash').disabled = false;
+    SttGate.updateSttEmptyState();
+    expect(sel.value).toBe('gemini-2.5-flash');
+  });
+
+  test('without a choice, takes the first model of the list whichever key came first', () => {
+    const sel = buildSelect({ enabledIds: ['cohere-stt-transcribe'] });
+    const SttGate = loadSttGate();
+    SttGate.updateSttEmptyState();
+    document.getElementById('openai-stt-4o-mini').disabled = false;
+    SttGate.updateSttEmptyState();
+    expect(sel.value).toBe('gpt-4o-mini-transcribe-2025-12-15');
+  });
+
+  test('says of its own change that the page made it, and of no other', () => {
+    const sel = buildSelect();
+    const SttGate = loadSttGate();
+    const byPage = [];
+    sel.addEventListener('change', () => byPage.push(SttGate.isSttChosenByPage()));
+    document.getElementById('cohere-stt-transcribe').disabled = false;
+    SttGate.updateSttEmptyState();
+    sel.dispatchEvent(new Event('change'));
+    expect(byPage).toEqual([true, false]);
+  });
+
+  test('the page saves only a model the user chose', () => {
+    const page = require('fs').readFileSync(path.resolve(__dirname, '../../docker/services/ruby/public/js/monadic.js'), 'utf8');
+    const saves = page.split('\n').filter((line) => line.includes('saveSetting("stt-model", params'));
+    expect(saves).toHaveLength(1);
+    expect(saves[0]).toContain('if (!window.SttGate.isSttChosenByPage())');
   });
 
   test('falls back to the placeholder when the only enabled model is disabled again', () => {

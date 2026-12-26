@@ -116,6 +116,7 @@ const LIMITS = {
 //   timeout      no full answer in time
 //   unreachable  network, DNS or TLS failure
 //   unexpected   anything else (redirect, 404, not JSON, unknown shape)
+//   badReference a 1Password reference with other text around it; not sent
 function statusForHttp(code) {
   if (code === 401 || code === 498) return 'rejected';
   if (code === 403) return 'forbidden';
@@ -226,6 +227,8 @@ async function checkKey({ envKey, key, providerDefaults, unsupportedProviders = 
   const spec = Object.prototype.hasOwnProperty.call(PROVIDERS, envKey) ? PROVIDERS[envKey] : null;
   if (!spec || unofferedKeys(unsupportedProviders).includes(envKey)) return { status: 'unsupported' };
   if (!isValidKeyText(key)) return { provider: spec.provider, status: 'invalidInput' };
+  // Text with a 1Password reference in it names the vault and the item.
+  if (key.includes('op://')) return { provider: spec.provider, status: 'badReference' };
   const lim = { ...LIMITS, ...limits };
 
   const controller = new AbortController();

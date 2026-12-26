@@ -34,9 +34,16 @@ module Monadic
         value.is_a?(String) && value.match?(REFERENCE)
       end
 
+      # A credential with a reference among other characters (curved quotation
+      # marks, NAME= before it): neither a key nor a reference to read.
+      def malformed_reference?(key, value)
+        value.is_a?(String) && value.include?("op://") && !reference?(value) && key.to_s.match?(CREDENTIAL_NAME)
+      end
+
       # The value to use for key: the value itself, or for a reference the
-      # resolved value, or nil when it could not be resolved.
+      # resolved value, or nil when it could not be resolved or is malformed.
       def resolve(key, value)
+        return nil if malformed_reference?(key, value)
         return value unless reference?(value)
 
         resolved[key]
@@ -61,7 +68,7 @@ module Monadic
 
       # Keys whose references could not be resolved, for messages.
       def unresolved_keys(pairs)
-        pairs.select { |key, value| reference?(value) && resolved[key].nil? }.map(&:first)
+        pairs.select { |key, value| malformed_reference?(key, value) || (reference?(value) && resolved[key].nil?) }.map(&:first)
       end
 
       def resolved
@@ -96,7 +103,7 @@ module Monadic
         env.to_h.each do |key, value|
           from_file = loaded.key?(key) && loaded[key] == value && key.match?(CREDENTIAL_NAME)
           removed[key] = value if from_file
-          env.delete(key) if reference?(value) || from_file
+          env.delete(key) if reference?(value) || malformed_reference?(key, value) || from_file
         end
         @removed_credentials = removed_credentials.merge(removed).freeze
       end

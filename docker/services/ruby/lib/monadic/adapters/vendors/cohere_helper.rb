@@ -787,6 +787,8 @@ module CohereHelper
             end
             Monadic::Utils::ExtraLogger.log { "[Cohere RESPONSE ERROR] status=#{res.status} body=#{body_preview}" }
           end
+          break if request_refused?(res)
+
           sleep RETRY_DELAY * (i + 1)
         rescue HTTP::Error, HTTP::TimeoutError => e
           next unless i == MAX_RETRIES - 1

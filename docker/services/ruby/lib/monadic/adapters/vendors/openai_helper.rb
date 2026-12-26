@@ -1110,7 +1110,7 @@ module OpenAIHelper
         res = post_with_workbench_looks(session, provider: "openai", model: body["model"]) do
           http.timeout(**timeout_settings).post(target_uri, json: body)
         end
-        break if res.status.success?
+        break if res.status.success? || request_refused?(res)
 
         sleep RETRY_DELAY
       end

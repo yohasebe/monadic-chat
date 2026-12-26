@@ -2284,7 +2284,9 @@ module GeminiHelper
           break
         end
 
-        Monadic::Utils::ExtraLogger.log { "[execute_gemini_api_call] Non-success status: #{res.status}, retrying..." }
+        Monadic::Utils::ExtraLogger.log { "[execute_gemini_api_call] Non-success status: #{res.status}" }
+        break if request_refused?(res)
+
         sleep RETRY_DELAY
       end
     end

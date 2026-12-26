@@ -147,6 +147,8 @@
     - Second Opinion works with Grok 4.6 and 4.7, and AI User asks them for their lowest reasoning level
     - `Cancel` takes the half-written reply away
     - The line that says where a new image is gets read aloud in the language of the interface
+    - Language Practice and Voice Interpreter show the reply with Gemini, and with Grok also when a language was set
+    - With `Conversation Language` on `Automatic`, an app that speaks first begins in the language of the interface
     - The speaking style the AI writes for the voice no longer appears in a reply that used a tool
     - Speech input with `GPT Realtime Whisper` is transcribed again
     - Speech input stopped before the recording begins no longer leaves the page processing

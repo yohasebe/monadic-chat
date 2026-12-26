@@ -639,7 +639,7 @@ module CohereHelper
         # Add language reminder at the end of flattened text
         lang = session[:runtime_settings]&.[](:language)
         if lang == "auto"
-          conversation_text += "\n\nIMPORTANT: Respond in the same language as the user's latest message (after 'Now, the user asks:'). Default to English if unclear."
+          conversation_text += "\n\nIMPORTANT: Respond in the same language as the user's latest message (after 'Now, the user asks:'). Default to #{Monadic::Utils::LanguageConfig.opening_language(lang, session.dig(:parameters, "ui_language"))} if unclear."
         elsif lang && lang != ""
           lang_info = Monadic::Utils::LanguageConfig::LANGUAGES[lang]
           if lang_info
@@ -869,7 +869,7 @@ module CohereHelper
 
     # Handle non-tool messages and update session
     if role != "tool"
-      message ||= "Hi there!"
+      message ||= Monadic::Utils::LanguageConfig.opening_request(session)
 
       html = if message != ""
                markdown_to_html(message)
@@ -988,16 +988,12 @@ module CohereHelper
     body["messages"].map! { |msg| normalize_cohere_message(msg) }
     body["messages"].reject! { |msg| cohere_message_empty?(msg) }
 
-    # Ensure at least one user message
+    # Ensure at least one user message, before the rounds of tool calls
     unless body["messages"].any? { |m| m.is_a?(Hash) && m["role"] == "user" && extract_cohere_text(m).to_s.strip != "" }
       fallback_text = obj["message"].to_s.strip
-      fallback_text = "Hello" if fallback_text.empty?
-      body["messages"] << normalize_cohere_message({ "role" => "user", "content" => [{ "type" => "text", "text" => fallback_text }] })
-    end
-
-    # Handle initiate_from_assistant
-    if body["messages"].length == 1 && body["messages"][0]["role"] == "system"
-      body["messages"] << { "role" => "user", "content" => "Please proceed according to your system instructions and introduce yourself." }
+      fallback_text = Monadic::Utils::LanguageConfig.opening_request(session) if fallback_text.empty?
+      after_system = body["messages"].index { |m| m["role"] != "system" } || body["messages"].size
+      body["messages"].insert(after_system, normalize_cohere_message({ "role" => "user", "content" => [{ "type" => "text", "text" => fallback_text }] }))
     end
 
     # Capability audit

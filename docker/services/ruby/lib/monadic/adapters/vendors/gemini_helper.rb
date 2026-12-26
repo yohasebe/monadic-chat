@@ -1960,7 +1960,7 @@ module GeminiHelper
     if body["contents"].empty? && body["systemInstruction"]
       body["contents"] << {
         "role" => "user",
-        "parts" => [{ "text" => "Hello" }]
+        "parts" => [{ "text" => Monadic::Utils::LanguageConfig.opening_request(session) }]
       }
     end
 
@@ -3234,6 +3234,9 @@ module GeminiHelper
       else
         tool_result_content = new_results.to_s.strip
       end
+
+      # Empty, as the reply's text is what a tool was given.
+      return new_results if tool_result_content.empty? && Monadic::Utils::TtsTextExtractor.text_taken?(session)
 
       # Carry the reasoning trace through the tool-result assembly so the final
       # card keeps its Thinking panel (this path drops everything but "content").

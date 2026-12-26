@@ -9,9 +9,9 @@ module Monadic
       # Detects the conversation language for finding names when the sidebar
       # is set to "auto". Operates on user-typed text received via WebSocket
       # (handle_ws_streaming) BEFORE any vendor adapter reconstructs the
-      # messages array. This matters because vendor adapters can inject
-      # placeholder user messages (e.g. OpenAI Responses API injects
-      # "Let's start" when input_messages is empty), which would otherwise
+      # messages array. This matters because vendor adapters put a message
+      # of the app's in the user's place where the assistant begins the chat
+      # (LanguageConfig.opening_request), which would otherwise
       # become the "first user message" seen by the detector and lock the
       # session to the wrong language.
       #

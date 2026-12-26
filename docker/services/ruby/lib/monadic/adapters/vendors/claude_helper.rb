@@ -958,7 +958,7 @@ module ClaudeHelper
     end
 
     if messages.empty? && obj["ai_user"] != "true"
-      messages << { "role" => "user", "content" => [{ "type" => "text", "text" => "Hello." }] }
+      messages << { "role" => "user", "content" => [{ "type" => "text", "text" => Monadic::Utils::LanguageConfig.opening_request(session) }] }
     end
 
     if !messages.empty? && messages.last["role"] == "user"
@@ -1026,15 +1026,6 @@ module ClaudeHelper
     end
 
     body["messages"] = messages
-
-    # Handle initiate_from_assistant case
-    has_user_message = body["messages"].any? { |msg| msg["role"] == "user" }
-    if !has_user_message && obj["initiate_from_assistant"]
-      body["messages"] << {
-        "role" => "user",
-        "content" => [{ "type" => "text", "text" => "Please proceed according to your system instructions and introduce yourself." }]
-      }
-    end
 
     # The turn's message takes the suffix in every request of the turn (the
     # rounds of tool calls are added after it); the greeting takes none.

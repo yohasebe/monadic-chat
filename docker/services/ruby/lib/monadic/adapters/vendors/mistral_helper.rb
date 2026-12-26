@@ -1238,7 +1238,7 @@ module MistralHelper
     if body["messages"].length == 1 && body["messages"][0]["role"] == "system"
       body["messages"] << {
         "role" => "user",
-        "content" => "Please proceed according to your system instructions and introduce yourself."
+        "content" => Monadic::Utils::LanguageConfig.opening_request(session)
       }
     end
 

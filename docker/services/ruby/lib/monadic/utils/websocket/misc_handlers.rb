@@ -511,10 +511,6 @@ module WebSocketHelper
     old_language = session[:runtime_settings][:language] if session[:runtime_settings]
     new_language = obj["new_language"]
 
-    # Update UI language in parameters as well
-    session[:parameters] ||= {}
-    session[:parameters]["ui_language"] = new_language
-
     # Initialize runtime_settings if not exists
     session[:runtime_settings] ||= {
       language: "auto",
@@ -526,13 +522,6 @@ module WebSocketHelper
       session[:runtime_settings][:language_updated_at] = Time.now
 
       Monadic::Utils::ExtraLogger.log { "UPDATE_LANGUAGE: #{old_language} -> #{new_language}\n  Runtime settings: #{session[:runtime_settings].inspect}" }
-
-      # Resend apps data with updated language descriptions
-      apps_data = prepare_apps_data(new_language)
-      unless apps_data.empty?
-        apps_message = { "type" => "apps", "content" => apps_data }.to_json
-        send_or_broadcast(apps_message, ws_session_id)
-      end
 
       # Notify client of successful update
       language_name = if new_language == "auto"

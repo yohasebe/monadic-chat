@@ -65,6 +65,12 @@ module Monadic
         [{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => "" } }] }]
       end
 
+      # Whether a tool of this reply was given the reply's text. The provider
+      # then returns no text of its own (reply_ended), and none stands in for it.
+      def text_taken?(session)
+        session.respond_to?(:[]) && !session[:tts_text].to_s.strip.empty?
+      end
+
       # A message begins to be answered: what a reply stopped before its end
       # (a Cancel, an error) left is not this reply's. Its text is not spoken
       # with this one, and its mark does not keep this reply's tools from

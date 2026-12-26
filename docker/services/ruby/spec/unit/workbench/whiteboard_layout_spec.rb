@@ -73,7 +73,7 @@ RSpec.describe Monadic::Workbench::WhiteboardLayout do
 
     it "routes as the shared cases say" do
       cases["routes"].each do |c|
-        expect(layout.route(c["a"], c["b"], c["obstacles"])).to eq(c["route"].map { |p| p.map(&:to_f) }), c["name"]
+        expect(layout.route(c["a"], c["b"], c["obstacles"], flow: c["flow"], round: c["round"] || false, label: c["label"] || [0, 0])).to eq(c["route"].map { |p| p.map(&:to_f) }), c["name"]
       end
     end
 

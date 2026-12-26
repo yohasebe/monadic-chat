@@ -32,13 +32,17 @@ module Monadic
           raise Refused.new('drawing', 'the browser has no window to look at yet') unless view.window
 
           local_page!(caller.chat_id)
+          if MonadicSharedTools::BrowserOperator.operating?(caller.chat_id)
+            raise Refused.new('user_operating', 'the user is operating the browser now; it is looked at once they finish')
+          end
+
           binding = WorkScreen::BrowserBinding.new(caller.tab, caller.generation, caller.chat_id, view.epoch,
                                                    view.instance, view.session, view.window)
           shot = snapshot.take(binding, deadline: deadline)
           local_page!(caller.chat_id, shot[:url])
           image = ImageValue.checked(shot[:png], source: 'workbench_browser')
           { name: title(shot[:title]), path: address(shot[:url]), image: image, crop: shot[:crop],
-            holds: -> { binding.broken.nil? } }
+            holds: -> { binding.broken.nil? && !MonadicSharedTools::BrowserOperator.operating?(caller.chat_id) } }
         rescue WorkScreen::Snapshot::Failed => e
           raise Refused.new(REASONS.include?(e.reason) ? e.reason : 'browser_unavailable', e.message)
         end

@@ -137,6 +137,15 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
         expect(board.look_target(tab: "tab-1", generation: 1).item["id"]).to eq(cat["id"])
       end
 
+      it "lists a text by its box, and a line with right angles by the points it goes through" do
+        shapes = [{ "id" => "t", "type" => "text", "x" => 0, "y" => 0, "text" => "ab", "size" => 20 },
+                  { "id" => "b", "type" => "rect", "x" => 200, "y" => 100, "w" => 100, "h" => 60 },
+                  { "id" => "l", "type" => "arrow", "from" => "t", "to" => "b", "route" => "elbow", "x1" => 0, "y1" => 0, "x2" => 250, "y2" => 130 }]
+        listed = shapes.map { |s| Monadic::Workbench::Look.listed_shape(s, shapes, Monadic::Workbench::Whiteboard::PLAIN) }
+        expect(listed[0]).to include("w" => 24.0, "h" => 25.0, "size" => 20)
+        expect(listed[2]["path"]).to eq([[24.0, 12.5], [112.0, 12.5], [112.0, 130.0], [200.0, 130.0]])
+      end
+
       it "reads a whiteboard the tab has not selected from its file, without asking the page for its picture" do
         write("boards/plan.wb.json", JSON.generate({ "shapes" => [{ "id" => "s1", "type" => "text", "x" => 1, "y" => 2, "text" => "Plan A" }] }))
         plan = open_file("boards/plan.wb.json")

@@ -60,9 +60,9 @@ RSpec.describe Monadic::Workbench::Draw do
   def kept(path) = JSON.parse(File.read(File.join(@data, path)))["shapes"]
 
   let(:diagram) do
-    JSON.generate([{ "id" => "order", "type" => "box", "x" => 100, "y" => 100, "w" => 220, "h" => 90, "text" => "Order" },
+    JSON.generate([{ "id" => "order", "type" => "box", "x" => 100, "y" => 100, "w" => 220, "h" => 120, "text" => "Order" },
                    { "id" => "link", "type" => "arrow", "from" => "order", "to" => "ship" },
-                   { "id" => "ship", "type" => "ellipse", "x" => "600", "y" => 100, "w" => 220, "h" => 90,
+                   { "id" => "ship", "type" => "ellipse", "x" => "600", "y" => 100, "w" => 220, "h" => 120,
                      "text" => "Ship", "color" => "green" }])
   end
 
@@ -73,10 +73,10 @@ RSpec.describe Monadic::Workbench::Draw do
     expect(Monadic::Workbench::Made.pending(request_id)).to eq([path])
     expect(done[:added]).to eq(%w[order ship link])
     order, ship, link = shapes_of(done[:item])
-    expect(order).to include("type" => "rect", "by" => "ai", "color" => "violet", "text" => "Order", "size" => 20)
-    expect(ship).to include("type" => "ellipse", "x" => 600.0, "color" => "green")
+    expect(order).to include("type" => "rect", "by" => "ai", "color" => "navy", "stroke" => 3, "fill" => "light", "text" => "Order", "size" => 40)
+    expect(ship).to include("type" => "ellipse", "x" => 600.0, "color" => "green", "fill" => "light")
     # Its ends at the middles of the two shapes (drawn at their edges).
-    expect(link).to include("from" => "order", "to" => "ship", "x1" => 210.0, "y1" => 145.0, "x2" => 710.0, "y2" => 145.0)
+    expect(link).to include("from" => "order", "to" => "ship", "x1" => 210.0, "y1" => 160.0, "x2" => 710.0, "y2" => 160.0)
     expect(described_class.seal(request_id)).to eq([{ "path" => path, "ids" => %w[order ship link] }])
   end
 
@@ -133,6 +133,135 @@ RSpec.describe Monadic::Workbench::Draw do
       expect([link["x1"], link["y1"]]).to eq([shapes["a"]["x"] + (shapes["a"]["w"] / 2), shapes["a"]["y"] + (shapes["a"]["h"] / 2)])
       expect(done[:issues]).to eq([])
       expect { described_class.run(caller_for, shapes: flow, layout: "diagonal") }.to raise_error(described_class::Refused, /layout/)
+    end
+
+    it "places the texts lines join with the boxes, and tells where each was put" do
+      flow = [{ "id" => "g", "type" => "text", "text" => "Grammar", "size" => 40, "x" => 5, "y" => 5 },
+              { "id" => "m", "type" => "box", "text" => "Merge" }, { "id" => "title", "type" => "text", "text" => "Map", "x" => 700, "y" => 800 },
+              { "type" => "arrow", "from" => "g", "to" => "m" }]
+      done = described_class.run(caller_for, shapes: flow, layout: "right")
+      shapes = shapes_of(done[:item]).to_h { |sh| [sh["id"], sh] }
+      expect(shapes["g"]["x"] + layout.bounds(shapes["g"])[2]).to be < shapes["m"]["x"]
+      expect(shapes["title"]).to include("x" => 700.0, "y" => 800.0)
+      expect(done[:placed].map { |p| p["id"] }).to contain_exactly("g", "m")
+      expect(done[:placed].find { |p| p["id"] == "m" }).to include("x" => shapes["m"]["x"].round, "w" => shapes["m"]["w"].round)
+      expect(done[:issues]).to eq([])
+    end
+
+    it "lays out nothing the AI did not ask to: shapes given places stay there" do
+      done = described_class.run(caller_for, shapes: [
+        { "id" => "a", "type" => "box", "x" => 900, "y" => 600, "text" => "A" }, { "id" => "b", "type" => "box", "x" => 100, "y" => 100, "text" => "B" },
+        { "type" => "arrow", "from" => "a", "to" => "b" }
+      ])
+      shapes = shapes_of(done[:item]).to_h { |sh| [sh["id"], sh] }
+      expect(shapes["a"]).to include("x" => 900.0, "y" => 600.0)
+      expect(shapes["b"]).to include("x" => 100.0, "y" => 100.0)
+      expect(done[:placed]).to eq([])
+    end
+
+    it "joins the rows of a diagram laid out down from below to above, and tells a line with little room" do
+      done = described_class.run(caller_for, layout: "down", shapes: [
+        { "id" => "a", "type" => "box", "text" => "A" }, { "id" => "b", "type" => "box", "text" => "B" }, { "id" => "c", "type" => "box", "text" => "C" },
+        { "id" => "ab", "type" => "arrow", "from" => "a", "to" => "b" }, { "id" => "ac", "type" => "arrow", "from" => "a", "to" => "c" }
+      ])
+      list = shapes_of(done[:item])
+      a = layout.bounds(list.find { |sh| sh["id"] == "a" })
+      %w[ab ac].each { |id| expect(layout.path_of(list.find { |sh| sh["id"] == id }, list).first[1]).to eq(a[1] + a[3]) }
+      expect(done[:issues]).to eq([])
+      near = described_class.run(caller_for, layout: "exact", shapes: [{ "id" => "b", "x" => a[0], "y" => a[1] + a[3] + 10 }])
+      expect(near[:issues]).to eq([])
+      near = described_class.run(caller_for, shapes: [{ "id" => "ab", "text" => "x" }])
+      expect(near[:issues]).to eq(["ab has little room between a and b"])
+    end
+
+    it "gives a diagram that needs the room smaller texts, and leaves a size the AI gave" do
+      size_of = lambda do |count, extra = {}|
+        ids = (1..count).map { |n| "s#{n}" }
+        drawn = described_class.run(caller_for, layout: "right", shapes: ids.map { |id| { "id" => id, "type" => "box", "text" => "Step" }.merge(extra) } +
+          ids.each_cons(2).map { |from, to| { "type" => "arrow", "from" => from, "to" => to } })
+        list = shapes_of(drawn[:item])
+        described_class.run(caller_for, remove: list.map { |sh| sh["id"] })
+        list.filter_map { |sh| sh["size"] }.uniq
+      end
+      expect(size_of.call(4)).to eq([40])
+      expect(size_of.call(8)).to eq([32])
+      expect(size_of.call(4, "size" => 48)).to eq([48])
+    end
+
+    it "fills no box of a picture unasked" do
+      done = described_class.run(caller_for, layout: "exact", shapes: [{ "id" => "wall", "type" => "box", "x" => 100, "y" => 100, "w" => 200, "h" => 200 }])
+      expect(shapes_of(done[:item])[0]).to include("fill" => "none", "color" => "navy", "stroke" => 3)
+    end
+
+    it "takes one of two arrows between the same shapes round them: the one that leads back, else the later" do
+      done = described_class.run(caller_for, layout: "right", shapes: [
+        { "id" => "a", "type" => "box", "text" => "A" }, { "id" => "b", "type" => "box", "text" => "B" },
+        { "id" => "back", "type" => "arrow", "from" => "b", "to" => "a", "text" => "again" }, { "id" => "on", "type" => "arrow", "from" => "a", "to" => "b" }
+      ])
+      list = shapes_of(done[:item])
+      ways = ->(shapes) { %w[on back].map { |id| layout.path_of(shapes.find { |sh| sh["id"] == id }, shapes).size } }
+      expect(ways.call(list)).to eq([2, 4]).or eq([4, 2])
+      a, b = %w[a b].map { |id| list.find { |sh| sh["id"] == id } }
+      expect(ways.call(list)).to eq(a["x"] < b["x"] ? [2, 4] : [4, 2])
+      same = list.map { |sh| sh["id"] == "back" ? sh.merge("from" => "a", "to" => "b") : sh }
+      expect(ways.call(same)).to eq(same.index { |sh| sh["id"] == "on" } < same.index { |sh| sh["id"] == "back" } ? [2, 4] : [4, 2])
+    end
+
+    it "arranges the shapes named on the board, with new ones, and leaves the others" do
+      described_class.run(caller_for, shapes: [
+        { "id" => "a", "type" => "box", "x" => 900, "y" => 600, "text" => "A" }, { "id" => "b", "type" => "box", "x" => 100, "y" => 100, "text" => "B" },
+        { "id" => "other", "type" => "box", "x" => 1300, "y" => 900, "text" => "C" },
+        { "id" => "ab", "type" => "arrow", "from" => "a", "to" => "b" }
+      ])
+      done = described_class.run(caller_for, arrange: %w[a b], layout: "right", shapes: [
+        { "id" => "n", "type" => "box", "text" => "N" }, { "type" => "arrow", "from" => "b", "to" => "n" }
+      ])
+      shapes = shapes_of(done[:item]).to_h { |sh| [sh["id"], sh] }
+      expect(%w[a b n].map { |id| shapes[id]["x"] }).to eq(%w[a b n].map { |id| shapes[id]["x"] }.sort)
+      expect(shapes["a"]["x"]).to eq(100.0)
+      expect(shapes["other"]).to include("x" => 1300.0, "y" => 900.0)
+      expect(done[:changed]).to contain_exactly("a", "b")
+      expect(done[:placed].map { |p| p["id"] }).to contain_exactly("a", "b", "n")
+
+      described_class.run(caller_for, shapes: [{ "id" => "n", "x" => 700, "y" => 640 }])
+      expect(kept(done[:item].dig("file", "path")).find { |sh| sh["id"] == "n" }).to include("x" => 700.0, "y" => 640.0)
+      expect { described_class.run(caller_for, arrange: %w[a b]) }.to raise_error(described_class::Refused, /arrange needs layout/)
+      expect { described_class.run(caller_for, arrange: %w[ab], layout: "right") }.to raise_error(described_class::Refused, /names no box/)
+    end
+
+    it "moves nothing of the board when the shapes arranged do not fit on it" do
+      ids = (1..8).map { |n| "s#{n}" }
+      done = described_class.run(caller_for, shapes: ids.each_with_index.map { |id, n|
+        { "id" => id, "type" => "box", "x" => 40 + ((n % 4) * 300), "y" => 40 + ((n / 4) * 300), "w" => 260, "h" => 80, "text" => id }
+      } + ids.each_cons(2).map { |from, to| { "type" => "arrow", "from" => from, "to" => to } })
+      before = shapes_of(done[:item])
+      expect { described_class.run(caller_for, arrange: ids, layout: "right") }
+        .to raise_error(described_class::Refused, /nothing was moved: .*larger than the board/)
+      after = described_class.run(caller_for, shapes: [{ "id" => "last", "type" => "box", "x" => 40, "y" => 900, "text" => "L" }])
+      expect(shapes_of(after[:item]).reject { |sh| sh["id"] == "last" }).to eq(before)
+    end
+
+    it "draws new shapes that go a little over the board, and refuses more, saying why each time" do
+      row = lambda do |count|
+        ids = (1..count).map { |n| "s#{n}" }
+        ids.map { |id| { "id" => id, "type" => "box", "w" => 300, "h" => 80, "text" => id } } +
+          ids.each_cons(2).map { |from, to| { "type" => "arrow", "from" => from, "to" => to } }
+      end
+      expect { described_class.run(caller_for, layout: "right", shapes: row.call(12)) }
+        .to raise_error(described_class::Refused, /not drawn: .*larger than the board; use fewer or smaller ones/)
+      done = described_class.run(caller_for, layout: "right", shapes: row.call(6))
+      expect(done[:placed].size).to eq(6)
+      expect(done[:issues].join).to include("larger than the board")
+    end
+
+    it "marks the lines of rows, takes the mark off for columns, and keeps no other mark" do
+      shapes = [{ "id" => "a", "type" => "box", "x" => 40, "y" => 40, "text" => "A" },
+                { "id" => "b", "type" => "box", "x" => 500, "y" => 40, "text" => "B" },
+                { "id" => "ab", "type" => "arrow", "from" => "a", "to" => "b", "flow" => "up" }]
+      flow = ->(done) { shapes_of(done[:item]).find { |sh| sh["id"] == "ab" }["flow"] }
+      expect(flow.call(described_class.run(caller_for, shapes: shapes))).to be_nil
+      expect(flow.call(described_class.run(caller_for, arrange: %w[a b], layout: "down"))).to eq("down")
+      expect(flow.call(described_class.run(caller_for, arrange: %w[a b], layout: "right"))).to be_nil
     end
 
     it "moves a new box off what is drawn, grows a box to its text, and tells both" do
@@ -203,7 +332,7 @@ RSpec.describe Monadic::Workbench::Draw do
       expect(out["issues"]).to eq(["st goes through b"])
       shapes = shapes_of(described_class.run(caller_for, shapes: [], remove: ["nothing"])[:item]).to_h { |sh| [sh["id"], sh] }
       expect(shapes["ac"]).to include("route" => "elbow")
-      expect(shapes["st"]).to include("route" => "straight", "text" => "direct", "size" => 20)
+      expect(shapes["st"]).to include("route" => "straight", "text" => "direct", "size" => 40)
     end
   end
 

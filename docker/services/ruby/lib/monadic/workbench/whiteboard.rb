@@ -156,6 +156,8 @@ module Monadic
           %w[from to].each { |end_| out[end_] = shape[end_] if shape[end_].is_a?(String) && shape[end_].match?(ID) }
           # Drawn with right angles ('elbow') or straight (the default).
           out['route'] = shape['route'] if ROUTES.include?(shape['route'])
+          # In a diagram laid out in rows: it leaves and arrives up or down.
+          out['flow'] = 'down' if shape['flow'] == 'down'
           # A text written by it (near its middle), when there is one.
           unless shape['text'].nil? || shape['text'].to_s.strip.empty?
             out['text'] = text_of(shape['text'])

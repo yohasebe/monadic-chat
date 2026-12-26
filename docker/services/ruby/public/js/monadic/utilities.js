@@ -1061,8 +1061,7 @@ function setParams() {
 
   const modelEl = $id("model");
   params["model"] = modelEl ? modelEl.value : null;
-  // The interface language, for what an app writes in the user's own
-  // language (Language Practice's advice).
+  // The interface language, which a chat with no language chosen begins in.
   params["ui_language"] = savedSetting('ui-language') || "en";
 
   // Handle reasoning/thinking parameters with provider-specific mapping

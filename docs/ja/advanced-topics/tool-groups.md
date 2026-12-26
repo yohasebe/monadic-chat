@@ -150,7 +150,7 @@
 - マニュアルのページを、パスで指定して少しずつ読む
 - このコンピューターの上で読み、外には何も送らない。ヘルプデータがインストールされていないときは、インストールのしかたを返す
 
-**使っているアプリ**：すべてのアプリ。ただし `desk` で `help false` としたアプリを除く（Voice Interpreter、Language Practice）。[アプリでのマニュアルと Wikipedia](../basic-usage/basic-apps.md#manual-and-wikipedia) を参照
+**使っているアプリ**：すべてのアプリ。ただし `desk` で `help false` としたアプリを除く（Voice Interpreter）。[アプリでのマニュアルと Wikipedia](../basic-usage/basic-apps.md#manual-and-wikipedia) を参照
 
 #### Wikipedia（2 ツール）
 **必要なもの**：設定の **AI が使える情報源** で **Wikipedia（会話の中で）** がオンであること
@@ -159,7 +159,7 @@
 - 記事を、書式のない文として少しずつ読む
 - 検索語と記事名は Wikipedia に送られる
 
-**使っているアプリ**：すべてのアプリ。ただし `desk` で `wikipedia false` としたアプリを除く（Voice Interpreter、Language Practice）
+**使っているアプリ**：すべてのアプリ。ただし `desk` で `wikipedia false` としたアプリを除く（Voice Interpreter）
 
 #### ブラウザー（4 ツール）
 **必要なもの**：作業画面（Selenium と Python のコンテナ。ページを開くときに起動します）
@@ -169,7 +169,7 @@
 - ページをスクロールし、履歴で戻る・進む
 - ローカルやプライベートなネットワークのページは、開くことも押すこともしない
 
-**使っているアプリ**：すべてのアプリ。ただし `desk` で `browser :look` または `browser :off` としたアプリを除く（Voice Interpreter、Language Practice は `:look`）。[ブラウザー](../basic-usage/ai-tools.md#browser)を参照
+**使っているアプリ**：すべてのアプリ。ただし `desk` で `browser :look` または `browser :off` としたアプリを除く（Voice Interpreter は `:look`）。[ブラウザー](../basic-usage/ai-tools.md#browser)を参照
 
 #### Media（1 ツール）
 **必要なもの**：OpenAI、Anthropic、Gemini、xAI のどれかで動くアプリと、そのプロバイダーの API キー

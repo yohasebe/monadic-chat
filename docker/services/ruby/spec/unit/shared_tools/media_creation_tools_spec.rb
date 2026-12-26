@@ -144,13 +144,13 @@ RSpec.describe MonadicSharedTools::MediaCreation do
       expect(Monadic::Workbench::Desk::FILE_GROUPS).to include(*groups)
     end
 
-    it "are opened by the Chat of their own provider, the apps based on it and its Live Conversation, and by no other app" do
+    it "are opened by the Chat of their own provider, its Live Conversation and the apps based on them, and by no other app" do
       apps = File.expand_path("../../../apps", __dir__)
       files = Dir.glob(File.join(apps, "**", "*.mdsl"))
       opened = groups.to_h do |name|
         [name, files.select { |file| MdslSource.read(file).match?(/^\s*reachable_skills .*:#{name}\b/) }.map { |file| File.basename(file) }]
       end
-      of = ->(provider) { (MdslSource.with_based(["chat_#{provider}.mdsl"]) + ["live_conversation_#{provider}.mdsl"]).sort }
+      of = ->(provider) { MdslSource.with_based(["chat_#{provider}.mdsl", "live_conversation_#{provider}.mdsl"]) }
 
       expect(files.size).to be > 20
       expect(opened.transform_values(&:sort))

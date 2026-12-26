@@ -1268,6 +1268,27 @@ RSpec.describe 'STS voice whitelist' do
     expect(state_for(params)[:interface]).to be_nil
   end
 
+  # From the app's setting to what the providers are sent: practice tells
+  # the two languages apart and leaves the user's speech in neither.
+  {
+    'gpt-realtime-2.1' => %i[transcription language], 'grok-voice-3.0' => %i[transcription language_hint]
+  }.each do |model, heard|
+    it "sends #{model} the languages of a practice, and no language of the user's speech" do
+      told = 'LANGUAGES: The language being practised'
+      session_of = lambda do |settings|
+        stub_const('APPS', { 'Speaking' => Struct.new(:settings).new(settings) })
+        state = state_for({ 'app_name' => 'Speaking', 'model' => model, 'conversation_language' => 'ja' })
+        harness.send(:build_sts_session_update_payload, state)[:session]
+      end
+      practice = session_of.call({ 'language_practice' => true })
+      talk = session_of.call({})
+      expect(practice[:instructions]).to include(told)
+      expect(practice.dig(:audio, :input, *heard)).to be_nil
+      expect(talk[:instructions]).not_to include(told)
+      expect(talk.dig(:audio, :input, *heard)).to eq('ja')
+    end
+  end
+
   it 'keeps a voice the realtime API supports' do
     st = state_for({ 'model' => 'gpt-realtime-2.1', 'tts_voice' => 'coral' })
     expect(st[:voice]).to eq('coral')

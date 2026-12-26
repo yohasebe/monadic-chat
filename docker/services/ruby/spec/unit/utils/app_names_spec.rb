@@ -28,15 +28,18 @@ RSpec.describe Monadic::Utils::AppNames do
   end
 
   it "lists an app with the names it took the place of" do
-    expect(described_class.with_former("ChatClaude")).to eq(%w[ChatClaude ChatPlusClaude SecondOpinionClaude WebInsightClaude VisualWebExplorerClaude])
+    expect(described_class.with_former("ChatClaude")).to eq(%w[ChatClaude ChatPlusClaude SecondOpinionClaude WebInsightClaude VisualWebExplorerClaude
+                                                              LanguagePracticeClaude LanguagePracticePlusClaude])
     expect(described_class.with_former("MathTutorClaude")).to eq(%w[MathTutorClaude])
   end
 
-  it "gives Language Practice for the former Language Practice Plus" do
-    expect(described_class.current("LanguagePracticePlusOpenAI")).to eq("LanguagePracticeOpenAI")
-    expect(described_class.current("LanguagePracticePlusClaude")).to eq("LanguagePracticeClaude")
-    expect(described_class.with_former("LanguagePracticeOpenAI")).to include("LanguagePracticeOpenAI", "LanguagePracticePlusOpenAI")
-    expect(described_class.with_former("LanguagePracticeGemini")).to eq(%w[LanguagePracticeGemini])
+  it "opens a typed Language Practice chat in Chat of its provider, not in the one that is spoken" do
+    { "LanguagePracticeOpenAI" => "ChatOpenAI", "LanguagePracticePlusClaude" => "ChatClaude",
+      "LanguagePracticeMistralAI" => "ChatMistral", "LanguagePracticeOllama" => "ChatOllama" }.each do |former, now|
+      expect(described_class.current(former)).to eq(now)
+      expect(described_class::REMOVED).to have_key(former)
+    end
+    expect(described_class::RENAMED.values.grep(/\ALivePractice/)).to eq([])
   end
 
   describe "the state a chat keeps" do

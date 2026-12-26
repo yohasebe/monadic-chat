@@ -463,7 +463,6 @@ module ResponseEvaluator
     'ConceptVisualizer' => 'Concept visualization',
     'SyntaxTree' => 'Sentence syntax analysis',
     'MathTutor' => 'Mathematics teaching and problem solving',
-    'LanguagePractice' => 'Language learning practice',
     'MusicLab' => 'Music theory advice with audio examples',
     'ImageGenerator' => 'Image generation',
     'VideoGenerator' => 'Video generation',

@@ -102,6 +102,28 @@ module WebSocketHelper
   STS_INITIATE_INSTRUCTIONS =
     "Greet the user briefly and start the conversation, following your system instructions.".freeze
 
+  # What the session is told about the language of the conversation.
+  def sts_language_prompt(state)
+    Monadic::Utils::LanguageConfig
+      .system_prompt_for_language(state[:language] || "auto", interface: state[:interface],
+                                                              practice: state[:practice] == true).to_s
+  end
+
+  # The language the user's speech is transcribed as, or nil: found from the
+  # speech itself. In language practice the chosen language is the one of
+  # the explanations, not of all the user says.
+  def sts_heard_language(state)
+    return nil if state[:practice]
+
+    Monadic::Utils::LanguageConfig.stt_language_code(state[:language])
+  end
+
+  # Whether the app is for practising a language (`language_practice true`).
+  def sts_practice?
+    settings = sts_app_settings
+    !settings.nil? && (settings[:language_practice] || settings["language_practice"]) == true
+  end
+
   # GA's response.create REPLACES the session instructions for that response
   # (it does not append). Sending only the English one-liner therefore drops
   # the app system prompt — including the conversation-language directive —
@@ -112,8 +134,7 @@ module WebSocketHelper
   # still pull the response language, so its nudge restates the language
   # prompt — see the :start branch in the writer.
   def sts_greeting_instructions(state)
-    language_prompt = Monadic::Utils::LanguageConfig
-                      .system_prompt_for_language(state[:language] || "auto", interface: state[:interface]).to_s
+    language_prompt = sts_language_prompt(state)
     [state[:instructions].to_s, language_prompt, STS_INITIATE_INSTRUCTIONS]
       .map(&:strip).reject(&:empty?).join("\n\n")
   end
@@ -1036,6 +1057,11 @@ module WebSocketHelper
     nil
   end
 
+  # Whether nothing has been said in the chat yet.
+  def sts_fresh?
+    session[:messages].to_a.none? { |m| %w[user assistant].include?((m["role"] || m[:role]).to_s) }
+  end
+
   # Start a Live Conversation session. `greet` asks the assistant to open the
   # conversation (fresh sessions); resumes seed silently and wait listening.
   def handle_sts_start(_connection, obj)
@@ -1051,7 +1077,7 @@ module WebSocketHelper
     # session[:messages]. Fresh means no CONVERSATION turns — the session
     # start always appends the system prompt first (handle_ws_system_prompt),
     # so an emptiness check would never fire.
-    fresh = session[:messages].to_a.none? { |m| %w[user assistant].include?((m["role"] || m[:role]).to_s) }
+    fresh = sts_fresh?
     greet = greet_requested && fresh
     # Merge scope for Stop-time consolidation: only messages produced during
     # THIS conversation span are candidates (a loaded history must never be
@@ -1562,6 +1588,7 @@ module WebSocketHelper
       canon_start: span && span[:canon_start],
       language: language,
       interface: params["ui_language"] || params[:ui_language],
+      practice: sts_practice?,
       # The chat the conversation is in (sts_left?: none yet is the first
       # the session has): a card is made for no other.
       chat_id: session[Monadic::Workspace::Chats::SESSION_KEY],
@@ -1733,7 +1760,7 @@ module WebSocketHelper
     # Pin the input-transcription language when the user chose one: without
     # it the transcriber auto-detects per utterance, and short/noisy audio
     # gets misread into unrelated languages (e.g. Japanese → Korean).
-    lang_code = Monadic::Utils::LanguageConfig.stt_language_code(state[:language])
+    lang_code = sts_heard_language(state)
     audio_input[:transcription][:language] = lang_code if lang_code
 
     session_cfg = {
@@ -1757,8 +1784,7 @@ module WebSocketHelper
     # The conversation-language preference travels inside instructions —
     # same directive text the typed pipeline uses (LanguageConfig), so the
     # two pipelines cannot drift apart on wording.
-    language_prompt = Monadic::Utils::LanguageConfig
-                      .system_prompt_for_language(state[:language] || "auto", interface: state[:interface]).to_s
+    language_prompt = sts_language_prompt(state)
     instructions = [state[:instructions].to_s, language_prompt]
                    .map(&:strip).reject(&:empty?).join("\n\n")
     instructions = sts_append_tools_guidance(instructions, state)
@@ -1798,11 +1824,10 @@ module WebSocketHelper
     end
 
     audio_input = { format: { type: "audio/pcm", rate: REALTIME_STS_SAMPLE_RATE } }
-    lang_code = Monadic::Utils::LanguageConfig.stt_language_code(state[:language])
+    lang_code = sts_heard_language(state)
     audio_input[:transcription] = { language_hint: lang_code } if lang_code
 
-    language_prompt = Monadic::Utils::LanguageConfig
-                      .system_prompt_for_language(state[:language] || "auto", interface: state[:interface]).to_s
+    language_prompt = sts_language_prompt(state)
     instructions = [state[:instructions].to_s, language_prompt]
                    .map(&:strip).reject(&:empty?).join("\n\n")
     instructions = sts_append_tools_guidance(instructions, state)
@@ -1829,8 +1854,7 @@ module WebSocketHelper
   # both directions; VAD tuning maps the shared MDSL keys onto
   # automaticActivityDetection where an equivalent exists.
   def build_gemini_setup_payload(state)
-    language_prompt = Monadic::Utils::LanguageConfig
-                      .system_prompt_for_language(state[:language] || "auto", interface: state[:interface]).to_s
+    language_prompt = sts_language_prompt(state)
     instructions = [state[:instructions].to_s, language_prompt]
                    .map(&:strip).reject(&:empty?).join("\n\n")
     instructions = sts_append_tools_guidance(instructions, state)
@@ -2222,8 +2246,7 @@ module WebSocketHelper
             # greeting's language away from the configured conversation
             # language. The nudge text stays upstream-only — the canon is
             # untouched.
-            nudge_language = Monadic::Utils::LanguageConfig
-                             .system_prompt_for_language(state[:language] || "auto", interface: state[:interface]).to_s
+            nudge_language = sts_language_prompt(state)
             nudge = [nudge_language, STS_INITIATE_INSTRUCTIONS]
                     .map(&:strip).reject(&:empty?).join("\n\n")
             conn.write({ clientContent: {

@@ -22,11 +22,11 @@ Session State に設定は要りません。状態を読むツールと保存す
 
 ## 状態ノート :id=state-notes
 
-アプリは、状態を会話のフォルダの `notes/<題名>.md` にページとして保てます。これが状態ノートです。Language Practice や Novel Writer など、利用者が読むためのノートは、[作業画面](../basic-usage/web-interface.md#work-screen)にページとして表示します。Chat のノートは AI のためのもので、**ファイル** タブから開けます。ページは、状態を変えた返答やファイルを作った返答の後、ターンを削除したとき、履歴から会話を続けたときやファイルから読み込んだときに、状態から作り直されます。それぞれの部分には、最後に変えたターンが付きます。ページの最後には、会話の返答が作ったファイル（グラフや図など）が、作ったターンと一緒に並びます。見せるものが状態になくなると、ページは削除されます。
+アプリは、状態を会話のフォルダの `notes/<題名>.md` にページとして保てます。これが状態ノートです。Translate や Novel Writer など、利用者が読むためのノートは、[作業画面](../basic-usage/web-interface.md#work-screen)にページとして表示します。Chat のノートは AI のためのもので、**ファイル** タブから開けます。ページは、状態を変えた返答やファイルを作った返答の後、ターンを削除したとき、履歴から会話を続けたときやファイルから読み込んだときに、状態から作り直されます。それぞれの部分には、最後に変えたターンが付きます。ページの最後には、会話の返答が作ったファイル（グラフや図など）が、作ったターンと一緒に並びます。見せるものが状態になくなると、ページは削除されます。
 
 ページは読むためのものです。モデルはアプリのツールで状態を変え、ページはそれに合わせて変わります。
 
-ページにログを載せるアプリもあります。ログは利用者が読むために足していく文で、モデルは読み返しません。Language Practice の助言や、Voice Interpreter のフレーズがそうです。
+ページにログを載せるアプリもあります。ログは利用者が読むために足していく文で、モデルは読み返しません。Voice Interpreter のフレーズがそうです。
 
 ## Session Stateアプリ
 
@@ -39,7 +39,6 @@ Session State に設定は要りません。状態を読むツールと保存す
 | Novel Writer | `load_novel_context`、`save_novel_context` | Story notes |
 | Translate | `load_translation_context`、`save_translation_context`、語彙のツール | Translation notes |
 | Voice Interpreter | `load_context`、`save_translation`、`set_target_language` | Interpreter notes |
-| Language Practice | `load_context`、`save_response`、`set_target_language` | Practice notes |
 | Jupyter Notebook、Video Generator | `monadic_load_state`（保存はアプリが自分で行います） | — |
 
 ## Session Stateアプリの作成

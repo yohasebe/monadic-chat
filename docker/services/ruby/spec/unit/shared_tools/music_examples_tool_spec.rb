@@ -142,12 +142,12 @@ RSpec.describe MonadicSharedTools::MusicExamples do
     end
   end
 
-  it "are opened by Chat on the four providers that have Music Lab, the apps based on it and Live Conversation, and by no other app" do
+  it "are opened by Chat on the four providers that have Music Lab, Live Conversation and the apps based on them, and by no other app" do
     apps = File.expand_path("../../../apps", __dir__)
     files = Dir[File.join(apps, "**", "*.mdsl")]
     opening = files.select { |f| MdslSource.read(f).match?(/reachable_skills.*:music_examples, :backing_track/) }
-    expected = MdslSource.with_based(%w[chat_claude.mdsl chat_gemini.mdsl chat_grok.mdsl chat_openai.mdsl]) +
-               %w[live_conversation_gemini.mdsl live_conversation_grok.mdsl live_conversation_openai.mdsl]
+    expected = MdslSource.with_based(%w[chat_claude.mdsl chat_gemini.mdsl chat_grok.mdsl chat_openai.mdsl
+                                         live_conversation_gemini.mdsl live_conversation_grok.mdsl live_conversation_openai.mdsl])
 
     expect(opening.map { |f| File.basename(f) }.sort).to eq(expected.sort)
     expect(files.reject { |f| expected.include?(File.basename(f)) }

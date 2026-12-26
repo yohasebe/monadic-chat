@@ -460,7 +460,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
       
       # Apps that use auto-discovery and don't need explicit tool mentions
       auto_discovery_apps = %w[
-        code_interpreter jupyter_notebook chat language_practice
+        code_interpreter jupyter_notebook chat
         research_assistant speech_draft_helper
         drawio_grapher mermaid_grapher novel_writer
         math_tutor image_generator video_generator

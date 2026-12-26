@@ -85,7 +85,7 @@ RSpec.describe 'MDSL Web Search Default Settings' do
     it 'lets every built-in app search except those whose task a web search would get in the way of' do
       Dir.glob(File.join(__dir__, '../../apps/*/*.mdsl')).each do |file|
         app = File.basename(File.dirname(file))
-        next if app == 'live_conversation' # Live searches through its Live Tools switch
+        next if %w[live_conversation live_practice].include?(app) # searches through the Live Tools switch
 
         expected = !NOT_SEARCHING.include?(app)
         expect(parse_mdsl_websearch(file)).to eq(expected), "#{File.basename(file)} should have websearch #{expected}"

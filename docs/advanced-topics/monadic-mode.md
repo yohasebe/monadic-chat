@@ -22,11 +22,11 @@ Session State needs no setting. An app has it when it defines tools that read an
 
 ## State Notes :id=state-notes
 
-An app can keep its state as a page in the chat's folder, `notes/<title>.md`: its state notes. Apps whose notes are for you to read, such as Language Practice and Novel Writer, show the page on the [work screen](../basic-usage/web-interface.md#work-screen); Chat keeps its notes for the AI, and you can open them from the **Files** tab. The page is made from the state after a reply that changed it or made a file, when a turn is deleted, and when the chat is continued from the history or read from a file. Each part names the turn that changed it last. The page ends with the files the chat's replies made, such as a plot or a diagram, each with the turn that made it. When the state holds nothing to show, the page is removed.
+An app can keep its state as a page in the chat's folder, `notes/<title>.md`: its state notes. Apps whose notes are for you to read, such as Translate and Novel Writer, show the page on the [work screen](../basic-usage/web-interface.md#work-screen); Chat keeps its notes for the AI, and you can open them from the **Files** tab. The page is made from the state after a reply that changed it or made a file, when a turn is deleted, and when the chat is continued from the history or read from a file. Each part names the turn that changed it last. The page ends with the files the chat's replies made, such as a plot or a diagram, each with the turn that made it. When the state holds nothing to show, the page is removed.
 
 The page is for reading. The model changes the state with the app's tools, and the page follows.
 
-Some apps also keep a log on the page: texts that are added for the user to read and that the model does not read back, such as the advice of Language Practice and the phrases of Voice Interpreter.
+Some apps also keep a log on the page: texts that are added for the user to read and that the model does not read back, such as the phrases of Voice Interpreter.
 
 ## Session State Apps
 
@@ -39,7 +39,6 @@ These built-in apps keep Session State:
 | Novel Writer | `load_novel_context`, `save_novel_context` | Story notes |
 | Translate | `load_translation_context`, `save_translation_context`, and vocabulary tools | Translation notes |
 | Voice Interpreter | `load_context`, `save_translation`, `set_target_language` | Interpreter notes |
-| Language Practice | `load_context`, `save_response`, `set_target_language` | Practice notes |
 | Jupyter Notebook, Video Generator | `monadic_load_state` (the app saves the state itself) | — |
 
 ## Creating a Session State App

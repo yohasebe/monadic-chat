@@ -6,11 +6,17 @@
 
 ![Language Practice app icon](../assets/icons/language-practice.png ':size=40')
 
-アシスタントから話しかけてくる会話で、語学を練習するアプリです。アシスタントは、まず練習したい言語を尋ねます。アシスタントの応答は読み上げられます。声で答えるときは、右矢印キーを押すか音声入力のボタンをクリックすると話し始められ、もう一度ボタンをクリックすると終わります。話した内容はそのまま送信されます。
+声を直接聞く先生と話して、言語を練習するアプリです。使い方は [Live Conversation](./chat-apps.md#live-conversation) と同じです。`Start` を押して話し、`End` を押して終わります。先生は、学んでいる言語と、会話をしたいか、先生のあとに続けて言う練習をしたいかを尋ねます。
 
-返答は会話に専念します。言葉の使い方についての訂正や助言は、練習している言語とともに、[作業画面](../basic-usage/web-interface.md#work-screen)に **Practice notes** のページとしてまとめられます。`tools` の能力を持たない Ollama のモデルでは、アシスタントは会話だけを行います。Practice notes のページはありません。
+- **訂正**：先生は、一度に 1 つだけ声で訂正し、言い直す機会をくれます。
+- **説明**：**会話言語** で説明します。Automatic のときは画面の言語です。その言語でいつでも質問でき、練習する言語は変わりません。
+- **発音**：先生は、どう聞こえたかと、次に試すことを伝えます。聞き分けられなかったときは、そう伝えます。点数は付けません。話した内容の文字は自動で作られるため、実際に言ったことと違う場合があります。
+- **文字での質問**：[作業画面](../basic-usage/web-interface.md#work-screen)のホワイトボードに語や文を書き、声で尋ねます。GPT-Live では `ツール` のスイッチがオンのときに使えます。
+- **まとめ**：頼むと、次に使う文をファイルに保存します。`ツール` のスイッチがオンのときに使えます。
+- **間**：Live Conversation よりも長く待ってから、話し終わったと判断します。GPT-Live では、モデルが自分で判断します。
 
-Language Practice の対応プロバイダーは[モデル対応状況の表](../basic-usage/basic-apps.md#app-availability)を参照してください。音声の設定は [音声パネル](../basic-usage/web-interface.md#speech-settings-panel)を参照してください。
+Language Practice は、OpenAI、Google Gemini、xAI Grok で使えます。操作、費用、プロバイダーに送られるものは、[Live Conversation](./chat-apps.md#live-conversation) を参照してください。文字で練習するときや、ほかのプロバイダーを使うときは、[Chat](./chat-apps.md#chat) に頼みます。例：「やさしいフランス語で話して、私のメッセージごとに間違いを 1 つ直して」
+
 
 
 ## Translate

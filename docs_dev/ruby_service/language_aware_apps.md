@@ -22,4 +22,6 @@ The conversation language selector (`#conversation-language`) sets the language 
 
 ## Translation and Language-Learning Apps
 
-Translate, Voice Interpreter and Language Practice receive the same instruction. Their system prompts tell the model which languages to use for the translation or the practice itself, so the selected language applies to greetings, setup questions and explanations.
+Translate and Voice Interpreter receive the same instruction. Their system prompts tell the model which languages to use for the translation itself, so the selected language applies to greetings, setup questions and explanations.
+
+An app with `language_practice true` (Language Practice) receives another one (`LanguageConfig.practice_prompt`): the selected language, or the interface's, is the one of the explanations, and the user names the one to practise. The user's speech is transcribed without a fixed language (`sts_heard_language`).

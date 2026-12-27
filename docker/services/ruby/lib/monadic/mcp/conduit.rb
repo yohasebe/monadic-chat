@@ -1273,16 +1273,18 @@ module Monadic
         end
       end
 
-      # Asked only when the caller names them, never chosen here.
-      NAMED_ONLY_PROVIDERS = %w[meta].freeze
+      # Those that come after every other one, whatever their place in
+      # PROVIDER_INFO: they add to a panel and take no other's place.
+      LAST_PROVIDERS = %w[meta].freeze
 
       # Configured + chat-capable + model-resolvable providers, one verifier model
-      # each, in PROVIDER_INFO order (deterministic, diversity-first). The verifier
+      # each, in PROVIDER_INFO order (deterministic, diversity-first), with
+      # LAST_PROVIDERS at the end. The verifier
       # model is the provider's SSOT chat default (a reasonable, cost-controlled
       # pick; never a hardcoded id).
       def usable_chat_providers
-        MonadicDSL::ProviderConfig.offered_providers.filter_map do |provider, info|
-          next if NAMED_ONLY_PROVIDERS.include?(provider)
+        last, others = MonadicDSL::ProviderConfig.offered_providers.partition { |provider, _| LAST_PROVIDERS.include?(provider) }
+        (others + last).filter_map do |provider, info|
           next unless provider_configured?(info[:api_key])
           next unless provider_host(provider)
 

@@ -52,25 +52,6 @@ module Monadic
         - When in doubt, ask rather than assume
       PROMPT
 
-      # STT Diarization warning prompt
-      DIARIZATION_STT_PROMPT = <<~PROMPT.strip
-        IMPORTANT: Speaker Diarization Context
-
-        The user's messages may contain speaker labels (A:, B:, C:, etc.) from multi-speaker transcription.
-        These labels indicate DIFFERENT PEOPLE speaking in the user's environment, NOT separate conversation participants.
-
-        Your role:
-        - You are an AI assistant responding to ALL speakers collectively
-        - Do NOT adopt the role of any labeled speaker (A, B, C, etc.)
-        - Do NOT respond as if you are one of the speakers in the conversation
-        - Respond in a neutral, assistant voice addressing the entire group
-
-        Example:
-        User message: "A: I'm planning to study abroad. B: That's great, good luck!"
-        ❌ WRONG: "A: Thanks! I'm excited but a bit nervous."
-        ✅ CORRECT: "That sounds like an exciting plan! Studying abroad can be both thrilling and challenging. How can I help you prepare?"
-      PROMPT
-
       # How a chat puts its work on the work screen beside it, by its
       # behavior (Monadic::Behaviors): the chat keeps the talk, the work
       # screen the work.
@@ -169,17 +150,6 @@ module Monadic
           },
           generator: ->(session, _options) {
             Monadic::Utils::SystemPromptInjector.build_vocabulary_addendum(session)
-          }
-        },
-        {
-          name: :stt_diarization_warning,
-          priority: 60,
-          condition: ->(session, _options) {
-            stt_model = session&.[](:parameters)&.[]("stt_model")
-            stt_model && stt_model.to_s.include?("diarize")
-          },
-          generator: ->(_session, _options) {
-            DIARIZATION_STT_PROMPT
           }
         },
         {

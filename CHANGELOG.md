@@ -103,10 +103,11 @@
     - Cohere Transcribe detects the language when `Conversation Language` is automatic; a saved selection moves to the new model
     - Nano Banana 3 is the default Gemini image model; Nano Banana 2.1 and Pro stay in the list
     - GPT Image 2, which OpenAI stops on February 10, 2027, is no longer offered
+    - GPT-4o Transcribe (Diarize), which OpenAI stops on February 26, 2027, is no longer offered: chats set to it use GPT Transcribe, which does not name the speakers
     - Grok makes a video from a description with Grok Imagine Video 1.5 Lite
     - A Jupyter notebook on the work screen shows the number of each cell, and the AI reads it by those numbers
     - In Live Conversation the AI looks at the file you have in view on the work screen, and at another file of the desk when you name it
-    - Live Conversation on OpenAI uses GPT-Live, which searches the web and works on the work screen while it talks; **choose a GPT-Realtime model** to run code, press links and buttons, or make images and audio files
+    - Live Conversation on OpenAI offers GPT-Live, which searches the web and works on the work screen while it talks: **choose it in the model selector**. It does not run code, press links and buttons, or make images and audio files
     - With GPT-Live, OpenAI stores what the tools read during a conversation; Monadic Chat deletes it when the conversation ends
     - Live Conversation uses Gemini 4 Live on Gemini, with Gemini 3.8 Live in the list, and offers GPT-Realtime-2.1 mini on OpenAI
     - GPT-5, GPT-5 mini, GPT-5 nano, Gemini 4 Argon and Grok Build 0.1 are no longer offered: chats set to them use their successors
@@ -126,6 +127,7 @@
     - Meta is a provider: Chat runs on its Muse models with a `META_API_KEY`
     - In Chat on Meta, the AI makes and changes images and makes videos. Meta keeps a video for 30 days
     - Meta Muse Voice Transcribe is among the speech-to-text models
+    - With a `META_API_KEY`, a second opinion in a chat and `monadic_confidence` of the MCP server can also ask Meta, after the other providers
     - Live Conversation runs on Meta: it searches the web and works on the work screen while it talks
     - GPT-6.2 Astra and GPT-6.2 Sol (OpenAI) and Gemini 4 Neon are in the model list
     - The AI draws pictures on the whiteboard with outlines that have a line color and a color inside, and they stay where it draws them

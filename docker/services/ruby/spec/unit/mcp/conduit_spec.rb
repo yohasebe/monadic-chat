@@ -422,13 +422,23 @@ RSpec.describe Monadic::MCP::Conduit do
         expect(p[:mode]).to eq(:unavailable)
       end
 
-      it "chooses no provider that is asked only by name, though its key is set" do
+      it "chooses among every provider with a key, Meta included" do
         stub_const("CONFIG", { "META_API_KEY" => "k", "OPENAI_API_KEY" => "k", "ANTHROPIC_API_KEY" => "k" })
         allow(described_class).to receive(:provider_host).and_return(Object.new)
         chosen = described_class.usable_chat_providers.map { |target| target[:provider] }
         expect(chosen).to include("openai", "anthropic")
-        expect(chosen).not_to include("meta")
-        expect(described_class.provider_configured?("META_API_KEY")).to be true
+        expect(chosen.last).to eq("meta")
+      end
+
+      { %w[ANTHROPIC GEMINI OPENAI META] => %w[anthropic gemini openai],
+        %w[GEMINI XAI OPENAI META] => %w[gemini xai openai],
+        %w[ANTHROPIC OPENAI META] => %w[anthropic openai meta],
+        %w[OPENAI META] => %w[openai meta] }.each do |keys, panel|
+        it "asks #{panel.join(', ')} with the keys of #{keys.join(', ')}: Meta takes no other's place" do
+          stub_const("CONFIG", keys.to_h { |key| ["#{key}_API_KEY", "k"] })
+          allow(described_class).to receive(:provider_host) { |provider| provider == "ollama" ? nil : Object.new }
+          expect(described_class.select_confidence_panel[:targets].map { |target| target[:provider] }).to eq(panel)
+        end
       end
 
       it "marks the panel sequential when a single-local-server (ollama) is included" do

@@ -43,7 +43,7 @@ function handleTokenVerified(data) {
     });
 
     // Enable OpenAI STT models when token is verified
-    ["openai-stt-transcribe", "openai-stt-4o-diarize", "openai-stt-realtime-whisper"].forEach(function(id) {
+    ["openai-stt-transcribe", "openai-stt-realtime-whisper"].forEach(function(id) {
       const el = $id(id);
       if (el) el.disabled = false;
     });
@@ -95,7 +95,7 @@ function handleOpenAIAPIError(_data) {
   });
 
   // Disable OpenAI STT models
-  ["openai-stt-transcribe", "openai-stt-4o-diarize", "openai-stt-realtime-whisper"].forEach(function(id) {
+  ["openai-stt-transcribe", "openai-stt-realtime-whisper"].forEach(function(id) {
     const el = $id(id);
     if (el) el.disabled = true;
   });
@@ -124,7 +124,7 @@ function handleTokenNotVerified(_data) {
   });
 
   // Disable OpenAI STT models
-  ["openai-stt-transcribe", "openai-stt-4o-diarize", "openai-stt-realtime-whisper"].forEach(function(id) {
+  ["openai-stt-transcribe", "openai-stt-realtime-whisper"].forEach(function(id) {
     const el = $id(id);
     if (el) el.disabled = true;
   });

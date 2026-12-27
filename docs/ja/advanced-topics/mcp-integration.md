@@ -60,7 +60,7 @@ Conduit は以下の `monadic_*` ツールを公開します。各ツールの�
 - `monadic_query` — 単一プロバイダーへの文脈付きクエリ（書庫グラウンディングとプライバシーマスキングを任意で利用可能）
 - `monadic_parallel_query` — **生成**: 同一プロンプトを複数プロバイダーへ並列送信し、独立した複数の回答を比較
 - `monadic_second_opinion` — **採点**: 既にある回答を 1 つ以上のプロバイダーに採点（1〜10）・批評させて検証
-- `monadic_confidence` — **合意による信頼度評価**: 質問を複数の異なるプロバイダーへ送り、独立した回答がどれだけ一致するかを判定。信頼度（high/medium/low）、一致点と相違点、推奨アクション（trust/verify/escalate）を返す。Meta には、`providers` で指定したときだけ送る
+- `monadic_confidence` — **合意による信頼度評価**: 質問を複数の異なるプロバイダーへ送り、独立した回答がどれだけ一致するかを判定。信頼度（high/medium/low）、一致点と相違点、推奨アクション（trust/verify/escalate）を返す。送り先は、キーのあるプロバイダーから最大 3 つが選ばれ、Meta は最後の候補。自分で選ぶときは `providers` で指定する
 
 **書庫**（Web の画面と同じ [書庫](../apps/knowledge-base.md)）
 - `monadic_search_library` — 書庫に対する意味検索

@@ -145,7 +145,7 @@ How it goes:
 2. **Send as shown** sends your next message. Only that press agrees: typing "yes" does not, and any other message, a Reset or loading the page again takes the offer away. If you agree in words, the AI asks you to press the button. **Set aside** closes the offer; nothing is sent and the AI does not answer.
 3. In the turn of that message, the AI asks the other provider once and answers with its comments in view. The provider's text stays in its own panel, separate from the AI's own view, and is kept with the conversation and its export.
 
-Which provider answers: one you have a key for, never the chat's own provider, and not Ollama. The AI can name one; otherwise the first of OpenAI, Claude, Gemini, Grok and DeepSeek that has a key. Its default model is used.
+Which provider answers: one you have a key for, never the chat's own provider, and not Ollama. The AI can name one; otherwise the first of OpenAI, Claude, Gemini, Grok, DeepSeek, Mistral, Cohere and Meta that has a key. Its default model is used.
 
 What is sent, built by Monadic Chat from the conversation (the AI does not write it): the reply, the message it answers, up to six earlier text messages of the conversation and what the AI wants checked, 20,000 characters at most. The system prompt, tool results, files, images and what is on the work screen are not sent. No second opinion is offered for an exchange with images or attached files.
 

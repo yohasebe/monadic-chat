@@ -1955,13 +1955,10 @@ const modelSpec = {
   },
   // OpenAI retires whisper-1, gpt-4o-transcribe, gpt-4o-mini-transcribe and
   // gpt-4o-transcribe-diarize on 2027-02-26 (announced 2026-08-26).
-  // gpt-transcribe replaces the first three on /v1/audio/transcriptions — it
+  // gpt-transcribe replaces them on /v1/audio/transcriptions — it
   // accepts response_format "json" with
   // logprobs and a language hint, which is everything this codebase asks of
-  // them. It does NOT accept "diarized_json", and gpt-live-transcribe has no
-  // batch endpoint at all, so speaker diarization has no successor yet: the
-  // diarize entry below carries the sunset date without one, and stays
-  // selectable until a replacement exists.
+  // them. It names no speakers.
   // supports_segment_transcription: transcribes audio
   // appended and committed by the client in a realtime transcription session
   // with turn detection off — one item per commit, usage in seconds. The
@@ -1999,12 +1996,11 @@ const modelSpec = {
     "sunset_date": "2027-02-26",
     "successor": "gpt-transcribe"
   },
-  // No successor: gpt-transcribe rejects diarized_json and gpt-live-transcribe
-  // has no batch endpoint. Left un-deprecated so it stays selectable — hiding
-  // it would remove speaker diarization with nothing to migrate to.
   "gpt-4o-transcribe-diarize": {
     "stt_capability": true,
-    "sunset_date": "2027-02-26"
+    "deprecated": true,
+    "sunset_date": "2027-02-26",
+    "successor": "gpt-transcribe"
   },
   "scribe_v3": {
     "stt_capability": true,

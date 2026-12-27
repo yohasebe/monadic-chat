@@ -22,7 +22,6 @@ Rules run in descending priority.
 | 80 | `websearch` | `options[:websearch_enabled]` (the request carries a search tool) and a non-empty `options[:websearch_prompt]` | The web search prompt |
 | 70 | `library_rag` | `Library::InChats.on?` and the app has `library_search` | `LIBRARY_PROMPT`: when to consult the Library, `library_list`, the `mc:read` links |
 | 65 | `vocabulary_variables` | The app declares `${TOKEN}` variables in a `vocabulary` block | The list of variables to use verbatim |
-| 60 | `stt_diarization_warning` | The `stt_model` parameter contains `diarize` | `DIARIZATION_STT_PROMPT` (do not take a speaker's role) |
 | 50 | `math` | Always | `MATH_PROMPT` (how formulas are written: `\( \)` in a line, `\[ \]` or `$$ $$` on their own) |
 | 30 | `expressive_speech` | Auto Speech on, the app has not set `expressive_speech false`, the session's `json` parameter is not set, and the TTS provider is tag-aware or instruction-mode (`TtsMarkerVocabulary`) | `TtsMarkerVocabulary.prompt_addendum_for(provider)` |
 | 29 | `plain_voice_enforcement` | Auto Speech on, no opt-out, and a TTS provider that is neither tag-aware nor instruction-mode | An instruction to write plain prose without speech markers |

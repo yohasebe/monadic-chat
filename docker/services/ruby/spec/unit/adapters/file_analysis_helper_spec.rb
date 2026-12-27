@@ -134,12 +134,12 @@ RSpec.describe MonadicHelper do
     end
 
     it 'uses STT model from settings when available' do
-      helper.settings["stt_model"] = "gpt-4o-transcribe-diarize"
+      helper.settings["stt_model"] = "gpt-transcribe"
 
       helper.analyze_audio(audio: "/tmp/test_audio.mp3")
 
       call = helper.audio_agent_calls.last
-      expect(call[:model]).to eq("gpt-4o-transcribe-diarize")
+      expect(call[:model]).to eq("gpt-transcribe")
     end
 
     it 'falls back to nil when STT model not in settings (SSOT resolves downstream)' do

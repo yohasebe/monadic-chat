@@ -16,7 +16,7 @@ app "LiveConversationOpenAI" do
 
   llm do
     provider "openai"
-    model ["gpt-live-1.2", "gpt-realtime-2.1", "gpt-realtime-2.1-mini"]
+    model ["gpt-realtime-2.1", "gpt-realtime-2.1-mini", "gpt-live-1.2"]
   end
 
   features do

@@ -55,7 +55,7 @@ Four variants are available, one per provider: OpenAI, xAI Grok, Google Gemini, 
 5. **Turn detection**: how the end of your utterance is decided (GPT-Realtime models of OpenAI only).
 6. **Start**: opens the conversation; the same button ends it.
 
-**Models on OpenAI**: The OpenAI variant starts with GPT-Live, and its GPT-Realtime models are in the model selector. With GPT-Live, one model talks with you, and a second one of OpenAI works for it: it searches the web and calls the tools while the conversation goes on. GPT-Live has one voice, and no speed or turn detection settings. What this page says of GPT-Live differs from the other models in these points:
+**Models on OpenAI**: The OpenAI variant starts with a GPT-Realtime model, and GPT-Live is in the model selector. With GPT-Live, one model talks with you, and a second one of OpenAI works for it: it searches the web and calls the tools while the conversation goes on. GPT-Live has one voice, and no speed or turn detection settings. What this page says of GPT-Live differs from the other models in these points:
 
 - **Tools**: it can tell the time, search the web, list the Library, look at the work screen, write, put a file, point and draw there, and open pages, scroll and go back and forward in its browser. It does not run code, press links or buttons, or make images, videos, music and audio files; choose a GPT-Realtime model for these.
 - **The `Tools` toggle**: with it off, the second model is not used, and the assistant does not look at the work screen either. Turning it off during a conversation stops further calls. A conversation started with it off has no tools until you end it and start again with it on.

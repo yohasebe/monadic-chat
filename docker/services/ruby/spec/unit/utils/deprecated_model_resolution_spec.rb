@@ -15,8 +15,7 @@ require_relative '../../../lib/monadic/agents/audio_transcription_agent'
 # transcript.
 #
 # This matters on a schedule: OpenAI retires four transcription models on
-# 2027-02-26, and gpt-4o-transcribe-diarize stays in the catalog past that date
-# because speaker diarization has no successor yet.
+# 2027-02-26, the one that separates speakers included.
 RSpec.describe 'Deprecated model resolution' do
   MS = Monadic::Utils::ModelSpec
 
@@ -26,6 +25,10 @@ RSpec.describe 'Deprecated model resolution' do
         'whisper-1 is no longer marked deprecated; pick another retired model for this example'
 
       expect(MS.resolve_deprecated_model('whisper-1')).to eq('gpt-transcribe')
+    end
+
+    it 'follows the model that separates speakers as well' do
+      expect(MS.resolve_deprecated_model('gpt-4o-transcribe-diarize')).to eq('gpt-transcribe')
     end
 
     it 'leaves a current model untouched' do

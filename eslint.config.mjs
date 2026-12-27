@@ -46,6 +46,7 @@ export default [
         $toggle: "readonly",
         $on: "readonly",
         $dispatch: "readonly",
+        $name: "readonly",
 
         // ── Third-party libraries ──
         hljs: "readonly",
@@ -118,7 +119,6 @@ export default [
         isImageGenerationApp: "readonly",
         isFileInputsSupportedForModel: "readonly",
         isResponsesApiModel: "readonly",
-        adjustScrollButtons: "readonly",
         cleanupAllTooltips: "readonly",
         setupTextarea: "readonly",
         simulateEscapeKey: "readonly",

@@ -16,6 +16,7 @@ describe('WorkbenchTurn', () => {
     jest.resetModules();
     document.body.innerHTML = '<div id="box"></div>';
     box = document.getElementById('box');
+    require(js('monadic/dom-helpers.js'));
     require(js('monadic/workbench-turn.js'));
   });
 

@@ -32,7 +32,7 @@ describe('taking in the page\'s text', () => {
   let fns;
 
   beforeEach(() => {
-    document.body.innerHTML = '<textarea id="message">Question</textarea><button id="back_to_bottom"></button>';
+    document.body.innerHTML = '<textarea id="message">Question</textarea>';
     alerts = [];
     window.safeWsSend = jest.fn();
     const make = new Function('$id', '$dispatch', 'uiUtils', 'autoResizeFallback', 'setAlert', 'webUIi18n',

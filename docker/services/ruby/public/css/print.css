@@ -18,8 +18,7 @@
   .card-header .func-delete,
   .card-header .func-edit,
   .card-header .status,
-  #back_to_bottom,
-  #back_to_top,
+  .column-jump,
   #status-bar,
   #status-detail,
   #status-alarm {

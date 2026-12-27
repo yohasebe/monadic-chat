@@ -3266,39 +3266,6 @@ describe('Workbench', () => {
     });
   });
 
-  describe('to the top and the end of the desk', () => {
-    test('shows the two while the desk is longer than it shows, each kept from where it would not move', () => {
-      document.getElementById('work-screen-pane').insertAdjacentHTML('beforeend',
-        '<span class="workbench-jump" hidden><button id="workbench-top"></button><button id="workbench-bottom"></button></span>');
-      jest.resetModules();
-      require(js('monadic/workbench-places.js'));
-      require(js('monadic/workbench.js'));
-      view([item()], { selected: 'i_1' });
-      const body = document.querySelector('.workbench-place-body');
-      const size = { scrollHeight: 300, clientHeight: 300 };
-      Object.defineProperty(body, 'scrollHeight', { get: () => size.scrollHeight });
-      Object.defineProperty(body, 'clientHeight', { get: () => size.clientHeight });
-      body.scrollTo = jest.fn(({ top }) => { body.scrollTop = top; body.dispatchEvent(new Event('scroll')); });
-      const group = document.querySelector('.workbench-jump');
-      const top = document.getElementById('workbench-top');
-      const bottom = document.getElementById('workbench-bottom');
-      window.dispatchEvent(new Event('resize'));
-      expect(group.hidden).toBe(true);
-      size.scrollHeight = 1000;
-      window.dispatchEvent(new Event('resize'));
-      expect(group.hidden).toBe(false);
-      expect(top.disabled).toBe(true);
-      expect(bottom.disabled).toBe(false);
-      expect(bottom.getAttribute('aria-label')).toContain('On the desk');
-      bottom.click();
-      expect(body.scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: 'smooth' });
-      body.scrollTop = 700;
-      body.dispatchEvent(new Event('scroll'));
-      expect(top.disabled).toBe(false);
-      expect(bottom.disabled).toBe(true);
-    });
-  });
-
   describe('an entry of the Library on the work screen', () => {
     test('is listed as an item, says it is from the Library, and is opened by its id', () => {
       global.fetch = jest.fn(() => new Promise(() => {}));

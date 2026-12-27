@@ -164,4 +164,45 @@ describe('The columns in a browser', () => {
   test('uses the kept width when the page loads again', () => {
     expect(r.reloaded.menu.width).toBe(r.back.menu.width);
   });
+
+  test('has the buttons to the top and the end in each column\'s bar, for what the column shows', () => {
+    r.jumps.wide.start.forEach((c) => {
+      expect(c).toMatchObject({ shown: true, inBar: true, off: [true, false], at: 0 });
+      expect(c.rightOver).toBeLessThanOrEqual(0);
+      expect(c.offTabs).toBeGreaterThanOrEqual(0);
+      // The bar keeps its own content off them.
+      expect(c.room).toBeGreaterThan(0);
+    });
+    r.jumps.wide.end.forEach((c) => {
+      expect(c).toMatchObject({ inBar: true, off: [false, true] });
+      expect(c.left).toBeLessThanOrEqual(1);
+    });
+    expect(r.jumps.wide.top).toMatchObject({ at: 0, off: [true, false] });
+    expect(r.jumps.wide.inner).toEqual({ left: 0, moved: true, column: 0, off: [false, true] });
+    expect(r.jumps.wide.short).toBe(false);
+    expect(r.jumps.wide.grown).toBe(true);
+  });
+
+  test('floats them under the bar in a column too narrow for them and its tabs', () => {
+    const side = r.jumps.narrow.start[1];
+    expect(side).toMatchObject({ shown: true, inBar: false, under: true });
+    expect(side.rightOver).toBeLessThanOrEqual(0);
+    expect(side.cut).toEqual([0, 0, 0, 0]);
+    expect(r.jumps.narrow.end[1].under).toBe(true);
+    // In a window for one column the bar stays at the column's top edge.
+    expect(r.jumps.phone.end[0]).toMatchObject({ under: true, barOff: 0 });
+  });
+
+  test('keeps a long name on one line, its middle left out and its end shown', () => {
+    const [short, long] = r.names;
+    expect(short).toMatchObject({ text: 'a.txt', cut: false });
+    expect(long).toMatchObject({ text: `${'long_name_'.repeat(20)}end.jpg`, cut: true, end: 'name_end.jpg', endShown: true, beside: true });
+    expect(long.height).toBe(short.height);
+  });
+
+  test('gives both parts of a name its own color in the dark theme, and keeps a mark with its letter', () => {
+    const { own, parts, end } = r.nameParts;
+    expect(parts).toEqual([own, own]);
+    expect(end).toBe(`e\u0301${'b'.repeat(11)}`);
+  });
 });

@@ -45,6 +45,26 @@
     if (el) el.dispatchEvent(new Event(eventName, { bubbles: true }));
   }
 
+  // The end of a name that stays shown (characters), and the length from
+  // which a name is taken as one that may not fit.
+  const NAME_END = 12;
+  const NAME_LONG = 24;
+
+  /** Write a name in el on one line: its middle is left out where it does not fit (.short-name) */
+  function $name(el, name) {
+    // By letters as they are seen: a mark stays with the letter it is on.
+    const chars = Array.from(new Intl.Segmenter().segment(String(name)), (part) => part.segment);
+    const cut = chars.length > NAME_LONG ? chars.length - NAME_END : chars.length;
+    const start = document.createElement("span");
+    start.className = "short-name-start";
+    start.textContent = chars.slice(0, cut).join("");
+    const end = document.createElement("span");
+    end.className = "short-name-end";
+    end.textContent = chars.slice(cut).join("");
+    el.classList.add("short-name");
+    el.replaceChildren(start, end);
+  }
+
   // Export
   window.$id = $id;
   window.$show = $show;
@@ -52,8 +72,9 @@
   window.$toggle = $toggle;
   window.$on = $on;
   window.$dispatch = $dispatch;
+  window.$name = $name;
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { $id, $show, $hide, $toggle, $on, $dispatch };
+    module.exports = { $id, $show, $hide, $toggle, $on, $dispatch, $name };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

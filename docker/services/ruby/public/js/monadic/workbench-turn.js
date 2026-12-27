@@ -122,7 +122,11 @@
     const label = item.sent ? say('ui.workbench.turnSentPicture', 'The picture sent with the message')
       : item.kind === 'browser' ? say('ui.workbench.turnBrowser', 'The browser (open then)')
         : board ? boardLabel(opts.turn, say) : (item.name || item.kind || '');
-    name.append(element('i', `fa-solid ${board ? 'fa-chalkboard' : iconOf(item)}`), document.createTextNode(` ${label}`));
+    const text = element('span');
+    $name(text, label);
+    name.append(element('i', `fa-solid ${board ? 'fa-chalkboard' : iconOf(item)}`), text);
+    name.title = item.path || label;
+    if (window.MonadicTip) window.MonadicTip.attach(name, { delay: { show: 300, hide: 0 } });
     bar.appendChild(name);
     // Who placed it and where it was then, tagged as the present desk tags
     // its items (opts.tag), or else who placed it (the open whiteboard: who

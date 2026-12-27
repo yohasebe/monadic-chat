@@ -49,99 +49,6 @@ function setupTextarea(textarea, initialHeight) {
 }
 
 /**
- * Adjusts user interface elements based on screen size and viewport
- * Enhanced for iOS compatibility
- */
-// The scroll buttons' lowest place (px from the window's bottom), and the
-// room they keep above the message box.
-const SCROLL_BUTTONS_BOTTOM = 60;
-const SCROLL_BUTTONS_GAP = 8;
-// Both buttons, one over the other, with the space between them.
-const SCROLL_BUTTONS_HEIGHT = 72;
-
-function statusBarHeight() {
-  // With the panel of errors above it.
-  return ['status-bar', 'status-alarm'].reduce((sum, id) => sum + ($id(id) ? $id(id).offsetHeight : 0), 0);
-}
-
-function adjustScrollButtons() {
-  try {
-    const mainPanel = $id('main');
-    if (!mainPanel) return;
-
-    // The conversation is not shown (the side column alone): no scroll buttons
-    if (window.LayoutController && window.LayoutController.isMainHidden()) {
-      $hide($id('back_to_top'));
-      $hide($id('back_to_bottom'));
-      return;
-    }
-
-  // Also check for menu-visible class (mobile menu state)
-  if (document.body.classList.contains('menu-visible')) {
-    const topBtn = $id('back_to_top');
-    const bottomBtn = $id('back_to_bottom');
-    $hide(topBtn);
-    $hide(bottomBtn);
-    return;
-  }
-
-  // Safe access to dimensions with fallbacks for iOS
-  const mainHeight = mainPanel.clientHeight || 0;
-  const mainScrollHeight = mainPanel.scrollHeight || 0;
-  const mainScrollTop = mainPanel.scrollTop || 0;
-
-  // Get scroll button elements
-  const backToTopBtn = $id('back_to_top');
-  const backToBottomBtn = $id('back_to_bottom');
-
-  // Position buttons relative to main panel
-  const mainRect = mainPanel.getBoundingClientRect();
-  const mainWidth = mainPanel.clientWidth;
-  if (mainRect) {
-    const buttonRight = window.innerWidth - (mainRect.left + mainWidth) + 30;
-    if (backToTopBtn) backToTopBtn.style.right = buttonRight + "px";
-    if (backToBottomBtn) backToBottomBtn.style.right = buttonRight + "px";
-  }
-
-  // At the foot of the view; above the message box where they would cover it.
-  const box = $id('message');
-  const boxRect = box && box.offsetParent ? box.getBoundingClientRect() : null;
-  const foot = SCROLL_BUTTONS_BOTTOM + statusBarHeight();
-  const low = window.innerHeight - foot;
-  const covers = boxRect && boxRect.top < low && boxRect.bottom > low - SCROLL_BUTTONS_HEIGHT;
-  const lift = covers ? window.innerHeight - boxRect.top + SCROLL_BUTTONS_GAP : foot;
-  if (backToBottomBtn) backToBottomBtn.style.bottom = lift + "px";
-  if (backToTopBtn) backToTopBtn.style.bottom = `calc(${lift}px + var(--btn-h) + var(--spacing-xs))`;
-
-    // Calculate thresholds using config or default
-    const scrollThreshold = window.UIConfig ? window.UIConfig.TIMING.SCROLL_THRESHOLD : 100;
-
-  // Show top button when scrolled down enough from the top
-  // This should work even when at the bottom
-  if (mainScrollTop > scrollThreshold) {
-    $show(backToTopBtn);
-  } else {
-    $hide(backToTopBtn);
-  }
-
-    // Show bottom button when not near the bottom
-    const distanceFromBottom = mainScrollHeight - mainScrollTop - mainHeight;
-    if (distanceFromBottom > scrollThreshold) {
-      $show(backToBottomBtn);
-    } else {
-      $hide(backToBottomBtn);
-    }
-  } catch (error) {
-    console.error("Error in adjustScrollButtons:", error);
-    // Hide buttons on error to prevent stuck visible state
-    var topBtn = $id('back_to_top');
-    var bottomBtn = $id('back_to_bottom');
-    $hide(topBtn);
-    $hide(bottomBtn);
-  }
-}
-
-/**
  * Gives a card header's controls their tooltips (MonadicTip).
  * @param {HTMLElement} container - Container element to attach tooltips to
  */
@@ -317,7 +224,6 @@ function setupSearchCloseHandlers(containerSelector) {
 window.uiUtils = {
   autoResize,
   setupTextarea,
-  adjustScrollButtons,
   setupTooltips,
   showCardTooltipsOnHover,
   cleanupAllTooltips,

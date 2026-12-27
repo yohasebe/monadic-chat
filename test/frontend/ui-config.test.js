@@ -32,7 +32,6 @@ describe('UI Configuration', () => {
 
     test('should define timing constants', () => {
       expect(UIConfig.TIMING).toBeDefined();
-      expect(UIConfig.TIMING.SCROLL_THRESHOLD).toBe(100);
       expect(UIConfig.TIMING.RESIZE_DEBOUNCE).toBe(250);
       expect(UIConfig.TIMING.TOGGLE_ANIMATION).toBe(200);
       expect(UIConfig.TIMING.SCROLL_ANIMATION).toBe(500);

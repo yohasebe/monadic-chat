@@ -637,22 +637,6 @@ div.card-body.role-system {
   color: var(--text-primary);
 }
 
-/* To the top and the end of the chat: floating over it at the right of the
-   chat column (placed by ui-utilities.js). */
-#back_to_top,
-#back_to_bottom {
-  position: fixed;
-  z-index: 1050; /* Above menu overlay (1040) but below modals (9999) */
-}
-
-#back_to_top {
-  bottom: calc(var(--page-foot) + 60px + var(--btn-h) + var(--spacing-xs));
-}
-
-#back_to_bottom {
-  bottom: calc(var(--page-foot) + 60px);
-}
-
 /* Simplified alert styles - remove ALL backgrounds and borders, keep only icon and text color */
 
 .alert,
@@ -4148,18 +4132,6 @@ i.fas.fa-bolt,
   }
 }
 
-/* Responsive positioning for smaller screens */
-
-@media (max-width: 768px) {
-  #back_to_top {
-    bottom: calc(50px + var(--btn-h) + var(--spacing-xs));
-  }
-
-  #back_to_bottom {
-    bottom: 50px;
-  }
-}
-
 /* Optimize main content area for all devices */
 
 @media (max-width: 767px) {
@@ -4562,12 +4534,6 @@ i.fas.fa-bolt,
     display: none;
   }
   
-  /* Hide scroll buttons when menu is visible on mobile */
-  body.menu-visible #back_to_top,
-  body.menu-visible #back_to_bottom {
-    display: none;
-  }
-  
   /* Ensure menu is hidden initially */
   #menu {
     display: none;
@@ -4822,7 +4788,49 @@ i.fas.fa-bolt,
   --side-pane-tabs-pad: 3px;
   --side-pane-tabs-height: calc(var(--btn-h) + 2 * var(--side-pane-tabs-pad) + 2 * var(--border-width));
 }
-.column-bar { padding-bottom: var(--spacing-sm); }
+.column-bar {
+  container: column-bar / inline-size;
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  padding-bottom: var(--spacing-sm);
+  background-color: var(--bg-body);
+}
+/* To the top and the end of the column (column-jump.js), at the bar's right
+   end, where the bar keeps room for them. A bar too narrow for them and its
+   tabs has them float under its right end. */
+.column-jump {
+  position: absolute;
+  top: calc(var(--side-pane-tabs-pad) + var(--border-width));
+  right: calc(var(--side-pane-tabs-pad) + var(--border-width));
+  display: flex;
+  gap: 2px;
+}
+.column-jump[hidden] {
+  display: none;
+}
+@media (max-width: 767.98px) {
+  /* Over the column's own space above it. */
+  .column-bar {
+    top: -10px;
+    box-shadow: 0 -2px 0 var(--bg-body);
+  }
+}
+@container column-bar (min-width: 440px) {
+  #config-summary:has(+ .column-jump:not([hidden])),
+  .side-pane-tabs:has(+ .column-jump:not([hidden])) {
+    padding-right: calc(2 * var(--btn-h) + 2px + var(--side-pane-tabs-pad) + var(--spacing-sm));
+  }
+}
+@container column-bar (max-width: 439.98px) {
+  .column-jump {
+    top: 100%;
+    background: var(--bg-panel);
+    border: var(--border-width) solid var(--border-light);
+    border-radius: var(--radius-container);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  }
+}
 
 /* Text is never smaller than the page's own: Bootstrap's small text and
    the text of its small fields take the size around them (their tighter
@@ -5479,12 +5487,6 @@ body.chat-tainted .func-play { display: none !important; }
     /* What is scrolled to the top stops below the bar. */
     scroll-padding-top: calc(var(--side-pane-tabs-height) + var(--spacing-sm));
   }
-  .column-bar {
-    position: sticky;
-    top: 0;
-    z-index: 6;
-    background-color: var(--bg-body);
-  }
   /* A pane's search, order and selection controls stay under the side
      column's bar while its list scrolls. */
   .shared-files-pane .sfp-head {
@@ -6059,12 +6061,12 @@ body.side-pane-resizing {
 }
 /* The row stays one line: in a narrower column the tabs leave out their
    icons, then the ones not in front their words (still their names). */
-@container workbench-row (max-width: 559px) and (min-width: 490px) {
+@container workbench-row (max-width: 487px) and (min-width: 418px) {
   .workbench-tab > i {
     display: none;
   }
 }
-@container workbench-row (max-width: 489px) {
+@container workbench-row (max-width: 417px) {
   .workbench-tab[aria-selected="false"] > span[data-i18n] {
     position: absolute;
     width: 1px;
@@ -6336,10 +6338,10 @@ body.side-pane-resizing {
   gap: var(--spacing-sm);
 }
 .workbench-turn-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 /* What takes the item back to the present work screen, at the bar's end. */
 .workbench-turn-bring {
@@ -6397,6 +6399,7 @@ body.side-pane-resizing {
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-xs);
 }
 .workbench-section-moves {
   display: inline-flex;
@@ -6472,8 +6475,7 @@ body.side-pane-resizing {
   align-items: center;
   gap: var(--spacing-sm);
 }
-.workbench-put > .btn,
-.workbench-jump {
+.workbench-put > .btn {
   flex: none;
 }
 .workbench-put > .btn.ms-1 {
@@ -6481,14 +6483,6 @@ body.side-pane-resizing {
 }
 /* The bar that waits for a browser belongs to the Browser tab. */
 .work-screen-new-browser.is-away {
-  display: none;
-}
-.workbench-jump {
-  display: inline-flex;
-  gap: var(--spacing-xs);
-  margin-left: auto;
-}
-.workbench-jump[hidden] {
   display: none;
 }
 /* The work screen's items, one under another in the order they came
@@ -6520,17 +6514,33 @@ body.side-pane-resizing {
 .workbench-fold {
   color: var(--text-secondary);
 }
+/* A name on one line ($name, dom-helpers.js): one too long for its place
+   leaves out its middle, its end (a file's extension) kept. */
+.short-name {
+  display: flex;
+  min-width: 0;
+  white-space: pre;
+}
+.short-name > span {
+  color: inherit;
+}
+.short-name-start {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.short-name-end {
+  flex: none;
+}
 .workbench-section-head {
-  display: block;
-  width: 100%;
-  margin-bottom: var(--spacing-xs);
+  flex: 1 1 auto;
+  justify-content: flex-start;
   padding: 0;
   border: 0;
   background: none;
   color: var(--text-secondary);
   font-weight: 600;
   text-align: left;
-  overflow-wrap: anywhere;
 }
 /* The one chosen is named by its tab, not over its part. */
 .workbench-section-head[hidden] {

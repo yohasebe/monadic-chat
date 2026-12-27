@@ -1481,8 +1481,6 @@ function doResetActions(resetToDefaultApp = false) {
   stop_apps_trigger = true;
   $dispatch(drApps, "change");
 
-  adjustScrollButtons();
-
   if (ws) {
     reconnect_websocket(ws);
   }

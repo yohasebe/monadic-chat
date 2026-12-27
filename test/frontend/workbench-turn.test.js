@@ -32,7 +32,7 @@ describe('WorkbenchTurn', () => {
 
   test('shows read-only terminal output and omissions without desk items', () => {
     require(js('monadic/workbench-terminal.js'));
-    const terminal = { omitted: 2, runs: [{ input: 'echo', output_lines: ['<b>plain</b>'] }] };
+    const terminal = { omitted: 2, runs: [{ command_lines: ['echo'], output_lines: ['<b>plain</b>'] }] };
     window.WorkbenchTurn.show(box, { terminal }, { area: 'terminal' });
     expect(box.textContent).toContain('Older runs omitted: 2');
     expect(box.textContent).toContain('<b>plain</b>');

@@ -27,7 +27,7 @@ describe('The work screen in a browser', () => {
     expect(r.keys.address).toBe(true);
     expect(r.keys.browser).toEqual({ focus: 'workbench-tab-browser', front: 'browser' });
     expect(r.keys.left).toEqual({ focus: 'workbench-tab-whiteboard', front: 'whiteboard' });
-    expect(r.keys.end).toEqual({ focus: 'workbench-tab-browser', front: 'browser' });
+    expect(r.keys.end).toEqual({ focus: 'workbench-tab-terminal', front: 'terminal' });
     expect(r.keys.home).toEqual({ focus: 'workbench-tab-files', front: 'files' });
   });
 

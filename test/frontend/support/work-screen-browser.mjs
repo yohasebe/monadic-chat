@@ -108,7 +108,7 @@ async function keys(page) {
   await page.click('#workbench-tab-files');
   const state = () => page.evaluate(() => ({
     focus: document.activeElement ? document.activeElement.id || document.activeElement.className : null,
-    front: ['files', 'whiteboard', 'browser'].find((a) => document.getElementById(`workbench-tab-${a}`).getAttribute('aria-selected') === 'true')
+    front: ['files', 'whiteboard', 'browser', 'terminal'].find((a) => document.getElementById(`workbench-tab-${a}`).getAttribute('aria-selected') === 'true')
   }));
   const out = { clicked: await state() };
   await page.keyboard.press('ArrowRight');

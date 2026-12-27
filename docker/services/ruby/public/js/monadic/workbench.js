@@ -207,11 +207,6 @@
     return !!(window.WorkbenchTerminal && window.WorkbenchTerminal.available());
   }
 
-  // The tabs the user can choose: the terminal only where the app has it.
-  function choosable() {
-    return AREAS.filter((area) => area !== 'terminal' || terminalAvailable());
-  }
-
   // The tabs as they are: the one in front selected (and reached by Tab),
   // a mark on those the AI worked in, the panel named by the one in front.
   // While an earlier turn's desk is shown, the tabs choose its tab
@@ -227,7 +222,6 @@
     AREAS.forEach((area) => {
       const tab = tabOf(area);
       if (!tab) return;
-      if (area === 'terminal') tab.hidden = !terminalAvailable();
       const on = area === front;
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
       tab.setAttribute('aria-controls', panel);
@@ -253,7 +247,7 @@
   // forward (marks waiting on another tab: the user is told why, the AI's
   // work only marks the tab).
   function showArea(area, by, offered) {
-    if (!tabsShown() || !choosable().includes(area)) return false;
+    if (!tabsShown() || !AREAS.includes(area)) return false;
     // An earlier turn's desk shown: its tab is chosen, the present one stays.
     if (past && past.area) {
       if (by !== 'user') return false;
@@ -400,7 +394,7 @@
     }
     if (!focus || typeof focus.serial !== 'number' || focus.serial <= focusSeen) return;
     focusSeen = focus.serial;
-    if (!tabsShown() || !choosable().includes(focus.area)) return;
+    if (!tabsShown() || !AREAS.includes(focus.area)) return;
     if (focus.area === shownArea && workPaneShown()) return;
     if (comeForward(focus.area, focus.voice === true, focus.since, 'focus', offered)) return;
     announce(t('ui.workbench.focusNotice', 'The AI worked in the {tab} tab.').replace('{tab}', areaName(focus.area)));
@@ -435,6 +429,8 @@
     if (!tabsShown() || !board) return null;
     movedSinceSend = false;
     sideMovedSinceSend = false;
+    // The Terminal of an app without one only says so.
+    if (shownArea === 'terminal' && !terminalAvailable()) return null;
     const item = !local && selected ? itemById(selected) : null;
     const attention = { area: shownArea, item_id: null };
     if (item && areaOf(item) === shownArea) {
@@ -463,7 +459,7 @@
       if (window.MonadicTip) window.MonadicTip.attach(tab, { delay: { show: 500, hide: 0 } });
     });
     $on(list, 'keydown', (e) => {
-      const order = choosable();
+      const order = AREAS;
       const at = order.indexOf(frontArea());
       let next = null;
       if (e.key === 'ArrowRight') next = order[(at + 1) % order.length];
@@ -3027,7 +3023,7 @@
   // AI's follows (comeForward); a chat with a board is also given a focus,
   // which then finds the terminal in front, or marked.
   function bringTerminalForward(run) {
-    if (!tabsShown() || !choosable().includes('terminal')) return;
+    if (!tabsShown() || !terminalAvailable()) return;
     if (shownArea === 'terminal' && workPaneShown()) return;
     comeForward('terminal', run.voice === true, run.since, 'focus');
   }
@@ -4385,8 +4381,6 @@
     if (window.WorkbenchTerminal) {
       if (switched || data.initial) window.WorkbenchTerminal.forget();
       const asked = window.WorkbenchTerminal.set(data.terminal);
-      // An app without the terminal: its tab goes, and the Files tab is in front.
-      if (shownArea === 'terminal' && !terminalAvailable()) shownArea = 'files';
       drawTabs();
       // Code the AI ran now for this page comes forward (the runs a
       // connection or another chat is sent first are not new, and another
@@ -5185,7 +5179,7 @@
         el = element('div', 'workbench-selection-note small text-secondary mt-2');
         text.appendChild(el);
       }
-      const part = selection.part === 'code' ? t('ui.workbench.terminalPartCode', 'code') : t('ui.workbench.terminalPartOutput', 'output');
+      const part = window.WorkbenchTerminal ? window.WorkbenchTerminal.partName(selection.part, t) : selection.part;
       const line = element('div', 'workbench-note-line');
       line.appendChild(element('i', 'fa-solid fa-terminal me-1'));
       line.appendChild(element('span', null, t('ui.workbench.terminalSentLines', 'Terminal: lines {first}–{last} of the {part}')

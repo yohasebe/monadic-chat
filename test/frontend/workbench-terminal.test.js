@@ -11,7 +11,7 @@ describe('The terminal tab', () => {
   let revision;
   const FILE = { id: 'i_f', kind: 'file', preview: 'text', area: 'files', place: 'current', by: 'user', name: 'a.txt',
                  path: 'a.txt', sha256: 'a'.repeat(64), version: 'a'.repeat(64), status: 'ok' };
-  const RUN = { id: 'tr_1', tool: 'run_bash_command', input: 'ls', folder: 'chats/c/runs/1', output_lines: ['a.txt'], truncated: false };
+  const RUN = { id: 'tr_1', tool: 'run_bash_command', command_lines: ['ls'], folder: 'chats/c/runs/1', output_lines: ['a.txt'], truncated: false };
 
   function view(terminal, extra = {}) {
     revision += 1;
@@ -35,7 +35,7 @@ describe('The terminal tab', () => {
             <button type="button" id="workbench-tab-files" role="tab" aria-selected="true">Files<span class="workbench-tab-mark" hidden></span></button>
             <button type="button" id="workbench-tab-whiteboard" role="tab" tabindex="-1">Whiteboard<span class="workbench-tab-mark" hidden></span></button>
             <button type="button" id="workbench-tab-browser" role="tab" tabindex="-1">Browser<span class="workbench-tab-mark" hidden></span></button>
-            <button type="button" id="workbench-tab-terminal" role="tab" tabindex="-1" hidden>Terminal<span class="workbench-tab-mark" hidden></span></button>
+            <button type="button" id="workbench-tab-terminal" role="tab" tabindex="-1">Terminal<span class="workbench-tab-mark" hidden></span></button>
           </div>
           <button type="button" id="workbench-put"></button><input type="file" id="workbench-put-input" hidden>
         </div></div>
@@ -59,19 +59,22 @@ describe('The terminal tab', () => {
     require(js('monadic/workbench.js'));
   });
 
-  test('is not shown, nor reached by the keys, in an app without it', () => {
+  test('says so in an app without it, reached as any tab, and is not told as the tab in front', () => {
     view({ available: false });
-    expect(tab('terminal').hidden).toBe(true);
     tab('files').focus();
     key('files', 'End');
-    expect(inFront()).toBe('browser');
-    key('browser', 'ArrowRight');
-    expect(inFront()).toBe('files');
-    expect(window.Workbench.showArea('terminal', 'user')).toBe(false);
+    expect(inFront()).toBe('terminal');
+    expect(log().textContent).toContain('This app does not run code');
+    view({ available: false });
+    expect(inFront()).toBe('terminal');
+    expect(window.Workbench.attentionNow()).toBeNull();
+    view({ available: true, runs: [] });
+    expect(log().textContent).toBe('The code and commands the AI runs in this chat are shown here.');
+    expect(window.Workbench.attentionNow()).toMatchObject({ area: 'terminal' });
   });
 
   test("shows the chat's runs as text, and the desk again when another tab comes forward", () => {
-    const sneaky = Object.assign({}, RUN, { id: 'tr_2', input: '<b>x</b>', output_lines: ['<img src=x onerror="window.hit=1">'] });
+    const sneaky = Object.assign({}, RUN, { id: 'tr_2', command_lines: ['<b>x</b>'], output_lines: ['<img src=x onerror="window.hit=1">'] });
     view({ available: true, runs: [RUN, sneaky] });
     expect(tab('terminal').hidden).toBe(false);
     tab('terminal').click();
@@ -86,32 +89,73 @@ describe('The terminal tab', () => {
     expect(document.getElementById('workbench-view').classList.contains('workbench-view-terminal')).toBe(false);
   });
 
-  test('gives way to the Files tab when the same chat is told its app has no terminal', () => {
+  test('drops its runs when the same chat is told its app has no terminal', () => {
     view({ available: true, runs: [RUN] });
     tab('terminal').click();
     view({ available: false });
-    expect(tab('terminal').hidden).toBe(true);
-    expect(inFront()).toBe('files');
-    expect(log()).toBeNull();
+    expect(log().querySelector('.workbench-terminal-run')).toBeNull();
+    expect(log().textContent).toContain('This app does not run code');
   });
 
   test('shows code under its head, and a command or an install as its command line', () => {
-    const code = Object.assign({}, RUN, { id: 'tr_2', tool: 'run_code', command: 'python', input: undefined, code_lines: ['print(1)'],
+    const code = Object.assign({}, RUN, { id: 'tr_2', tool: 'run_code', command: 'python', command_lines: undefined, code_lines: ['print(1)'],
                                           output_lines: ['1'], input_truncated: true });
-    const install = Object.assign({}, RUN, { id: 'tr_3', tool: 'lib_installer', input: 'pip install numpy', folder: '', output_lines: ['ok'] });
+    const install = Object.assign({}, RUN, { id: 'tr_3', tool: 'lib_installer', command_lines: ['pip install numpy'], folder: '', output_lines: ['ok'] });
     view({ available: true, runs: [code, install] });
     tab('terminal').click();
     const [first, second] = log().querySelectorAll('.workbench-terminal-run');
     expect(first.querySelector('.workbench-terminal-input').textContent).toBe('print(1)');
-    expect(first.querySelector('.workbench-terminal-command').textContent).toBe('python');
+    expect(first.querySelector('.workbench-terminal-name').textContent).toBe('python');
+    expect(second.querySelector('.workbench-terminal-name').textContent).toBe('bash');
     expect(first.querySelector('.workbench-terminal-note').textContent).toBe('What ran is shortened here.');
     expect(second.querySelector('.workbench-terminal-command').textContent).toBe('pip install numpy');
     expect(second.querySelector('.workbench-terminal-input')).toBeNull();
     expect(second.querySelector('.workbench-terminal-folder')).toBeNull();
   });
 
+  test('shows the code as text for a program no language is named after, and where the highlighted lines do not match', () => {
+    const run = (command, id) => Object.assign({}, RUN, { id, tool: 'run_code', command, command_lines: undefined, code_lines: ['a <b>', 'c'], output_lines: [] });
+    const kept = window.WorkbenchRender;
+    const asked = [];
+    window.WorkbenchRender = { highlightedLines: (_text, language) => { asked.push(language); return ['<i>one line</i>']; } };
+    try {
+      view({ available: true, runs: [run('constructor', 'tr_8'), run('toString', 'tr_9')] });
+      tab('terminal').click();
+      const drawn = Array.from(log().querySelectorAll('.workbench-terminal-line')).map((el) => el.innerHTML);
+      expect(drawn).toEqual(['a &lt;b&gt;', 'c', 'a &lt;b&gt;', 'c']);
+      expect(new Set(asked)).toEqual(new Set(['constructor', 'tostring']));
+    } finally {
+      window.WorkbenchRender = kept;
+    }
+  });
+
+  test('highlights code in the language of its program and a command as shell, each line on its own, and leaves output as it is', () => {
+    window.hljs = require(js('../vendor/js/highlight.min.js'));
+    require(js('monadic/workbench-render.js'));
+    const source = ['text = """<b>', 'two"""', '', 'print(text)'];
+    const code = Object.assign({}, RUN, { id: 'tr_2', tool: 'run_code', command: 'python3', command_lines: undefined, code_lines: source, output_lines: ['print(1)'] });
+    const other = Object.assign({}, code, { id: 'tr_3', command: 'unknown-program' });
+    const command = Object.assign({}, RUN, { id: 'tr_4', command_lines: ['echo "<b>" # said'], output_lines: [] });
+    view({ available: true, runs: [code, other, command] });
+    tab('terminal').click();
+    const [first, second, third] = log().querySelectorAll('.workbench-terminal-run');
+    const shown = (run) => Array.from(run.querySelectorAll('.workbench-terminal-input > .workbench-terminal-line'));
+    expect(shown(first).map((l) => l.textContent)).toEqual(source);
+    expect(shown(first)[0].querySelector('.hljs-string')).not.toBeNull();
+    expect(shown(first)[1].querySelector('.hljs-string')).not.toBeNull();
+    expect(shown(second).map((l) => l.textContent)).toEqual(source);
+    expect(second.querySelector('[class^="hljs"]')).toBeNull();
+    expect(first.querySelector('.workbench-terminal-output [class^="hljs"]')).toBeNull();
+    expect(third.querySelector('.workbench-terminal-command').textContent).toBe('echo "<b>" # said');
+    expect(third.querySelector('.hljs-comment')).not.toBeNull();
+    expect(third.querySelector('.workbench-terminal-output')).toBeNull();
+    expect(log().querySelector('b')).toBeNull();
+    delete window.hljs;
+    delete window.WorkbenchRender;
+  });
+
   test('warns only for a recorded apt install, without guessing from the command', () => {
-    const install = { ...RUN, tool: 'lib_installer', input: 'apt-get install -y demo' };
+    const install = { ...RUN, tool: 'lib_installer', command_lines: ['apt-get install -y demo'] };
     view({ available: true, runs: [install, { ...install, id: 'tr_2', packager: 'apt' }] });
     tab('terminal').click();
     const [old, current] = log().querySelectorAll('.workbench-terminal-run');
@@ -212,7 +256,7 @@ describe('The terminal tab', () => {
       bar().querySelector('.workbench-selection-aside').click();
       expect(window.WorkbenchTerminal.held()).toBeNull();
       expect(log().querySelector('[data-run="tr_1"]')).not.toBeNull();
-      expect(bar().textContent).toBe('');
+      expect(bar().textContent).not.toContain('new runs');
     });
 
     test('keeps the lines marked when a later reply runs something, until the mark is off', () => {
@@ -328,6 +372,18 @@ describe('The terminal tab', () => {
       expect(window.WorkbenchTerminal.held()).toMatchObject({ run: 'tr_c', part: 'output', first: 1, last: 3 });
     });
 
+    test("marks a command's lines as its own part", () => {
+      const command = Object.assign({}, RUN, { id: 'tr_d', command_lines: ['cd a', 'ls'] });
+      shown([command]);
+      const at = (n) => log().querySelector(`[data-part="command"][data-line="${n}"]`).firstChild;
+      select(at(2), 0, at(2), 2);
+      expect(window.WorkbenchTerminal.held()).toEqual({ run: 'tr_d', part: 'command', first: 2, last: 2 });
+      expect(document.querySelector('.workbench-selection-text').textContent).toBe('Marked: line 2 of the command');
+      document.getElementById('discourse').innerHTML = '<div id="m1"><div class="card-text"></div></div>';
+      window.Workbench.drawSelection('m1', { kind: 'terminal', run: 'tr_d', part: 'command', first: 1, last: 2 });
+      expect(document.querySelector('#m1 .workbench-selection-note').textContent).toBe('Terminal: lines 1–2 of the command');
+    });
+
     test('marks only the lines whose text was selected, when the selection ends or begins between lines', () => {
       shown();
       const part = line('code', 1).parentElement;
@@ -386,7 +442,6 @@ describe('The terminal tab', () => {
     expect(inFront()).toBe('terminal');
     expect(log().textContent).toContain('a.txt');
     view({ available: false }, { chat: 'c_2' });
-    expect(tab('terminal').hidden).toBe(true);
     expect(inFront()).toBe('files');
   });
 

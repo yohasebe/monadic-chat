@@ -5069,7 +5069,7 @@ body.chat-tainted .func-play { display: none !important; }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  row-gap: 0.4rem;
+  row-gap: var(--spacing-md);
 }
 .second-opinion-detail,
 .browser-press-detail,
@@ -6717,13 +6717,19 @@ body.side-pane-resizing {
 .workbench-view-terminal > :not(.workbench-terminal-wrap) {
   display: none !important;
 }
+/* Its name as the Files tab's, with the mark beside it. */
 .workbench-terminal-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-xs) var(--spacing-sm);
-  min-height: 2rem;
+  min-height: var(--btn-h);
+  padding: var(--spacing-md) var(--spacing-md) 0;
   margin-bottom: var(--spacing-xs);
+}
+.workbench-terminal-title {
+  margin-right: auto;
+  font-weight: 600;
 }
 .workbench-terminal-new,
 .workbench-terminal-gone {
@@ -6732,12 +6738,17 @@ body.side-pane-resizing {
 .workbench-terminal {
   max-height: calc(var(--page-height) - 14rem + 65px);
   overflow: auto;
-  scrollbar-gutter: stable;
-  padding: var(--spacing-sm);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-container);
-  background: var(--bg-code);
-  font-family: var(--bs-font-monospace, monospace);
+  padding: 0 var(--spacing-md) var(--spacing-md);
+}
+/* Its focus frame stays within the panel. */
+.workbench-terminal:focus-visible {
+  outline-offset: -2px;
+}
+/* An earlier turn's, on a panel of its own. */
+.workbench-turn > .workbench-terminal {
+  flex: none;
+  max-height: none;
+  padding-top: var(--spacing-md);
 }
 /* Lines are marked: the log holds still until the mark goes. */
 .workbench-terminal.workbench-terminal-held {
@@ -6752,48 +6763,35 @@ body.side-pane-resizing {
 }
 .workbench-terminal-line.workbench-line-held {
   background: var(--pal-accent-soft);
-  box-shadow: inset 3px 0 0 var(--pal-accent-mid);
+  box-shadow: -3px 0 0 var(--pal-accent-mid);
 }
+/* A run is as a notebook's cell (.workbench-nb-cell). */
 .workbench-terminal-run + .workbench-terminal-run {
-  margin-top: var(--spacing-md, 1rem);
-  padding-top: var(--spacing-sm);
-  border-top: 1px solid var(--border-color);
+  margin-top: var(--spacing-md);
 }
 .workbench-terminal-head {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-xs) var(--spacing-sm);
-  align-items: baseline;
-}
-.workbench-terminal-prompt {
+  justify-content: space-between;
+  margin-bottom: var(--spacing-xs);
   color: var(--text-secondary);
-}
-.workbench-terminal-command {
-  font-weight: 600;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.workbench-terminal-folder {
-  margin-left: auto;
-  color: var(--text-secondary);
+  font-family: var(--bs-font-monospace, monospace);
 }
 .workbench-terminal-input,
+.workbench-terminal-command,
 .workbench-terminal-output {
-  margin: var(--spacing-xs) 0 0;
-  font-family: inherit;
-  font-size: inherit;
-  white-space: pre-wrap;
-  word-break: break-word;
+  font-family: var(--bs-font-monospace, monospace);
+  font-size: 0.95em; /* as pre */
+  line-height: 1.5;
 }
-.workbench-terminal-input {
-  padding-left: var(--spacing-sm);
-  border-left: 3px solid var(--border-color);
-}
-.workbench-terminal-note,
-.workbench-terminal-empty {
-  margin: var(--spacing-xs) 0 0;
+.workbench-terminal-command > .workbench-terminal-line:first-child::before {
+  content: "$ ";
   color: var(--text-secondary);
-  font-family: inherit;
+}
+.workbench-terminal-note {
+  margin: var(--spacing-xs) 0;
+  color: var(--text-secondary);
 }
 .workbench-lines li::marker {
   color: var(--text-secondary);
@@ -6841,7 +6839,10 @@ body.side-pane-resizing {
   font-family: var(--font-family-monospace, monospace);
 }
 .workbench-nb-source,
-.workbench-nb-stream {
+.workbench-nb-stream,
+.workbench-terminal-input,
+.workbench-terminal-command,
+.workbench-terminal-output {
   margin: 0;
   padding: var(--spacing-sm);
   white-space: pre-wrap;
@@ -6849,10 +6850,13 @@ body.side-pane-resizing {
   border: var(--border-width) solid var(--border-light);
   border-radius: var(--radius-container);
 }
-.workbench-nb-source {
+.workbench-nb-source,
+.workbench-terminal-input,
+.workbench-terminal-command {
   background: color-mix(in srgb, var(--bg-panel) 60%, var(--bg-body));
 }
-.workbench-nb-stream {
+.workbench-nb-stream,
+.workbench-terminal-output {
   margin-top: var(--spacing-xs);
   border-style: dashed;
 }

@@ -34,10 +34,10 @@
     - When code the AI ran leaves files, the `Files` tab comes forward at the end of the reply
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
     - The work screen has the tabs `Files`, `Whiteboard` and `Browser`; `Files` shows the desk of the present turn (`Now`, `Latest`), newest first, and a message's card shows the desk its turn left
-    - In an app that runs code, the work screen has a `Terminal` tab with the code, commands and installs the AI ran and what they printed; it comes forward on the screen you asked from when the AI runs something
+    - The work screen has a `Terminal` tab with the code, commands and installs the AI ran and what they printed, or a note in an app that does not run code; it comes forward on the screen you asked from when the AI runs something
     - In Chat and Coding Assistant, press `Allow this` once per chat to let the AI run code and commands in the Python container
     - In Live Conversation, press `Allow in this conversation` under the conversation's controls once per chat to let the AI run code; the Python container starts then, or when Live Conversation begins in a chat already allowed, if it is not running
-    - Select lines of a run's code or output in the `Terminal` tab to point at them with your next message; in Live Conversation the AI reads them when it looks at the work screen
+    - Select lines of a run's code, command or output in the `Terminal` tab to point at them with your next message; in Live Conversation the AI reads them when it looks at the work screen
     - Workflow Viewer shows the behavior, the reasoning effort, whether thinking is shown, and the additional system prompt
     - DrawIO Grapher, Mermaid Grapher, Syntax Tree and Concept Visualizer have the tools of Chat; each draws with its own diagram tool from the start
     - Code Interpreter has the tools of Chat
@@ -69,6 +69,7 @@
     - Items on the work screen have no drag handle; move them with their menu or ×
     - Table rows, card headers and the buttons that answer the AI's questions take less height
     - Buttons and tabs have one height, the header's included, and the work screen's tabs and buttons stay on one line
+    - The Terminal tab shows each run as a notebook's cell, with its code highlighted
     - An image on the work screen is zoomed with the `−` and `+` above it
     - A message's card opens the PDFs its turn left on the work screen
     - An item's × takes off what you placed in that turn (a file you put from your computer then, not yet sent, is moved to the chat's trash) and puts anything else away; the browser and the open whiteboard are closed wherever they are

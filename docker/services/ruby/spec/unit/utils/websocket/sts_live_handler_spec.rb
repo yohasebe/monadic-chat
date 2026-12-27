@@ -70,10 +70,11 @@ RSpec.describe 'A live conversation with no turns' do
   # A conversation the provider said it started.
   def begun(obj = {})
     before = conns.size
+    told = notices.count { |n| n['state'] == 'started' }
     start(obj)
     wait_until { conns.size > before && conns.last.types.include?('session.start') }
     conns.last.push('type' => 'session.started', 'session' => { 'id' => 's', 'store' => false, 'model' => 'gpt-live-1.2' })
-    wait_until { bridge&.open? }
+    wait_until { bridge&.open? && notices.count { |n| n['state'] == 'started' } > told }
     conns.last
   end
 

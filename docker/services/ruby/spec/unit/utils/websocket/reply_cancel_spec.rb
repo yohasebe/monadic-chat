@@ -599,6 +599,31 @@ RSpec.describe "Stopping an answer" do
         expect(answer.dig("responses", 0, "choices", 0, "message", "content")).to eq("A cat, then.\n\nHere it is.")
       end
 
+      # The pieces of text the page was sent, of an app that gives these.
+      def shown_of(*pieces)
+        app = Object.new
+        app.define_singleton_method(:api_request) do |_role, _session, &block|
+          pieces.each { |piece| block.call(piece) }
+          [{ "choices" => [{ "message" => { "content" => "Done." }, "finish_reason" => "stop" }] }]
+        end
+        app.define_singleton_method(:settings) { {} }
+        speech_of(app, auto: false).select { |f| f["type"] == "fragment" }.map { |f| f["content"] }
+      end
+
+      it "parts the sentence from the text after it once that has words" do
+        said = { "type" => "tool_says", "content" => "A cat, then." }
+        text = ->(content, **rest) { { "type" => "fragment", "content" => content }.merge(rest.transform_keys(&:to_s)) }
+        expect(shown_of(said, text.("\n"), text.("Here"), text.(" it is."))).to eq(["A cat, then.", "\n", "\n\nHere", " it is."])
+        expect(shown_of(said, text.("Here", is_first: true))).to eq(["A cat, then.", "Here"])
+        expect(shown_of(said, { "type" => "clear_fragments" }, text.("Here"))).to eq(["A cat, then.", "Here"])
+      end
+
+      it "parts the sentence also from a text held back to the end of the reply" do
+        app = maker_app(before: "", tool: "create_video", says: "A cat, then.", after: "<<")
+        frames = speech_of(app, instructions: true)
+        expect(frames.select { |f| f["type"] == "fragment" }.map { |f| f["content"] }).to eq(["A cat, then.", "\n\n<<"])
+      end
+
       it "shows and reads no directive the model writes again after the tool" do
         directive = "<<TTS:Voice: warm.\nPacing: steady.>>"
         app = maker_app(before: "#{directive}I will make a cat.", tool: "create_video", after: "#{directive}Here it is.")

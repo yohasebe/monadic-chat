@@ -64,6 +64,12 @@ RSpec.describe WebSocketHelper::ReplySpeech do
       reading.restart
       expect(reading.with_said("Done.")).to eq("Done.")
     end
+
+    it "does not put back what the model wrote before the text was cleared" do
+      reading.say("I will look.", "")
+      reading.restart
+      expect(reading.with_said("Done.")).to eq("Done.")
+    end
   end
 
   it "gives each part of the text once" do

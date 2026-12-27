@@ -7,6 +7,7 @@ require 'tempfile'
 require_relative "gemini_request"
 require_relative "meta_transcription"
 require_relative 'extra_logger'
+require_relative 'model_spec'
 
 module InteractionUtils
   # Which request method serves each STT provider. Providers absent from this
@@ -569,11 +570,8 @@ module InteractionUtils
     end.join("\n")
   end
 
-  # Provider that owns an STT model, per model_spec.js. Falls back to "openai"
-  # when ModelSpec is unavailable (some specs load this module standalone).
+  # Provider that owns an STT model, per model_spec.js.
   def stt_provider_for(model)
-    return "openai" unless defined?(Monadic::Utils::ModelSpec)
-
     Monadic::Utils::ModelSpec.stt_provider(model)
   end
 
@@ -582,23 +580,32 @@ module InteractionUtils
   # still arrives here), and nil for one of a provider that is not offered
   # (unsupportedProviders): the audio never goes to another company instead.
   def stt_request_model(model)
-    return model unless defined?(Monadic::Utils::ModelSpec)
-
     model ||= Monadic::Utils::ModelSpec.default_audio_model("openai")
     model = Monadic::Utils::ModelSpec.resolve_deprecated_model(model)
     Monadic::Utils::ModelSpec.provider_offered?(stt_provider_for(model)) ? model : nil
   end
 
   def stt_api_request(blob, format, lang_code, model = nil)
+    requested = model
     model = stt_request_model(model)
+    result = stt_provider_request(blob, format, lang_code, model)
+    Monadic::Utils::ExtraLogger.log do
+      outcome = if result["type"] == "error" then "error"
+                else result["text"].to_s.strip.empty? ? "empty" : "text"
+                end
+      "[STT] route=file provider=#{stt_provider_for(model) if model} requested=#{requested || 'default'} " \
+        "model=#{model || 'none'} language=#{lang_code.to_s.empty? ? 'auto' : lang_code} result=#{outcome}"
+    end
+    result
+  end
+
+  def stt_provider_request(blob, format, lang_code, model)
     return { "type" => "error", "content" => "ERROR: This model is not available. Choose another." } unless model
 
     # Route on the provider the model declares in model_spec.js. Anything
     # without a declaration falls through to the OpenAI path below.
     request_method = STT_PROVIDER_REQUEST_METHODS[stt_provider_for(model)]
     return send(request_method, blob, format, lang_code, model) if request_method
-
-    lang_code = nil if lang_code == "auto"
 
     # Normalize format to one that OpenAI API supports
     # OpenAI API officially supports: "mp3", "mp4", "mpeg", "mpga", "m4a", "wav", or "webm"
@@ -638,7 +645,7 @@ module InteractionUtils
         options["include[]"] = ["logprobs"]
       end
 
-      options["language"] = lang_code if lang_code
+      options.merge!(Monadic::Utils::ModelSpec.stt_language_param(model, lang_code, form: true).transform_keys(&:to_s))
       form_data = HTTP::FormData.create(options)
       response = HTTP.headers(
         "Authorization" => "Bearer #{settings.api_key}",

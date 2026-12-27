@@ -521,6 +521,25 @@ describe('WebSocket Handlers', () => {
       expect(global.setInputFocus).toHaveBeenCalled();
     });
 
+    it('takes the Cancel button away before the text is sent, except while the server replies to the turn', () => {
+      const cancel = document.getElementById('cancel_query');
+      const send = document.getElementById('send');
+      document.getElementById('check-easy-submit').checked = true;
+      cancel.style.display = '';
+      let shownAtSend = null;
+      const seen = () => { shownAtSend = cancel.style.display !== 'none'; };
+      send.addEventListener('click', seen);
+      handlers.handleSTTMessage({ type: 'stt', content: 'words' });
+      send.removeEventListener('click', seen);
+      expect(shownAtSend).toBe(false);
+
+      cancel.style.display = '';
+      window.SttGate = { isStsModelSelected: () => true };
+      handlers.handleSTTMessage({ type: 'stt', content: 'words' });
+      delete window.SttGate;
+      expect(cancel.style.display).toBe('');
+    });
+
     it('should return false for non-STT messages', () => {
       const result = handlers.handleSTTMessage({ type: 'something-else' });
       expect(result).toBe(false);

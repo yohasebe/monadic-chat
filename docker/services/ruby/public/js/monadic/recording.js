@@ -230,13 +230,18 @@ function clearPartialOverlay() {
   }
 }
 
+// What the voice button says while nothing is recorded.
+function voiceLabel() {
+  return `<i class="fas fa-microphone"></i> ${getTranslation('ui.speechInput', 'Speech Input')}`;
+}
+
 // The page as it is when nothing is recorded or transcribed.
 function resetVoiceInput() {
   const messageEl = $id("message");
   const placeholder = (messageEl && messageEl.dataset.originalPlaceholder) || (typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messagePlaceholder') : "Type your message or click Speech Input button to use voice . . .");
   if (messageEl) messageEl.setAttribute("placeholder", placeholder);
   const voiceEl = $id("voice");
-  if (voiceEl) voiceEl.innerHTML = '<i class="fas fa-microphone"></i> Speech Input';
+  if (voiceEl) voiceEl.innerHTML = voiceLabel();
   ['send', 'clear', 'voice'].forEach(id => { const el = $id(id); if (el) el.disabled = false; });
   $hide($id("amplitude"));
   $hide($id("monadic-spinner"));
@@ -612,7 +617,7 @@ voiceButton.addEventListener("click", function () {
 
     voiceButton.classList.toggle("btn-warning");
     voiceButton.classList.toggle("btn-danger");
-    voiceButton.innerHTML = '<i class="fas fa-microphone"></i> Speech Input';
+    voiceButton.innerHTML = voiceLabel();
     const processingText = getTranslation('ui.messages.processingStatus', 'PROCESSING ...');
     setAlert(`<i class='fas fa-cogs'></i> ${processingText}`, "progress");
     ['send', 'clear', 'voice'].forEach(id => { const el = $id(id); if (el) el.disabled = true; });
@@ -763,7 +768,7 @@ voiceButton.addEventListener("click", function () {
     voiceButton.classList.toggle("btn-danger");
     const silenceText = getTranslation('ui.messages.silenceDetected', 'SILENCE DETECTED: Check your microphone settings');
     setAlert(silenceText, "error");
-    voiceButton.innerHTML = '<i class="fas fa-microphone"></i> Speech Input';
+    voiceButton.innerHTML = voiceLabel();
     ['send', 'clear'].forEach(id => { const el = $id(id); if (el) el.disabled = false; });
     isListening = false;
 

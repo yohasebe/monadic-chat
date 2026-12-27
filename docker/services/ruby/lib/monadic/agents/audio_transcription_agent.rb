@@ -5,6 +5,7 @@ require "stringio"
 require "http"
 require_relative "../utils/gemini_request"
 require_relative "../utils/environment"
+require_relative "../utils/model_spec"
 require_relative "../utils/shared_path_guard"
 require_relative "../utils/provider_capabilities"
 
@@ -186,7 +187,7 @@ module AudioTranscriptionAgent
       model: model,
       response_format: response_format
     }
-    options[:language] = lang_code if lang_code && !lang_code.empty?
+    options.merge!(Monadic::Utils::ModelSpec.stt_language_param(model, lang_code, form: true))
 
     form = HTTP::FormData.create(options)
 

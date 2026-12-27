@@ -4,7 +4,7 @@ The Library is where documents and conversations are kept for the AI to consult.
 
 Front ends:
 
-- **Library tab** of the side column (`public/js/monadic/library-panel.js`): the list, Import file, Keep this conversation, open on the work screen, open the original chat, the Conversation Viewer, rename and delete, over the WebSocket messages in `lib/monadic/utils/websocket/library_handler.rb` and the HTTP import route.
+- **Library tab** of the side column (`public/js/monadic/library-panel.js`): the list, Import file, Make a document of this chat, open on the work screen, open the original chat, the Conversation Viewer, rename and delete, over the WebSocket messages in `lib/monadic/utils/websocket/library_handler.rb` and the HTTP import route.
 - **`library_search` shared tool** (`lib/monadic/shared_tools/library_search.rb`): retrieval from inside a chat turn.
 - **MCP server** (`lib/monadic/mcp/conduit.rb`): search, list and import for MCP clients; see [MCP Server](#mcp-server).
 

@@ -7303,6 +7303,10 @@ body.side-pane-resizing {
   min-width: 0;
   margin-left: var(--spacing-xs);
 }
+/* With nothing to say it takes no room, and is still there to be read out. */
+.work-screen-live-bar > .work-screen-live-status:empty {
+  position: absolute;
+}
 .work-screen-live-bar > .work-screen-live-address {
   flex: 1 1 12rem;
   min-width: 6rem;

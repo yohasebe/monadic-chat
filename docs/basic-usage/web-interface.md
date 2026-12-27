@@ -310,7 +310,7 @@ The AI can search the kept chats and read one it found. This is off by default. 
 
 ## Library Tab :id=library-tab
 
-The **Library** tab lists what the [Library](../apps/knowledge-base.md) holds: the documents and conversations kept for any chat to consult. It can be searched and sorted, and a row opens the entry on the work screen (a PDF as it is, other entries as their text; the AI can read it there as any item of the work screen), shows its details, opens the chat a conversation record was made from (while that chat is in the history), or deletes it. **Import file** adds a document, and **Keep this conversation** puts the current conversation on the work screen as a document to keep. What the tab lists is not told to the AI.
+The **Library** tab lists what the [Library](../apps/knowledge-base.md) holds: the documents and conversations kept for any chat to consult. It can be searched and sorted, and a row opens the entry on the work screen (a PDF as it is, other entries as their text; the AI can read it there as any item of the work screen), shows its details, opens the chat a conversation record was made from (while that chat is in the history), or deletes it. **Import file** adds a document, and **Make a document of this chat** puts the current conversation on the work screen as a document to keep. What the tab lists is not told to the AI.
 
 ## Files Tab :id=shared-folder-panel
 

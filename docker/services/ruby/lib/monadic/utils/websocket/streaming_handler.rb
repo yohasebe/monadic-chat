@@ -826,8 +826,7 @@ module WebSocketHelper
       # sentinel (e.g., the LLM forgot the wrapper, or the response was very
       # short), flush the held-back characters so the user sees their text.
       if sentinel_state == :scanning && !sentinel_held.empty? && !chat_changed.call
-        flush_payload = { "type" => "fragment", "content" => sentinel_held }.to_json
-        send_or_broadcast(flush_payload, ws_session_id)
+        show.call({ "type" => "fragment", "content" => sentinel_held })
         sentinel_held = +""
         sentinel_state = :passthrough
       end

@@ -190,6 +190,11 @@ describe('TtsTagSanitizer', () => {
       });
     });
 
+    it('keeps the paragraphs after a later directive that is not closed', () => {
+      const input = 'I will.\n\n<<TTS:warm\n\nA paragraph.\n\nUse `a >> b`.';
+      expect(window.TtsTagSanitizer.sanitizeForDisplay(input, 'openai-tts-4o')).toBe(input);
+    });
+
     it('strips a leftover <<TTS:...>> sentinel for a cross-family active provider', () => {
       // Session was on openai-tts-4o, now on grok — leftover sentinel in
       // a prior message should still not surface in the transcript.

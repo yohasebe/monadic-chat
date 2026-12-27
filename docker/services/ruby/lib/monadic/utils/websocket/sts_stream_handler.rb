@@ -1777,8 +1777,9 @@ module WebSocketHelper
     # Pin the input-transcription language when the user chose one: without
     # it the transcriber auto-detects per utterance, and short/noisy audio
     # gets misread into unrelated languages (e.g. Japanese → Korean).
-    lang_code = sts_heard_language(state)
-    audio_input[:transcription][:language] = lang_code if lang_code
+    audio_input[:transcription].merge!(
+      Monadic::Utils::ModelSpec.stt_language_param(REALTIME_STS_TRANSCRIPTION_MODEL, sts_heard_language(state))
+    )
 
     session_cfg = {
       type: "realtime",

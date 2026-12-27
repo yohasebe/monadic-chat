@@ -923,7 +923,7 @@
     var lc = window.LayoutController;
     if (lc) lc.setPane('work');
     flashAlert("<i class='fa-solid fa-circle-info'></i> " +
-      escapeHtml(t('ui.libDraftPut', 'The conversation is on the work screen as a document: keep it in the Library from there.')), 'info');
+      escapeHtml(t('ui.libDraftPut', 'This chat is on the work screen as a document. It is not in the Library yet: to keep it there, choose "Keep in the Library" in the … menu of the document.')), 'info');
   }
 
   function triggerImportPicker() {

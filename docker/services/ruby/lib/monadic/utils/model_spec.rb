@@ -209,6 +209,18 @@ module Monadic
           get_model_property(model_name, "supports_segment_transcription") == true
         end
 
+        # What an OpenAI transcription request says of the expected language:
+        # a list for a model that takes one (stt_language_list), the single
+        # field for the others, nothing when it is left to the model. A form
+        # names a list `languages[]`.
+        def stt_language_param(model_name, lang_code, form: false)
+          code = lang_code.to_s.strip
+          return {} if code.empty? || code == "auto"
+          return { language: code } unless get_model_property(model_name, "stt_language_list") == true
+
+          { (form ? :"languages[]" : :languages) => [code] }
+        end
+
         # Follow a deprecated model to the successor the catalog names for it,
         # so a value saved before the model was retired still resolves to
         # something that answers. Returns the model unchanged when it is not

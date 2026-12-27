@@ -1271,7 +1271,7 @@ RSpec.describe 'STS voice whitelist' do
   # From the app's setting to what the providers are sent: practice tells
   # the two languages apart and leaves the user's speech in neither.
   {
-    'gpt-realtime-2.1' => %i[transcription language], 'grok-voice-3.0' => %i[transcription language_hint]
+    'gpt-realtime-2.1' => %i[transcription languages], 'grok-voice-3.0' => %i[transcription language_hint]
   }.each do |model, heard|
     it "sends #{model} the languages of a practice, and no language of the user's speech" do
       told = 'LANGUAGES: The language being practised'
@@ -1285,7 +1285,7 @@ RSpec.describe 'STS voice whitelist' do
       expect(practice[:instructions]).to include(told)
       expect(practice.dig(:audio, :input, *heard)).to be_nil
       expect(talk[:instructions]).not_to include(told)
-      expect(talk.dig(:audio, :input, *heard)).to eq('ja')
+      expect(Array(talk.dig(:audio, :input, *heard))).to eq(['ja'])
     end
   end
 
@@ -2683,7 +2683,7 @@ RSpec.describe 'STS session config carries the conversation language' do
       { voice: 'marin', instructions: 'Be brief.', language: 'ja' }
     )
 
-    expect(payload.dig(:session, :audio, :input, :transcription, :language)).to eq('ja')
+    expect(payload.dig(:session, :audio, :input, :transcription, :languages)).to eq(['ja'])
     expect(payload.dig(:session, :instructions)).to include('Be brief.')
     expect(payload.dig(:session, :instructions)).to include('Japanese')
   end
@@ -2693,7 +2693,7 @@ RSpec.describe 'STS session config carries the conversation language' do
       { voice: 'marin', instructions: 'Be brief.', language: 'auto' }
     )
 
-    expect(payload.dig(:session, :audio, :input, :transcription)).not_to have_key(:language)
+    expect(payload.dig(:session, :audio, :input, :transcription).keys).to eq([:model])
     expect(payload.dig(:session, :instructions)).to include('LANGUAGE MATCHING')
   end
 end

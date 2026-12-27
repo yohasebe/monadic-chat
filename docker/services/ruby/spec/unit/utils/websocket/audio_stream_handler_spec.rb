@@ -100,6 +100,11 @@ RSpec.describe "WebSocketHelper realtime STT bridge — wire contract" do
       expect(audio_in.dig("transcription", "language")).to eq("ja")
     end
 
+    it "gives a model that takes a list of languages the list, and no single one" do
+      audio_in = parsed_audio_input(model: "gpt-live-transcribe", lang: "ja")
+      expect(audio_in["transcription"]).to eq("model" => "gpt-live-transcribe", "languages" => ["ja"])
+    end
+
     it "always requests near_field noise reduction" do
       audio_in = parsed_audio_input(model: "gpt-realtime-whisper", lang: nil)
       expect(audio_in.dig("noise_reduction", "type")).to eq("near_field")

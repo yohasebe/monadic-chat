@@ -21,7 +21,7 @@ Learn music theory hands-on: play chords, scales, intervals, and progressions, a
 
 Audio and MIDI analysis require the optional **Music Analysis** package (librosa + madmom). Turn it on in **Actions → Install Options** and rebuild the Python container.
 
-Music Tutor is available for OpenAI, Claude, Gemini, and Grok.
+Music Tutor is available for OpenAI, Claude, Gemini, Meta, and Grok.
 
 ## Music Analyst :id=music-analyst
 

@@ -14,6 +14,7 @@ Practice a language by talking with a teacher who hears your voice. It works as 
 - **Asking in writing**: write a word or a sentence on the whiteboard of the [work screen](../basic-usage/web-interface.md#work-screen) and ask about it by voice. With GPT-Live this needs the `Tools` toggle.
 - **Summary**: ask for one, and the teacher saves the sentences to use next time as a file. This needs the `Tools` toggle.
 - **Pauses**: the app waits longer than Live Conversation before it takes your turn as finished. GPT-Live decides this by itself.
+- **Voices on Meta**: each voice is made for one language, and the first one is for English. To practice or hear explanations in another language, you may need to choose another voice.
 
 Language Practice is available for OpenAI, Google Gemini, Meta and xAI Grok. For the controls, the cost and what is sent to the provider, see [Live Conversation](./chat-apps.md#live-conversation). To practice by typing, or with another provider, ask [Chat](./chat-apps.md#chat), for example: "Talk with me in simple French, and correct one mistake in each of my messages."
 

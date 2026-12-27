@@ -1,0 +1,21 @@
+app "MermaidGrapherMeta" do
+  # Chat of the same provider, with the diagram tool open from the start
+  based_on "ChatMeta"
+
+  icon MermaidGrapher::ICON
+  description MermaidGrapher::DESCRIPTION
+  display_name "Mermaid Grapher"
+
+  prompt_addition MermaidGrapher::PROMPT
+
+  features do
+    # Words are not hidden in this app.
+    anonymize false
+    autonomy "high"
+  end
+
+  tools do
+    # A diagram defined in text
+    import_shared_tools :mermaid, visibility: "always"
+  end
+end

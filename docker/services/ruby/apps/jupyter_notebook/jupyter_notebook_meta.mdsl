@@ -1,0 +1,24 @@
+app "JupyterNotebookMeta" do
+  # Chat of the same provider, with the notebook tools open from the start
+  based_on "ChatMeta"
+
+  icon JupyterNotebook::ICON
+  description JupyterNotebook::DESCRIPTION
+  display_name "Jupyter Notebook"
+
+  prompt_addition JupyterNotebook::PROMPT
+
+  features do
+    # Work of many steps: the provider's limit of tool rounds, not Chat's.
+    max_tool_rounds 0
+    # Words are not hidden in this app.
+    anonymize false
+    initiate_from_assistant true
+  end
+
+  tools do
+    import_shared_tools :notebooks, visibility: "always"
+    # Packages, and code that is not for the notebook
+    import_shared_tools :python_execution, visibility: "always"
+  end
+end

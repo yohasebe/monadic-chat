@@ -1,0 +1,39 @@
+app "CodeInterpreterMeta" do
+  # Chat of the same provider, with what running code needs
+  based_on "ChatMeta"
+
+  icon CodeInterpreter::ICON
+  description CodeInterpreter::DESCRIPTION
+  display_name "Code Interpreter"
+
+  prompt_addition CodeInterpreterPrompt.of(
+    CodeInterpreterPrompt::INTRODUCTION,
+    CodeInterpreterPrompt::RUN,
+    CodeInterpreterPrompt::FILES,
+    CodeInterpreterPrompt::PYTHON,
+    CodeInterpreterPrompt::ERRORS,
+    CodeInterpreterPrompt::PLANS,
+    CodeInterpreterPrompt::CHECKS,
+    CodeInterpreterPrompt::PARALLEL
+  )
+
+  features do
+    # Work of many steps: the provider's limit of tool rounds, not Chat's.
+    max_tool_rounds 0
+    # Words are not hidden in this app.
+    anonymize false
+    initiate_from_assistant true
+  end
+
+  tools do
+    import_shared_tools :python_execution, visibility: "always"
+    # The text of the user's documents
+    import_shared_tools :file_reading, visibility: "always"
+    # Plans to approve, checks of the results, and several runs at once
+    import_shared_tools :planning, visibility: "always"
+    import_shared_tools :verification, visibility: "always"
+    import_shared_tools :parallel_python_execution, visibility: "always"
+    # An image, on request
+    import_shared_tools :image_analysis, visibility: "conditional"
+  end
+end

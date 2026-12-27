@@ -22,7 +22,7 @@ module Monadic
       KNOWN = %w[openai anthropic google xai mistral cohere deepseek meta ollama].freeze
 
       CAPABILITIES = {
-        image: %w[openai anthropic google xai mistral cohere deepseek],
+        image: %w[openai anthropic google xai mistral cohere deepseek meta],
         video: %w[openai anthropic google xai],
         audio: %w[openai google xai]
       }.freeze

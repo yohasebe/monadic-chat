@@ -21,7 +21,7 @@
 
 音声と MIDI の分析には、オプションの **Music Analysis** パッケージ（librosa + madmom）が必要です。**アクション → インストールオプション** でオンにし、Python コンテナを再ビルドしてください。
 
-Music TutorはOpenAI、Claude、Gemini、Grokで利用可能です。
+Music TutorはOpenAI、Claude、Gemini、Meta、Grokで利用可能です。
 
 ## Music Analyst :id=music-analyst
 

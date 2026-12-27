@@ -1,0 +1,26 @@
+app "MusicLabMeta" do
+  # Chat of the same provider, with the music tools open from the start
+  based_on "ChatMeta"
+
+  icon MusicLab::ICON
+  description MusicLab::DESCRIPTION
+  display_name "Music Tutor"
+
+  prompt_addition MusicLab::PROMPT
+
+  llm do
+    context_size 20
+  end
+
+  features do
+    # Words are not hidden in this app.
+    anonymize false
+  end
+
+  tools do
+    # Scores to hear, a backing track, and the features of a file on the work screen
+    import_shared_tools :music_examples, visibility: "always"
+    import_shared_tools :backing_track, visibility: "always"
+    import_shared_tools :music_features, visibility: "always"
+  end
+end

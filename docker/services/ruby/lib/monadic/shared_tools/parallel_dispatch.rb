@@ -43,6 +43,11 @@ module MonadicSharedTools
       "MistralHelper"    => { type: :openai_compat,   websearch_strategy: :mistral_search,
                                endpoint: "https://api.mistral.ai/v1/chat/completions",
                                api_key_env: "MISTRAL_API_KEY" },
+      "MetaHelper"       => { type: :responses,       websearch_strategy: :responses_api,
+                               endpoint: "https://api.meta.ai/v1/responses",
+                               responses_endpoint: "https://api.meta.ai/v1/responses",
+                               store: false,
+                               api_key_env: "META_API_KEY" },
       "OpenAIHelper"     => { type: :openai_compat,   websearch_strategy: :responses_api,
                                endpoint: "https://api.openai.com/v1/chat/completions",
                                responses_endpoint: "https://api.openai.com/v1/responses",
@@ -85,12 +90,15 @@ module MonadicSharedTools
       end
 
       # --- Configuration ---
+      # The subtasks go to the app's own provider, or nowhere.
+      provider_cfg = resolve_provider_config
+      return "ERROR: dispatch_parallel_tasks is not available for this app's provider" unless provider_cfg
+
       # The model and Web Search setting of the message being answered.
       turn = Monadic::TurnSettings.current(session&.dig(:parameters))
       model = turn.model
       unless model
         # Use provider-appropriate default from PROVIDER_CONFIG rather than hardcoding
-        provider_cfg = resolve_provider_config
         model = SystemDefaults.get_default_model(provider_cfg[:api_key_env]&.sub("_API_KEY", "")&.downcase)
       end
       timeout_val = [(timeout || DEFAULT_TIMEOUT), MAX_TIMEOUT].min
@@ -101,7 +109,6 @@ module MonadicSharedTools
       # the subtask runs), so it is never assumed.
       ws_enabled = turn.websearch == true && [true, "true"].include?(websearch)
       parent_ws_session_id = Thread.current[:websocket_session_id]
-      provider_cfg = resolve_provider_config
       provider_name = provider_cfg[:api_key_env].to_s.delete_suffix("_API_KEY").downcase
       unless Monadic::Utils::ModelSpec.provider_offered?(provider_name)
         return "ERROR: dispatch_parallel_tasks is not available for the provider '#{provider_name}'"
@@ -196,13 +203,14 @@ module MonadicSharedTools
 
     private
 
-    # Detect which provider API to use based on the app's included helper module.
+    # The provider API of the app, by its included helper module, or nil when
+    # it is not one of those above: never another provider's.
     def resolve_provider_config
       ancestor_names = self.class.ancestors.map { |a| a.name.to_s }
       PROVIDER_CONFIG.each do |helper_name, config|
         return config if ancestor_names.any? { |a| a.end_with?(helper_name) }
       end
-      PROVIDER_CONFIG["OpenAIHelper"] # fallback
+      nil
     end
 
     # Route API call to the appropriate method based on provider and websearch flag.
@@ -212,7 +220,8 @@ module MonadicSharedTools
       if websearch
         case provider_cfg[:websearch_strategy]
         when :responses_api
-          responses_api_sub_call(provider_cfg[:responses_endpoint], api_key, model, prompt, timeout_secs)
+          responses_api_sub_call(provider_cfg[:responses_endpoint], api_key, model, prompt, timeout_secs,
+                                 **provider_cfg.slice(:store))
         when :grounding
           gemini_websearch_sub_call(provider_cfg[:endpoint], api_key, model, prompt, timeout_secs)
         when :native_tool
@@ -243,6 +252,9 @@ module MonadicSharedTools
         gemini_sub_call(provider_cfg[:endpoint], api_key, model, prompt, timeout_secs)
       when :cohere
         cohere_sub_call(provider_cfg[:endpoint], api_key, model, prompt, timeout_secs)
+      when :responses
+        responses_api_sub_call(provider_cfg[:endpoint], api_key, model, prompt, timeout_secs,
+                               search: false, **provider_cfg.slice(:store))
       else # :openai_compat
         openai_compat_sub_call(provider_cfg[:endpoint], api_key, model, prompt, timeout_secs)
       end
@@ -357,17 +369,18 @@ module MonadicSharedTools
       thinking_items.map { |item| item["thinking"] }.compact.join("\n")
     end
 
-    # OpenAI/Grok Responses API with web_search tool.
-    def responses_api_sub_call(endpoint, api_key, model, prompt, timeout_secs)
+    # OpenAI/Grok/Meta Responses API, with the web_search tool to search.
+    def responses_api_sub_call(endpoint, api_key, model, prompt, timeout_secs, search: true, store: nil)
       headers = {
         "Content-Type" => "application/json",
         "Authorization" => "Bearer #{api_key}"
       }
       body = {
         "model" => model,
-        "input" => prompt,
-        "tools" => [{ "type" => "web_search" }]
+        "input" => prompt
       }
+      body["tools"] = [{ "type" => "web_search" }] if search
+      body["store"] = store unless store.nil?
       res = HTTP.headers(headers)
                 .timeout(write: timeout_secs, connect: 10, read: timeout_secs)
                 .post(endpoint, json: body)

@@ -68,6 +68,7 @@ KB_SEARCH_MDSLS = %w[
   code_interpreter/code_interpreter_deepseek.mdsl
   code_interpreter/code_interpreter_gemini.mdsl
   code_interpreter/code_interpreter_grok.mdsl
+  code_interpreter/code_interpreter_meta.mdsl
   code_interpreter/code_interpreter_mistral.mdsl
   code_interpreter/code_interpreter_openai.mdsl
   coding_assistant/coding_assistant_claude.mdsl
@@ -75,6 +76,7 @@ KB_SEARCH_MDSLS = %w[
   coding_assistant/coding_assistant_deepseek.mdsl
   coding_assistant/coding_assistant_gemini.mdsl
   coding_assistant/coding_assistant_grok.mdsl
+  coding_assistant/coding_assistant_meta.mdsl
   coding_assistant/coding_assistant_mistral.mdsl
   coding_assistant/coding_assistant_ollama.mdsl
   coding_assistant/coding_assistant_openai.mdsl
@@ -84,6 +86,7 @@ KB_SEARCH_MDSLS = %w[
   drawio_grapher/drawio_grapher_claude.mdsl
   drawio_grapher/drawio_grapher_gemini.mdsl
   drawio_grapher/drawio_grapher_grok.mdsl
+  drawio_grapher/drawio_grapher_meta.mdsl
   drawio_grapher/drawio_grapher_openai.mdsl
   image_generator/image_generator_gemini.mdsl
   image_generator/image_generator_grok.mdsl
@@ -91,12 +94,14 @@ KB_SEARCH_MDSLS = %w[
   jupyter_notebook/jupyter_notebook_claude.mdsl
   jupyter_notebook/jupyter_notebook_gemini.mdsl
   jupyter_notebook/jupyter_notebook_grok.mdsl
+  jupyter_notebook/jupyter_notebook_meta.mdsl
   jupyter_notebook/jupyter_notebook_openai.mdsl
   mail_composer/mail_composer_claude.mdsl
   mail_composer/mail_composer_cohere.mdsl
   mail_composer/mail_composer_deepseek.mdsl
   mail_composer/mail_composer_gemini.mdsl
   mail_composer/mail_composer_grok.mdsl
+  mail_composer/mail_composer_meta.mdsl
   mail_composer/mail_composer_mistral.mdsl
   mail_composer/mail_composer_ollama.mdsl
   mail_composer/mail_composer_openai.mdsl
@@ -105,23 +110,27 @@ KB_SEARCH_MDSLS = %w[
   math_tutor/math_tutor_deepseek.mdsl
   math_tutor/math_tutor_gemini.mdsl
   math_tutor/math_tutor_grok.mdsl
+  math_tutor/math_tutor_meta.mdsl
   math_tutor/math_tutor_mistral.mdsl
   math_tutor/math_tutor_openai.mdsl
   mermaid_grapher/mermaid_grapher_claude.mdsl
   mermaid_grapher/mermaid_grapher_gemini.mdsl
   mermaid_grapher/mermaid_grapher_grok.mdsl
+  mermaid_grapher/mermaid_grapher_meta.mdsl
   mermaid_grapher/mermaid_grapher_openai.mdsl
   music_analyst/music_analyst_gemini.mdsl
   music_generator/music_generator_gemini.mdsl
   music_lab/music_lab_claude.mdsl
   music_lab/music_lab_gemini.mdsl
   music_lab/music_lab_grok.mdsl
+  music_lab/music_lab_meta.mdsl
   music_lab/music_lab_openai.mdsl
   novel_writer/novel_writer_claude.mdsl
   novel_writer/novel_writer_cohere.mdsl
   novel_writer/novel_writer_deepseek.mdsl
   novel_writer/novel_writer_gemini.mdsl
   novel_writer/novel_writer_grok.mdsl
+  novel_writer/novel_writer_meta.mdsl
   novel_writer/novel_writer_mistral.mdsl
   novel_writer/novel_writer_ollama.mdsl
   novel_writer/novel_writer_openai.mdsl
@@ -130,6 +139,7 @@ KB_SEARCH_MDSLS = %w[
   research_assistant/research_assistant_deepseek.mdsl
   research_assistant/research_assistant_gemini.mdsl
   research_assistant/research_assistant_grok.mdsl
+  research_assistant/research_assistant_meta.mdsl
   research_assistant/research_assistant_mistral.mdsl
   research_assistant/research_assistant_openai.mdsl
   speech_draft_helper/speech_draft_helper_openai.mdsl
@@ -140,6 +150,7 @@ KB_SEARCH_MDSLS = %w[
   translate/translate_deepseek.mdsl
   translate/translate_gemini.mdsl
   translate/translate_grok.mdsl
+  translate/translate_meta.mdsl
   translate/translate_mistral.mdsl
   translate/translate_ollama.mdsl
   translate/translate_openai.mdsl
@@ -150,6 +161,7 @@ KB_SEARCH_MDSLS = %w[
   voice_chat/voice_chat_deepseek.mdsl
   voice_chat/voice_chat_gemini.mdsl
   voice_chat/voice_chat_grok.mdsl
+  voice_chat/voice_chat_meta.mdsl
   voice_chat/voice_chat_mistral.mdsl
   voice_chat/voice_chat_ollama.mdsl
   voice_chat/voice_chat_openai.mdsl
@@ -169,6 +181,7 @@ KB_SAVE_ONLY_MDSLS = %w[
   voice_interpreter/voice_interpreter_deepseek.mdsl
   voice_interpreter/voice_interpreter_gemini.mdsl
   voice_interpreter/voice_interpreter_grok.mdsl
+  voice_interpreter/voice_interpreter_meta.mdsl
   voice_interpreter/voice_interpreter_mistral.mdsl
   voice_interpreter/voice_interpreter_ollama.mdsl
   voice_interpreter/voice_interpreter_openai.mdsl
@@ -270,8 +283,8 @@ RSpec.describe 'MonadicDSL capability consistency (Phase 5)' do
     # situation we want to surface in code review. Update these when
     # consciously moving an app between groups.
     {
-      'KB search'    => [KB_SEARCH_MDSLS, 102],
-      'KB save only' => [KB_SAVE_ONLY_MDSLS, 16],
+      'KB search'    => [KB_SEARCH_MDSLS, 114],
+      'KB save only' => [KB_SAVE_ONLY_MDSLS, 17],
       'Neither'      => [NEITHER_MDSLS, 0]
     }.each do |label, (list, expected_size)|
       it "#{label}: list size is #{expected_size}" do

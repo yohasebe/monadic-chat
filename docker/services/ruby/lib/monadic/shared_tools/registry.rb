@@ -1010,6 +1010,54 @@ module MonadicSharedTools
         default_hint: "Call report_verification after checking your work to record the verification outcome."
       },
 
+      # Making a Jupyter notebook in the chat and changing it, run where the
+      # user allowed running code (CodeRunConsent). Reading one is
+      # look_at_workbench.
+      notebooks: {
+        module_name: 'MonadicSharedTools::Notebooks',
+        tools: [
+          {
+            name: "make_notebook",
+            description: "Make a new Jupyter notebook of text and code cells in this chat's folder, run it from the top in " \
+                         "a new Python kernel and show it on the work screen. Use it when the user wants an analysis kept " \
+                         "as a notebook; for a single calculation or chart use run_code. The run stops at the first cell " \
+                         "that raises an error. Relative paths start at the notebook's folder; a file of the shared folder " \
+                         "is at /monadic/data/ followed by its path. Charts are drawn in the notebook, with fonts for Japanese set.",
+            parameters: [
+              { name: :name, type: "string", description: "A short name for the notebook, without a folder.", required: true },
+              { name: :cells, type: "array", description: "The cells in order.", required: true,
+                items: { type: "object",
+                         properties: { type: { type: "string", enum: %w[markdown code], description: "markdown for text, code for Python" },
+                                       source: { type: "string", description: "The whole text or code of the cell" } },
+                         required: %w[type source] } },
+              { name: :run, type: "boolean", description: "false only when the user asks not to run it.", required: false }
+            ]
+          },
+          {
+            name: "change_notebook",
+            description: "Change cells of a notebook made in this chat and run it again from the top in a new kernel; with no " \
+                         "changes, only run it again. Give all the changes in one call: every cell number is that of the " \
+                         "notebook before the call, counted from 1 as the work screen and look_at_workbench number them. A " \
+                         "notebook the user brought is not changed or run.",
+            parameters: [
+              { name: :notebook, type: "string", description: "The notebook's name or its path.", required: true },
+              { name: :changes, type: "array", description: "The changes; leave it out to run the notebook again.", required: false,
+                items: { type: "object",
+                         properties: { action: { type: "string", enum: %w[replace insert_after delete],
+                                                 description: "insert_after puts a new cell after the cell named; after 0 is the start" },
+                                       cell: { type: "integer", description: "The cell's number" },
+                                       type: { type: "string", enum: %w[markdown code], description: "For replace and insert_after" },
+                                       source: { type: "string", description: "For replace and insert_after: the whole text or code" } },
+                         required: %w[action cell] } },
+              { name: :run, type: "boolean",
+                description: "Leave it out: the notebook is run when code changed. false only when the user asks not to run it.",
+                required: false }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"notebooks\") to make a Jupyter notebook (text, code and results kept together) or to change one made in this chat."
+      },
+
       parallel_python_execution: {
         module_name: 'MonadicSharedTools::ParallelPythonExecution',
         tools: [

@@ -107,7 +107,7 @@ RSpec.describe "The desk an app gives the AI" do
         "put_away_on_workbench", "find_on_workbench", "offer_second_opinion", "ask_second_opinion", "analyze_media",
         "measure_music", "critique_music", "play_chord", "play_scale", "play_interval", "play_progression",
         "generate_backing_track", "preview_drawio", "preview_mermaid", "render_syntax_tree", "generate_concept_diagram",
-        "create_image", "edit_image", "make_speech_file", "create_video", "create_music",
+        "create_image", "edit_image", "make_speech_file", "create_video", "create_music", "make_notebook", "change_notebook",
         *MonadicSharedTools::BrowserTools::NAMES
       )
       expect(manager.closed_tool_names(chat_session("PlainApp")))
@@ -119,7 +119,7 @@ RSpec.describe "The desk an app gives the AI" do
 
     it "leaves out the tools that run code and commands where the terminal is off" do
       apps(NoTerminal: { terminal: false }, PlainApp: nil)
-      run_tools = %i[python_execution parallel_python_execution].flat_map do |group|
+      run_tools = %i[python_execution parallel_python_execution notebooks].flat_map do |group|
         MonadicSharedTools::Registry::TOOL_GROUPS[group][:tools].map { |tool| tool[:name].to_s }
       end
       expect(run_tools).to include("run_code", "run_bash_command")

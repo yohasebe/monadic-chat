@@ -18,6 +18,8 @@ While the notes are on, the lists are made with one more request per reply to th
 
 With `Browser` at the top of the work screen, you can open a web page on the work screen and read its text into your message from its menu, with any provider.
 
+Ask for a Jupyter notebook ("do this analysis in a notebook") and the AI makes one, runs it and shows it on the work screen with its results, once you allow running code in the chat. Say what to change and it changes the cells and runs the notebook again. Name a cell by the number the work screen shows. The notebook is in the chat's folder (`conversations/…/work/`) and opens in [JupyterLab](../docker-integration/jupyterlab.md); the AI can change any notebook in that folder. A notebook of your own that you put on the work screen is read, not changed or run.
+
 Availability for this app follows the [App Availability by Provider](../basic-usage/basic-apps.md#app-availability) table.
 
 

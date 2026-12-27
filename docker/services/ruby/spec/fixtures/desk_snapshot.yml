@@ -752,6 +752,8 @@ ChatClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -785,7 +787,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 1a337265c6cad3a4731e96f2723dc2e7273585996255f67471211fdef95697f7
+  definitions: b140ea01c1ad030c2660d541c94abd239fdf11684c27758d70cb2c70fe4b0ff9
   offered:
   - remove_from_context
   - clear_context
@@ -1036,6 +1038,8 @@ ChatCohere:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -1058,7 +1062,7 @@ ChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
+  definitions: bb80793102f073509399e80b1f697c9b9604f8714aff6b1dd698cea40d9add2a
   offered:
   - remove_from_context
   - clear_context
@@ -1258,6 +1262,8 @@ ChatDeepSeek:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -1280,7 +1286,7 @@ ChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
+  definitions: bb80793102f073509399e80b1f697c9b9604f8714aff6b1dd698cea40d9add2a
   offered:
   - remove_from_context
   - clear_context
@@ -1482,6 +1488,8 @@ ChatGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -1518,7 +1526,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 5fd5a878fe610a965c6ac363974a20529022a3f97c6a68c7b7033b182c758345
+  definitions: 28e7ba33073d462c2d60c0b3cd7779bbb7f65d55ef117c363d64b13af984cdff
   offered:
   - remove_from_context
   - clear_context
@@ -1788,6 +1796,8 @@ ChatGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -1822,7 +1832,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 013545b3806b836e5aa2f6f538b4228bfc90db7514d4bece56872fdfbda17c79
+  definitions: 27dc21e97f56e10efc7f9df429ea4c4dd93ebcc0fb65a322cd535143515efdc2
   offered:
   - remove_from_context
   - clear_context
@@ -2078,6 +2088,8 @@ ChatMeta:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - create_image
   - edit_image
   - create_video
@@ -2111,7 +2123,7 @@ ChatMeta:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 943a5a9e6d2010b6d6e9c92aeb202061160024d21892efc03a78c3e727c318b0
+  definitions: 83dbf095675b2f0e1d1b9c646121e47603e7619258c867605a9aae3871fea7b0
   offered:
   - remove_from_context
   - clear_context
@@ -2368,6 +2380,8 @@ ChatMistral:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -2390,7 +2404,7 @@ ChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
+  definitions: bb80793102f073509399e80b1f697c9b9604f8714aff6b1dd698cea40d9add2a
   offered:
   - remove_from_context
   - clear_context
@@ -2592,6 +2606,8 @@ ChatOllama:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -2614,7 +2630,7 @@ ChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 9f5309d620378e29373284e31cada3f5e22245d0cafca139fc1b64a8c61d3551
+  definitions: 601ed826cbbd5f4112d64ee36084e47affece15e76d966791c5254cf8d516939
   offered:
   - remove_from_context
   - clear_context
@@ -2815,6 +2831,8 @@ ChatOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -2851,7 +2869,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 46beefde3c7b7502ca23d26c763ae143b586fbdbe74fbe5d062f853b7bdfde2e
+  definitions: b93ae337ed9e91bf5985b83a75f12e2efd74847620038134b59e8a473abdffed
   offered:
   - remove_from_context
   - clear_context
@@ -3118,6 +3136,8 @@ CodeInterpreterClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -3157,7 +3177,7 @@ CodeInterpreterClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 9c5a1b4fad8a497411f926f8f2e68d7cea48effef1b991982ef98ac71fd51c66
+  definitions: 98c3e8cc06718ed32bc82007e5e221be51dae33efd3407f5e75bc79da2a320c3
   offered:
   - remove_from_context
   - clear_context
@@ -3442,6 +3462,8 @@ CodeInterpreterCohere:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3470,7 +3492,7 @@ CodeInterpreterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0bd3003261c6c870f96575027a39f04f94316c548bb878d72b4818fe86add298
+  definitions: b3887778dae36c357ff2f46ab45221141771eb56633678ef199c540e9ca4a63f
   offered:
   - remove_from_context
   - clear_context
@@ -3703,6 +3725,8 @@ CodeInterpreterDeepSeek:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -3731,7 +3755,7 @@ CodeInterpreterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0bd3003261c6c870f96575027a39f04f94316c548bb878d72b4818fe86add298
+  definitions: b3887778dae36c357ff2f46ab45221141771eb56633678ef199c540e9ca4a63f
   offered:
   - remove_from_context
   - clear_context
@@ -3967,6 +3991,8 @@ CodeInterpreterGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -4009,7 +4035,7 @@ CodeInterpreterGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 2d4d30249a811ff57e212d27da164e187eb7fa36224e44206b1e7768a55eb574
+  definitions: 30c8acd06e7ccac8dad908f7cd6c6fc3b7cc29b577a08097ddc447ab17cbb1e9
   offered:
   - remove_from_context
   - clear_context
@@ -4313,6 +4339,8 @@ CodeInterpreterGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -4354,7 +4382,7 @@ CodeInterpreterGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b5cda609cad5fbea1bad298b6d269b090a832faaeb751d701c65a5316c62a393
+  definitions: 664e66b5cd9a7138e6cd1d3f0ed3e175679317cb328e7408142e64f6b0d7403d
   offered:
   - remove_from_context
   - clear_context
@@ -4647,6 +4675,8 @@ CodeInterpreterMistral:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -4675,7 +4705,7 @@ CodeInterpreterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0bd3003261c6c870f96575027a39f04f94316c548bb878d72b4818fe86add298
+  definitions: b3887778dae36c357ff2f46ab45221141771eb56633678ef199c540e9ca4a63f
   offered:
   - remove_from_context
   - clear_context
@@ -4911,6 +4941,8 @@ CodeInterpreterOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -4954,7 +4986,7 @@ CodeInterpreterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6f8204f3b45d476aa2b6ca298d786228880b1bfd9dafd5af375ec35213c9ac38
+  definitions: cac41f694ff6258cf95e60f9869cf9867833ee9a329ca998ccf46a997eca6986
   offered:
   - remove_from_context
   - clear_context
@@ -5258,6 +5290,8 @@ CodingAssistantClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -5292,7 +5326,7 @@ CodingAssistantClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 1ea4b6981230d678157eb054e3f46bbbd1e46a2d7400fda084cbdff4a52c5c66
+  definitions: 00d3c00b990ecc317b0dcd3d2af5d69a8b7394324ea55f2dd548890ee1fc91ab
   offered:
   - remove_from_context
   - clear_context
@@ -5554,6 +5588,8 @@ CodingAssistantCohere:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - propose_plan
   - library_search
   - library_list
@@ -5577,7 +5613,7 @@ CodingAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: cce3e9f8567d54afd86d44b5bcfc81abf43bba40a7cf411c8612917cfe19326f
+  definitions: f8c35f6ebc5c3e72c40ff9502439953a34a04d45ea51b6a6bc29c7495eedd7c3
   offered:
   - remove_from_context
   - clear_context
@@ -5787,6 +5823,8 @@ CodingAssistantDeepSeek:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - propose_plan
   - library_search
   - library_list
@@ -5810,7 +5848,7 @@ CodingAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: cce3e9f8567d54afd86d44b5bcfc81abf43bba40a7cf411c8612917cfe19326f
+  definitions: f8c35f6ebc5c3e72c40ff9502439953a34a04d45ea51b6a6bc29c7495eedd7c3
   offered:
   - remove_from_context
   - clear_context
@@ -6023,6 +6061,8 @@ CodingAssistantGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -6060,7 +6100,7 @@ CodingAssistantGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: '06494eca6b431490829fef022f9a2e6051ff9e966875eef9063d6a54893c4cfd'
+  definitions: 2c4d403ec34ea301b6fc7befa7fe5c19bb13251c8df85f5b006d0b8d76e2044d
   offered:
   - remove_from_context
   - clear_context
@@ -6341,6 +6381,8 @@ CodingAssistantGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -6376,7 +6418,7 @@ CodingAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 790d43e466fb82ac705a9e9739656a8d3def67b21988baa5fc27c1014e7f5242
+  definitions: 33d70e22ca5a4e312aa3af1e53d44b56b7bd4fef781ca4d4a2b6d268e07202ce
   offered:
   - remove_from_context
   - clear_context
@@ -6644,6 +6686,8 @@ CodingAssistantMistral:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - propose_plan
   - library_search
   - library_list
@@ -6667,7 +6711,7 @@ CodingAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: cce3e9f8567d54afd86d44b5bcfc81abf43bba40a7cf411c8612917cfe19326f
+  definitions: f8c35f6ebc5c3e72c40ff9502439953a34a04d45ea51b6a6bc29c7495eedd7c3
   offered:
   - remove_from_context
   - clear_context
@@ -6880,6 +6924,8 @@ CodingAssistantOllama:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - propose_plan
   - library_search
   - library_list
@@ -6903,7 +6949,7 @@ CodingAssistantOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: bdc7c4e7df2edd80c9dce3d849545e8892c97ccb8eac3eb988066f66e00d3974
+  definitions: caee79cebbbb268c4e573f045b1a7275da090ea83cd0efa3b38eaea387df3cd9
   offered:
   - remove_from_context
   - clear_context
@@ -7115,6 +7161,8 @@ CodingAssistantOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -7153,7 +7201,7 @@ CodingAssistantOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: be5f8d0dd8975722c918181010ab282e509e0e07b9628ee00fb9014b6859dc8a
+  definitions: 8492ec9d32f5026b348994fa638e1d01e287e8f3f6eb03e0945b132e1802c1a3
   offered:
   - remove_from_context
   - clear_context
@@ -7434,6 +7482,8 @@ ConceptVisualizerClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -7466,7 +7516,7 @@ ConceptVisualizerClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 57da926a79c338f8cbc859e5c7674e1f8c30f04e7b20851232da0f16812b4664
+  definitions: 3878cbdeab371d53d740f4793d1ab56baaea7581255697db7300eba204f86695
   offered:
   - remove_from_context
   - clear_context
@@ -7723,6 +7773,8 @@ ConceptVisualizerOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -7758,7 +7810,7 @@ ConceptVisualizerOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 00bafe4a4f5993de798425f5c5aaf90be859c1672a31d44c1f5caf14c15d8ee3
+  definitions: fe55bddf7c8711cf4ce9b7830680f96730fab9eb724d8c1e39732b6c83585266
   offered:
   - remove_from_context
   - clear_context
@@ -8031,6 +8083,8 @@ DocumentGeneratorClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -8063,7 +8117,7 @@ DocumentGeneratorClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 57da926a79c338f8cbc859e5c7674e1f8c30f04e7b20851232da0f16812b4664
+  definitions: 3878cbdeab371d53d740f4793d1ab56baaea7581255697db7300eba204f86695
   offered:
   - remove_from_context
   - clear_context
@@ -8320,6 +8374,8 @@ DrawIOGrapherClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -8352,7 +8408,7 @@ DrawIOGrapherClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 57da926a79c338f8cbc859e5c7674e1f8c30f04e7b20851232da0f16812b4664
+  definitions: 3878cbdeab371d53d740f4793d1ab56baaea7581255697db7300eba204f86695
   offered:
   - remove_from_context
   - clear_context
@@ -8609,6 +8665,8 @@ DrawIOGrapherGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -8644,7 +8702,7 @@ DrawIOGrapherGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a8d82e819914b1a6c247cd5de4a079e1aefb60d27c3526f6f9a14dac7dc93c3c
+  definitions: a50d1b459962832925358b1586dd1e957bec281771b692e1458aeb299bb27100
   offered:
   - remove_from_context
   - clear_context
@@ -8920,6 +8978,8 @@ DrawIOGrapherGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -8953,7 +9013,7 @@ DrawIOGrapherGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 94c809d7f6aa2219725ce2c72bb6f072abdace459e10ec72bdc382711ba76b60
+  definitions: f669c788f630bbeb2aa718ff63879ddcec961c90c709be3eec6f65d763acf8bd
   offered:
   - remove_from_context
   - clear_context
@@ -9215,6 +9275,8 @@ DrawIOGrapherOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -9250,7 +9312,7 @@ DrawIOGrapherOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 00bafe4a4f5993de798425f5c5aaf90be859c1672a31d44c1f5caf14c15d8ee3
+  definitions: fe55bddf7c8711cf4ce9b7830680f96730fab9eb724d8c1e39732b6c83585266
   offered:
   - remove_from_context
   - clear_context
@@ -9523,6 +9585,8 @@ ImageGeneratorGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -9558,7 +9622,7 @@ ImageGeneratorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a8d82e819914b1a6c247cd5de4a079e1aefb60d27c3526f6f9a14dac7dc93c3c
+  definitions: a50d1b459962832925358b1586dd1e957bec281771b692e1458aeb299bb27100
   offered:
   - remove_from_context
   - clear_context
@@ -9834,6 +9898,8 @@ ImageGeneratorGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -9867,7 +9933,7 @@ ImageGeneratorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 94c809d7f6aa2219725ce2c72bb6f072abdace459e10ec72bdc382711ba76b60
+  definitions: f669c788f630bbeb2aa718ff63879ddcec961c90c709be3eec6f65d763acf8bd
   offered:
   - remove_from_context
   - clear_context
@@ -10129,6 +10195,8 @@ ImageGeneratorOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -10164,7 +10232,7 @@ ImageGeneratorOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 00bafe4a4f5993de798425f5c5aaf90be859c1672a31d44c1f5caf14c15d8ee3
+  definitions: fe55bddf7c8711cf4ce9b7830680f96730fab9eb724d8c1e39732b6c83585266
   offered:
   - remove_from_context
   - clear_context
@@ -13657,6 +13725,8 @@ MailComposerClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -13690,7 +13760,7 @@ MailComposerClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 1a337265c6cad3a4731e96f2723dc2e7273585996255f67471211fdef95697f7
+  definitions: b140ea01c1ad030c2660d541c94abd239fdf11684c27758d70cb2c70fe4b0ff9
   offered:
   - remove_from_context
   - clear_context
@@ -13946,6 +14016,8 @@ MailComposerCohere:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -13968,7 +14040,7 @@ MailComposerCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
+  definitions: bb80793102f073509399e80b1f697c9b9604f8714aff6b1dd698cea40d9add2a
   offered:
   - remove_from_context
   - clear_context
@@ -14173,6 +14245,8 @@ MailComposerDeepSeek:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -14195,7 +14269,7 @@ MailComposerDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
+  definitions: bb80793102f073509399e80b1f697c9b9604f8714aff6b1dd698cea40d9add2a
   offered:
   - remove_from_context
   - clear_context
@@ -14402,6 +14476,8 @@ MailComposerGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -14438,7 +14514,7 @@ MailComposerGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 5fd5a878fe610a965c6ac363974a20529022a3f97c6a68c7b7033b182c758345
+  definitions: 28e7ba33073d462c2d60c0b3cd7779bbb7f65d55ef117c363d64b13af984cdff
   offered:
   - remove_from_context
   - clear_context
@@ -14713,6 +14789,8 @@ MailComposerGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -14746,7 +14824,7 @@ MailComposerGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 94c809d7f6aa2219725ce2c72bb6f072abdace459e10ec72bdc382711ba76b60
+  definitions: f669c788f630bbeb2aa718ff63879ddcec961c90c709be3eec6f65d763acf8bd
   offered:
   - remove_from_context
   - clear_context
@@ -15005,6 +15083,8 @@ MailComposerMistral:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -15027,7 +15107,7 @@ MailComposerMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
+  definitions: bb80793102f073509399e80b1f697c9b9604f8714aff6b1dd698cea40d9add2a
   offered:
   - remove_from_context
   - clear_context
@@ -15234,6 +15314,8 @@ MailComposerOllama:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -15256,7 +15338,7 @@ MailComposerOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 9f5309d620378e29373284e31cada3f5e22245d0cafca139fc1b64a8c61d3551
+  definitions: 601ed826cbbd5f4112d64ee36084e47affece15e76d966791c5254cf8d516939
   offered:
   - remove_from_context
   - clear_context
@@ -15462,6 +15544,8 @@ MailComposerOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -15498,7 +15582,7 @@ MailComposerOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 46beefde3c7b7502ca23d26c763ae143b586fbdbe74fbe5d062f853b7bdfde2e
+  definitions: b93ae337ed9e91bf5985b83a75f12e2efd74847620038134b59e8a473abdffed
   offered:
   - remove_from_context
   - clear_context
@@ -15770,6 +15854,8 @@ MathTutorClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -15803,7 +15889,7 @@ MathTutorClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 1a337265c6cad3a4731e96f2723dc2e7273585996255f67471211fdef95697f7
+  definitions: b140ea01c1ad030c2660d541c94abd239fdf11684c27758d70cb2c70fe4b0ff9
   offered:
   - remove_from_context
   - clear_context
@@ -16070,6 +16156,8 @@ MathTutorCohere:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -16092,7 +16180,7 @@ MathTutorCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
+  definitions: bb80793102f073509399e80b1f697c9b9604f8714aff6b1dd698cea40d9add2a
   offered:
   - remove_from_context
   - clear_context
@@ -16308,6 +16396,8 @@ MathTutorDeepSeek:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -16330,7 +16420,7 @@ MathTutorDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
+  definitions: bb80793102f073509399e80b1f697c9b9604f8714aff6b1dd698cea40d9add2a
   offered:
   - remove_from_context
   - clear_context
@@ -16548,6 +16638,8 @@ MathTutorGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -16584,7 +16676,7 @@ MathTutorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 5fd5a878fe610a965c6ac363974a20529022a3f97c6a68c7b7033b182c758345
+  definitions: 28e7ba33073d462c2d60c0b3cd7779bbb7f65d55ef117c363d64b13af984cdff
   offered:
   - remove_from_context
   - clear_context
@@ -16870,6 +16962,8 @@ MathTutorGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -16904,7 +16998,7 @@ MathTutorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 013545b3806b836e5aa2f6f538b4228bfc90db7514d4bece56872fdfbda17c79
+  definitions: 27dc21e97f56e10efc7f9df429ea4c4dd93ebcc0fb65a322cd535143515efdc2
   offered:
   - remove_from_context
   - clear_context
@@ -17176,6 +17270,8 @@ MathTutorMistral:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -17198,7 +17294,7 @@ MathTutorMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
+  definitions: bb80793102f073509399e80b1f697c9b9604f8714aff6b1dd698cea40d9add2a
   offered:
   - remove_from_context
   - clear_context
@@ -17416,6 +17512,8 @@ MathTutorOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -17452,7 +17550,7 @@ MathTutorOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 46beefde3c7b7502ca23d26c763ae143b586fbdbe74fbe5d062f853b7bdfde2e
+  definitions: b93ae337ed9e91bf5985b83a75f12e2efd74847620038134b59e8a473abdffed
   offered:
   - remove_from_context
   - clear_context
@@ -17735,6 +17833,8 @@ MermaidGrapherClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -17767,7 +17867,7 @@ MermaidGrapherClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 57da926a79c338f8cbc859e5c7674e1f8c30f04e7b20851232da0f16812b4664
+  definitions: 3878cbdeab371d53d740f4793d1ab56baaea7581255697db7300eba204f86695
   offered:
   - remove_from_context
   - clear_context
@@ -18024,6 +18124,8 @@ MermaidGrapherGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -18059,7 +18161,7 @@ MermaidGrapherGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a8d82e819914b1a6c247cd5de4a079e1aefb60d27c3526f6f9a14dac7dc93c3c
+  definitions: a50d1b459962832925358b1586dd1e957bec281771b692e1458aeb299bb27100
   offered:
   - remove_from_context
   - clear_context
@@ -18335,6 +18437,8 @@ MermaidGrapherGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -18368,7 +18472,7 @@ MermaidGrapherGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 94c809d7f6aa2219725ce2c72bb6f072abdace459e10ec72bdc382711ba76b60
+  definitions: f669c788f630bbeb2aa718ff63879ddcec961c90c709be3eec6f65d763acf8bd
   offered:
   - remove_from_context
   - clear_context
@@ -18630,6 +18734,8 @@ MermaidGrapherOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -18665,7 +18771,7 @@ MermaidGrapherOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 00bafe4a4f5993de798425f5c5aaf90be859c1672a31d44c1f5caf14c15d8ee3
+  definitions: fe55bddf7c8711cf4ce9b7830680f96730fab9eb724d8c1e39732b6c83585266
   offered:
   - remove_from_context
   - clear_context
@@ -18938,6 +19044,8 @@ MusicAnalystGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -18973,7 +19081,7 @@ MusicAnalystGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a8d82e819914b1a6c247cd5de4a079e1aefb60d27c3526f6f9a14dac7dc93c3c
+  definitions: a50d1b459962832925358b1586dd1e957bec281771b692e1458aeb299bb27100
   offered:
   - remove_from_context
   - clear_context
@@ -19249,6 +19357,8 @@ MusicGeneratorGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -19285,7 +19395,7 @@ MusicGeneratorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 1807989367790e8c616faed8472050eff14fa468360f3addd92aeee77836ac08
+  definitions: c2c8ac8e89b632c24b5d929141127db79515021ee6b72a0ec21e6120800c7239
   offered:
   - remove_from_context
   - clear_context
@@ -19564,6 +19674,8 @@ MusicLabClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -19596,7 +19708,7 @@ MusicLabClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 57da926a79c338f8cbc859e5c7674e1f8c30f04e7b20851232da0f16812b4664
+  definitions: 3878cbdeab371d53d740f4793d1ab56baaea7581255697db7300eba204f86695
   offered:
   - remove_from_context
   - clear_context
@@ -19853,6 +19965,8 @@ MusicLabGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -19888,7 +20002,7 @@ MusicLabGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a8d82e819914b1a6c247cd5de4a079e1aefb60d27c3526f6f9a14dac7dc93c3c
+  definitions: a50d1b459962832925358b1586dd1e957bec281771b692e1458aeb299bb27100
   offered:
   - remove_from_context
   - clear_context
@@ -20164,6 +20278,8 @@ MusicLabGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -20197,7 +20313,7 @@ MusicLabGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 94c809d7f6aa2219725ce2c72bb6f072abdace459e10ec72bdc382711ba76b60
+  definitions: f669c788f630bbeb2aa718ff63879ddcec961c90c709be3eec6f65d763acf8bd
   offered:
   - remove_from_context
   - clear_context
@@ -20459,6 +20575,8 @@ MusicLabOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -20494,7 +20612,7 @@ MusicLabOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 00bafe4a4f5993de798425f5c5aaf90be859c1672a31d44c1f5caf14c15d8ee3
+  definitions: fe55bddf7c8711cf4ce9b7830680f96730fab9eb724d8c1e39732b6c83585266
   offered:
   - remove_from_context
   - clear_context
@@ -20767,6 +20885,8 @@ NovelWriterClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -20807,7 +20927,7 @@ NovelWriterClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 8f536e71ce695c3daa84e8c9e6f3020bcc198d97d47c292976d6b802b2b1bd76
+  definitions: 7c2b9827fd0d295aeea216b8fa23a2402f09b26a68bcacfd06afc5aeca13def8
   offered:
   - remove_from_context
   - clear_context
@@ -21084,6 +21204,8 @@ NovelWriterCohere:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -21113,7 +21235,7 @@ NovelWriterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 5ca5aa72c8b433661fbd8ae1b52277fcd838816d4f90caf80e48b35254aba79f
+  definitions: 8395c4702cddfddb88b66da0c42e2e195618a7542442d21d284b8765ac07ecb1
   offered:
   - remove_from_context
   - clear_context
@@ -21339,6 +21461,8 @@ NovelWriterDeepSeek:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -21368,7 +21492,7 @@ NovelWriterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 5ca5aa72c8b433661fbd8ae1b52277fcd838816d4f90caf80e48b35254aba79f
+  definitions: 8395c4702cddfddb88b66da0c42e2e195618a7542442d21d284b8765ac07ecb1
   offered:
   - remove_from_context
   - clear_context
@@ -21596,6 +21720,8 @@ NovelWriterGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -21639,7 +21765,7 @@ NovelWriterGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d47ee4bf7a3bf039c3d8ab32dbbd7043fe8a7bb6b413de00a6e1800552b7d9fd
+  definitions: 17b386f933f342e72155addb7f7a07d5068c438b0de065f136558bfa2f59ff7f
   offered:
   - remove_from_context
   - clear_context
@@ -21935,6 +22061,8 @@ NovelWriterGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -21976,7 +22104,7 @@ NovelWriterGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3c5566dc7aa3b940d9ffa22b48d69a1d9c28e9c9ca03b3ef336519f047e814cc
+  definitions: e1502e5f525a33389000bd533d986839ddfe833af593846c361ded1f46a8e534
   offered:
   - remove_from_context
   - clear_context
@@ -22258,6 +22386,8 @@ NovelWriterMistral:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -22287,7 +22417,7 @@ NovelWriterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 5ca5aa72c8b433661fbd8ae1b52277fcd838816d4f90caf80e48b35254aba79f
+  definitions: 8395c4702cddfddb88b66da0c42e2e195618a7542442d21d284b8765ac07ecb1
   offered:
   - remove_from_context
   - clear_context
@@ -22515,6 +22645,8 @@ NovelWriterOllama:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - count_num_of_words
   - count_num_of_chars
   - load_novel_context
@@ -22544,7 +22676,7 @@ NovelWriterOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: e7e7c7a5e86046d30c9c31309fd758e8edb68bcf4ebefe28b7a91a3060015797
+  definitions: d1d1d1695992a58796b42cfa4d7d9ee4af06fa1fc26aeb7e99cac85a59e91ff6
   offered:
   - remove_from_context
   - clear_context
@@ -22771,6 +22903,8 @@ NovelWriterOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -22814,7 +22948,7 @@ NovelWriterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: ce4c547affea643eb4441d2c45e82fa563a1ef7b652d83479c2203a7a4c07c37
+  definitions: 2e7443b0224d0f20d8a7b0f742e0331bf18c42bcd00065021347f0b0c0297003
   offered:
   - remove_from_context
   - clear_context
@@ -23107,6 +23241,8 @@ ResearchAssistantClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -23152,7 +23288,7 @@ ResearchAssistantClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 14d485b13faa07db6bb76a514ad3f7575fd99165041d526dc44889c3bc9c53ca
+  definitions: 2a1da73e1c33b9c3cd8aa3b2fbc501962bf8a8c1c048d67333bcc0eaa3123751
   offered:
   - remove_from_context
   - clear_context
@@ -23456,6 +23592,8 @@ ResearchAssistantCohere:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -23490,7 +23628,7 @@ ResearchAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 9ad128c6ad8fb06d43676d8a2ac07120a59e00849975d2d36344ca0fb3519bd3
+  definitions: d8bcf99a3d5bd45ecf06753829cc94c89b110f97fd9ba04ae3f08cc89096efd7
   offered:
   - remove_from_context
   - clear_context
@@ -23743,6 +23881,8 @@ ResearchAssistantDeepSeek:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -23770,7 +23910,7 @@ ResearchAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 7ad161ec5f1383b14d32b0085fb16b2de1d4a2856eedacf6505af854f4f1a072
+  definitions: a1b05992e39bf45d0c023e99112f247796c83e49d752d4f37f8fbc9e49af8f87
   offered:
   - remove_from_context
   - clear_context
@@ -24004,6 +24144,8 @@ ResearchAssistantGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -24052,7 +24194,7 @@ ResearchAssistantGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: bce4e04e983bb778bd2321a03ed3d0ad7b1620774019932ae8310989aa20fd77
+  definitions: b85fd4b077aae978869b3417f7cb5c425b2b3fa49859de1c075916b0d441b18a
   offered:
   - remove_from_context
   - clear_context
@@ -24375,6 +24517,8 @@ ResearchAssistantGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -24422,7 +24566,7 @@ ResearchAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: fed986b50a9420d17114db7c82591a874f640feb6cbb216ba2b4a73e9ce0eca5
+  definitions: 29c3cfd50819e0de413016184fce4e3bac0f0e0a0e768a014380efa42629b967
   offered:
   - remove_from_context
   - clear_context
@@ -24734,6 +24878,8 @@ ResearchAssistantMistral:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - fetch_text_from_file
   - fetch_text_from_pdf
   - fetch_text_from_office
@@ -24768,7 +24914,7 @@ ResearchAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 9ad128c6ad8fb06d43676d8a2ac07120a59e00849975d2d36344ca0fb3519bd3
+  definitions: d8bcf99a3d5bd45ecf06753829cc94c89b110f97fd9ba04ae3f08cc89096efd7
   offered:
   - remove_from_context
   - clear_context
@@ -25023,6 +25169,8 @@ ResearchAssistantOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -25072,7 +25220,7 @@ ResearchAssistantOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 20219eb004ea5ef172b20f451a51ed5497601a3e69fbb3d754505f3b6b6bf6c5
+  definitions: f50ddcb78022f6ca1ee329ba15be343a0b8287d3c2ef7d2f5b421a7268f02ca5
   offered:
   - remove_from_context
   - clear_context
@@ -25395,6 +25543,8 @@ SpeechDraftHelperOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -25432,7 +25582,7 @@ SpeechDraftHelperOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b0c06ad58666f18676aa3cf3aebad741a0e2e4b2c0843c432020577383ad09f8
+  definitions: 35a602c427e20e3abde7fc70842f5149d403a56ea060f4ec1f604c01e50228f7
   offered:
   - remove_from_context
   - clear_context
@@ -25711,6 +25861,8 @@ SyntaxTreeClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -25743,7 +25895,7 @@ SyntaxTreeClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 57da926a79c338f8cbc859e5c7674e1f8c30f04e7b20851232da0f16812b4664
+  definitions: 3878cbdeab371d53d740f4793d1ab56baaea7581255697db7300eba204f86695
   offered:
   - remove_from_context
   - clear_context
@@ -26000,6 +26152,8 @@ SyntaxTreeOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -26035,7 +26189,7 @@ SyntaxTreeOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 00bafe4a4f5993de798425f5c5aaf90be859c1672a31d44c1f5caf14c15d8ee3
+  definitions: fe55bddf7c8711cf4ce9b7830680f96730fab9eb724d8c1e39732b6c83585266
   offered:
   - remove_from_context
   - clear_context
@@ -26308,6 +26462,8 @@ TranslateClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -26345,7 +26501,7 @@ TranslateClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 13cb2672b784d04a28334602561f3d6d813b4e95eb91393b7ef8930c27d1072a
+  definitions: bdb1c4e3824c3898dc631741764e32a6612389756f29c6991ce0116e78f3f766
   offered:
   - remove_from_context
   - clear_context
@@ -26613,6 +26769,8 @@ TranslateCohere:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
@@ -26639,7 +26797,7 @@ TranslateCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: abb463d8f1a6868c9b7c3f1364ee60a90c8d29767aa4b728d9a0284efc2f61c8
+  definitions: 2408f13495e74b0c84896b4a69aa68a23af02f84f0eae0c388ef91359ce5e16d
   offered:
   - remove_from_context
   - clear_context
@@ -26856,6 +27014,8 @@ TranslateDeepSeek:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
@@ -26882,7 +27042,7 @@ TranslateDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: abb463d8f1a6868c9b7c3f1364ee60a90c8d29767aa4b728d9a0284efc2f61c8
+  definitions: 2408f13495e74b0c84896b4a69aa68a23af02f84f0eae0c388ef91359ce5e16d
   offered:
   - remove_from_context
   - clear_context
@@ -27101,6 +27261,8 @@ TranslateGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -27141,7 +27303,7 @@ TranslateGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3530fe2a436ae54b05bafd00089da38831291a60a6eba34671c62f8ab246870b
+  definitions: 542362e3cabc7e1cdd220e00cf419a5c1d7cd566950dfcc1e8b8fed4abf83343
   offered:
   - remove_from_context
   - clear_context
@@ -27428,6 +27590,8 @@ TranslateGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -27465,7 +27629,7 @@ TranslateGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b2b38af22095e462c8275a4da0dbd4f65d0779304cb308ae9b445cfe34aeb126
+  definitions: e32b305e8170e1df737466ac0e2b3d12f644669631f31fdb97e16ec73247fbe2
   offered:
   - remove_from_context
   - clear_context
@@ -27736,6 +27900,8 @@ TranslateMistral:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
@@ -27762,7 +27928,7 @@ TranslateMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: abb463d8f1a6868c9b7c3f1364ee60a90c8d29767aa4b728d9a0284efc2f61c8
+  definitions: 2408f13495e74b0c84896b4a69aa68a23af02f84f0eae0c388ef91359ce5e16d
   offered:
   - remove_from_context
   - clear_context
@@ -27981,6 +28147,8 @@ TranslateOllama:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - load_translation_context
   - save_translation_context
   - add_vocabulary_entry
@@ -28007,7 +28175,7 @@ TranslateOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 907d1dc7a0f800ebd651252dcab645545cfc6c94e9211d231c8175c825ea2bc1
+  definitions: 79abfe3cf58cb7c8a58bc03279eccf16341e235ad30debb6b65b47cd9caae9d8
   offered:
   - remove_from_context
   - clear_context
@@ -28225,6 +28393,8 @@ TranslateOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -28265,7 +28435,7 @@ TranslateOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 2c3a4c71dfc7922712f2392ba3979deec238a02e65e3263050693cee828315af
+  definitions: fda54f10866e8742e0f1ba09f9d47b848ee95f0d087bf28aaa6b9707cfe27223
   offered:
   - remove_from_context
   - clear_context
@@ -28549,6 +28719,8 @@ VideoGeneratorGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -28584,7 +28756,7 @@ VideoGeneratorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a8d82e819914b1a6c247cd5de4a079e1aefb60d27c3526f6f9a14dac7dc93c3c
+  definitions: a50d1b459962832925358b1586dd1e957bec281771b692e1458aeb299bb27100
   offered:
   - remove_from_context
   - clear_context
@@ -28860,6 +29032,8 @@ VideoGeneratorGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -28893,7 +29067,7 @@ VideoGeneratorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 94c809d7f6aa2219725ce2c72bb6f072abdace459e10ec72bdc382711ba76b60
+  definitions: f669c788f630bbeb2aa718ff63879ddcec961c90c709be3eec6f65d763acf8bd
   offered:
   - remove_from_context
   - clear_context
@@ -29155,6 +29329,8 @@ VoiceChatClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -29187,7 +29363,7 @@ VoiceChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 57da926a79c338f8cbc859e5c7674e1f8c30f04e7b20851232da0f16812b4664
+  definitions: 3878cbdeab371d53d740f4793d1ab56baaea7581255697db7300eba204f86695
   offered:
   - remove_from_context
   - clear_context
@@ -29444,6 +29620,8 @@ VoiceChatCohere:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -29465,7 +29643,7 @@ VoiceChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 525109d2c4ee1e3d1345924f1aad3ff72555f9cd5e675fdae2114603a88c800f
+  definitions: 9f1da435d3c1431c0916db159fd049305bdef57b32b35090191ef2ad8450828f
   offered:
   - remove_from_context
   - clear_context
@@ -29671,6 +29849,8 @@ VoiceChatDeepSeek:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -29692,7 +29872,7 @@ VoiceChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 525109d2c4ee1e3d1345924f1aad3ff72555f9cd5e675fdae2114603a88c800f
+  definitions: 9f1da435d3c1431c0916db159fd049305bdef57b32b35090191ef2ad8450828f
   offered:
   - remove_from_context
   - clear_context
@@ -29900,6 +30080,8 @@ VoiceChatGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -29935,7 +30117,7 @@ VoiceChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a8d82e819914b1a6c247cd5de4a079e1aefb60d27c3526f6f9a14dac7dc93c3c
+  definitions: a50d1b459962832925358b1586dd1e957bec281771b692e1458aeb299bb27100
   offered:
   - remove_from_context
   - clear_context
@@ -30211,6 +30393,8 @@ VoiceChatGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -30244,7 +30428,7 @@ VoiceChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 94c809d7f6aa2219725ce2c72bb6f072abdace459e10ec72bdc382711ba76b60
+  definitions: f669c788f630bbeb2aa718ff63879ddcec961c90c709be3eec6f65d763acf8bd
   offered:
   - remove_from_context
   - clear_context
@@ -30506,6 +30690,8 @@ VoiceChatMistral:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -30527,7 +30713,7 @@ VoiceChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 525109d2c4ee1e3d1345924f1aad3ff72555f9cd5e675fdae2114603a88c800f
+  definitions: 9f1da435d3c1431c0916db159fd049305bdef57b32b35090191ef2ad8450828f
   offered:
   - remove_from_context
   - clear_context
@@ -30735,6 +30921,8 @@ VoiceChatOllama:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - library_search
   - library_list
   - history_search
@@ -30756,7 +30944,7 @@ VoiceChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 49016f97bc425e3d72a2262029f03cf5daaf3c0c6bd00199dded3f4c3f80ef1b
+  definitions: ebd58e64de00a277e22f1783485a4d0f92fffee39544f468db57bd331ee2a144
   offered:
   - remove_from_context
   - clear_context
@@ -30963,6 +31151,8 @@ VoiceChatOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -30998,7 +31188,7 @@ VoiceChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 00bafe4a4f5993de798425f5c5aaf90be859c1672a31d44c1f5caf14c15d8ee3
+  definitions: fe55bddf7c8711cf4ce9b7830680f96730fab9eb724d8c1e39732b6c83585266
   offered:
   - remove_from_context
   - clear_context
@@ -31271,6 +31461,8 @@ VoiceInterpreterClaude:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -31302,7 +31494,7 @@ VoiceInterpreterClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 727e4407d53f963398d72aa19d7ed9df9837ec4eedcab9844b01b4192870ba61
+  definitions: 2cee4b7374c7fdf0ea57f6bdc25d8289d0467ff38e62087ffb0340f57bf510e1
   offered:
   - load_context
   - save_translation
@@ -31355,6 +31547,8 @@ VoiceInterpreterCohere:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - load_context
   - save_translation
   - set_target_language
@@ -31375,7 +31569,7 @@ VoiceInterpreterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 2a9ec1b0be0d91bc79bd1e81f97ea3eb1001f1ee58557b47d15b886e124fdcfe
+  definitions: fb137bf330ab4ea177ae909d08c03f80fbc6cccbdd52953b6bead4bc6b3c394b
   offered:
   - load_context
   - save_translation
@@ -31428,6 +31622,8 @@ VoiceInterpreterDeepSeek:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - load_context
   - save_translation
   - set_target_language
@@ -31448,7 +31644,7 @@ VoiceInterpreterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 2a9ec1b0be0d91bc79bd1e81f97ea3eb1001f1ee58557b47d15b886e124fdcfe
+  definitions: fb137bf330ab4ea177ae909d08c03f80fbc6cccbdd52953b6bead4bc6b3c394b
   offered:
   - load_context
   - save_translation
@@ -31501,6 +31697,8 @@ VoiceInterpreterGemini:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -31535,7 +31733,7 @@ VoiceInterpreterGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 47c03380090d34752b8f83133d66ccfb1350710e2c9748ea39ad7f0d1d56bc65
+  definitions: 5a13b73b0335318359e1abcd99773c5ef66ab2dac2276b9f47a72b04ca1e83ac
   offered:
   - load_context
   - save_translation
@@ -31588,6 +31786,8 @@ VoiceInterpreterGrok:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -31620,7 +31820,7 @@ VoiceInterpreterGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 61e8543d4fb8cbfd108b9011934bb2a6721fd332d1725aeed91198111015c6af
+  definitions: 77986edd55e75eb99a2a19b8dc25e98d7fbd29e0d5209e8d9d72a4e8a44cc4e8
   offered:
   - load_context
   - save_translation
@@ -31673,6 +31873,8 @@ VoiceInterpreterMistral:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - load_context
   - save_translation
   - set_target_language
@@ -31693,7 +31895,7 @@ VoiceInterpreterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 2a9ec1b0be0d91bc79bd1e81f97ea3eb1001f1ee58557b47d15b886e124fdcfe
+  definitions: fb137bf330ab4ea177ae909d08c03f80fbc6cccbdd52953b6bead4bc6b3c394b
   offered:
   - load_context
   - save_translation
@@ -31746,6 +31948,8 @@ VoiceInterpreterOllama:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - load_context
   - save_translation
   - set_target_language
@@ -31766,7 +31970,7 @@ VoiceInterpreterOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 250bee4ae270577d2864d993f683a004e3f021436f11080d700b96d816055479
+  definitions: 9faa9478ccc339c37b9f3b75a039f85ecac449dd480ac07e7237165d24e7c291
   offered:
   - load_context
   - save_translation
@@ -31819,6 +32023,8 @@ VoiceInterpreterOpenAI:
   - check_environment
   - lib_installer
   - request_tool
+  - make_notebook
+  - change_notebook
   - preview_drawio
   - preview_mermaid
   - render_syntax_tree
@@ -31853,7 +32059,7 @@ VoiceInterpreterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 0b7e0ccfd5009b50b2eee65a2eeb23d054a35f6dcc5fa4ab26d9df47bf68a21f
+  definitions: 12bb249956cd5a03eb160cccae8be09c4df0b4972843f419402e6574b68e2319
   offered:
   - load_context
   - save_translation

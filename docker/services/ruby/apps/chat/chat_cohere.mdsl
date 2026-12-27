@@ -59,5 +59,7 @@ app "ChatCohere" do
     import_shared_tools :file_operations, visibility: "always"
     # Code and commands in the Python container, once the user allows them in the chat (shown in the terminal tab)
     reachable_skills :python_execution
+    # A Jupyter notebook made and run in the chat's folder, under the same agreement
+    reachable_skills :notebooks
   end
 end

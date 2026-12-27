@@ -291,6 +291,7 @@ module Monadic
         python_execution: "fa-terminal",
         web_search_tools: "fa-search",
         jupyter_operations: "fa-book",
+        notebooks: "fa-book",
         file_reading: "fa-book-open",
         audio_transcription: "fa-microphone",
         video_analysis: "fa-film",

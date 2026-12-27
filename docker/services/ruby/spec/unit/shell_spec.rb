@@ -122,6 +122,16 @@ RSpec.describe Monadic::Shell do
                'sh', mark.delete_prefix('MONADIC_RUN_ID=')], described_class::STOP_TIMEOUT)
     end
 
+    it 'stops what a run left in the container when it ends, where that is asked' do
+      allow(described_class).to receive(:capture).and_return(['said', '', double(success?: true)])
+      allow(described_class).to receive(:stop_in_container)
+      described_class.exec(container: :python, argv: %w[true], timeout: 5)
+      expect(described_class).not_to have_received(:stop_in_container)
+
+      expect(described_class.exec(container: :python, argv: %w[true], timeout: 5, stop_left: true).first).to eq('said')
+      expect(described_class).to have_received(:stop_in_container).with('monadic-chat-python-container', /\A\h{32}\z/)
+    end
+
     it 'does not mark a run without a time limit' do
       allow(described_class).to receive(:capture) { |argv, **| [argv.join(' '), '', nil] }
       out, = described_class.exec(container: :python, argv: %w[true])

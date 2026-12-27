@@ -1121,6 +1121,15 @@ RSpec.describe 'A live conversation with no turns' do
       end.wait
     end
 
+    it "is given the app's silence before a turn ends, as the nearest the provider takes" do
+      allow(harness).to receive(:sts_app_settings).and_return({ sts_vad_silence_ms: 1000 })
+      Async do
+        first = opened
+        expect(first.dig('session', 'audio', 'input', 'turn_detection', 'vad_settings', 'endpointing_delay_ms')).to eq(1000)
+        harness.handle_sts_stop(nil, {})
+      end.wait
+    end
+
     it 'hands no work over while its tools are off, and takes no voice that is not its own' do
       harness.session[:parameters].merge!('sts_tools' => false, 'sts_voice' => 'alloy-9')
       Async do

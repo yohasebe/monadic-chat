@@ -1,0 +1,21 @@
+app "DrawIOGrapherMeta" do
+  # Chat of the same provider, with the diagram tool open from the start
+  based_on "ChatMeta"
+
+  icon DrawIOGrapher::ICON
+  description DrawIOGrapher::DESCRIPTION
+  display_name "DrawIO Grapher"
+
+  prompt_addition DrawIOGrapher::PROMPT
+
+  features do
+    # Words are not hidden in this app.
+    anonymize false
+    autonomy "high"
+  end
+
+  tools do
+    # A diagram to edit in a diagram editor
+    import_shared_tools :drawio, visibility: "always"
+  end
+end

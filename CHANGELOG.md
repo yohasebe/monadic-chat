@@ -125,6 +125,7 @@
     - While a tab of the work screen has marks not yet sent, the other tabs open only after you send your message or remove the marks
   - New
     - Meta is a provider: Chat runs on its Muse models with a `META_API_KEY`
+    - Voice Chat, Voice Interpreter, Translate, Mail Composer, Novel Writer, Math Tutor, Research Assistant, Code Interpreter, Coding Assistant, Mermaid Grapher, DrawIO Grapher, Music Tutor and Jupyter Notebook run on Meta. The voices come from another provider or the browser
     - In Chat on Meta, the AI makes and changes images and makes videos. Meta keeps a video for 30 days
     - Meta Muse Voice Transcribe is among the speech-to-text models
     - With a `META_API_KEY`, a second opinion in a chat and `monadic_confidence` of the MCP server can also ask Meta, after the other providers

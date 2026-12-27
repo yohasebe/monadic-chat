@@ -98,9 +98,9 @@ RSpec.describe 'MDSL Web Search Default Settings' do
   # whether it can be is the provider's (a search of its own, or Tavily
   # with its key). An app that does not say `websearch true` does not search.
   CHAT_STYLE_APPS_AND_PROVIDERS = {
-    'chat' => %w[claude cohere deepseek gemini grok mistral ollama openai],
-    'voice_chat' => %w[claude cohere deepseek gemini grok mistral ollama openai],
-    'mail_composer' => %w[claude cohere deepseek gemini grok mistral ollama openai]
+    'chat' => %w[claude cohere deepseek gemini grok meta mistral ollama openai],
+    'voice_chat' => %w[claude cohere deepseek gemini grok meta mistral ollama openai],
+    'mail_composer' => %w[claude cohere deepseek gemini grok meta mistral ollama openai]
   }.freeze
 
   CHAT_STYLE_APPS_AND_PROVIDERS.each do |app_name, providers|

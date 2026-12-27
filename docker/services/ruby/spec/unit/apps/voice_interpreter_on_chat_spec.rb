@@ -28,10 +28,10 @@ RSpec.describe 'Voice Interpreter on Chat' do
     settings.key?(key) ? settings[key] : settings[key.to_s]
   end
 
-  it 'has a definition for every Chat but Meta\'s, based on it' do
+  it 'has a definition for every Chat, based on it' do
     expect(chats.size).to be >= 8
     based = files.map { |file| File.basename(MdslSource.base_file(file)) }
-    expect(based.sort).to eq(chats.map { |file| File.basename(file) } - ['chat_meta.mdsl'])
+    expect(based.sort).to eq(chats.map { |file| File.basename(file) })
   end
 
   files.each do |file|
@@ -44,9 +44,9 @@ RSpec.describe 'Voice Interpreter on Chat' do
         expect(setting(settings, :initiate_from_assistant)).to be true
       end
 
-      # Gemini's definitions set no temperature: its helper does not send one.
+      # Gemini's and Meta's definitions set no temperature: it is not among the settings of their models.
       it 'translates the same words the same way, without a search, a behavior or hidden words' do
-        expect(setting(settings, :temperature)).to eq(0.0) unless file.end_with?('_gemini.mdsl')
+        expect(setting(settings, :temperature)).to eq(0.0) unless file.end_with?('_gemini.mdsl', '_meta.mdsl')
         expect(setting(settings, :context_size)).to eq(20)
         expect(setting(settings, :websearch)).to be false
         expect([*setting(settings, :behaviors), *setting(settings, :behavior)]).to be_empty

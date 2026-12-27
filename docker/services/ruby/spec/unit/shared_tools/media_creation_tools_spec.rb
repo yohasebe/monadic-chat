@@ -177,7 +177,7 @@ RSpec.describe MonadicSharedTools::MediaCreation do
       expect(files.size).to be > 20
       expect(opened.transform_values(&:sort))
         .to eq(video_creation_gemini: of.call("gemini"), video_creation_xai: of.call("grok"),
-                video_creation_meta: ["chat_meta.mdsl"], music_creation_gemini: of.call("gemini"))
+                video_creation_meta: MdslSource.with_based(["chat_meta.mdsl"]), music_creation_gemini: of.call("gemini"))
       files.each do |file|
         named = groups.select { |name| MdslSource.read(file).include?(name.to_s) }
         expect(named).to match_array(opened.select { |_, by| by.include?(File.basename(file)) }.keys), File.basename(file)

@@ -183,9 +183,9 @@ RSpec.describe ImageAnalysisAgent do
     end
   end
 
-  # Mistral, Cohere and DeepSeek analyze images with their own models;
+  # Mistral, Cohere, DeepSeek and Meta analyze images with their own models;
   # nothing goes to another provider.
-  describe 'Mistral, Cohere and DeepSeek vision' do
+  describe 'Mistral, Cohere, DeepSeek and Meta vision' do
     let(:image) { { base64: "QUJD", mime_type: "image/png" } }
     let(:posted) { [] }
 
@@ -214,6 +214,28 @@ RSpec.describe ImageAnalysisAgent do
       uri, body = posted.last
       expect(uri).to eq("https://api.cohere.ai/v2/chat")
       expect(body[:messages][0][:content][1]).to eq(type: "image", image: "data:image/png;base64,QUJD")
+    end
+
+    it 'sends the image to Meta in the Responses form, not stored, and reads the message of the answer' do
+      allow(agent).to receive(:vision_http_post) do |uri, _h, body|
+        posted << [uri, body]
+        ok(output: [{ type: "reasoning", summary: [] }, { type: "message", content: [{ type: "output_text", text: "A map." }] }])
+      end
+      expect(agent.send(:vision_query_meta, "q", image, Monadic::Utils::ModelSpec.default_vision_model("meta"), "k")).to eq("A map.")
+      uri, body = posted.last
+      expect(uri).to eq("https://api.meta.ai/v1/responses")
+      expect(body).to include(store: false, reasoning: { effort: "minimal" })
+      expect(body[:input][0][:content])
+        .to eq([{ type: "input_text", text: "q" }, { type: "input_image", image_url: "data:image/png;base64,QUJD", detail: "high" }])
+    end
+
+    it 'routes a Meta app to Meta' do
+      offer_every_provider
+      agent.settings["provider"] = "meta"
+      stub_const("CONFIG", { "OPENAI_API_KEY" => "o", "META_API_KEY" => "m", "EXTRA_LOGGING" => nil })
+      allow(agent).to receive(:prepare_image_for_analysis).and_return(image)
+      expect(agent).to receive(:vision_query_meta).with("q", image, anything, "m").and_return("ok")
+      expect(agent.image_analysis_agent(message: "q", image_path: "x.png")).to eq("ok")
     end
 
     it 'reports an API error with the provider name' do

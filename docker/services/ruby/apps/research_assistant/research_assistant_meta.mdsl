@@ -1,0 +1,86 @@
+app "ResearchAssistantMeta" do
+  # Chat of the same provider, with what research needs
+  based_on "ChatMeta"
+
+  icon ResearchAssistant::ICON
+  description ResearchAssistant::DESCRIPTION
+  display_name "Research Assistant"
+
+  include_modules "ResearchAssistantSessionState"
+
+  prompt_addition ResearchAssistantPrompt.of(
+    ResearchAssistantPrompt::INTRODUCTION,
+    ResearchAssistantPrompt::PROGRESS,
+    ResearchAssistantPrompt::SEARCH,
+    ResearchAssistantPrompt::CODE,
+    ResearchAssistantPrompt::FIDELITY,
+    ResearchAssistantPrompt::PLANS,
+    ResearchAssistantPrompt::PARALLEL
+  )
+
+  llm do
+    context_size 30
+  end
+
+  features do
+    # Work of many steps: the provider's limit of tool rounds, not Chat's.
+    max_tool_rounds 0
+    # The research notes are kept on the work screen, which a chat that hides words does not have.
+    anonymize false
+    initiate_from_assistant true
+  end
+
+  tools do
+    # Python, for data and figures
+    import_shared_tools :python_execution, visibility: "always"
+    # The text of the user's documents
+    import_shared_tools :file_reading, visibility: "always"
+    # Plans to approve, and sub-agents that research at the same time
+    import_shared_tools :planning, visibility: "always"
+    import_shared_tools :parallel_dispatch, visibility: "always"
+    # An image, on request
+    import_shared_tools :image_analysis, visibility: "conditional"
+
+    # Research progress management tools
+    define_tool "load_research_progress", "Load current research progress (topics, findings, sources) from session state" do
+      parameter :session, "object", "Session object (automatically provided)", required: false
+    end
+
+    define_tool "save_research_progress", "Save the research progress to session state, before the answer is written in the chat" do
+      parameter :current_topic, "string", "The current research topic", required: false
+      parameter :research_topics, "array", "Research topics to add", required: false
+      parameter :search_history, "array", "Searches to add, each with its result in brief", required: false
+      parameter :findings, "array", "Key findings to add", required: false
+      parameter :sources, "array", "Citations and references to add", required: false
+      parameter :notes, "array", "Research observations to add", required: false
+      parameter :session, "object", "Session object (automatically provided)", required: false
+    end
+
+    define_tool "add_finding", "Add a key finding with its source" do
+      parameter :finding, "string", "Key finding or insight", required: true
+      parameter :source, "string", "Source of the finding", required: false
+      parameter :session, "object", "Session object (automatically provided)", required: false
+    end
+
+    define_tool "add_research_topics", "Add research topics explored (accumulates without replacing)" do
+      parameter :topics, "array", "Research topics to add", required: true
+      parameter :session, "object", "Session object (automatically provided)", required: false
+    end
+
+    define_tool "add_search", "Log a search performed" do
+      parameter :query, "string", "The search query", required: true
+      parameter :result_summary, "string", "Brief summary of results", required: false
+      parameter :session, "object", "Session object (automatically provided)", required: false
+    end
+
+    define_tool "add_sources", "Add citations and references (accumulates without replacing)" do
+      parameter :sources, "array", "Sources to add", required: true
+      parameter :session, "object", "Session object (automatically provided)", required: false
+    end
+
+    define_tool "add_research_notes", "Add research observations (accumulates without replacing)" do
+      parameter :notes, "array", "Notes to add", required: true
+      parameter :session, "object", "Session object (automatically provided)", required: false
+    end
+  end
+end

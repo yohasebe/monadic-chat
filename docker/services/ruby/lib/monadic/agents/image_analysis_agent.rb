@@ -22,7 +22,8 @@ module ImageAnalysisAgent
     "xai"       => "xai",
     "mistral"   => "mistral",
     "cohere"    => "cohere",
-    "deepseek"  => "deepseek"
+    "deepseek"  => "deepseek",
+    "meta"      => "meta"
   }.freeze
 
   # Resolve the default vision model for a provider via providerDefaults SSOT
@@ -45,7 +46,8 @@ module ImageAnalysisAgent
     "xai"       => "XAI_API_KEY",
     "mistral"   => "MISTRAL_API_KEY",
     "cohere"    => "COHERE_API_KEY",
-    "deepseek"  => "DEEPSEEK_API_KEY"
+    "deepseek"  => "DEEPSEEK_API_KEY",
+    "meta"      => "META_API_KEY"
   }.freeze
 
   VISION_PROVIDERS = VISION_PROVIDER_MAP.keys.freeze
@@ -85,6 +87,7 @@ module ImageAnalysisAgent
     when "mistral"   then vision_query_mistral(message, image_data, model, api_key)
     when "cohere"    then vision_query_cohere(message, image_data, model, api_key)
     when "deepseek"  then vision_query_deepseek(message, image_data, model, api_key)
+    when "meta"      then vision_query_meta(message, image_data, model, api_key)
     end
   rescue => e
     "ERROR: Image analysis failed: #{e.message}"
@@ -378,6 +381,39 @@ module ImageAnalysisAgent
     parts = JSON.parse(res.body.to_s).dig("message", "content")
     text = Array(parts).filter_map { |part| part["text"] if part.is_a?(Hash) && part["type"] == "text" }.join
     text.strip.empty? ? "ERROR: Empty response from Cohere" : text
+  end
+
+  # Meta: the Responses API, as MetaHelper sends an image, and not stored.
+  def vision_query_meta(message, image_data, model, api_key)
+    headers = {
+      "Content-Type" => "application/json",
+      "Authorization" => "Bearer #{api_key}"
+    }
+    body = {
+      model: model,
+      max_output_tokens: 1000,
+      store: false,
+      input: [
+        {
+          role: "user",
+          content: [
+            { type: "input_text", text: message },
+            { type: "input_image", image_url: "data:#{image_data[:mime_type]};base64,#{image_data[:base64]}", detail: "high" }
+          ]
+        }
+      ]
+    }
+    lowest = Monadic::Utils::ModelSpec.lowest_reasoning_effort(model)
+    body[:reasoning] = { effort: lowest } if lowest
+
+    res = vision_http_post("#{MetaHelper::API_ENDPOINT}/responses", headers, body)
+    unless res.status.success?
+      return "ERROR: Meta Vision API error (#{res.status}): #{Monadic::Utils::ProviderResponse.error_message(res.body.to_s)}"
+    end
+
+    messages = Array(JSON.parse(res.body.to_s)["output"]).select { |item| item["type"] == "message" }
+    text = messages.flat_map { |item| Array(item["content"]) }.filter_map { |part| part["text"] }.join
+    text.strip.empty? ? "ERROR: Empty response from Meta" : text
   end
 
 end

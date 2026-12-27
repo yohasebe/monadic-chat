@@ -14,28 +14,28 @@
 | アプリ | OpenAI | Claude | Cohere | DeepSeek | Google Gemini | Meta | xAI Grok | Mistral | Ollama |
 |-------|:------:|:------:|:------:|:--------:|:------:|:------:|:----:|:-------:|:------:|
 | Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
+| Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Live Conversation | ✅ | | | | ✅ | ✅ | ✅ | | |
-| Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | |
-| Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | |
+| Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Language Practice | ✅ | | | | ✅ | ✅ | ✅ | | |
-| Translate | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
-| Voice Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
-| Novel Writer | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
+| Translate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Voice Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Novel Writer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Image Generator | ✅ | | | | ✅ | | ✅ | | |
 | Video Generator | | | | | ✅ | | ✅ | | |
 | Music Generator | | | | | ✅ | | | | |
-| Mail Composer | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
-| Mermaid Grapher | ✅ | ✅ | | | ✅ | | ✅ | | |
-| DrawIO Grapher | ✅ | ✅ | | | ✅ | | ✅ | | |
+| Mail Composer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Mermaid Grapher | ✅ | ✅ | | | ✅ | ✅ | ✅ | | |
+| DrawIO Grapher | ✅ | ✅ | | | ✅ | ✅ | ✅ | | |
 | Syntax Tree | ✅ | ✅ | | | | | | | |
 | Concept Visualizer | ✅ | ✅ | | | | | | | |
 | Speech Draft Helper | ✅ | | | | | | | | |
-| Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | |
-| Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
-| Jupyter Notebook | ✅ | ✅ | | | ✅ | | ✅ | | |
+| Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Jupyter Notebook | ✅ | ✅ | | | ✅ | ✅ | ✅ | | |
 | Auto Forge | ✅ | ✅ | | | | | ✅ | | |
-| Music Tutor | ✅ | ✅ | | | ✅ | | ✅ | | |
+| Music Tutor | ✅ | ✅ | | | ✅ | ✅ | ✅ | | |
 | Music Analyst | | | | | ✅ | | | | |
 | Document Generator | | ✅ | | | | | | | |
 

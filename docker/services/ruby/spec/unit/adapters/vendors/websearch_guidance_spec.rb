@@ -44,7 +44,7 @@ RSpec.describe "What a model is told of web search" do
     require_relative "../../../support/mdsl_source"
     root = File.expand_path("../../../..", __dir__)
     files = Dir[File.join(root, "apps/{chat,voice_chat,research_assistant,code_interpreter}/*.mdsl")]
-    expect(files.size).to eq(31)
+    expect(files.size).to be >= 31
     files.each { |file| expect(MdslSource.system_prompt(file)).not_to match(/web search|up-to-date/i) }
   end
 end

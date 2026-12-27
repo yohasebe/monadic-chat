@@ -526,8 +526,8 @@ module Monadic
                 },
                 provider: {
                   type: "string",
-                  description: "Vision provider: openai, anthropic/claude, gemini/google, " \
-                               "or xai/grok. Required; there is no automatic choice."
+                  description: "Vision provider: openai, anthropic/claude, gemini/google, xai/grok, " \
+                               "mistral, cohere, deepseek, or meta. Required; there is no automatic choice."
                 }
               },
               required: ["prompt", "path", "provider"],

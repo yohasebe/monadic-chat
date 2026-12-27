@@ -28,10 +28,15 @@ module WebSocketHelper
   end
 end unless defined?(WebSocketHelper)
 
+# The helper of the app under test (told by the end of its name).
+module ParallelDispatchSpecOpenAIHelper
+end
+
 RSpec.describe "MonadicSharedTools::ParallelDispatch" do
   # Create a test class that includes the module (simulating an app instance)
   let(:test_class) do
     Class.new do
+      include ParallelDispatchSpecOpenAIHelper
       include MonadicSharedTools::ParallelDispatch
 
       # Make private methods accessible for testing
@@ -281,10 +286,30 @@ RSpec.describe "MonadicSharedTools::ParallelDispatch" do
   end
 
   describe "#resolve_provider_config" do
-    it "returns OpenAI config by default (no known helper in ancestors)" do
+    it "returns the config of the app's helper" do
       config = app.resolve_provider_config
       expect(config[:type]).to eq(:openai_compat)
       expect(config[:api_key_env]).to eq("OPENAI_API_KEY")
+    end
+
+    it "sends nothing for an app of a provider it does not know" do
+      other = Class.new { include MonadicSharedTools::ParallelDispatch }.new
+      expect(HTTP).not_to receive(:headers)
+      expect(other.dispatch_parallel_tasks(tasks: valid_tasks, session: session)).to start_with("ERROR: dispatch_parallel_tasks is not available")
+    end
+
+    it "is the app's own provider in every app that has the tool" do
+      TestAppLoader.load_all_apps
+      apps = MonadicApp.subclasses.select do |klass|
+        settings = klass.instance_variable_get(:@settings)
+        settings && MonadicDSL.tool_entries(settings[:tools]).any? { |tool| MonadicDSL.tool_name_of(tool) == "dispatch_parallel_tasks" }
+      end
+      expect(apps.map(&:name)).to include("ResearchAssistantOpenAI", "ResearchAssistantMeta")
+      apps.each do |klass|
+        config = klass.allocate.send(:resolve_provider_config)
+        provider = klass.instance_variable_get(:@settings)[:provider]
+        expect(config && config[:api_key_env]).to eq(Monadic::Utils::ProviderCapabilities.api_key_name(provider)), klass.name
+      end
     end
 
     it "detects ClaudeHelper as anthropic type" do
@@ -375,6 +400,23 @@ RSpec.describe "MonadicSharedTools::ParallelDispatch" do
       end
     end
 
+    describe "a subtask of a Meta app" do
+      let(:config) { MonadicSharedTools::ParallelDispatch::PROVIDER_CONFIG["MetaHelper"] }
+
+      [true, false].each do |searching|
+        it "goes to Meta, not stored, #{searching ? 'with' : 'without'} the web search" do
+          answer = { "output" => [{ "type" => "message", "content" => [{ "type" => "output_text", "text" => "Hello from Meta" }] }] }
+          allow(mock_response).to receive(:body).and_return(double(to_s: answer.to_json))
+          expect(app.sub_agent_api_call("a-model", "test", config, 120, websearch: searching)).to eq("Hello from Meta")
+          expect(mock_http).to have_received(:post) do |uri, json:|
+            expect(uri).to eq("https://api.meta.ai/v1/responses")
+            expect(json).to eq({ "model" => "a-model", "input" => "test", "store" => false }
+              .merge(searching ? { "tools" => [{ "type" => "web_search" }] } : {}))
+          end
+        end
+      end
+    end
+
     describe "#anthropic_sub_call" do
       it "extracts text from Anthropic-format response" do
         response_json = {
@@ -444,7 +486,7 @@ RSpec.describe "MonadicSharedTools::ParallelDispatch" do
       expect(config.keys).to include(
         "OpenAIHelper", "ClaudeHelper", "GeminiHelper",
         "CohereHelper", "DeepSeekHelper", "GrokHelper",
-        "MistralHelper"
+        "MistralHelper", "MetaHelper"
       )
     end
   end

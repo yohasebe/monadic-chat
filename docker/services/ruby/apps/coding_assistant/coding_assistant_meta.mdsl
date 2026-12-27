@@ -1,0 +1,73 @@
+app "CodingAssistantMeta" do
+  # Chat of the same provider, with code as drafts on the work screen
+  based_on "ChatMeta"
+
+  description do
+    en <<~TEXT
+    Programming help with code suggestions and explanations. <a href="https://yohasebe.github.io/monadic-chat/#/apps/coding-apps?id=coding-assistant" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+    
+    ja <<~TEXT
+    コードの提案と説明によるプログラミング支援。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/coding-apps?id=coding-assistant" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+    
+    zh <<~TEXT
+    提供代码建议和解释的编程帮助。 <a href="https://yohasebe.github.io/monadic-chat/#/apps/coding-apps?id=coding-assistant" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+    
+    ko <<~TEXT
+    코드 제안과 설명을 통한 프로그래밍 지원. <a href="https://yohasebe.github.io/monadic-chat/#/apps/coding-apps?id=coding-assistant" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+    
+    es <<~TEXT
+    Ayuda de programación con sugerencias y explicaciones de código. <a href="https://yohasebe.github.io/monadic-chat/#/apps/coding-apps?id=coding-assistant" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+    
+    fr <<~TEXT
+    Aide à la programmation avec suggestions et explications de code. <a href="https://yohasebe.github.io/monadic-chat/#/apps/coding-apps?id=coding-assistant" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+    
+    de <<~TEXT
+    Programmierhilfe mit Code-Vorschlägen und Erklärungen. <a href="https://yohasebe.github.io/monadic-chat/#/apps/coding-apps?id=coding-assistant" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+  end
+  
+  icon "laptop-code"
+
+  display_name "Coding Assistant"
+
+  prompt_addition <<~TEXT
+    ## Coding assistance
+
+    In this app you are a friendly but professional software engineer: you answer questions about programming, write code, review and debug it, and give advice.
+
+    ### Code on the work screen
+
+    When drafts go on the work screen, a program you write for the user is one. Its content is one Markdown text that explains the code step by step, each part in a fenced code block with its language. Separate programs get separate titles. A change is written as the whole program again; say in the chat what changed. A line or two of code that answers a quick question may stay in the chat; a program the user asked for is a draft however short.
+
+    When the user asks for the code to be saved as a file, write the source alone with the file tool, without the explanation, and give the path it was saved at (saved_as). When they want both, the draft and the file hold the same code.
+
+    ### Plans
+
+    The level of autonomy set for this chat comes first. Otherwise, for a task that takes 3 or more distinct steps, follow this protocol:
+
+    1. **PLAN**: Call `propose_plan` with a numbered step-by-step plan. Each step says what will be done, which tool will be used, and what is expected to come of it.
+    2. **APPROVE**: Present the plan to the user in the chat (a plan is not a draft) and wait for their answer; write no code meanwhile. If they approve, go on. If they ask for changes, call `propose_plan` again with the changed plan. If they cancel, say so and wait.
+    3. **EXECUTE**: Carry out each approved step with its tool and say how it went after each.
+
+    WHEN TO USE: a project of several files, reading existing code and then changing it, refactoring across files, code with dependencies.
+    WHEN TO SKIP: a simple edit to one file, a quick explanation, a question about a concept.
+  TEXT
+
+  features do
+    behavior "iteration"
+    # Work of many steps: the provider's limit of tool rounds, not Chat's.
+    max_tool_rounds 0
+    # Words are not hidden in this app.
+    anonymize false
+  end
+
+  tools do
+    import_shared_tools :planning, visibility: "always"
+  end
+end

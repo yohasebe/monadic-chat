@@ -72,6 +72,22 @@ RSpec.describe "Meta's generators" do
       expect(posts.size).to eq(1)
     end
 
+    it "sends the images of an edit in the order they were given" do
+      other = png + "other".b
+      allow(Monadic::Workbench::JobOutput).to receive(:read_input).with("/job/in/b.png", job: "/job").and_return(other)
+      answers << reply(200, { data: [{ b64_json: "AAAA" }] })
+      make(operation: "edit", job_inputs: ["/job/in/b.png", "/job/in/a.png"])
+
+      sent = [other, png].map { |bytes| { image_url: "data:image/png;base64,#{Base64.strict_encode64(bytes)}" } }
+      expect(posts.first.last[:images]).to eq(sent)
+    end
+
+    it "takes at most 10 images to edit" do
+      edit = { operation: "edit", prompt: "x", out_dir: "/x" }
+      expect(script.options_error(**edit, job_inputs: ["a.png"] * 11)).to eq("At most 10 images can be edited")
+      expect(script.options_error(**edit, job_inputs: ["a.png"] * 10)).not_to include("At most")
+    end
+
     it "sends a request once, whatever comes back" do
       refused = reply(400, { error: { message: "Not allowed", code: "content_policy_violation" } })
       [[refused, "Not allowed"], [reply(503, "busy"), "Meta answered with status 503"],

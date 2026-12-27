@@ -194,7 +194,8 @@ function applyAppCapabilityClasses(appName) {
 // user can choose from (the app's `behaviors` feature, names joined by
 // commas), or, where the app has nothing to choose, the one way it always
 // works (its `behavior` feature, or none), to be read only. The one chosen
-// is kept while the app still offers it. `kept`, when given, is the one to
+// is kept while the app still offers it. Where the user can choose, a way
+// the app does not offer is listed too, not to be chosen. `kept`, when given, is the one to
 // choose: what the chat's last message was sent with.
 function fillBehaviors(offered, kept, fixed) {
   const labels = {
@@ -213,9 +214,13 @@ function fillBehaviors(offered, kept, fixed) {
   const isFixed = names.length === 0;
   const wanted = isFixed ? String(fixed || "") : kept === undefined ? select.value : String(kept || "");
   const values = isFixed ? [labels[wanted] ? wanted : ""] : ["", ...names];
-  select.replaceChildren(...values.map((name) => {
-    const option = new Option(t(...labels[name]), name);
-    option.dataset.i18n = labels[name][0];
+  select.replaceChildren(...(isFixed ? values : Object.keys(labels)).map((name) => {
+    const [key, text] = labels[name];
+    const withheld = !values.includes(name);
+    const [shownKey, shown] = withheld ? [`${key}Unavailable`, `${text} (not available with this provider)`] : [key, text];
+    const option = new Option(t(shownKey, shown), name);
+    option.dataset.i18n = shownKey;
+    option.disabled = withheld;
     return option;
   }));
   select.value = values.includes(wanted) ? wanted : values[0];

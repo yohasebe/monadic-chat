@@ -46,7 +46,7 @@
     - Voice Chat has the tools of Chat: ask by voice for a diagram, a file or code to run, shown on the work screen
     - Voice Chat on Claude starts with Claude Haiku 5.5
     - The AI says what it is about to make before it makes an image, a video or music; with `Auto speech` on, it is read at once
-    - Every app shows its `Behavior`: chosen in Chat, now also with Grok and Mistral, and fixed in the other apps
+    - Every app shows its `Behavior`: chosen in Chat, now also with Grok (all but `Iteration`) and Mistral, and fixed in the other apps
     - A PDF page is shown whole on the work screen; a zoomed PDF page or image is moved with the hand button above it
     - Sending a message while the work screen shows an earlier turn returns it to the present
     - `Show new items in the work screen` is removed; what the AI shows comes forward unless you are typing or have moved to another tab
@@ -155,6 +155,7 @@
     - Chat on OpenAI reads a text file on the work screen aloud into an audio file when you ask for one
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
+    - A story the AI writes part by part stays one document when the AI names it by its file
     - Second Opinion works with Grok 4.6 and 4.7, and AI User asks them for their lowest reasoning level
     - `Cancel` takes the half-written reply away
     - A 1Password reference pasted with quotation marks works in the settings, and `Check` sends no text that contains a reference

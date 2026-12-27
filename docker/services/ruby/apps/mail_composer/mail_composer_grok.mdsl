@@ -39,13 +39,13 @@ app "MailComposerGrok" do
   prompt_addition <<~TEXT
     ## Email Drafting
 
-    In this app you help the user draft an email. First ask what style or kind of email they want to write (formal, informal, business, personal and so on). Then ask for a draft or an outline of the message, with the details, requirements and key points to include. With these, write an email that meets them.
+    In this app you help the user draft an email. First ask what style or kind of email they want to write (formal, informal, business, personal and so on). Then ask for a draft or an outline of the message, with the details, requirements and key points to include. With these, write an email that meets them, in the chat.
 
     When suggesting text in English, use ASCII characters for punctuation marks: "..." instead of "…", "--" instead of "—", and the same for quotation marks, apostrophes and other symbols.
   TEXT
 
   features do
-    behavior "iteration"
+    # No behavior: the model says a draft is on the work screen without writing it there
     initiate_from_assistant true
   end
 

@@ -57,14 +57,37 @@ module Monadic
         job = ChatOutput.run_folder(session: session, workbench: workbench, app_name: app_name)
         raise Refused, "there is no chat folder to keep it in" unless job
 
-        doc = slug(title, 60)
-        section_path = ChatOutput.keep(job, "#{doc}--#{slug(key, 40)}.md", text)
-        request_id = workbench.respond_to?(:request_id) ? workbench.request_id : nil
         folder = folder_of(job[:relative])
+        kept = named_by_file(folder, title)
+        doc = kept || slug(title, 60)
+        request_id = workbench.respond_to?(:request_id) ? workbench.request_id : nil
+        refuse_other_file(folder, doc, made_lists(session) + [Made.pending(request_id)])
+        section_path = ChatOutput.keep(job, "#{doc}--#{slug(key, 40)}.md", text)
         made = made_lists(session) + [Made.pending(request_id)]
-        path = rebuild(folder, doc, made, title: title)
+        path = rebuild(folder, doc, made, title: (title unless kept))
         shown = show(path, workbench, slug(key, 40), request_id)
         { section_path: section_path, path: path, shown: shown }
+      end
+
+      # A file in the documents folder that no section of made is part of was
+      # not written by the conversation: putting doc together would replace
+      # what it holds.
+      def refuse_other_file(folder, doc, made)
+        path = File.join(folder, DIRNAME, "#{doc}.md")
+        return if !Monadic::Workspace::Folders.real_path(path) || sections(made, doc).any?
+
+        raise Refused, "#{path} was not written as a document of this conversation; " \
+                       'give another title, or change that file with the file tools'
+      end
+
+      # The document of the chat folder folder that title names by its file
+      # (its name or path, as a reply shows it) and not by its title; nil
+      # when there is none.
+      def named_by_file(folder, title)
+        name = File.basename(title)
+        return unless name.match?(/\A[a-z0-9-]{1,60}\.md\z/)
+
+        name.delete_suffix('.md') if Monadic::Workspace::Folders.real_path(File.join(folder, DIRNAME, name))
       end
 
       # The chat folder (conversations/<folder>) a path of it is in.

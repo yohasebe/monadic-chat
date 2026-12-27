@@ -584,6 +584,40 @@ RSpec.describe Monadic::LiveBridge do
     expect(order).to eq(%i[card idle])
   end
 
+  [["and gives what is left after it", "Second"], ["with nothing left", nil]].each do |name, left|
+    it "waits at a closing for what it is giving already, #{name}" do
+      order = []
+      Async do
+        slow = described_class.new(
+          model: "gpt-live-1.2", instructions: INSTRUCTIONS, api_key: KEY, slot: slot,
+          page: ->(_message) {},
+          said: lambda { |said|
+            order << "#{said.text} begun"
+            sleep 0.1
+            order << said.text
+          },
+          ended: ->(_bridge, **how) { order << how[:reason] },
+          clock: -> { clock[:now] }, limits: { tick: 0.01 }
+        )
+        slow.start
+        wait_until { conn.types.include?("session.start") }
+        conn.push("type" => "session.started", "session" => { "store" => false })
+        wait_until { slow.open? }
+        said(:user, "First", 0, 400)
+        sleep 0.03
+        clock[:now] += 30
+        wait_until { order == ["First begun"] }
+        said(:user, left, 9000, 9400) if left
+        sleep 0.03
+        slow.close(:stop, settle: true, apart: true)
+        wait_until { conn.types.include?("session.close") }
+        conn.push("type" => "session.closed", "usage" => { "seconds" => 3 })
+        wait_until { slow.finished? }
+      end
+      expect(order).to eq(["First begun", "First", *(left && ["#{left} begun", left]), :stop])
+    end
+  end
+
   it "gives what was left at a Stop before it tells the end, though the provider answers first" do
     order = []
     Async do |task|

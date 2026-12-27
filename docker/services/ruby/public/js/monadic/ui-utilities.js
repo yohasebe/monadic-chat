@@ -60,8 +60,8 @@ const SCROLL_BUTTONS_GAP = 8;
 const SCROLL_BUTTONS_HEIGHT = 72;
 
 function statusBarHeight() {
-  const bar = $id('status-bar');
-  return bar ? bar.offsetHeight : 0;
+  // With the panel of errors above it.
+  return ['status-bar', 'status-alarm'].reduce((sum, id) => sum + ($id(id) ? $id(id).offsetHeight : 0), 0);
 }
 
 function adjustScrollButtons() {

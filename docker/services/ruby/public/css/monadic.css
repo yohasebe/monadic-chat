@@ -646,11 +646,11 @@ div.card-body.role-system {
 }
 
 #back_to_top {
-  bottom: calc(var(--status-bar-height) + 60px + var(--btn-h) + var(--spacing-xs));
+  bottom: calc(var(--page-foot) + 60px + var(--btn-h) + var(--spacing-xs));
 }
 
 #back_to_bottom {
-  bottom: calc(var(--status-bar-height) + 60px);
+  bottom: calc(var(--page-foot) + 60px);
 }
 
 /* Simplified alert styles - remove ALL backgrounds and borders, keep only icon and text color */
@@ -809,7 +809,7 @@ button.fixed-width {
 #error-box-wrapper,
 #alert-box-wrapper {
   position: fixed;
-  bottom: calc(var(--status-bar-height) + 12px);
+  bottom: calc(var(--page-foot) + 12px);
   right: 12px;
   pointer-events: none;
 }
@@ -3139,11 +3139,8 @@ img.base64-image,
 #status-bar[data-kind="success"] { --status-icon: var(--pal-green-text); }
 #status-bar[data-kind="info"],
 #status-bar[data-kind="progress"] { --status-icon: var(--pal-accent-text); }
-#status-bar[data-kind="warning"],
-#status-bar[data-kind="stopped"] { --status-icon: var(--pal-amber-text); --status-ink: var(--pal-amber-text); }
-#status-bar[data-kind="error"],
-#status-bar[data-kind="danger"],
-#status-bar[data-kind="offline"] { --status-icon: var(--pal-red-text); --status-ink: var(--pal-red-text); }
+#status-bar[data-kind="warning"] { --status-icon: var(--pal-amber-text); --status-ink: var(--pal-amber-text); }
+#status-bar[data-kind="danger"] { --status-icon: var(--pal-red-text); --status-ink: var(--pal-red-text); }
 
 #status-line {
   position: relative;
@@ -3193,7 +3190,7 @@ img.base64-image,
 #status-detail {
   position: fixed;
   right: 1rem;
-  bottom: calc(var(--status-bar-height) + var(--spacing-xs));
+  bottom: calc(var(--page-foot) + var(--spacing-xs));
   z-index: 1045;
   width: min(40rem, calc(100vw - 2rem));
   max-height: 50vh;
@@ -3222,15 +3219,53 @@ img.base64-image,
   margin-right: 0.5rem;
 }
 
-/* Beside the message box and Start Session while the page is not connected. */
-.connection-band {
-  margin-bottom: var(--spacing-lg);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border: 1px solid var(--pal-red-line);
-  border-radius: var(--radius-control);
+/* A lost connection and errors: they rise from the bar, and the page above
+   gets shorter by their height (--page-foot). */
+#status-alarm {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--status-bar-height);
+  z-index: 1045;
+  box-sizing: border-box;
+  max-height: 40vh;
+  overflow: auto;
   background-color: var(--pal-red-soft);
+  border-top: 2px solid var(--pal-red-text);
+  color: var(--text-primary);
+  animation: status-alarm-rise 0.2s ease-out;
+}
+@keyframes status-alarm-rise {
+  from { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #status-alarm { animation: none; }
+}
+.status-alarm-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) 1rem;
+}
+.status-alarm-item + .status-alarm-item {
+  border-top: 1px solid var(--pal-red-line);
+}
+.status-alarm-item > i {
+  margin-top: 0.25rem;
   color: var(--pal-red-text);
+}
+.status-alarm-item > div {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
   white-space: pre-line;
+}
+.status-alarm-heading {
+  color: var(--pal-red-text);
+  font-weight: 600;
+}
+.dark-theme .status-alarm-item .btn-close {
+  filter: invert(1);
 }
 
 /* Minimum width for Send button */

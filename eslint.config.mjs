@@ -269,7 +269,6 @@ export default [
 
         // ── Alert & status (alert-manager.js) ──
         clearStatusMessage: "readonly",
-        clearErrorCards: "readonly",
 
         // ── Other project globals ──
         toggleItem: "readonly",

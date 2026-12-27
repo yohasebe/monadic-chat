@@ -374,44 +374,13 @@ function handleErrorMessage(data) {
       if (aiUserEl) aiUserEl.disabled = false;
     }
 
-    // Create error card with System header (same as system_info)
-    // Properly escape the content to prevent XSS
     let errorContent = data.content;
     if (typeof errorContent === 'object' && errorContent !== null) {
       // Extract error message from object
       errorContent = errorContent.message || errorContent.error || JSON.stringify(errorContent);
     }
+    window.StatusBar.fail(errorContent || getTranslation('ui.messages.somethingWentWrong', 'Something went wrong'), data.failed_mid);
 
-    const errorSpan = document.createElement('span');
-    errorSpan.textContent = errorContent;
-    const errorDivHtml = `<div class="error-message"><i class="fas fa-exclamation-circle"></i> ${errorSpan.outerHTML}</div>`;
-
-    const errorElement = createCard("system",
-      "<span class='text-success'><i class='fas fa-database'></i></span> <span class='fw-bold fs-6 text-success'>System</span>",
-      errorDivHtml,
-      "en",
-      null,
-      true,
-      []
-    );
-    const discourseEl = $id("discourse");
-    if (discourseEl && errorElement) {
-      errorElement.classList.add("error-message-card");
-      if (data.failed_mid) errorElement.dataset.failedMid = data.failed_mid;
-      discourseEl.appendChild(errorElement);
-    }
-    
-    // Don't call setAlert here as we've already created the error card
-    // This prevents duplicate error messages
-    
-    // Auto-scroll if enabled
-    if (autoScroll) {
-      const chatBottom = $id('chat-bottom');
-      if (chatBottom && !isElementInViewport(chatBottom)) {
-        chatBottom.scrollIntoView(false);
-      }
-    }
-    
     return true;
   }
   return false;

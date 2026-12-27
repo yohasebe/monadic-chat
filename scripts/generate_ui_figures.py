@@ -649,6 +649,9 @@ def status_kinds(table, color, title):
     for kinds, ink in re.findall(r'((?:#status-bar\[data-kind="\w+"\],?\s*)+)\{[^}]*?--status-icon: var\(--([a-z0-9-]+)\)', css):
         for kind in re.findall(r'data-kind="(\w+)"', kinds):
             colors[kind] = ink
+    faces = {}
+    if '#status-alarm {' in css:
+        colors['offline'], faces['offline'] = 'pal-red-text', 'pal-red-soft'
     examples = [('websocket-handlers.js', 'ui.messages.readyForInput'),
                 ('ws-streaming-handler.js', 'ui.messages.responding'),
                 ('websocket.js', 'ui.messages.operationTimedOut'),
@@ -661,8 +664,8 @@ def status_kinds(table, color, title):
             raise SystemExit('monadic.css no longer colors the %s status' % kind)
         ink = color(colors[kind])
         row = y + i * 46
-        figure.add('<rect x="%d" y="%d" width="%d" height="36" rx="6" fill="#ffffff" stroke="%s"/>'
-                   % (x, row, width, color('pal-grey-line')))
+        figure.add('<rect x="%d" y="%d" width="%d" height="36" rx="6" fill="%s" stroke="%s"/>'
+                   % (x, row, width, color(faces[kind]) if kind in faces else '#ffffff', color('pal-grey-line')))
         iw = figure.icon('fa-solid', icon, x + 14, row + 11, 14, ink)
         figure.text(x + 14 + iw + 8, row + 23, label(table, key), TEXT, ink)
         figure.callout(x + width + 22, row + 18)

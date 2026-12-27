@@ -1867,10 +1867,8 @@ document.addEventListener("DOMContentLoaded", function () {
       // Clear the discourse area
       { const el = $id("discourse"); if (el) el.innerHTML = ""; }
 
-      // Clear error cards
-      if (typeof clearErrorCards === 'function') {
-        clearErrorCards();
-      }
+      // Clear the errors shown
+      window.StatusBar.clearErrors();
 
       // Clear temp cards
       { const el = $id("temp-card"); if (el) el.remove(); }
@@ -1931,12 +1929,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Clear the discourse area
     { const el = $id("discourse"); if (el) el.innerHTML = ""; }
 
-    // Clear error cards specifically
-    if (typeof clearErrorCards === 'function') {
-      clearErrorCards();
-    }
-
-    // Clear status message
+    // Clear the status bar's messages and errors
     if (typeof clearStatusMessage === 'function') {
       clearStatusMessage();
     }

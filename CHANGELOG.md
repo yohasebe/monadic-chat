@@ -62,7 +62,7 @@
     - The `Menu` tab is called `Information`
     - In the internal browser, the zoom and console buttons are in the status bar, and `Reset All` is in `Session Controls`
     - When Monadic Chat stops and starts again, the internal browser's page connects by itself; open an external browser from the app again
-    - While the page is not connected, a message says so above the message box
+    - A lost connection or an error is told in a red panel above the status bar, no longer in the conversation or beside the message box
     - A reply's card says in one line for each item what the AI showed and looked at on the work screen; click the count to see what was sent
     - In Live Conversation, bars beside the button move with the sound that reaches the conversation
     - Texts and drawn documents on the work screen are shown at their whole height and scroll with the tab, and drawings are centered

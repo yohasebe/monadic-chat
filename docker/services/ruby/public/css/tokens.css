@@ -25,7 +25,10 @@
   /* The bars at the top (65px) and the foot of the page, and the height
      between them */
   --status-bar-height: 42px;
-  --page-height: calc(100vh - 65px - var(--status-bar-height));
+  /* Set by status-bar.js while a lost connection or an error is told. */
+  --status-alarm-height: 0px;
+  --page-foot: calc(var(--status-bar-height) + var(--status-alarm-height));
+  --page-height: calc(100vh - 65px - var(--page-foot));
 
   /* ============================================ */
   /* Palette: five families, each one scale (soft background, line,

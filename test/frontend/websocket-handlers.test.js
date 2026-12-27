@@ -142,6 +142,12 @@ describe('WebSocket Handlers', () => {
 
   // Test the error message handler
   describe('handleErrorMessage', () => {
+    beforeEach(() => {
+      window.StatusBar = { fail: jest.fn() };
+      global.getTranslation = (_key, fallback) => fallback;
+    });
+    afterEach(() => { delete window.StatusBar; });
+
     it('should handle error messages', () => {
       const data = {
         type: 'error',
@@ -157,20 +163,8 @@ describe('WebSocket Handlers', () => {
       expect(document.getElementById('clear').disabled).toBe(false);
       expect(document.getElementById('message').disabled).toBe(false);
 
-      // Verify createCard was called
-      expect(global.createCard).toHaveBeenCalledWith(
-        "system",
-        expect.stringContaining('System'),
-        expect.stringContaining('error-message'),
-        "en",
-        null,
-        true,
-        []
-      );
-
-      expect(document.querySelector('#discourse .error-message-card').dataset.failedMid).toBe('prompt');
-      // Verify the error card was appended to discourse
-      expect(document.getElementById('discourse').innerHTML).toContain('card');
+      expect(window.StatusBar.fail).toHaveBeenCalledWith('Test error message', 'prompt');
+      expect(document.getElementById('discourse').querySelector('.card')).toBeNull();
     });
 
     it('should return false for non-error messages', () => {
@@ -205,16 +199,7 @@ describe('WebSocket Handlers', () => {
       const result = handlers.handleErrorMessage(data);
 
       expect(result).toBe(true);
-      expect(global.createCard).toHaveBeenCalledWith(
-        "system",
-        expect.stringContaining('System'),
-        expect.stringContaining('error-message'),
-        "en",
-        null,
-        true,
-        []
-      );
-      expect(document.getElementById('discourse').innerHTML).toContain('card');
+      expect(window.StatusBar.fail).toHaveBeenCalledWith('<strong>Error:</strong> Connection failed', undefined);
     });
 
     it('should handle null or empty error content', () => {
@@ -226,18 +211,10 @@ describe('WebSocket Handlers', () => {
 
       const result = handlers.handleErrorMessage(data);
       expect(result).toBe(true);
-      expect(global.createCard).toHaveBeenCalledWith(
-        "system",
-        expect.stringContaining('System'),
-        expect.any(String),
-        "en",
-        null,
-        true,
-        []
-      );
+      expect(window.StatusBar.fail).toHaveBeenCalledWith('Something went wrong', undefined);
 
       // Test with null content
-      global.createCard.mockClear();
+      window.StatusBar.fail.mockClear();
       const nullData = {
         type: 'error',
         content: null
@@ -245,15 +222,7 @@ describe('WebSocket Handlers', () => {
 
       const nullResult = handlers.handleErrorMessage(nullData);
       expect(nullResult).toBe(true);
-      expect(global.createCard).toHaveBeenCalledWith(
-        "system",
-        expect.stringContaining('System'),
-        expect.any(String),
-        "en",
-        null,
-        true,
-        []
-      );
+      expect(window.StatusBar.fail).toHaveBeenCalledWith('Something went wrong', undefined);
     });
   });
 
@@ -847,6 +816,7 @@ describe('WebSocket Handlers', () => {
   // Additional tests for error edge cases and integration
   describe('Integration and edge cases', () => {
     it('should handle all message types coherently', () => {
+      window.StatusBar = { fail: jest.fn() };
       const tokenMsg = { type: 'token_verified', token: 'test-token' };
       const cancelMsg = { type: 'cancel' };
       const errorMsg = { type: 'error', content: 'Error message' };

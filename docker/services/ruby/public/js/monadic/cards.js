@@ -20,13 +20,7 @@ function attachEventListeners(card) {
 
       if (!mid) return;
 
-      if (parentCard.classList.contains("error-message-card")) {
-        detachEventListeners(parentCard);
-        parentCard.remove();
-        mids.delete(mid);
-      } else {
-        window.CardDeletion.open(mid);
-      }
+      window.CardDeletion.open(mid);
       return;
     }
 
@@ -702,12 +696,7 @@ window.CardDeletion = (function() {
 
   function installationNotice(mid) {
     const text = getTranslation("ui.installMayRemain", "Packages the AI tried to install may still be in the environment.");
-    const card = Array.from(document.querySelectorAll("#discourse .error-message-card")).find((el) => el.dataset.failedMid === mid);
-    const body = card && card.querySelector(".error-message");
-    if (!body) return window.CardNotice.show(text);
-    const note = document.createElement("div");
-    note.textContent = text;
-    body.appendChild(note);
+    if (!window.StatusBar.addToError(mid, text)) window.CardNotice.show(text);
   }
 
   function show(data, onDone) {

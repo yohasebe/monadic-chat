@@ -1,7 +1,7 @@
 /**
  * Tests for alert-manager.js
  *
- * Status messages, error cards, and message deletion.
+ * Status messages and errors.
  */
 
 // Setup DOM and globals
@@ -13,27 +13,13 @@ document.body.innerHTML = `
 `;
 
 // Mock dependencies
-global.createCard = function(role, badge, msg) {
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.innerHTML = '<div class="card-text">' + msg + '</div>';
-  return card;
-};
-global.detachEventListeners = jest.fn();
 global.getTranslation = function(key, fallback) { return fallback; };
-global.ws = { send: jest.fn() };
-global.window.safeWsSend = jest.fn(() => ({ sent: true, state: 'OPEN' }));
-global.mids = new Set();
-global.messages = [];
-global.window.SessionState = { removeMessage: jest.fn() };
 require('../../docker/services/ruby/public/js/monadic/status-bar');
 
 const {
   setAlert,
   setStats,
-  clearStatusMessage,
-  clearErrorCards,
-  deleteMessage
+  clearStatusMessage
 } = require('../../docker/services/ruby/public/js/monadic/alert-manager');
 
 describe('alert-manager', () => {
@@ -43,8 +29,6 @@ describe('alert-manager', () => {
     document.getElementById('stats-message').innerHTML = '';
     document.getElementById('discourse').innerHTML = '';
     jest.clearAllMocks();
-    global.messages = [];
-    global.mids = new Set();
   });
 
   describe('setAlert', () => {
@@ -75,16 +59,16 @@ describe('alert-manager', () => {
       expect(document.getElementById('status-message').innerHTML).toBe('已将该 PDF 作为此对话的文件放到工作区。');
     });
 
-    it('creates error card for error type', () => {
-      setAlert('Something broke', 'error');
-      const errorCards = document.querySelectorAll('.error-message-card');
-      expect(errorCards.length).toBe(1);
-    });
-
-    it('says in the status bar where the error is', () => {
-      setAlert('Something broke', 'error');
-      const line = document.getElementById('status-message');
-      expect(line.textContent).toContain('An error occurred: see the message in the conversation.');
+    it('tells an error as text, not as a card', () => {
+      const fail = jest.spyOn(window.StatusBar, 'fail');
+      setAlert("<i class='fa-solid fa-circle-exclamation'></i> Something broke", 'error');
+      expect(fail).toHaveBeenCalledWith('Something broke');
+      setAlert('Unexpected token \'<\', "<!DOCTYPE "... is not valid JSON', 'error');
+      expect(fail).toHaveBeenLastCalledWith('Unexpected token \'<\', "<!DOCTYPE "... is not valid JSON');
+      setAlert({ content: 'The server said so' }, 'error');
+      expect(fail).toHaveBeenLastCalledWith('The server said so');
+      expect(document.getElementById('discourse').children).toHaveLength(0);
+      fail.mockRestore();
     });
   });
 
@@ -108,28 +92,10 @@ describe('alert-manager', () => {
     });
   });
 
-  describe('deleteMessage', () => {
-    it('requests removal without changing the card before acknowledgement', () => {
-      const card = document.createElement('div');
-      card.id = 'msg-123';
-      card.className = 'card';
-      document.getElementById('discourse').appendChild(card);
-      global.messages = [{ mid: 'msg-123', text: 'hello' }];
-      global.mids = new Set(['msg-123']);
-
-      window.CardDeletion = { withdraw: jest.fn() };
-      deleteMessage('msg-123');
-      expect(window.CardDeletion.withdraw).toHaveBeenCalledWith('msg-123');
-      expect(document.getElementById('msg-123')).toBe(card);
-      expect(mids.has('msg-123')).toBe(true);
-    });
-  });
-
   describe('exports', () => {
     it('exports alert functions to window', () => {
       expect(window.setAlert).toBe(setAlert);
       expect(window.setStats).toBe(setStats);
-      expect(window.deleteMessage).toBe(deleteMessage);
     });
   });
 });

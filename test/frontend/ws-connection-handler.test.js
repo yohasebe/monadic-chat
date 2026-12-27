@@ -24,7 +24,6 @@ beforeEach(() => {
   createDOMElement('input', 'ai-user-initial-prompt');
   createDOMElement('option', 'openai-audio');
   createDOMElement('option', 'openai-stt-transcribe');
-  createDOMElement('option', 'openai-stt-4o-diarize');
   createDOMElement('option', 'openai-stt-realtime-whisper');
 
   // stt-model select with options
@@ -99,12 +98,10 @@ describe('ws-connection-handler', () => {
 
     it('enables OpenAI STT models', () => {
       document.getElementById('openai-stt-transcribe').disabled = true;
-      document.getElementById('openai-stt-4o-diarize').disabled = true;
 
       handlers.handleTokenVerified({ token: 'sk-test', ai_user_initial_prompt: '' });
 
       expect(document.getElementById('openai-stt-transcribe').disabled).toBe(false);
-      expect(document.getElementById('openai-stt-4o-diarize').disabled).toBe(false);
     });
 
     it('switches TTS from webspeech to openai', () => {
@@ -142,7 +139,6 @@ describe('ws-connection-handler', () => {
       handlers.handleOpenAIAPIError({});
 
       expect(document.getElementById('openai-stt-transcribe').disabled).toBe(true);
-      expect(document.getElementById('openai-stt-4o-diarize').disabled).toBe(true);
     });
 
     it('shows cannot connect warning', () => {

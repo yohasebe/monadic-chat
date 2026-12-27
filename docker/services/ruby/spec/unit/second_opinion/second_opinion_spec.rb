@@ -535,11 +535,11 @@ RSpec.describe "A second opinion in a chat" do
 
     it "are those offered and with a key, never Ollama, in a fixed order; the first is the default" do
       stub_const("CONFIG", config.merge("XAI_API_KEY" => "k", "DEEPSEEK_API_KEY" => "k", "MISTRAL_API_KEY" => "k",
-                                        "COHERE_API_KEY" => "k", "OLLAMA_DEFAULT_MODEL" => "llama"))
+                                        "COHERE_API_KEY" => "k", "META_API_KEY" => "k", "OLLAMA_DEFAULT_MODEL" => "llama"))
       allow(Monadic::Utils::ModelSpec).to receive(:provider_offered?).and_call_original
       allow(Monadic::Utils::ModelSpec).to receive(:provider_offered?).with("mistral").and_return(false)
       allow(Monadic::Utils::ModelSpec).to receive(:provider_offered?).with("cohere").and_return(false)
-      expect(targets.for_app("SoChatClaude")).to eq(%w[openai gemini xai deepseek])
+      expect(targets.for_app("SoChatClaude")).to eq(%w[openai gemini xai deepseek meta])
       expect(targets.key_of("ollama")).to be_nil
       session = new_session
       _, _, view = offered(session)

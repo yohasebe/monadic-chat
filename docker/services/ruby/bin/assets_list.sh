@@ -1473,7 +1473,7 @@ vendor_fetch() {
     fi
     mkdir -p "$(dirname "$dest")"
     echo "Downloading: $url"
-    if ! curl --fail --location --silent --show-error --retry 2 \
+    if ! curl --fail --location --silent --show-error --retry 5 \
          --connect-timeout 15 --max-time 300 -o "${dest}.download" "$url"; then
       rm -f "${dest}.download"
       echo "Failed to download: $url" >&2

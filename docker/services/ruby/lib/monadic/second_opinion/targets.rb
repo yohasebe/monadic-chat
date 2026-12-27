@@ -12,10 +12,10 @@ module Monadic
     # first is the one asked when the model names none. The model is the
     # provider's default model (SystemDefaults).
     module Targets
-      ORDER = %w[openai anthropic gemini xai deepseek mistral cohere].freeze
+      ORDER = %w[openai anthropic gemini xai deepseek mistral cohere meta].freeze
       LABELS = {
         'openai' => 'OpenAI', 'anthropic' => 'Claude', 'gemini' => 'Gemini', 'xai' => 'Grok',
-        'deepseek' => 'DeepSeek', 'mistral' => 'Mistral', 'cohere' => 'Cohere'
+        'deepseek' => 'DeepSeek', 'mistral' => 'Mistral', 'cohere' => 'Cohere', 'meta' => 'Meta'
       }.freeze
 
       module_function

@@ -46,7 +46,7 @@
 
 **A**: Monadic Chat supports multiple speech-to-text providers:
 
-- **OpenAI models**: Multiple models with varying accuracy and features. Advanced models support speaker identification (diarization) for multi-person audio.
+- **OpenAI models**: Multiple models with varying accuracy and features.
 - **Google Gemini**: Provides advanced audio understanding with flexible language recognition and multilingual support.
 - **ElevenLabs Scribe**: High-accuracy speech recognition with word-level timestamps. Requires an ElevenLabs API key.
 - **Cohere**: Speech recognition with the Cohere Transcribe model. Requires a Cohere API key. The language is detected when **Conversation Language** is set to automatic.

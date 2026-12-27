@@ -12,7 +12,7 @@ require_relative '../../../lib/monadic/dsl/loader'
 # apps never offer STS models) lives in computed_model_lists_spec.rb.
 LIVE_CONVERSATION_VARIANTS = {
   'LiveConversationOpenAI' => { file: 'live_conversation_openai.mdsl',
-                                models: ['gpt-live-1.2', 'gpt-realtime-2.1', 'gpt-realtime-2.1-mini'] },
+                                models: ['gpt-realtime-2.1', 'gpt-realtime-2.1-mini', 'gpt-live-1.2'] },
   'LiveConversationMeta' => { file: 'live_conversation_meta.mdsl', models: ['muse-realtime-voice-1.0'] },
   'LiveConversationGrok' => { file: 'live_conversation_grok.mdsl',
                               models: ['grok-voice-3.0'] },

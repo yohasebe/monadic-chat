@@ -100,7 +100,8 @@ RSpec.describe MetaHelper do
 
     it "gives the app's tools in the flat shape, with Meta's own search only when the chat searches" do
       answer_with(said("Hi"))
-      flat = { "type" => "function", "name" => "look_up", "description" => "d", "parameters" => parameters }
+      flat = { "type" => "function", "name" => "look_up", "description" => "d", "parameters" => parameters,
+               "strict" => false }
       ask
       ask(parameters: { "websearch" => true })
 
@@ -298,11 +299,6 @@ RSpec.describe MetaHelper do
       expect(offered).to all(satisfy { |name| described_class.offered_model?(name) })
       expect(described_class.offered_model?("muse-realtime-voice-1.0")).to be(false)
     end
-  end
-
-  it "is not asked for a second opinion" do
-    require_relative "../../../../lib/monadic/second_opinion/targets"
-    expect(Monadic::SecondOpinion::Targets::ORDER).not_to include("meta")
   end
 
   describe "an API key in a message" do

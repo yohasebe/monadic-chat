@@ -32,7 +32,7 @@ RSpec.describe "the language of a speech-to-text request" do
     expect(posted.last).to match(/name="languages\[\]"\s+ja\s/)
     expect(posted.last).not_to include('name="language"')
 
-    host.stt_api_request("sound", "mp3", "ja", "gpt-4o-transcribe-diarize")
+    host.stt_api_request("sound", "mp3", "ja", "gpt-realtime-whisper")
     expect(posted.last).to match(/name="language"\s+ja\s/)
     expect(posted.last).not_to include("languages")
   end
@@ -43,7 +43,7 @@ RSpec.describe "the language of a speech-to-text request" do
     agent.send(:transcribe_openai, "talk.mp3", "gpt-transcribe", "test-key", "text", "ja")
     expect(posted.last).to match(/name="languages\[\]"\s+ja\s/)
     expect(posted.last).not_to include('name="language"')
-    agent.send(:transcribe_openai, "talk.mp3", "gpt-4o-transcribe-diarize", "test-key", "text", "ja")
+    agent.send(:transcribe_openai, "talk.mp3", "gpt-realtime-whisper", "test-key", "text", "ja")
     expect(posted.last).to match(/name="language"\s+ja\s/)
   end
 

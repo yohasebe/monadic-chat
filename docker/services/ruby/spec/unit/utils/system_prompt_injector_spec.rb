@@ -185,33 +185,6 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
       end
     end
 
-    context 'with STT diarization model' do
-      it 'includes diarization warning when stt_model contains "diarize"' do
-        session = {
-          parameters: { "stt_model" => "gpt-4o-transcribe-diarize" }
-        }
-        options = {}
-
-        result = described_class.build_injections(session: session, options: options)
-
-        expect(result.length).to eq(2)
-        expect(result[0][:name]).to eq(:stt_diarization_warning)
-        expect(result[0][:content]).to include('Speaker Diarization Context')
-        expect(result[0][:content]).to include('Do NOT adopt the role of any labeled speaker')
-      end
-
-      it 'excludes diarization warning for non-diarize models' do
-        session = {
-          parameters: { "stt_model" => "gpt-4o-mini-transcribe" }
-        }
-        options = {}
-
-        result = described_class.build_injections(session: session, options: options)
-
-        expect(result.map { |r| r[:name] }).to eq([:math])
-      end
-    end
-
     context 'math' do
       [{}, { 'math' => true }, { 'math' => false }, { 'jupyter' => true }].each do |parameters|
         it "tells how math is written whatever the parameters (#{parameters.inspect})" do
@@ -419,7 +392,6 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
         session = {
           runtime_settings: { language: 'en' },
           parameters: {
-            "stt_model" => "gpt-4o-transcribe-diarize",
             "math" => true
           }
         }
@@ -430,12 +402,11 @@ RSpec.describe Monadic::Utils::SystemPromptInjector do
 
         result = described_class.build_injections(session: session, options: options)
 
-        expect(result.length).to eq(4)
-        # Check priority order: language(100) > websearch(80) > diarization(60) > math(50)
+        expect(result.length).to eq(3)
+        # Check priority order: language(100) > websearch(80) > math(50)
         expect(result[0][:name]).to eq(:language_preference)
         expect(result[1][:name]).to eq(:websearch)
-        expect(result[2][:name]).to eq(:stt_diarization_warning)
-        expect(result[3][:name]).to eq(:math)
+        expect(result[2][:name]).to eq(:math)
       end
 
       it 'includes autonomy in correct priority order' do

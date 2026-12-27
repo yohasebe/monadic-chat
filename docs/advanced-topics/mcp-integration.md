@@ -60,7 +60,7 @@ Conduit exposes the following `monadic_*` tools. Each tool's full input schema i
 - `monadic_query` — a single-provider, context-aware query, with optional Library grounding and privacy masking
 - `monadic_parallel_query` — **generate**: the same prompt sent to several providers concurrently to compare fresh, independent answers
 - `monadic_second_opinion` — **grade**: ask one or more providers to score (1–10) and critique a response you already have
-- `monadic_confidence` — **assess by agreement**: fan a question out to several distinct providers and judge how much their independent answers agree, returning a confidence level (high/medium/low), the points of agreement and disagreement, and a recommendation (trust/verify/escalate). Meta is asked only when you name it in `providers`
+- `monadic_confidence` — **assess by agreement**: fan a question out to several distinct providers and judge how much their independent answers agree, returning a confidence level (high/medium/low), the points of agreement and disagreement, and a recommendation (trust/verify/escalate). At most three providers are chosen from those with a key, Meta after the others; name them in `providers` to choose yourself
 
 **Library** (the same [Library](../apps/knowledge-base.md) the web interface uses)
 - `monadic_search_library` — semantic search over the Library

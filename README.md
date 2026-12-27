@@ -81,7 +81,7 @@ Unlike web-based AI services or IDE-integrated assistants, Monadic Chat is a **l
 - **🤖 Multi-Provider Support**: OpenAI, Claude, Gemini, Mistral, Cohere, xAI, DeepSeek, Meta, and Ollama
 - **🐧 Real Linux Environment**: AI agents can execute code, install packages, persist files, and maintain continuous context across turns in actual Docker containers.
 - **💬 Advanced Conversation Management**: Edit, export/import, and track conversation history with structured context
-- **🎙️ Voice Interaction**: Text-to-speech and speech-to-text with multiple providers and speaker diarization, plus continuous speech-to-speech conversation (Live Conversation) over the OpenAI, xAI Grok, and Google Gemini realtime APIs
+- **🎙️ Voice Interaction**: Text-to-speech and speech-to-text with multiple providers, plus continuous speech-to-speech conversation (Live Conversation) over the OpenAI, xAI Grok, Google Gemini, and Meta realtime APIs
 - **🖼️ Image & Video**: Generate, edit, and analyze images and videos using latest AI models, with intelligent session-based continuity for effortless iterative editing and remixing of generated content.
 - **📄 Library**: Keep documents and conversations, and query them locally with Qdrant + on-device embeddings — no API key required
 - **🌐 Web Search Integration**: Native search in OpenAI, Claude, Gemini, Grok, and Meta

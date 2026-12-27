@@ -310,12 +310,13 @@ module MetaHelper
     body["parallel_tool_calls"] = false if calls && session[:parameters]["parallel_function_calling"] == false
   end
 
-  # A function tool in the flat shape of the Responses API.
+  # A function tool in the flat shape of the Responses API. Not strict: the
+  # parameters a tool leaves optional stay so.
   def meta_function_tool(tool)
     tool = JSON.parse(JSON.generate(tool))
     function = tool["function"] || tool
     { "type" => "function", "name" => function["name"], "description" => function["description"].to_s,
-      "parameters" => function["parameters"] || { "type" => "object", "properties" => {} } }
+      "parameters" => function["parameters"] || { "type" => "object", "properties" => {} }, "strict" => false }
   end
 
   # The conversation as input items: the system prompt, the messages within

@@ -1111,7 +1111,7 @@ module MonadicSharedTools
                          "What is sent is built from the chat by Monadic Chat, not written by you.",
             parameters: [
               { name: :provider, type: "string",
-                description: "The provider to ask (OpenAI, Claude, Gemini, Grok or DeepSeek); leave it out for the " \
+                description: "The provider to ask (#{Monadic::SecondOpinion::Targets::LABELS.values.join(', ')}); leave it out for the " \
                              "first available. Never your own provider.", required: false },
               { name: :focus, type: "string",
                 description: "What the evaluator should look at, in one sentence " \

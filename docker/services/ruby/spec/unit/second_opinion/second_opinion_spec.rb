@@ -708,4 +708,19 @@ RSpec.describe "A second opinion in a chat" do
       expect(lines.join("\n")).not_to include("SECRET_FOCUS", "SECRET_QUESTION", "The answer is 42", "caveat")
     end
   end
+
+  describe 'the provider the tool can be given' do
+    it 'names every provider that can be asked' do
+      group = MonadicSharedTools::Registry::TOOL_GROUPS[:second_opinion]
+      offer = group[:tools].find { |tool| tool[:name] == 'offer_second_opinion' }
+      text = offer[:parameters].find { |parameter| parameter[:name] == :provider }[:description]
+
+      expect(described_targets.keys).to eq(Monadic::SecondOpinion::Targets::ORDER)
+      expect(described_targets.values).to all(satisfy { |label| text.include?(label) })
+    end
+
+    def described_targets
+      Monadic::SecondOpinion::Targets::LABELS
+    end
+  end
 end

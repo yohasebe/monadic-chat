@@ -109,7 +109,7 @@ const everyButton = () => {
     const cs = getComputedStyle(b);
     seen.set(b, {
       id: b.id || b.className, classes: Array.from(b.classList), small: b.classList.contains('btn-sm'), icon: b.classList.contains('btn-icon'), link: b.classList.contains('btn-link'),
-      grouped: b.matches('.btn-panel > .btn, .btn-panel > * > .btn'),
+      inHeader: !!b.closest('#main-nav'), grouped: b.matches('.btn-panel > .btn, .btn-panel > * > .btn'),
       height: r.height, width: r.width, cut: b.scrollWidth - b.clientWidth,
       meaning: ['btn-primary', 'btn-secondary', 'btn-danger', 'btn-warning'].find((k) => b.classList.contains(k)) || null,
       tool: b.classList.contains('btn-tool'),
@@ -294,6 +294,32 @@ async function main() {
         };
       }, id);
     }
+    // The row above the work screen, at each width of its column, with the
+    // tabs' longest names and with all its buttons and marks shown.
+    await look(page, `${base}/view`, [], { width: 1470 });
+    out.workRow = await page.evaluate(() => {
+      const row = document.querySelector('.workbench-put');
+      document.body.replaceChildren(row);
+      // Measured at once: no width on its way to the next.
+      const still = document.createElement('style');
+      still.textContent = '*, *::before, *::after { transition: none !important; }';
+      document.head.append(still);
+      row.querySelectorAll('[hidden]').forEach((el) => { if (!el.matches('input, .workbench-tab-busy')) el.hidden = false; });
+      const names = { files: 'Fichiers', whiteboard: 'Tableau blanc', browser: 'Navigateur', terminal: 'Terminal' };
+      const japanese = { files: 'ファイル', whiteboard: 'ホワイトボード', browser: 'ブラウザー', terminal: 'ターミナル' };
+      const measured = [];
+      [names, japanese].forEach((set) => [700, 568, 500, 400, 340].forEach((width) => {
+        row.style.width = `${width}px`;
+        Object.entries(set).forEach(([id, name]) => { document.querySelector(`#workbench-tab-${id} > span[data-i18n]`).textContent = name; });
+        const parts = [document.getElementById('workbench-tabs'), document.getElementById('workbench-put'), row.querySelector('.workbench-jump')]
+          .map((el) => el.getBoundingClientRect());
+        const tabs = Array.from(row.querySelectorAll('.workbench-tab'));
+        measured.push({ width, real: row.getBoundingClientRect().width, middles: parts.map((r) => r.top + r.height / 2), apart: parts.slice(1).map((r, i) => r.left - parts[i].right),
+          over: parts[2].right - row.getBoundingClientRect().right, cut: tabs.map((t) => t.scrollWidth - t.clientWidth),
+          named: tabs.every((t) => t.textContent.trim() && t.getBoundingClientRect().width > 20) });
+      }));
+      return measured;
+    });
     // Live Conversation: its button where the page focuses after a start,
     // Enter pressing it; its colors, at rest and live, in both themes.
     out.live = {};

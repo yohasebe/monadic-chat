@@ -28,7 +28,7 @@ function rule(css, selectors) {
 
 describe("the work screen's controls", () => {
   test('a group is as tall as a small control, and its controls take what its padding and border leave', () => {
-    expect(tokens).toMatch(/--group-h:\s*var\(--btn-h-sm\);/);
+    expect(tokens).toMatch(/--group-h:\s*var\(--btn-h\);/);
     expect(tokens).toMatch(/--group-pad:\s*2px;/);
     expect(tokens).toMatch(/--group-item-h:\s*calc\(var\(--group-h\) - 2 \* var\(--group-pad\) - 2 \* var\(--border-width\)\);/);
     expect(rule(buttons, ['.btn-panel'])).toMatchObject({
@@ -42,7 +42,7 @@ describe("the work screen's controls", () => {
 
   test("the work screen's tabs are as tall as the side column's", () => {
     expect(rule(monadic, ['#config-summary', '.side-pane-tabs', '.workbench-tabs'])).toMatchObject({
-      'min-height': 'var(--side-pane-tabs-height)', padding: 'var(--spacing-xs)', 'align-items': 'stretch'
+      'min-height': 'var(--side-pane-tabs-height)', padding: 'var(--side-pane-tabs-pad)', 'align-items': 'stretch'
     });
     expect(monadic).not.toMatch(/\.workbench-tabs > \.workbench-tab[^{]*\{[^}]*block-size/);
   });
@@ -53,8 +53,8 @@ describe("the work screen's controls", () => {
   });
 
   test('stand-alone small controls are the group height', () => {
-    expect(buttons).toMatch(/\.btn\.btn-sm \{\s*min-block-size: var\(--btn-h-sm\);/);
-    expect(monadic).toMatch(/\.form-control-sm, \.form-select-sm \{ min-height: var\(--btn-h-sm\); \}/);
+    expect(buttons).toMatch(/\.btn \{[^}]*min-block-size: var\(--btn-h\);/);
+    expect(monadic).toMatch(/\.form-control-sm, \.form-select-sm \{ min-height: var\(--btn-h\); \}/);
   });
 
   test("the browser's block is outlined while operated or focused itself, not for its toolbar", () => {

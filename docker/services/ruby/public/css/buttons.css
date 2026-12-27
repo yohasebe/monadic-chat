@@ -33,7 +33,7 @@
     justify-content: center;
     gap: var(--btn-gap);
     box-sizing: border-box;
-    min-block-size: var(--btn-h-md);
+    min-block-size: var(--btn-h);
     padding: var(--btn-pad-y) var(--btn-pad-x-md);
     font-family: inherit;
     font-size: inherit;
@@ -54,7 +54,6 @@
     display: none;
   }
   .btn.btn-sm {
-    min-block-size: var(--btn-h-sm);
     padding-inline: var(--btn-pad-x-sm);
   }
   .btn:hover:not(:disabled):not([aria-disabled="true"]) {
@@ -199,10 +198,7 @@
   }
   .btn.btn-icon {
     padding-inline: 0;
-    min-inline-size: var(--btn-h-md);
-  }
-  .btn.btn-sm.btn-icon {
-    min-inline-size: var(--btn-h-sm);
+    min-inline-size: var(--btn-h);
   }
   /* In a group: what the panel's padding and border leave. */
   .btn-panel > .btn,

@@ -111,7 +111,7 @@ function adjustScrollButtons() {
   const covers = boxRect && boxRect.top < low && boxRect.bottom > low - SCROLL_BUTTONS_HEIGHT;
   const lift = covers ? window.innerHeight - boxRect.top + SCROLL_BUTTONS_GAP : foot;
   if (backToBottomBtn) backToBottomBtn.style.bottom = lift + "px";
-  if (backToTopBtn) backToTopBtn.style.bottom = `calc(${lift}px + var(--btn-h-sm) + var(--spacing-xs))`;
+  if (backToTopBtn) backToTopBtn.style.bottom = `calc(${lift}px + var(--btn-h) + var(--spacing-xs))`;
 
     // Calculate thresholds using config or default
     const scrollThreshold = window.UIConfig ? window.UIConfig.TIMING.SCROLL_THRESHOLD : 100;

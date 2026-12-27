@@ -1451,7 +1451,6 @@ function doResetActions(resetToDefaultApp = false) {
   // Helper function to get icon for tool group
   function getToolGroupIcon(groupName) {
     const icons = {
-      'jupyter_operations': '📓',
       'python_execution': '🐍',
       'file_operations': '📁',
       'file_reading': '📄',

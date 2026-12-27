@@ -2,25 +2,15 @@ require "spec_helper"
 
 RSpec.describe "Provider Error Handling" do
   describe "Gemini Error Handling" do
-    context "when Jupyter notebook file not found" do
-      let(:error_message) { "Error: Notebook 'test_notebook' not found. Did you mean one of these? test_notebook_20240828_123456. Please use the exact filename with timestamp returned by create_jupyter_notebook." }
-      
-      it "provides helpful error message with suggestions" do
-        expect(error_message).to include("Did you mean")
-        expect(error_message).to include("Please use the exact filename with timestamp")
-        expect(error_message).to match(/test_notebook_\d{8}_\d{6}/)
-      end
-    end
-    
     context "when function call fails" do
       it "formats error message consistently" do
         # Test the error formatter output
         error_scenarios = [
           {
             type: "tool_error",
-            tool: "add_jupyter_cells",
+            tool: "make_notebook",
             message: "Invalid cell format",
-            expected: /\[Gemini\].*Tool Execution Error.*add_jupyter_cells.*Invalid cell format/
+            expected: /\[Gemini\].*Tool Execution Error.*make_notebook.*Invalid cell format/
           },
           {
             type: "api_error",
@@ -48,35 +38,6 @@ RSpec.describe "Provider Error Handling" do
           end
           
           expect(formatted_error).to match(scenario[:expected])
-        end
-      end
-    end
-    
-    context "when cells parameter is invalid" do
-      it "validates cells array structure" do
-        invalid_cells_cases = [
-          { cells: nil, error: "Expected an array of cell objects" },
-          { cells: "", error: "Expected an array of cell objects" },
-          { cells: "not an array", error: "Expected an array of cell objects, but received String" },
-          { cells: [], error: "Please provide at least one cell" },
-          { cells: [{}], error: "cell_type and source properties" }
-        ]
-        
-        invalid_cells_cases.each do |test_case|
-          # Mock validation that would happen in add_jupyter_cells
-          error = if test_case[:cells].nil?
-            "Expected an array of cell objects"
-          elsif test_case[:cells] == ""
-            "Expected an array of cell objects"
-          elsif !test_case[:cells].is_a?(Array)
-            "Expected an array of cell objects, but received #{test_case[:cells].class}"
-          elsif test_case[:cells].empty?
-            "Please provide at least one cell"
-          else
-            "cell_type and source properties"
-          end
-          
-          expect(error).to include(test_case[:error])
         end
       end
     end

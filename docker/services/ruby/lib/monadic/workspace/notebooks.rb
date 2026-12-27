@@ -49,11 +49,10 @@ module Monadic
       end
 
       # The chat's notebook a name stands for: its path, or Refused saying
-      # which notebooks the chat has. current: the path to take for no name.
-      def resolve(chat_id, name, current: nil)
+      # which notebooks the chat has.
+      def resolve(chat_id, name)
         text = name.to_s.strip
-        text = current.to_s if text.empty?
-        raise Refused, 'Name the notebook: this chat has none yet.' if text.empty?
+        raise Refused, 'Name the notebook.' if text.empty?
 
         text = "#{text}#{EXTENSION}" unless text.downcase.end_with?(EXTENSION)
         return top_level(text.delete_prefix('./')) if text.start_with?('./')

@@ -22,7 +22,6 @@
     - Language Practice is a live voice conversation with a teacher, for OpenAI, Google Gemini, Meta and xAI Grok. Earlier Language Practice chats open in Chat: **to practice by typing, ask Chat**
     - A live conversation uses the `Additional system prompt` it started with until you end it
     - `extra.log` records each request to a provider and each record of its reply as field names and the lengths of their texts, and a reply and a tool's result by their first part
-    - `jupyter.log` records the number and size of the cells added to a notebook
     - Keys that could not be read because 1Password was locked, declined or did not answer are reported together in the main window
     - The `Open` menu has `Open in Internal Browser`, which opens Monadic Chat in the internal browser window whatever `Browser Mode` is set to
     - `Open noVNC` is removed from the `Open` menu, and the Selenium container publishes no port; the browser is seen on the work screen
@@ -212,6 +211,8 @@
     - `${LAST_UPLOADED_IMAGE}` is removed: **delete `use :last_uploaded_image` from your MDSL**
     - `SecondOpinionAgent` is removed: **delete `include_modules "SecondOpinionAgent"` from your MDSL**
     - The `web_automation` tool group is removed: **delete `import_shared_tools :web_automation` from your MDSL**
+    - The `jupyter_operations` tool group is removed: **write `import_shared_tools :notebooks` in its place**
+    - `${NOTEBOOK}` is removed: **delete `use :notebook` from your MDSL**
     - MCP: `monadic_search_kb`, `monadic_list_kb` and `monadic_import_kb` are `monadic_search_library`, `monadic_list_library` and `monadic_import_library`, and the `knowledge_base` argument is `library`
     - MDSL: `anonymize true` offers `Anonymize` in an app that works with text alone
     - An app's `state_notes` with `desk: true` shows its notes on the work screen

@@ -30,7 +30,7 @@ RSpec.describe Monadic::MCP::ConduitAgent do
 
   describe ".allowed_groups" do
     it "is read-only and excludes code/file/container power" do
-      excluded = %w[python_execution file_operations browser jupyter_operations
+      excluded = %w[python_execution file_operations browser notebooks
                     app_creation parallel_python_execution]
       expect(described_class.allowed_groups & excluded).to be_empty
       expect(described_class.allowed_groups).to include("web_search_tools")

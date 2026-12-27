@@ -146,10 +146,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
           analyze_image analyze_audio analyze_video
           run_code run_bash_command lib_installer check_environment
           fetch_web_content search_wikipedia
-          write_to_file run_jupyter create_jupyter_notebook add_jupyter_cells system_info
-          delete_jupyter_cell update_jupyter_cell get_jupyter_cells_with_results execute_and_fix_jupyter_cells
-          list_jupyter_notebooks create_and_populate_jupyter_notebook
-          clear_jupyter_outputs move_jupyter_cell insert_jupyter_cells
+          write_to_file system_info
           websearch_agent list_providers_and_voices text_to_speech
           generate_video_with_gemini generate_video_with_veo generate_image_with_imagen generate_music_with_lyria
           preview_mermaid
@@ -367,12 +364,6 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
           end
         end
         
-        # Check that jupyter property is used correctly when needed
-        if content.include?("run_jupyter") || content.include?("create_jupyter_notebook")
-          unless content.match(/jupyter\s+(true|false)/)
-            issues << "#{file}: Has Jupyter tools but missing 'jupyter' property in features block"
-          end
-        end
       end
       
       expect(issues).to be_empty, "MDSL property consistency issues:\n#{issues.join("\n")}"
@@ -566,10 +557,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
       analyze_image analyze_audio analyze_video
       run_code run_script run_bash_command lib_installer check_environment
       fetch_web_content search_wikipedia tavily_search websearch_agent
-      write_to_file run_jupyter create_jupyter_notebook add_jupyter_cells system_info
-      delete_jupyter_cell update_jupyter_cell get_jupyter_cells_with_results execute_and_fix_jupyter_cells
-      list_jupyter_notebooks clear_jupyter_outputs
-      move_jupyter_cell insert_jupyter_cells
+      write_to_file system_info
       list_providers_and_voices generate_video_with_gemini generate_video_with_veo
       request_tool
     ]

@@ -101,18 +101,10 @@ Lint/ShadowedException:
 # Configuration parameters: AllowComments, AllowNil.
 Lint/SuppressedException:
   Exclude:
-    - 'lib/monadic/adapters/jupyter_helper.rb'
     - 'lib/monadic/adapters/vendors/mistral_helper.rb'
     - 'lib/monadic/adapters/vendors/openai_helper.rb'
     - 'lib/monadic/adapters/vendors/perplexity_helper.rb'
     - 'lib/monadic/agents/ai_user_agent.rb'
-
-# Offense count: 1
-# Configuration parameters: AllowedPatterns.
-# AllowedPatterns: (?-mix:(exactly|at_least|at_most)\(\d+\)\.times)
-Lint/UnreachableLoop:
-  Exclude:
-    - 'lib/monadic/adapters/jupyter_helper.rb'
 
 # Offense count: 3
 # This cop supports safe autocorrection (--autocorrect).

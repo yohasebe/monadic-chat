@@ -190,13 +190,6 @@ end
 # Note: only targets handled by the case statement in
 # docker/services/ruby/spec/e2e/run_e2e_tests.sh are defined here.
 namespace :spec_e2e do
-  desc "Run E2E tests for Jupyter Notebook"
-  task :jupyter_notebook do
-    Dir.chdir("docker/services/ruby") do
-      sh "./spec/e2e/run_e2e_tests.sh jupyter_notebook"
-    end
-  end
-
   desc "Run E2E tests for Monadic context display"
   task :monadic_context do
     Dir.chdir("docker/services/ruby") do
@@ -270,7 +263,8 @@ namespace :pytest do
 
     puts "Running Python tests..."
     python_test_dirs = [
-      "docker/services/python/scripts/services"
+      "docker/services/python/scripts/cli_tools",
+      "docker/services/python/scripts/music"
     ]
 
     all_output = []
@@ -321,19 +315,6 @@ namespace :pytest do
     end
 
     exit 1 unless all_success
-  end
-  
-  desc "Run jupyter_controller tests"
-  task :jupyter do
-    puts "Running jupyter_controller tests..."
-    test_file = "docker/services/python/scripts/services/test_jupyter_controller.py"
-    if File.exist?(test_file)
-      Dir.chdir(File.dirname(test_file)) do
-        sh "python3 #{File.basename(test_file)} -v"
-      end
-    else
-      puts "Test file not found: #{test_file}"
-    end
   end
 end
 
@@ -402,14 +383,6 @@ task :test do
   puts "  - pytest.txt (Python)"
   puts "  - summary.json (Combined)"
   puts "=" * 60
-end
-
-# Run only the jupyter controller integration test
-desc "Run Jupyter controller integration test"
-task :jupyter_integration do
-  Dir.chdir("docker/services/ruby") do
-    sh_unbundled "bundle exec rspec spec/integration/jupyter_controller_integration_spec.rb --format documentation", containers: true
-  end
 end
 
 # Test summary utilities

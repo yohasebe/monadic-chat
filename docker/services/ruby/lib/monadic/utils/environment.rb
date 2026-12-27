@@ -91,10 +91,6 @@ module Monadic
         File.join(log_path, 'extra.log')
       end
 
-      def jupyter_log_file
-        File.join(log_path, 'jupyter.log')
-      end
-
       # Simple size-based log rotation: file -> file.1 -> file.2 ... up to max_files
       # Defaults: 5 MB, 5 files. Override via ENV LOG_ROTATE_MAX_BYTES / LOG_ROTATE_MAX_FILES
       def rotate_log(file)

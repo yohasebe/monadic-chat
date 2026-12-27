@@ -144,8 +144,7 @@ Monadic Chat に付属するツールは `/monadic/scripts/` にあり、PATH �
 ├── utilities/          # System utilities (e.g., sysinfo.sh, run_jupyter.sh)
 ├── cli_tools/          # CLI tools (e.g., content_fetcher.py)
 ├── converters/         # Converters (pdf2txt.py, office2txt.py, etc.)
-├── music/              # Music Tutor tools (music_analyzer.py, etc.)
-└── services/           # Services (jupyter_controller.py)
+└── music/              # Music Tutor tools (music_analyzer.py, etc.)
 ```
 
 自分のスクリプトは共有フォルダの `scripts` フォルダに置きます。[共有フォルダ](shared-folder.md)を参照してください。

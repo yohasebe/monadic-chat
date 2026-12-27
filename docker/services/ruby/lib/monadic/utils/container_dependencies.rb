@@ -16,7 +16,6 @@ module Monadic
         python_execution
         parallel_python_execution
         notebooks
-        jupyter_operations
       ].freeze
 
       # Tools of an app's own that run a browser in the Selenium container

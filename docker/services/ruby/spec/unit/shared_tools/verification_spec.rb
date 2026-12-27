@@ -218,49 +218,6 @@ RSpec.describe "MonadicSharedTools::Verification" do
         2.times { app.report_verification(**issues_params, session: session) }
         expect(session[:call_depth_per_turn]).to eq(3) # Only 2 consecutive, not 3
       end
-
-      it "includes notebook URL in limit message when available" do
-        session_with_url = {
-          call_depth_per_turn: 3,
-          last_notebook_url: "http://127.0.0.1:8889/lab/tree/test.ipynb"
-        }
-        2.times { app.report_verification(**issues_params, session: session_with_url) }
-        result = app.report_verification(**issues_params, session: session_with_url)
-        expect(result).to include("VERIFICATION LIMIT REACHED")
-        expect(result).to include("http://127.0.0.1:8889/lab/tree/test.ipynb")
-      end
-    end
-
-    context "notebook URL from session" do
-      it "includes notebook URL in 'passed' result when available in session" do
-        session = { last_notebook_url: "http://127.0.0.1:8889/lab/tree/test_20260216_110808.ipynb" }
-        result = app.report_verification(**base_params.merge(status: "passed"), session: session)
-
-        expect(result).to include("http://127.0.0.1:8889/lab/tree/test_20260216_110808.ipynb")
-      end
-
-      it "includes notebook URL in 'fixed' result when available in session" do
-        session = { last_notebook_url: "http://127.0.0.1:8889/lab/tree/test_20260216_110808.ipynb" }
-        params = base_params.merge(status: "fixed", fixes_applied: ["Fixed bug"])
-        result = app.report_verification(**params, session: session)
-
-        expect(result).to include("http://127.0.0.1:8889/lab/tree/test_20260216_110808.ipynb")
-      end
-
-      it "does not include notebook URL in 'issues_found' result" do
-        session = { last_notebook_url: "http://127.0.0.1:8889/lab/tree/test.ipynb" }
-        params = base_params.merge(status: "issues_found", issues: ["bug"])
-        result = app.report_verification(**params, session: session)
-
-        expect(result).not_to include("Notebook URL")
-      end
-
-      it "does not include notebook URL line when not in session" do
-        session = {}
-        result = app.report_verification(**base_params.merge(status: "passed"), session: session)
-
-        expect(result).not_to include("Notebook URL")
-      end
     end
 
     context "with optional parameters as nil" do

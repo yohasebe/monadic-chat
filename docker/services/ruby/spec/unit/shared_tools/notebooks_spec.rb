@@ -234,6 +234,26 @@ RSpec.describe MonadicSharedTools::Notebooks do
       expect(runs.size).to eq(1)
     end
 
+    it 'takes the chat the reply was asked in, not one the session moved to' do
+      session[:chat_id] = Monadic::Workspace::Ids.generate(:chat)
+      app.make_notebook(name: 'later', cells: [code('a = 1')], session: session, workbench: workbench)
+      made = Dir.glob(File.join(@data, 'conversations', '*', 'work', 'later.ipynb'))
+      expect(made).to contain_exactly(a_string_including(Monadic::Workspace::Notebooks.work_dir(chat)))
+      change({ 'action' => 'replace', 'cell' => 1, **code('a = 2') })
+      expect(sources.first).to eq('a = 2')
+    end
+
+    it 'neither changes nor runs a notebook made in another chat' do
+      before = File.read(path)
+      runs.clear
+      other = Struct.new(:chat_id).new(Monadic::Workspace::Ids.generate(:chat))
+      allow(Monadic::Workspace::Notebooks).to receive(:resolve).and_return(path.delete_prefix("#{@data}/"))
+      result = app.change_notebook(notebook: 'sales', changes: [{ 'action' => 'delete', 'cell' => 1 }], session: session, workbench: other)
+      expect(result).to include('was not made in this chat')
+      expect(File.read(path)).to eq(before)
+      expect(runs).to be_empty
+    end
+
     it 'neither changes nor runs a notebook the user brought' do
       brought = File.join(@data, 'mine.ipynb')
       File.write(brought, JSON.generate('cells' => [], 'metadata' => {}, 'nbformat' => 4, 'nbformat_minor' => 5))

@@ -19,9 +19,7 @@ module Monadic
       TOOLS = %w[
         gemini_web_search search_wikipedia read_wikipedia_article
         open_in_browser press_in_browser scroll_browser browser_history
-        run_jupyter execute_and_fix_jupyter_cells
-        get_jupyter_cells_with_results add_jupyter_cells debug_application
-        dispatch_parallel_tasks ask_second_opinion
+        debug_application dispatch_parallel_tasks ask_second_opinion
       ].to_set.freeze
       LIMIT = 1000
 

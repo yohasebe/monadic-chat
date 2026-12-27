@@ -114,7 +114,7 @@ end
 - `reachable_skills` - Declare tool groups the app is allowed to acquire on demand during a conversation (written at the app level, outside the `tools` block). `reachable_skills :safe` expands to the curated set of read-only safe groups. See [Tool Groups](./tool-groups.md)
 - `compaction` - Control server-side conversation compaction for providers whose APIs support it (written at the app level). OpenAI apps use the default threshold even without this directive; `compaction false` opts out, and a `compaction do ... end` block with `compact_threshold` sets a custom trigger threshold
 
-!> **Important:** The `jupyter` feature only enables the UI capability. Actual Jupyter functionality requires implementing corresponding tool definitions (such as `create_jupyter_notebook` and `run_jupyter_cells`, from the `:jupyter_operations` group) in your app.
+!> **Important:** The `jupyter` feature only enables the UI capability. Actual Jupyter functionality needs the `notebooks` tool group in your app (`import_shared_tools :notebooks`).
 
 ## System-Level Settings
 

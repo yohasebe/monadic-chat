@@ -18,7 +18,7 @@
 #     not a fixed literal (a single string is read by a shell);
 #   - a string with interpolation that holds "bash -c" or "sh -c";
 #   - a command line (a string literal, or one built with interpolation or
-#     .join) passed to send_command / capture_command / notebook_command /
+#     .join) passed to send_command / capture_command /
 #     run_bash_command, directly or (when built) through a local variable of
 #     the same method;
 #   - code built with interpolation and passed to run_code / send_code;
@@ -50,7 +50,7 @@ ESCAPERS = %i[escape shellescape join shelljoin].freeze
 SHELL_RUNNERS = %i[system exec spawn popen capture2 capture2e capture3 popen2 popen2e popen3
                    pipeline pipeline_r pipeline_w pipeline_rw pipeline_start].freeze
 RUNNER_RECEIVERS = [nil, :Kernel, :IO, :Open3, :Process].freeze
-COMMAND_TAKERS = %i[send_command capture_command notebook_command run_bash_command bash].freeze
+COMMAND_TAKERS = %i[send_command capture_command run_bash_command bash].freeze
 CODE_TAKERS = %i[run_code send_code].freeze
 SHELL_C = /\b(?:ba)?sh -c\b/
 

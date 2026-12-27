@@ -100,7 +100,7 @@ class MonadicApp
   # shared volume between the containers
   SHARED_VOL = "/monadic/data"
   # The bundled script folders of the Python container.
-  PYTHON_SCRIPT_DIRS = %w[/monadic/scripts /monadic/scripts/utilities /monadic/scripts/services
+  PYTHON_SCRIPT_DIRS = %w[/monadic/scripts /monadic/scripts/utilities
                           /monadic/scripts/cli_tools /monadic/scripts/converters /monadic/scripts/music].freeze
 
 

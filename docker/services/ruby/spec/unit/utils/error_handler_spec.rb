@@ -62,11 +62,11 @@ RSpec.describe ErrorHandler do
     describe '.format_tool_error' do
       it 'formats tool execution error' do
         result = ErrorHandler.format_tool_error(
-          tool: "create_jupyter_notebook",
+          tool: "make_notebook",
           error: "Permission denied"
         )
         expect(result).to include("[Tool Error]")
-        expect(result).to include("create_jupyter_notebook")
+        expect(result).to include("make_notebook")
         expect(result).to include("Permission denied")
       end
     end

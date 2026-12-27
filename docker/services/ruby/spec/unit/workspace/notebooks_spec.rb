@@ -6,7 +6,6 @@ require 'fileutils'
 require 'shellwords'
 require_relative '../../../lib/monadic/workspace'
 require_relative '../../../lib/monadic/workspace/notebooks'
-require_relative '../../../lib/monadic/shared_tools/jupyter_operations'
 
 # A chat's notebooks: made in its folder, and a name the model gives taken
 # as one of them, never as a file of another chat.
@@ -71,12 +70,9 @@ RSpec.describe 'The notebooks of a chat' do
       expect(notebooks.resolve(chat, 'analysis')).to eq(path)
     end
 
-    it 'takes the current one for no name, and refuses a current one that is not the chat\'s' do
-      path = make(chat, 'analysis')
-      elsewhere = make(other_chat, 'other')
-      expect(notebooks.resolve(chat, '', current: path)).to eq(path)
-      expect { notebooks.resolve(chat, nil, current: elsewhere) }.to raise_error(notebooks::Refused)
-      expect { notebooks.resolve(chat, '') }.to raise_error(notebooks::Refused, /none yet/)
+    it 'refuses no name' do
+      make(chat, 'analysis')
+      ['', nil].each { |name| expect { notebooks.resolve(chat, name) }.to raise_error(notebooks::Refused, 'Name the notebook.') }
     end
 
     it "never takes another chat's notebook, by path or by name, and says which ones the chat has" do
@@ -115,65 +111,6 @@ RSpec.describe 'The notebooks of a chat' do
       expect(notebooks.known(chat)).to eq([newer, older])
       File.delete(File.join(@data, newer))
       expect(notebooks.known(chat)).to eq([older])
-    end
-  end
-
-  describe 'the Jupyter tools in a chat' do
-    let(:app) do
-      Class.new do
-        include MonadicSharedTools::JupyterOperations
-
-        attr_reader :commands
-
-        def send_command(command:, container:, **_)
-          (@commands ||= []) << command
-          block_given? ? yield('', '', Struct.new(:success?).new(true)) : 'Cell updated.'
-        end
-      end.new
-    end
-    let(:caller_for) { ->(chat_id) { Struct.new(:chat_id).new(chat_id) } }
-
-    before { allow(MonadicSharedTools::WorkbenchTools).to receive(:show_file).and_return('{"status":"shown"}') }
-    let(:session) { { Monadic::Workspace::Chats::SESSION_KEY => chat, parameters: { 'app_name' => 'JupyterNotebookOpenAI' } } }
-
-    it "makes a notebook in the chat's folder, and the next calls take it by name or by default" do
-      result = app.create_jupyter_notebook(filename: 'analysis', session: session, workbench: caller_for.(chat))
-      path = notebooks.known(chat).first
-      expect(result).to start_with("Notebook #{path} created successfully. Access it at: ")
-      expect(result).to include("/lab/tree/#{path.split('/').map { |part| ERB::Util.url_encode(part) }.join('/')}")
-      expect(session[:current_notebook_filename]).to eq(path)
-
-      app.update_jupyter_cell(filename: 'analysis', index: 0, content: 'x', session: session, workbench: caller_for.(chat))
-      app.delete_jupyter_cell(filename: '', index: 0, session: session, workbench: caller_for.(chat))
-      expect(app.commands.map { |c| c[3] }).to eq([path, path])
-    end
-
-    it 'takes the chat the reply was asked in, not one the session moved to' do
-      path = make(chat, 'analysis')
-      moved = session.merge(Monadic::Workspace::Chats::SESSION_KEY => other_chat)
-      app.update_jupyter_cell(filename: 'analysis', index: 0, content: 'x', session: moved, workbench: caller_for.(chat))
-      expect(app.commands.last[3]).to eq(path)
-    end
-
-    it "refuses another chat's notebook and runs nothing" do
-      theirs = make(other_chat, 'theirs')
-      result = app.update_jupyter_cell(filename: theirs, index: 0, content: 'x', session: session, workbench: caller_for.(chat))
-      expect(result).to start_with('Error:')
-      expect(app.commands).to be_nil
-    end
-
-    it 'takes the latest notebook of a continued chat when none is named (the session forgot it)' do
-      older = make(chat, 'older')
-      File.utime(Time.now - 60, Time.now - 60, File.join(@data, older))
-      newer = make(chat, 'newer')
-      app.delete_jupyter_cell(filename: '', index: 0, session: session, workbench: caller_for.(chat))
-      expect(app.commands.last[3]).to eq(newer)
-    end
-
-    it "lists the chat's notebooks" do
-      path = make(chat, 'analysis')
-      expect(app.list_jupyter_notebooks(session: session, workbench: caller_for.(chat))).to eq("- #{path}")
-      expect(app.list_jupyter_notebooks(session: session, workbench: caller_for.(other_chat))).to eq('This chat has no notebooks yet.')
     end
   end
 end

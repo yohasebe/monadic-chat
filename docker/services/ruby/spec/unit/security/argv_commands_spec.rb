@@ -7,7 +7,6 @@ require "json"
 require_relative "../../../lib/monadic/app"
 require_relative "../../../lib/monadic/shared_tools/python_execution"
 require_relative "../../../lib/monadic/shell"
-require_relative "../../../lib/monadic/adapters/jupyter_helper"
 require_relative "../../../lib/monadic/adapters/bash_command_helper"
 require_relative "../../../lib/monadic/utils/music_features"
 require_relative "../../../lib/monadic/utils/container_dependencies"
@@ -118,35 +117,6 @@ RSpec.describe "commands run as argv" do
         expect(sent[:argv]).to eq(["pdf2txt.py", "--format", "md", "/monadic/data/#{value}.pdf"])
         expect(sent[:log]).to be(false)
       end
-    end
-  end
-
-  describe "Jupyter notebooks" do
-    let(:helper) { recorder(MonadicHelper) }
-
-    it "gives a notebook name as one argument after --" do
-      SHELL_VALUES.each do |value|
-        helper.delete_jupyter_cell(filename: value, index: 1)
-        call = helper.calls.last
-        expect(arrived(call[:command])).to eq(["delete", "--", value, "1"])
-        expect(call[:log]).to be(false)
-      end
-    end
-
-    it "sends a cell's content on stdin, never as an argument" do
-      SHELL_VALUES.each do |value|
-        helper.update_jupyter_cell(filename: "nb", index: 0, content: value, cell_type: "code")
-        call = helper.calls.last
-        expect(arrived(call[:command])).to eq(["update", "--", "nb", "0", "-", "code"])
-        expect(call[:stdin]).to eq(value)
-        expect(call[:log]).to be(false)
-      end
-    end
-
-    it "refuses an index that is not a whole number" do
-      helper.update_jupyter_cell(filename: "nb", index: "1; touch PWNED", content: "x")
-      helper.delete_jupyter_cell(filename: "nb", index: "-1")
-      expect(helper.calls).to be_nil
     end
   end
 

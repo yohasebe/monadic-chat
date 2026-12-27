@@ -22,14 +22,6 @@ The lists of apps below name the built-in apps that import each group.
 
 ### Groups Without Requirements
 
-#### Jupyter Operations (12 tools)
-- Create and manage Jupyter notebooks
-- Add cells to notebooks
-- Execute code in JupyterLab
-- List and retrieve notebook contents
-
-**Apps using this**: None of the built-in apps; for your own apps
-
 #### Notebooks (2 tools)
 - Make a Jupyter notebook of text and code cells in the chat's work folder, and run it
 - Change cells of a notebook made in the chat, and run it again

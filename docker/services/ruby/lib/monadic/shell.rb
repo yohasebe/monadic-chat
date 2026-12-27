@@ -61,7 +61,7 @@ module Monadic
     #   are the user's or a model's (an address, a page's text, a prompt):
     #   the command log leaves it out
     # @return [Array(String, String, Process::Status)]
-    def exec(container:, argv:, workdir: SHARED_VOLUME, env: {}, timeout: nil, stdin: nil, log: true)
+    def exec(container:, argv:, workdir: SHARED_VOLUME, env: {}, timeout: nil, stdin: nil, log: true, stop_left: false)
       raise ArgumentError, 'argv must be a non-empty array' unless argv.is_a?(Array) && !argv.empty?
       name = resolve_container(container)
       options = ['-w', workdir]
@@ -69,13 +69,16 @@ module Monadic
       env.each_pair { |k, v| options.concat(['-e', "#{k}=#{v}"]) }
       # A run with a time limit is marked, so that stopping it also stops
       # what it started in the container (see stop_in_container). The log
-      # shows the command as asked, without the mark.
+      # shows the command as asked, without the mark. With stop_left, what
+      # such a run leaves running when it ends by itself is stopped too.
       run_id = SecureRandom.hex(16) if timeout
       mark = run_id ? ['-e', "#{RUN_ID_VAR}=#{run_id}"] : []
       command = argv.map(&:to_s)
       on_stop = run_id && -> { stop_in_container(name, run_id) }
-      capture(['docker', 'exec', *options, *mark, name, *command], timeout: timeout, on_stop: on_stop, stdin: stdin,
-                                                                     log_as: ['docker', 'exec', *options, name, *command], log: log)
+      done = capture(['docker', 'exec', *options, *mark, name, *command], timeout: timeout, on_stop: on_stop, stdin: stdin,
+                                                                            log_as: ['docker', 'exec', *options, name, *command], log: log)
+      on_stop&.call if stop_left
+      done
     end
 
     # Runs argv on this side (not in a container), with env and chdir, the

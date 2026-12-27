@@ -53,9 +53,9 @@ module Monadic
       # setting governs.
       SOURCE_GROUPS = { help: %i[manual], wikipedia: %i[wikipedia], second_opinion: %i[second_opinion],
                         media: %i[media music_features music_critique music_examples backing_track], diagrams: %i[drawio mermaid syntax_tree tikz],
-                        terminal: %i[python_execution parallel_python_execution] }.freeze
+                        terminal: %i[python_execution parallel_python_execution notebooks] }.freeze
       # The groups whose results are files of the Files area.
-      FILE_GROUPS = %i[media music_features music_critique music_examples backing_track drawio mermaid syntax_tree tikz image_creation image_creation_xai
+      FILE_GROUPS = %i[notebooks media music_features music_critique music_examples backing_track drawio mermaid syntax_tree tikz image_creation image_creation_xai
                        image_creation_gemini image_creation_meta speech_file video_creation_gemini video_creation_xai video_creation_meta
                        music_creation_gemini].freeze
 

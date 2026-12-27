@@ -47,6 +47,7 @@ module WebSocketHelper
     image_analysis: :not_in_voice,
     jupyter_operations: :not_in_voice,
     library_search: :not_in_voice,
+    notebooks: :not_in_voice,
     parallel_dispatch: :not_in_voice,
     parallel_python_execution: :not_in_voice,
     past_chats: :not_in_voice,

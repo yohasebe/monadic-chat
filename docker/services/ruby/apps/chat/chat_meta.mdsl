@@ -59,6 +59,8 @@ app "ChatMeta" do
     import_shared_tools :file_operations, visibility: "always"
     # Code and commands in the Python container, once the user allows them in the chat (shown in the terminal tab)
     reachable_skills :python_execution
+    # A Jupyter notebook made and run in the chat's folder, under the same agreement
+    reachable_skills :notebooks
     # A new image from a description, or from an image on the work screen changed as asked, made by Meta's image model
     reachable_skills :image_creation_meta
     # A video from a description (and an image on the work screen), made by Meta's video model

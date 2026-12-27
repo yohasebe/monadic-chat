@@ -40,6 +40,7 @@ module Monadic
         file_operations: :files,
         python_execution: :code_run,
         parallel_python_execution: :code_run,
+        notebooks: :code_run,
         workbench: :work_screen,
         documents: :work_screen,
         second_opinion: :second_opinion,

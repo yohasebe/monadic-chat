@@ -30,6 +30,14 @@ The lists of apps below name the built-in apps that import each group.
 
 **Apps using this**: Jupyter Notebook
 
+#### Notebooks (2 tools)
+- Make a Jupyter notebook of text and code cells in the chat's work folder, and run it
+- Change cells of a notebook made in the chat, and run it again
+
+Each run starts a new kernel in the chat's Python environment, runs the cells from the top and stops at the first one that raises an error. The notebook is shown on the work screen with what its cells gave. A notebook you bring is read, not changed or run.
+
+**Apps using this**: Chat and the apps based on it, once the user allows running code in the chat
+
 #### Python Execution (4 tools)
 - Execute Python code in the Python container
 - Check the Python environment and packages
@@ -332,7 +340,7 @@ How it works:
 
 1. The hidden groups are shown to the model as a short menu (each group's name and a one-line description).
 2. When the model needs a group, it asks for it by name (`request_tool("web_search_tools")`).
-3. The whole group is unlocked, and its tools can be used for the rest of the conversation. The groups that run code (`python_execution`, `parallel_python_execution`) open only once the user allows it on the reply that asks.
+3. The whole group is unlocked, and its tools can be used for the rest of the conversation. The groups that run code (`python_execution`, `parallel_python_execution`, `notebooks`) open only once the user allows it on the reply that asks.
 
 ```ruby
 app "MyAssistantOpenAI" do

@@ -33,7 +33,7 @@ module Monadic
     # What the message the chip sends carries.
     FIELD = 'code_run_accept'
     # The shared tool groups whose tools ask.
-    GROUPS = %w[python_execution parallel_python_execution].freeze
+    GROUPS = %w[python_execution parallel_python_execution notebooks].freeze
     CHATS = 1000
     LIVE_ID = /\Acrl_\h{32}\z/
     LIVE_SECONDS = 60

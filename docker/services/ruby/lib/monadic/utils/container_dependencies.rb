@@ -15,6 +15,7 @@ module Monadic
       PYTHON_TOOL_GROUPS = %i[
         python_execution
         parallel_python_execution
+        notebooks
         jupyter_operations
       ].freeze
 

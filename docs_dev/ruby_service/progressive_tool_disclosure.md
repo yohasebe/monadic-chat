@@ -43,6 +43,7 @@ App-defined tools use the same settings inside `define_tool`: `visibility` (`alw
 - `annotate_request_tool` appends the skill menu (one line per still-locked group, each telling the model to call `request_tool("<key>")`) to the description of `request_tool` in the request.
 - When the session's web search is off, the `web_search_tools` tools are removed, left out of the menu, and cannot be unlocked.
 - The `library_search` group (`library_search`, `library_list`) follows the setting (`Monadic::Library::InChats.on?`), however the app imports it and also for apps without progressive metadata: it is added while the setting allows it and removed otherwise. It is never in the menu and cannot be unlocked.
+- Of the `past_chats` group, `history_search` is offered wherever the past chats may be allowed, and `history_read` once they are (`MonadicSharedTools::PastChats.withheld_names`, [past_chats_for_the_ai.md](../past_chats_for_the_ai.md)).
 
 The vendor helpers call `visible_tools` and `annotate_request_tool` when they build the tools of a request.
 

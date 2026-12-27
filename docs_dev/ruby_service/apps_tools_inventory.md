@@ -19,6 +19,7 @@ Defined in `MonadicSharedTools::Registry::TOOL_GROUPS` (`lib/monadic/shared_tool
 | `audio_transcription` | `analyze_audio` | a key of OpenAI, Gemini or xAI set |
 | `video_analysis` | `analyze_video` | a key of OpenAI, Anthropic, Gemini or xAI set |
 | `library_search` | `library_search` | embeddings service healthy |
+| `past_chats` | `history_search`, `history_read` | the chat history is on |
 | `session_context` | `get_context`, `update_context`, `remove_from_context`, `clear_context` | — |
 | `app_creation` | `list_monadic_apps`, `get_app_info`, `create_simple_app_template` | — |
 | `planning` | `propose_plan` | — |
@@ -32,6 +33,7 @@ Defined in `MonadicSharedTools::Registry::TOOL_GROUPS` (`lib/monadic/shared_tool
 
 - `file_operations` (always visible) is added to every app that does not import it.
 - `library_search` (conditional) is added to apps whose `library_search` capability is on (`finalize_capabilities!` in `dsl.rb`).
+- `past_chats` is added to the same apps ([past_chats_for_the_ai.md](../past_chats_for_the_ai.md)).
 - `request_tool` is added to any app with a conditional import.
 - `manual` and `wikipedia` (always visible) are added to every app; the app's `desk` (`help`, `wikipedia`) and `WIKIPEDIA_IN_CHATS` close them ([manual_and_wikipedia_tools.md](manual_and_wikipedia_tools.md)).
 

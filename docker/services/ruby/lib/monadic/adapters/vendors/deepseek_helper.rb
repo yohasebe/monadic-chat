@@ -845,7 +845,7 @@ module DeepSeekHelper
 
     DebugHelper.debug("DeepSeek: Detected DSML format in response (model should use native tool_calls)", category: :api, level: :warn)
 
-    Monadic::Utils::ExtraLogger.log { "DeepSeek DSML raw content: #{Monadic::Utils::ExtraLogger.head(content)}" }
+    Monadic::Utils::ExtraLogger.log { "DeepSeek DSML raw content: #{content.to_s.length} characters" }
 
     # Normalize DSML variations to a standard format
     normalized_content = content.dup

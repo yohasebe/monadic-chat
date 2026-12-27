@@ -1266,6 +1266,7 @@ module GrokHelper
       when "response.output_item.added"
         # New output item added
         item = json["item"]
+        Monadic::History::OutsideText.after_item(item["type"]) if item
         if item && item["type"] == "function_call"
           # Store the function name and ID for later use
           item_id = item["id"]

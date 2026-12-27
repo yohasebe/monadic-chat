@@ -6,7 +6,12 @@
     return String(value ?? '').trim().toLowerCase() !== 'false';
   }
 
-  const api = { onUnlessFalse };
+  // One that is off unless turned on (History::InChats.on?).
+  function offUnlessTrue(value) {
+    return String(value ?? '').trim().toLowerCase() === 'true';
+  }
+
+  const api = { onUnlessFalse, offUnlessTrue };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.settingValues = api;
 })(typeof window !== 'undefined' ? window : null);

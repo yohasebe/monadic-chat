@@ -19,6 +19,8 @@ require_relative '../../workbench/observation'
 require_relative '../../second_opinion'
 require_relative '../../browser_press'
 require_relative '../../code_run_consent'
+require_relative '../../history_consent'
+require_relative '../../history/readings'
 
 module WebSocketHelper
   # Maximum number of tool HTML fragments kept per response cycle.
@@ -229,6 +231,9 @@ module WebSocketHelper
     # excerpts its text cites.
     readings = request_id && Monadic::Library::Readings.clean(Monadic::Library::Readings.seal(request_id, text: final_text))
     new_data[Monadic::Library::Readings::KEY] = readings if readings
+    # The past chats it read (History::Readings).
+    past = request_id && Monadic::History::Readings.take(request_id)&.fetch(:records)
+    new_data[Monadic::History::Readings::KEY] = past if past
 
     # The reply finished: what happened on the work screen that its
     # request told the model of is not told again (Observation).
@@ -302,6 +307,7 @@ module WebSocketHelper
     browser_press_offer = browser_press_of_reply(session, request_id, new_data) unless stopped
     # Running code the AI asked to be allowed while it was written.
     code_run_offer = code_run_of_reply(session, request_id, new_data) unless stopped
+    history_offer = history_offer_of_reply(session, request_id, new_data) unless stopped
 
     # Get session ID for targeted broadcasting
     ws_session_id = Thread.current[:websocket_session_id]
@@ -319,7 +325,7 @@ module WebSocketHelper
     # An offer's id goes to the connection it was made on only; an
     # offer that could not be written there is taken away.
     { Monadic::SecondOpinion => second_opinion_offer, Monadic::BrowserPress => browser_press_offer,
-      Monadic::CodeRunConsent => code_run_offer }.each do |offers, sent|
+      Monadic::CodeRunConsent => code_run_offer, Monadic::HistoryConsent => history_offer }.each do |offers, sent|
       next unless sent
 
       chat_id = session[Monadic::Workspace::Chats::SESSION_KEY]
@@ -391,6 +397,15 @@ module WebSocketHelper
                                        request_id: request_id, reply: new_data)
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[CodeRunConsent] The reply's offer was not kept: #{e.class}" }
+    nil
+  end
+
+  # HistoryConsent.reply_kept, the same.
+  private def history_offer_of_reply(session, request_id, new_data)
+    Monadic::HistoryConsent.reply_kept(chat_id: session[Monadic::Workspace::Chats::SESSION_KEY],
+                                       request_id: request_id, reply: new_data)
+  rescue StandardError => e
+    Monadic::Utils::ExtraLogger.log { "[HistoryConsent] The reply's offer was not kept: #{e.class}" }
     nil
   end
 

@@ -309,8 +309,10 @@ RSpec.describe "The AI's browser tools offered" do
         .to contain_exactly("monadic/browser_press.rb", "monadic/utils/websocket/streaming_handler.rb")
       expect(sources.select { |_, text| text.match?(/BrowserPress\.receive\(/) }.keys)
         .to contain_exactly("monadic/utils/websocket/streaming_handler.rb")
-      expect(sources.select { |_, text| text.match?(/STORE\.receive\(/) }.keys)
-        .to contain_exactly("monadic/browser_press.rb", "monadic/second_opinion/offers.rb", "monadic/code_run_consent.rb")
+      expect(sources.select { |_, text| text.match?(/(?:STORE|@store)\.receive\(/) }.keys)
+        .to contain_exactly("monadic/browser_press.rb", "monadic/second_opinion/offers.rb", "monadic/consent/chat_grant.rb")
+      expect(sources.select { |_, text| text.match?(/(?:CodeRun|History)Consent\.receive\(/) }.keys)
+        .to contain_exactly("monadic/utils/websocket/streaming_handler.rb")
       expect(sources.select { |_, text| text.match?(/BrowserPress\.take\(/) }.keys)
         .to contain_exactly("monadic/shared_tools/browser_tools.rb")
     end

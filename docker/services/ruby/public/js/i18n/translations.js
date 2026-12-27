@@ -215,6 +215,15 @@ const webUITranslations = {
         detail: "The AI asks to run code and commands in this chat. They run in the Python container, where they can read and change the shared folder, install packages and reach the network. Allowed once, it runs them for the rest of this chat.",
         declined: "The AI does not run code in this chat until you allow it."
       },
+      pastChats: {
+        ask: "Allow this",
+        skip: "Set aside",
+        message: "Confirmed: look in my past chats.",
+        detail: "The AI asks to search and read your past chats in this chat. What it finds goes to the AI provider you are using now, which may not be the one the chat was with. Allowed once, it does so for the rest of this chat.",
+        declined: "The AI does not look in your past chats until you allow it.",
+        read: "Read a past chat",
+        gone: "a chat removed from the history"
+      },
       browserPress: {
         ask: "Allow this",
         message: "Confirmed: press \"{text}\".",
@@ -956,6 +965,15 @@ const webUITranslations = {
         detail: "AI がこの会話でコードとコマンドを実行してよいか尋ねています。実行は Python のコンテナで行われ、共有フォルダーを読み書きし、パッケージを入れ、ネットワークにつなぐことができます。一度許可すると、この会話のあいだは実行します。",
         declined: "許可するまで、AI はこの会話でコードを実行しません。"
       },
+      pastChats: {
+        ask: "この操作を許可",
+        skip: "見送る",
+        message: "了解：過去のチャットを探してください。",
+        detail: "AI がこの会話で、過去のチャットを検索して読んでよいか尋ねています。見つかった部分は、いま使っている AI の提供元へ送られます。もとのチャットの提供元とは別のことがあります。一度許可すると、この会話のあいだは有効です。",
+        declined: "許可するまで、AI は過去のチャットを見ません。",
+        read: "読んだ過去のチャット",
+        gone: "履歴から消されたチャット"
+      },
       browserPress: {
         ask: "この操作を許可",
         message: "確認しました：「{text}」を押す。",
@@ -1696,6 +1714,15 @@ const webUITranslations = {
         message: "确认：在此对话中运行代码。",
         detail: "AI 请求在此对话中运行代码和命令。它们在 Python 容器中运行，可以读写共享文件夹、安装软件包并访问网络。允许一次后，本对话中都会运行。",
         declined: "在你允许之前，AI 不会在此对话中运行代码。"
+      },
+      pastChats: {
+        ask: "允许此操作",
+        skip: "暂不",
+        message: "确认：请查找我过去的对话。",
+        detail: "AI 请求在此对话中搜索并阅读你过去的对话。找到的内容会发送给你当前使用的 AI 提供商，可能与原对话的提供商不同。允许一次后，在本对话中一直有效。",
+        declined: "在你允许之前，AI 不会查看你过去的对话。",
+        read: "已阅读过去的对话",
+        gone: "已从历史记录中删除的对话"
       },
       browserPress: {
         ask: "允许此操作",
@@ -2440,6 +2467,15 @@ const webUITranslations = {
         detail: "AI가 이 대화에서 코드와 명령을 실행해도 되는지 묻습니다. 실행은 Python 컨테이너에서 이루어지며, 공유 폴더를 읽고 쓰고, 패키지를 설치하고, 네트워크에 연결할 수 있습니다. 한 번 허용하면 이 대화 동안 실행합니다.",
         declined: "허용할 때까지 AI는 이 대화에서 코드를 실행하지 않습니다."
       },
+      pastChats: {
+        ask: "이 작업 허용",
+        skip: "보류",
+        message: "확인: 지난 대화를 찾아보세요.",
+        detail: "AI가 이 대화에서 지난 대화를 검색하고 읽어도 되는지 묻습니다. 찾은 내용은 지금 사용하는 AI 제공자에게 전송되며, 원래 대화의 제공자와 다를 수 있습니다. 한 번 허용하면 이 대화 동안 유효합니다.",
+        declined: "허용할 때까지 AI는 지난 대화를 보지 않습니다.",
+        read: "읽은 지난 대화",
+        gone: "기록에서 삭제된 대화"
+      },
       browserPress: {
         ask: "이 작업 허용",
         message: "확인했습니다: \"{text}\" 누르기.",
@@ -3180,6 +3216,15 @@ const webUITranslations = {
         message: "Confirmado: ejecuta código en esta conversación.",
         detail: "La IA pide ejecutar código y comandos en esta conversación. Se ejecutan en el contenedor de Python, donde pueden leer y cambiar la carpeta compartida, instalar paquetes y acceder a la red. Una vez permitido, los ejecuta durante el resto de esta conversación.",
         declined: "La IA no ejecuta código en esta conversación hasta que lo permitas."
+      },
+      pastChats: {
+        ask: "Permitir esta acción",
+        skip: "Dejar de lado",
+        message: "Confirmado: busca en mis conversaciones anteriores.",
+        detail: "La IA pide buscar y leer tus conversaciones anteriores en esta conversación. Lo que encuentra se envía al proveedor de IA que usas ahora, que puede no ser el de la conversación original. Una vez permitido, vale para el resto de esta conversación.",
+        declined: "La IA no mira tus conversaciones anteriores hasta que lo permitas.",
+        read: "Conversación anterior leída",
+        gone: "una conversación eliminada del historial"
       },
       browserPress: {
         ask: "Permitir esta acción",
@@ -3922,6 +3967,15 @@ const webUITranslations = {
         detail: "L'IA demande à exécuter du code et des commandes dans cette conversation. Ils s'exécutent dans le conteneur Python, où ils peuvent lire et modifier le dossier partagé, installer des paquets et accéder au réseau. Une fois autorisée, elle les exécute pour le reste de cette conversation.",
         declined: "L'IA n'exécute pas de code dans cette conversation tant que vous ne l'autorisez pas."
       },
+      pastChats: {
+        ask: "Autoriser cette action",
+        skip: "Laisser de côté",
+        message: "Confirmé : cherche dans mes conversations passées.",
+        detail: "L'IA demande à chercher et à lire vos conversations passées dans cette conversation. Ce qu'elle trouve est envoyé au fournisseur d'IA que vous utilisez maintenant, qui peut être différent de celui de la conversation d'origine. Une fois autorisée, elle le fait pour le reste de cette conversation.",
+        declined: "L'IA ne regarde pas vos conversations passées tant que vous ne l'autorisez pas.",
+        read: "Conversation passée lue",
+        gone: "une conversation retirée de l'historique"
+      },
       browserPress: {
         ask: "Autoriser cette action",
         message: "Confirmé : appuyer sur « {text} ».",
@@ -4662,6 +4716,15 @@ const webUITranslations = {
         message: "Bestätigt: Führe in diesem Gespräch Code aus.",
         detail: "Die KI bittet darum, in diesem Gespräch Code und Befehle auszuführen. Sie laufen im Python-Container, wo sie den freigegebenen Ordner lesen und ändern, Pakete installieren und das Netzwerk erreichen können. Einmal erlaubt, führt sie sie für den Rest dieses Gesprächs aus.",
         declined: "Die KI führt in diesem Gespräch keinen Code aus, bis du es erlaubst."
+      },
+      pastChats: {
+        ask: "Diese Aktion erlauben",
+        skip: "Zurückstellen",
+        message: "Bestätigt: Sieh in meinen früheren Gesprächen nach.",
+        detail: "Die KI bittet darum, in diesem Gespräch deine früheren Gespräche zu durchsuchen und zu lesen. Was sie findet, geht an den KI-Anbieter, den du gerade verwendest; er kann ein anderer sein als der des früheren Gesprächs. Einmal erlaubt, gilt es für den Rest dieses Gesprächs.",
+        declined: "Die KI sieht deine früheren Gespräche nicht an, bis du es erlaubst.",
+        read: "Früheres Gespräch gelesen",
+        gone: "ein aus dem Verlauf entferntes Gespräch"
       },
       browserPress: {
         ask: "Diese Aktion erlauben",

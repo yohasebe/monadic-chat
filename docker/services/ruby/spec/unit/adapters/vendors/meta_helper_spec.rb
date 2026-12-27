@@ -228,6 +228,17 @@ RSpec.describe MetaHelper do
       expect(events.select { |e| e["type"] == "fragment" }.map { |e| e["content"] }.join).to eq("Let me look it up.\n\nIt is 3.")
     end
 
+    it "is known to have read text from outside once Meta searched the web in it" do
+      outside = Monadic::History::OutsideText
+      allow(outside).to receive(:note)
+      answer_with([{ "type" => "response.output_item.added", "item" => { "type" => "message" } }, *said("Hi")],
+                  [{ "type" => "response.output_item.added", "item" => { "type" => "web_search_call" } }, *said("Rain")])
+      ask
+      expect(outside).not_to have_received(:note)
+      ask
+      expect(outside).to have_received(:note).once
+    end
+
     it "says when the output limit cut it" do
       answer_with([{ "type" => "response.output_text.delta", "item_id" => "m", "delta" => "Hal" },
                    { "type" => "response.incomplete",

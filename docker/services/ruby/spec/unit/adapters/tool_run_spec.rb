@@ -79,6 +79,19 @@ RSpec.describe ToolRun do
     end
   end
 
+  it "notes that the reply read text from outside, when the tool gives such text, failed ones too" do
+    outside = Monadic::History::OutsideText
+    outside.clear!
+    app.define_singleton_method(:run_code) { raise "stopped" }
+    allow(outside).to receive(:current).and_return("req_1")
+    run("plain")
+    expect(outside.read?("req_1")).to be(false)
+    run("run_code")
+    expect(outside.read?("req_1")).to be(true)
+  ensure
+    outside.clear!
+  end
+
   it "runs a tool without arguments" do
     expect(run("plain").value).to eq("said x")
   end

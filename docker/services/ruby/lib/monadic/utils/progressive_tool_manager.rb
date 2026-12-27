@@ -12,6 +12,7 @@ require_relative "privacy/taint"
 require_relative "../workbench/desk"
 require_relative "../workbench/caller"
 require_relative "../code_run_consent"
+require_relative "../shared_tools/past_chats"
 
 module Monadic
   module Utils
@@ -133,13 +134,14 @@ module Monadic
 
       # The tools left out of what is sent to the model, and refused when
       # called, however the list was made: those closed for the chat
-      # (closed_tool_names) and the tools that run code the chat is not
-      # allowed (unallowed_run_tool_names). closed_tool_names alone says
+      # (closed_tool_names), the tools that run code the chat is not
+      # allowed (unallowed_run_tool_names), and those of the past chats
+      # (PastChats.withheld_names). closed_tool_names alone says
       # what the app may offer at all, and so may still ask for. sts: for a
       # live voice session's own tools (live_code_run_names).
       def withheld_tool_names(session, app: nil, sts: false)
         closed = closed_tool_names(session, app: app)
-        names = closed.dup.merge(unallowed_run_tool_names(session, app: app))
+        names = closed.dup.merge(unallowed_run_tool_names(session, app: app)).merge(MonadicSharedTools::PastChats.withheld_names(session))
         sts ? names.merge(live_code_run_names(session, closed)) : names
       end
 

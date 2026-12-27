@@ -7,6 +7,8 @@ require_relative 'whiteboard'
 require_relative 'sent'
 require_relative 'terminal'
 require_relative '../code_run_consent'
+require_relative '../history_consent'
+require_relative '../history/recall'
 require_relative '../history'
 require_relative '../history/store'
 require_relative '../workspace/chats'
@@ -40,6 +42,8 @@ module Monadic
         Whiteboard.forget(chat_id)
         Terminal.forget(chat_id)
         Monadic::CodeRunConsent.forget(chat_id)
+        Monadic::HistoryConsent.forget(chat_id)
+        Monadic::History::Recall.forget(chat_id)
         Sent.release(chat_id, nil)
         dir = store.chat_dir(chat_id)
         return false unless File.directory?(dir)

@@ -702,6 +702,17 @@ window.loadedApp = "Chat";
         break;
       }
 
+      case "history_offer": {
+        // The AI asked to be allowed to look in the past chats: the chip.
+        if (window.HistoryConsent) window.HistoryConsent.renderOffer(data);
+        break;
+      }
+
+      case "history_readings": {
+        if (window.Workbench && typeof window.Workbench.pastChatsNamed === 'function') window.Workbench.pastChatsNamed(data);
+        break;
+      }
+
       case "privacy_export_data": {
         const wph3 = window.WsPrivacyHandler;
         if (wph3 && typeof wph3.handleExportData === 'function') {

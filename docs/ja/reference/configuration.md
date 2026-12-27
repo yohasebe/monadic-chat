@@ -106,6 +106,7 @@ OPENAI_API_KEY=op://Dev/OpenAI/credential
 | `EXTRACTOR_LANGS` | 書庫の品質パックの OCR の言語 | `en,ja,zh,ko` | カンマ区切りのコード |
 | `LIBRARY_IMPORT_MAX_BYTES` | 書庫が取り込むファイルの最大の大きさ（バイト） | `104857600`（100 MiB） | 数 |
 | `LIBRARY_IN_CHATS` | 会話の中で AI が書庫を参照できるようにする（設定の「一般」の「AI が使える情報源」） | `true` | `true`、`false` |
+| `HISTORY_IN_CHATS` | どのチャットでも、AI が過去のチャットを検索して読めるようにする（設定の「一般」の「AI が使える情報源」）。オフのときは、AI が会話の中で許可を求める | `false` | `true`、`false` |
 | `WEB_SEARCH_IN_CHATS` | 検索するアプリの会話で AI が Web を検索できるようにする（設定の「一般」の「AI が使える情報源」） | `true` | `true`、`false` |
 | `WIKIPEDIA_IN_CHATS` | Wikipedia を使うアプリの会話で AI が Wikipedia を検索して読めるようにする（設定の「一般」の「AI が使える情報源」） | `true` | `true`、`false` |
 | `SECOND_OPINION_IN_CHATS` | セカンドオピニオンを使うアプリの会話で、キーを設定したほかの提供元のセカンドオピニオンを AI が提案できるようにする。返答のボタンを押したときだけ求める（設定の「一般」の「AI が使える情報源」） | `true` | `true`、`false` |

@@ -27,6 +27,7 @@ require_relative 'shared_tools/verification'
 require_relative 'shared_tools/parallel_dispatch'
 require_relative 'shared_tools/parallel_python_execution'
 require_relative 'shared_tools/library_search'
+require_relative 'shared_tools/past_chats'
 require_relative 'shared_tools/media'
 require_relative 'shared_tools/drawio'
 require_relative 'shared_tools/mermaid'
@@ -318,6 +319,7 @@ module MonadicDSL
     # while the setting allows it (it is never unlocked through request_tool).
     # The tools also return a disabled message while the setting is off.
     tool_config.import_shared_tools(:library_search, visibility: "conditional")
+    import_past_chats(tool_config, state)
     new_tools = tool_config.to_h
 
     # Merge with any existing tools the user already configured. The
@@ -325,6 +327,15 @@ module MonadicDSL
     # hash, others use plain arrays), so we handle both shapes.
     existing = state.settings[:tools]
     state.settings[:tools] = merge_tools_for_provider(provider, existing, new_tools)
+  end
+
+  # An app that searches the Library has the tools of the past chats too
+  # (MonadicSharedTools::PastChats; whether they are open is asked in each
+  # chat).
+  def self.import_past_chats(tool_config, state)
+    return if (state.settings[:imported_tool_groups] || []).any? { |g| g[:name] == :past_chats }
+
+    tool_config.import_shared_tools(:past_chats, visibility: "always")
   end
 
   def self.file_operations_already_imported?(state)
@@ -782,6 +793,7 @@ module MonadicDSL
           begin
             # Same visibility as `inject_library_search!`.
             tool_config.import_shared_tools(:library_search, visibility: "conditional")
+            MonadicDSL.import_past_chats(tool_config, @state)
           rescue StandardError => e
             puts "[DSL] library_search inline-inject skipped for #{@state.name}: #{e.class}: #{e.message}" if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
           end

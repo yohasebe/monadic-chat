@@ -3,6 +3,8 @@
 require_relative '../../turn_state/form'
 require_relative '../../own_instructions'
 require_relative '../../workbench/retention'
+require_relative '../../history/recall'
+require_relative '../../history/readings'
 
 # The conversation history as the page uses it, over the tab's own
 # WebSocket: the list, a name for a chat, removing one, and continuing one in
@@ -35,6 +37,25 @@ module WebSocketHelper
                                  'items' => items.first(HISTORY_PAGE), 'has_more' => items.length > HISTORY_PAGE })
   rescue StandardError => e
     send_history_error(connection, 'history_list', e)
+  end
+
+  # The past chats a reply of this tab's chat read (History::Readings, by
+  # its mid): the title and date of each that is still in the history, and
+  # nothing of one that is not.
+  private def handle_ws_history_readings(connection, obj, session)
+    mid = obj['mid'].to_s
+    message = Array(session[:messages]).find { |m| m.is_a?(Hash) && m['mid'] == mid }
+    records = message && Monadic::History::Readings.clean(message[Monadic::History::Readings::KEY])
+    return unless records
+
+    store = Monadic::History::Store.default
+    chats = records.map { |r| r['chat_id'] }.uniq.map do |chat_id|
+      row = Monadic::History.enabled? ? store.get(chat_id) : nil
+      row ? { 'chat_id' => chat_id, 'title' => Monadic::History::Recall.title_of(row), 'date' => row['last_activity_at'].to_s[0, 10] } : {}
+    end
+    send_to_client(connection, { 'type' => 'history_readings', 'mid' => mid, 'chats' => chats })
+  rescue StandardError => e
+    Monadic::Utils::ExtraLogger.log { "[History] readings failed: #{e.class}" }
   end
 
   private def handle_ws_history_rename(connection, obj)

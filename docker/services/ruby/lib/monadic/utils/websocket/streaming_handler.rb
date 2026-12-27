@@ -6,6 +6,7 @@ require_relative '../privacy/outbound'
 require_relative '../../second_opinion'
 require_relative '../../browser_press'
 require_relative '../../code_run_consent'
+require_relative '../../history_consent'
 require_relative '../../workbench/channel'
 require_relative '../../workbench/observation'
 require_relative '../../workbench/picture'
@@ -220,6 +221,17 @@ module WebSocketHelper
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[CodeRunConsent] The offer was not checked: #{e.class}" }
     Monadic::CodeRunConsent.decline(chat_id, by: [Thread.current[:websocket_session_id], session[:_ws_generation]])
+    nil
+  end
+
+  # The same for the past chats (history_accept, HistoryConsent.receive).
+  private def history_received(session, chat_id, offer_id, request_id, message)
+    Monadic::HistoryConsent.receive(session, chat_id: chat_id, offer_id: offer_id, request_id: request_id,
+                                             message: message, tab: Thread.current[:websocket_session_id],
+                                             generation: session[:_ws_generation])
+  rescue StandardError => e
+    Monadic::Utils::ExtraLogger.log { "[HistoryConsent] The offer was not checked: #{e.class}" }
+    Monadic::HistoryConsent.decline(chat_id, by: [Thread.current[:websocket_session_id], session[:_ws_generation]])
     nil
   end
 
@@ -447,13 +459,15 @@ module WebSocketHelper
     # Running code, which the user allowed by pressing the chip on the
     # reply (code_run_accept, an offer's id): the same.
     code_run_accept = obj.delete(Monadic::CodeRunConsent::FIELD)
+    # The past chats, which the user allowed the same way.
+    history_accept = obj.delete(Monadic::HistoryConsent::FIELD)
     # A field no page sends any more: dropped, so that it is not kept with
     # the chat's parameters.
     obj.delete("tool_offer_accept")
     # One message agrees to one thing: a message that names more than one
     # offer agrees to none.
-    if [second_opinion_accept, browser_press_accept, code_run_accept].compact.size > 1
-      second_opinion_accept = browser_press_accept = code_run_accept = nil
+    if [second_opinion_accept, browser_press_accept, code_run_accept, history_accept].compact.size > 1
+      second_opinion_accept = browser_press_accept = code_run_accept = history_accept = nil
     end
     # Own instructions that cannot be taken (not a text, or over the
     # limit): the message is not accepted, and nothing of it is kept.
@@ -531,6 +545,7 @@ module WebSocketHelper
       second_opinion_received(session, chat_at_start, second_opinion_accept, request_id, user_message_data)
       browser_press_received(session, chat_at_start, browser_press_accept, request_id, user_message_data)
       code_run_received(session, chat_at_start, code_run_accept, request_id, user_message_data)
+      history_received(session, chat_at_start, history_accept, request_id, user_message_data)
       session[:messages] << user_message_data
       sync_session_state!
       # The model this request is sent with, for the notes kept after its
@@ -548,6 +563,7 @@ module WebSocketHelper
       Monadic::SecondOpinion.decline(session, chat_at_start, by: by)
       Monadic::BrowserPress.decline(chat_at_start, session[:messages], by: by)
       Monadic::CodeRunConsent.decline(chat_at_start, by: by)
+      Monadic::HistoryConsent.decline(chat_at_start, by: by)
     end
 
     # Extract TTS parameters if auto_speech is enabled

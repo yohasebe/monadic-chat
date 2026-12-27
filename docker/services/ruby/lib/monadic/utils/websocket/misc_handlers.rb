@@ -610,6 +610,7 @@ module WebSocketHelper
                 when "browser_press"
                   Monadic::BrowserPress.decline(chat_id, session[:messages], by: by, of: by, id: obj["offer_id"])
                 when "code_run" then Monadic::CodeRunConsent.decline(chat_id, by: by, of: by, id: obj["offer_id"])
+                when "history" then Monadic::HistoryConsent.decline(chat_id, by: by, of: by, id: obj["offer_id"])
                 end
     sync_session_state! if set_aside
     set_aside

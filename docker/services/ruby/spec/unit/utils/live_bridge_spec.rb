@@ -618,6 +618,54 @@ RSpec.describe Monadic::LiveBridge do
     end
   end
 
+  { provider: "the provider closes by itself", connection_lost: "the connection is lost",
+    write: "what is written does not go" }.each do |how, name|
+    it "gives what was left when #{name}, before it tells the end" do
+      order = []
+      Async do
+        cut_off = described_class.new(
+          model: "gpt-live-1.2", instructions: INSTRUCTIONS, api_key: KEY, slot: slot,
+          page: ->(_message) {},
+          said: lambda { |said|
+            sleep 0.02
+            order << said.text
+          },
+          ended: ->(_bridge, **ending) { order << ending[:reason] },
+          clock: -> { clock[:now] }, limits: { tick: 3600 }
+        )
+        cut_off.start
+        wait_until { conn.types.include?("session.start") }
+        conn.push("type" => "session.started", "session" => { "store" => false })
+        wait_until { cut_off.open? }
+        said(:user, "Last words", 0, 400)
+        sleep 0.03
+        case how
+        when :provider then conn.push("type" => "session.closed", "reason" => "expired", "usage" => { "seconds" => 3 })
+        when :connection_lost then conn.drop
+        else
+          conn.define_singleton_method(:write) { |_body| raise IOError, "closed" }
+          cut_off.audio(AUDIO)
+        end
+        wait_until { cut_off.finished? }
+      end
+      expect(order).to eq(["Last words", how == :provider ? :provider : :connection_lost])
+    end
+  end
+
+  it "gives nothing that was left when the connection is lost after a closing without settling" do
+    Async do
+      begun
+      said(:user, "Last words", 0, 400)
+      sleep 0.03
+      bridge.close(:left)
+      conn.drop
+      wait_until { bridge.finished? }
+      sleep 0.03
+    end
+    expect(endings.first).to include(reason: :left)
+    expect(cards).to be_empty
+  end
+
   it "gives what was left at a Stop before it tells the end, though the provider answers first" do
     order = []
     Async do |task|

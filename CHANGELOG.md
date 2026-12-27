@@ -188,6 +188,7 @@
     - The line that says where a new image is gets read aloud in the language of the interface
     - Voice Interpreter shows the reply with Gemini, and with Grok also when a language was set
     - Live Conversation with GPT-Live does not greet again when a chat goes on
+    - Live Conversation keeps your last words in the chat when the connection is lost or the provider ends the conversation
     - With `Conversation Language` on `Automatic`, an app that speaks first begins in the language of the interface
     - An app that speaks first introduces itself as that app, not as Chat
     - The speaking style the AI writes for the voice no longer appears in a reply that used a tool

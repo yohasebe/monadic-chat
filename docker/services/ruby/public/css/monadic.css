@@ -646,7 +646,7 @@ div.card-body.role-system {
 }
 
 #back_to_top {
-  bottom: calc(var(--status-bar-height) + 60px + var(--btn-h-sm) + var(--spacing-xs));
+  bottom: calc(var(--status-bar-height) + 60px + var(--btn-h) + var(--spacing-xs));
 }
 
 #back_to_bottom {
@@ -3294,7 +3294,7 @@ img.base64-image,
 }
 /* A small field is as tall as a small button beside it (buttons.css), and
    a field as a button. */
-.form-control-sm, .form-select-sm { min-height: var(--btn-h-sm); }
+.form-control-sm, .form-select-sm { min-height: var(--btn-h); }
 
 } /* end @layer components */
 
@@ -4117,7 +4117,7 @@ i.fas.fa-bolt,
 
 @media (max-width: 768px) {
   #back_to_top {
-    bottom: calc(50px + var(--btn-h-sm) + var(--spacing-xs));
+    bottom: calc(50px + var(--btn-h) + var(--spacing-xs));
   }
 
   #back_to_bottom {
@@ -4782,7 +4782,11 @@ i.fas.fa-bolt,
 /* The bar at the top of a column, with the space below it. The side
    column's bar is its tabs at this height (their labels are one line), so
    what stays under it knows where it ends. */
-:root { --side-pane-tabs-height: 46px; }
+:root {
+  /* A strip of tabs: a tab as tall as a button, in its padding and border. */
+  --side-pane-tabs-pad: 3px;
+  --side-pane-tabs-height: calc(var(--btn-h) + 2 * var(--side-pane-tabs-pad) + 2 * var(--border-width));
+}
 .column-bar { padding-bottom: var(--spacing-sm); }
 
 /* Text is never smaller than the page's own: Bootstrap's small text and
@@ -5859,6 +5863,23 @@ body.side-pane-resizing {
   margin-right: var(--spacing-md);
   background: var(--bg-panel);
 }
+/* The header's groups are as large as the columns' tabs below them; on a
+   narrow screen, as the small controls. */
+@media (min-width: 768px) {
+  .header-menus,
+  #layout-mode {
+    min-block-size: var(--side-pane-tabs-height);
+    padding: var(--side-pane-tabs-pad);
+  }
+  .header-menus .btn,
+  #layout-mode .btn {
+    min-block-size: var(--btn-h);
+    font-size: var(--font-size-base);
+  }
+  #layout-mode .btn {
+    min-inline-size: var(--btn-h);
+  }
+}
 .row-menu-check {
   margin-inline-start: auto;
   padding-inline-start: var(--spacing-lg);
@@ -5952,7 +5973,7 @@ body.side-pane-resizing {
   align-items: stretch;
   min-height: var(--side-pane-tabs-height);
   box-sizing: border-box;
-  padding: var(--spacing-xs);
+  padding: var(--side-pane-tabs-pad);
 }
 #config-summary {
   padding-right: var(--spacing-lg);
@@ -5962,7 +5983,7 @@ body.side-pane-resizing {
 .summary-tabs {
   display: flex;
   align-self: stretch;
-  gap: var(--spacing-xs);
+  gap: 2px;
 }
 .summary-tab[aria-selected="true"],
 .side-pane-tab[aria-selected="true"],
@@ -5978,19 +5999,44 @@ body.side-pane-resizing {
 }
 .side-pane-tabs,
 .workbench-tabs {
-  gap: var(--spacing-xs);
+  gap: 2px;
   background: color-mix(in srgb, var(--bg-panel) 40%, var(--bg-body));
   border: var(--border-width) solid var(--border-light);
 }
 /* The work screen's tabs (Files, Whiteboard, Browser), as the side
    column's are. */
 .workbench-tabs {
+  flex: 0 1 auto;
   min-width: 0;
 }
 .workbench-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: 4px;
+}
+/* On its tab's corner, so that the row keeps its width. */
+.workbench-tab .workbench-tab-mark {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  margin: 0;
+}
+/* The row stays one line: in a narrower column the tabs leave out their
+   icons, then the ones not in front their words (still their names). */
+@container workbench-row (max-width: 559px) and (min-width: 490px) {
+  .workbench-tab > i {
+    display: none;
+  }
+}
+@container workbench-row (max-width: 489px) {
+  .workbench-tab[aria-selected="false"] > span[data-i18n] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 /* Something new on the work screen, kept until the work screen is shown;
    on a work screen's tab, what the AI did there while another was in front. */
@@ -6014,7 +6060,7 @@ body.side-pane-resizing {
 .summary-tab,
 .side-pane-tab,
 .workbench-tab {
-  padding: 0 var(--spacing-md);
+  padding: 0 8px;
   /* One line; a label longer than the column allows ends in an ellipsis. */
   white-space: nowrap;
   min-width: 0;
@@ -6124,7 +6170,7 @@ body.side-pane-resizing {
    shown. */
 .workbench-place.workbench-place-desk.has-title > .workbench-place-head {
   box-sizing: content-box;
-  min-block-size: var(--btn-h-sm);
+  min-block-size: var(--btn-h);
   padding: var(--spacing-md) var(--spacing-md) 0;
   font-size: inherit;
   font-weight: 600;
@@ -6386,10 +6432,14 @@ body.side-pane-resizing {
    column's bar while the work screen scrolls (wide screens), as the files
    pane's head does. */
 .workbench-put {
+  container: workbench-row / inline-size;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-sm);
+}
+.workbench-put > .btn,
+.workbench-jump {
+  flex: none;
 }
 .workbench-put > .btn.ms-1 {
   margin-left: 0 !important;

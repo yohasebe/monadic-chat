@@ -68,6 +68,7 @@
     - Texts and drawn documents on the work screen are shown at their whole height and scroll with the tab, and drawings are centered
     - Items on the work screen have no drag handle; move them with their menu or ×
     - Table rows, card headers and the buttons that answer the AI's questions take less height
+    - Buttons and tabs have one height, the header's included, and the work screen's tabs and buttons stay on one line
     - An image on the work screen is zoomed with the `−` and `+` above it
     - A message's card opens the PDFs its turn left on the work screen
     - An item's × takes off what you placed in that turn (a file you put from your computer then, not yet sent, is moved to the chat's trash) and puts anything else away; the browser and the open whiteboard are closed wherever they are

@@ -16,9 +16,11 @@ const token = (name) => {
   const ref = value.match(/^var\((--[\w-]+)\)$/);
   return ref ? token(ref[1]) : value;
 };
-const SMALL = parseFloat(token('--btn-h-sm'));
+const HEIGHT = parseFloat(token('--btn-h'));
 const GROUPED = 24; // in a group: 30 less its padding and border
-const MEDIUM = parseFloat(token('--btn-h-md'));
+// In the header's groups, and the groups themselves: as the columns' tabs
+// (--side-pane-tabs-height), a button in its padding and border.
+const TABS = HEIGHT + 2 * 3 + 2;
 const RADIUS = token('--btn-radius');
 const DISABLED = token('--opacity-disabled');
 
@@ -66,7 +68,7 @@ describe('The shared buttons in a browser', () => {
     buttons.forEach((b) => {
       const label = `${b.id}`;
       // A link is as tall as its line.
-      const least = b.grouped ? GROUPED : b.small ? SMALL : MEDIUM;
+      const least = b.grouped && (!b.inHeader || name === 'narrow') ? GROUPED : HEIGHT;
       if (!b.link) expect({ label, at: b.height >= least - 0.5 }).toEqual({ label, at: true });
       if (b.icon) near(b.width, least);
       expect({ label, cut: b.cut }).toEqual({ label, cut: 0 });
@@ -78,12 +80,13 @@ describe('The shared buttons in a browser', () => {
     });
   });
 
-  test('Cancel and the header\'s groups are as tall as the small buttons, and a group\'s buttons fit inside it', () => {
+  test('Cancel is as tall as the other buttons, the header\'s groups as the columns\' tabs, and a group\'s buttons fit inside it', () => {
     const { bar } = r.view.wide;
     expect(bar.map((b) => b.id)).toEqual(['cancel_query', 'layout-mode', 'header-menus', 'left', 'both', 'right']);
     const [cancel, group, menus, ...buttons] = bar;
-    [cancel, group, menus].forEach((b) => near(b.height, SMALL));
-    buttons.forEach((b) => near(b.height, GROUPED));
+    near(cancel.height, HEIGHT);
+    [group, menus].forEach((b) => near(b.height, TABS));
+    buttons.forEach((b) => near(b.height, HEIGHT));
   });
 
   test.each(['1400', '1024', '820', '390', '320'])('at %s px the header\'s parts are apart and an open menu is inside the window under its button', (width) => {
@@ -100,6 +103,17 @@ describe('The shared buttons in a browser', () => {
     expect(h.names).toEqual([true, true, true]);
   });
 
+  test('the row above the work screen is one line at every width of its column, and no tab\'s name is cut', () => {
+    expect(r.workRow).toHaveLength(10);
+    r.workRow.forEach((row) => {
+      near(row.real, row.width);
+      row.middles.forEach((middle) => near(middle, row.middles[0], 1));
+      row.apart.forEach((space) => expect(space).toBeGreaterThanOrEqual(0));
+      expect(row.over).toBeLessThanOrEqual(0.5);
+      expect(row).toMatchObject({ cut: [0, 0, 0, 0], named: true });
+    });
+  });
+
   test('a menu frames where the keyboard is, its button is marked while it is open, and a long list opens at its chosen one', () => {
     Object.values(r.headerMenus).forEach((h) => {
       expect(h.ring).toEqual({ item: true, style: 'solid', face: 'rgba(0, 0, 0, 0)' });
@@ -113,7 +127,7 @@ describe('The shared buttons in a browser', () => {
     ['light', 'dark'].forEach((theme) => {
       const { rest, live } = r.live[theme];
       [rest, live].forEach((look) => {
-        near(look.height, SMALL);
+        near(look.height, HEIGHT);
         expect(contrast(look.fg, look.bg)).toBeGreaterThanOrEqual(4.5);
       });
       expect(live.bg).not.toBe(rest.bg);
@@ -134,7 +148,7 @@ describe('The shared buttons in a browser', () => {
         expect(rest.bg).toBe(tokens[token]);
       });
       // Its size is the shared one.
-      near(rest.height, SMALL);
+      near(rest.height, HEIGHT);
     });
   });
 
@@ -155,7 +169,7 @@ describe('The shared buttons in a browser', () => {
   test('the message tools are one row of small buttons, one height and one look', () => {
     TOOLS.forEach((id) => {
       const b = r.web[id];
-      near(b.height, SMALL);
+      near(b.height, HEIGHT);
       near(b.top, r.web[TOOLS[0]].top);
       expect(b.radius).toBe(RADIUS);
       expect(b.bg).toBe(r.web[TOOLS[0]].bg);
@@ -214,7 +228,7 @@ describe('The shared buttons in a browser', () => {
   test('at a narrow width long labels wrap and make the buttons taller, nothing sticks out', () => {
     expect(r.webNarrow.out).toEqual([]);
     TOOLS.forEach((id) => {
-      expect(r.webNarrowButtons[id].height).toBeGreaterThan(SMALL);
+      expect(r.webNarrowButtons[id].height).toBeGreaterThan(HEIGHT);
       expect(r.webNarrowButtons[id].cut).toBe(0);
     });
   });
@@ -222,7 +236,7 @@ describe('The shared buttons in a browser', () => {
   test('the settings window\'s Save and Close are the same small buttons, blue and grey, readable in both themes', () => {
     [r.settings, r.settingsDark].forEach((theme) => {
       FOOTER.forEach((id) => {
-        near(theme[id].height, SMALL);
+        near(theme[id].height, HEIGHT);
         expect(theme[id].radius).toBe(RADIUS);
         expect(contrast(theme[id].fg, theme[id].bg)).toBeGreaterThanOrEqual(4.5);
       });
@@ -237,7 +251,7 @@ describe('The shared buttons in a browser', () => {
   test('the console\'s buttons are one row of small buttons: yellow for running the app, grey for the rest, readable in both themes', () => {
     [r.console, r.consoleDark].forEach((theme) => {
       [...RUNNING, ...OTHERS].forEach((id) => {
-        near(theme[id].height, SMALL);
+        near(theme[id].height, HEIGHT);
         near(theme[id].top, theme.start.top);
         expect(contrast(theme[id].fg, theme[id].bg)).toBeGreaterThanOrEqual(4.5);
       });
@@ -255,7 +269,7 @@ describe('The shared buttons in a browser', () => {
   });
 
   test('the settings panels\' buttons are the same small buttons: blue to take in or write out, grey for the rest', () => {
-    Object.values(r.panels).forEach((panel) => Object.values(panel).forEach((b) => near(b.height, SMALL)));
+    Object.values(r.panels).forEach((panel) => Object.values(panel).forEach((b) => near(b.height, HEIGHT)));
     const actions = r.panels['panel-actions'];
     expect(actions['action-import-db'].bg).toBe(r.settings[FOOTER[0]].bg);
     expect(actions['action-export-db'].bg).toBe(r.settings[FOOTER[0]].bg);
@@ -269,8 +283,8 @@ describe('The shared buttons in a browser', () => {
   test('the show-key button is a small square inside its field, which leaves room for it', () => {
     expect(r.keyField.inside).toBe(true);
     expect(r.keyField.room).toBe(true);
-    near(r.keyField.width, SMALL);
-    near(r.keyField.height, SMALL);
+    near(r.keyField.width, HEIGHT);
+    near(r.keyField.height, HEIGHT);
   });
 
   test('a settings window that could not read the shared sheets still shows Save and Close', () => {

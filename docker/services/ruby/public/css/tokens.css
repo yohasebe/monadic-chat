@@ -78,19 +78,18 @@
   /* Opacity Levels */
   --opacity-hover: 0.9;
   --opacity-disabled: 0.5;
-  /* Buttons (buttons.css): two sizes, each a least height (text that wraps
-     or is set larger makes it taller), one rounding. */
-  --btn-h-sm: 30px;
-  --btn-h-md: 36px;
+  /* Buttons (buttons.css): one least height (text that wraps or is set
+     larger makes it taller), two widths of padding, one rounding. */
+  --btn-h: 30px;
   --btn-pad-x-sm: 10px;
   --btn-pad-x-md: 14px;
   --btn-pad-y: 4px;
   --btn-gap: 6px;
   --btn-radius: var(--radius-control);
   /* A group of controls on one panel (btn-panel, the work screen's tabs):
-     the panel is as tall as a small control beside it, and the controls in
+     the panel is as tall as a control beside it, and the controls in
      it take what its padding and border leave. */
-  --group-h: var(--btn-h-sm);
+  --group-h: var(--btn-h);
   --group-pad: 2px;
   --group-item-h: calc(var(--group-h) - 2 * var(--group-pad) - 2 * var(--border-width));
   /* Tooltips (tooltip.css): grey text's color as their face. */

@@ -11,6 +11,7 @@ require_relative '../workbench/caller'
 require_relative '../workbench/focus'
 require_relative '../workbench/unfinished'
 require_relative '../shared_tools/say_first'
+require_relative '../history/outside_text'
 
 # One run of a tool the model called, the same for every provider. The
 # provider's helper reads the call from its API's response (name and
@@ -84,6 +85,8 @@ module ToolRun
           session: session, app_name: app, app_settings: settings || {}, argument_hash: given
         )
       else
+        # Noted before it runs: one that failed part of the way read some.
+        Monadic::History::OutsideText.after_tool(function_name)
         APPS[app].public_send(function_name.to_sym, **given)
       end
     rescue StandardError => e

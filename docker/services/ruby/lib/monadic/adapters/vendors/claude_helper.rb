@@ -1427,6 +1427,7 @@ module ClaudeHelper
       # Handle content type changes
       new_content_type = json.dig("content_block", "type")
       if new_content_type == "tool_use" || new_content_type == "server_tool_use"
+        Monadic::History::OutsideText.note if new_content_type == "server_tool_use"
         # Prevent duplicate tool_use registration from repeated content_block_start events
         tool_use_id = json["content_block"]["id"]
         unless tool_calls.any? { |tc| tc["id"] == tool_use_id }

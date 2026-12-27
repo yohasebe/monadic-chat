@@ -13,6 +13,7 @@ require_relative '../workbench/selection'
 require_relative '../workbench/look/record'
 require_relative '../workbench/edit_inputs'
 require_relative '../library/readings'
+require_relative 'readings'
 require_relative '../turn_state/form'
 require_relative '../browser_press'
 require_relative '../second_opinion'
@@ -113,6 +114,9 @@ module Monadic
         # What a reply read from the Library (Library::Readings).
         readings = Monadic::Library::Readings.clean(raw[Monadic::Library::Readings::KEY] || raw[:library_readings])
         out[Monadic::Library::Readings::KEY] = readings if readings
+        # The past chats it read (references only).
+        past = Readings.clean(raw[Readings::KEY] || raw[Readings::KEY.to_sym])
+        out[Readings::KEY] = past if past
         # The picture of the work screen a user message was sent with (its
         # reference; the picture is in the chat's workbench folder).
         pictures = Monadic::Workbench::Picture.clean_all(raw.transform_keys(&:to_s))

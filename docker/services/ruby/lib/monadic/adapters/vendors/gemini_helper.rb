@@ -2437,6 +2437,7 @@ module GeminiHelper
         end
         
         # Check for grounding metadata at candidate level (skip empty objects)
+        Monadic::History::OutsideText.note if %w[groundingMetadata urlContextMetadata].any? { |key| candidate[key].is_a?(Hash) && candidate[key].any? }
         if candidate["groundingMetadata"] &&
            !candidate["groundingMetadata"].empty? &&
            grounding_html.nil?

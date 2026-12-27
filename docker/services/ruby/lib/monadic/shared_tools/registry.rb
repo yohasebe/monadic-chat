@@ -1087,6 +1087,51 @@ module MonadicSharedTools
         default_hint: "Call dispatch_parallel_tasks when you have 2-5 independent research or analysis tasks to run simultaneously."
       },
 
+      past_chats: {
+        module_name: 'MonadicSharedTools::PastChats::Tools',
+        tools: [
+          {
+            name: "history_search",
+            description: "Search the user's past chats in Monadic Chat, with any of its AIs, by words. Gives at most five, " \
+                         "each with a number, its title, app and date, and a short piece of its text. Use it when the user " \
+                         "asks for it or refers to an earlier chat, or when it would clearly help; not on every turn. " \
+                         "Where the user has not allowed it yet, a call asks them in place of searching: call it then only " \
+                         "when an earlier chat has come up in the conversation. Not usable in a reply that has already " \
+                         "searched the web, used the browser or run code.",
+            parameters: [
+              {
+                name: :query,
+                type: "string",
+                description: "A few words the chat has, separated by spaces; all of them must be in it.",
+                required: true
+              }
+            ]
+          },
+          {
+            name: "history_read",
+            description: "Read the text of one past chat, by the number history_search gave it in this chat. Read one only " \
+                         "when the user asks about it or what the search showed calls for it. The user is shown which " \
+                         "chat was read.",
+            parameters: [
+              {
+                name: :number,
+                type: "integer",
+                description: "The chat's number in the search results.",
+                required: true
+              },
+              {
+                name: :from,
+                type: "integer",
+                description: "The message to start from (default 1, the first).",
+                required: false
+              }
+            ]
+          }
+        ],
+        default_hint: "Request when an earlier chat has come up.",
+        visibility: "always"
+      },
+
       library_search: {
         module_name: 'MonadicSharedTools::LibrarySearch::Tools',
         tools: [

@@ -375,6 +375,7 @@ module WebSocketHelper
           Monadic::SecondOpinion.decline(session, by: by)
           Monadic::BrowserPress.decline(session[Monadic::Workspace::Chats::SESSION_KEY], session[:messages], by: by)
           Monadic::CodeRunConsent.decline(session[Monadic::Workspace::Chats::SESSION_KEY], by: by)
+          Monadic::HistoryConsent.decline(session[Monadic::Workspace::Chats::SESSION_KEY], by: by)
           handle_load_message(connection)
         when "OFFER_DECLINE"
           handle_ws_offer_decline(obj, session, ws_session_id)
@@ -417,6 +418,8 @@ module WebSocketHelper
           send_workbench_view(connection, session) if imported
         when "HISTORY_LIST"
           handle_ws_history_list(connection, obj, session)
+        when "HISTORY_READINGS"
+          handle_ws_history_readings(connection, obj, session)
         when "HISTORY_RENAME"
           handle_ws_history_rename(connection, obj)
         when "HISTORY_FOLDERS"
@@ -517,6 +520,7 @@ module WebSocketHelper
           end
           Monadic::BrowserPress.decline(chat_id_before, of: [ws_session_id, session[:_ws_generation]])
           Monadic::CodeRunConsent.decline(chat_id_before, of: [ws_session_id, session[:_ws_generation]])
+          Monadic::HistoryConsent.decline(chat_id_before, of: [ws_session_id, session[:_ws_generation]])
         end
       end # end while
     end

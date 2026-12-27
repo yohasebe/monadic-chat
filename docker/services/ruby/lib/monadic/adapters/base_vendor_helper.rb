@@ -486,7 +486,8 @@ module BaseVendorHelper
   # named, not written. Found by its shape, so that it is named in a later
   # request too: a tool result of a look (it says "status":"looked"), and
   # a file's data (a data URL, named with its media type, or the base64
-  # data of Claude's, Gemini's and Ollama's parts). Anything else is left
+  # data of Claude's, Gemini's and Ollama's parts). What the tools gave of
+  # the user's past chats is named with its length. Anything else is left
   # as it is.
   LOOK_RESULT = /\\?"status\\?"\s*:\s*\\?"looked\\?"/
   DATA_URL = %r{data:((?:image|application)/[a-z0-9.+-]+);base64,[A-Za-z0-9+/=]+}i
@@ -497,7 +498,10 @@ module BaseVendorHelper
     when Monadic::Workbench::Look::Result
       "[#{Monadic::Workbench::Look::TOOL} result #{value.observation_id}]"
     when String
-      if value.match?(LOOK_RESULT)
+      past = MonadicSharedTools::PastChats.outline(value)
+      if past
+        past
+      elsif value.match?(LOOK_RESULT)
         id = value[Monadic::Workbench::Look::Ledger::ID]
         "[#{Monadic::Workbench::Look::TOOL} result #{id}]"
       elsif DATA_KEYS.include?(key.to_s) && value.length >= 64 && value.match?(%r{\A[A-Za-z0-9+/=\s]+\z})

@@ -310,6 +310,16 @@ module WebSocketHelper
     turn[Monadic::Library::Readings::KEY] = records if turn && records
   end
 
+  # The same for the past chats it read.
+  def history_readings_without_reply(request_id)
+    entry = Monadic::History::Readings.take(request_id)
+    session = entry && entry[:session]
+    return unless session.respond_to?(:[]) && session[Monadic::Workspace::Chats::SESSION_KEY] == entry[:chat_id]
+
+    turn = Array(session[:messages]).find { |m| m.is_a?(Hash) && m["role"] == "user" && m["request_id"] == request_id }
+    turn[Monadic::History::Readings::KEY] = entry[:records] if turn
+  end
+
   # A reply ended without its message: what it looked at in the work
   # screen (and how far that went) is kept on the user's message of the
   # request, in the session the looks were made for (the thread that ends

@@ -30,6 +30,7 @@
 * 📦 Feature Documentation
   * [Auto Forge Internals](auto_forge_internals.md)
   * [Library Subsystem](library_subsystem.md)
+  * [Past Chats for the AI](past_chats_for_the_ai.md)
   * [Shared Folder Panel](shared_folder_panel.md)
   * [Work Screen Layers](work_screen_layers.md)
   * [Drawing in the Page](workbench_rendering.md)

@@ -495,6 +495,7 @@ module MetaHelper
       when "response.output_text.done"
         texts[json["item_id"]] = json["text"].to_s if json["text"]
       when "response.output_item.added"
+        Monadic::History::OutsideText.after_item(json.dig("item", "type"))
         case json.dig("item", "type")
         when "function_call"
           block&.call({ "type" => "wait", "content" => "<i class='fas fa-cogs'></i> CALLING FUNCTIONS" })

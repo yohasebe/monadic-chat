@@ -4,6 +4,7 @@ require_relative '../../work_screen'
 require_relative '../../work_screen/page_info'
 require_relative '../../work_screen/snapshot'
 require_relative '../../shared_tools/browser_guard'
+require_relative '../../history/outside_text'
 
 module Monadic
   module Workbench
@@ -41,6 +42,7 @@ module Monadic
           shot = snapshot.take(binding, deadline: deadline)
           local_page!(caller.chat_id, shot[:url])
           image = ImageValue.checked(shot[:png], source: 'workbench_browser')
+          Monadic::History::OutsideText.note(caller.request_id)
           { name: title(shot[:title]), path: address(shot[:url]), image: image, crop: shot[:crop],
             holds: -> { binding.broken.nil? && !MonadicSharedTools::BrowserOperator.operating?(caller.chat_id) } }
         rescue WorkScreen::Snapshot::Failed => e

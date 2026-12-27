@@ -109,10 +109,12 @@ module WebSocketHelper
       ending_step("edits") { workbench_edits_without_reply(request_id) }
       # And what it read from the Library.
       ending_step("readings") { library_readings_without_reply(request_id) }
+      ending_step("past chats") { history_readings_without_reply(request_id) }
     end
     # A reply with its message took them already; none other takes them.
     ending_step("edits sealed") { Monadic::Workbench::EditInputs.seal(request_id) if defined?(Monadic::Workbench::EditInputs) }
     ending_step("readings sealed") { Monadic::Library::Readings.take(request_id) if defined?(Monadic::Library::Readings) }
+    ending_step("past chats sealed") { Monadic::History::Readings.take(request_id) if defined?(Monadic::History::Readings) }
     # A page may take back a failed prompt as soon as it sees this notice.
     handle&.end!
     ending_step("notice") do

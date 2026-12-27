@@ -242,6 +242,10 @@ function _drawReplyRecords(content) {
   if (window.Workbench && typeof window.Workbench.drawReadings === 'function' && Array.isArray(content["library_readings"])) {
     window.Workbench.drawReadings(content["mid"], content["library_readings"]);
   }
+  // The past chats it read.
+  if (window.Workbench && typeof window.Workbench.drawPastChats === 'function' && Array.isArray(content["history_readings"])) {
+    window.Workbench.drawPastChats(content["mid"], content["history_readings"]);
+  }
   // The evaluator's text a second opinion gave in its turn (the Ask chip of
   // an offer comes in a message of its own).
   if (window.SecondOpinion && content["second_opinion_result"]) {

@@ -134,6 +134,9 @@ function handlePastMessages(data) {
         if (window.Workbench && typeof window.Workbench.drawReadings === 'function') {
           window.Workbench.drawReadings(msg.mid, msg.library_readings);
         }
+        if (window.Workbench && typeof window.Workbench.drawPastChats === 'function') {
+          window.Workbench.drawPastChats(msg.mid, msg.history_readings);
+        }
         if (window.Workbench && typeof window.Workbench.drawSelection === 'function') {
           window.Workbench.drawSelection(msg.mid, msg.workbench_selection);
         }
@@ -178,6 +181,9 @@ function handlePastMessages(data) {
           }
           if (typeof window.Workbench.drawReadings === 'function') {
             window.Workbench.drawReadings(msg.mid, Array.isArray(msg.library_readings) ? msg.library_readings : []);
+          }
+          if (typeof window.Workbench.drawPastChats === 'function') {
+            window.Workbench.drawPastChats(msg.mid, msg.history_readings);
           }
         }
         // The second opinion offered on it (no Ask button) and the

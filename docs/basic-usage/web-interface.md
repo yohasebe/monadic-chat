@@ -297,6 +297,17 @@ The **History** tab lists the kept chats, the latest activity first, and is show
 - The **⋯** button of a chat holds **Continue**, **Name** and **Remove from the history**. **Name** gives the chat a name (up to 120 characters); press Enter to save it or Esc to cancel. A removed chat can no longer be read from Monadic Chat, and its work screen (its items and the pictures sent with its messages) is removed with it. The chat's folder in the shared folder (`conversations`) goes to your computer's trash. When the chat has a folder, the desktop app asks once in its own dialog, and **Cancel** keeps both the chat and the folder. Otherwise **Remove from the history** asks you to confirm in the row; when Monadic Chat is open in a browser without the desktop app, the folder stays (the tab says how many folders stay). Exported files and backups of your computer are not removed.
 - A chat open in a tab is marked "Open in a tab" and can be neither continued nor removed from another tab. To continue or remove it, start a new chat in the tab that has it open.
 
+### Past Chats for the AI :id=past-chats-for-the-ai
+
+The AI can search the kept chats and read one it found. This is off by default. When an earlier chat comes up, the AI asks, and a button on its reply allows it for the rest of that chat, until the app is restarted. To allow it in every chat, turn on **Past chats, in chats** in Settings (General, **Sources the AI can use**).
+
+- What the AI finds and reads goes to the AI provider you are using now, which may not be the one the earlier chat was with. A search gives up to five chats with a short piece of each; the AI reads only a chat a search found.
+- A chat with a message to Ollama is used only while you use Ollama. A chat with a word table is never used.
+- The reply shows which past chats it read. Click one to open it. Only a reference is kept: once you remove a chat from the history, its title is no longer shown, but what the AI wrote about it stays in the reply.
+- After the AI has read a web page, search results, the browser or the output of code, it does not use the past chats in the same reply. Ask in your next message. A web page can still be opened after the past chats were read.
+- Known API keys are replaced before the text is sent; other secrets written in a chat are not.
+- Live Conversation does not search the past chats. Its kept chats can be found from other apps.
+
 ## Library Tab :id=library-tab
 
 The **Library** tab lists what the [Library](../apps/knowledge-base.md) holds: the documents and conversations kept for any chat to consult. It can be searched and sorted, and a row opens the entry on the work screen (a PDF as it is, other entries as their text; the AI can read it there as any item of the work screen), shows its details, opens the chat a conversation record was made from (while that chat is in the history), or deletes it. **Import file** adds a document, and **Keep this conversation** puts the current conversation on the work screen as a document to keep. What the tab lists is not told to the AI.

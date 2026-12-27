@@ -3120,6 +3120,7 @@
       if (m && m.mid && Array.isArray(m.workbench_looks)) drawLooks(m.mid, m.workbench_looks);
       if (m && m.mid && Array.isArray(m.workbench_edit_inputs)) drawEdits(m.mid, m.workbench_edit_inputs);
       if (m && m.mid && Array.isArray(m.library_readings)) drawReadings(m.mid, m.library_readings);
+      if (m && m.mid && Array.isArray(m.history_readings)) drawPastChats(m.mid, m.history_readings);
     });
   }
 
@@ -5368,6 +5369,50 @@
     });
   }
 
+  // The past chats a reply read (history_readings), by its message. The
+  // server is asked for their titles each time they are drawn: they are not
+  // kept with the message, and a chat deleted since has none.
+  function drawPastChats(mid, list) {
+    const card = mid ? $id(mid) : null;
+    const text = card ? card.querySelector('.card-text') : null;
+    if (!text) return;
+    const el = text.querySelector(':scope > .past-chats-note');
+    if (!Array.isArray(list) || list.length === 0) {
+      if (el) el.remove();
+      return;
+    }
+    if (typeof window.safeWsSend === 'function') window.safeWsSend({ message: 'HISTORY_READINGS', mid: mid });
+  }
+
+  // The server's answer: { mid, chats: [{ chat_id, title, date } or {}] }.
+  function pastChatsNamed(data) {
+    const card = data && data.mid ? $id(data.mid) : null;
+    const text = card ? card.querySelector('.card-text') : null;
+    if (!text || !Array.isArray(data.chats) || data.chats.length === 0) return;
+    let el = text.querySelector(':scope > .past-chats-note');
+    if (!el) {
+      el = element('div', 'past-chats-note small text-secondary mt-2');
+      text.appendChild(el);
+    }
+    el.replaceChildren();
+    data.chats.forEach((chat) => {
+      const line = element('div', 'workbench-note-line');
+      line.appendChild(element('i', 'fa-solid fa-clock-rotate-left me-1'));
+      line.appendChild(document.createTextNode(`${t('ui.pastChats.read', 'Read a past chat')}: `));
+      if (chat && chat.chat_id) {
+        const open = element('button', 'btn btn-link btn-sm p-0 align-baseline past-chat-open');
+        open.type = 'button';
+        open.textContent = `${chat.title} (${chat.date})`;
+        open.title = t('ui.libOpenSourceChat', 'Open the original chat');
+        open.addEventListener('click', () => { if (window.HistoryPanel) window.HistoryPanel.resume(chat.chat_id); });
+        line.appendChild(open);
+      } else {
+        line.appendChild(document.createTextNode(t('ui.pastChats.gone', 'a chat removed from the history')));
+      }
+      el.appendChild(line);
+    });
+  }
+
   // A reading's copy on the work screen: the item, or the file opened again.
   function openReading(reading) {
     const item = items().find((i) => i.kind === 'file' && i.path === reading.path);
@@ -5480,7 +5525,7 @@
 
   window.Workbench = {
     onView, expectResumed, registerMarks, pendingMarksArea, marksChanged, onWhiteboardRestore, attentionNow, speechStarted, showArea, browserStarting,
-    shownArea: () => (tabsShown() ? shownArea : null), onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
+    shownArea: () => (tabsShown() ? shownArea : null), onResult, locked, picturesNow, erasuresNow, onMarksKeptErased, onDownload, onOpened, onVersions, onSelected, onCapture, drawRecord, drawLooks, drawShown, drawEdits, drawReadings, drawPastChats, pastChatsNamed, openExcerpt, onToLibrary, openLibrary, onSentImage, select, openFile, step,
     showAttachment, onAttachmentOpened, showOwn, putDataFiles, openInJupyter, onJupyterOpened, jupyterPath, shownAttachment: () => (local ? Object.assign({}, local) : null),
     textLines, rangeNow, pictureNow, takesImages, drawPicture, onPicture, selectionNow, markGone, drawSelection, onPoint, clearAiPoint, onWhiteboard, flushWhiteboards, afterWhiteboardSaves, onWhiteboardImage,
     showTurn, onTurnView, backToNow, updateTurnNumber, turnShown: () => (past ? past.mid : null),

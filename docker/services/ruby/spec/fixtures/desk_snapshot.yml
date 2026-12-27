@@ -11,6 +11,8 @@ AutoForgeClaude:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -32,7 +34,7 @@ AutoForgeClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 40a4b6d21b77de2f371d103ff32a4ca1e359776f25e6fcc11f678d19d81873bb
+  definitions: d7b43d045c92eb90ffd9fa9466622afe4e11bbb93066dc795618b25afbafab98
   offered:
   - generate_application
   - validate_specification
@@ -44,6 +46,7 @@ AutoForgeClaude:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -87,6 +90,7 @@ AutoForgeClaude:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -250,6 +254,8 @@ AutoForgeGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -271,7 +277,7 @@ AutoForgeGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d9ada9c96f0f473a55d8aca1f24d2e05b936b11625afa63d6fa4578e86e68d36
+  definitions: a04c46bad1565e56d959bd8506b35508dfcbcf0495da909c75c0ff91ae4495ce
   offered:
   - propose_plan
   - report_verification
@@ -285,6 +291,7 @@ AutoForgeGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -332,6 +339,7 @@ AutoForgeGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -495,6 +503,8 @@ AutoForgeOpenAI:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -516,7 +526,7 @@ AutoForgeOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a9d4d098adb264cb2fa8338748ded2a02aa4ebffdede7e5c10c6be69b12d9901
+  definitions: 67498a7b1bf61a0be4992d4f51160353e7ef6ca3e1b7feede1340ef0e6a72a64
   offered:
   - propose_plan
   - report_verification
@@ -530,6 +540,7 @@ AutoForgeOpenAI:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -578,6 +589,7 @@ AutoForgeOpenAI:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -752,6 +764,8 @@ ChatClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -771,7 +785,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cb4cee063a7704ae34e9da9363d3b6954fddb9b676f25d28b4ffa43f7efbf50a
+  definitions: 1a337265c6cad3a4731e96f2723dc2e7273585996255f67471211fdef95697f7
   offered:
   - remove_from_context
   - clear_context
@@ -792,6 +806,7 @@ ChatClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -837,6 +852,7 @@ ChatClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1022,6 +1038,8 @@ ChatCohere:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1040,7 +1058,7 @@ ChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 87a2e1942ba6b410bda1eada72ca4b9aacc7f5ddbd6bebca1491e37520617737
+  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
   offered:
   - remove_from_context
   - clear_context
@@ -1051,6 +1069,7 @@ ChatCohere:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1086,6 +1105,7 @@ ChatCohere:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1240,6 +1260,8 @@ ChatDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1258,7 +1280,7 @@ ChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 87a2e1942ba6b410bda1eada72ca4b9aacc7f5ddbd6bebca1491e37520617737
+  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
   offered:
   - remove_from_context
   - clear_context
@@ -1269,6 +1291,7 @@ ChatDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1305,6 +1328,7 @@ ChatDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1473,6 +1497,8 @@ ChatGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1492,7 +1518,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: '0780ebef335c30975539900d52c5b7806fd814b4046e35de219a9b6dadd497ac'
+  definitions: ef3b2b7e6e7d3b3f09c628df99736caa6c63d9701ba4c5087332202f93dc154c
   offered:
   - remove_from_context
   - clear_context
@@ -1516,6 +1542,7 @@ ChatGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1565,6 +1592,7 @@ ChatGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1773,6 +1801,8 @@ ChatGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1792,7 +1822,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e8d307e47ce4286ca5c661753f42a6ad434d4ef4723c76fc4dcda4dba1e051b1
+  definitions: 511c2f3909cd0e11b2ad770b0238136582eaa0b959c2f862583e2b2e47d86fec
   offered:
   - remove_from_context
   - clear_context
@@ -1814,6 +1844,7 @@ ChatGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -1860,6 +1891,7 @@ ChatGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2059,6 +2091,8 @@ ChatMeta:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2077,7 +2111,7 @@ ChatMeta:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 69ae027b1259ff1c861addc1ad0ad4b7928d0b0d46baf6430ac87837a87fe970
+  definitions: 94d9f4fe6577ae9a0e8d1c046424a0d21420b418c26421c4ad7550f8fd85b454
   offered:
   - remove_from_context
   - clear_context
@@ -2099,6 +2133,7 @@ ChatMeta:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2146,6 +2181,7 @@ ChatMeta:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2334,6 +2370,8 @@ ChatMistral:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2352,7 +2390,7 @@ ChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 87a2e1942ba6b410bda1eada72ca4b9aacc7f5ddbd6bebca1491e37520617737
+  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
   offered:
   - remove_from_context
   - clear_context
@@ -2363,6 +2401,7 @@ ChatMistral:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2399,6 +2438,7 @@ ChatMistral:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2554,6 +2594,8 @@ ChatOllama:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2572,7 +2614,7 @@ ChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 5512e3cd262176f60462f55376d38e6889b33adf6def318027e64e1c1f18c0ab
+  definitions: 9f5309d620378e29373284e31cada3f5e22245d0cafca139fc1b64a8c61d3551
   offered:
   - remove_from_context
   - clear_context
@@ -2583,6 +2625,7 @@ ChatOllama:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2618,6 +2661,7 @@ ChatOllama:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2786,6 +2830,8 @@ ChatOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2805,7 +2851,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 89d5eb69dd5aec6653c85f2069dde82d31e32d83046f0db9042cca0eb703ffbf
+  definitions: 05643b93aa0ab37dbad7d61617e1b1bc2a152301a67d6b32d481930675dfab78
   offered:
   - remove_from_context
   - clear_context
@@ -2829,6 +2875,7 @@ ChatOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -2878,6 +2925,7 @@ ChatOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3089,6 +3137,8 @@ CodeInterpreterClaude:
   - analyze_image
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3107,7 +3157,7 @@ CodeInterpreterClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c5e0b80c00320cff291bdf24b33a178d6feb4931117ef2447965ca80600c130c
+  definitions: 9c5a1b4fad8a497411f926f8f2e68d7cea48effef1b991982ef98ac71fd51c66
   offered:
   - remove_from_context
   - clear_context
@@ -3139,6 +3189,7 @@ CodeInterpreterClaude:
   - analyze_image
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3201,6 +3252,7 @@ CodeInterpreterClaude:
   - analyze_image
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3399,6 +3451,8 @@ CodeInterpreterCohere:
   - analyze_image
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3416,7 +3470,7 @@ CodeInterpreterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 9fe3d33e57f304d054211926a7207f104a5e18514c694e6eaf659b56e8ae9686
+  definitions: 0bd3003261c6c870f96575027a39f04f94316c548bb878d72b4818fe86add298
   offered:
   - remove_from_context
   - clear_context
@@ -3438,6 +3492,7 @@ CodeInterpreterCohere:
   - analyze_image
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3489,6 +3544,7 @@ CodeInterpreterCohere:
   - analyze_image
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3656,6 +3712,8 @@ CodeInterpreterDeepSeek:
   - analyze_image
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3673,7 +3731,7 @@ CodeInterpreterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 9fe3d33e57f304d054211926a7207f104a5e18514c694e6eaf659b56e8ae9686
+  definitions: 0bd3003261c6c870f96575027a39f04f94316c548bb878d72b4818fe86add298
   offered:
   - remove_from_context
   - clear_context
@@ -3695,6 +3753,7 @@ CodeInterpreterDeepSeek:
   - analyze_image
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3748,6 +3807,7 @@ CodeInterpreterDeepSeek:
   - analyze_image
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3929,6 +3989,8 @@ CodeInterpreterGemini:
   - analyze_image
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -3947,7 +4009,7 @@ CodeInterpreterGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 34bf8bcd32e3c16425f711fcf38b4811800dbea8083cc7a62acf39c754496b6e
+  definitions: 8ad21791b97fede9ae2be5dd8ae5afe96e81604afd999dbb6a376f865e9f02b4
   offered:
   - remove_from_context
   - clear_context
@@ -3982,6 +4044,7 @@ CodeInterpreterGemini:
   - analyze_image
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4048,6 +4111,7 @@ CodeInterpreterGemini:
   - analyze_image
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4270,6 +4334,8 @@ CodeInterpreterGrok:
   - grok_code_agent
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4288,7 +4354,7 @@ CodeInterpreterGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: dd3a839af7087eec847a2202088ffccfc94484f9329855c82fd5b4393d6cc9e3
+  definitions: 55cef52e37b1caa44c420071c221980859775d0d5cda3b81aeaf290c30fb5e4c
   offered:
   - remove_from_context
   - clear_context
@@ -4322,6 +4388,7 @@ CodeInterpreterGrok:
   - grok_code_agent
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4387,6 +4454,7 @@ CodeInterpreterGrok:
   - grok_code_agent
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4588,6 +4656,8 @@ CodeInterpreterMistral:
   - analyze_image
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4605,7 +4675,7 @@ CodeInterpreterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 9fe3d33e57f304d054211926a7207f104a5e18514c694e6eaf659b56e8ae9686
+  definitions: 0bd3003261c6c870f96575027a39f04f94316c548bb878d72b4818fe86add298
   offered:
   - remove_from_context
   - clear_context
@@ -4627,6 +4697,7 @@ CodeInterpreterMistral:
   - analyze_image
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4680,6 +4751,7 @@ CodeInterpreterMistral:
   - analyze_image
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4862,6 +4934,8 @@ CodeInterpreterOpenAI:
   - openai_code_agent
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4880,7 +4954,7 @@ CodeInterpreterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 5e34b91465229c4ad2bc335ef0242786bbe3aa8094eca1479cba1f56b5da87ee
+  definitions: b4ec9603040bcdeffd7fbc74ced545436b3df6d0fa2df703ea1bcf139ab9900b
   offered:
   - remove_from_context
   - clear_context
@@ -4916,6 +4990,7 @@ CodeInterpreterOpenAI:
   - openai_code_agent
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -4984,6 +5059,7 @@ CodeInterpreterOpenAI:
   - openai_code_agent
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5195,6 +5271,8 @@ CodingAssistantClaude:
   - propose_plan
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5214,7 +5292,7 @@ CodingAssistantClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 8102edf83d2eb2370b476efe59968731f80d048a9aa7d55f5d3560972a7ca287
+  definitions: 1ea4b6981230d678157eb054e3f46bbbd1e46a2d7400fda084cbdff4a52c5c66
   offered:
   - remove_from_context
   - clear_context
@@ -5236,6 +5314,7 @@ CodingAssistantClaude:
   - propose_plan
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5284,6 +5363,7 @@ CodingAssistantClaude:
   - propose_plan
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5477,6 +5557,8 @@ CodingAssistantCohere:
   - propose_plan
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5495,7 +5577,7 @@ CodingAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 858ea88b05bb7fe049c00e1438de6af35266ea642d2319c574d7fbc8a8307543
+  definitions: cce3e9f8567d54afd86d44b5bcfc81abf43bba40a7cf411c8612917cfe19326f
   offered:
   - remove_from_context
   - clear_context
@@ -5507,6 +5589,7 @@ CodingAssistantCohere:
   - propose_plan
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5544,6 +5627,7 @@ CodingAssistantCohere:
   - propose_plan
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5706,6 +5790,8 @@ CodingAssistantDeepSeek:
   - propose_plan
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5724,7 +5810,7 @@ CodingAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 858ea88b05bb7fe049c00e1438de6af35266ea642d2319c574d7fbc8a8307543
+  definitions: cce3e9f8567d54afd86d44b5bcfc81abf43bba40a7cf411c8612917cfe19326f
   offered:
   - remove_from_context
   - clear_context
@@ -5736,6 +5822,7 @@ CodingAssistantDeepSeek:
   - propose_plan
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5775,6 +5862,7 @@ CodingAssistantDeepSeek:
   - propose_plan
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5951,6 +6039,8 @@ CodingAssistantGemini:
   - propose_plan
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -5970,7 +6060,7 @@ CodingAssistantGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 42d7f84108c153e8bae81a2b20b5bcbe08f5453bc666f747302bddee59b641ec
+  definitions: 8df3bdf067c59188be6c923e64207a2dce1757e2e81f58a4ae9439e46e76fd8b
   offered:
   - remove_from_context
   - clear_context
@@ -5995,6 +6085,7 @@ CodingAssistantGemini:
   - propose_plan
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6047,6 +6138,7 @@ CodingAssistantGemini:
   - propose_plan
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6264,6 +6356,8 @@ CodingAssistantGrok:
   - grok_code_agent
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6282,7 +6376,7 @@ CodingAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 188666c4e7a3cb72a6fcf0a71d8a36ab1e6b2a0447d2ff042977cfd324abd366
+  definitions: b19ebc9f262c8f04ed61b71b4b21f2e4d151fe0d216bcfb23588fe084fd30873
   offered:
   - remove_from_context
   - clear_context
@@ -6306,6 +6400,7 @@ CodingAssistantGrok:
   - grok_code_agent
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6356,6 +6451,7 @@ CodingAssistantGrok:
   - grok_code_agent
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6551,6 +6647,8 @@ CodingAssistantMistral:
   - propose_plan
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6569,7 +6667,7 @@ CodingAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 858ea88b05bb7fe049c00e1438de6af35266ea642d2319c574d7fbc8a8307543
+  definitions: cce3e9f8567d54afd86d44b5bcfc81abf43bba40a7cf411c8612917cfe19326f
   offered:
   - remove_from_context
   - clear_context
@@ -6581,6 +6679,7 @@ CodingAssistantMistral:
   - propose_plan
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6620,6 +6719,7 @@ CodingAssistantMistral:
   - propose_plan
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6783,6 +6883,8 @@ CodingAssistantOllama:
   - propose_plan
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6801,7 +6903,7 @@ CodingAssistantOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 66a418352db588f89e9b2aef45157bec2d883d8cd422db665b414bf586651487
+  definitions: bdc7c4e7df2edd80c9dce3d849545e8892c97ccb8eac3eb988066f66e00d3974
   offered:
   - remove_from_context
   - clear_context
@@ -6813,6 +6915,7 @@ CodingAssistantOllama:
   - propose_plan
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -6851,6 +6954,7 @@ CodingAssistantOllama:
   - propose_plan
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7028,6 +7132,8 @@ CodingAssistantOpenAI:
   - openai_code_agent
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7047,7 +7153,7 @@ CodingAssistantOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 83405b85c72381847291f16aac45bc31bbfb5959a0b380a33053f929b70883aa
+  definitions: 793fa800eb0a82831c42545446e042f6226d65c9941fef4593a5f3121d6779f4
   offered:
   - remove_from_context
   - clear_context
@@ -7073,6 +7179,7 @@ CodingAssistantOpenAI:
   - openai_code_agent
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7127,6 +7234,7 @@ CodingAssistantOpenAI:
   - openai_code_agent
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7338,6 +7446,8 @@ ConceptVisualizerClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7356,7 +7466,7 @@ ConceptVisualizerClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b60dae9b3545a843c466e3cc3177f869d6b51d616b6921949f82d2ddd8f9bafd
+  definitions: 57da926a79c338f8cbc859e5c7674e1f8c30f04e7b20851232da0f16812b4664
   offered:
   - remove_from_context
   - clear_context
@@ -7377,6 +7487,7 @@ ConceptVisualizerClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7422,6 +7533,7 @@ ConceptVisualizerClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7626,6 +7738,8 @@ ConceptVisualizerOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7644,7 +7758,7 @@ ConceptVisualizerOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 96a6465cbed2a6e0da6d73adb5cfacc96b44b18b49b218f6a862dd6856fdea51
+  definitions: 6e4c501c9fc3f26c6947065d35cbbb986306bcb96448ed0614586c298ca1322a
   offered:
   - remove_from_context
   - clear_context
@@ -7668,6 +7782,7 @@ ConceptVisualizerOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7717,6 +7832,7 @@ ConceptVisualizerOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7911,6 +8027,8 @@ DocumentGeneratorClaude:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7929,7 +8047,7 @@ DocumentGeneratorClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 2f617d076423ad5854205c5649c09636d46ed0b2b94f5d3187e33b76bba2369b
+  definitions: 6a7f34b39140490532f0607fae1589ad620ff19e677dbf6a8be87b64ce026648
   offered:
   - propose_plan
   - read_file_from_shared_folder
@@ -7938,6 +8056,7 @@ DocumentGeneratorClaude:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -7969,6 +8088,7 @@ DocumentGeneratorClaude:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8140,6 +8260,8 @@ DrawIOGrapherClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8158,7 +8280,7 @@ DrawIOGrapherClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b60dae9b3545a843c466e3cc3177f869d6b51d616b6921949f82d2ddd8f9bafd
+  definitions: 57da926a79c338f8cbc859e5c7674e1f8c30f04e7b20851232da0f16812b4664
   offered:
   - remove_from_context
   - clear_context
@@ -8179,6 +8301,7 @@ DrawIOGrapherClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8224,6 +8347,7 @@ DrawIOGrapherClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8428,6 +8552,8 @@ DrawIOGrapherGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8446,7 +8572,7 @@ DrawIOGrapherGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6004b5efeef7085fbde4524405f0cf64d9528dbaab9760a6d3a034473525aa96
+  definitions: 1bf8bb2ff0658a2df64eb37692790af3a5a43acb51ca377bd4b22e2df7155d35
   offered:
   - remove_from_context
   - clear_context
@@ -8470,6 +8596,7 @@ DrawIOGrapherGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8519,6 +8646,7 @@ DrawIOGrapherGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8733,6 +8861,8 @@ DrawIOGrapherGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8751,7 +8881,7 @@ DrawIOGrapherGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: df5ccdb8288776c02590ca942ba2f824ce6e3f649da1a7919455d92e1989db8b
+  definitions: 315553ba2362bd0368eb7e7925ea70c8ffe76c26cf4c2bc89c11a709ec5fd337
   offered:
   - remove_from_context
   - clear_context
@@ -8773,6 +8903,7 @@ DrawIOGrapherGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -8819,6 +8950,7 @@ DrawIOGrapherGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -9026,6 +9158,8 @@ DrawIOGrapherOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -9044,7 +9178,7 @@ DrawIOGrapherOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 96a6465cbed2a6e0da6d73adb5cfacc96b44b18b49b218f6a862dd6856fdea51
+  definitions: 6e4c501c9fc3f26c6947065d35cbbb986306bcb96448ed0614586c298ca1322a
   offered:
   - remove_from_context
   - clear_context
@@ -9068,6 +9202,7 @@ DrawIOGrapherOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -9117,6 +9252,7 @@ DrawIOGrapherOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -9309,6 +9445,8 @@ ImageGeneratorGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -9330,13 +9468,14 @@ ImageGeneratorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 0b3570d7586b51ff946360d3fbd8fdffc85db33e96f6fb35806113b8b72fae07
+  definitions: 2299d3ed40aacd1b13ca233e82144a7e04b500bc519bb74f25fa941ee685315e
   offered:
   - propose_plan
   - generate_image_with_gemini
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -9371,6 +9510,7 @@ ImageGeneratorGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -9527,6 +9667,8 @@ ImageGeneratorGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -9548,13 +9690,14 @@ ImageGeneratorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 213b6c0f69811eac81793ba14f5d43daa52652a735b3819f3fbeb7e2f668c59c
+  definitions: 918b19d54be8850804493e7ef5d5ddbb17a15082acc5fea459a4db7511b66767
   offered:
   - propose_plan
   - generate_image_with_grok
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -9588,6 +9731,7 @@ ImageGeneratorGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -9744,6 +9888,8 @@ ImageGeneratorOpenAI:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -9765,13 +9911,14 @@ ImageGeneratorOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 916ce9c904ec2a9630fc35dfafa0359aa54298e7827895ffb667558353a5c2dc
+  definitions: 4d81fd99ea8a1f5e4d40754b1eb973afc06a08210a58af154789c96cf6852b74
   offered:
   - propose_plan
   - generate_image_with_openai
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -9806,6 +9953,7 @@ ImageGeneratorOpenAI:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -9984,6 +10132,8 @@ JupyterNotebookClaude:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10002,7 +10152,7 @@ JupyterNotebookClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 7d0d1e864e06f7a827c9b63984afa6a964aa2152bae73f10f490012ed144e547
+  definitions: c05ef4132c4cf0962a2801a4c3a6c149ec76e464b82c3f20a87b58a05febccd4
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -10031,6 +10181,7 @@ JupyterNotebookClaude:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10098,6 +10249,7 @@ JupyterNotebookClaude:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10274,6 +10426,8 @@ JupyterNotebookGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10292,7 +10446,7 @@ JupyterNotebookGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 1e20986aa593ff5e6808acd32b8a3cac2f9e1f03cb0a7be15a1765c7e3ea9ecb
+  definitions: 1dd09468ed188cecde77e371112dda8593e6a91ac3bda12a7b85dc266bcd1045
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -10322,6 +10476,7 @@ JupyterNotebookGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10392,6 +10547,7 @@ JupyterNotebookGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10569,6 +10725,8 @@ JupyterNotebookGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10587,7 +10745,7 @@ JupyterNotebookGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 5fe6b44ed1e8318187f904bf2ae9ce3c6956876ed1a021ea193bb26ad8d58561
+  definitions: 8f2a65eb8376305706af84a93ff71ff3e1ca017a5b0f7319ff09d94c6a1694fa
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -10618,6 +10776,7 @@ JupyterNotebookGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10689,6 +10848,7 @@ JupyterNotebookGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10865,6 +11025,8 @@ JupyterNotebookOpenAI:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10883,7 +11045,7 @@ JupyterNotebookOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 70bd5c3df1227fd5c3005cdfb7093b30c1f306b456c93deea26fe74254ebdd53
+  definitions: 320c6c55413cfb72fe849b1bc27272cf565890ea21bc250aeb1055a002bc2b6c
   offered:
   - run_jupyter
   - create_jupyter_notebook
@@ -10913,6 +11075,7 @@ JupyterNotebookOpenAI:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -10983,6 +11146,7 @@ JupyterNotebookOpenAI:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13184,6 +13348,8 @@ MailComposerClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13203,7 +13369,7 @@ MailComposerClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cb4cee063a7704ae34e9da9363d3b6954fddb9b676f25d28b4ffa43f7efbf50a
+  definitions: 1a337265c6cad3a4731e96f2723dc2e7273585996255f67471211fdef95697f7
   offered:
   - remove_from_context
   - clear_context
@@ -13224,6 +13390,7 @@ MailComposerClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13270,6 +13437,7 @@ MailComposerClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13459,6 +13627,8 @@ MailComposerCohere:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13477,7 +13647,7 @@ MailComposerCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 87a2e1942ba6b410bda1eada72ca4b9aacc7f5ddbd6bebca1491e37520617737
+  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
   offered:
   - remove_from_context
   - clear_context
@@ -13488,6 +13658,7 @@ MailComposerCohere:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13524,6 +13695,7 @@ MailComposerCohere:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13682,6 +13854,8 @@ MailComposerDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13700,7 +13874,7 @@ MailComposerDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 87a2e1942ba6b410bda1eada72ca4b9aacc7f5ddbd6bebca1491e37520617737
+  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
   offered:
   - remove_from_context
   - clear_context
@@ -13711,6 +13885,7 @@ MailComposerDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13748,6 +13923,7 @@ MailComposerDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13920,6 +14096,8 @@ MailComposerGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -13939,7 +14117,7 @@ MailComposerGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: '0780ebef335c30975539900d52c5b7806fd814b4046e35de219a9b6dadd497ac'
+  definitions: ef3b2b7e6e7d3b3f09c628df99736caa6c63d9701ba4c5087332202f93dc154c
   offered:
   - remove_from_context
   - clear_context
@@ -13963,6 +14141,7 @@ MailComposerGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14013,6 +14192,7 @@ MailComposerGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14225,6 +14405,8 @@ MailComposerGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14243,7 +14425,7 @@ MailComposerGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: df5ccdb8288776c02590ca942ba2f824ce6e3f649da1a7919455d92e1989db8b
+  definitions: 315553ba2362bd0368eb7e7925ea70c8ffe76c26cf4c2bc89c11a709ec5fd337
   offered:
   - remove_from_context
   - clear_context
@@ -14265,6 +14447,7 @@ MailComposerGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14311,6 +14494,7 @@ MailComposerGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14502,6 +14686,8 @@ MailComposerMistral:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14520,7 +14706,7 @@ MailComposerMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 87a2e1942ba6b410bda1eada72ca4b9aacc7f5ddbd6bebca1491e37520617737
+  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
   offered:
   - remove_from_context
   - clear_context
@@ -14531,6 +14717,7 @@ MailComposerMistral:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14568,6 +14755,7 @@ MailComposerMistral:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14727,6 +14915,8 @@ MailComposerOllama:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14745,7 +14935,7 @@ MailComposerOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 5512e3cd262176f60462f55376d38e6889b33adf6def318027e64e1c1f18c0ab
+  definitions: 9f5309d620378e29373284e31cada3f5e22245d0cafca139fc1b64a8c61d3551
   offered:
   - remove_from_context
   - clear_context
@@ -14756,6 +14946,7 @@ MailComposerOllama:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14792,6 +14983,7 @@ MailComposerOllama:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14964,6 +15156,8 @@ MailComposerOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -14983,7 +15177,7 @@ MailComposerOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 89d5eb69dd5aec6653c85f2069dde82d31e32d83046f0db9042cca0eb703ffbf
+  definitions: 05643b93aa0ab37dbad7d61617e1b1bc2a152301a67d6b32d481930675dfab78
   offered:
   - remove_from_context
   - clear_context
@@ -15007,6 +15201,7 @@ MailComposerOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15057,6 +15252,7 @@ MailComposerOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15265,6 +15461,8 @@ MathTutorClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15284,7 +15482,7 @@ MathTutorClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cb4cee063a7704ae34e9da9363d3b6954fddb9b676f25d28b4ffa43f7efbf50a
+  definitions: 1a337265c6cad3a4731e96f2723dc2e7273585996255f67471211fdef95697f7
   offered:
   - remove_from_context
   - clear_context
@@ -15309,6 +15507,7 @@ MathTutorClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15359,6 +15558,7 @@ MathTutorClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15551,6 +15751,8 @@ MathTutorCohere:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15569,7 +15771,7 @@ MathTutorCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 87a2e1942ba6b410bda1eada72ca4b9aacc7f5ddbd6bebca1491e37520617737
+  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
   offered:
   - remove_from_context
   - clear_context
@@ -15584,6 +15786,7 @@ MathTutorCohere:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15624,6 +15827,7 @@ MathTutorCohere:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15785,6 +15989,8 @@ MathTutorDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15803,7 +16009,7 @@ MathTutorDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 87a2e1942ba6b410bda1eada72ca4b9aacc7f5ddbd6bebca1491e37520617737
+  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
   offered:
   - remove_from_context
   - clear_context
@@ -15818,6 +16024,7 @@ MathTutorDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -15859,6 +16066,7 @@ MathTutorDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16034,6 +16242,8 @@ MathTutorGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16053,7 +16263,7 @@ MathTutorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: '0780ebef335c30975539900d52c5b7806fd814b4046e35de219a9b6dadd497ac'
+  definitions: ef3b2b7e6e7d3b3f09c628df99736caa6c63d9701ba4c5087332202f93dc154c
   offered:
   - remove_from_context
   - clear_context
@@ -16081,6 +16291,7 @@ MathTutorGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16135,6 +16346,7 @@ MathTutorGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16350,6 +16562,8 @@ MathTutorGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16369,7 +16583,7 @@ MathTutorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e8d307e47ce4286ca5c661753f42a6ad434d4ef4723c76fc4dcda4dba1e051b1
+  definitions: 511c2f3909cd0e11b2ad770b0238136582eaa0b959c2f862583e2b2e47d86fec
   offered:
   - remove_from_context
   - clear_context
@@ -16395,6 +16609,7 @@ MathTutorGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16446,6 +16661,7 @@ MathTutorGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16641,6 +16857,8 @@ MathTutorMistral:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16659,7 +16877,7 @@ MathTutorMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 87a2e1942ba6b410bda1eada72ca4b9aacc7f5ddbd6bebca1491e37520617737
+  definitions: 97bb45d881bb4088d340a2d6e7d547eb44b7683e22c5e08e781bd9346d662a1f
   offered:
   - remove_from_context
   - clear_context
@@ -16674,6 +16892,7 @@ MathTutorMistral:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16715,6 +16934,7 @@ MathTutorMistral:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16890,6 +17110,8 @@ MathTutorOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16909,7 +17131,7 @@ MathTutorOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 89d5eb69dd5aec6653c85f2069dde82d31e32d83046f0db9042cca0eb703ffbf
+  definitions: 05643b93aa0ab37dbad7d61617e1b1bc2a152301a67d6b32d481930675dfab78
   offered:
   - remove_from_context
   - clear_context
@@ -16937,6 +17159,7 @@ MathTutorOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -16991,6 +17214,7 @@ MathTutorOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17202,6 +17426,8 @@ MermaidGrapherClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17220,7 +17446,7 @@ MermaidGrapherClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b60dae9b3545a843c466e3cc3177f869d6b51d616b6921949f82d2ddd8f9bafd
+  definitions: 57da926a79c338f8cbc859e5c7674e1f8c30f04e7b20851232da0f16812b4664
   offered:
   - remove_from_context
   - clear_context
@@ -17241,6 +17467,7 @@ MermaidGrapherClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17286,6 +17513,7 @@ MermaidGrapherClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17490,6 +17718,8 @@ MermaidGrapherGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17508,7 +17738,7 @@ MermaidGrapherGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6004b5efeef7085fbde4524405f0cf64d9528dbaab9760a6d3a034473525aa96
+  definitions: 1bf8bb2ff0658a2df64eb37692790af3a5a43acb51ca377bd4b22e2df7155d35
   offered:
   - remove_from_context
   - clear_context
@@ -17532,6 +17762,7 @@ MermaidGrapherGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17581,6 +17812,7 @@ MermaidGrapherGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17795,6 +18027,8 @@ MermaidGrapherGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17813,7 +18047,7 @@ MermaidGrapherGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: df5ccdb8288776c02590ca942ba2f824ce6e3f649da1a7919455d92e1989db8b
+  definitions: 315553ba2362bd0368eb7e7925ea70c8ffe76c26cf4c2bc89c11a709ec5fd337
   offered:
   - remove_from_context
   - clear_context
@@ -17835,6 +18069,7 @@ MermaidGrapherGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -17881,6 +18116,7 @@ MermaidGrapherGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -18088,6 +18324,8 @@ MermaidGrapherOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -18106,7 +18344,7 @@ MermaidGrapherOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 96a6465cbed2a6e0da6d73adb5cfacc96b44b18b49b218f6a862dd6856fdea51
+  definitions: 6e4c501c9fc3f26c6947065d35cbbb986306bcb96448ed0614586c298ca1322a
   offered:
   - remove_from_context
   - clear_context
@@ -18130,6 +18368,7 @@ MermaidGrapherOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -18179,6 +18418,7 @@ MermaidGrapherOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -18371,6 +18611,8 @@ MusicAnalystGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -18392,13 +18634,14 @@ MusicAnalystGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 8330f024493ff4654b0b8a51e0b5e1b3d4915b7fc4b3ca4ebfb1665fa427624a
+  definitions: e8b426dda7880955ab111a87c1142d44d3076e9350288fc1dbcd409708e059fc
   offered:
   - analyze_audio_features
   - critique_audio
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -18433,6 +18676,7 @@ MusicAnalystGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -18590,6 +18834,8 @@ MusicGeneratorGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -18611,7 +18857,7 @@ MusicGeneratorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 1067633c6f904c7b301730553b00c8df1529b9fba66d59d87b4ae7ebee85f033
+  definitions: bd34141f831d9d613b1f21613d951f635b3d649da5a59122984645add66c9982
   offered:
   - propose_plan
   - generate_music_with_lyria
@@ -18619,6 +18865,7 @@ MusicGeneratorGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -18655,6 +18902,7 @@ MusicGeneratorGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -18815,6 +19063,8 @@ MusicLabClaude:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -18836,7 +19086,7 @@ MusicLabClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 8a192944716ee88fb2a7372b9f8f1af6052693e656e2f94fe87f67fd4ca96b60
+  definitions: 753b118137595b1f01bf1891762678efe230179af9ff600343aad9f2b6c31b1e
   offered:
   - play_chord
   - play_scale
@@ -18847,6 +19097,7 @@ MusicLabClaude:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -18883,6 +19134,7 @@ MusicLabClaude:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -19043,6 +19295,8 @@ MusicLabGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -19064,7 +19318,7 @@ MusicLabGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 1fc64abf5226e7812c877a7f65939feee82bb21c4347711834b6d5fe51d9cb5b
+  definitions: 8a82018edfb61860a63bdd4140a8941cb59eb46e4a575fbb7af64f1e47556396
   offered:
   - play_chord
   - play_scale
@@ -19075,6 +19329,7 @@ MusicLabGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -19112,6 +19367,7 @@ MusicLabGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -19272,6 +19528,8 @@ MusicLabGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -19293,7 +19551,7 @@ MusicLabGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: ba9d099190341f6fc7f05b3d86ccf24f2091a7bf0924fabfbfb80fa465ddd94c
+  definitions: 9909e3f62e2ef9bf7d26c8667ab875793dc1aab2194528e1df73dd405409ff09
   offered:
   - play_chord
   - play_scale
@@ -19304,6 +19562,7 @@ MusicLabGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -19340,6 +19599,7 @@ MusicLabGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -19500,6 +19760,8 @@ MusicLabOpenAI:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -19521,7 +19783,7 @@ MusicLabOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 577f0cfbf955a988d231f0dfaf5772147115578f6d3285646e816bd253e09cea
+  definitions: 3a5cb67cf9a17d60641a83cbc01b56bcdbe255af10d2c79ecd4c0a0097c78c28
   offered:
   - play_chord
   - play_scale
@@ -19532,6 +19794,7 @@ MusicLabOpenAI:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -19569,6 +19832,7 @@ MusicLabOpenAI:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -19750,6 +20014,8 @@ NovelWriterClaude:
   - update_summary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -19769,7 +20035,7 @@ NovelWriterClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 240879659d3891ca9b369c68cfe37e4101c88b8d34374e7c8189bad958a289ab
+  definitions: 8f536e71ce695c3daa84e8c9e6f3020bcc198d97d47c292976d6b802b2b1bd76
   offered:
   - remove_from_context
   - clear_context
@@ -19797,6 +20063,7 @@ NovelWriterClaude:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -19857,6 +20124,7 @@ NovelWriterClaude:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20053,6 +20321,8 @@ NovelWriterCohere:
   - update_summary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20071,7 +20341,7 @@ NovelWriterCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0b1a73649cd4347868d81b6443924be3da34e03509a760eaa40bc2314283fe6e
+  definitions: 5ca5aa72c8b433661fbd8ae1b52277fcd838816d4f90caf80e48b35254aba79f
   offered:
   - remove_from_context
   - clear_context
@@ -20089,6 +20359,7 @@ NovelWriterCohere:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20139,6 +20410,7 @@ NovelWriterCohere:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20304,6 +20576,8 @@ NovelWriterDeepSeek:
   - update_summary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20322,7 +20596,7 @@ NovelWriterDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0b1a73649cd4347868d81b6443924be3da34e03509a760eaa40bc2314283fe6e
+  definitions: 5ca5aa72c8b433661fbd8ae1b52277fcd838816d4f90caf80e48b35254aba79f
   offered:
   - remove_from_context
   - clear_context
@@ -20340,6 +20614,7 @@ NovelWriterDeepSeek:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20391,6 +20666,7 @@ NovelWriterDeepSeek:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20570,6 +20846,8 @@ NovelWriterGemini:
   - update_summary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20589,7 +20867,7 @@ NovelWriterGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 780d7ee7b0bd660f8099340227587874d370a2f5b7b433036f4b3f7b5c7b9886
+  definitions: cf6a19de76b046fa66717d32138dea55c5454f36eeaead5e8d79ab67b77747d4
   offered:
   - remove_from_context
   - clear_context
@@ -20620,6 +20898,7 @@ NovelWriterGemini:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20684,6 +20963,7 @@ NovelWriterGemini:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20903,6 +21183,8 @@ NovelWriterGrok:
   - update_summary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -20922,7 +21204,7 @@ NovelWriterGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 98dc26b5b126e51ac96039342ca9058f48cf5264791fb353db358e0843694846
+  definitions: 8255b1486e4118106149d02a73cc1979ab45f2d47253cd5504d6946dd763a6f7
   offered:
   - remove_from_context
   - clear_context
@@ -20951,6 +21233,7 @@ NovelWriterGrok:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -21012,6 +21295,7 @@ NovelWriterGrok:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -21211,6 +21495,8 @@ NovelWriterMistral:
   - update_summary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -21229,7 +21515,7 @@ NovelWriterMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 0b1a73649cd4347868d81b6443924be3da34e03509a760eaa40bc2314283fe6e
+  definitions: 5ca5aa72c8b433661fbd8ae1b52277fcd838816d4f90caf80e48b35254aba79f
   offered:
   - remove_from_context
   - clear_context
@@ -21247,6 +21533,7 @@ NovelWriterMistral:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -21298,6 +21585,7 @@ NovelWriterMistral:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -21464,6 +21752,8 @@ NovelWriterOllama:
   - update_summary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -21482,7 +21772,7 @@ NovelWriterOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: be33301267fecf67ca3bb1c9882ddf335852e42b084d2f1564691853564a8402
+  definitions: e7e7c7a5e86046d30c9c31309fd758e8edb68bcf4ebefe28b7a91a3060015797
   offered:
   - remove_from_context
   - clear_context
@@ -21500,6 +21790,7 @@ NovelWriterOllama:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -21550,6 +21841,7 @@ NovelWriterOllama:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -21729,6 +22021,8 @@ NovelWriterOpenAI:
   - update_summary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -21748,7 +22042,7 @@ NovelWriterOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 3abcf9d9a90c199ba639a2ca5ebc206ea6338e29ae288d19bda12e999bc4dc99
+  definitions: a5d80ff05bd73c3005b3089491263ae72658e8487925e2061d78d47778694f06
   offered:
   - remove_from_context
   - clear_context
@@ -21779,6 +22073,7 @@ NovelWriterOpenAI:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -21843,6 +22138,7 @@ NovelWriterOpenAI:
   - update_summary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -22064,6 +22360,8 @@ ResearchAssistantClaude:
   - add_research_notes
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -22082,7 +22380,7 @@ ResearchAssistantClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: afdbef272e6abf526864b8fcdf047aa596a74ba45cf5edd01e07a6d93b23ce21
+  definitions: 14d485b13faa07db6bb76a514ad3f7575fd99165041d526dc44889c3bc9c53ca
   offered:
   - remove_from_context
   - clear_context
@@ -22120,6 +22418,7 @@ ResearchAssistantClaude:
   - add_research_notes
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -22195,6 +22494,7 @@ ResearchAssistantClaude:
   - add_research_notes
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -22399,6 +22699,8 @@ ResearchAssistantCohere:
   - add_research_notes
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -22416,7 +22718,7 @@ ResearchAssistantCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 3cc865d59c151cf5a31bab14ad4591c1648ba85620a9ae75535f00a34f524e1c
+  definitions: 9ad128c6ad8fb06d43676d8a2ac07120a59e00849975d2d36344ca0fb3519bd3
   offered:
   - remove_from_context
   - clear_context
@@ -22444,6 +22746,7 @@ ResearchAssistantCohere:
   - add_research_notes
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -22509,6 +22812,7 @@ ResearchAssistantCohere:
   - add_research_notes
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -22675,6 +22979,8 @@ ResearchAssistantDeepSeek:
   - analyze_image
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -22692,7 +22998,7 @@ ResearchAssistantDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 42c2aa5c6c469ed78158b9ef21dfbf4d6b31d7f62027800a3d39b219109f15c6
+  definitions: 7ad161ec5f1383b14d32b0085fb16b2de1d4a2856eedacf6505af854f4f1a072
   offered:
   - remove_from_context
   - clear_context
@@ -22713,6 +23019,7 @@ ResearchAssistantDeepSeek:
   - analyze_image
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -22765,6 +23072,7 @@ ResearchAssistantDeepSeek:
   - analyze_image
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -22952,6 +23260,8 @@ ResearchAssistantGemini:
   - add_research_notes
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -22970,7 +23280,7 @@ ResearchAssistantGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: cea02342829e2e3bb0331da8cead509d461e1aa16bb4789f46fbb3f86c1d7b2f
+  definitions: 554dc0f84485d9616cf35063e380ee278180f6e3406be1ef9ed06243c533012d
   offered:
   - remove_from_context
   - clear_context
@@ -23011,6 +23321,7 @@ ResearchAssistantGemini:
   - add_research_notes
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23090,6 +23401,7 @@ ResearchAssistantGemini:
   - add_research_notes
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23318,6 +23630,8 @@ ResearchAssistantGrok:
   - grok_code_agent
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23336,7 +23650,7 @@ ResearchAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 4785f68103dc52fea64edbb3741391d704240bb0caccabf7c2d49a85d320989a
+  definitions: 0a16fe04d00d076c2f7c6bddf66b4d4a00d9f8a37be476c07466205a76028ae9
   offered:
   - remove_from_context
   - clear_context
@@ -23376,6 +23690,7 @@ ResearchAssistantGrok:
   - grok_code_agent
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23454,6 +23769,7 @@ ResearchAssistantGrok:
   - grok_code_agent
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23661,6 +23977,8 @@ ResearchAssistantMistral:
   - add_research_notes
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23678,7 +23996,7 @@ ResearchAssistantMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 3cc865d59c151cf5a31bab14ad4591c1648ba85620a9ae75535f00a34f524e1c
+  definitions: 9ad128c6ad8fb06d43676d8a2ac07120a59e00849975d2d36344ca0fb3519bd3
   offered:
   - remove_from_context
   - clear_context
@@ -23706,6 +24024,7 @@ ResearchAssistantMistral:
   - add_research_notes
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23772,6 +24091,7 @@ ResearchAssistantMistral:
   - add_research_notes
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23960,6 +24280,8 @@ ResearchAssistantOpenAI:
   - openai_code_agent
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -23978,7 +24300,7 @@ ResearchAssistantOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: d2073bf42d2993f28fa48a74a68826a1072790be599bb6a4d97f99797631b8af
+  definitions: 27acb04755c37cd1e0b549ad1ddda27aa14efd8368596de4e2de18d2135a04d7
   offered:
   - remove_from_context
   - clear_context
@@ -24020,6 +24342,7 @@ ResearchAssistantOpenAI:
   - openai_code_agent
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24101,6 +24424,7 @@ ResearchAssistantOpenAI:
   - openai_code_agent
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24300,6 +24624,8 @@ SpeechDraftHelperOpenAI:
   - text_to_speech
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24318,7 +24644,7 @@ SpeechDraftHelperOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 77cfb3e8c7c036156ad173a8fd344015129bcd2d9abfec2402644f77bd5b0709
+  definitions: f2eea00653c0b50d2aa14160c3e9a04af4bbccf475bacec8dc1cab05f44b48c9
   offered:
   - read_file_from_shared_folder
   - write_file_to_shared_folder
@@ -24332,6 +24658,7 @@ SpeechDraftHelperOpenAI:
   - text_to_speech
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24374,6 +24701,7 @@ SpeechDraftHelperOpenAI:
   - text_to_speech
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24545,6 +24873,8 @@ SyntaxTreeClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24563,7 +24893,7 @@ SyntaxTreeClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b60dae9b3545a843c466e3cc3177f869d6b51d616b6921949f82d2ddd8f9bafd
+  definitions: 57da926a79c338f8cbc859e5c7674e1f8c30f04e7b20851232da0f16812b4664
   offered:
   - remove_from_context
   - clear_context
@@ -24584,6 +24914,7 @@ SyntaxTreeClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24629,6 +24960,7 @@ SyntaxTreeClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24833,6 +25165,8 @@ SyntaxTreeOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24851,7 +25185,7 @@ SyntaxTreeOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 96a6465cbed2a6e0da6d73adb5cfacc96b44b18b49b218f6a862dd6856fdea51
+  definitions: 6e4c501c9fc3f26c6947065d35cbbb986306bcb96448ed0614586c298ca1322a
   offered:
   - remove_from_context
   - clear_context
@@ -24875,6 +25209,7 @@ SyntaxTreeOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -24924,6 +25259,7 @@ SyntaxTreeOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -25138,6 +25474,8 @@ TranslateClaude:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -25157,7 +25495,7 @@ TranslateClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 8a96c8ed3667cbf8b4b0fdf203468d039ec7c07ef0dcf571f139fdbbbe914177
+  definitions: 13cb2672b784d04a28334602561f3d6d813b4e95eb91393b7ef8930c27d1072a
   offered:
   - remove_from_context
   - clear_context
@@ -25182,6 +25520,7 @@ TranslateClaude:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -25236,6 +25575,7 @@ TranslateClaude:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -25429,6 +25769,8 @@ TranslateCohere:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -25447,7 +25789,7 @@ TranslateCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: e1bafa2bd8547c12870705009d0cafd9b3a0d04f37afa4fa0810f92f8cf4a79c
+  definitions: abb463d8f1a6868c9b7c3f1364ee60a90c8d29767aa4b728d9a0284efc2f61c8
   offered:
   - remove_from_context
   - clear_context
@@ -25462,6 +25804,7 @@ TranslateCohere:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -25506,6 +25849,7 @@ TranslateCohere:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -25668,6 +26012,8 @@ TranslateDeepSeek:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -25686,7 +26032,7 @@ TranslateDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: e1bafa2bd8547c12870705009d0cafd9b3a0d04f37afa4fa0810f92f8cf4a79c
+  definitions: abb463d8f1a6868c9b7c3f1364ee60a90c8d29767aa4b728d9a0284efc2f61c8
   offered:
   - remove_from_context
   - clear_context
@@ -25701,6 +26047,7 @@ TranslateDeepSeek:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -25746,6 +26093,7 @@ TranslateDeepSeek:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -25922,6 +26270,8 @@ TranslateGemini:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -25941,7 +26291,7 @@ TranslateGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 5be62f011bff688b810431f34b0c71c43adfeb1906c141e0656600f2d4c2b14b
+  definitions: e3651802e31b63cc0e9105867d3597f3cb99802f4ab409a2fdf99a1798ea2fe9
   offered:
   - remove_from_context
   - clear_context
@@ -25969,6 +26319,7 @@ TranslateGemini:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26027,6 +26378,7 @@ TranslateGemini:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26243,6 +26595,8 @@ TranslateGrok:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26261,7 +26615,7 @@ TranslateGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 2bd29bcfe4f3c3431fc4ac25b4e09d1a16b78489604d90dc2246d3b2eab4f5f5
+  definitions: e9dbbe235d01c03fc82653f6c40ebcf5df4427412bb66ade37ed30069ad7e6a7
   offered:
   - remove_from_context
   - clear_context
@@ -26287,6 +26641,7 @@ TranslateGrok:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26341,6 +26696,7 @@ TranslateGrok:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26536,6 +26892,8 @@ TranslateMistral:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26554,7 +26912,7 @@ TranslateMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: e1bafa2bd8547c12870705009d0cafd9b3a0d04f37afa4fa0810f92f8cf4a79c
+  definitions: abb463d8f1a6868c9b7c3f1364ee60a90c8d29767aa4b728d9a0284efc2f61c8
   offered:
   - remove_from_context
   - clear_context
@@ -26569,6 +26927,7 @@ TranslateMistral:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26614,6 +26973,7 @@ TranslateMistral:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26777,6 +27137,8 @@ TranslateOllama:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26795,7 +27157,7 @@ TranslateOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 3ae67d27be8c1bc33dc37438232868a7a7c5b0e5f6ffad0757493c12f7adb5e5
+  definitions: 907d1dc7a0f800ebd651252dcab645545cfc6c94e9211d231c8175c825ea2bc1
   offered:
   - remove_from_context
   - clear_context
@@ -26810,6 +27172,7 @@ TranslateOllama:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -26854,6 +27217,7 @@ TranslateOllama:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27030,6 +27394,8 @@ TranslateOpenAI:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27049,7 +27415,7 @@ TranslateOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: bbf03309982e3260a0b9b684445aeef2d57039a674bf5fa094db44ccef8713ac
+  definitions: 201c8ed24473dd8c49b568bafb3c7e18ba7fc86bc77afaa085e0c0b4e0d99a00
   offered:
   - remove_from_context
   - clear_context
@@ -27077,6 +27443,7 @@ TranslateOpenAI:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27135,6 +27502,7 @@ TranslateOpenAI:
   - clear_vocabulary
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27326,6 +27694,8 @@ VideoGeneratorGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -27347,7 +27717,7 @@ VideoGeneratorGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: a01830475af46fe880d39fa0aac84dab0172403859692de118c60f9c5fbd9131
+  definitions: 2e8375deb68806df252ae103d5c17877ac8e9c3ebea4522060ab276bfd454ea4
   offered:
   - propose_plan
   - generate_video_with_gemini
@@ -27355,6 +27725,7 @@ VideoGeneratorGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -27391,6 +27762,7 @@ VideoGeneratorGemini:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -27548,6 +27920,8 @@ VideoGeneratorGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
+  - history_read
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -27569,7 +27943,7 @@ VideoGeneratorGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c51be15a26b61e1d71b7efbf0f55e7fac08fbc72d9d916cb3fa53e3fd7e4476b
+  definitions: 01277e8fd852466f535c63d1de81070006cf2b087d88c14921aecd7b1df3b5a3
   offered:
   - propose_plan
   - generate_video_with_grok_imagine
@@ -27577,6 +27951,7 @@ VideoGeneratorGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -27612,6 +27987,7 @@ VideoGeneratorGrok:
   - library_search
   - library_list
   - request_tool
+  - history_search
   - read_file_from_shared_folder
   - write_file_to_shared_folder
   - list_files_in_shared_folder
@@ -27786,6 +28162,8 @@ VoiceChatClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27804,7 +28182,7 @@ VoiceChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: b60dae9b3545a843c466e3cc3177f869d6b51d616b6921949f82d2ddd8f9bafd
+  definitions: 57da926a79c338f8cbc859e5c7674e1f8c30f04e7b20851232da0f16812b4664
   offered:
   - remove_from_context
   - clear_context
@@ -27825,6 +28203,7 @@ VoiceChatClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -27870,6 +28249,7 @@ VoiceChatClaude:
   - generate_backing_track
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -28061,6 +28441,8 @@ VoiceChatCohere:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -28078,7 +28460,7 @@ VoiceChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 6b630838af7a67a4909c4cd406af17331b07cc81dec887e2a155245f729527f4
+  definitions: 525109d2c4ee1e3d1345924f1aad3ff72555f9cd5e675fdae2114603a88c800f
   offered:
   - remove_from_context
   - clear_context
@@ -28089,6 +28471,7 @@ VoiceChatCohere:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -28124,6 +28507,7 @@ VoiceChatCohere:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -28284,6 +28668,8 @@ VoiceChatDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -28301,7 +28687,7 @@ VoiceChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 6b630838af7a67a4909c4cd406af17331b07cc81dec887e2a155245f729527f4
+  definitions: 525109d2c4ee1e3d1345924f1aad3ff72555f9cd5e675fdae2114603a88c800f
   offered:
   - remove_from_context
   - clear_context
@@ -28312,6 +28698,7 @@ VoiceChatDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -28348,6 +28735,7 @@ VoiceChatDeepSeek:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -28522,6 +28910,8 @@ VoiceChatGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -28540,7 +28930,7 @@ VoiceChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 6004b5efeef7085fbde4524405f0cf64d9528dbaab9760a6d3a034473525aa96
+  definitions: 1bf8bb2ff0658a2df64eb37692790af3a5a43acb51ca377bd4b22e2df7155d35
   offered:
   - remove_from_context
   - clear_context
@@ -28564,6 +28954,7 @@ VoiceChatGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -28613,6 +29004,7 @@ VoiceChatGemini:
   - create_music
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -28827,6 +29219,8 @@ VoiceChatGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -28845,7 +29239,7 @@ VoiceChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: df5ccdb8288776c02590ca942ba2f824ce6e3f649da1a7919455d92e1989db8b
+  definitions: 315553ba2362bd0368eb7e7925ea70c8ffe76c26cf4c2bc89c11a709ec5fd337
   offered:
   - remove_from_context
   - clear_context
@@ -28867,6 +29261,7 @@ VoiceChatGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -28913,6 +29308,7 @@ VoiceChatGrok:
   - create_video
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -29107,6 +29503,8 @@ VoiceChatMistral:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -29124,7 +29522,7 @@ VoiceChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 6b630838af7a67a4909c4cd406af17331b07cc81dec887e2a155245f729527f4
+  definitions: 525109d2c4ee1e3d1345924f1aad3ff72555f9cd5e675fdae2114603a88c800f
   offered:
   - remove_from_context
   - clear_context
@@ -29135,6 +29533,7 @@ VoiceChatMistral:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -29171,6 +29570,7 @@ VoiceChatMistral:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -29332,6 +29732,8 @@ VoiceChatOllama:
   - request_tool
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -29349,7 +29751,7 @@ VoiceChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 61ae46b8d9c190e6da9b8879582b85a07b1e68bf4d74dd2d449d0dcd40315c51
+  definitions: 49016f97bc425e3d72a2262029f03cf5daaf3c0c6bd00199dded3f4c3f80ef1b
   offered:
   - remove_from_context
   - clear_context
@@ -29360,6 +29762,7 @@ VoiceChatOllama:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -29395,6 +29798,7 @@ VoiceChatOllama:
   - request_tool
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -29569,6 +29973,8 @@ VoiceChatOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
+  - history_read
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -29587,7 +29993,7 @@ VoiceChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 96a6465cbed2a6e0da6d73adb5cfacc96b44b18b49b218f6a862dd6856fdea51
+  definitions: 6e4c501c9fc3f26c6947065d35cbbb986306bcb96448ed0614586c298ca1322a
   offered:
   - remove_from_context
   - clear_context
@@ -29611,6 +30017,7 @@ VoiceChatOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench
@@ -29660,6 +30067,7 @@ VoiceChatOpenAI:
   - make_speech_file
   - library_search
   - library_list
+  - history_search
   - show_on_workbench
   - put_on_workbench
   - point_at_workbench

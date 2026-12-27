@@ -35,6 +35,7 @@ module Monadic
           code_run: :clean,
           history: :clean,
           library: :no_words,
+          past_chats: :no_words,
           live_conversation: :no_words,
           second_opinion: :no_words
         }.freeze

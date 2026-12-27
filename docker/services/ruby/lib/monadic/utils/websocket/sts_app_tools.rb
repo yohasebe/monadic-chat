@@ -49,6 +49,7 @@ module WebSocketHelper
     library_search: :not_in_voice,
     parallel_dispatch: :not_in_voice,
     parallel_python_execution: :not_in_voice,
+    past_chats: :not_in_voice,
     planning: :not_in_voice,
     python_execution: :not_in_voice,
     second_opinion: :not_in_voice,

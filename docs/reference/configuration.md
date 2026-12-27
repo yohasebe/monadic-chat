@@ -106,6 +106,7 @@ To see all available models from the provider, toggle the **All** switch next to
 | `EXTRACTOR_LANGS` | OCR languages of the Library Quality Pack | `en,ja,zh,ko` | Comma-separated codes |
 | `LIBRARY_IMPORT_MAX_BYTES` | Largest file the Library imports, in bytes | `104857600` (100 MiB) | A number |
 | `LIBRARY_IN_CHATS` | Let the AI consult the Library in chats (Settings: General, Sources the AI can use) | `true` | `true`, `false` |
+| `HISTORY_IN_CHATS` | Let the AI search and read your past chats in every chat (Settings: General, Sources the AI can use). While it is off, the AI can ask you in a chat | `false` | `true`, `false` |
 | `WEB_SEARCH_IN_CHATS` | Let the AI search the web in chats, in apps that search (Settings: General, Sources the AI can use) | `true` | `true`, `false` |
 | `WIKIPEDIA_IN_CHATS` | Let the AI search and read Wikipedia in chats, in apps that offer it (Settings: General, Sources the AI can use) | `true` | `true`, `false` |
 | `SECOND_OPINION_IN_CHATS` | Let the AI offer a second opinion from another provider with a key in chats, in apps that offer it; it is asked only when you press the button on its reply (Settings: General, Sources the AI can use) | `true` | `true`, `false` |

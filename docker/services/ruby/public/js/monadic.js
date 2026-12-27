@@ -2807,8 +2807,11 @@ document.addEventListener("DOMContentLoaded", function () {
       // The same for running code the AI asked to be allowed.
       const codeRun = window.CodeRunConsent ? window.CodeRunConsent.takeAccept(userMessageText) : null;
       if (window.CodeRunConsent) window.CodeRunConsent.closeChips();
+      // The same for the past chats.
+      const pastChats = window.HistoryConsent ? window.HistoryConsent.takeAccept(userMessageText) : null;
+      if (window.HistoryConsent) window.HistoryConsent.closeChips();
       // The offer this message agrees to, of whichever kind.
-      const accepted = secondOpinion || browserPress || codeRun;
+      const accepted = secondOpinion || browserPress || codeRun || pastChats;
       // What was typed before the button was pressed is back in the box.
       const draftBack = function () {
         const el = $id("message");
@@ -2842,6 +2845,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (secondOpinion) extra.second_opinion_accept = secondOpinion.id;
         if (browserPress) extra.browser_press_accept = browserPress.id;
         if (codeRun) extra.code_run_accept = codeRun.id;
+        if (pastChats) extra.history_accept = pastChats.id;
         const outgoing = Object.keys(extra).length > 0 ? Object.assign({}, params, extra) : params;
         const sendResult = window.BackgroundReply ? window.BackgroundReply.sendReply(outgoing) : window.safeWsSend(outgoing);
         // Not sent: the text stays for the retry.

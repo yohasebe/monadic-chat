@@ -145,6 +145,14 @@ describe('the status bar', () => {
     expect($('status-alarm').hidden).toBe(true);
   });
 
+  it('an error given to setAlert reads as it was written', () => {
+    require('../../docker/services/ruby/public/js/monadic/alert-manager');
+    const words = `Can't reach "A" & <b>B</b>`;
+    window.setAlert(words, 'error');
+    expect(document.getElementById('status-alarm').textContent).toContain(words);
+    expect(document.querySelector('#status-alarm b')).toBeNull();
+  });
+
   it('shows an error as text', () => {
     bar.fail('<img src=x onerror="window.ran = 1"> failed');
     expect($('status-alarm').querySelector('img')).toBeNull();

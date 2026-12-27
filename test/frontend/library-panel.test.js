@@ -153,6 +153,18 @@ describe('library-panel module', () => {
     });
   });
 
+  describe('an entry that could not be deleted', () => {
+    it('gives the reason as it is, to be shown as text', () => {
+      window.setAlert = jest.fn();
+      try {
+        lib.handleDeletedMessage({ res: 'failure', content: `Can't delete "A & B"` });
+        expect(window.setAlert).toHaveBeenCalledWith(`Can't delete "A & B"`, 'error');
+      } finally {
+        delete window.setAlert;
+      }
+    });
+  });
+
   describe('relativeTime', () => {
     it('reports recent timestamps in seconds/minutes/hours', () => {
       const now = Date.now();

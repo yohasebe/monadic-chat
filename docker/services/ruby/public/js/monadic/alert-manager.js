@@ -17,10 +17,11 @@
 
 /**
  * Display a status message or an error.
- * An error is shown as text in the panel above the status bar. Every type is told to the status bar (status-bar.js), which decides what
- * it shows: progress (work under way), warning and danger (a notice, kept
- * until closed), offline and stopped (the connection), and the results
- * success, info and secondary.
+ * An error is shown as text in the panel above the status bar: it is given
+ * as it is, not escaped. The other types are HTML told to the status bar
+ * (status-bar.js), which decides what it shows: progress (work under way),
+ * warning and danger (a notice, kept until closed), offline and stopped (the
+ * connection), and the results success, info and secondary.
  * @param {string|Object} text - Message text or object with content property
  * @param {string} alertType - One of the types above, or error
  */

@@ -178,15 +178,14 @@ describe('ws-connection-handler', () => {
   describe('handleSecretReferencesUnresolved', () => {
     beforeEach(() => {
       window.secretReferencesNoticeShown = false;
-      window.escapeHtml = require('../../docker/services/ruby/public/js/monadic/text-utils.js').escapeHtml;
     });
 
-    it('names the keys in a system card, escaped', () => {
+    it('names the keys as they are, to be shown as text', () => {
       handlers.handleSecretReferencesUnresolved({ keys: ['OPENAI_API_KEY', '<b>X</b>'] });
       expect(setAlert).toHaveBeenCalledTimes(1);
       const [text, type] = setAlert.mock.calls[0];
       expect(type).toBe('error');
-      expect(text).toContain('<code>OPENAI_API_KEY</code>, <code>&lt;b&gt;X&lt;/b&gt;</code>');
+      expect(text).toContain('not set: OPENAI_API_KEY, <b>X</b>. Unlock');
       expect(text).toContain('Unlock 1Password and restart Monadic Chat');
     });
 

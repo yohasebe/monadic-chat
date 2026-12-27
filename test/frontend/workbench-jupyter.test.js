@@ -53,6 +53,7 @@ describe('Opening a notebook in JupyterLab', () => {
     jest.resetModules();
     document.body.innerHTML = `
       <div id="discourse"></div>
+      <div id="work-screen-pane" data-jupyterlab="true"></div>
       <div id="workbench-status"></div>
       <div id="workbench-drafts" hidden></div>
       <div id="workbench-view" hidden></div>`;
@@ -148,7 +149,23 @@ describe('Opening a notebook in JupyterLab', () => {
     expect(asked()).toHaveLength(0);
   });
 
-  test('a notebook on the work screen opens in JupyterLab from its menu', () => {
+  test('without the install option, a link starts nothing and says how to add JupyterLab', () => {
+    document.getElementById('work-screen-pane').dataset.jupyterlab = 'false';
+    document.getElementById('discourse').innerHTML = '<a href="http://127.0.0.1:8889/lab/tree/nb.ipynb">nb</a>';
+    click(document.querySelector('#discourse a'));
+    expect(asked()).toHaveLength(0);
+    expect(opened).toHaveLength(0);
+    expect(window.setAlert).toHaveBeenLastCalledWith(expect.stringContaining('JupyterLab is not installed'), 'warning');
+  });
+
+  test('says the same when the image has no JupyterLab yet', () => {
+    window.Workbench.openInJupyter('nb.ipynb');
+    window.Workbench.onJupyterOpened({ request: asked()[0].request, success: false, error: 'not_installed' });
+    expect(opened[0].close).toHaveBeenCalled();
+    expect(window.setAlert).toHaveBeenLastCalledWith(expect.stringContaining('JupyterLab is not installed'), 'warning');
+  });
+
+  function menuOfNotebook() {
     const item = { id: 'i_nb', kind: 'file', preview: 'text', actor: 'agent', name: 'nb.ipynb', path: 'work/nb.ipynb',
                    sha256: 'a'.repeat(64), version: 'a'.repeat(64), status: 'ok' };
     window.Workbench.onView({
@@ -158,10 +175,19 @@ describe('Opening a notebook in JupyterLab', () => {
     let entries = [];
     window.RowMenu = { open: (_button, list) => { entries = list; } };
     document.querySelector('#workbench-view [data-item="i_nb"] .workbench-item-menu').click();
-    const open = entries.find((e) => e && e.label === 'Open in JupyterLab');
-    expect(open).toBeDefined();
-    open.action();
     delete window.RowMenu;
+    return entries.find((e) => e && e.label === 'Open in JupyterLab');
+  }
+
+  test('a notebook on the work screen opens in JupyterLab from its menu', () => {
+    const open = menuOfNotebook();
+    expect(open.disabled).toBeFalsy();
+    open.action();
     expect(asked()).toEqual([expect.objectContaining({ path: 'work/nb.ipynb' })]);
+  });
+
+  test('without the install option, the menu shows the item disabled with the reason', () => {
+    document.getElementById('work-screen-pane').dataset.jupyterlab = 'false';
+    expect(menuOfNotebook()).toMatchObject({ disabled: true, note: expect.stringContaining('JupyterLab is not installed') });
   });
 });

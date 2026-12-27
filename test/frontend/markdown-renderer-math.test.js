@@ -101,6 +101,16 @@ describe('MarkdownRenderer.extractMath takes what is math and leaves the rest', 
     expect(result.text).toBe('a MATH_INLINE_PLACEHOLDER_0 b MATH_INLINE_PLACEHOLDER_1 c MATH_BLOCK_PLACEHOLDER_0 d MATH_BLOCK_PLACEHOLDER_1');
   });
 
+  test('takes no math from where a link goes', () => {
+    const text = '[w](https://example.com/a_\\(b\\)) [o](/q?$f=x&$t=y) <https://example.com/?$a=b&$c> https://example.com/?$a=b&$c';
+    expect(extractMath(text)).toMatchObject({ text, blocks: [], inlines: [] });
+  });
+
+  test('takes math that holds brackets or an address of its own', () => {
+    expect(extractMath('\\(f[n](x)\\) $\\href{https://example.com/}{y}$').inlines)
+      .toEqual(['f[n](x)', '\\href{https://example.com/}{y}']);
+  });
+
   it('takes a formula beside a price', () => {
     const result = extractMath('$5 for $x+1$');
     expect(result.inlines).toEqual(['x+1']);

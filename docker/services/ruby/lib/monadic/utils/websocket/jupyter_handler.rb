@@ -18,6 +18,8 @@ module WebSocketHelper
     path = Monadic::Utils::JupyterLab.notebook_path(obj['path'])
     return send_to_client(connection, reply.merge('success' => false, 'error' => 'not_a_notebook')) unless path
 
+    return send_to_client(connection, reply.merge('success' => false, 'error' => 'not_installed')) unless Monadic::Utils::JupyterLab.chosen?
+
     ready = Monadic::Utils::ContainerDependencies.python_ready?(reason: 'opening a notebook in JupyterLab')
     unless ready
       error = ready.nil? ? 'not_started' : 'python_starting'
@@ -26,11 +28,11 @@ module WebSocketHelper
 
     tab = Thread.current[:websocket_session_id]
     Thread.new do
-      started = Monadic::Utils::JupyterLab.start
-      answer = if started
-                 reply.merge('success' => true, 'url' => Monadic::Utils::JupyterLab.notebook_url(path))
+      token = Monadic::Utils::JupyterLab.start
+      answer = if token.is_a?(String)
+                 reply.merge('success' => true, 'url' => Monadic::Utils::JupyterLab.notebook_url(path, token))
                else
-                 reply.merge('success' => false, 'error' => 'not_started')
+                 reply.merge('success' => false, 'error' => token == :not_installed ? 'not_installed' : 'not_started')
                end
       send_or_broadcast(answer.to_json, tab)
     rescue StandardError => e

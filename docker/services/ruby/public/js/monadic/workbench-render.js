@@ -210,9 +210,61 @@
   // Markdown as drawn: in a chat that hides words, a placeholder the text
   // holds is shown as its word (WordTable; the text itself is not changed).
   function markdownFragment(text) {
-    const fragment = cleanFragment(markdownParser().render(text));
+    const math = mathOf(text);
+    const fragment = cleanFragment(markdownParser().render(math.text));
     if (window.WordTable && typeof window.WordTable.showWordsIn === 'function') window.WordTable.showWordsIn(fragment);
+    placeMath(fragment, math);
     return fragment;
+  }
+
+  // The math of a Markdown text, by the chat's rule (markdown-renderer.js).
+  // The $ of a hidden word's placeholder (${NAME}) is no mark of math.
+  const WORD_MARK = '\uE000';
+  // A longer text is drawn without its math.
+  const MATH_CHARS = 500000;
+
+  function mathOf(text) {
+    const source = String(text);
+    const renderer = window.MarkdownRenderer;
+    if (!renderer || typeof renderer.extractMath !== 'function' || !window.katex ||
+        source.length > MATH_CHARS) return { text: source };
+    const back = (part) => part.split(WORD_MARK).join('$');
+    const found = renderer.extractMath(source.replace(/\$(?=\{[A-Z][A-Z_]*\})/g, WORD_MARK));
+    const list = (tex, written) => tex.map((part, i) => ({ tex: back(part).trim(), written: back(written[i]) }));
+    return { text: back(found.text), BLOCK: list(found.blocks, found.written.blocks),
+             INLINE: list(found.inlines, found.written.inlines) };
+  }
+
+  // Formulas in place of their placeholders in a cleaned fragment, drawn by
+  // KaTeX without its commands that make links or HTML. In code, and where
+  // KaTeX fails, the text stays as written.
+  function placeMath(fragment, math) {
+    if (!math.BLOCK || !(math.BLOCK.length + math.INLINE.length)) return;
+    const walker = document.createTreeWalker(fragment, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      const parts = node.data.split(/MATH_(BLOCK|INLINE)_PLACEHOLDER_(\d+)/);
+      if (parts.length === 1) return;
+      const inCode = !!(node.parentElement && node.parentElement.closest('code, pre'));
+      const drawn = document.createDocumentFragment();
+      for (let i = 0; i < parts.length; i += 3) {
+        if (parts[i]) drawn.appendChild(document.createTextNode(parts[i]));
+        if (i + 1 >= parts.length) break;
+        const formula = math[parts[i + 1]][Number(parts[i + 2])];
+        const holder = element('span', null);
+        if (!formula) holder.textContent = `MATH_${parts[i + 1]}_PLACEHOLDER_${parts[i + 2]}`;
+        else if (inCode) holder.textContent = formula.written;
+        else {
+          try {
+            window.katex.render(formula.tex, holder, { displayMode: parts[i + 1] === 'BLOCK', throwOnError: false, trust: false,
+                                                       maxSize: 20, macros: Object.assign({}, window.MarkdownRenderer.katexMacros) });
+          } catch (_) { holder.textContent = formula.written; }
+        }
+        drawn.append(...(formula && !inCode ? [holder] : holder.childNodes));
+      }
+      node.replaceWith(drawn);
+    });
   }
 
   function drawMarkdown(box, text, live) {

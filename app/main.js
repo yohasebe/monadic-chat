@@ -2475,6 +2475,7 @@ function updateApplicationMenu() {
   const envCfg = loadSettings() || {};
   const privacyFilterOn = String(envCfg.PRIVACY_FILTER ?? 'true').toLowerCase() !== 'false';
   const extractorServiceOn = String(envCfg.EXTRACTOR_SERVICE || '').toLowerCase() === 'true';
+  const jupyterLabOn = String(envCfg.PYOPT_JUPYTERLAB || '').toLowerCase() === 'true';
 
   // Create standard menu
   const menu = Menu.buildFromTemplate([
@@ -2695,14 +2696,14 @@ function updateApplicationMenu() {
           {
             label: i18n.t('menu.openJupyterLab'),
             click: () => openJupyterLab(),
-            enabled: (currentStatus === 'Running' || currentStatus === 'Ready') && metRequirements
+            enabled: (currentStatus === 'Running' || currentStatus === 'Ready') && metRequirements && jupyterLabOn
           },
           {
             label: i18n.t('menu.stopJupyterLab'),
             click: () => {
               dockerManager.runCommand('stop-jupyter', formatMessage(null, 'messages.stoppingJupyterLab'), 'Starting', 'Running');
             },
-            enabled: (currentStatus === 'Running' || currentStatus === 'Ready') && metRequirements
+            enabled: (currentStatus === 'Running' || currentStatus === 'Ready') && metRequirements && jupyterLabOn
           },
           {
             type: 'separator'
@@ -3442,24 +3443,24 @@ function openBrowser(url, outside = false, forceOpen = false) {
 }
 
 // JupyterLab in the system browser: started first unless it answers
-// (run_jupyter.sh), then opened only once it answers.
+// (run_jupyter.sh), then opened with the token of its start, which is given
+// only while it answers.
 const JUPYTER_URL = 'http://127.0.0.1:8889';
 
-function jupyterAnswers() {
+function jupyterToken() {
   return new Promise((resolve) => {
-    const request = require('http').get(`${JUPYTER_URL}/api/status`, { timeout: 3000 }, (response) => {
-      response.resume();
-      resolve(response.statusCode === 200);
+    exec(monadicCmd('jupyter-token'), { timeout: 20000 }, (error, stdout) => {
+      const found = error ? null : String(stdout || '').match(/^[\w-]{32,}$/m);
+      resolve(found ? found[0] : null);
     });
-    request.on('timeout', () => request.destroy());
-    request.on('error', () => resolve(false));
   });
 }
 
 async function openJupyterLab() {
   openMainWindow();
   await dockerManager.runCommand('start-jupyter', formatMessage(null, 'messages.startingJupyterLab'), 'Starting', 'Running');
-  if (await jupyterAnswers()) shell.openExternal(`${JUPYTER_URL}/lab/tree`);
+  const token = await jupyterToken();
+  if (token) shell.openExternal(`${JUPYTER_URL}/lab?token=${token}`);
 }
 
 function openSettingsWindow(category = null) {

@@ -1,0 +1,6 @@
+# Added by monadic.sh when the JupyterLab install option is on: JupyterLab's
+# port, on this machine only. Without the option nothing is published.
+services:
+  python_service:
+    ports:
+      - "127.0.0.1:8889:8889"

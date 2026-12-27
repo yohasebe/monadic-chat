@@ -436,8 +436,9 @@
   MarkdownRenderer.katexMacros = katexMacros;
 
   // Code: a fenced block (to its closing fence, or to the end) or a code
-  // span. Nothing in it is math.
-  const CODE = /(^|\n)[ ]{0,3}(`{3,}|~{3,})[^\n]*(?:[\s\S]*?\n[ ]{0,3}\2[`~]*[ \t]*(?=\n|$)|[\s\S]*$)|(`+)[\s\S]*?[^`]\3(?!`)/g;
+  // span. Then addresses: where a link goes, <https://...>, and one in the
+  // text (not in \href{...}). Nothing in them is math.
+  const NOT_MATH = /(^|\n)[ ]{0,3}(`{3,}|~{3,})[^\n]*(?:[\s\S]*?\n[ ]{0,3}\2[`~]*[ \t]*(?=\n|$)|[\s\S]*$)|(`+)[\s\S]*?[^`]\3(?!`)|\]\((?:[A-Za-z][A-Za-z0-9+.-]*:|[\/#.<])(?:\\.|[^()\\\n]|\((?:\\.|[^()\\\n])*\))*\)|<[A-Za-z][A-Za-z0-9+.-]*:[^<>\s]*>|(?<!\{)\bhttps?:\/\/[!-;=?-~]+/g;
   // Math: $$...$$ and \[...\] on their own; \(...\) and $...$ in a line. A
   // single $ follows Pandoc's rule: the opening one is not followed by a
   // space, the closing one is not after a space and not before a digit, so
@@ -446,27 +447,31 @@
 
   // The math of the text outside code, each put in the text as a
   // placeholder (MATH_BLOCK_PLACEHOLDER_n, MATH_INLINE_PLACEHOLDER_n).
+  // written has each as it stands in the text, with its marks.
   MarkdownRenderer.extractMath = function(text) {
     const blocks = [];
     const inlines = [];
+    const written = { blocks: [], inlines: [] };
     const take = (part) => part.replace(MATH, (match, dollars, bracket, paren, single) => {
       if (dollars !== undefined || bracket !== undefined) {
         blocks.push(dollars !== undefined ? dollars : bracket);
+        written.blocks.push(match);
         return `MATH_BLOCK_PLACEHOLDER_${blocks.length - 1}`;
       }
       inlines.push(paren !== undefined ? paren : single);
+      written.inlines.push(match);
       return `MATH_INLINE_PLACEHOLDER_${inlines.length - 1}`;
     });
     let out = '';
     let last = 0;
-    text.replace(CODE, (match, ...args) => {
+    text.replace(NOT_MATH, (match, ...args) => {
       const at = args[args.length - 2];
       out += take(text.slice(last, at)) + match;
       last = at + match.length;
       return match;
     });
     out += take(text.slice(last));
-    return { text: out, blocks, inlines };
+    return { text: out, blocks, inlines, written };
   };
   window.MarkdownRenderer = MarkdownRenderer;
 

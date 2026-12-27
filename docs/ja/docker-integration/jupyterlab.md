@@ -2,14 +2,24 @@
 
 Monadic Chat は、Python によるデータの分析と可視化の環境である JupyterLab を、Python コンテナで起動できます。
 
+## JupyterLab のインストール
+
+JupyterLab は Python コンテナのインストールオプションで、既定ではオフです。
+
+1. Monadic Chat を停止し、**アクション → インストールオプション** を開きます
+2. **JupyterLab** をオンにして保存します
+3. **アクション → Pythonコンテナをビルド** を選びます
+
+入れていないときは、**JupyterLab を開く** と **JupyterLab で開く** は押せません。AI がノートブックを作り、実行し、表示するのに JupyterLab は要りません。
+
 ## JupyterLab の起動
 
-Monadic Chat のコンソールで **アクション → JupyterLab を開く** を選びます。JupyterLab が動いていなければ起動し、ブラウザーで開きます。このメニューは、Monadic Chat が動いている間に使えます。
+Monadic Chat のコンソールで **アクション → JupyterLab を開く** を選びます。JupyterLab が動いていなければ起動し、ブラウザーで開きます。このメニューは、JupyterLab を入れた Monadic Chat が動いている間に使えます。
 
 ページからノートブックを開いたときにも、JupyterLab が起動します。会話の中のノートブックのリンクか、[作業画面](../basic-usage/web-interface.md#work-screen)に表示したノートブックの下の **JupyterLab で開く** を押してください。ページは JupyterLab を起動していることを表示し、準備ができるとノートブックを開きます。履歴から会話を開いたときや、AI がノートブックを作って実行したときには、JupyterLab は起動しません。
 
-- JupyterLab は [http://localhost:8889](http://localhost:8889)（または [http://127.0.0.1:8889](http://127.0.0.1:8889)）で開きます
-- パスワードやトークンは要りません。JupyterLab には、お使いのコンピューターからだけ接続できます
+- JupyterLab は `http://127.0.0.1:8889` で開きます。お使いのコンピューターからだけ接続できます
+- JupyterLab は、起動のたびに新しく作られるトークンを求めます。Monadic Chat はトークンを付けて開きます。トークンのないアドレスでは、ログインのページが表示されます
 
 ![アクション メニュー](../assets/images/figures/menu-actions.svg)
 
@@ -33,7 +43,7 @@ Jupyter Notebook アプリでは、チャットの AI エージェントにノ�
 
 実行するたびに新しいカーネルが立ち上がり、セルを上から実行して、最初にエラーになったセルで止まります。実行を止めるには **キャンセル** を押します。
 
-Jupyter Notebook アプリは、OpenAI、Anthropic、Gemini、xAI で使えます。
+Jupyter Notebook アプリは、OpenAI、Anthropic、Gemini、Meta、xAI で使えます。
 
 ## JupyterLab を使うときのヒント
 

@@ -4,7 +4,7 @@ Internal documentation for the Python service (`docker/services/python/`), which
 
 ## Container
 
-- **JupyterLab** on port 8889, bound to `127.0.0.1`.
+- **JupyterLab**, an install option (`PYOPT_JUPYTERLAB`), on port 8889, bound to `127.0.0.1`. `run_jupyter.sh` starts it with a new token and gives the token with `run_jupyter.sh token`.
 - **Base packages** (installed in `Dockerfile` with pinned versions): NumPy, pandas, statsmodels, scikit-learn, Matplotlib, seaborn, SymPy, Plotly, pdfplumber, Selenium client, OpenCV, Graphviz and others; Silero VAD on onnxruntime for speech segments.
 - **Scripts** under `scripts/` (`cli_tools`, `converters`, `music`, `utilities`), run by the Ruby side with `send_command`.
 

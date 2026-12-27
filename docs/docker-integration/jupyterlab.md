@@ -2,14 +2,24 @@
 
 Monadic Chat can start JupyterLab, an environment for data analysis and visualization with Python, in the Python container.
 
+## Installing JupyterLab
+
+JupyterLab is an install option of the Python container, off by default.
+
+1. Stop Monadic Chat and open **Actions → Install Options**
+2. Turn on **JupyterLab** and save
+3. Choose **Actions → Build Python Container**
+
+Without it, **Open JupyterLab** and **Open in JupyterLab** are disabled. The AI makes, runs and shows notebooks without JupyterLab.
+
 ## Launching JupyterLab
 
-Choose **Actions → Open JupyterLab** in the Monadic Chat console: JupyterLab starts when it is not running, and opens in your browser. The menu item is available while Monadic Chat is running.
+Choose **Actions → Open JupyterLab** in the Monadic Chat console: JupyterLab starts when it is not running, and opens in your browser. The menu item is available while Monadic Chat is running with JupyterLab installed.
 
 JupyterLab also starts when you open a notebook from the page: click a notebook's link in the conversation, or **Open in JupyterLab** under a notebook shown in the [work screen](../basic-usage/web-interface.md#work-screen). The page says that JupyterLab is starting, and opens the notebook once it is ready. Opening a chat from the history, or the AI making and running a notebook, does not start JupyterLab.
 
-- JupyterLab opens at [http://localhost:8889](http://localhost:8889) (or [http://127.0.0.1:8889](http://127.0.0.1:8889))
-- No password or token is required; JupyterLab is reachable only from your computer
+- JupyterLab opens at `http://127.0.0.1:8889`, reachable only from your computer
+- JupyterLab asks for a token made anew each time it starts. Monadic Chat opens it with the token; the address without it shows a login page
 
 ![The Actions menu](../assets/images/figures/menu-actions.svg)
 
@@ -33,7 +43,7 @@ The agent changes and runs the notebooks made in the chat you are in. A chat you
 
 Each run starts a new kernel, runs the cells from the top and stops at the first one that raises an error. To stop a run, click **Cancel**.
 
-The Jupyter Notebook app is available for OpenAI, Anthropic, Gemini, and xAI.
+The Jupyter Notebook app is available for OpenAI, Anthropic, Gemini, Meta, and xAI.
 
 ## Tips for Using JupyterLab
 

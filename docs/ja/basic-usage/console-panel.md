@@ -37,7 +37,7 @@ Monadic Chatを終了します。
 
 ![アクション メニュー](../assets/images/figures/menu-actions.svg)
 
-ビルドのコマンドは Monadic Chat が止まっているとき、JupyterLab のコマンドは動いているとき、ドキュメント DB のコマンドは止まっているときに使えます。
+ビルドのコマンドは Monadic Chat が止まっているとき、JupyterLab のコマンドは JupyterLab を入れて動いているとき、ドキュメント DB のコマンドは止まっているときに使えます。
 
 **インストールオプション** <br />
 設定ウィンドウのインストールオプションの項目を開きます。サービスコンテナにインストールするオプションパッケージ（LaTeX、Pythonライブラリ、伏せる名前を探す追加言語など）を選択できます。
@@ -70,7 +70,7 @@ AI エージェントが使うイメージとコンテナ（`monadic-chat-python
 書庫の品質パックが使うコンテナ（`monadic-chat-extractor-container`）のイメージをダウンロードします。品質パックをインストールしているときに使えます。
 
 **JupyterLab を開く** <br />
-JupyterLab（[http://localhost:8889](http://localhost:8889)）をブラウザーで開きます。動いていなければ、先に起動します。詳細は[JupyterLabとの連携](../docker-integration/jupyterlab.md)を参照してください。
+JupyterLab をブラウザーで開きます。動いていなければ、先に起動します。JupyterLab はインストールオプションです。詳細は[JupyterLabとの連携](../docker-integration/jupyterlab.md)を参照してください。
 
 **JupyterLabを停止** <br />
 JupyterLabを停止します。
@@ -232,7 +232,7 @@ MCPクライアントがすべてのリクエストに付けるトークンで�
 
 ![設定：インストールオプション](../assets/images/figures/settings-install-options.svg)
 
-Python コンテナにインストールするオプションパッケージを選択します: LaTeX、Pythonライブラリ（NLTK、spaCy、gensim、MediaPipe、Transformers）、音楽分析（librosa、madmom）、システムツール（ImageMagick）。保存しても再ビルドは行われません。次回の起動時に**再ビルドして起動**が提示されるか、**アクション → Pythonコンテナをビルド** から手動で実行します。
+Python コンテナにインストールするオプションパッケージを選択します: LaTeX、Pythonライブラリ（NLTK、spaCy、gensim、MediaPipe、Transformers）、JupyterLab、音楽分析（librosa、madmom）、システムツール（ImageMagick）。保存しても再ビルドは行われません。次回の起動時に**再ビルドして起動**が提示されるか、**アクション → Pythonコンテナをビルド** から手動で実行します。
 
 同じパネルには、さらに 2 つのグループがあります。
 
@@ -243,7 +243,7 @@ Python コンテナにインストールするオプションパッケージを�
 
 ![設定：アクション](../assets/images/figures/settings-actions.svg)
 
-Docker の状態を表示し、アクション メニューの操作を提供します：開始、停止、再起動、コンテナのビルド（ビルドの前にコンテナを止める必要があります）、JupyterLab の起動と停止、ドキュメント DB のインポートとエクスポート。操作を実行すると、保存していない設定を先に保存します。
+Docker の状態を表示し、アクション メニューの操作を提供します：開始、停止、再起動、コンテナのビルド（ビルドの前にコンテナを止める必要があります）、JupyterLab を開くことと停止（入れたとき）、ドキュメント DB のインポートとエクスポート。操作を実行すると、保存していない設定を先に保存します。
 
 **ヘルプデータ** は、ヘルプデータ（AI が Monadic Chat のマニュアルとして読むドキュメント）がインストールされているかを表示し、インストール・更新・再インストールを行います。[ヘルプシステム](../advanced-topics/help-system.md)を参照してください。
 

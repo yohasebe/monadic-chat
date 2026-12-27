@@ -404,7 +404,7 @@
             </div>
           </div>
           </div>
-          <div id="work-screen-pane" role="tabpanel" aria-labelledby="side-tab-work" hidden>
+          <div id="work-screen-pane" data-jupyterlab="<%= Monadic::Utils::JupyterLab.chosen? %>" role="tabpanel" aria-labelledby="side-tab-work" hidden>
             <%# A file from the computer, put on the work screen: chosen here or dropped on the pane (workbench.js). %>
             <%# Stays under the side column's bar while the work screen scrolls. %>
             <div class="workbench-head">

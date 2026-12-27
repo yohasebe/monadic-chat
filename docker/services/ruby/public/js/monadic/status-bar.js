@@ -244,7 +244,6 @@
     const atEnd = main && main.scrollHeight - main.scrollTop - main.clientHeight <= 2;
     document.documentElement.style.setProperty('--status-alarm-height', `${height}px`);
     if (atEnd) main.scrollTop = main.scrollHeight;
-    if (window.uiUtils && window.uiUtils.adjustScrollButtons) window.uiUtils.adjustScrollButtons();
   }
 
   function drawDetail(now) {

@@ -13,7 +13,6 @@ const UI_BREAKPOINTS = {
 
 // UI Animation and timing configurations
 const UI_TIMING = {
-  SCROLL_THRESHOLD: 100,           // Pixels to scroll before showing buttons
   RESIZE_DEBOUNCE: 250,            // Debounce for window resize
   RESIZE_OBSERVER_DEBOUNCE: 200,   // Debounce for ResizeObserver
   TOGGLE_ANIMATION: 200,            // Toggle button animation duration
@@ -35,7 +34,6 @@ const UI_ZINDEX = {
   // Overlay layers
   OVERLAY_BACKDROP: 1000,     // Menu overlay, backdrop
   OVERLAY_CONTENT: 1040,      // Overlay content (menus)
-  SCROLL_BUTTONS: 1050,       // Scroll to top/bottom buttons
   
   // Modal layers
   MODAL_BACKDROP: 2000,       // Modal backdrop

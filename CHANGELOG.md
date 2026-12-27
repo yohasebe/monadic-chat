@@ -30,7 +30,8 @@
     - The Workflow Viewer and the app's description show `Tools (Always)` and `Tools (Conditional)` closed, with a count; click one to open it
     - In the system settings, `Max Context Size` and `Max Output Tokens` are under `Limits`, beside the initial prompts
     - A finished reply is shown from its first line
-    - The buttons to the top and the end of the chat stay at the foot of the view
+    - The buttons to the top and the end of each column are at the right end of its bar
+    - A long name of an item on the work screen stays on one line, with its middle left out; point at it for the whole
     - When code the AI ran leaves files, the `Files` tab comes forward at the end of the reply
     - Files for the AI go on the work screen; the attach and `Audio/MIDI` buttons below the message box are removed
     - The work screen has the tabs `Files`, `Whiteboard` and `Browser`; `Files` shows the desk of the present turn (`Now`, `Latest`), newest first, and a message's card shows the desk its turn left

@@ -1091,7 +1091,6 @@
   function wirePlaces(at) {
     $on(at.body, 'scroll', () => {
       unpin();
-      placeJump();
       viewSoon();
     }, { passive: true });
   }
@@ -1105,6 +1104,7 @@
     const head = element('button', 'workbench-section-head');
     head.type = 'button';
     head.addEventListener('click', () => choose(node));
+    if (window.MonadicTip) window.MonadicTip.attach(head, { delay: { show: 300, hide: 0 } });
     bar.appendChild(head);
     node.append(bar, element('div', 'workbench-body'), element('div', 'workbench-info'));
     // Touching another item, or moving to it with the keyboard, makes it
@@ -1149,12 +1149,15 @@
     if (!head) return;
     // The whiteboard in its tab is named as the tab is (its file is named
     // in its menu's export).
-    head.textContent = filling(item) && isWhiteboard(item) ? areaName('whiteboard') : label(item);
+    const name = filling(item) && isWhiteboard(item) ? areaName('whiteboard') : label(item);
+    $name(head, name);
+    head.setAttribute('aria-label', name);
     node.classList.toggle('is-latest', placeOf(item) === 'latest');
     const fixed = filling(item);
     node.classList.toggle('is-folded', !fixed && foldedHere().has(item.id));
-    // The item's place in the shared folder, shown on the pointer.
-    if (item.path) head.title = item.path; else head.removeAttribute('title');
+    // The item's place in the shared folder, or its whole name, shown on
+    // the pointer.
+    head.title = item.path || name;
     head.setAttribute('aria-current', focused ? 'true' : 'false');
     Array.from(bar.querySelectorAll(':scope > .workbench-fold, :scope > .workbench-item-tag, ' +
       ':scope > .workbench-section-moves')).forEach((el) => el.remove());
@@ -2817,7 +2820,6 @@
     drawNotes();
     [drawnBody].concat(Array.from(others.values())).forEach(drawEarlierMarks);
     drawMarksLine();
-    placeJump();
     viewSoon();
     // The browser on the desk is watched while it can be seen, and the
     // user's operation of it ends when a reply begins.
@@ -2864,52 +2866,14 @@
     if (!viewTimer) viewTimer = setTimeout(tellView, VIEW_MS);
   }
 
-  // ---- to the top and the end ----------------------------------------
-
-  // The two buttons, while the desk is longer than its view: each kept
-  // from where it would not move.
-  const AT_END = 4;
-
-  function placeJump() {
-    const group = document.querySelector('#work-screen-pane .workbench-jump');
-    if (!group) return;
-    const scroller = places && places.body;
-    const room = scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
-    group.hidden = !(room > AT_END);
-    if (group.hidden) return;
-    const top = $id('workbench-top');
-    const bottom = $id('workbench-bottom');
-    const name = places.name;
-    if (top) {
-      top.disabled = scroller.scrollTop <= AT_END;
-      top.setAttribute('aria-label', `${t('ui.workbench.toTop', 'To the top of the work screen')}: ${name}`);
-    }
-    if (bottom) {
-      bottom.disabled = room - scroller.scrollTop <= AT_END;
-      bottom.setAttribute('aria-label', `${t('ui.workbench.toBottom', 'To the end of the work screen')}: ${name}`);
-    }
-  }
-
-  function jump(toEnd) {
-    if (!places) return;
-    places.body.scrollTo({ top: toEnd ? places.body.scrollHeight : 0, behavior: 'smooth' });
-  }
-
-  function wireJump() {
-    $on($id('workbench-top'), 'click', () => jump(false));
-    $on($id('workbench-bottom'), 'click', () => jump(true));
-    window.addEventListener('resize', placeJump);
+  function wireView() {
     window.addEventListener('resize', viewSoon);
     // What is drawn grows after it is placed (an image, a PDF's pages).
     const pane = $id('work-screen-pane');
     if (pane && typeof ResizeObserver === 'function') {
-      new ResizeObserver(() => {
-        keepPinned();
-        placeJump();
-      }).observe(pane);
+      new ResizeObserver(() => keepPinned()).observe(pane);
     }
     ['wheel', 'touchstart', 'keydown'].forEach((type) => $on(pane, type, unpin, { passive: true }));
-    placeJump();
   }
 
   // ---- selection -----------------------------------------------------
@@ -4772,12 +4736,12 @@
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', wirePut);
-    document.addEventListener('DOMContentLoaded', wireJump);
+    document.addEventListener('DOMContentLoaded', wireView);
     document.addEventListener('DOMContentLoaded', wireTabs);
     document.addEventListener('DOMContentLoaded', wireSideTabs);
   } else {
     wirePut();
-    wireJump();
+    wireView();
     wireTabs();
     wireSideTabs();
   }

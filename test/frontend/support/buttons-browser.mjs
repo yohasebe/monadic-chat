@@ -113,9 +113,9 @@ const everyButton = () => {
       height: r.height, width: r.width, cut: b.scrollWidth - b.clientWidth,
       meaning: ['btn-primary', 'btn-secondary', 'btn-danger', 'btn-warning'].find((k) => b.classList.contains(k)) || null,
       tool: b.classList.contains('btn-tool'),
-      // A tool sits on its group's panel (or on the top bar); clear, it
+      // A tool sits on its group's panel (or on the top bar or a column's); clear, it
       // shows that color.
-      panel: b.closest('.btn-panel, .navbar') ? getComputedStyle(b.closest('.btn-panel, .navbar')).backgroundColor : null,
+      panel: b.closest('.btn-panel, .navbar, .column-bar') ? getComputedStyle(b.closest('.btn-panel, .navbar, .column-bar')).backgroundColor : null,
       // What shows behind a clear button: the nearest filled box around it.
       behind: (() => {
         for (let el = b.parentElement; el; el = el.parentElement) {
@@ -319,11 +319,11 @@ async function main() {
       [names, japanese].forEach((set) => [700, 568, 500, 400, 340].forEach((width) => {
         row.style.width = `${width}px`;
         Object.entries(set).forEach(([id, name]) => { document.querySelector(`#workbench-tab-${id} > span[data-i18n]`).textContent = name; });
-        const parts = [document.getElementById('workbench-tabs'), document.getElementById('workbench-put'), row.querySelector('.workbench-jump')]
+        const parts = [document.getElementById('workbench-tabs'), document.getElementById('workbench-put')]
           .map((el) => el.getBoundingClientRect());
         const tabs = Array.from(row.querySelectorAll('.workbench-tab'));
         measured.push({ width, real: row.getBoundingClientRect().width, middles: parts.map((r) => r.top + r.height / 2), apart: parts.slice(1).map((r, i) => r.left - parts[i].right),
-          over: parts[2].right - row.getBoundingClientRect().right, cut: tabs.map((t) => t.scrollWidth - t.clientWidth),
+          over: parts[1].right - row.getBoundingClientRect().right, cut: tabs.map((t) => t.scrollWidth - t.clientWidth),
           named: tabs.every((t) => t.textContent.trim() && t.getBoundingClientRect().width > 20) });
       }));
       return measured;

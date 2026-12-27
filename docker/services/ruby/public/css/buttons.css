@@ -11,7 +11,6 @@
  * and may have a form, whatever its meaning:
  *   btn-tool  clear on its group's panel (btn-panel), the chosen one filled
  *   btn-outline  a grey line and no fill, for a row of quieter actions
- *   btn-fab   floating over the page
  *   btn-link  text only
  *   btn-icon  an icon alone: at least as wide as it is tall
  * Two sizes, the base and btn-sm, each a least height: the text keeps the
@@ -186,9 +185,6 @@
     cursor: not-allowed;
   }
 
-  .btn-fab {
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-  }
   .btn.btn-link {
     --btn-fg: var(--pal-accent-text);
     --btn-hover-fg: var(--pal-accent-strong);

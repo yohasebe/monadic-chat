@@ -316,6 +316,11 @@
               <button type="button" id="side-tab-history" class="side-pane-tab" role="tab" aria-selected="false" aria-controls="history-pane" data-pane="history" tabindex="-1" hidden><span data-i18n="ui.sidePane.history">History</span></button>
               <button type="button" id="side-tab-library" class="side-pane-tab" role="tab" aria-selected="false" aria-controls="library-pane" data-pane="library" tabindex="-1"><span data-i18n="ui.sidePane.library">Library</span></button>
             </div>
+            <%# To the top and the end of the column, while it is longer than its view (column-jump.js). %>
+            <div class="column-jump" role="group" aria-label="Side panel" data-i18n-aria-label="ui.sidePane.label" hidden>
+              <button type="button" class="btn btn-sm btn-tool btn-icon" data-jump="top" title="To the top" aria-label="To the top" data-i18n-title="ui.columnTop" data-i18n-aria-label="ui.columnTop"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+              <button type="button" class="btn btn-sm btn-tool btn-icon" data-jump="end" title="To the end" aria-label="To the end" data-i18n-title="ui.columnEnd" data-i18n-aria-label="ui.columnEnd"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
+            </div>
           </div>
           <div id="settings-pane" role="tabpanel" aria-labelledby="side-tab-settings">
           <div id="monadic-info-panel" class="mb-3 rounded shaded-panel overflow-hidden">
@@ -424,11 +429,6 @@
                 <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
               </button>
               <input type="file" id="workbench-put-input" multiple hidden>
-              <%# To the top and the end of the work screen, while it is longer than the column (workbench.js). %>
-              <span class="workbench-jump" hidden>
-                <button type="button" class="btn btn-sm btn-secondary btn-icon" id="workbench-top" title="To the top of the work screen" aria-label="To the top of the work screen" data-i18n-title="ui.workbench.toTop" data-i18n-aria-label="ui.workbench.toTop"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
-                <button type="button" class="btn btn-sm btn-secondary btn-icon" id="workbench-bottom" title="To the end of the work screen" aria-label="To the end of the work screen" data-i18n-title="ui.workbench.toBottom" data-i18n-aria-label="ui.workbench.toBottom"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
-              </span>
             </div>
             <div class="workbench-drop-hint" aria-hidden="true" data-i18n="ui.workbench.dropHere">Drop to put it on the work screen</div>
             </div>
@@ -577,6 +577,11 @@
                 <span id="summary-model-name" class="text-secondary me-2"></span>
                 <span id="summary-indicators"></span>
               </div>
+            </div>
+            <%# To the top and the end of the column, while it is longer than its view (column-jump.js). %>
+            <div class="column-jump" role="group" aria-label="Main column" data-i18n-aria-label="ui.mainTabs.label" hidden>
+              <button type="button" class="btn btn-sm btn-tool btn-icon" data-jump="top" title="To the top" aria-label="To the top" data-i18n-title="ui.columnTop" data-i18n-aria-label="ui.columnTop"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+              <button type="button" class="btn btn-sm btn-tool btn-icon" data-jump="end" title="To the end" aria-label="To the end" data-i18n-title="ui.columnEnd" data-i18n-aria-label="ui.columnEnd"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
             </div>
           </div>
           <div id="config-wrapper">
@@ -1540,10 +1545,6 @@
     
     <!-- No inline styles - all styles moved to monadic.css -->
     
-    <!-- Scroll buttons - outside main container for proper floating -->
-    <button type="button" id="back_to_bottom" class="btn btn-secondary btn-sm btn-icon btn-fab" title="To the end of the chat" aria-label="To the end of the chat" data-i18n-title="ui.chatBottom" data-i18n-aria-label="ui.chatBottom" style="display: none;"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
-    <button type="button" id="back_to_top" class="btn btn-secondary btn-sm btn-icon btn-fab" title="To the top of the chat" aria-label="To the top of the chat" data-i18n-title="ui.chatTop" data-i18n-aria-label="ui.chatTop" style="display: none;"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
-
     <!-- TTS Notice Toast -->
     <div id="tts-toast-container" class="position-fixed bottom-0 end-0 p-3" style="z-index: 1055;">
       <div id="tts-toast" class="toast" role="status" aria-live="polite" aria-atomic="true">

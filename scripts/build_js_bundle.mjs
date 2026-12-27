@@ -76,6 +76,7 @@ const FILES = [
   "js/monadic/dom-helpers.js",
   "js/monadic/disclosure.js",
   "js/monadic/layout-controller.js",
+  "js/monadic/column-jump.js",
   "js/monadic/main-tabs.js",
   "js/monadic/ui-utilities.js",
   "js/monadic/workflow-viewer.js",

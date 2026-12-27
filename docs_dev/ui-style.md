@@ -26,7 +26,7 @@ A choice of one among a few (layout, theme) is a group of tool buttons on one pa
 - A select is as wide as its longest choice; the field beside it gives up the room.
 - Headings use `--text-secondary` in both themes, never a fixed grey.
 - A code block is one box on the code ground (`--bg-code`); highlight.js colors it with the GitHub palette, GitHub Dark's in the dark theme (`syntax-themes.css`). Table cells read from the left.
-- Floating buttons over the conversation stay above the message box while it is in view.
+- Nothing floats over the conversation in a wide column: the buttons to its top and end are in the column's bar (`column-jump.js`); in a column too narrow for them they float under the bar's right end.
 
 ## Items on the work screen
 

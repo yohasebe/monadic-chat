@@ -44,8 +44,6 @@ document.body.innerHTML = `
 <div id="tools-badge"></div>
 <div id="math-badge"></div>
 <div id="initial-prompt-toggle"></div>
-<div id="back_to_top"></div>
-<div id="back_to_bottom"></div>
 <div id="alert-message"></div>
 <div id="monadic-spinner"></div>
 <div id="voice-panel"></div>
@@ -61,7 +59,6 @@ global.savedSetting = jest.fn().mockReturnValue('');
 // Additional mocks needed for monadic.js
 global.defaultApp = 'Chat';
 global.DEFAULT_MAX_OUTPUT_TOKENS = 2000;
-global.adjustScrollButtons = jest.fn();
 global.runningOnFirefox = false;
 global.runningOnChrome = true;
 global.runningOnEdge = false;

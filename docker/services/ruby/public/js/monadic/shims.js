@@ -83,64 +83,6 @@ window.shims.uiUtils = {
     window.shims.uiUtils.autoResize(textarea, initialHeight);
   },
 
-  // Adjusts scroll buttons visibility based on scroll position
-  adjustScrollButtons: function() {
-    var mainPanel = $id('main');
-    if (!mainPanel) return;
-
-    // The conversation is not shown (the side column alone): no scroll buttons
-    if (window.LayoutController && window.LayoutController.isMainHidden()) {
-      $hide($id('back_to_top'));
-      $hide($id('back_to_bottom'));
-      return;
-    }
-
-    // Also check for menu-visible class (mobile menu state)
-    if (document.body.classList.contains('menu-visible')) {
-      var topBtn2 = $id('back_to_top');
-      var bottomBtn2 = $id('back_to_bottom');
-      $hide(topBtn2);
-      $hide(bottomBtn2);
-      return;
-    }
-
-    var mainHeight = mainPanel.clientHeight;
-    var mainScrollHeight = mainPanel.scrollHeight;
-    var mainScrollTop = mainPanel.scrollTop;
-
-    // Position buttons relative to main panel
-    var mainRect = mainPanel.getBoundingClientRect();
-    var mainWidth = mainPanel.clientWidth;
-    if (mainRect) {
-      var buttonRight = window.innerWidth - (mainRect.left + mainWidth) + 30;
-      var backToTop = $id('back_to_top');
-      var backToBottom = $id('back_to_bottom');
-      if (backToTop) backToTop.style.right = buttonRight + "px";
-      if (backToBottom) backToBottom.style.right = buttonRight + "px";
-    }
-
-    // Calculate thresholds (100px minimum scroll to show buttons)
-    var scrollThreshold = 100;
-
-    var backToTopBtn = $id('back_to_top');
-    var backToBottomBtn = $id('back_to_bottom');
-
-    // Show top button when scrolled down enough from the top
-    if (mainScrollTop > scrollThreshold) {
-      $show(backToTopBtn);
-    } else {
-      $hide(backToTopBtn);
-    }
-
-    // Show bottom button when not near the bottom
-    var distanceFromBottom = mainScrollHeight - mainScrollTop - mainHeight;
-    if (distanceFromBottom > scrollThreshold) {
-      $show(backToBottomBtn);
-    } else {
-      $hide(backToBottomBtn);
-    }
-  },
-
   // Gives a card header's controls their tooltips (MonadicTip)
   setupTooltips: function(container) {
     if (!container || !window.MonadicTip) return;

@@ -21,6 +21,8 @@ const ROW = (name) => `<li class="sfp-row"><button type="button" class="sfp-chec
   + `<button type="button" class="sfp-name"><i class="fa-regular fa-file sfp-icon sf-kind-other"></i><span class="sfp-text"><span class="sfp-label">${name}</span>`
   + `<span class="sfp-meta">Nov 8, 2026, 08:45 PM · 1.2 MB</span><span class="sfp-meta sfp-what">Generated file</span></span></button>`
   + `<button type="button" class="btn btn-sm sfp-row-menu" aria-haspopup="menu"><i class="fa-solid fa-ellipsis"></i></button></li>`;
+// The two buttons of each column's bar, as the view has them.
+const [MENU_JUMP, MAIN_JUMP] = VIEW.replace(/<%#[\s\S]*?%>/g, '').match(/<div class="column-jump"[\s\S]*?<\/div>/g);
 const LIST_TAG = '<ul id="sfp-list" class="sfp-list mb-2" tabindex="0" aria-label="Files" data-i18n-aria-label="ui.sharedFolderPanel.listLabel"></ul>';
 const FILES = between('<div id="shared-files-pane"', '<div id="history-pane"')
   .replace(LIST_TAG, `<ul id="sfp-list" class="sfp-list mb-2" tabindex="0">${Array.from({ length: 30 }, (_, i) => ROW(`notes_${i}_a_rather_long_file_name.txt`)).join('')}</ul>`);
@@ -44,7 +46,7 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8">
         <button type="button" id="side-tab-work" class="side-pane-tab" role="tab" aria-selected="false" aria-controls="work-screen-pane" data-pane="work" tabindex="-1">Work screen</button>
         <button type="button" id="side-tab-files" class="side-pane-tab" role="tab" aria-selected="false" aria-controls="shared-files-pane" data-pane="files" tabindex="-1">Files</button>
         <button type="button" id="side-tab-history" class="side-pane-tab" role="tab" aria-selected="false" aria-controls="history-pane" data-pane="history" tabindex="-1">History</button>
-      </div></div>
+      </div>${MENU_JUMP}</div>
       <div id="settings-pane" role="tabpanel">${filler(80, 'setting')}</div>
       <div id="work-screen-pane" role="tabpanel" hidden></div>
       ${FILES}
@@ -55,7 +57,7 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8">
       <div class="column-bar"><div id="config-summary" class="rounded shaded-panel"><div class="d-flex align-items-center flex-grow-1"><div class="summary-tabs me-3" role="tablist">
         <button type="button" id="summary-tab-settings" class="summary-tab" role="tab" aria-selected="false" tabindex="-1">Current settings</button>
         <button type="button" id="summary-tab-session" class="summary-tab" role="tab" aria-selected="true">Session</button>
-      </div><span class="fw-semibold">Chat</span></div></div></div>
+      </div><span class="fw-semibold">Chat</span></div></div>${MAIN_JUMP}</div>
       <div id="config-wrapper"><div id="config-body">${filler(40, 'config')}</div></div>
       <div id="main-panel"><pre id="wide">${'x'.repeat(3000)}</pre>${filler(80, 'message')}</div>
     </div>
@@ -64,6 +66,7 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <script src="/js/monadic/dom-helpers.js"></script>
 <script src="/js/monadic/saved-settings.js"></script>
 <script src="/js/monadic/layout-controller.js"></script>
+<script src="/js/monadic/column-jump.js"></script>
 <script src="/js/monadic/row-menu.js"></script>
 <script>window.LayoutController.apply();</script>
 </body></html>`;
@@ -154,6 +157,58 @@ const measure = async () => {
   };
 };
 
+// The buttons to the top and the end of each column, in a window this wide:
+// where they are, what they move, and what they do without room to move.
+async function jumps(browser, base, width) {
+  const page = await browser.newPage();
+  await page.setViewport({ width, height: 800 });
+  await page.goto(base);
+  await page.evaluate(() => document.fonts.ready);
+  const out = await page.evaluate(async () => {
+    const frames = async () => { for (let i = 0; i < 4; i += 1) await new Promise((done) => requestAnimationFrame(done)); };
+    // At once, so that where it ends can be read.
+    const scrollTo = Element.prototype.scrollTo;
+    Element.prototype.scrollTo = function (at) { scrollTo.call(this, { top: at.top }); };
+    const column = (id) => {
+      const el = document.getElementById(id);
+      const group = el.querySelector('.column-jump');
+      const bar = group.previousElementSibling.getBoundingClientRect();
+      const box = group.getBoundingClientRect();
+      const [top, end] = group.querySelectorAll('button');
+      const last = Array.from(el.querySelectorAll('[role="tab"]')).pop().getBoundingClientRect();
+      return { shown: !group.hidden, inBar: box.top >= bar.top && box.bottom <= bar.bottom + 0.5, under: box.top >= bar.bottom,
+        rightOver: box.right - bar.right, barOff: Math.round(bar.top - el.getBoundingClientRect().top), offTabs: box.left - last.right, room: parseFloat(getComputedStyle(group.previousElementSibling).paddingRight) - (bar.right - box.left), off: [top.disabled, end.disabled],
+        left: Math.round(el.scrollHeight - el.clientHeight - el.scrollTop), at: Math.round(el.scrollTop),
+        cut: Array.from(el.querySelectorAll('.column-bar [role="tab"]')).map((b) => b.scrollWidth - b.clientWidth) };
+    };
+    const press = async (id, to) => { document.querySelector(`#${id} [data-jump="${to}"]`).click(); await frames(); };
+    await frames();
+    const seen = { start: ['main', 'menu'].map(column) };
+    await press('main', 'end');
+    await press('menu', 'end');
+    seen.end = ['main', 'menu'].map(column);
+    await press('main', 'top');
+    seen.top = column('main');
+    // A part of the work screen that scrolls in its own box is what moves.
+    const pane = document.getElementById('work-screen-pane');
+    pane.innerHTML = '<div class="workbench-place-body" style="height: 300px"><div style="height: 1000px"></div></div>';
+    window.LayoutController.setPane('work');
+    await frames();
+    await press('menu', 'end');
+    const inner = pane.firstElementChild;
+    seen.inner = { left: Math.round(inner.scrollHeight - inner.clientHeight - inner.scrollTop), moved: inner.scrollTop > 0, column: document.getElementById('menu').scrollTop, off: column('menu').off };
+    inner.firstElementChild.style.height = '100px';
+    await frames();
+    seen.short = column('menu').shown;
+    inner.firstElementChild.style.height = '1000px';
+    await frames();
+    seen.grown = column('menu').shown;
+    return seen;
+  });
+  await page.close();
+  return out;
+}
+
 async function wide(browser, base) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
@@ -189,6 +244,38 @@ async function wide(browser, base) {
     const [short, long] = Array.from(card.querySelectorAll('table')).map((t) => t.getBoundingClientRect().width);
     card.remove();
     return { room, short, long };
+  });
+  // Names on the work screen's items, short and long.
+  out.names = await page.evaluate(() => ['a.txt', `${'long_name_'.repeat(20)}end.jpg`].map((name) => {
+    const bar = document.createElement('div');
+    bar.className = 'workbench-section-bar';
+    bar.style.width = '360px';
+    bar.innerHTML = '<button type="button" class="workbench-section-head"></button><span class="workbench-item-tag">AI</span>';
+    document.body.appendChild(bar);
+    const head = bar.firstElementChild;
+    window.$name(head, name);
+    const [start, end] = head.children;
+    const box = head.getBoundingClientRect();
+    const seen = { text: head.textContent, height: box.height, cut: start.scrollWidth > start.clientWidth, end: end.textContent,
+      endShown: end.getBoundingClientRect().right <= box.right + 0.5, beside: box.right <= bar.lastElementChild.getBoundingClientRect().left };
+    bar.remove();
+    return seen;
+  }));
+  // A name in a panel of the dark theme keeps its own color, and a mark stays
+  // with its letter where the name is cut.
+  out.nameParts = await page.evaluate(() => {
+    const was = document.documentElement.className;
+    document.documentElement.classList.add('dark-theme');
+    const panel = document.createElement('div');
+    panel.className = 'shaded-panel';
+    panel.innerHTML = '<button type="button" class="workbench-section-head"></button>';
+    document.body.appendChild(panel);
+    const head = panel.firstElementChild;
+    window.$name(head, `${'a'.repeat(30)}e\u0301${'b'.repeat(11)}`);
+    const seen = { own: getComputedStyle(head).color, parts: [...head.children].map((el) => getComputedStyle(el).color), end: head.lastElementChild.textContent };
+    panel.remove();
+    document.documentElement.className = was;
+    return seen;
   });
   // The fonts drawn with, for each language of a text.
   out.fonts = await page.evaluate(async () => {
@@ -319,7 +406,9 @@ let failed = false;
 try {
   browser = await launchBrowser();
   const base = `http://127.0.0.1:${server.address().port}/`;
-  process.stdout.write(`RESULT ${JSON.stringify(await wide(browser, base))}\n`);
+  const measured = Object.assign(await wide(browser, base),
+    { jumps: { wide: await jumps(browser, base, 1280), narrow: await jumps(browser, base, 900), phone: await jumps(browser, base, 390) } });
+  process.stdout.write(`RESULT ${JSON.stringify(measured)}\n`);
 } catch (e) {
   failed = true;
   process.stderr.write(`${e.stack || e}\n`);

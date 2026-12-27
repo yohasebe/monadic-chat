@@ -1183,27 +1183,6 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
     });
-    // Improved scroll event - store timer in dataset to prevent leaks
-    var _mainScrollTimer = null;
-    var mainPanelScroll = $id("main");
-    if (mainPanelScroll) {
-      mainPanelScroll.addEventListener("scroll", function () {
-        // Clear any existing timer
-        if (_mainScrollTimer) {
-          clearTimeout(_mainScrollTimer);
-        }
-        // Store new timer reference
-        _mainScrollTimer = setTimeout(function() {
-          // Use the UI utilities module if available, otherwise fall back
-          if (uiUtils && uiUtils.adjustScrollButtons) {
-            uiUtils.adjustScrollButtons();
-          } else {
-            adjustScrollButtonsFallback();
-          }
-        }, 100);
-      });
-    }
-
     // Track previous window width to detect significant changes
     let previousWidth = window.innerWidth;
     
@@ -1277,12 +1256,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // Force reflow to ensure proper rendering
     document.body.offsetHeight;
 
-      // Update scroll buttons position
-      if (uiUtils && uiUtils.adjustScrollButtons) {
-        uiUtils.adjustScrollButtons();
-      } else if (typeof adjustScrollButtonsFallback === 'function') {
-        adjustScrollButtonsFallback();
-      }
     } catch (error) {
       if (window.ErrorHandler) {
         window.ErrorHandler.log({
@@ -1296,49 +1269,6 @@ document.addEventListener("DOMContentLoaded", function () {
       // Attempt basic recovery
       $show($id("main"));
     }
-  }
-
-  // Fallback function for scroll buttons when uiUtils is not available
-  function adjustScrollButtonsFallback() {
-    const mainPanel = $id("main");
-    var backToTop = $id("back_to_top");
-    var backToBottom = $id("back_to_bottom");
-
-    // The conversation is not shown (the side column alone): no scroll buttons
-    if (window.LayoutController && window.LayoutController.isMainHidden()) {
-      $hide(backToTop); $hide(backToBottom); return;
-    }
-
-    // Also check for menu-visible class (mobile menu state)
-    if (document.body.classList.contains("menu-visible")) {
-      $hide(backToTop); $hide(backToBottom); return;
-    }
-
-    if (!mainPanel) return;
-    const mainHeight = mainPanel.clientHeight || 0;
-    const mainScrollHeight = mainPanel.scrollHeight || 0;
-    const mainScrollTop = mainPanel.scrollTop || 0;
-
-    // Position buttons relative to main panel
-    const mainRect = mainPanel.getBoundingClientRect();
-    const mainWidth = mainRect.width;
-    const buttonRight = window.innerWidth - (mainRect.left + mainWidth) + 30;
-    if (backToTop) backToTop.style.right = buttonRight + "px";
-    if (backToBottom) backToBottom.style.right = buttonRight + "px";
-
-    // Calculate thresholds (100px minimum scroll to show buttons)
-    const scrollThreshold = 100;
-
-    // Show top button when scrolled down enough from the top
-    if (mainScrollTop > scrollThreshold) {
-      $show(backToTop); } else {
-      $hide(backToTop); }
-
-    // Show bottom button when not near the bottom
-    const distanceFromBottom = mainScrollHeight - mainScrollTop - mainHeight;
-    if (distanceFromBottom > scrollThreshold) {
-      $show(backToBottom); } else {
-      $hide(backToBottom); }
   }
 
   // Store ResizeObserver instance for cleanup
@@ -1543,9 +1473,6 @@ document.addEventListener("DOMContentLoaded", function () {
       setTimeout(function() {
         if (typeof fixLayoutAfterResize === 'function') {
           fixLayoutAfterResize();
-        }
-        if (window.uiUtils && window.uiUtils.adjustScrollButtons) {
-          window.uiUtils.adjustScrollButtons();
         }
       }, 100);
     }
@@ -2346,14 +2273,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // Columns as the user chose, or the default for this width
     if (window.LayoutController) window.LayoutController.apply();
     
-    // Initialize scroll buttons state
-    setTimeout(function() {
-      if (uiUtils && uiUtils.adjustScrollButtons) {
-        uiUtils.adjustScrollButtons();
-      } else if (typeof adjustScrollButtonsFallback === 'function') {
-        adjustScrollButtonsFallback();
-      }
-    }, 100);
   })();
 
   // Also ensure positions are set on load event
@@ -2420,23 +2339,9 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   // After a layout button of the top bar (layout-controller.js sets the
-  // mode): the columns from their tops, and the scroll buttons for what is
-  // shown.
+  // mode): the columns from their tops.
   $on($id("layout-mode"), "layoutmodechosen", function() {
     window.scrollTo({ top: 0 });
-
-    const updateDelay = window.UIConfig ? window.UIConfig.TIMING.LAYOUT_FIX_DELAY : 50;
-    setTimeout(function() {
-      try {
-        if (window.uiUtils && window.uiUtils.adjustScrollButtons) {
-          window.uiUtils.adjustScrollButtons();
-        } else if (typeof adjustScrollButtonsFallback === 'function') {
-          adjustScrollButtonsFallback();
-        }
-      } catch (error) {
-        console.error('Error adjusting scroll buttons:', error);
-      }
-    }, updateDelay);
 
     setTimeout(function() {
       document.querySelectorAll("#main, #menu").forEach(function(_el) { _el.scrollTop = 0; });
@@ -3078,7 +2983,8 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       autoResizeFallback(box, 100);
     }
-    $dispatch($id("back_to_bottom"), "click");
+    const main = $id("main");
+    if (main) main.scrollTo({ top: main.scrollHeight, behavior: "smooth" });
     box.focus();
   }
   window.appendToMessage = appendToMessage;
@@ -3126,26 +3032,6 @@ document.addEventListener("DOMContentLoaded", function () {
   //////////////////////////////
   // Set up the initial state of the UI
   //////////////////////////////
-
-  // Direct DOM access without storing references
-  // Scroll button handlers with keyboard support
-  function scrollToTop(e) {
-    if (e) e.preventDefault();
-    const scrollTime = window.UIConfig ? 
-      window.UIConfig.TIMING.SCROLL_ANIMATION : 500;
-    { const el = $id("main"); if (el) el.scrollTo({ top: 0, behavior: "smooth" }); }
-  }
-  
-  function scrollToBottom(e) {
-    if (e) e.preventDefault();
-    const scrollTime = window.UIConfig ? 
-      window.UIConfig.TIMING.SCROLL_ANIMATION : 500;
-    { const el = $id("main"); if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }); }
-  }
-
-  // Click handlers
-  $on($id("back_to_top"), "click", scrollToTop);
-  $on($id("back_to_bottom"), "click", scrollToBottom);
 
 
   // Define originalParams globally to avoid reference errors
@@ -4048,12 +3934,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     } else if (typeof updateProviderStyle === 'function') {
       updateProviderStyle("openai");
-    }
-    // Use UI utilities module if available, otherwise fallback
-    if (uiUtils && uiUtils.adjustScrollButtons) {
-      uiUtils.adjustScrollButtons();
-    } else {
-      adjustScrollButtonsFallback();
     }
     applySavedSettings();
     updateExpressiveSpeechIndicator();

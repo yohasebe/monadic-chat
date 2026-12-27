@@ -64,11 +64,11 @@ Select one of the basic apps. Each app has different default parameters and init
 How the AI works with you on a document on the work screen from the next message on. In Chat, choose one:
 
 - **None**: no document is kept from turn to turn.
-- **Iteration**: a draft goes on the work screen and is revised there.
+- **Iteration**: a draft goes on the work screen and is revised there. It cannot be chosen with Grok.
 - **Accumulation**: a text grows on the work screen, a part added at a time.
 - **Facilitation**: the AI leads you step by step toward a goal and keeps your progress on the work screen.
 
-Every other app always works in its own way, shown as **Behavior (fixed)**: Mail Composer, Translate and Coding Assistant by iteration, Novel Writer by accumulation, Math Tutor by facilitation, and the rest by none.
+Every other app always works in its own way, shown as **Behavior (fixed)**: Mail Composer, Translate and Coding Assistant by iteration (with Grok, by none), Novel Writer by accumulation, Math Tutor by facilitation, and the rest by none.
 
 **Model** <br />
 Select the AI model to use. Available models depend on the selected app; turn on **All** to list every model of the provider. Deprecated models are not listed.

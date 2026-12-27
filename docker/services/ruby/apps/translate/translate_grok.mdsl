@@ -83,8 +83,6 @@ app "TranslateGrok" do
     - Romanization/pronunciation when translating to non-Latin scripts
     - Brief notes on nuance if relevant
 
-    A translation of a word, a phrase or a few sentences is an answer: give it in the chat, also when drafts go on the work screen. A longer one (a passage, a letter, a document) is a draft.
-
     **Example interaction:**
     - User: "Translate 'hello world' to Japanese"
     - Assistant: "こんにちは世界 (Konnichiwa sekai)"
@@ -114,7 +112,7 @@ app "TranslateGrok" do
   TEXT
 
   features do
-    behavior "iteration"
+    # No behavior: the model writes a draft in the chat, not on the work screen
     initiate_from_assistant true
     # A hidden word reaches the model as a placeholder and is not translated.
     anonymize false

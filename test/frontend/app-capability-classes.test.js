@@ -153,7 +153,7 @@ describe('fillBehaviors (the Behavior select)', () => {
     document.body.innerHTML = '<div id="behavior-container"><label for="behavior">Behavior</label><select id="behavior"></select></div>';
   });
 
-  const values = () => [...document.getElementById('behavior').options].map((option) => option.value);
+  const values = () => [...document.getElementById('behavior').options].filter((option) => !option.disabled).map((option) => option.value);
 
   const select = () => document.getElementById('behavior');
   const label = () => document.querySelector('label[for="behavior"]');
@@ -165,6 +165,17 @@ describe('fillBehaviors (the Behavior select)', () => {
     expect(select().disabled).toBe(false);
     expect(label().dataset.i18n).toBe('ui.behavior');
     expect(select().dataset.i18nTitle).toBe('ui.behaviorHelp');
+  });
+
+  it('lists a behavior the app does not offer, not to be chosen, and says so', () => {
+    fillBehaviors('accumulation,facilitation', 'iteration');
+    const options = [...select().options];
+    expect(options.map((option) => [option.value, option.disabled])).toEqual(
+      [['', false], ['iteration', true], ['accumulation', false], ['facilitation', false]]
+    );
+    expect(options[1].dataset.i18n).toBe('ui.behaviorIterationUnavailable');
+    expect(options[1].textContent).toBe('Iteration (not available with this provider)');
+    expect(select().value).toBe('');
   });
 
   it('shows the one way an app always works, and says that it is fixed', () => {

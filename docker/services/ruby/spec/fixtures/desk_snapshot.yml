@@ -5985,7 +5985,6 @@ CodingAssistantGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -5997,7 +5996,7 @@ CodingAssistantGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 011e18d6fd5b3820d8f6a3b4388978693e8463c41e1a62d91ea197342f26cb93
+  definitions: 188666c4e7a3cb72a6fcf0a71d8a36ab1e6b2a0447d2ff042977cfd324abd366
   offered:
   - remove_from_context
   - clear_context
@@ -6027,7 +6026,6 @@ CodingAssistantGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -6078,7 +6076,6 @@ CodingAssistantGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -6087,7 +6084,7 @@ CodingAssistantGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 9b3706fe77353a6a08556d1e29c75d138df6a7083b696e9b7a134b030806244d
+  system_prompt: 9a920a00979b80f72ef71cb831c028e73f19e4dc8280bd31ee8355099dd41314
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:
@@ -13557,7 +13554,6 @@ MailComposerGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13569,7 +13565,7 @@ MailComposerGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e8d307e47ce4286ca5c661753f42a6ad434d4ef4723c76fc4dcda4dba1e051b1
+  definitions: df5ccdb8288776c02590ca942ba2f824ce6e3f649da1a7919455d92e1989db8b
   offered:
   - remove_from_context
   - clear_context
@@ -13597,7 +13593,6 @@ MailComposerGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13644,7 +13639,6 @@ MailComposerGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -13653,7 +13647,7 @@ MailComposerGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 9ac206c0aa254682327a8b935c284dc4a49a258c788aeb6f4142a936d3fd6e4a
+  system_prompt: cca70583ea0abf1cee82c55181905fe830941c28d00e6c8ec26606c983f0a5d0
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:
@@ -25578,7 +25572,6 @@ TranslateGrok:
   - look_at_workbench
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -25590,7 +25583,7 @@ TranslateGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 60ffed26c2eec11454a0d1f262de3056169c88cda856be25961a8e5ef4f77128
+  definitions: 2bd29bcfe4f3c3431fc4ac25b4e09d1a16b78489604d90dc2246d3b2eab4f5f5
   offered:
   - remove_from_context
   - clear_context
@@ -25622,7 +25615,6 @@ TranslateGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -25677,7 +25669,6 @@ TranslateGrok:
   - draw_on_whiteboard
   - put_away_on_workbench
   - find_on_workbench
-  - write_section
   - search_manual
   - read_manual_page
   - search_wikipedia
@@ -25686,7 +25677,7 @@ TranslateGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 75705b81b63ba7ce4eed5d770a06433df48273427a2d1393c5dcc9b23bac6fde
+  system_prompt: 3f36da6fe6a6ae7b31d1b714e92236b6f823ae8b3944413bbd971f0dc2eb96ce
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:

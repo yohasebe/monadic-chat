@@ -141,6 +141,32 @@ RSpec.describe Monadic::Workbench::Document do
     expect(bodies(File.join(folder, "documents", "notes.md"))).to eq([["1", "A note."]])
   end
 
+  it "adds to the document whose file name or path is given in place of its title" do
+    reply("吾輩は猫である", ["1", "One."])
+    path = @last.first[:path]
+    [File.basename(path), path].each_with_index do |name, i|
+      reply(name, [(i + 2).to_s, "More."])
+      expect(@last.first[:path]).to eq(path)
+    end
+
+    expect(described_class.titles(session)).to eq([["吾輩は猫である", path]])
+    reply("other.md", ["1", "New."])
+    expect(described_class.titles(session).map(&:first)).to contain_exactly("吾輩は猫である", "other.md")
+  end
+
+  it "refuses to write over a file the conversation did not write, named by its file or by its title" do
+    reply("Story", ["1", "One."])
+    path = File.join(described_class.folder_of(@last.first[:path]), "documents", "plan.md")
+    File.write(File.join(@data, path), "# Mine\n\nMy own text.\n")
+
+    ["plan.md", path, "Plan"].each do |name|
+      expect { reply(name, ["1", "Added."]) }.to raise_error(described_class::Refused, /not written as a document/)
+    end
+    expect(text(path)).to eq("# Mine\n\nMy own text.\n")
+    reply("Tale", ["1", "One."], ["2", "Two."])
+    expect(bodies(@last.last[:path])).to eq([["1", "One."], ["2", "Two."]])
+  end
+
   it "lists the chat's documents by title, and names one by its title on the work screen" do
     reply("吾輩は猫である", ["1", "Text."])
     reply("Notes", ["1", "A note."])

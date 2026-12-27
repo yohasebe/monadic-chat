@@ -121,7 +121,9 @@ RSpec.describe 'MonadicDSL behaviors feature' do
       expect(chats.size).to be >= 8
       choosing = ways.select { |name, _, offered, _| offered.any? && !name.start_with?('Behavior', 'BasedOn') }
       expect(choosing.map(&:first)).to match_array(chats)
-      expect(choosing.map { |way| way[2] }).to all(eq(Monadic::Behaviors::KNOWN))
+      offered = choosing.to_h { |name, _, behaviors, _| [name, behaviors] }
+      expect(offered.delete('ChatGrok')).to eq(%w[accumulation facilitation])
+      expect(offered.values).to all(eq(Monadic::Behaviors::KNOWN))
     end
 
     it 'work by one behavior where they grow a document, and by none elsewhere' do
@@ -131,7 +133,9 @@ RSpec.describe 'MonadicDSL behaviors feature' do
       Dir.glob(File.expand_path('../../../apps/*/*.mdsl', __dir__)).each do |file|
         name = File.read(file)[/^app\s+["']([^"']+)["']/, 1].gsub(/\s+/, '')
         expect(by_class).to have_key(name), name
-        expect(by_class[name]).to eq(fixed[File.basename(File.dirname(file))]), name
+        way = fixed[File.basename(File.dirname(file))]
+        way = nil if way == 'iteration' && name.end_with?('Grok')
+        expect(by_class[name]).to eq(way), name
       end
     end
   end

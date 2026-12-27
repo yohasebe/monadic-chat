@@ -57,6 +57,30 @@ function getEl(id) {
   return (typeof $id === 'function') ? $id(id) : document.getElementById(id);
 }
 
+// With a model whose provider returns none of its thinking (hides_thinking),
+// the toggle is off and cannot be turned on, and says why. The next model
+// that can show its thinking gets the toggle back as it was.
+function offerShowThinking(spec) {
+  const toggle = getEl('show-thinking');
+  if (!toggle) return;
+  const withheld = !!(spec && spec.hides_thinking);
+  if (withheld === toggle.disabled) return;
+  if (withheld) toggle.dataset.before = String(toggle.checked);
+  toggle.checked = !withheld && toggle.dataset.before === 'true';
+  toggle.disabled = withheld;
+  const container = getEl('thinking-display-container');
+  if (!container) return;
+  if (withheld) {
+    const key = 'ui.showThinkingUnavailable';
+    const text = typeof webUIi18n !== 'undefined' ? webUIi18n.t(key) : key;
+    container.dataset.i18nTitle = key;
+    container.title = text === key ? "This provider does not return the model's thinking." : text;
+  } else {
+    delete container.dataset.i18nTitle;
+    container.removeAttribute('title');
+  }
+}
+
 // One-shot coherence sync, called from the model-selection handler (which
 // also runs on initial load): when the effective effort is "none", the
 // Show Thinking toggle is turned OFF so the UI never claims it will show
@@ -120,6 +144,7 @@ const ThinkingEffortLink = {
   effortBumpForThinking,
   effortSuppressesThinking,
   showThinkingAtStart,
+  offerShowThinking,
   syncShowThinkingToEffort,
   wireShowThinkingEffortLink
 };

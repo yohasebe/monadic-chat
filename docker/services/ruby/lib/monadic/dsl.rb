@@ -896,7 +896,7 @@ module MonadicDSL
 
     # Automatically include tool module if it exists
     # Remove provider suffix to get base app name
-    app_base_name = state.name.sub(/OpenAI|Claude|Gemini|Mistral|Cohere|Grok|DeepSeek|Ollama$/, '')
+    app_base_name = state.name.sub(/OpenAI|Claude|Gemini|Mistral|Cohere|Grok|DeepSeek|Meta|Ollama$/, '')
     tool_module_name = "#{app_base_name}Tools"
     include_statements << tool_module_name
 

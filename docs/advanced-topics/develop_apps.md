@@ -135,7 +135,7 @@ end
 
 **App naming**: The app name is `AppNameProvider`:
 - `AppName` is the name of your app in PascalCase
-- `Provider` is one of `OpenAI`, `Claude`, `Gemini`, `Mistral`, `Cohere`, `Grok`, `DeepSeek`, `Ollama`
+- `Provider` is one of `OpenAI`, `Claude`, `Gemini`, `Mistral`, `Cohere`, `Grok`, `DeepSeek`, `Meta`, `Ollama`
 - Examples: `ChatOpenAI`, `CodingAssistantClaude`, `ResearchAssistantGemini`
 
 The tools file:
@@ -259,6 +259,7 @@ Each app class includes the helper module of its provider:
 - `GeminiHelper` - Google Gemini
 - `DeepSeekHelper` - DeepSeek
 - `GrokHelper` - xAI Grok
+- `MetaHelper` - Meta
 - `OllamaHelper` - Ollama
 
 Tool calling works with all of them (see [Calling Functions in the App](#calling-functions-in-the-app)). For which apps are available with which providers, see [App Availability by Provider](../basic-usage/basic-apps.md#app-availability).

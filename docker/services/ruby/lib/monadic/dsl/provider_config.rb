@@ -52,6 +52,14 @@ module MonadicDSL
         display_group: 'xAI',
         aliases: ['grok', 'xaigrok']
       },
+      # Meta
+      "meta" => {
+        helper_module: 'MetaHelper',
+        api_key: 'META_API_KEY',
+        default_model_env: 'META_DEFAULT_MODEL',
+        display_group: 'Meta',
+        aliases: ['muse']
+      },
       # OpenAI (default)
       "openai" => {
         helper_module: 'OpenAIHelper',

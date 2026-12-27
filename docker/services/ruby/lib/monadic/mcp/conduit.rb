@@ -118,7 +118,7 @@ module Monadic
                 provider: {
                   type: "string",
                   description: "Optional provider filter (e.g. openai, anthropic, gemini, " \
-                               "deepseek, xai, ollama). Aliases like " \
+                               "deepseek, xai, meta, ollama). Aliases like " \
                                "'claude', 'google', 'grok' are accepted."
                 },
                 include_deprecated: {
@@ -144,7 +144,7 @@ module Monadic
                 provider: {
                   type: "string",
                   description: "Provider to query (openai, anthropic, gemini, " \
-                               "deepseek, xai, ollama). Aliases (claude/google/grok) " \
+                               "deepseek, xai, meta, ollama). Aliases (claude/google/grok) " \
                                "are accepted."
                 },
                 message: {
@@ -1273,12 +1273,16 @@ module Monadic
         end
       end
 
+      # Asked only when the caller names them, never chosen here.
+      NAMED_ONLY_PROVIDERS = %w[meta].freeze
+
       # Configured + chat-capable + model-resolvable providers, one verifier model
       # each, in PROVIDER_INFO order (deterministic, diversity-first). The verifier
       # model is the provider's SSOT chat default (a reasonable, cost-controlled
       # pick; never a hardcoded id).
       def usable_chat_providers
         MonadicDSL::ProviderConfig.offered_providers.filter_map do |provider, info|
+          next if NAMED_ONLY_PROVIDERS.include?(provider)
           next unless provider_configured?(info[:api_key])
           next unless provider_host(provider)
 

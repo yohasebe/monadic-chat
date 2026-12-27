@@ -103,7 +103,7 @@ module MonadicSharedTools
       # which mislabeled Grok/Gemini/etc. in agent-host contexts where
       # `self.class.name` does not carry the provider name.
       provider = self.class.name.to_s.downcase
-      has_native = %w[openai claude gemini grok].any? { |p| provider.include?(p) }
+      has_native = %w[openai claude gemini grok meta].any? { |p| provider.include?(p) }
       if has_native
         return "Web search is handled by the AI model's native search. " \
                "Please continue your response based on the search query: #{query}"

@@ -676,6 +676,13 @@
               </div>
             </div>
             <div class="setting-group">
+              <label for="meta-api-key">META_API_KEY</label>
+              <div class="api-key-field">
+                <input type="password" id="meta-api-key" name="meta-api-key" spellcheck="false">
+                <button type="button" class="btn btn-sm btn-tool btn-icon toggle-api-key-visibility" aria-pressed="false" data-target="meta-api-key"><i class="fas fa-eye"></i></button>
+              </div>
+            </div>
+            <div class="setting-group">
               <label for="elevenlabs-api-key">ELEVENLABS_API_KEY</label>
               <div class="api-key-field">
                 <input type="password" id="elevenlabs-api-key" name="elevenlabs-api-key" spellcheck="false">
@@ -1369,6 +1376,7 @@
           MISTRAL_API_KEY: document.getElementById('mistral-api-key').value,
           XAI_API_KEY: document.getElementById('xai-api-key').value,
           DEEPSEEK_API_KEY: document.getElementById('deepseek-api-key').value,
+          META_API_KEY: document.getElementById('meta-api-key').value,
           ELEVENLABS_API_KEY: document.getElementById('elevenlabs-api-key').value,
           TAVILY_API_KEY: document.getElementById('tavily-api-key').value,
           ROUGE_THEME: document.getElementById('rouge-theme').value,
@@ -1517,6 +1525,7 @@
         document.getElementById('mistral-api-key').value = data.MISTRAL_API_KEY || '';
         document.getElementById('xai-api-key').value = data.XAI_API_KEY || '';
         document.getElementById('deepseek-api-key').value = data.DEEPSEEK_API_KEY || '';
+        document.getElementById('meta-api-key').value = data.META_API_KEY || '';
         document.getElementById('elevenlabs-api-key').value = data.ELEVENLABS_API_KEY || '';
         document.getElementById('tavily-api-key').value = data.TAVILY_API_KEY || '';
         hiddenApiKeys = Array.isArray(data._HIDDEN_API_KEYS) ? data._HIDDEN_API_KEYS : [];

@@ -42,6 +42,9 @@ This document defines the canonical property names used across providers in `mod
 - supports_thinking: boolean
   - Whether a provider supports a dedicated thinking/thought budget feature.
 
+- hides_thinking: boolean
+  - Whether the provider returns none of the model's reasoning. When true, `Show Thinking` is shown off and cannot be turned on.
+
 - supports_adaptive_thinking: boolean
   - Whether the model supports adaptive thinking mode (Claude models with the flag).
   - When true, uses `thinking: {type: "adaptive"}` + `output_config: {effort: "..."}` instead of explicit `budget_tokens`.

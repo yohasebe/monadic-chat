@@ -100,6 +100,15 @@ parallel beta-header handling.**
 | Multi-turn tool context accumulation | client_side | Automatic | `grok_helper.rb` | `function_returns` and `assistant_function_calls` are concat-accumulated across recursive `api_request("tool")` rounds using the `(obj[...] ||= []).concat(...)` pattern. Prior tool rounds remain visible to the model on the next API call. Cleared on `role="user"` |
 | Client-driven context compaction | api_feature | MDSL `compaction do compact_threshold N end` / `compaction false` (same vocabulary as OpenAI) | `grok_compaction.rb` (mixed into `grok_helper`) | xAI is client-driven (2 endpoints), unlike OpenAI's server-side `context_management`. When the uncompacted tail exceeds the threshold, `POST /v1/responses/compact` folds older history into an opaque `cmp_*` blob cached at `session[:grok_compaction]`; input is rebuilt as `[blob, system, live_tail]`. Privacy masking applied before the compact call. Invalidated on edit/delete/reset and model/app/threshold change → degrades to full history. Apps: AutoForge / Code Interpreter / Jupyter / Coding Assistant (Grok variants) |
 
+### Meta
+
+| Feature | Type | Activation | Source | Notes |
+|---|---|---|---|---|
+| Web search | server_tool | MDSL `websearch true` + Sources the AI can use | `meta_helper.rb` | `web_search` of the Responses API, beside function tools |
+| Reasoning effort | model_param | Model-gated | `meta_helper.rb` | `reasoning.effort`; `none` is refused by the API. The summary is shown as the thinking |
+| Reasoning across tool calls | api_feature | Automatic | `meta_helper.rb` | `store: false`; the encrypted reasoning goes back with the calls of the same turn |
+| Tool choice | model_param | — | `meta_helper.rb` | The API takes only `auto`, so `tool_choice` is not sent |
+
 ### DeepSeek
 
 | Feature | Type | Activation | Source | Notes |

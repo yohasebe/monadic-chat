@@ -476,6 +476,8 @@ window.loadParams = function(params, calledFor = "loadParams") {
           providerGroup = "DeepSeek";
         } else if (/^grok-/.test(modelToSet)) {
           providerGroup = "xAI";
+        } else if (/^muse-/.test(modelToSet)) {
+          providerGroup = "Meta";
         }
         
         if (providerGroup) {
@@ -488,7 +490,7 @@ window.loadParams = function(params, calledFor = "loadParams") {
           
           // Try to find a matching app for this provider
           // Extract the base app type from the original app_name (e.g., "MailComposer" from "MailComposerGemini")
-          let baseAppType = app_name.replace(/(?:OpenAI|Claude|Anthropic|Gemini|Google|Cohere|Mistral|DeepSeek|Grok|xAI|Ollama)$/i, '');
+          let baseAppType = app_name.replace(/(?:OpenAI|Claude|Anthropic|Gemini|Google|Cohere|Mistral|DeepSeek|Grok|xAI|Meta|Ollama)$/i, '');
           
           // Find an app that matches this provider and base type
           for (const [key, value] of Object.entries(apps)) {
@@ -850,6 +852,7 @@ window.loadParams = function(params, calledFor = "loadParams") {
     if (spec["supports_thinking"] && !document.body.classList.contains('lc-app')) {
       $show(thinkingContainer);
       if (showThinkingCb && window.ThinkingEffortLink) {
+        window.ThinkingEffortLink.offerShowThinking(spec);
         showThinkingCb.checked = window.ThinkingEffortLink.showThinkingAtStart(params["show_thinking"], provider);
       }
     } else {
@@ -1362,6 +1365,8 @@ function doResetActions(resetToDefaultApp = false) {
         provider = "DeepSeek";
       } else if (group.includes("grok") || group.includes("xai")) {
         provider = "xAI";
+      } else if (group.includes("meta")) {
+        provider = "Meta";
       } else if (group.includes("ollama")) {
         provider = "Ollama";
       }

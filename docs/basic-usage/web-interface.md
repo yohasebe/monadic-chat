@@ -77,7 +77,7 @@ Select the AI model to use. Available models depend on the selected app; turn on
 Adjust the reasoning depth for models that support advanced thinking. Models with mandatory adaptive reasoning continue to reason even when reasoning controls are off or the app uses structured output; these settings do not eliminate reasoning costs. On such models, an app that asks for no reasoning runs at the lowest level the model offers. Hiding the thinking trace only changes its display. The selector adapts to each provider's terminology (OpenAI: Reasoning Effort, Anthropic: Thinking Level, Google: Thinking Mode, xAI: Reasoning Effort, DeepSeek: Reasoning Mode).
 
 **Show Thinking** <br />
-Show or hide the model's thinking/reasoning trace as a collapsible "Thinking Process" panel in each response. The toggle appears only for models that support thinking, and it is linked with the reasoning control: turning it on while the reasoning effort is "None" raises the effort to the model's lowest thinking level, and setting the effort back to "None" turns the toggle off. The toggle starts on, except with Ollama, where it also decides whether the model thinks. Apps that answer by voice (Voice Chat and Voice Interpreter) start with the thinking hidden, also for models that have no toggle. In [Live Conversation](../apps/chat-apps.md#live-conversation) and Language Practice this toggle is not shown, because realtime models do not emit a reasoning trace.
+Show or hide the model's thinking/reasoning trace as a collapsible "Thinking Process" panel in each response. The toggle appears only for models that support thinking (with Meta's models it cannot be turned on: Meta does not return their thinking), and it is linked with the reasoning control: turning it on while the reasoning effort is "None" raises the effort to the model's lowest thinking level, and setting the effort back to "None" turns the toggle off. The toggle starts on, except with Ollama, where it also decides whether the model thinks. Apps that answer by voice (Voice Chat and Voice Interpreter) start with the thinking hidden, also for models that have no toggle. In [Live Conversation](../apps/chat-apps.md#live-conversation) and Language Practice this toggle is not shown, because realtime models do not emit a reasoning trace.
 
 **Initial Prompt for AI Assistant**<br />
 Display or edit the system prompt sent to the AI.
@@ -338,7 +338,7 @@ When you click **Run** (the play icon) next to the AI User provider selector in 
 ### Configuration
 
 **AI User Provider**<br />
-Select, in the message input area, which AI provider generates the simulated user responses. This can be different from the main conversation's AI provider. Available providers depend on which API keys you have configured (OpenAI, Anthropic, Gemini, Cohere, Mistral, DeepSeek, Grok).
+Select, in the message input area, which AI provider generates the simulated user responses. This can be different from the main conversation's AI provider. Available providers depend on which API keys you have configured (OpenAI, Anthropic, Gemini, Cohere, Mistral, DeepSeek, Grok, Meta).
 
 **Initial Prompt for AI User**<br />
 Customize the system prompt that guides how the AI generates user responses. You can modify this to adjust the personality, focus areas, or response style of the simulated user.

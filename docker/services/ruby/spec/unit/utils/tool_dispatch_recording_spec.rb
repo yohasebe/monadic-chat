@@ -2,7 +2,7 @@
 
 require "spec_helper"
 require_relative "../../support/registered_provider_examples"
-%w[openai claude gemini grok mistral cohere deepseek ollama].each do |p|
+%w[openai claude gemini grok meta mistral cohere deepseek ollama].each do |p|
   require_relative "../../../lib/monadic/adapters/vendors/#{p}_helper"
 end
 
@@ -10,7 +10,7 @@ end
 # it, so the dispatch guard knows what was offered.
 RSpec.describe "Recording the offered tools before a chat request" do
   PROVIDERS_FOR_RECORDING = { OpenAIHelper => ["openai", "OPENAI_API_KEY"], ClaudeHelper => ["anthropic", "ANTHROPIC_API_KEY"], GeminiHelper => ["gemini", "GEMINI_API_KEY"],
-             GrokHelper => ["xai", "XAI_API_KEY"], MistralHelper => ["mistral", "MISTRAL_API_KEY"], CohereHelper => ["cohere", "COHERE_API_KEY"],
+             GrokHelper => ["xai", "XAI_API_KEY"], MetaHelper => ["meta", "META_API_KEY"], MistralHelper => ["mistral", "MISTRAL_API_KEY"], CohereHelper => ["cohere", "COHERE_API_KEY"],
              DeepSeekHelper => ["deepseek", "DEEPSEEK_API_KEY"], OllamaHelper => ["ollama", "OLLAMA_X"] }
   it_behaves_like 'coverage of registered chat providers', PROVIDERS_FOR_RECORDING.keys.map(&:name)
 

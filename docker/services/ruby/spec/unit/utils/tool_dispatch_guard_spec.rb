@@ -5,7 +5,7 @@ require_relative "../../support/registered_provider_examples"
 require "json"
 require_relative "../../../lib/monadic/utils/tool_dispatch_guard"
 require_relative "../../../lib/monadic/utils/tts_text_extractor"
-%w[openai claude gemini grok mistral cohere deepseek ollama].each do |p|
+%w[openai claude gemini grok meta mistral cohere deepseek ollama].each do |p|
   require_relative "../../../lib/monadic/adapters/vendors/#{p}_helper"
 end
 
@@ -196,6 +196,10 @@ RSpec.describe "Tool dispatch in the provider helpers" do
     }],
     "Grok" => [GrokHelper, lambda { |h, s, name, args|
       h.send(:invoke_grok_tool_function, "SpecDispatchApp", s,
+             { "id" => "c1", "function" => { "name" => name, "arguments" => args.to_json } }, name)
+    }],
+    "Meta" => [MetaHelper, lambda { |h, s, name, args|
+      h.send(:invoke_meta_tool, "SpecDispatchApp", s,
              { "id" => "c1", "function" => { "name" => name, "arguments" => args.to_json } }, name)
     }],
     "Mistral" => [MistralHelper, lambda { |h, s, name, args|

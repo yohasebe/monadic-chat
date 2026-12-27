@@ -59,6 +59,7 @@ KB_SEARCH_MDSLS = %w[
   chat/chat_deepseek.mdsl
   chat/chat_gemini.mdsl
   chat/chat_grok.mdsl
+  chat/chat_meta.mdsl
   chat/chat_mistral.mdsl
   chat/chat_ollama.mdsl
   chat/chat_openai.mdsl
@@ -267,7 +268,7 @@ RSpec.describe 'MonadicDSL capability consistency (Phase 5)' do
     # situation we want to surface in code review. Update these when
     # consciously moving an app between groups.
     {
-      'KB search'    => [KB_SEARCH_MDSLS, 101],
+      'KB search'    => [KB_SEARCH_MDSLS, 102],
       'KB save only' => [KB_SAVE_ONLY_MDSLS, 14],
       'Neither'      => [NEITHER_MDSLS, 0]
     }.each do |label, (list, expected_size)|

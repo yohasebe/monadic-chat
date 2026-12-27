@@ -72,14 +72,14 @@ The AI can analyze a video or an audio file you put on the work screen, when you
 |----------|-------|-------|
 | OpenAI, Gemini, Grok | Frames described, speech transcribed | Speech transcribed |
 | Claude | Frames described; speech not transcribed (no speech-to-text) | Not analyzed |
-| Mistral, Cohere, DeepSeek, Ollama | Not offered | Not offered |
+| Mistral, Cohere, DeepSeek, Meta, Ollama | Not offered | Not offered |
 
 Videos (MP4, M4V, MOV, WebM, MKV, AVI or MPEG, with a video track) up to 50 minutes long and 4096 pixels on each side, and recordings (MP3, M4A, WAV, OGG, Opus, FLAC, WebM or AAC) up to 50 minutes, are analyzed. The format must match the file extension; a file that does not meet these conditions is not analyzed, and the reason is given.
 
 - **On the work screen**: the transcript is put in **Files** as the AI's Markdown file, each line with its time, and a video's player shows it as subtitles.
 - **A part**: ask about a part of a file, for example "from 1:30 to 2:45", and only that part is analyzed; the times stay those of the whole file.
 - **The frame shown**: asked about what a video shows where you paused it, the AI looks at the one frame its player shows, as it looks at an image (with a model that takes images). Nothing else of the video is sent.
-- **The features of music**: in Chat on OpenAI, Claude, Gemini and Grok, asked for the tempo, key, time signature, chords or sections of an audio or MIDI file on the work screen, the AI measures them on this computer: the file stays here, and the measured values (and a MIDI file's track names) go to the AI. It needs the optional **Music Analysis** package (**Actions → Install Options**, then rebuild the Python container).
+- **The features of music**: in Chat on OpenAI, Claude, Gemini, Meta and Grok, asked for the tempo, key, time signature, chords or sections of an audio or MIDI file on the work screen, the AI measures them on this computer: the file stays here, and the measured values (and a MIDI file's track names) go to the AI. It needs the optional **Music Analysis** package (**Actions → Install Options**, then rebuild the Python container).
 - **A critique of a performance**: in Chat on Gemini, asked for a critique or an evaluation of a recording you put on the work screen, the AI has Gemini listen to it and write one: the recording goes to Gemini in a request of its own, once. Asking again about the same recording and the same focus in the same chat gives the critique already made; nothing is sent again.
 
 An analysis sends one request with the frames (up to five in a detailed analysis) and the audio for speech-to-text, so it costs more than a reply. The AI runs it only when you ask, and a detailed analysis only when you ask for one. Asking again about the same file, or the same part of it, in the same chat uses the frames and the transcript already made; only a new question about the picture sends the frames again. The AI is given up to 40,000 characters of the transcript. The frames, the transcript (`transcript.json`) and subtitle files (WebVTT and SRT) are kept in the chat's folder (`conversations/` in the shared folder), like other files the chat made.
@@ -88,7 +88,7 @@ The analysis is not offered in a chat that hides words, in Live Conversation, La
 
 ## Diagrams :id=diagrams
 
-In Chat on OpenAI, Claude, Gemini and Grok, ask for a diagram, and the work screen shows it drawn. The AI makes one of these kinds, each a file in the chat's folder:
+In Chat on OpenAI, Claude, Gemini, Meta and Grok, ask for a diagram, and the work screen shows it drawn. The AI makes one of these kinds, each a file in the chat's folder:
 
 - **A draw.io diagram** (`.drawio`), when you ask for a diagram you can edit, for example "Make an editable diagram of this sign-up flow". You can open the file in draw.io.
 - **A Mermaid diagram** (`.mmd`), for example "Draw a sequence diagram of this exchange". Before it is shown, the code is drawn in a browser in the Selenium container; when Mermaid reports an error, the AI corrects the code and tries again. The AI looks at an image of the drawing to check it. The first diagram can take a moment while that browser starts.
@@ -101,7 +101,7 @@ The tools are opened only when you ask for a diagram. They are not offered in a 
 
 ## Chords, Scales and Backing Tracks :id=scores
 
-In Chat on OpenAI, Claude, Gemini and Grok, ask to hear a chord, a scale, an interval or a chord progression ("Play Dm7, G7, Cmaj7") and the AI writes it as a score on the work screen, where you see the notes and play them. Ask for a backing track, with a melody if you like, and it arranges the progression for chords and bass in one of five styles (pop, jazz, rock, bossa, ballad), with a melody in one of five (lyrical, rhythmic, jazz, latin, gentle).
+In Chat on OpenAI, Claude, Gemini, Meta and Grok, ask to hear a chord, a scale, an interval or a chord progression ("Play Dm7, G7, Cmaj7") and the AI writes it as a score on the work screen, where you see the notes and play them. Ask for a backing track, with a melody if you like, and it arranges the progression for chords and bass in one of five styles (pop, jazz, rock, bossa, ballad), with a melody in one of five (lyrical, rhythmic, jazz, latin, gentle).
 
 The score is written on this computer, in the Python container, which is started when the first one is asked for; nothing is sent to a provider to make it. Each tool carries its own knowledge: the chord, scale and interval tools know the names of 17 scales and 17 intervals and the voicings of a chord, and the backing track tool knows how each style plays and how a melody is built from the chords.
 

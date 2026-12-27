@@ -114,6 +114,7 @@
     - A turn that only drew on the whiteboard or used the browser leaves the files on the desk where they are
     - While a tab of the work screen has marks not yet sent, the other tabs open only after you send your message or remove the marks
   - New
+    - Meta is a provider: Chat runs on its Muse models with a `META_API_KEY`
     - GPT-6.2 Astra and GPT-6.2 Sol (OpenAI) and Gemini 4 Neon are in the model list
     - The AI draws pictures on the whiteboard with outlines that have a line color and a color inside, and they stay where it draws them
     - Diagrams the AI draws on the whiteboard have thin lines, lightly filled boxes and larger texts
@@ -146,9 +147,9 @@
     - The AI can open pages in the work screen's browser, press their links, scroll and go back and forward in every app but Translate and Voice Interpreter; it presses a button only after you press `Allow this` on its reply, and it never types into a page
     - A button on a reply that asks for your agreement works while the page stays connected; after the page reconnects, ask the AI again
     - The AI can describe a video and transcribe a video's or recording's speech that you put on the work screen, in apps on OpenAI, Claude, Gemini and Grok, when you ask about it
-    - Chat on OpenAI, Claude, Gemini and Grok makes a draw.io diagram you can edit or a Mermaid diagram on the work screen when you ask for one, and changes it when you say what to change; Chat on OpenAI and Claude also draws a sentence's syntax tree and, with LaTeX installed, LaTeX/TikZ diagrams
-    - Chat on OpenAI, Claude, Gemini and Grok measures the tempo, key and chords of an audio or MIDI file on the work screen, with the Music Analysis package installed
-    - Chat on OpenAI, Claude, Gemini and Grok writes a chord, a scale, an interval, a chord progression or a backing track with a melody as a score you play on the work screen when you ask to hear one
+    - Chat on OpenAI, Claude, Gemini, Grok and Meta makes a draw.io diagram you can edit or a Mermaid diagram on the work screen when you ask for one, and changes it when you say what to change; Chat on OpenAI and Claude also draws a sentence's syntax tree and, with LaTeX installed, LaTeX/TikZ diagrams
+    - Chat on OpenAI, Claude, Gemini, Grok and Meta measures the tempo, key and chords of an audio or MIDI file on the work screen, with the Music Analysis package installed
+    - Chat on OpenAI, Claude, Gemini, Grok and Meta writes a chord, a scale, an interval, a chord progression or a backing track with a melody as a score you play on the work screen when you ask to hear one
     - Chat on Gemini gives Gemini's critique of a recording you put on the work screen when you ask for one
     - Chat on OpenAI, Gemini and Grok makes an image from a description, and changes an image on the work screen, when you ask for it
     - Chat on Gemini and Grok makes a video, and Chat on Gemini makes music, from a description when you ask for one

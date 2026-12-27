@@ -2388,6 +2388,11 @@ h1 {
   font-weight: 700;
 }
 
+.custom-dropdown-group[data-group="Meta"] span:first-child {
+  color: #0064e0;
+  font-weight: 700;
+}
+
 .custom-dropdown-group[data-group="Ollama"] span:first-child {
   color: #6b7280;
   font-weight: 700;
@@ -4037,7 +4042,8 @@ i.fas.fa-bolt,
   color: #9ca3af; /* Lighter gray for dark mode */
 }
 
-.dark-theme .custom-dropdown-group[data-group="DeepSeek"] span:first-child {
+.dark-theme .custom-dropdown-group[data-group="DeepSeek"] span:first-child,
+.dark-theme .custom-dropdown-group[data-group="Meta"] span:first-child {
   color: #3b82f6; /* Brighter blue for dark mode */
 }
 

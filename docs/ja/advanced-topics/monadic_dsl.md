@@ -90,6 +90,7 @@ end
 - `gemini`（Google Gemini のモデル）
 - `deepseek`（DeepSeek のモデル）
 - `xai`（Grok のモデル）
+- `meta`（Muse のモデル）
 - `ollama`（Ollama のローカルのモデル）
 
 どのアプリがどのモデルで使えるかは、基本アプリのドキュメントの[プロバイダー別のアプリの対応状況](../basic-usage/basic-apps.md#app-availability)を参照してください。
@@ -149,6 +150,7 @@ end
 | Cohere | `COHERE_DEFAULT_MODEL` |
 | DeepSeek | `DEEPSEEK_DEFAULT_MODEL` |
 | xAI/Grok | `GROK_DEFAULT_MODEL` |
+| Meta | `META_DEFAULT_MODEL` |
 | Ollama | `OLLAMA_DEFAULT_MODEL` |
 
 ### 3. システムプロンプト
@@ -560,6 +562,7 @@ DSL は、関数の定義を、プロバイダーごとの形式に自動で変�
 - Gemini：`function_declarations` で包んだ Google Gemini の形式
 - DeepSeek：DeepSeek の関数呼び出しの形式
 - Grok（xAI）：Grok の関数呼び出しの形式
+- Meta：OpenAI と同じ `type: "function"` の形式
 
 この変換があるので、ツールの定義は DSL で 1 度書けば、どのプロバイダーでも使えます。
 

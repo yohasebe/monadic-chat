@@ -61,6 +61,12 @@ const PROVIDERS = {
     // Voice and transcription go through their own APIs, not this list.
     notListed: ['tts', 'audio_transcription']
   },
+  META_API_KEY: {
+    provider: 'meta',
+    url: 'https://api.meta.ai/v1/models',
+    headers: bearer,
+    read: json => ({ ids: idsOf('id')(json.data), ok: Array.isArray(json.data) })
+  },
   DEEPSEEK_API_KEY: {
     provider: 'deepseek',
     url: 'https://api.deepseek.com/models',
@@ -95,6 +101,7 @@ const CHAT_DEFAULT_ENV = {
   gemini: 'GEMINI_DEFAULT_MODEL',
   mistral: 'MISTRAL_DEFAULT_MODEL',
   xai: 'GROK_DEFAULT_MODEL',
+  meta: 'META_DEFAULT_MODEL',
   deepseek: 'DEEPSEEK_DEFAULT_MODEL',
   cohere: 'COHERE_DEFAULT_MODEL'
 };

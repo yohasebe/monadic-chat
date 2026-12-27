@@ -201,6 +201,7 @@ module AIUserAgent
       when "mistral" then ["mistral"]
       when "grok" then ["grok", "xai"]
       when "deepseek" then ["deepseek"]
+      when "meta" then ["meta"]
       else [provider.to_s.downcase]
     end
     
@@ -212,6 +213,7 @@ module AIUserAgent
       when "gemini" then !(CONFIG["GEMINI_API_KEY"]).nil? && !(CONFIG["GEMINI_API_KEY"]).empty?
       when "mistral" then !(CONFIG["MISTRAL_API_KEY"]).nil? && !(CONFIG["MISTRAL_API_KEY"]).empty?
       when "grok" then !(CONFIG["XAI_API_KEY"]).nil? && !(CONFIG["XAI_API_KEY"]).empty?
+      when "meta" then !(CONFIG["META_API_KEY"]).nil? && !(CONFIG["META_API_KEY"]).empty?
       when "deepseek" then !(CONFIG["DEEPSEEK_API_KEY"]).nil? && !(CONFIG["DEEPSEEK_API_KEY"]).empty?
       else false
     end
@@ -256,6 +258,8 @@ module AIUserAgent
       SystemDefaults.get_default_model('mistral')
     elsif provider_downcase.include?("grok") || provider_downcase.include?("xai")
       SystemDefaults.get_default_model('xai')
+    elsif provider_downcase.include?("meta")
+      SystemDefaults.get_default_model('meta')
     elsif provider_downcase.include?("deepseek")
       SystemDefaults.get_default_model('deepseek')
     else

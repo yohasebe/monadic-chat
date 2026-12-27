@@ -68,7 +68,7 @@ module MDSLSchema
     provider: {
       type: :string,
       description: "LLM provider name",
-      enum: %w[openai anthropic gemini mistral cohere grok deepseek ollama]
+      enum: %w[openai anthropic gemini mistral cohere grok deepseek meta ollama]
     },
     model: {
       type: :string,

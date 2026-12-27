@@ -90,6 +90,7 @@ Supported providers:
 - `gemini` (Google Gemini models)
 - `deepseek` (DeepSeek models)
 - `xai` (Grok models)
+- `meta` (Muse models)
 - `ollama` (Local models via Ollama)
 
 For a complete overview of which apps are compatible with which models, see the [App Availability by Provider](../basic-usage/basic-apps.md#app-availability) section in the Basic Apps documentation.
@@ -149,6 +150,7 @@ Each provider has a corresponding environment variable:
 | Cohere | `COHERE_DEFAULT_MODEL` |
 | DeepSeek | `DEEPSEEK_DEFAULT_MODEL` |
 | xAI/Grok | `GROK_DEFAULT_MODEL` |
+| Meta | `META_DEFAULT_MODEL` |
 | Ollama | `OLLAMA_DEFAULT_MODEL` |
 
 ### 3. System Prompt
@@ -564,6 +566,7 @@ The DSL automatically formats function definitions appropriately for different A
 - Gemini: Structures for Google Gemini models with `function_declarations` wrapper
 - DeepSeek: Converts to DeepSeek's function calling format
 - Grok (xAI): Maps to Grok's function calling format
+- Meta: Uses the OpenAI-style `type: "function"` format
 
 This automatic conversion means you can write your tool definitions once in the DSL, and they will work across different providers without manual conversion.
 

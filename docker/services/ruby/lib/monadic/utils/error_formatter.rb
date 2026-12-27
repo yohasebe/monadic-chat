@@ -31,6 +31,7 @@ module Monadic
         /\bAIza[A-Za-z0-9_-]{16,}/,
         /\bsk-[A-Za-z0-9_-]{16,}/,
         /\bxai-[A-Za-z0-9_-]{16,}/,
+        /\bLLM_\d{6,}_[A-Za-z0-9_-]{8,}/,
 
         /\h{8}-\h{4}-\h{4}-\h{4}-\h{12}/,             # UUID (xAI team, Azure ids)
         /\borg-[A-Za-z0-9]{8,}/,                      # OpenAI organization

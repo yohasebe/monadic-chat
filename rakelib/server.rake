@@ -68,6 +68,7 @@ namespace :server do
       'COHERE_API_KEY' => 'Cohere',
       'DEEPSEEK_API_KEY' => 'DeepSeek',
       'XAI_API_KEY' => 'xAI (Grok)',
+      'META_API_KEY' => 'Meta',
       'ELEVENLABS_API_KEY' => 'ElevenLabs (TTS)'
     }
     

@@ -146,6 +146,8 @@ function getProviderFromGroup(group) {
     return "DeepSeek";
   } else if (groupLower.includes("grok") || groupLower.includes("xai")) {
     return "xAI";
+  } else if (groupLower.includes("meta")) {
+    return "Meta";
   } else if (groupLower.includes("ollama")) {
     return "Ollama";
   } else {
@@ -770,6 +772,8 @@ document.addEventListener("DOMContentLoaded", function () {
           optVal = 'deepseek';
         } else if (group.includes("grok") || group.includes("xai")) {
           optVal = 'grok';
+        } else if (group.includes("meta")) {
+          optVal = 'meta';
         }
         if (optVal) {
           var opt = providerSelect.querySelector("option[value='" + optVal + "']");
@@ -779,7 +783,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // Additionally filter by SSOT has_key if available
       if (aiUserDefaults) {
         const map = {
-          'openai':'openai','anthropic':'anthropic','gemini':'gemini','cohere':'cohere','mistral':'mistral','deepseek':'deepseek','grok':'grok'
+          'openai':'openai','anthropic':'anthropic','gemini':'gemini','cohere':'cohere','mistral':'mistral','deepseek':'deepseek','grok':'grok','meta':'meta'
         };
         Object.keys(map).forEach(val => {
           const ent = aiUserDefaults[val];
@@ -1737,6 +1741,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // the effort to the model's lowest thinking level.
       if (isReasoningModel) {
         $show($id("thinking-display-container"));
+        if (window.ThinkingEffortLink) window.ThinkingEffortLink.offerShowThinking(modelSpec[selectedModel]);
         // Keep the toggle coherent with the effective effort: when the model's
         // effort is "none" (no reasoning will be produced), the toggle must not
         // sit checked claiming otherwise. Runs on initial load and every model

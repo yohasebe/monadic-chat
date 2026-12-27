@@ -403,10 +403,10 @@ function handleAppsMessage(data) {
     }
 
     // sort specialApps by group name in the order:
-    // "Anthropic", "xAI", "Google", "Cohere", "Mistral", "DeepSeek", "Ollama", "Extra"
+    // "Anthropic", "xAI", "Google", "Cohere", "Mistral", "DeepSeek", "Meta", "Ollama", "Extra"
     // and set it to the specialApps object
     specialApps = Object.fromEntries(Object.entries(specialApps).sort((a, b) => {
-      const order = ["Anthropic", "xAI", "Google", "Cohere", "Mistral", "DeepSeek", "Ollama", "Extra"];
+      const order = ["Anthropic", "xAI", "Google", "Cohere", "Mistral", "DeepSeek", "Meta", "Ollama", "Extra"];
       return order.indexOf(a[0]) - order.indexOf(b[0]);
     }));
 
@@ -1015,6 +1015,8 @@ function handleParametersMessage(data) {
         provider = "DeepSeek";
       } else if (group.includes("grok") || group.includes("xai")) {
         provider = "xAI";
+      } else if (group.includes("meta")) {
+        provider = "Meta";
       } else if (group.includes("ollama")) {
         provider = "Ollama";
       }

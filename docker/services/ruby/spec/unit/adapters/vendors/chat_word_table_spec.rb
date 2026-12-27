@@ -7,6 +7,7 @@ require_relative "../../../../lib/monadic/adapters/vendors/deepseek_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/ollama_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/cohere_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/grok_helper"
+require_relative "../../../../lib/monadic/adapters/vendors/meta_helper"
 require_relative "../../../../lib/monadic/utils/privacy/words"
 require_relative "../../../../lib/monadic/utils/websocket"
 require_relative "../../../../lib/monadic/utils/tts_text_extractor"
@@ -358,6 +359,47 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
       expect(code_app.ran).to be_nil
       expect(text).to include("Unknown tool: run_code")
       expect(sent.join).not_to include("Ada Lovelace")
+    end
+  end
+
+  describe "on Meta" do
+    let(:chat) { Class.new(MonadicApp) { include MetaHelper }.new }
+    let(:model) { Monadic::Utils::ModelSpec.get_provider_models("meta", "chat")&.first }
+    let(:config) { { "META_API_KEY" => "k" } }
+
+    def sse_event(object)
+      "data: #{JSON.generate(object)}\n\n"
+    end
+
+    def calling(name, arguments)
+      item = { "type" => "function_call", "id" => "fc_1", "call_id" => "call_1", "name" => name,
+               "arguments" => JSON.generate(arguments) }
+      [sse_event("type" => "response.output_item.added", "item" => item.merge("arguments" => "")),
+       sse_event("type" => "response.output_item.done", "item" => item),
+       sse_event("type" => "response.completed", "response" => { "id" => "r1", "status" => "completed" })]
+    end
+
+    def answering(text)
+      [sse_event("type" => "response.output_text.delta", "item_id" => "m1", "delta" => text),
+       sse_event("type" => "response.completed", "response" => { "id" => "r2", "status" => "completed" })]
+    end
+
+    it_behaves_like "a round of tool calls"
+
+    it "hides the word in the earlier messages, the new one and what the model is told with the message" do
+      stub_const("APPS", { "SpecApp" => Struct.new(:settings).new({ "tools" => [] }) })
+      stub_const("CONFIG", config)
+      session[:parameters] = { "app_name" => "SpecApp", "model" => model, "context_size" => "5",
+                               "message" => "Who is Ada Lovelace?", "prompt_suffix" => "Speak of Ada Lovelace." }
+      session[:messages] = [{ "role" => "system", "text" => "S", "active" => true },
+                            { "role" => "user", "text" => "Hello from Ada Lovelace", "active" => true },
+                            { "role" => "assistant", "text" => "Hello, Ada Lovelace", "active" => true }]
+      sent = nil
+      allow(chat).to receive(:post_json_with_retries) { |_http, _uri, body, **| sent = JSON.generate(body); nil }
+      chat.api_request("user", session) { |_| }
+
+      expect(sent).not_to include("Ada Lovelace")
+      expect(sent.scan("<<PERSON_1>>").size).to eq(4)
     end
   end
 

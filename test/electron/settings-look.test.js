@@ -41,8 +41,8 @@ describe('the settings window', () => {
   });
 
   test('the show-key buttons are named and say whether the key shows', () => {
-    // Nine API keys and the MCP server's token.
-    expect(page.match(/btn-tool btn-icon toggle-api-key-visibility" aria-pressed="false"/g)).toHaveLength(10);
+    // Ten API keys and the MCP server's token.
+    expect(page.match(/btn-tool btn-icon toggle-api-key-visibility" aria-pressed="false"/g)).toHaveLength(11);
     expect(script).toContain("button.setAttribute('aria-label', settingsI18n.t('settings.buttons.showApiKeys')");
     expect(script).toContain("button.setAttribute('aria-pressed', String(show));");
   });

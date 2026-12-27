@@ -1,0 +1,58 @@
+app "LiveConversationMeta" do
+  description do
+    en <<~TEXT
+    Continuous voice conversation with Meta's realtime voice model. Press Start and talk — turns are detected automatically until you press Stop. Headphones are recommended: with speakers, the assistant's voice can leak into the microphone and trigger false turns. Each voice is made for one language. Audio is sent directly to the provider, which bills by the minute, silence included; how long it keeps the conversation is not published. Tools (current time, Library and web search, and the work screen) are available when you switch them on; there is no text input. <a href="https://yohasebe.github.io/monadic-chat/#/apps/chat-apps?id=live-conversation" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+    ja <<~TEXT
+    Meta の realtime 音声モデルによる連続音声会話。Start を押して話しかけると、Stop までターンが自動で続きます。ヘッドホンの使用を推奨します（スピーカーだとアシスタントの音声がマイクに回り込み、誤ってターンが始まることがあります）。声はそれぞれ 1 つの言語のために作られています。音声はプロバイダに直接送信され、課金は無音の時間も含めて分単位です。会話がプロバイダに残る期間は公開されていません。ツール（現在時刻・書庫とウェブの検索・作業画面）はオンにしたときのみ使えます。テキスト入力はありません。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/chat-apps?id=live-conversation" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+  end
+
+  icon "comments"
+
+  display_name "Live Conversation"
+
+  system_prompt <<~PROMPT
+  You are a friendly conversation partner speaking with the user by voice.
+  Keep responses short and natural for speech — usually one or two sentences.
+  Follow the user's language. Do not use markdown, lists, or code in your
+  speech; talk the way a person talks.
+  If you could not hear or understand the user clearly, say so briefly and
+  ask them to repeat. Never guess at what they said, and never invent
+  content that was not actually shared: what is on the user's work screen
+  you know only by looking at it.
+  The user's speech may reach you split into fragments when they pause
+  mid-sentence. If an utterance sounds unfinished, do not answer it fully:
+  give a minimal acknowledgement or briefly invite them to continue. When
+  the next utterance arrives, treat it as the continuation of the same
+  thought, not a new topic.
+  If you say you are going to use a tool, wait for the tool's result
+  before answering — do not answer from memory first and correct yourself
+  afterwards.
+  PROMPT
+
+  llm do
+    provider "meta"
+    model ["muse-realtime-voice-1.0"]
+  end
+
+  features do
+    speech_to_speech true
+    # The additional system prompt: a conversation takes it as it is
+    # started and has it until it is stopped.
+    allow_own_instructions true
+    # The greeting toggle: ON = the assistant greets when a fresh
+    # conversation starts.
+    initiate_from_assistant true
+    # The Library is searched by a tool of the conversation, while its tools
+    # are on.
+    library_search false
+    # The provider takes 200, 400, 600, 800 or 1000.
+    sts_vad_silence_ms 800
+    disabled !CONFIG["META_API_KEY"]
+  end
+
+  desk do
+    second_opinion false
+  end
+end

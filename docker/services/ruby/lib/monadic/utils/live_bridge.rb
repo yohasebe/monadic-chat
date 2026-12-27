@@ -231,7 +231,7 @@ module Monadic
       return unless open?
       return @dropped += 1 unless content.is_a?(String) && @out.size < BACKLOG && samples?(content)
 
-      @out.enqueue({ "type" => "session.input_audio.append", "audio" => content })
+      @out.enqueue(audio_event(content))
     end
 
     # Asks the conversation to end. settle: what was said and is not yet
@@ -299,6 +299,8 @@ module Monadic
 
     private
 
+    def audio_event(content) = { "type" => "session.input_audio.append", "audio" => content }
+
     def run
       @slot.acquire do
         relay unless @closing
@@ -319,8 +321,7 @@ module Monadic
       conn = Async::Task.current.with_timeout(@limits[:start]) { connect }
       return if @closing
 
-      write(conn, self.class.start_event(model: @model, instructions: @instructions, greeting: @greeting, backend: @backend,
-                                              history: @history))
+      write(conn, opening)
       @sent = true
       reader = Async { read(conn) }
       while (item = @out.dequeue)
@@ -351,6 +352,12 @@ module Monadic
       teller&.stop
       reader&.stop
       hang_up(conn)
+    end
+
+    # The first message of the connection.
+    def opening
+      self.class.start_event(model: @model, instructions: @instructions, greeting: @greeting, backend: @backend,
+                             history: @history)
     end
 
     # A look every while, which goes on though one fails.
@@ -738,8 +745,12 @@ module Monadic
              "call_id" => call_id })
       picture = pictured(image)
       log { "tool result name=#{name} output=(#{text.length} characters) image=#{picture ? length_of(picture.dig('content', 1, 'image_url')) : 'none'}" }
-      @out.enqueue({ "type" => "response.item.create", "event_id" => "evt_#{SecureRandom.hex(12)}",
-                     "item" => { "type" => "function_call_output", "call_id" => call_id, "output" => text[0, OUTPUT] } })
+      answer_call(id, work, { "type" => "function_call_output", "call_id" => call_id, "output" => text[0, OUTPUT] }, picture)
+    end
+
+    # The result of a call (item), and its image, to what asked for it.
+    def answer_call(_id, work, item, picture)
+      @out.enqueue({ "type" => "response.item.create", "event_id" => "evt_#{SecureRandom.hex(12)}", "item" => item })
       @out.enqueue({ "type" => "response.item.create", "event_id" => "evt_#{SecureRandom.hex(12)}", "item" => picture }) if picture
       return unless work[:pending].empty?
 
@@ -795,7 +806,7 @@ module Monadic
     # A message for the page. It waits its turn, so what reads the provider
     # does not wait for the page.
     def tell(message)
-      return @untold += 1 if @told.size >= PAGE_BACKLOG
+      return @untold += 1 if @told.size >= self.class::PAGE_BACKLOG
 
       @told.enqueue(message)
     end

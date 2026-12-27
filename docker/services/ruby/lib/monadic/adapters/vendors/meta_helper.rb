@@ -49,11 +49,11 @@ module MetaHelper
 
   # Meta trains on what is sent to its contributor models. Only the models of
   # the catalog are listed or sent to, and never one of those, nor one that
-  # only transcribes speech.
+  # only transcribes speech or holds a voice conversation.
   def self.offered_model?(model)
     spec = Monadic::Utils::ModelSpec
     spec.registered?(model) && model.start_with?("muse-") && !model.match?(/contributor/i) &&
-      spec.get_model_property(model, "stt_capability") != true
+      spec.get_model_property(model, "stt_capability") != true && spec.get_model_property(model, "sts_provider").nil?
   end
 
   define_model_lister :meta, api_key_config: "META_API_KEY", endpoint_path: "/models" do |json|

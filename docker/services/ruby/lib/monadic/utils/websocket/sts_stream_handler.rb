@@ -19,6 +19,7 @@ require_relative "../../shared_tools/workbench_tools"
 require_relative "../../shared_tools/browser_tools"
 require_relative "../../shared_tools/openai_search"
 require_relative "../live_bridge"
+require_relative "../meta_live_bridge"
 require_relative "sts_app_tools"
 require_relative "sts_background_tools"
 
@@ -874,6 +875,15 @@ module WebSocketHelper
       voices: [Monadic::LiveBridge::VOICE].freeze,
       default_voice: Monadic::LiveBridge::VOICE,
       model_mismatch_fatal: true
+    },
+    # Held by Monadic::MetaLiveBridge, in the same way.
+    "meta_live" => {
+      url: Monadic::MetaLiveBridge::URL,
+      api_key_env: "META_API_KEY",
+      default_model: "muse-realtime-voice-1.0",
+      voices: [Monadic::MetaLiveBridge::VOICE].freeze,
+      default_voice: Monadic::MetaLiveBridge::VOICE,
+      model_mismatch_fatal: true
     }
   }.freeze
 
@@ -891,8 +901,29 @@ module WebSocketHelper
     case model.to_s.downcase
     when /\Agrok/ then "xai"
     when /\Agemini/ then "gemini"
+    when /\Amuse-realtime/ then "meta_live"
     else "openai"
     end
+  end
+
+  # The voice of a conversation. Voice resolution (SSOT order): model_spec
+  # sts_voices is the canonical list, profile constants are the fallback;
+  # model_spec sts_voice is the canonical default, profile default_voice the
+  # fallback. `sts_voice` (LC selector) wins over the legacy `tts_voice`
+  # (TTS panel) value.
+  def sts_voice_of(params, model, provider)
+    profile = STS_PROVIDER_PROFILES[provider]
+    candidates = Monadic::Utils::ModelSpec.get_model_property(model, "sts_voices")
+    candidates = profile[:voices] unless candidates.is_a?(Array) && !candidates.empty?
+    voice = (params["sts_voice"] || params[:sts_voice] ||
+             params["tts_voice"] || params[:tts_voice]).to_s
+    return voice if candidates.include?(voice)
+
+    Monadic::Utils::ExtraLogger.log do
+      "[STS] voice #{voice.inspect} is not a #{provider} realtime voice; using the default"
+    end unless voice.strip.empty?
+    default = Monadic::Utils::ModelSpec.get_model_property(model, "sts_voice")
+    default.is_a?(String) && candidates.include?(default) ? default : profile[:default_voice]
   end
 
   def sts_profile(state)
@@ -1538,23 +1569,7 @@ module WebSocketHelper
       session.delete(:_sts_fatal)
     end
     provider = sts_provider_for(model)
-    profile = STS_PROVIDER_PROFILES[provider]
-    # Voice resolution (SSOT order): model_spec sts_voices is the canonical
-    # list, profile constants are the fallback; model_spec sts_voice is the
-    # canonical default, profile default_voice the fallback. `sts_voice`
-    # (LC selector) wins over the legacy `tts_voice` (TTS panel) value.
-    candidates = Monadic::Utils::ModelSpec.get_model_property(model, "sts_voices")
-    candidates = profile[:voices] unless candidates.is_a?(Array) && !candidates.empty?
-    voice = (params["sts_voice"] || params[:sts_voice] ||
-             params["tts_voice"] || params[:tts_voice]).to_s
-    unless candidates.include?(voice)
-      Monadic::Utils::ExtraLogger.log do
-        "[STS] voice #{voice.inspect} is not a #{provider} realtime voice; using the default"
-      end unless voice.strip.empty?
-      default = Monadic::Utils::ModelSpec.get_model_property(model, "sts_voice")
-      default = profile[:default_voice] unless default.is_a?(String) && candidates.include?(default)
-      voice = default
-    end
+    voice = sts_voice_of(params, model, provider)
     instructions = sts_instructions_of(params, span)
     language = (params["conversation_language"] || params[:conversation_language]).to_s
     language = "auto" if language.strip.empty?

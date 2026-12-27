@@ -15,7 +15,7 @@
 - **まとめ**：頼むと、次に使う文をファイルに保存します。`ツール` のスイッチがオンのときに使えます。
 - **間**：Live Conversation よりも長く待ってから、話し終わったと判断します。GPT-Live では、モデルが自分で判断します。
 
-Language Practice は、OpenAI、Google Gemini、xAI Grok で使えます。操作、費用、プロバイダーに送られるものは、[Live Conversation](./chat-apps.md#live-conversation) を参照してください。文字で練習するときや、ほかのプロバイダーを使うときは、[Chat](./chat-apps.md#chat) に頼みます。例：「やさしいフランス語で話して、私のメッセージごとに間違いを 1 つ直して」
+Language Practice は、OpenAI、Google Gemini、Meta、xAI Grok で使えます。操作、費用、プロバイダーに送られるものは、[Live Conversation](./chat-apps.md#live-conversation) を参照してください。文字で練習するときや、ほかのプロバイダーを使うときは、[Chat](./chat-apps.md#chat) に頼みます。例：「やさしいフランス語で話して、私のメッセージごとに間違いを 1 つ直して」
 
 
 

@@ -42,7 +42,7 @@ For a continuous, hands-free conversation that streams audio directly to the pro
 
 Talk with the AI in a continuous, hands-free voice conversation. Unlike [Voice Chat](#voice-chat) — which runs speech recognition, the language model, and speech synthesis as three separate steps — Live Conversation streams audio directly to the provider's realtime speech-to-speech API, so responses start sooner and the exchange flows without button presses.
 
-Three variants are available, one per provider: OpenAI, xAI Grok, and Google Gemini. A variant can be selected only when its provider's API key is configured.
+Four variants are available, one per provider: OpenAI, xAI Grok, Google Gemini, and Meta. A variant can be selected only when its provider's API key is configured.
 
 ![Live Conversation controls](../assets/images/figures/live-conversation.svg)
 
@@ -62,9 +62,15 @@ Three variants are available, one per provider: OpenAI, xAI Grok, and Google Gem
 - **Session length**: it ends after 2 minutes of silence, and after 30 minutes in all.
 - **What OpenAI keeps**: OpenAI stores the replies of the second model, which can hold what the tools read and images of the work screen, for 30 days by default. Monadic Chat deletes them when the conversation ends. Some may stay: those of a conversation cut off because the app quit or the network failed, and one that began just as the conversation ended. You can see them in the logs of the OpenAI platform.
 
+**Meta**: One model talks with you, and Meta's chat model works for it while the conversation goes on, with the tools Monadic Chat gives it. The points on **Tools**, **The `Tools` toggle**, **Stopping**, **Going on** and **Session length** above apply here too. Besides:
+
+- **Voices**: each voice is made for one language. Japanese voices are andes, cinder, hawk, lamp, magnolia, orchard, pier, podium, robin, spring and swan.
+- **What Meta keeps**: Meta publishes no period for which it keeps a voice conversation, and Monadic Chat cannot delete it. The requests to the chat model ask that they not be stored.
+- **Cost**: Meta bills by the minute of connection, and the chat model's work besides. No estimate is shown.
+
 **How it works**: Click `Start` to open the conversation, then speak naturally; the bars beside the button move with the sound that reaches the conversation. The end of each utterance is detected automatically (voice activity detection) and the turn proceeds on its own. Click `End` to close the session. There is no text input in this app. Headphones are recommended: with speakers, the assistant's voice feeds back into the microphone and can trigger unintended turns.
 
-**Voice and speed**: Pick the assistant's voice from the selector in the app's control row (the text-to-speech settings in the Speech panel do not apply here). The number of available voices is 10 for the GPT-Realtime models of OpenAI (default: alloy), 26 for xAI (default: eve), and 30 for Gemini (default: Kore). A playback speed slider (0.25–1.5) is available for the GPT-Realtime models only. Your voice choice is remembered per provider.
+**Voice and speed**: Pick the assistant's voice from the selector in the app's control row (the text-to-speech settings in the Speech panel do not apply here). The number of available voices is 10 for the GPT-Realtime models of OpenAI (default: alloy), 26 for xAI (default: eve), 30 for Gemini (default: Kore), and 30 for Meta (default: jade). A playback speed slider (0.25–1.5) is available for the GPT-Realtime models only. Your voice choice is remembered per provider.
 
 **Turn detection** (GPT-Realtime models only): Choose how the end of your utterance is decided. The default judges by silence; the "by meaning" modes (patient / balanced / quick) ask the model to wait until your point sounds complete instead. How much difference this makes depends on the language and on how you speak, so try both. The choice is remembered and applies from the next session.
 

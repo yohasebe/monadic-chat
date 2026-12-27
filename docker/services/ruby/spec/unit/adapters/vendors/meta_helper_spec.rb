@@ -285,6 +285,7 @@ RSpec.describe MetaHelper do
     it "are sent to under the names the page offers" do
       offered = Monadic::Utils::ModelSpec.get_provider_models("meta", "chat")
       expect(offered).to all(satisfy { |name| described_class.offered_model?(name) })
+      expect(described_class.offered_model?("muse-realtime-voice-1.0")).to be(false)
     end
   end
 

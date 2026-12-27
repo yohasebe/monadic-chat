@@ -158,9 +158,11 @@ KB_SEARCH_MDSLS = %w[
 KB_SAVE_ONLY_MDSLS = %w[
   live_conversation/live_conversation_gemini.mdsl
   live_conversation/live_conversation_grok.mdsl
+  live_conversation/live_conversation_meta.mdsl
   live_conversation/live_conversation_openai.mdsl
   live_practice/live_practice_gemini.mdsl
   live_practice/live_practice_grok.mdsl
+  live_practice/live_practice_meta.mdsl
   live_practice/live_practice_openai.mdsl
   voice_interpreter/voice_interpreter_claude.mdsl
   voice_interpreter/voice_interpreter_cohere.mdsl
@@ -269,7 +271,7 @@ RSpec.describe 'MonadicDSL capability consistency (Phase 5)' do
     # consciously moving an app between groups.
     {
       'KB search'    => [KB_SEARCH_MDSLS, 102],
-      'KB save only' => [KB_SAVE_ONLY_MDSLS, 14],
+      'KB save only' => [KB_SAVE_ONLY_MDSLS, 16],
       'Neither'      => [NEITHER_MDSLS, 0]
     }.each do |label, (list, expected_size)|
       it "#{label}: list size is #{expected_size}" do

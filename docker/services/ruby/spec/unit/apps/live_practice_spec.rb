@@ -9,7 +9,7 @@ require_relative '../../../lib/monadic/utils/websocket'
 # Language Practice is Live Conversation with a language teacher in the
 # partner's place.
 RSpec.describe 'The Language Practice apps' do
-  providers = %w[OpenAI Gemini Grok].freeze
+  providers = %w[OpenAI Gemini Grok Meta].freeze
   dir = File.expand_path('../../../apps/live_practice', __dir__)
 
   before(:all) { providers.each { |name| MdslSource.load(File.join(dir, "live_practice_#{name.downcase}.mdsl")) } }

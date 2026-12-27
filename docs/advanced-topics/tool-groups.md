@@ -28,7 +28,7 @@ The lists of apps below name the built-in apps that import each group.
 - Execute code in JupyterLab
 - List and retrieve notebook contents
 
-**Apps using this**: Jupyter Notebook
+**Apps using this**: None of the built-in apps; for your own apps
 
 #### Notebooks (2 tools)
 - Make a Jupyter notebook of text and code cells in the chat's work folder, and run it
@@ -36,7 +36,7 @@ The lists of apps below name the built-in apps that import each group.
 
 Each run starts a new kernel in the chat's Python environment, runs the cells from the top and stops at the first one that raises an error. The notebook is shown on the work screen with what its cells gave. A notebook you bring is read, not changed or run.
 
-**Apps using this**: Chat and the apps based on it, once the user allows running code in the chat
+**Apps using this**: Jupyter Notebook; Chat and the apps based on it once the user allows running code in the chat
 
 #### Python Execution (4 tools)
 - Execute Python code in the Python container
@@ -61,13 +61,13 @@ These tools do not read, write or list other chats' folders.
 - Extract text from PDF files
 - Extract text from Office documents (Word, Excel, PowerPoint)
 
-**Apps using this**: Code Interpreter, Jupyter Notebook, Research Assistant
+**Apps using this**: Code Interpreter, Research Assistant
 
 #### Planning (1 tool)
 - Propose a plan for a task with several steps
 - The plan is shown to the user for approval before the work starts
 
-**Apps using this**: Most apps that use tools, for example Code Interpreter, Coding Assistant, Research Assistant, Jupyter Notebook, and AutoForge (OpenAI, Grok)
+**Apps using this**: Most apps that use tools, for example Code Interpreter, Coding Assistant, Research Assistant, and AutoForge (OpenAI, Grok)
 
 #### Parallel Python Execution (1 tool)
 - Execute 2-5 independent Python code snippets in parallel
@@ -90,7 +90,7 @@ These tools do not read, write or list other chats' folders.
 - The tool loop stops when the status is passed or fixed, or after 3 attempts
 - The status is shown in the temporary card while it runs
 
-**Apps using this**: Code Interpreter, Jupyter Notebook, AutoForge (OpenAI, Grok)
+**Apps using this**: Code Interpreter, AutoForge (OpenAI, Grok)
 
 #### App Creation (3 tools)
 - List the Monadic Chat apps

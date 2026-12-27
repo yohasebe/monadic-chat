@@ -34,9 +34,9 @@ Coding Assistant の対応プロバイダーは[モデル対応状況の表](../
 
 ![Jupyter Notebook app icon](../assets/icons/jupyter-notebook.png ':size=40')
 
-AI に Jupyter のノートブックを作らせ、頼んだとおりにセルを加えて実行させるアプリです。AI は今のノートブックを覚えているので、いくつものターンにわたって同じノートブックの編集と実行を続けられます。コードは Python コンテナで実行され、ノートブックは共有フォルダに保存されます。AI がノートブックを作ったり変えたりするたびに、ノートブックが[作業画面](../basic-usage/web-interface.md#work-screen)に表示されます。JupyterLab で開くためのアドレスも示されます。
+AI に Jupyter のノートブックを作らせて実行し、いくつものターンにわたって、頼んだとおりに直させるアプリです。同じプロバイダーの [Chat](./chat-apps.md#chat) の道具も使えます。コードは、許可を尋ねずに Python コンテナで実行されます。ノートブックは会話のフォルダ（`conversations/…/work/`）に保存され、結果と一緒に[作業画面](../basic-usage/web-interface.md#work-screen)に表示されます。セルは、そこに出ている番号で指せます。自分のノートブックは、AI が読むだけで、変更も実行もしません。
 
-?> JupyterLab は、ページからノートブックを開いたときや、コンソールの **アクション** メニューの **JupyterLab を開く** を選んだときに起動します。**JupyterLabを停止** で止まります。AI に起動や停止を頼むこともできます。[JupyterLab](../docker-integration/jupyterlab.md) を参照してください。
+?> JupyterLab は、ページからノートブックを開いたときや、コンソールの **アクション** メニューの **JupyterLab を開く** を選んだときに起動します。**JupyterLabを停止** で止まります。[JupyterLab](../docker-integration/jupyterlab.md) を参照してください。
 
 ![アクション メニュー](../assets/images/figures/menu-actions.svg)
 

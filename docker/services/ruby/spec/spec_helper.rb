@@ -154,16 +154,6 @@ module TestAppLoader
   end
 end
 
-# Load minimal apps by default (for backward compatibility)
-unless APPS.any?
-  # Load Jupyter Notebook Grok app for basic testing
-  mdsl_path = File.expand_path('../apps/jupyter_notebook/jupyter_notebook_grok.mdsl', __dir__)
-  if File.exist?(mdsl_path)
-    require_relative '../apps/jupyter_notebook/jupyter_notebook_tools'
-    load mdsl_path
-  end
-end
-
 # Load custom retry mechanism
 require_relative 'support/custom_retry'
 

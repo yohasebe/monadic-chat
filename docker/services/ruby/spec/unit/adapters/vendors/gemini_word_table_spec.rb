@@ -164,20 +164,6 @@ RSpec.describe "A Gemini chat with a word table" do
       expect(reply.dig("choices", 0, "message", "content")).to include("invalid function call")
     end
 
-    it "makes the request it sends again for a notebook from the conversation as it was" do
-      calls = 0
-      allow(chat).to receive(:process_json_data) do
-        calls += 1
-        calls == 1 ? [{ "gemini_jupyter_retry" => true }] : [{ "choices" => [{ "message" => { "content" => "Hi" } }] }]
-      end
-      posting { answering("Hi") }
-      chat.api_request("user", session) { |_| }
-      expect(sent.size).to eq(2)
-      expect(JSON.generate(sent.last)).to include("Read the notes of <<PERSON_1>>")
-      expect(JSON.generate(sent)).not_to include("‹‹")
-      expect(JSON.generate(sent.last)).to include("add the requested code cells")
-    end
-
     it "shows a tool's output as the tool gave it when the model says nothing after it" do
       def tool_app.library_search(query:)
         (@given ||= []) << query

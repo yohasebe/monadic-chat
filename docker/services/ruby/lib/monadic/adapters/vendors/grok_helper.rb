@@ -578,10 +578,9 @@ module GrokHelper
       Monadic::Utils::ErrorFormatter.tool_error(provider: "xAI", tool_name: function_name, message: e.message)
     }
     # What Grok's results need: an SVG file written with its markup escaped
-    # put right, and the notebook or the media file a tool made remembered.
+    # put right.
     grok_follow_up = lambda do |function_return|
       fix_grok_svg_escaping(function_name, function_return)
-      store_grok_notebook_filename(function_name, function_return, obj)
       function_return
     rescue StandardError => e
       error_text.call(e)
@@ -636,38 +635,6 @@ module GrokHelper
         # ignore
       end
     end
-  end
-
-  # Store Jupyter notebook filename from creation result
-  private def store_grok_notebook_filename(function_name, function_return, obj)
-    return unless %w[create_jupyter_notebook create_and_populate_jupyter_notebook].include?(function_name)
-    return unless function_return.to_s.include?("created successfully")
-    return unless function_return =~ /Notebook\s+(\S+\.ipynb)\s+created successfully/
-
-    obj["current_notebook_filename"] = $1
-    name = $1
-    obj["current_notebook_link"] = "<a href='#{CGI.escapeHTML(get_jupyter_notebook_url(name))}' target='_blank'>Open #{CGI.escapeHTML(File.basename(name))}</a>"
-  end
-
-  # Post-process Grok's response: fix notebook filenames and URLs
-  private def postprocess_grok_response(new_results, obj)
-    return unless new_results.is_a?(Array) && !new_results.empty?
-
-    content = new_results.dig(0, "choices", 0, "message", "content")
-    return unless content
-
-    # Fix notebook filenames
-    if obj["current_notebook_filename"]
-      actual_filename = obj["current_notebook_filename"]
-      base_name = actual_filename.gsub(/_\d{8}_\d{6}\.ipynb$/, '')
-
-      content = content.gsub(/\b#{Regexp.escape(base_name)}\.ipynb\b/i, actual_filename)
-      content = content.gsub(/\b#{Regexp.escape(base_name)}_\d{8}_\d{6}\.ipynb\b/i, actual_filename)
-      content = content.gsub(%r{http://localhost:8889/lab/tree/#{Regexp.escape(base_name)}_\d{8}_\d{6}\.ipynb}i,
-                            "http://localhost:8889/lab/tree/#{actual_filename}")
-    end
-
-    new_results[0]["choices"][0]["message"]["content"] = content
   end
 
   # Build final text response from streaming results (texts hash, reasoning, usage)
@@ -1488,45 +1455,6 @@ module GrokHelper
       result_content = (result["content"] || result[:content]).to_s
 
       case result_name
-      when "create_jupyter_notebook"
-        if result_content.include?("created successfully")
-          # Match format: "Notebook filename.ipynb created successfully. Access it at: URL"
-          if result_content =~ /Notebook\s+(\S+\.ipynb)\s+created successfully/
-            notebook_filename = $1
-            response_parts << "Created notebook: **#{notebook_filename}**"
-            response_parts << "<a href=\"http://127.0.0.1:8889/lab/tree/#{notebook_filename}\" target=\"_blank\">Open #{notebook_filename} in JupyterLab</a>"
-          elsif result_content.include?("Access it at:")
-            # URL is already in the response, just format it nicely
-            response_parts << "Notebook created successfully"
-            response_parts << result_content.split("Access it at:").last.strip
-          else
-            response_parts << result_content
-          end
-        else
-          response_parts << result_content
-        end
-
-      when "add_jupyter_cells"
-        response_parts << "Added cells to the notebook"
-        # Extract notebook URL if present in the result
-        if result_content =~ /Access the notebook at:\s*(http[^\s]+)/
-          notebook_url = $1
-          response_parts << "<a href=\"#{notebook_url}\" target=\"_blank\">Open notebook in JupyterLab</a>"
-        elsif result_content =~ /(\S+\.ipynb)/
-          # Fallback: extract filename and construct URL
-          notebook_filename = $1
-          response_parts << "<a href=\"http://127.0.0.1:8889/lab/tree/#{notebook_filename}\" target=\"_blank\">Open #{notebook_filename} in JupyterLab</a>"
-        end
-
-      when "run_jupyter"
-        if result_content.include?("started")
-          response_parts << "JupyterLab server started"
-        elsif result_content.include?("already running")
-          response_parts << "JupyterLab was already running"
-        else
-          response_parts << result_content
-        end
-
       when "run_code"
         output_content = result_content
         response_parts << "**Code Output:**\n```\n#{output_content}\n```"
@@ -1601,34 +1529,7 @@ module GrokHelper
     # Build a helpful response that includes actual results
     response_content = build_tool_response(tool_results)
 
-    # Determine if we can skip the recursive API call (Jupyter with complete response)
-    has_jupyter_operation = tool_results.any? { |r|
-      %w[create_jupyter_notebook add_jupyter_cells create_and_populate_jupyter_notebook].include?(r["name"] || r[:name])
-    }
-
-    skip_api_call = has_jupyter_operation && response_content.include?("<a href=")
-
-    if skip_api_call
-      # Build the response directly without calling Grok
-      # Send the response through the streaming callback
-      block&.call({ "type" => "fragment", "content" => response_content })
-      block&.call({ "type" => "message", "content" => "DONE", "finish_reason" => "stop" })
-
-      new_results = replies_as_is([{
-        "choices" => [{
-          "message" => {
-            "role" => "assistant",
-            "content" => response_content
-          },
-          "finish_reason" => "stop"
-        }]
-      }])
-    else
-      new_results = api_request("tool", session, call_depth: call_depth + 1, disable_streaming: true, &block)
-    end
-
-    # Post-process Grok's response to replace incorrect filenames and fix image paths
-    postprocess_grok_response(new_results, obj)
+    new_results = api_request("tool", session, call_depth: call_depth + 1, disable_streaming: true, &block)
 
     # A request that failed ends the reply as its error, not as a success.
     return new_results if new_results.is_a?(Array) && new_results.first.is_a?(Hash) && new_results.first["type"] == "error"
@@ -1645,11 +1546,6 @@ module GrokHelper
 
     if is_inadequate
       fallback_content = response_content || "Tools executed successfully."
-
-      # Add information from session if available
-      if obj["current_notebook_link"]
-        fallback_content += "\n\n#{obj["current_notebook_link"]}"
-      end
 
       return replies_as_is([{
         "choices" => [{

@@ -39,7 +39,6 @@ These built-in apps keep Session State:
 | Novel Writer | `load_novel_context`, `save_novel_context` | Story notes |
 | Translate | `load_translation_context`, `save_translation_context`, and vocabulary tools | Translation notes |
 | Voice Interpreter | `load_context`, `save_translation`, `set_target_language` | Interpreter notes |
-| Jupyter Notebook, Video Generator | `monadic_load_state` (the app saves the state itself) | — |
 
 ## Creating a Session State App
 

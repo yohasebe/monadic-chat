@@ -12,6 +12,7 @@ Defined in `MonadicSharedTools::Registry::TOOL_GROUPS` (`lib/monadic/shared_tool
 | `file_reading` | `fetch_text_from_file`, `fetch_text_from_pdf`, `fetch_text_from_office` | — |
 | `python_execution` | `run_code`, `run_bash_command`, `check_environment`, `lib_installer` | — |
 | `parallel_python_execution` | `parallel_run_code` | — |
+| `notebooks` | `make_notebook`, `change_notebook` | — |
 | `parallel_dispatch` | `dispatch_parallel_tasks` | — |
 | `jupyter_operations` | `run_jupyter`, `create_jupyter_notebook`, `add_jupyter_cells`, `insert_jupyter_cells`, `update_jupyter_cell`, `delete_jupyter_cell`, `move_jupyter_cell`, `get_jupyter_cells_with_results`, `execute_and_fix_jupyter_cells`, `list_jupyter_notebooks`, `restart_jupyter_kernel`, `interrupt_jupyter_execution` | — |
 | `web_search_tools` | `search_web`, `fetch_web_content`, `tavily_search`, `tavily_fetch` | `TAVILY_API_KEY` set |
@@ -53,7 +54,7 @@ Groups without a note are always visible. A provider list after a group or tool 
 | Document Generator | Claude | those of Chat, with the provider's document skills | — |
 | DrawIO Grapher | OpenAI, Claude, Gemini, Grok | those of Chat, with `drawio` always visible | — |
 | Image Generator | OpenAI, Gemini, Grok | those of Chat, with `image_creation` (`_gemini`, `_xai`) always visible | — |
-| Jupyter Notebook | OpenAI, Claude, Gemini, Grok | `jupyter_operations`, `python_execution`, `file_operations`, `file_reading`, `planning`, `verification` | `monadic_load_state`, `create_and_populate_jupyter_notebook` (Gemini, Grok), `grok_code_agent` (Grok), `openai_code_agent` (OpenAI) |
+| Jupyter Notebook | OpenAI, Claude, Gemini, Grok | those of Chat, with `notebooks` and `python_execution` open from the start | — |
 | Language Practice | OpenAI, Gemini, Grok | — | none of its own (based on Live Conversation) |
 | Live Conversation | OpenAI, Gemini, Grok | — | — |
 | Mail Composer | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | `file_operations` | — |

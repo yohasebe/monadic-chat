@@ -45,6 +45,7 @@
     - Research Assistant has the tools of Chat, and searches the web as Chat of the same provider does
     - Image Generator, Video Generator, Music Generator, Music Tutor, Music Analyst, Speech Draft Helper and Document Generator have the tools of Chat; each has its own tools open from the start
     - Image Generator and Video Generator work from images on the work screen: **put the image there, or name a file of the shared folder for the AI to open it**
+    - Jupyter Notebook has the tools of Chat; it changes and runs the notebooks made in the chat: **open a notebook of your own in JupyterLab to change or run it**
     - `${LAST_GENERATED_IMAGE}` is removed
     - Voice Chat has the tools of Chat: ask by voice for a diagram, a file or code to run, shown on the work screen
     - Voice Chat on Claude starts with Claude Haiku 5.5

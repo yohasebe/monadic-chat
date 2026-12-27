@@ -2584,7 +2584,7 @@ document.addEventListener("DOMContentLoaded", function () {
             $id('cancel_query').style.setProperty('display', 'flex', 'important');
           },
           send: () => {
-            reconnect_websocket(ws, function (_ws) {
+            reconnect_websocket(window.ws, function (_ws) {
               // Ensure critical parameters are correctly set based on checkboxes
               params["auto_speech"] = ($id("check-auto-speech") || {}).checked;
               params["initiate_from_assistant"] = true;
@@ -2759,7 +2759,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // Store timeout ID in window object so it can be cleared in the websocket listener
       window.currentSampleTimeout = sampleTimeoutId;
       
-      reconnect_websocket(ws, function (_ws) {
+      reconnect_websocket(window.ws, function (_ws) {
         const role = ($id("select-role") || {}).value.split("-")[1];
         const msg_object = { message: "SAMPLE", content: userMessageText, role: role }
         // SAMPLE appends a fresh-mid turn to session[:messages] so a
@@ -2868,10 +2868,11 @@ document.addEventListener("DOMContentLoaded", function () {
         { const el = $id("message"); if (el) { el.style.height = "96px"; el.value = accepted ? (accepted.draft || "") : ""; } }
       };
       if (!accepted) {
-        reconnect_websocket(ws, sendNow);
-      } else if (ws && ws.readyState === WebSocket.OPEN) {
-        // An offer is agreed to on the connection it was made on, at once.
-        sendNow(ws);
+        reconnect_websocket(window.ws, sendNow);
+      } else if (window.ws && window.ws.readyState === WebSocket.OPEN) {
+        // An offer is agreed to on the page's connection, at once; the
+        // server takes it only on the one it was made on.
+        sendNow(window.ws);
       } else {
         // With that connection closed nothing is sent, now or once another
         // is open: the offer went with it.

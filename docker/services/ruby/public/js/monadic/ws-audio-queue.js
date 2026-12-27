@@ -456,6 +456,7 @@
   // reply, a new answer): what still plays of it is the last.
   function answerOver() {
     window._replyContinues = false;
+    globalAudioQueue.forEach(function(item) { item.replyContinues = false; });
   }
 
   // ── resetSequenceTracking (lightweight) ────────────────────────────

@@ -77,6 +77,17 @@ test('does not end a speech on tts_complete while a part still plays', () => {
   expect(window.removeStopButtonHighlight).toHaveBeenCalled();
 });
 
+test('waits for no more of an answer that is over, with parts of it still to play', () => {
+  window.addToAudioQueue(bytes(), 'tts_p_0', 'audio/mpeg', { replyContinues: true });
+  window.addToAudioQueue(bytes(), 'tts_p_1', 'audio/mpeg', { replyContinues: true });
+  window.WsAudioQueue.answerOver();
+  made[0].onended();
+  expect(window.Audio).toHaveBeenCalledTimes(2);
+  expect(window._replyContinues).toBe(false);
+  made[1].onended();
+  expect(window.removeStopButtonHighlight).toHaveBeenCalled();
+});
+
 test('a cleared queue and a stopped speech wait for no more parts', () => {
   window._ttsPartsPending = true;
   window.clearAudioQueue();

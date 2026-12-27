@@ -1966,8 +1966,11 @@ const modelSpec = {
   // appended and committed by the client in a realtime transcription session
   // with turn detection off — one item per commit, usage in seconds. The
   // timed transcript of video and audio relies on exactly that.
+  // stt_language_list: takes the expected languages as a list (`languages`)
+  // and not the single `language` of the other models.
   "gpt-transcribe": {
     "stt_capability": true,
+    "stt_language_list": true,
     "supports_segment_transcription": true
   },
   // Streaming counterpart of gpt-transcribe. Accepted by realtime sessions
@@ -1975,6 +1978,7 @@ const modelSpec = {
   // the batch selector.
   "gpt-live-transcribe": {
     "stt_capability": true,
+    "stt_language_list": true,
     "supports_realtime_streaming": true
   },
   "gpt-4o-mini-transcribe-2025-12-15": {

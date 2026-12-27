@@ -31,6 +31,11 @@ describe('The work screen in a browser', () => {
     expect(r.keys.home).toEqual({ focus: 'workbench-tab-files', front: 'files' });
   });
 
+  test('the address ends where the page below it ends, until there is a message beside it', () => {
+    expect(Math.abs(r.keys.addressEnds.empty)).toBeLessThanOrEqual(0.5);
+    expect(r.keys.addressEnds.told).toBeGreaterThan(20);
+  });
+
   test('a text typed on a whiteboard has a box as large as its letters, drawn where it was typed', () => {
     const { typed, larger, lines, drawn } = r.text;
     [typed, larger, lines].forEach((box) => expect(box.scrolls).toBe(false));

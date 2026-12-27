@@ -69,6 +69,10 @@ Only models that stream emit `.delta` events; others return a single `.completed
 
 `supports_realtime_streaming: true` in `model_spec.js` makes an STT model eligible. It is read by the JS gate and by `Monadic::Utils::ModelSpec.supports_realtime_streaming?`. `listModels` (`utilities.js`) keeps such models out of chat model lists.
 
+`stt_language_list: true` marks a model that takes the expected languages as a list (`languages`) in place of the single `language`. Every OpenAI transcription request (file, realtime, Live, timed transcript) asks `ModelSpec.stt_language_param` for the field.
+
+With `EXTRA_LOGGING`, each recognition leaves a `[STT]` line: the route, the provider, the requested and the used model, the language, and whether text came back. The text is not logged.
+
 ## Tests
 
 - `test/frontend/ws-session-handler.test.js`: overlay handling in `handleSTTPartial`, `handleSTT`, `clearSTTPartialOverlay`

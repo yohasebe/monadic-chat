@@ -137,5 +137,11 @@ RSpec.describe Monadic::Utils::TtsInstructionExtractor do
       expect(described_class.extract(text)).to eq(["I will.\n\nDone.", 'calm'])
       expect(described_class.strip_from_history(text)).to eq("I will.\n\nDone.")
     end
+
+    it 'keeps the paragraphs after a later directive that is not closed' do
+      text = "I will.\n\n<<TTS:warm\n\nA paragraph.\n\nUse `a >> b`."
+      expect(described_class.strip_from_history(text)).to eq(text)
+      expect(described_class.strip_cut_short(text)).to eq(text)
+    end
   end
 end

@@ -145,13 +145,22 @@ module Monadic
 
         # What stands for the user's message where the assistant begins the
         # chat. It names the language to begin in: it is in English itself,
-        # and the assistant answers in the language of the user's message.
+        # and the assistant answers in the language of the user's message. It
+        # names the app: an app based on another one is introduced as itself.
         def opening_request(session)
           language = opening_language(session&.dig(:runtime_settings, :language),
                                       session&.dig(:parameters, "ui_language"))
-          "Please proceed according to your system instructions and introduce yourself. " \
+          app = app_display_name(session&.dig(:parameters, "app_name"))
+          "Please proceed according to your system instructions and introduce yourself#{" as the assistant of the app \"#{app}\", with what this app is for" if app}. " \
             "The user has not written anything yet: this request comes from the app. " \
             "Unless your instructions name another language for it, write this first message in #{language}."
+        end
+
+        # The name the user sees for an app, or nil.
+        def app_display_name(app_name)
+          settings = APPS[app_name]&.settings if defined?(APPS) && app_name
+          name = settings && (settings[:display_name] || settings["display_name"]).to_s.strip
+          name unless name.to_s.empty?
         end
 
         # The English name of the language a chat begins in: the chosen one,

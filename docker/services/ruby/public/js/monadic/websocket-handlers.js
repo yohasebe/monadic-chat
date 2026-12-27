@@ -786,6 +786,9 @@ function handleSTTMessage(data) {
       $hide(spinnerEl);
     }
 
+    // Nothing is left to cancel, unless the server is replying to the turn.
+    if (!stsMode) $hide($id('cancel_query'));
+
     // Auto submit if enabled — never in STS mode, where the server has
     // already taken the turn (see stsMode above).
     const easySubmitEl = $id('check-easy-submit');

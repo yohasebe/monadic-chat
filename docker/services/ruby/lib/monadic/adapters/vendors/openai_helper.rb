@@ -972,7 +972,10 @@ module OpenAIHelper
               "type" => "function",
               "name" => tool_json["function"]["name"],
               "description" => tool_json["function"]["description"],
-              "parameters" => tool_json["function"]["parameters"]
+              "parameters" => tool_json["function"]["parameters"],
+              # Unsaid, the API makes every optional parameter required and
+              # the model fills in settings nobody asked for.
+              "strict" => false
             }
           else
             tool_json

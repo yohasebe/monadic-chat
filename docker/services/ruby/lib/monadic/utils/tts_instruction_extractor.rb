@@ -18,8 +18,9 @@ module Monadic
       SENTINEL_RE = /\A\s*<<TTS:(.*?)>>\s*/m
 
       # A block that begins a later paragraph, with the space around it. One
-      # within a line is text about it.
-      LATER_BLOCK_RE = /(?<=\S)[ \t]*\n\s*<<TTS:.*?>>\s*/m
+      # within a line is text about it, and one not closed before an empty
+      # line is no block: the paragraphs after it are the reply's.
+      LATER_BLOCK_RE = /(?<=\S)[ \t]*\n\s*<<TTS:(?:(?!\n[ \t]*\n).)*?>>\s*/m
 
       # Cheap prefix check used by the streaming state machine to decide
       # whether a growing buffer is "possibly a sentinel start". Matches if
@@ -49,7 +50,7 @@ module Monadic
       end
 
       # A block, or the start of one, that a stopped reply ends in.
-      CUT_BLOCK_RE = /(?:\A|\n)[ \t]*<(?:<(?:T(?:T(?:S(?::(?:(?!>>).)*)?)?)?)?)?\z/m
+      CUT_BLOCK_RE = /(?:\A|\n)[ \t]*<(?:<(?:T(?:T(?:S(?::(?:(?!>>|\n[ \t]*\n).)*)?)?)?)?)?\z/m
 
       # The text of a reply that was stopped, without its blocks and without
       # one it was stopped in.

@@ -117,6 +117,16 @@ async function keys(page) {
   await page.evaluate(() => window.WorkScreen.onNoKeptPage());
   out.browser = await state();
   out.address = await page.evaluate(() => !!document.querySelector('.work-screen-live-address'));
+  out.addressEnds = await page.evaluate(() => {
+    const right = (selector) => document.querySelector(selector).getBoundingClientRect().right;
+    const ends = () => right('.work-screen-new-frame') - right('.work-screen-live-address');
+    const empty = ends();
+    const status = document.querySelector('.work-screen-live-bar > .work-screen-live-status');
+    status.textContent = 'A message';
+    const told = ends();
+    status.textContent = '';
+    return { empty, told };
+  });
   await page.keyboard.press('ArrowLeft');
   out.left = await state();
   await page.keyboard.press('End');
@@ -172,10 +182,20 @@ async function documents(page) {
   await turnTo('Show the source', '.workbench-lines li');
   await page.evaluate(() => { document.querySelector('.workbench-text').closest('.workbench-place-body').scrollTop = 0; });
   await turnTo('Show it drawn', '.workbench-markdown p');
-  out.back = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => {
-    const box = document.querySelector('.workbench-rendered');
-    done(box.getBoundingClientRect().top - box.closest('.workbench-place-body').getBoundingClientRect().top);
-  })));
+  // Where it stands once it has stood there for ten frames.
+  out.back = await page.evaluate(() => new Promise((done) => {
+    let last = null;
+    let still = 0;
+    const look = () => {
+      const box = document.querySelector('.workbench-rendered');
+      const at = box.getBoundingClientRect().top - box.closest('.workbench-place-body').getBoundingClientRect().top;
+      still = at === last ? still + 1 : 0;
+      last = at;
+      if (still >= 10) done(at);
+      else requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  }));
   await show('tall.svg', 'svg');
   out.drawing = await page.evaluate(() => {
     const rect = (selector) => { const r = document.querySelector(selector).getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, height: r.height }; };

@@ -35,6 +35,12 @@ RSpec.describe Monadic::Utils::LanguageConfig do
       [nil, "", "auto", "xx"].each { |code| expect(opening("auto", code)).to include("in English.") }
       expect(described_class.opening_request({})).to include("in English.")
     end
+
+    it "names the app the chat is in, when there is one" do
+      stub_const("APPS", { "SpecMail" => Struct.new(:settings).new({ display_name: "Spec Mail" }) })
+      expect(described_class.opening_request(parameters: { "app_name" => "SpecMail" })).to include('the app "Spec Mail"')
+      expect(described_class.opening_request(parameters: { "app_name" => "Unknown" })).to include("introduce yourself. ")
+    end
   end
 
   describe ".system_prompt_for_language" do

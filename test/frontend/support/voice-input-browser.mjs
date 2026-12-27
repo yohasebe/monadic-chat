@@ -133,6 +133,7 @@ out.notSent = await run(REALTIME, 'served', async (p) => {
   await wait(200);
 });
 out.fallback = await run(REALTIME, 'missing', async (p) => {
+  await p.waitForFunction(() => !!mediaRecorder && mediaRecorder.state === 'recording');
   await wait(800);
   await p.click('#voice');
   await p.waitForFunction(() => sent.some((s) => s.message === 'AUDIO'), { timeout: 4000 }).catch(() => {});

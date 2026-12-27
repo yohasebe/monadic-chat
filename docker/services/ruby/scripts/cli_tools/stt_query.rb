@@ -10,6 +10,7 @@ require_relative "../../lib/monadic/utils/shared_path_guard"
 require "base64"
 require "http"
 require_relative "../../lib/monadic/utils/secret_references"
+require_relative "../../lib/monadic/utils/model_spec"
 
 # Configure SSL to avoid CRL check errors
 begin
@@ -28,10 +29,7 @@ RETRY_DELAY = 1
 
 # Resolve default STT model from providerDefaults SSOT
 def default_stt_model
-  require 'monadic/utils/model_spec'
   Monadic::Utils::ModelSpec.default_audio_model("openai")
-rescue LoadError
-  nil
 end
 
 def stt_api_request(audiofile, response_format = "text", lang_code = nil, model = nil)
@@ -50,7 +48,7 @@ def stt_api_request(audiofile, response_format = "text", lang_code = nil, model 
       model: model,
       response_format: response_format
     }
-    options["language"] = lang_code if lang_code
+    options.merge!(Monadic::Utils::ModelSpec.stt_language_param(model, lang_code, form: true))
 
     if response_format == "json"
       options["include[]"] = ["logprobs"]

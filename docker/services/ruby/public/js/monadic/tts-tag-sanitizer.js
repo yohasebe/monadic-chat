@@ -121,8 +121,9 @@
   // JS regex has no `m` flag equivalent to Ruby's `.` matching newlines, so
   // we use `[\s\S]` instead of `.` to traverse multi-line directive blocks.
   var INSTRUCTION_SENTINEL_DISPLAY_RE = /^\s*<<TTS:[\s\S]*?>>\n?/;
-  // One that begins a later paragraph: the reply went on after a tool.
-  var LATER_SENTINEL_RE = /(\S)[ \t]*\n\s*<<TTS:[\s\S]*?>>\s*/g;
+  // One that begins a later paragraph: the reply went on after a tool. It is
+  // closed before an empty line (mirror of the Ruby LATER_BLOCK_RE).
+  var LATER_SENTINEL_RE = /(\S)[ \t]*\n\s*<<TTS:(?:(?!\n[ \t]*\n)[\s\S])*?>>\s*/g;
 
   function withoutSentinels(text) {
     return String(text).replace(INSTRUCTION_SENTINEL_DISPLAY_RE, "").replace(LATER_SENTINEL_RE, "$1\n\n");

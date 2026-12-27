@@ -173,6 +173,8 @@
     - `Cancel` takes the half-written reply away
     - A 1Password reference pasted with quotation marks works in the settings, and `Check` sends no text that contains a reference
     - The speech-to-text model you chose is kept when the app starts: **choose it again if another one is shown**
+    - The page no longer shows that it is working after the text of a voice input has come
+    - Models on OpenAI leave out the settings of a tool that you did not ask for
     - The notice that no apps are available no longer appears after a restart when there are apps
     - A reply stopped because its tools kept failing says so in the language of the interface
     - You are told when an action done while the connection was lost was not carried out
@@ -181,7 +183,9 @@
     - Voice Interpreter shows the reply with Gemini, and with Grok also when a language was set
     - Live Conversation with GPT-Live does not greet again when a chat goes on
     - With `Conversation Language` on `Automatic`, an app that speaks first begins in the language of the interface
+    - An app that speaks first introduces itself as that app, not as Chat
     - The speaking style the AI writes for the voice no longer appears in a reply that used a tool
+    - Speech input with `GPT Transcribe` is given the `Conversation Language` you chose
     - Speech input with `GPT Realtime Whisper` is transcribed again
     - Speech input stopped before the recording begins no longer leaves the page processing
     - A page that was sent several messages at once no longer stops showing replies

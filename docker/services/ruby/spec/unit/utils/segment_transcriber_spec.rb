@@ -110,7 +110,7 @@ RSpec.describe Monadic::Utils::SegmentTranscriber do
   it 'names the language in the session when one is chosen, and none for auto' do
     conn = fake_server.new(&well_behaved)
     transcriber(three, [conn], language: 'ja').run
-    expect(conn.written.first.dig('session', 'audio', 'input', 'transcription')).to eq('model' => 'gpt-transcribe', 'language' => 'ja')
+    expect(conn.written.first.dig('session', 'audio', 'input', 'transcription')).to eq('model' => 'gpt-transcribe', 'languages' => ['ja'])
     conn = fake_server.new(&well_behaved)
     transcriber(three, [conn], language: 'auto').run
     expect(conn.written.first.dig('session', 'audio', 'input', 'transcription')).to eq('model' => 'gpt-transcribe')

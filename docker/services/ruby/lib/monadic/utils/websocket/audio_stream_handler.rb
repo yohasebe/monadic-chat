@@ -28,6 +28,7 @@ require 'async/semaphore'
 require 'async/http/endpoint'
 require 'async/websocket/client'
 require 'json'
+require_relative '../model_spec'
 require_relative '../privacy/taint'
 
 module WebSocketHelper
@@ -200,10 +201,10 @@ module WebSocketHelper
   def send_realtime_session_update(conn, state)
     audio_input = {
       format: { type: "audio/pcm", rate: 24_000 },
-      transcription: { model: state[:model] },
+      transcription: { model: state[:model] }
+        .merge(Monadic::Utils::ModelSpec.stt_language_param(state[:model], state[:lang])),
       noise_reduction: { type: "near_field" }
     }
-    audio_input[:transcription][:language] = state[:lang] if state[:lang]
 
     # Turn detection handling differs by model:
     #   * gpt-realtime-whisper: REJECTS any turn_detection value (Phase 0
@@ -225,7 +226,7 @@ module WebSocketHelper
       }
     }
     body = payload.to_json
-    Monadic::Utils::ExtraLogger.log { "[AudioStream] session.update bytes=#{body.bytesize}" }
+    Monadic::Utils::ExtraLogger.log { "[STT] route=realtime provider=openai model=#{state[:model]} language=#{state[:lang] || 'auto'}" }
     conn.write(body)
     conn.flush
   end

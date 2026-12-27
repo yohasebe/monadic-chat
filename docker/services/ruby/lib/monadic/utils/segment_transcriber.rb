@@ -5,6 +5,7 @@ require 'async/semaphore'
 require 'base64'
 require 'json'
 require_relative 'error_formatter'
+require_relative 'model_spec'
 require_relative 'shared_path_guard'
 
 module Monadic
@@ -368,7 +369,7 @@ module Monadic
         conn.write({ type: 'session.update', session: {
                      type: 'transcription',
                      audio: { input: { format: { type: 'audio/pcm', rate: RATE },
-                                       transcription: { model: @model, language: @language }.compact,
+                                       transcription: { model: @model }.merge(ModelSpec.stt_language_param(@model, @language)),
                                        turn_detection: nil } }
                    } })
         deadline = now + @session_timeout

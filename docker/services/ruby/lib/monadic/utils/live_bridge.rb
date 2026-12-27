@@ -339,6 +339,7 @@ module Monadic
       # The connection was not made, or what was written did not go.
       log { "connection error: #{e.class}" }
       gone(@sent ? :connection_lost : :no_connection)
+      given
     ensure
       # Stopped from outside (the server is going down): a short goodbye,
       # which another stop does not cut.
@@ -478,15 +479,18 @@ module Monadic
       late&.stop
     end
 
-    # The connection is no more: nothing can be written to it.
+    # The connection is no more: nothing can be written to it. What was
+    # said and not given yet is given, unless a closing took care of it.
     def gone(reason)
       return if @gone
 
+      left = @open && !@closing ? @transcript.finish : []
       @gone = true
       @reason ||= reason
       @closing = true
       @out.enqueue(:gone)
       @closed.signal
+      @last = Async { give(left) } unless left.empty?
     end
 
     def finish

@@ -1070,4 +1070,72 @@ RSpec.describe 'A live conversation with no turns' do
       expect(errors).to eq(['Live conversation: the provider did not take the tools, so the session was closed (responses_validation_failed).'])
     end
   end
+
+  describe 'with Meta' do
+    let(:model) { 'muse-realtime-voice-1.0' }
+
+    before do
+      stub_const('CONFIG', { 'META_API_KEY' => 'key-Dunmoor' })
+      harness.session[:parameters]['model'] = model
+      allow(Monadic::WebSearchSetting).to receive(:on?).and_return(true)
+    end
+
+    def opened(obj = {})
+      start({ 'chat_model' => model }.merge(obj))
+      wait_until { conns.last&.sent&.any? }
+      conns.last.push('type' => 'session.created', 'message' => { 'type' => 'session.created', 'session' => { 'model' => model } })
+      wait_until { bridge&.open? }
+      conns.last.sent.first
+    end
+
+    it 'is held by its own bridge, with the work done by this side' do
+      harness.session[:parameters]['sts_voice'] = 'lamp'
+      harness.session[:parameters]['context_size'] = 100
+      harness.session[:messages] << { 'role' => 'user', 'text' => 'Earlier.' }
+      Async do
+        first = opened
+        expect(bridge).to be_a(Monadic::MetaLiveBridge)
+        expect(addresses).to eq(['wss://api.meta.ai/v1/voice/realtime'])
+        expect(first['model']).to eq(model)
+        expect(first['session']['delegation']).to eq('type' => 'CLIENT')
+        expect(first['session']['delegation_instructions']).to include('look_at_workbench', 'web_search')
+        expect(first['session']['preseeded_history']).to eq([{ 'role' => 'user', 'text' => 'Earlier.' }])
+        expect(first.dig('session', 'audio', 'output', 'voice')).to eq('lamp')
+        expect(harness.session[:_sts][:offered_tool_names] - WebSocketHelper::STS_LIVE_TOOLS).to eq([])
+        harness.handle_sts_stop(nil, {})
+        wait_until { notices.last == { 'state' => 'stopped', 'span' => 'one' } }
+      end.wait
+      expect(logged.join).not_to include('Dunmoor')
+      expect(Monadic::LiveResponses).not_to have_received(:forget)
+    end
+
+    it 'asks before each request whether the tools are still on' do
+      Async do
+        opened
+        on = bridge.instance_variable_get(:@tools_on)
+        expect(on.call).to be(true)
+        harness.session[:parameters]['sts_tools'] = false
+        expect(on.call).to be(false)
+        harness.handle_sts_stop(nil, {})
+      end.wait
+    end
+
+    it 'hands no work over while its tools are off, and takes no voice that is not its own' do
+      harness.session[:parameters].merge!('sts_tools' => false, 'sts_voice' => 'alloy-9')
+      Async do
+        first = opened
+        expect(first['session'].keys).not_to include('delegation', 'delegation_instructions')
+        expect(first.dig('session', 'audio', 'output', 'voice')).to eq('jade')
+        harness.handle_sts_stop(nil, {})
+      end.wait
+    end
+
+    it 'searches the web only while the setting allows it' do
+      allow(Monadic::WebSearchSetting).to receive(:on?).and_return(false)
+      Async do
+        expect(opened['session']['delegation_instructions']).not_to include('web_search')
+        harness.handle_sts_stop(nil, {})
+      end.wait
+    end
+  end
 end

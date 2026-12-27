@@ -15,7 +15,7 @@ Practice a language by talking with a teacher who hears your voice. It works as 
 - **Summary**: ask for one, and the teacher saves the sentences to use next time as a file. This needs the `Tools` toggle.
 - **Pauses**: the app waits longer than Live Conversation before it takes your turn as finished. GPT-Live decides this by itself.
 
-Language Practice is available for OpenAI, Google Gemini and xAI Grok. For the controls, the cost and what is sent to the provider, see [Live Conversation](./chat-apps.md#live-conversation). To practice by typing, or with another provider, ask [Chat](./chat-apps.md#chat), for example: "Talk with me in simple French, and correct one mistake in each of my messages."
+Language Practice is available for OpenAI, Google Gemini, Meta and xAI Grok. For the controls, the cost and what is sent to the provider, see [Live Conversation](./chat-apps.md#live-conversation). To practice by typing, or with another provider, ask [Chat](./chat-apps.md#chat), for example: "Talk with me in simple French, and correct one mistake in each of my messages."
 
 
 

@@ -2120,6 +2120,19 @@ const modelSpec = {
     "sts_voices": ["marin"]
   },
 
+  // Meta's realtime voice model. Its tools are those of the chat model that
+  // does the work of a conversation. Each voice is made for one language;
+  // jade (English) is the provider's default.
+  "muse-realtime-voice-1.0": {
+    "supports_speech_to_speech": true,
+    "sts_provider": "meta_live",
+    "sts_tools_capability": true,
+    "sts_voice": "jade",
+    "sts_voices": ["jade", "rain", "sun", "album", "almanac", "amber", "anchor", "apricot", "dawn", "gold",
+                   "andes", "cinder", "hawk", "lamp", "magnolia", "orchard", "pier", "podium", "robin", "spring", "swan",
+                   "summit", "bison", "cedar", "bedrock", "boulder", "gravel", "alloy", "atlas", "bolt"]
+  },
+
   // xAI realtime speech-to-speech (wss://api.x.ai/v1/realtime). Note: the
   // server silently substitutes another model for names it does not know
   // (grok-voice-3.0 as of 2026-10-17) and reports the one it chose in

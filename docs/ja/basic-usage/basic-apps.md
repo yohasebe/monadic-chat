@@ -15,10 +15,10 @@
 |-------|:------:|:------:|:------:|:--------:|:------:|:------:|:----:|:-------:|:------:|
 | Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
-| Live Conversation | ✅ | | | | ✅ | | ✅ | | |
+| Live Conversation | ✅ | | | | ✅ | ✅ | ✅ | | |
 | Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | |
 | Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | |
-| Language Practice | ✅ | | | | ✅ | | ✅ | | |
+| Language Practice | ✅ | | | | ✅ | ✅ | ✅ | | |
 | Translate | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
 | Voice Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
 | Novel Writer | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |

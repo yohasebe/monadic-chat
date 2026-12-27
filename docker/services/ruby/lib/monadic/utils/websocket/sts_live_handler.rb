@@ -1,12 +1,14 @@
 # frozen_string_literal: true
 
 require_relative '../live_bridge'
+require_relative '../meta_live_bridge'
 require_relative '../live_responses'
 require_relative 'sts_live_work'
 require_relative '../../adapters/base_vendor_helper'
 
 # Live conversations with a provider whose session has no turns
-# (Monadic::LiveBridge): where a Start opens one, where the microphone's
+# (Monadic::LiveBridge), or whose work is done behind it by this side
+# (Monadic::MetaLiveBridge): where a Start opens one, where the microphone's
 # audio goes, how what was said becomes cards, and how one ends.
 #
 # The session keeps the conversation under :_sts as the other providers'
@@ -14,6 +16,11 @@ require_relative '../../adapters/base_vendor_helper'
 # connection; audio opens none, and one that ended is not made again.
 module WebSocketHelper
   STS_LIVE = "openai_live"
+  STS_META_LIVE = "meta_live"
+  # The bridge of each provider held by one, and the provider whose chat
+  # model does the work of its conversations.
+  STS_LIVE_BRIDGES = { STS_LIVE => Monadic::LiveBridge, STS_META_LIVE => Monadic::MetaLiveBridge }.freeze
+  STS_LIVE_VENDORS = { STS_LIVE => "openai", STS_META_LIVE => "meta" }.freeze
 
   # Why a conversation ended by itself, as the page is told. One that the
   # user stopped or that ran its time is no error.
@@ -50,7 +57,7 @@ module WebSocketHelper
     "tool confirmed it, and say so plainly when a tool failed."
 
   def sts_live?(model)
-    sts_provider_for(model) == STS_LIVE
+    STS_LIVE_BRIDGES.key?(sts_provider_for(model))
   end
 
   # value as a log may show it: field names and lengths.
@@ -95,8 +102,8 @@ module WebSocketHelper
   # default model for a chat, what the conversation is told, and the tools.
   # A tool's parameters are as a live session's are: those not required
   # may be left out (strict: false; the backend would fill every one).
-  def sts_live_backend(params, span, tools)
-    model = SystemDefaults.get_default_model("openai").to_s
+  def sts_live_backend(params, span, tools, provider = STS_LIVE)
+    model = SystemDefaults.get_default_model(STS_LIVE_VENDORS.fetch(provider)).to_s
     return nil if tools.empty? || model.empty?
 
     said = [*sts_live_said(params, span), STS_LIVE_BACKEND, STS_TOOLS_GUIDANCE, sts_workbench_guidance(tools.map(&:first))]
@@ -125,9 +132,12 @@ module WebSocketHelper
     sess = session
     ws_session_id = Thread.current[:websocket_session_id]
     span = sess[STS_SPAN]
+    model = sts_model_of(obj, params)
+    provider = sts_provider_for(model)
+    kind = STS_LIVE_BRIDGES.fetch(provider)
     state = {
-      provider: STS_LIVE,
-      model: sts_model_of(obj, params),
+      provider: provider,
+      model: model,
       own_instructions: span[:own],
       span: span[:name],
       canon_start: span[:canon_start],
@@ -135,19 +145,22 @@ module WebSocketHelper
       tools_enabled: WebSocketHelper.sts_tools_on?(params),
       work_lock: Mutex.new
     }
-    backend = sts_live_backend(params, span, sts_live_tools(state))
+    backend = sts_live_backend(params, span, sts_live_tools(state), provider)
     state[:offered_tool_names] = [] unless backend
     # An image of the work screen goes to a backend whose model takes one.
     state[:sees] = !backend.nil? && Monadic::Utils::ModelSpec.get_model_property(backend[:model], "vision_capability") == true
-    instructions = sts_live_instructions(params, span, state[:offered_tool_names])
+    searching = provider == STS_META_LIVE && !backend.nil? && Monadic::WebSearchSetting.on? &&
+                Monadic::OnlyTools.for_session(sess).nil? && Monadic::Utils::ModelSpec.supports_web_search?(backend[:model])
+    names = state[:offered_tool_names] + (searching ? ["web_search"] : [])
+    instructions = sts_live_instructions(params, span, names)
     # A conversation gone on with is not greeted again.
     greeting = [true, "true"].include?(obj["greet"]) && sts_fresh? ? STS_LIVE_GREETING : nil
     said = sts_live_history(sess, params)
-    history = Monadic::LiveBridge.input_of(said, greeting: greeting)
+    history = kind.input_of(said, greeting: greeting)
     Monadic::Utils::ExtraLogger.log do
       "[Live session=#{ws_session_id}] history given=#{history.size} left out=#{said.size - history.size}"
     end
-    if Monadic::LiveBridge.too_long?(instructions)
+    if kind.too_long?(instructions)
       sess.delete(STS_SPAN)
       send_error(STS_LIVE_TOO_LONG, ws_session_id)
       send_or_broadcast(sts_session_notice("stopped", span[:name]).to_json, ws_session_id)
@@ -155,10 +168,16 @@ module WebSocketHelper
     end
 
     state[:tell] = ->(message) { send_or_broadcast(message.to_json, ws_session_id) }
-    api_key = CONFIG[STS_PROVIDER_PROFILES[STS_LIVE][:api_key_env]]
-    state[:live] = Monadic::LiveBridge.new(
-      model: state[:model], instructions: instructions, api_key: api_key,
-      forget: ->(made) { Monadic::LiveResponses.forget(made, api_key: api_key, tag: ws_session_id) },
+    api_key = CONFIG[STS_PROVIDER_PROFILES[provider][:api_key_env]]
+    more = if provider == STS_META_LIVE
+             backend&.store(:policy, format(kind::WITH_TOOLS, names.join(", ")))
+             sts_live_meta(params, state[:model], backend, api_key, searching, said)
+               .merge(tools_on: -> { WebSocketHelper.sts_tools_on?(sess[:parameters]) })
+           else
+             { forget: ->(made) { Monadic::LiveResponses.forget(made, api_key: api_key, tag: ws_session_id) } }
+           end
+    state[:live] = kind.new(
+      model: state[:model], instructions: instructions, api_key: api_key, **more,
       greeting: greeting, history: history,
       backend: backend, run: ->(call, answer) { sts_live_run(sess, state, call, answer, ws_session_id) },
       slot: WebSocketHelper.sts_semaphore, tag: ws_session_id, outline: ->(value) { WebSocketHelper.sts_live_outline(value) },
@@ -169,6 +188,16 @@ module WebSocketHelper
     sess[:_sts] = state
     state[:live].start
     nil
+  end
+
+  # What the bridge to Meta is given besides: the voice, the silence that
+  # ends a turn, and what does the work of the conversation.
+  def sts_live_meta(params, model, backend, api_key, searching, said)
+    settings = sts_app_settings.to_h
+    worker = backend && Monadic::MetaLiveBackend.new(model: backend[:model], instructions: backend[:instructions],
+                                                     tools: backend[:tools], api_key: api_key, web_search: searching)
+    { voice: sts_voice_of(params, model, STS_META_LIVE), worker: worker, said_before: said,
+      delay: settings[:sts_vad_silence_ms] || settings["sts_vad_silence_ms"] }
   end
 
   # A conversation left without a bridge (its model was changed to one of

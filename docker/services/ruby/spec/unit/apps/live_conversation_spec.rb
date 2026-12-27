@@ -13,6 +13,7 @@ require_relative '../../../lib/monadic/dsl/loader'
 LIVE_CONVERSATION_VARIANTS = {
   'LiveConversationOpenAI' => { file: 'live_conversation_openai.mdsl',
                                 models: ['gpt-live-1.2', 'gpt-realtime-2.1', 'gpt-realtime-2.1-mini'] },
+  'LiveConversationMeta' => { file: 'live_conversation_meta.mdsl', models: ['muse-realtime-voice-1.0'] },
   'LiveConversationGrok' => { file: 'live_conversation_grok.mdsl',
                               models: ['grok-voice-3.0'] },
   'LiveConversationGemini' => { file: 'live_conversation_gemini.mdsl',

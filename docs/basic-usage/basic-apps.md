@@ -15,10 +15,10 @@ The table below shows which apps are available for which AI model providers.
 |-----|:------:|:------:|:------:|:--------:|:------:|:------:|:----:|:-------:|:------:|
 | Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
-| Live Conversation | ✅ | | | | ✅ | | ✅ | | |
+| Live Conversation | ✅ | | | | ✅ | ✅ | ✅ | | |
 | Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | |
 | Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | |
-| Language Practice | ✅ | | | | ✅ | | ✅ | | |
+| Language Practice | ✅ | | | | ✅ | ✅ | ✅ | | |
 | Translate | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
 | Voice Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
 | Novel Writer | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |

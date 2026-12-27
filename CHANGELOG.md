@@ -19,7 +19,7 @@
     - In Live Conversation the AI can press a button on a page once you allow it above the browser on the work screen
     - The main window says which browser it opens, the internal or the external one
     - In Chat and Live Conversation, the app's system prompt is read-only; press `Additional system prompt` in the current settings to write your own instructions. They are sent after the app's prompt and saved with the chat
-    - Language Practice is a live voice conversation with a teacher, for OpenAI, Google Gemini and xAI Grok. Earlier Language Practice chats open in Chat: **to practice by typing, ask Chat**
+    - Language Practice is a live voice conversation with a teacher, for OpenAI, Google Gemini, Meta and xAI Grok. Earlier Language Practice chats open in Chat: **to practice by typing, ask Chat**
     - A live conversation uses the `Additional system prompt` it started with until you end it
     - `extra.log` records each request to a provider and each record of its reply as field names and the lengths of their texts, and a reply and a tool's result by their first part
     - `jupyter.log` records the number and size of the cells added to a notebook
@@ -117,6 +117,7 @@
     - Meta is a provider: Chat runs on its Muse models with a `META_API_KEY`
     - In Chat on Meta, the AI makes and changes images and makes videos. Meta keeps a video for 30 days
     - Meta Muse Voice Transcribe is among the speech-to-text models
+    - Live Conversation runs on Meta: it searches the web and works on the work screen while it talks
     - GPT-6.2 Astra and GPT-6.2 Sol (OpenAI) and Gemini 4 Neon are in the model list
     - The AI draws pictures on the whiteboard with outlines that have a line color and a color inside, and they stay where it draws them
     - Diagrams the AI draws on the whiteboard have thin lines, lightly filled boxes and larger texts

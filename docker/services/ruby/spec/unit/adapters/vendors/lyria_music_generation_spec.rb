@@ -56,7 +56,7 @@ RSpec.describe 'GeminiHelper#generate_music_with_lyria' do
     allow(Monadic::Utils::ProgressBroadcaster).to receive(:with_progress) { |*_, &blk| blk.call }
   end
 
-  it 'sends no image of the conversation when the caller starts from items only' do
+  it 'sends no image of the conversation' do
     bodies = []
     allow(Net::HTTP).to receive(:start) do |*_args, &request|
       http = double('http')
@@ -68,10 +68,27 @@ RSpec.describe 'GeminiHelper#generate_music_with_lyria' do
     end
     session = { messages: [{ 'role' => 'user', 'images' => [{ 'data' => "data:image/png;base64,#{Base64.strict_encode64('img')}" }] }] }
 
-    helper.generate_music_with_lyria(prompt: 'a calm tune', session: session, workbench: workbench, uploads: false)
     helper.generate_music_with_lyria(prompt: 'a calm tune', session: session, workbench: workbench)
 
-    expect(bodies.map { |body| body.dig('contents', 0, 'parts').size }).to eq([1, 2])
+    expect(bodies.map { |body| body.dig('contents', 0, 'parts').size }).to eq([1])
+  end
+
+  it 'sends the images of the work screen the call names, after the prompt' do
+    bodies = []
+    allow(Net::HTTP).to receive(:start) do |*_args, &request|
+      http = double('http')
+      allow(http).to receive(:request) do |post|
+        bodies << JSON.parse(post.body)
+        response('200', audio_body(mime: 'audio/mpeg', text: ''))
+      end
+      request.call(http)
+    end
+    allow(Monadic::Workbench::ImageTool).to receive(:item_image) { |_, id| { content_type: 'image/png', bytes: "bytes of #{id}" } }
+
+    helper.generate_music_with_lyria(prompt: 'calm', items: %w[one two], workbench: workbench)
+    text, *images = bodies.fetch(0).dig('contents', 0, 'parts')
+    expect(text).to eq('text' => 'calm')
+    expect(images.map { |part| Base64.strict_decode64(part.dig('inline_data', 'data')) }).to eq(['bytes of one', 'bytes of two'])
   end
 
   it 'parses an MP3 response, formats lyrics, and saves the file' do
@@ -237,28 +254,6 @@ RSpec.describe 'GeminiHelper#generate_music_with_lyria' do
     it 'ignores a WAV request on the Clip model (Clip is MP3-only)' do
       helper.generate_music_with_lyria(prompt: 'x', lyria_model: 'clip', output_format: 'wav')
       expect(sent_body['generationConfig']).not_to have_key('responseFormat')
-    end
-
-    it 'appends uploaded session images as inline_data parts (image-to-music)' do
-      session = { messages: [
-        { 'role' => 'user', 'text' => 'make a track from this',
-          'images' => [{ 'name' => 'mood.png', 'data' => 'data:image/png;base64,QUJD' }] }
-      ] }
-      helper.generate_music_with_lyria(prompt: 'x', session: session)
-
-      parts = sent_body.dig('contents', 0, 'parts')
-      img_part = parts.find { |p| p['inline_data'] || p['inlineData'] }
-      inline = img_part && (img_part['inline_data'] || img_part['inlineData'])
-      expect(inline).not_to be_nil
-      expect(inline['mime_type'] || inline['mimeType']).to eq('image/png')
-      expect(inline['data']).to eq('QUJD')
-    end
-
-    it 'sends no image parts when the session has none' do
-      helper.generate_music_with_lyria(prompt: 'x', session: { messages: [] })
-      parts = sent_body.dig('contents', 0, 'parts')
-      expect(parts.size).to eq(1)
-      expect(parts.first).to have_key('text')
     end
   end
 end

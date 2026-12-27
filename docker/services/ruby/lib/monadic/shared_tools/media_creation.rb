@@ -13,7 +13,7 @@ module MonadicSharedTools
   # screen item the call names: none of the conversation is taken in its
   # place.
   module MediaCreation
-    PROMPT_CHARS = 2000
+    PROMPT_CHARS = 4000
     NO_CHAT = "❌ Nothing was sent: the chat this reply is for could not be identified."
     NO_PROMPT = "❌ Give a description of what to make."
     TOO_LONG = "❌ The description is too long: give one of at most #{PROMPT_CHARS} characters. Nothing was sent."
@@ -80,13 +80,15 @@ module MonadicSharedTools
       RATIOS = %w[16:9 9:16].freeze
       SECONDS = (3..10)
 
-      def create_video(prompt: nil, item: nil, aspect_ratio: nil, duration: nil, session: nil, workbench: nil)
+      def create_video(prompt: nil, item: nil, aspect_ratio: nil, duration: nil, avoid: nil, session: nil, workbench: nil)
         prompt = media_prompt(prompt, workbench)
         return prompt if media_refused?(prompt)
+        return MediaCreation::TOO_LONG if avoid.to_s.length > MediaCreation::PROMPT_CHARS
 
-        result = generate_video_with_gemini(prompt: prompt, item: item.to_s.strip, uploads: false,
+        result = generate_video_with_gemini(prompt: prompt, item: item.to_s.strip,
                                             aspect_ratio: media_choice("aspect ratio", aspect_ratio, RATIOS),
-                                            duration: media_seconds(duration, SECONDS), session: session, workbench: workbench)
+                                            duration: media_seconds(duration, SECONDS), negative_prompt: avoid,
+                                            session: session, workbench: workbench)
         media_told(result, what: "The video", by: "Gemini's video model")
       rescue ArgumentError => e
         "❌ Nothing was sent: #{e.message}."
@@ -108,7 +110,7 @@ module MonadicSharedTools
         return prompt if media_refused?(prompt)
 
         item = item.to_s.strip
-        result = generate_video_with_grok_imagine(prompt: prompt, item: item, uploads: false,
+        result = generate_video_with_grok_imagine(prompt: prompt, item: item,
                                                   duration: media_seconds(duration, item.empty? ? SECONDS : SECONDS_FROM_IMAGE),
                                                   aspect_ratio: media_choice("aspect ratio", aspect_ratio, RATIOS),
                                                   resolution: media_choice("resolution", resolution, RESOLUTIONS),
@@ -149,13 +151,17 @@ module MonadicSharedTools
       include Flow
 
       KINDS = { "song" => "pro", "clip" => "clip" }.freeze
+      FORMATS = %w[mp3 wav].freeze
 
-      def create_music(prompt: nil, kind: nil, items: nil, session: nil, workbench: nil)
+      def create_music(prompt: nil, kind: nil, output_format: nil, items: nil, session: nil, workbench: nil)
         prompt = media_prompt(prompt, workbench)
         return prompt if media_refused?(prompt)
 
         kind = media_choice("kind", kind, KINDS.keys) || "song"
-        result = generate_music_with_lyria(prompt: prompt, lyria_model: KINDS.fetch(kind), uploads: false,
+        format = media_choice("format", output_format, FORMATS)
+        raise ArgumentError, "a clip is made as mp3 only" if kind == "clip" && format == "wav"
+
+        result = generate_music_with_lyria(prompt: prompt, lyria_model: KINDS.fetch(kind), output_format: format,
                                            items: Array(items).map { |id| id.to_s.strip }.reject(&:empty?),
                                            session: session, workbench: workbench)
         media_told(result, what: "The track", by: "Google's music model")

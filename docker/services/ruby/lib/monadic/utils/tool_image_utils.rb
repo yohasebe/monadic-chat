@@ -139,94 +139,26 @@ module Monadic
       # is enforced by the provider API and its error is surfaced to the user.
       MAX_IMAGE_DECODE_BYTES = 100 * 1024 * 1024
 
-      # Resolve the source image for an image-to-video request into a real file
-      # in the shared data directory, returning its bare filename.
+      # The image a video starts from, as a path in the shared folder: the
+      # work screen item named (item: its id), read at the version it has now
+      # and written in the run folder; or image_path as given. nil without
+      # either.
       #
-      # Uploaded images live in the session as a data URL
-      # (message["images"].first["data"] == "data:image/...;base64,...") and are
-      # NOT yet written to disk; the video CLI generators need a file on the
-      # shared volume. This materializes that data URL into
-      # "video_gen_temp_<timestamp>_<hex>.<ext>" and returns the filename.
-      #
-      # Resolution order:
-      #   0. An item of the work screen the model named (item: its id), an
-      #      image read at the version it has now; nothing else in its place.
-      #   1. The most recent uploaded image in the session (data URL → file).
-      #   2. An explicit image_path argument (a real filename), ignoring the
-      #      literal placeholder "image_path" that models sometimes emit.
-      #   3. The image the app used last: its state's "last_images" (a
-      #      deleted turn's image is not used again).
-      #
-      # @param session [Hash] the WebSocket session (provides :messages and fallbacks)
-      # @param image_path [String, nil] filename passed by the tool call, if any
-      # @param into [Hash, nil] the run folder (Workspace::Jobs) an upload is
-      #   written in; without one an upload is not written
-      # @param item [String, nil] an item of the work screen, by its id
+      # @param into [Hash, nil] the run folder (Workspace::Jobs)
       # @param workbench [Monadic::Workbench::Caller, nil] who called (the chat
       #   whose work screen item names an item of)
-      # @return [String, nil] the image's path in the shared folder, or nil
-      # @raise [ImageMaterializationError] if an upload exists but cannot be
-      #   written, or the item named is no image that can be read now
-      def self.materialize_session_image(session, image_path: nil, into: nil, item: nil, workbench: nil, uploads: true)
-        return write_item_image(workbench, item.to_s, into: into) unless item.to_s.strip.empty?
-        # A caller that starts from a work screen item only: no upload, file
-        # name or image used last takes the place of an item not given.
-        return nil unless uploads
-
-        materialized = nil
-
-        # A freshly uploaded image always wins. Resolve it first regardless of
-        # image_path, because models sometimes pass a hallucinated filename
-        # (e.g. "image.jpg" or the literal "image_path") that does not exist.
-        if session && session[:messages]
-          with_images = session[:messages].select do |m|
-            m["role"] == "user" && m["images"] && m["images"].any?
-          end
-          first_image = with_images.last && with_images.last["images"].first
-          if first_image
-            data_url = first_image["data"]
-            if data_url.is_a?(String) && data_url.start_with?("data:image/")
-              # An upload is present: a failure here is an error to surface, not
-              # a reason to silently downgrade to text-to-video.
-              materialized = write_data_url_to_shared(data_url, first_image["type"], into: into)
-            elsif first_image["filename"]
-              materialized = first_image["filename"]
-            elsif first_image["title"]
-              materialized = first_image["title"]
-            end
-          end
-        end
-
-        # Explicit filename, ignoring the literal "image_path" placeholder.
-        if materialized.nil? && image_path && image_path != "image_path"
-          materialized = image_path
-        end
-
-        if materialized.nil? && session
-          materialized = Array(Monadic::TurnState.data_of(session, "last_images")).first&.to_s
-        end
-
-        materialized
+      # @raise [ImageMaterializationError] if the item is no image that can be
+      #   read now or written
+      def self.source_image(into:, image_path: nil, item: nil, workbench: nil)
+        item.to_s.strip.empty? ? image_path : write_item_image(workbench, item.to_s, into: into)
       end
 
-      # Names the image a tool used in the app's state ("last_images"), for
-      # the next call to use again; not kept when the app has no state tools
-      # or the change is refused.
-      def self.remember_image(app, session, image_path)
-        return unless session && app.respond_to?(:monadic_save_state)
-
-        name = File.basename(image_path.to_s)
-        return if Array(Monadic::TurnState.data_of(session, "last_images")) == [name]
-
-        app.monadic_save_state(key: "last_images", payload: [name], session: session)
-      end
-
-      # Names this process wrote with write_data_url_to_shared and has not
+      # Names this process wrote with write_image_bytes and has not
       # removed: the only files discard_materialized removes.
       @materialized = {}
       @materialized_mutex = Mutex.new
 
-      # Removes a file write_data_url_to_shared made, once its run is done.
+      # Removes a file write_image_bytes made, once its run is done.
       # Any other name (one a model or a session gave) is left alone.
       def self.discard_materialized(filename)
         return false unless @materialized_mutex.synchronize { @materialized.delete(filename) }
@@ -236,10 +168,6 @@ module Monadic
         false
       end
 
-      # Decode a "data:image/...;base64,..." URL and write it in the run
-      # folder into (Workspace::Jobs). Returns its path in the shared folder.
-      # @raise [ImageMaterializationError] on oversize payload, no run folder
-      #   or write failure
       # The image of the work screen's item item_id, written in the run
       # folder: its path in the shared folder.
       def self.write_item_image(workbench, item_id, into:)
@@ -248,16 +176,6 @@ module Monadic
         write_image_bytes(input[:bytes], input[:content_type], into: into)
       rescue Monadic::Workbench::ImageTool::NoSource => e
         raise ImageMaterializationError, e.message
-      end
-
-      def self.write_data_url_to_shared(data_url, declared_mime = nil, into: nil)
-        raise ImageMaterializationError, "There is no chat folder to keep the uploaded image in." unless into
-
-        base64_data = data_url.split(",", 2).last
-        mime = declared_mime
-        mime ||= data_url.split(";").first.split(":").last if data_url.include?("image/")
-        mime ||= %w[image/png image/gif image/webp].find { |type| data_url.include?(type) }
-        write_image_bytes(Base64.decode64(base64_data), mime, into: into)
       end
 
       # An image's bytes, written in the run folder under a name of its

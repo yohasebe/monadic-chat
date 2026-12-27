@@ -22,11 +22,11 @@ module Monadic
     # image an edit starts from, and a run of a generator whose image goes
     # to the chat's workbench. Calls no provider API.
     module ImageTool
-      # The edit's images: paths in the shared folder, the
-      # bytes of a board image (board_input), or the original and the drawn
+      # The edit's images: the bytes of an image (board_input), or the original and the drawn
       # reference of a whiteboard drawn on an image (inputs, in that order:
-      # BoardEdit::Input).
-      Source = Struct.new(:images, :board_input, :inputs, keyword_init: true) do
+      # BoardEdit::Input); others: further images of the work screen that go
+      # with it (BoardEdit::Input).
+      Source = Struct.new(:board_input, :inputs, :others, keyword_init: true) do
         def drawn? = !inputs.nil?
       end
 
@@ -50,69 +50,12 @@ module Monadic
         nil
       end
 
-      # Which images an edit starts from, in this order: the user's uploads
-      # in this turn (a mask kept with a message of an older chat is not an
-      # image to edit); images of the
-      # shared folder the user named in their message (a name at the top of
-      # the shared folder, or a path in it such as an image of a chat
-      # folder); the image the asking tab has selected on the workbench (a
-      # generated one, or an image of the shared folder opened there); the
-      # image that came last on the workbench (read from the shared folder
-      # and checked: one that changed or is gone stops the edit); the
-      # uploads in the last user message. Every image of the chosen kind is found, or the edit stops:
-      # nothing else is edited in its place. Names the model passed count
-      # only as the user's own words name them. A whiteboard drawn on an
-      # image (named by item, or selected) gives its picture and the board
-      # as drawn (BoardEdit). item (an item of the work screen, by its id)
-      # comes before all of these. Raises NoSource when there is nothing to
-      # edit.
-      def edit_source(session:, workbench:, images:, item: nil)
-        return item_source(workbench, item.to_s, images) unless item.nil? || item.to_s.empty?
-
-        named = Array(images).filter_map do |img|
-          upload = upload_name(img)
-          upload ? File.basename(upload.to_s) : (img.is_a?(String) ? shared_name(img) : nil)
-        end.reject(&:empty?)
-        last_user = Array(session && session[:messages]).reverse.find { |m| m['role'] == 'user' }
-        user_text = last_user ? last_user['text'].to_s : ''
-        last_uploads = last_user && last_user['images']
-
-        source = upload_source(session, session && session[:parameters] && session[:parameters]['images'])
-        return source if source
-
-        if !named.empty? && named.all? { |n| named_in_text?(user_text, n) }
-          missing = named.reject { |name| shared_image?(name) || (!name.include?('/') && restore_upload(session, name)) }
-          raise NoSource, "❌ The image you named was not found: #{missing.join(', ')}" unless missing.empty?
-
-          return Source.new(images: named)
-        end
-
-        selected = selected_image(workbench)
-        return selected if selected
-
-        latest = workbench && Board.existing(workbench.chat_id)&.latest_image
-        if latest
-          begin
-            return Source.new(board_input: Board.for(workbench.chat_id).image_input(latest['id']))
-          rescue Board::Refused => e
-            raise NoSource, "❌ #{e.message.sub(/\A./, &:upcase)}: it is not edited, and no other image is used in its place."
-          end
-        end
-
-        source = upload_source(session, last_uploads)
-        return source if source
-
-        raise NoSource, '❌ No image to edit: there is no image in the work screen, and none was uploaded or named.'
-      end
-
       # The item of the work screen item_id names (by its id, or by its file's
       # name or path: Board#item_named): an image (read at the
       # version it has now, selected or not), or a whiteboard drawn on an
       # image (its picture and the board as the tab draws it: only one the
       # tab shows). Nothing else, and no other image in its place.
-      def item_source(workbench, item_id, images)
-        raise NoSource, '❌ Name an item of the work screen or images, not both.' if Array(images).any?
-
+      def item_source(workbench, item_id)
         board = workbench && Board.existing(workbench.chat_id)
         item = board&.item_named(item_id) or raise NoSource, '❌ That item is not on the work screen now: nothing is edited.'
         raise NoSource, "❌ #{Board::PUT_AWAY.sub(/\A./, &:upcase)}: nothing is edited." if item['place'] == 'stash'
@@ -127,6 +70,23 @@ module Monadic
         drawn_image_source(workbench, board, item) || Source.new(board_input: input_of(board, item))
       rescue Board::Refused, Artifact::Missing, Artifact::Changed, Artifact::NotAllowed, FileItem::Busy => e
         raise NoSource, "❌ That item cannot be edited (#{e.message}): no other image is used in its place."
+      end
+
+      # item_source for item_ids: the first is the image to edit, the others
+      # go with it as they are, at most `limit` images in all.
+      def items_source(workbench, item_ids, limit:)
+        first, *more = item_ids.uniq
+        source = item_source(workbench, first)
+        return source if more.empty?
+
+        count = (source.drawn? ? source.inputs.size : 1) + more.size
+        raise NoSource, "❌ At most #{limit} images go with one edit: nothing is edited." if count > limit
+
+        source.others = more.map do |id|
+          image = item_image(workbench, id)
+          BoardEdit::Input.new(role: 'original', bytes: image[:bytes], content_type: image[:content_type])
+        end
+        source
       end
 
       # The image of the work screen's item item_id, for a tool that starts
@@ -146,9 +106,8 @@ module Monadic
         raise NoSource, "❌ That image cannot be read (#{e.message}): no other image is used in its place."
       end
 
-      # The picture and the drawn reference of the whiteboard (item_id, or
-      # the one the tab shows).
-      def drawn_source(workbench, item_id = nil)
+      # The picture and the drawn reference of the whiteboard item_id.
+      def drawn_source(workbench, item_id)
         Source.new(inputs: BoardEdit.inputs(workbench, item_id: item_id))
       rescue BoardEdit::NoSource => e
         raise NoSource, "❌ #{e.message.sub(/\A./, &:upcase)}: nothing is edited."
@@ -178,78 +137,6 @@ module Monadic
         source&.drawn? ? DRAWN_NOTE + prompt.to_s : prompt
       end
 
-      # The image the caller's tab has selected on the work screen, as the
-      # input of a run (its bytes, read now and checked): a generated image,
-      # or an image of the shared folder opened there. nil when the tab
-      # selects nothing, something that is not an image, or its connection
-      # is gone: the latest image is used then, as before. An image that was
-      # selected and then is gone, changed or no longer selected while it is
-      # read stops the edit: no other image is used in its place.
-      def selected_image(workbench)
-        board = workbench && Board.existing(workbench.chat_id)
-        target = board&.look_target(tab: workbench.tab, generation: workbench.generation)
-        return nil unless target.is_a?(Board::Target)
-
-        item = target.item
-        return drawn_source(workbench) if BoardEdit.whiteboard?(item)
-
-        file_image = item['kind'] == 'file' && item.dig('file', 'preview') == 'image'
-        return nil unless item['artifact'] || file_image
-
-        drawn = drawn_image_source(workbench, board, item)
-        return drawn if drawn
-
-        input = input_of(board, item)
-        unless board.still_selected?(tab: workbench.tab, generation: workbench.generation, item: item, serial: target.serial)
-          raise NoSource, '❌ The image selected in the work screen changed while it was read: it is not edited.'
-        end
-
-        Source.new(board_input: input)
-      rescue Board::Refused, Artifact::Missing, Artifact::Changed, Artifact::NotAllowed, FileItem::Busy => e
-        raise NoSource, "❌ The image selected in the work screen cannot be edited (#{e.message}): no other image is used in its place."
-      end
-
-      # The images of a list of uploads, as files of the shared folder; nil
-      # when the list has none. Attachments that are not images, and masks
-      # kept with messages of older chats, are left out. Raises NoSource
-      # when an image cannot be found.
-      def upload_source(session, list)
-        plain = Array(list).select { |upload| upload.is_a?(Hash) }
-                           .reject { |upload| mask_upload?(upload) }.select { |upload| image_upload?(upload) }
-        return nil if plain.empty?
-
-        found = plain.map { |upload| [upload_name(upload) || '(unnamed)', stored_upload(upload)] }
-        missing = found.reject(&:last).map(&:first)
-        raise NoSource, "❌ The image you uploaded could not be read: #{missing.join(', ')}" unless missing.empty?
-
-        Source.new(images: found.map(&:last))
-      end
-
-      def mask_upload?(upload)
-        upload.is_a?(Hash) && (upload['is_mask'] == true || upload_name(upload).to_s.start_with?('mask__'))
-      end
-
-      # Whether an upload is an image (not a PDF or another document), by
-      # its type or its data, when it gives them.
-      def image_upload?(upload)
-        type = upload['type'].to_s
-        return type.start_with?('image/') unless type.empty?
-
-        data = upload['data'].to_s
-        data.start_with?('data:') ? data.start_with?('data:image/') : true
-      end
-
-      # An upload as a file of the shared folder: its data written there, or
-      # the file it was kept as. Its name, or nil.
-      def stored_upload(upload)
-        name = upload_name(upload)
-        data = upload['data'].to_s
-        return name && write_upload(data, name) if data.start_with?('data:')
-
-        kept = data.start_with?('/data/') ? File.basename(data) : name
-        kept && shared_image?(kept) ? File.basename(kept) : nil
-      end
-
       # Runs a generator for the reply's chat in a job folder of its own,
       # places the image it made in the chat's folder and puts it on the
       # workbench (Offer): the block gets the
@@ -257,8 +144,8 @@ module Monadic
       # edit starts from, given through in/), and returns what the generator
       # said. Returns the Offered image, or what the generator said when it
       # made none. The job folder is removed in every case.
-      def run_job(workbench, board_input: nil, drawn: nil)
-        sending = work_screen_inputs(board_input, drawn)
+      def run_job(workbench, board_input: nil, drawn: nil, others: nil)
+        sending = work_screen_inputs(board_input, Array(drawn) + Array(others))
         begin
           Sent.check_room!(workbench.chat_id, sending.sum { |input| input[:bytes].bytesize })
         rescue Sent::Full => e
@@ -271,8 +158,8 @@ module Monadic
             ext = board_input[:content_type].split('/').last.sub('jpeg', 'jpg')
             inputs << JobOutput.put_input!(job, "input.#{ext}", board_input[:bytes])
           end
-          # The original first, then the drawn reference.
-          Array(drawn).each_with_index do |input, i|
+          # The original first, then the drawn reference, then the others.
+          (Array(drawn) + Array(others)).each_with_index do |input, i|
             ext = input.content_type.split('/').last.sub('jpeg', 'jpg')
             inputs << JobOutput.put_input!(job, "input-#{i + 1}-#{input.role}.#{ext}", input.bytes)
           end
@@ -335,19 +222,6 @@ module Monadic
         nil
       end
 
-      # An image of the shared folder as an input sent with a request:
-      # read once as a plain file (never through a link) and an image by its
-      # leading bytes. Raises NoSource otherwise.
-      def shared_input(name)
-        relative = shared_name(name)
-        raise NoSource, "❌ The image you named could not be read: #{name}" if relative.empty?
-
-        bytes = Monadic::Utils::SharedPathGuard.read_bytes!(File.join(shared_folder, relative), limit: ImageCheck::MAX_BYTES)
-        image_input(bytes, relative)
-      rescue Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError
-        raise NoSource, "❌ The image you named could not be read: #{relative}"
-      end
-
       # An input the server gave a run (JobOutput.put_input!), for a provider
       # that sends the bytes itself.
       def job_input(path)
@@ -373,58 +247,6 @@ module Monadic
         notice = result.is_a?(Hash) && result['fallback_from'] ? result['message'] : nil
         notice.is_a?(String) && !notice.strip.empty? ? notice.strip[0, NOTICE_LIMIT] : nil
       rescue JSON::ParserError
-        nil
-      end
-
-      # Whether text names the file name as a whole, alone or at the end of
-      # a path (not as a part of a longer name, such as "cat.png" in
-      # "bobcat.png" or "cat.png.bak").
-      def named_in_text?(text, name)
-        text.to_s.match?(/(?<![A-Za-z0-9_.-])#{Regexp.escape(name)}(?![A-Za-z0-9_-]|\.[A-Za-z0-9])/)
-      end
-
-      def upload_name(img)
-        img.is_a?(Hash) ? (img['name'] || img['filename'] || img['title']) : nil
-      end
-
-      def shared_folder
-        Monadic::Utils::Environment.shared_volume
-      end
-
-      # A name the user gave for a file of the shared folder, as a path in
-      # it: at the top (a name), or below (conversations/.../x.png); /data/
-      # in front is taken off. "" for a name that cannot be one.
-      def shared_name(name)
-        text = name.to_s.strip.delete_prefix('/data/')
-        return '' if text.empty? || text.start_with?('/') || text.include?("\0") || text.split('/').include?('..')
-
-        text
-      end
-
-      # Whether a plain file of the shared folder has this name (shared_name),
-      # reached with no link.
-      def shared_image?(name)
-        relative = shared_name(name)
-        !relative.empty? && !Monadic::Utils::SharedPathGuard.file_stat(File.join(shared_folder, relative)).nil?
-      end
-
-      # An upload's data written as a file of the shared folder, never
-      # through a link. Its name, or nil.
-      def write_upload(data, name)
-        return nil unless data.to_s.start_with?('data:image/')
-
-        Monadic::Utils::SharedPathGuard.write_file!(File.join(shared_folder, File.basename(name)),
-                                                    Base64.decode64(data.split(',').last))
-        File.basename(name)
-      end
-
-      # An upload of an earlier turn named name, written to the shared
-      # folder; nil when there is none.
-      def restore_upload(session, name)
-        Array(session && session[:messages]).reverse_each do |message|
-          upload = Array(message['images']).find { |img| (n = upload_name(img)) && File.basename(n) == name }
-          return write_upload(upload['data'], name) if upload
-        end
         nil
       end
     end

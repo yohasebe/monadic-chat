@@ -133,7 +133,7 @@ The search tools of this group return results through Tavily. A provider's own w
 - Describe the contents of an image file with the model's vision capability
 - The image is sent only to the app's own provider
 
-**Apps using this**: Code Interpreter, Research Assistant, Speech Draft Helper
+**Apps using this**: Code Interpreter, Research Assistant
 
 #### Library Search (1 tool)
 **Requires**: the Library (Qdrant and embeddings containers)
@@ -195,7 +195,7 @@ The search tools of this group return results through Tavily. A provider's own w
 - Knowledge in the tools: the names of chords, 17 scales and 17 intervals, six voicings and the instruments, as the choices of their arguments
 - Opened with `request_tool("music_examples")` when the user asks to hear one
 
-**Apps using this**: Chat on those providers, unless a `desk` sets `media false` or `files false`; Music Lab has the same tools as its own. See [Chords, Scales and Backing Tracks](../basic-usage/ai-tools.md#scores)
+**Apps using this**: Chat on those providers, unless a `desk` sets `media false` or `files false`; Music Tutor, where they are open from the start. See [Chords, Scales and Backing Tracks](../basic-usage/ai-tools.md#scores)
 
 #### Backing Track (1 tool)
 **Requires**: Chat on OpenAI, Anthropic, Gemini, or xAI; the Python container (started when a score is asked for)
@@ -204,7 +204,7 @@ The search tools of this group return results through Tavily. A provider's own w
 - Knowledge in the tool: five styles of accompaniment, and five styles of melody with what each sounds like, written by the generator from the chords' tones and scales
 - Opened with `request_tool("backing_track")` when the user asks for a backing track or a melody over chords
 
-**Apps using this**: Chat on those providers, unless a `desk` sets `media false` or `files false`; Music Lab has the same tool as its own. See [Chords, Scales and Backing Tracks](../basic-usage/ai-tools.md#scores)
+**Apps using this**: Chat on those providers, unless a `desk` sets `media false` or `files false`; Music Tutor, where it is open from the start. See [Chords, Scales and Backing Tracks](../basic-usage/ai-tools.md#scores)
 
 #### Music Critique (1 tool)
 **Requires**: Chat on Gemini, with the Gemini API key
@@ -219,8 +219,8 @@ The search tools of this group return results through Tavily. A provider's own w
 **Requires**: Chat on OpenAI, Gemini, xAI or Meta
 
 - Have the image model of the chat's own provider make one new image from a description and show it on the work screen
-- Takes a size (OpenAI and Meta) or proportions (xAI); on Gemini the proportions are part of the description
-- Have the same model make one new image from an image item of the work screen (or a whiteboard drawn on one) changed as described; the item's image is sent, and the item stays as it is
+- Takes the image model and the options of the provider: size, quality, background, format and compression (OpenAI); proportions and resolution (Gemini); proportions and quality (xAI); size (Meta)
+- Have the same model make one new image from an image item of the work screen (or a whiteboard drawn on one) changed as described; the item's image is sent, with further items named (16 images in all on OpenAI, 14 on Gemini, 5 on xAI, 10 on Meta), and the items stay as they are
 - A call makes one request; a request that fails is not sent again, to that model or to another
 - Opened with `request_tool("image_creation")` on OpenAI, `request_tool("image_creation_gemini")` on Gemini, `request_tool("image_creation_xai")` on xAI and `request_tool("image_creation_meta")` on Meta when the user asks for a picture or to change one on the work screen
 

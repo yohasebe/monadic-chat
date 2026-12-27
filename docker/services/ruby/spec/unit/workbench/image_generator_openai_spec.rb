@@ -5,7 +5,7 @@ require "tmpdir"
 require "shellwords"
 require_relative "../../../lib/monadic/workspace/ids"
 require_relative "../../../lib/monadic/workbench/channel"
-require_relative "../../../apps/image_generator/image_generator_tools"
+require_relative "../../../lib/monadic/shared_tools/image_creation"
 require_relative "../../../lib/monadic/utils/tts_text_extractor"
 
 RSpec.describe "the OpenAI image tool on the workbench" do
@@ -23,7 +23,7 @@ RSpec.describe "the OpenAI image tool on the workbench" do
       messages: [{ "mid" => "m-user", "role" => "user", "text" => "a cat" }] }
   end
   let(:request) { Monadic::Workspace::RequestContext.new(chat_id: chat) }
-  let(:app) { ImageGeneratorOpenAI.new }
+  let(:app) { Class.new(MonadicApp) { include MonadicSharedTools::ImageCreation::Tools }.new }
   let(:commands) { [] }
   let(:seen_inputs) { [] }
 
@@ -48,7 +48,7 @@ RSpec.describe "the OpenAI image tool on the workbench" do
 
   # A generator that reads the inputs the server gave it and writes what it
   # is given into the out folder named in its command, as the script does.
-  def fake_generator(bytes: png(64, 48), name: "generate_gpt-image-2_1_0.png")
+  def fake_generator(bytes: png(64, 48), name: "generate_image-model_1_0.png")
     allow(app).to receive(:send_command) do |command:, **|
       commands << ArgvOptions.words(command)
       commands.last.each_cons(2) do |flag, value|
@@ -72,16 +72,17 @@ RSpec.describe "the OpenAI image tool on the workbench" do
 
   def generate(**extra)
     in_reply do
-      args = { operation: "generate", model: "gpt-image-2", prompt: "a cat", session: session }.merge(extra)
-      Monadic::Workbench::Caller.inject!(args, app.method(:generate_image_with_openai), session)
-      app.generate_image_with_openai(**args)
+      tool = extra.key?(:item) ? :edit_image : :create_image
+      args = { prompt: "a cat", session: session }.merge(extra)
+      Monadic::Workbench::Caller.inject!(args, app.method(tool), session)
+      app.public_send(tool, **args)
     end
   end
 
   describe "the caller" do
     it "is given by the server from the reply's chat and request, never from the arguments" do
       args = { workbench: "from the model" }
-      in_reply { Monadic::Workbench::Caller.inject!(args, app.method(:generate_image_with_openai), session) }
+      in_reply { Monadic::Workbench::Caller.inject!(args, app.method(:create_image), session) }
       expect(args[:workbench]).to have_attributes(chat_id: chat, request_id: request.request_id, session: session)
       other = { workbench: "from the model" }
       Monadic::Workbench::Caller.inject!(other, method(:puts), session)
@@ -109,7 +110,7 @@ RSpec.describe "the OpenAI image tool on the workbench" do
       in_reply { expect(result.for?(session)).to be(true) }
       expect(commands.last.each_cons(2).to_a).to include(["--count", "1"])
       item = item_of(result)
-      expect(item.dig("artifact", "name")).to end_with("_generate_gpt-image-2_1_0.png")
+      expect(item.dig("artifact", "name")).to end_with("_generate_image-model_1_0.png")
       expect(item.dig("origin", "request_id")).to eq(request.request_id)
       expect(result.path).to eq(item.dig("artifact", "path"))
       expect(result.path).to start_with("conversations/").and include("_image-generator-open-ai_")
@@ -121,8 +122,7 @@ RSpec.describe "the OpenAI image tool on the workbench" do
 
     it "refuses without the reply's chat before running anything" do
       fake_generator
-      expect(app.generate_image_with_openai(operation: "generate", model: "gpt-image-2", prompt: "a cat",
-                                            session: session)).to start_with("❌")
+      expect(app.create_image(prompt: "a cat", session: session)).to start_with("❌")
       expect(commands).to be_empty
       expect(Dir.exist?(store.chat_dir(chat))).to be(false)
     end
@@ -137,20 +137,16 @@ RSpec.describe "the OpenAI image tool on the workbench" do
   end
 
   describe "an edit" do
-    def edit(text: "make it brighter", images: nil)
-      session[:messages] << { "mid" => "m-u#{session[:messages].size}", "role" => "user", "text" => text }
-      generate(operation: "edit", prompt: text, **(images ? { images: images } : {}))
-    end
-
     def job_inputs(command)
       command.each_cons(2).select { |flag, _| flag == "--job-input" }.map(&:last)
     end
 
-    it "starts from the image that came last on the workbench, read from the shared folder and given through the run's input folder" do
+    it "starts from the item named, read from the shared folder and given through the run's input folder" do
       fake_generator(bytes: png(64, 48, "first"), name: "first.png")
       first = generate
+      generate
       fake_generator(bytes: png(64, 48, "second"), name: "second.png")
-      second = edit
+      second = generate(item: first.item_id, prompt: "make it brighter")
       inputs = job_inputs(commands.last)
       expect(inputs.size).to eq(1)
       expect(inputs.first).to include("/jobs/j_").and end_with("/in/input.png")
@@ -159,219 +155,36 @@ RSpec.describe "the OpenAI image tool on the workbench" do
       expect(Dir.children(shared)).to eq(["conversations"])
     end
 
-    it "stops when the image that came last changed in the shared folder, and edits no other image" do
+    it "gives the further items named after it, in order" do
+      results = %w[one two three].map do |salt|
+        fake_generator(bytes: png(64, 48, salt), name: "#{salt}.png")
+        generate
+      end
+      generate(item: results[1].item_id, more_items: [results[2].item_id, results[0].item_id], prompt: "join them")
+      expect(seen_inputs).to eq(%w[two three one].map { |salt| png(64, 48, salt) })
+    end
+
+    it "stops when one of the images changed in the shared folder, and edits no other image" do
       fake_generator(bytes: png(64, 48, "first"), name: "first.png")
-      generate
+      first = generate
       fake_generator(bytes: png(64, 48, "second"), name: "second.png")
       second = generate
       File.binwrite(File.join(shared, second.path), png(64, 48, "changed"))
       count = commands.size
-      expect(edit).to start_with("❌").and include("changed")
+      expect(generate(item: second.item_id)).to start_with("❌").and include("changed")
+      expect(generate(item: first.item_id, more_items: [second.item_id])).to start_with("❌").and include("changed")
       expect(commands.size).to eq(count)
     end
 
-    it "takes an image of a chat folder the user named by its path" do
-      fake_generator(bytes: png(64, 48, "first"), name: "first.png")
-      first = generate
-      fake_generator(bytes: png(64, 48, "x"), name: "x.png")
-      edit(text: "make #{first.path} brighter", images: [first.path])
-      expect(commands.last.each_cons(2).to_a).to include(["--image", first.path])
-      expect(job_inputs(commands.last)).to be_empty
-      expect(edit(text: "make conversations/none/artifacts/x.png brighter", images: ["conversations/none/artifacts/x.png"]))
-        .to start_with("❌")
-    end
-
-    it "never takes the input for what the generator made" do
-      fake_generator(bytes: png(64, 48, "first"), name: "first.png")
-      generate
-      fake_generator(bytes: nil)
-      expect(edit).to eq('{"success": true}')
-      expect(Monadic::Workbench::Board.for(chat, store: store).snapshot[:items].size).to eq(1)
-    end
-
-    it "uses a file of the shared folder only when the user named it, not when only the model did" do
-      File.binwrite(File.join(shared, "old.png"), png(8, 8))
-      fake_generator(bytes: png(64, 48, "first"), name: "first.png")
-      generate
-      fake_generator(bytes: png(64, 48, "x"), name: "x.png")
-      edit(text: "brighter, please", images: ["old.png"])
-      expect(job_inputs(commands.last).size).to eq(1)
-      expect(commands.last.each_cons(2).to_a).not_to include(["--image", "old.png"])
-      edit(text: "make old.png brighter", images: ["old.png"])
-      expect(commands.last.each_cons(2).to_a).to include(["--image", "old.png"])
-      expect(job_inputs(commands.last)).to be_empty
-    end
-
-    it "stops when an image the user named is not found, rather than edit another" do
-      fake_generator(bytes: png(64, 48, "first"), name: "first.png")
-      generate
-      fake_generator(bytes: png(64, 48, "x"), name: "x.png")
-      commands.clear
-      expect(edit(text: "make gone.png brighter", images: ["gone.png"])).to start_with("❌ The image you named was not found: gone.png")
-      File.binwrite(File.join(shared, "here.png"), png(8, 8))
-      expect(edit(text: "join here.png and gone.png", images: ["here.png", "gone.png"])).to include("gone.png")
-      expect(commands).to be_empty
-    end
-
-    it "takes only a whole file name the user wrote, not one inside a longer name" do
-      File.binwrite(File.join(shared, "cat.png"), png(8, 8))
-      fake_generator(bytes: png(64, 48, "first"), name: "first.png")
-      generate
-      fake_generator(bytes: png(64, 48, "x"), name: "x.png")
-      edit(text: "make bobcat.png brighter", images: ["cat.png"])
-      expect(commands.last.each_cons(2).to_a).not_to include(["--image", "cat.png"])
-      expect(job_inputs(commands.last).size).to eq(1)
-      edit(text: "make ~/monadic/data/cat.png brighter", images: ["cat.png"])
-      expect(commands.last.each_cons(2).to_a).to include(["--image", "cat.png"])
-    end
-
-    it "takes a mask kept with a message of an older chat for no image, and edits the work screen's image with none" do
-      File.binwrite(File.join(shared, "photo.png"), png(8, 8))
-      File.binwrite(File.join(shared, "mask__photo.png"), png(8, 8, "mask"))
-      fake_generator(bytes: png(64, 48, "first"), name: "first.png")
-      generate
-      fake_generator(bytes: png(64, 48, "x"), name: "x.png")
-      session[:messages] << { "mid" => "m-mask", "role" => "user", "text" => "change the sky",
-                              "images" => [{ "name" => "mask__photo.png" }] }
-      generate(operation: "edit", prompt: "change the sky")
-      words = commands.last
-      expect(words.join(" ")).not_to include("mask")
-      expect(job_inputs(words).size).to eq(1)
-    end
-
-    it "edits the image uploaded beside a mask of an older chat, leaving the mask out" do
+    it "takes an image of the shared folder opened on the work screen, with the bytes read then, and keeps no derived_from" do
+      File.binwrite(File.join(shared, "photo.png"), png(32, 32, "photo"))
+      board = Monadic::Workbench::Board.for(chat, store: store)
+      item, = board.add_file(path: "photo.png", origin: { actor: :user, source: :panel, tab: "t1", generation: 1 },
+                             epoch: Monadic::Workspace::Chats.epoch(chat))
       fake_generator
-      data = "data:image/png;base64,#{Base64.strict_encode64(png(8, 8))}"
-      uploads = [{ "title" => "photo.png", "data" => data, "type" => "image/png" },
-                 { "title" => "mask__photo.png", "data" => data, "type" => "image/png", "is_mask" => true,
-                   "mask_for" => "photo.png" }]
-      session[:parameters]["images"] = uploads
-      session[:messages] << { "mid" => "m-mask", "role" => "user", "text" => "change the sky", "images" => uploads }
-      generate(operation: "edit", prompt: "change the sky")
-      pairs = commands.last.each_cons(2).select { |flag, _| flag == "--image" }.map(&:last)
-      expect(pairs).to eq(["photo.png"])
-      expect(commands.last.join(" ")).not_to include("mask")
-    end
-
-    it "stops when an uploaded image cannot be read, rather than edit fewer or another, and leaves out documents" do
-      fake_generator(bytes: png(64, 48, "first"), name: "first.png")
-      generate
-      fake_generator(bytes: png(64, 48, "x"), name: "x.png")
-      commands.clear
-      data = "data:image/png;base64,#{Base64.strict_encode64(png(8, 8))}"
-      session[:parameters]["images"] = [{ "title" => "photo.png", "data" => data, "type" => "image/png" },
-                                        { "title" => "missing.png", "type" => "image/png" }]
-      expect(edit(text: "join them")).to start_with("❌ The image you uploaded could not be read: missing.png")
-      session[:parameters]["images"] = [{ "title" => "missing.png", "type" => "image/png" }]
-      expect(edit(text: "use this")).to start_with("❌ The image you uploaded could not be read: missing.png")
-      expect(commands).to be_empty
-      session[:parameters]["images"] = [{ "title" => "notes.pdf", "data" => "data:application/pdf;base64,AAAA",
-                                          "type" => "application/pdf" }]
-      edit(text: "brighter")
-      expect(job_inputs(commands.last).size).to eq(1)
-    end
-
-    it "says there is nothing to edit when the workbench is empty and nothing was uploaded or named" do
-      fake_generator
-      expect(edit).to start_with("❌ No image to edit")
-      expect(commands).to be_empty
-    end
-  end
-
-  describe "an edit of the image the user's tab selects in the work screen" do
-    # The message came from tab t1's connection 1.
-    let(:request) { Monadic::Workspace::RequestContext.new(chat_id: chat, tab: "t1", generation: 1) }
-    let(:board) { Monadic::Workbench::Board.for(chat, store: store) }
-
-    before { Monadic::Workbench::Board.live = ->(tab) { tab == "t1" ? 1 : 2 } }
-    after { Monadic::Workbench::Board.live = nil }
-
-    def edit(text: "make it brighter")
-      session[:messages] << { "mid" => "m-u#{session[:messages].size}", "role" => "user", "text" => text }
-      generate(operation: "edit", prompt: text)
-    end
-
-    def two_images
-      fake_generator(bytes: png(64, 48, "first"), name: "first.png")
-      first = generate
-      fake_generator(bytes: png(64, 48, "second"), name: "second.png")
-      second = generate
-      [first, second]
-    end
-
-    # A file of the shared folder opened on the work screen from tab t1.
-    def opened(name, bytes)
-      File.binwrite(File.join(shared, name), bytes)
-      item, = board.add_file(path: name, origin: { actor: :user, source: :panel, tab: "t1", generation: 1 },
-                             epoch: Monadic::Workspace::Chats.epoch(chat), wait: 0)
-      item
-    end
-
-    it "starts from the generated image selected, not the one that came last" do
-      first, = two_images
-      board.select(tab: "t1", generation: 1, item_id: first.item_id)
-      fake_generator(bytes: png(64, 48, "edited"), name: "edited.png")
-      edited = edit
-      expect(seen_inputs.last).to eq(png(64, 48, "first"))
-      expect(item_of(edited).dig("artifact", "derived_from")).to eq(item_of(first).dig("artifact", "id"))
-    end
-
-    it "starts from an image of the shared folder selected, with the bytes read then, and keeps no derived_from" do
-      two_images
-      photo = opened("photo.png", png(32, 32, "photo"))
-      board.select(tab: "t1", generation: 1, item_id: photo["id"])
-      # The file changes after the run's input was made: the run edits what was read.
-      allow(app).to receive(:send_command) do |command:, **|
-        commands << ArgvOptions.words(command)
-        File.binwrite(File.join(shared, "photo.png"), png(32, 32, "replaced"))
-        commands.last.each_cons(2) { |flag, value| seen_inputs << Monadic::Workbench::JobOutput.read_input(value) if flag == "--job-input" }
-        out_dir = commands.last[commands.last.index("--out-dir") + 1]
-        Monadic::Workbench::JobOutput.write!(out_dir, "edited.png", png(64, 48, "edited"))
-        '{"success": true}'
-      end
-      edited = edit
+      result = generate(item: item["id"], prompt: "make it brighter")
       expect(seen_inputs.last).to eq(png(32, 32, "photo"))
-      expect(item_of(edited).dig("artifact", "derived_from")).to be_nil
-    end
-
-    it "starts from the image that came last when the tab selects nothing, or something that is not an image" do
-      two_images
-      board.select(tab: "t1", generation: 1, item_id: nil)
-      fake_generator(bytes: png(64, 48, "edited"), name: "edited.png")
-      edit
-      expect(seen_inputs.last).to eq(png(64, 48, "second"))
-      # The edited image came last now; a text file selected is not an image.
-      notes = opened("notes.txt", "one\ntwo\n")
-      board.select(tab: "t1", generation: 1, item_id: notes["id"])
-      edit
-      expect(seen_inputs.last).to eq(png(64, 48, "edited"))
-    end
-
-    it "does not use what another tab selects" do
-      first, = two_images
-      board.select(tab: "t2", generation: 2, item_id: first.item_id)
-      fake_generator(bytes: png(64, 48, "edited"), name: "edited.png")
-      edit
-      expect(seen_inputs.last).to eq(png(64, 48, "second"))
-    end
-
-    it "stops when the image selected is gone, and edits no other image" do
-      two_images
-      photo = opened("photo.png", png(32, 32, "photo"))
-      board.select(tab: "t1", generation: 1, item_id: photo["id"])
-      File.delete(File.join(shared, "photo.png"))
-      commands.clear
-      expect(edit).to start_with("❌ The image selected in the work screen cannot be edited")
-      expect(commands).to be_empty
-    end
-
-    it "stops when the selection changes while the image is read" do
-      first, = two_images
-      board.select(tab: "t1", generation: 1, item_id: first.item_id)
-      allow_any_instance_of(Monadic::Workbench::Board).to receive(:still_selected?).and_return(false)
-      commands.clear
-      expect(edit).to start_with("❌ The image selected in the work screen changed while it was read")
-      expect(commands).to be_empty
+      expect(item_of(result)["artifact"]).not_to have_key("derived_from")
     end
   end
 
@@ -386,7 +199,7 @@ RSpec.describe "the OpenAI image tool on the workbench" do
       stub_const("APPS", { "ImageGeneratorOpenAI" => app })
       stub_const("CONFIG", {})
       Monadic::Utils::ToolDispatchGuard.record!(session, "ImageGeneratorOpenAI",
-                                                [{ "name" => "generate_image_with_openai" }, { "name" => "declared" }])
+                                                [{ "name" => "create_image" }, { "name" => "declared" }])
       fake_generator
     end
 
@@ -399,24 +212,24 @@ RSpec.describe "the OpenAI image tool on the workbench" do
       context = []
       reply = in_reply do
         host.send(:process_functions, "ImageGeneratorOpenAI", session,
-                  [call("c1", "generate_image_with_openai", { operation: "generate", model: "gpt-image-2", prompt: "a cat" }),
+                  [call("c1", "create_image", { prompt: "a cat" }),
                    call("c2", "declared", {})], context, 0) { |event| sent << event }
       end
-      expect(reply.dig(0, "choices", 0, "message", "content")).to include("generate_gpt-image-2_1_0.png")
+      expect(reply.dig(0, "choices", 0, "message", "content")).to include("generate_image-model_1_0.png")
       expect(host).not_to have_received(:api_request)
       expect(context.map { |c| c[:tool_call_id] }).to eq(%w[c1 c2])
       expect(context.last[:content]).to eq(Monadic::Workbench::Offered.not_executed)
-      expect(sent.map { |e| e["type"] }).to eq(%w[tool_executing fragment message])
+      expect(sent.map { |e| e["type"] }).to eq(%w[tool_executing tool_says fragment message])
       expect(sent.last).to include("content" => "DONE")
     end
 
     it "gives a result to every call the model made, a duplicate too" do
       context = []
-      args = { operation: "generate", model: "gpt-image-2", prompt: "a cat" }
+      args = { prompt: "a cat" }
       in_reply do
         host.send(:process_functions, "ImageGeneratorOpenAI", session,
-                  [call("c1", "declared", {}), call("c2", "generate_image_with_openai", args),
-                   call("c3", "generate_image_with_openai", args), call("c4", "declared", { x: 1 })], context, 0)
+                  [call("c1", "declared", {}), call("c2", "create_image", args),
+                   call("c3", "create_image", args), call("c4", "declared", { x: 1 })], context, 0)
       end
       expect(context.map { |c| c[:tool_call_id] }).to contain_exactly("c1", "c2", "c3", "c4")
       expect(context.select { |c| c[:content] == Monadic::Workbench::Offered.not_executed }.map { |c| c[:tool_call_id] })
@@ -426,10 +239,10 @@ RSpec.describe "the OpenAI image tool on the workbench" do
 
     it "goes on as before when the result is not this reply's" do
       other = Monadic::Workbench::Offered.new(chat_id: chat, request_id: "another", item_id: "i_x", path: "x.png")
-      allow(app).to receive(:generate_image_with_openai).and_return(other)
+      allow(app).to receive(:create_image).and_return(other)
       reply = in_reply do
         host.send(:process_functions, "ImageGeneratorOpenAI", session,
-                  [call("c1", "generate_image_with_openai", { operation: "generate", model: "gpt-image-2", prompt: "a" })],
+                  [call("c1", "create_image", { prompt: "a" })],
                   [], 0)
       end
       expect(reply).to eq(:asked_the_model_again)
@@ -437,8 +250,7 @@ RSpec.describe "the OpenAI image tool on the workbench" do
   end
 
   describe "the reply's message" do
-    it "is the one that names the image, and records what the reply made, which becomes the last generated image" do
-      session[:monadic_state] = { "ImageGeneratorOpenAI" => { "last_images" => { data: ["older.png"] } } }
+    it "is the one that names the image, and records what the reply made" do
       fake_generator
       offered = generate
       session[:messages] << { "mid" => "m-1", "role" => "assistant", "text" => "done" }
@@ -453,9 +265,6 @@ RSpec.describe "the OpenAI image tool on the workbench" do
       expect(made).to eq([offered.entry])
       expect(made.first).to include("id" => item_of(offered).dig("artifact", "id"), "path" => offered.path)
       expect(message["content"]).to include(offered.path)
-      session[:messages].last["artifacts"] = made
-      # ${LAST_GENERATED_IMAGE} names the image made last, from the record.
-      expect(Monadic::Substitution::Vocabulary.last_generated_image(session)).to eq(offered.path)
     end
 
     it "leaves an image of the chat the tab left without a message" do

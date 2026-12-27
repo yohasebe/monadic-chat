@@ -53,11 +53,11 @@ RSpec.describe "MonadicHelper media generation commands" do
 
   describe "#generate_image_with_openai" do
     it "sends the prompt on stdin and each setting as one argument" do
-      helper.generate_image_with_openai(operation: "edit", model: "gpt-image-2", prompt: 'a "test" prompt', n: 2,
+      helper.generate_image_with_openai(operation: "edit", model: "gpt-image-2.5-flare", prompt: 'a "test" prompt', n: 2,
                                         images: ["file with spaces.png"], out_dir: "/state/a b", job_inputs: ["/job/in/x.png"])
       expect(helper.last_command.first(2)).to eq(["image_generator_openai.rb", "--text-from-stdin"])
       expect(prompt_sent).to eq('a "test" prompt')
-      expect(helper.last_command).to include("--operation=edit", "--model=gpt-image-2", "--count=2",
+      expect(helper.last_command).to include("--operation=edit", "--model=gpt-image-2.5-flare", "--count=2",
                                              "--image=file with spaces.png", "--out-dir=/state/a b", "--job-input=/job/in/x.png")
       expect(helper.last_log).to be(false)
     end

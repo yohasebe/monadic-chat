@@ -18,7 +18,7 @@ require_relative "../utils/shared_path_guard"
 #
 # Gemini-specific by design: qualitative audio understanding is Gemini's
 # capability here. Provider Independence is preserved because this agent is
-# only wired into the Gemini variant of Music Analyst.
+# only wired into apps on Gemini.
 module AudioAnalysisAgent
   ANALYSIS_CONNECT_TIMEOUT = 10
   ANALYSIS_READ_TIMEOUT = 240   # music files can be long

@@ -23,8 +23,7 @@ app "AutoForgeGrok" do
   # xAI Responses API client-driven Context Compaction (2026-05).
   # Autonomous build sessions run long agentic loops with bulky code/tool
   # outputs; compaction folds older turns into an opaque summary blob to keep
-  # cost/latency bounded. Mirrors the OpenAI variant's higher threshold. No-op
-  # on turns where orchestration-history pruning is active (mutually exclusive).
+  # cost/latency bounded. Mirrors the OpenAI variant's higher threshold.
   compaction do
     compact_threshold 180_000
   end

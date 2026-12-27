@@ -536,11 +536,10 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       put_away(cat)
       expect { Monadic::Workbench::ImageTool.item_image(caller_for, cat["id"]) }
         .to raise_error(Monadic::Workbench::ImageTool::NoSource, /put away/)
-      expect { Monadic::Workbench::ImageTool.item_source(caller_for, cat["id"], nil) }
+      expect { Monadic::Workbench::ImageTool.item_source(caller_for, cat["id"]) }
         .to raise_error(Monadic::Workbench::ImageTool::NoSource, /put away/)
       expect { Monadic::Workbench::MediaItem.resolve(caller_for, cat["id"], kinds: %w[video]) }
         .to raise_error(Monadic::Workbench::MediaItem::Refused, /put away/)
-      expect(board.latest_image).to be_nil
     end
 
     it "is not sent by edit_image, which makes no request" do
@@ -578,7 +577,7 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       [cat["id"], "pictures/cat.png", "cat.png"].each do |given|
         expect(board.item_named(given)).to include("id" => cat["id"])
         expect(Monadic::Workbench::ImageTool.item_image(caller_for, given)).to include(content_type: "image/png")
-        expect(Monadic::Workbench::ImageTool.item_source(caller_for, given, nil)).to be_a(Monadic::Workbench::ImageTool::Source)
+        expect(Monadic::Workbench::ImageTool.item_source(caller_for, given)).to be_a(Monadic::Workbench::ImageTool::Source)
       end
     end
 
@@ -587,7 +586,7 @@ RSpec.describe "looking at the work screen (look_at_workbench)" do
       add("b/cat.png")
       expect(board.item_named("cat.png")).to be_nil
       expect(board.item_named("a/cat.png")).to include("file" => include("path" => "a/cat.png"))
-      expect { Monadic::Workbench::ImageTool.item_source(caller_for, "cat.png", nil) }
+      expect { Monadic::Workbench::ImageTool.item_source(caller_for, "cat.png") }
         .to raise_error(Monadic::Workbench::ImageTool::NoSource, /not on the work screen now/)
       expect { Monadic::Workbench::ImageTool.item_image(caller_for, "dog.png") }
         .to raise_error(Monadic::Workbench::ImageTool::NoSource, /not on the work screen now/)

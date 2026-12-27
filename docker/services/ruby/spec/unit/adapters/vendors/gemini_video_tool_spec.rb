@@ -2,9 +2,8 @@
 
 require "spec_helper"
 
-# The Gemini video tool runs the bundled generator and returns its JSON. The
-# tool is generate_video_with_gemini; generate_video_with_veo, its name with
-# Veo, still answers for conversations saved then.
+# generate_video_with_gemini runs the bundled generator and returns its JSON;
+# generate_video_with_veo takes the settings Veo had.
 RSpec.describe "Gemini video tool", :no_api do
   let(:host) { Class.new(MonadicApp) { include GeminiHelper }.new }
   let(:session) { {} }
@@ -30,7 +29,6 @@ RSpec.describe "Gemini video tool", :no_api do
     result = JSON.parse(host.generate_video_with_gemini(prompt: "a boat", aspect_ratio: "9:16", duration: 5,
                                                         negative_prompt: "people", session: session))
     expect(result).to include("success" => true, "filename" => "gemini_omni_a.mp4", "original_prompt" => "a boat")
-    expect(session[:gemini_last_video_filename]).to eq("gemini_omni_a.mp4")
     command, container, stdin, log = commands.first
     expect(container).to eq("ruby")
     # The settings are arguments; the prompts go on stdin; nothing is logged.
@@ -61,14 +59,5 @@ RSpec.describe "Gemini video tool", :no_api do
     expect(result["success"]).to be true
     expect(result["note"]).to include("veo_model")
     expect(commands.first[0]).to include("--duration=6")
-  end
-
-  it "treats both names as the video tool when reading results" do
-    expect(GeminiHelper.gemini_video_tool?("generate_video_with_gemini")).to be true
-    expect(GeminiHelper.gemini_video_tool?("generate_video_with_veo")).to be true
-    expect(GeminiHelper.gemini_video_tool?("generate_image_with_gemini")).to be false
-    failed = host.send(:handle_media_generation_result, "generate_video_with_gemini",
-                       { success: false, message: "Gemini refused the request" }.to_json, session)
-    expect(failed).to eq("Video generation failed: Gemini refused the request")
   end
 end

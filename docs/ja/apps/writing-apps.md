@@ -23,7 +23,7 @@ Mail Composer の対応プロバイダーは[モデル対応状況の表](../bas
 
 ![Speech Draft Helper app icon](../assets/icons/speech-draft-helper.png ':size=40')
 
-アシスタントと一緒にスピーチの原稿を作るアプリです。テーマを伝えて書いてもらうことも、下書き（テキスト、Word、PDF）を渡して改善してもらうこともできます。スピーチは音声ファイルとして会話のフォルダに保存でき、チャットの横の作業画面で再生できます。形式は、OpenAI と ElevenLabs の声では MP3、Gemini の声では API が返す形式（ふつうは WAV）です。
+アシスタントと一緒にスピーチの原稿を作るアプリです。テーマを伝えて書いてもらうことも、下書きを渡して改善してもらうこともできます。下書きは会話に書くか、テキスト、Word、PDF のファイルを[作業画面](../basic-usage/web-interface.md#work-screen)に置きます。スピーチは音声ファイルとして会話のフォルダに保存でき、チャットの横の作業画面で再生できます。形式は、OpenAI と ElevenLabs の声では MP3、Gemini の声では API が返す形式（ふつうは WAV）です。ほかのサービスを名指ししないかぎり、OpenAI が読み上げます。
 
 スピーチの録音を文字起こしすることもできます。音声ファイルを[作業画面](../basic-usage/web-interface.md#work-screen)に置き（MP3、M4A、WAV、OGG、Opus、FLAC、WebM、AAC）、それについて尋ねてください（[動画と音声](../basic-usage/ai-tools.md#video-audio)を参照）。録音の中の発話を先に見つけて区間ごとに文字起こしするため、文字起こしの各行の先頭に、その発話の録音の中での時刻が付きます（例：`[01:02–01:06]`）。50 分までの録音を文字起こしできます。ファイル全体を一度に文字起こしするときの 25 MB の上限はかかりません（作業画面に置けるファイルは 2 GB まで）。文字起こしは会話のフォルダ（共有フォルダの `conversations/`）に `transcript.json` として保存され、WebVTT と SRT の字幕ファイルも作られます。時刻付きの文字起こしには、最新の Python コンテナが必要です。コンテナがアプリより古いときは、時刻なしの文字起こし（25 MB まで）になり、**アクション → Pythonコンテナをビルド** でコンテナを作り直すよう注記が付きます。
 
@@ -40,4 +40,4 @@ Excel のスプレッドシート、PowerPoint のプレゼンテーション、
 - **Word (.docx)**：見出し、箇条書き、表のある文書
 - **PDF**：書式の整った文書
 
-Document Generator では Web 検索を使えます。Claude で使え、Anthropic の API キーが必要です。
+Document Generator は、Claude の文書作成の機能を備えた [Chat](chat-apps.md) です。Claude で使え、Anthropic の API キーが必要です。

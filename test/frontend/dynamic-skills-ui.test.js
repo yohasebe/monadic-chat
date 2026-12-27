@@ -25,7 +25,7 @@ describe('OpenAI model selector (utilities.js listModels)', () => {
   });
 
   it('does not swallow non-chat model ids into the GPT-5 group', () => {
-    ['gpt-realtime-whisper', 'gpt-image-2', 'gpt-4o-mini-tts-2025-12-15'].forEach((id) => {
+    ['gpt-realtime-whisper', 'gpt-image-2.5-flare', 'gpt-4o-mini-tts-2025-12-15'].forEach((id) => {
       expect(pattern.test(id)).toBe(false);
     });
   });

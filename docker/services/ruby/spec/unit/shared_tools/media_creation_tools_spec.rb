@@ -37,15 +37,15 @@ RSpec.describe MonadicSharedTools::MediaCreation do
     let(:tool) { tool_of(described_class, :generate_video_with_gemini) }
 
     it "makes one video from the description and the item named, and from no image of the conversation" do
-      told = tool.create_video(prompt: " A fox runs ", item: "i_1", aspect_ratio: "9:16", duration: "5",
+      told = tool.create_video(prompt: " A fox runs ", item: "i_1", aspect_ratio: "9:16", duration: "5", avoid: "people",
                                session: session, workbench: desk)
 
-      expect(sent).to eq([{ prompt: "A fox runs", item: "i_1", uploads: false, aspect_ratio: "9:16", duration: 5,
-                            session: session, workbench: desk }])
+      expect(sent).to eq([{ prompt: "A fox runs", item: "i_1", aspect_ratio: "9:16", duration: 5,
+                            negative_prompt: "people", session: session, workbench: desk }])
       expect(told).to eq("The video is on the work screen as clip.mp4. The video was made by Gemini's video model (m-1).")
 
       tool.create_video(prompt: "A fox", session: session, workbench: desk)
-      expect(sent.last).to include(item: "", uploads: false, aspect_ratio: nil, duration: nil)
+      expect(sent.last).to include(item: "", aspect_ratio: nil, duration: nil, negative_prompt: nil)
     end
 
     it "sends nothing for a setting the model does not take, no description, a long one or no chat" do
@@ -53,7 +53,8 @@ RSpec.describe MonadicSharedTools::MediaCreation do
         expect(tool.create_video(prompt: "A fox", workbench: desk, **given)).to start_with("❌ Nothing was sent:"), given.inspect
       end
       expect(tool.create_video(prompt: " ", workbench: desk)).to eq(texts::NO_PROMPT)
-      expect(tool.create_video(prompt: "x" * 2001, workbench: desk)).to eq(texts::TOO_LONG)
+      expect(tool.create_video(prompt: "x" * (texts::PROMPT_CHARS + 1), workbench: desk)).to eq(texts::TOO_LONG)
+      expect(tool.create_video(prompt: "A fox", avoid: "x" * (texts::PROMPT_CHARS + 1), workbench: desk)).to eq(texts::TOO_LONG)
       expect(tool.create_video(prompt: "A fox")).to eq(texts::NO_CHAT)
       expect { tool.create_video(prompt: "A fox", workbench: desk, image_path: "a.png") }.to raise_error(ArgumentError)
       expect(sent).to be_empty
@@ -76,7 +77,7 @@ RSpec.describe MonadicSharedTools::MediaCreation do
       told = tool.create_video(prompt: "A fox runs", item: "i_1", duration: 6, aspect_ratio: "1:1", resolution: "480p",
                                session: session, workbench: desk)
 
-      expect(sent).to eq([{ prompt: "A fox runs", item: "i_1", uploads: false, duration: 6, aspect_ratio: "1:1",
+      expect(sent).to eq([{ prompt: "A fox runs", item: "i_1", duration: 6, aspect_ratio: "1:1",
                             resolution: "480p", session: session, workbench: desk }])
       expect(told).to end_with("The video was made by xAI's video model (m-1).")
     end
@@ -119,17 +120,19 @@ RSpec.describe MonadicSharedTools::MediaCreation do
       told = tool.create_music(prompt: "A calm tune", kind: "clip", items: ["i_1", " ", "i_2"], session: session,
                                workbench: desk)
 
-      expect(sent).to eq([{ prompt: "A calm tune", lyria_model: "clip", uploads: false, items: %w[i_1 i_2],
+      expect(sent).to eq([{ prompt: "A calm tune", lyria_model: "clip", output_format: nil, items: %w[i_1 i_2],
                             session: session, workbench: desk }])
       expect(told).to eq("The track is on the work screen. The track was made by Google's music model (l-1).")
 
-      tool.create_music(prompt: "A calm tune", session: session, workbench: desk)
-      expect(sent.last).to include(lyria_model: "pro", items: [], uploads: false)
+      tool.create_music(prompt: "A calm tune", output_format: "wav", session: session, workbench: desk)
+      expect(sent.last).to include(lyria_model: "pro", output_format: "wav", items: [])
     end
 
-    it "sends nothing for a kind it does not know, and takes no format or model" do
+    it "sends nothing for a kind or format it does not know, or a clip as wav, and takes no model" do
+      expect(tool.create_music(prompt: "A tune", output_format: "flac", workbench: desk)).to start_with("❌ Nothing was sent:")
+      expect(tool.create_music(prompt: "A tune", kind: "clip", output_format: "wav", workbench: desk)).to start_with("❌ Nothing was sent:")
       expect(tool.create_music(prompt: "A tune", kind: "wav", workbench: desk)).to start_with("❌ Nothing was sent:")
-      %i[output_format lyria_model model].each do |name|
+      %i[lyria_model model].each do |name|
         expect { tool.create_music(prompt: "A tune", workbench: desk, name => "x") }.to raise_error(ArgumentError)
       end
       expect(sent).to be_empty

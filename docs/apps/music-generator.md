@@ -2,7 +2,7 @@
 
 Generate original music tracks — full songs or short instrumental clips — from text descriptions.
 
-Generate music from text descriptions using Google's Lyria. Describe the genre, mood, instrumentation, and tempo you want, and the app produces an audio track, kept in the chat's folder and played on the work screen beside the chat.
+Generate music from text descriptions using Google's Lyria. Describe the genre, mood, instrumentation, and tempo you want, and the app produces an audio track, kept in the chat's folder and played on the work screen beside the chat. It is [Chat](chat-apps.md) on Gemini with the music tool open from the start.
 
 **Key Features:**
 -   **Full songs**: The default model creates tracks of a couple of minutes, with vocals and lyrics when you request them. Tracks are MP3; ask for WAV to get lossless audio from this model.

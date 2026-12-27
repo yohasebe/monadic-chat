@@ -3,10 +3,10 @@
 require 'spec_helper'
 require_relative '../../../lib/monadic/dsl'
 require_relative '../../../lib/monadic/dsl/loader'
+require_relative '../../support/mdsl_source'
 
-# Music Generator (Gemini / Lyria 3). New modality: text-to-music via the
-# synchronous Gemini generateContent AUDIO path. Mirrors the video/image
-# generator app shape (orchestrator chat model + a generation tool).
+# Music Generator: Chat on Gemini with the music tool, and ElevenLabs when the
+# user names it.
 RSpec.describe 'Music Generator Gemini — integration' do
   before(:all) do
     Object.const_set(:APPS, {}) unless Object.const_defined?(:APPS)
@@ -17,8 +17,7 @@ RSpec.describe 'Music Generator Gemini — integration' do
   end
 
   before do
-    Dir[File.join(File.dirname(mdsl_path), '*.rb')].each { |f| require f }
-    MonadicDSL::Loader.load(mdsl_path)
+    MdslSource.load(mdsl_path)
   end
 
   let(:settings) { MusicGeneratorGemini.instance_variable_get(:@settings) }
@@ -32,9 +31,9 @@ RSpec.describe 'Music Generator Gemini — integration' do
     expect(settings[:provider] || settings['provider']).to match(/gemini/i)
   end
 
-  it 'exposes the generate_music_with_lyria tool' do
+  it 'has the music tool open from the start' do
     tools = settings[:tools] || settings['tools']
-    expect(tools.to_s).to include('generate_music_with_lyria')
+    expect(tools.to_s).to include('create_music')
   end
 
   it 'exposes generate_music_with_elevenlabs, gated on ELEVENLABS_API_KEY' do
@@ -48,9 +47,9 @@ RSpec.describe 'Music Generator Gemini — integration' do
   # The a/b/c rules the user set for using another service from this app.
   it 'tells the model to use ElevenLabs only on request, never as a fallback, and to name the service' do
     prompt = settings[:initial_prompt] || settings['initial_prompt'] || settings[:system_prompt].to_s
-    expect(prompt).to include('ONLY when the user explicitly names ElevenLabs')
-    expect(prompt).to include('NEVER use it as a fallback')
-    expect(prompt).to include('ALWAYS include the service line')
+    expect(prompt).to include('Use it only when the user names ElevenLabs')
+    expect(prompt).to include("Never use it because Google's model failed")
+    expect(prompt).to include('Say in your reply which service made the track')
   end
 
   describe 'Lyria providerDefaults SSOT' do

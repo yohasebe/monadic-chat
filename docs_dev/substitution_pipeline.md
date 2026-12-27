@@ -59,7 +59,6 @@ A rescue on the masking path must withhold or raise, never return the input text
 | `model` | `MODEL` | `parameters["model"]` | expand | yes |
 | `app` | `APP` | the app's `display_name` | expand | yes |
 | `lang` | `LANG` | `conversation_language`, or `ui_language` when it is `auto` | expand | yes |
-| `last_generated_image` | `LAST_GENERATED_IMAGE` | first file of the app's `last_images` state | expand | no |
 | `notebook` | `NOTEBOOK` | `notebook_filename` in the app's `context` state | expand | no |
 
 A token whose value is nil is left as the literal `${TOKEN}`.
@@ -70,13 +69,13 @@ A token whose value is nil is left as the literal `${TOKEN}`.
 
 ```ruby
 vocabulary do
-  use :last_generated_image   # adds a non-default token
+  use :notebook               # adds a non-default token
 end
 
 vocabulary false              # no tokens at all
 ```
 
-`VocabularyConfiguration` (`lib/monadic/dsl/configurations.rb`) raises on an unknown name and stores `{ tokens: [...], enabled: true|false }` in `settings[:vocabulary]`. The Image Generator apps use `last_generated_image`; the Jupyter Notebook apps use `notebook`.
+`VocabularyConfiguration` (`lib/monadic/dsl/configurations.rb`) raises on an unknown name and stores `{ tokens: [...], enabled: true|false }` in `settings[:vocabulary]`. The Jupyter Notebook apps use `notebook`.
 
 Every app also gets the shared-folder file tools: `MonadicDSL.inject_file_operations!` imports `:file_operations` unless the app already does.
 

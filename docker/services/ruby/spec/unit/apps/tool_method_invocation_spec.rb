@@ -23,11 +23,6 @@ RSpec.describe 'Tool Method Invocation Validation' do
   # Format: { app_class_name => { tool_name => { required_args } } }
   let(:apps_with_tools) do
     {
-      # Music Tutor - replaced Chord Accompanist
-      'MusicLabOpenAI' => {
-        # All tools require send_command to Python container, so just test respond_to
-      },
-
       # Code Interpreter tools
       'CodeInterpreterOpenAI' => {
         # run_code requires Docker, skip in unit tests
@@ -148,8 +143,6 @@ RSpec.describe 'Tool Method Invocation Validation' do
 
     context 'MusicLabOpenAI' do
       let(:app_class) do
-        tools_file = File.join(app_base_dir, 'music_lab', 'music_lab_tools.rb')
-        require tools_file if File.exist?(tools_file)
         Object.const_get('MusicLabOpenAI') if Object.const_defined?('MusicLabOpenAI')
       end
 

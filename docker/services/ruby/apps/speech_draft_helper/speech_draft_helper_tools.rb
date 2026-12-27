@@ -1,20 +1,18 @@
+# frozen_string_literal: true
+
+require_relative '../../lib/monadic/adapters/text_to_speech_helper'
 require_relative '../../lib/monadic/workbench/chat_output'
 
-# Facade methods for Speech Draft Helper app
-# Provides clear interfaces for TextToSpeechHelper functionality
-
-class SpeechDraftHelperOpenAI < MonadicApp
-  include OpenAIHelper
+# The speech of Speech Draft Helper as an audio file
+# (list_providers_and_voices comes from MonadicHelper).
+module SpeechDraftHelperTools
   include MonadicHelper
-  include MonadicSharedTools::FileOperations
 
-  # list_providers_and_voices is already available from MonadicHelper
-  
   # The speech is made in a run folder of the chat's folder and shown on
   # the work screen; without a chat, none is made.
   def text_to_speech(text:, provider: "openai", voice_id: nil, language: "en", instructions: nil, speed: 1.0,
                      session: nil, workbench: nil)
-    app_name = (session && session.dig(:parameters, "app_name")) || self.class.name
+    app_name = (session && session.dig(:parameters, "app_name")) || "SpeechDraftHelperOpenAI"
     job = Monadic::Workbench::ChatOutput.run_folder(session: session, workbench: workbench, app_name: app_name)
     said = super(
       text: text,

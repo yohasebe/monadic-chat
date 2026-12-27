@@ -9,7 +9,7 @@ module MonadicHelper
   # Accepts keyword args from function call: operation, model, prompt, images, n, size, quality, output_format, background, output_compression
   def generate_image_with_openai(operation:, model:, prompt: nil, images: nil,
                      n: 1, size: "1024x1024", quality: nil,
-                     output_format: nil, background: nil, output_compression: nil, input_fidelity: nil,
+                     output_format: nil, background: nil, output_compression: nil,
                      out_dir: nil, job_inputs: [], tries: nil)
     return JSON.generate({ success: false, message: "There is no chat folder to keep the image in." }) unless out_dir
 
@@ -22,7 +22,7 @@ module MonadicHelper
     options = { "operation" => operation, "model" => model, "count" => n.to_i, "size" => size, "quality" => quality,
                 "format" => output_format, "background" => background,
                 "compression" => (output_compression.to_i if output_compression && output_compression.to_i > 0),
-                "fidelity" => input_fidelity, "out-dir" => out_dir, "tries" => tries }
+                "out-dir" => out_dir, "tries" => tries }
     argv = generator_command("image_generator_openai.rb", options, "job-input" => job_inputs, "image" => images)
 
     Monadic::Utils::ProgressBroadcaster.with_progress(
@@ -96,21 +96,15 @@ module MonadicHelper
   # In a chat, the video is saved in a run folder of the chat's folder and
   # shown on the work screen; without one, none is made.
   def generate_video_with_grok_imagine(prompt:, duration: nil, aspect_ratio: nil, resolution: nil,
-                                       image_path: nil, max_wait: 420, session: nil, workbench: nil, item: nil,
-                                       uploads: true)
-    # Resolve the source image for image-to-video. Uploaded images live in the
-    # session as a data URL and must be materialized to a file on the shared
-    # volume for the CLI generator. Shared with the Veo path via ToolImageUtils.
-    # If an upload exists but can't be materialized, surface the error instead
-    # of silently downgrading to text-to-video.
+                                       image_path: nil, max_wait: 420, session: nil, workbench: nil, item: nil)
+    # An image that cannot be read is reported instead of silently making a
+    # text-to-video.
     job = Monadic::Workbench::ChatOutput.run_folder(session: session, workbench: workbench,
                                                     app_name: session&.dig(:parameters, "app_name") || "VideoGeneratorGrok")
     return JSON.generate({ success: false, message: "There is no chat folder to keep the video in." }) unless job
 
     begin
-      image_path = Monadic::Utils::ToolImageUtils.materialize_session_image(session, image_path: image_path, into: job,
-                                                                            item: item, workbench: workbench,
-                                                                            uploads: uploads)
+      image_path = Monadic::Utils::ToolImageUtils.source_image(image_path: image_path, item: item, into: job, workbench: workbench)
     rescue Monadic::Utils::ToolImageUtils::ImageMaterializationError => e
       Monadic::Workbench::ChatOutput.drop_if_empty(job)
       return JSON.generate({ success: false, message: e.message })
@@ -121,7 +115,6 @@ module MonadicHelper
                 "max-wait" => max_wait.to_i, "out-dir" => job[:path] }
     has_image = image_path && !image_path.to_s.strip.empty?
     cmd = generator_command("video_generator_grok.rb", options, "image" => (has_image ? [image_path] : nil))
-    Monadic::Utils::ToolImageUtils.remember_image(self, session, image_path) if has_image && uploads
 
     stdout = ""
     stderr = ""
@@ -145,10 +138,6 @@ module MonadicHelper
         json_str = stdout[json_start..-1]
         parsed = JSON.parse(json_str)
 
-        if session && parsed["success"]
-          session[:grok_last_video_request_id] = parsed["request_id"] if parsed["request_id"]
-          session[:grok_last_video_filename] = parsed["filename"] if parsed["filename"]
-        end
         taken = parsed["success"] && Monadic::Workbench::ChatOutput.take(job, parsed["filename"], workbench, "The video")
         parsed["path"], parsed["notice"] = taken.values_at(:path, :notice) if taken
 
@@ -169,7 +158,7 @@ module MonadicHelper
         raw_stderr: stderr
       })
     ensure
-      # Only the file this process wrote from an upload is removed; a name
+      # Only the file this process wrote from an item is removed; a name
       # the model or the session gave is never deleted.
       Monadic::Utils::ToolImageUtils.discard_materialized(image_path) if image_path
       Monadic::Workbench::ChatOutput.drop_if_empty(job)
@@ -196,8 +185,7 @@ module MonadicHelper
                                                     app_name: session&.dig(:parameters, "app_name") || "ChatMeta")
     return JSON.generate({ success: false, message: "There is no chat folder to keep the video in." }) unless job
 
-    image = Monadic::Utils::ToolImageUtils.materialize_session_image(session, image_path: nil, into: job, item: item,
-                                                                              workbench: workbench, uploads: false)
+    image = Monadic::Utils::ToolImageUtils.source_image(item: item, into: job, workbench: workbench)
     command = generator_command("video_generator_meta.rb",
                                 { "duration" => duration, "aspect-ratio" => aspect_ratio, "out-dir" => job[:path] },
                                 "image" => image.to_s.strip.empty? ? nil : [image])

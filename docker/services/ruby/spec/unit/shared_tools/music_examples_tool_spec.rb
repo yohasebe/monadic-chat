@@ -104,6 +104,20 @@ RSpec.describe MonadicSharedTools::MusicExamples do
     expect(output).not_to have_received(:keep)
   end
 
+  it "reads the generator's result out of the text around it" do
+    expect(tool.send(:parse_music_result, "Command has been executed with the following output: \n{\"success\": true, \"abc\": \"X:1\"}"))
+      .to eq("success" => true, "abc" => "X:1")
+  end
+
+  it "says there is no score for output that is empty or cannot be read, and for an error on the way" do
+    [nil, "", "not json at all"].each do |output|
+      allow(tool).to receive(:send_command).and_return(output)
+      expect(tool.play_chord(chord_name: "C")).to start_with("Error:")
+    end
+    allow(tool).to receive(:send_command).and_raise(RuntimeError, "container not found")
+    expect(tool.play_chord(chord_name: "C")).to start_with("Error:").and include("container not found")
+  end
+
   describe "the names the tools' descriptions give" do
     # What the generator itself takes, read from its tables in the source.
     def generator_names(file, table)

@@ -84,4 +84,71 @@ RSpec.describe MonadicSharedTools::MusicFeatures::Tools do
     expect(deps).not_to have_received(:start_service_async)
     expect(tool.commands).to be_nil
   end
+
+  describe "what is said of a measurement" do
+    let(:measured) do
+      { "success" => true, "file_type" => "audio", "duration_seconds" => 125, "tempo" => { "bpm" => 120 },
+        "key" => { "key" => "C", "mode" => "major", "confidence" => 0.85 },
+        "time_signature" => { "beats_per_bar" => 4, "note_value" => 4 } }
+    end
+
+    def chord(name, time, duration)
+      { "chord" => name, "time" => time, "duration" => duration }
+    end
+
+    def said(more)
+      allow(tool).to receive(:send_command).and_return(JSON.generate(measured.merge(more)))
+      tool.measure_music(item: item, workbench: workbench)
+    end
+
+    it "gives the key with its confidence, the meter, the sections with their times and the summary" do
+      text = said("sections" => [{ "label" => "intro", "start" => 0.0, "end" => 30.0 }, { "label" => "verse" }],
+                  "description" => "A calm piece.")
+      expect(text).to include("Key: C major (confidence 85%)", "Time signature: 4/4",
+                              "Sections: intro (0:00-0:30), verse", "Summary: A calm piece.")
+    end
+
+    # At 120 beats a minute in 4/4, a bar lasts two seconds.
+    it "gives the chords one cell a bar, a chord that goes on again in each bar" do
+      text = said("chords" => [chord("C", 0.0, 4.0), chord("Am", 4.0, 2.0), chord("F", 6.0, 2.0), chord("G", 8.0, 2.0)])
+      expect(text).to include("Chords, one cell a bar:\n  | C | C | Am | F |\n  | G |")
+    end
+
+    it "keeps a chord that begins just before its bar" do
+      expect(said("chords" => [chord("C", 0.0, 1.9), chord("Am", 1.9, 2.1)])).to include("| C | Am |")
+    end
+
+    it "gives a bar the chord that sounds longest in it" do
+      expect(said("chords" => [chord("C", 0.0, 0.5), chord("G7", 0.5, 1.5)])).to include("| G7 |")
+    end
+
+    it "gives the chords in order when the beat or their times are not known" do
+      in_order = [chord("Dm", 0.0, 2.0), chord("Dm", 2.0, 2.0), chord("Gm", 4.0, 2.0)]
+      expect(said("tempo" => { "bpm" => 0 }, "chords" => in_order)).to include("Tempo: unknown", "- Chords: Dm - Gm")
+      expect(said("chords" => [{ "chord" => "Dm" }, { "chord" => "A7" }])).to include("- Chords: Dm - A7")
+    end
+
+    it "leaves out a short stretch without a chord, and keeps a long one" do
+      text = said("chords" => [chord("N.C.", 0.0, 0.3), chord("C", 0.3, 1.7), chord("N.C.", 2.0, 4.0)])
+      expect(text).to include("| C | N.C. | N.C. |")
+    end
+
+    it "shows at most #{MonadicSharedTools::MusicFeatures::BARS_SHOWN} bars and says how many there are" do
+      text = said("chords" => [chord("C", 0.0, 500.0)])
+      expect(text).to include("(the first 200 of 250 bars)")
+      expect(text.scan("| C ").size).to eq(200)
+    end
+
+    it "names the tracks of a MIDI file with their instruments" do
+      expect(said("tracks" => [{ "name" => "Piano", "instrument" => "Acoustic Grand" }, { "instrument" => "Bass" }]))
+        .to include("Tracks: Piano (Acoustic Grand), Bass")
+    end
+
+    it "says why the analyzer gave no measurement" do
+      allow(tool).to receive(:send_command).and_return('{"success": false, "error": "bad file"}')
+      expect(tool.measure_music(item: item, workbench: workbench)).to match(/❌.*bad file/)
+      allow(tool).to receive(:send_command).and_return("no result")
+      expect(tool.measure_music(item: item, workbench: workbench)).to start_with("❌")
+    end
+  end
 end

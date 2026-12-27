@@ -582,7 +582,6 @@ module GrokHelper
     grok_follow_up = lambda do |function_return|
       fix_grok_svg_escaping(function_name, function_return)
       store_grok_notebook_filename(function_name, function_return, obj)
-      store_grok_media_filename(function_name, function_return, obj, session)
       function_return
     rescue StandardError => e
       error_text.call(e)
@@ -648,25 +647,6 @@ module GrokHelper
     obj["current_notebook_filename"] = $1
     name = $1
     obj["current_notebook_link"] = "<a href='#{CGI.escapeHTML(get_jupyter_notebook_url(name))}' target='_blank'>Open #{CGI.escapeHTML(File.basename(name))}</a>"
-  end
-
-  # Store image/video filenames from generation results
-  private def store_grok_media_filename(function_name, function_return, obj, session)
-    return unless function_return.is_a?(String)
-
-    begin
-      result = JSON.parse(function_return)
-      return unless result["success"] && result["filename"]
-
-      case function_name
-      when "generate_video_with_grok_imagine"
-        obj["current_video_filename"] = result["filename"]
-        session[:grok_last_video_filename] = result["filename"]
-        session[:grok_last_video_request_id] = result["request_id"] if result["request_id"]
-      end
-    rescue JSON::ParserError
-      # ignore
-    end
   end
 
   # Post-process Grok's response: fix notebook filenames and URLs
@@ -1026,7 +1006,7 @@ module GrokHelper
     # nothing is silently dropped. Opt-out / disabled apps keep the window.
     grok_compaction_on = begin
       t = grok_compaction_threshold(app)
-      t.is_a?(Integer) && !@clear_orchestration_history
+      t.is_a?(Integer)
     rescue StandardError
       false
     end
@@ -1044,31 +1024,6 @@ module GrokHelper
     end
     context.each { |msg| msg["active"] = true }
     strip_inactive_image_data(session)
-
-    # Prune old orchestration history to prevent the model from seeing stale
-    # tool results and making duplicate calls, while keeping enough rounds
-    # for iterative edit/variation workflows.
-    if @clear_orchestration_history
-      keep_rounds = @orchestration_keep_rounds || 1
-      first_msg = context.first
-      user_indices = context.each_index.select { |i| context[i]&.[]("role") == "user" }
-
-      needed = keep_rounds + 1
-      if user_indices.length >= needed
-        keep_from = user_indices[-needed]
-        context = keep_from.zero? ? context : [first_msg] + context[keep_from..]
-      elsif user_indices.length >= 2
-        keep_from = user_indices.first
-        context = keep_from.zero? ? context : [first_msg] + context[keep_from..]
-      else
-        last_user_msg = context.reverse.find { |msg| msg&.[]("role") == "user" }
-        context = [first_msg]
-        context << last_user_msg if last_user_msg && first_msg != last_user_msg
-      end
-      context.compact.each { |msg| msg["active"] = true }
-
-      Monadic::Utils::ExtraLogger.log { "Grok: Pruning orchestration history (keep #{keep_rounds} rounds, #{context.size} messages kept)" }
-    end
 
     # Set the headers for the API request
     headers = {
@@ -1585,58 +1540,6 @@ module GrokHelper
           Monadic::Utils::ExtraLogger.log { "Grok auto-injected image HTML for: /data/#{filename}" }
         end
 
-      when "generate_image_with_grok"
-        # Parse the tool result to build proper HTML response
-        begin
-          if result_content.is_a?(String)
-            content_json = JSON.parse(result_content)
-            if content_json["success"] && content_json["filename"]
-              # Build the HTML response as specified in the system prompt
-              response_parts << "<div class=\"revised_prompt\">"
-              response_parts << "  <b>Revised Prompt</b>: #{content_json["revised_prompt"]}"
-              response_parts << "</div>"
-              response_parts << "<div class=\"generated_image\">"
-              response_parts << "  <img src=\"/data/#{CGI.escapeHTML(content_json["filename"].to_s)}\">"
-              response_parts << "</div>"
-            else
-              # Generation failed or success: false
-              error_msg = content_json["error"] || content_json["message"] || "Image generation failed"
-              response_parts << error_msg
-            end
-          else
-            # Non-string result (e.g. Hash) — defensive fallback
-            response_parts << result_content.to_s
-          end
-        rescue JSON::ParserError => e
-          response_parts << "Error processing image generation result: #{e.message}"
-        end
-
-      when "generate_video_with_grok_imagine"
-        begin
-          if result_content.is_a?(String)
-            content_json = JSON.parse(result_content)
-            if content_json["success"] && content_json["path"]
-              response_parts << Monadic::Workbench::ChatOutput.chat_line("The video", content_json["path"])
-            elsif content_json["success"] && content_json["filename"]
-              response_parts << "<div class=\"prompt\" style=\"margin-bottom: 15px;\">"
-              response_parts << "  <b>Video Generated</b>"
-              response_parts << "</div>"
-              response_parts << "<div class=\"generated_video\">"
-              response_parts << "  <video controls width=\"600\">"
-              response_parts << "    <source src=\"/data/#{content_json["filename"]}\" type=\"video/mp4\" />"
-              response_parts << "  </video>"
-              response_parts << "</div>"
-            else
-              error_msg = content_json["message"] || content_json["error"] || "Video generation failed"
-              response_parts << error_msg
-            end
-          else
-            response_parts << result_content
-          end
-        rescue JSON::ParserError => e
-          response_parts << "Error processing video generation result: #{e.message}"
-        end
-
       else
         response_parts << "Executed: #{result_name}"
       end
@@ -1698,16 +1601,12 @@ module GrokHelper
     # Build a helpful response that includes actual results
     response_content = build_tool_response(tool_results)
 
-    # Determine if we can skip the recursive API call (media generation or Jupyter with complete response)
-    has_image_generation = tool_results.any? { |r| (r["name"] || r[:name]) == "generate_image_with_grok" }
-    has_video_generation = tool_results.any? { |r| (r["name"] || r[:name]) == "generate_video_with_grok_imagine" }
+    # Determine if we can skip the recursive API call (Jupyter with complete response)
     has_jupyter_operation = tool_results.any? { |r|
       %w[create_jupyter_notebook add_jupyter_cells create_and_populate_jupyter_notebook].include?(r["name"] || r[:name])
     }
 
-    skip_api_call = has_image_generation ||
-                    has_video_generation ||
-                    (has_jupyter_operation && response_content.include?("<a href="))
+    skip_api_call = has_jupyter_operation && response_content.include?("<a href=")
 
     if skip_api_call
       # Build the response directly without calling Grok

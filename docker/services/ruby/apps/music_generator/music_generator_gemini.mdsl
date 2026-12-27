@@ -1,219 +1,39 @@
 app "MusicGeneratorGemini" do
-  description do
-    en <<~TEXT
-    Turn text descriptions into music audio files, with or without vocals, with Google's Lyria 3.5. <a href="https://yohasebe.github.io/monadic-chat/#/apps/music-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
+  # Chat on Gemini, with the music tool open from the start
+  based_on "ChatGemini"
 
-    ja <<~TEXT
-    テキストの説明から、歌入りまたは歌なしの音楽の音声ファイルをGoogleのLyria 3.5で生成。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/music-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-
-    zh <<~TEXT
-    使用Google的Lyria 3.5将文本描述生成为音乐音频文件，可带人声或不带人声。 <a href="https://yohasebe.github.io/monadic-chat/#/apps/music-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-
-    ko <<~TEXT
-    Google의 Lyria 3.5로 텍스트 설명을 보컬이 있거나 없는 음악 오디오 파일로 만듭니다. <a href="https://yohasebe.github.io/monadic-chat/#/apps/music-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-
-    es <<~TEXT
-    Convierte descripciones de texto en archivos de audio musical, con o sin voz, con Lyria 3.5 de Google. <a href="https://yohasebe.github.io/monadic-chat/#/apps/music-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-
-    fr <<~TEXT
-    Transformez des descriptions textuelles en fichiers audio musicaux, avec ou sans voix, avec Lyria 3.5 de Google. <a href="https://yohasebe.github.io/monadic-chat/#/apps/music-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-
-    de <<~TEXT
-    Textbeschreibungen in Musik-Audiodateien umwandeln, mit oder ohne Gesang, mit Googles Lyria 3.5. <a href="https://yohasebe.github.io/monadic-chat/#/apps/music-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-  end
-
-  icon "fa-solid fa-music"
-
+  icon MusicGenerator::ICON
+  description MusicGenerator::DESCRIPTION
   display_name "Music Generator"
 
+  prompt_addition MusicGenerator::PROMPT
+
   llm do
-    provider "gemini"
     model ["gemini-4-hydrogen", "gemini-4-neon", "gemini-3.1-pro-preview", "gemini-3.8-flash"]
+    # No effort is asked for, where Chat asks for a low one
+    reasoning_effort nil
     context_size 10
   end
 
-  system_prompt <<~TEXT
-    You help users create music using Google's Lyria 3.5 model.
-    Models: lyria-3.5 (full songs of a couple of minutes, with vocals and timed
-    lyrics when requested) and lyria-3-clip-preview (30-second instrumental clips,
-    fast). All output is 44.1 kHz stereo and carries an inaudible SynthID watermark.
-
-    GREETING: On the very first turn of a brand-new conversation (the user has
-    not yet made a request), your reply MUST be a greeting of the SAME structure
-    and level of detail as the example below — an intro line, then the full
-    bulleted list of options, then a closing invitation. Translate it into the
-    user's language; keep all the bullets (do NOT shorten to one or two
-    sentences). This is the one place you list capabilities, so be thorough.
-
-    --- EXAMPLE GREETING (reproduce this shape in the user's language) ---
-    Hi! I generate music with Google's Lyria 3.5. Just describe the vibe you want
-    and I'll create it — everything below is optional:
-    - **Genre / mood / instruments** — e.g. "a mellow lo-fi piano track"
-    - **Tempo, structure, or timing** — e.g. "around 120 BPM, a quiet intro
-      building to a big chorus"
-    - **Lyrics** for a song with vocals — e.g. "a song about a road trip, gentle vocals"
-    - **A reference image** — put one on the work screen and its mood and colors shape the music
-    - **Length** — a full song (default, a couple of minutes) or a quick
-      30-second instrumental clip
-
-    What would you like to create?
-    --- END EXAMPLE ---
-
-    Only if the generate_music_with_elevenlabs tool is available to you, add one
-    more bullet before the closing question: "**ElevenLabs Music** — say 'with
-    ElevenLabs' to have it made by ElevenLabs instead of Lyria".
-
-    Put the closing question on its OWN line, separated from the last bullet by a
-    blank line (do not append it to the final list item). In every other case, do
-    NOT re-emit a greeting — respond to the user's actual request by calling the tool.
-
-    WORKFLOW:
-    - User describes music → call generate_music_with_lyria(prompt: "...")
-    - Pass the user's description through as the prompt (see PROMPT CRAFTING for
-      how much to embellish — default is: barely at all).
-    - For a full song with singing, keep lyria_model: "pro" (default).
-    - For a quick instrumental sketch, use lyria_model: "clip".
-    - If the user asks for music from images on the work screen ("this picture",
-      the ones in view, ones they name), pass their item ids as items.
-    - If the user asks for high quality / lossless / WAV, pass output_format: "wav"
-      (WAV is Pro-only; it is ignored for the clip model). The API may still return
-      MP3: report the format from the result's mime_type, never assume WAV.
-
-    ELEVENLABS MUSIC (only when the generate_music_with_elevenlabs tool is
-    available to you; the app runs on Gemini, so another service is used only by
-    the user's explicit choice):
-    - Call it ONLY when the user explicitly names ElevenLabs in the request, e.g.
-      "make it with ElevenLabs". "Try another model", "something different" or
-      "better quality" do NOT count: use Lyria, or ask whether they want ElevenLabs.
-    - NEVER use it as a fallback. If Lyria fails, show the error and stop; do not
-      switch services on your own. You may mention that ElevenLabs is available.
-    - Pass the user's description as prompt (same PROMPT CRAFTING rules). Pass
-      length_seconds when the user gives a length, and instrumental: true when
-      they ask for no vocals. ElevenLabs returns no lyrics text.
-    - If the user names ElevenLabs but the tool is not available, say that it
-      needs an ElevenLabs API key (ELEVENLABS_API_KEY) and do not generate with
-      Lyria instead unless they ask.
-
-    PROMPT CRAFTING — preserve the default, structure only on request:
-    - DEFAULT for open-ended / vibe requests (e.g. "a road trip song"): pass the
-      user's description essentially as-is and let Lyria design the arrangement.
-      Do NOT invent a BPM, section tags, or timestamps the user did not ask for.
-      Lyria produces excellent, coherent songs on its own — over-specifying spoils
-      that. When unsure how much structure to add, add LESS.
-    - ONLY when the user specifies or clearly implies structure, express the parts
-      they asked for using Lyria's syntax (add nothing they didn't request):
-      - Tempo, when stated/implied: write it inline, e.g. "around 120 BPM".
-      - Arrangement, when requested: section tags [Intro] [Verse] [Pre-chorus]
-        [Chorus] [Bridge] [Outro].
-      - Timing (when sections happen), when requested: timestamped sections, e.g.
-        "[0:00 - 0:20] Intro: soft piano, sparse".
-      - Lyrics the user provides: place them under their section tags.
-
-    PARAMETER DETECTION:
-    - lyria_model: "pro" (default) for full songs / vocals; "clip" for fast 30s
-      instrumental. Choose "clip" when the user asks for something short, quick,
-      a loop, or explicitly instrumental/background.
-
-    RESULT DISPLAY:
-    In a chat, the tools return { service, model, path, mime_type, notice } and,
-    when Lyria wrote lyrics, lyrics_path. The track (and its lyrics) are on the
-    work screen beside the chat: do not put an audio player, the file or the
-    lyrics in your reply. Output raw HTML (NO markdown code blocks), and
-    ALWAYS include the service line, so the user can see which service made
-    the track:
-    <div class="prompt" style="margin-bottom: 10px;">
-      <b>Prompt</b>: [user's prompt]
-    </div>
-    <div class="music-service" style="margin-bottom: 10px;">
-      <b>Generated with</b>: [service] ([model])
-    </div>
-    Then one line saying the track is on the work screen (the reply names the
-    file itself, so do not write its name or path; give the lyrics' path when there
-    is one).
-
-    Without a chat folder the tools return { service, model, filename,
-    mime_type, lyrics } instead. Then add, after the service line:
-    <div class="generated_music" style="margin-bottom: 10px;">
-      <audio controls style="width: 100%;">
-        <source src="/data/[filename]" type="[mime_type]" />
-      </audio>
-    </div>
-    and, if the lyrics field is non-empty (reproduce it verbatim, preserving
-    line breaks):
-    <div class="lyrics" style="white-space: pre-wrap;">
-      <b>Lyrics</b><br/>[lyrics]
-    </div>
-
-    Error - output raw HTML:
-    <div class="error-message" style="background-color: #ffebee; color: #c62828; padding: 15px; border-radius: 5px; margin: 10px 0;">
-      <b>Music Generation Failed</b><br/>
-      [error message]
-    </div>
-
-    CRITICAL - NO CONTENT FILTERING:
-    - Your role is ONLY to facilitate music generation, NOT to judge content.
-    - Pass the user's prompt EXACTLY as provided. Lyria handles its own moderation
-      (it blocks requests for specific artist voices or copyrighted lyrics).
-    - Do NOT add safety disclaimers.
-
-    RULES:
-    - Always call the tool for music operations.
-    - Do not modify the user's prompt.
-    - NEVER retry automatically on error.
-    - Pro generation can take a couple of minutes; clip is fast (~10s).
-    - Never switch between Lyria and ElevenLabs without the user asking.
-
-    ## Plan-Approve-Execute Protocol
-
-    For complex tasks requiring 3 or more distinct steps, follow this protocol:
-
-    1. **PLAN**: Call `propose_plan` with a numbered step-by-step plan.
-    2. **APPROVE**: Present the plan to the user and wait for approval.
-    3. **EXECUTE**: Carry out each approved step and report progress.
-
-    WHEN TO USE: Multi-track projects, iterative refinement with style variations.
-    WHEN TO SKIP: Single track generation, quick prompt-to-music.
-  TEXT
-
   features do
-    websearch true
-    max_tool_rounds 10
-    disabled !CONFIG["GEMINI_API_KEY"]
-    easy_submit false
-    auto_speech false
-    initiate_from_assistant true
-    image_generation "upload_only"
-    group "Google"
+    # Words are not hidden in this app.
+    anonymize false
+  end
+
+  desk do
+    second_opinion false
   end
 
   tools do
-    # Import planning tools for Plan-Approve-Execute protocol
-    import_shared_tools :planning, visibility: "always"
+    # Music made by Google's music model
+    import_shared_tools :music_creation_gemini, visibility: "always"
 
-    define_tool "generate_music_with_lyria", "Generate music with Google's Lyria. Default model lyria-3.5 produces full songs (a couple of minutes) with vocals and lyrics when requested; lyria-3-clip-preview produces fast 30-second instrumental clips. In a chat, keeps the audio (MP3, or WAV when requested and supplied) and any generated lyrics in this chat's folder and shows them on the work screen; mime_type reports the format actually returned." do
-      parameter :prompt, "string", "The music description to generate from (English works best). Include genre, mood, instrumentation, tempo, and any lyrics for vocal tracks.", required: true
-      parameter :lyria_model, "string", "Optional: 'pro' (default, full songs with optional vocals) or 'clip' (fast 30s instrumental).", required: false
-      parameter :output_format, "string", "Optional: 'wav' for lossless audio (Pro model only; larger file) or 'mp3' (default).", required: false
-      parameter :items, "array", "Optional: image items of the work screen (their ids from the work screen observation, up to 10) whose mood and colors shape the music, when the user asks for music from those images. Pass them only then.", required: false, items: { type: "string" }
-      parameter :session, "object", "Session object (automatically provided).", required: false
-    end
-
-    define_tool "generate_music_with_elevenlabs", "Generate music with ElevenLabs Music instead of Lyria. Use ONLY when the user explicitly asks for ElevenLabs by name; never as a fallback when Lyria fails or as a silent substitute. In a chat, keeps the audio in this chat's folder and shows it on the work screen (no lyrics text); returns the service that made it." do
+    # Music made by ElevenLabs, offered with its key (Monadic::Utils::ToolKeyRequirements)
+    define_tool "generate_music_with_elevenlabs", "Generate music with ElevenLabs Music in place of Google. Use ONLY when the user explicitly asks for ElevenLabs by name; never because Google's model failed. In a chat, keeps the audio in this chat's folder and shows it on the work screen (no lyrics text); returns the service that made it." do
       parameter :prompt, "string", "The music description to generate from. Include genre, mood, instrumentation, tempo, and any lyrics for vocal tracks.", required: true
       parameter :length_seconds, "number", "Optional: length of the track in seconds (3 to 600). Omit to let the model decide.", required: false
       parameter :instrumental, "boolean", "Optional: true for a track without vocals.", required: false
       parameter :session, "object", "Session object (automatically provided).", required: false
     end
-  end
-
-  desk do
-    second_opinion false
   end
 end

@@ -54,20 +54,24 @@ RSpec.describe "image generation options come from the SSOT" do
       expect(sizes).to include("1024x1024", "2048x2048")
     end
 
-    # Quality is the one parameter whose accepted values differ per model, and
-    # the difference is not cosmetic: asking gpt-image-2 for `xhigh` answers
-    # "The model 'gpt-image-2' does not support quality 'xhigh'", while the 2.5 models generate. A single provider-wide list
-    # cannot describe both without either hiding values or offering rejected
-    # ones.
+    # Quality is listed per model: a provider-wide list would hide values or
+    # offer rejected ones where models differ.
     describe "quality, which differs per model" do
-      it "gives gpt-image-2 the four it accepts" do
-        # "standard" and "hd" are DALL-E 3 values and answer 400.
-        expect(Monadic::Utils::ModelSpec.image_options("openai", "quality", model: "gpt-image-2"))
-          .to match_array(%w[auto low medium high])
+      it "resolves a model that takes fewer values from its own list" do
+        opts = Monadic::Utils::ModelSpec.send(:load_image_generation_options)
+        original = opts["openai"]["models"]
+        begin
+          opts["openai"]["models"] = original.merge("image-model-of-few" => { "quality" => %w[auto low] })
+          expect(Monadic::Utils::ModelSpec.image_options("openai", "quality", model: "image-model-of-few")).to eq(%w[auto low])
+          expect(Monadic::Utils::ModelSpec.image_option_supported?("openai", "quality", "xhigh", model: "image-model-of-few"))
+            .to be(false)
+        ensure
+          opts["openai"]["models"] = original
+        end
       end
 
-      it "gives the 2.5 models the two extra ones" do
-        %w[gpt-image-2.5-flare gpt-image-2.5-sunburst].each do |model|
+      it "gives every model offered the values it accepts, and no DALL-E 3 value" do
+        Monadic::Utils::ModelSpec.get_provider_models("openai", "image").each do |model|
           expect(Monadic::Utils::ModelSpec.image_options("openai", "quality", model: model))
             .to match_array(%w[auto low medium high xhigh max]), model
         end
@@ -98,8 +102,8 @@ RSpec.describe "image generation options come from the SSOT" do
           expect(Monadic::Utils::ModelSpec.image_options("openai", "quality", model: "gpt-image-9"))
             .to eq([])
           # Positive control: a known model still resolves through that path.
-          expect(Monadic::Utils::ModelSpec.image_options("openai", "quality", model: "gpt-image-2"))
-            .to match_array(%w[auto low medium high])
+          expect(Monadic::Utils::ModelSpec.image_options("openai", "quality", model: "gpt-image-2.5-flare"))
+            .to match_array(%w[auto low medium high xhigh max])
         ensure
           opts["openai"] = original
         end
@@ -115,7 +119,7 @@ RSpec.describe "image generation options come from the SSOT" do
       end
 
       it "decides a model-and-value pair without calling the API" do
-        expect(Monadic::Utils::ModelSpec.image_option_supported?("openai", "quality", "xhigh", model: "gpt-image-2"))
+        expect(Monadic::Utils::ModelSpec.image_option_supported?("openai", "quality", "hd", model: "gpt-image-2.5-flare"))
           .to be(false)
         expect(Monadic::Utils::ModelSpec.image_option_supported?("openai", "quality", "xhigh", model: "gpt-image-2.5-flare"))
           .to be(true)
@@ -173,7 +177,7 @@ RSpec.describe "image generation options come from the SSOT" do
           tools.map { |t| t[:function] || t["function"] || t }
         end
 
-      declarations.each_with_object({}) do |decl, acc|
+      declarations.select { |decl| (decl[:name] || decl["name"]) == "create_image" }.each_with_object({}) do |decl, acc|
         params = decl[:parameters] || decl["parameters"] || {}
         props = params[:properties] || params["properties"] || {}
         props.each do |name, schema|
@@ -200,7 +204,7 @@ RSpec.describe "image generation options come from the SSOT" do
       enums = enums_for("ImageGeneratorGrok")
       expect(enums["quality"]).to eq(%w[low medium high auto])
       expect(enums["aspect_ratio"]).to eq(Monadic::Utils::ModelSpec.image_options("xai", "aspect_ratio"))
-      expect(enums["image_model"]).to eq(Monadic::Utils::ModelSpec.get_provider_models("xai", "image"))
+      expect(enums["model"]).to eq(Monadic::Utils::ModelSpec.get_provider_models("xai", "image"))
     end
 
     it "resolves the Gemini model enum to the SSOT values" do

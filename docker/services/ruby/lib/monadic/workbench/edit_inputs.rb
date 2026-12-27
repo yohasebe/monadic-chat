@@ -13,7 +13,8 @@ module Monadic
     # sha256 and gives no right to read it.
     module EditInputs
       KEY = 'workbench_edit_inputs'
-      LIMIT = 40
+      # More than the edits of one reply send.
+      LIMIT = 400
       ROLES = %w[original reference].freeze
       STATES = %w[sent refused].freeze
       CALL = /\Ae_\h{16}\z/

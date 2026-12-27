@@ -7,11 +7,10 @@ require_relative '../../lib/monadic/workbench/chat_output'
 
 # ElevenLabs Music for the Music Generator.
 #
-# The app runs on Gemini and generates with Lyria. ElevenLabs is a second
-# service the user can ask for by name, so three rules hold (the user's
-# decision, 2026-10-05):
+# The app runs on Gemini and generates with Google's music model. ElevenLabs
+# is a second service the user can ask for by name, so three rules hold:
 #   a. it is used only when the user explicitly asks for ElevenLabs;
-#   b. it is never a fallback when Lyria fails;
+#   b. it is never a fallback when Google's model fails;
 #   c. every result says which service made it (the `service` field).
 # The tool is offered only when ELEVENLABS_API_KEY is configured: the Gemini
 # helper drops it from the request otherwise (Monadic::Utils::ToolKeyRequirements),

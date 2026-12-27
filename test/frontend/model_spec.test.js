@@ -67,31 +67,24 @@ describe('Model Specification', () => {
 
     it('offers OpenAI only sizes the API still accepts', () => {
       const sizes = modelSpec.imageGenerationOptions.openai.size;
-      // 256x256 and 512x512 are below gpt-image-2's minimum pixel budget and
-      // answer 400; they were advertised long after DALL-E was removed.
+      // 256x256 and 512x512 are below the minimum pixel budget and answer 400.
       expect(sizes).not.toContain('256x256');
       expect(sizes).not.toContain('512x512');
       expect(sizes).toEqual(expect.arrayContaining(['1024x1024', '2048x2048']));
     });
 
-    // Quality is the one image parameter whose accepted values differ per
-    // model: gpt-image-2 answers "does not support quality 'xhigh'" while the
-    // 2.5 models generate. A provider-wide list
-    // cannot describe both, so the table is keyed by model — and there is no
-    // provider-level `quality` left to fall back to.
+    // Quality is keyed by model, with no provider-level list to fall back to.
     it('keys OpenAI quality by model rather than by provider', () => {
       const openai = modelSpec.imageGenerationOptions.openai;
       expect(openai.quality).toBeUndefined();
       expect(Object.keys(openai.models).sort())
-        .toEqual(['gpt-image-2', 'gpt-image-2.5-flare', 'gpt-image-2.5-sunburst', 'gpt-image-2.6-flare', 'gpt-image-2.6-sunburst']);
+        .toEqual(['gpt-image-2.5-flare', 'gpt-image-2.5-sunburst', 'gpt-image-2.6-flare', 'gpt-image-2.6-sunburst']);
     });
 
     it('gives each OpenAI image model the qualities it accepts', () => {
       const models = modelSpec.imageGenerationOptions.openai.models;
       // "standard" and "hd" are DALL-E 3 values.
-      expect(models['gpt-image-2'].quality.slice().sort())
-        .toEqual(['auto', 'high', 'low', 'medium']);
-      ['gpt-image-2.5-flare', 'gpt-image-2.5-sunburst'].forEach((model) => {
+      Object.keys(models).forEach((model) => {
         expect(models[model].quality.slice().sort())
           .toEqual(['auto', 'high', 'low', 'max', 'medium', 'xhigh']);
       });

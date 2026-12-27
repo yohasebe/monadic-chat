@@ -4,7 +4,7 @@ require_relative "../../spec_helper"
 require "tmpdir"
 require_relative "../../../lib/monadic/workspace/ids"
 require_relative "../../../lib/monadic/workbench/channel"
-require_relative "../../../apps/image_generator/image_generator_tools"
+require_relative "../../../lib/monadic/shared_tools/image_creation"
 require_relative "../../../lib/monadic/utils/tts_text_extractor"
 
 RSpec.describe "the Gemini image tool on the workbench" do
@@ -26,7 +26,12 @@ RSpec.describe "the Gemini image tool on the workbench" do
       messages: [{ "mid" => "m-user", "role" => "user", "text" => "a cat" }] }
   end
   let(:request) { Monadic::Workspace::RequestContext.new(chat_id: chat) }
-  let(:app) { ImageGeneratorGemini.new }
+  let(:app) do
+    Class.new(MonadicApp) do
+      include GeminiHelper
+      include MonadicSharedTools::ImageCreation::GeminiTools
+    end.new
+  end
   let(:runs) { [] }
   let(:model) { Monadic::Utils::ModelSpec.image_options("gemini", "model").first }
 
@@ -68,15 +73,11 @@ RSpec.describe "the Gemini image tool on the workbench" do
 
   def generate(**extra)
     in_reply do
-      args = { operation: "generate", prompt: "a cat", model: model, session: session }.merge(extra)
-      Monadic::Workbench::Caller.inject!(args, app.method(:generate_image_with_gemini), session)
-      app.generate_image_with_gemini(**args)
+      tool = extra.key?(:item) ? :edit_image : :create_image
+      args = { prompt: "a cat", session: session }.merge(extra)
+      Monadic::Workbench::Caller.inject!(args, app.method(tool), session)
+      app.public_send(tool, **args)
     end
-  end
-
-  def edit(text: "make it brighter", **extra)
-    session[:messages] << { "mid" => "m-u#{session[:messages].size}", "role" => "user", "text" => text }
-    generate(operation: "edit", prompt: text, **extra)
   end
 
   it "places one image in the chat's folder, sending no image for a new one" do
@@ -94,46 +95,24 @@ RSpec.describe "the Gemini image tool on the workbench" do
 
   it "refuses without the reply's chat, or with a model that is not an image model" do
     fake_native
-    expect(app.generate_image_with_gemini(prompt: "a cat", model: model, session: session)).to start_with("❌")
-    expect(generate(model: "gemini")).to start_with("❌ Unknown image model")
+    expect(app.create_image(prompt: "a cat", session: session)).to start_with("❌")
+    expect(generate(model: "gemini")).to start_with("❌ Nothing was sent: the image model is one of")
     expect(runs).to be_empty
   end
 
-  it "edits the image that came last on the workbench, the bytes taken when the edit started" do
+  it "edits the item named, the bytes taken when the edit started" do
     fake_native(bytes: png(64, 48, "first"), name: "first.png")
     first = generate
     fake_native(bytes: png(64, 48, "second"), name: "second.png")
-    second = edit
+    second = generate(item: first.item_id, prompt: "make it brighter")
     expect(runs.last[:images].map { |i| decoded(i) }).to eq([png(64, 48, "first")])
     board = Monadic::Workbench::Board.for(chat, store: store)
     expect(board.item(second.item_id).dig("artifact", "derived_from")).to eq(board.item(first.item_id).dig("artifact", "id"))
   end
 
-  it "edits the images the user named or uploaded, every one, and not an older upload" do
-    File.binwrite(File.join(shared, "a.png"), png(8, 8, "a"))
-    File.binwrite(File.join(shared, "b.png"), png(8, 8, "b"))
-    fake_native
-    edit(text: "join a.png and b.png", images: ["a.png", "b.png"])
-    expect(runs.last[:images].map { |i| decoded(i) }).to eq([png(8, 8, "a"), png(8, 8, "b")])
-    data = "data:image/png;base64,#{Base64.strict_encode64(png(8, 8, "up"))}"
-    session[:parameters]["images"] = [{ "title" => "up.png", "data" => data }]
-    edit(text: "use this")
-    expect(runs.last[:images].map { |i| decoded(i) }).to eq([png(8, 8, "up")])
-  end
-
   it "gives the generator's error back when it made nothing" do
     fake_native(bytes: nil)
     expect(generate).to include("blocked")
-  end
-
-  it "edits the image uploaded beside a mask of an older chat, leaving the mask out" do
-    fake_native
-    data = "data:image/png;base64,#{Base64.strict_encode64(png(8, 8))}"
-    mask = "data:image/png;base64,#{Base64.strict_encode64(png(8, 8, 'mask'))}"
-    session[:parameters]["images"] = [{ "title" => "photo.png", "data" => data, "type" => "image/png" },
-                                      { "title" => "mask__photo.png", "data" => mask, "type" => "image/png", "is_mask" => true }]
-    edit(text: "change the sky")
-    expect(runs.last[:images].map { |i| decoded(i) }).to eq([png(8, 8)])
   end
 
   describe "the provider call for a workbench run" do
@@ -202,7 +181,7 @@ RSpec.describe "the Gemini image tool on the workbench" do
       stub_const("APPS", { "ImageGeneratorGemini" => app })
       stub_const("CONFIG", {})
       Monadic::Utils::ToolDispatchGuard.record!(session, "ImageGeneratorGemini",
-                                                [{ "name" => "generate_image_with_gemini" }, { "name" => "declared" }])
+                                                [{ "name" => "create_image" }, { "name" => "declared" }])
       fake_native
     end
 
@@ -212,11 +191,11 @@ RSpec.describe "the Gemini image tool on the workbench" do
 
     it "ends with the image on the workbench, each call answered after its own call and signature" do
       sent = []
-      args = { "operation" => "generate", "prompt" => "a cat", "model" => model }
+      args = { "prompt" => "a cat" }
       reply = in_reply do
         host.process_functions("ImageGeneratorGemini", session,
-                               [call("generate_image_with_gemini", args, "sig-1"),
-                                call("generate_image_with_gemini", args, "sig-2"), call("declared", {}, "sig-3")],
+                               [call("create_image", args, "sig-1"),
+                                call("create_image", args, "sig-2"), call("declared", {}, "sig-3")],
                                [], 0) { |event| sent << event }
       end
       expect(Monadic::Workbench::Offer.ended_reply?(reply)).to be(true)
@@ -231,11 +210,11 @@ RSpec.describe "the Gemini image tool on the workbench" do
     end
 
     it "is kept whole from the model's stream to the reply, text before the call or not" do
-      args = { "operation" => "generate", "prompt" => "a cat", "model" => model }
+      args = { "prompt" => "a cat" }
       ["", "Here it comes."].each do |before|
         parts = []
         parts << { "text" => before } unless before.empty?
-        parts << { "functionCall" => { "name" => "generate_image_with_gemini", "args" => args }, "thoughtSignature" => "s" }
+        parts << { "functionCall" => { "name" => "create_image", "args" => args }, "thoughtSignature" => "s" }
         chunk = "data: #{JSON.generate({ "candidates" => [{ "content" => { "parts" => parts, "role" => "model" } }] })}\n\n"
         session[:call_depth_per_turn] = 0
         reply = in_reply do
@@ -247,13 +226,13 @@ RSpec.describe "the Gemini image tool on the workbench" do
     end
 
     it "does not run the other calls, or answer the one that ran again, when sending the end of the reply fails" do
-      args = { "operation" => "generate", "prompt" => "a cat", "model" => model }
+      args = { "prompt" => "a cat" }
       failed = false
       expect do
         in_reply do
           host.process_functions("ImageGeneratorGemini", session,
-                                 [call("generate_image_with_gemini", args, "sig-1"),
-                                  call("generate_image_with_gemini", args, "sig-2")], [], 0) do |event|
+                                 [call("create_image", args, "sig-1"),
+                                  call("create_image", args, "sig-2")], [], 0) do |event|
             next unless event["type"] == "fragment" && !failed
 
             failed = true
@@ -268,10 +247,10 @@ RSpec.describe "the Gemini image tool on the workbench" do
     end
 
     it "answers a call that raised after that call and its signature" do
-      allow(app).to receive(:generate_image_with_gemini).and_raise(RuntimeError, "boom")
+      allow(app).to receive(:create_image).and_raise(RuntimeError, "boom")
       in_reply do
         host.process_functions("ImageGeneratorGemini", session,
-                               [call("generate_image_with_gemini", { "prompt" => "a" }, "sig-e")], [], 0) { |_| }
+                               [call("create_image", { "prompt" => "a" }, "sig-e")], [], 0) { |_| }
       end
       result = session[:parameters]["tool_results"].last
       expect(result).to include("thoughtSignature" => "sig-e")
@@ -281,10 +260,10 @@ RSpec.describe "the Gemini image tool on the workbench" do
 
     it "goes on as before when the result is not this reply's" do
       other = Monadic::Workbench::Offered.new(chat_id: chat, request_id: "another", item_id: "i_x", path: "x.png")
-      allow(app).to receive(:generate_image_with_gemini).and_return(other)
+      allow(app).to receive(:create_image).and_return(other)
       reply = in_reply do
         host.process_functions("ImageGeneratorGemini", session,
-                               [call("generate_image_with_gemini", { "prompt" => "a" }, "s")], [], 0)
+                               [call("create_image", { "prompt" => "a" }, "s")], [], 0)
       end
       expect(Monadic::Workbench::Offer.ended_reply?(reply)).to be(false)
     end

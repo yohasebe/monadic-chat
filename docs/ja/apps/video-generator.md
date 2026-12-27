@@ -4,7 +4,7 @@
 
 ![Video Generator app icon](../assets/icons/video-generator.png ':size=40')
 
-テキストの説明から（text-to-video）、または画像から（image-to-video）動画を作ります。Video Generator は Google Gemini（Gemini Omni）と xAI（Grok）で使えます。
+テキストの説明から（text-to-video）、または画像から（image-to-video）動画を作ります。Video Generator は Google Gemini（Gemini Omni）と xAI（Grok）で使えます。動画の道具が最初から開いている [Chat](chat-apps.md) です。
 
 **主な機能：**
 -   **テキストから動画**：テキストの説明から動画を作ります

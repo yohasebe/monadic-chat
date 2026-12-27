@@ -43,7 +43,7 @@ RSpec.describe "Writes into the shared folder" do
       job_dir = File.join(@root, "conversations", "c", "artifacts", "j_1")
       FileUtils.mkdir_p(job_dir)
       job = { path: job_dir, relative: "conversations/c/artifacts/j_1" }
-      name = utils.write_data_url_to_shared("data:image/png;base64,#{Base64.strict_encode64('PNG')}", "image/png", into: job)
+      name = utils.write_image_bytes("PNG", "image/png", into: job)
       expect(File.exist?(File.join(@root, name))).to be(true)
       expect(utils.discard_materialized(name)).to be(true)
       expect(File.exist?(File.join(@root, name))).to be(false)

@@ -90,13 +90,6 @@ RSpec.describe GrokCompaction do
       expect(call({})).to eq(input)
     end
 
-    it 'is a no-op while orchestration-history pruning is active' do
-      register_app('App', { 'compact_threshold' => 1 })
-      helper.instance_variable_set(:@clear_orchestration_history, true)
-      expect(helper).not_to receive(:request_compaction)
-      expect(call({})).to eq(input)
-    end
-
     context 'below threshold' do
       before { register_app('App', { 'compact_threshold' => 100_000 }) }
 

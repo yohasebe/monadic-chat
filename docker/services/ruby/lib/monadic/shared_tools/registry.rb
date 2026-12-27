@@ -4,6 +4,7 @@ require 'ostruct'
 require_relative '../utils/model_spec'
 require_relative '../utils/openai_audio_speech'
 require_relative 'fetch_address'
+require_relative 'image_creation'
 require_relative '../workbench/draw_tool'
 require_relative '../workbench/look_tool'
 require_relative 'manual'
@@ -1736,13 +1737,23 @@ module MonadicSharedTools
               SayFirst::PARAMETER,
               { name: :prompt, type: "string",
                 description: "The description of the image, in the user's words where they gave them, at most " \
-                             "1000 characters.", required: true },
+                             "4000 characters.", required: true },
+              { name: :model, type: "string",
+                description: "The image model. Only when the user names one or asks for what another does; leave it out for the usual one.",
+                required: false, enum: ImageCreation.models("openai") },
               { name: :size, type: "string",
                 description: "The image's dimensions. Leave it out for 1024x1024; larger sizes cost more.",
                 required: false, enum: Monadic::Utils::ModelSpec.image_options("openai", "size") },
               { name: :quality, type: "string",
                 description: "The quality level. Leave it out unless the user asks for one.",
-                required: false, enum: Monadic::Utils::ModelSpec.image_tool_options("openai", "quality") }
+                required: false, enum: Monadic::Utils::ModelSpec.image_tool_options("openai", "quality") },
+              { name: :background, type: "string",
+                description: "transparent when the user asks for no background (png or webp only).",
+                required: false, enum: Monadic::Utils::ModelSpec.image_options("openai", "background") },
+              { name: :output_format, type: "string", description: "The file's format. Leave it out for png.",
+                required: false, enum: Monadic::Utils::ModelSpec.image_options("openai", "output_format") },
+              { name: :output_compression, type: "integer",
+                description: "1 to 100, for jpeg and webp only, when the user asks for one.", required: false }
             ]
           },
           {
@@ -1761,14 +1772,28 @@ module MonadicSharedTools
                 description: "The id of the image item on the work screen (from the work screen observation, " \
                              "or from the result of the tool that put it there).", required: true },
               { name: :prompt, type: "string",
-                description: "What to change, in the user's words where they gave them, at most 1000 " \
+                description: "What to change, in the user's words where they gave them, at most 4000 " \
                              "characters. Say what stays the same when it matters.", required: true },
+              { name: :more_items, type: "array", items: { type: "string" },
+                description: "The ids of further images on the work screen to use with it (to combine them, or as " \
+                             "references), only those the user asks for. They are sent as well: say in the prompt what " \
+                             "each is for. What the user drew on them is not sent. At most 16 images in all.", required: false },
+              { name: :model, type: "string",
+                description: "The image model. Only when the user names one or asks for what another does; leave it out for the usual one.",
+                required: false, enum: ImageCreation.models("openai") },
               { name: :size, type: "string",
                 description: "The new image's dimensions. Leave it out to keep the image's own.",
                 required: false, enum: Monadic::Utils::ModelSpec.image_options("openai", "size") },
               { name: :quality, type: "string",
                 description: "The quality level. Leave it out unless the user asks for one.",
-                required: false, enum: Monadic::Utils::ModelSpec.image_tool_options("openai", "quality") }
+                required: false, enum: Monadic::Utils::ModelSpec.image_tool_options("openai", "quality") },
+              { name: :background, type: "string",
+                description: "transparent when the user asks for no background (png or webp only).",
+                required: false, enum: Monadic::Utils::ModelSpec.image_options("openai", "background") },
+              { name: :output_format, type: "string", description: "The file's format. Leave it out for png.",
+                required: false, enum: Monadic::Utils::ModelSpec.image_options("openai", "output_format") },
+              { name: :output_compression, type: "integer",
+                description: "1 to 100, for jpeg and webp only, when the user asks for one.", required: false }
             ]
           }
         ],
@@ -1790,7 +1815,15 @@ module MonadicSharedTools
               SayFirst::PARAMETER,
               { name: :prompt, type: "string",
                 description: "The description of the image, in the user's words where they gave them, at most " \
-                             "1000 characters, with the proportions when the user asked for some.", required: true }
+                             "4000 characters.", required: true },
+              { name: :model, type: "string",
+                description: "The image model. Only when the user names one or asks for what another does; leave it out for the usual one.",
+                required: false, enum: ImageCreation.models("gemini") },
+              { name: :aspect_ratio, type: "string",
+                description: "The image's proportions, such as 1:1, 16:9 or 4:5, when the user asks for some.", required: false },
+              { name: :image_size, type: "string",
+                description: "The resolution. Leave it out unless the user asks for one; larger ones cost more.",
+                required: false, enum: ImageCreation::GEMINI_SIZES }
             ]
           },
           {
@@ -1809,8 +1842,20 @@ module MonadicSharedTools
                 description: "The id of the image item on the work screen (from the work screen observation, " \
                              "or from the result of the tool that put it there).", required: true },
               { name: :prompt, type: "string",
-                description: "What to change, in the user's words where they gave them, at most 1000 " \
-                             "characters. Say what stays the same when it matters.", required: true }
+                description: "What to change, in the user's words where they gave them, at most 4000 " \
+                             "characters. Say what stays the same when it matters.", required: true },
+              { name: :more_items, type: "array", items: { type: "string" },
+                description: "The ids of further images on the work screen to use with it (to combine them, or as " \
+                             "references), only those the user asks for. They are sent as well: say in the prompt what " \
+                             "each is for. What the user drew on them is not sent. At most 14 images in all.", required: false },
+              { name: :model, type: "string",
+                description: "The image model. Only when the user names one or asks for what another does; leave it out for the usual one.",
+                required: false, enum: ImageCreation.models("gemini") },
+              { name: :aspect_ratio, type: "string",
+                description: "The image's proportions, such as 1:1, 16:9 or 4:5, when the user asks for some.", required: false },
+              { name: :image_size, type: "string",
+                description: "The resolution. Leave it out unless the user asks for one; larger ones cost more.",
+                required: false, enum: ImageCreation::GEMINI_SIZES }
             ]
           }
         ],
@@ -1832,7 +1877,10 @@ module MonadicSharedTools
               SayFirst::PARAMETER,
               { name: :prompt, type: "string",
                 description: "The description of the image, in the user's words where they gave them, at most " \
-                             "1000 characters.", required: true },
+                             "4000 characters.", required: true },
+              { name: :model, type: "string",
+                description: "The image model. Only when the user names one or asks for what another does; leave it out for the usual one.",
+                required: false, enum: ImageCreation.models("xai") },
               { name: :aspect_ratio, type: "string",
                 description: "The image's proportions. Leave it out for 1:1.",
                 required: false, enum: Monadic::Utils::ModelSpec.image_options("xai", "aspect_ratio") },
@@ -1857,8 +1905,15 @@ module MonadicSharedTools
                 description: "The id of the image item on the work screen (from the work screen observation, " \
                              "or from the result of the tool that put it there).", required: true },
               { name: :prompt, type: "string",
-                description: "What to change, in the user's words where they gave them, at most 1000 " \
+                description: "What to change, in the user's words where they gave them, at most 4000 " \
                              "characters. Say what stays the same when it matters.", required: true },
+              { name: :more_items, type: "array", items: { type: "string" },
+                description: "The ids of further images on the work screen to use with it (to combine them, or as " \
+                             "references), only those the user asks for. They are sent as well: say in the prompt what " \
+                             "each is for. What the user drew on them is not sent. At most 5 images in all.", required: false },
+              { name: :model, type: "string",
+                description: "The image model. Only when the user names one or asks for what another does; leave it out for the usual one.",
+                required: false, enum: ImageCreation.models("xai") },
               { name: :aspect_ratio, type: "string",
                 description: "The new image's proportions. Leave it out to keep the image's own.",
                 required: false, enum: Monadic::Utils::ModelSpec.image_options("xai", "aspect_ratio") },
@@ -1907,6 +1962,10 @@ module MonadicSharedTools
               { name: :item, type: "string",
                 description: "The id of the image item on the work screen (from the work screen observation, " \
                              "or from the result of the tool that put it there).", required: true },
+              { name: :more_items, type: "array", items: { type: "string" },
+                description: "The ids of further images on the work screen to use with it (to combine them, or as " \
+                             "references), only those the user asks for. They are sent as well: say in the prompt what " \
+                             "each is for. What the user drew on them is not sent. At most 10 images in all.", required: false },
               { name: :prompt, type: "string",
                 description: "What to change, in the user's words where they gave them, at most 1000 " \
                              "characters. Say what stays the same when it matters.", required: true },
@@ -1928,7 +1987,7 @@ module MonadicSharedTools
             parameters: [
               SayFirst::PARAMETER,
               { name: :prompt, type: "string",
-                description: "The description of what to make, in the user's words where they gave them, at most 2000 characters.",
+                description: "The description of what to make, in the user's words where they gave them, at most 4000 characters.",
                 required: true },
               { name: :item, type: "string",
                 description: "An image item of the work screen (its id from the work screen observation) to start the video from, when the user asks for that image to be animated. Leave it out for a video from the description alone: no other image is used.",
@@ -1938,7 +1997,9 @@ module MonadicSharedTools
                 required: false, enum: %w[16:9 9:16] },
               { name: :duration, type: "integer",
                 description: "The length in whole seconds, 3 to 10. Leave it out unless the user asks for one.",
-                required: false }
+                required: false },
+              { name: :avoid, type: "string",
+                description: "What to keep out of the video, when the user says so (\"people, cars\").", required: false }
             ]
           }
         ],
@@ -1953,7 +2014,7 @@ module MonadicSharedTools
             parameters: [
               SayFirst::PARAMETER,
               { name: :prompt, type: "string",
-                description: "The description of what to make, in the user's words where they gave them, at most 2000 characters.",
+                description: "The description of what to make, in the user's words where they gave them, at most 4000 characters.",
                 required: true },
               { name: :item, type: "string",
                 description: "An image item of the work screen (its id from the work screen observation) to start the video from, when the user asks for that image to be animated. Leave it out for a video from the description alone: no other image is used.",
@@ -2006,11 +2067,14 @@ module MonadicSharedTools
             parameters: [
               SayFirst::PARAMETER,
               { name: :prompt, type: "string",
-                description: "The description of the music (genre, mood, instruments, tempo, and lyrics for a song), at most 2000 characters.",
+                description: "The description of the music (genre, mood, instruments, tempo, and lyrics for a song), at most 4000 characters.",
                 required: true },
               { name: :kind, type: "string",
                 description: "song: a full song, with vocals when the description has lyrics (when left out). clip: a short instrumental.",
                 required: false, enum: %w[song clip] },
+              { name: :output_format, type: "string",
+                description: "wav for lossless audio, when the user asks for it (songs only); the result says what was given. Leave it out for mp3.",
+                required: false, enum: %w[mp3 wav] },
               { name: :items, type: "array",
                 description: "Image items of the work screen (their ids, up to 10) whose mood shapes the music, when the user asks for that. Leave it out for music from the description alone: no other image is used.",
                 required: false, items: { type: "string" } }

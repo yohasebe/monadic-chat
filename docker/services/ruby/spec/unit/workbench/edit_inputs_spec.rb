@@ -67,6 +67,25 @@ RSpec.describe Monadic::Workbench::EditInputs do
     expect(sent.named_by([{ described_class::KEY => records }])).to eq([sha("original"), sha("reference")])
   end
 
+  it "gives the generator the original, the reference and then the other images, and records them all" do
+    others = %w[second third].map { |salt| Monadic::Workbench::BoardEdit::Input.new(role: "original", bytes: png(salt), content_type: "image/png") }
+    given = nil
+    tool.run_job(workbench, drawn: drawn, others: others) do |_out, inputs|
+      given = inputs.map { |path| Monadic::Workbench::JobOutput.read_input(path) }
+      '{"success":true,"posted":true,"images":[]}'
+    end
+    order = %w[original reference second third]
+    expect(given).to eq(order.map { |salt| png(salt) })
+    expect(described_class.seal(request_id).map { |r| r["sha256"] }).to eq(order.map { |salt| sha(salt) })
+  end
+
+  it "counts the reference drawn on an image among the images of one edit" do
+    allow(tool).to receive(:item_source).and_return(tool::Source.new(inputs: drawn))
+    allow(tool).to receive(:item_image).and_return({ bytes: png("second"), content_type: "image/png" })
+    expect(tool.items_source(workbench, %w[a b], limit: 3).others.map(&:bytes)).to eq([png("second")])
+    expect { tool.items_source(workbench, %w[a b], limit: 2) }.to raise_error(tool::NoSource, /At most 2 images/)
+  end
+
   it "records a refused request as refused, and keeps nothing when nothing was posted" do
     run('{"success":false,"posted":true,"message":"blocked"}')
     expect(described_class.seal(request_id).map { |r| r["state"] }).to eq(%w[refused refused])

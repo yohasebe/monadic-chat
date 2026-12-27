@@ -43,6 +43,9 @@
     - DrawIO Grapher, Mermaid Grapher, Syntax Tree and Concept Visualizer have the tools of Chat; each draws with its own diagram tool from the start
     - Code Interpreter has the tools of Chat
     - Research Assistant has the tools of Chat, and searches the web as Chat of the same provider does
+    - Image Generator, Video Generator, Music Generator, Music Tutor, Music Analyst, Speech Draft Helper and Document Generator have the tools of Chat; each has its own tools open from the start
+    - Image Generator and Video Generator work from images on the work screen: **put the image there, or name a file of the shared folder for the AI to open it**
+    - `${LAST_GENERATED_IMAGE}` is removed
     - Voice Chat has the tools of Chat: ask by voice for a diagram, a file or code to run, shown on the work screen
     - Voice Chat on Claude starts with Claude Haiku 5.5
     - The AI says what it is about to make before it makes an image, a video or music; with `Auto speech` on, it is read at once
@@ -95,6 +98,7 @@
     - Speech on Mistral offers Voxtral TTS 3.1, and transcription Voxtral Mini and Small Transcribe 3.1
     - Cohere Transcribe detects the language when `Conversation Language` is automatic; a saved selection moves to the new model
     - Nano Banana 3 is the default Gemini image model; Nano Banana 2.1 and Pro stay in the list
+    - GPT Image 2, which OpenAI stops on February 10, 2027, is no longer offered
     - Grok makes a video from a description with Grok Imagine Video 1.5 Lite
     - A Jupyter notebook on the work screen shows the number of each cell, and the AI reads it by those numbers
     - In Live Conversation the AI looks at the file you have in view on the work screen, and at another file of the desk when you name it
@@ -136,6 +140,8 @@
     - From the work screen an earlier turn left, return a file to the present work screen, return the whiteboard to that state, or open a page of the browser again (the newest 50 states and 50 pages)
     - The work screen takes files from your computer, Word, Excel and PowerPoint documents, and video and audio up to 2 GB
     - Claude, Gemini and OpenAI models are given a whole PDF on the work screen as it is
+    - In Chat, name the image model, the proportions, the quality or resolution of an image, and further images on the work screen to combine or refer to
+    - In Chat on Gemini, say what a video should avoid, and ask for music as WAV
     - The AI can use the work screen in Live Conversation
     - Live Conversation's `Search and compute` is now `Tools` and is on by default; with it on, Live Conversation can also search and read Wikipedia and Monadic Chat's manual, read and write files of the shared folder, and make diagrams and music examples
     - Turning `Tools` on or off takes effect in the Live Conversation that is running
@@ -162,6 +168,7 @@
   - Fixed
     - A story the AI writes part by part stays one document when the AI names it by its file
     - Second Opinion works with Grok 4.6 and 4.7, and AI User asks them for their lowest reasoning level
+    - Marks you draw on the work screen are sent with your message in apps on Claude
     - `Cancel` takes the half-written reply away
     - A 1Password reference pasted with quotation marks works in the settings, and `Check` sends no text that contains a reference
     - The speech-to-text model you chose is kept when the app starts: **choose it again if another one is shown**

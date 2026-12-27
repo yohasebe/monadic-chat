@@ -5,7 +5,7 @@ require "tmpdir"
 require "shellwords"
 require_relative "../../../lib/monadic/workspace/ids"
 require_relative "../../../lib/monadic/workbench/channel"
-require_relative "../../../apps/image_generator/image_generator_tools"
+require_relative "../../../lib/monadic/shared_tools/image_creation"
 require_relative "../../../lib/monadic/utils/tts_text_extractor"
 
 RSpec.describe "the Grok image tool on the workbench" do
@@ -23,7 +23,7 @@ RSpec.describe "the Grok image tool on the workbench" do
       messages: [{ "mid" => "m-user", "role" => "user", "text" => "a cat" }] }
   end
   let(:request) { Monadic::Workspace::RequestContext.new(chat_id: chat) }
-  let(:app) { ImageGeneratorGrok.new }
+  let(:app) { Class.new(MonadicApp) { include MonadicSharedTools::ImageCreation::XaiTools }.new }
   let(:commands) { [] }
   let(:seen_inputs) { [] }
 
@@ -68,15 +68,11 @@ RSpec.describe "the Grok image tool on the workbench" do
 
   def generate(**extra)
     in_reply do
-      args = { operation: "generate", prompt: "a cat", session: session }.merge(extra)
-      Monadic::Workbench::Caller.inject!(args, app.method(:generate_image_with_grok), session)
-      app.generate_image_with_grok(**args)
+      tool = extra.key?(:item) ? :edit_image : :create_image
+      args = { prompt: "a cat", session: session }.merge(extra)
+      Monadic::Workbench::Caller.inject!(args, app.method(tool), session)
+      app.public_send(tool, **args)
     end
-  end
-
-  def edit(text: "make it brighter", **extra)
-    session[:messages] << { "mid" => "m-u#{session[:messages].size}", "role" => "user", "text" => text }
-    generate(operation: "edit", prompt: text, **extra)
   end
 
   def job_inputs(command)
@@ -112,15 +108,15 @@ RSpec.describe "the Grok image tool on the workbench" do
 
   it "refuses without the reply's chat before running anything" do
     fake_generator
-    expect(app.generate_image_with_grok(prompt: "a cat", session: session)).to start_with("❌")
+    expect(app.create_image(prompt: "a cat", session: session)).to start_with("❌")
     expect(commands).to be_empty
   end
 
-  it "edits the image that came last on the workbench, given through the run's input folder" do
+  it "edits the item named, given through the run's input folder" do
     fake_generator(bytes: png(64, 48, "first"), name: "first.png")
     first = generate
     fake_generator(bytes: png(64, 48, "second"), name: "second.png")
-    second = edit
+    second = generate(item: first.item_id, prompt: "make it brighter")
     expect(job_inputs(commands.last).size).to eq(1)
     expect(seen_inputs.last).to eq(png(64, 48, "first"))
     board = Monadic::Workbench::Board.for(chat, store: store)
@@ -130,52 +126,17 @@ RSpec.describe "the Grok image tool on the workbench" do
 
   it "gives the generator's error back when it made nothing" do
     fake_generator(bytes: png(64, 48, "first"), name: "first.png")
-    generate
+    first = generate
     fake_generator(bytes: nil)
-    expect(edit).to include("refused")
+    expect(generate(item: first.item_id)).to include("refused")
     expect(Monadic::Workbench::Board.for(chat, store: store).snapshot[:items].size).to eq(1)
-  end
-
-  it "edits every image the user uploaded, not only the first" do
-    fake_generator
-    data = "data:image/png;base64,#{Base64.strict_encode64(png(8, 8))}"
-    session[:parameters]["images"] = [{ "title" => "a.png", "data" => data }, { "title" => "b.png", "data" => data }]
-    edit(text: "join them")
-    pairs = commands.last.each_cons(2).select { |flag, _| flag == "--image" }.map(&:last)
-    expect(pairs.map { |p| File.basename(p) }).to eq(%w[a.png b.png])
-  end
-
-  it "takes a mask kept with a message of an older chat for no image to edit" do
-    File.binwrite(File.join(shared, "mask__photo.png"), png(8, 8, "mask"))
-    fake_generator
-    session[:messages] << { "mid" => "m-mask", "role" => "user", "text" => "change the sky",
-                            "images" => [{ "name" => "mask__photo.png" }] }
-    expect(generate(operation: "edit", prompt: "change the sky")).to start_with("❌ No image to edit")
-    expect(commands).to be_empty
-  end
-
-  it "edits the image uploaded beside a mask of an older chat, leaving the mask out" do
-    fake_generator
-    data = "data:image/png;base64,#{Base64.strict_encode64(png(8, 8))}"
-    session[:parameters]["images"] = [{ "title" => "photo.png", "data" => data, "type" => "image/png" },
-                                      { "title" => "mask__photo.png", "data" => data, "type" => "image/png", "is_mask" => true }]
-    edit(text: "change the sky")
-    pairs = commands.last.each_cons(2).select { |flag, _| flag == "--image" }.map(&:last)
-    expect(pairs.map { |p| File.basename(p) }).to eq(%w[photo.png])
-  end
-
-  it "refuses more than five images rather than drop some" do
-    fake_generator
-    names = (1..6).map { |i| "p#{i}.png" }
-    names.each { |n| File.binwrite(File.join(shared, n), png(8, 8)) }
-    expect(edit(text: "join #{names.join(' ')}", images: names)).to start_with("❌ Maximum 5 images")
-    expect(commands).to be_empty
   end
 
   describe "the reply" do
     let(:host) do
       Class.new(MonadicApp) { include GrokHelper }.new.tap do |h|
-        allow(h).to receive(:api_request).and_return(:asked_the_model_again)
+        allow(h).to receive(:api_request)
+          .and_return([{ "choices" => [{ "message" => { "content" => "asked the model again" }, "finish_reason" => "stop" }] }])
       end
     end
 
@@ -183,7 +144,7 @@ RSpec.describe "the Grok image tool on the workbench" do
       stub_const("APPS", { "ImageGeneratorGrok" => app })
       stub_const("CONFIG", {})
       Monadic::Utils::ToolDispatchGuard.record!(session, "ImageGeneratorGrok",
-                                                [{ "name" => "generate_image_with_grok" }, { "name" => "declared" }])
+                                                [{ "name" => "create_image" }, { "name" => "declared" }])
       fake_generator
     end
 
@@ -195,7 +156,7 @@ RSpec.describe "the Grok image tool on the workbench" do
       sent = []
       reply = in_reply do
         host.send(:process_functions, "ImageGeneratorGrok", session,
-                  [call("c1", "generate_image_with_grok", { prompt: "a cat" }), call("c2", "declared", {})],
+                  [call("c1", "create_image", { prompt: "a cat" }), call("c2", "declared", {})],
                   [], 0) { |event| sent << event }
       end
       expect(reply.dig(0, "choices", 0, "message", "content")).to include("grok_image_1.png")
@@ -211,8 +172,8 @@ RSpec.describe "the Grok image tool on the workbench" do
       args = { prompt: "a cat" }
       in_reply do
         host.send(:process_functions, "ImageGeneratorGrok", session,
-                  [call("c1", "declared", {}), call("c2", "generate_image_with_grok", args),
-                   call("c3", "generate_image_with_grok", args)], [], 0)
+                  [call("c1", "declared", {}), call("c2", "create_image", args),
+                   call("c3", "create_image", args)], [], 0)
       end
       returns = session[:parameters]["function_returns"]
       expect(returns.map { |r| r["call_id"] }).to contain_exactly("c1", "c2", "c3")
@@ -222,13 +183,13 @@ RSpec.describe "the Grok image tool on the workbench" do
 
     it "does not end this reply with an image that is not this reply's" do
       other = Monadic::Workbench::Offered.new(chat_id: chat, request_id: "another", item_id: "i_x", path: "x.png")
-      allow(app).to receive(:generate_image_with_grok).and_return(other)
+      allow(app).to receive(:create_image).and_return(other)
       reply = in_reply do
         host.send(:process_functions, "ImageGeneratorGrok", session,
-                  [call("c1", "generate_image_with_grok", { prompt: "a" })], [], 0)
+                  [call("c1", "create_image", { prompt: "a" })], [], 0)
       end
       expect(reply.dig(0, "choices", 0, "message")).not_to have_key(Monadic::Workbench::Offer::ITEMS_KEY)
-      expect(reply.dig(0, "choices", 0, "message", "content")).not_to include("x.png")
+      expect(reply.dig(0, "choices", 0, "message", "content")).to eq("asked the model again")
     end
   end
 end

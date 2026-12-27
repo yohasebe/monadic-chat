@@ -4,7 +4,6 @@ require_relative "../workbench/media_item"
 require "json"
 require_relative "environment"
 require_relative "shared_path_guard"
-require_relative "../workspace"
 require_relative "../workbench/chat_output"
 
 module Monadic
@@ -24,49 +23,28 @@ module Monadic
                        "(librosa + madmom). Turn it on under Actions → Install Options and rebuild " \
                        "the Python container."
 
-      # The music file a tool was given: a file on the work screen (item, its
-      # id), a file attached to the chat (attachment_id) or a file of the
-      # shared folder (file_path), as
+      # The music file that is the work screen item `item` (its id), as
       # { relative:, absolute: } (its path in the shared folder, and where
       # this process reads it), or { error: }. Audio is shown on the work
       # screen of the reply, so the user can listen while reading.
-      def music_file(file_path: nil, attachment_id: nil, session: nil, workbench: nil, item: nil)
-        unless item.to_s.empty?
-          found = Monadic::Workbench::MediaItem.resolve(workbench, item, kinds: %w[audio midi])
-          return music_file(file_path: found[:path], session: session, workbench: workbench) if found[:path]
-
-          return found_record(found[:record], workbench)
-        end
-        id = attachment_id.to_s.strip
-        # Models sometimes pass the attachment id as the file name.
-        id = file_path.to_s.strip if id.empty? && Monadic::Workspace::Ids.valid?(:attachment, file_path.to_s.strip)
-        relative, absolute =
-          if id.empty?
-            # The shared folder's own boundary: no path that leaves it, by
-            # its name or through a link.
-            given = file_path.to_s.strip
-            seen = SharedPathGuard.command_path(given, container: "python", must_exist: false)
-            return { error: "Give the attachment_id of an attached file, or the path of a file in the shared folder." } unless seen
-
-            [seen.delete_prefix("#{SHARED_FOLDER}/"), SharedPathGuard.resolve_in_shared(given, must_exist: false)]
-          else
-            record = resolve_audio_attachment(id, session)
-            [record[:relative_path], record[:path]]
-          end
+      def music_file(item:, workbench: nil)
+        found = Monadic::Workbench::MediaItem.resolve(workbench, item, kinds: %w[audio midi])
+        relative, absolute = found[:record] ? found[:record].values_at(:relative_path, :path) : opened_file(found[:path])
         if AUDIO_EXTENSIONS.include?(File.extname(relative).delete_prefix(".").downcase)
           Monadic::Workbench::ChatOutput.show(relative, workbench)
         end
         { relative: relative, absolute: absolute }
-      rescue Monadic::Workspace::Attachments::Unusable, Monadic::Workbench::MediaItem::Refused => e
+      rescue Monadic::Workbench::MediaItem::Refused, SharedPathGuard::InvalidPath => e
         { error: e.message }
       end
 
-      # The music file of a work screen item the user put there (its
-      # attachment's record), shown as an attached one is.
-      def found_record(record, workbench)
-        relative = record[:relative_path]
-        Monadic::Workbench::ChatOutput.show(relative, workbench) if AUDIO_EXTENSIONS.include?(File.extname(relative).delete_prefix(".").downcase)
-        { relative: relative, absolute: record[:path] }
+      # A file opened on the work screen, by its path in the shared folder:
+      # no path that leaves the folder, by its name or through a link.
+      def opened_file(path)
+        seen = SharedPathGuard.command_path(path, container: "python", must_exist: false)
+        raise SharedPathGuard::InvalidPath, "The file is not in the shared folder." unless seen
+
+        [seen.delete_prefix("#{SHARED_FOLDER}/"), SharedPathGuard.resolve_in_shared(path, must_exist: false)]
       end
 
       # The analyzer's result for a file music_file found ("success" => true,

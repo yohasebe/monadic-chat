@@ -270,8 +270,7 @@ module GeminiHelper
   # lyrics (a Markdown file) are kept in a run folder of the chat's folder
   # (or of the MCP server) and shown on the work screen; without one, the
   # track is not kept.
-  def generate_music_with_lyria(prompt:, lyria_model: nil, output_format: nil, session: nil, workbench: nil, items: nil,
-                                uploads: true)
+  def generate_music_with_lyria(prompt:, lyria_model: nil, output_format: nil, session: nil, workbench: nil, items: nil)
     require 'net/http'
     require 'json'
     require 'base64'
@@ -290,13 +289,10 @@ module GeminiHelper
     model_id = lyria_model.to_s.downcase == "clip" ? clip_model : pro_model
 
     # Text prompt + the images for image-to-music (max 10): the work screen's
-    # image items the model named, else any user-uploaded images.
+    # image items the model named.
     parts = [{ text: prompt }]
     begin
-      images = if !(items.nil? || Array(items).empty?) then lyria_item_parts(workbench, items)
-               elsif uploads then lyria_image_parts(session)
-               else []
-               end
+      images = lyria_item_parts(workbench, items)
     rescue Monadic::Workbench::ImageTool::NoSource => e
       return { success: false, error: e.message }.to_json
     end
@@ -494,30 +490,6 @@ module GeminiHelper
       [{ "text" => look.caption.to_s }, { "inlineData" => { "mimeType" => value.content_type, "data" => value.base64 } }]
     end
     parts.empty? ? nil : { "role" => "user", "parts" => parts }
-  end
-
-  # Extract user-uploaded images from the current turn as Gemini inline_data
-  # parts, for image-to-music. Reads the latest user message that carries images
-  # (data URL or raw base64). Returns [] when there are none. Mirrors the image
-  # extraction in generate_image_with_gemini_native.
-  def lyria_image_parts(session)
-    return [] unless session && session[:messages].is_a?(Array)
-    with_images = session[:messages].select { |m| m["role"] == "user" && m["images"] && m["images"].any? }
-    return [] if with_images.empty?
-
-    Array(with_images.last["images"]).filter_map do |img|
-      data = img["data"] || img[:data]
-      next unless data
-      if data.start_with?("data:")
-        mime = data.split(';').first.split(':').last
-        b64  = data.split(',').last
-      else
-        mime = img["mime_type"] || img[:mime_type] || "image/png"
-        b64  = data
-      end
-      next if b64.to_s.empty?
-      { inline_data: { mime_type: mime, data: b64 } }
-    end
   end
 
   # Image generation model endpoints (separate from chat models)
@@ -1285,33 +1257,6 @@ module GeminiHelper
     end
     context.each { |msg| msg["active"] = true }
     strip_inactive_image_data(session)
-
-    # Prune old orchestration history to prevent the model from seeing stale
-    # tool results and making duplicate calls, while keeping enough rounds
-    # for iterative edit/variation workflows.
-    if @clear_orchestration_history
-      keep_rounds = @orchestration_keep_rounds || 1
-      Monadic::Utils::ExtraLogger.log { "Gemini: Pruning orchestration history (keep #{keep_rounds} rounds)\n  Original context size: #{context.size}\n  self.class: #{self.class.name}" }
-
-      first_msg = context.first
-      user_indices = context.each_index.select { |i| context[i]&.[]("role") == "user" }
-
-      needed = keep_rounds + 1
-      if user_indices.length >= needed
-        keep_from = user_indices[-needed]
-        context = keep_from.zero? ? context : [first_msg] + context[keep_from..]
-      elsif user_indices.length >= 2
-        keep_from = user_indices.first
-        context = keep_from.zero? ? context : [first_msg] + context[keep_from..]
-      else
-        last_user_msg = context.reverse.find { |msg| msg&.[]("role") == "user" }
-        context = [first_msg]
-        context << last_user_msg if last_user_msg && first_msg != last_user_msg
-      end
-      context.compact.each { |msg| msg["active"] = true }
-
-      Monadic::Utils::ExtraLogger.log { "  Filtered context size: #{context.size}" }
-    end
 
     # Set the headers for the API request
     headers = {
@@ -2386,13 +2331,6 @@ module GeminiHelper
   def process_json_data(app:, session:, query:, res:, call_depth:, &block)
     Monadic::Utils::ExtraLogger.log_json("Processing query (Call depth: #{call_depth})", request_outline(query))
     
-    # For media generator apps, we'll need special processing to remove code blocks
-    is_media_generator = app.to_s.include?("image_generator") || 
-                         app.to_s.include?("video_generator") || 
-                         app.to_s.include?("gemini") && 
-                         (session[:parameters]["app_name"].to_s.include?("Image Generator") || 
-                          session[:parameters]["app_name"].to_s.include?("Video Generator"))
-
     records = StreamRecords.new(:sse)
     stream_error = nil
     texts = []
@@ -2536,7 +2474,7 @@ module GeminiHelper
           end
           
           if part["text"]
-            fragment = process_gemini_stream_part(part["text"], session: session, is_media_generator: is_media_generator)
+            fragment = process_gemini_stream_part(part["text"], session: session)
             next if fragment.nil?
 
             texts << fragment
@@ -2627,32 +2565,6 @@ module GeminiHelper
       finish_reason = fallback[:finish_reason] if fallback[:finish_reason]
     else
       result = texts
-
-      # Post-process ReAct format for Image/Video Generator apps
-      # Since streaming sends fragments before we can detect the complete JSON,
-      # we need to check the final result and send a replacement if needed
-      app_name = session[:parameters]["app_name"].to_s
-      if (app_name.include?("ImageGenerator") || app_name.include?("VideoGenerator")) && app_name.include?("Gemini")
-        full_text = result.join("").strip
-        if full_text.start_with?("{") && full_text.end_with?("}")
-          begin
-            react_json = JSON.parse(full_text)
-            if react_json.is_a?(Hash) && react_json.key?("action") && react_json.key?("action_input")
-              action_input = react_json["action_input"]
-              if action_input.is_a?(String) && !action_input.strip.empty?
-                # Send the extracted content as a replacement fragment
-                # Using is_first: true will clear the temp-card content and replace with new content
-                res = { "type" => "fragment", "content" => action_input, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true }
-                block&.call res
-                # Update result to contain only the extracted content
-                result = [action_input]
-              end
-            end
-          rescue JSON::ParserError
-            # Not valid JSON, keep original result
-          end
-        end
-      end
     end
 
     if tool_calls.any?
@@ -2894,7 +2806,7 @@ module GeminiHelper
 
       # General safety net (non-Jupyter): if the model returned an empty turn
       # after tools that produced real text output (e.g. Music Analyst's
-      # critique_audio / analyze_audio_features each return a complete,
+      # critique_music / analyze_audio_features each return a complete,
       # user-ready block), surface that content instead of erroring — a
       # successful tool run must not be lost to Gemini's empty post-tool turn.
       unless is_jupyter_app
@@ -2932,7 +2844,7 @@ module GeminiHelper
 
   # Concatenate non-empty tool-result text so a successful tool run is not lost
   # when Gemini returns an empty post-tool synthesis turn (e.g. Music Analyst's
-  # critique_audio / analyze_audio_features each return a complete, user-ready
+  # critique_music / analyze_audio_features each return a complete, user-ready
   # block and the model then has "nothing to add"). Returns the joined text, or
   # nil when there is nothing to surface.
   def surfaced_tool_text(session)
@@ -3041,7 +2953,7 @@ module GeminiHelper
 
   # Process a single text part from the stream: ReAct format handling, code block stripping
   # Returns the processed fragment text, or nil to skip the part
-  def process_gemini_stream_part(text, session:, is_media_generator:)
+  def process_gemini_stream_part(text, session:)
     fragment = text
 
     # Handle ReAct format output from Gemini 3 models
@@ -3074,62 +2986,6 @@ module GeminiHelper
       if fragment =~ /```(?:html)?\s*\n?(<div class="generated_image">.*?<\/div>)\s*\n?```/im
         fragment = fragment.gsub(/```(?:html)?\s*\n?(<div class="generated_image">.*?<\/div>)\s*\n?```/im, '\1')
       end
-    # Extract HTML from code blocks for media generator apps
-    elsif !session[:parameters]["app_name"].to_s.include?("Jupyter") &&
-       (is_media_generator || session[:parameters]["app_name"].to_s.include?("Video Generator")) && fragment.include?("```")
-      if session[:parameters]["app_name"].to_s.include?("Video Generator")
-        if fragment =~ /<div class="(?:prompt|generated_video)">.*?<\/div>/im
-          html_pattern = /<div.*?>.*?<\/div>|<p.*?>.*?<\/p>/im
-          html_elements = []
-          fragment.scan(html_pattern) { |match| html_elements << match }
-          fragment = html_elements.join("\n") if html_elements.any?
-        else
-          content_inside_blocks = []
-          fragment.scan(/```(?:html|)\s*(.+?)\s*```/m) { |match| content_inside_blocks << match[0] }
-          if content_inside_blocks.any?
-            fragment = content_inside_blocks.join("\n\n")
-          else
-            fragment = fragment.gsub(/```(?:html|\w*)?/, "").gsub(/```/, "")
-          end
-        end
-      elsif fragment =~ /<div class="generated_(image|video)">.*?<(img|video).*?src="\/data\/.*?\.(?:png|jpg|jpeg|gif|svg|mp4|webm|ogg)".*?>.*?<\/div>/im
-        html_sections = []
-        code_sections = []
-
-        fragment.scan(/<div class="generated_(image|video)">.*?<(img|video).*?src="\/data\/.*?\.(?:png|jpg|jpeg|gif|svg|mp4|webm|ogg)".*?>.*?<\/div>/im) do
-          html_sections << $&
-        end
-
-        if fragment.match(/```(\w+)?.*?```/m)
-          fragment.scan(/```(\w+)?(.*?)```/m) do |lang, code|
-            unless code =~ /<div class="generated_(image|video)">.*?<(img|video).*?src="\/data\/.*?\.(?:png|jpg|jpeg|gif|svg|mp4|webm|ogg)".*?>.*?<\/div>/im
-              code_sections << "```#{lang}#{code}```"
-            end
-          end
-        end
-
-        if !html_sections.empty? || !code_sections.empty?
-          new_fragment = fragment.dup
-          new_fragment.gsub!(/```(\w+)?.*?```/m, '')
-          html_sections.each { |html| new_fragment.gsub!(html, '') }
-          new_fragment = new_fragment.strip
-          code_sections.each { |code| new_fragment += "\n\n#{code}" }
-          html_sections.each { |html| new_fragment += "\n\n#{html}" }
-          fragment = new_fragment.strip
-        end
-      elsif fragment.include?("```html") && fragment.include?("```")
-        if fragment =~ /```html\s*(.*?)\s*```/m
-          html_content = $1
-          fragment = fragment.gsub(/```html\s*.*?\s*```/m, html_content)
-        else
-          html_content = fragment.gsub(/```html\s+/, "").gsub(/\s+```/, "")
-          fragment = html_content
-        end
-      elsif fragment.match(/```(\w+)?/)
-        if is_media_generator
-          fragment = fragment.gsub(/```(\w+)?/, "").gsub(/```/, "")
-        end
-      end
     end
 
     fragment
@@ -3139,17 +2995,7 @@ module GeminiHelper
   # Returns a hash with :result (Array) and optionally :finish_reason
   def generate_gemini_fallback_response(session:, &block)
     app_name = session[:parameters]["app_name"].to_s
-    if app_name.include?("ImageGenerator") && app_name.include?("Gemini")
-      fallback_greeting = "Welcome! I can generate and edit images using Gemini. Describe the image you want, or upload an image to edit it!"
-      res = { "type" => "fragment", "content" => fallback_greeting, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true }
-      block&.call res
-      { result: [fallback_greeting] }
-    elsif app_name.include?("VideoGenerator") && app_name.include?("Gemini")
-      fallback_greeting = "Welcome! I can create videos using Google's Veo. Simply describe your video or upload an image to animate!"
-      res = { "type" => "fragment", "content" => fallback_greeting, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true }
-      block&.call res
-      { result: [fallback_greeting] }
-    elsif app_name.include?("JupyterNotebook") && app_name.include?("Gemini")
+    if app_name.include?("JupyterNotebook") && app_name.include?("Gemini")
       Monadic::Utils::ExtraLogger.log { "[DEBUG] texts.empty? fallback: JupyterNotebook Gemini branch entered" }
       tool_results = session[:parameters]["tool_results"] || []
       has_successful_jupyter_result = tool_results.any? do |r|
@@ -3259,10 +3105,7 @@ module GeminiHelper
         end
       end
 
-      # Don't add generic content if tool_result_content is empty for video/image generation
-      if tool_result_content.empty? && !tool_calls.any? { |tc| GeminiHelper.gemini_video_tool?(tc["name"]) || tc["name"] == "generate_image_with_gemini" }
-        tool_result_content = "[No additional content received from function call]"
-      end
+      tool_result_content = "[No additional content received from function call]" if tool_result_content.empty?
 
       # For Jupyter tools, extract notebook info from session tool_results
       jupyter_tools = %w[
@@ -3337,25 +3180,12 @@ module GeminiHelper
 
       final_result = Monadic::Utils::Privacy::Words.put_back(result.join("")).strip
 
-      # Special handling for video generation
-      if tool_calls.any? { |tc| GeminiHelper.gemini_video_tool?(tc["name"]) }
-        final_result = tool_result_content unless tool_result_content.empty?
-      # Special handling for image generation
-      elsif tool_calls.any? { |tc| tc["name"] == "generate_image_with_gemini" }
-        if !tool_result_content.empty?
-          final_result = tool_result_content
-        elsif final_result.empty?
-          final_result = "Image generation function was called but no result was returned."
-        end
-      else
-        # Standard handling for non-media tools
-        if !final_result.empty? && !tool_result_content.empty?
-          final_result += "\n\n" + tool_result_content
-        elsif final_result.empty? && !tool_result_content.empty?
-          final_result = tool_result_content
-        elsif final_result.empty? && tool_result_content.empty?
-          final_result = "Function was called but no content was returned."
-        end
+      if !final_result.empty? && !tool_result_content.empty?
+        final_result += "\n\n" + tool_result_content
+      elsif final_result.empty? && !tool_result_content.empty?
+        final_result = tool_result_content
+      elsif final_result.empty? && tool_result_content.empty?
+        final_result = "Function was called but no content was returned."
       end
 
       # For Math Tutor, send the HTML image tag directly to frontend if present
@@ -3377,13 +3207,8 @@ module GeminiHelper
       result_text = Monadic::Utils::Privacy::Words.put_back(result.join("")).strip
       result_text = "" if result_text.include?("No response was received")
 
-      if tool_calls.any? { |tc| GeminiHelper.gemini_video_tool?(tc["name"]) }
-        error_message = "[Error processing video generation results: #{e.message}]"
-        final_result = result_text.empty? ? error_message : result_text + "\n\n" + error_message
-      else
-        error_message = "[Error processing function results: #{e.message}]"
-        final_result = result_text.empty? ? error_message : result_text + "\n\n" + error_message
-      end
+      error_message = "[Error processing function results: #{e.message}]"
+      final_result = result_text.empty? ? error_message : result_text + "\n\n" + error_message
 
       replies_as_is([{ "choices" => [{ "message" => { "content" => final_result } }] }])
     end
@@ -3401,10 +3226,6 @@ module GeminiHelper
 
     # Initialize tool_results array in session parameters if it doesn't exist
     session_params["tool_results"] ||= []
-
-    # Note: Duplicate prevention is now handled by clearing orchestration history
-    # The @clear_orchestration_history flag in ImageGeneratorGemini
-    # ensures the orchestration model doesn't see previous tool calls
 
     # Log tool calls for debugging
     Monadic::Utils::ExtraLogger.log {
@@ -3435,7 +3256,7 @@ module GeminiHelper
 
         # Process the returned content
         if function_return
-          content = handle_media_generation_result(function_name, function_return, session)
+          content = gemini_tool_return_text(function_return, session)
           result = gemini_tool_result(tool_call, content, call_depth)
 
           # The same error too often: the round ends with what the tool said.
@@ -3467,137 +3288,6 @@ module GeminiHelper
         session_params["tool_results"] << gemini_tool_result(skipped, Monadic::Workbench::Offered.not_executed, call_depth)
       end
       return Monadic::Workbench::Offer.end_reply(offered, &block)
-    end
-
-    # For Image/Video Generator apps, skip the recursive api_request after successful generation
-    # This prevents the model from seeing the tool result and calling the tool again
-    app_name = session[:parameters]["app_name"].to_s
-    if @clear_orchestration_history && (app_name.include?("ImageGenerator") || app_name.include?("VideoGenerator"))
-      # Check if we have a successful generation result
-      last_result = session_params["tool_results"]&.last
-      if last_result && last_result["functionResponse"]
-        response_content = last_result.dig("functionResponse", "response", "content").to_s
-
-        # Check for media generation success (image or video)
-        if response_content.include?('"success":true') || response_content.include?('"success": true')
-          begin
-            parsed = JSON.parse(response_content)
-            if parsed["success"] && parsed["filename"]
-              filename = parsed["filename"]
-              prompt = parsed["prompt"] || parsed["original_prompt"] || "Media generation"
-
-              # Check if this is a video file
-              if filename.to_s.end_with?(".mp4")
-                # Send the video HTML directly to the client: in a chat, a
-                # line saying it is on the work screen.
-                shown = parsed["path"] ? Monadic::Workbench::ChatOutput.chat_line("The video", parsed["path"]) : <<~HTML
-                  <div class="generated_video">
-                    <video controls width="600">
-                      <source src="/data/#{CGI.escapeHTML(filename.to_s)}" type="video/mp4" />
-                    </video>
-                  </div>
-                HTML
-                video_html = <<~HTML
-                  <div class="prompt" style="margin-bottom: 15px;">
-                    <b>Prompt</b>: #{CGI.escapeHTML(prompt.to_s)}
-                  </div>
-                  #{shown}
-                HTML
-
-                res = { "type" => "fragment", "content" => video_html, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true }
-                block&.call res
-
-                # Send DONE message to complete the response
-                res = { "type" => "message", "content" => "DONE", "finish_reason" => "stop" }
-                block&.call res
-
-                Monadic::Utils::ExtraLogger.log { "Gemini: Sent video HTML directly, skipping recursive api_request\n  Filename: #{filename}" }
-
-                # Return the HTML as the result
-                return replies_as_is([{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => video_html } }] }])
-              else
-                # Send the image HTML directly to the client
-                image_html = <<~HTML
-                  <div class="prompt" style="margin-bottom: 15px;">
-                    <b>generate</b>: #{CGI.escapeHTML(prompt.to_s)}
-                  </div>
-                  <div class="generated_image">
-                    <img src="/data/#{CGI.escapeHTML(filename.to_s)}" style="max-width: 100%; border-radius: 8px; border: 1px solid #eee;">
-                  </div>
-                HTML
-
-                res = { "type" => "fragment", "content" => image_html, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true }
-                block&.call res
-
-                # Send DONE message to complete the response
-                res = { "type" => "message", "content" => "DONE", "finish_reason" => "stop" }
-                block&.call res
-
-                Monadic::Utils::ExtraLogger.log { "Gemini: Sent image HTML directly, skipping recursive api_request\n  Filename: #{filename}" }
-
-                # Return the HTML as the result
-                return replies_as_is([{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => image_html } }] }])
-              end
-            end
-          rescue JSON::ParserError
-            # Continue to normal flow if parsing fails
-          end
-        end
-
-        # Check for video generation success
-        if response_content.include?("Successfully saved video") || response_content.include?(".mp4")
-          if response_content =~ /\/data\/([^\s,]+\.mp4)/
-            video_filename = $1
-            prompt_match = response_content.match(/Original prompt: (.+?)(?:\n|$)/)
-            prompt = prompt_match ? prompt_match[1] : "Video generation"
-
-            # Send the video HTML directly to the client
-            video_html = <<~HTML
-              <div class="prompt" style="margin-bottom: 15px;">
-                <b>Prompt</b>: #{prompt}
-              </div>
-              <div class="generated_video">
-                <video controls width="600">
-                  <source src="/data/#{CGI.escapeHTML(video_filename.to_s)}" type="video/mp4" />
-                </video>
-              </div>
-            HTML
-
-            res = { "type" => "fragment", "content" => video_html, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true }
-            block&.call res
-
-            # Send DONE message to complete the response
-            res = { "type" => "message", "content" => "DONE", "finish_reason" => "stop" }
-            block&.call res
-
-            Monadic::Utils::ExtraLogger.log { "Gemini: Sent video HTML directly, skipping recursive api_request\n  Filename: #{video_filename}" }
-
-            # Return the HTML as the result
-            return replies_as_is([{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => video_html } }] }])
-          end
-        end
-
-        # Check for error response from image/video generation tool
-        # Prevents unnecessary recursive API call when generation failed
-        if response_content.include?('"error"') || response_content.include?('"success":false') || response_content.include?('"success": false')
-          begin
-            parsed = JSON.parse(response_content)
-            error_msg = parsed["error"] || parsed["message"] || "Media generation failed"
-
-            res = { "type" => "fragment", "content" => error_msg, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true }
-            block&.call res
-
-            res = { "type" => "message", "content" => "DONE", "finish_reason" => "stop" }
-            block&.call res
-
-            Monadic::Utils::ExtraLogger.log { "Gemini: Media generation returned error, skipping recursive api_request\n  Error: #{Monadic::Utils::ExtraLogger.error_body(error_msg)}" }
-
-            return replies_as_is([{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => error_msg } }] }])
-          rescue JSON::ParserError
-            # Continue to normal flow if parsing fails
-          end
-        end
-      end
     end
 
     # Stop if repeated errors detected
@@ -3659,50 +3349,10 @@ module GeminiHelper
     error_message
   end
 
-  # 3c: Process tool return value for media generators and standard functions
-  def handle_media_generation_result(function_name, function_return, session)
+  # 3c: What a tool returned, as the text the model is given
+  def gemini_tool_return_text(function_return, session)
     if function_return.is_a?(Monadic::Workbench::Offered) || function_return.is_a?(Monadic::Workbench::Look::Result)
       function_return.to_s
-    elsif GeminiHelper.gemini_video_tool?(function_name)
-      # The generator's JSON: success with the saved videos, or a message.
-      parsed_json = begin
-        function_return.is_a?(String) ? JSON.parse(function_return) : function_return
-      rescue JSON::ParserError
-        nil
-      end
-      if parsed_json.is_a?(Hash) && parsed_json["success"] == false
-        "Video generation failed: #{parsed_json["message"]}"
-      else
-        function_return.is_a?(String) ? function_return : function_return.to_json
-      end
-    elsif function_name == "generate_image_with_gemini"
-      image_success = false
-      error_message = nil
-
-      begin
-        if function_return.is_a?(String)
-          parsed_json = JSON.parse(function_return)
-
-          if parsed_json["success"] && parsed_json["filename"]
-            image_success = true
-          else
-            error_message = parsed_json["error"]
-            image_success = false
-          end
-        end
-      rescue JSON::ParserError => e
-        if function_return.to_s.include?("success") && function_return.to_s.include?("filename")
-          image_success = true
-        end
-      end
-
-      if image_success
-        function_return.is_a?(String) ? function_return : function_return.to_json
-      elsif error_message
-        "Image generation failed: #{error_message}"
-      else
-        function_return.is_a?(String) ? function_return : function_return.to_json
-      end
     else
       # Standard handling for other functions
       if function_return.is_a?(Hash) && function_return[:_image]
@@ -3765,24 +3415,15 @@ module GeminiHelper
 
   # Helper function to generate video with Veo model
   # The tool names the Gemini video generator answers to. The current one is
-  # generate_video_with_gemini; generate_video_with_veo is the name it had
-  # with Veo, kept so conversations saved then are read and shown the same.
-  GEMINI_VIDEO_TOOL_NAMES = %w[generate_video_with_gemini generate_video_with_veo].freeze
-
-  def self.gemini_video_tool?(name)
-    GEMINI_VIDEO_TOOL_NAMES.include?(name.to_s)
-  end
-
   # Generates a video with Gemini Omni (scripts/generators/video_generator_gemini.rb):
-  # text-to-video, or image-to-video from an image in the shared folder or one
-  # uploaded with the message. One video, 720p, 3 to 10 seconds. In a chat,
+  # text-to-video, or image-to-video from an image in the shared folder or an
+  # item of the work screen. One video, 720p, 3 to 10 seconds. In a chat,
   # the video is saved in a run folder of the chat's folder and shown on the
   # work screen; without one, none is made.
   def generate_video_with_gemini(prompt:, image_path: nil, aspect_ratio: nil, duration: nil, negative_prompt: nil, session: nil,
-                                 workbench: nil, item: nil, uploads: true)
-    # An uploaded image lives in the session as a data URL and is written to
-    # the shared folder for the generator; a failure is reported instead of
-    # silently making a text-to-video.
+                                 workbench: nil, item: nil)
+    # An image that cannot be read is reported instead of silently making a
+    # text-to-video.
     job = Monadic::Workbench::ChatOutput.run_folder(session: session, workbench: workbench,
                                                     app_name: session&.dig(:parameters, "app_name") || "VideoGeneratorGemini")
     unless job
@@ -3790,9 +3431,8 @@ module GeminiHelper
     end
 
     begin
-      final_image_path = Monadic::Utils::ToolImageUtils.materialize_session_image(session, image_path: image_path, into: job,
-                                                                                  item: item, workbench: workbench,
-                                                                                  uploads: uploads)
+      final_image_path = Monadic::Utils::ToolImageUtils.source_image(image_path: image_path, item: item, into: job,
+                                                                     workbench: workbench)
     rescue Monadic::Utils::ToolImageUtils::ImageMaterializationError => e
       Monadic::Workbench::ChatOutput.drop_if_empty(job)
       return { "success" => false, "message" => e.message, "original_prompt" => prompt }.to_json
@@ -3807,7 +3447,6 @@ module GeminiHelper
     argv << "--out-dir=#{job[:path]}"
     if final_image_path && !final_image_path.empty?
       argv << "--image=#{final_image_path}"
-      Monadic::Utils::ToolImageUtils.remember_image(self, session, final_image_path) if uploads
     end
     texts = { prompt: prompt.to_s }
     texts[:negative_prompt] = negative_prompt.to_s unless negative_prompt.to_s.strip.empty?
@@ -3828,7 +3467,6 @@ module GeminiHelper
       end
       result = { "success" => false, "message" => result.to_s } unless result.is_a?(Hash)
       result["original_prompt"] ||= prompt
-      session[:gemini_last_video_filename] = result["filename"] if session && result["success"] && result["filename"]
       taken = result["success"] && Monadic::Workbench::ChatOutput.take(job, result["filename"], workbench, "The video")
       result["path"], result["notice"] = taken.values_at(:path, :notice) if taken
       Monadic::Workbench::ChatOutput.drop_if_empty(job)
@@ -3838,7 +3476,7 @@ module GeminiHelper
       Monadic::Workbench::ChatOutput.drop_if_empty(job)
       { "success" => false, "message" => "Error executing video generation command: #{e.message}", "original_prompt" => prompt }.to_json
     ensure
-      # Only the file this process wrote from an upload is removed.
+      # Only the file this process wrote from an item is removed.
       Monadic::Utils::ToolImageUtils.discard_materialized(final_image_path) if final_image_path
     end
   end

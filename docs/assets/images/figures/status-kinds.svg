@@ -22,7 +22,7 @@
   <text x="56.0" y="135.0" font-size="13" fill="#765917">Operation timed out. UI reset.</text>
   <circle cx="382.0" cy="130.0" r="9" fill="#2a2e33"/>
   <text x="382.0" y="134.0" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
-  <rect x="20" y="158" width="340" height="36" rx="6" fill="#ffffff" stroke="#dadee2"/>
+  <rect x="20" y="158" width="340" height="36" rx="6" fill="#f8eaeb" stroke="#dadee2"/>
   <use href="#i-solid-server" x="34.0" y="169.0" width="14.0" height="14" fill="#8f2f3a"/>
   <text x="56.0" y="181.0" font-size="13" fill="#8f2f3a">Connection lost</text>
   <circle cx="382.0" cy="176.0" r="9" fill="#2a2e33"/>

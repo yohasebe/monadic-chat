@@ -5,7 +5,7 @@
  * Whoever has something to say says it with its kind (setAlert); what the
  * bar shows is decided here alone, in this order:
  *
- *   1. the connection, while the page cannot talk to the server
+ *   1. that the page is connecting again, or is not connected
  *   2. the work under way: the text of #monadic-spinner while that is shown,
  *      else the last progress said, for as long as it can be cancelled
  *   3. the newest notice (a warning), kept until it is closed
@@ -13,6 +13,10 @@
  *
  * A notice never takes the place of the work under way or of its Cancel
  * button: a button counts the notices not shown, and opens them.
+ *
+ * What stops the user, a lost connection or an error, is told in a panel
+ * that rises from the bar (#status-alarm) and nowhere else in the page. The
+ * page above gets shorter by the panel's height, so nothing is covered.
  */
 (function () {
   'use strict';
@@ -28,6 +32,7 @@
   let progress = null;
   let result = null;
   let notices = [];
+  let errors = []; // { text, mid }: kept until closed
   let startedAt = null;
   let timer = null;
   let speaking = null;
@@ -63,6 +68,31 @@
     render();
   }
 
+  // An error, as text; mid is the message that failed by it, when known.
+  // What the bar says of the work that ended by it no longer holds.
+  function fail(text, mid) {
+    const error = { text: String(text), mid: mid || null };
+    errors = errors.filter((e) => e.text !== error.text || e.mid !== error.mid);
+    errors.push(error);
+    errors = errors.slice(-MAX_NOTICES);
+    result = { html: `<i class='fas fa-circle-check'></i> ${t('ui.messages.connected', 'Connected')}`, kind: 'secondary' };
+    render();
+  }
+
+  // Adds a line to the error of a message; false when it is not shown.
+  function addToError(mid, text) {
+    const error = errors.find((e) => e.mid && e.mid === mid);
+    if (!error) return false;
+    error.text += `\n${text}`;
+    render();
+    return true;
+  }
+
+  function clearErrors() {
+    errors = [];
+    render();
+  }
+
   // The page can talk to the server again.
   function online() {
     connection = null;
@@ -73,6 +103,7 @@
     progress = null;
     result = null;
     notices = [];
+    errors = [];
     detail = null;
     render();
   }
@@ -92,13 +123,20 @@
     render();
   }
 
+  // The panel says what happened to the connection; the bar, what goes on.
+  function connectionState() {
+    return connection.kind === 'offline'
+      ? { html: `<i class='fa-solid fa-spinner fa-spin'></i> ${t('ui.statusBar.reconnecting', 'Connecting again')}`, kind: 'progress' }
+      : { html: `<i class='fa-solid fa-plug-circle-xmark'></i> ${t('ui.statusBar.notConnected', 'Not connected')}`, kind: 'secondary' };
+  }
+
   // What the bar shows, and as what.
   function current() {
     const spinner = $id('monadic-spinner');
     const spinning = shown(spinner);
     const stoppable = shown($id('cancel_query'));
     const busy = spinning || stoppable;
-    if (connection) return { as: 'connection', message: connection, busy, stoppable };
+    if (connection) return { as: 'connection', message: connectionState(), busy, stoppable };
     if (spinning) return { as: 'spinner', busy, stoppable };
     if (busy && (progress || result)) return { as: 'progress', message: progress || result, busy, stoppable };
     if (notices.length) return { as: 'notice', message: notices[notices.length - 1], busy, stoppable };
@@ -148,17 +186,65 @@
     return line.scrollWidth > line.clientWidth + 1;
   }
 
-  function drawBands() {
-    document.querySelectorAll('.connection-band').forEach((band) => {
-      band.hidden = !connection;
-      if (!connection) {
-        band.textContent = '';
-        return;
+  function alarmItem(icon, heading, text, onClose) {
+    const item = document.createElement('div');
+    item.className = 'status-alarm-item';
+    const mark = document.createElement('i');
+    mark.className = `fa-solid ${icon}`;
+    mark.setAttribute('aria-hidden', 'true');
+    const body = document.createElement('div');
+    const head = document.createElement('div');
+    head.className = 'status-alarm-heading';
+    head.textContent = heading;
+    body.append(head);
+    if (text) {
+      const rest = document.createElement('div');
+      rest.textContent = text;
+      body.append(rest);
+    }
+    item.append(mark, body);
+    if (onClose) item.append(closeButton(onClose));
+    return item;
+  }
+
+  let alarmDrawn = '';
+
+  function drawAlarm() {
+    const panel = $id('status-alarm');
+    if (!panel) return;
+    const drawn = JSON.stringify([connection, errors, t('ui.statusBar.errorHeading', '')]);
+    if (drawn !== alarmDrawn) {
+      alarmDrawn = drawn;
+      const items = [];
+      if (connection) {
+        items.push(alarmItem('fa-plug-circle-xmark', plain(connection.html),
+          connection.kind === 'offline' ? t('ui.statusBar.draftKept', 'What you typed stays here. This notice goes away once the page is connected.') : ''));
       }
-      const kept = connection.kind === 'offline' ? `\n${t('ui.statusBar.draftKept', 'What you typed stays here.')}` : '';
-      const text = plain(connection.html) + kept;
-      if (band.textContent !== text) band.textContent = text;
-    });
+      errors.slice().reverse().forEach((error) => {
+        items.push(alarmItem('fa-circle-exclamation', t('ui.statusBar.errorHeading', 'An error occurred'), error.text, () => {
+          errors = errors.filter((e) => e !== error);
+          render();
+        }));
+      });
+      panel.replaceChildren(...items);
+      panel.hidden = !items.length;
+    }
+    makeRoom(panel);
+  }
+
+  let room = 0;
+
+  // The page above ends where the panel begins. A conversation shown to its
+  // end is still shown to its end.
+  function makeRoom(panel) {
+    const height = panel.hidden ? 0 : panel.offsetHeight;
+    if (height === room) return;
+    room = height;
+    const main = $id('main');
+    const atEnd = main && main.scrollHeight - main.scrollTop - main.clientHeight <= 2;
+    document.documentElement.style.setProperty('--status-alarm-height', `${height}px`);
+    if (atEnd) main.scrollTop = main.scrollHeight;
+    if (window.uiUtils && window.uiUtils.adjustScrollButtons) window.uiUtils.adjustScrollButtons();
   }
 
   function drawDetail(now) {
@@ -174,17 +260,17 @@
       const text = document.createElement('div');
       text.innerHTML = message.html;
       item.append(text);
-      if (detail === 'notices') item.append(closeButton(message));
+      if (detail === 'notices') item.append(closeButton(() => close(message)));
       return item;
     }));
   }
 
-  function closeButton(notice) {
+  function closeButton(onClose) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn-close';
     button.setAttribute('aria-label', t('ui.wordTable.close', 'Close'));
-    button.addEventListener('click', () => close(notice));
+    button.addEventListener('click', onClose);
     return button;
   }
 
@@ -195,7 +281,7 @@
     const now = current();
     if (now.message) put(line, now.message);
     else if (now.as === 'result' && !line.hasAttribute('data-i18n')) put(line, { html: '', kind: 'secondary' });
-    drawBands();
+    drawAlarm();
     tick(now.stoppable);
     if (!bar) return;
 
@@ -252,7 +338,7 @@
     render();
   }
 
-  window.StatusBar = { say, online, clear, withdraw, render };
+  window.StatusBar = { say, fail, addToError, clearErrors, online, clear, withdraw, render };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

@@ -160,17 +160,10 @@ function handleError(data) {
       if (aiUserBtn) aiUserBtn.disabled = false;
       updateAIUserButtonState(window.messages);
     } else {
-      // For non-AI User errors, remove user message that caused error. A
-      // message the server did not accept was never shown, so the last
-      // card is an earlier one and stays.
+      // The message that failed is taken back; one the server did not
+      // accept was never shown.
       if (data.reply_request_id && window.BackgroundReply) {
         window.BackgroundReply.failedPrompt(data.reply_request_id, data.failed_mid);
-      } else if (!data.not_accepted) {
-        const discourseCards = document.querySelectorAll("#discourse .card");
-        const lastCard = discourseCards.length > 0 ? discourseCards[discourseCards.length - 1] : null;
-        if (lastCard && lastCard.querySelector(".user-color")) {
-          deleteMessage(lastCard.id);
-        }
       }
 
       // Restore the message content so user can edit and retry: the typed

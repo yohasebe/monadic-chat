@@ -257,6 +257,8 @@ function handlePastMessages(data) {
   const hasConversation = serverMessages.some((m) => m.role !== "system");
   // A chat taken in (an import, a chat from the history) replaces the one
   // shown: the column goes back to its settings, to be continued from there.
+  // The errors of the chat before are not this one's.
+  if (data["from_import"] && window.StatusBar) window.StatusBar.clearErrors();
   if (data["from_import"] && typeof window.enterSettingsMode === 'function') window.enterSettingsMode();
   if (typeof window.setStartButtonMode === 'function') window.setStartButtonMode(hasConversation);
 
@@ -267,8 +269,7 @@ function handlePastMessages(data) {
   setAlert(`<i class='fa-solid fa-circle-check'></i> ${connectedText}`, "success");
 
   // A reply the lost connection cut off is told once, when the conversation
-  // is drawn again after reconnecting; the notice is not part of the saved
-  // conversation, so the next redraw of it leaves the notice out.
+  // is drawn again after reconnecting.
   if (window._replyInterrupted) {
     window._replyInterrupted = false;
     const interruptedText =

@@ -5,11 +5,16 @@
 const tick = () => new Promise((resolve) => { setTimeout(resolve, 0); });
 const $ = (id) => document.getElementById(id);
 const shows = () => $('status-bar').dataset.shows;
+// The heading and the text of each item in the panel.
+const told = () => Array.from(document.querySelectorAll('.status-alarm-item')).map((el) => {
+  const [heading, text] = el.querySelector('div').children;
+  return [heading.textContent, text && text.textContent];
+});
 
 function page() {
   document.body.className = '';
   document.body.innerHTML = `
-    <div class="connection-band" hidden></div>
+    <div id="main"></div>
     <footer id="status-bar">
       <div id="status-line">
         <div id="monadic-spinner" style="display: none"><span>Starting</span></div>
@@ -21,6 +26,7 @@ function page() {
       <button id="cancel_query" style="display: none"></button>
       <button id="status-close" hidden></button>
     </footer>
+    <div id="status-alarm" role="alert" hidden></div>
     <div id="status-detail" hidden><div id="status-detail-items"></div></div>
     <div id="status-live"></div>`;
 }
@@ -107,27 +113,73 @@ describe('the status bar', () => {
     expect($('status-message').textContent).toBe('Verifying');
   });
 
-  it('puts the connection before everything, beside the message box too, until it is back', async () => {
+  it('tells a lost connection in the panel until it is back, and in the bar what goes on', async () => {
     work();
     bar.say('Not saved', 'warning');
     bar.say('Connection lost', 'offline');
     await tick();
-    const band = document.querySelector('.connection-band');
     expect(shows()).toBe('connection');
-    expect($('status-message').textContent).toBe('Connection lost');
+    expect($('status-message').textContent.trim()).toBe('Connecting again');
     expect($('status-close').hidden).toBe(true);
-    expect(band.hidden).toBe(false);
-    expect(band.textContent).toBe('Connection lost\nWhat you typed stays here.');
+    expect(told()).toEqual([['Connection lost', 'What you typed stays here. This notice goes away once the page is connected.']]);
+    expect($('status-alarm').querySelector('button')).toBeNull();
 
     bar.online();
     expect(shows()).toBe('spinner');
-    expect(band.hidden).toBe(true);
-    expect(band.textContent).toBe('');
+    expect($('status-alarm').hidden).toBe(true);
+    expect(told()).toEqual([]);
+  });
+
+  it('keeps each error until it is closed, newest first, below a lost connection', () => {
+    bar.say('Responding', 'progress');
+    bar.fail('First');
+    bar.fail('Second');
+    bar.fail('First');
+    bar.say('Connection lost', 'offline');
+    expect(told()).toEqual([['Connection lost', expect.any(String)], ['An error occurred', 'First'], ['An error occurred', 'Second']]);
+    bar.online();
+    expect($('status-message').textContent.trim()).toBe('Connected');
+    $('status-alarm').querySelector('.btn-close').click();
+    expect(told()).toEqual([['An error occurred', 'Second']]);
+    bar.clearErrors();
+    expect($('status-alarm').hidden).toBe(true);
+  });
+
+  it('shows an error as text', () => {
+    bar.fail('<img src=x onerror="window.ran = 1"> failed');
+    expect($('status-alarm').querySelector('img')).toBeNull();
+    expect(told()[0][1]).toBe('<img src=x onerror="window.ran = 1"> failed');
+  });
+
+  it('adds a line to the error of a message while it is shown', () => {
+    bar.fail('Other', 'u2');
+    bar.fail('Provider error', 'u3');
+    expect(bar.addToError('u3', 'More')).toBe(true);
+    expect(told().map((e) => e[1])).toEqual(['Provider error\nMore', 'Other']);
+    bar.clearErrors();
+    expect(bar.addToError('u3', 'More')).toBe(false);
+  });
+
+  it('gives the panel its room, and keeps the end of the conversation in view', () => {
+    const main = $('main');
+    Object.defineProperties(main, { scrollHeight: { value: 1000 }, clientHeight: { value: 400 } });
+    Object.defineProperty($('status-alarm'), 'offsetHeight', { value: 80 });
+    const room = () => document.documentElement.style.getPropertyValue('--status-alarm-height');
+    main.scrollTop = 600;
+    bar.fail('First');
+    expect(room()).toBe('80px');
+    expect(main.scrollTop).toBe(1000);
+    bar.clear();
+    expect(room()).toBe('0px');
+    main.scrollTop = 100;
+    bar.fail('First');
+    expect(main.scrollTop).toBe(100);
   });
 
   it('promises to keep the message box only while the page connects again by itself', () => {
     bar.say('Reload the page', 'stopped');
-    expect(document.querySelector('.connection-band').textContent).toBe('Reload the page');
+    expect(told()).toEqual([['Reload the page', undefined]]);
+    expect($('status-message').textContent.trim()).toBe('Not connected');
   });
 
   it('takes the connection message away when a connection is proved', () => {
@@ -145,7 +197,7 @@ describe('the status bar', () => {
     ws.onProven();
     expect(window.safeWsSend).toHaveBeenCalled();
     expect(shows()).not.toBe('connection');
-    expect(document.querySelector('.connection-band').hidden).toBe(true);
+    expect($('status-alarm').hidden).toBe(true);
   });
 
   it('opens the notices that wait, newest first, and closes one at a time', async () => {
@@ -229,6 +281,6 @@ describe('the status bar', () => {
     expect($('status-message').textContent).toBe('');
     bar.say('Stopped', 'stopped');
     bar.clear();
-    expect($('status-message').textContent).toBe('Stopped');
+    expect(told()).toEqual([['Stopped', undefined]]);
   });
 });

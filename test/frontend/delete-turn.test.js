@@ -32,6 +32,7 @@ describe('deleting messages from the dialog', () => {
     global.$toggle = (el, show) => { el.hidden = !show; };
     global.getTranslation = (_, fallback) => fallback;
     global.setAlert = jest.fn();
+    window.StatusBar = { addToError: jest.fn(() => false) };
     window.MonadicDialog = { of: (el) => ({ open: () => { el.open = true; }, close: () => { el.open = false; } }) };
     global.$id = (id) => document.getElementById(id);
     global.messages = ['u1', 'a1', 'u2', 'a2', 'u3', 'a3'].map((mid) => ({ mid: mid, role: mid[0] === 'u' ? 'user' : 'assistant' }));
@@ -246,34 +247,37 @@ describe('deleting messages from the dialog', () => {
       expect(setAlert).not.toHaveBeenCalled();
     });
 
-    test('adds one installation warning to the corresponding error and withdraws the prompt', () => {
-      $id('discourse').insertAdjacentHTML('beforeend',
-        '<div class="error-message-card" data-failed-mid="u2"><div class="error-message">Other</div></div>' +
-        '<div class="error-message-card" data-failed-mid="u3"><div class="error-message">Provider error</div></div>');
+    test('adds one installation warning to the error of the message and withdraws the prompt', () => {
+      window.StatusBar.addToError.mockReturnValue(true);
       window.BackgroundReply.failedPrompt('q', 'u3');
       window.BackgroundReply.onReplyState(finish);
       window.BackgroundReply.failedPrompt('q', 'u3');
       reply({ options: [{ scope: 'message', installed: true }], plan: 'p' });
       expect(sent[1]).toMatchObject({ message: 'DELETE_APPLY', mid: 'u3' });
-      expect(document.querySelector('[data-failed-mid="u3"]').textContent).toBe('Provider error');
+      expect(window.StatusBar.addToError).not.toHaveBeenCalled();
       reply({ mids: ['u3'] });
       expect($id('u3')).toBeNull();
-      const errors = document.querySelectorAll('.error-message');
-      expect(errors[1].textContent).toMatch(/^Provider error.*may still be in the environment/);
-      expect(errors[1].children).toHaveLength(1);
-      expect(errors[0].textContent).toBe('Other');
+      expect(window.StatusBar.addToError).toHaveBeenCalledTimes(1);
+      expect(window.StatusBar.addToError).toHaveBeenCalledWith('u3', expect.stringContaining('may still be in the environment'));
+      expect($id('card-notice').hidden).toBe(true);
       expect(setAlert).not.toHaveBeenCalled();
     });
 
+    test('shows the installation warning by itself once the error was closed', () => {
+      window.BackgroundReply.failedPrompt('q', 'u3');
+      window.BackgroundReply.onReplyState(finish);
+      reply({ options: [{ scope: 'message', installed: true }], plan: 'p' });
+      reply({ mids: ['u3'] });
+      expect($id('card-notice').textContent).toContain('may still be in the environment');
+    });
+
     test('leaves the error unchanged when withdrawing a failed prompt fails', () => {
-      $id('discourse').insertAdjacentHTML('beforeend',
-        '<div class="error-message-card" data-failed-mid="u3"><div class="error-message">Provider error</div></div>');
       window.BackgroundReply.failedPrompt('q', 'u3');
       window.BackgroundReply.onReplyState(finish);
       reply({ options: [{ scope: 'message', installed: true }], plan: 'p' });
       reply({ ok: false, reason: 'refused' });
       expect($id('u3')).not.toBeNull();
-      expect(document.querySelector('.error-message').textContent).toBe('Provider error');
+      expect(window.StatusBar.addToError).not.toHaveBeenCalled();
       expect(setAlert).toHaveBeenCalledTimes(1);
     });
 

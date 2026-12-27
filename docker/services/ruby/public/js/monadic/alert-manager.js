@@ -1,18 +1,14 @@
 /**
  * Alert & Status Message Manager for Monadic Chat
  *
- * Manages UI status messages, error notifications, and error card lifecycle.
- * - setAlert: Display status/error messages with cards for errors
+ * Manages UI status messages and errors.
+ * - setAlert: Tell the status bar a message or an error
  * - setStats: Update token stats display
  * - clearStatusMessage: Clear the status bar
- * - clearErrorCards: Remove all error cards from discourse
- * - deleteMessage: Delete a message by ID and notify server
  *
  * Dependencies (runtime, via window.*):
- *   createCard, detachEventListeners (cards.js)
- *   ws, mids (websocket.js / cards.js)
+ *   StatusBar (status-bar.js)
  *   getTranslation (utilities.js)
- *   SessionState (session_state.js)
  *
  * Extracted from utilities.js for modularity.
  */
@@ -20,9 +16,8 @@
 'use strict';
 
 /**
- * Display a status message or create an error card.
- * For error type: creates a card with delete button.
- * Every type is told to the status bar (status-bar.js), which decides what
+ * Display a status message or an error.
+ * An error is shown as text in the panel above the status bar. Every type is told to the status bar (status-bar.js), which decides what
  * it shows: progress (work under way), warning and danger (a notice, kept
  * until closed), offline and stopped (the connection), and the results
  * success, info and secondary.
@@ -44,49 +39,8 @@ function setAlert(text, alertType) {
       msg = "Something went wrong.";
     }
 
-    // Create error card with system styling
-    var errorCard = createCard("system",
-      "<span class='text text-warning'><i class='fa-solid fa-bars'></i></span> <span class='fw-bold fs-6 system-color'>System</span>",
-      msg);
-
-    var errorCardEl = errorCard[0] || errorCard;
-    if (errorCardEl && errorCardEl.classList) {
-      errorCardEl.classList.add("error-message-card");
-    }
-
-    // Add delete button handler
-    var deleteBtn = errorCardEl ? errorCardEl.querySelector(".func-delete") : null;
-    if (deleteBtn) {
-      deleteBtn.onclick = function(e) {
-        e.stopPropagation();
-        if (window.MonadicTip) window.MonadicTip.hideAll();
-
-        var card = this.closest(".card");
-        var mid = card ? card.getAttribute("id") : null;
-
-        if (card && typeof detachEventListeners === 'function') {
-          detachEventListeners(card);
-        }
-        if (card) card.remove();
-
-        if (mid) {
-          mids.delete(mid);
-        }
-
-        window.StatusBar.say("<i class='fas fa-circle-check'></i> " + getTranslation('ui.statusBar.errorRemoved', 'Error message removed'), 'success');
-        return false;
-      };
-    }
-
-    var editBtn = errorCardEl ? errorCardEl.querySelector(".func-edit") : null;
-    if (editBtn) {
-      editBtn.disabled = true;
-      editBtn.style.opacity = "0.5";
-    }
-
-    var discourse = $id('discourse');
-    if (discourse && errorCardEl) discourse.appendChild(errorCardEl);
-    window.StatusBar.say("<i class='fa-solid fa-circle-exclamation'></i> " + getTranslation('ui.statusBar.errorInChat', 'An error occurred: see the message in the conversation.'), 'error');
+    // The panel has its own icon; the rest is text, whatever is in it.
+    window.StatusBar.fail(String(msg).replace(/<i\s[^<>]*><\/i>/g, '').trim());
   } else {
     // Translate known status messages
     var displayText = text;
@@ -136,43 +90,17 @@ function clearStatusMessage() {
   window.StatusBar.clear();
 }
 
-/**
- * Remove all error cards from the discourse area.
- * Cleans up event listeners.
- */
-function clearErrorCards() {
-  document.querySelectorAll(".error-message-card").forEach(function(card) {
-    var mid = card.getAttribute("id");
-    if (typeof detachEventListeners === 'function') {
-      detachEventListeners(card);
-    }
-    if (mid) {
-      mids.delete(mid);
-    }
-    card.remove();
-  });
-}
-
-// The error handler takes back a failed prompt only after acknowledgement.
-function deleteMessage(mid) {
-  window.CardDeletion.withdraw(mid);
-}
-
 // Export for browser environment
 window.setAlert = setAlert;
 window.setStats = setStats;
 window.clearStatusMessage = clearStatusMessage;
-window.clearErrorCards = clearErrorCards;
-window.deleteMessage = deleteMessage;
 
 // Support for Jest testing environment (CommonJS)
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     setAlert,
     setStats,
-    clearStatusMessage,
-    clearErrorCards,
-    deleteMessage
+    clearStatusMessage
   };
 }
 })();

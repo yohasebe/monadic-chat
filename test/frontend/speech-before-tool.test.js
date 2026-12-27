@@ -117,7 +117,7 @@ test('an error of the answer hides the spinner, and the next answer is not held 
   audio('a', early);
   complete({ reply_continues: true });
   made[0].onended();
-  global.autoScroll = false;
+  window.StatusBar = { fail: jest.fn() };
   require(js('websocket-handlers')).handleErrorMessage({ type: 'error', content: 'no answer' });
   expect(window._replyContinues).toBe(false);
   expect(shown()).toBe(false);

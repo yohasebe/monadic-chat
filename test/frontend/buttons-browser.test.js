@@ -208,9 +208,18 @@ describe('The shared buttons in a browser', () => {
       expect(new Set([header.face, group, page]).size).toBe(3);
       bars.forEach((bar) => { expect(bar).toMatchObject(header); });
       const ink = Object.fromEntries(bars.map((bar) => [bar.kind, bar.ink]));
-      expect(ink.stopped).toBe(ink.warning);
-      expect(ink.offline).toBe(ink.danger);
+      expect(ink.stopped).toBe(ink.success);
+      expect(ink.offline).toBe(ink.success);
       expect(new Set([ink.success, ink.warning, ink.danger]).size).toBe(3);
+    });
+  });
+
+  test('a lost connection and an error stand right above the status bar, and the columns end where they begin', () => {
+    Object.values(r.status).forEach(({ alarm }) => {
+      expect(alarm.height).toBeGreaterThan(60);
+      expect(Math.abs(alarm.gap)).toBeLessThanOrEqual(1);
+      expect(alarm.wide).toBe(true);
+      alarm.columns.forEach((above) => { expect(above).toBeGreaterThanOrEqual(-1); });
     });
   });
 

@@ -973,7 +973,6 @@
 
           <!-- Start button (outside collapse, always visible until session starts) -->
           <div id="config-actions" class="mt-2 mb-2">
-            <div class="connection-band" role="alert" hidden></div>
             <button id="start" class="btn btn-sm btn-primary" disabled="disabled" title="Start or continue chat session"><i class="fas fa-rocket"></i> <span id="start-label">Start Session</span></button>
           </div>
           </div><!-- end #config-wrapper -->
@@ -1047,7 +1046,6 @@
               </div>
               <div class="row">
                 <div class="col-12 h-25 mt-3">
-                  <div class="connection-band" role="alert" hidden></div>
                   <div id="card-notice" class="shaded-panel rounded mb-2" hidden>
                     <span role="status" aria-atomic="true"></span>
                     <button type="button" class="btn-close" aria-label="Close" data-i18n-aria-label="ui.wordTable.close"></button>
@@ -1474,6 +1472,7 @@
         <button type="button" id="app-console" class="btn btn-sm btn-tool btn-icon" title="Console" aria-label="Console" data-i18n-title="ui.appTools.console" data-i18n-aria-label="ui.appTools.console"><i class="fa-solid fa-terminal" aria-hidden="true"></i></button>
       </div>
     </footer>
+    <div id="status-alarm" role="alert" hidden></div>
     <div id="status-detail" hidden><div id="status-detail-items"></div></div>
     <div id="status-live" class="visually-hidden" role="status"></div>
 

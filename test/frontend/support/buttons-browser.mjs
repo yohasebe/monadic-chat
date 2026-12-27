@@ -221,6 +221,14 @@ async function main() {
           el.insertAdjacentHTML('beforeend', '<div style="height: 3000px"></div>');
           return box(el).bottom;
         });
+        window.StatusBar.fail('The provider did not answer.');
+        window.StatusBar.say('Connection lost', 'offline');
+        await new Promise((resolve) => { setTimeout(resolve, 400); });
+        const alarm = box($('status-alarm'));
+        result.alarm = { height: alarm.height, gap: result.state.bar.top - alarm.bottom, wide: alarm.width === window.innerWidth,
+          columns: ['main', 'menu'].map((id) => $(id)).filter((el) => el.offsetWidth > 0).map((el) => alarm.top - box(el).bottom) };
+        window.StatusBar.online();
+        window.StatusBar.clearErrors();
         $('monadic-spinner').style.display = '';
         $('cancel_query').style.setProperty('display', 'flex', 'important');
         window.StatusBar.say('Not saved', 'warning');

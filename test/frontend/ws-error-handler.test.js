@@ -44,7 +44,6 @@ beforeEach(() => {
   global.isSystemBusy = jest.fn().mockReturnValue(false);
   global.clearToolStatus = jest.fn();
   global.setInputFocus = jest.fn();
-  global.deleteMessage = jest.fn();
   global.updateAIUserButtonState = jest.fn();
   global.WorkflowViewer = { setStage: jest.fn() };
 
@@ -168,26 +167,30 @@ describe('ws-error-handler', () => {
       return new Promise(resolve => setTimeout(resolve, 30)).then(() => expect(timedOut).not.toHaveBeenCalled());
     });
 
-    it('identifies the failed prompt even when an error card follows it', () => {
+    it('names the message that failed', () => {
       window.BackgroundReply = { failedPrompt: jest.fn() };
       try {
-        document.getElementById('discourse').innerHTML = '<div class="card" id="prompt"></div><div class="card"></div>';
+        document.getElementById('discourse').innerHTML = '<div class="card" id="prompt"></div>';
         handlers.handleError({ content: 'error', reply_request_id: 'q', failed_mid: 'prompt' });
         expect(window.BackgroundReply.failedPrompt).toHaveBeenCalledWith('q', 'prompt');
-        expect(global.deleteMessage).not.toHaveBeenCalled();
       } finally {
         delete window.BackgroundReply;
       }
     });
 
-    it('keeps the last card when the server did not accept the message (it was never shown)', () => {
+    it('takes no message back that the error does not name', () => {
       const discourse = document.getElementById('discourse');
       discourse.innerHTML = '<div class="card" id="m-earlier"><span class="user-color">User</span></div>';
-      handlers.handleError({ content: 'An attached file is not known to this chat.', not_accepted: true });
-      expect(global.deleteMessage).not.toHaveBeenCalled();
-      handlers.handleError({ content: 'error' });
-      expect(global.deleteMessage).toHaveBeenCalledWith('m-earlier');
-      discourse.innerHTML = '';
+      window.CardDeletion = { withdraw: jest.fn() };
+      try {
+        handlers.handleError({ content: 'An attached file is not known to this chat.', not_accepted: true });
+        handlers.handleError({ content: 'error' });
+        expect(window.CardDeletion.withdraw).not.toHaveBeenCalled();
+        expect(document.getElementById('m-earlier')).not.toBeNull();
+      } finally {
+        delete window.CardDeletion;
+        discourse.innerHTML = '';
+      }
     });
 
     it('when an answer is still running (busy), gives the send back and leaves that answer on screen', () => {
@@ -202,7 +205,6 @@ describe('ws-error-handler', () => {
       expect(global.setAlert).toHaveBeenCalledWith(expect.stringContaining('still running'), 'info');
       expect(window.streamingResponse).toBe(true);
       expect(document.getElementById('temp-card').style.display).toBe('');
-      expect(global.deleteMessage).not.toHaveBeenCalled();
       expect(global.WorkflowViewer.setStage).not.toHaveBeenCalled();
 
       discourse.innerHTML = '';

@@ -22,7 +22,7 @@
   #back_to_top,
   #status-bar,
   #status-detail,
-  .connection-band {
+  #status-alarm {
     display: none !important;
   }
 

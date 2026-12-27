@@ -162,6 +162,18 @@ describe('ws-message-renderer', () => {
       expect(global.setAlert.mock.calls.filter(([, type]) => type === 'error')).toEqual([]);
     });
 
+    it('takes the errors of the chat before away with it, not when the same chat is drawn again', () => {
+      window.StatusBar = { clearErrors: jest.fn() };
+      try {
+        handlers.handlePastMessages({ content: [{ role: 'user', text: 'Hi', mid: 'm1' }] });
+        expect(window.StatusBar.clearErrors).not.toHaveBeenCalled();
+        handlers.handlePastMessages({ content: [{ role: 'user', text: 'Hi', mid: 'm1' }], from_import: true });
+        expect(window.StatusBar.clearErrors).toHaveBeenCalledTimes(1);
+      } finally {
+        delete window.StatusBar;
+      }
+    });
+
     it('suppresses auto speech on import', () => {
       handlers.handlePastMessages({ content: [], from_import: true });
 

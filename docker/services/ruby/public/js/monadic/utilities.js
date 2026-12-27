@@ -371,7 +371,7 @@ function listModels(models, openai = false, opts = {}) {
 
   // removeCode, removeMarkdown, removeEmojis → extracted to text-utils.js
 
-  // setAlert, setStats, clearStatusMessage, clearErrorCards, deleteMessage → extracted to alert-manager.js
+  // setAlert, setStats, clearStatusMessage → extracted to alert-manager.js
 
 //////////////////////////////
   // convert a string to show in the parameter panel
@@ -1398,8 +1398,7 @@ function doResetActions(resetToDefaultApp = false) {
   const drTempReasoningCard = $id("temp-reasoning-card");
   if (drTempReasoningCard) drTempReasoningCard.remove();
 
-  // Clear error cards and status message explicitly
-  clearErrorCards();
+  // Clear the status bar's messages and errors
   clearStatusMessage();
 
   if (typeof window.enterSettingsMode === 'function') {

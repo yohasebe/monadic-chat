@@ -2061,6 +2061,10 @@ const modelSpec = {
     "stt_capability": true,
     "stt_provider": "xai"
   },
+  "muse-voice-transcribe-1.0": {
+    "stt_capability": true,
+    "stt_provider": "meta"
+  },
 
   // -------------------------------------------------------------------------
   // STS model metadata (Speech-to-Speech realtime capability SSOT)
@@ -2312,7 +2316,10 @@ const providerDefaults = {
   },
   "meta": {
     "chat": ["muse-spark-1.3", "muse-ember-1.1", "muse-wonder-1.0"],
-    "vision": ["muse-spark-1.3"]
+    "vision": ["muse-spark-1.3"],
+    "image": ["muse-image-2.0"],
+    "video": ["muse-video-2.0"],
+    "audio_transcription": ["muse-voice-transcribe-1.0"]
   },
   "ollama": {
     "chat": ["gpt-oss:20b"]
@@ -2400,6 +2407,11 @@ const imageGenerationOptions = {
     "quality": ["low", "medium", "high", "auto"],
     "aspect_ratio": ["1:1", "3:4", "4:3", "9:16", "16:9", "2:3", "3:2",
                      "9:19.5", "19.5:9", "9:20", "20:9", "1:2", "2:1", "21:9", "5:2", "auto"]
+  },
+  "meta": {
+    // Any width x height within 262,144-4,608,000 pixels and 1:4 to 4:1 is
+    // accepted; these are the ones offered.
+    "size": ["auto", "1024x1024", "1536x1024", "1024x1536", "1792x1024", "1024x1792", "2048x2048"]
   },
   "gemini": {
     // The conversational image models, which are a different set from

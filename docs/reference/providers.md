@@ -13,7 +13,7 @@ Chat providers, each with its own vendor adapter:
 - **Cohere** — chat, vision, and speech-to-text
 - **xAI Grok** — chat, code generation, vision, image generation, video generation, text-to-speech, and speech-to-text
 - **DeepSeek** — chat and vision (with a model that cannot see images, a request with an image switches to a vision model)
-- **Meta** — chat and vision
+- **Meta** — chat, vision, image and video generation, and speech recognition
 - **Ollama** — chat with local models on your own machine. Ollama runs natively on the host OS (not in a Docker container); vision and tool-calling support depend on the installed model. See [Using Ollama](/advanced-topics/ollama.md).
 
 Audio service:
@@ -29,6 +29,8 @@ Each cloud provider and service requires its own API key; Ollama runs on your co
 The apps and UI options for each provider become selectable once its key is configured. You can start with a single key and add more providers later.
 
 **Meta**: use a key of the Meta Model API, not a Muse Code subscription. The service is for people aged 18 or over and is not available in every country. Monadic Chat asks Meta not to store the replies; Meta can keep content for a time for safety checks, and publishes no period. The models offered are only those Meta says it does not train on.
+
+What you send to have images, videos and transcripts made can also stay with Meta for a time it does not publish; a video is kept for 30 days. Meta does not allow the image or voice of a real person to be made without that person's consent, and does not offer video in the US states of Illinois and Texas.
 
 ## Choosing and Pinning Models
 

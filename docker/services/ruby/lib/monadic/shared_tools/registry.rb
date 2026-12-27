@@ -1826,6 +1826,54 @@ module MonadicSharedTools
         default_hint: "Call request_tool(\"image_creation_xai\") when the user asks for a picture to be generated, " \
                       "or to change an image on the work screen; it is made by xAI's image model."
       },
+      image_creation_meta: {
+        module_name: 'MonadicSharedTools::ImageCreation::MetaTools',
+        tools: [
+          {
+            name: "create_image",
+            description: "Have Meta's image model make one new image from a description, shown on the work " \
+                         "screen. Call it only when the user asks for a picture, a photo or an illustration " \
+                         "to be generated, not for a diagram, a chart or a drawing on the whiteboard, and " \
+                         "not to change an existing image (edit_image does that). A call makes one image in one request, which is " \
+                         "not sent again when it fails. Do not call it twice in one reply. When the image " \
+                         "is made, say that Meta's image model made it.",
+            parameters: [
+              SayFirst::PARAMETER,
+              { name: :prompt, type: "string",
+                description: "The description of the image, in the user's words where they gave them, at most " \
+                             "1000 characters.", required: true },
+              { name: :size, type: "string",
+                description: "The image's dimensions. Leave it out for 1024x1024.",
+                required: false, enum: Monadic::Utils::ModelSpec.image_options("meta", "size") }
+            ]
+          },
+          {
+            name: "edit_image",
+            description: "Have Meta's image model make one new image from an image on the work screen, changed " \
+                         "as the user asks (add, remove or replace something, change the style or the " \
+                         "background). The image is the work screen item you name: an image, or a whiteboard " \
+                         "drawn on an image, whose drawing marks where to change. That image is sent to " \
+                         "Meta; the item itself stays as it is, and the new image is shown beside it. Call it " \
+                         "only when the user asks to change a picture that is on the work screen. A call " \
+                         "makes one image in one request, which is not sent again when it fails. " \
+                         "Do not call it twice in one reply. When the image is made, say that Meta's image model made it.",
+            parameters: [
+              SayFirst::PARAMETER,
+              { name: :item, type: "string",
+                description: "The id of the image item on the work screen (from the work screen observation, " \
+                             "or from the result of the tool that put it there).", required: true },
+              { name: :prompt, type: "string",
+                description: "What to change, in the user's words where they gave them, at most 1000 " \
+                             "characters. Say what stays the same when it matters.", required: true },
+              { name: :size, type: "string",
+                description: "The new image's dimensions. Leave it out unless the user asks for some.",
+                required: false, enum: Monadic::Utils::ModelSpec.image_options("meta", "size") }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"image_creation_meta\") when the user asks for a picture to be generated, " \
+                      "or to change an image on the work screen; it is made by Meta's image model."
+      },
       video_creation_gemini: {
         module_name: 'MonadicSharedTools::MediaCreation::GeminiVideoTools',
         tools: [
@@ -1878,6 +1926,31 @@ module MonadicSharedTools
           }
         ],
         default_hint: "Call request_tool(\"video_creation_xai\") when the user asks for a video to be generated; it is made by xAI's video model."
+      },
+      video_creation_meta: {
+        module_name: 'MonadicSharedTools::MediaCreation::MetaVideoTools',
+        tools: [
+          {
+            name: "create_video",
+            description: "Have Meta's video model make one new video (720p, 4 to 30 seconds, with sound) from a description, or from the description and one image of the work screen; it is shown on the work screen. Call it only when the user asks for a video to be generated. A call makes one video in one request and takes a few minutes; it costs more than an image, so say so in a few words when the user asks for several. The request is not sent again when it fails. Do not call it twice in one reply. When you give an image, tell the user first that it goes to Meta, which keeps it for a time it does not publish. When the video is made, say that Meta's video model made it.",
+            parameters: [
+              SayFirst::PARAMETER,
+              { name: :prompt, type: "string",
+                description: "The description of what to make, in the user's words where they gave them, at most 2000 characters.",
+                required: true },
+              { name: :item, type: "string",
+                description: "An image item of the work screen (its id from the work screen observation) to start the video from, when the user asks for that image to be animated. Leave it out for a video from the description alone: no other image is used.",
+                required: false },
+              { name: :aspect_ratio, type: "string",
+                description: "Leave it out for 16:9, or for the proportions that fit the image.",
+                required: false, enum: %w[16:9 4:3 1:1 3:4 9:16 21:9] },
+              { name: :duration, type: "integer",
+                description: "The length in whole seconds: 4 to 30. Leave it out for 5, unless the user asks for one.",
+                required: false }
+            ]
+          }
+        ],
+        default_hint: "Call request_tool(\"video_creation_meta\") when the user asks for a video to be generated; it is made by Meta's video model."
       },
       music_creation_gemini: {
         module_name: 'MonadicSharedTools::MediaCreation::GeminiMusicTools',

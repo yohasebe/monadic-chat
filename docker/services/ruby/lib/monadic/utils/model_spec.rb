@@ -255,6 +255,7 @@ module Monadic
           return "cohere" if model.start_with?("cohere-transcribe")
           return "mistral" if model.start_with?("voxtral")
           return "xai" if model.start_with?("xai-stt")
+          return "meta" if model.start_with?("muse-voice-transcribe")
 
           "openai"
         end

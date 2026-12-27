@@ -59,6 +59,10 @@ app "ChatMeta" do
     import_shared_tools :file_operations, visibility: "always"
     # Code and commands in the Python container, once the user allows them in the chat (shown in the terminal tab)
     reachable_skills :python_execution
+    # A new image from a description, or from an image on the work screen changed as asked, made by Meta's image model
+    reachable_skills :image_creation_meta
+    # A video from a description (and an image on the work screen), made by Meta's video model
+    reachable_skills :video_creation_meta
     # A diagram (draw.io to edit, or Mermaid), opened when the conversation asks for one
     reachable_skills :drawio, :mermaid
     # The tempo, key and chords of an audio or MIDI file on the work screen, measured on this computer

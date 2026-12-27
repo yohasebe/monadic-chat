@@ -92,6 +92,25 @@ RSpec.describe MonadicSharedTools::MediaCreation do
     end
   end
 
+  describe MonadicSharedTools::MediaCreation::MetaVideoTools do
+    let(:tool) { tool_of(described_class, :generate_video_with_meta) }
+
+    it "makes one video from the description and the item named, by Meta's model" do
+      told = tool.create_video(prompt: "A fox runs", item: "i_1", duration: 6, aspect_ratio: "21:9", session: session, workbench: desk)
+
+      expect(sent).to eq([{ prompt: "A fox runs", item: "i_1", duration: 6, aspect_ratio: "21:9", session: session, workbench: desk }])
+      expect(told).to end_with("The video was made by Meta's video model (m-1). #{described_class::KEPT} #{described_class::IMAGE_KEPT}")
+      expect(tool.create_video(prompt: "A fox", workbench: desk)).to end_with(described_class::KEPT)
+    end
+
+    it "sends nothing for a length or proportions the model does not take" do
+      [{ duration: 3 }, { duration: 31 }, { aspect_ratio: "2:1" }].each do |given|
+        expect(tool.create_video(prompt: "A fox", workbench: desk, **given)).to start_with("❌ Nothing was sent:"), given.inspect
+      end
+      expect(sent).to be_empty
+    end
+  end
+
   describe MonadicSharedTools::MediaCreation::GeminiMusicTools do
     let(:tool) { tool_of(described_class, :generate_music_with_lyria) }
     let(:made) { { "success" => true, "notice" => "The track is on the work screen.", "model" => "l-1" }.to_json }
@@ -124,7 +143,7 @@ RSpec.describe MonadicSharedTools::MediaCreation do
   end
 
   describe "the groups" do
-    let(:groups) { %i[video_creation_gemini video_creation_xai music_creation_gemini] }
+    let(:groups) { %i[video_creation_gemini video_creation_xai video_creation_meta music_creation_gemini] }
 
     it "are registered with the tools' modules, and the settings a tool takes are the ones its group declares, besides the sentence for the user" do
       groups.each do |name|
@@ -154,7 +173,8 @@ RSpec.describe MonadicSharedTools::MediaCreation do
 
       expect(files.size).to be > 20
       expect(opened.transform_values(&:sort))
-        .to eq(video_creation_gemini: of.call("gemini"), video_creation_xai: of.call("grok"), music_creation_gemini: of.call("gemini"))
+        .to eq(video_creation_gemini: of.call("gemini"), video_creation_xai: of.call("grok"),
+                video_creation_meta: ["chat_meta.mdsl"], music_creation_gemini: of.call("gemini"))
       files.each do |file|
         named = groups.select { |name| MdslSource.read(file).include?(name.to_s) }
         expect(named).to match_array(opened.select { |_, by| by.include?(File.basename(file)) }.keys), File.basename(file)

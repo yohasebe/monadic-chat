@@ -38,11 +38,13 @@ RSpec.describe "The tools Chat opens on request" do
     "music_critique" => { tool: "critique_music", says: "say that Gemini made it from",
                           apps: %w[ChatGemini], desk: :media },
     "image_creation" => { tool: "create_image", says: "say that OpenAI's image model made it",
-                          apps: %w[ChatOpenAI], desk: :files, same_name_in: %w[ChatGrok ChatGemini] },
+                          apps: %w[ChatOpenAI], desk: :files, same_name_in: %w[ChatGrok ChatGemini ChatMeta] },
     "image_creation_xai" => { tool: "create_image", says: "say that xAI's image model made it",
-                              apps: %w[ChatGrok], desk: :files, same_name_in: %w[ChatOpenAI ChatGemini] },
+                              apps: %w[ChatGrok], desk: :files, same_name_in: %w[ChatOpenAI ChatGemini ChatMeta] },
     "image_creation_gemini" => { tool: "create_image", says: "say that Gemini's image model made it",
-                                 apps: %w[ChatGemini], desk: :files, same_name_in: %w[ChatOpenAI ChatGrok] },
+                                 apps: %w[ChatGemini], desk: :files, same_name_in: %w[ChatOpenAI ChatGrok ChatMeta] },
+    "image_creation_meta" => { tool: "create_image", says: "say that Meta's image model made it",
+                               apps: %w[ChatMeta], desk: :files, same_name_in: %w[ChatOpenAI ChatGrok ChatGemini] },
     "speech_file" => { tool: "make_speech_file", says: "say that OpenAI's audio model read it",
                        apps: %w[ChatOpenAI], desk: :files }
   }.freeze

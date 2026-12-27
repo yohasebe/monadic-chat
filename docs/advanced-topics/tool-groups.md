@@ -216,25 +216,25 @@ The search tools of this group return results through Tavily. A provider's own w
 **Apps using this**: Chat on Gemini, unless a `desk` sets `media false` or `files false`. See [Video and Audio](../basic-usage/ai-tools.md#video-audio)
 
 #### Image Creation (2 tools)
-**Requires**: Chat on OpenAI, Gemini or xAI
+**Requires**: Chat on OpenAI, Gemini, xAI or Meta
 
 - Have the image model of the chat's own provider make one new image from a description and show it on the work screen
-- Takes a size (OpenAI) or proportions (xAI); on Gemini the proportions are part of the description
+- Takes a size (OpenAI and Meta) or proportions (xAI); on Gemini the proportions are part of the description
 - Have the same model make one new image from an image item of the work screen (or a whiteboard drawn on one) changed as described; the item's image is sent, and the item stays as it is
 - A call makes one request; a request that fails is not sent again, to that model or to another
-- Opened with `request_tool("image_creation")` on OpenAI, `request_tool("image_creation_gemini")` on Gemini and `request_tool("image_creation_xai")` on xAI when the user asks for a picture or to change one on the work screen
+- Opened with `request_tool("image_creation")` on OpenAI, `request_tool("image_creation_gemini")` on Gemini, `request_tool("image_creation_xai")` on xAI and `request_tool("image_creation_meta")` on Meta when the user asks for a picture or to change one on the work screen
 
-**Apps using this**: Chat on OpenAI, Gemini and xAI, unless a `desk` sets `files false`. See [Images](../basic-usage/ai-tools.md#images)
+**Apps using this**: Chat on OpenAI, Gemini, xAI and Meta, unless a `desk` sets `files false`. See [Images](../basic-usage/ai-tools.md#images)
 
 #### Video Creation (1 tool)
-**Requires**: an app on Gemini or xAI
+**Requires**: an app on Gemini, xAI or Meta
 
 - Have the video model of the app's own provider make one new video from a description, or from the description and one image item of the work screen, and show it on the work screen
 - Takes proportions and a length in seconds; on xAI also a resolution
 - A call makes one request; a request that fails is not sent again
-- Opened with `request_tool("video_creation_gemini")` on Gemini and `request_tool("video_creation_xai")` on xAI when the user asks for a video
+- Opened with `request_tool("video_creation_gemini")` on Gemini, `request_tool("video_creation_xai")` on xAI and `request_tool("video_creation_meta")` on Meta when the user asks for a video
 
-**Apps using this**: Chat on Gemini and xAI, unless a `desk` sets `files false`. See [Videos and Music](../basic-usage/ai-tools.md#videos-music)
+**Apps using this**: Chat on Gemini, xAI and Meta, unless a `desk` sets `files false`. See [Videos and Music](../basic-usage/ai-tools.md#videos-music)
 
 #### Music Creation (1 tool)
 **Requires**: an app on Gemini

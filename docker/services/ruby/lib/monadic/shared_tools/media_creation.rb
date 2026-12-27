@@ -5,7 +5,8 @@ require "json"
 module MonadicSharedTools
   # A new video or a new piece of music from a description, made by the
   # chat's own provider: the tools of the `video_creation_gemini`,
-  # `video_creation_xai` and `music_creation_gemini` groups (Registry).
+  # `video_creation_xai`, `video_creation_meta` and `music_creation_gemini`
+  # groups (Registry).
   # Each asks its provider for one result in one generation request, which
   # is not sent again; what is made is kept in the chat's folder and shown
   # on the work screen. An image goes with the description only as a work
@@ -113,6 +114,31 @@ module MonadicSharedTools
                                                   resolution: media_choice("resolution", resolution, RESOLUTIONS),
                                                   session: session, workbench: workbench)
         media_told(result, what: "The video", by: "xAI's video model")
+      rescue ArgumentError => e
+        "❌ Nothing was sent: #{e.message}."
+      end
+    end
+
+    # A video, for an app on Meta.
+    module MetaVideoTools
+      include Flow
+
+      RATIOS = %w[16:9 4:3 1:1 3:4 9:16 21:9].freeze
+      SECONDS = (4..30)
+      KEPT = "Tell the user in one sentence: Meta keeps the video for 30 days, and it cannot be deleted from here."
+      IMAGE_KEPT = "The image given stays with Meta too, for a time it does not publish."
+
+      def create_video(prompt: nil, item: nil, aspect_ratio: nil, duration: nil, session: nil, workbench: nil)
+        prompt = media_prompt(prompt, workbench)
+        return prompt if media_refused?(prompt)
+
+        result = generate_video_with_meta(prompt: prompt, item: item.to_s.strip,
+                                          aspect_ratio: media_choice("aspect ratio", aspect_ratio, RATIOS),
+                                          duration: media_seconds(duration, SECONDS), session: session, workbench: workbench)
+        told = media_told(result, what: "The video", by: "Meta's video model")
+        return told if media_refused?(told)
+
+        [told, KEPT, (IMAGE_KEPT unless item.to_s.strip.empty?)].compact.join(" ")
       rescue ArgumentError => e
         "❌ Nothing was sent: #{e.message}."
       end

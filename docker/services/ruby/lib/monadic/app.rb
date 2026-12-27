@@ -353,9 +353,9 @@ class MonadicApp
                       max_wait_match = text.match(/--max-wait[\s=](\d+)/)
                       max_wait = max_wait_match ? max_wait_match[1].to_i : 600
                       max_wait + 60  # buffer for script startup and download
-                    elsif text.include?("video_generator_grok")
-                      600  # 10 minutes for Grok video generation
-                    elsif text.include?("image_generator_openai") || text.include?("image_generator_grok")
+                    elsif text.match?(/video_generator_(grok|meta)/)
+                      600  # 10 minutes for Grok and Meta video generation
+                    elsif text.match?(/image_generator_(openai|grok|meta)/)
                       300  # 5 minutes for image generation
                     elsif text.include?("tts_query")
                       300  # 5 minutes for TTS (long texts take time, especially with Gemini)

@@ -9,7 +9,8 @@ module MonadicSharedTools
   # model of the chat's own provider: the tools of the `image_creation`
   # group (Registry) for an app on OpenAI (Tools), of `image_creation_xai`
   # for one on xAI (XaiTools) and of `image_creation_gemini` for one on
-  # Gemini (GeminiTools). Each asks its own provider only, in one request
+  # Gemini (GeminiTools), and of `image_creation_meta` for one on Meta
+  # (MetaTools). Each asks its own provider only, in one request
   # for a call; what they share is how what is made is checked (Flow).
   module ImageCreation
     TOOL = "create_image"
@@ -18,6 +19,7 @@ module MonadicSharedTools
     XAI = "xai"
     XAI_DEFAULT_ASPECT_RATIO = "1:1"
     GEMINI = "gemini"
+    META = "meta"
     NO_MODEL = "❌ Nothing was sent: no image model is known for this provider."
     # The longest description taken.
     PROMPT_CHARS = 1000
@@ -157,6 +159,29 @@ module MonadicSharedTools
             { "data" => "data:#{input[:content_type]};base64,#{Base64.strict_encode64(input[:bytes])}" }
           end
           generate_image_with_gemini_native(prompt: made["prompt"], model: made["model"], images: images, out_dir: out_dir)
+        end
+      end
+    end
+
+    # For an app on Meta.
+    module MetaTools
+      include Flow
+
+      # One new image from `prompt`, shown on the work screen of the chat,
+      # made by Meta's image model (Flow).
+      def create_image(prompt: nil, size: nil, session: nil, workbench: nil)
+        options = { "size" => size.to_s.strip.empty? ? ImageCreation::DEFAULT_SIZE : size }
+        image_made(prompt, options, provider: ImageCreation::META, workbench: workbench) do |made, out_dir, _inputs|
+          generate_image_with_meta(operation: "generate", prompt: made["prompt"], size: made["size"], out_dir: out_dir)
+        end
+      end
+
+      # One new image from the work screen item `item` changed as `prompt`
+      # says, by Meta's image model (Flow).
+      def edit_image(item: nil, prompt: nil, size: nil, session: nil, workbench: nil)
+        image_edited(prompt, item, { "size" => size }, provider: ImageCreation::META, workbench: workbench) do |made, out_dir, inputs|
+          generate_image_with_meta(operation: "edit", prompt: made["prompt"], size: made["size"], out_dir: out_dir,
+                                   job_inputs: inputs)
         end
       end
     end

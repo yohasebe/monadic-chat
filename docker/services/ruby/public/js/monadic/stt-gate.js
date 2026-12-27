@@ -38,7 +38,7 @@
 // model, or a provider variant selected before its catalog entry lands. Kept
 // in step with the Ruby fallback (`ModelSpec.stt_provider_from_name`) by
 // test/frontend/stt-gate-prefix-parity.test.js.
-const NON_OPENAI_STT_PREFIXES = ['gemini-', 'scribe', 'cohere-transcribe', 'voxtral', 'xai-stt'];
+const NON_OPENAI_STT_PREFIXES = ['gemini-', 'scribe', 'cohere-transcribe', 'voxtral', 'xai-stt', 'muse-voice-transcribe'];
 
 // A declaration in model_spec.js wins over the model's name; see the STT
 // metadata section there for why the name alone cannot decide this.

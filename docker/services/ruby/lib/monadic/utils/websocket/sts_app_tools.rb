@@ -30,12 +30,14 @@ module WebSocketHelper
     image_creation: :background,
     image_creation_gemini: :background,
     image_creation_xai: :background,
+    image_creation_meta: :background,
     tikz: :background,
     speech_file: :background,
     media: :background_answer,
     music_critique: :background_answer,
     video_creation_gemini: :background,
     video_creation_xai: :background,
+    video_creation_meta: :background,
     music_creation_gemini: :background,
     app_creation: :not_in_voice,
     audio_transcription: :not_in_voice,
@@ -64,7 +66,8 @@ module WebSocketHelper
                                STS_APP_ANSWER_GROUPS).freeze
   # Seconds a background tool may take where its generator waits longer
   # than STS_JOB_TIMEOUT (a video, a song), with a little over its own wait.
-  STS_APP_JOB_TIMEOUTS = { video_creation_gemini: 600, video_creation_xai: 480, music_creation_gemini: 360 }.freeze
+  STS_APP_JOB_TIMEOUTS = { video_creation_gemini: 600, video_creation_xai: 480, video_creation_meta: 600,
+                           music_creation_gemini: 360 }.freeze
   # Seconds a tool of the app may take, and one that draws or writes a score.
   STS_APP_TOOL_TIMEOUT = 30
   STS_APP_MAKING_TIMEOUT = 60

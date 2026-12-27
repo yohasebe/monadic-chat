@@ -127,7 +127,7 @@ RSpec.describe "Ruby-side commands" do
       allow(Monadic::Workbench::ChatOutput).to receive(:run_folder)
         .and_return({ path: run, relative: "conversations/c/artifacts/j_1" })
       %w[tts_query.rb image_generator_openai.rb image_generator_grok.rb video_generator_gemini.rb
-         video_generator_grok.rb content_fetcher.rb].each do |name|
+         video_generator_grok.rb image_generator_meta.rb video_generator_meta.rb content_fetcher.rb].each do |name|
         File.write(File.join(bundled, "cli_tools", name), "")
       end
       ENV["MONADIC_TEST_API_KEY"] = "sk-test-MARKER"
@@ -142,6 +142,8 @@ RSpec.describe "Ruby-side commands" do
         generate_image_with_openai: -> { host.generate_image_with_openai(operation: "generate", model: "gpt-image-1", prompt: "a; touch PWNED", out_dir: File.join(shared, "conversations", "c", "artifacts", "j_1")) },
         generate_image_with_grok: -> { host.generate_image_with_grok(prompt: "a cat", out_dir: File.join(shared, "conversations", "c", "artifacts", "j_1")) },
         generate_video_with_grok_imagine: -> { host.generate_video_with_grok_imagine(prompt: "a cat") },
+        generate_image_with_meta: -> { host.generate_image_with_meta(prompt: "a cat", out_dir: File.join(shared, "conversations", "c", "artifacts", "j_1")) },
+        generate_video_with_meta: -> { host.generate_video_with_meta(prompt: "a cat") },
         generate_video_with_veo: -> { host.generate_video_with_veo(prompt: "a cat") },
         fetch_text_from_file: -> { host.fetch_text_from_file(file: "doc.txt") }
       }

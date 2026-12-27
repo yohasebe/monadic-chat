@@ -9,8 +9,7 @@ require_relative "../workbench/run_record"
 
 module MonadicSharedTools
   # An interpretive critique of a recording, by Gemini, which is sent the
-  # audio: the tool of the `music_critique` group (Registry), and the
-  # prompt and model the Music Analyst app's critique uses. Gemini only
+  # audio: the tool of the `music_critique` group (Registry). Gemini only
   # (AudioAnalysisAgent), so only an app on Gemini imports the group.
   module MusicCritique
     TOOL = "critique_music"
@@ -32,7 +31,7 @@ module MonadicSharedTools
       # unavailable. Must support audio input; gemini-3.8-flash does.
       CRITIQUE_MODEL_FALLBACK = "gemini-3.8-flash"
 
-      # critique_audio is for real audio only; MIDI has no waveform to "listen" to.
+      # A critique is of real audio only; MIDI has no waveform to "listen" to.
       CRITIQUE_AUDIO_EXTS = %w[mp3 mpeg m4a mp4 wav ogg flac].freeze
 
       # Gemini's critique of the recording that is the work screen item

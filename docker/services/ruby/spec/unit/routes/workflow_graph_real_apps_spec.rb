@@ -39,27 +39,21 @@ RSpec.describe 'Workflow Viewer graph data from real app settings' do
     APPS[name].settings
   end
 
-  context 'image upload-only apps (image-to-X input, NOT image generators)' do
-    it 'Music Generator: no image output, no image-generation feature, image input present' do
+  context 'video and music generators' do
+    it 'Music Generator: no image output and no image-generation feature' do
       s = settings_for('MusicGeneratorGemini')
       expect(WV.wv_generates_image?(s)).to be false
-      expect(WV.wv_accepts_image_upload?(s)).to be true
-      expect(WV.wv_extract_features(s)['image_generation']).to be false
       expect(output_types(s)).not_to include('image')
-      expect(input_types(s)).to include('image')
     end
 
     %w[VideoGeneratorGemini VideoGeneratorGrok].each do |name|
-      it "#{name}: video output + video-generation feature, image input, NOT image generation" do
+      it "#{name}: video output and video-generation feature, not image generation" do
         s = settings_for(name)
-        expect(WV.wv_generates_image?(s)).to be false
-        expect(WV.wv_accepts_image_upload?(s)).to be true
         feats = WV.wv_extract_features(s)
         expect(feats['image_generation']).to be false
         expect(feats['video_generation']).to be true
         expect(output_types(s)).to include('video')
         expect(output_types(s)).not_to include('image')
-        expect(input_types(s)).to include('image')
       end
     end
   end

@@ -5,15 +5,11 @@ require 'tmpdir'
 require 'fileutils'
 require 'shellwords'
 
-class MonadicApp; end unless defined?(MonadicApp)
-module OpenAIHelper; end unless defined?(OpenAIHelper)
-module MonadicSharedTools; module FileOperations; end; end
-require_relative '../../../lib/monadic/adapters/text_to_speech_helper'
 require_relative '../../../apps/speech_draft_helper/speech_draft_helper_tools'
 
 # The speech is made in a run folder of the chat's folder and shown on the
-# work screen; without a chat it goes to the shared folder as before.
-RSpec.describe SpeechDraftHelperOpenAI do
+# work screen; without a chat, none is made.
+RSpec.describe SpeechDraftHelperTools do
   around do |example|
     Dir.mktmpdir('speech-spec') do |dir|
       @data = File.join(dir, 'data')
@@ -24,7 +20,7 @@ RSpec.describe SpeechDraftHelperOpenAI do
     end
   end
 
-  let(:app) { described_class.new }
+  let(:app) { Class.new { include SpeechDraftHelperTools }.new }
   let(:workbench) { Struct.new(:chat_id).new(Monadic::Workspace::Ids.generate(:chat)) }
 
   before do

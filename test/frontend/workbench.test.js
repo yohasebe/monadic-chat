@@ -499,9 +499,9 @@ describe('Workbench', () => {
   });
 
   test('names each item by its head, with its whole name', () => {
-    view([item({ name: '20261106-091233_generate_gpt-image-2_0.png' })]);
+    view([item({ name: '20261106-091233_generate_gpt-image-2.5-flare_0.png' })]);
     const head = document.querySelector('#workbench-view .workbench-section[data-item="i_1"] .workbench-section-head');
-    expect(head.textContent).toBe('20261106-091233_generate_gpt-image-2_0.png');
+    expect(head.textContent).toBe('20261106-091233_generate_gpt-image-2.5-flare_0.png');
   });
 
   test('names the item chosen by its head, still shown, and marks it as the current one', () => {

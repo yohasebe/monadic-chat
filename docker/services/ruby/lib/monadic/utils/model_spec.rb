@@ -524,9 +524,8 @@ module Monadic
         # rejects (the OpenAI tool offered DALL-E sizes for months after DALL-E
         # was removed). Returns [] when unknown, so a caller that guards on
         # empty keeps working if the vocabulary is missing.
-        # `model:` resolves a parameter whose accepted values differ per model —
-        # OpenAI quality does: gpt-image-2 rejects `xhigh` while the 2.5 models
-        # accept it and `max`. Omitting `model:` resolves for the provider's
+        # `model:` resolves a parameter whose accepted values differ per model
+        # (OpenAI's quality is listed so). Omitting `model:` resolves for the provider's
         # default image model, so an existing caller keeps the behaviour it had.
         #
         # Three cases are kept distinct, because collapsing them is how a caller

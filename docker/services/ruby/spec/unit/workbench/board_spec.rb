@@ -86,7 +86,6 @@ RSpec.describe "the workbench (board, artifact, approvals, record)" do
       first = add("a.png", "1")
       second = add("b.png", "2")
       expect(board.snapshot[:items].map { |i| i[:id] }).to eq([first["id"], second["id"]])
-      expect(board.latest_image["id"]).to eq(second["id"])
     end
 
     it "never writes over a file: a name that is taken gets -2" do
@@ -376,7 +375,7 @@ RSpec.describe "the workbench (board, artifact, approvals, record)" do
       item = add
       Monadic::Workbench::Board.reset!
       Monadic::Workspace::Chats::EPOCHS_LOCK.synchronize { Monadic::Workspace::Chats::EPOCHS.delete(chat) } # epochs start again
-      expect(board.latest_image["id"]).to eq(item["id"])
+      expect(board.snapshot[:items].map { |i| i[:id] }).to eq([item["id"]])
       result = board.accept(item_id: item["id"], action: "remove", operation_id: "op-00000001",
                             epoch: Monadic::Workspace::Chats.epoch(chat), sha256: item.dig("artifact", "sha256"))
       expect(result.first).to eq(:accepted)
@@ -440,16 +439,6 @@ RSpec.describe "the workbench (board, artifact, approvals, record)" do
       expect(Monadic::Workbench::Record.clean([entry.merge("content_type" => "image/jpeg")])).to be_nil
       expect(Monadic::Workbench::Record.clean([entry.merge("id" => "r_#{'a' * 20}", "action" => "saved")])).to be_nil
       expect(Monadic::Workbench::Record.clean("x")).to be_nil
-    end
-
-    it "names the image made last, by the newest message with a record of its form" do
-      second = entry.merge("id" => "r_#{'c' * 16}", "path" => entry["path"].sub("_cat.png", "_dog.png"),
-                           "name" => entry["name"].sub("_cat.png", "_dog.png"))
-      messages = [{ "artifacts" => [entry] }, { "artifacts" => [entry, second] }, { "text" => "later" },
-                  { "artifacts" => [{ "path" => "forged.png" }] }]
-      expect(Monadic::Workbench::Record.last_path(messages)).to eq(second["path"])
-      expect(Monadic::Workbench::Record.last_path([{ "text" => "none" }])).to be_nil
-      expect(Monadic::Workbench::Record.last_path(nil)).to be_nil
     end
   end
 end

@@ -364,13 +364,5 @@ RSpec.describe "the Monadic apps' state by turn" do
       delete(named)
       expect(Monadic::Substitution::Vocabulary.current_notebook(session)).to be_nil
     end
-
-    it "reuses the image a tool used, and none once that turn is deleted" do
-      tools = Class.new { include Monadic::SharedTools::MonadicSessionState }.new
-      used = run_reply { Monadic::Utils::ToolImageUtils.remember_image(tools, session, "work/in.png") }
-      expect(Monadic::Utils::ToolImageUtils.materialize_session_image(session)).to eq("in.png")
-      delete(used)
-      expect(Monadic::Utils::ToolImageUtils.materialize_session_image(session)).to be_nil
-    end
   end
 end

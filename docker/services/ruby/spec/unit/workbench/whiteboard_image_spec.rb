@@ -237,8 +237,7 @@ RSpec.describe "a whiteboard made an image" do
     caller = Monadic::Workbench::Caller.new(chat_id: chat, epoch: epoch, request_id: Monadic::Workspace::Ids.generate(:request),
                                             session: {}, tab: "tab-1", generation: 1)
     expect do
-      Monadic::Workbench::ImageTool.edit_source(session: { chat_id: chat, messages: [] }, workbench: caller, images: nil,
-                                                item: item["id"])
+      Monadic::Workbench::ImageTool.item_source(caller, item["id"])
     end.to raise_error(Monadic::Workbench::ImageTool::NoSource, /being made an image/)
   end
 

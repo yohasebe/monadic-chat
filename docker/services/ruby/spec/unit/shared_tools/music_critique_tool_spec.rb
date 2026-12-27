@@ -128,4 +128,34 @@ RSpec.describe MonadicSharedTools::MusicCritique::Tools do
 
     expect(sent.first[:prompt]).to include("user: #{'x' * 300}\n").and(satisfy { |prompt| !prompt.include?("x" * 301) })
   end
+
+  describe "what Gemini is asked for" do
+    let(:prompt) { tool.send(:build_critique_prompt, nil) }
+
+    it "names an instrument or an effect only when it is clearly heard" do
+      expect(prompt).to match(/clearly and directly hear/i)
+      expect(prompt).to match(/do not infer instruments from the genre/i)
+      expect(prompt).to match(/describe the sound/i)
+      expect(prompt).to match(/under-counting/i)
+      expect(prompt).to match(/effects and signal processing.*do not assert their use/im)
+    end
+
+    it "judges neither the production nor the sound quality" do
+      expect(prompt).to match(/production judgement/i)
+      expect(prompt).to match(/16 ?kHz mono/i)
+    end
+
+    it "hedges the genre, and keeps what is heard apart from what is inferred" do
+      expect(prompt).to match(/Genre\/style is an INFERENCE/i)
+      expect(prompt).to match(/never state one genre as a fact/i)
+      expect(prompt).to match(/Keep what you HEAR separate from what you INFER/i)
+      expect(prompt).to match(/do not flatten the prose/i)
+    end
+
+    it "gives both strengths and weaknesses, plainly" do
+      expect(prompt).to match(/BOTH notable strengths AND concrete weaknesses/i)
+      expect(prompt).to match(/timing that rushes or drags/i)
+      expect(prompt).to match(/never soften a real observation into a compliment/i)
+    end
+  end
 end

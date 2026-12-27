@@ -1340,34 +1340,6 @@ module OpenAIHelper
     context.each { |msg| msg["active"] = true if msg }
     strip_inactive_image_data(session)
 
-    # Prune old orchestration history to prevent the model from seeing stale
-    # tool results and making duplicate calls, while keeping enough rounds
-    # for iterative edit/variation workflows.
-    if @clear_orchestration_history
-      keep_rounds = @orchestration_keep_rounds || 1
-      Monadic::Utils::ExtraLogger.log { "OpenAI: Pruning orchestration history (keep #{keep_rounds} rounds)\n  Original context size: #{context.size}\n  self.class: #{self.class.name}" }
-
-      first_msg = context.first
-      user_indices = context.each_index.select { |i| context[i]&.[]("role") == "user" }
-
-      # keep_rounds+1 because we need N previous rounds + current user message
-      needed = keep_rounds + 1
-      if user_indices.length >= needed
-        keep_from = user_indices[-needed]
-        context = keep_from.zero? ? context : [first_msg] + context[keep_from..]
-      elsif user_indices.length >= 2
-        keep_from = user_indices.first
-        context = keep_from.zero? ? context : [first_msg] + context[keep_from..]
-      else
-        last_user_msg = context.reverse.find { |msg| msg&.[]("role") == "user" }
-        context = [first_msg]
-        context << last_user_msg if last_user_msg && first_msg != last_user_msg
-      end
-      context.compact.each { |msg| msg["active"] = true }
-
-      Monadic::Utils::ExtraLogger.log { "  Filtered context size: #{context.size}" }
-    end
-
     # Set the headers for the API request
     headers = {
       "Content-Type" => "application/json",
@@ -1747,10 +1719,6 @@ module OpenAIHelper
 
     obj["function_returns"] = context
 
-    # Image/Video Generator intercept
-    intercepted = intercept_openai_media_generation(context, session, &block)
-    return intercepted if intercepted
-
     return stop_reply(session, &block) if should_stop_for_errors?(session)
 
     # The tool that takes the reply's text ended the reply.
@@ -1871,111 +1839,6 @@ module OpenAIHelper
         ]
       }
     end
-  end
-
-  # Intercept image/video generation results to prevent unnecessary recursive API calls.
-  # Returns an Array result if intercepted, or nil to continue normal flow.
-  private def intercept_openai_media_generation(context, session, &block)
-    app_name = session[:parameters]["app_name"].to_s
-    return nil unless @clear_orchestration_history && (app_name.include?("ImageGenerator") || app_name.include?("VideoGenerator"))
-
-    context.each do |ctx|
-      next unless ctx[:content].is_a?(String)
-      response_content = ctx[:content]
-
-      if response_content.include?("image_url") || (response_content.include?('"success"') && response_content.include?("filename"))
-        begin
-          parsed = JSON.parse(response_content)
-          if parsed["image_url"]
-            image_url = parsed["image_url"]
-            prompt = parsed["prompt"] || "Image generation"
-
-            image_html = <<~HTML
-              <div class="prompt" style="margin-bottom: 15px;">
-                <b>generate</b>: #{prompt}
-              </div>
-              <div class="generated_image">
-                <img src="#{CGI.escapeHTML(image_url.to_s)}" style="max-width: 100%; border-radius: 8px; border: 1px solid #eee;">
-              </div>
-            HTML
-
-            block&.call({ "type" => "fragment", "content" => image_html, "is_first" => true })
-            block&.call({ "type" => "message", "content" => "DONE", "finish_reason" => "stop" })
-            return replies_as_is([{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => image_html } }] }])
-          elsif parsed["success"] && parsed["filename"]
-            filename = parsed["filename"]
-            prompt = parsed["prompt"] || "Media generation"
-            safe_filename = CGI.escapeHTML(filename.to_s)
-
-            if filename.to_s.end_with?(".mp4")
-              media_html = <<~HTML
-                <div class="prompt" style="margin-bottom: 15px;">
-                  <b>Prompt</b>: #{prompt}
-                </div>
-                <div class="generated_video">
-                  <video controls width="600">
-                    <source src="/data/#{safe_filename}" type="video/mp4" />
-                  </video>
-                </div>
-              HTML
-            else
-              media_html = <<~HTML
-                <div class="prompt" style="margin-bottom: 15px;">
-                  <b>generate</b>: #{prompt}
-                </div>
-                <div class="generated_image">
-                  <img src="/data/#{safe_filename}" style="max-width: 100%; border-radius: 8px; border: 1px solid #eee;">
-                </div>
-              HTML
-            end
-
-            block&.call({ "type" => "fragment", "content" => media_html, "is_first" => true })
-            block&.call({ "type" => "message", "content" => "DONE", "finish_reason" => "stop" })
-            return replies_as_is([{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => media_html } }] }])
-          end
-        rescue JSON::ParserError
-          # Continue to normal flow
-        end
-      end
-
-      if response_content.include?("Successfully saved video") || response_content.include?(".mp4")
-        if response_content =~ /\/data\/([^\s,]+\.mp4)/
-          video_filename = $1
-          prompt_match = response_content.match(/Original prompt: (.+?)(?:\n|$)/)
-          prompt = prompt_match ? prompt_match[1] : "Video generation"
-
-          video_html = <<~HTML
-            <div class="prompt" style="margin-bottom: 15px;">
-              <b>Prompt</b>: #{prompt}
-            </div>
-            <div class="generated_video">
-              <video controls width="600">
-                <source src="/data/#{CGI.escapeHTML(video_filename.to_s)}" type="video/mp4" />
-              </video>
-            </div>
-          HTML
-
-          block&.call({ "type" => "fragment", "content" => video_html, "is_first" => true })
-          block&.call({ "type" => "message", "content" => "DONE", "finish_reason" => "stop" })
-          return replies_as_is([{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => video_html } }] }])
-        end
-      end
-
-      if response_content.include?('"error"') || response_content.include?('"success":false') || response_content.include?('"success": false')
-        begin
-          parsed = JSON.parse(response_content)
-          error_msg = parsed["error"] || parsed["message"] || "Media generation failed"
-
-          block&.call({ "type" => "fragment", "content" => error_msg, "is_first" => true })
-          block&.call({ "type" => "message", "content" => "DONE", "finish_reason" => "stop" })
-          return replies_as_is([{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => error_msg } }] }])
-        rescue JSON::ParserError
-          # Continue to normal flow
-        end
-      end
-    end
-
-    nil
   end
 
   public

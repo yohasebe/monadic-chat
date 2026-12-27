@@ -30,7 +30,7 @@ The error says that the capability is not available for the provider, or which A
 | `AudioTranscriptionAgent` | `audio_transcription_agent(audio_path:, model:, response_format:, lang_code:)` | OpenAI `/v1/audio/transcriptions`, Gemini `generateContent` with inline audio, xAI `/v1/stt`; 25 MB limit |
 | `AudioTranscriptionAgent` (`timed_audio_transcription.rb`) | `timed_audio_transcript` for the `analyze_audio` tool | Speech segments transcribed one by one, with times; the run is kept in the chat's folder |
 | `VideoAnalyzeAgent` | `analyze_video(file:, item:, fps:, query:, session:, detailed:)` (`file` for a shared-folder name, as MCP passes it; `item` for a video on the work screen) | Frames from `extract_frames.py` in the Python container; at most 50 frames (20 for Claude) per request; transcript of the audio track; `detailed` splits long videos into up to 5 parts of up to 10 minutes |
-| `AudioAnalysisAgent` | `analyze(audio_path:, prompt:, model:)` | Qualitative music analysis with Gemini; used only by the Gemini variant of Music Analyst |
+| `AudioAnalysisAgent` | `analyze(audio_path:, prompt:, model:)` | Qualitative music analysis with Gemini; used by the `critique_music` tool (`music_critique` group) |
 
 The media agents call the providers directly with the `http` gem, retry a failed request once, and return a string starting with `ERROR:` on failure.
 

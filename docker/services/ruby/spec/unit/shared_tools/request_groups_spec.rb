@@ -202,9 +202,12 @@ RSpec.describe "The tools Chat opens on request" do
     expect(guard.refusal(session, "ChatOpenAI", "measure_music")).to start_with("❌")
   end
 
-  it "keeps the Music Analyst app's own tools as they were" do
-    names = guard.offered_names(entries(settings_of("MusicAnalystGemini")[:tools])).to_a
-    expect(names).to include("analyze_audio_features", "critique_audio")
-    expect(names).not_to include("measure_music")
+  it "offers Music Analyst and Music Tutor their tools from the start" do
+    analyst = guard.offered_names(entries(settings_of("MusicAnalystGemini")[:tools])).to_a
+    expect(analyst).to include("measure_music", "critique_music")
+    %w[OpenAI Claude Gemini Grok].each do |provider|
+      tutor = guard.offered_names(entries(settings_of("MusicLab#{provider}")[:tools])).to_a
+      expect(tutor).to include("measure_music", "play_chord", "play_scale", "play_interval", "play_progression", "generate_backing_track")
+    end
   end
 end

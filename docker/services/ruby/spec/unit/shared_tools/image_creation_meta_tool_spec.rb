@@ -31,12 +31,27 @@ RSpec.describe MonadicSharedTools::ImageCreation::MetaTools do
 
   it "changes the item named, and sends nothing without one" do
     source = image_tool::Source.new(board_input: { content_type: "image/png", bytes: "PNG" })
-    allow(image_tool).to receive(:item_source).with(desk, "i_1", nil).and_return(source)
+    allow(image_tool).to receive(:item_source).with(desk, "i_1").and_return(source)
 
     expect(tool.edit_image(item: "i_1", prompt: "Make it night", workbench: desk)).to eq("made")
     expect(sent).to eq([{ operation: "edit", prompt: "Make it night", size: nil, out_dir: "/job/out",
                           job_inputs: ["/job/in/input.png"] }])
     expect(tool.edit_image(prompt: "Make it night", workbench: desk)).to eq(MonadicSharedTools::ImageCreation::NO_ITEM)
+    expect(sent.size).to eq(1)
+  end
+
+  it "gives the further images named after the one to edit, and refuses more than the provider takes" do
+    source = image_tool::Source.new(board_input: { content_type: "image/png", bytes: "PNG" })
+    other = Monadic::Workbench::BoardEdit::Input.new(role: "original", bytes: "B", content_type: "image/png")
+    allow(image_tool).to receive(:item_source).with(desk, "i_1").and_return(source)
+    allow(image_tool).to receive(:item_image).and_return({ content_type: "image/png", bytes: "B" })
+
+    tool.edit_image(item: "i_1", prompt: "Put the hat on the fox", more_items: ["i_2"], workbench: desk)
+    expect(image_tool).to have_received(:run_job).with(desk, board_input: source.board_input, drawn: nil, others: [other])
+
+    most = MonadicSharedTools::ImageCreation::MOST_IMAGES.fetch("meta")
+    expect(tool.edit_image(item: "i_1", prompt: "Combine", more_items: (2..(most + 1)).map { |n| "i_#{n}" }, workbench: desk))
+      .to eq("❌ At most #{most} images go with one edit: nothing is edited.")
     expect(sent.size).to eq(1)
   end
 

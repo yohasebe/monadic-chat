@@ -16,4 +16,4 @@ cd docker/services/ruby
 bundle exec rspec spec/unit/utils/gemini_omni_video_spec.rb spec/unit/scripts/generators/video_generator_gemini_spec.rb spec/unit/adapters/vendors/gemini_video_tool_spec.rb
 ```
 
-The app-level tools are tested in `spec/unit/apps/video_generator_tools_spec.rb`.
+The tool the chats call (`create_video`) is tested in `spec/unit/shared_tools/media_creation_tools_spec.rb`.

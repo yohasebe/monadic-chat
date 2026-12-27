@@ -1470,13 +1470,6 @@ module Monadic
         end
       end
 
-      # The image on the desk (not put away) that arrived there last, or nil.
-      def latest_image
-        @lock.synchronize do
-          deep_dup(@data['items'].values.reverse.find { |item| item['artifact'] && item['place'] != 'stash' })
-        end
-      end
-
       # The put-away items whose name holds query (any case), the newest
       # first: { items: [{ 'id', 'kind', 'name' }] (at most limit), total: }.
       # area: only those of that Area (the files put away, the whiteboard's

@@ -2267,8 +2267,8 @@ const providerDefaults = {
     "code": ["gpt-6.2-sol", "gpt-6-sol", "gpt-5.6-sol", "gpt-5.4-mini"],
     "vision": ["gpt-6-luna", "gpt-5.6-luna", "gpt-5.4-mini"],
     "audio_transcription": ["gpt-transcribe"],
-    // First entry is the default. gpt-image-2 stops 2027-02-10.
-    "image": ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gpt-image-2"],
+    // First entry is the default.
+    "image": ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst"],
     "tts": ["gpt-audio-1.5"]
   },
   "anthropic": {
@@ -2385,17 +2385,12 @@ const imageGenerationOptions = {
     // Larger sizes cost proportionally more output tokens.
     "size": ["auto", "1024x1024", "1536x1024", "1024x1536", "1792x1024", "1024x1792",
              "2048x2048", "2048x1152", "3840x2160", "2160x3840"],
-    // Quality is per model: gpt-image-2 rejects `xhigh` ("The model
-    // 'gpt-image-2' does not support quality 'xhigh'"), while the 2.5 models
-    // accept it and `max`.
+    // Quality is per model.
     // A model listed in providerDefaults.openai.image must appear here, and a
     // model absent from this table is not resolvable — callers stop rather
     // than guess. Parameters other than the ones named here fall through to
     // the provider-level values above.
     "models": {
-      "gpt-image-2": {
-        "quality": ["auto", "low", "medium", "high"]
-      },
       "gpt-image-2.5-flare": {
         "quality": ["auto", "low", "medium", "high", "xhigh", "max"]
       },
@@ -2411,8 +2406,7 @@ const imageGenerationOptions = {
     },
     "output_format": ["png", "jpeg", "webp"],
     // transparent requires png or webp; entered preview 2026-08-20.
-    "background": ["auto", "transparent", "opaque"],
-    "input_fidelity": ["low", "high"]
+    "background": ["auto", "transparent", "opaque"]
   },
   "xai": {
     // These request values are

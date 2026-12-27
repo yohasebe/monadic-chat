@@ -1547,14 +1547,14 @@ RSpec.describe Monadic::MCP::Conduit do
 
     it "generates with openai and parses 'Saved file' output" do
       allow(described_class).to receive(:media_app_host).and_return(mhost)
-      allow(Monadic::Utils::ModelSpec).to receive(:default_image_model).with("openai").and_return("gpt-image-2")
+      allow(Monadic::Utils::ModelSpec).to receive(:default_image_model).with("openai").and_return("gpt-image-2.5-flare")
       expect(mhost).to receive(:generate_image_with_openai)
-        .with(hash_including(operation: "generate", model: "gpt-image-2", prompt: "a cat"))
-        .and_return("output: \nSaved file: /monadic/data/generate_gpt-image-2_123_0.png")
+        .with(hash_including(operation: "generate", model: "gpt-image-2.5-flare", prompt: "a cat"))
+        .and_return("output: \nSaved file: /monadic/data/generate_gpt-image-2.5-flare_123_0.png")
       result = described_class.call("monadic_generate_image", { "prompt" => "a cat" })
       expect(result[:success]).to be true
       expect(result[:provider]).to eq("openai")
-      expect(result[:files]).to match([a_string_matching(/#{MCP_RUN}generate_gpt-image-2_123_0\.png\z/)])
+      expect(result[:files]).to match([a_string_matching(/#{MCP_RUN}generate_gpt-image-2.5-flare_123_0\.png\z/)])
       expect(result[:budget][:tokens_spent]).to be > 0
     end
 
@@ -1589,7 +1589,7 @@ RSpec.describe Monadic::MCP::Conduit do
 
     it "maps an openai error output to failure" do
       allow(described_class).to receive(:media_app_host).and_return(mhost)
-      allow(Monadic::Utils::ModelSpec).to receive(:default_image_model).and_return("gpt-image-2")
+      allow(Monadic::Utils::ModelSpec).to receive(:default_image_model).and_return("gpt-image-2.5-flare")
       allow(mhost).to receive(:generate_image_with_openai).and_return("Error occurred: boom")
       result = described_class.call("monadic_generate_image", { "prompt" => "x" })
       expect(result[:success]).to be false

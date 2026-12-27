@@ -60,29 +60,20 @@ RSpec.describe "Videos kept in the chat's folder", :no_api do
       expect(Dir.glob(File.join(@data, "conversations/*/artifacts/*"))).to be_empty
     end
 
-    it "starts from no image of the conversation when the caller starts from an item only" do
+    it "starts from no image of the conversation" do
       generator(host, "v.mp4")
       upload = { "data" => "data:image/png;base64,#{['PNG'].pack('m0')}", "type" => "image/png" }
-      session = { messages: [{ "role" => "user", "images" => [upload] }] }
-
-      call(workbench: workbench, session: session, image_path: "cat.png", uploads: false)
-      call(workbench: workbench, session: session)
-
-      with_image = commands.map { |args| args.any? { |arg| arg.start_with?("--image") } }
-      expect(with_image).to eq([false, true])
+      call(workbench: workbench, session: { messages: [{ "role" => "user", "images" => [upload] }] })
+      expect(commands.last.grep(/\A--image/)).to be_empty
     end
 
-    it "does not keep the item as the image used last when the caller starts from an item only" do
+    it "starts from the item named, and removes the copy it was given" do
       generator(host, "v.mp4")
       allow(Monadic::Utils::ToolImageUtils).to receive(:write_item_image).and_return("conversations/c/in.png")
       allow(Monadic::Utils::ToolImageUtils).to receive(:discard_materialized)
-      kept = []
-      allow(Monadic::Utils::ToolImageUtils).to receive(:remember_image) { |*given| kept << given.last }
-
-      call(workbench: workbench, session: { messages: [] }, item: "i_1", uploads: false)
-      expect(kept).to eq([])
       call(workbench: workbench, session: { messages: [] }, item: "i_1")
-      expect(kept).to eq(["conversations/c/in.png"])
+      expect(commands.last).to include("--image", "conversations/c/in.png")
+      expect(Monadic::Utils::ToolImageUtils).to have_received(:discard_materialized).with("conversations/c/in.png")
     end
 
     it "makes nothing without a chat, and nothing at the top of the shared folder" do
@@ -109,6 +100,16 @@ RSpec.describe "Videos kept in the chat's folder", :no_api do
 
     def call(**opts)
       host.generate_video_with_grok_imagine(prompt: "a boat", **opts)
+    end
+
+    it_behaves_like "a video generator"
+  end
+
+  describe "Meta" do
+    let(:host) { Class.new { include MonadicHelper }.new }
+
+    def call(**opts)
+      host.generate_video_with_meta(prompt: "a boat", **opts)
     end
 
     it_behaves_like "a video generator"

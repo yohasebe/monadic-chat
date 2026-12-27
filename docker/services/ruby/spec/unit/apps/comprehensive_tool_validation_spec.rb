@@ -24,11 +24,6 @@ RSpec.describe 'Comprehensive Tool Validation' do
       agents: %w[openai_code_agent claude_code_agent grok_code_agent],
       providers: %w[OpenAI Claude Grok]
     },
-    'music_lab' => {
-      tools: %w[play_chord play_scale play_interval play_progression generate_backing_track],
-      agents: [],
-      providers: %w[OpenAI Claude Gemini Grok]
-    },
     'code_interpreter' => {
       tools: [],
       agents: %w[openai_code_agent grok_code_agent],
@@ -38,11 +33,6 @@ RSpec.describe 'Comprehensive Tool Validation' do
       tools: [],
       agents: %w[openai_code_agent grok_code_agent],
       providers: %w[OpenAI Grok]
-    },
-    'image_generator' => {
-      tools: %w[generate_image_with_openai generate_image_with_grok generate_image_with_gemini3_preview],
-      agents: [],
-      providers: %w[OpenAI Grok Gemini]
     },
     'jupyter_notebook' => {
       tools: %w[create_and_populate_jupyter_notebook],
@@ -68,11 +58,6 @@ RSpec.describe 'Comprehensive Tool Validation' do
       tools: %w[add_vocabulary_entry clear_vocabulary load_translation_context save_translation_context],
       agents: [],
       providers: %w[OpenAI]
-    },
-    'video_generator' => {
-      tools: %w[generate_video_with_gemini],
-      agents: [],
-      providers: %w[Gemini]
     },
     'voice_interpreter' => {
       tools: %w[set_target_language save_translation load_context],

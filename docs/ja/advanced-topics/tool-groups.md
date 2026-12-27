@@ -133,7 +133,7 @@
 - モデルの画像を読む能力で、画像のファイルの内容を説明する
 - 画像はアプリ自身のプロバイダーにだけ送られる
 
-**使っているアプリ**：Code Interpreter、Research Assistant、Speech Draft Helper
+**使っているアプリ**：Code Interpreter、Research Assistant
 
 #### Library Search（1 ツール）
 **必要なもの**：書庫（Qdrant と embeddings のコンテナ）
@@ -195,7 +195,7 @@
 - ツールにある知識：和音の名前、17 の音階、17 の音程、6 つのボイシング、楽器。引数の選択肢として持つ
 - 利用者が聞きたいと頼んだときに `request_tool("music_examples")` で開く
 
-**使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `media false` か `files false` としたアプリを除く。Music Lab は同じツールを自分のものとして持つ。[和音・音階・伴奏](../basic-usage/ai-tools.md#scores)を参照
+**使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `media false` か `files false` としたアプリを除く。Music Tutor では最初から開いている。[和音・音階・伴奏](../basic-usage/ai-tools.md#scores)を参照
 
 #### Backing Track（1 ツール）
 **必要なもの**：OpenAI、Anthropic、Gemini、xAI のどれかの Chat。Python コンテナ（楽譜を頼んだときに起動します）
@@ -204,7 +204,7 @@
 - ツールにある知識：伴奏の 5 つのスタイルと、メロディの 5 つのスタイルとそれぞれの響き。メロディは、和音の構成音と音階から生成器が書く
 - 利用者が伴奏や、和音に乗せるメロディを頼んだときに `request_tool("backing_track")` で開く
 
-**使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `media false` か `files false` としたアプリを除く。Music Lab は同じツールを自分のものとして持つ。[和音・音階・伴奏](../basic-usage/ai-tools.md#scores)を参照
+**使っているアプリ**：これらのプロバイダーの Chat。ただし `desk` で `media false` か `files false` としたアプリを除く。Music Tutor では最初から開いている。[和音・音階・伴奏](../basic-usage/ai-tools.md#scores)を参照
 
 #### Music Critique（1 ツール）
 **必要なもの**：Gemini の Chat と、Gemini の API キー
@@ -219,8 +219,8 @@
 **必要なもの**：OpenAI、Gemini、xAI、Meta の Chat
 
 - 説明から、その Chat のプロバイダーの画像のモデルに新しい画像を 1 枚作らせ、作業画面に表示する
-- サイズ（OpenAI、Meta）か縦横比（xAI）を受け取る。Gemini では縦横比は説明の中に書く
-- 作業画面の画像の項目（または画像の上に描いたホワイトボード）を、説明のとおりに変えた新しい画像を 1 枚、同じモデルに作らせる。その項目の画像が送られ、項目はそのまま残る
+- 画像のモデルと、プロバイダーごとの指定を受け取る：サイズ、品質、背景、形式、圧縮（OpenAI）、縦横比と解像度（Gemini）、縦横比と品質（xAI）、サイズ（Meta）
+- 作業画面の画像の項目（または画像の上に描いたホワイトボード）を、説明のとおりに変えた新しい画像を 1 枚、同じモデルに作らせる。その項目の画像が、挙げたほかの項目の画像と一緒に送られ（OpenAI は合わせて 16 枚、Gemini は 14 枚、xAI は 5 枚、Meta は 10 枚まで）、項目はそのまま残る
 - 1 回の呼び出しで送る要求は 1 つ。失敗した要求は、そのモデルにも別のモデルにも送り直さない
 - 利用者が絵を頼んだとき、または作業画面の絵を変えるよう頼んだときに、OpenAI では `request_tool("image_creation")`、Gemini では `request_tool("image_creation_gemini")`、xAI では `request_tool("image_creation_xai")`、Meta では `request_tool("image_creation_meta")` で開く
 

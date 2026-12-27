@@ -448,7 +448,7 @@ RSpec.describe 'Tool input boundaries' do
         Struct.new(:status, :body).new(status, '{"error":{"message":"busy"}}')
       end
       allow(Monadic::Utils::HttpClient).to receive(:generation).and_return(client)
-      result = script.generate_image(operation: 'edit', model: 'gpt-image-2', prompt: 'x', images: ['edit.png'])
+      result = script.generate_image(operation: 'edit', model: 'gpt-image-2.5-flare', prompt: 'x', images: ['edit.png'])
       expect(result[:success]).to be(false)
       expect(sent.size).to be > 1
       expect(sent.uniq.size).to eq(1)

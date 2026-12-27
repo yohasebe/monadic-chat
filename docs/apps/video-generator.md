@@ -4,7 +4,7 @@ Create videos from text descriptions or existing images using provider video mod
 
 ![Video Generator app icon](../assets/icons/video-generator.png ':size=40')
 
-Create videos from text descriptions (text-to-video) or from an image (image-to-video). Video Generator is available with Google Gemini (Gemini Omni) and xAI (Grok).
+Create videos from text descriptions (text-to-video) or from an image (image-to-video). Video Generator is available with Google Gemini (Gemini Omni) and xAI (Grok). It is [Chat](chat-apps.md) with the video tool open from the start.
 
 **Key Features:**
 -   **Text-to-video generation**: Create videos from text descriptions

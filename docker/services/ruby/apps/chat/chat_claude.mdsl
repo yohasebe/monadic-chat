@@ -54,7 +54,6 @@ app "ChatClaude" do
     allow_own_instructions true
     behaviors "iteration", "accumulation", "facilitation"
     initiate_from_assistant false
-    image_generation "disabled"
     group "Anthropic"
   end
 

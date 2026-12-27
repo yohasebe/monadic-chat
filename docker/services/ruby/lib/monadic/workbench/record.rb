@@ -46,20 +46,6 @@ module Monadic
 
         entry.slice(*FIELDS)
       end
-
-      # The path of the image made last in this conversation, by the
-      # messages' records (newest message first), or nil. What the record
-      # says is all this reads: a restart or a chat taken from the history
-      # gives the same answer.
-      def last_path(messages)
-        Array(messages).reverse_each do |message|
-          next unless message.is_a?(Hash)
-
-          entries = clean(message['artifacts'] || message[:artifacts])
-          return entries.last['path'] if entries
-        end
-        nil
-      end
     end
   end
 end

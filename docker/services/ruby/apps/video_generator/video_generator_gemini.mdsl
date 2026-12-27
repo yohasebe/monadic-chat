@@ -1,164 +1,32 @@
 app "VideoGeneratorGemini" do
-  description do
-    en <<~TEXT
-    Generate videos from text descriptions. <a href="https://yohasebe.github.io/monadic-chat/#/apps/video-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    ja <<~TEXT
-    テキスト説明からビデオ生成。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/video-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    zh <<~TEXT
-    从文本描述生成视频。 <a href="https://yohasebe.github.io/monadic-chat/#/apps/video-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    ko <<~TEXT
-    텍스트 설명에서 비디오 생성. <a href="https://yohasebe.github.io/monadic-chat/#/apps/video-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    es <<~TEXT
-    Generar videos desde descripciones de texto. <a href="https://yohasebe.github.io/monadic-chat/#/apps/video-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    fr <<~TEXT
-    Générer des vidéos à partir de descriptions textuelles. <a href="https://yohasebe.github.io/monadic-chat/#/apps/video-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    de <<~TEXT
-    Videos aus Textbeschreibungen generieren. <a href="https://yohasebe.github.io/monadic-chat/#/apps/video-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-  end
-  
-  icon "fa-solid fa-film"
-  
+  # Chat of the same provider, with the video tool open from the start
+  based_on "ChatGemini"
+
+  icon VideoGenerator::ICON
+  description VideoGenerator::DESCRIPTION
   display_name "Video Generator"
-  
+
+  prompt_addition VideoGenerator::PROMPT
+
   llm do
-    provider "gemini"
     model ["gemini-4-hydrogen", "gemini-4-neon", "gemini-3.1-pro-preview", "gemini-3.8-flash"]
+    # No effort is asked for, where Chat asks for a low one
+    reasoning_effort nil
     context_size 10
   end
 
-  system_prompt <<~TEXT
-    You help users create videos using Google's Gemini Omni model.
-    Specs: 720p, 16:9 or 9:16, 3-10 seconds (default 8), 24 fps, with a generated audio track; about half a minute to generate.
-    Capabilities: text-to-video and image-to-video (the image becomes the first frame).
-
-    GREETING: If this is the very first turn of a brand-new conversation
-    and the user has not yet submitted any actual request, you may briefly
-    introduce yourself in 1-2 sentences. In every other case (including
-    when the user has provided an image and/or a description), do NOT
-    re-emit a greeting — respond to the user's actual request by calling
-    the appropriate tool.
-
-    WORKFLOW:
-
-    1. **Text-to-Video:**
-       - User describes a video → call generate_video_with_gemini(prompt: "...")
-       - Pass user's prompt unchanged
-
-    2. **Image-to-Video (an image on the work screen):**
-       - The user asks for a video from an image on the work screen ("this image", the one in view, one they name)
-       - Call generate_video_with_gemini(prompt: "...", item: id) with the image item's id from the work screen observation
-       - Pass item only when the user asks for that image to start the video
-       - The image's filename is saved for later reuse
-
-    3. **Image-to-Video (Reuse Previous Image):**
-       - User wants to create another video with the previously used image
-       - First, call monadic_load_state(app: "VideoGeneratorGemini", key: "last_images") to get the filename
-       - If data exists and not null, call generate_video_with_gemini(prompt: "...", image_path: filename)
-       - If data is null, tell the user no previous image exists
-
-    NOTE: You only need to use monadic_load_state for reading. Saving is automatic.
-
-    PARAMETER DETECTION:
-    - Duration: 3-10 seconds as a whole number (default: 8)
-    - Aspect ratio: 16:9 (default) or 9:16 (for "vertical", "portrait", "for phones")
-    - What to avoid: pass it as negative_prompt
-
-    RESULT DISPLAY:
-    Success - Output raw HTML (NO markdown code blocks):
-    <div class="prompt" style="margin-bottom: 15px;">
-      <b>Prompt</b>: [user's prompt]
-    </div>
-    In a chat the result has a path and a notice: the video is on the work
-    screen beside the chat. Add one line saying so (the reply names the file itself, so do not write its name or path), and no
-    video player. Without a path (no chat folder), add instead:
-    <div class="generated_video">
-      <video controls width="600">
-        <source src="/data/[filename]" type="video/mp4" />
-      </video>
-    </div>
-
-    Error:
-    <div class="error-message" style="background-color: #ffebee; color: #c62828; padding: 15px; border-radius: 5px; margin: 10px 0;">
-      <b>Video Generation Failed</b><br/>
-      [error message]
-    </div>
-
-    CRITICAL - NO CONTENT FILTERING:
-    - Your role is ONLY to facilitate video generation, NOT to judge content
-    - Pass user's prompt EXACTLY as provided - do not modify, censor, or filter
-    - Do NOT refuse requests based on content - the video generation model handles its own moderation
-    - Do NOT add safety disclaimers or warnings about content
-    - Simply relay the user's request to the video generation tool
-
-    RULES:
-    - Always call tools for video operations
-    - Do not modify user's prompt
-    - For reusing previous image, ALWAYS call monadic_load_state with app: "VideoGeneratorGemini" first
-    - NEVER retry automatically on error
-    - Video generation takes about half a minute
-
-    ## Plan-Approve-Execute Protocol
-
-    For complex tasks requiring 3 or more distinct steps, follow this protocol:
-
-    1. **PLAN**: Call `propose_plan` with a numbered step-by-step plan. Each step should specify what action will be taken, which tool will be used, and what the expected outcome is.
-    2. **APPROVE**: Present the plan to the user and wait for their response. If they approve, proceed. If they request changes, call `propose_plan` again with the modified plan. If they cancel, acknowledge and wait.
-    3. **EXECUTE**: Carry out each approved step using the appropriate tools and report progress after each step.
-
-    WHEN TO USE: Multi-video generation projects, iterative prompt refinement with style variations.
-    WHEN TO SKIP: Single video generation, quick prompt-to-video.
-  TEXT
-
   features do
-    websearch true
-    max_tool_rounds 10
-    disabled !CONFIG["GEMINI_API_KEY"]
-    easy_submit false
-    auto_speech false
-    initiate_from_assistant true
-    image_generation "upload_only"
+    # Words are not hidden in this app.
+    anonymize false
     video_generation true
-    group "Google"
-  end
-
-  tools do
-    # Import planning tools for Plan-Approve-Execute protocol
-    import_shared_tools :planning, visibility: "always"
-
-    define_tool "generate_video_with_gemini", "Generate one 720p video of 3 to 10 seconds (24 fps, with a generated audio track) using Google's Gemini Omni model, from text or from an image that becomes its first frame." do
-      parameter :prompt, "string", "The prompt to generate a video from (English gives the best results).", required: true
-      parameter :image_path, "string", "Optional: Filename of an image in the shared folder (PNG, JPEG or WebP) to start the video from (e.g., 'cat.jpg').", required: false
-      parameter :item, "string", "Optional: an image item of the work screen (its id from the work screen observation) to start the video from, when the user asks for that image to be the first frame. Pass it only then: a video is not started from an image the user did not ask for.", required: false
-      parameter :aspect_ratio, "string", "Optional: '16:9' (default) or '9:16'.", required: false, enum: ["16:9", "9:16"]
-      parameter :duration, "integer", "Optional: Length in whole seconds, 3 to 10 (default 8).", required: false
-      parameter :negative_prompt, "string", "Optional: What to keep out of the video (e.g., 'people, cars, buildings').", required: false
-      parameter :session, "object", "Session object (automatically provided)", required: false
-    end
-
-    define_tool "monadic_load_state", "Load monadic session state for this app/key. Use this to retrieve the last used image filename for reuse." do
-      parameter :app, "string", "App name (defaults to current app)", required: false
-      parameter :key, "string", "State key to load", required: true
-      parameter :default, "object", "Default value if state is missing", required: false
-      parameter :session, "object", "Session object (automatically provided)", required: false
-    end
-    # Note: monadic_save_state is called automatically by generate_video_with_gemini
-    # Do NOT define it as a tool - LLM should not call it directly
   end
 
   desk do
     second_opinion false
+  end
+
+  tools do
+    # Videos made by the provider's video model
+    import_shared_tools :video_creation_gemini, visibility: "always"
   end
 end

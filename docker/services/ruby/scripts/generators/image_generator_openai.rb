@@ -47,8 +47,8 @@ ALLOWED_IMAGE_MODELS = resolve_openai_image_models
 # and generate_image checks again for any caller that reaches it directly, so
 # an unsupported quality cannot travel to a request the API will reject.
 #
-# Quality is per model — gpt-image-2 rejects `xhigh` while the 2.5 models
-# accept it — so the model and the quality are only meaningful together.
+# Quality is per model, so the model and the quality are only meaningful
+# together.
 def image_request_problem(options)
   model = options[:model].to_s
   return "No image model specified." if model.empty?
@@ -155,10 +155,6 @@ if __FILE__ == $PROGRAM_NAME
       options[:output_compression] = comp.to_i
     end
   
-    opts.on("--fidelity FIDELITY", "Input fidelity for edits (high/low)") do |fidelity|
-      options[:input_fidelity] = fidelity
-    end
-
     opts.on("-n", "--count COUNT", "Number of images to generate") do |count|
       options[:n] = count.to_i
     end
@@ -364,7 +360,6 @@ def generate_image(options, num_retrials = retrials_of(options))
         body[:output_format] = options[:output_format] if options[:output_format]
         body[:background] = options[:background] if options[:background]
         body[:output_compression] = options[:output_compression] if options[:output_compression]
-        body[:input_fidelity] = options[:input_fidelity] if options[:input_fidelity]
 
         puts "Sending JSON edit request with prompt: #{options[:prompt]}" if options[:verbose]
         puts "Image references: #{img_refs.size}" if options[:verbose]
@@ -390,7 +385,6 @@ def generate_image(options, num_retrials = retrials_of(options))
         form[:output_format] = options[:output_format] if options[:output_format]
         form[:background] = options[:background] if options[:background]
         form[:output_compression] = options[:output_compression].to_s if options[:output_compression]
-        form[:input_fidelity] = options[:input_fidelity] if options[:input_fidelity]
 
         # Add images with proper MIME types
         options[:image_data].each do |name, mime_type, bytes|

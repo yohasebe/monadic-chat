@@ -105,17 +105,17 @@ In Chat on OpenAI, Claude, Gemini, Meta and Grok, ask to hear a chord, a scale, 
 
 The score is written on this computer, in the Python container, which is started when the first one is asked for; nothing is sent to a provider to make it. Each tool carries its own knowledge: the chord, scale and interval tools know the names of 17 scales and 17 intervals and the voicings of a chord, and the backing track tool knows how each style plays and how a melody is built from the chords.
 
-The tools are opened only when you ask to hear something. They are not offered in a chat that hides words, or in an app whose `desk` block sets `media false` or `files false`. For lessons in music theory, where the AI explains and suggests what to practise, use the Music Lab app.
+The tools are opened only when you ask to hear something. They are not offered in a chat that hides words, or in an app whose `desk` block sets `media false` or `files false`. For lessons in music theory, where the AI explains and suggests what to practise, use the [Music Tutor](../apps/music-apps.md#music-tutor) app.
 
 ## Images :id=images
 
-In Chat on OpenAI, Gemini, Grok or Meta, ask for a picture ("Make an image of a red fox in the snow"), and the AI has the image model of that provider (OpenAI, Gemini, xAI or Meta) make it: a description goes in a request of its own, and the image appears on the work screen as a file in the chat's folder. On OpenAI, Grok and Meta you can name a size or proportions.
+In Chat on OpenAI, Gemini, Grok or Meta, ask for a picture ("Make an image of a red fox in the snow"), and the AI has the image model of that provider (OpenAI, Gemini, xAI or Meta) make it: a description goes in a request of its own, and the image appears on the work screen as a file in the chat's folder. You can name the image model, the size or proportions, and the quality or resolution.
 
-To change a picture on the work screen, ask for the change ("Make the sky a sunset"): the image goes to the same model with your words, and a new image appears beside the first, which stays as it is. Draw on the image with the whiteboard to mark where the change goes.
+To change a picture on the work screen, ask for the change ("Make the sky a sunset"): the image goes to the same model with your words, and a new image appears beside the first, which stays as it is. Name further images on the work screen to combine them or use them as references. Draw on the image with the whiteboard to mark where the change goes.
 
 A request that fails is not sent again, to that model or to another; ask once more to try again.
 
-The tools are opened only when you ask for a picture or for a change to one. They are not offered in a chat that hides words, or in an app whose `desk` block sets `files false`. To choose among image models, use the Image Generator app.
+The tools are opened only when you ask for a picture or for a change to one. They are not offered in a chat that hides words, or in an app whose `desk` block sets `files false`. [Image Generator](../apps/image-generator.md) has the same tools open from the start.
 
 ## Videos and Music :id=videos-music
 

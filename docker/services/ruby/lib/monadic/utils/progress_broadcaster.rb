@@ -11,7 +11,7 @@ module Monadic
     #
     # Usage:
     #   ProgressBroadcaster.with_progress(source: "ImageGenerator",
-    #                                     label: "Generating image with gpt-image-2") do
+    #                                     label: "Generating image with an image model") do
     #     send_command(command: cmd, container: "ruby")
     #   end
     module ProgressBroadcaster

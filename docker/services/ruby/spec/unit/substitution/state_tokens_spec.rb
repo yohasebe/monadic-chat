@@ -3,69 +3,35 @@
 require_relative "../../spec_helper"
 require "monadic/substitution/vocabulary"
 
-# Coverage for the session-state image/notebook vocabulary tokens.
-# These are NOT in DEFAULT_TOKENS — an app opts in via `vocabulary do; use
-# :last_generated_image; end`. ${LAST_GENERATED_IMAGE} = the image the assistant
-# produced (monadic_state "last_images" / legacy keys).
-RSpec.describe "Monadic::Substitution::Vocabulary image/notebook tokens" do
+# The session-state token ${NOTEBOOK} is not in DEFAULT_TOKENS: an app opts in
+# via `vocabulary do; use :notebook; end`.
+RSpec.describe "Monadic::Substitution::Vocabulary notebook token" do
   let(:described) { Monadic::Substitution::Vocabulary }
 
   describe "BUILTINS registry" do
-    it "registers :last_generated_image as ${LAST_GENERATED_IMAGE} with :expand display" do
-      meta = described::BUILTINS[:last_generated_image]
-      expect(meta[:token]).to eq("LAST_GENERATED_IMAGE")
-      expect(meta[:display]).to eq(:expand)
-      expect(meta[:description]).to be_a(String).and(satisfy { |d| !d.empty? })
-    end
-
     it "registers :notebook as ${NOTEBOOK} with :expand display" do
       meta = described::BUILTINS[:notebook]
       expect(meta[:token]).to eq("NOTEBOOK")
       expect(meta[:display]).to eq(:expand)
     end
 
-    it "keeps the opt-in image/notebook tokens OUT of DEFAULT_TOKENS" do
-      %i[last_generated_image notebook].each do |t|
-        expect(described::DEFAULT_TOKENS).not_to include(t)
-      end
+    it "keeps the opt-in notebook token OUT of DEFAULT_TOKENS" do
+      expect(described::DEFAULT_TOKENS).not_to include(:notebook)
     end
   end
 
   describe ".tokens_for (per-app applicability)" do
-    it "excludes the opt-in tokens for an app that does not declare them" do
+    it "excludes the opt-in token for an app that does not declare them" do
       tokens = described.tokens_for(nil)
-      expect(tokens).not_to include(:last_generated_image)
       expect(tokens).not_to include(:notebook)
       expect(tokens).to include(:shared)
     end
 
-    it "includes the image tokens when the app opts in via `use`" do
-      settings = { vocabulary: { tokens: [:last_generated_image], enabled: true } }
-      expect(described.tokens_for(settings)).to include(:last_generated_image)
+    it "includes the notebook token when the app opts in via `use`" do
+      settings = { vocabulary: { tokens: [:notebook], enabled: true } }
+      expect(described.tokens_for(settings)).to include(:notebook)
     end
   end
-
-  describe ".last_generated_image (assistant output)" do
-    it "reads the unified monadic_state last_images slot (basename)" do
-      session = {
-        parameters: { "app_name" => "ImageGeneratorOpenAI" },
-        monadic_state: {
-          "ImageGeneratorOpenAI" => { last_images: { data: ["sub/dir/cat_2026.png"], version: 1 } }
-        }
-      }
-      expect(described.last_generated_image(session)).to eq("cat_2026.png")
-    end
-
-    it "no longer reads the session-only single-image key" do
-      session = { parameters: { "app_name" => "ImageGeneratorGemini" }, gemini3_last_image: "/monadic/data/gemini_img.png" }
-      expect(described.last_generated_image(session)).to be_nil
-    end
-
-    it "returns nil when nothing has been generated" do
-      expect(described.last_generated_image({ parameters: { "app_name" => "ImageGeneratorOpenAI" } })).to be_nil
-    end
-  end
-
 
   describe ".current_notebook" do
     it "reads notebook_filename from the monadic_state context slot" do

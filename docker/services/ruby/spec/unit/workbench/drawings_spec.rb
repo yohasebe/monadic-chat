@@ -178,7 +178,7 @@ RSpec.describe Monadic::Workbench::Drawings do
       digests = board.drawing_on(item["id"])[:digests]
       allow(board).to receive(:look_target).and_return(nil)
       allow(Monadic::Workbench::Board).to receive(:existing).with(chat).and_return(board)
-      edit = -> { Monadic::Workbench::ImageTool.edit_source(session: session, workbench: caller_for, images: nil, item: item["id"]) }
+      edit = -> { Monadic::Workbench::ImageTool.item_source(caller_for, item["id"]) }
       expect { edit.call }.to raise_error(Monadic::Workbench::ImageTool::NoSource, /open the image on the work screen/i)
       allow(board).to receive(:look_target).and_return(Monadic::Workbench::Board::Target.new(board.item(item["id"]), 1))
       allow(board).to receive(:still_selected?).and_return(true)

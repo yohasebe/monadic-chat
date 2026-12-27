@@ -84,11 +84,6 @@ module GrokCompaction
     threshold = grok_compaction_threshold(app)
     return input if threshold.nil? || threshold == :disabled
 
-    # Orchestration-history pruning (AutoForge image variations etc.) already
-    # bounds context for the turn; running compaction on top would fight it.
-    # The two context-reduction strategies are mutually exclusive.
-    return input if @clear_orchestration_history
-
     cache = validated_compaction_cache(session, app, model, threshold)
 
     # input[0] is the converted system message; the rest is the conversation.

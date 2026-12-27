@@ -18,33 +18,32 @@ require "stringio"
 # including a 400 that says the model does not accept this quality, which no
 # number of retries can change.
 #
-# Quality is per model: gpt-image-2 rejects `xhigh` while the 2.5 models accept
-# it, so model and quality are only meaningful together.
+# Quality is per model, so model and quality are only meaningful together.
 RSpec.describe "image_generator_openai request validation" do
   let(:script) { GeneratorScriptLoader.load("image_generator_openai.rb") }
 
   describe "what it refuses before any request" do
     it "rejects a quality the chosen model does not accept" do
-      problem = script.image_request_problem(model: "gpt-image-2", quality: "xhigh")
+      problem = script.image_request_problem(model: "gpt-image-2.5-flare", quality: "hd")
 
-      expect(problem).to include("xhigh", "gpt-image-2")
+      expect(problem).to include("hd", "gpt-image-2.5-flare")
       # The message carries what the model may ask for instead, so the caller
       # can correct itself rather than guess.
       expect(problem).to include("auto", "low", "medium", "high")
     end
 
     it "accepts the same quality on a model that supports it" do
-      # Positive control: without this, "rejects xhigh" would also pass on a
+      # Positive control: without this, "rejects hd" would also pass on a
       # validator that rejected everything.
       expect(script.image_request_problem(model: "gpt-image-2.5-flare", quality: "xhigh")).to be_nil
-      expect(script.image_request_problem(model: "gpt-image-2", quality: "high")).to be_nil
+      expect(script.image_request_problem(model: "gpt-image-2.6-sunburst", quality: "high")).to be_nil
     end
 
     it "rejects a model that is not offered" do
       problem = script.image_request_problem(model: "gpt-image-9", quality: "auto")
 
       expect(problem).to include("gpt-image-9")
-      expect(problem).to include("gpt-image-2")
+      expect(problem).to include("gpt-image-2.5-flare")
     end
 
     it "rejects a request with no model" do
@@ -54,8 +53,8 @@ RSpec.describe "image_generator_openai request validation" do
     it "lets an omitted quality through to the API's own default" do
       # The facade used to default to "standard", a DALL-E term outside every
       # current vocabulary. Nothing may reintroduce a literal default here.
-      expect(script.image_request_problem(model: "gpt-image-2")).to be_nil
-      expect(script.image_request_problem(model: "gpt-image-2", quality: nil)).to be_nil
+      expect(script.image_request_problem(model: "gpt-image-2.5-flare")).to be_nil
+      expect(script.image_request_problem(model: "gpt-image-2.5-flare", quality: nil)).to be_nil
     end
   end
 
@@ -67,8 +66,8 @@ RSpec.describe "image_generator_openai request validation" do
       options = Monadic::Utils::ModelSpec.send(:load_image_generation_options)
       original = options["openai"]["models"]
       begin
-        options["openai"]["models"] = original.reject { |name, _| name == "gpt-image-2" }
-        expect(script.image_request_problem(model: "gpt-image-2")).to include("vocabulary")
+        options["openai"]["models"] = original.reject { |name, _| name == "gpt-image-2.5-flare" }
+        expect(script.image_request_problem(model: "gpt-image-2.5-flare")).to include("vocabulary")
       ensure
         options["openai"]["models"] = original
       end
@@ -79,7 +78,7 @@ RSpec.describe "image_generator_openai request validation" do
       original = defaults["openai"]["image"]
       begin
         defaults["openai"]["image"] = []
-        expect(script.image_request_problem(model: "gpt-image-2", quality: "high")).to include("catalog")
+        expect(script.image_request_problem(model: "gpt-image-2.5-flare", quality: "high")).to include("catalog")
       ensure
         defaults["openai"]["image"] = original
       end
@@ -123,10 +122,10 @@ RSpec.describe "image_generator_openai request validation" do
     it "reports the validation error rather than dying on an undefined method" do
       # The first version of this validation was defined below the CLI block
       # that called it, so every image request died here with NoMethodError.
-      out = cli_outcome("-o", "generate", "-m", "gpt-image-2", "-p", "x", "-q", "xhigh")
+      out = cli_outcome("-o", "generate", "-m", "gpt-image-2.5-flare", "-p", "x", "-q", "hd")
 
       expect(out).not_to include("NoMethodError")
-      expect(out).to include("xhigh", "gpt-image-2")
+      expect(out).to include("hd", "gpt-image-2.5-flare")
       expect(out).to include("auto, low, medium, high")
     end
 
@@ -163,7 +162,7 @@ RSpec.describe "image_generator_openai request validation" do
         recorder
       end
 
-      cli_outcome("-o", "generate", "-m", "gpt-image-2", "-p", "x", "-q", "max")
+      cli_outcome("-o", "generate", "-m", "gpt-image-2.5-flare", "-p", "x", "-q", "hd")
 
       expect(attempts).to eq(0)
     end
@@ -171,7 +170,7 @@ RSpec.describe "image_generator_openai request validation" do
     it "leaves no definitions behind on Object" do
       # The isolation is the point: without it, a later example would inherit
       # whatever an earlier one defined.
-      run_cli("-o", "generate", "-m", "gpt-image-2", "-p", "x", "-q", "xhigh")
+      run_cli("-o", "generate", "-m", "gpt-image-2.5-flare", "-p", "x", "-q", "hd")
 
       expect(Object.private_method_defined?(:image_request_problem)).to be(false)
       expect(Object.private_method_defined?(:generate_image)).to be(false)
@@ -183,11 +182,11 @@ RSpec.describe "image_generator_openai request validation" do
       # Second line of defence for anything that does not go through the CLI.
       allow(script).to receive(:get_api_key).and_return("sk-test")
 
-      result = script.generate_image(operation: "generate", model: "gpt-image-2",
-                                     prompt: "x", quality: "max")
+      result = script.generate_image(operation: "generate", model: "gpt-image-2.5-flare",
+                                     prompt: "x", quality: "hd")
 
       expect(result[:success]).to be(false)
-      expect(result[:message]).to include("max", "gpt-image-2")
+      expect(result[:message]).to include("hd", "gpt-image-2.5-flare")
     end
   end
 
@@ -255,12 +254,12 @@ RSpec.describe "image_generator_openai request validation" do
     end
 
     it "sends an ordinary quality unchanged" do
-      expect(capture_request(model: "gpt-image-2", quality: "high")[:quality]).to eq("high")
+      expect(capture_request(model: "gpt-image-2.5-flare", quality: "high")[:quality]).to eq("high")
     end
 
     it "omits the field rather than sending an empty one" do
       [nil, "", "  "].each do |blank|
-        body = capture_request(model: "gpt-image-2", quality: blank)
+        body = capture_request(model: "gpt-image-2.5-flare", quality: blank)
         expect(body).not_to have_key(:quality), "quality=#{blank.inspect} was sent as #{body[:quality].inspect}"
       end
     end
@@ -304,7 +303,7 @@ RSpec.describe "image_generator_openai request validation" do
       allow(Monadic::Utils::HttpClient).to receive(:generation).and_return(poster)
       allow(script).to receive(:get_api_key).and_return("sk-test")
 
-      result = script.generate_image(operation: "generate", model: "gpt-image-2",
+      result = script.generate_image(operation: "generate", model: "gpt-image-2.5-flare",
                                      prompt: "x", quality: "high")
       [calls, result]
     end

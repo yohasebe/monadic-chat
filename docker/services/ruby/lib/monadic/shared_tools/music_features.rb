@@ -5,9 +5,12 @@ require_relative "../utils/container_dependencies"
 
 module MonadicSharedTools
   # The features measured from an audio or MIDI file of the work screen:
-  # the tool of the `music_features` group (Registry), and what the Music
-  # Analyst app says of a measurement.
+  # the tool of the `music_features` group (Registry).
   module MusicFeatures
+    BARS_A_ROW = 4
+    BARS_SHOWN = 200
+    CHORDS_LISTED = 24
+
     module Tools
       include Monadic::Utils::MusicFeatures
 
@@ -19,7 +22,7 @@ module MonadicSharedTools
       def measure_music(item:, session: nil, workbench: nil)
         return "❌ Give the id of an audio or MIDI file on the work screen." if item.to_s.strip.empty?
 
-        file = music_file(item: item, session: session, workbench: workbench)
+        file = music_file(item: item, workbench: workbench)
         return "❌ The music was not measured: #{file[:error]}" if file[:error]
 
         ready = Monadic::Utils::ContainerDependencies.python_ready?(reason: "measuring music")
@@ -42,7 +45,7 @@ module MonadicSharedTools
         lines = ["**Measured features** (estimated by signal processing):"]
 
         if (dur = result["duration_seconds"])
-          lines << "- Duration: #{(dur / 60).to_i}:#{format('%02d', (dur % 60).to_i)}"
+          lines << "- Duration: #{clock(dur)}"
         end
         if result.key?("tempo")
           bpm = result.dig("tempo", "bpm").to_f
@@ -50,7 +53,8 @@ module MonadicSharedTools
         end
         if (key = result.dig("key", "key"))
           mode = result.dig("key", "mode")
-          lines << "- Key: #{key}#{mode ? " #{mode}" : ''}"
+          sure = result.dig("key", "confidence").to_f
+          lines << "- Key: #{key}#{mode ? " #{mode}" : ''}#{" (confidence #{(sure * 100).round}%)" if sure.positive?}"
         end
         if (bpb = result.dig("time_signature", "beats_per_bar"))
           nv = result.dig("time_signature", "note_value") || 4
@@ -62,18 +66,14 @@ module MonadicSharedTools
           # Drop spurious brief No-Chord blips (monophonic solo lines make madmom
           # emit short "N.C." spans between real chords); keep N.C. spans >= 1s as
           # genuinely chord-less passages. `.to_f` is nil-safe — chord entries may
-          # carry no duration. Then collapse consecutive duplicates.
+          # carry no duration.
           meaningful = chords.reject { |c| c["chord"] == "N.C." && c["duration"].to_f < 1.0 }
-          seq = meaningful.map { |c| c["chord"] }.compact.chunk_while { |a, b| a == b }.map(&:first)
-          if seq.any?
-            suffix = seq.length > 24 ? " …" : ""
-            lines << "- Chords: #{seq.first(24).join(' - ')}#{suffix}"
-          end
+          lines.concat(chord_lines(meaningful, result.dig("tempo", "bpm").to_f, result.dig("time_signature", "beats_per_bar").to_i))
         end
 
         sections = result["sections"]
         if sections.is_a?(Array) && sections.any?
-          lines << "- Sections: #{sections.map { |s| s['label'] }.compact.join(', ')}"
+          lines << "- Sections: #{sections.map { |s| section_said(s) }.compact.join(', ')}"
         end
 
         # MIDI files additionally carry per-track instrument info.
@@ -89,6 +89,53 @@ module MonadicSharedTools
 
         lines << "- Summary: #{result['description']}" if result["description"]
         lines.join("\n")
+      end
+
+      # The chords bar by bar, as a chart, when the beat and the chords'
+      # times are known; otherwise their order.
+      def chord_lines(chords, bpm, beats)
+        bars = chords_by_bar(chords, bpm, beats)
+        if bars.empty?
+          order = chords.map { |c| c["chord"] }.compact.chunk_while { |a, b| a == b }.map(&:first)
+          return [] if order.empty?
+
+          return ["- Chords: #{order.first(MusicFeatures::CHORDS_LISTED).join(' - ')}#{' …' if order.length > MusicFeatures::CHORDS_LISTED}"]
+        end
+
+        cut = bars.length > MusicFeatures::BARS_SHOWN
+        ["- Chords, one cell a bar#{" (the first #{MusicFeatures::BARS_SHOWN} of #{bars.length} bars)" if cut}:"] +
+          bars.first(MusicFeatures::BARS_SHOWN).each_slice(MusicFeatures::BARS_A_ROW).map { |row| "  | #{row.join(' | ')} |" }
+      end
+
+      # The chord that sounds longest in each bar, counted from the start of
+      # the file; [] when it cannot be told. A bar without one keeps the
+      # chord before it.
+      def chords_by_bar(chords, bpm, beats)
+        return [] unless bpm.positive? && beats.positive? && chords.any? && chords.all? { |c| c["chord"] && c["time"] }
+
+        bar = beats * 60.0 / bpm
+        spans = chords.map { |c| [c["chord"], c["time"].to_f, c["time"].to_f + c["duration"].to_f] }
+        count = [((spans.last[2] / bar) - 0.05).ceil, 1].max
+        sounding = Array.new(count) { Hash.new(0.0) }
+        spans.each do |chord, from, to|
+          ((from / bar).floor..(to / bar).floor).each do |at|
+            shared = [to, (at + 1) * bar].min - [from, at * bar].max
+            sounding[at][chord] += shared if at < count && shared.positive?
+          end
+        end
+        last = spans.first[0]
+        sounding.map { |heard| last = heard.empty? ? last : heard.max_by { |_, seconds| seconds }.first }
+      end
+
+      # A section as its label, with its times when they are known.
+      def section_said(section)
+        return section["label"] unless section["label"] && section["start"] && section["end"]
+
+        "#{section['label']} (#{clock(section['start'])}-#{clock(section['end'])})"
+      end
+
+      def clock(seconds)
+        "#{(seconds.to_f / 60).to_i}:#{format('%02d', (seconds.to_f % 60).to_i)}"
       end
     end
   end

@@ -52,10 +52,9 @@ RSpec.describe "Images of the work screen for videos and music" do
   end
 
   describe "a video's first frame" do
-    it "is the image named, written in the run folder, before an image uploaded with the message" do
+    it "is the image named, written in the run folder" do
       item = put("cat.png", png)
-      uploaded = { messages: [{ "role" => "user", "images" => [{ "data" => "data:image/png;base64,AAAA", "type" => "image/png" }] }] }
-      path = Monadic::Utils::ToolImageUtils.materialize_session_image(uploaded, into: job, item: item["id"], workbench: workbench)
+      path = Monadic::Utils::ToolImageUtils.source_image(into: job, item: item["id"], workbench: workbench)
       expect(path).to start_with("conversations/c/artifacts/j_1/").and end_with(".png")
       expect(File.binread(File.join(@data, path))).to eq(png)
     end
@@ -64,7 +63,7 @@ RSpec.describe "Images of the work screen for videos and music" do
       notes = put("notes.md", "# notes")
       [notes["id"], "i_gone"].each do |id|
         expect do
-          Monadic::Utils::ToolImageUtils.materialize_session_image({ messages: [] }, into: job, item: id, workbench: workbench)
+          Monadic::Utils::ToolImageUtils.source_image(into: job, item: id, workbench: workbench)
         end.to raise_error(Monadic::Utils::ToolImageUtils::ImageMaterializationError, /nothing is made/)
       end
       expect(Dir.children(job[:path])).to be_empty
@@ -74,7 +73,7 @@ RSpec.describe "Images of the work screen for videos and music" do
       item = put("cat.png", png)
       File.binwrite(File.join(@data, "cat.png"), "not an image now")
       expect do
-        Monadic::Utils::ToolImageUtils.materialize_session_image({ messages: [] }, into: job, item: item["id"], workbench: workbench)
+        Monadic::Utils::ToolImageUtils.source_image(into: job, item: item["id"], workbench: workbench)
       end.to raise_error(Monadic::Utils::ToolImageUtils::ImageMaterializationError)
       expect(Dir.children(job[:path])).to be_empty
     end

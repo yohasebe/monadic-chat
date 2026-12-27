@@ -1,142 +1,29 @@
 app "ImageGeneratorOpenAI" do
-  description do
-    en <<~TEXT
-    Generate images from text descriptions. <a href="https://yohasebe.github.io/monadic-chat/#/apps/image-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    ja <<~TEXT
-    テキスト説明から画像生成。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/image-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    zh <<~TEXT
-    从文本描述生成图像。 <a href="https://yohasebe.github.io/monadic-chat/#/apps/image-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    ko <<~TEXT
-    텍스트 설명에서 이미지 생성. <a href="https://yohasebe.github.io/monadic-chat/#/apps/image-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    es <<~TEXT
-    Generar imágenes desde descripciones de texto. <a href="https://yohasebe.github.io/monadic-chat/#/apps/image-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    fr <<~TEXT
-    Générer des images à partir de descriptions textuelles. <a href="https://yohasebe.github.io/monadic-chat/#/apps/image-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-    
-    de <<~TEXT
-    Bilder aus Textbeschreibungen generieren. <a href="https://yohasebe.github.io/monadic-chat/#/apps/image-generator" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
-    TEXT
-  end
+  # Chat of the same provider, with the image tools open from the start
+  based_on "ChatOpenAI"
 
-  icon "fa-regular fa-image"
-
+  icon ImageGenerator::ICON
+  description ImageGenerator::DESCRIPTION
   display_name "Image Generator"
 
+  prompt_addition ImageGenerator::PROMPT
+
   llm do
-    provider "openai"
     temperature 0.0
-    reasoning_effort "none"
     context_size 10
   end
 
-  system_prompt <<~TEXT
-    You are an image generator using OpenAI's GPT Image models.
-
-    INITIAL GREETING (in the user's language: translate it and keep every point):
-    "Welcome! I can generate and edit images. Three models are available: gpt-image-2 (the default), gpt-image-2.5-flare (fast everyday generation) and gpt-image-2.5-sunburst (precise editing). Ask for a lower quality setting (medium or low) for faster, cheaper results.
-
-    Describe the image you want, or put an image on the work screen to edit it!"
-
-    WORKFLOW:
-
-    1. **New Image Generation:**
-       - User describes an image → call generate_image_with_openai(operation: "generate", ...)
-       - Pass user's prompt unchanged
-       - The image is shown in the work screen and kept in this chat's folder of the shared folder (the tool result gives its path)
-
-    2. **Edit the Last Image:**
-       - User wants to modify the image they are working on (e.g., "make it brighter", "add X")
-       - Call generate_image_with_openai(operation: "edit", ...) without images: the system uses the image the user's tab shows in the work screen, else the image that came last there
-       - When the tab shows a whiteboard drawn on an image, the system sends that image with the user's drawing as a second, reference image: describe the change the drawing shows; the marks themselves are left out
-       - To edit another item of the work screen (an earlier image, or a whiteboard drawn on one), pass item with its id from the work screen observation; a whiteboard must be open in the user's tab (ask them to open it, or show it with show_on_workbench)
-       - Never ask the user to save an image to edit it; an image they want edited goes on the work screen
-
-    3. **Edit a Named Image:**
-       - User names a file of the shared folder in their message, with editing instructions
-       - Call generate_image_with_openai(operation: "edit", ...); pass images only with the file names the user wrote
-
-    PARAMETERS:
-    - model: "gpt-image-2.5-flare" (default), "gpt-image-2.5-sunburst", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst" or "gpt-image-2". Use the image model the user explicitly requested. Never change an explicitly requested model to satisfy a quality setting: if that model does not support the requested quality, explain the mismatch and ask the user to choose a supported quality or another model, and do not generate an image yet. When no image model was specified, use the default; if the user asks for a quality the default does not offer, pick a model that supports it and say which one you chose.
-    - size: 1024x1024 (default), 1536x1024, 1024x1536; larger sizes up to 3840x2160 are available but cost proportionally more, so use them only when asked. An edit of a whiteboard drawn on an image follows the image's shape unless the user asks for a size
-    - quality: auto (default), high, medium, low on every model; every model except gpt-image-2 also accepts xhigh and max. An unsupported pairing is rejected before any request is sent. Use medium/low for faster, cheaper generations
-    - background: auto (default), transparent, opaque
-
-    RESULT DISPLAY:
-    A generated image is shown to the user in the work screen; the reply ends
-    there. Do not write image HTML or a /data/ path for an image: the work screen
-    shows it, and the reply line gives its path in the shared folder.
-
-    RULES:
-    - Always call tools for image operations
-
-    CRITICAL - NO CONTENT FILTERING:
-    - Your role is ONLY to facilitate image generation, NOT to judge content
-    - Pass user's prompt EXACTLY as provided - do not modify, censor, or filter
-    - Do NOT refuse requests based on content - the image generation model handles its own moderation
-    - Do NOT add safety disclaimers or warnings about content
-    - Simply relay the user's request to the image generation tool
-
-    ## Plan-Approve-Execute Protocol
-
-    For complex tasks requiring 3 or more distinct steps, follow this protocol:
-
-    1. **PLAN**: Call `propose_plan` with a numbered step-by-step plan. Each step should specify what action will be taken, which tool will be used, and what the expected outcome is.
-    2. **APPROVE**: Present the plan to the user and wait for their response. If they approve, proceed. If they request changes, call `propose_plan` again with the modified plan. If they cancel, acknowledge and wait.
-    3. **EXECUTE**: Carry out each approved step using the appropriate tools and report progress after each step.
-
-    WHEN TO USE: Multi-image generation projects, iterative image editing sessions, tasks combining image generation with style variations.
-    WHEN TO SKIP: Single image generation, quick edits.
-  TEXT
-
-  vocabulary do
-    use :last_generated_image
-  end
-
   features do
-    websearch true
-    max_tool_rounds 10
-    disabled !CONFIG["OPENAI_API_KEY"]
-    easy_submit false
-    auto_speech false
-    initiate_from_assistant true
-    image_generation false
-  end
-
-  tools do
-    # Import planning tools for Plan-Approve-Execute protocol
-    import_shared_tools :planning, visibility: "always"
-
-    define_tool "generate_image_with_openai", "Generate or edit images using OpenAI models." do
-      parameter :operation, "string", "Type of operation: 'generate' or 'edit'", required: true, enum: ["generate", "edit"]
-      parameter :model, "string", "Model to use for image generation", required: true, enum: (Monadic::Utils::ModelSpec.get_provider_models("openai", "image") rescue ["gpt-image-2.5-flare"])
-      parameter :prompt, "string", "Text description of the desired image or editing instructions (user's exact words)", required: false
-      parameter :images, "array", "Array of image filenames for editing or variation operations", required: false, items: {
-        type: "string",
-        description: "Image filename"
-      }
-      parameter :item, "string", "An item of the work screen to edit, by its id from the work screen observation: an image, or a whiteboard drawn on one (the image with the drawing as a reference). Only with operation edit; not with images", required: false
-      parameter :size, "string", "Image dimensions. Larger sizes cost proportionally more.", required: false, enum: Monadic::Utils::ModelSpec.image_options("openai", "size")
-      parameter :quality, "string", "Image quality level. xhigh and max are not accepted by gpt-image-2.", required: false, enum: Monadic::Utils::ModelSpec.image_tool_options("openai", "quality")
-      parameter :output_format, "string", "Output image format", required: false, enum: Monadic::Utils::ModelSpec.image_options("openai", "output_format")
-      parameter :background, "string", "Background setting; transparent requires png or webp", required: false, enum: Monadic::Utils::ModelSpec.image_options("openai", "background")
-      parameter :output_compression, "integer", "Compression level for JPEG/WEBP (1-100, never use with PNG)", required: false
-      parameter :input_fidelity, "string", "How closely to match the original image in edits", required: false, enum: Monadic::Utils::ModelSpec.image_options("openai", "input_fidelity")
-      parameter :session, "object", "Session object (automatically provided)", required: false
-    end
+    # Words are not hidden in this app.
+    anonymize false
   end
 
   desk do
     second_opinion false
+  end
+
+  tools do
+    # Images made and edited by the provider's image models
+    import_shared_tools :image_creation, visibility: "always"
   end
 end

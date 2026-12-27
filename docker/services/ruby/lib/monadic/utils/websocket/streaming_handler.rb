@@ -284,7 +284,7 @@ module WebSocketHelper
     return [] unless Monadic::Workspace::Ids.valid?(:chat, chat_id)
 
     app_settings = defined?(APPS) && APPS[obj["app_name"]] ? APPS[obj["app_name"]].settings : {}
-    return [] if app_settings["image_generation"] || obj["app_name"].to_s.match?(/ImageGenerator|VideoGenerator/)
+    return [] if app_settings["image_generation"].to_s == "true"
 
     model = Monadic::TurnSettings.accepted(obj, session[:parameters]).model
     return [] if model && !Monadic::Utils::ModelSpec.vision_capability?(model)

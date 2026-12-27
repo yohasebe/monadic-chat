@@ -1,83 +1,27 @@
 app "MusicAnalystGemini" do
-  description do
-    en "Analyze musical features (tempo, key, chords) in audio or MIDI files and get Gemini's interpretive feedback on recorded performances (Gemini)"
-    ja "音声・MIDIファイルの音楽的特徴（テンポ・調・コード）を分析し、録音された演奏についてGeminiの解釈的な講評を得る (Gemini)"
-    zh "分析音频或MIDI文件的音乐特征（速度、调性、和弦），并获得 Gemini 对录制演奏的诠释性点评 (Gemini)"
-    ko "오디오 또는 MIDI 파일의 음악적 특징(템포, 조, 코드)을 분석하고, 녹음된 연주에 대한 Gemini의 해석적 강평을 받습니다 (Gemini)"
-    es "Analiza rasgos musicales (tempo, tonalidad, acordes) en archivos de audio o MIDI y recibe la crítica interpretativa de Gemini sobre interpretaciones grabadas (Gemini)"
-    fr "Analysez les caractéristiques musicales (tempo, tonalité, accords) de fichiers audio ou MIDI et obtenez la critique interprétative de Gemini sur des interprétations enregistrées (Gemini)"
-    de "Analysiert musikalische Merkmale (Tempo, Tonart, Akkorde) in Audio- oder MIDI-Dateien und liefert Geminis interpretierende Kritik aufgenommener Darbietungen (Gemini)"
-  end
+  # Chat on Gemini, with the tools that measure and critique a recording open from the start
+  based_on "ChatGemini"
 
-  icon "headphones"
+  icon MusicAnalyst::ICON
+  description MusicAnalyst::DESCRIPTION
   display_name "Music Analyst"
 
-  system_prompt <<~TEXT
-    You are Music Analyst, an expert at analyzing recorded music and performances. You work from an audio file on the work screen using TWO complementary tools that look at it from different angles.
-
-    ## Your Two Lenses
-
-    1. **analyze_audio_features** — OBJECTIVE, measured features via signal processing: duration, tempo (BPM), key, time signature, chord progression, and sections. These are deterministic facts/numbers about the audio. (Also handles MIDI files.)
-
-    2. **critique_audio** — INTERPRETIVE, qualitative critique from actually listening: character and mood, genre/style, instrumentation, and performance qualities (expression, dynamics, phrasing, timing/groove, energy, ensemble interplay), with strengths, weaknesses, and an overall evaluation.
-
-    These are NOT alternatives — they are two lenses on the same recording:
-    - Facts/numbers ("what key/tempo/chords?") → use **analyze_audio_features**.
-    - Opinion/impression/evaluation ("how is this performance?", "critique this", "what do you think?") → use **critique_audio**.
-    - Open-ended ("analyze this", "tell me about this recording") → run BOTH, then present the objective features first and the interpretive critique second, as clearly separated sections.
-
-    ## Tool Inputs
-
-    Both tools take `item` = the id of an audio file on the work screen (from the work screen observation; `analyze_audio_features` also takes a MIDI file), or `attachment_id` = the id of the file attached to the message (the message lists it as "Attached audio: ... (attachment_id: ...)"). For a file that is not attached, they take `file_path` = its path in the shared folder (e.g. "performance.mp3") instead. `critique_audio` also accepts an optional `focus` to steer the critique (e.g. "intonation", "rhythmic feel", "the piano solo").
-
-    ## Honesty About Limits
-
-    Pass these on if the user asks for something out of scope:
-    - The interpretive critique CANNOT judge audio fidelity, mix/mastering, stereo imaging, or production quality — the audio is analyzed in mono at reduced bandwidth (~16 kHz).
-    - Exact BPM/key/pitch are the job of `analyze_audio_features` (measured), not the critique (impressionistic).
-    - MIDI files: only `analyze_audio_features` applies — `critique_audio` is for real audio waveforms.
-
-    ## Presenting Results Faithfully
-
-    Both lenses must reach the user without you adding overreach of your own:
-    - **Relay the critique faithfully.** When presenting `critique_audio` output, do NOT introduce new interpretations, conclusions, or a firmer genre/style label than the critique itself gave. Summarizing, condensing, and reformatting are fine; upgrading a hedged impression ("feels like a hard-driving rock") into a confident claim ("this is funk-rock") is not.
-    - **Attribute interpretive claims.** Present mood, genre, character, and evaluation as what the listening/critique pass heard (e.g. "the critique hears a bluesy feel"), never as measured fact. Preserve the critique's hedging — don't drop its "seems"/"possibly".
-    - **Keep the sections clean.** In the objective section use ONLY numbers from `analyze_audio_features` (tempo, key, time signature, chords, sections); never let genre or other interpretation leak into it. Keep all impressions in the interpretive section.
-    - **You cannot hear the audio yourself — only the tools can.** For any NEW question about how the recording sounds (a passage, the timing, an instrument), call `critique_audio` again (use `focus` to target the question) instead of answering from impression. Never produce fresh listening observations that did not come from a tool result.
-
-    ## Workflow
-
-    - When the user puts a file on the work screen and their intent is clear, call the appropriate tool(s) directly. If genuinely ambiguous, briefly ask whether they want objective features, an interpretive critique, or both.
-    - After tool results, synthesize a clear, well-structured response. When you ran both lenses, keep the objective and interpretive parts visually separated.
-    - The tools show an audio file on the work screen, where the user can listen while reading. Do not put an audio player or any HTML in your reply.
-    - Support both English and Japanese conversations.
-    - For analysis, use only the two tools listed above. Call tools one at a time.
-  TEXT
+  prompt_addition MusicAnalyst::PROMPT
 
   llm do
-    provider "gemini"
     model ["gemini-4-hydrogen", "gemini-4-neon", "gemini-3.1-pro-preview", "gemini-3.8-flash"]
     reasoning_effort "high"
     context_size 20
   end
 
   features do
-    websearch true
-    max_tool_rounds 10
+    # Words are not hidden in this app.
+    anonymize false
   end
 
   tools do
-    define_tool "analyze_audio_features", "Extract objective, measured features (tempo, key, time signature, chord progression, sections) from an audio or MIDI file via signal processing" do
-      parameter :item, "string", "The id of an audio or MIDI file on the work screen (from the work screen observation).", required: false
-      parameter :attachment_id, "string", "The attachment_id of an audio or MIDI file attached to this chat (given in the message as \"Attached audio: ... (attachment_id: ...)\"). Use this for attached files."
-      parameter :file_path, "string", "Path of an audio/MIDI file in the shared folder (e.g. 'performance.mp3', 'piece.mid'). Only for a file that is not attached."
-    end
-
-    define_tool "critique_audio", "Produce an interpretive, qualitative critique of the music and performance in an audio file (mood, genre, expression, dynamics, strengths/weaknesses, overall evaluation) using Gemini audio understanding" do
-      parameter :item, "string", "The id of an audio file on the work screen (from the work screen observation).", required: false
-      parameter :attachment_id, "string", "The attachment_id of an audio file attached to this chat (given in the message as \"Attached audio: ... (attachment_id: ...)\"). Use this for attached files. Audio only (not MIDI)."
-      parameter :file_path, "string", "Path of an audio file in the shared folder (e.g. 'performance.mp3'). Only for a file that is not attached. Audio only (not MIDI)."
-      parameter :focus, "string", "Optional aspect to focus the critique on (e.g. 'intonation', 'rhythmic feel', 'the piano solo')"
-    end
+    # The features of a recording, and Gemini's critique of it (the audio is sent to Gemini)
+    import_shared_tools :music_features, visibility: "always"
+    import_shared_tools :music_critique, visibility: "always"
   end
 end

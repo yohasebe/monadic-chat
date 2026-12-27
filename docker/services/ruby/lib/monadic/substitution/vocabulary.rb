@@ -72,16 +72,9 @@ module Monadic
           resolve: ->(session) { Monadic::Substitution::Vocabulary.conversation_language(session) }
         },
         # Session-state tokens (NOT in DEFAULT_TOKENS): an app opts in via
-        # `vocabulary do; use :last_generated_image; end` so the variable only appears
-        # where it is meaningful (image generators, Jupyter). The plumbing that
-        # populates the state already exists (image tools save "last_images",
-        # Jupyter tools save "notebook_filename"); these resolvers only read it.
-        last_generated_image: {
-          token: "LAST_GENERATED_IMAGE",
-          description: "The filename of the most recent image YOU generated in this session.",
-          display: :expand,
-          resolve: ->(session) { Monadic::Substitution::Vocabulary.last_generated_image(session) }
-        },
+        # `vocabulary do; use :notebook; end` so the variable only appears
+        # where it is meaningful. The Jupyter tools save "notebook_filename";
+        # the resolver only reads it.
         notebook: {
           token: "NOTEBOOK",
           description: "The filename of the Jupyter notebook currently in use.",
@@ -234,31 +227,6 @@ module Monadic
         lang = nil if lang == "auto"
         lang ||= params["ui_language"] || params[:ui_language]
         lang
-      end
-
-      # @param session [Hash]
-      # @return [String, nil] the most recently generated image in this
-      #   session, or nil. An image a reply made comes first, by its path in the
-      #   shared folder as the messages' records say (Monadic::Workbench::Record);
-      #   then the basename in the monadic_state "last_images" slot for the
-      #   active app, which chats made before the workbench carry.
-      #
-      # Scope (decision): `${LAST_GENERATED_IMAGE}` is opted into (MDSL `use :last_generated_image`)
-      # only by the dedicated Image Generator apps, which have the iterative
-      # generate→edit workflow. Other image-producing apps are intentionally
-      # excluded: the Video Generator's "last_images" holds an INPUT image (not
-      # a generated output), and apps like Concept Visualizer emit SVG/PNG
-      # without populating this slot, so a token there would always be nil.
-      # Returns the FIRST filename of the most recent generation batch, matching
-      # the semantics of fetch_last_images_from_session used by the edit flow.
-      # The key contract here is locked by state_token_keys_contract_spec.rb.
-      def last_generated_image(session)
-        made = Monadic::Workbench::Record.last_path(session[:messages] || session["messages"])
-        return made if made
-
-        data = app_state(session, "last_images")
-        first = data.is_a?(Array) ? data.first : nil
-        first && !first.to_s.empty? ? File.basename(first.to_s) : nil
       end
 
       # @param session [Hash]

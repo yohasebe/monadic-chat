@@ -8,11 +8,10 @@ require "base64"
 require "shellwords"
 require_relative "../../../lib/monadic/workspace/ids"
 require_relative "../../../lib/monadic/workbench/image_tool"
-require_relative "../../../apps/image_generator/image_generator_tools"
+require_relative "../../../lib/monadic/shared_tools/image_creation"
 
 # An edit of an image with a drawing on it as the reference: the original
-# first, then the board as drawn, said so before the user's words; an item
-# of the work screen named by its id comes before anything else.
+# first, then the board as drawn, said so before the user's words.
 RSpec.describe "Editing an image with what was drawn on it" do
   include BoardOnImage
 
@@ -83,42 +82,34 @@ RSpec.describe "Editing an image with what was drawn on it" do
   end
 
   describe "which images an edit takes" do
-    it "takes the picture and the board as drawn when the tab shows a whiteboard drawn on an image" do
-      board_on(photo)
-      source = tool.edit_source(session: session, workbench: workbench, images: nil)
+    it "takes the picture and the board as drawn for a whiteboard drawn on an image" do
+      source = tool.item_source(workbench, board_on(photo)["id"])
       expect(source.drawn?).to be(true)
       expect(source.inputs.map(&:role)).to eq(%w[original reference])
       expect(source.inputs.map(&:bytes)).to eq([photo_bytes, drawn_bytes])
       expect(tool.edit_prompt(source, "make the roof red")).to eq("#{tool::DRAWN_NOTE}make the roof red")
-      expect(tool.edit_prompt(Monadic::Workbench::ImageTool::Source.new(images: ["a.png"]), "x")).to eq("x")
+      expect(tool.edit_prompt(tool::Source.new(board_input: { bytes: "x" }), "x")).to eq("x")
     end
 
-    it "takes an image named by its id though the tab shows another item" do
+    it "takes the image named though the tab shows another item" do
       image = photo
       board_on(image)
-      source = tool.edit_source(session: session, workbench: workbench, images: nil, item: image["id"])
+      source = tool.item_source(workbench, image["id"])
       expect(source.drawn?).to be(false)
       expect(source.board_input[:bytes]).to eq(photo_bytes)
     end
 
-    it "edits nothing for an item not on the work screen, an item named with images, a text, or a plain board" do
-      image = photo
+    it "edits nothing for an item not on the work screen, a text, or a plain board" do
       File.write(File.join(@data, "notes.txt"), "a")
       text, = board.add_file(path: "notes.txt", origin: origin, epoch: epoch)
-      expect { tool.edit_source(session: session, workbench: workbench, images: nil, item: "i_#{'0' * 20}") }
-        .to raise_error(tool::NoSource, /not on the work screen/)
-      expect { tool.edit_source(session: session, workbench: workbench, images: ["a.png"], item: image["id"]) }
-        .to raise_error(tool::NoSource, /not both/)
-      expect { tool.edit_source(session: session, workbench: workbench, images: nil, item: text["id"]) }
-        .to raise_error(tool::NoSource, /not an image/)
-      whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
-      expect { tool.edit_source(session: session, workbench: workbench, images: nil) }
-        .to raise_error(tool::NoSource, /no picture/)
+      plain = whiteboard.create(chat, app_name: "ChatOpenAI", origin: origin, epoch: epoch)
+      { "i_#{'0' * 20}" => /not on the work screen/, text["id"] => /not an image/, plain["id"] => /no picture/ }.each do |id, why|
+        expect { tool.item_source(workbench, id) }.to raise_error(tool::NoSource, why)
+      end
     end
 
     it "puts the original first and the reference second in the job's inputs" do
-      board_on(photo)
-      source = tool.edit_source(session: session, workbench: workbench, images: nil)
+      source = tool.item_source(workbench, board_on(photo)["id"])
       seen = nil
       tool.run_job(workbench, drawn: source.inputs) do |_out, inputs|
         seen = inputs.map { |path| [File.basename(path), Monadic::Workbench::JobOutput.read_input(path)] }
@@ -151,44 +142,35 @@ RSpec.describe "Editing an image with what was drawn on it" do
       sent
     end
 
+    def app_with(tools, *helpers)
+      Class.new(MonadicApp) { [*helpers, tools].each { |mod| include mod } }.new
+    end
+
     it "OpenAI: the original then the reference, the shape left to follow the original, what each is said first" do
-      app = ImageGeneratorOpenAI.new
-      sent = sent_to_script(app) do
-        app.generate_image_with_openai(operation: "edit", model: "gpt-image-2", prompt: "make the roof red", item: plain["id"],
-                                       session: session, workbench: workbench)
-      end
+      app = app_with(MonadicSharedTools::ImageCreation::Tools)
+      sent = sent_to_script(app) { app.edit_image(prompt: "make the roof red", item: plain["id"], workbench: workbench) }
       expect(sent[:inputs]).to eq([photo_bytes, drawn_bytes])
       expect(sent[:words][sent[:words].index("--size") + 1]).to eq("auto")
       expect(sent[:prompt]).to eq("#{tool::DRAWN_NOTE}make the roof red")
     end
 
-    it "Grok: the original then the reference, what each is said first" do
-      app = ImageGeneratorGrok.new
-      sent = sent_to_script(app) do
-        app.generate_image_with_grok(operation: "edit", prompt: "make the roof red", item: plain["id"], session: session,
-                                     workbench: workbench)
-      end
+    it "xAI: the original then the reference, what each is said first" do
+      app = app_with(MonadicSharedTools::ImageCreation::XaiTools)
+      sent = sent_to_script(app) { app.edit_image(prompt: "make the roof red", item: plain["id"], workbench: workbench) }
       expect(sent[:inputs]).to eq([photo_bytes, drawn_bytes])
-      expect(sent[:prompt]).to include(tool::DRAWN_NOTE.strip)
+      expect(sent[:prompt]).to eq("#{tool::DRAWN_NOTE}make the roof red")
     end
 
     it "Gemini: the original then the reference, what each is said first" do
-      app = ImageGeneratorGemini.new
+      app = app_with(MonadicSharedTools::ImageCreation::GeminiTools, GeminiHelper)
       given = nil
       allow(app).to receive(:generate_image_with_gemini_native) do |**args|
         given = args
         '{"success":false,"message":"stopped"}'
       end
-      app.generate_image_with_gemini(operation: "edit", prompt: "make the roof red", item: plain["id"], session: session,
-                                     workbench: workbench)
+      app.edit_image(prompt: "make the roof red", item: plain["id"], workbench: workbench)
       expect(given[:images].map { |i| Base64.strict_decode64(i["data"].split(",").last) }).to eq([photo_bytes, drawn_bytes])
       expect(given[:prompt]).to eq("#{tool::DRAWN_NOTE}make the roof red")
-    end
-
-    it "takes an item only to edit" do
-      app = ImageGeneratorGemini.new
-      expect(app.generate_image_with_gemini(operation: "generate", prompt: "x", item: plain["id"], session: session,
-                                            workbench: workbench)).to start_with("❌")
     end
   end
 end

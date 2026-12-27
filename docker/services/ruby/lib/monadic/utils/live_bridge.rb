@@ -3,6 +3,7 @@
 require 'async'
 require 'async/queue'
 require 'async/condition'
+require 'async/semaphore'
 require 'async/http/endpoint'
 require 'async/websocket/client'
 require 'json'
@@ -193,6 +194,7 @@ module Monadic
       @silent = 0
       @still = 0.0
       @closed = Async::Condition.new
+      @giving = Async::Semaphore.new(1)
       @transcript = LiveTranscript.new
       @answered = {}
       @errors = 0
@@ -393,13 +395,13 @@ module Monadic
       log { "connection not cut: #{e.class}" }
     end
 
-    # What was left to give at the closing is given, for a while, before
-    # the end is told.
+    # What is being given at the closing, and what was left to give, is
+    # given, for a while, before the end is told.
     def given
-      last = @last
-      return unless last && !last.finished?
-
-      Async::Task.current.with_timeout(@limits[:exit]) { last.wait }
+      Async::Task.current.with_timeout(@limits[:exit]) do
+        @last&.wait
+        @giving.acquire { nil }
+      end
     rescue StandardError
       nil
     end
@@ -831,11 +833,16 @@ module Monadic
       false
     end
 
+    # One list at a time, in the order they came.
     def give(list)
-      list.each do |said|
-        @said.call(said)
-      rescue StandardError => e
-        log { "card failed: #{e.class}" }
+      return if list.empty?
+
+      @giving.acquire do
+        list.each do |said|
+          @said.call(said)
+        rescue StandardError => e
+          log { "card failed: #{e.class}" }
+        end
       end
     end
 

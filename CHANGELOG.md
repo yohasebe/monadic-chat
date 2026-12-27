@@ -25,6 +25,7 @@
     - Keys that could not be read because 1Password was locked, declined or did not answer are reported together in the main window
     - The `Open` menu has `Open in Internal Browser`, which opens Monadic Chat in the internal browser window whatever `Browser Mode` is set to
     - `Open noVNC` is removed from the `Open` menu, and the Selenium container publishes no port; the browser is seen on the work screen
+    - MCP: `monadic_generate_image` and `monadic_generate_video` refuse a `provider` they do not support
     - A page's dialog in the work screen's browser shows its text field and its buttons with their frames
     - A page's dialog in the work screen's browser is answered with `OK` or `Cancel` (with the text a prompt asks for), or `Leave` or `Stay`, in place of `Close`
     - The Workflow Viewer and the app's description show `Tools (Always)` and `Tools (Conditional)` closed, with a count; click one to open it

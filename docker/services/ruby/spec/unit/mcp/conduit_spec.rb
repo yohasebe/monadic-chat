@@ -1528,6 +1528,28 @@ RSpec.describe Monadic::MCP::Conduit do
     end
   end
 
+  describe "a provider named for a generated image or video" do
+    before { allow(described_class).to receive(:require_background_job).and_return(nil) }
+
+    { "monadic_generate_image" => %w[meta mistral veo], "monadic_generate_video" => %w[meta openai] }.each do |tool, names|
+      it "is refused by #{tool} where it is not supported, and nothing is sent" do
+        expect(described_class).not_to receive(:invoke_image_generator)
+        expect(described_class).not_to receive(:invoke_video_generator)
+        names.each do |name|
+          expect { described_class.call(tool, { "prompt" => "a cat", "provider" => name }) }
+            .to raise_error(ArgumentError, /Unsupported provider: #{name}/)
+        end
+      end
+    end
+
+    it "is taken by its other names, and is the default when none is named" do
+      image = ->(name) { described_class.send(:normalize_image_provider, name) }
+      video = ->(name) { described_class.send(:normalize_video_provider, name) }
+      expect([nil, "openai", "Google", "gemini", "xai", "grok"].map(&image)).to eq(%w[openai openai gemini gemini grok grok])
+      expect([nil, "veo", "google", "gemini", "xai", "grok"].map(&video)).to eq(%w[gemini gemini gemini gemini grok grok])
+    end
+  end
+
   describe "monadic_generate_image" do
     let(:mhost) { double("media_host") }
 

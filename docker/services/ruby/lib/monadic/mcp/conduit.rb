@@ -1707,14 +1707,21 @@ module Monadic
 
       # Map a requested provider onto a supported TTS label (default openai).
       def normalize_tts_provider(value)
-        v = value.to_s.strip.downcase
-        return "openai" if v.empty?
         # "google" is kept as another name for Gemini, for earlier callers.
-        return "gemini" if v == "google"
-        return v if TTS_PROVIDERS.include?(v)
+        named_provider(value, TTS_PROVIDERS, default: "openai", aliases: { "google" => "gemini" })
+      end
 
-        # Never sent to another provider in its place.
-        raise ArgumentError, "Unsupported provider: #{value} (use #{TTS_PROVIDERS.join(', ')})"
+      # The provider a caller named, among those offered, or the default when
+      # none is named. A name not offered is refused, never sent to another
+      # provider in its place.
+      def named_provider(value, offered, default:, aliases:)
+        name = value.to_s.strip.downcase
+        return default if name.empty?
+
+        name = aliases.fetch(name, name)
+        return name if offered.include?(name)
+
+        raise ArgumentError, "Unsupported provider: #{value} (use #{offered.join(', ')})"
       end
 
       # The TTS helper reports success as "... saved to <name>.<ext>".
@@ -1889,12 +1896,7 @@ module Monadic
       end
 
       def normalize_image_provider(value)
-        v = value.to_s.strip.downcase
-        return "openai" if v.empty?
-        return "gemini" if %w[gemini google].include?(v)
-        return "grok" if %w[grok xai].include?(v)
-
-        IMAGE_PROVIDERS.include?(v) ? v : "openai"
+        named_provider(value, IMAGE_PROVIDERS, default: "openai", aliases: { "google" => "gemini", "xai" => "grok" })
       end
 
       def invoke_image_generator(provider, prompt:, aspect_ratio:, size:, out_dir:)
@@ -2042,12 +2044,8 @@ module Monadic
       end
 
       def normalize_video_provider(value)
-        v = value.to_s.strip.downcase
-        return "gemini" if v.empty?
-        return "grok" if %w[grok xai].include?(v)
-        return "gemini" if %w[gemini google veo].include?(v)
-
-        VIDEO_PROVIDERS.include?(v) ? v : "gemini"
+        named_provider(value, VIDEO_PROVIDERS, default: "gemini",
+                                               aliases: { "google" => "gemini", "veo" => "gemini", "xai" => "grok" })
       end
 
       def invoke_video_generator(provider, prompt:, aspect_ratio:, duration:, image_path:)

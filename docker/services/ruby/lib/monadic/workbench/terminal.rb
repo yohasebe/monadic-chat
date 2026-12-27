@@ -40,8 +40,8 @@ module Monadic
     #
     # A run's id is random (ID), never one of an earlier process, so that a
     # mark the page holds names that run or none. The page is sent a run's
-    # parts as lines, split here only (lines_of): the code (of run_code) and
-    # the output; the user marks lines by these numbers.
+    # parts as lines, split here only (lines_of): the code (of run_code) or
+    # the command (of the others), and the output; the user marks lines by these numbers.
     module Terminal
       RUN_TOOLS = %w[run_code run_bash_command].freeze
       # The runs shown: RUN_TOOLS and installing a library (which changes
@@ -69,7 +69,7 @@ module Monadic
       ID = /\Atr_\h{24}\z/
       # The parts of a run the user can mark: the code (of run_code only)
       # and the output.
-      PARTS = %w[code output].freeze
+      PARTS = %w[code command output].freeze
 
       @lock = Mutex.new
       @chats = {}
@@ -507,6 +507,7 @@ module Monadic
       def lines_of(run, part)
         text = case part
                when 'code' then run['tool'] == 'run_code' ? run['input'] : nil
+               when 'command' then run['tool'] == 'run_code' ? nil : run['input']
                when 'output' then run['output']
                end
         text && Monadic::Workspace::SharedFolderPreview.text_lines(text)
@@ -579,16 +580,14 @@ module Monadic
         { 'runs' => Array(reply[RUNS]).map { |run| shown(run) }, 'omitted' => reply.fetch(OMITTED, 0) }
       end
 
-      # A run as the page is sent it: what ran is a heading for a command,
-      # and lines for code. asked: the page of tab (of generation) asked for
+      # A run as the page is sent it, each part as its lines. asked: the page of tab (of generation) asked for
       # it (and, in a voice turn, since: the tab in front as the user began
       # to speak).
       def shown(run, tab: nil, generation: nil)
-        code = run['tool'] == 'run_code'
         asker = run['asker']
         asked = !!(asker && tab && asker['tab'] == tab.to_s && asker['generation'] == generation)
         run.slice('id', 'tool', 'packager', 'command', 'folder', 'input_truncated', 'truncated', 'at')
-           .merge('input' => code ? nil : run['input'], 'code_lines' => code ? lines_of(run, 'code') : nil,
+           .merge('code_lines' => lines_of(run, 'code'), 'command_lines' => lines_of(run, 'command'),
                   'output_lines' => lines_of(run, 'output'), 'asked' => asked || nil,
                   'voice' => (asked && asker['voice']) || nil, 'since' => asked ? asker['since'] : nil).compact
       end

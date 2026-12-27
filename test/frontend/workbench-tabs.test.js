@@ -35,7 +35,7 @@ describe('Work screen tabs', () => {
   const tab = (area) => document.getElementById(`workbench-tab-${area}`);
   const shown = () => Array.from(document.querySelectorAll('.workbench-place-body[data-place="desk"] > .workbench-section'))
     .map((node) => node.dataset.item);
-  const inFront = () => ['files', 'whiteboard', 'browser'].find((area) => tab(area).getAttribute('aria-selected') === 'true');
+  const inFront = () => ['files', 'whiteboard', 'browser', 'terminal'].find((area) => tab(area).getAttribute('aria-selected') === 'true');
   const selects = () => sent.filter((s) => s.message === 'WORKBENCH_SELECT');
   const status = () => document.getElementById('workbench-status').textContent;
 
@@ -52,6 +52,7 @@ describe('Work screen tabs', () => {
             <button type="button" id="workbench-tab-files" role="tab" aria-selected="true">Files<span class="workbench-tab-mark" hidden></span></button>
             <button type="button" id="workbench-tab-whiteboard" role="tab" tabindex="-1">Whiteboard<span class="workbench-tab-mark" hidden></span></button>
             <button type="button" id="workbench-tab-browser" role="tab" tabindex="-1">Browser<span class="workbench-tab-busy" hidden></span><span class="workbench-tab-mark" hidden></span></button>
+            <button type="button" id="workbench-tab-terminal" role="tab" tabindex="-1">Terminal<span class="workbench-tab-mark" hidden></span></button>
           </div>
           <button type="button" id="workbench-put"></button><input type="file" id="workbench-put-input" hidden>
         </div></div>
@@ -93,12 +94,12 @@ describe('Work screen tabs', () => {
     expect(document.activeElement).toBe(tab('whiteboard'));
     expect(document.getElementById('workbench-view').getAttribute('aria-labelledby')).toBe('workbench-tab-whiteboard');
     tab('whiteboard').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
-    expect(inFront()).toBe('browser');
-    tab('browser').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(inFront()).toBe('terminal');
+    tab('terminal').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     expect(inFront()).toBe('files');
     tab('files').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
-    expect(inFront()).toBe('browser');
-    tab('browser').dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    expect(inFront()).toBe('terminal');
+    tab('terminal').dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
     expect(inFront()).toBe('files');
   });
 
@@ -615,10 +616,14 @@ describe('Work screen tabs', () => {
       view([OLD]);
       openPast();
       tab('browser').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      expect(inFront()).toBe('terminal');
+      tab('terminal').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
       expect(inFront()).toBe('files');
       expect(document.activeElement).toBe(tab('files'));
       expect(pastItems()).toEqual(['p_notes', 'p_old']);
       tab('files').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+      expect(inFront()).toBe('terminal');
+      tab('terminal').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
       expect(pastItems()).toEqual(['p_browser']);
       tab('browser').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
       expect(pastItems()).toEqual(['p_wb']);

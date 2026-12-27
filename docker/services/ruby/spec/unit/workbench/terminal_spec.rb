@@ -188,13 +188,15 @@ RSpec.describe Monadic::Workbench::Terminal do
       expect(terminal.run(chat_id, first)).to be_nil
     end
 
-    it "splits a part into lines one way: a final line break ends a line, and the code is run_code's only" do
+    it "splits a part into lines one way: a final line break ends a line, the code is run_code's and the command the others'" do
       record("a\n\nb\n")
       terminal.record(caller, tool: "run_code", input: "x = 1\nprint(x)", command: "python", folder: "f", output: "")
       command, code = terminal.runs(chat_id)
 
       expect(terminal.lines_of(command, "output")).to eq(["a", "", "b"])
       expect(terminal.lines_of(command, "code")).to be_nil
+      expect(terminal.lines_of(command, "command")).to eq(["ls"])
+      expect(terminal.lines_of(code, "command")).to be_nil
       expect(terminal.lines_of(code, "code")).to eq(["x = 1", "print(x)"])
       expect(terminal.lines_of(code, "output")).to eq([])
       expect(terminal.lines_of(code, "input")).to be_nil
@@ -206,10 +208,10 @@ RSpec.describe Monadic::Workbench::Terminal do
       terminal.record(caller, tool: "run_code", input: "print(1)", command: "python", folder: "f", output: "1\n")
 
       command, code = terminal.view({ parameters: { "app_name" => "Runs" } }, chat_id)["runs"]
-      expect(command).to include("input" => "ls", "output_lines" => ["out"])
-      expect(command.keys).not_to include("code_lines", "output", "request_id")
+      expect(command).to include("command_lines" => ["ls"], "output_lines" => ["out"])
+      expect(command.keys).not_to include("input", "code_lines", "output", "request_id")
       expect(code).to include("command" => "python", "code_lines" => ["print(1)"], "output_lines" => ["1"])
-      expect(code.keys).not_to include("input", "output", "request_id")
+      expect(code.keys).not_to include("input", "command_lines", "output", "request_id")
     end
   end
 

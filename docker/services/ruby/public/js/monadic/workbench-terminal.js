@@ -4,9 +4,11 @@
  * lib_installer), oldest first, as the server keeps them
  * (Monadic::Workbench::Terminal). The runs of earlier replies (earlier) are
  * read from their turns' cards. Only read: the user asks for a
- * run in the conversation. Every text is set as text, never as markup.
+ * run in the conversation. Each run is drawn as a notebook's cell is: what
+ * ran, highlighted, and under it what it printed. Every text is set as
+ * text; the markup of highlighted code is highlight.js's spans.
  *
- * The user marks lines of one part (the code or the output) of one run to
+ * The user marks lines of one part (the code or command, or the output) of one run to
  * point at them: the server sends each part as its lines, and the mark is
  * their numbers. While a mark is held the log does not scroll or change
  * (new runs are counted in the bar); it goes with the next message, or is
@@ -16,6 +18,8 @@
  * WorkbenchTerminal.set(data): the view's terminal ({ available, runs });
  *   returns the latest new run shown that this page asked for, or null.
  * WorkbenchTerminal.available(): whether the chat's app has the terminal.
+ *   In an app without it, render says so.
+ * WorkbenchTerminal.partName(part, t): the word for a part.
  * WorkbenchTerminal.render(box, t): shows the runs in box; the end stays
  *   in view while the user has not scrolled up from it.
  * WorkbenchTerminal.leave(box): another tab in front: the desk shows again.
@@ -29,9 +33,11 @@
 (function (window) {
   'use strict';
 
-  const PARTS = ['code', 'output'];
+  const PARTS = ['code', 'command', 'output'];
 
   let available = false;
+  // The server said that the chat's app has no terminal.
+  let absent = false;
   let runs = [];
   // What box shows now, to draw again only when the runs changed.
   let drawnKey = null;
@@ -66,6 +72,7 @@
     const before = new Set(runs.map((run) => String(run.id)));
     const was = available;
     available = !!(data && data.available);
+    absent = !!data && data.available === false;
     runs = available && Array.isArray(data.runs) ? data.runs.filter((run) => run && typeof run === 'object') : [];
     if (!available) takeOff();
     if (mark && !runs.some((run) => String(run.id) === mark.run)) {
@@ -85,7 +92,7 @@
   }
 
   function keyOf() {
-    return newest().map((run) => run.id).join(' ');
+    return absent ? 'absent' : newest().map((run) => run.id).join(' ');
   }
 
   // Whether the user is at the end of box (or near it).
@@ -93,11 +100,32 @@
     return box.scrollHeight - box.scrollTop - box.clientHeight < 8;
   }
 
+  // Programs whose language has another name.
+  const LANGUAGES = new Map([['node', 'javascript'], ['rscript', 'r']]);
+
+  // The language what ran is written in: a program's name without its
+  // version (python3), as highlight.js knows it.
+  function languageOf(run) {
+    if (run.tool !== 'run_code') return 'bash';
+    const name = String(run.command || '').trim().split(/\s+/)[0].split('/').pop().toLowerCase().replace(/[\d.]+$/, '');
+    return LANGUAGES.get(name) || name;
+  }
+
+  // The HTML of each of the lines highlighted as language, or null.
+  function highlighted(texts, language) {
+    const render = window.WorkbenchRender;
+    const html = render && typeof render.highlightedLines === 'function' ? render.highlightedLines(texts.join('\n'), language) : null;
+    return html && html.length === texts.length ? html : null;
+  }
+
   function partNode(run, part, className) {
     const node = element('div', className);
     node.dataset.part = part;
-    lines(part === 'code' ? run.code_lines : run.output_lines).forEach((text, i) => {
-      const line = element('div', 'workbench-terminal-line', text);
+    const texts = lines(run[`${part}_lines`]);
+    const html = part === 'output' ? null : highlighted(texts, languageOf(run));
+    texts.forEach((text, i) => {
+      const line = element('div', 'workbench-terminal-line', html ? null : text);
+      if (html) line.innerHTML = html[i];
       line.dataset.run = String(run.id);
       line.dataset.part = part;
       line.dataset.line = String(i + 1);
@@ -111,20 +139,14 @@
     node.dataset.run = String(run.id);
     const head = element('div', 'workbench-terminal-head');
     const code = run.tool === 'run_code';
-    if (code) {
-      head.appendChild(element('span', 'workbench-terminal-prompt', '>'));
-      head.appendChild(element('span', 'workbench-terminal-command', run.command || t('ui.workbench.terminalCode', 'Code')));
-    } else {
-      head.appendChild(element('span', 'workbench-terminal-prompt', '$'));
-      head.appendChild(element('span', 'workbench-terminal-command', run.input));
-    }
+    head.appendChild(element('span', 'workbench-terminal-name', code ? run.command || t('ui.workbench.terminalCode', 'Code') : 'bash'));
     if (run.folder) head.appendChild(element('span', 'workbench-terminal-folder', run.folder));
     node.appendChild(head);
     if (run.packager === 'apt') {
       node.appendChild(element('p', 'workbench-terminal-note', t('ui.aptShared', 'Packages installed with apt affect other chats in this Python container and remain after you delete the chat.')));
     }
-    if (code) node.appendChild(partNode(run, 'code', 'workbench-terminal-input'));
-    node.appendChild(partNode(run, 'output', 'workbench-terminal-output'));
+    node.appendChild(code ? partNode(run, 'code', 'workbench-terminal-input') : partNode(run, 'command', 'workbench-terminal-command'));
+    if (lines(run.output_lines).length > 0) node.appendChild(partNode(run, 'output', 'workbench-terminal-output'));
     if (run.input_truncated) node.appendChild(element('div', 'workbench-terminal-note', t('ui.workbench.terminalInputShortened', 'What ran is shortened here.')));
     if (run.truncated) node.appendChild(element('div', 'workbench-terminal-note', t('ui.workbench.terminalShortened', 'The output is shortened here.')));
     return node;
@@ -158,10 +180,17 @@
     return runs.filter((run) => !keptIds.has(String(run.id))).length;
   }
 
-  // The bar above the log: the mark, with × to take it off, how many runs
-  // came while it held the log, or that the marked run is gone.
+  function partName(part, t) {
+    if (part === 'code') return t('ui.workbench.terminalPartCode', 'code');
+    if (part === 'command') return t('ui.workbench.terminalPartCommand', 'command');
+    return t('ui.workbench.terminalPartOutput', 'output');
+  }
+
+  // The bar above the log: the tab's name, and the mark, with × to take it
+  // off, how many runs came while it held the log, or that the marked run
+  // is gone.
   function drawBar(bar, t) {
-    bar.replaceChildren();
+    bar.replaceChildren(element('span', 'workbench-terminal-title', t('ui.workbench.tabTerminal', 'Terminal')));
     if (gone) {
       bar.appendChild(element('span', 'workbench-terminal-gone', t('ui.workbench.terminalMarkGone', 'The marked lines are no longer kept. Mark them again.')));
       return;
@@ -173,7 +202,7 @@
     }
     const chip = element('span', 'workbench-selection-chip');
     chip.appendChild(element('i', 'fa-solid fa-i-cursor'));
-    const part = mark.part === 'code' ? t('ui.workbench.terminalPartCode', 'code') : t('ui.workbench.terminalPartOutput', 'output');
+    const part = partName(mark.part, t);
     // It says which lines are marked; they go with the message the user
     // sends from the conversation, or are read in a live conversation.
     const words = mark.first === mark.last
@@ -198,13 +227,13 @@
 
   // A past desk has no selection and leaves the current log alone.
   function renderPast(box, data, t) {
-    const log = element('div', 'workbench-terminal');
+    const log = element('div', 'workbench-terminal rounded shaded-panel');
     if (data.omitted > 0) {
       const note = t('ui.workbench.terminalOmitted', 'Older runs omitted: {n}').replace('{n}', String(data.omitted));
       log.appendChild(element('div', 'workbench-terminal-note', note));
     }
     (data.runs || []).forEach((run) => log.appendChild(runNode(run, t)));
-    if (!log.childElementCount) log.appendChild(element('p', 'workbench-terminal-empty', t('ui.workbench.turnEmptyTab', 'Nothing was in this tab.')));
+    if (!log.childElementCount) log.appendChild(element('p', 'workbench-terminal-note workbench-terminal-empty', t('ui.workbench.turnEmptyTab', 'Nothing was in this tab.')));
     box.appendChild(log);
   }
 
@@ -212,7 +241,13 @@
     log.replaceChildren();
     const shown = newest();
     if (shown.length === 0) {
-      log.appendChild(element('p', 'workbench-terminal-empty', t('ui.workbench.terminalEmpty', 'The code and commands the AI runs in this chat are shown here.')));
+      const empty = element('div', 'workbench-place-none workbench-terminal-empty');
+      const icon = element('i', 'fa-solid fa-terminal');
+      icon.setAttribute('aria-hidden', 'true');
+      empty.append(icon, element('span', null, absent
+        ? t('ui.workbench.terminalAbsent', 'This app does not run code. In an app that does, such as Code Interpreter, the code and commands the AI runs are shown here.')
+        : t('ui.workbench.terminalEmpty', 'The code and commands the AI runs in this chat are shown here.')));
+      log.appendChild(empty);
     } else {
       shown.forEach((run) => log.appendChild(runNode(run, t)));
     }
@@ -227,7 +262,7 @@
     let wrap = box.querySelector(':scope > .workbench-terminal-wrap');
     let log = wrap ? wrap.querySelector(':scope > .workbench-terminal') : null;
     if (!wrap) {
-      wrap = element('div', 'workbench-terminal-wrap');
+      wrap = element('div', 'workbench-terminal-wrap rounded shaded-panel');
       const bar = element('div', 'workbench-terminal-bar');
       log = element('div', 'workbench-terminal');
       log.setAttribute('role', 'log');
@@ -272,10 +307,10 @@
     if (typeof listener === 'function') listener();
   }
 
-  // The part (code or output) of log node is in, or null.
+  // The part of log node is in, or null.
   function partOf(log, node) {
     const el = node && (node.nodeType === 1 ? node : node.parentElement);
-    const part = el ? el.closest('.workbench-terminal-input, .workbench-terminal-output') : null;
+    const part = el ? el.closest('.workbench-terminal-input, .workbench-terminal-command, .workbench-terminal-output') : null;
     return part && log.contains(part) ? part : null;
   }
 
@@ -357,6 +392,7 @@
     if (last) leave(last.box);
     last = null;
     available = false;
+    absent = false;
     runs = [];
     drawnKey = null;
     const had = !!mark || gone;
@@ -376,7 +412,7 @@
   }
 
   const api = {
-    set, available: () => available, render, renderPast, leave, forget, held, sent: takeOff, expired,
+    set, available: () => available, partName, render, renderPast, leave, forget, held, sent: takeOff, expired,
     onMarks: (fn) => { listener = fn; }
   };
   window.WorkbenchTerminal = api;

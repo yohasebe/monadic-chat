@@ -56,6 +56,16 @@ RSpec.describe Monadic::Workbench::TerminalSelection do
     expect(taken.note).not_to include("rm -rf", "a = 1")
   end
 
+  it "takes the lines of a command that ran" do
+    terminal.record(caller, tool: "run_bash_command", input: "cd a\nls -l", folder: "f", output: "")
+    run = terminal.runs(chat_id).last
+    taken = accept({ "run" => run["id"], "part" => "command", "first" => 2, "last" => 2 })
+
+    expect(taken.note).to start_with("The user marked lines 2 to 2 of the text of a command you ran in the terminal")
+    expect(taken.note).to end_with("```\nls -l\n```")
+    expect(selection.clean(taken.reference)).to eq(taken.reference)
+  end
+
   it "fences output with backticks in it so that they do not close the quote" do
     run = code_run("print(1)\n", "````\nok\n")
     note = accept({ "run" => run["id"], "part" => "output", "first" => 1, "last" => 2 }).note

@@ -113,7 +113,7 @@ end
 - `reachable_skills` - 会話の流れに応じてアプリがオンデマンドで獲得できるツールグループを宣言（`tools`ブロックの外、アプリレベルに記述）。`reachable_skills :safe`は読み取り専用の安全なグループ一式に展開されます。[ツールグループ](./tool-groups.md)を参照
 - `compaction` - サーバーサイドの会話コンパクション（対応するAPIを持つプロバイダーで有効）を制御（アプリレベルに記述）。OpenAIアプリではこのディレクティブがなくてもデフォルトのしきい値で有効です。`compaction false`でオプトアウト、`compaction do ... end`ブロック内の`compact_threshold`でトリガーしきい値をカスタマイズできます
 
-!> **重要**: `jupyter`機能はUIの機能を有効にするだけです。実際のJupyter機能を使用するには、アプリで対応するツール定義（`:jupyter_operations` のグループの `create_jupyter_notebook`、`run_jupyter_cells` など）を実装する必要があります。
+!> **重要**: `jupyter`機能はUIの機能を有効にするだけです。実際のJupyter機能を使用するには、アプリに `notebooks` のツールグループが必要です（`import_shared_tools :notebooks`）。
 
 ## システムレベル設定
 

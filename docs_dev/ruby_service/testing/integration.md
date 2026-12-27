@@ -21,7 +21,6 @@ DEBUG=true PROVIDERS=openai RUN_API=true bundle exec rspec spec/integration/prov
 | Area | Files |
 |---|---|
 | Media (needs `RUN_MEDIA=true`) | `api_media/image_generation_all_providers_spec.rb`, `api_media/voice_pipeline_spec.rb` |
-| Jupyter | `jupyter_*_spec.rb`, `gemini_jupyter_combined_function_spec.rb` |
 | Voice | `voice_*_spec.rb` |
 | Browser | `selenium_integration_spec.rb` |
 | Vector store | `qdrant/`, `embeddings/`, `library/`, `library_import_contract_spec.rb` |

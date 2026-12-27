@@ -49,7 +49,6 @@ docker/services/ruby/lib/monadic/utils/environment.rb | File.rename(older, newer
 docker/services/ruby/lib/monadic/utils/environment.rb | File.rename(file, "#{file}.1") | log | log rotation
 docker/services/ruby/lib/monadic/utils/environment.rb | File.open(file, 'w') | log | log rotation
 docker/services/ruby/lib/monadic/utils/degradation_notifier.rb | File.open(path, 'a') | log | degradation log
-docker/services/ruby/lib/monadic/adapters/jupyter_helper.rb | File.open(JUPYTER_LOG_FILE | log | Jupyter log
 docker/services/ruby/lib/monadic/help/installation.rb | FileUtils.mkdir_p(@directory) | state | help install coordination (state folder)
 docker/services/ruby/lib/monadic/help/installation.rb | File.open(File.join(@directory, "#{name}.lock"), mode | state | help install locks (state folder)
 docker/services/ruby/lib/monadic/help/installation.rb | Tempfile.create(['progress-' | state | help install journal (state folder)

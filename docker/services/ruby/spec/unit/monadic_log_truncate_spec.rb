@@ -40,7 +40,7 @@ RSpec.describe 'emptying a log file' do
       expect(File.exist?(link) || File.symlink?(link)).to be(false)
       expect(File.read(target)).to eq("keep me\n")
 
-      missing = File.join(dir, 'jupyter.log')
+      missing = File.join(dir, 'command.log')
       truncate(missing)
       expect(File.exist?(missing)).to be(false)
     end

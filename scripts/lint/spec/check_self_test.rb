@@ -184,7 +184,7 @@ section 'check_shell_strings.rb'
   'send_command(command: "tool.py #{name}", container: "python")' => true,
   'send_command(command: "sysinfo.sh", container: "python")' => true,
   'line = "tool.py #{name}"; send_command(command: line, container: "python")' => true,
-  'line = ["tool.py", name].join(" "); notebook_command(line)' => true,
+  'line = ["tool.py", name].join(" "); capture_command(line)' => true,
   'code = "print(#{name})"; run_code(code: code, command: "python", extension: "py")' => true,
   'send_command(command: ["tool.py", "--name=#{name}"], container: "python")' => false,
   'Monadic::Shell.exec(container: :python, argv: ["bash", "-c", BODY, "bash", name])' => false,

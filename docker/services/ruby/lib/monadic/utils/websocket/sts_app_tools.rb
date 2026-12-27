@@ -45,7 +45,6 @@ module WebSocketHelper
     documents: :not_in_voice,
     file_reading: :not_in_voice,
     image_analysis: :not_in_voice,
-    jupyter_operations: :not_in_voice,
     library_search: :not_in_voice,
     notebooks: :not_in_voice,
     parallel_dispatch: :not_in_voice,

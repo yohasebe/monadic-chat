@@ -17,7 +17,6 @@ require_relative '../../../lib/monadic/mcp/conduit'
 require_relative '../../../lib/monadic/shared_tools/drawio'
 require_relative '../../../lib/monadic/utils/selenium_helper'
 require_relative '../../../apps/auto_forge/auto_forge_debugger'
-require_relative '../../../lib/monadic/adapters/jupyter_helper'
 require_relative '../../../lib/monadic/adapters/selenium_helper'
 require_relative '../../support/generator_script_loader'
 require_relative '../../../lib/monadic/workspace'
@@ -500,27 +499,6 @@ RSpec.describe 'Tool input boundaries' do
     before do
       MonadicSharedTools::BrowserOwner.reset!
       allow(MonadicSharedTools::BrowserOwner).to receive(:observe).and_return({ sessions: [], max: 3 })
-    end
-
-    %i[run_jupyter_cells clear_jupyter_outputs].each do |method|
-      it "#{method}: passes notebook names as literal arguments" do
-        (shell_names('.ipynb') + ['日本語 folder/space name.ipynb']).each do |name|
-          fixture(name)
-          allow(helper).to receive(:send_command) do |command:, **_|
-            args = shell_arguments(command, 'jupyter')
-            expect(args).to include('/monadic/data/' + name)
-            true
-          end
-          expect(helper.public_send(method, filename: name)).not_to start_with('Error:')
-        end
-      end
-
-      it "#{method}: rejects external notebooks before invoking Python" do
-        outside_inputs('.ipynb').each do |path|
-          expect(helper.public_send(method, filename: path)).to start_with('Error:')
-        end
-        expect(helper).not_to have_received(:send_command)
-      end
     end
 
     it 'passes Selenium URLs as one argument with no shell, or refuses them' do

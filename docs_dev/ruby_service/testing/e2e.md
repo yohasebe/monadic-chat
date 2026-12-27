@@ -6,7 +6,6 @@ The specs in `docker/services/ruby/spec/e2e/` exercise the local server through 
 
 | File | Contents |
 |---|---|
-| `jupyter_operations_spec.rb` | Jupyter operations run locally |
 | `monadic_context_display_spec.rb` | Display of monadic context, with mock responses |
 | `e2e_helper.rb` | `wait_for_server`, `create_websocket_connection`, `send_chat_message`, `wait_for_response`, `extract_ai_response`, `tool_used?`, `check_containers_running` |
 | `validation_helper.rb` | Response checks such as `valid_response?`, `code_execution_attempted?`, `system_error?`, `web_search_performed?` |
@@ -18,14 +17,13 @@ The specs in `docker/services/ruby/spec/e2e/` exercise the local server through 
 From the repository root:
 
 ```bash
-rake spec_e2e:jupyter_notebook
 rake spec_e2e:monadic_context
 ```
 
 From `docker/services/ruby`:
 
 ```bash
-./spec/e2e/run_e2e_tests.sh all               # or jupyter_notebook, monadic_context
+./spec/e2e/run_e2e_tests.sh all               # or monadic_context
 bundle exec rspec spec/e2e/monadic_context_display_spec.rb
 ```
 

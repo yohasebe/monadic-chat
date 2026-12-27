@@ -144,7 +144,6 @@ rake test:quick       # Ruby unit + integration, then Jest
 # Ruby specs by directory (from docker/services/ruby)
 bundle exec rspec spec/unit --tag '~integration' --tag '~e2e'
 bundle exec rspec spec/integration
-rake spec_e2e:jupyter_notebook  # E2E: Jupyter local ops
 rake spec_e2e:monadic_context   # E2E: Monadic context display
 
 # Code quality checks
@@ -167,7 +166,6 @@ The `spec_e2e` Rake namespace provides end-to-end testing:
 
 ```bash
 # Test specific workflows
-rake spec_e2e:jupyter_notebook
 rake spec_e2e:monadic_context
 ```
 

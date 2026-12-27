@@ -56,10 +56,10 @@ RSpec.describe Monadic::Utils::ContainerDependencies do
         expect(result).to include(:python)
       end
 
-      it "detects python need from jupyter_operations tool group" do
+      it "detects python need from notebooks tool group" do
         settings = {
           "app_name" => "Jupyter Notebook",
-          "imported_tool_groups" => [{ "name" => :jupyter_operations, "visibility" => "always" }]
+          "imported_tool_groups" => [{ "name" => :notebooks, "visibility" => "always" }]
         }
         result = described_class.required_services(settings)
         expect(result).to include(:python)

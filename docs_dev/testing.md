@@ -13,7 +13,7 @@ Test categories, commands and environment variables. Ruby specs live in `docker/
 | System | `spec/system` | Server endpoints and behavior without live provider APIs |
 | E2E | `spec/e2e` | UI and server wiring; provider calls need `RUN_API_E2E=true` (examples tagged `:no_api` always run) |
 | Frontend | `test/frontend` | Jest with jsdom; see [No-Mock UI Tests](frontend/no_mock/README.md) |
-| Python | `docker/services/python/scripts/services/test_*.py` | `rake pytest:all` |
+| Python | `test_*.py` in `docker/services/python/scripts/cli_tools` and `scripts/music` | `rake pytest:all` |
 
 ## Commands
 
@@ -26,7 +26,7 @@ Test categories, commands and environment variables. Ruby specs live in `docker/
 | `rake matrix[openai,anthropic]` | Provider matrix (`RUN_API=true`; all configured providers without an argument) |
 | `rake spec_api:media` | API media specs (sets `RUN_API`, `RUN_MEDIA`) |
 | `RUN_API=true bundle exec rspec spec/integration` | API-gated integration specs |
-| `rake spec_e2e:jupyter_notebook`, `rake spec_e2e:monadic_context` | E2E specs |
+| `rake spec_e2e:monadic_context` | E2E specs |
 | `npm test` | Jest |
 
 `rake -T | grep -E "test|spec|matrix"` lists the rest.

@@ -355,14 +355,14 @@ RSpec.describe "the Monadic apps' state by turn" do
   end
 
   describe "what reads the app's state" do
-    let(:app) { "JupyterNotebookOpenAI" }
+    let(:app) { "ChatOpenAI" }
 
-    it "finds the notebook a turn named, and none once that turn is deleted" do
+    it "finds the data a turn saved, and none once that turn is deleted" do
       tools = Class.new { include Monadic::SharedTools::MonadicSessionState }.new
-      named = run_reply { tools.monadic_save_state(key: "context", payload: { "notebook_filename" => "a.ipynb" }, session: session) }
-      expect(Monadic::Substitution::Vocabulary.current_notebook(session)).to eq("a.ipynb")
+      named = run_reply { tools.monadic_save_state(key: "context", payload: { "topic" => "tides" }, session: session) }
+      expect(Monadic::TurnState.data_of(session, "context")).to include("topic" => "tides")
       delete(named)
-      expect(Monadic::Substitution::Vocabulary.current_notebook(session)).to be_nil
+      expect(Monadic::TurnState.data_of(session, "context")).to be_nil
     end
   end
 end

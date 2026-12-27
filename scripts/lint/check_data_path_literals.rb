@@ -5,8 +5,7 @@
 # Environment helper.
 #
 # Catches the failure mode where a new file builds its own dual-mode
-# path resolution by hand and gets the dev-mode branch wrong (cf.
-# jupyter_helper.rb hard-coding "/Users/yohasebe/monadic/data"). The
+# path resolution by hand and gets the dev-mode branch wrong. The
 # canonical replacement is Monadic::Utils::Environment.data_path
 # (alias: shared_volume), which already handles in_container? branching
 # uniformly across Ruby. The SHARED_VOL / LOCAL_SHARED_VOL constants
@@ -61,7 +60,6 @@ ACCEPTED_FILES = %w[
   docker/services/ruby/lib/monadic/library/file_importer.rb
   docker/services/ruby/lib/monadic/shared_tools/file_operations.rb
   docker/services/ruby/lib/monadic/adapters/read_write_helper.rb
-  docker/services/ruby/lib/monadic/adapters/jupyter_helper.rb
   docker/services/ruby/lib/monadic/adapters/latex_helper.rb
   docker/services/ruby/lib/monadic/adapters/vendors/grok_helper.rb
   docker/services/ruby/apps/auto_forge/auto_forge_debugger.rb

@@ -346,17 +346,13 @@ fi
 SUM_ARGS="$SUM_FMT"
 
 case "$TEST_TARGET" in
-  "jupyter_notebook")
-    echo "Running Jupyter (local ops) E2E..."
-    bundle exec rspec spec/e2e/jupyter_operations_spec.rb $SUM_ARGS --no-fail-fast
-    ;;
   "monadic_context")
     echo "Running Monadic context display E2E..."
     bundle exec rspec spec/e2e/monadic_context_display_spec.rb $SUM_ARGS --no-fail-fast
     ;;
   ""|"all")
     echo "Running E2E wiring tests (no real APIs)..."
-    bundle exec rspec spec/e2e/jupyter_operations_spec.rb spec/e2e/monadic_context_display_spec.rb $SUM_ARGS --no-fail-fast
+    bundle exec rspec spec/e2e/monadic_context_display_spec.rb $SUM_ARGS --no-fail-fast
     ;;
   *)
     echo "No E2E tests for target '$TEST_TARGET'."

@@ -126,8 +126,8 @@ RSpec.describe "An app's state with the session a real chat has" do
   end
 
   it "gives a value of the state to what reads it outside the tools" do
-    run_reply { tools.monadic_save_state(key: "context", payload: { "notebook_filename" => "a.ipynb" }, session: session) }
+    run_reply { tools.monadic_save_state(key: "context", payload: { "topic" => "tides" }, session: session) }
 
-    expect(Monadic::Substitution::Vocabulary.current_notebook(session)).to eq("a.ipynb")
+    expect(Monadic::TurnState.data_of(session, "context")).to include("topic" => "tides")
   end
 end

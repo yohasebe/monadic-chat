@@ -14,7 +14,6 @@ Defined in `MonadicSharedTools::Registry::TOOL_GROUPS` (`lib/monadic/shared_tool
 | `parallel_python_execution` | `parallel_run_code` | — |
 | `notebooks` | `make_notebook`, `change_notebook` | — |
 | `parallel_dispatch` | `dispatch_parallel_tasks` | — |
-| `jupyter_operations` | `run_jupyter`, `create_jupyter_notebook`, `add_jupyter_cells`, `insert_jupyter_cells`, `update_jupyter_cell`, `delete_jupyter_cell`, `move_jupyter_cell`, `get_jupyter_cells_with_results`, `execute_and_fix_jupyter_cells`, `list_jupyter_notebooks`, `restart_jupyter_kernel`, `interrupt_jupyter_execution` | — |
 | `web_search_tools` | `search_web`, `fetch_web_content`, `tavily_search`, `tavily_fetch` | `TAVILY_API_KEY` set |
 | `image_analysis` | `analyze_image` | a key of OpenAI, Anthropic, Gemini, xAI, Mistral, Cohere or DeepSeek set |
 | `audio_transcription` | `analyze_audio` | a key of OpenAI, Gemini or xAI set |

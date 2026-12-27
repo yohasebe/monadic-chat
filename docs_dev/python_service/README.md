@@ -2,15 +2,11 @@
 
 Internal documentation for the Python service (`docker/services/python/`), which runs Python tools for the apps and JupyterLab.
 
-## Contents
-
-- [Jupyter Controller Tests](jupyter_controller_tests.md) - Tests for the Jupyter integration
-
 ## Container
 
 - **JupyterLab** on port 8889, bound to `127.0.0.1`.
 - **Base packages** (installed in `Dockerfile` with pinned versions): NumPy, pandas, statsmodels, scikit-learn, Matplotlib, seaborn, SymPy, Plotly, pdfplumber, Selenium client, OpenCV, Graphviz and others; Silero VAD on onnxruntime for speech segments.
-- **Scripts** under `scripts/` (`cli_tools`, `converters`, `music`, `services`, `utilities`), run by the Ruby side with `send_command`.
+- **Scripts** under `scripts/` (`cli_tools`, `converters`, `music`, `utilities`), run by the Ruby side with `send_command`.
 
 ## Install Options
 

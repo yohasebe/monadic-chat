@@ -61,33 +61,20 @@ module MonadicSharedTools
           session[:call_depth_per_turn] = FORCE_STOP_DEPTH
           session[:verification_wait_message] = "<i class='fas fa-clipboard-check'></i> Verification: Limit Reached"
 
-          notebook_url_line = if session[:last_notebook_url]
-                                "\nNotebook URL: #{session[:last_notebook_url]}"
-                              else
-                                ""
-                              end
-
           return <<~RESULT
             VERIFICATION LIMIT REACHED (#{consecutive_issues} consecutive attempts failed).
-            Present your best results to the user as-is.#{notebook_url_line}
+            Present your best results to the user as-is.
             Mention which issues remain unresolved: #{Array(issues).join('; ')}
             Do NOT call any more tools.
           RESULT
         end
       end
 
-      # Include notebook URL from session if available, to prevent model hallucination of URLs
-      notebook_url_line = if session && session[:last_notebook_url]
-                            "\nNotebook URL: #{session[:last_notebook_url]}"
-                          else
-                            ""
-                          end
-
       case status
       when "passed"
         <<~RESULT
           VERIFICATION PASSED. Now present your results to the user.
-          You may briefly mention that you verified the output.#{notebook_url_line}
+          You may briefly mention that you verified the output.
           Do NOT call any more tools.
         RESULT
       when "issues_found"
@@ -102,7 +89,7 @@ module MonadicSharedTools
       when "fixed"
         <<~RESULT
           ISSUES FIXED. Present the corrected results to the user.
-          Briefly mention what was fixed: #{Array(fixes_applied).join('; ')}#{notebook_url_line}
+          Briefly mention what was fixed: #{Array(fixes_applied).join('; ')}
           Do NOT call any more tools.
         RESULT
       end

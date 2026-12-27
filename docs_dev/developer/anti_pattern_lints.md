@@ -31,7 +31,7 @@ The workflow also runs the documentation, translation, model and tracked-path ch
 - `bash(container:, body:, ...)` runs a shell body. It is kept for the tools whose purpose is running a shell command (`run_bash_command`); nothing is spliced into a body.
 - `cp_to_container` and `cp_from_container` copy files.
 
-`send_command` (in `lib/monadic/app.rb`) takes the same argv (`command:` as an Array) with `chdir:`, `stdin:` and `log:`. A value that may start with `-` is passed as `--name=value` or after `--`. A bundled script that takes free text reads it from stdin: the Ruby generators and `tts_query.rb` take `--text-from-stdin` (a JSON object, `Monadic::Utils::StdinFields`), `jupyter_controller.py` reads a content or cells argument of `-` from stdin, and the music scripts take `--params=-`. `lint:shell_strings` catches the string form.
+`send_command` (in `lib/monadic/app.rb`) takes the same argv (`command:` as an Array) with `chdir:`, `stdin:` and `log:`. A value that may start with `-` is passed as `--name=value` or after `--`. A bundled script that takes free text reads it from stdin: the Ruby generators and `tts_query.rb` take `--text-from-stdin` (a JSON object, `Monadic::Utils::StdinFields`), and the music scripts take `--params=-`. `lint:shell_strings` catches the string form.
 
 ### `monadicFetch` (JavaScript)
 

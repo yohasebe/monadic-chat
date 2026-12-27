@@ -3,8 +3,7 @@ name: Specs
 # Route-contract integration specs run under both IN_CONTAINER modes,
 # plus the frontend Jest suite. The dual integration matrix exists
 # because every path-resolution defect this codebase has shipped
-# (jupyter_helper hard-coded /Users/yohasebe, auto_forge container-vs-host
-# path mix-ups) had the same shape: the production (in_container) branch
+# had the same shape: the production (in_container) branch
 # worked, the dev (host) branch silently broke. Running the smoke suite
 # under both IN_CONTAINER=true and IN_CONTAINER=false catches the
 # asymmetry the moment it lands.

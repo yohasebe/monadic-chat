@@ -109,7 +109,6 @@ test/fixtures/*.json
 # name: internal notes (plans, status reports, fix write-ups) are almost
 # always Markdown, so a place-and-type line for .md would let them through.
 {docker/services,test}/**/README.md
-docker/services/python/scripts/services/README_TESTS.md
 docker/services/ruby/spec/unit/README_model_sync.md
 docker/services/ruby/spec/unit/scripts/generators/README_video_generator_gemini.md
 docs/.nojekyll

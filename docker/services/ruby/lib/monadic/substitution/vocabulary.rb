@@ -70,16 +70,6 @@ module Monadic
           description: "The language you should reply in for this conversation.",
           display: :expand,
           resolve: ->(session) { Monadic::Substitution::Vocabulary.conversation_language(session) }
-        },
-        # Session-state tokens (NOT in DEFAULT_TOKENS): an app opts in via
-        # `vocabulary do; use :notebook; end` so the variable only appears
-        # where it is meaningful. The Jupyter tools save "notebook_filename";
-        # the resolver only reads it.
-        notebook: {
-          token: "NOTEBOOK",
-          description: "The filename of the Jupyter notebook currently in use.",
-          display: :expand,
-          resolve: ->(session) { Monadic::Substitution::Vocabulary.current_notebook(session) }
         }
       }.freeze
 
@@ -227,25 +217,6 @@ module Monadic
         lang = nil if lang == "auto"
         lang ||= params["ui_language"] || params[:ui_language]
         lang
-      end
-
-      # @param session [Hash]
-      # @return [String, nil] filename of the current Jupyter notebook, or nil.
-      #   Reads the active app's state "context" (however the app keeps it), where the Jupyter
-      #   tools persist "notebook_filename" on create/open.
-      def current_notebook(session)
-        data = app_state(session, "context")
-        return nil unless data.is_a?(Hash)
-        name = data["notebook_filename"] || data[:notebook_filename]
-        name && !name.to_s.empty? ? name.to_s : nil
-      end
-
-      # @return [Object, nil] the data of key in the active app's state, however
-      #   the app keeps it (Monadic::TurnState.data_of), or nil
-      def app_state(session, key)
-        return nil unless session.respond_to?(:[])
-        require_relative "../turn_state"
-        Monadic::TurnState.data_of(session, key)
       end
 
       # @return [Hash, nil]

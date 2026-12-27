@@ -97,8 +97,8 @@ RSpec.describe Monadic::Substitution::Providers::Vocabulary do
     end
 
     it "leaves an owned token literal while its value is unset" do
-      out = provider(tokens: [:notebook]).on_tool_invoke("t", { "path" => "${NOTEBOOK}" }, context)
-      expect(out["path"]).to eq("${NOTEBOOK}")
+      out = provider(tokens: [:model]).on_tool_invoke("t", { "path" => "${MODEL}" }, context)
+      expect(out["path"]).to eq("${MODEL}")
     end
 
     it "passes non-string scalars through untouched" do

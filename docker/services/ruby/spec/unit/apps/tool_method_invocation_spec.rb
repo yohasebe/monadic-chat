@@ -211,8 +211,7 @@ RSpec.describe 'Tool Method Invocation Validation' do
           # Skip standard tools that are provided by helpers/shared modules
           standard_tools = %w[
             run_code run_bash_command fetch_web_content search_wikipedia
-            write_to_file run_jupyter create_jupyter_notebook add_jupyter_cells
-            create_and_populate_jupyter_notebook
+            write_to_file
             system_info current_time websearch_agent text_to_speech
             fetch_text_from_pdf fetch_text_from_file fetch_text_from_office
             analyze_image analyze_audio analyze_video
@@ -222,10 +221,6 @@ RSpec.describe 'Tool Method Invocation Validation' do
             generate_image_with_imagen generate_image_with_flux
             generate_video_with_gemini generate_video_with_veo generate_music_with_lyria
             lib_installer check_environment
-            delete_jupyter_cell update_jupyter_cell get_jupyter_cells_with_results
-            execute_and_fix_jupyter_cells list_jupyter_notebooks
-            clear_jupyter_outputs
-            move_jupyter_cell insert_jupyter_cells
             preview_mermaid
             save_context get_context update_context remove_from_context clear_context
             openai_code_agent claude_code_agent grok_code_agent

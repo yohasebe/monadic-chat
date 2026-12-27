@@ -21,4 +21,4 @@ This page describes how the Gemini adapter (`lib/monadic/adapters/vendors/gemini
 
 ## Tests
 
-- `spec/integration/gemini_jupyter_combined_function_spec.rb`
+- `spec/unit/adapters/vendors/gemini_tool_rounds_spec.rb`, `gemini_tool_round_spec.rb`, `gemini_tool_round_tools_spec.rb`

@@ -3,8 +3,7 @@
 
 # Anti-pattern lint: personal home-directory paths in source code.
 #
-# Catches the failure mode that produced the jupyter_helper.rb defect
-# (dev-mode shared volume hard-coded to /Users/yohasebe/monadic/data).
+# Catches a folder of one user's home written into the code.
 # Personal paths work for the original author and silently break for
 # everyone else; the canonical replacement is
 # Monadic::Utils::Environment.data_path (or Dir.home / File.expand_path

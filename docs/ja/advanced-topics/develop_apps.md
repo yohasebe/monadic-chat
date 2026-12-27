@@ -135,7 +135,7 @@ end
 
 **アプリの名前**：アプリの名前は `AppNameProvider` の形にします。
 - `AppName` は、アプリの名前をパスカルケースで書いたもの
-- `Provider` は `OpenAI`、`Claude`、`Gemini`、`Mistral`、`Cohere`、`Grok`、`DeepSeek`、`Ollama` のどれか
+- `Provider` は `OpenAI`、`Claude`、`Gemini`、`Mistral`、`Cohere`、`Grok`、`DeepSeek`、`Meta`、`Ollama` のどれか
 - 例：`ChatOpenAI`、`CodingAssistantClaude`、`ResearchAssistantGemini`
 
 ツールのファイル：
@@ -259,6 +259,7 @@ end
 - `GeminiHelper` - Google Gemini
 - `DeepSeekHelper` - DeepSeek
 - `GrokHelper` - xAI Grok
+- `MetaHelper` - Meta
 - `OllamaHelper` - Ollama
 
 どれでもツールの呼び出しが使えます（[関数・ツールの呼び出し](#calling-functions-in-the-app)を参照）。どのアプリがどのプロバイダーで使えるかは、[プロバイダー別のアプリの対応状況](../basic-usage/basic-apps.md#app-availability)を参照してください。

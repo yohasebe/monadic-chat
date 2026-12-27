@@ -19,7 +19,7 @@ module Monadic
         "grok" => "xai"
       }.freeze
 
-      KNOWN = %w[openai anthropic google xai mistral cohere deepseek ollama].freeze
+      KNOWN = %w[openai anthropic google xai mistral cohere deepseek meta ollama].freeze
 
       CAPABILITIES = {
         image: %w[openai anthropic google xai mistral cohere deepseek],
@@ -34,7 +34,8 @@ module Monadic
         "xai" => "XAI_API_KEY",
         "mistral" => "MISTRAL_API_KEY",
         "cohere" => "COHERE_API_KEY",
-        "deepseek" => "DEEPSEEK_API_KEY"
+        "deepseek" => "DEEPSEEK_API_KEY",
+        "meta" => "META_API_KEY"
       }.freeze
 
       LABELS = {

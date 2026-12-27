@@ -1698,6 +1698,51 @@ const modelSpec = {
     "supports_parallel_function_calling": true,
     "structured_output": true
   },
+  // Meta Muse models, over the Responses API (effort "none" is refused; the
+  // reasoning itself is not returned, only its summary). The output limits
+  // are the app's own: Meta's pages give one for Ember alone.
+  "muse-spark-1.3": {
+    "context_window" : [1, 1048576],
+    "max_output_tokens" : [1, 65536],
+    "reasoning_effort": [["minimal", "low", "medium", "high", "xhigh", "max"], "low"],
+    "hides_thinking": true,
+    "tool_capability": true,
+    "vision_capability": true,
+    "supports_pdf": true,
+    "supports_pdf_upload": true,
+    "websearch_capability": true,
+    "supports_web_search": true,
+    "supports_parallel_function_calling": true,
+    "structured_output": true
+  },
+  "muse-ember-1.1": {
+    "context_window" : [1, 1048576],
+    "max_output_tokens" : [1, 65536],
+    "reasoning_effort": [["minimal", "low", "medium", "high", "xhigh", "max"], "low"],
+    "hides_thinking": true,
+    "tool_capability": true,
+    "vision_capability": true,
+    "supports_pdf": true,
+    "supports_pdf_upload": true,
+    "websearch_capability": true,
+    "supports_web_search": true,
+    "supports_parallel_function_calling": true,
+    "structured_output": true
+  },
+  "muse-wonder-1.0": {
+    "context_window" : [1, 1048576],
+    "max_output_tokens" : [1, 65536],
+    "reasoning_effort": [["minimal", "low", "medium", "high", "xhigh", "max"], "low"],
+    "hides_thinking": true,
+    "tool_capability": true,
+    "vision_capability": true,
+    "supports_pdf": true,
+    "supports_pdf_upload": true,
+    "websearch_capability": true,
+    "supports_web_search": true,
+    "supports_parallel_function_calling": true,
+    "structured_output": true
+  },
   // DeepSeek models
   // V4.1 Flash (2026-09-10, updated 2026-10-17): sees images natively. The
   // V4 Flash names below are retired and answer as this model.
@@ -2264,6 +2309,10 @@ const providerDefaults = {
     // deepseek-flash sees images itself; the helper swaps to this only from a
     // model that cannot (deepseek-v4-pro).
     "vision": ["deepseek-flash"]
+  },
+  "meta": {
+    "chat": ["muse-spark-1.3", "muse-ember-1.1", "muse-wonder-1.0"],
+    "vision": ["muse-spark-1.3"]
   },
   "ollama": {
     "chat": ["gpt-oss:20b"]

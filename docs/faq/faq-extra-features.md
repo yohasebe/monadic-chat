@@ -22,7 +22,7 @@
 
 **A**: Yes, many of the apps in Monadic Chat support web search functionality:
 
-- **Native Web Search**: OpenAI, Claude, Gemini, Grok, DeepSeek, and Mistral use their own web search; the search words go to that provider and are billed on its key. DeepSeek also reads pages; Mistral searches only
+- **Native Web Search**: OpenAI, Claude, Gemini, Grok, Meta, DeepSeek, and Mistral use their own web search; the search words go to that provider and are billed on its key. DeepSeek also reads pages; Mistral searches only
 - **Tavily Search**: Cohere and Ollama use the Tavily API when `TAVILY_API_KEY` is configured in `~/monadic/config/env`
 - **Web Pages**: With every provider, **Browser** at the top of the work screen opens a web page on the work screen, and its menu puts the main text of the page into the message box
 

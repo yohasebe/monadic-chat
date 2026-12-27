@@ -2033,6 +2033,274 @@ ChatGrok:
       - browser_history
       instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
       hiding_words: []
+ChatMeta:
+  tools:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - run_code
+  - run_bash_command
+  - check_environment
+  - lib_installer
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - look_at_workbench
+  - put_away_on_workbench
+  - find_on_workbench
+  - write_section
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  - offer_second_opinion
+  - ask_second_opinion
+  - open_in_browser
+  - press_in_browser
+  - scroll_browser
+  - browser_history
+  definitions: 24509bd3f5f5f156895f42f4091fd95559898b096f939c560d7239ee99ad1ec5
+  offered:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - look_at_workbench
+  - put_away_on_workbench
+  - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  - open_in_browser
+  - press_in_browser
+  - scroll_browser
+  - browser_history
+  offered_hiding_words:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
+  - library_search
+  - library_list
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  offered_without_images:
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
+  - request_tool
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - library_search
+  - library_list
+  - show_on_workbench
+  - put_on_workbench
+  - point_at_workbench
+  - draw_on_whiteboard
+  - put_away_on_workbench
+  - find_on_workbench
+  - search_manual
+  - read_manual_page
+  - search_wikipedia
+  - read_wikipedia_article
+  - open_in_browser
+  - press_in_browser
+  - scroll_browser
+  - browser_history
+  system_prompt: b04c81396c44f1c23a5828a4c4caa8d67abd1acad01711e1bbba248112a94482
+  observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
+  live:
+    openai/tools:
+      tools:
+      - look_at_workbench
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - open_in_browser
+      - press_in_browser
+      - scroll_browser
+      - browser_history
+      - get_current_time
+      - ask_to_run_code
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      hiding_words:
+      - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+    openai/no_tools:
+      tools:
+      - look_at_workbench
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - open_in_browser
+      - press_in_browser
+      - scroll_browser
+      - browser_history
+      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      hiding_words: []
+    gemini/tools:
+      tools:
+      - look_at_workbench
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - open_in_browser
+      - press_in_browser
+      - scroll_browser
+      - browser_history
+      - get_current_time
+      - ask_to_run_code
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      hiding_words:
+      - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+    gemini/no_tools:
+      tools:
+      - look_at_workbench
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - open_in_browser
+      - press_in_browser
+      - scroll_browser
+      - browser_history
+      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      hiding_words: []
+    grok/tools:
+      tools:
+      - look_at_workbench
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - open_in_browser
+      - press_in_browser
+      - scroll_browser
+      - browser_history
+      - get_current_time
+      - ask_to_run_code
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+      - read_file_from_shared_folder
+      - write_file_to_shared_folder
+      - list_files_in_shared_folder
+      - show_on_workbench
+      - put_away_on_workbench
+      - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      hiding_words:
+      - get_current_time
+      - search_wikipedia
+      - read_wikipedia_article
+      - search_manual
+      - read_manual_page
+    grok/no_tools:
+      tools:
+      - look_at_workbench
+      - put_on_workbench
+      - point_at_workbench
+      - draw_on_whiteboard
+      - open_in_browser
+      - press_in_browser
+      - scroll_browser
+      - browser_history
+      instructions: 5f541a507d68fdb67aaddc972cf529721f4e6e0f95c1a018b23f12212f72a5a5
+      hiding_words: []
 ChatMistral:
   tools:
   - remove_from_context

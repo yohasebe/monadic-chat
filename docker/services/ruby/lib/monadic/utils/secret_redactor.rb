@@ -45,6 +45,7 @@ module Monadic
         /\bAIza[A-Za-z0-9_-]{16,}/,
         /\bsk[-_][A-Za-z0-9_-]{16,}/,
         /\bxai-[A-Za-z0-9_-]{16,}/,
+        /\bLLM_\d{6,}_[A-Za-z0-9_-]{8,}/,
         /\bgsk_[A-Za-z0-9]{16,}/,
         /\btvly-[A-Za-z0-9_-]{16,}/,
         /\bya29\.[A-Za-z0-9_-]{20,}/

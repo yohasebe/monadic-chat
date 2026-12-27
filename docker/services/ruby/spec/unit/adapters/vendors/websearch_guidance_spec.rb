@@ -2,7 +2,7 @@
 
 require "spec_helper"
 require_relative "../../../support/turn_settings_turn"
-%w[openai claude gemini grok cohere deepseek mistral].each do |provider|
+%w[openai claude gemini grok meta cohere deepseek mistral].each do |provider|
   require_relative "../../../../lib/monadic/adapters/vendors/#{provider}_helper"
 end
 
@@ -18,6 +18,7 @@ RSpec.describe "What a model is told of web search" do
     "anthropic" => [ClaudeHelper, StreamContract::Claude, :sse, "ANTHROPIC_API_KEY", native],
     "gemini" => [GeminiHelper, StreamContract::Gemini, :sse, "GEMINI_API_KEY", native],
     "xai" => [GrokHelper, StreamContract::Responses, :sse, "XAI_API_KEY", native],
+    "meta" => [MetaHelper, StreamContract::Responses, :sse, "META_API_KEY", native],
     "cohere" => [CohereHelper, StreamContract::Cohere, :ndjson, "COHERE_API_KEY",
                  Monadic::SharedTools::TavilyDefinitions::PROMPT],
     "deepseek" => [DeepSeekHelper, StreamContract::ChatCompletions, :sse, "DEEPSEEK_API_KEY",
@@ -43,7 +44,7 @@ RSpec.describe "What a model is told of web search" do
     require_relative "../../../support/mdsl_source"
     root = File.expand_path("../../../..", __dir__)
     files = Dir[File.join(root, "apps/{chat,voice_chat,research_assistant,code_interpreter}/*.mdsl")]
-    expect(files.size).to eq(30)
+    expect(files.size).to eq(31)
     files.each { |file| expect(MdslSource.system_prompt(file)).not_to match(/web search|up-to-date/i) }
   end
 end

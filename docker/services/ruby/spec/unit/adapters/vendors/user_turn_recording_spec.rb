@@ -2,7 +2,7 @@
 
 require "spec_helper"
 require_relative "../../../support/registered_provider_examples"
-%w[openai claude gemini grok deepseek mistral cohere ollama].each do |p|
+%w[openai claude gemini grok meta deepseek mistral cohere ollama].each do |p|
   require_relative "../../../../lib/monadic/adapters/vendors/#{p}_helper"
 end
 
@@ -14,7 +14,7 @@ end
 # happens before it is checked.
 RSpec.describe "Recording the user turn in each provider helper" do
   PROVIDERS_FOR_TURN = { OpenAIHelper => ["openai", "OPENAI_API_KEY"], ClaudeHelper => ["anthropic", "ANTHROPIC_API_KEY"],
-                         GeminiHelper => ["gemini", "GEMINI_API_KEY"], GrokHelper => ["xai", "XAI_API_KEY"],
+                         GeminiHelper => ["gemini", "GEMINI_API_KEY"], GrokHelper => ["xai", "XAI_API_KEY"], MetaHelper => ["meta", "META_API_KEY"],
                          DeepSeekHelper => ["deepseek", "DEEPSEEK_API_KEY"], MistralHelper => ["mistral", "MISTRAL_API_KEY"],
                          CohereHelper => ["cohere", "COHERE_API_KEY"], OllamaHelper => ["ollama", nil] }.freeze
 

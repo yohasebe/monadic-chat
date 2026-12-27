@@ -125,6 +125,7 @@ module MonadicDSL
         when /Anthropic|Claude/i then 'Anthropic'
         when /Google|Gemini/i then 'Google'
         when /xAI|Grok/i then 'xAI'
+        when /Meta/i then 'Meta'
         when /DeepSeek/i then 'DeepSeek'
         when /Mistral/i then 'Mistral'
         when /Cohere/i then 'Cohere'

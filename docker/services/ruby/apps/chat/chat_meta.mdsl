@@ -1,0 +1,69 @@
+app "ChatMeta" do
+  description do
+    en <<~TEXT
+    General conversational AI assistant. Supports text and images. Keeps the topics, people and notes of the conversation. <a href="https://yohasebe.github.io/monadic-chat/#/apps/chat-apps?id=chat" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    ja <<~TEXT
+    汎用会話AIアシスタント。テキストと画像をサポート。 会話のトピック・人物・メモを記録します。 <a href="https://yohasebe.github.io/monadic-chat/#/ja/apps/chat-apps?id=chat" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    zh <<~TEXT
+    通用对话AI助手。支持文本和图像。 记录对话中的主题、人物和笔记，并在工作画面中以页面形式显示。 <a href="https://yohasebe.github.io/monadic-chat/#/apps/chat-apps?id=chat" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    ko <<~TEXT
+    범용 대화 AI 어시스턴트. 텍스트와 이미지 지원. 대화의 주제, 인물, 메모를 기록하여 작업 화면의 페이지로 표시합니다. <a href="https://yohasebe.github.io/monadic-chat/#/apps/chat-apps?id=chat" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    es <<~TEXT
+    Asistente de IA conversacional general. Admite texto e imágenes. Guarda los temas, las personas y las notas de la conversación como una página en la pantalla de trabajo. <a href="https://yohasebe.github.io/monadic-chat/#/apps/chat-apps?id=chat" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    fr <<~TEXT
+    Assistant IA conversationnel général. Prend en charge texte et images. Conserve les sujets, les personnes et les notes de la conversation sur une page de l'écran de travail. <a href="https://yohasebe.github.io/monadic-chat/#/apps/chat-apps?id=chat" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+
+    de <<~TEXT
+    Allgemeiner KI-Konversationsassistent. Unterstützt Text und Bilder. Hält Themen, Personen und Notizen des Gesprächs als Seite auf dem Arbeitsbildschirm fest. <a href="https://yohasebe.github.io/monadic-chat/#/apps/chat-apps?id=chat" target="_blank"><i class="fa-solid fa-circle-info"></i></a>
+    TEXT
+  end
+  icon "comment"
+
+  system_prompt ChatPrompt.of(ChatPrompt::INTRODUCTION, ChatPrompt::NOTES, ChatPrompt::FILES, ChatPrompt::GUIDELINES)
+
+  llm do
+    provider "meta"
+    reasoning_effort "low"
+  end
+
+  display_name "Chat"
+
+  features do
+    keep_notes true
+    max_tool_rounds 10
+    websearch true
+    disabled !CONFIG["META_API_KEY"]
+    easy_submit false
+    auto_speech false
+    anonymize true
+    allow_own_instructions true
+    behaviors "iteration", "accumulation", "facilitation"
+    initiate_from_assistant false
+  end
+
+  tools do
+    # The conversation's notes, off until the user asks for them: then added by the app after each reply; switching and removing are offered for explicit requests
+    import_shared_tools :session_context, visibility: "internal", offer: %w[remove_from_context clear_context set_conversation_notes]
+    # Import shared file operations tools
+    import_shared_tools :file_operations, visibility: "always"
+    # Code and commands in the Python container, once the user allows them in the chat (shown in the terminal tab)
+    reachable_skills :python_execution
+    # A diagram (draw.io to edit, or Mermaid), opened when the conversation asks for one
+    reachable_skills :drawio, :mermaid
+    # The tempo, key and chords of an audio or MIDI file on the work screen, measured on this computer
+    reachable_skills :music_features
+    # A chord, a scale, an interval or a progression, and a backing track with a melody, as a score to hear, written on this computer
+    reachable_skills :music_examples, :backing_track
+  end
+end

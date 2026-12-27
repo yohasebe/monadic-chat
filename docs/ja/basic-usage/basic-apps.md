@@ -11,33 +11,33 @@
 以下の表は、各アプリケーションがどのAIモデルプロバイダーで利用可能かを示しています。
 
 
-| アプリ | OpenAI | Claude | Cohere | DeepSeek | Google Gemini | xAI Grok | Mistral | Ollama |
-|-------|:------:|:------:|:------:|:--------:|:------:|:----:|:-------:|:------:|
-| Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Live Conversation | ✅ | | | | ✅ | ✅ | | |
-| Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Language Practice | ✅ | | | | ✅ | ✅ | | |
-| Translate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Voice Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Novel Writer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Image Generator | ✅ | | | | ✅ | ✅ | | |
-| Video Generator | | | | | ✅ | ✅ | | |
-| Music Generator | | | | | ✅ | | | |
-| Mail Composer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Mermaid Grapher | ✅ | ✅ | | | ✅ | ✅ | | |
-| DrawIO Grapher | ✅ | ✅ | | | ✅ | ✅ | | |
-| Syntax Tree | ✅ | ✅ | | | | | | |
-| Concept Visualizer | ✅ | ✅ | | | | | | |
-| Speech Draft Helper | ✅ | | | | | | | |
-| Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Jupyter Notebook | ✅ | ✅ | | | ✅ | ✅ | | |
-| Auto Forge | ✅ | ✅ | | | | ✅ | | |
-| Music Tutor | ✅ | ✅ | | | ✅ | ✅ | | |
-| Music Analyst | | | | | ✅ | | | |
-| Document Generator | | ✅ | | | | | | |
+| アプリ | OpenAI | Claude | Cohere | DeepSeek | Google Gemini | Meta | xAI Grok | Mistral | Ollama |
+|-------|:------:|:------:|:------:|:--------:|:------:|:------:|:----:|:-------:|:------:|
+| Chat | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Voice Chat | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
+| Live Conversation | ✅ | | | | ✅ | | ✅ | | |
+| Math Tutor | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | |
+| Research Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | |
+| Language Practice | ✅ | | | | ✅ | | ✅ | | |
+| Translate | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
+| Voice Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
+| Novel Writer | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
+| Image Generator | ✅ | | | | ✅ | | ✅ | | |
+| Video Generator | | | | | ✅ | | ✅ | | |
+| Music Generator | | | | | ✅ | | | | |
+| Mail Composer | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
+| Mermaid Grapher | ✅ | ✅ | | | ✅ | | ✅ | | |
+| DrawIO Grapher | ✅ | ✅ | | | ✅ | | ✅ | | |
+| Syntax Tree | ✅ | ✅ | | | | | | | |
+| Concept Visualizer | ✅ | ✅ | | | | | | | |
+| Speech Draft Helper | ✅ | | | | | | | | |
+| Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | |
+| Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | | ✅ | ✅ | ✅ |
+| Jupyter Notebook | ✅ | ✅ | | | ✅ | | ✅ | | |
+| Auto Forge | ✅ | ✅ | | | | | ✅ | | |
+| Music Tutor | ✅ | ✅ | | | ✅ | | ✅ | | |
+| Music Analyst | | | | | ✅ | | | | |
+| Document Generator | | ✅ | | | | | | | |
 
 ## アプリと書庫 :id=kb-by-app
 
@@ -64,6 +64,7 @@ AI は、会話のほかに 2 つの情報源を読めます。Monadic Chat の�
 | Cohere | ✅ | ✅ | ✅ Tavily |
 | xAI Grok | ✅ | ✅ | ✅ ネイティブ |
 | DeepSeek | ✅ | ✅ | ✅ ネイティブ |
+| Meta | ✅ | ✅ | ✅ ネイティブ |
 | Ollama | モデル依存 | モデル依存 | ✅ Tavily |
 
 ## アプリカテゴリ

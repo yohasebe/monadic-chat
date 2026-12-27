@@ -7,6 +7,7 @@ require_relative "../../../../lib/monadic/adapters/vendors/cohere_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/deepseek_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/ollama_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/grok_helper"
+require_relative "../../../../lib/monadic/adapters/vendors/meta_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/gemini_helper"
 require_relative "../../../../lib/monadic/utils/tts_text_extractor"
 
@@ -168,6 +169,31 @@ RSpec.describe "A reply ended by the tool that takes its text" do
       allow(h).to receive(:invoke_grok_tool_function) do
         tool_ran(session, ends: ends)
         [{ "call_id" => "c1", "name" => "save_response", "content" => '{"success":true}' }, false, '{"success":true}']
+      end
+      call = { "id" => "c1", "function" => { "name" => "save_response", "arguments" => "{}" } }
+      [h, h.process_functions("Speaker", session, [call], [], 1) { |event| events << event }]
+    end
+
+    it "ends the reply without asking again" do
+      h, results = run(ends: true)
+
+      expect(results).to eq(ended)
+      expect(h).not_to have_received(:api_request)
+    end
+
+    it "asks again after any other tool" do
+      h, = run(ends: false)
+
+      expect(h).to have_received(:api_request).once
+    end
+  end
+
+  describe MetaHelper do
+    def run(ends:)
+      h = helper(MetaHelper)
+      allow(h).to receive(:invoke_meta_tool) do
+        tool_ran(session, ends: ends)
+        [{ "call_id" => "c1", "name" => "save_response", "content" => '{"success":true}' }, '{"success":true}']
       end
       call = { "id" => "c1", "function" => { "name" => "save_response", "arguments" => "{}" } }
       [h, h.process_functions("Speaker", session, [call], [], 1) { |event| events << event }]

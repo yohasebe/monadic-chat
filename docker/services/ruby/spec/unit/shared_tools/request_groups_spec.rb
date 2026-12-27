@@ -20,21 +20,21 @@ RSpec.describe "The tools Chat opens on request" do
   let(:guard) { Monadic::Utils::ToolDispatchGuard }
   let(:words) { Monadic::Utils::Privacy::Words }
   let(:taint) { Monadic::Utils::Privacy::Taint }
-  CHATS = %w[ChatOpenAI ChatClaude ChatGemini ChatGrok ChatMistral ChatCohere ChatDeepSeek ChatOllama].freeze
-  FOUR = %w[ChatOpenAI ChatClaude ChatGemini ChatGrok].freeze
+  CHATS = %w[ChatOpenAI ChatClaude ChatGemini ChatMeta ChatGrok ChatMistral ChatCohere ChatDeepSeek ChatOllama].freeze
+  DRAWING = %w[ChatOpenAI ChatClaude ChatGemini ChatMeta ChatGrok].freeze
   GROUPS = {
-    "drawio" => { tool: "preview_drawio", says: "Never base64 or compressed", apps: FOUR },
-    "mermaid" => { tool: "preview_mermaid", says: "sankey-beta diagram is lines of", apps: FOUR },
+    "drawio" => { tool: "preview_drawio", says: "Never base64 or compressed", apps: DRAWING },
+    "mermaid" => { tool: "preview_mermaid", says: "sankey-beta diagram is lines of", apps: DRAWING },
     "syntax_tree" => { tool: "render_syntax_tree", says: "join words with <> to keep them one plain leaf",
                        apps: %w[ChatOpenAI ChatClaude] },
     "tikz" => { tool: "generate_concept_diagram", says: "the fonts for the language and the TikZ libraries are added",
                 apps: %w[ChatOpenAI ChatClaude] },
     "music_features" => { tool: "measure_music", says: "Give the values as estimates, as they are returned",
-                          apps: FOUR, desk: :media },
+                          apps: DRAWING, desk: :media },
     "music_examples" => { tool: "play_chord", says: "A chord progression is common musical knowledge",
-                          apps: FOUR, desk: :media },
+                          apps: DRAWING, desk: :media },
     "backing_track" => { tool: "generate_backing_track", says: "gentle: sparse, with long notes",
-                         apps: FOUR, desk: :media },
+                         apps: DRAWING, desk: :media },
     "music_critique" => { tool: "critique_music", says: "say that Gemini made it from",
                           apps: %w[ChatGemini], desk: :media },
     "image_creation" => { tool: "create_image", says: "say that OpenAI's image model made it",

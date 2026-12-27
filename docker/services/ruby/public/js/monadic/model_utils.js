@@ -17,6 +17,7 @@ const PROVIDER_MODEL_BEHAVIOR = {
   deepseek:   { modelPattern: /^deepseek-/ },
   xai:        { modelPattern: /^grok-/ },
   grok:       { modelPattern: /^grok-/ },                            // alias for xai
+  meta:       { modelPattern: /^muse-/ },
   ollama:     { showAllModels: false, selectFirstModel: true }
 };
 
@@ -38,6 +39,7 @@ function getProviderKey(group) {
   if (groupLower.includes('mistral')) return 'mistral';
   if (groupLower.includes('deepseek')) return 'deepseek';
   if (groupLower.includes('grok') || groupLower.includes('xai')) return 'xai';
+  if (groupLower.includes('meta')) return 'meta';
   if (groupLower.includes('ollama')) return 'ollama';
   
   return 'default';

@@ -10,7 +10,7 @@
 
 **🎯 Features** · [Multimodal Input](https://yohasebe.github.io/monadic-chat/#/basic-usage/message-input#files-for-the-ai) · [Knowledge Base](https://yohasebe.github.io/monadic-chat/#/apps/knowledge-base) · [Web Search](https://yohasebe.github.io/monadic-chat/#/basic-usage/basic-apps#provider-capabilities) · [Code Execution](https://yohasebe.github.io/monadic-chat/#/apps/coding-apps#code-interpreter) · [Voice Chat](https://yohasebe.github.io/monadic-chat/#/apps/chat-apps#voice-chat) · [Anonymization](https://yohasebe.github.io/monadic-chat/#/advanced-topics/anonymization)
 
-  **🤖 Providers** · OpenAI · Claude · Gemini · Mistral · Cohere · xAI · DeepSeek · Ollama
+  **🤖 Providers** · OpenAI · Claude · Gemini · Mistral · Cohere · xAI · DeepSeek · Meta · Ollama
 
   **🛠 Built with** · Ruby · Electron · Docker · Qdrant · WebSocket
 
@@ -78,13 +78,13 @@ Unlike web-based AI services or IDE-integrated assistants, Monadic Chat is a **l
 
 ### Key Highlights
 
-- **🤖 Multi-Provider Support**: OpenAI, Claude, Gemini, Mistral, Cohere, xAI, DeepSeek, and Ollama
+- **🤖 Multi-Provider Support**: OpenAI, Claude, Gemini, Mistral, Cohere, xAI, DeepSeek, Meta, and Ollama
 - **🐧 Real Linux Environment**: AI agents can execute code, install packages, persist files, and maintain continuous context across turns in actual Docker containers.
 - **💬 Advanced Conversation Management**: Edit, export/import, and track conversation history with structured context
 - **🎙️ Voice Interaction**: Text-to-speech and speech-to-text with multiple providers and speaker diarization, plus continuous speech-to-speech conversation (Live Conversation) over the OpenAI, xAI Grok, and Google Gemini realtime APIs
 - **🖼️ Image & Video**: Generate, edit, and analyze images and videos using latest AI models, with intelligent session-based continuity for effortless iterative editing and remixing of generated content.
 - **📄 Library**: Keep documents and conversations, and query them locally with Qdrant + on-device embeddings — no API key required
-- **🌐 Web Search Integration**: Native search in OpenAI, Claude, Gemini, and Grok
+- **🌐 Web Search Integration**: Native search in OpenAI, Claude, Gemini, Grok, and Meta
 - **🔒 Anonymization**: Choose the words (such as names) a chat replaces with placeholders in the text it sends to AI providers; replies come back with the words put back. Names are found locally with Microsoft Presidio + spaCy in 9 languages. Images, voice and the chat history are not anonymized. See [Anonymization](https://yohasebe.github.io/monadic-chat/#/advanced-topics/anonymization).
 - **🔄 Automatic Updates**: In-app notifications and seamless update downloads
 

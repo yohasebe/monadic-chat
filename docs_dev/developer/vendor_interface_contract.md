@@ -39,6 +39,7 @@ end
 | Mistral | ✓ | class method (in `self.` block) |
 | DeepSeek | ✓ | class method (in `self.` block) |
 | Grok | ✓ | class method (in `self.` block) |
+| Meta | ✓ | class method (in `self.` block) |
 | Ollama | ✓ | instance method |
 | Tavily | ✗ | N/A (search-only provider) |
 
@@ -69,6 +70,7 @@ end
 | Mistral | ✓ | `:mistral` |
 | DeepSeek | ✓ | `:deepseek` |
 | Grok | ✓ | `:xai` |
+| Meta | ✓ | `:meta` |
 | Ollama | ✓ | `:ollama` (via `module_function`) |
 | Tavily | ✗ | N/A |
 
@@ -95,6 +97,7 @@ end
 | Mistral | ✓ | Yes |
 | DeepSeek | ✓ | Yes |
 | Grok | ✓ | Yes |
+| Meta | ✓ | Yes |
 | Ollama | ✓ | Yes |
 | Tavily | ✗ | N/A |
 
@@ -125,6 +128,7 @@ end
 | Mistral | ✓ | `model: nil` |
 | DeepSeek | ✓ | `model: nil` |
 | Grok | ✓ | `model: nil` |
+| Meta | ✓ | `model: nil` |
 | Ollama | ✓ | `model: nil` |
 | Tavily | ✗ | N/A (has `tavily_search` instead) |
 
@@ -157,6 +161,7 @@ end
 | Mistral | ✓ | — |
 | DeepSeek | ✓ | — |
 | Grok | ✓ | `disable_streaming: false` |
+| Meta | ✓ | — |
 | Ollama | ✓ | — |
 | Tavily | ✗ | N/A |
 
@@ -201,6 +206,7 @@ end
 | Mistral | ✗ | **Inline in api_request** | — |
 | DeepSeek | ✓ | `tools` | ✓ |
 | Grok | ✓ | `tools` | ✓ |
+| Meta | ✓ | `tools` | ✓ |
 | Ollama | ✓ | `tool_calls` | ✓ |
 | Tavily | ✗ | N/A | — |
 
@@ -211,21 +217,21 @@ end
 
 ## Interface Consistency Summary
 
-| Method | 9-provider Coverage | Gaps |
+| Method | 10-provider Coverage | Gaps |
 |---|---|---|
-| `vendor_name` | 9/9 (100%) | — |
-| `list_models` | 9/9 (100%) | — |
-| `clear_models_cache` | 9/9 (100%) | — |
-| `send_query` | 9/9 (100%) | — |
-| `api_request` | 9/9 (100%) | Grok has extra param (non-breaking) |
-| `process_functions` | 8/9 (89%) | Mistral (inline) |
+| `vendor_name` | 10/10 (100%) | — |
+| `list_models` | 10/10 (100%) | — |
+| `clear_models_cache` | 10/10 (100%) | — |
+| `send_query` | 10/10 (100%) | — |
+| `api_request` | 10/10 (100%) | Grok has extra param (non-breaking) |
+| `process_functions` | 9/10 (90%) | Mistral (inline) |
 
 **Note:** Tavily is excluded as a search-only provider with a single `tavily_search` method.
 
 ## Parameter Naming Inconsistency
 
 The 3rd parameter of `process_functions` uses two naming conventions:
-- **`tools`**: OpenAI, Claude, DeepSeek, Grok (5 providers)
+- **`tools`**: OpenAI, Claude, DeepSeek, Grok, Meta (5 providers)
 - **`tool_calls`**: Gemini, Cohere, Ollama (3 providers)
 
 This does not affect functionality (positional parameter), but creates inconsistency when reading code.

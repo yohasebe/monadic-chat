@@ -33,6 +33,7 @@ RSpec.describe "Capability note in the request body" do
     ClaudeHelper => ["anthropic", "ANTHROPIC_API_KEY", :claude_stream, :claude_stream],
     GeminiHelper => ["gemini", "GEMINI_API_KEY", :gemini_stream, :gemini_stream],
     GrokHelper => ["xai", "XAI_API_KEY", :responses_stream, :responses_reply],
+    MetaHelper => ["meta", "META_API_KEY", :responses_stream, :responses_stream],
     MistralHelper => ["mistral", "MISTRAL_API_KEY", :chat_stream, :chat_stream],
     CohereHelper => ["cohere", "COHERE_API_KEY", :cohere_stream, :cohere_stream],
     DeepSeekHelper => ["deepseek", "DEEPSEEK_API_KEY", :chat_stream, :chat_stream],

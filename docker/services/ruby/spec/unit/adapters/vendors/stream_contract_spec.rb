@@ -9,6 +9,7 @@ require_relative "../../../../lib/monadic/adapters/vendors/ollama_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/cohere_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/claude_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/grok_helper"
+require_relative "../../../../lib/monadic/adapters/vendors/meta_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/openai_helper"
 
 # What every provider's reader of a streamed reply does, whatever the chunks
@@ -65,6 +66,11 @@ RSpec.describe "Reading a streamed reply (every provider)" do
       end],
       "Grok" => [StreamContract::Responses, :sse, lambda do |spec, chunks|
         spec.read_with(GrokHelper, chunks) do |helper, session, res, sink|
+          helper.process_responses_api_data(app: "SpecApp", session: session, query: {}, res: res, call_depth: 0, &sink)
+        end
+      end],
+      "Meta" => [StreamContract::Responses, :sse, lambda do |spec, chunks|
+        spec.read_with(MetaHelper, chunks) do |helper, session, res, sink|
           helper.process_responses_api_data(app: "SpecApp", session: session, query: {}, res: res, call_depth: 0, &sink)
         end
       end],

@@ -65,7 +65,7 @@ RSpec.describe "File Naming Conventions" do
         basename = File.basename(file, ".mdsl")
         
         # Check for valid provider suffixes (case-insensitive at end of name)
-        valid_suffixes = %w[openai claude gemini mistral cohere grok deepseek ollama]
+        valid_suffixes = %w[openai claude gemini mistral cohere grok meta deepseek ollama]
         has_valid_suffix = valid_suffixes.any? { |suffix| basename.downcase.end_with?(suffix) }
         
         # Some apps may not follow this pattern (e.g., mermaid_grapher.mdsl)
@@ -89,6 +89,7 @@ RSpec.describe "File Naming Conventions" do
         "mistral" => { suffix: "Mistral", group: "Mistral" },
         "cohere" => { suffix: "Cohere", group: "Cohere" },
         "xai" => { suffix: "Grok", group: "xAI" },
+        "meta" => { suffix: "Meta", group: "Meta" },
         "deepseek" => { suffix: "DeepSeek", group: "DeepSeek" },
         "ollama" => { suffix: "Ollama", group: "Ollama" }
       }

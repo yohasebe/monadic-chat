@@ -225,3 +225,31 @@ describe('showThinkingAtStart (how the toggle starts)', () => {
     expect(showThinkingAtStart('true', 'Ollama')).toBe(true);
   });
 });
+
+describe('offerShowThinking (a model whose thinking is not returned)', () => {
+  let mod;
+  const toggle = () => document.getElementById('show-thinking');
+  const container = () => document.getElementById('thinking-display-container');
+
+  beforeEach(() => {
+    jest.resetModules();
+    document.body.innerHTML = '<div id="thinking-display-container"><input type="checkbox" id="show-thinking" checked></div>';
+    mod = require(MODULE_PATH);
+  });
+
+  it('turns the toggle off, not to be turned on, and says why', () => {
+    mod.offerShowThinking({ hides_thinking: true });
+    expect([toggle().checked, toggle().disabled]).toEqual([false, true]);
+    expect(container().dataset.i18nTitle).toBe('ui.showThinkingUnavailable');
+    expect(container().title).not.toBe('');
+  });
+
+  it.each([true, false])('gives it back as it was (%s) with the next model', (before) => {
+    toggle().checked = before;
+    mod.offerShowThinking({ hides_thinking: true });
+    mod.offerShowThinking({ hides_thinking: true });
+    mod.offerShowThinking({ supports_thinking: true });
+    expect([toggle().checked, toggle().disabled]).toEqual([before, false]);
+    expect(container().hasAttribute('title')).toBe(false);
+  });
+});

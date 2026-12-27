@@ -46,6 +46,7 @@ OpenAI の既定のモデルの場合：
 | `COHERE_API_KEY` | Cohere の API キー | はい（Cohere のアプリ） | `...` |
 | `DEEPSEEK_API_KEY` | DeepSeek の API キー | はい（DeepSeek のアプリ） | `...` |
 | `XAI_API_KEY` | Grok のモデル用の xAI の API キー | はい（Grok のアプリ） | `xai-...` |
+| `META_API_KEY` | Meta Model API の API キー | はい（Meta のアプリ） | `LLM_...` |
 | `ELEVENLABS_API_KEY` | TTS、Scribe の音声認識、Music Generator の ElevenLabs Music 用の ElevenLabs の API キー | はい（ElevenLabs の声） | `...` |
 | `TAVILY_API_KEY` | Web 検索用の Tavily の API キー。[プロバイダー機能の概要](../basic-usage/basic-apps.md#provider-capabilities)を参照 | Tavily で Web を検索するとき | `tvly-...` |
 
@@ -79,6 +80,7 @@ OPENAI_API_KEY=op://Dev/OpenAI/credential
 | `COHERE_DEFAULT_MODEL` | Cohere のアプリの既定のモデル | `COHERE_DEFAULT_MODEL=<model-id>` |
 | `DEEPSEEK_DEFAULT_MODEL` | DeepSeek のアプリの既定のモデル | `DEEPSEEK_DEFAULT_MODEL=<model-id>` |
 | `GROK_DEFAULT_MODEL` | Grok のアプリの既定のモデル | `GROK_DEFAULT_MODEL=<model-id>` |
+| `META_DEFAULT_MODEL` | Meta のアプリの既定のモデル | `META_DEFAULT_MODEL=<model-id>` |
 | `OLLAMA_DEFAULT_MODEL` | Ollama のアプリの既定のモデル | `OLLAMA_DEFAULT_MODEL=<model-id>` |
 | `TOKEN_COUNT_SOURCE` | 使用量の表示での出力トークンの数え方。未設定：手元のトークナイザーで数える。`provider_only` か `hybrid`：プロバイダーが返す数を使う | `TOKEN_COUNT_SOURCE=provider_only` |
 

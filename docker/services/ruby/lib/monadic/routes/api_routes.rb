@@ -7,7 +7,7 @@
 get "/api/ai_user_defaults" do
   content_type :json
   begin
-    providers = %w[openai anthropic gemini cohere mistral deepseek grok].select do |p|
+    providers = %w[openai anthropic gemini cohere mistral deepseek grok meta].select do |p|
       MonadicDSL::ProviderConfig.offered?(p)
     end
     result = {}
@@ -19,6 +19,7 @@ get "/api/ai_user_defaults" do
         when 'cohere' then !!(CONFIG['COHERE_API_KEY'] && !CONFIG['COHERE_API_KEY'].to_s.strip.empty?)
         when 'mistral' then !!(CONFIG['MISTRAL_API_KEY'] && !CONFIG['MISTRAL_API_KEY'].to_s.strip.empty?)
         when 'deepseek' then !!(CONFIG['DEEPSEEK_API_KEY'] && !CONFIG['DEEPSEEK_API_KEY'].to_s.strip.empty?)
+        when 'meta' then !!(CONFIG['META_API_KEY'] && !CONFIG['META_API_KEY'].to_s.strip.empty?)
         when 'grok' then !!(CONFIG['XAI_API_KEY'] && !CONFIG['XAI_API_KEY'].to_s.strip.empty?)
         else false
       end

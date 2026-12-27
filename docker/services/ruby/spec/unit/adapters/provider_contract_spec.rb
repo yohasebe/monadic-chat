@@ -18,6 +18,7 @@ RSpec.describe "Chat provider contracts" do
     [ClaudeHelper,   "Anthropic", 2, "https://"],
     [GeminiHelper,   "Google",    1, "https://"],
     [GrokHelper,     "xAI",       1, "https://"],
+    [MetaHelper,     "Meta",      1, "https://"],
     [CohereHelper,   "Cohere",    1, "https://"],
     [DeepSeekHelper, "DeepSeek",  1, "https://"],
     [MistralHelper,  "Mistral",   1, "https://"],

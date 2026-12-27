@@ -28,10 +28,10 @@ RSpec.describe 'Voice Interpreter on Chat' do
     settings.key?(key) ? settings[key] : settings[key.to_s]
   end
 
-  it 'has a definition for every Chat, based on it' do
+  it 'has a definition for every Chat but Meta\'s, based on it' do
     expect(chats.size).to be >= 8
     based = files.map { |file| File.basename(MdslSource.base_file(file)) }
-    expect(based.sort).to eq(chats.map { |file| File.basename(file) })
+    expect(based.sort).to eq(chats.map { |file| File.basename(file) } - ['chat_meta.mdsl'])
   end
 
   files.each do |file|

@@ -46,6 +46,7 @@ When the app starts, it writes the provider default into `~/monadic/config/env` 
 | `COHERE_API_KEY` | Cohere API key | Yes (for Cohere apps) | `...` |
 | `DEEPSEEK_API_KEY` | DeepSeek API key | Yes (for DeepSeek apps) | `...` |
 | `XAI_API_KEY` | xAI API key for Grok models | Yes (for Grok apps) | `xai-...` |
+| `META_API_KEY` | Meta Model API key | Yes (for Meta apps) | `LLM_...` |
 | `ELEVENLABS_API_KEY` | ElevenLabs API key for TTS, Scribe speech-to-text, and ElevenLabs Music in Music Generator | Yes (for ElevenLabs voices) | `...` |
 | `TAVILY_API_KEY` | Tavily API key for web search — see [Provider Capabilities Overview](../basic-usage/basic-apps.md#provider-capabilities) | Required for web search through Tavily | `tvly-...` |
 
@@ -79,6 +80,7 @@ Values that do not start with `op://` are used as written.
 | `COHERE_DEFAULT_MODEL` | Default model for Cohere apps | `COHERE_DEFAULT_MODEL=<model-id>` |
 | `DEEPSEEK_DEFAULT_MODEL` | Default model for DeepSeek apps | `DEEPSEEK_DEFAULT_MODEL=<model-id>` |
 | `GROK_DEFAULT_MODEL` | Default model for Grok apps | `GROK_DEFAULT_MODEL=<model-id>` |
+| `META_DEFAULT_MODEL` | Default model for Meta apps | `META_DEFAULT_MODEL=<model-id>` |
 | `OLLAMA_DEFAULT_MODEL` | Default model for Ollama apps | `OLLAMA_DEFAULT_MODEL=<model-id>` |
 | `TOKEN_COUNT_SOURCE` | How output tokens are counted in the usage display. Unset: counted with a local tokenizer. `provider_only` or `hybrid`: the count the provider reports | `TOKEN_COUNT_SOURCE=provider_only` |
 

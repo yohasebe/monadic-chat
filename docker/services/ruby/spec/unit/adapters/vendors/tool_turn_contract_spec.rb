@@ -3,7 +3,7 @@
 require "spec_helper"
 require "json"
 require_relative "../../../support/stream_contract"
-%w[openai claude gemini grok mistral cohere deepseek ollama].each do |name|
+%w[openai claude gemini grok meta mistral cohere deepseek ollama].each do |name|
   require_relative "../../../../lib/monadic/adapters/vendors/#{name}_helper"
 end
 
@@ -18,6 +18,7 @@ RSpec.describe "A turn with a tool call (every provider)" do
     "Claude" => [ClaudeHelper, "anthropic", "ANTHROPIC_API_KEY", StreamContract::Claude, :sse],
     "Gemini" => [GeminiHelper, "gemini", "GEMINI_API_KEY", StreamContract::Gemini, :sse],
     "Grok" => [GrokHelper, "xai", "XAI_API_KEY", StreamContract::Responses, :sse],
+    "Meta" => [MetaHelper, "meta", "META_API_KEY", StreamContract::Responses, :sse],
     "Mistral" => [MistralHelper, "mistral", "MISTRAL_API_KEY", StreamContract::ChatCompletions, :sse],
     "Cohere" => [CohereHelper, "cohere", "COHERE_API_KEY", StreamContract::Cohere, :ndjson],
     "DeepSeek" => [DeepSeekHelper, "deepseek", "DEEPSEEK_API_KEY", StreamContract::ChatCompletions, :sse],

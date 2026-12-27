@@ -14,6 +14,7 @@ const EXPECTED_HOSTS = {
   MISTRAL_API_KEY: 'api.mistral.ai',
   XAI_API_KEY: 'api.x.ai',
   DEEPSEEK_API_KEY: 'api.deepseek.com',
+  META_API_KEY: 'api.meta.ai',
   COHERE_API_KEY: 'api.cohere.com',
   ELEVENLABS_API_KEY: 'api.elevenlabs.io',
   TAVILY_API_KEY: 'api.tavily.com'
@@ -26,7 +27,8 @@ const DEFAULTS = {
   mistral: { chat: ['mis-a'] },
   xai: { chat: ['grok-a'], tts: ['grok-tts'], audio_transcription: ['xai-stt'] },
   deepseek: { chat: ['ds-a'] },
-  cohere: { chat: ['co-a'] }
+  cohere: { chat: ['co-a'] },
+  meta: { chat: ['muse-a'] }
 };
 
 const UNSUPPORTED = { cohere: true };

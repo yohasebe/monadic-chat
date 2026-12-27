@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-%w[openai claude gemini grok deepseek mistral].each do |p|
+%w[openai claude gemini grok meta deepseek mistral].each do |p|
   require_relative "../../../../lib/monadic/adapters/vendors/#{p}_helper"
 end
 
@@ -15,7 +15,7 @@ class RunawayRetry < Exception; end # rubocop:disable Lint/InheritException
 # and then reported as an error, instead of being retried for ever.
 RSpec.describe "Retrying a chat request that keeps failing" do
   PROVIDERS_FOR_RETRY = { OpenAIHelper => ["openai", "OPENAI_API_KEY"], ClaudeHelper => ["anthropic", "ANTHROPIC_API_KEY"],
-                          GeminiHelper => ["gemini", "GEMINI_API_KEY"], GrokHelper => ["xai", "XAI_API_KEY"],
+                          GeminiHelper => ["gemini", "GEMINI_API_KEY"], GrokHelper => ["xai", "XAI_API_KEY"], MetaHelper => ["meta", "META_API_KEY"],
                           DeepSeekHelper => ["deepseek", "DEEPSEEK_API_KEY"], MistralHelper => ["mistral", "MISTRAL_API_KEY"] }.freeze
 
   PROVIDERS_FOR_RETRY.each do |mod, (prov, key)|
@@ -168,7 +168,7 @@ RSpec.describe "Retrying a chat request that keeps failing" do
   end
 
   EXECUTE_CALLS = { OpenAIHelper => :execute_openai_api_call, ClaudeHelper => :execute_claude_api_call,
-                    GeminiHelper => :execute_gemini_api_call, GrokHelper => :execute_grok_api_call,
+                    GeminiHelper => :execute_gemini_api_call, GrokHelper => :execute_grok_api_call, MetaHelper => :execute_meta_api_call,
                     DeepSeekHelper => :execute_deepseek_api_call }.freeze
 
   EXECUTE_CALLS.each do |mod, call|

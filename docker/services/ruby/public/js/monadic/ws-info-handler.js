@@ -133,7 +133,7 @@ function _rebuildAppSelectors(apps) {
       return textA.localeCompare(textB);
     });
 
-    const groupOrder = ["Anthropic", "xAI", "Google", "Cohere", "Mistral", "DeepSeek", "Ollama", "Extra"];
+    const groupOrder = ["Anthropic", "xAI", "Google", "Cohere", "Mistral", "DeepSeek", "Meta", "Ollama", "Extra"];
     specialApps = Object.fromEntries(
       Object.entries(specialApps).sort((a, b) => groupOrder.indexOf(a[0]) - groupOrder.indexOf(b[0]))
     );

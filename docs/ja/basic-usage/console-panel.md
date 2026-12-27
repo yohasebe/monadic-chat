@@ -195,6 +195,7 @@ Monadic Chat の Docker イメージ、コンテナ、ボリューム（書庫�
 | `MISTRAL_API_KEY` | [console.mistral.ai](https://console.mistral.ai/) |
 | `XAI_API_KEY` | [x.ai/api](https://x.ai/api) |
 | `DEEPSEEK_API_KEY` | [platform.deepseek.com](https://platform.deepseek.com/) |
+| `META_API_KEY` | [dev.meta.ai](https://dev.meta.ai/) |
 | `ELEVENLABS_API_KEY` | [elevenlabs.io/developers](https://elevenlabs.io/developers) |
 | `TAVILY_API_KEY` | [tavily.com](https://tavily.com/) |
 

@@ -28,7 +28,7 @@ module Monadic
       EMPTY = { input: nil, output: nil, reasoning: nil, cached: nil, total: nil }.freeze
 
       # provider: case-insensitive provider key (openai, anthropic/claude,
-      # gemini/google, cohere, mistral, deepseek, grok/xai, ollama).
+      # gemini/google, cohere, mistral, deepseek, grok/xai, meta, ollama).
       # raw: parsed response Hash (full response or its usage object).
       def self.extract(provider, raw)
         return EMPTY.dup unless raw.is_a?(Hash)
@@ -48,7 +48,7 @@ module Monadic
           build(input: int(raw["prompt_eval_count"]), output: int(raw["eval_count"]))
         else
           # OpenAI (chat + responses), Anthropic/Claude, Cohere, Mistral,
-          # DeepSeek, Grok(xAI) all nest a "usage" object. Key names vary
+          # DeepSeek, Grok(xAI), Meta all nest a "usage" object. Key names vary
           # (input_tokens vs prompt_tokens, cohere nests under "tokens"), so
           # probe the known aliases.
           u = raw["usage"].is_a?(Hash) ? raw["usage"] : raw

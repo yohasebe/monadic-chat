@@ -16,7 +16,7 @@ module Monadic
       # filter.
       module Availability
         # The providers whose helpers place a look's image in the request.
-        TRANSPORTS = %w[openai claude gemini grok mistral cohere deepseek ollama].freeze
+        TRANSPORTS = %w[openai claude gemini grok mistral cohere deepseek meta ollama].freeze
 
         module_function
 
@@ -71,6 +71,7 @@ module Monadic
         NATIVE_FILES = {
           'claude' => { types: %w[application/pdf], bytes: 20 * 1024 * 1024, pages: 100 },
           'gemini' => { types: %w[application/pdf], bytes: 14 * 1024 * 1024, pages: 1000 },
+          'meta' => { types: %w[application/pdf], bytes: 20 * 1024 * 1024, pages: 50 },
           'openai' => { types: %w[application/pdf] + OFFICE_TYPES, bytes: 20 * 1024 * 1024, pages: 100 }
         }.freeze
 

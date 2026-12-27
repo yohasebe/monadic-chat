@@ -5,6 +5,7 @@ require "json"
 require_relative "../../../../lib/monadic/adapters/vendors/openai_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/claude_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/grok_helper"
+require_relative "../../../../lib/monadic/adapters/vendors/meta_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/deepseek_helper"
 require_relative "../../../../lib/monadic/adapters/vendors/cohere_helper"
 
@@ -35,6 +36,7 @@ RSpec.describe "Streamed answers cut into chunks" do
   STREAMS = {
     "OpenAI Chat Completions" => [OpenAIHelper, "gpt-4.1", :chat_completions_stream],
     "Grok" => [GrokHelper, "grok-4", :responses_stream],
+    "Meta" => [MetaHelper, "muse-spark-1.3", :responses_stream],
     "DeepSeek" => [DeepSeekHelper, "deepseek-flash", :chat_completions_stream],
     "Claude" => [ClaudeHelper, "claude-sonnet-5-5", :claude_stream],
     "Cohere" => [CohereHelper, "command-a", :cohere_stream]

@@ -163,6 +163,7 @@ module MonadicDSL
       deepseek: ToolFormatters::DeepSeekFormatter,
       xai: ToolFormatters::GrokFormatter,
       grok: ToolFormatters::GrokFormatter,
+      meta: ToolFormatters::OpenAIFormatter,
       ollama: ToolFormatters::OpenAIFormatter
     }.freeze
 

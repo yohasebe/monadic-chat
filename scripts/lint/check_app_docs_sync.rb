@@ -30,6 +30,7 @@ PROVIDER_SUFFIXES = {
   "gemini" => "Google Gemini",
   "gemini3_preview" => "Google Gemini",
   "grok" => "xAI Grok",
+  "meta" => "Meta",
   "mistral" => "Mistral",
   "ollama" => "Ollama"
 }.freeze

@@ -6,6 +6,7 @@
 
 require_relative '../../lib/monadic/agents/openai_code_agent'
 require_relative '../../lib/monadic/agents/grok_code_agent'
+require_relative '../../lib/monadic/shared_tools/monadic_session_state'
 
 # The research notes, kept in the session's state
 module ResearchAssistantSessionState

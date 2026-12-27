@@ -34,11 +34,6 @@ RSpec.describe 'Comprehensive Tool Validation' do
       agents: %w[openai_code_agent grok_code_agent],
       providers: %w[OpenAI Grok]
     },
-    'jupyter_notebook' => {
-      tools: %w[create_and_populate_jupyter_notebook],
-      agents: %w[openai_code_agent grok_code_agent],
-      providers: %w[OpenAI Claude Gemini Grok]
-    },
     'novel_writer' => {
       tools: %w[add_character count_num_of_chars count_num_of_words load_novel_context save_novel_context update_progress update_summary],
       agents: [],

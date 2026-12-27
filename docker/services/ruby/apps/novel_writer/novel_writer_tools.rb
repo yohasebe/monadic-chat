@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative '../../lib/monadic/shared_tools/monadic_session_state'
+
 # Novel Writer tools on the app's state kept by turn (Monadic::TurnState):
 # the story's settings are a value, each character an item of its own, and
 # the amount written is counted from the story's sections on the work

@@ -3,21 +3,12 @@
 require "spec_helper"
 require "json"
 require "fileutils"
+require_relative "../../lib/monadic/shared_tools/jupyter_operations"
 
-RSpec.describe "Jupyter Notebook Grok Integration", :e2e, :no_api do
-  let(:app_name) { "JupyterNotebookGrok" }
-  let(:app) {
-    # Create a new instance of the app
-    JupyterNotebookGrok.new rescue APPS[app_name]
-  }
+RSpec.describe "Jupyter Operations", :e2e, :no_api do
+  # An app that has the group of notebook tools.
+  let(:app) { Class.new(MonadicApp) { include MonadicSharedTools::JupyterOperations }.new }
   let(:data_dir) { Monadic::Utils::Environment.data_path }
-  
-  before(:all) do
-    # Ensure XAI_API_KEY is available
-    unless ENV["XAI_API_KEY"] || CONFIG["XAI_API_KEY"]
-      skip "XAI_API_KEY not configured"
-    end
-  end
   
   before(:each) do
     # What the shared folder held before the example: only what the example
@@ -266,17 +257,6 @@ RSpec.describe "Jupyter Notebook Grok Integration", :e2e, :no_api do
         
         expect(result).to match(/no.*notebooks?|empty/i)
       end
-    end
-  end
-  
-  describe "Tool Call Depth Limit" do
-    it "respects MAX_FUNC_CALLS limit" do
-      # This test verifies that the system prevents infinite loops
-      # We can't easily test the actual limit without API calls,
-      # but we can verify the constant exists and is reasonable
-      expect(GrokHelper::MAX_FUNC_CALLS).to be_a(Integer)
-      expect(GrokHelper::MAX_FUNC_CALLS).to be > 0
-      expect(GrokHelper::MAX_FUNC_CALLS).to be <= 30  # Reasonable upper limit
     end
   end
   

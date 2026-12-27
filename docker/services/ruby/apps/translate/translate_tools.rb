@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative '../../lib/monadic/shared_tools/monadic_session_state'
+
 # Translation context management tools using Monadic Session State mechanism.
 # These tools allow the LLM to save and load translation context (source/target languages, vocabulary)
 # without embedding JSON in responses.

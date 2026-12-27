@@ -34,9 +34,9 @@ Coding Assistant supports the providers indicated in the [availability table](..
 
 ![Jupyter Notebook app icon](../assets/icons/jupyter-notebook.png ':size=40')
 
-Let the AI create Jupyter notebooks, add cells, and run them as you ask. The AI keeps track of the current notebook, so you can go on editing and running the same notebook over several turns. The code runs in the Python container, and the notebook is saved to the shared folder. Each time the AI makes or changes the notebook, it is shown in the [work screen](../basic-usage/web-interface.md#work-screen); its JupyterLab address is given too, to open it there.
+Let the AI make a Jupyter notebook, run it, and change it as you ask over several turns. It also has the tools of [Chat](./chat-apps.md#chat) of the same provider. The code runs in the Python container without asking you first, and the notebook is kept in the chat's folder (`conversations/…/work/`) and shown on the [work screen](../basic-usage/web-interface.md#work-screen) with its results; name a cell by the number shown there. A notebook of your own is read, not changed or run.
 
-?> JupyterLab starts when you open a notebook from the page or choose **Open JupyterLab** in the **Actions** menu of the console; **Stop JupyterLab** stops it. You can also ask the AI to start or stop it. See [JupyterLab](../docker-integration/jupyterlab.md).
+?> JupyterLab starts when you open a notebook from the page or choose **Open JupyterLab** in the **Actions** menu of the console; **Stop JupyterLab** stops it. See [JupyterLab](../docker-integration/jupyterlab.md).
 
 ![The Actions menu](../assets/images/figures/menu-actions.svg)
 

@@ -1171,7 +1171,6 @@ module GeminiHelper
     if role == "user"
       session[:call_depth_per_turn] = 0
       session[:tool_call_sequence] = []
-      session[:gemini_jupyter_retried] = nil  # Allow retry on each new user turn
       session[:parallel_dispatch_called] = nil
       session[:images_injected_this_turn] = Set.new
       session[:gemini_thinking] = nil  # Reset cross-round reasoning accumulator
@@ -1360,118 +1359,9 @@ module GeminiHelper
         session.delete(:pending_tool_images)
       end
 
-      # For most apps, we want to stop tool calling after processing results
-      # to prevent infinite loops. However, some apps may need multiple sequential calls.
-      
-      # Check if this is a legacy Gemini 2.5 model (for backward compatibility)
-      is_legacy_gemini = model_name && model_name.include?("2.5")
-
-      # Check if this is a Jupyter app that needs multiple tool calls
-      is_jupyter_app = app.to_s.include?("jupyter") ||
-                       (session[:parameters]["app_name"] && session[:parameters]["app_name"].to_s.include?("Jupyter"))
-
-      # Check what tools have been called so far
-      tool_names = obj["tool_results"].map { |r| r.dig("functionResponse", "name") }.compact
-
-      if is_jupyter_app
-        Monadic::Utils::ExtraLogger.log { "[Jupyter Termination Check] role=tool, tool_names=#{tool_names.inspect}" }
-      end
-
-      # Gemini 3+ fully supports function calling with structured JSON output
-      # Gemini 2.5 also supports function calling (with some workarounds)
-      if is_jupyter_app
-        # Separate information-gathering tools from action tools
-        info_tools = ["get_jupyter_cells_with_results", "list_jupyter_notebooks"]
-        action_tools = ["create_jupyter_notebook", "run_jupyter", "add_jupyter_cells",
-                       "update_jupyter_cell", "delete_jupyter_cell",
-                       "execute_and_fix_jupyter_cells", "run_code",
-                       "create_and_populate_jupyter_notebook"]  # Combined tool for Gemini/Grok
-        
-        # Count only action tools (info tools don't count toward limits)
-        action_tool_names = tool_names.reject { |name| info_tools.include?(name) }
-        
-        # Check what types of operations have been performed
-        has_notebook_creation = action_tool_names.any? { |name|
-          ["create_jupyter_notebook", "run_jupyter", "create_and_populate_jupyter_notebook"].include?(name)
-        }
-        
-        has_cell_operations = action_tool_names.any? { |name|
-          ["add_jupyter_cells", "update_jupyter_cell", "delete_jupyter_cell", "create_and_populate_jupyter_notebook"].include?(name)
-        }
-        
-        has_execution = action_tool_names.any? { |name|
-          ["execute_and_fix_jupyter_cells", "run_code"].include?(name)
-        }
-        
-        # Count only UNIQUE action tool calls (not info gathering).
-        # Gemini may call the same tool multiple times in parallel (e.g. run_jupyter ×3),
-        # which should not count as separate actions toward the limit.
-        action_tool_count = action_tool_names.uniq.length
-
-        # Determine whether to allow more tool calls based on operation flow
-        should_stop = false
-
-        # If create_and_populate was used, it's a complete operation - stop immediately
-        # This combined tool handles everything in one call, so we're done
-        if action_tool_names.include?("create_and_populate_jupyter_notebook")
-          should_stop = true
-        end
-
-        # If cells were added (either alone or after notebook creation), stop to show results
-        # This covers: run_jupyter + create + add_cells, or just add_cells to existing notebook
-        if has_cell_operations
-          should_stop = true
-        end
-
-        # If we've done any execution, stop to show results
-        if has_execution
-          should_stop = true
-        end
-
-        # Stop if we've made too many ACTION calls (info calls don't count)
-        # Limit to 3 to prevent infinite loops: typical flow is run_jupyter + create + add_cells
-        if action_tool_count >= 3
-          should_stop = true
-        end
-
-        Monadic::Utils::ExtraLogger.log { "[Jupyter Termination] action_tool_names=#{action_tool_names.inspect}\n[Jupyter Termination] has_cell_operations=#{has_cell_operations}, has_execution=#{has_execution}, action_tool_count=#{action_tool_count}\n[Jupyter Termination] should_stop=#{should_stop}" }
-
-        if should_stop
-          # Disable tools completely to force text response
-          # Remove both tools and toolConfig to prevent the model from attempting
-          # function calls (Gemini 3 Pro may still try with mode: "NONE")
-          body.delete("tools")
-          body.delete("toolConfig")
-
-          # Disable thinking completely for tool result processing
-          # Gemini 3 Pro ignores thinkingBudget reductions, so we must remove it entirely
-          # to ensure tokens are available for text output
-          if body["generationConfig"] && body["generationConfig"]["thinkingConfig"]
-            body["generationConfig"].delete("thinkingConfig")
-          end
-        else
-          # Still need to call more tools
-          if app_tools
-            if app_tools.is_a?(Array)
-              body["tools"] = [{"function_declarations" => app_tools}]
-            else
-              body["tools"] = [app_tools]
-            end
-            
-            # Always use AUTO mode for Jupyter apps
-            # Let the model decide when to call tools
-            body["toolConfig"] = {
-              "functionCallingConfig" => {
-                "mode" => "AUTO"
-              }
-            }
-          end
-        end
-      else
-        # Follow-up rounds offer the same filtered tools as the user turn (only
-        # the unlocked ones), not the full list the browser sent.
-        apply_tool_round_tools!(body, app_tools, use_native_websearch)
-      end
+      # Follow-up rounds offer the same filtered tools as the user turn (only
+      # the unlocked ones), not the full list the browser sent.
+      apply_tool_round_tools!(body, app_tools, use_native_websearch)
 
       # Force text-only response when call depth indicates forced termination
       # (e.g., after parallel dispatch or verification sets call_depth_per_turn = FORCE_STOP_DEPTH).
@@ -1979,16 +1869,6 @@ module GeminiHelper
         []
       end
 
-    # Ensure Jupyter apps have basic tool declarations even if missing
-    if app.to_s.include?("jupyter") && raw_function_tools.empty?
-      raw_function_tools = [
-        { "name" => "run_jupyter" },
-        { "name" => "create_jupyter_notebook" },
-        { "name" => "add_jupyter_cells" },
-        { "name" => "get_jupyter_cells_with_results" }
-      ]
-    end
-
     progressive_settings = app_settings && (app_settings[:progressive_tools] || app_settings["progressive_tools"])
     progressive_enabled = !!progressive_settings
 
@@ -2111,25 +1991,6 @@ module GeminiHelper
       body.delete("tools") if body["tools"]&.empty?
     end
 
-    # Debug: Log tools status to extra.log for Jupyter apps
-    if app.to_s.include?("Jupyter")
-      Monadic::Utils::ExtraLogger.log {
-        lines = ["[Gemini Jupyter Debug] role=#{role}, tool_capable=#{tool_capable}",
-                 "[Gemini Jupyter Debug] app_tools count: #{app_tools.is_a?(Array) ? app_tools.length : (app_tools.is_a?(Hash) ? app_tools.dig('function_declarations')&.length : 'N/A')}",
-                 "[Gemini Jupyter Debug] body has tools: #{body.key?('tools')}, tools count: #{body['tools']&.length || 0}"]
-        if body["tools"]
-          body["tools"].each_with_index do |tool, idx|
-            if tool.is_a?(Hash) && tool["function_declarations"]
-              lines << "[Gemini Jupyter Debug] tool[#{idx}] has #{tool['function_declarations'].length} function declarations"
-            else
-              lines << "[Gemini Jupyter Debug] tool[#{idx}] keys: #{tool.keys rescue 'N/A'}"
-            end
-          end
-        end
-        lines.join("\n")
-      }
-    end
-
     # Force toolConfig AUTO for tool-capable models on user turns
     has_function_declarations_in_body = body["tools"]&.any? { |tool|
       tool.is_a?(Hash) && tool["function_declarations"]&.any?
@@ -2196,10 +2057,8 @@ module GeminiHelper
 
     app_settings = (defined?(APPS) && APPS[app]) ? APPS[app].settings : nil
     # A chat with a word table hides its words with it (each attempt below
-    # is sent only while the table is unchanged). The conversation as it was
-    # before is what a request made again is made from.
-    unhidden = body["contents"]
-    hiding = hide_words_in_request!(body, session, keys: %w[contents], item: method(:hide_words_in_gemini_content))
+    # is sent only while the table is unchanged).
+    hide_words_in_request!(body, session, keys: %w[contents], item: method(:hide_words_in_gemini_content))
 
     # The tools as the model is offered them; what depends on them is
     # settled after.
@@ -2276,23 +2135,6 @@ module GeminiHelper
                                query: body,
                                res: res.body,
                                call_depth: call_depth, &block)
-
-    # Gemini Jupyter retry: when notebook was created but model returned empty
-    # without adding cells, nudge it to continue by injecting a user message.
-    if result.is_a?(Array) && result.first.is_a?(Hash) && result.first["gemini_jupyter_retry"]
-      Monadic::Utils::ExtraLogger.log { "[Gemini Jupyter Retry] Nudging model to add cells" }
-      body["contents"] = (hiding ? unhidden : body["contents"]) + [{
-        "role" => "user",
-        "parts" => [{ "text" => "The notebook has been created. Now add the requested code cells using add_jupyter_cells and execute them." }]
-      }]
-      # execute_gemini_api_call internally calls process_json_data and
-      # returns the final result array (not an HTTP response object).
-      return execute_gemini_api_call(
-        headers: headers, body: body, obj: obj, api_key: api_key,
-        is_thinking_model: is_thinking_model, has_pdf_part: has_pdf_part,
-        app: app, session: session, call_depth: call_depth, &block
-      )
-    end
 
     result
   end
@@ -2537,27 +2379,6 @@ module GeminiHelper
     # Treat texts containing only empty/whitespace strings as empty
     effective_texts_empty = texts.empty? || texts.join("").strip.empty?
     if effective_texts_empty && !tool_calls.any?
-      # Gemini sometimes returns empty after tool results without continuing.
-      # For Jupyter apps where notebook was created but cells not yet added,
-      # signal that a retry with a nudge message is needed.
-      app_name = session[:parameters]["app_name"].to_s
-      tool_results = session[:parameters]["tool_results"] || []
-      tool_result_names = tool_results.map { |r| r.dig("functionResponse", "name") }.compact
-      # Also check content for notebook creation if name field is missing
-      tool_result_contents = tool_results.map { |r| r.dig("functionResponse", "response", "content").to_s }
-      notebook_created = tool_result_names.include?("create_jupyter_notebook") ||
-                          tool_result_contents.any? { |c| c.include?("created successfully") }
-      cells_added = tool_result_names.any? { |n| ["add_jupyter_cells", "create_and_populate_jupyter_notebook"].include?(n) } ||
-                     tool_result_contents.any? { |c| c.include?("cells have been added") || c.include?("Cells added") }
-
-      Monadic::Utils::ExtraLogger.log { "[Gemini Jupyter Retry Check] app=#{app_name}, names=#{tool_result_names.inspect}, notebook_created=#{notebook_created}, cells_added=#{cells_added}, retried=#{session[:gemini_jupyter_retried]}" }
-
-      if app_name.include?("Jupyter") && notebook_created && !cells_added && !session[:gemini_jupyter_retried]
-        session[:gemini_jupyter_retried] = true
-        Monadic::Utils::ExtraLogger.log { "[Gemini Jupyter Retry] Empty response after notebook creation — requesting retry via api_request" }
-        return [{ "gemini_jupyter_retry" => true }]
-      end
-
       fallback = generate_gemini_fallback_response(session: session, &block)
       result = fallback[:result]
       # Made from what tools gave, not written by the model.
@@ -2593,29 +2414,6 @@ module GeminiHelper
         block&.call({ "type" => "error", "content" => error_content })
         block&.call({ "type" => "message", "content" => "DONE", "finish_reason" => "stop" })
         return [{ "type" => "error", "content" => error_content }]
-      end
-
-      # Early termination check for Jupyter apps - prevent duplicate tool processing
-      app_name = session[:parameters]["app_name"].to_s
-      if app_name.include?("Jupyter")
-        existing_tool_results = session[:parameters]["tool_results"] || []
-        existing_tool_names = existing_tool_results.map { |r| r.dig("functionResponse", "name") }.compact
-
-        # If we've already processed cell operations, skip further tool calls
-        jupyter_cell_tools = ["add_jupyter_cells", "update_jupyter_cell", "delete_jupyter_cell"]
-        if existing_tool_names.any? { |name| jupyter_cell_tools.include?(name) }
-          Monadic::Utils::ExtraLogger.log { "[Jupyter Early Termination] Skipping tool calls - cell operations already completed\n[Jupyter Early Termination] existing_tool_names=#{existing_tool_names.inspect}\n[Jupyter Early Termination] new tool_calls=#{tool_calls.map { |tc| tc['name'] }.inspect}" }
-          # Build final content from tool results
-          final_content = result.any? ? result.join("") : "Notebook operations completed."
-
-          # Send content to client before returning
-          if final_content && !final_content.empty?
-            block&.call({ "type" => "fragment", "content" => final_content, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true })
-          end
-          block&.call({ "type" => "message", "content" => "DONE", "finish_reason" => "stop" })
-
-          return [{ "choices" => [{ "message" => { "content" => final_content } }] }]
-        end
       end
 
       begin
@@ -2739,87 +2537,19 @@ module GeminiHelper
       
       replies_as_is([response_data])
     else
-      # Empty result case - check if Jupyter tools completed successfully
-      # This happens when Gemini returns an empty response after tool execution
-      is_jupyter_app = app.to_s.include?("jupyter") ||
-                       (session[:parameters]["app_name"] && session[:parameters]["app_name"].to_s.include?("Jupyter"))
-
-      # Debug logging for empty result handling
-      Monadic::Utils::ExtraLogger.log { "[Gemini Empty Result] app=#{app}, is_jupyter_app=#{is_jupyter_app}\n[Gemini Empty Result] tool_results count: #{session[:parameters]['tool_results']&.length || 0}" }
-
-      if is_jupyter_app
-        tool_results = session[:parameters]["tool_results"] || []
-        # Only treat as successful if cells were actually added/executed.
-        # "Notebook created successfully" alone does NOT mean cells were added —
-        # generating a fake "Cells added" message for that case was causing
-        # empty notebooks to appear successful.
-        has_successful_jupyter_result = tool_results.any? do |r|
-          content = r.dig("functionResponse", "response", "content")
-          content.is_a?(String) && (
-            content.include?("cells have been added") ||
-            content.include?("Cells added to notebook") ||
-            content.include?("cells executed successfully")
-          )
-        end
-
-        # Debug logging
-        Monadic::Utils::ExtraLogger.log {
-          lines = ["[Gemini Empty Result] has_successful_jupyter_result=#{has_successful_jupyter_result}"]
-          tool_results.each_with_index do |r, idx|
-            content = r.dig("functionResponse", "response", "content")
-            lines << "[Gemini Empty Result] tool_result[#{idx}] content: #{content.to_s.length} characters"
-          end
-          lines.join("\n")
-        }
-
-        if has_successful_jupyter_result
-          # Extract notebook info from tool results
-          notebook_info = tool_results.find do |r|
-            content = r.dig("functionResponse", "response", "content")
-            content.is_a?(String) && content.include?(".ipynb")
-          end
-          notebook_content = notebook_info&.dig("functionResponse", "response", "content") || ""
-
-          # Generate a success message
-          success_msg = "Cells added and executed successfully."
-          if notebook_content.include?("http://")
-            if notebook_content =~ /(http:\/\/[^\s]+\.ipynb)/
-              link = $1
-              filename = link.split("/").last
-              success_msg += "\n\nAccess it at: <a href='#{link}' target='_blank'>#{filename}</a>"
-            end
-          end
-
-          res = { "type" => "message", "content" => "DONE", "finish_reason" => "stop" }
-          block&.call res
-
-          return [{
-            "choices" => [
-              {
-                "finish_reason" => "stop",
-                "message" => { "content" => success_msg }
-              }
-            ]
-          }]
-        end
-      end
-
-      # General safety net (non-Jupyter): if the model returned an empty turn
-      # after tools that produced real text output (e.g. Music Analyst's
-      # critique_music / analyze_audio_features each return a complete,
-      # user-ready block), surface that content instead of erroring — a
-      # successful tool run must not be lost to Gemini's empty post-tool turn.
-      unless is_jupyter_app
-        surfaced = surfaced_tool_text(session)
-        if surfaced
-          res = { "type" => "message", "content" => "DONE", "finish_reason" => "stop" }
-          block&.call res
-          return [{
-            "choices" => [
-              { "finish_reason" => "stop", "message" => { "content" => surfaced } }
-            ]
-          }]
-        end
+      # Gemini returned nothing after the tools ran.
+      # When the tools gave a text of their own (such as a critique of a
+      # recording), that text is the reply: a tool that ran is not lost to an
+      # empty turn after it.
+      surfaced = surfaced_tool_text(session)
+      if surfaced
+        res = { "type" => "message", "content" => "DONE", "finish_reason" => "stop" }
+        block&.call res
+        return [{
+          "choices" => [
+            { "finish_reason" => "stop", "message" => { "content" => surfaced } }
+          ]
+        }]
       end
 
       # Default: return empty result for truly empty responses
@@ -2994,75 +2724,16 @@ module GeminiHelper
   # Generate fallback response when no text was received from the model
   # Returns a hash with :result (Array) and optionally :finish_reason
   def generate_gemini_fallback_response(session:, &block)
-    app_name = session[:parameters]["app_name"].to_s
-    if app_name.include?("JupyterNotebook") && app_name.include?("Gemini")
-      Monadic::Utils::ExtraLogger.log { "[DEBUG] texts.empty? fallback: JupyterNotebook Gemini branch entered" }
-      tool_results = session[:parameters]["tool_results"] || []
-      has_successful_jupyter_result = tool_results.any? do |r|
-        content = r.dig("functionResponse", "response", "content")
-        content.is_a?(String) && !content.include?("ERRORS DETECTED") && (
-          content.include?("cells have been added") ||
-          content.include?("Cells added to notebook") ||
-          content.include?("cells executed successfully")
-        )
-      end
-
-      if has_successful_jupyter_result
-        notebook_info = tool_results.find do |r|
-          content = r.dig("functionResponse", "response", "content")
-          content.is_a?(String) && content.include?(".ipynb")
-        end
-        notebook_content = notebook_info&.dig("functionResponse", "response", "content") || ""
-
-        success_msg = "Notebook created and executed successfully."
-        if notebook_content =~ /(http:\/\/[^\s]+\.ipynb)/
-          link = $1
-          filename = link.split("/").last
-          success_msg += "\n\nAccess it at: <a href='#{link}' target='_blank'>#{filename}</a>"
-        end
-
-        res = { "type" => "fragment", "content" => success_msg, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true }
-        block&.call res
-        { result: [success_msg] }
-      else
-        notebook_error_result = tool_results.find do |r|
-          content = r.dig("functionResponse", "response", "content")
-          content.is_a?(String) && content.include?("ERRORS DETECTED")
-        end
-
-        if notebook_error_result
-          error_content = notebook_error_result.dig("functionResponse", "response", "content")
-          if error_content =~ /⚠️\s*ERRORS DETECTED.*?(?=\n\nAccess the notebook|$)/m
-            error_summary = $&
-          else
-            error_summary = "Notebook execution errors occurred."
-          end
-          error_msg = "Errors occurred during notebook execution.\n\n#{error_summary}"
-          res = { "type" => "fragment", "content" => error_msg, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true }
-          block&.call res
-          { result: [error_msg] }
-        else
-          fallback_msg = "JupyterLab is ready. Please describe the notebook you'd like to create or the task you want to accomplish."
-          res = { "type" => "fragment", "content" => fallback_msg, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true }
-          block&.call res
-          { result: [fallback_msg] }
-        end
-      end
+    # What the tools gave is shown rather than an error.
+    surfaced = surfaced_tool_text(session)
+    if surfaced
+      res = { "type" => "fragment", "content" => surfaced, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true }
+      block&.call res
+      { result: [surfaced] }
     else
-      # General safety net: image/video/jupyter generators above recover their
-      # own empty-after-tools responses; every other app (e.g. Music Analyst)
-      # fell straight through to an error even when its tools produced complete,
-      # user-ready text. Surface that tool output instead of erroring.
-      surfaced = surfaced_tool_text(session)
-      if surfaced
-        res = { "type" => "fragment", "content" => surfaced, "sequence" => 0, "timestamp" => Time.now.to_f, "is_first" => true }
-        block&.call res
-        { result: [surfaced] }
-      else
-        res = { "type" => "error", "content" => "No response received from model" }
-        block&.call res
-        { result: [], finish_reason: "error" }
-      end
+      res = { "type" => "error", "content" => "No response received from model" }
+      block&.call res
+      { result: [], finish_reason: "error" }
     end
   end
 
@@ -3106,71 +2777,6 @@ module GeminiHelper
       end
 
       tool_result_content = "[No additional content received from function call]" if tool_result_content.empty?
-
-      # For Jupyter tools, extract notebook info from session tool_results
-      jupyter_tools = %w[
-        create_and_populate_jupyter_notebook add_jupyter_cells create_jupyter_notebook
-        get_jupyter_cells_with_results delete_jupyter_cell update_jupyter_cell
-        insert_jupyter_cells move_jupyter_cell clear_jupyter_outputs run_jupyter
-      ]
-      is_jupyter_tool = tool_calls.any? { |tc| jupyter_tools.include?(tc["name"]) }
-
-      Monadic::Utils::ExtraLogger.log { "[Jupyter Debug] is_jupyter_tool=#{is_jupyter_tool}, tool_result_content='#{Monadic::Utils::ExtraLogger.head(tool_result_content, 100)}'\n[Jupyter Debug] tool_calls=#{tool_calls.map { |tc| tc['name'] }.inspect}" }
-
-      if is_jupyter_tool && tool_result_content == "[No additional content received from function call]"
-        session_tool_results = session[:parameters]["tool_results"] || []
-
-        Monadic::Utils::ExtraLogger.log {
-          lines = ["[Jupyter Debug] session_tool_results count=#{session_tool_results.length}"]
-          session_tool_results.each_with_index do |r, idx|
-            content = r.dig("functionResponse", "response", "content").to_s
-            lines << "[Jupyter Debug] result[#{idx}]: #{content.length} characters"
-          end
-          lines.join("\n")
-        }
-
-        jupyter_result = session_tool_results.reverse.find do |r|
-          content = r.dig("functionResponse", "response", "content")
-          next false unless content.is_a?(String)
-          content.include?(".ipynb") ||
-            content.include?("cells have been added") ||
-            content.include?("Cells added") ||
-            content.include?("JupyterLab") ||
-            content.include?("Cell ") ||
-            content.start_with?("[{")
-        end
-
-        if jupyter_result
-          jupyter_content = jupyter_result.dig("functionResponse", "response", "content")
-
-          success_msg = nil
-          if jupyter_content.include?("created successfully") || (jupyter_content.include?("Notebook") && jupyter_content.include?("created"))
-            success_msg = "Notebook created successfully."
-          elsif jupyter_content.include?("cells have been added") || jupyter_content.include?("Cells added")
-            success_msg = "Cells added to notebook successfully."
-          elsif jupyter_content.include?("deleted successfully")
-            success_msg = "Cell deleted successfully."
-          elsif jupyter_content.include?("updated successfully")
-            success_msg = "Cell updated successfully."
-          elsif jupyter_content.include?("JupyterLab is running")
-            success_msg = "JupyterLab is running."
-          elsif jupyter_content.include?("kernel") && jupyter_content.include?("restart")
-            success_msg = "Kernel restarted successfully."
-          elsif jupyter_content.start_with?("[{") || jupyter_content.include?('"cell_type"')
-            tool_result_content = jupyter_content
-            success_msg = nil
-          end
-
-          if success_msg
-            if jupyter_content =~ /(http:\/\/[^\s]+\.ipynb)/
-              link = $1
-              filename = link.split("/").last
-              success_msg += "\n\nAccess it at: <a href='#{link}' target='_blank'>#{filename}</a>"
-            end
-            tool_result_content = success_msg
-          end
-        end
-      end
 
       # Clean up any "No response" messages
       if result.is_a?(Array) && result.length == 1 &&

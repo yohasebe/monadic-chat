@@ -6,6 +6,7 @@
 # Uses tts_target to extract translated message for TTS from save_translation tool.
 
 require_relative "../../lib/monadic/utils/tts_instruction_extractor"
+require_relative '../../lib/monadic/shared_tools/monadic_session_state'
 
 module VoiceInterpreterTools
   include MonadicHelper

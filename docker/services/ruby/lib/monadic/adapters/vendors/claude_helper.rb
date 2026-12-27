@@ -1692,10 +1692,6 @@ module ClaudeHelper
       end
       result
     else
-      # Check for JupyterNotebook app fallback handling
-      jupyter_result = handle_claude_jupyter_fallback(obj, session, &block)
-      return jupyter_result if jupyter_result
-
       # Claude returned end_turn with no content after tool processing
       tts_text = session[:tts_text]
       response_content = ""
@@ -1833,8 +1829,6 @@ module ClaudeHelper
     process_functions(app, session, tool_calls, context, session[:call_depth_per_turn], &block)
   end
 
-  # Handle JupyterNotebook app fallback when Claude returns empty response.
-  # Returns result Array if fallback was triggered, nil otherwise.
   # Handle server_tool_use tool calls (executed by Anthropic, not by us).
   # Downloads any associated file_id and notifies the user.
   # Returns true if the tool was a server_tool_use (caller should skip to next).
@@ -2002,60 +1996,6 @@ module ClaudeHelper
     ledger = workbench_look_ledger
     workbench_looks_prepared(ledger.answering(ids)) if ledger
     copied
-  end
-
-  private def handle_claude_jupyter_fallback(obj, session, &block)
-    app_name = obj["app_name"].to_s
-    return nil unless app_name.include?("JupyterNotebook") && app_name.include?("Claude")
-
-    tool_results = session[:parameters]["tool_results"] || []
-    has_successful_jupyter_result = tool_results.any? do |r|
-      content = r.dig("functionResponse", "response", "content")
-      content.is_a?(String) && !content.include?("ERRORS DETECTED") && (
-        content.include?("executed successfully") ||
-        content.include?("Notebook") && content.include?("created successfully") ||
-        content.include?("Cells added to notebook")
-      )
-    end
-
-    if has_successful_jupyter_result
-      notebook_info = tool_results.find do |r|
-        content = r.dig("functionResponse", "response", "content")
-        content.is_a?(String) && content.include?(".ipynb")
-      end
-      notebook_content = notebook_info&.dig("functionResponse", "response", "content") || ""
-
-      success_msg = "Notebook created and executed successfully."
-      if notebook_content =~ /(http:\/\/[^\s]+\.ipynb)/
-        link = $1
-        filename = link.split("/").last
-        success_msg += "\n\nAccess it at: <a href='#{link}' target='_blank'>#{filename}</a>"
-      end
-
-      block&.call({ "type" => "fragment", "content" => success_msg })
-      block&.call({ "type" => "message", "content" => "DONE", "finish_reason" => "stop" })
-      return replies_as_is([{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => success_msg } }] }])
-    end
-
-    notebook_error_result = tool_results.find do |r|
-      content = r.dig("functionResponse", "response", "content")
-      content.is_a?(String) && content.include?("ERRORS DETECTED")
-    end
-
-    if notebook_error_result
-      error_content = notebook_error_result.dig("functionResponse", "response", "content")
-      if error_content =~ /⚠️\s*ERRORS DETECTED.*?(?=\n\nAccess the notebook|$)/m
-        error_summary = $&
-      else
-        error_summary = "Notebook execution errors occurred."
-      end
-      error_msg = "Errors occurred during notebook execution.\n\n#{error_summary}"
-      block&.call({ "type" => "fragment", "content" => error_msg })
-      block&.call({ "type" => "message", "content" => "DONE", "finish_reason" => "stop" })
-      return replies_as_is([{ "choices" => [{ "finish_reason" => "stop", "message" => { "content" => error_msg } }] }])
-    end
-
-    nil
   end
 
   def process_functions(app, session, tools, context, call_depth, &block)

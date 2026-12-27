@@ -28,7 +28,7 @@
 - JupyterLab でコードを実行する
 - ノートブックの一覧と内容を取得する
 
-**使っているアプリ**：Jupyter Notebook
+**使っているアプリ**：組み込みのアプリにはありません。自分のアプリで使えます
 
 #### Notebooks（2 ツール）
 - 文章とコードのセルを持つ Jupyter のノートブックを会話の作業フォルダに作り、実行する
@@ -36,7 +36,7 @@
 
 実行のたびに、会話の Python の環境で新しいカーネルを起動し、セルを上から実行して、最初にエラーになったセルで止まります。ノートブックは、セルの結果と一緒に作業画面に表示されます。利用者が持ち込んだノートブックは読むだけで、変更も実行もしません。
 
-**使っているアプリ**：Chat と、Chat を土台にしたアプリ。会話の中で利用者がコードの実行を許可したとき
+**使っているアプリ**：Jupyter Notebook。Chat と、Chat を土台にしたアプリは、会話の中で利用者がコードの実行を許可したとき
 
 #### Python Execution（4 ツール）
 - Python コンテナで Python のコードを実行する
@@ -61,13 +61,13 @@
 - PDF のファイルからテキストを取り出す
 - Office の文書（Word、Excel、PowerPoint）からテキストを取り出す
 
-**使っているアプリ**：Code Interpreter、Jupyter Notebook、Research Assistant
+**使っているアプリ**：Code Interpreter、Research Assistant
 
 #### Planning（1 ツール）
 - いくつもの手順がある作業の計画を示す
 - 作業を始める前に、計画を利用者に見せて承認を得る
 
-**使っているアプリ**：ツールを使うアプリの多く。たとえば Code Interpreter、Coding Assistant、Research Assistant、Jupyter Notebook、AutoForge（OpenAI、Grok）
+**使っているアプリ**：ツールを使うアプリの多く。たとえば Code Interpreter、Coding Assistant、Research Assistant、AutoForge（OpenAI、Grok）
 
 #### Parallel Python Execution（1 ツール）
 - 互いに独立した 2〜5 個の Python のコードを並行して実行する
@@ -90,7 +90,7 @@
 - 状態が passed か fixed になるか、3 回試すと、ツールの繰り返しが止まる
 - 実行中は、状態が一時的なカードに表示される
 
-**使っているアプリ**：Code Interpreter、Jupyter Notebook、AutoForge（OpenAI、Grok）
+**使っているアプリ**：Code Interpreter、AutoForge（OpenAI、Grok）
 
 #### App Creation（3 ツール）
 - Monadic Chat のアプリの一覧を得る

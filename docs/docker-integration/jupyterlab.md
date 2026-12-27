@@ -21,21 +21,17 @@ Choose **Actions → Stop JupyterLab**. JupyterLab keeps running when you close 
 
 ## Using the Jupyter Notebook App
 
-In the Jupyter Notebook app, you ask the AI agent in the chat to work with notebooks. The agent can:
+In the Jupyter Notebook app, you ask the AI agent in the chat for a notebook. The agent can:
 
-- Start and stop JupyterLab
-- Create notebooks in the chat's folder (`conversations/…/work/` in the shared folder) and list the chat's notebooks
-- Add, edit, move, and delete cells, and run them
-- Read the outputs of cells and fix cells that raise errors
-- Clear the outputs a notebook keeps
+- Make a notebook in the chat's folder (`conversations/…/work/` in the shared folder) and run it
+- Read the results of its cells, correct the cells that raise errors and run it again
+- Add, change, move, and delete cells
 
-The agent works on the notebooks of the chat you are in. To work on a notebook at the top of the shared folder, name it with `./` before its name, for example `./analysis.ipynb`. A chat you continue from the history keeps its notebooks.
+The notebook is shown on the [work screen](../basic-usage/web-interface.md#work-screen) with the outputs of its cells, including plots. Name a cell by the number shown there. [Chat](../apps/chat-apps.md#chat) makes notebooks in the same way, once you allow running code in the chat.
 
-A notebook the agent makes or changes is shown on the [work screen](../basic-usage/web-interface.md#work-screen) with the outputs of its cells, including plots.
+The agent changes and runs the notebooks made in the chat you are in. A chat you continue from the history keeps its notebooks. A notebook of your own that you put on the work screen is read, not changed or run.
 
-Each run starts a new kernel and runs every cell of the notebook. To stop a run, click **Cancel**.
-
-For a task with several steps, the app first proposes a numbered plan and waits for your approval before carrying it out.
+Each run starts a new kernel, runs the cells from the top and stops at the first one that raises an error. To stop a run, click **Cancel**.
 
 The Jupyter Notebook app is available for OpenAI, Anthropic, Gemini, and xAI.
 
@@ -47,7 +43,7 @@ The Jupyter Notebook app is available for OpenAI, Anthropic, Gemini, and xAI.
 
 ## Japanese Text in Plots
 
-When the Jupyter Notebook app adds cells that contain Japanese text or use matplotlib, it adds a font setup cell along with them, so Japanese text in matplotlib plots is displayed with the Noto Sans CJK JP font installed in the Python container.
+Japanese text in matplotlib plots is displayed with the Noto Sans CJK JP font installed in the Python container.
 
 For example, the labels in this code are displayed in Japanese:
 
@@ -60,8 +56,6 @@ plt.xlabel('横軸')
 plt.ylabel('縦軸')
 plt.show()
 ```
-
-If Japanese text is still not displayed, restart the kernel and run all cells again, starting with the font setup cell.
 
 ## Related Apps
 

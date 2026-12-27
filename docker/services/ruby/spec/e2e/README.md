@@ -14,7 +14,7 @@ Real provider API behavior is validated in spec/integration (see Rake tasks unde
 
 ```
 e2e/
-├── jupyter_notebook_grok_spec.rb      # Jupyter local ops (no real API)
+├── jupyter_operations_spec.rb         # Jupyter local ops (no real API)
 ├── monadic_context_display_spec.rb    # Monadic JSON display using mock responses
 ├── shared_examples/                   # Reusable test examples
 ├── e2e_helper.rb                      # WebSocket connection helpers

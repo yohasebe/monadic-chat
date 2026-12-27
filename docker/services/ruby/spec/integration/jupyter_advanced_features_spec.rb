@@ -1,19 +1,14 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require_relative "../../lib/monadic/shared_tools/jupyter_operations"
 
 RSpec.describe "Jupyter Advanced Features", :integration do
   let(:test_notebook) { SharedFolderTestFiles.name("advanced_#{Time.now.to_i}") }
-  let(:app_instance) { JupyterNotebookOpenAI.new if defined?(JupyterNotebookOpenAI) }
-  
-  before(:all) do
-    unless defined?(JupyterNotebookOpenAI)
-      skip "JupyterNotebookOpenAI not loaded"
-    end
-  end
-  
+  # An app that has the group of notebook tools.
+  let(:app_instance) { Class.new(MonadicApp) { include MonadicSharedTools::JupyterOperations }.new }
+
   before do
-    skip "JupyterNotebookOpenAI not available" unless app_instance
     # Start Jupyter if not running
     app_instance.run_jupyter(command: "start")
     sleep 2
@@ -21,10 +16,8 @@ RSpec.describe "Jupyter Advanced Features", :integration do
   
   after do
     # Clean up test notebooks
-    if app_instance
-      Dir.glob(File.join(MonadicApp::LOCAL_SHARED_VOL, "#{test_notebook}*.ipynb")).each do |file|
-        File.delete(file) rescue nil
-      end
+    Dir.glob(File.join(MonadicApp::LOCAL_SHARED_VOL, "#{test_notebook}*.ipynb")).each do |file|
+      File.delete(file) rescue nil
     end
   end
   

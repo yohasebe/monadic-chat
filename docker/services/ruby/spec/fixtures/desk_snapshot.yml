@@ -10494,33 +10494,31 @@ ImageGeneratorOpenAI:
       hiding_words: []
 JupyterNotebookClaude:
   tools:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - monadic_load_state
+  - request_tool
+  - make_notebook
+  - change_notebook
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - library_search
   - library_list
-  - request_tool
   - history_search
   - history_read
   - show_on_workbench
@@ -10541,35 +10539,33 @@ JupyterNotebookClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c05ef4132c4cf0962a2801a4c3a6c149ec76e464b82c3f20a87b58a05febccd4
+  definitions: 3878cbdeab371d53d740f4793d1ab56baaea7581255697db7300eba204f86695
   offered:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - monadic_load_state
+  - request_tool
+  - make_notebook
+  - change_notebook
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - library_search
   - library_list
-  - request_tool
   - history_search
   - show_on_workbench
   - put_on_workbench
@@ -10586,58 +10582,42 @@ JupyterNotebookClaude:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - monadic_load_state
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - monadic_load_state
+  - request_tool
+  - make_notebook
+  - change_notebook
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
   - library_search
   - library_list
-  - request_tool
   - history_search
   - show_on_workbench
   - put_on_workbench
@@ -10653,7 +10633,7 @@ JupyterNotebookClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: a46d8df08443dfdbdb68fa4120e0a5e8f0ec1adbbaabbc53c2cbfbe9b85b0bb9
+  system_prompt: 01d53859edadafbe479a8e4fddb955697bc0ae5ea467a818b0960eeb321ab96d
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:
@@ -10679,6 +10659,16 @@ JupyterNotebookClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -10722,6 +10712,16 @@ JupyterNotebookClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -10765,6 +10765,16 @@ JupyterNotebookClaude:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - generate_concept_diagram
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -10787,34 +10797,34 @@ JupyterNotebookClaude:
       hiding_words: []
 JupyterNotebookGemini:
   tools:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - create_and_populate_jupyter_notebook
-  - monadic_load_state
+  - request_tool
+  - make_notebook
+  - change_notebook
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - library_search
   - library_list
-  - request_tool
   - history_search
   - history_read
   - show_on_workbench
@@ -10835,36 +10845,36 @@ JupyterNotebookGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 1dd09468ed188cecde77e371112dda8593e6a91ac3bda12a7b85dc266bcd1045
+  definitions: a50d1b459962832925358b1586dd1e957bec281771b692e1458aeb299bb27100
   offered:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - create_and_populate_jupyter_notebook
-  - monadic_load_state
+  - request_tool
+  - make_notebook
+  - change_notebook
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - library_search
   - library_list
-  - request_tool
   - history_search
   - show_on_workbench
   - put_on_workbench
@@ -10882,60 +10892,45 @@ JupyterNotebookGemini:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - create_and_populate_jupyter_notebook
-  - monadic_load_state
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - create_and_populate_jupyter_notebook
-  - monadic_load_state
+  - request_tool
+  - make_notebook
+  - change_notebook
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - critique_music
+  - create_image
+  - edit_image
+  - create_video
+  - create_music
   - library_search
   - library_list
-  - request_tool
   - history_search
   - show_on_workbench
   - put_on_workbench
@@ -10951,7 +10946,7 @@ JupyterNotebookGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 07c1d36813687015fac87ea9265c8685bdece6820d4a6fb2f5af76e30379e876
+  system_prompt: 4068f975fb166a1c404c32117987f4599dfca24aea07261274baec229e31145b
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:
@@ -10977,7 +10972,21 @@ JupyterNotebookGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11020,7 +11029,21 @@ JupyterNotebookGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11063,7 +11086,21 @@ JupyterNotebookGemini:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - critique_music
+      - create_video
+      - create_music
+      - read_job_result
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11085,35 +11122,32 @@ JupyterNotebookGemini:
       hiding_words: []
 JupyterNotebookGrok:
   tools:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - create_and_populate_jupyter_notebook
-  - grok_code_agent
-  - monadic_load_state
+  - request_tool
+  - make_notebook
+  - change_notebook
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - library_search
   - library_list
-  - request_tool
   - history_search
   - history_read
   - show_on_workbench
@@ -11134,37 +11168,34 @@ JupyterNotebookGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 8f2a65eb8376305706af84a93ff71ff3e1ca017a5b0f7319ff09d94c6a1694fa
+  definitions: f669c788f630bbeb2aa718ff63879ddcec961c90c709be3eec6f65d763acf8bd
   offered:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - create_and_populate_jupyter_notebook
-  - grok_code_agent
-  - monadic_load_state
+  - request_tool
+  - make_notebook
+  - change_notebook
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - library_search
   - library_list
-  - request_tool
   - history_search
   - show_on_workbench
   - put_on_workbench
@@ -11181,62 +11212,43 @@ JupyterNotebookGrok:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - create_and_populate_jupyter_notebook
-  - grok_code_agent
-  - monadic_load_state
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - create_and_populate_jupyter_notebook
-  - grok_code_agent
-  - monadic_load_state
+  - request_tool
+  - make_notebook
+  - change_notebook
+  - preview_drawio
+  - preview_mermaid
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - create_video
   - library_search
   - library_list
-  - request_tool
   - history_search
   - show_on_workbench
   - put_on_workbench
@@ -11252,7 +11264,7 @@ JupyterNotebookGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 0d8e7be3e2671b3a801aeef84adbce58216f86bb2d902b48117793a1da0213e8
+  system_prompt: 4068f975fb166a1c404c32117987f4599dfca24aea07261274baec229e31145b
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:
@@ -11278,7 +11290,18 @@ JupyterNotebookGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11321,7 +11344,18 @@ JupyterNotebookGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11364,7 +11398,18 @@ JupyterNotebookGrok:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
-      instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
+      - preview_drawio
+      - preview_mermaid
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cf734ca613727b7ab984900c2a7be49bd92ae779508b56e8ac9d3228a0e7458e
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -11386,34 +11431,34 @@ JupyterNotebookGrok:
       hiding_words: []
 JupyterNotebookOpenAI:
   tools:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - openai_code_agent
-  - monadic_load_state
+  - request_tool
+  - make_notebook
+  - change_notebook
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - library_search
   - library_list
-  - request_tool
   - history_search
   - history_read
   - show_on_workbench
@@ -11434,36 +11479,36 @@ JupyterNotebookOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: 320c6c55413cfb72fe849b1bc27272cf565890ea21bc250aeb1055a002bc2b6c
+  definitions: fe55bddf7c8711cf4ce9b7830680f96730fab9eb724d8c1e39732b6c83585266
   offered:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - openai_code_agent
-  - monadic_load_state
+  - request_tool
+  - make_notebook
+  - change_notebook
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - library_search
   - library_list
-  - request_tool
   - history_search
   - show_on_workbench
   - put_on_workbench
@@ -11481,60 +11526,45 @@ JupyterNotebookOpenAI:
   - scroll_browser
   - browser_history
   offered_hiding_words:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - openai_code_agent
-  - monadic_load_state
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - request_tool
   - library_search
   - library_list
-  - request_tool
   - search_manual
   - read_manual_page
   - search_wikipedia
   - read_wikipedia_article
   offered_without_images:
-  - run_jupyter
-  - create_jupyter_notebook
-  - add_jupyter_cells
-  - delete_jupyter_cell
-  - update_jupyter_cell
-  - get_jupyter_cells_with_results
-  - execute_and_fix_jupyter_cells
-  - list_jupyter_notebooks
-  - clear_jupyter_outputs
-  - move_jupyter_cell
-  - insert_jupyter_cells
+  - remove_from_context
+  - clear_context
+  - set_conversation_notes
+  - read_file_from_shared_folder
+  - write_file_to_shared_folder
+  - list_files_in_shared_folder
   - run_code
   - run_bash_command
   - check_environment
   - lib_installer
-  - read_file_from_shared_folder
-  - write_file_to_shared_folder
-  - list_files_in_shared_folder
-  - fetch_text_from_file
-  - fetch_text_from_pdf
-  - fetch_text_from_office
-  - propose_plan
-  - report_verification
-  - openai_code_agent
-  - monadic_load_state
+  - request_tool
+  - make_notebook
+  - change_notebook
+  - preview_drawio
+  - preview_mermaid
+  - render_syntax_tree
+  - generate_concept_diagram
+  - measure_music
+  - play_chord
+  - play_scale
+  - play_interval
+  - play_progression
+  - generate_backing_track
+  - create_image
+  - edit_image
+  - make_speech_file
   - library_search
   - library_list
-  - request_tool
   - history_search
   - show_on_workbench
   - put_on_workbench
@@ -11550,7 +11580,7 @@ JupyterNotebookOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 91e6995570486d85f5469175c4bce1dc735429c01dc1430e3d9f0f94e93ac0ac
+  system_prompt: afe66683f71c7d55e3a33a5c3d1b6e51205d6e338dc84dadb51d56c8182d7b48
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:
@@ -11576,6 +11606,19 @@ JupyterNotebookOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -11619,6 +11662,19 @@ JupyterNotebookOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time
@@ -11662,6 +11718,19 @@ JupyterNotebookOpenAI:
       - show_on_workbench
       - put_away_on_workbench
       - find_on_workbench
+      - preview_drawio
+      - preview_mermaid
+      - render_syntax_tree
+      - measure_music
+      - play_chord
+      - play_scale
+      - play_interval
+      - play_progression
+      - generate_backing_track
+      - create_image
+      - edit_image
+      - generate_concept_diagram
+      - make_speech_file
       instructions: a275acee708413d159b1c6d5a72bdce7e1f8aa8376552922c3163817f0f02701
       hiding_words:
       - get_current_time

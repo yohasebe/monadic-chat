@@ -28,11 +28,6 @@ RSpec.describe 'Tool Method Invocation Validation' do
         # run_code requires Docker, skip in unit tests
       },
 
-      # Jupyter Notebook tools
-      'JupyterNotebookOpenAI' => {
-        # Jupyter tools require Docker, skip in unit tests
-      },
-
       # Concept Visualizer
       'ConceptVisualizerOpenAI' => {
         # Most tools require LaTeX or external services

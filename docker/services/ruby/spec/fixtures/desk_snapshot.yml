@@ -2046,6 +2046,9 @@ ChatMeta:
   - check_environment
   - lib_installer
   - request_tool
+  - create_image
+  - edit_image
+  - create_video
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -2074,7 +2077,7 @@ ChatMeta:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 24509bd3f5f5f156895f42f4091fd95559898b096f939c560d7239ee99ad1ec5
+  definitions: 69ae027b1259ff1c861addc1ad0ad4b7928d0b0d46baf6430ac87837a87fe970
   offered:
   - remove_from_context
   - clear_context
@@ -2083,6 +2086,9 @@ ChatMeta:
   - write_file_to_shared_folder
   - list_files_in_shared_folder
   - request_tool
+  - create_image
+  - edit_image
+  - create_video
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -2127,6 +2133,9 @@ ChatMeta:
   - write_file_to_shared_folder
   - list_files_in_shared_folder
   - request_tool
+  - create_image
+  - edit_image
+  - create_video
   - preview_drawio
   - preview_mermaid
   - measure_music
@@ -2184,7 +2193,10 @@ ChatMeta:
       - play_interval
       - play_progression
       - generate_backing_track
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2233,7 +2245,10 @@ ChatMeta:
       - play_interval
       - play_progression
       - generate_backing_track
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
       hiding_words:
       - get_current_time
       - search_wikipedia
@@ -2282,7 +2297,10 @@ ChatMeta:
       - play_interval
       - play_progression
       - generate_backing_track
-      instructions: 18752de2277df11cc0ac87bc6a39b48acec0366f19bb25426f81742daec91fda
+      - create_image
+      - edit_image
+      - create_video
+      instructions: cc2c99d4353008285d30a5da9c5bf81e2dc5ee93a001af9a1b6fce1efce1e38b
       hiding_words:
       - get_current_time
       - search_wikipedia

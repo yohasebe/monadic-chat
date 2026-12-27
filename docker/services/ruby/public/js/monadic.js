@@ -836,6 +836,10 @@ document.addEventListener("DOMContentLoaded", function () {
         var xaiSttOpt = $id("xai-stt-option");
         if (xaiSttOpt) xaiSttOpt.disabled = false;
       }
+      if (defs.meta && defs.meta.has_key) {
+        var metaSttOpt = $id("meta-stt-transcribe");
+        if (metaSttOpt) metaSttOpt.disabled = false;
+      }
     };
     
     // Helper to compute and set the AI User badge text robustly

@@ -82,7 +82,8 @@ describe('Realtime STT denylist ↔ batch router prefix parity', () => {
       'scribe': 'scribe_v2',
       'cohere-transcribe': 'cohere-transcribe-2.0',
       'voxtral': 'voxtral-mini-transcribe-26-02',
-      'xai-stt': 'xai-stt-1'
+      'xai-stt': 'xai-stt-1',
+      'muse-voice-transcribe': 'muse-voice-transcribe-1'
     };
     router.forEach((prefix) => {
       const sample = samples[prefix];

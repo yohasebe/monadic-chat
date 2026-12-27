@@ -42,6 +42,8 @@ docker/services/ruby/lib/monadic/utils/setup.rb | FileUtils.mkdir_p(SCRIPTS_PATH
 docker/services/ruby/lib/monadic/utils/setup.rb | FileUtils.mkdir_p(APPS_PATH) | shared-root | a folder at the root, skipped when anything (a link too) is there
 docker/services/ruby/lib/monadic/utils/setup.rb | FileUtils.mkdir_p(HELPERS_PATH) | shared-root | a folder at the root, skipped when anything (a link too) is there
 docker/services/ruby/lib/monadic/utils/stt_utils.rb | Tempfile.new([TEMP_AUDIO_FILE | system-temp | the system's temporary folder
+docker/services/ruby/lib/monadic/utils/meta_transcription.rb | Tempfile.create("meta_stt" | system-temp | the system's temporary folder
+docker/services/ruby/lib/monadic/utils/meta_transcription.rb | Tempfile.create(["meta_stt" | system-temp | the system's temporary folder
 docker/services/ruby/lib/monadic/utils/stt_utils.rb | Tempfile.new([file_name | system-temp | the system's temporary folder
 docker/services/ruby/lib/monadic/utils/environment.rb | File.rename(older, newer) | log | log rotation
 docker/services/ruby/lib/monadic/utils/environment.rb | File.rename(file, "#{file}.1") | log | log rotation

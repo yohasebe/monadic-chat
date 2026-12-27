@@ -93,7 +93,7 @@ RSpec.describe "Live Conversation tools of the session's app" do
   end
 
   it "makes a video or music in the background, with more time than its generator waits" do
-    groups = %i[video_creation_gemini video_creation_xai music_creation_gemini]
+    groups = %i[video_creation_gemini video_creation_xai video_creation_meta music_creation_gemini]
     expect(groups.map { |g| WebSocketHelper::STS_APP_TOOL_KINDS[g] }).to all(eq(:background))
     expect(WebSocketHelper::STS_APP_JOB_TIMEOUTS.keys).to match_array(groups)
     expect(WebSocketHelper::STS_APP_JOB_TIMEOUTS[:video_creation_xai]).to be > 420

@@ -109,7 +109,7 @@ The tools are opened only when you ask to hear something. They are not offered i
 
 ## Images :id=images
 
-In Chat on OpenAI, Gemini or Grok, ask for a picture ("Make an image of a red fox in the snow"), and the AI has the image model of that provider (OpenAI, Gemini or xAI) make it: a description goes in a request of its own, and the image appears on the work screen as a file in the chat's folder. On OpenAI and Grok you can name a size or proportions.
+In Chat on OpenAI, Gemini, Grok or Meta, ask for a picture ("Make an image of a red fox in the snow"), and the AI has the image model of that provider (OpenAI, Gemini, xAI or Meta) make it: a description goes in a request of its own, and the image appears on the work screen as a file in the chat's folder. On OpenAI, Grok and Meta you can name a size or proportions.
 
 To change a picture on the work screen, ask for the change ("Make the sky a sunset"): the image goes to the same model with your words, and a new image appears beside the first, which stays as it is. Draw on the image with the whiteboard to mark where the change goes.
 
@@ -119,7 +119,7 @@ The tools are opened only when you ask for a picture or for a change to one. The
 
 ## Videos and Music :id=videos-music
 
-In Chat on Gemini or Grok, ask for a video ("Make a short video of waves at sunset"), and the AI has the video model of that provider make it: a description goes in a request of its own, and the video appears on the work screen as a file in the chat's folder. You can name the proportions and the length, and have it start from an image on the work screen.
+In Chat on Gemini, Grok or Meta, ask for a video ("Make a short video of waves at sunset"), and the AI has the video model of that provider make it: a description goes in a request of its own, and the video appears on the work screen as a file in the chat's folder. You can name the proportions and the length, and have it start from an image on the work screen. Meta keeps a video for 30 days, and it cannot be deleted from Monadic Chat; the description and image given stay with Meta for a time it does not publish.
 
 In Chat on Gemini, ask for music ("Make a short piano piece for a rainy morning"), and the AI has Google's music model make a song or a short instrumental; the track appears on the work screen with its lyrics. Images on the work screen can set its mood.
 

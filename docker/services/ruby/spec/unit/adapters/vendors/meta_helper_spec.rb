@@ -288,11 +288,9 @@ RSpec.describe MetaHelper do
     end
   end
 
-  it "is not asked for a second opinion, a transcription or a picture" do
+  it "is not asked for a second opinion" do
     require_relative "../../../../lib/monadic/second_opinion/targets"
     expect(Monadic::SecondOpinion::Targets::ORDER).not_to include("meta")
-    defaults = Monadic::Utils::ModelSpec.load_provider_defaults["meta"]
-    expect(defaults.keys).to contain_exactly("chat", "vision")
   end
 
   describe "an API key in a message" do

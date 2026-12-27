@@ -25,7 +25,7 @@ Default models come from `providerDefaults` in `model_spec.js`.
 
 ### `generators/`
 
-`image_generator_openai.rb`, `image_generator_grok.rb`, `video_generator_gemini.rb`, `video_generator_grok.rb`, each using its own provider's API.
+`image_generator_openai.rb`, `image_generator_grok.rb`, `image_generator_meta.rb`, `video_generator_gemini.rb`, `video_generator_grok.rb`, `video_generator_meta.rb`, each using its own provider's API.
 
 ### Top Level
 

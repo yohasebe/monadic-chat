@@ -56,7 +56,7 @@ module Monadic
                         terminal: %i[python_execution parallel_python_execution] }.freeze
       # The groups whose results are files of the Files area.
       FILE_GROUPS = %i[media music_features music_critique music_examples backing_track drawio mermaid syntax_tree tikz image_creation image_creation_xai
-                       image_creation_gemini speech_file video_creation_gemini video_creation_xai
+                       image_creation_gemini image_creation_meta speech_file video_creation_gemini video_creation_xai video_creation_meta
                        music_creation_gemini].freeze
 
       DRAW = 'draw_on_whiteboard'

@@ -28,6 +28,7 @@
 - **Cohere**: Cohere Transcribeモデルによる音声認識。Cohere APIキーが必要です。**会話言語** が自動のときは、言語を自動で判定します。
 - **Mistral Voxtral**: MistralのVoxtral Transcribeモデルによる音声認識。Mistral APIキーが必要です。
 - **xAI**: xAIによる音声認識。xAI APIキーが必要です。
+- **Meta**: Muse Voice Transcribeモデルによる音声認識。録音は10分までです。Meta APIキーが必要です。
 
 音声パネルの **音声認識モデル** ドロップダウンで希望のモデルを選択できます。利用可能なモデルは設定されたAPIキーに基づいて有効になります。設定されたどのキーでも使えるモデルがないときは、音声入力ボタンを押すとその旨を表示し、録音はしません。読み上げは Web Speech API で使えます。選択内容はブラウザーの Cookie に保存され、セッションをまたいで保持されます。
 

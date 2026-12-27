@@ -115,6 +115,8 @@
     - While a tab of the work screen has marks not yet sent, the other tabs open only after you send your message or remove the marks
   - New
     - Meta is a provider: Chat runs on its Muse models with a `META_API_KEY`
+    - In Chat on Meta, the AI makes and changes images and makes videos. Meta keeps a video for 30 days
+    - Meta Muse Voice Transcribe is among the speech-to-text models
     - GPT-6.2 Astra and GPT-6.2 Sol (OpenAI) and Gemini 4 Neon are in the model list
     - The AI draws pictures on the whiteboard with outlines that have a line color and a color inside, and they stay where it draws them
     - Diagrams the AI draws on the whiteboard have thin lines, lightly filled boxes and larger texts

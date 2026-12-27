@@ -5,6 +5,7 @@ require 'base64'
 require 'tempfile'
 
 require_relative "gemini_request"
+require_relative "meta_transcription"
 require_relative 'extra_logger'
 
 module InteractionUtils
@@ -18,7 +19,8 @@ module InteractionUtils
     "elevenlabs" => :elevenlabs_stt_api_request,
     "cohere" => :cohere_stt_api_request,
     "mistral" => :mistral_stt_api_request,
-    "xai" => :xai_stt_api_request
+    "xai" => :xai_stt_api_request,
+    "meta" => :meta_stt_api_request
   }.freeze
 
   # Convert audio blob to a supported format via ffmpeg if needed.
@@ -507,6 +509,51 @@ module InteractionUtils
       end
       return { "type" => "error", "content" => "xAI STT Error (#{response.status}): #{error_message}" }
     end
+  end
+
+  # Meta (Muse Voice Transcribe). "auto" goes without a language hint.
+  def meta_stt_api_request(blob, format, lang_code, model)
+    api_key = CONFIG["META_API_KEY"].to_s.strip
+    return { "type" => "error", "content" => "Meta API key is not configured" } if api_key.empty?
+    unless Array(Monadic::Utils::ModelSpec.get_provider_models("meta", "audio_transcription")).include?(model)
+      return { "type" => "error", "content" => "Meta STT Error: #{model} is not a model of the catalog" }
+    end
+
+    wav = Monadic::Utils::MetaTranscription.wav(blob, format)
+    return { "type" => "error", "content" => "Meta STT Error: the recording could not be converted to WAV" } unless wav
+    if Monadic::Utils::MetaTranscription.too_long?(wav)
+      return { "type" => "error", "content" => "Meta STT Error: a recording may be at most 10 minutes long" }
+    end
+
+    tries = 0
+    begin
+      response = Monadic::Utils::MetaTranscription.post(
+        wav, model: model, lang_code: lang_code, api_key: api_key,
+             timeouts: { connect: OPEN_TIMEOUT, write: WRITE_TIMEOUT, read: READ_TIMEOUT }
+      )
+    rescue HTTP::Error => e
+      tries += 1
+      return { "type" => "error", "content" => "ERROR: #{e.message}" } if tries > MAX_RETRIES
+
+      sleep RETRY_DELAY
+      retry
+    end
+
+    body = begin
+      JSON.parse(response.body.to_s)
+    rescue JSON::ParserError
+      {}
+    end
+    unless response.status.success?
+      detail = body["error"].is_a?(Hash) ? body.dig("error", "message") : (body["message"] || body["error"])
+      return { "type" => "error", "content" => ["Meta STT Error (#{response.status})", detail].compact.join(": ") }
+    end
+
+    text = body["transcript"].to_s.strip
+    # The service gives no word scores: one entry a word keeps the
+    # confidence check from taking the text for silence.
+    { "text" => text, "logprobs" => text.split.map { { "logprob" => 0.0 } },
+      "duration" => (body["audioDurationMs"].to_f / 1000 if body["audioDurationMs"]) }
   end
 
   # Format diarized transcript segments into readable text

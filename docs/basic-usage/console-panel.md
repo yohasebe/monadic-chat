@@ -37,7 +37,7 @@ The console has a menu bar with the menus File, Edit, Actions, Open, Help and Wi
 
 ![The Actions menu](../assets/images/figures/menu-actions.svg)
 
-The build commands are available while Monadic Chat is stopped, the JupyterLab commands while it is running, and the Document DB commands while it is stopped.
+The build commands are available while Monadic Chat is stopped, the JupyterLab commands while it is running with JupyterLab installed, and the Document DB commands while it is stopped.
 
 **Install Options** <br />
 Open the Install Options panel of the settings window, where you can select optional packages (LaTeX, Python libraries, languages for finding names to hide, etc.) to be installed in the service containers.
@@ -70,7 +70,7 @@ Download the image of the container (`monadic-chat-privacy-container`) that find
 Download the image of the container (`monadic-chat-extractor-container`) used by the Library Quality Pack. Available when the Quality Pack is installed.
 
 **Open JupyterLab** <br />
-Open JupyterLab ([http://localhost:8889](http://localhost:8889)) in your browser, starting it first when it is not running. See [JupyterLab Integration](../docker-integration/jupyterlab.md) for details.
+Open JupyterLab in your browser, starting it first when it is not running. JupyterLab is an install option. See [JupyterLab Integration](../docker-integration/jupyterlab.md) for details.
 
 **Stop JupyterLab** <br />
 Stop JupyterLab.
@@ -232,7 +232,7 @@ The token MCP clients send with every request: 32 to 256 letters, digits and `- 
 
 ![Settings: Install Options](../assets/images/figures/settings-install-options.svg)
 
-Select optional packages to be installed in the Python container: LaTeX, Python libraries (NLTK, spaCy, gensim, MediaPipe, Transformers), music analysis (librosa, madmom), and system tools (ImageMagick). Saving records the choice but does not rebuild anything: the next Start offers **Rebuild and Start**, or you can rebuild straight away with **Actions → Build Python Container**.
+Select optional packages to be installed in the Python container: LaTeX, Python libraries (NLTK, spaCy, gensim, MediaPipe, Transformers), JupyterLab, music analysis (librosa, madmom), and system tools (ImageMagick). Saving records the choice but does not rebuild anything: the next Start offers **Rebuild and Start**, or you can rebuild straight away with **Actions → Build Python Container**.
 
 The same panel holds two more groups:
 
@@ -243,7 +243,7 @@ The same panel holds two more groups:
 
 ![Settings: Actions](../assets/images/figures/settings-actions.svg)
 
-Shows the Docker status and provides the operations of the Actions menu: Start, Stop and Restart; the container builds (containers must be stopped before building); Start and Stop JupyterLab; and Import and Export of the Document DB. Running an action saves your unsaved settings first.
+Shows the Docker status and provides the operations of the Actions menu: Start, Stop and Restart; the container builds (containers must be stopped before building); Open and Stop JupyterLab (when installed); and Import and Export of the Document DB. Running an action saves your unsaved settings first.
 
 **Help Data** shows whether the help data (the documentation the AI reads as Monadic Chat's manual) is installed, and installs, updates or reinstalls it. See [Help System](../advanced-topics/help-system.md).
 

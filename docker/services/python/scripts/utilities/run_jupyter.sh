@@ -6,24 +6,35 @@
 #                           until it answers (READY_LIMIT seconds)
 #   run_jupyter.sh stop     ends the JupyterLab this script started
 #   run_jupyter.sh status   says whether JupyterLab answers
+#   run_jupyter.sh token    prints the token of the JupyterLab that answers
 #
-# JupyterLab answers when its /api/status gives its status. The server this
-# script started is known by its process id and that process's start time,
-# so a process that took the id after it ended is never signalled.
+# JupyterLab is an install option: without it, run ends with 3. Each start
+# makes a token, which JupyterLab asks for; it is given to JupyterLab in its
+# environment and kept in a file of its own, never written to the log.
+#
+# JupyterLab answers when its /api/status, asked with the token, gives its
+# status. The server this script started is known by its process id and that
+# process's start time, so a process that took the id after it ended is never
+# signalled.
 
 SCRIPT_DIR=$(dirname "$0")
 PORT=8889
 PID_FILE="$SCRIPT_DIR/jupyter_lab.pid"
 LOG_FILE="$SCRIPT_DIR/jupyter_lab.log"
 LOCK_FILE="$SCRIPT_DIR/jupyter_lab.lock"
+TOKEN_FILE="$SCRIPT_DIR/jupyter_lab.token"
 READY_LIMIT=30
 LOCK_LIMIT=60
 
 # Whether JupyterLab answers on its port.
 answers() {
-    python3 - "$PORT" <<'PY' >/dev/null 2>&1
+    [ -s "$TOKEN_FILE" ] || return 1
+    python3 - "$PORT" "$TOKEN_FILE" <<'PY' >/dev/null 2>&1
 import json, sys, urllib.request
-with urllib.request.urlopen(f"http://127.0.0.1:{sys.argv[1]}/api/status", timeout=2) as response:
+with open(sys.argv[2]) as file:
+    headers = {"Authorization": f"token {file.read().strip()}"}
+request = urllib.request.Request(f"http://127.0.0.1:{sys.argv[1]}/api/status", headers=headers)
+with urllib.request.urlopen(request, timeout=2) as response:
     sys.exit(0 if "started" in json.load(response) else 1)
 PY
 }
@@ -41,9 +52,10 @@ our_server() {
 }
 
 start_server() {
+    (umask 077 && python3 -c 'import secrets; print(secrets.token_urlsafe(32))' > "$TOKEN_FILE") || return 1
     jupyter labextension disable "@jupyterlab/apputils-extension:announcements" >/dev/null 2>&1
-    jupyter lab --notebook-dir=/monadic/data --LabApp.default_url='/lab/tree' --ip='*' --port=$PORT \
-        --ServerApp.port_retries=0 --allow-root --no-browser --NotebookApp.token='' --NotebookApp.password='' \
+    JUPYTER_TOKEN=$(cat "$TOKEN_FILE") jupyter lab --notebook-dir=/monadic/data --ip='*' --port=$PORT \
+        --ServerApp.port_retries=0 --allow-root --no-browser \
         --NotebookApp.terminado_settings='{"shell_command": ["/bin/bash"]}' --ServerApp.allow_remote_access=False \
         > "$LOG_FILE" 2>&1 9>&- &
     local pid=$!
@@ -63,6 +75,10 @@ wait_ready() {
 }
 
 run() {
+    if ! command -v jupyter-lab >/dev/null 2>&1; then
+        echo "Error: JupyterLab is not installed."
+        return 3
+    fi
     if answers; then
         echo "JupyterLab is running."
         return 0
@@ -93,13 +109,13 @@ stop() {
     kill "$pid"
     local deadline=$((SECONDS + 10))
     while [ -d "/proc/$pid" ] && [ $SECONDS -lt $deadline ]; do sleep 0.2; done
-    rm -f "$PID_FILE"
+    rm -f "$PID_FILE" "$TOKEN_FILE"
     echo "JupyterLab has been stopped."
 }
 
 case "$1" in
-    run|stop|status) ;;
-    *) echo "Usage: $0 {run|stop|status}"; exit 1 ;;
+    run|stop|status|token) ;;
+    *) echo "Usage: $0 {run|stop|status|token}"; exit 1 ;;
 esac
 
 exec 9>"$LOCK_FILE"
@@ -111,5 +127,6 @@ fi
 case "$1" in
     run) run ;;
     stop) stop ;;
+    token) answers && cat "$TOKEN_FILE" ;;
     status) if answers; then echo "JupyterLab is running."; else echo "JupyterLab is not running."; exit 1; fi ;;
 esac

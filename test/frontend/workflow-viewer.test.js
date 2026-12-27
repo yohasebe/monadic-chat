@@ -735,20 +735,21 @@ describe('WorkflowViewer graph structure', () => {
 
     test('a change made while the viewer is hidden is drawn when it is next shown', async () => {
       control('<select id="behavior"><option value="" selected>x</option><option value="iteration">y</option></select>');
-      const settled = () => new Promise(r => setTimeout(r, 60));
+      const shown = async (label) => {
+        for (let i = 0; i < 100 && !labelOf(label); i += 1) await new Promise(r => setTimeout(r, 20));
+        return labelOf(label);
+      };
       global.fetch.mockResolvedValue({ ok: true, json: async () => SAMPLE_MINIMAL });
       window.WorkflowViewer.setDisplayMode('hidden');
       window.WorkflowViewer.setDisplayMode('floating');
-      await settled();
-      expect(labelOf('Behavior: None')).toBeDefined();
+      expect(await shown('Behavior: None')).toBeDefined();
       window.WorkflowViewer.setDisplayMode('hidden');
       const behavior = document.getElementById('behavior');
       behavior.value = 'iteration';
       behavior.dispatchEvent(new Event('change', { bubbles: true }));
       expect(labelOf('Behavior: Iteration')).toBeUndefined();
       window.WorkflowViewer.setDisplayMode('floating');
-      await settled();
-      expect(labelOf('Behavior: Iteration')).toBeDefined();
+      expect(await shown('Behavior: Iteration')).toBeDefined();
     });
 
     test('a chat that hides words has no behavior', async () => {

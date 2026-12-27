@@ -38,7 +38,7 @@ Runs the Monadic Chat server and the web interface. Every app needs it.
 
 ### Python Container (`monadic-chat-python-container`) :id=python-container
 Runs Python code, command-line tools, and JupyterLab for the apps.
-- **Port**: 8889 (JupyterLab)
+- **Port**: 8889 (JupyterLab, when installed)
 - **Used by**: Code Interpreter, Jupyter Notebook, Research Assistant, Math Tutor, Concept Visualizer, Mermaid Grapher, Auto Forge, video and audio analysis, and Library file imports
 - Optional components (LaTeX, extra Python libraries, ImageMagick) are added with **Actions → Install Options**. See [Python Container](python-container.md).
 

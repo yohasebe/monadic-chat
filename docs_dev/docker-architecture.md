@@ -166,7 +166,7 @@ docker compose --project-directory docker/services -f docker/services/compose.ym
 Host-published ports (see each service's `compose.yml` for the authoritative list):
 
 - 4567: Ruby web server
-- 8889: JupyterLab (Python container)
+- 8889: JupyterLab (Python container; `compose.jupyterlab.yml`, added by `monadic.sh` when `PYOPT_JUPYTERLAB=true`)
 - 11434: Ollama API (native on host, not a container)
 
 Qdrant, embeddings, Privacy, and Extractor expose no host ports and ask no

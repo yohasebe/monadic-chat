@@ -1,6 +1,6 @@
 # Accessing Docker Containers
 
-You can work inside the containers with the `docker exec` command or through the JupyterLab terminal.
+You can work inside the containers with the `docker exec` command or, when JupyterLab is installed, through its terminal.
 
 ## Docker Command
 
@@ -47,7 +47,7 @@ This list shows the standard containers; see [Basic Architecture](basic-architec
 
 ## JupyterLab
 
-**Actions → Open JupyterLab** opens JupyterLab, started in the Python container, in the shared folder (`/monadic/data`). Click `Terminal` on the JupyterLab Launcher to open a shell in the container. See [JupyterLab Integration](jupyterlab.md).
+JupyterLab is an [install option](jupyterlab.md#installing-jupyterlab). **Actions → Open JupyterLab** opens JupyterLab, started in the Python container, in the shared folder (`/monadic/data`). Click `Terminal` on the JupyterLab Launcher to open a shell in the container. See [JupyterLab Integration](jupyterlab.md).
 
 ## Common Use Cases
 

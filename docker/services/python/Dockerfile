@@ -21,6 +21,7 @@ ARG PYOPT_LIBROSA=false
 ARG PYOPT_MEDIAPIPE=false
 ARG PYOPT_TRANSFORMERS=false
 ARG PYOPT_PLOTLY_STATIC=false
+ARG PYOPT_JUPYTERLAB=false
 ARG IMGOPT_IMAGEMAGICK=false
 
 # Base OS packages (lean by default)
@@ -44,7 +45,7 @@ RUN apt-get update && \
 # Versions captured 2026-02-07; update periodically for security fixes
 RUN uv pip install --no-cache \
       setuptools~=80.9 wheel~=0.45 \
-      jupyterlab~=4.5 ipywidgets~=8.1 plotly~=6.5 \
+      ipykernel~=7.4 nbclient~=0.11 nbformat~=5.11 ipywidgets~=8.1 plotly~=6.5 \
       numpy~=1.26 pandas~=2.3 statsmodels~=0.14 \
       scikit-learn~=1.5 \
       matplotlib~=3.10 seaborn~=0.13 sympy~=1.14 \
@@ -65,7 +66,7 @@ RUN uv pip install --no-cache \
 # runtime of onnxruntime. The model file is pinned by release tag and hash.
 RUN uv pip install --no-cache onnxruntime==1.31.0 && \
     mkdir -p /monadic/models && \
-    curl -fsSL -o /monadic/models/silero_vad.onnx \
+    curl -fsSL --retry 5 -o /monadic/models/silero_vad.onnx \
       https://raw.githubusercontent.com/snakers4/silero-vad/v6.2.3/src/silero_vad/data/silero_vad.onnx && \
     echo "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3  /monadic/models/silero_vad.onnx" | sha256sum -c -
 COPY licenses/silero-vad-LICENSE /monadic/models/silero_vad.LICENSE
@@ -106,6 +107,7 @@ RUN if [ "$PYOPT_PLOTLY_STATIC" = "true" ]; then \
       apt-get clean && rm -rf /var/lib/apt/lists/* && \
       uv pip install --no-cache "kaleido>=1,<2"; \
     else echo "skip plotly static images"; fi
+RUN if [ "$PYOPT_JUPYTERLAB" = "true" ]; then uv pip install --no-cache jupyterlab~=4.6; else echo "skip jupyterlab"; fi
 
 # Set up JupyterLab user settings
 RUN mkdir -p /root/.jupyter/lab/user-settings

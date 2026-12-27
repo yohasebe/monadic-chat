@@ -1,6 +1,6 @@
 # Docker コンテナへのアクセス
 
-コンテナの中では、`docker exec` コマンドか、JupyterLab のターミナルで作業できます。
+コンテナの中では、`docker exec` コマンドか、JupyterLab を入れているときはそのターミナルで作業できます。
 
 ## Docker コマンド
 
@@ -47,7 +47,7 @@ Start の後、コンソールには動いているコンテナと、それぞ�
 
 ## JupyterLab
 
-**アクション → JupyterLab を開く** で、Python コンテナの共有フォルダ（`/monadic/data`）で動く JupyterLab が開きます。JupyterLab の Launcher で `Terminal` をクリックすると、コンテナのシェルが開きます。[JupyterLab との連携](jupyterlab.md)を参照してください。
+JupyterLab は[インストールオプション](jupyterlab.md)です。**アクション → JupyterLab を開く** で、Python コンテナの共有フォルダ（`/monadic/data`）で動く JupyterLab が開きます。JupyterLab の Launcher で `Terminal` をクリックすると、コンテナのシェルが開きます。[JupyterLab との連携](jupyterlab.md)を参照してください。
 
 ## よく使う操作
 

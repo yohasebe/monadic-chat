@@ -163,7 +163,7 @@ CONFIG_ENV_FILE="${HOME_DIR}/monadic/config/env"
 #   3. Add the matching entry in app/install_options.config.js
 #   4. Add the HTML checkbox row in app/settings.html
 # See docs_dev/install_options_ssot.md for the full checklist.
-PY_OPTIONS=(INSTALL_LATEX PYOPT_NLTK PYOPT_SPACY PYOPT_GENSIM PYOPT_LIBROSA PYOPT_MEDIAPIPE PYOPT_TRANSFORMERS PYOPT_PLOTLY_STATIC IMGOPT_IMAGEMAGICK)
+PY_OPTIONS=(INSTALL_LATEX PYOPT_NLTK PYOPT_SPACY PYOPT_GENSIM PYOPT_LIBROSA PYOPT_MEDIAPIPE PYOPT_TRANSFORMERS PYOPT_PLOTLY_STATIC PYOPT_JUPYTERLAB IMGOPT_IMAGEMAGICK)
 
 # Read a boolean KEY (quotes trimmed, normalized to "true"/"false").
 # Checks environment variables first (passed by Electron), then falls back
@@ -575,6 +575,11 @@ EOF
     COMPOSE_FILES="-f \"${COMPOSE_MAIN}\" -f \"${COMPOSE_OVERRIDE}\""
   else
     COMPOSE_FILES="-f \"${COMPOSE_MAIN}\""
+  fi
+
+  # JupyterLab's port is published only when JupyterLab is installed.
+  if [[ "$(read_cfg_bool PYOPT_JUPYTERLAB false)" == "true" ]]; then
+    COMPOSE_FILES="${COMPOSE_FILES} -f \"${ROOT_DIR}/services/python/compose.jupyterlab.yml\""
   fi
 
   # Dev mode overlays: when Ruby runs on the host (rake server:debug), it
@@ -1135,7 +1140,7 @@ build_python_container() {
     echo "  \"timestamp\": \"${ts}\"," 
          "\"monadic_version\": \"${MONADIC_VERSION}\"," 
          "\"host_os\": \"${HOST_OS}\"," 
-         "\"options\": {\"INSTALL_LATEX\": ${INSTALL_LATEX}, \"IMGOPT_IMAGEMAGICK\": ${IMGOPT_IMAGEMAGICK}, \"PYOPT_NLTK\": ${PYOPT_NLTK}, \"PYOPT_SPACY\": ${PYOPT_SPACY}, \"PYOPT_GENSIM\": ${PYOPT_GENSIM}, \"PYOPT_LIBROSA\": ${PYOPT_LIBROSA}, \"PYOPT_MEDIAPIPE\": ${PYOPT_MEDIAPIPE}, \"PYOPT_TRANSFORMERS\": ${PYOPT_TRANSFORMERS}, \"PYOPT_PLOTLY_STATIC\": ${PYOPT_PLOTLY_STATIC}} ,"
+         "\"options\": {\"INSTALL_LATEX\": ${INSTALL_LATEX}, \"IMGOPT_IMAGEMAGICK\": ${IMGOPT_IMAGEMAGICK}, \"PYOPT_NLTK\": ${PYOPT_NLTK}, \"PYOPT_SPACY\": ${PYOPT_SPACY}, \"PYOPT_GENSIM\": ${PYOPT_GENSIM}, \"PYOPT_LIBROSA\": ${PYOPT_LIBROSA}, \"PYOPT_MEDIAPIPE\": ${PYOPT_MEDIAPIPE}, \"PYOPT_TRANSFORMERS\": ${PYOPT_TRANSFORMERS}, \"PYOPT_PLOTLY_STATIC\": ${PYOPT_PLOTLY_STATIC}, \"PYOPT_JUPYTERLAB\": ${PYOPT_JUPYTERLAB}} ,"
     # LaTeX
     if [ "${INSTALL_LATEX}" = "true" ]; then
       ${DOCKER} run --rm "${temp_tag}" sh -lc 'pdflatex -version >/dev/null 2>&1'; LATEX_OK=$?
@@ -1495,10 +1500,11 @@ build_docker_compose() {
   local PYOPT_MEDIAPIPE=$(read_cfg_bool "PYOPT_MEDIAPIPE" false)
   local PYOPT_TRANSFORMERS=$(read_cfg_bool "PYOPT_TRANSFORMERS" false)
   local PYOPT_PLOTLY_STATIC=$(read_cfg_bool "PYOPT_PLOTLY_STATIC" false)
+  local PYOPT_JUPYTERLAB=$(read_cfg_bool "PYOPT_JUPYTERLAB" false)
   local IMGOPT_IMAGEMAGICK=$(read_cfg_bool "IMGOPT_IMAGEMAGICK" false)
 
   # Export install options and gems fingerprint as environment variables for compose.yml to reference
-  export INSTALL_LATEX PYOPT_NLTK PYOPT_SPACY PYOPT_GENSIM PYOPT_LIBROSA PYOPT_MEDIAPIPE PYOPT_TRANSFORMERS PYOPT_PLOTLY_STATIC IMGOPT_IMAGEMAGICK
+  export INSTALL_LATEX PYOPT_NLTK PYOPT_SPACY PYOPT_GENSIM PYOPT_LIBROSA PYOPT_MEDIAPIPE PYOPT_TRANSFORMERS PYOPT_PLOTLY_STATIC PYOPT_JUPYTERLAB IMGOPT_IMAGEMAGICK
 
   # Debug: log the actual command being executed
   local build_start_time=$(date '+%Y-%m-%d %H:%M:%S')
@@ -1509,7 +1515,7 @@ build_docker_compose() {
   echo "[DEBUG] COMPOSE_FILES='${COMPOSE_FILES}'" >> "${log_file}"
   echo "[DEBUG] REPORTING='${REPORTING}'" >> "${log_file}"
   echo "[DEBUG] use_cache='${use_cache}'" >> "${log_file}"
-  echo "[DEBUG] Install options: INSTALL_LATEX=${INSTALL_LATEX} PYOPT_NLTK=${PYOPT_NLTK} PYOPT_SPACY=${PYOPT_SPACY} PYOPT_GENSIM=${PYOPT_GENSIM} PYOPT_LIBROSA=${PYOPT_LIBROSA} PYOPT_MEDIAPIPE=${PYOPT_MEDIAPIPE} PYOPT_TRANSFORMERS=${PYOPT_TRANSFORMERS} PYOPT_PLOTLY_STATIC=${PYOPT_PLOTLY_STATIC} IMGOPT_IMAGEMAGICK=${IMGOPT_IMAGEMAGICK}" >> "${log_file}"
+  echo "[DEBUG] Install options: INSTALL_LATEX=${INSTALL_LATEX} PYOPT_NLTK=${PYOPT_NLTK} PYOPT_SPACY=${PYOPT_SPACY} PYOPT_GENSIM=${PYOPT_GENSIM} PYOPT_LIBROSA=${PYOPT_LIBROSA} PYOPT_MEDIAPIPE=${PYOPT_MEDIAPIPE} PYOPT_TRANSFORMERS=${PYOPT_TRANSFORMERS} PYOPT_PLOTLY_STATIC=${PYOPT_PLOTLY_STATIC} PYOPT_JUPYTERLAB=${PYOPT_JUPYTERLAB} IMGOPT_IMAGEMAGICK=${IMGOPT_IMAGEMAGICK}" >> "${log_file}"
   echo "" >> "${log_file}"
   echo "[DISK USAGE BEFORE BUILD]" >> "${log_file}"
   ${DOCKER} system df >> "${log_file}" 2>&1 || echo "Unable to get disk usage" >> "${log_file}"
@@ -2319,17 +2325,27 @@ run_jupyter() {
     echo "[HTML]: <p data-i18n-key='console.containerMissing' data-p-name='$(attr_text "${container_name}")'>Container '${container_name}' does not exist. Please build the container first.</p><hr />"
   fi
 
-  ${DOCKER} exec "${container_name}" sh -c "run_jupyter.sh ${command}" || exit 1
-
-  if [ $? -eq 0 ]; then
+  local result=0
+  ${DOCKER} exec "${container_name}" run_jupyter.sh "${command}" || result=$?
+  if [ "${result}" -eq 0 ]; then
     if [ "${command}" == "run" ]; then
-      echo "[HTML]: <p data-i18n-key='console.jupyterRunning'>JupyterLab is running. <a href='http://localhost:8889/lab/tree' target='_blank'>Click here to open JupyterLab</a></p><hr />"
+      echo "[HTML]: <p data-i18n-key='console.jupyterRunning'>JupyterLab is running.</p><hr />"
     else
       echo "[HTML]: <p data-i18n-key='console.jupyterStopped'>JupyterLab has been stopped.</p><hr />"
     fi
+  elif [ "${result}" -eq 3 ]; then
+    echo "[HTML]: <p data-i18n-key='console.jupyterNotInstalled'>JupyterLab is not in the Python container yet. Rebuild the Python container.</p><hr />"
+    return 1
   else
     echo "[HTML]: <p data-i18n-key='console.jupyterFailed'>JupyterLab failed to start.</p><hr />"
+    return 1
   fi
+}
+
+# The token of the JupyterLab that runs now, for the desktop app to open it.
+# Nothing else is printed, and nothing is logged.
+jupyter_token() {
+  ${DOCKER} exec monadic-chat-python-container run_jupyter.sh token 2>/dev/null
 }
 
 # Export the Library to ~/monadic/data/monadic-qdrant.tar.gz: the Qdrant
@@ -2615,6 +2631,9 @@ start-jupyter)
   ;;
 stop-jupyter)
   run_jupyter stop
+  ;;
+jupyter-token)
+  jupyter_token
   ;;
 start-selenium)
   # Start Selenium container (build if missing)

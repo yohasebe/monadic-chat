@@ -1058,7 +1058,8 @@
       add(t('ui.workbench.reload', 'Reload'), 'fa-rotate-right', () => openFile(item.path));
     }
     if (item.kind === 'file' && ok && /\.ipynb$/i.test(item.path || '')) {
-      add(t('ui.workbench.jupyterOpen', 'Open in JupyterLab'), 'fa-book-open', () => openInJupyter(item.path));
+      add(t('ui.workbench.jupyterOpen', 'Open in JupyterLab'), 'fa-book-open', () => openInJupyter(item.path),
+        jupyterChosen() ? {} : { disabled: true, note: t('ui.workbench.jupyterNotInstalled', JUPYTER_NOT_INSTALLED) });
     }
     // A document put together from sections: its earlier versions.
     if (item.kind === 'file' && ok && DOCUMENT_PATH.test(item.path || '')) {
@@ -4757,7 +4758,14 @@
   // anything on the document sees it: the desktop app opens every web link
   // it gets in the system browser.
   const JUPYTER_HOSTS = ['127.0.0.1', 'localhost'];
+  const JUPYTER_NOT_INSTALLED = 'JupyterLab is not installed. Turn it on under Actions → Install Options and rebuild the Python container.';
   let jupyterAsked = null;
+
+  // Whether the install option is on.
+  function jupyterChosen() {
+    const pane = $id('work-screen-pane');
+    return !!pane && pane.dataset.jupyterlab === 'true';
+  }
 
   function jupyterPath(href) {
     let url;
@@ -4782,6 +4790,10 @@
   }
 
   function openInJupyter(path) {
+    if (!jupyterChosen()) {
+      jupyterSay('jupyterNotInstalled', JUPYTER_NOT_INSTALLED, 'warning');
+      return;
+    }
     if (typeof window.safeWsSend !== 'function') return;
     const request = newOperationId();
     // In a web browser the tab is opened now, while the click lets it be,
@@ -4801,9 +4813,10 @@
     if (!data.success || typeof data.url !== 'string') {
       if (tab && !tab.closed) tab.close();
       const keys = { not_a_notebook: ['jupyterNotNotebook', 'This is not a notebook in the shared folder.'],
+                     not_installed: ['jupyterNotInstalled', JUPYTER_NOT_INSTALLED],
                      python_starting: ['jupyterPythonStarting', 'The Python container is starting. Try again in a moment.'] };
       const [key, fallback] = keys[data.error] || ['jupyterNotStarted', 'JupyterLab could not be started.'];
-      jupyterSay(key, fallback, data.error === 'python_starting' ? 'warning' : 'error');
+      jupyterSay(key, fallback, ['python_starting', 'not_installed'].includes(data.error) ? 'warning' : 'error');
       return;
     }
     jupyterSay('jupyterOpened', 'Opened in JupyterLab.', 'success');

@@ -791,6 +791,10 @@
                 <input type="checkbox" id="pyopt-plotly-static">
                 <label for="pyopt-plotly-static">Plotly static images (kaleido + Chromium)</label>
               </div>
+              <div class="checkbox-row">
+                <input type="checkbox" id="pyopt-jupyterlab">
+                <label for="pyopt-jupyterlab">JupyterLab</label>
+              </div>
             </div>
 
             <div class="setting-group">
@@ -893,6 +897,7 @@
 
             <div class="setting-group">
               <label data-i18n="settings.labels.actionJupyterTitle">JupyterLab</label>
+              <small class="text-muted" data-i18n="settings.labels.actionJupyterDesc">Available once JupyterLab is turned on under Install Options and the Python container is rebuilt.</small>
               <div class="action-btn-group">
                 <button type="button" class="btn btn-sm btn-secondary action-btn" id="action-open-jupyter" disabled>
                   <i class="fas fa-up-right-from-square"></i> <span data-i18n="settings.labels.actionOpenJupyter">Open JupyterLab</span>
@@ -1149,6 +1154,7 @@
             PYOPT_MEDIAPIPE: 'pyopt-mediapipe',
             PYOPT_TRANSFORMERS: 'pyopt-transformers',
             PYOPT_PLOTLY_STATIC: 'pyopt-plotly-static',
+            PYOPT_JUPYTERLAB: 'pyopt-jupyterlab',
             IMGOPT_IMAGEMAGICK: 'imgopt-imagemagick'
           };
           const diff = Object.entries(pyKeys).some(([envKey, id]) => {
@@ -1193,6 +1199,7 @@
         const met = actionMetRequirements;
         const buildable = s === 'Stopped' || s === 'Uninstalled';
         const extractorOn = !!(document.getElementById('install-extractor-service') || {}).checked;
+        const jupyterOn = !!(document.getElementById('pyopt-jupyterlab') || {}).checked;
         const rules = {
           'action-start': s === 'Stopped',
           'action-stop': ['Running', 'Ready', 'Starting', 'Building'].includes(s),
@@ -1203,8 +1210,8 @@
           'action-build-user': buildable,
           'action-build-privacy': buildable,
           'action-build-extractor': buildable && extractorOn,
-          'action-open-jupyter': (s === 'Running' || s === 'Ready') && met,
-          'action-stop-jupyter': (s === 'Running' || s === 'Ready') && met,
+          'action-open-jupyter': (s === 'Running' || s === 'Ready') && met && jupyterOn,
+          'action-stop-jupyter': (s === 'Running' || s === 'Ready') && met && jupyterOn,
           'action-import-db': s === 'Stopped' && met,
           'action-export-db': s === 'Stopped' && met,
         };
@@ -1410,6 +1417,7 @@
           PYOPT_MEDIAPIPE: document.getElementById('pyopt-mediapipe').checked,
           PYOPT_TRANSFORMERS: document.getElementById('pyopt-transformers').checked,
           PYOPT_PLOTLY_STATIC: document.getElementById('pyopt-plotly-static').checked,
+          PYOPT_JUPYTERLAB: document.getElementById('pyopt-jupyterlab').checked,
           IMGOPT_IMAGEMAGICK: document.getElementById('imgopt-imagemagick').checked,
           EXTRACTOR_SERVICE: document.getElementById('install-extractor-service').checked,
           EXTRACTOR_LANGS: collectExtractorLangs(),
@@ -1565,6 +1573,7 @@
         document.getElementById('pyopt-mediapipe').checked = data.PYOPT_MEDIAPIPE == "true" || false;
         document.getElementById('pyopt-transformers').checked = data.PYOPT_TRANSFORMERS == "true" || false;
         document.getElementById('pyopt-plotly-static').checked = data.PYOPT_PLOTLY_STATIC == "true" || false;
+        document.getElementById('pyopt-jupyterlab').checked = data.PYOPT_JUPYTERLAB == "true" || false;
         document.getElementById('imgopt-imagemagick').checked = data.IMGOPT_IMAGEMAGICK == "true" || false;
         // Extractor Service: master flag + OCR-language extras (default en,ja,zh,ko)
         document.getElementById('install-extractor-service').checked = data.EXTRACTOR_SERVICE == "true" || false;

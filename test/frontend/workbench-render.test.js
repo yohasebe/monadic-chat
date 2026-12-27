@@ -17,7 +17,9 @@ describe('WorkbenchRender', () => {
     window.DOMPurify = require(js('vendor/js/purify.min.js'));
     window.markdownit = require(js('vendor/js/markdown-it.min.js'));
     window.hljs = require(js('vendor/js/highlight.min.js'));
+    window.katex = require(js('vendor/js/katex.min.js'));
     require(js('js/monadic/text-utils.js'));
+    require(js('js/monadic/markdown-renderer.js'));
   });
 
   beforeEach(() => {
@@ -182,6 +184,48 @@ describe('WorkbenchRender', () => {
       expect(li.querySelector('img')).toBeNull();
       expect(R.highlightedLines('text', null)).toBeNull();
       expect(R.highlightedLines('text', 'no-such-language')).toBeNull();
+    });
+  });
+
+  describe('math in Markdown', () => {
+    const drawn = async (text) => {
+      const box = document.createElement('div');
+      await R.draw(box, 'markdown', text, { name: 'a.md' }).done;
+      return box;
+    };
+    const formulas = (box) => Array.from(box.querySelectorAll('.katex annotation')).map((a) => a.textContent);
+
+    test('is drawn in each of its marks, on a line of its own and within one', async () => {
+      const box = await drawn('A \\(x^2\\) and $y_1$.\n\n\\[\\sqrt{2}\\]\n\n$$z$$\n\nIt costs $5 and $10.');
+      expect(formulas(box)).toEqual(['x^2', 'y_1', '\\sqrt{2}', 'z']);
+      expect(box.querySelectorAll('.katex-display')).toHaveLength(2);
+      expect(box.textContent).toContain('It costs $5 and $10.');
+      expect(box.textContent).not.toContain('PLACEHOLDER');
+    });
+
+    test('stays as written in code', async () => {
+      const box = await drawn('`\\(a\\)`\n\ntext\n\n    \\(b\\)\n');
+      expect(Array.from(box.querySelectorAll('code')).map((c) => c.textContent.trim())).toEqual(['\\(a\\)', '\\(b\\)']);
+      expect(formulas(box)).toEqual([]);
+    });
+
+    test('makes no link and no HTML of its own', async () => {
+      const box = await drawn('$\\href{javascript:alert(1)}{x}$ $\\includegraphics{https://example.com/a.png}$ $\\htmlClass{own}{y}$ $\\text{<img src=x>}$');
+      expect(box.querySelectorAll('a, img, .own')).toHaveLength(0);
+    });
+
+    test('is not looked for in addresses', async () => {
+      const box = await drawn('[w](https://example.com/Mercury_\\(planet\\)) [o](https://example.com/odata?$filter=x&$top=y) ' +
+        '<https://example.com/?$a=b&$c> \\(n\\)');
+      expect(Array.from(box.querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual([
+        'https://example.com/Mercury_(planet)', 'https://example.com/odata?$filter=x&$top=y', 'https://example.com/?$a=b&$c']);
+      expect(formulas(box)).toEqual(['n']);
+    });
+
+    test('leaves the placeholders of hidden words', async () => {
+      const box = await drawn('${NAME}と${PLACE}、\\(n\\)');
+      expect(box.textContent).toContain('${NAME}と${PLACE}');
+      expect(formulas(box)).toEqual(['n']);
     });
   });
 

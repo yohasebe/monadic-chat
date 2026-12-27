@@ -75,8 +75,34 @@ module MonadicSharedTools
         raise Refused, "The type of a cell is one of: #{TYPES.join(', ')}." unless TYPES.include?(type)
         raise Refused, 'A cell needs its source.' unless entry['source'].is_a?(String)
 
-        cell = { 'cell_type' => type, 'id' => SecureRandom.hex(4), 'metadata' => {}, 'source' => entry['source'] }
+        source = type == 'markdown' ? jupyter_math(entry['source']) : entry['source']
+        cell = { 'cell_type' => type, 'id' => SecureRandom.hex(4), 'metadata' => {}, 'source' => source }
         type == 'code' ? cell.merge('execution_count' => nil, 'outputs' => []) : cell
+      end
+
+      # Where no math is looked for: fenced code (to its closing fence or the
+      # end), code spans and addresses (as in markdown-renderer.js).
+      CODE = /^ {0,3}(?<fence>`{3,}|~{3,})[^\n]*(?:.*?\n {0,3}\k<fence>[`~]*[ \t]*$|.*\z)|(?<ticks>`+)(?!`).*?(?<!`)\k<ticks>(?!`)/m
+      ADDRESS = %r{\]\((?:[A-Za-z][A-Za-z0-9+.-]*:|[/#.<])(?:\\.|[^()\\\n]|\((?:\\.|[^()\\\n])*\))*\)|<[A-Za-z][A-Za-z0-9+.-]*:[^<>\s]*>|(?<!\{)\bhttps?://[!-;=?-~]+}
+      NOT_MATH = Regexp.union(CODE, ADDRESS)
+      INLINE_MATH = /(?<!\\)\\\(\s*([^$\n]+?)\s*\\\)/
+      BLOCK_MATH = /(?<!\\)\\\[([^$]+?)\\\]/m
+
+      # Math outside code in the marks Jupyter draws: $...$ and $$...$$ for
+      # \(...\) and \[...\].
+      def jupyter_math(text)
+        out = +''
+        rest = text
+        while (code = NOT_MATH.match(rest))
+          out << dollars(code.pre_match) << code[0]
+          rest = code.post_match
+        end
+        out << dollars(rest)
+      end
+
+      def dollars(prose)
+        prose.gsub('\\)\\(', '\\) \\(').gsub(INLINE_MATH) { "$#{Regexp.last_match(1)}$" }
+             .gsub(BLOCK_MATH) { "$$#{Regexp.last_match(1)}$$" }
       end
 
       def within_limits(cells)

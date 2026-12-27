@@ -189,6 +189,31 @@ RSpec.describe MonadicSharedTools::Notebooks do
     end
   end
 
+  describe 'math in a text cell' do
+    {
+      'a \\( x^2 \\) b' => 'a $x^2$ b',
+      '\\(a\\)\\(b\\)' => '$a$ $b$',
+      "\\[\n\\sqrt{2}\n\\]" => "$$\n\\sqrt{2}\n$$",
+      '[w](https://example.com/a_\\(b\\)) \\(x\\)' => '[w](https://example.com/a_\\(b\\)) $x$',
+      '\\(f[n](x)\\)' => '$f[n](x)$',
+      '$c$ and $$d$$' => '$c$ and $$d$$',
+      '`\\(e\\)` and \\(f\\)' => '`\\(e\\)` and $f$',
+      "```\n\\(g\\)\n```\n\\(h\\)" => "```\n\\(g\\)\n```\n$h$",
+      '\\\\(i\\\\)' => '\\\\(i\\\\)',
+      "$$\\begin{matrix}1\\\\[2pt]2\\end{matrix}$$" => "$$\\begin{matrix}1\\\\[2pt]2\\end{matrix}$$"
+    }.each do |written, kept|
+      it "keeps #{written.inspect} as #{kept.inspect}" do
+        make(text(written))
+        expect(sources).to eq([kept])
+      end
+    end
+
+    it 'is put in the marks Jupyter draws, and code is left alone' do
+      make(text('\\(a\\)'), code("print('\\\\(a\\\\)')"))
+      expect(sources).to eq(['$a$', "print('\\\\(a\\\\)')"])
+    end
+  end
+
   describe 'change_notebook' do
     before { make(text('one'), code('two'), code('three')) }
 

@@ -20,7 +20,7 @@ module WebSocketHelper
     Monadic::Utils::ExtraLogger.log { "CHECK_TOKEN handler started" }
 
     if CONFIG["ERROR"].to_s == "true"
-      send_to_client(connection, { "type" => "error", "content" => "Error reading <code>~/monadic/config/env</code>" })
+      send_to_client(connection, { "type" => "error", "content" => "Error reading ~/monadic/config/env" })
     else
       token = CONFIG["OPENAI_API_KEY"]
 

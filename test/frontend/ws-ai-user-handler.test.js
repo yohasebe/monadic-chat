@@ -248,9 +248,10 @@ describe('ws-ai-user-handler', () => {
       expect(global.setAlert).not.toHaveBeenCalled();
     });
 
-    it('shows the error text as text', () => {
-      handlers.handleAIUserError({ request_id: rid, content: '<img src=x onerror=alert(1)>' });
-      expect(global.setAlert).toHaveBeenLastCalledWith(expect.stringContaining('&lt;img'), 'error');
+    it('gives the error text as it is, to be shown as text', () => {
+      const content = `Can't reach <b>A</b> & B`;
+      handlers.handleAIUserError({ request_id: rid, content });
+      expect(global.setAlert).toHaveBeenLastCalledWith(content, 'error');
     });
   });
 

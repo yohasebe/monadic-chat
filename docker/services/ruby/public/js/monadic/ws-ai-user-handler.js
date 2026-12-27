@@ -143,13 +143,7 @@ function handleAIUserError(data) {
   };
   const content = String(data.content || '');
   const text = known[content] ? getTranslation(known[content][0], known[content][1]) : content;
-  setAlert(`<i class='fa-solid fa-circle-exclamation'></i> ${escapeAlertText(text)}`, "error");
-}
-
-function escapeAlertText(text) {
-  return text.replace(/[&<>"']/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-  });
+  setAlert(text, "error");
 }
 
 /**

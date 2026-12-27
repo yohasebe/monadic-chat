@@ -148,8 +148,7 @@ function handleSecretReferencesUnresolved(data) {
   const template = getTranslation('ui.messages.unresolvedSecretReferences',
     'These keys are 1Password references that could not be read, so they are not set: {keys}. ' +
     'Unlock 1Password and restart Monadic Chat.');
-  const names = keys.map((k) => `<code>${window.escapeHtml(k)}</code>`).join(', ');
-  setAlert(template.replace('{keys}', names), "error");
+  setAlert(template.replace('{keys}', () => keys.join(', ')), "error");
 }
 
 // Export for browser environment

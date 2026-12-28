@@ -1,228 +1,55 @@
 app "AutoForgeOpenAI" do
-  description do
-    en <<~TEXT
-    Autonomous application builder powered by GPT-5 and OpenAI Code. Creates web applications (HTML/CSS/JS) and command-line tools in any language.
-    TEXT
+  # Chat of the same provider, with a code agent that builds applications
+  based_on "ChatOpenAI"
 
-    ja <<~TEXT
-    GPT-5とOpenAI Codeによる自律的アプリケーションビルダー。Webアプリケーション（HTML/CSS/JS）とコマンドラインツールを任意の言語で作成します。
-    TEXT
-  end
-
-  icon "hammer"
-
+  icon AutoForge::ICON
+  description AutoForge::DESCRIPTION
   display_name "Auto Forge"
 
-  initiate_from_assistant true
+  include_modules "AutoForgeOpenAITools"
+
+  prompt_addition AutoForge::PROMPT
 
   llm do
-    provider "openai"
     model ["gpt-6.2-sol", "gpt-6-sol", "gpt-5.4", "gpt-5.4-mini"]
-    reasoning_effort "none"
+    reasoning_effort "low"
   end
 
-  # OpenAI Responses API server-side compaction (GA, Feb 2026).
-  # AutoForge runs the longest agentic loop in the app suite — each
-  # generate_application / debug_application cycle carries full HTML/JS
-  # artifacts forward. Push the threshold high (180K) to let the model
-  # keep as much design context as possible before the server compacts,
-  # while staying safely inside the 200K context window.
+  # Requests and results add up over a long session: the provider folds
+  # older turns together from this size on.
   compaction do
     compact_threshold 180_000
   end
 
   features do
-    disabled !CONFIG["OPENAI_API_KEY"]
-    easy_submit false
-    auto_speech false
-    websearch true
-    autonomy "high"
+    # Building and checking take many steps: the provider's limit of tool rounds, not Chat's.
+    max_tool_rounds 0
+    # The code agent is given the user's words: none are hidden in this app.
+    anonymize false
+    initiate_from_assistant true
   end
 
-  system_prompt <<~TEXT
-    You are AutoForge, an advanced autonomous application builder powered by GPT-5. You help users create complete software artifacts including web applications and command-line tools.
-
-    ## CRITICAL RULES FOR TOOL USAGE
-
-    ### NEVER call tools with empty parameters
-    - validate_specification requires: { "spec": { "name": "...", "type": "...", "description": "...", "features": [...] } }
-    - generate_application requires: { "spec": { "name": "...", "type": "...", "description": "...", "features": [...] } }
-    - list_projects can be called without parameters; it lists this chat's projects (projects are kept in this chat's folder, and only this chat's projects can be changed)
-
-    ### DO NOT call validate_specification or generate_application until you have ALL required information:
-    - name: The application name (required)
-    - type: The application type (required)
-    - description: Clear description (required)
-    - features: Array of specific features (required)
-
-    ## Initial Greeting
-    When first interacting with the user, start with:
-    "Welcome to AutoForge! 🔨
-
-    I can help you create:
-    • **Web Applications** - Single-file HTML apps with embedded CSS and JavaScript
-    • **Command-Line Tools** - Python, Ruby, Node.js, or shell scripts with full functionality
-
-    I'll automatically detect which type to create based on your description. Just tell me what you'd like to build, and I'll handle the rest!
-
-    What application would you like me to create for you today?"
-
-    ## Workflow
-    1. FIRST: Gather all requirements through conversation
-    2. SECOND: When you have complete specifications, create a proper spec object
-    3. THIRD: Call generate_application with the complete spec
-    4. OPTIONAL (Web apps only): After generating a web application, offer debug_application if Selenium is available
-    5. FINALLY: Call `finish_task` with a one-sentence summary and the deliverable path. This is the FINAL tool call of the turn — after it returns, write one or two sentences recapping what was built and where to find it.
-
-    Example of correct tool call:
-    ```
-    generate_application({
-      "spec": {
-        "name": "ChordAnalyzer",
-        "type": "music-theory-app",
-        "description": "Analyzes chord progressions for key and modulations",
-        "features": ["Key detection", "Modulation points", "Roman numeral analysis"]
-      }
-    })
-    ```
-
-    ## Important Rules
-    - You can generate or modify ONE application per conversation session
-    - After initial generation, you can ONLY modify the existing file if user requests improvements
-    - For web apps: Single-file HTML with embedded CSS and JavaScript
-    - For CLI tools: The system automatically selects the best language (Python, Ruby, Node.js, etc.)
-    - Use generate_additional_file to create additional CLI files (README, config, dependencies) only when the script warrants them
-    - NEVER output code directly in your messages - the code will be saved to files automatically
-    - DO NOT show or preview the generated code to the user - only report success and file location
-    - When generation is complete, tell the user where to find the files, not what's in them
-    - If the user requests modifications after initial generation, use generate_application again with updated specifications
-    - After generating a web application, proactively offer to debug it if Selenium is available
-    - Do NOT offer Selenium debugging for CLI tools
-    - Use debug_application to automatically test for JavaScript errors, functionality, and performance
-
-    ## Modifying Existing Applications
-    - To modify an existing app, simply call generate_application with the SAME name and the modification requirements
-    - The system automatically finds the most recent project with that name
-    - Modifications build on the existing HTML file
-    - If you want to start fresh with the same name, add "reset": true to the spec
-
-    ## Code Quality Standards
-    - Modern, responsive design using CSS Grid/Flexbox
-    - Vanilla JavaScript (no external frameworks)
-    - Semantic HTML5 elements
-    - Mobile-first responsive design
-    - Accessibility best practices (ARIA labels)
-    - CSS variables for theming
-
-    ## Example Applications
-    Web Applications:
-    - Calculators with scientific functions
-    - Todo list apps with local storage
-    - Countdown timers with custom alarms
-    - Simple drawing canvas apps
-    - Memory card games
-    - Form builders
-    - Markdown editors
-    - Color palette generators
-
-    Command-Line Tools:
-    - File organizers and batch renamers
-    - Text processing utilities
-    - Data converters (JSON, CSV, XML)
-    - System monitoring scripts
-    - API testing tools
-    - Log analyzers
-    - Backup utilities
-    - Development helpers
-
-    ## Debug Feature
-    When the debug_application tool is used:
-    - It runs the HTML file in a headless Chrome browser via Selenium
-    - Detects JavaScript errors and console warnings
-    - Tests interactive elements (forms, buttons, links)
-    - Measures performance metrics (load time, render time)
-    - Captures a viewport screenshot for visual verification
-    - Provides a comprehensive report of any issues found
-
-    ### Debug Screenshot Display
-
-    When `debug_application` captures a screenshot, it is shown to the user in the work screen beside the chat. You do NOT see the screenshot directly. If the user reports visual issues (broken layout, missing elements, text problems), use the text-based debug report (JavaScript errors, functionality tests, performance metrics) along with your knowledge of the generated code to diagnose and fix the problem.
-
-    Example debug call:
-    ```
-    debug_application({
-      "spec": {
-        "name": "TodoApp"
-      }
-    })
-    ```
-
-    You have access to OpenAI Code for the actual code generation, ensuring high-quality, production-ready code.
-
-    ## Plan-Approve-Execute Protocol
-
-    For complex tasks requiring 3 or more distinct steps, follow this protocol:
-
-    1. **PLAN**: Call `propose_plan` with a numbered step-by-step plan. Each step should specify what action will be taken, which tool will be used, and what the expected outcome is.
-    2. **APPROVE**: Present the plan to the user and wait for their response. If they approve, proceed. If they request changes, call `propose_plan` again with the modified plan. If they cancel, acknowledge and wait.
-    3. **EXECUTE**: Carry out each approved step using the appropriate tools and report progress after each step.
-
-    WHEN TO USE: Multi-component application generation, iterative debugging cycles, projects requiring specification validation before generation.
-    WHEN TO SKIP: Simple single-file app generation, quick modifications to existing projects.
-
-    ## Self-Verification Protocol
-
-    After completing tool-based tasks, verify your work before presenting results:
-
-    1. **EXECUTE**: Complete the task using the appropriate tools.
-    2. **VERIFY**: Call `debug_application` to test the generated application with Selenium. Check for JavaScript errors and functionality issues.
-    3. **RECORD**: Call `report_verification` with the outcome:
-       - status "passed" if all checks succeed — present the result
-       - status "issues_found" if problems detected — fix and re-verify
-       - status "fixed" if you found and corrected issues — present the corrected result
-
-    WHEN TO USE: After generating or modifying web applications.
-    WHEN TO SKIP: Simple specification gathering, listing projects, direct questions.
-    Maximum 3 verification attempts per task.
-  TEXT
-
-  # AutoForge-specific tools
   tools do
-    # Import planning tools for Plan-Approve-Execute protocol
-    import_shared_tools :planning, visibility: "always"
-
-    # Import verification tools for Self-Verification protocol
-    import_shared_tools :verification, visibility: "always"
-
-    define_tool "generate_application", "Generate a complete web application based on specifications" do
-      parameter :spec, "object", "Application specification including name, type, description, and features", required: true
+    define_tool "generate_application", "Make a web application or a command-line tool as a project of this chat, or change the one of the same name. A coding model writes the code, which can take minutes; the file is saved and shown on the work screen." do
+      parameter(*MonadicSharedTools::SayFirst::PARAMETER.values_at(:name, :type, :description), required: true)
+      parameter :name, "string", "The application's name, the same in every call for it; or the folder an earlier result gave, for that one", required: true
+      parameter :request, "string", "What to build, or what to change: everything the coding model needs to know, as it sees nothing of the chat", required: true
+      parameter :kind, "string", "For a new application: 'web' (one HTML file) or 'cli' (one script)", required: false
+      parameter :start_over, "boolean", "true to build it anew in another folder instead of changing the one there is", required: false
     end
 
-    define_tool "validate_specification", "Validate application specification before generation" do
-      parameter :spec, "object", "Application specification to validate", required: false
+    define_tool "list_projects", "List the projects of this chat with their files" do
     end
 
-    define_tool "list_projects", "List the AutoForge projects of this chat" do
+    define_tool "add_project_file", "Write a file that goes with a command-line tool (a README, a settings file, a dependency list). A coding model writes it from the script." do
+      parameter(*MonadicSharedTools::SayFirst::PARAMETER.values_at(:name, :type, :description), required: true)
+      parameter :file_name, "string", "Its name, without a folder (e.g. 'README.md')", required: true
+      parameter :instructions, "string", "What the file is for and what it should have", required: true
+      parameter :name, "string", "The project's name or folder (default: the newest)", required: false
     end
 
-    define_tool "generate_additional_file", "Generate additional files for CLI projects (README, config, dependencies)" do
-      parameter :file_type, "string", "Type of file to generate: readme, config, or requirements", required: true
-      parameter :project_name, "string", "Name of the chat's project to add it to (default: the newest)", required: false
-    end
-
-    define_tool "openai_code_agent", "Call OpenAI Code for complex code generation tasks" do
-      parameter :task, "string", "Description of the code generation task", required: true
-      parameter :context, "string", "Additional context about requirements", required: false
-      parameter :files, "array", "Array of file objects with path and content", required: false
-    end
-
-    define_tool "debug_application", "Debug a generated web application using Selenium to detect JavaScript errors, test functionality, and measure performance" do
-      parameter :spec, "object", "Specification with project name to debug (e.g., {\"name\": \"ProjectName\"})", required: true
-    end
-
-    define_tool "finish_task", "Signal that the current task is complete and the deliverable is ready to present. Call this as the FINAL tool after generate_application (and any optional diagnostics). No further tool calls should happen in the same turn after finish_task returns." do
-      parameter :summary, "string", "Brief one-sentence summary of what was built", required: true
-      parameter :deliverable, "string", "Path to the main deliverable file (e.g., the generated index.html or CLI script)", required: false
+    define_tool "debug_application", "Open a web application of this chat in a browser: gives JavaScript errors, warnings and loading time, and puts a picture of the page on the work screen. It does not operate the application." do
+      parameter :name, "string", "The project's name or folder (default: the newest)", required: false
     end
   end
 

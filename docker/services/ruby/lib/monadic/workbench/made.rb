@@ -23,6 +23,7 @@ module Monadic
     # reply) puts it back as it was.
     module Made
       LIMIT = 100
+      NotRecorded = Class.new(StandardError)
       REVISIONS_KEY = 'workbench_revisions'
       # Replies ended, oldest first: a late add for one of them is dropped.
       CLOSED_LIMIT = 1000
@@ -48,6 +49,30 @@ module Monadic
           @chats[request_id] ||= chat_id if chat_id
           list = (@open[request_id] ||= [])
           list << path if list.size < LIMIT && !list.include?(path)
+        end
+        nil
+      end
+
+      # Runs the block, which makes path, for the reply request_id: recorded
+      # first, so that a reply stopped meanwhile leaves nothing behind, and
+      # not at all when the block fails. Raises NotRecorded for a reply that
+      # was stopped or ended.
+      def making(request_id, path, chat_id:)
+        before = handled?(request_id, path)
+        add(request_id, path, chat_id: chat_id)
+        raise NotRecorded, 'The reply has ended, or made too many files: this one was not written.' if Shown.reply?(request_id) && !handled?(request_id, path)
+
+        yield
+      rescue StandardError
+        forget(request_id, path) unless before
+        raise
+      end
+
+      # Takes path off what the reply request_id made or changed.
+      def forget(request_id, path)
+        @lock.synchronize do
+          @open[request_id]&.delete(path)
+          @revised[request_id]&.reject! { |rev| rev['path'] == path }
         end
         nil
       end
@@ -106,6 +131,11 @@ module Monadic
       # it later).
       def pending(request_id)
         @lock.synchronize { (@open[request_id] || []).dup }
+      end
+
+      # What the running reply request_id changed in place so far.
+      def pending_revisions(request_id)
+        @lock.synchronize { (@revised[request_id] || []).map { |rev| rev['path'] } }
       end
 
       # The reply's paths, once: its message takes them. Later adds for it

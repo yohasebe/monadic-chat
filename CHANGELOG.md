@@ -46,6 +46,9 @@
     - Research Assistant has the tools of Chat, and searches the web as Chat of the same provider does
     - Image Generator, Video Generator, Music Generator, Music Tutor, Music Analyst, Speech Draft Helper and Document Generator have the tools of Chat; each has its own tools open from the start
     - Image Generator and Video Generator work from images on the work screen: **put the image there, or name a file of the shared folder for the AI to open it**
+    - The AI can change one part of a text file without writing the whole file again
+    - Deleting a turn takes the files its reply wrote to the chat's trash, and puts back those it changed
+    - Auto Forge has the tools of Chat, builds without a plan to approve, shows the application on the work screen, and checks each web application it makes or changes
     - Jupyter Notebook has the tools of Chat; it changes and runs the notebooks made in the chat: **open a notebook of your own in JupyterLab to change or run it**
     - JupyterLab is an install option, off by default, and asks for a token when it is not opened from the app: **to keep using it, turn on `JupyterLab` in Install Options and rebuild the Python container**
     - `${LAST_GENERATED_IMAGE}` is removed
@@ -177,6 +180,9 @@
     - Chat on OpenAI reads a text file on the work screen aloud into an audio file when you ask for one
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
+    - Auto Forge finds the JavaScript errors of a page it checks, and opens the page without a network
+    - Auto Forge changes a web application it made before, and does not save a page that was cut off
+    - Apps that have xAI Grok write code get it in much less time
     - A link whose address holds `$` or `\(` opens its own address
     - A story the AI writes part by part stays one document when the AI names it by its file
     - Second Opinion works with Grok 4.6 and 4.7, and AI User asks them for their lowest reasoning level

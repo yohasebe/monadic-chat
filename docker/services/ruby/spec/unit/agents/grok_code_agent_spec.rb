@@ -241,6 +241,7 @@ RSpec.describe Monadic::Agents::GrokCodeAgent do
       expect(session[:parameters]["model"]).to eq("grok-4.3")
       expect(session[:parameters]["max_tokens"]).to eq(32768)
       expect(session[:parameters]["temperature"]).to eq(0.0)
+      expect(session[:parameters]["reasoning_effort"]).to eq("medium")
     end
 
     it "handles invalid message structure gracefully" do

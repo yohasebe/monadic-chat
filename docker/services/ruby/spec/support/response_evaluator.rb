@@ -576,7 +576,7 @@ module ResponseEvaluator
     },
 
     'AutoForge' => {
-      expected_tools: %w[generate_application validate_specification],
+      expected_tools: %w[generate_application],
       pass_patterns: [
         /project|application|create|build|web/i
       ]

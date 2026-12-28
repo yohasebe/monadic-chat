@@ -7,11 +7,11 @@ require_relative "../../../../lib/monadic/shared_tools/registry"
 RSpec.describe WebSocketHelper::ReplySpeech do
   subject(:reading) { described_class.new }
 
-  it "is for the tools that make an image, a video or music, whose calls carry a sentence for the user" do
+  it "is for the shared tools that make an image, a video or music, whose calls carry a sentence for the user" do
     says = MonadicSharedTools::SayFirst
     groups = MonadicSharedTools::Registry::TOOL_GROUPS.values.flat_map { |group| group[:tools] }
     tools = groups.select { |tool| tool[:name].match?(/\A(create|edit)_(image|video|music)\z/) }
-    expect(tools.map { |tool| tool[:name] }.uniq).to match_array(says::TOOLS)
+    expect(tools.map { |tool| tool[:name] }.uniq).to match_array(says::TOOLS & groups.map { |tool| tool[:name] })
     expect(groups.select { |tool| tool[:parameters].to_a.include?(says::PARAMETER) }).to eq(tools)
   end
 

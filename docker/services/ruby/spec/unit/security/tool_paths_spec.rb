@@ -7,6 +7,7 @@ require 'fileutils'
 require 'open3'
 require 'json'
 require 'time'
+require_relative '../../../lib/monadic/workbench/caller'
 require_relative '../../../lib/monadic/utils/shared_path_guard'
 require_relative '../../../lib/monadic/utils/shared_file_path'
 require_relative '../../../lib/monadic/adapters/read_write_helper'
@@ -16,7 +17,7 @@ require_relative '../../../lib/monadic/agents/image_analysis_agent'
 require_relative '../../../lib/monadic/mcp/conduit'
 require_relative '../../../lib/monadic/shared_tools/drawio'
 require_relative '../../../lib/monadic/utils/selenium_helper'
-require_relative '../../../apps/auto_forge/auto_forge_debugger'
+require_relative '../../../apps/auto_forge/auto_forge_page_check'
 require_relative '../../../lib/monadic/adapters/selenium_helper'
 require_relative '../../support/generator_script_loader'
 require_relative '../../../lib/monadic/workspace'
@@ -24,7 +25,7 @@ require_relative '../../../lib/monadic/workspace'
 RSpec.describe 'Tool input boundaries' do
   let(:guard) { Monadic::Utils::SharedPathGuard }
   # The file tools work for a chat: each call here is one of this chat's.
-  let(:chat_caller) { Struct.new(:chat_id, :session).new(Monadic::Workspace::Ids.generate(:chat), { parameters: { 'app_name' => 'Chat' } }) }
+  let(:chat_caller) { Monadic::Workbench::Caller.new(chat_id: Monadic::Workspace::Ids.generate(:chat), session: { parameters: { 'app_name' => 'Chat' } }) }
   let(:helper) do
     me = chat_caller
     Class.new do
@@ -524,42 +525,22 @@ RSpec.describe 'Tool input boundaries' do
       expect(seen).not_to be_empty
     end
 
-    it 'passes debugger arguments one each on the send_command route' do
-      debugger = AutoForge::Debugger.new
+    it "gives the page check's command its arguments one each" do
+      seen = []
+      check = AutoForge::PageCheck.new { |command| seen << command and '{"success":true}' }
+      allow(check).to receive(:check_selenium_or_error).and_return(nil)
+      allow(MonadicSharedTools::BrowserOwner).to receive(:with_job).and_yield
       (shell_names('.html') + ['日本語 folder/space name.html']).each do |name|
-        path = fixture(name)
-        allow(debugger).to receive(:send_command) do |command:, **_|
-          expect(shell_arguments(command, 'debug_html.py')).to eq(['--json', '/monadic/data/' + name])
-          '{"success":true}'
-        end
-        expect(debugger.send(:execute_debug_script, path)['success']).to be(true)
+        expect(check.call(fixture(name))[:loaded]).to be(true)
+        expect(seen.last).to eq(['debug_html.py', '--json', '/monadic/data/' + name])
       end
     end
 
-    it 'uses argv without a shell on the debugger standalone route' do
-      debugger = AutoForge::Debugger.new
-      # Another spec adds send_command to SeleniumHelper at file load time.
-      # A standalone debugger has no such method; isolate that shape locally.
-      debugger.singleton_class.undef_method(:send_command) if debugger.respond_to?(:send_command)
-      expect(debugger).not_to receive(:`)
-      name = shell_names('.html').first
-      path = fixture(name)
-      expect(Open3).to receive(:capture2e).with(
-        'docker', 'exec', '-w', '/monadic/data', 'monadic-chat-python-container',
-        'python', '/monadic/scripts/utilities/debug_html.py', '--json', '/monadic/data/' + name
-      ).and_return(['{"success":true}', double(success?: true)])
-      expect(debugger.send(:execute_debug_script, path)['success']).to be(true)
-    end
-
-    it 'rejects debugger external inputs without copying or starting a container' do
-      debugger = AutoForge::Debugger.new
-      expect(debugger).not_to receive(:check_selenium_or_error)
-      expect(debugger).not_to receive(:send_command)
-      expect(Open3).not_to receive(:capture2e)
-      expect(FileUtils).not_to receive(:cp)
+    it 'opens no page outside the shared folder, and starts no container for it' do
+      check = AutoForge::PageCheck.new { raise 'a command was run' }
+      expect(check).not_to receive(:check_selenium_or_error)
       outside_inputs('.html').each do |path|
-        expect(debugger.send(:execute_debug_script, path)['success']).to be(false)
-        expect(debugger.debug_html(path)[:success]).to be(false)
+        expect { check.call(path) }.to raise_error(AutoForge::PageCheck::Unavailable)
       end
     end
   end

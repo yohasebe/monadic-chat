@@ -1,13 +1,14 @@
 require "spec_helper"
 require "tmpdir"
 require "fileutils"
+require_relative "../../../lib/monadic/workbench/caller"
 require_relative "../../../lib/monadic/workspace"
 require_relative "../../../apps/coding_assistant/coding_assistant_tools"
 
 RSpec.describe CodingAssistantTools do
   let(:app) { Class.new { include CodingAssistantTools }.new }
   let(:chat) { Monadic::Workspace::Ids.generate(:chat) }
-  let(:me) { Struct.new(:chat_id, :session).new(chat, { parameters: { 'app_name' => 'CodingAssistantOpenAI' } }) }
+  let(:me) { Monadic::Workbench::Caller.new(chat_id: chat, session: { parameters: { 'app_name' => 'CodingAssistantOpenAI' } }) }
 
   around do |example|
     Dir.mktmpdir('coding-shared-') do |directory|

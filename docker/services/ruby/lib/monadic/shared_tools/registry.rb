@@ -73,6 +73,30 @@ module MonadicSharedTools
             ]
           },
           {
+            name: "edit_file_in_shared_folder",
+            description: "Change one part of a text file, leaving the rest as it is: old_text is replaced with new_text. For a file of this chat (its work folder or an Auto Forge project); a file of the user's own is changed in a copy in the work folder. Read the file first unless you know its text. Call it once for each part to change; when parts only work together, take them in one old_text. Use it rather than writing the whole file again.",
+            parameters: [
+              {
+                name: :filepath,
+                type: "string",
+                description: "Path as a file tool returned it, or a name in this chat's work folder (e.g., 'report.md')",
+                required: true
+              },
+              {
+                name: :old_text,
+                type: "string",
+                description: "The part to change, copied exactly as it is in the file, spaces and line breaks included; it must be there only once, so take in the lines around it when they are needed to tell it apart",
+                required: true
+              },
+              {
+                name: :new_text,
+                type: "string",
+                description: "What takes its place (empty to remove the part)",
+                required: true
+              }
+            ]
+          },
+          {
             name: "list_files_in_shared_folder",
             description: "List the files and folders of this chat's work folder, or of a folder the user made in the shared folder. Other chats' folders are not listed.",
             parameters: [
@@ -85,7 +109,7 @@ module MonadicSharedTools
             ]
           }
         ],
-        default_hint: "Call request_tool(\"file_operations\") when you need to read, write, or list files of this chat or the shared folder."
+        default_hint: "Call request_tool(\"file_operations\") when you need to read, write, change, or list files of this chat or the shared folder."
       },
 
       workbench: {

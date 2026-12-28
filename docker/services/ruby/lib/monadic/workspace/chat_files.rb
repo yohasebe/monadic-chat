@@ -26,6 +26,9 @@ module Monadic
     # where.
     module ChatFiles
       WORK = 'work'
+      # Folders of the chat whose folders are each changed as one thing
+      # (Auto Forge's projects).
+      PROJECTS = 'auto_forge'
       CONVERSATIONS = Folders::ROOT_DIRNAME
       # Names a model may use relative to the chat's folder, as the tools
       # return them (`work/x.py`, `inputs/<file>`).
@@ -112,6 +115,27 @@ module Monadic
         Place.new(requested: requested, relative: relative, moved: false, source: :shared)
       end
 
+      # The file a change of part of requested is made in, what is kept of it
+      # before (its project, or the file itself), and where the text comes
+      # from: a file of the user's own is changed in a copy in work/.
+      # Returns [place, kept, source] (kept: relative to the shared folder).
+      def for_change(requested, caller:, app_name:)
+        source = for_read(requested, caller: caller, app_name: app_name)
+        project = source.source == :chat && project_of(source.relative, chat_dir(caller, app_name: app_name))
+        return [source, project, source] if project
+
+        place = for_write(source.source == :chat ? source.relative : requested, caller: caller, app_name: app_name)
+        source = place if source.source == :shared && Folders.real_path(place.relative)
+        [place, place.relative, source]
+      end
+
+      # The folder of the project relative is a file of, or nil.
+      def project_of(relative, chat)
+        projects = File.join(chat, PROJECTS)
+        rest = inside?(relative, projects) ? relative.split('/').drop(projects.split('/').size) : []
+        rest.size > 1 ? File.join(projects, rest.first) : nil
+      end
+
       # The folder a listing shows: the chat's work/ when none is named.
       def for_list(requested, caller:, app_name:)
         chat = chat_dir(caller, app_name: app_name)
@@ -196,7 +220,7 @@ module Monadic
       def under_prefix?(text, prefix)
         text == prefix || text.start_with?("#{prefix}/")
       end
-      private_class_method :under_prefix?
+      private_class_method :under_prefix?, :project_of
     end
   end
 end

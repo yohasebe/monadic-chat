@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "../utils/step_progress"
+require_relative "../utils/code_reply"
+require_relative "../utils/error_formatter"
 
 module Monadic
   module Agents
@@ -94,6 +96,9 @@ module Monadic
           return { success: false, error: response[:error] }
         end
 
+        return { success: false, error: response } if Monadic::Utils::ErrorFormatter.error_reply?(response)
+        return { success: false, error: 'The Claude coding agent gave no text' } unless response.is_a?(String)
+
         code = normalize_response(response)
 
         if code.nil? || code.strip.empty?
@@ -110,11 +115,8 @@ module Monadic
       private
 
       def normalize_response(response)
-        content = response.to_s.strip
-        return nil if content.empty?
-
-        content = content.gsub(/```\w*\n?/, '').gsub(/```\s*$/, '').strip
-        content
+        content = Monadic::Utils::CodeReply.bare(response)
+        content.empty? ? nil : content
       end
 
       # Progress thread that advances through steps at 40-second intervals

@@ -38,12 +38,22 @@ module Monadic
       # path inside it, where nothing is), making the folders on the way.
       # True when it was moved; never through a link.
       def put_back(folder_dir, from, to)
-        root = File.realpath(Monadic::Utils::Environment.data_path)
-        base = folder_dir.to_s.split('/')
         source = inside(folder_dir, from)
         target = inside(folder_dir, to)
-        return false unless source && target
+        source && target ? relocate(folder_dir, source, target) : false
+      end
 
+      # Moves path back from the part of the trash called label to where it
+      # was. True when it was moved.
+      def take_out(folder_dir, path, label)
+        rest = inside(folder_dir, path)
+        rest ? relocate(folder_dir, [DIRNAME, label] + rest, rest) : false
+      end
+
+      # source, target: parts below the chat folder folder_dir.
+      def relocate(folder_dir, source, target)
+        root = File.realpath(Monadic::Utils::Environment.data_path)
+        base = folder_dir.to_s.split('/')
         Monadic::Utils::SharedFs.in_dir(root, base + source[0..-2]) do |from_dir|
           return false unless Monadic::Utils::SharedFs.entry(from_dir, source.last).is_a?(File::Stat)
 
@@ -55,7 +65,7 @@ module Monadic
         end
         true
       rescue Monadic::Utils::SharedFs::Unsafe, SystemCallError, IOError => e
-        warn "[TurnTrash] #{from} was not put back: #{e.class.name.split('::').last}"
+        warn "[TurnTrash] #{File.join(*source)} was not put back: #{e.class.name.split('::').last}"
         false
       end
 
@@ -92,7 +102,7 @@ module Monadic
         end
         true
       end
-      private_class_method :move_one
+      private_class_method :move_one, :relocate
     end
   end
 end

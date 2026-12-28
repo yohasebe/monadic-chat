@@ -208,6 +208,20 @@ RSpec.describe "What is kept of a stopped reply" do
     expect(files).to eq(["one.md"])
   end
 
+  it "names a file a finished tool changed when nothing was written, and leaves it changed" do
+    folder = Monadic::Workspace::Folders.ensure_for_chat!(session[:chat_id], app_name: "FakeApp")[:relative_dir]
+    path = "#{folder}/work/kept.txt"
+    FileUtils.mkdir_p(File.dirname(File.join(shared, path)))
+    File.write(File.join(shared, path), "before")
+    message = cancel(reply do |_write, caller|
+      change(caller, path)
+      tool_ended(caller)
+    end)
+
+    expect(message["text"]).to eq("- `kept.txt`")
+    expect(File.read(File.join(shared, path))).to eq("after")
+  end
+
   it "closes a code block that was left open" do
     expect(cancel(reply { |write| write.call("Code:\n```ruby\nputs 1") })["text"]).to eq("Code:\n```ruby\nputs 1\n```")
   end

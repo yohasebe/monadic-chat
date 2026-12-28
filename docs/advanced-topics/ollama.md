@@ -96,6 +96,6 @@ These apps are defined as for the other providers. Their tool features need a mo
 
 ## Technical Details :id=technical-details
 
-- **Default model**: `gpt-oss:20b`. To change it, set `OLLAMA_DEFAULT_MODEL` in `~/monadic/config/env`.
+- **Default model**: the model chosen when you open an Ollama app. To change it, set `OLLAMA_DEFAULT_MODEL` in `~/monadic/config/env`.
 - **Connection**: The backend connects to `host.docker.internal:11434`, and to `localhost:11434` when that fails.
 - **Model list**: The list of models is read from Ollama when the web interface loads and each time an Ollama app is chosen.

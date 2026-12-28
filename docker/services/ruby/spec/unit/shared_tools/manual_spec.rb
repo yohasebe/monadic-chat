@@ -115,10 +115,28 @@ RSpec.describe MonadicSharedTools::Manual do
         expect(host.search_manual(query: 'one', session: session)).to have_key(:results)
         expect(host.search_manual(query: 'ONE ', session: session)).to include(notice: 'duplicate_query_skipped', results: [])
         expect(host.search_manual(query: 'two', session: session)).not_to have_key(:notice)
-        expect(host.search_manual(query: 'three', session: session)).to include(notice: 'search_limit_reached')
+        expect(host.search_manual(query: 'three', session: session)).not_to have_key(:notice)
+        expect(host.search_manual(query: 'four', session: session)).to include(notice: 'search_limit_reached')
       end
       expect(in_message('r_2') { host.search_manual(query: 'one', session: session) }).not_to have_key(:notice)
-      expect(installation).to have_received(:with_search).exactly(3).times
+      expect(installation).to have_received(:with_search).exactly(4).times
+    end
+
+    it 'searches again for a query that failed, within the limit' do
+      failing = true
+      allow(installation).to receive(:with_search) do |&block|
+        raise Monadic::Help::Installation::Unavailable.new(state: 'installing', reason: 'x') if failing
+
+        block.call(db, state)
+      end
+      in_message('r_1') do
+        expect(host.search_manual(query: 'one', session: session)).to have_key(:error)
+        failing = false
+        expect(host.search_manual(query: 'one', session: session)[:results]).not_to be_empty
+        expect(host.search_manual(query: 'one', session: session)).to include(notice: 'duplicate_query_skipped')
+        host.search_manual(query: 'two', session: session)
+        expect(host.search_manual(query: 'three', session: session)).to include(notice: 'search_limit_reached')
+      end
     end
 
     it 'says how to install the index when it cannot be searched' do
@@ -162,10 +180,33 @@ RSpec.describe MonadicSharedTools::Manual do
     end
   end
 
+  describe 'the passages of a search' do
+    def row(path, text, metadata = {})
+      { file_path: path, title: path, heading: 'H', text: text, metadata: metadata }
+    end
+
+    it "gives every page's nearest passage before the second ones, with where it is in its page" do
+      rows = [row('a.md', 'a1', { 'offset' => 40, 'anchor' => 'top' }), row('a.md', 'a2'), row('a.md', 'a3'), row('b.md', 'b1')]
+      results = described_class.passages(rows, 5)
+      expect(results.map { |r| r[:text] }).to eq(%w[a1 b1 a2])
+      expect(results.first).to include(offset: 40, url: end_with('#/a?id=top'))
+    end
+
+    it 'joins a page by the lengths the index gives, not by letters that happen to match' do
+      parts = [['abc', nil], ['cde', 0], ['def', 2], ['new', nil]].each_with_index.map do |(text, overlap), i|
+        { text: text, metadata: { 'offset' => i, 'overlap' => overlap }.compact }
+      end
+      expect(described_class.page_text(parts)).to eq("abccdef\n\nnew")
+    end
+  end
+
   describe 'the address of a page' do
     it 'is made on the server from a path of the manual only' do
       expect(described_class.url_for('README.md')).to eq('https://yohasebe.github.io/monadic-chat/#/')
       expect(described_class.url_for('faq/faq-basics.md')).to eq('https://yohasebe.github.io/monadic-chat/#/faq/faq-basics')
+      expect(described_class.url_for('CHANGELOG.md')).to eq('https://yohasebe.github.io/monadic-chat/#/changelog')
+      expect(described_class.url_for('faq/faq-basics.md', 'keys')).to end_with('#/faq/faq-basics?id=keys')
+      expect(described_class.url_for('faq/faq-basics.md', 'a"b')).to end_with('#/faq/faq-basics')
       ['../x.md', 'javascript:alert(1).md', 'a b.md', 'x.html'].each { |path| expect(described_class.url_for(path)).to be_nil }
     end
   end

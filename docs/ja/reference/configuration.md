@@ -88,7 +88,7 @@ OPENAI_API_KEY=op://Dev/OpenAI/credential
 
 **Model** のメニューには、選んだアプリに勧めるモデルの一覧が表示されます。一覧は、アプリの MDSL の定義か、プロバイダーの既定のモデルの組から来ます。
 
-プロバイダーのすべてのモデルを見るには、Model のラベルの横の **All** のスイッチを切り替えます。「All」では、今のアプリと合わないモデル（たとえば、ツールが要るアプリでのツールを使えないモデル）は除かれます。スイッチの状態はブラウザーの Cookie に保存され、セッションをまたいで保たれます。
+プロバイダーのすべてのモデルを見るには、Model のラベルの横の **All** のスイッチを切り替えます。「All」では、今のアプリと合わないモデル（たとえば、ツールが要るアプリでのツールを使えないモデル）は除かれます。スイッチの状態は、このブラウザーに保存されます。Live Conversation と Language Practice には、このスイッチはありません。
 
 ## システム設定 :id=system-settings
 
@@ -106,7 +106,7 @@ OPENAI_API_KEY=op://Dev/OpenAI/credential
 | `EXTRACTOR_LANGS` | 書庫の品質パックの OCR の言語 | `en,ja,zh,ko` | カンマ区切りのコード |
 | `LIBRARY_IMPORT_MAX_BYTES` | 書庫が取り込むファイルの最大の大きさ（バイト） | `104857600`（100 MiB） | 数 |
 | `LIBRARY_IN_CHATS` | 会話の中で AI が書庫を参照できるようにする（設定の「一般」の「AI が使える情報源」） | `true` | `true`、`false` |
-| `HISTORY_IN_CHATS` | どのチャットでも、AI が過去のチャットを検索して読めるようにする（設定の「一般」の「AI が使える情報源」）。オフのときは、AI が会話の中で許可を求める | `false` | `true`、`false` |
+| `HISTORY_IN_CHATS` | 過去のチャットを検索できるアプリで、会話ごとに許可を求めずに AI が検索して読めるようにする（設定の「一般」の「AI が使える情報源」）。[AI が使う過去のチャット](../basic-usage/web-interface.md#past-chats-for-the-ai)を参照 | `false` | `true`、`false` |
 | `WEB_SEARCH_IN_CHATS` | 検索するアプリの会話で AI が Web を検索できるようにする（設定の「一般」の「AI が使える情報源」） | `true` | `true`、`false` |
 | `WIKIPEDIA_IN_CHATS` | Wikipedia を使うアプリの会話で AI が Wikipedia を検索して読めるようにする（設定の「一般」の「AI が使える情報源」） | `true` | `true`、`false` |
 | `SECOND_OPINION_IN_CHATS` | セカンドオピニオンを使うアプリの会話で、キーを設定したほかの提供元のセカンドオピニオンを AI が提案できるようにする。返答のボタンを押したときだけ求める（設定の「一般」の「AI が使える情報源」） | `true` | `true`、`false` |
@@ -121,14 +121,14 @@ OPENAI_API_KEY=op://Dev/OpenAI/credential
 | `TTS_DICT_PATH` | TTS の読みの辞書（CSV）のパス。設定ウィンドウ（「TTS辞書ファイルパス」）で設定します。ファイルは `~/monadic/config/TTS_DICT.csv` に写され、サーバーはそれを読みます | （任意） | ファイルのパス |
 | `AUTO_TTS_MAX_BYTES` | 応答の後に自動音声が読み上げる最大の量（バイト）。長い文は文の切れ目で切ります | `400` | 数 |
 
-> **注意**：音声認識のモデルは環境変数では設定しません。Web の画面の音声パネルで選び、選んだものはブラウザーの Cookie に保存されます。
+> **注意**：音声認識のモデルは環境変数では設定しません。Web の画面の音声パネルで選び、選んだものはこのブラウザーに保存されます。
 
 ## ヘルプシステム設定 :id=help-system-settings
 
 | 変数 | 説明 | 既定 |
 |------|------|------|
-| `HELP_CHUNK_SIZE` | ドキュメントの断片 1 つの文字数。ヘルプデータを作るとき（`rake help:build`）だけ使います | `3000` |
-| `HELP_OVERLAP_SIZE` | 隣り合う断片が重なる文字数。ヘルプデータを作るときだけ使います | `500` |
+| `HELP_CHUNK_SIZE` | ドキュメントの断片 1 つの文字数。ヘルプデータを作るとき（`rake help:build`）だけ使います | `1500` |
+| `HELP_OVERLAP_SIZE` | 隣り合う断片が重なる最大の文字数。ヘルプデータを作るときだけ使います | `200` |
 
 ## 開発設定 :id=development-settings
 

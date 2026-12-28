@@ -57,7 +57,7 @@
 
 音声入力を行う場合は、**音声入力** ボタンをクリックして音声入力を開始し、**停止** ボタンをクリックして音声入力を終了します。音声入力が終了すると、Speech-to-Text API を通じて音声がテキストに変換され、テキストエリアに表示されます。iPhone と iPad では音声入力は使えません。
 
-[Live Conversation](../apps/chat-apps.md#live-conversation) はこの経路を使いません。テキスト入力も **音声入力** ボタンもなく、セッション中はマイクが常時ストリーミングされます。
+[Live Conversation](../apps/chat-apps.md#live-conversation) と [Language Practice](../apps/language-apps.md#language-practice) はこの経路を使わず、ここで選ぶ音声認識のモデルも使いません。テキスト入力も **音声入力** ボタンもなく、会話の間はマイクの音声が送られ続けます。
 
 ![音声入力](../assets/images/figures/voice-input.svg)
 
@@ -91,7 +91,7 @@ Speech-to-Textモデルのドロップダウンで **GPT Realtime Whisper ⚡** 
 
 **コストについて。** リアルタイム音声認識は OpenAI によって音声の分数単位で課金され、同社のバッチ転写よりも単価が高くなります。ドロップダウン上の他のモデルはそれぞれのプロバイダーが課金するため、現在の料金は各プロバイダーの料金ページを参照してください。
 
-**プロバイダー対応状況。** リアルタイムストリーミング音声認識は OpenAI でだけ利用できます。ドロップダウン上の他のSTTモデルはバッチ経路を使用します。なおこの音声認識機能は、[Live Conversation](../apps/chat-apps.md#live-conversation) の speech-to-speech 会話とは別の機能です（Live Conversation は OpenAI・xAI・Gemini で利用できます）。
+**プロバイダー対応状況。** リアルタイムストリーミング音声認識は OpenAI でだけ利用できます。ドロップダウン上の他のSTTモデルはバッチ経路を使用します。この音声認識は、[Live Conversation](../apps/chat-apps.md#live-conversation) と [Language Practice](../apps/language-apps.md#language-practice) の音声での会話とは別の機能です。
 
 !> **匿名化との関係。** **音声入力** で取り込んだ音声は、選択中の Speech-to-Text モデルのプロバイダーへそのまま送られます。[匿名化](../advanced-topics/anonymization.md)が語を伏せるのは、会話が送る文の中だけで、語を伏せている会話では音声入力は使えません。そのプロバイダーに送りたくない語を含む音声がある場合は、音声入力ではなくテキスト入力で送ってください。
 

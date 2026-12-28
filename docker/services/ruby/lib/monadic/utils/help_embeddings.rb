@@ -31,6 +31,10 @@ class HelpEmbeddings
   # Without include_internal, an internal document or passage is left out
   # here as well as by the store's filter.
 
+  # Passages looked at for each one returned, so that a page with many near
+  # passages leaves room for others.
+  CANDIDATES = 4
+
   def find_closest_text(text, top_n: 10, include_internal: false)
     vec = embed_query(text)
     filter = include_internal ? nil : without_internal_filter
@@ -39,14 +43,15 @@ class HelpEmbeddings
       vector: vec, vector_name: 'content',
       filter: filter, limit: top_n
     )
-    hits.filter_map { |hit| item_hit_to_row(hit, include_internal: include_internal) }
+    pages = doc_payloads(hits.map { |hit| hit.dig('payload', 'doc_id') }, include_internal: include_internal)
+    hits.filter_map { |hit| item_hit_to_row(hit, pages, include_internal: include_internal) }
   end
 
   # Group nearest items by document so a single document does not flood
   # the result list. Returns at most chunks_per_result chunks per doc.
   def find_closest_text_multi(text, chunks_per_result: 3, top_n: 5, include_internal: false)
     initial = find_closest_text(text,
-                                top_n: top_n * chunks_per_result,
+                                top_n: top_n * chunks_per_result * CANDIDATES,
                                 include_internal: include_internal)
     grouped = {}
     initial.each do |row|
@@ -246,11 +251,12 @@ class HelpEmbeddings
     }
   end
 
-  def item_hit_to_row(hit, include_internal: false)
+  # pages: doc_payloads of the hits' documents.
+  def item_hit_to_row(hit, pages, include_internal: false)
     payload = hit['payload'] || {}
     return nil unless include_internal || payload['is_internal'] == false
 
-    doc_payload = fetch_doc_payload(payload['doc_id'], include_internal: include_internal)
+    doc_payload = pages[payload['doc_id']]
     return nil unless doc_payload
 
     {
@@ -282,12 +288,18 @@ class HelpEmbeddings
   end
 
   def fetch_doc_payload(doc_id, include_internal: false)
-    return nil if doc_id.nil?
-    points = @store.retrieve_points(collection: Schema::HELP_DOCS, ids: [doc_id])
-    payload = points.first&.dig('payload')
-    return nil unless payload && (include_internal || payload['is_internal'] == false)
+    doc_payloads([doc_id], include_internal: include_internal)[doc_id]
+  end
 
-    payload
+  # The documents of doc_ids that may be shown, read at once: { id => payload }.
+  def doc_payloads(doc_ids, include_internal: false)
+    ids = doc_ids.compact.uniq
+    return {} if ids.empty?
+
+    @store.retrieve_points(collection: Schema::HELP_DOCS, ids: ids).each_with_object({}) do |point, found|
+      payload = point['payload']
+      found[point['id']] = payload if payload && (include_internal || payload['is_internal'] == false)
+    end
   end
 
   # Keep every clause of the incoming filter (should / must_not as well as

@@ -76,8 +76,8 @@
   <rect x="379.5" y="464.0" width="121.6" height="28" rx="4" fill="#ffffff" stroke="#8b939b"/>
   <use href="#i-solid-file-export" x="389.5" y="471.5" width="14.6" height="13" fill="#58616b"/>
   <text x="410.1" y="482.5" font-size="13" fill="#2a2e33">エクスポート</text>
-  <text x="266.5" y="521.0" font-size="13" fill="#2a2e33" font-weight="600">ヘルプデータ</text>
-  <rect x="266.5" y="530.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
+  <rect x="266.5" y="512.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
+  <text x="266.5" y="549.0" font-size="13" fill="#2a2e33" font-weight="600">ヘルプデータ</text>
   <rect x="266.5" y="558.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
   <line x1="242.5" y1="20" x2="242.5" y2="590.0" stroke="#dadee2"/>
   <use href="#i-solid-sliders-h" x="43.0" y="40.0" width="14.0" height="14" fill="#58616b"/>

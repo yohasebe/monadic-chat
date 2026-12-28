@@ -27,7 +27,7 @@ If you are adding libraries to the Python container using `pysetup.sh`, its erro
 
 **A**: Monadic Chat has two separate language settings:
 
-- **UI Language**: Controls the interface language of the Electron app (menus, buttons, dialogs). This is set in **Settings → General → UI Language** and affects only the application interface.
+- **UI Language**: Controls the interface language of the Electron app (menus, buttons, dialogs). This is set in **Settings → General → UI Language** and affects the interface. While the conversation language is Automatic, an app that speaks first also begins in it, and Language Practice explains in it.
 
 - **Conversation Language**: Controls the language used for AI responses and speech recognition/synthesis. This is set in the Web UI and affects:
   - AI response language
@@ -35,7 +35,7 @@ If you are adding libraries to the Python container using `pysetup.sh`, its erro
   - Text-to-Speech (TTS) language
   - Text direction (RTL for Arabic, Hebrew, Persian, Urdu)
 
-These settings are independent, allowing you to use the app interface in one language while conversing with AI in another.
+You can set them apart, to use the app interface in one language while conversing with AI in another.
 
 ---
 

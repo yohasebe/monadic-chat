@@ -161,9 +161,10 @@
     - With `Tools` on, Live Conversation can make a video with Gemini and xAI, and a song or a clip with Gemini, while the conversation goes on
     - A chat's export includes the images it sent from the work screen
     - The Library's export includes its original files
-    - The AI can read Monadic Chat's manual and search and read Wikipedia in every app but Translate and Voice Interpreter; turn Wikipedia off under `Sources the AI can use` in Settings (General)
+    - The AI can read Monadic Chat's manual and search and read Wikipedia in every app but Voice Interpreter; turn Wikipedia off under `Sources the AI can use` in Settings (General)
+    - The AI finds the section of the manual that answers a question and links to it; update the help data under `Settings` → `Actions` → `Help Data`
     - The AI can offer a second opinion from another provider you have a key for; press `Send as shown` on its reply to send it or `Set aside` to leave it, or turn it off under `Sources the AI can use` in Settings (General)
-    - The AI can open pages in the work screen's browser, press their links, scroll and go back and forward in every app but Translate and Voice Interpreter; it presses a button only after you press `Allow this` on its reply, and it never types into a page
+    - The AI can open pages in the work screen's browser, press their links, scroll and go back and forward in every app but Voice Interpreter; it presses a button only after you press `Allow this` on its reply, and it never types into a page
     - A button on a reply that asks for your agreement works while the page stays connected; after the page reconnects, ask the AI again
     - The AI can describe a video and transcribe a video's or recording's speech that you put on the work screen, in apps on OpenAI, Claude, Gemini and Grok, when you ask about it
     - Chat on OpenAI, Claude, Gemini, Grok and Meta makes a draw.io diagram you can edit or a Mermaid diagram on the work screen when you ask for one, and changes it when you say what to change; Chat on OpenAI and Claude also draws a sentence's syntax tree and, with LaTeX installed, LaTeX/TikZ diagrams

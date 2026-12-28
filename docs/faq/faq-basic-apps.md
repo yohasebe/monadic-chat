@@ -2,7 +2,7 @@
 
 ##### Q: Is there an easy way to extend the basic apps without programming? :id=extending-basic-apps
 
-**A**: Yes, after selecting an appropriate basic app, you can freely change settings such as system prompts on the Web UI. You can also export the session in the modified state and call the same state when needed.
+**A**: Yes, after selecting an appropriate basic app, you can change its settings in **Current settings**. Where the app shows **Additional system prompt**, write your own instructions there; in the other apps, edit the system prompt itself. Export the session to keep that state, and import it when you need it again.
 
 ---
 
@@ -10,7 +10,7 @@
 
 **A**: The `Code Interpreter` app is an application that runs Python scripts using the Python interpreter on the Python container. You can not only ask the AI agent to write Python code but also actually run it and get the results. It can also read text files such as CSV, PDF and Microsoft Office files, and process other files, such as audio, with Python code.
 
-The `Coding Assistant` app provides features to assist in creating various programs (Python, Ruby, JavaScript, etc.). It does not run code, but it can read, write and list files in the shared folder, so you can give it source code and ask for bug fixes or new features. The Claude version uses prompt caching for repeated changes.
+The `Coding Assistant` app helps you write, review and debug programs (Python, Ruby, JavaScript, etc.), shown as drafts on the work screen. It can read, write and list files in the shared folder, so you can give it source code and ask for bug fixes or new features. It runs code in the Python container once you allow it in the chat. Choose `Code Interpreter` when running code is the way to the answer, as in data analysis. The Claude version uses prompt caching for repeated changes.
 
 The `Jupyter Notebook` app writes and runs Jupyter Notebook cells in the Python container, without starting JupyterLab. Besides asking the AI agent for the code of a cell, you can have it create a notebook (`ipynb` file), kept in the chat's work folder, run it, and change its cells as you ask; [JupyterLab](../docker-integration/jupyterlab.md) opens it when you want to work in it yourself. It can be used as a support tool for creating library tutorials or notebooks for programming education.
 
@@ -51,10 +51,10 @@ The first start needs a connection to download the container images and build th
 
 **A**: To reset the app to its initial state, you can:
 
-1. Click the **Reset** button in the web interface.
+1. Choose **Session Controls → Reset Conversation** in the header.
 2. This clears the current conversation and returns the parameters to their defaults; the selected app stays.
 
-Reset does not delete files in the shared folder or change the settings.
+Reset does not delete files in the shared folder or change the settings. In the internal browser, **Reset All** also returns to the choice of an app. See [Header Menus](../basic-usage/web-interface.md#header-menus).
 
 ---
 

@@ -57,7 +57,7 @@ Click **Anonymize** beside the message box to choose words (such as names) that 
 
 To use voice input, click the **Speech Input** button to start voice input, and click the **Stop** button to end voice input. Voice input is not available on iPhone and iPad. After voice input ends, the voice is converted to text via the Speech-to-Text API and displayed in the text area.
 
-[Live Conversation](../apps/chat-apps.md#live-conversation) does not use this path: it has neither text input nor a Speech Input button — the microphone streams continuously while the session is open.
+[Live Conversation](../apps/chat-apps.md#live-conversation) and [Language Practice](../apps/language-apps.md#language-practice) do not use this path, nor the speech-to-text model chosen for it: they have neither text input nor a Speech Input button, and the microphone streams while the conversation is on.
 
 ![Voice input](../assets/images/figures/voice-input.svg)
 
@@ -91,7 +91,7 @@ A streaming mode is available for the **GPT Realtime Whisper ⚡** entry in the 
 
 **Cost note.** Realtime transcription is billed per audio minute by OpenAI, at a higher rate than its batch transcription. The other models on the dropdown are billed by their own providers; refer to each provider's pricing page for current rates.
 
-**Provider support.** Realtime streaming transcription is available via OpenAI only. Other STT models on the dropdown use the batch path. This transcription feature is separate from the speech-to-speech conversation in [Live Conversation](../apps/chat-apps.md#live-conversation), which is available for OpenAI, xAI, and Gemini.
+**Provider support.** Realtime streaming transcription is available via OpenAI only. Other STT models on the dropdown use the batch path. This transcription feature is separate from the spoken conversation in [Live Conversation](../apps/chat-apps.md#live-conversation) and [Language Practice](../apps/language-apps.md#language-practice).
 
 !> **Anonymization.** Audio captured by Speech Input is sent as it is to the provider of the Speech-to-Text model you selected; [Anonymization](../advanced-topics/anonymization.md) hides words only in the text a chat sends, and Speech Input is not available in a chat that hides words. If your audio contains words you do not want to send to that provider, type the message instead of dictating it.
 

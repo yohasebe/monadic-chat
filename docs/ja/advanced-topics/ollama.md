@@ -96,6 +96,6 @@ Ollama のグループには、次のアプリがあります。
 
 ## 技術的な詳細 :id=technical-details
 
-- **既定のモデル**：`gpt-oss:20b` です。変えるときは `~/monadic/config/env` の `OLLAMA_DEFAULT_MODEL` で設定します。
+- **既定のモデル**：Ollama のアプリを開いたときに選ばれているモデルです。変えるときは `~/monadic/config/env` の `OLLAMA_DEFAULT_MODEL` で設定します。
 - **接続**：バックエンドは `host.docker.internal:11434` に接続し、つながらないときは `localhost:11434` に接続します。
 - **モデルの一覧**：Web の画面を読み込むときと、Ollama のアプリを選ぶたびに、モデルの一覧を Ollama から読み取ります。

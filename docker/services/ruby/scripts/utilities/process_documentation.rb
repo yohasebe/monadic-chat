@@ -38,12 +38,22 @@ class ProcessDocumentation
   HELP_DATA_DIR  = File.expand_path('../../help_data', __dir__)
   DUMP_PATH      = File.join(HELP_DATA_DIR, 'help_db.json')
 
-  CHUNK_SIZE   = ENV.fetch('HELP_CHUNK_SIZE',   '3000').to_i
-  OVERLAP_SIZE = ENV.fetch('HELP_OVERLAP_SIZE', '500').to_i
+  # The embedding model reads 512 tokens; a longer passage is searched by its
+  # beginning only.
+  CHUNK_SIZE   = ENV.fetch('HELP_CHUNK_SIZE',   '1500').to_i
+  OVERLAP_SIZE = ENV.fetch('HELP_OVERLAP_SIZE', '200').to_i
+  # The releases of CHANGELOG.md the manual holds, newest first: what older
+  # ones say may no longer be so.
+  CHANGELOG_RELEASES = 1
+  RELEASE = /\A- \[[A-Z][a-z]+, \d{4}\] \S/
+  # Pages of docs/ the manual leaves out: changelog.md shows CHANGELOG.md.
+  LEFT_OUT = %w[index.md changelog.md].freeze
   DUMP_VERSION = '1'
   EMBEDDING_MODEL_LABEL = 'intfloat/multilingual-e5-base'
 
   def initialize(embeddings: Monadic::Embeddings.default_client)
+    raise 'HELP_OVERLAP_SIZE must be 0 or more and less than HELP_CHUNK_SIZE' unless (0...CHUNK_SIZE).cover?(OVERLAP_SIZE)
+
     @embeddings = embeddings
     @processed_files = 0
     @total_chunks = 0
@@ -114,66 +124,62 @@ class ProcessDocumentation
     tracked_files.include?(absolute_path.sub(PROJECT_ROOT + '/', ''))
   end
 
+  # The changelog's newest releases. The root README is left out: docs/README.md
+  # is the page of that path.
   def process_root_docs
-    %w[README.md CHANGELOG.md].each do |name|
-      path = File.join(PROJECT_ROOT, name)
-      next unless File.exist?(path)
-      next unless tracked?(path)
+    path = File.join(PROJECT_ROOT, 'CHANGELOG.md')
+    raise 'CHANGELOG.md is missing' unless File.exist?(path) && tracked?(path)
 
-      puts "Processing root: #{name}"
-      process_file_as_single_doc(path, name, name.sub('.md', ''), 'Overview')
-    end
+    puts 'Processing root: CHANGELOG.md'
+    process_changelog(path)
   end
 
   def process_language_docs(language, base_path, is_internal: false)
-    return unless Dir.exist?(base_path)
+    base = base_path.sub("#{PROJECT_ROOT}/", '')
+    pages = pages_of(tracked_files.filter_map { |f| f.delete_prefix("#{base}/") if f.start_with?("#{base}/") }, language)
+    found = pages_of(Dir.glob('**/*.md', base: base_path), language)
+    raise "no documentation under #{base}/" if pages.empty?
+    raise "documentation files are missing: #{(pages - found).first(5).join(', ')}" unless (pages - found).empty?
 
-    files = Dir.glob(File.join(base_path, '**/*.md'))
-    files.reject! { |f| f.include?('/node_modules/') || f.include?('/_') }
-    files.reject! { |f| f.include?('/ja/') || f.include?('/zh/') || f.include?('/ko/') } if language == 'en'
-
-    skipped = files.reject { |f| tracked?(f) }
+    skipped = found - pages
     unless skipped.empty?
-      puts "Skipping #{skipped.size} untracked file(s) under #{base_path.sub(PROJECT_ROOT + '/', '')}/:"
-      skipped.first(10).each { |f| puts "  #{f.sub(PROJECT_ROOT + '/', '')}" }
+      puts "Skipping #{skipped.size} untracked file(s) under #{base}/:"
+      skipped.first(10).each { |f| puts "  #{base}/#{f}" }
     end
 
-    (files - skipped).each do |file_path|
-      relative = file_path.sub(base_path + '/', '')
-      next if relative.start_with?('_') || relative == 'index.md'
-      process_markdown_file(file_path, relative, language, is_internal: is_internal)
+    pages.sort.each { |page| process_markdown_file(File.join(base_path, page), page, language, is_internal: is_internal) }
+  end
+
+  # The pages of the manual among paths (from the documentation's folder):
+  # no other language's, no part of another page (_name) and none LEFT_OUT.
+  def pages_of(paths, language)
+    paths.select do |path|
+      folders = path.split('/')
+      path.end_with?('.md') && !LEFT_OUT.include?(path) && folders.none? { |name| name.start_with?('_') } &&
+        !folders.include?('node_modules') && (language != 'en' || !%w[ja zh ko].intersect?(folders))
     end
   end
 
   # ─── Per-file processing ───────────────────────────────────────────────
 
-  def process_file_as_single_doc(file_path, relative_path, title, section)
-    content = File.read(file_path, encoding: 'utf-8')
-    chunks = create_chunks(content).reject { |c| c.strip.empty? }
-    return if chunks.empty?
+  def process_changelog(file_path)
+    content = newest_releases(File.read(file_path, encoding: 'utf-8'))
+    raise 'CHANGELOG.md has no release' if content.empty?
 
-    items = chunks.each_with_index.map do |chunk, idx|
-      {
-        text: chunk,
-        position: idx,
-        heading: title,
-        is_internal: false,
-        metadata: { chunk_index: idx, file_path: relative_path, is_root_doc: true }
-      }
+    items = passages_of([{ heading: 'CHANGELOG', content: content }]).map do |item|
+      item.merge(is_internal: false, metadata: item[:metadata].merge(file_path: 'CHANGELOG.md', is_root_doc: true))
     end
-
-    doc_data = {
-      title: title, file_path: relative_path, section: section, language: 'en',
-      items: items.length, is_internal: false,
-      metadata: {
-        last_updated: File.mtime(file_path).to_s,
-        content_hash: Digest::MD5.hexdigest(content),
-        is_root_doc: true
-      }
-    }
-    embed_and_store(doc_data, items)
+    embed_and_store({ title: 'CHANGELOG', file_path: 'CHANGELOG.md', section: 'Overview', language: 'en',
+                      items: items.length, is_internal: false,
+                      metadata: { last_updated: File.mtime(file_path).to_s,
+                                  content_hash: Digest::MD5.hexdigest(content), is_root_doc: true } }, items)
     @processed_files += 1
     @total_chunks += items.length
+  end
+
+  # A release is a list item of the first level that begins with its date.
+  def newest_releases(content)
+    content.split(/^(?=- )/).select { |part| part.match?(RELEASE) }.first(CHANGELOG_RELEASES).join
   end
 
   def process_markdown_file(file_path, relative_path, language, is_internal: false)
@@ -181,30 +187,13 @@ class ProcessDocumentation
     content = File.read(file_path, encoding: 'utf-8')
 
     sections = parse_markdown_sections(content)
-    items = []
-    sections.each_with_index do |sec, sidx|
-      chunks = create_chunks(sec[:content])
-      chunks.each_with_index do |chunk, cidx|
-        next if chunk.strip.empty?
-        items << {
-          text: chunk,
-          position: items.length,
-          heading: sec[:full_heading] || sec[:heading],
-          is_internal: is_internal,
-          metadata: {
-            section_index: sidx,
-            chunk_index: cidx,
-            file_path: relative_path,
-            heading_level: sec[:level],
-            parent_heading: sec[:parent_heading]
-          }
-        }
-      end
+    items = passages_of(sections).map do |item|
+      item.merge(is_internal: is_internal, metadata: item[:metadata].merge(file_path: relative_path))
     end
-    return if items.empty?
+    raise "#{relative_path} is empty" if items.empty?
 
     doc_data = {
-      title: extract_title_from_path(relative_path),
+      title: sections.find { |sec| sec[:level] == 1 }&.fetch(:heading) || extract_title_from_path(relative_path),
       file_path: relative_path,
       section: extract_section_from_path(relative_path),
       language: language,
@@ -218,15 +207,18 @@ class ProcessDocumentation
     embed_and_store(doc_data, items)
     @processed_files += 1
     @total_chunks += items.length
-  rescue StandardError => e
-    puts "Error processing #{file_path}: #{e.class}: #{e.message}"
-    puts e.backtrace.first(5).join("\n")
   end
 
   # ─── Embedding + dump-shape conversion ─────────────────────────────────
 
   def embed_and_store(doc_data, items)
-    item_texts = items.map { |i| i[:text] }
+    # What a passage is found by: the page and the headings it stands under,
+    # then its text.
+    title = doc_data[:title]
+    item_texts = items.map do |item|
+      place = item[:heading].to_s.split(' > ').first == title ? item[:heading] : [title, item[:heading]].compact.join(' > ')
+      "#{place}\n#{item[:text]}"
+    end
     puts "  Embedding #{item_texts.length} chunks..."
     item_vectors = @embeddings.embed_passages(item_texts)
     doc_vector = mean_vector(item_vectors)
@@ -284,71 +276,108 @@ class ProcessDocumentation
     File.write(DUMP_PATH, JSON.pretty_generate(dump))
   end
 
-  # ─── Markdown helpers (unchanged behaviour from the prior PG version) ──
+  # ─── Markdown helpers ──────────────────────────────────────────────────
 
+  FENCE = /\A\s*(`{3,}|~{3,})(.*)/
+  # The site's own mark for a heading's address (docsify).
+  ANCHOR = /\s*:id=([\w-]+)\s*\z/
+
+  # The sections of a page, each under its headings. A # line inside a code
+  # block is not a heading. A heading with no text of its own opens the next
+  # section's text (lines), so that no passage is a bare heading.
   def parse_markdown_sections(content)
     sections = []
-    current_section = { heading: 'Overview', content: '', parent_heading: nil }
-    heading_stack = []
+    current = { heading: 'Overview', content: +'', lines: [] }
+    stack = []
+    fence = nil
 
-    content.lines.each do |line|
-      if line =~ /^(\#{1,4})\s+(.+)$/
-        sections << current_section if current_section[:content].strip.length.positive?
-
-        heading_level = Regexp.last_match(1).length
-        heading_text = Regexp.last_match(2).strip
-
-        heading_stack = heading_stack.take(heading_level - 1)
-        heading_stack << heading_text
-
-        current_section = {
-          heading: heading_text,
-          full_heading: heading_stack.join(' > '),
-          content: '',
-          level: heading_level,
-          parent_heading: heading_stack[-2]
-        }
-      else
-        current_section[:content] += line
+    content.each_line do |line|
+      if fence.nil? && line =~ /^(\#{1,6})\s+(.+)$/
+        level = Regexp.last_match(1).length
+        text = Regexp.last_match(2).strip
+        bare = current[:content].strip.empty?
+        sections << current unless bare
+        anchor = text[ANCHOR, 1]
+        text = text.sub(ANCHOR, '')
+        stack = stack.reject { |heading| heading[:level] >= level }
+        parent = stack.last&.fetch(:text)
+        stack += [{ level: level, text: text }]
+        current = { heading: text, full_heading: stack.map { |heading| heading[:text] }.join(' > '), level: level,
+                    anchor: anchor, parent_heading: parent, content: +'',
+                    lines: (bare ? current[:lines] : []) + ["#{'#' * level} #{text}"] }
+        next
       end
+
+      if (mark, rest = line.match(FENCE)&.captures)
+        if fence.nil?
+          fence = mark
+        elsif mark.start_with?(fence) && rest.strip.empty?
+          fence = nil
+        end
+      end
+      current[:content] << line
     end
 
-    sections << current_section if current_section[:content].strip.length.positive?
+    sections << current unless current[:lines].empty? && current[:content].strip.empty?
     sections
   end
 
-  def create_chunks(text)
-    text = text.strip.gsub(/\n{3,}/, "\n\n")
-    return [text] if text.length <= CHUNK_SIZE
-
-    chunks = []
-    words = text.split(/\s+/)
-    current_chunk = []
-    current_size = 0
-
-    words.each do |word|
-      word_size = word.length + 1
-      if current_size + word_size > CHUNK_SIZE && !current_chunk.empty?
-        chunks << current_chunk.join(' ')
-
-        overlap_words = []
-        overlap_size = 0
-        current_chunk.reverse_each do |w|
-          break if overlap_size > OVERLAP_SIZE
-          overlap_words.unshift(w)
-          overlap_size += w.length + 1
-        end
-
-        current_chunk = overlap_words + [word]
-        current_size = overlap_size + word_size
-      else
-        current_chunk << word
-        current_size += word_size
+  # The passages of a page's sections. offset is where a passage begins in
+  # the page as it is read (MonadicSharedTools::Manual.page_text), overlap
+  # how many of its characters repeat the passage before; nil begins a
+  # section.
+  def passages_of(sections)
+    items = []
+    at = 0
+    sections.each_with_index do |sec, sidx|
+      text = [*sec[:lines], sec[:content].strip].reject(&:empty?).join("\n\n")
+      at += SECTION_BREAK.length unless items.empty?
+      create_chunks(text).each_with_index do |(chunk, overlap), cidx|
+        items << { text: chunk, position: items.length, heading: sec[:full_heading] || sec[:heading],
+                   metadata: { section_index: sidx, chunk_index: cidx, heading_level: sec[:level], anchor: sec[:anchor],
+                               parent_heading: sec[:parent_heading], offset: at - overlap.to_i, overlap: overlap }.compact }
+        at += chunk.length - overlap.to_i
       end
     end
+    items
+  end
 
-    chunks << current_chunk.join(' ') unless current_chunk.empty?
-    chunks
+  SECTION_BREAK = "\n\n"
+
+  # text in parts of at most CHUNK_SIZE characters, each with the number of
+  # its characters that repeat the end of the part before (nil for the
+  # first; at most OVERLAP_SIZE, in whole pieces). A part ends at the end of
+  # a line, so that lists, tables and code keep their form; a long line is
+  # cut between words.
+  def create_chunks(text)
+    text = text.strip
+    return [] if text.empty?
+    return [[text, nil]] if text.length <= CHUNK_SIZE
+
+    chunks = []
+    current = []
+    overlap = nil
+    pieces_of(text).each do |piece|
+      if current.sum(&:length) + piece.length > CHUNK_SIZE
+        chunks << [current.join, overlap]
+        current = tail_of(current, [OVERLAP_SIZE, CHUNK_SIZE - piece.length].min)
+        overlap = current.sum(&:length)
+      end
+      current << piece
+    end
+    chunks << [current.join, overlap]
+  end
+
+  def pieces_of(text)
+    width = OVERLAP_SIZE.clamp(CHUNK_SIZE / 15, CHUNK_SIZE)
+    text.lines.flat_map do |line|
+      line.length <= CHUNK_SIZE / 2 ? [line] : line.scan(/.{1,#{width - 1}}(?:\s|\z)|.{1,#{width}}/m)
+    end
+  end
+
+  def tail_of(pieces, limit)
+    size = 0
+    pieces.reverse.take_while { |piece| (size += piece.length) <= limit }.reverse
   end
 
   def extract_title_from_path(relative_path)

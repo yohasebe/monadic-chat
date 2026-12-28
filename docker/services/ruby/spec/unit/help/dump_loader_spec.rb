@@ -8,9 +8,11 @@ require 'monadic/help/dump_loader'
 RSpec.describe Monadic::Help::DumpLoader do
   let(:store) { instance_double(Monadic::VectorStore::Base) }
   let(:silent_log) { StringIO.new }
+  # Held to the end of the example: a Tempfile no longer held is deleted.
+  let(:files) { [] }
 
   def write_dump(payload)
-    file = Tempfile.new(['dump', '.json'])
+    files << (file = Tempfile.new(['dump', '.json']))
     file.write(JSON.dump(payload))
     file.close
     file.path

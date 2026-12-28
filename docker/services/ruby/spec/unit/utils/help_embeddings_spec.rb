@@ -65,7 +65,8 @@ RSpec.describe HelpEmbeddings do
             payload: { 'doc_id' => (i <= 3 ? 1 : 2), 'text' => "t#{i}", 'position' => i })
       end
       allow(store).to receive(:search).and_return(raw_hits)
-      allow(store).to receive(:retrieve_points).and_return([{ 'id' => 1, 'payload' => { 'is_internal' => false } }])
+      expect(store).to receive(:retrieve_points).once.with(collection: 'help_docs', ids: [1, 2])
+                                                .and_return([1, 2].map { |id| { 'id' => id, 'payload' => { 'is_internal' => false } } })
 
       results = db.find_closest_text_multi('q', chunks_per_result: 2, top_n: 2)
       doc_ids = results.map { |r| r[:doc_id] }

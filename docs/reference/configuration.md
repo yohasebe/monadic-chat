@@ -88,7 +88,7 @@ Values that do not start with `op://` are used as written.
 
 The **Model** dropdown shows a curated list of recommended models for the selected app. This list comes from the app's MDSL definition or the provider's default model set.
 
-To see all available models from the provider, toggle the **All** switch next to the Model label. In "All" mode, models that are incompatible with the current app (e.g., models without tool support for apps that require tools) are automatically excluded. Your toggle preference is saved across sessions via a browser cookie.
+To see all available models from the provider, toggle the **All** switch next to the Model label. In "All" mode, models that are incompatible with the current app (e.g., models without tool support for apps that require tools) are automatically excluded. The choice is kept in this browser. Live Conversation and Language Practice do not have the switch.
 
 ## System Settings
 
@@ -106,7 +106,7 @@ To see all available models from the provider, toggle the **All** switch next to
 | `EXTRACTOR_LANGS` | OCR languages of the Library Quality Pack | `en,ja,zh,ko` | Comma-separated codes |
 | `LIBRARY_IMPORT_MAX_BYTES` | Largest file the Library imports, in bytes | `104857600` (100 MiB) | A number |
 | `LIBRARY_IN_CHATS` | Let the AI consult the Library in chats (Settings: General, Sources the AI can use) | `true` | `true`, `false` |
-| `HISTORY_IN_CHATS` | Let the AI search and read your past chats in every chat (Settings: General, Sources the AI can use). While it is off, the AI can ask you in a chat | `false` | `true`, `false` |
+| `HISTORY_IN_CHATS` | In the apps that can search past chats, let the AI do so without asking in each chat (Settings: General, Sources the AI can use). See [Past Chats for the AI](../basic-usage/web-interface.md#past-chats-for-the-ai) | `false` | `true`, `false` |
 | `WEB_SEARCH_IN_CHATS` | Let the AI search the web in chats, in apps that search (Settings: General, Sources the AI can use) | `true` | `true`, `false` |
 | `WIKIPEDIA_IN_CHATS` | Let the AI search and read Wikipedia in chats, in apps that offer it (Settings: General, Sources the AI can use) | `true` | `true`, `false` |
 | `SECOND_OPINION_IN_CHATS` | Let the AI offer a second opinion from another provider with a key in chats, in apps that offer it; it is asked only when you press the button on its reply (Settings: General, Sources the AI can use) | `true` | `true`, `false` |
@@ -121,14 +121,14 @@ To see all available models from the provider, toggle the **All** switch next to
 | `TTS_DICT_PATH` | Path to a TTS pronunciation dictionary CSV. Set it in the Settings window ("TTS Dictionary File Path"); the file is copied to `~/monadic/config/TTS_DICT.csv`, which the server reads | (optional) | File path |
 | `AUTO_TTS_MAX_BYTES` | Most text, in bytes, that Auto Speech reads aloud after a response; longer text is cut at a sentence boundary | `400` | A number |
 
-> **Note**: The speech-to-text model is not configured via environment variables. Select it in the **Speech** panel of the web UI; the choice is kept in a browser cookie.
+> **Note**: The speech-to-text model is not configured via environment variables. Select it in the **Speech** panel of the web UI; the choice is kept in this browser.
 
 ## Help System Settings
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `HELP_CHUNK_SIZE` | Characters per documentation chunk, used only when building the help data (`rake help:build`) | `3000` |
-| `HELP_OVERLAP_SIZE` | Characters shared by adjacent chunks, used only when building the help data | `500` |
+| `HELP_CHUNK_SIZE` | Characters per documentation chunk, used only when building the help data (`rake help:build`) | `1500` |
+| `HELP_OVERLAP_SIZE` | The most characters adjacent chunks share, used only when building the help data | `200` |
 
 ## Development Settings
 

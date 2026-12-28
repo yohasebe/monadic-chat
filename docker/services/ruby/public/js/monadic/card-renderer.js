@@ -271,6 +271,24 @@ function assistantBadge(content) {
 }
 
 /**
+ * Say on a card that the user changed its text (the message's edited_at).
+ *
+ * @param {HTMLElement} card - the card element
+ * @param {Object} message - the message, with role and edited_at
+ */
+function markCardEdited(card, message) {
+  const title = card && card.querySelector('.card-title');
+  if (!title || !message || !message.edited_at) return;
+  const reply = message.role === 'assistant';
+  const label = reply ? getTranslation('ui.cardEditedByYou', 'Edited by you') : getTranslation('ui.cardEdited', 'Edited');
+  const badge = title.querySelector('.card-edited') || title.appendChild(document.createElement('span'));
+  badge.className = 'card-edited mc-badge mc-badge--grey ms-1 align-middle';
+  badge.textContent = label;
+  const when = new Date(message.edited_at);
+  if (!Number.isNaN(when.getTime())) badge.title = when.toLocaleString();
+}
+
+/**
  * Insert a tool badge at a paragraph boundary inside a card body.
  *
  * Live Conversation folds a tool-bridged exchange into ONE card whose
@@ -385,11 +403,12 @@ function addAttachmentsToCard(card, attachments) {
 // onto window (that would shadow the canonical implementation).
 window.createCard = createCard;
 window.assistantBadge = assistantBadge;
+window.markCardEdited = markCardEdited;
 window.insertInlineToolBadge = insertInlineToolBadge;
 window.addAttachmentsToCard = addAttachmentsToCard;
 
 // Support for Jest testing environment (CommonJS)
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { escapeHtml, createCard, assistantBadge, insertInlineToolBadge, addAttachmentsToCard };
+  module.exports = { escapeHtml, createCard, assistantBadge, markCardEdited, insertInlineToolBadge, addAttachmentsToCard };
 }
 })();

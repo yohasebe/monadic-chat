@@ -18,7 +18,7 @@ const realDateNow = Date.now;
 global.Date.now = jest.fn().mockReturnValue(99999);
 
 // Load module under test
-const { escapeHtml, createCard, insertInlineToolBadge, addAttachmentsToCard } = require('../../docker/services/ruby/public/js/monadic/card-renderer');
+const { escapeHtml, createCard, markCardEdited, insertInlineToolBadge, addAttachmentsToCard } = require('../../docker/services/ruby/public/js/monadic/card-renderer');
 
 afterAll(() => {
   global.Date.now = realDateNow;
@@ -49,6 +49,22 @@ describe('card-renderer', () => {
 
     it('returns safe strings unchanged', () => {
       expect(escapeHtml('hello world')).toBe('hello world');
+    });
+  });
+
+  describe('markCardEdited', () => {
+    const at = '2026-01-01T00:00:00Z';
+
+    it('says once on the card that the user changed it, and who for a reply', () => {
+      const card = createCard('user', '<span>User</span>', 'Hello', 'en', 'm1');
+      markCardEdited(card, { role: 'user' });
+      expect(card.querySelector('.card-edited')).toBeNull();
+      markCardEdited(card, { role: 'user', edited_at: at });
+      markCardEdited(card, { role: 'user', edited_at: at });
+      expect([...card.querySelectorAll('.card-title .card-edited')].map((el) => el.textContent)).toEqual(['Edited']);
+      const reply = createCard('assistant', '<span>Assistant</span>', 'Hi', 'en', 'm2');
+      markCardEdited(reply, { role: 'assistant', edited_at: at });
+      expect(reply.querySelector('.card-edited').textContent).toBe('Edited by you');
     });
   });
 

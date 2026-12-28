@@ -84,7 +84,7 @@ RSpec.describe Monadic::Workspace::TurnRange do
   it "regroups a legacy reply after a single deletion and renumbers the remaining suffix" do
     cards.replace([user, card("extra", "user"), card("legacy", "assistant"), last, card("tail", "assistant")])
     expect(dispatch(apply("extra", "message"))["turn_numbers"]).to eq("u" => 1, "legacy" => 1, "z" => 2, "tail" => 2)
-    expect(dispatch(apply("z"))["turn_numbers"]).to eq("u" => 1, "legacy" => 1)
+    expect(dispatch(apply("z", "turn"))["turn_numbers"]).to eq("u" => 1, "legacy" => 1)
     expect(dispatch(apply("u", "turn"))["turn_numbers"]).to eq({})
   end
 
@@ -92,7 +92,9 @@ RSpec.describe Monadic::Workspace::TurnRange do
     answer["workbench_runs"] = [{ "output" => "private" }]
     %w[u a].each do |mid|
       data = dispatch(request(mid))
-      expect(data["options"]).to eq([{ scope: "below", count: 3, from: "u", installed: true, drawn: false }])
+      expect(data["options"]).to eq([{ scope: "below", count: 3, from: "u", installed: true, drawn: false,
+                                      own: %w[u z], prompt: "u" }])
+      expect(data["restricted"]).to be(true)
       expect(data.to_json).not_to include("private", "workbench_")
       answer["workbench_runs"].clear
       expect(dispatch(request(mid))["plan"]).to eq(data["plan"])
@@ -261,7 +263,8 @@ RSpec.describe Monadic::Workspace::TurnRange do
     cards.delete(answer)
     socket.handle_edit_message(nil, request("u", message: "EDIT", content: "new"))
     expect(user).to include("text" => "new", "workbench_installed" => true)
-    expect(dispatch(request("u"))["options"]).to eq([{ scope: "below", count: 2, from: "u", installed: true, drawn: false }])
+    expect(dispatch(request("u"))["options"]).to eq([{ scope: "below", count: 2, from: "u", installed: true, drawn: false,
+                                                      own: %w[u z], prompt: "u" }])
     expect(dispatch(apply("u", "message"))["ok"]).to be(false)
     cards.insert(1, card("new", "assistant", reply_to: "one"))
     expect(dispatch(request("new"))["options"].map { |option| option[:scope] }).to eq(["below"])
@@ -284,5 +287,130 @@ RSpec.describe Monadic::Workspace::TurnRange do
     expect(answer).not_to have_key("workbench_runs")
     cards << last
     expect(dispatch(request)["options"].size).to eq(1)
+  end
+
+  describe "a range to the end" do
+    let(:answer) { card("a", "assistant", reply_to: "one") }
+
+    def scopes(mid)
+      dispatch(request(mid))["options"].to_h { |o| [o[:scope], o] }
+    end
+
+    it "is the same from the prompt and from its reply, and starts with the prompt" do
+      ranges = %w[u a].map { |mid| scopes(mid)["below"] }
+      expect(ranges.uniq).to eq([{ scope: "below", count: 3, from: "u", installed: false, drawn: false,
+                                   own: %w[u z], prompt: "u" }])
+      expect(dispatch(apply("a"))["mids"]).to eq(%w[u a z])
+    end
+
+    it "is offered once, and gives a message back only from the start of a turn to the end" do
+      expect(scopes("a")["turn"]).not_to have_key(:prompt)
+      expect(scopes("z").transform_values { |o| o[:prompt] }).to eq("message" => "z")
+      cards.pop
+      expect(scopes("a").transform_values { |o| o[:prompt] }).to eq("message" => nil, "turn" => "u")
+    end
+
+    it "takes the system messages added on the way, and not the one the chat began with" do
+      cards.replace([card("s", "system"), user, answer, card("note", "system"), last])
+      expect(dispatch(apply("a"))["mids"]).to eq(%w[u a note z])
+      expect(cards.map { |m| m["mid"] }).to eq(["s"])
+    end
+
+    it "gives nothing back where the assistant spoke first or the message has no words" do
+      cards.replace([card("hello", "assistant"), last])
+      expect(scopes("hello")["below"]).not_to have_key(:prompt)
+      last["text"] = " "
+      expect(scopes("z")["message"]).not_to have_key(:prompt)
+    end
+
+    it "refuses a plan made when the choices covered other messages" do
+      obj = apply("a")
+      shown = described_class.plan(rack, "a")
+      allow(described_class).to receive(:turns).and_return([[user], [answer], [last]])
+      expect(described_class.plan(rack, "a")[:plan]).not_to eq(shown[:plan])
+      expect(dispatch(obj)["reason"]).to eq("changed")
+      expect(cards.size).to eq(3)
+    end
+  end
+
+  describe "taking back a message that failed to send" do
+    let(:last) { card("z", "user", request_id: "two") }
+
+    def withdraw(**fields)
+      dispatch(request("z", withdraw: true, request_id: "two", **fields))
+    end
+
+    it "takes only the last message, still as it was sent" do
+      plan = withdraw
+      expect(plan["ok"]).to be(true)
+      expect(withdraw(request_id: "one")["reason"]).to eq("changed")
+      expect(withdraw(request_id: nil)["reason"]).to eq("changed")
+      apply = { message: "DELETE_APPLY", scope: "message", plan: plan["plan"] }
+      last["reply_stopped"] = true
+      expect(withdraw(**apply)["reason"]).to eq("changed")
+      last.delete("reply_stopped")
+      last["edited_at"] = "2026-01-01T00:00:00Z"
+      expect(withdraw(**apply)["reason"]).to eq("changed")
+      last.delete("edited_at")
+      expect(withdraw(**apply)["mids"]).to eq(["z"])
+    end
+
+    it "leaves a message that was answered" do
+      cards << card("b", "assistant", reply_to: "two")
+      expect(withdraw["reason"]).to eq("changed")
+    end
+
+    it "leaves a message that a system message follows" do
+      cards << card("note", "system")
+      expect(withdraw["reason"]).to eq("changed")
+    end
+  end
+
+  describe "changing a message's text" do
+    let(:answer) { card("a", "assistant", reply_to: "one") }
+
+    def edit(mid, text)
+      socket.handle_edit_message(nil, request(mid, message: "EDIT", content: text))
+      sent.reverse.find { |data| data["type"] == "edit_success" || data["edit_refused"] }
+    end
+
+    it "keeps when it was changed and nothing made from the earlier text" do
+      answer.merge!("original_text" => "earlier", "tokens" => 9, "html" => "earlier", "thinking" => "earlier",
+                    "second_opinion" => { "state" => "done" }, "second_opinion_result" => { "text" => "earlier" }, "state_changes" => [{ "x" => 1 }])
+      data = edit("a", "later")
+      expect(data["edited_at"]).to eq(answer["edited_at"])
+      expect(Time.iso8601(answer["edited_at"])).to be_within(60).of(Time.now)
+      expect(answer).to include("text" => "later", "state_changes" => [{ "x" => 1 }], "reply_to" => "one")
+      expect(answer.keys & WebSocketHelper::MADE_FROM_TEXT).to be_empty
+      expect(rack.to_json).not_to include("earlier")
+    end
+
+    it "withdraws a second opinion offered on the earlier text" do
+      expect(Monadic::SecondOpinion).to receive(:decline).with(rack).once
+      edit("u", "u")
+      edit("u", "later")
+    end
+
+    it "drops the runs of a reply only when its text changes" do
+      expect(Monadic::Workbench::Terminal).to receive(:changed!).with(rack, edited: answer).once
+      edit("a", "a")
+      edit("a", "later")
+    end
+
+    it "does not mark a text saved as it was, and takes no empty text" do
+      expect(edit("a", "a")).not_to have_key("edited_at")
+      expect(answer).not_to have_key("edited_at")
+      [" \n", "", nil, 5, ["b"], { "b" => 1 }].each { |text| expect(edit("a", text)["reason"]).to eq("blank") }
+      expect(answer["text"]).to eq("a")
+    end
+
+    it "is kept in the history and in a file for others, in its checked form" do
+      edit("u", "later")
+      expect(Monadic::History::Serializer.message(user)).to include("text" => "later", "edited_at" => user["edited_at"])
+      expect(socket.send(:privacy_clean_messages, [user]).first["edited_at"]).to eq(user["edited_at"])
+      user["edited_at"] = "<b>now</b>"
+      expect(Monadic::History::Serializer.message(user)).not_to have_key("edited_at")
+      expect(socket.send(:privacy_clean_messages, [user]).first).not_to have_key("edited_at")
+    end
   end
 end

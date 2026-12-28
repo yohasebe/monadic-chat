@@ -4670,7 +4670,7 @@
     no_chat: ['ui.workbench.putReload', 'This page is no longer connected. Reload it and try again.']
   };
 
-  async function putFile(file) {
+  async function putFile(file, still = () => true) {
     if (!window.monadicFetch || typeof window.monadicFetch.postJson !== 'function') return;
     if (locked()) {
       warn(lockText());
@@ -4681,6 +4681,7 @@
     form.append('purpose', 'workbench');
     try {
       const record = await window.monadicFetch.postJson('/attachments', form);
+      if (!still()) return;
       openAttachment({ key: `put:${record.attachment_id}`, kind: 'file', attachmentId: record.attachment_id,
                        name: record.name || file.name, size: record.size || file.size });
     } catch (e) {
@@ -4691,12 +4692,16 @@
     }
   }
 
-  async function putFiles(files) {
+  // still: whether the page is in the chat the files are for.
+  async function putFiles(files, still = () => true) {
     const list = Array.from(files || []).filter((f) => f && typeof f.name === 'string');
     if (list.length > PUT_AT_ONCE) {
       warn(t('ui.workbench.putAtOnce', 'Up to {n} files are put at once.').replace('{n}', String(PUT_AT_ONCE)));
     }
-    for (const file of list.slice(0, PUT_AT_ONCE)) await putFile(file);
+    for (const file of list.slice(0, PUT_AT_ONCE)) {
+      if (!still()) return;
+      await putFile(file, still);
+    }
   }
 
   // Files kept with a message as data ({ title, type, data: a data URL }),
@@ -4710,7 +4715,10 @@
       for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
       return new File([bytes], String(entry.title || 'file'), { type: String(entry.type || '') });
     });
-    if (files.length) putFiles(files);
+    // Another chat has another list of messages: what is left stays out of it.
+    const kept = () => window.SessionState && window.SessionState.conversation && window.SessionState.conversation.messages;
+    const from = kept();
+    if (files.length) putFiles(files, () => kept() === from);
   }
 
   // Whether a drag carries files from the computer.

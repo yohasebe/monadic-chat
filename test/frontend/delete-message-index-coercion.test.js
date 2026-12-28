@@ -22,7 +22,7 @@ describe('removing acknowledged messages by id', () => {
     window.CardDeletion.open('prompt', moved);
     const request = sent.request;
     window.CardDeletion.receive({ request, mid: 'prompt', type: 'delete_plan', plan: 'p', ok: true,
-      options: [{ scope: 'message', from: 'prompt', count: 1 }] });
+      options: [{ scope: 'message', prompt: 'prompt', from: 'prompt', count: 1 }] });
     expect(sent.message).toBe('DELETE_APPLY');
     messages.push({ mid: 'new' });
     const result = { type: 'delete_result', ok: true, mid: 'prompt', mids: ['prompt'] };

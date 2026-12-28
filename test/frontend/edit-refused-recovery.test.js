@@ -125,7 +125,66 @@ describe('a refused edit', () => {
     jest.isolateModules(() => {
       require('../../docker/services/ruby/public/js/monadic/ws-message-renderer.js');
     });
-    window.WsMessageRenderer.handleEditSuccess({ mid: 'm1', content: 'Message updated successfully' });
+    window.markCardEdited = jest.fn();
+    window.messages[0].html = '<p>old words</p>';
+    const data = { mid: 'm1', role: 'user', content: 'Message updated successfully', edited_at: '2026-01-01T00:00:00Z' };
+    window.WsMessageRenderer.handleEditSuccess(data);
     expect(window.pendingEdits.m1).toBeUndefined();
+    expect(window.messages[0]).toEqual({ mid: 'm1', role: 'user', text: 'new words', edited_at: data.edited_at });
+    expect(window.markCardEdited).toHaveBeenCalledWith(first, data);
+  });
+
+  it('says before saving that the runs of a reply go too, and only then', () => {
+    const [mine, reply, plain] = [card('m1', '<p>old words</p>'), card('m2', '<p>an answer</p>'), card('m3', '<p>another</p>')];
+    card('m4', '<p>last</p>');
+    global.messages.push({ mid: 'm3', role: 'assistant', text: 'another' });
+    window.WorkbenchTerminal = { ranIn: (mid) => mid !== 'm3' };
+    const notes = [mine, reply, plain].map((node) => {
+      window.attachEventListeners(node);
+      node.querySelector('.func-edit').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      const shown = node.querySelectorAll('.inline-edit-note').length;
+      node.querySelector('.cancel-edit').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      return shown;
+    });
+    delete window.WorkbenchTerminal;
+    expect(notes).toEqual([0, 1, 0]);
+    expect(document.querySelector('.inline-edit-note')).toBeNull();
+  });
+
+  describe('what was made from the text of a reply', () => {
+    const made = { thinking: 'why', second_opinion: { state: 'done' }, second_opinion_result: { text: 'so' } };
+    let reply;
+
+    beforeEach(() => {
+      reply = card('m1', '<p>old words</p>');
+      card('m2', '<p>an answer</p>');
+      reply.insertAdjacentHTML('beforeend', '<div class="second-opinion-bar"></div><div class="second-opinion-result"></div>');
+      Object.assign(window.messages[0], made);
+      window.markCardEdited = jest.fn();
+      window.SecondOpinion = { closeChips: jest.fn() };
+      jest.isolateModules(() => {
+        require('../../docker/services/ruby/public/js/monadic/ws-message-renderer.js');
+      });
+    });
+    afterEach(() => { delete window.SecondOpinion; });
+
+    const parts = () => reply.querySelectorAll('.second-opinion-bar, .second-opinion-result').length;
+    const taken = (edited_at) => window.WsMessageRenderer.handleEditSuccess({ mid: 'm1', role: 'assistant', content: 'ok', edited_at });
+
+    it('goes when the text changes', () => {
+      editAndSave(reply, 'new words');
+      taken('2026-01-01T00:00:00Z');
+      expect(Object.keys(window.messages[0]).filter((key) => key in made)).toEqual([]);
+      expect(parts()).toBe(0);
+      expect(window.SecondOpinion.closeChips).toHaveBeenCalled();
+    });
+
+    it.each([[undefined], ['2026-01-01T00:00:00Z']])('stays when the text is saved as it was (edited at %s)', (before) => {
+      if (before) window.messages[0].edited_at = before;
+      taken(before);
+      expect(window.messages[0]).toEqual(expect.objectContaining(made));
+      expect(parts()).toBe(2);
+      expect(window.SecondOpinion.closeChips).not.toHaveBeenCalled();
+    });
   });
 });

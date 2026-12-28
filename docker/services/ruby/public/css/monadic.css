@@ -5127,6 +5127,32 @@ body.chat-tainted .func-play { display: none !important; }
 /* A tag in a card's title is the size of the role beside it, not of the
    title's heading, and of regular weight: the role's name is what stands
    out there. */
+.delete-own {
+  max-height: 9rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.delete-own li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.delete-own-turn {
+  flex: none;
+  color: var(--text-secondary);
+}
+.delete-own-text {
+  flex: 1;
+  min-width: 0;
+}
+.delete-own-text,
+#messageToDelete {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .card-header .card-title .mc-badge {
   padding: 0.15rem 0.5rem;
   font-size: var(--font-size-sm);

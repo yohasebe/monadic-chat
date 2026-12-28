@@ -297,6 +297,8 @@ post "/load" do
           message_obj["tools_used"] = msg["tools_used"] if msg["tools_used"].is_a?(Array)
           # A user message whose reply was stopped: true only.
           message_obj["reply_stopped"] = true if message_obj["role"] == "user" && msg["reply_stopped"] == true
+          edited = Monadic::Workspace::TurnRange.edited_at(msg["edited_at"])
+          message_obj["edited_at"] = edited if edited
           # The user's own instructions it was sent with; what does not fit
           # is left out below.
           own_key = Monadic::OwnInstructions::KEY

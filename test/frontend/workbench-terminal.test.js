@@ -199,6 +199,14 @@ describe('The terminal tab', () => {
     expect(log().querySelector('.workbench-terminal-empty')).not.toBeNull();
   });
 
+  it('knows which replies keep runs, earlier ones too', () => {
+    const run = { tool: 'run_code', code_lines: ['1'], output_lines: ['1'] };
+    window.WorkbenchTerminal.set({ available: true, runs: [{ ...run, id: 'tr_1', mid: 'a1', earlier: true }, { ...run, id: 'tr_2', mid: 'a2' }] });
+    expect(['a1', 'a2', 'a3'].map((mid) => window.WorkbenchTerminal.ranIn(mid))).toEqual([true, true, false]);
+    window.WorkbenchTerminal.set({ available: false });
+    expect(window.WorkbenchTerminal.ranIn('a2')).toBe(false);
+  });
+
   describe('marking lines', () => {
     const CODE = { id: 'tr_c', tool: 'run_code', command: 'python', folder: 'f', code_lines: ['a = 1', 'b = 2', 'print(a + b)'],
                    output_lines: ['3', '', 'done'] };

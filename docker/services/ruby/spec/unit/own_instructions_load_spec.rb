@@ -31,8 +31,8 @@ RSpec.describe "A chat file read with own instructions" do
       file = { "parameters" => { "app_name" => app_name, key => "Current ones." },
                "messages" => [
                  { "role" => "system", "text" => "You are an assistant.", "mid" => "s", key => "Begin briefly." },
-                 { "role" => "user", "text" => "One", "mid" => "u1", key => "Two sentences." },
-                 { "role" => "assistant", "text" => "Done", "mid" => "a1", key => "Not a reply's." },
+                 { "role" => "user", "text" => "One", "mid" => "u1", key => "Two sentences.", "edited_at" => "2026-01-01T09:00:00+09:00" },
+                 { "role" => "assistant", "text" => "Done", "mid" => "a1", key => "Not a reply's.", "edited_at" => "yesterday" },
                  { "role" => "user", "text" => "Two", "mid" => "u2", key => "x" * (limit + 1) },
                  { "role" => "user", "text" => "Three", "mid" => "u3", key => ["a list"] },
                  { "role" => "system", "text" => "A note.", "mid" => "s2", key => "Later." },
@@ -45,7 +45,8 @@ RSpec.describe "A chat file read with own instructions" do
                           "CONTENT_TYPE" => "multipart/form-data; boundary=B", "HTTP_HOST" => "localhost:4567")
       { "status" => response.status, "success" => (JSON.parse(response.body)["success"] rescue nil),
         "parameters" => staged && staged[:parameters][key],
-        "messages" => staged && staged[:messages].map { |m| m[key] } }
+        "messages" => staged && staged[:messages].map { |m| m[key] },
+        "edited" => staged && staged[:messages].filter_map { |m| [m["mid"], m["edited_at"]] if m.key?("edited_at") } }
     end
     puts "PROBE " + JSON.generate("taking" => load_file.call(taking), "other" => load_file.call(other),
                                   "distinct" => taking != other)
@@ -56,8 +57,9 @@ RSpec.describe "A chat file read with own instructions" do
     result, = run_app_probe(probe_script)
     expect(result["distinct"]).to be(true)
     expect(result["taking"]).to eq("status" => 200, "success" => true, "parameters" => "Current ones.",
-                                   "messages" => ["Begin briefly.", "Two sentences.", nil, nil, nil, nil, nil])
+                                   "messages" => ["Begin briefly.", "Two sentences.", nil, nil, nil, nil, nil],
+                                   "edited" => [["u1", "2026-01-01T00:00:00Z"]])
     expect(result["other"]).to eq("status" => 200, "success" => true, "parameters" => nil,
-                                  "messages" => [nil] * 7)
+                                  "messages" => [nil] * 7, "edited" => [["u1", "2026-01-01T00:00:00Z"]])
   end
 end

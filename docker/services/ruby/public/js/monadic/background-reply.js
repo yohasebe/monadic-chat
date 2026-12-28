@@ -126,7 +126,7 @@
   function takeBackFailure() {
     if (!latest.mid || latest.taken || latest.outcome !== 'no_reply' || pending.length) return;
     latest.taken = true;
-    window.CardDeletion.withdraw(latest.mid);
+    window.CardDeletion.withdraw(latest.mid, latest.id);
   }
 
   // A message the server did not take (busy, attachments refused, a

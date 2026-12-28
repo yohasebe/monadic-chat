@@ -114,6 +114,7 @@ function handlePastMessages(data) {
           false,  // monadic parameter
           numbers[index]
         );
+        window.markCardEdited(userCard, msg);
         if (userCard && typeof window.addAttachmentsToCard === 'function') {
           window.addAttachmentsToCard(userCard, msg.attachments);
         }
@@ -163,6 +164,7 @@ function handlePastMessages(data) {
           false,  // monadic parameter
           numbers[index]
         );
+        window.markCardEdited(assistantCard, msg);
         if (discourseEl && assistantCard) {
           discourseEl.appendChild(assistantCard[0] || assistantCard);
         }
@@ -231,6 +233,7 @@ function handlePastMessages(data) {
           msg.mid,
           msg.active
         );
+        window.markCardEdited(systemCard, msg);
         if (discourseEl && systemCard) {
           discourseEl.appendChild(systemCard[0] || systemCard);
         }
@@ -305,7 +308,8 @@ function handlePastMessages(data) {
  */
 function handleEditSuccess(data) {
   // The server took the edit: nothing is to be put back.
-  if (window.pendingEdits) delete window.pendingEdits[data.mid];
+  const taken = window.pendingEdits && window.pendingEdits[data.mid];
+  if (taken) delete window.pendingEdits[data.mid];
 
   // Handle successful message edit
   setAlert(`<i class='fa-solid fa-circle-check'></i> ${data.content}`, "success");
@@ -315,6 +319,25 @@ function handleEditSuccess(data) {
   if (!cardEl) {
     return;
   }
+
+  // A text saved as it was keeps what was made from it.
+  const kept = (window.messages || []).find((m) => m.mid === data.mid);
+  const changed = Boolean(data.edited_at) && !(kept && kept.edited_at === data.edited_at);
+
+  window.changeKeptMessages((list) => {
+    const edited = list.find((m) => m.mid === data.mid);
+    if (!edited) return;
+    if (taken && typeof taken.newText === "string") edited.text = taken.newText;
+    if (data.edited_at) edited.edited_at = data.edited_at;
+    // What was drawn from the earlier text.
+    if (changed) ["html", "content", "original_text", "thinking", "second_opinion", "second_opinion_result"].forEach((key) => delete edited[key]);
+  });
+  if (changed) {
+    cardEl.querySelectorAll(".second-opinion-bar, .second-opinion-result").forEach((part) => part.remove());
+    // An offer made on the earlier text is withdrawn (the server has done so).
+    if (window.SecondOpinion) window.SecondOpinion.closeChips();
+  }
+  window.markCardEdited(cardEl, data);
 
   var cardTextEl = cardEl.querySelector(".card-text");
   if (!cardTextEl) return;

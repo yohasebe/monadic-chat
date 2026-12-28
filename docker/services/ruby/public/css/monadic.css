@@ -6360,8 +6360,17 @@ body.side-pane-resizing {
 }
 .workbench-section-moves {
   display: inline-flex;
+  align-items: center;
   gap: var(--spacing-xs);
   margin-left: auto;
+}
+/* As tall as the tools of the work screen, so the row keeps its height. */
+.workbench-section-moves > .workbench-app-run {
+  height: var(--group-item-h);
+  min-height: 0;
+  padding: 0 var(--spacing-sm);
+  line-height: 1;
+  white-space: nowrap;
 }
 /* An item's ×: quiet until the item is pointed at or chosen. */
 .workbench-item-away {
@@ -7366,6 +7375,42 @@ body.side-pane-resizing {
 .work-screen-live-bar > .work-screen-live-address {
   flex: 1 1 12rem;
   min-width: 6rem;
+}
+/* An application in front of the page: its name where the address is, with
+   what is done with it at the end of the bar. */
+.work-screen-live-app {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+.work-screen-live-app.is-shown {
+  flex: 1 1 12rem;
+}
+.work-screen-live-app-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  font-weight: 600;
+}
+.work-screen-live-app-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.work-screen-live-app-apart {
+  flex: none;
+  margin-right: auto;
+  padding: 0 var(--spacing-sm);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.work-screen-live-bar > [hidden],
+.work-screen-live-app > [hidden] {
+  display: none;
 }
 /* The focus ring inside the field: never cut off by what scrolls around it. */
 .work-screen-live-bar > .work-screen-live-address:focus {

@@ -591,7 +591,7 @@ module Monadic
 
           item['kind'] = 'file'
           item['file'] = FileItem.entry_for(path, wait: 0)
-          item['page'] = { 'url' => url, 'title' => title }.compact
+          item['page'] = { 'url' => url, 'title' => title, 'app' => item.dig('page', 'app') }.compact
           record!(data, { 'kind' => 'page_pictured', 'item_id' => item['id'] }, { actor: item['by'] })
           deep_dup(item)
         end
@@ -603,8 +603,8 @@ module Monadic
       # the last kept one of the same browser showed when the picture was
       # asked for: its page item goes, so the same page is not kept again,
       # and the turn that asked for it shows the earlier one. On another
-      # address (href) the page is a bookmark of its own that shares the
-      # earlier picture. Returns whether no picture is to be kept for it
+      # address (href), or of another application, the page is a bookmark of
+      # its own that shares the earlier picture. Returns whether no picture is to be kept for it
       # (false also when the earlier one is no longer on the board).
       def page_repeats!(item_id, digest)
         change do |data|
@@ -615,13 +615,13 @@ module Monadic
           earlier = data['items'][item.dig('page', 'last_item')]
           next false unless earlier && earlier['kind'] == 'file' && earlier['page'].is_a?(Hash)
 
-          if earlier['href'] == item['href']
+          if earlier['href'] == item['href'] && earlier.dig('page', 'app') == item.dig('page', 'app')
             data['items'].delete(item['id'])
             (earlier['repeats'] ||= []) << item['id']
           else
             item['kind'] = 'file'
             item['file'] = deep_dup(earlier['file'])
-            item['page'] = item['page'].slice('url', 'title')
+            item['page'] = item['page'].slice('url', 'title', 'app')
           end
           true
         end
@@ -1090,6 +1090,11 @@ module Monadic
         end
       rescue FileItem::Refused => e
         raise Refused, e.message
+      end
+
+      # Whether the user put browser instance away (it is being closed).
+      def browser_put_away?(instance)
+        @lock.synchronize { @browsers_off.include?(instance) }
       end
 
       # The chat's browser (instance: BrowserOwner's number for it) opened:
@@ -2019,18 +2024,20 @@ module Monadic
       # (bookmark_href); never in a view.
       def page_of!(data, browser)
         item_id = "i_#{SecureRandom.hex(10)}"
-        binding = PagePictures.binding_for(@chat_id)
+        view = browser_view(browser)
+        binding = PagePictures.binding_for(@chat_id, view)
         # last: the last picture kept of this browser, to compare the new one
         # with (last_item: its item, which the turn shows when they match).
+        app = view&.app
         page = { 'status' => binding ? 'pending' : 'link', 'instance' => browser.dig('browser', 'instance'),
-                 'url' => browser.dig('browser', 'url'), 'title' => browser.dig('browser', 'title'),
-                 'last' => browser.dig('browser', 'pictured'), 'last_item' => browser.dig('browser', 'pictured_item') }.compact
+                 'url' => (browser.dig('browser', 'url') unless app), 'title' => app ? app.name : browser.dig('browser', 'title'),
+                 'app' => app&.path, 'last' => browser.dig('browser', 'pictured'), 'last_item' => browser.dig('browser', 'pictured_item') }.compact
         placer = browser['by'] || actor_of(browser['origin'])
         # A turn's picture of the open browser, as a board's copy is
         # (hidden_copy?): the browser itself is on the desk.
         data['items'][item_id] = { 'id' => item_id, 'kind' => 'page', 'origin' => { 'actor' => placer, 'source' => 'browser' },
                                    'mid' => nil, 'page' => page, 'place' => 'stash', 'by' => placer, 'turn_copy' => true,
-                                   'href' => browser.dig('browser', 'href') }.compact
+                                   'href' => (browser.dig('browser', 'href') unless app) }.compact
         PagePictures.hold(@chat_id)
         { item_id: item_id, binding: binding }
       end
@@ -2408,6 +2415,17 @@ module Monadic
         view && view.instance == item.dig('browser', 'instance') ? 'open' : 'closed'
       end
 
+      # The application the browser of item shows now, or nil.
+      def shown_app(item)
+        browser_view(item)&.app
+      end
+
+      # The browser of item as the chat holds it now, or nil.
+      def browser_view(item)
+        view = defined?(MonadicSharedTools::BrowserOwner) ? MonadicSharedTools::BrowserOwner.view(@chat_id) : nil
+        view if view && view.instance == item.dig('browser', 'instance')
+      end
+
       # The board as the manifest keeps it: without browsers.
       def kept_data(data)
         kept = data.dup
@@ -2469,10 +2487,13 @@ module Monadic
                    original: entry['original'] ? true : nil, status: library_status(item) }.compact
         end
         if item['kind'] == 'browser'
-          # With the page it showed last, as a tool reported it (note_page).
+          # With the page it showed last, as a tool reported it (note_page),
+          # or the application it runs in front of that.
+          app = shown_app(item)
           return { id: item['id'], kind: 'browser', actor: item.dig('origin', 'actor'), mid: item['mid'],
                    instance: item.dig('browser', 'instance'), version: version_of(item), status: browser_status(item),
-                   name: item.dig('browser', 'title'), url: item.dig('browser', 'url') }.compact
+                   name: app ? app.name : item.dig('browser', 'title'), url: (item.dig('browser', 'url') unless app),
+                   app: app&.path }.compact
         end
         if item['kind'] == 'page'
           page = item['page']

@@ -77,10 +77,12 @@ module Monadic
       end
 
       # Whether held is the frame data names, of chat_id as it is now, frozen
-      # on the tab's connection that sent the message.
+      # on the tab's connection that sent the message, and still what the
+      # browser shows.
       def same_frame?(held, data, chat_id, generation)
         held.chat == chat_id && held.generation == generation && held.epoch == Workspace::Chats.epoch(chat_id) &&
           held.instance == data['browser'] && held.stream == data['stream'] && held.n == data['n'] &&
+          held.shown == MonadicSharedTools::BrowserOwner.view(chat_id)&.shown &&
           [data['stream'], data['n']].all? { |v| v.is_a?(Integer) && v.between?(0, COUNT_LIMIT) }
       end
 
@@ -105,7 +107,7 @@ module Monadic
       def attachable!(held)
         raise Refused, 'bad_image' unless held.jpeg.is_a?(String)
 
-        Look::Browser.local_page!(held.chat, held.url)
+        Look::Browser.local_page!(held.chat, held.url, held.window)
       rescue Look::Refused => e
         raise Refused, e.reason
       end
@@ -121,7 +123,8 @@ module Monadic
         list = marks.map { |mark| { 'id' => "m_#{SecureRandom.hex(6)}", 'rev' => 1, 'mark' => mark, 'rect' => nil } }
         Picture.new(id: "p_#{SecureRandom.hex(10)}", chat_id: chat_id, request_id: request_id, item_id: item[:id],
                     version: item[:version], kind: 'browser', page: nil, pages: nil, mark: marks.first, bytes: png,
-                    name: Look::Browser.title(held.title), address: Look::Browser.address(held.url),
+                    name: Look::Browser.title(held.app ? held.app.name : held.title),
+                    address: held.app&.path || Look::Browser.address(held.url),
                     mark_id: list.first['id'], mark_rev: 1, position: position, marks: list)
       rescue ArgumentError, ImageCheck::Refused, Render::Failed
         raise Refused, 'bad_image'

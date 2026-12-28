@@ -50,10 +50,15 @@ module MonadicSharedTools
     # instance: a number of its own for each browser opened, so a browser
     # started again in the same chat is told apart. window: the WebDriver
     # window handle the tools act on (Chromium's CDP target id), as the
-    # last tool reported it.
-    Browser = Struct.new(:session, :used_at, :instance, :epoch, :window)
-    # What the work screen may know of a chat's browser.
-    View = Struct.new(:chat, :epoch, :instance, :session, :window)
+    # last tool reported it. app: the application running beside that page
+    # (WorkScreen::AppPage), or nil; in_front: whether it is what the work
+    # screen shows. shown: a number that is another one each time what the
+    # work screen shows is (another window, the application loaded again),
+    # and never comes back.
+    Browser = Struct.new(:session, :used_at, :instance, :epoch, :window, :app, :in_front, :shown)
+    # What the work screen may know of a chat's browser. window: the one it
+    # shows, the application's when that is in front (app is then set).
+    View = Struct.new(:chat, :epoch, :instance, :session, :window, :app, :shown)
 
     # A browser session was not opened; the message says why.
     class Refused < StandardError; end
@@ -84,6 +89,11 @@ module MonadicSharedTools
     @op_locks = {}
     @runner = nil
     @closed_listeners = []
+    @shown_listeners = []
+    @shown = 0
+    # Chat id => the number of the user's newest request (app_asked).
+    @asked = {}
+    @asks = 0
     @queue = Queue.new
     @worker = nil
     @last_reap = 0
@@ -229,7 +239,7 @@ module MonadicSharedTools
         @revision += 1
         next false if session_id.nil? || !live?(chat, epoch)
 
-        @browsers[chat] = Browser.new(session_id, clock, @instances += 1, epoch, window)
+        @browsers[chat] = Browser.new(session_id, clock, @instances += 1, epoch, window, nil, false, @shown += 1)
         true
       end
       start_worker if kept
@@ -266,7 +276,10 @@ module MonadicSharedTools
         browser = @browsers[chat]
         next nil unless browser && live?(chat, browser.epoch)
 
-        View.new(chat, browser.epoch, browser.instance, browser.session, browser.window)
+        settle(browser)
+        app = browser.app if browser.in_front
+        View.new(chat, browser.epoch, browser.instance, browser.session, app ? app.window : browser.window, app,
+                 browser.shown)
       end
     end
 
@@ -275,7 +288,183 @@ module MonadicSharedTools
     def note_window(chat, session_id, window)
       @lock.synchronize do
         browser = @browsers[chat]
-        browser.window = window if browser && browser.session == session_id
+        next unless browser && browser.session == session_id
+
+        browser.shown = (@shown += 1) if browser.window != window && !front_app(browser)
+        browser.window = window
+      end
+    end
+
+    # The application browser shows, or nil (holding @lock).
+    def front_app(browser)
+      browser.app if browser.in_front && browser.app&.alive?
+    end
+
+    # An application that ended is let go before what browser shows is read
+    # or switched, also before it says so itself (holding @lock).
+    def settle(browser)
+      drop_app(browser) if browser&.app && !browser.app.alive?
+    end
+
+    # What a request of the user's about the browser holds to until it is
+    # carried out: shown, what the work screen showed then (nil for one that
+    # names nothing), and wanted, whether it is still asked for.
+    Request = Struct.new(:shown, :wanted)
+
+    # Why request is not carried out now: 'replying' or 'changed'; nil when
+    # it is.
+    def app_refusal(chat, request = nil)
+      @lock.synchronize { refusal(chat, @browsers[chat], request) }
+    end
+
+    # app_refusal, holding @lock. What a reply is told of the browser is
+    # read under it as well (view): a switch is before the reply, or not made.
+    def refusal(chat, browser, request)
+      return 'replying' if BrowserOperator.replying?(chat)
+      return unless request
+      return 'changed' if request.wanted && !request.wanted.call
+
+      settle(browser)
+      'changed' if request.shown && browser&.shown != request.shown
+    end
+
+    # The number of the user's newest request to run an application in the
+    # chat's browser: one before it is not carried out any more.
+    def app_asked(chat)
+      @lock.synchronize { @asked[chat] = (@asks += 1) }
+    end
+
+    def newest_ask?(chat, number)
+      @asked[chat] == number
+    end
+
+    # The chat's browser session runs app and shows it, in place of the
+    # application it ran before (closed). false, with app left to the
+    # caller, when the chat no longer holds that session or app ended
+    # meanwhile; why not (app_refusal) when request is given and refused.
+    def show_app(chat, session_id, app, request = nil)
+      held, before = @lock.synchronize do
+        browser = @browsers[chat]
+        # One that ended already takes no other's place.
+        next [false, nil] unless browser && browser.session == session_id && live?(chat, browser.epoch) && app.alive?
+
+        refused = request && refusal(chat, browser, request)
+        next [refused, nil] if refused
+
+        previous = browser.app
+        browser.app = app
+        front!(browser, true)
+        browser.shown = (@shown += 1)
+        browser.used_at = clock
+        [true, previous]
+      end
+      return held unless held == true
+
+      app.on_end { app_ended(chat, app) }
+      before.close if before && !before.equal?(app)
+      tell_shown(chat)
+      app_of(chat).equal?(app)
+    end
+
+    # The chat's application is about to be loaded again, or was: what is
+    # shown is another page from here on, in the same window.
+    def app_reloads(chat, app)
+      @lock.synchronize do
+        browser = @browsers[chat]
+        browser.shown = (@shown += 1) if browser&.app.equal?(app) && browser.in_front
+      end
+      tell_shown(chat)
+    end
+
+    # app ended by itself: it is let go, unless the chat's browser runs
+    # another by now (it may have been let go already, see settle).
+    def app_ended(chat, app)
+      running = @lock.synchronize do
+        browser = @browsers[chat]
+        drop_app(browser) if browser&.app.equal?(app)
+        browser && browser.app.nil?
+      end
+      tell_shown(chat) if running
+    end
+
+    # What browser shows is its application, or its page (holding @lock).
+    def front!(browser, in_front)
+      browser.in_front = in_front
+      browser.app&.in_front = in_front
+    end
+
+    # browser runs no application any more (holding @lock): the one it ran.
+    def drop_app(browser)
+      app = browser.app
+      browser.shown = (@shown += 1) if app
+      browser.app = nil
+      browser.in_front = false
+      app
+    end
+
+    # Brings the application (or, with false, the page) of the chat's
+    # browser to the front; whether it is there now, or why not
+    # (app_refusal) when request is given and refused.
+    def bring_app(chat, in_front, request = nil)
+      there, switched = @lock.synchronize do
+        browser = @browsers[chat]
+        refused = request && refusal(chat, browser, request)
+        next [refused, false] if refused
+
+        settle(browser)
+        next [false, false] unless browser && live?(chat, browser.epoch) && (browser.app || !in_front)
+
+        before = !!browser.in_front
+        browser.shown = (@shown += 1) if browser.app && before != in_front
+        front!(browser, in_front)
+        browser.used_at = clock
+        [true, before != in_front]
+      end
+      tell_shown(chat) if switched
+      there
+    end
+
+    # The application the chat's browser runs, in front or not, or nil. One
+    # that ended by itself is let go.
+    def app_of(chat)
+      @lock.synchronize do
+        browser = @browsers[chat]
+        next nil unless browser && live?(chat, browser.epoch)
+
+        settle(browser)
+        browser.app
+      end
+    end
+
+    # The application of the chat's browser when window is its own, or nil.
+    def app_in(chat, window)
+      app = app_of(chat)
+      app if app && app.window == window
+    end
+
+    # The application is closed; the page it ran beside is shown again.
+    # false when there is none; why not as in bring_app.
+    def close_app(chat, request = nil)
+      app = @lock.synchronize do
+        browser = @browsers[chat]
+        refused = request && refusal(chat, browser, request)
+        next refused if refused
+
+        browser && drop_app(browser)
+      end
+      return app || false if app.nil? || app.is_a?(String)
+
+      tell_shown(chat)
+      app.close
+      true
+    end
+
+    # The chat's application is being watched on the work screen: the
+    # browser is in use, so a timer in it is not cut off by the idle close.
+    def app_seen(chat)
+      @lock.synchronize do
+        browser = @browsers[chat]
+        browser.used_at = clock if browser && front_app(browser)
       end
     end
 
@@ -289,12 +478,19 @@ module MonadicSharedTools
       session = @lock.synchronize do
         next nil unless live?(chat, epoch)
 
-        released = @browsers.delete(chat)&.session
+        released = let_go(chat)&.session
         @revision += 1 if released
         released
       end
       closed(chat) if session
       session
+    end
+
+    # The chat holds its browser no more (holding @lock): the browser it
+    # held, or nil. The application in it ends with it, however the closing
+    # of its session goes.
+    def let_go(chat)
+      @browsers.delete(chat).tap { |browser| browser&.app&.stop }
     end
 
     # The user put the chat's browser instance (of epoch) away on the work
@@ -315,11 +511,24 @@ module MonadicSharedTools
       @lock.synchronize { @closed_listeners << listener }
     end
 
-    # Tells the listeners (outside the lock); a listener that fails does
-    # not keep the others from being told.
+    # listener.call(chat) whenever the application of chat's browser came to
+    # the front, went behind the page, was loaded again or ended.
+    def on_shown(&listener)
+      @lock.synchronize { @shown_listeners << listener }
+    end
+
     def closed(chat)
-      listeners = @lock.synchronize { @closed_listeners.dup }
-      listeners.each do |listener|
+      tell(@closed_listeners, chat)
+    end
+
+    def tell_shown(chat)
+      tell(@shown_listeners, chat)
+    end
+
+    # Tells listeners (outside the lock); a listener that fails does not
+    # keep the others from being told.
+    def tell(listeners, chat)
+      @lock.synchronize { listeners.dup }.each do |listener|
         listener.call(chat)
       rescue StandardError
         nil
@@ -338,7 +547,7 @@ module MonadicSharedTools
       forgotten = @lock.synchronize do
         next false unless @browsers[chat]&.session == session_id
 
-        @browsers.delete(chat)
+        let_go(chat)
         @revision += 1
         true
       end
@@ -388,7 +597,8 @@ module MonadicSharedTools
 
       browser = @lock.synchronize do
         @revision += 1
-        @browsers.delete(chat)
+        @asked.delete(chat)
+        let_go(chat)
       end
       return unless browser
 
@@ -423,7 +633,7 @@ module MonadicSharedTools
           now - browser.used_at >= IDLE_LIMIT && !@op_locks[chat]&.locked?
         end.keys
         @revision += 1 unless chats.empty?
-        chats.to_h { |chat| [chat, @browsers.delete(chat).session] }
+        chats.to_h { |chat| [chat, let_go(chat).session] }
       end
       idle.each do |chat, session_id|
         closed(chat)
@@ -512,6 +722,7 @@ module MonadicSharedTools
         @job_sessions.clear
         @revision = 0
         @instances = 0
+        @asked.clear
         @op_locks.clear
         @runner = nil
       end

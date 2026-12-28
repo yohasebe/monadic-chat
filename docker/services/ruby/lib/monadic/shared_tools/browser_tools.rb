@@ -61,6 +61,9 @@ module MonadicSharedTools
       'browser_no_chat' => 'The browser tools are used from a chat.',
       'browser_not_open' => 'No browser is open on the work screen. Open an address with open_in_browser first.',
       'browser_busy' => 'The browser cannot be used right now. Nothing was done.',
+      'application_shown' => 'The browser shows an application made in this chat, which only the user operates. ' \
+                             'Nothing was done. Look at it with look_at_workbench (item "browser"), or open an ' \
+                             'address with open_in_browser to show a web page instead.',
       'user_operating' => 'The user is operating the browser now. Nothing was done; let them finish.',
       'step_limit' => "This reply has used its #{STEP_LIMIT} browser steps. Answer with what you have.",
       'invalid_address' => 'Give a full http or https address.',
@@ -200,9 +203,9 @@ module MonadicSharedTools
       result = BrowserOwner.acting(chat) do
         view = BrowserOwner.view(chat)
         next failure('browser_not_open') unless view && view.epoch == caller.epoch && view.window
+        next failure('application_shown') if view.app
 
-        binding = Monadic::WorkScreen::BrowserBinding.new(caller.tab, caller.generation, chat, view.epoch,
-                                                          view.instance, view.session, view.window)
+        binding = Monadic::WorkScreen::BrowserBinding.of(view, caller.tab, caller.generation)
         code, value = BrowserGuard.guarded(chat, view.session) do
           options = connector ? { connector: connector } : {}
           Monadic::WorkScreen::PageControls.with_page(binding, **options) { |page| yield page, view }

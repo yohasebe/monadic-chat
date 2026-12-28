@@ -78,6 +78,30 @@ RSpec.describe MonadicSharedTools::BrowserGuard::Watcher do
     expect(patterns).to eq([{ urlPattern: "*", requestStage: "Request" }])
   end
 
+  it "takes what an application beside the page loads as saying nothing of who acts on the page" do
+    page = { "targetId" => "T", "type" => "page", "browserContextId" => "first" }
+    app = { "targetId" => "A", "type" => "page", "browserContextId" => "made" }
+    allow(cdp).to receive(:command) do |method, *|
+      { "Target.getTargets" => { "targetInfos" => [app, page] }, "Target.getBrowserContexts" => { "browserContextIds" => ["made"] },
+        "Target.attachToTarget" => { "sessionId" => "P" } }.fetch(method, {})
+    end
+    allow(cdp).to receive(:pending_event)
+    guarded = described_class.new("chat", "wd", connector: nil, actor: ->(_) { actor.first }).use(cdp)
+    open = lambda do |session, info|
+      guarded.handle("method" => "Target.attachedToTarget", "params" => { "sessionId" => session, "targetInfo" => info }, "sessionId" => nil)
+    end
+    open.call("P", page)
+    guarded.send(:setup)
+    shown = ->(session, frame, url) { guarded.handle("method" => "Page.frameNavigated", "params" => { "frame" => { "id" => frame, "url" => url } }, "sessionId" => session) }
+    shown.call("P", "T", "https://example.com/")
+    owner = guarded.instance_variable_get(:@owner)
+    actor[0] = :user
+    open.call("A", app)
+    shown.call("A", "A", "https://0123.app.invalid/")
+    actor[0] = nil
+    expect(guarded.instance_variable_get(:@owner)).to eq(owner)
+  end
+
   describe "the AI's page" do
     it "does not go to a local or private address, nor to one written as the browser also takes it" do
       %w[http://192.168.1.1/ http://10.0.0.8/ http://localhost:8080/ http://app.localhost/ http://2130706433/

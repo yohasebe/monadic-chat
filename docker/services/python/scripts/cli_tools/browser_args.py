@@ -7,3 +7,7 @@
 LOCAL_NETWORK_CHECKS = (
     "--enable-features=LocalNetworkAccessChecksWebSockets,LocalNetworkAccessChecksWebRTC"
 )
+
+# WebRTC sends nothing past the proxy a page is given: a page with a proxy that
+# is not there (an application the AI made) has no network this way either.
+WEBRTC_POLICY = "--webrtc-ip-handling-policy=disable_non_proxied_udp"

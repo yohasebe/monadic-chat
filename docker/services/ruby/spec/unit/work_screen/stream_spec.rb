@@ -273,6 +273,125 @@ RSpec.describe Monadic::WorkScreen::Stream do
     end
   end
 
+  # The application the browser runs in front of its page W1.
+  describe 'of an application' do
+    let(:app_class) do
+      Struct.new(:window, :name, :path, :closed) do
+        attr_writer :in_front
+
+        def alive? = !closed
+        def on_end(&block) = @on_end = block
+        def stop = self.closed = true
+
+        def close
+          self.closed = true
+          @on_end&.call
+        end
+      end
+    end
+
+    def application(name) = app_class.new("A-#{name}", name, "#{name}/index.html", false)
+    def states = socket.of('state')
+
+    before { owner.show_app('chat-1', 'wd-1', app) }
+
+    let(:app) { application('Timer') }
+    let(:detached) { { 'method' => 'Target.detachedFromTarget', 'params' => { 'sessionId' => 'S-A-Timer' } } }
+
+    it 'says what it shows as it begins, before any frame, and the same while the page behind it is shown' do
+      watching do
+        socket.say(type: 'subscribe', browser: 1)
+        wait_until { socket.of('frame').any? }
+        kinds = socket.sent.map { |m| m['type'] }
+        expect(kinds.index('state')).to be < kinds.index('frame')
+        expect(states.last).to include('state' => 'live', 'shown' => owner.view('chat-1').shown,
+                                       'app' => { 'name' => 'Timer', 'path' => 'Timer/index.html', 'shown' => true })
+        owner.bring_app('chat-1', false)
+        wait_until { states.size == 2 }
+        expect(states.last).to include('shown' => owner.view('chat-1').shown)
+        expect(states.last['app']).to include('shown' => false)
+        # It ends behind the page: the page is shown as before, with none.
+        app.close
+        wait_until { states.size == 3 }
+        expect(states.last).to include('state' => 'live')
+        expect(states.last).not_to have_key('app')
+      end
+      expect(cdps.map { |cdp| cdp.commands.first[1][:targetId] }).to eq(%w[A-Timer W1 W1])
+    end
+
+    it 'goes on with what is shown next when its window goes before its owner knows' do
+      watching do
+        socket.say(type: 'subscribe', browser: 1)
+        wait_until { socket.of('frame').any? }
+        cdps.first.event(detached)
+        sleep 0.2
+        expect(states.size).to eq(1)
+        app.close
+        wait_until { states.size == 2 }
+        expect(states.map { |s| s['state'] }).to eq(%w[live live])
+        expect(cdps.last.commands.first[1][:targetId]).to eq('W1')
+      end
+    end
+
+    it 'is shown again when only the connection to it was lost, not over and over' do
+      stub_const("#{described_class}::APP_GONE", 0.1)
+      # Selenium goes on with the session.
+      allow(owner).to receive(:confirm_gone_later)
+      watching do
+        socket.say(type: 'subscribe', browser: 1)
+        (1..described_class::LOST_LIMIT + 1).each do |n|
+          wait_until { states.count { |s| s['state'] == 'live' } == n }
+          cdps.last.event(detached)
+        end
+        wait_until { states.last['state'] == 'ended' }
+        expect(states.last).to include('reason' => 'browser_gone')
+        expect(cdps.size).to eq(described_class::LOST_LIMIT + 1)
+        # What the browser shows next is shown again.
+        app.close
+        wait_until { states.last['state'] == 'live' }
+        expect(cdps.last.commands.first[1][:targetId]).to eq('W1')
+      end
+    end
+
+    it 'goes on with the one that took its place' do
+      watching do
+        socket.say(type: 'subscribe', browser: 1)
+        wait_until { socket.of('frame').any? }
+        owner.show_app('chat-1', 'wd-1', application('Clock'))
+        cdps.first.event(detached)
+        wait_until { states.size == 2 }
+        expect(states.last['app']).to include('name' => 'Clock', 'shown' => true)
+      end
+    end
+
+    it 'begins again when the window it shows was left and came back, or its page was loaded again' do
+      watching do
+        socket.say(type: 'subscribe', browser: 1)
+        wait_until { socket.of('frame').any? }
+        [false, true].each { |front| owner.bring_app('chat-1', front) }
+        wait_until { states.size == 2 }
+        owner.app_reloads('chat-1', app)
+        wait_until { states.size == 3 }
+        expect(states.map { |s| s['state'] }.uniq).to eq(['live'])
+      end
+    end
+
+    it 'ends when the whole browser is gone, without trying again' do
+      stub_const("#{described_class}::APP_GONE", 0.2)
+      watching do
+        socket.say(type: 'subscribe', browser: 1)
+        wait_until { socket.of('frame').any? }
+        app.closed = true
+        cdps.first.event(detached)
+        wait_until { states.size == 2 }
+        cdps.last.event(detached.merge('params' => { 'sessionId' => 'S-W1' }))
+        wait_until { states.last['state'] == 'ended' }
+        expect(states.last['reason']).to eq('browser_gone')
+      end
+      expect(cdps.size).to eq(2)
+    end
+  end
+
   it 'stops on unsubscribe and closes CDP' do
     watching do
       socket.say(type: 'subscribe', browser: 1)
@@ -707,7 +826,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
 
     it 'tells the page when the browser shows a page on a local or private network, and refuses to freeze it' do
       local = false
-      allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).with('chat-1') { local }
+      allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).with('chat-1', any_args) { local }
       watching do
         frame = first_frame
         local = true

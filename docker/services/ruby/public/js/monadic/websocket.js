@@ -933,6 +933,25 @@ window.loadedApp = "Chat";
         break;
       }
 
+      case "workbench_app": {
+        // An application of this chat run in the browser, or switched.
+        const say = (key) => (typeof webUIi18n !== 'undefined' ? webUIi18n.t(key) : key);
+        // An answer that is not waited for any more changes nothing here.
+        if (!window.WorkScreen || !window.WorkScreen.onAppDone(data.request)) break;
+        if (data.success) {
+          if (data.item_id && window.Workbench && typeof window.Workbench.showOwn === 'function') {
+            window.Workbench.showOwn(data.item_id);
+          }
+        } else if (typeof setAlert === 'function') {
+          const keys = { replying: 'ui.workbench.replyingLock', browser_starting: 'ui.modals.openUrlStarting',
+                         gone: 'ui.workbench.appGone', too_large: 'ui.workbench.putTooLarge',
+                         changed: 'ui.workbench.appChanged', not_reloaded: 'ui.workbench.appNotReloaded' };
+          const notice = ['browser_starting', 'replying', 'changed'].includes(data.error);
+          setAlert(say(keys[data.error] || 'ui.workbench.appFailed'), notice ? 'warning' : 'error');
+        }
+        break;
+      }
+
       case "workbench_page_text": {
         // The text of the page the browser shows, for the message box.
         if (typeof window.onPageText === 'function') window.onPageText(data);

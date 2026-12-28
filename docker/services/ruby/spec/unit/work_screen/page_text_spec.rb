@@ -45,6 +45,13 @@ RSpec.describe Monadic::WorkScreen::PageText do
                          described_class::LIMIT]])
   end
 
+  it 'is not read when what the browser shows changed before it could be' do
+    view = owner::View.new(chat, 1, 1, 'wd-1', 'w-1', nil, 1)
+    allow(owner).to receive(:view).with(chat).and_return(view, owner::View.new(chat, 1, 1, 'wd-1', 'w-2', nil, 2))
+    expect(described_class.read(chat)).to eq(error: 'unavailable')
+    expect(runs).to be_empty
+  end
+
   it 'leaves the run out of the command log' do
     owner.runner = nil
     seen = nil

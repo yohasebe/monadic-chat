@@ -44,8 +44,22 @@ A small change can also be made by the chat model itself with the shared tool `e
 
 A project is a folder `<chat folder>/auto_forge/<name>_<YYYYMMDD_HHMMSS>/`. `Projects.create` records it with `Workbench::Made`; `Projects.before_change` keeps it with `Workbench::Revision`. Files are read and written through `SharedPathGuard`, and a folder or script that is a link is not taken for a project.
 
+## Running an application
+
+`WORKBENCH_APP` (`workbench_handler.rb`) runs a project's page in the chat's browser:
+
+- `WorkScreen::ProjectPage` reads the page: only `index.html` of a project of the session's chat.
+- `WorkScreen::AppPage` is the page it runs in: a browser context of its own with no network. It gives the browser the HTML itself; the address it uses exists nowhere and `PageInfo` tells it to nobody. The class comment lists what keeps it off the network.
+- `BrowserOwner` keeps the application beside the page of the chat's browser. `view.window` is the one shown, and `view.app` is set while that is the application. `view.shown` is a number that changes each time what is shown does, also when the same application is loaded again. The stream, frozen frames, looks, turn pictures and the page's own requests (`WORKBENCH_APP`) compare it, so none of them acts on something else than what it was about.
+- The user's requests are numbered as they arrive (`BrowserOwner.app_asked`), and only the newest one is carried out. Whether it still holds (`BrowserOwner::Request`) and that no reply runs is checked under the same lock as the switch.
+- `BrowserOwner.on_shown` tells when the application came to the front, went behind the page, was loaded again or ended.
+- `BrowserGuard` goes on watching the page behind the application. What the application loads does not count as an act of the user on that page.
+
+What shows or looks at the browser (the stream, `look_at_workbench`, the pictures of turns, marks) follows `view.window`. What acts on it for the AI (`BrowserTools`) is refused while the application is shown, and opening an address brings the page back to the front.
+
 ## Tests
 
+- `spec/unit/shared_tools/page_opener_application_spec.rb`, `spec/unit/work_screen/app_in_browser_spec.rb`: running an application in the browser
 - `spec/unit/apps/auto_forge_promises_spec.rb`: from the tools to the files, for each provider
 - `spec/unit/apps/auto_forge_on_chat_spec.rb`: what the apps share with Chat
 - `spec/unit/utils/text_edits_spec.rb`, `spec/unit/utils/code_reply_spec.rb`

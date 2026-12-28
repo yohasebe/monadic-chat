@@ -87,6 +87,12 @@ module Monadic
       AUTH_BYTES = 256
       INTERVAL = 0.125
       CHECK = 0.5
+      # Seconds an application's window may be gone before its owner says so.
+      APP_GONE = 3
+      # Times in a row the connection to an application that goes on is made
+      # again, each within LOST_GAP seconds of the one before.
+      LOST_LIMIT = 3
+      LOST_GAP = 60
       CONSUME_LIMIT = 15
       WRITE_LIMIT = 10
       OUTBOX_LIMIT = 8
@@ -342,26 +348,33 @@ module Monadic
         view = chat && MonadicSharedTools::BrowserOwner.view(chat)
         return nil unless view
 
-        Binding.new(@grant.tab, @grant.generation, chat, view.epoch, view.instance, view.session, view.window)
+        Binding.of(view, @grant.tab, @grant.generation)
       end
 
       # Why binding no longer holds (:connection, :chat, :replaced,
-      # :browser_closed, or :window when only the window changed), or nil.
+      # :browser_closed, or :window when only what it shows changed), or nil.
       def check(binding, view = MonadicSharedTools::BrowserOwner.view(binding.chat))
         binding.broken(view)
       end
 
-      # Shows the browser while the binding holds. When only the window
-      # changed, the same browser is shown on its new window.
+      # Shows the browser while the binding holds. When only what it shows
+      # changed, the same browser is shown on its window of then.
       def watch(binding)
+        lost = 0
         loop do
+          began = clock
           reason = binding.window ? stream_once(binding) : await_window(binding)
+          reason = after_application(binding) if reason == :browser_gone && binding.app
+          # The application goes on: only this connection to it was lost.
+          if reason == :browser_gone && binding.app&.alive?
+            lost = clock - began > LOST_GAP ? 1 : lost + 1
+            next if lost <= LOST_LIMIT
+          end
           if reason == :window
             view = MonadicSharedTools::BrowserOwner.view(binding.chat)
-            reason = check(binding, view)
+            reason = check(binding, view) || :browser_gone
             if reason == :window
-              binding = binding.dup
-              binding.window = view.window
+              binding = Binding.of(view, binding.tab, binding.generation)
               next
             end
           end
@@ -370,8 +383,28 @@ module Monadic
           # The browser may have closed without a close here (Selenium was
           # restarted): the chat stops holding it once Selenium says so.
           MonadicSharedTools::BrowserOwner.confirm_gone_later(binding.chat, binding.session) if reason == :browser_gone
-          break
+          break unless reason == :browser_gone && binding.app
+
+          # What it shows next is shown again, once it is another.
+          sleep CHECK until (reason = check(binding))
+          break unless reason == :window
+
+          binding = Binding.of(MonadicSharedTools::BrowserOwner.view(binding.chat) || break, binding.tab, binding.generation)
+          lost = 0
         end
+      end
+
+      # The window of an application is gone: why, as the browser's owner
+      # learns of it (the application was closed, or another took its
+      # place), or :browser_gone when it says nothing within APP_GONE.
+      def after_application(binding)
+        by = clock + APP_GONE
+        until (reason = check(binding))
+          return :browser_gone if clock >= by
+
+          sleep INTERVAL
+        end
+        reason
       end
 
       # The browser is the chat's, but the window its tools act on is not
@@ -467,6 +500,7 @@ module Monadic
 
             watch_page(live, now) if live
             watch_local(binding, stream)
+            MonadicSharedTools::BrowserOwner.app_seen(binding.chat)
           end
           return :slow if @outstanding && now - sent > CONSUME_LIMIT
 
@@ -803,6 +837,13 @@ module Monadic
         end
       end
 
+      # The application the browser runs, for the page's bar: its name, its
+      # file and whether it is what this stream shows; nil with none.
+      def running_app(binding)
+        app = MonadicSharedTools::BrowserOwner.app_of(binding.chat)
+        app && { name: app.name, path: app.path, shown: app.equal?(binding.app) }
+      end
+
       # The main frame's id, as a navigation of it says.
       def main_frame(event)
         frame = event.dig('params', 'frame')
@@ -915,7 +956,7 @@ module Monadic
         return freeze_refused('loading', message) if @loading
         return freeze_refused('replying', message) if MonadicSharedTools::BrowserOperator.replying?(binding.chat)
         return freeze_refused('dialog', message) if @dialog
-        return freeze_refused('local_page', message) if MonadicSharedTools::BrowserGuard.local_page?(binding.chat)
+        return freeze_refused('local_page', message) if MonadicSharedTools::BrowserGuard.local_page?(binding.chat, window: binding.window)
         return freeze_refused('changed', message) if check(binding)
 
         data = @sent_frames[message['n']] or return freeze_refused('no_frame', message)
@@ -926,7 +967,8 @@ module Monadic
 
         held = Freeze::Held.new(tab: @grant.tab, generation: @grant.generation, chat: binding.chat, epoch: binding.epoch,
                                 instance: binding.instance, stream: shown[:stream], n: message['n'], jpeg: data,
-                                url: info['url'], title: info['title'])
+                                url: info['url'], title: info['title'], window: binding.window,
+                                shown: binding.shown, app: binding.app)
         let_go_frozen
         @frozen = Freeze.hold(held)
         # A reply that began meanwhile lets go of it at once.
@@ -957,7 +999,7 @@ module Monadic
       # an address that is not public (BrowserGuard.local_page?): no mark is
       # made on one.
       def watch_local(binding, stream)
-        local = MonadicSharedTools::BrowserGuard.local_page?(binding.chat)
+        local = MonadicSharedTools::BrowserGuard.local_page?(binding.chat, window: binding.window)
         return if local == @local
 
         @local = local
@@ -1053,8 +1095,10 @@ module Monadic
                                 timeout: Relay::COMMAND_LIMIT)['targetInfo']
         return unless info.is_a?(Hash)
 
+        # An application is told by its own name.
+        app = live.binding.app
         MonadicSharedTools::BrowserOperator.page_seen(live.binding.chat, live.binding.instance,
-                                                      url: info['url'], title: info['title'])
+                                                      url: info['url'], title: app ? app.name : info['title'])
       rescue Cdp::Error
         nil
       end
@@ -1071,12 +1115,14 @@ module Monadic
       end
 
       # stream: given for a live state, which is then sent only while that
-      # stream holds (as a frame is).
+      # stream holds (as a frame is). It says what is shown: the number of
+      # the showing, and the application the browser runs.
       def send_state(state, reason: nil, binding: nil, stream: nil, browser: nil)
         message = { type: 'state', state: state }
         message[:reason] = reason if reason
         message[:browser] = binding ? binding.instance : browser if binding || browser
         message[:stream] = @stream if binding
+        message.update({ shown: binding.shown, app: running_app(binding) }.compact) if stream
         write(message, stream: stream, binding: stream && binding)
       end
 

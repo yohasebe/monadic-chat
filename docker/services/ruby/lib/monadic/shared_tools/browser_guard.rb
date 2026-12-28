@@ -121,7 +121,10 @@ module MonadicSharedTools
       # public (one the user opened), or url, when given (the address a
       # picture of the page was taken at), names a host that is not
       # (PublicAddress.local_url?). The one rule of what is a local page.
-      def local_page?(chat, url = nil)
+      # window: the one asked about, when it may be the application's
+      # (BrowserOwner.app_in), which shows none whatever the page beside it.
+      def local_page?(chat, url = nil, window: nil)
+        return false if window && BrowserOwner.app_in(chat, window)
         return true if watcher(chat)&.local_page?
 
         !url.nil? && Monadic::Utils::PublicAddress.local_url?(url)
@@ -170,8 +173,9 @@ module MonadicSharedTools
       # frame and address, who it belongs to (owner) and who took it to
       # the address it is loading (nav), whether its document came from
       # an address that is not public (local_answer), and whether the
-      # page shows such an address (local).
-      Target = Struct.new(:session, :target_id, :type, :root, :url, :owner, :nav, :local_answer, :local)
+      # page shows such an address (local), and the browser context it is
+      # in (context).
+      Target = Struct.new(:session, :target_id, :type, :root, :url, :owner, :nav, :local_answer, :local, :context)
 
       ATTACHED = %w[page iframe worker shared_worker service_worker].freeze
       # Of these, the ones whose own frames are attached in turn.
@@ -264,6 +268,7 @@ module MonadicSharedTools
         @cdp.command('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true },
                      timeout: ATTACH_LIMIT)
         targets = @cdp.command('Target.getTargets', {}, timeout: ATTACH_LIMIT)['targetInfos']
+        @context = ordinary_context(targets)
         drain
         Array(targets).each do |info|
           next unless info.is_a?(Hash) && info['type'] == 'page' && !known?(info['targetId'])
@@ -275,6 +280,20 @@ module MonadicSharedTools
         # The setup of each page is answered before the guard is ready.
         @cdp.command('Target.getTargets', {}, timeout: ATTACH_LIMIT)
         drain
+      end
+
+      # The browser context of the chat's page. The contexts made in the
+      # browser are its applications' (WorkScreen::AppPage), which are
+      # apart from it.
+      def ordinary_context(targets)
+        made = Array(@cdp.command('Target.getBrowserContexts', {}, timeout: ATTACH_LIMIT)['browserContextIds'])
+        Array(targets).filter_map { |info| info['browserContextId'] if info.is_a?(Hash) && info['type'] == 'page' }
+                      .find { |context| !made.include?(context) }
+      end
+
+      # Whether target is of an application, not of the chat's page.
+      def apart?(target)
+        !@context.nil? && target.context != @context
       end
 
       def drain
@@ -339,7 +358,8 @@ module MonadicSharedTools
       def watch(session, info, parent)
         root = parent && @state.synchronize { @targets[parent] && (@targets[parent].root || parent) }
         owner = @actor.call(@chat) || @state.synchronize { @owner }
-        target = Target.new(session, info['targetId'], info['type'], root, info['url'].to_s, owner, nil, false, false)
+        target = Target.new(session, info['targetId'], info['type'], root, info['url'].to_s, owner, nil, false, false,
+                            info['browserContextId'])
         @state.synchronize { @targets[session] = target }
         @cdp.notify('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] }, session_id: session)
         @cdp.notify('Network.enable', {}, session_id: session)
@@ -458,7 +478,8 @@ module MonadicSharedTools
           target.url = url
           target.local = local || target.local_answer
           target.local_answer = false
-          @owner = target.owner
+          # What an application loads says nothing of who acts on the page.
+          @owner = target.owner unless apart?(target)
           owner = target.owner
         end
         stop_page(target) if (host && Monadic::Utils::PublicAddress.internal?(host)) || (target.local && owner != :user)

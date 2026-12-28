@@ -29,6 +29,10 @@ module Monadic
       # Folders of the chat whose folders are each changed as one thing
       # (Auto Forge's projects).
       PROJECTS = 'auto_forge'
+      # A web application's page in its project, and the time a project's
+      # folder name ends with.
+      PROJECT_PAGE = 'index.html'
+      PROJECT_STAMP = /_\d{8}_\d{6}\z/
       CONVERSATIONS = Folders::ROOT_DIRNAME
       # Names a model may use relative to the chat's folder, as the tools
       # return them (`work/x.py`, `inputs/<file>`).

@@ -150,7 +150,7 @@ module Monadic
           selected_id = attention ? attention.item_id : seen[:selected]
           selected = desk.find { |item| item[:id] == selected_id }
           text = selected_id == seen[:selected] ? seen[:text] : nil
-          local = MonadicSharedTools::BrowserGuard.local_page?(chat_id)
+          local = MonadicSharedTools::BrowserGuard.local_page?(chat_id, window: MonadicSharedTools::BrowserOwner.view(chat_id)&.window)
           screen = { 'items' => desk.map { |item| with_marks(told_item(item, local), board, item, request_id) },
                      'selected' => selected ? shown_selected(selected, text, reported) : sent_away(put_away, seen, selected_id) }
           screen['attention'] = told if told
@@ -290,7 +290,8 @@ module Monadic
           end
           { 'id' => item[:id], 'kind' => kind_of(item), 'type' => type,
             'name' => clean(item.dig(:page, 'title') || item[:name] || item[:kind]),
-            'path' => item[:path] && clean(item[:path]), 'url' => url && clean(url), 'status' => item[:status] }.compact
+            'path' => item[:path] && clean(item[:path]), 'url' => url && clean(url),
+            'application' => item[:app] && clean(item[:app]), 'status' => item[:status] }.compact
         end
 
         # A desk item as told: what it is, its place and who placed it, and

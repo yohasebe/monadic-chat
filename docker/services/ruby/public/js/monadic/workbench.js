@@ -1007,6 +1007,9 @@
       add(other === 'source' ? t('ui.workbench.showSource', 'Show the source') : t('ui.workbench.showDrawn', 'Show it drawn'),
         other === 'source' ? 'fa-code' : 'fa-image', () => setMode(item, other));
     }
+    if (isAppPage(item) && item.status === 'ok') {
+      add(t('ui.workbench.appRun', 'Run in the browser'), 'fa-play', () => runApp(item), { disabled: busy });
+    }
     const kept = earlierMarksOf(item).length + (earlierDrawingOf(item).length > 0 ? ((item.drawing && item.drawing.digests) || []).length : 0);
     if (movable && kept > 0 && ['current', 'latest'].includes(place)) {
       add(t('ui.workbench.eraseMarks', 'Erase marks ({n})').replace('{n}', String(kept)), 'fa-eraser', () => eraseMarks(item),
@@ -1069,9 +1072,35 @@
     return entries;
   }
 
+  // The page of a web application in a project of a chat's folder (the
+  // server checks it again: WORKBENCH_APP).
+  const APP_PAGE = /^conversations\/[^/]+\/auto_forge\/[^/]+\/index\.html$/;
+
+  function isAppPage(item) {
+    return !!item && item.kind === 'file' && APP_PAGE.test(item.path || '');
+  }
+
+  function runApp(item) {
+    if (locked() || typeof window.safeWsSend !== 'function') return;
+    window.safeWsSend({ message: 'WORKBENCH_APP', action: 'open', path: item.path, request: window.WorkScreen.appRequest() });
+  }
+
   // The button that opens an item's menu.
   function movesOf(item) {
     const group = element('span', 'workbench-section-moves');
+    if (isAppPage(item) && item.status === 'ok') {
+      const run = element('button', 'btn btn-sm btn-secondary btn-outline workbench-app-run');
+      run.type = 'button';
+      run.disabled = locked();
+      const icon = element('i', 'fa-solid fa-play');
+      icon.setAttribute('aria-hidden', 'true');
+      run.append(icon, document.createTextNode(` ${t('ui.workbench.appRun', 'Run in the browser')}`));
+      run.addEventListener('click', (e) => {
+        e.stopPropagation();
+        runApp(itemById(item.id) || item);
+      });
+      group.appendChild(run);
+    }
     const more = element('button', 'btn btn-sm btn-icon sfp-row-menu workbench-item-menu');
     more.type = 'button';
     more.setAttribute('aria-haspopup', 'menu');

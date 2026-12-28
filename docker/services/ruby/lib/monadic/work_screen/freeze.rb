@@ -13,10 +13,11 @@ module Monadic
     # the browser's instance, the stream and the frame's number, the frame
     # as the screencast sent it (JPEG, base64), and the page's address and
     # title as the browser said them when it was frozen (the agent is told
-    # them only as Look::Browser shapes them).
+    # them only as Look::Browser shapes them). window, shown: the one frozen
+    # (BrowserOwner.view); app: the application it is (AppPage), or nil.
     module Freeze
       Held = Struct.new(:tab, :generation, :chat, :epoch, :instance, :stream, :n, :jpeg, :url, :title,
-                        keyword_init: true)
+                        :window, :shown, :app, keyword_init: true)
 
       @held = {}
       @lock = Mutex.new

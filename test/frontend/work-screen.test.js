@@ -933,6 +933,95 @@ describe('WorkScreen', () => {
     });
   });
 
+  describe('an application the browser runs', () => {
+    const path = 'conversations/c/auto_forge/Timer/index.html';
+    const bar = () => root().querySelector('.work-screen-live-app');
+    const button = (action) => bar().querySelector(`[data-app="${action}"]`);
+    const field = () => root().querySelector('.work-screen-live-address');
+    const asks = () => window.safeWsSend.mock.calls.map(([message]) => message).filter((m) => m.message === 'WORKBENCH_APP');
+    const running = (shown, name = 'Timer', at = path) => ({ name: name, path: at, shown: shown });
+    // The browser shows something else: a stream of its own, told of first.
+    const live = (socket, stream, app) => {
+      socket.receive({ type: 'state', state: 'live', browser: 1, stream: stream, shown: 10 + stream, app: app });
+    };
+    const address = (socket, stream, url) => socket.receive({ type: 'address', stream: stream, url: url });
+    const image = () => root().querySelector('.work-screen-image');
+
+    test('has its name and its buttons where the address is, and gives the address back with the page', async () => {
+      const socket = watching();
+      await drawn(socket);
+      expect(bar().hidden).toBe(true);
+      live(socket, 2, running(true));
+      expect(bar().hidden).toBe(false);
+      expect(bar().textContent).toContain('Timer');
+      expect(bar().textContent).toContain('No network');
+      expect([field().hidden, navButton('back').hidden, button('front').hidden, button('close').hidden]).toEqual([true, true, true, false]);
+
+      live(socket, 3, running(false));
+      address(socket, 3, 'https://example.com/');
+      expect([field().hidden, button('front').hidden, button('close').hidden]).toEqual([false, false, true]);
+      expect(button('front').getAttribute('aria-label')).toContain('Timer');
+      expect(field().value).toBe('https://example.com/');
+      live(socket, 4, undefined);
+      expect(bar().hidden).toBe(true);
+    });
+
+    test('is never named over a picture of the page, nor the page over one of it, though its address comes late or not at all', async () => {
+      const socket = watching();
+      await drawn(socket);
+      expect(image().hidden).toBe(false);
+      live(socket, 2, running(true));
+      expect([bar().classList.contains('is-shown'), image().hidden]).toEqual([true, true]);
+      image().hidden = false;
+      live(socket, 3, running(false));
+      expect([bar().classList.contains('is-shown'), image().hidden]).toEqual([false, true]);
+      // Loaded again: the same one, whose picture waits as it was.
+      live(socket, 4, running(true));
+      image().hidden = false;
+      live(socket, 5, running(true));
+      expect(image().hidden).toBe(false);
+    });
+
+    test('is asked about one request at a time, on what is shown, and not while a reply runs', async () => {
+      const socket = watching();
+      await drawn(socket);
+      live(socket, 2, running(true));
+      button('reload').click();
+      expect(spinner().hidden).toBe(false);
+      expect(button('close').disabled).toBe(true);
+      button('close').click();
+      const first = asks()[0].request;
+      expect(asks()).toEqual([{ message: 'WORKBENCH_APP', action: 'reload', path: path, shown: 12, request: first }]);
+
+      expect(WS.onAppDone(first - 1)).toBe(false);
+      expect(button('close').disabled).toBe(true);
+      expect(WS.onAppDone(first)).toBe(true);
+      expect(button('close').disabled).toBe(false);
+      expect(WS.onAppDone(first)).toBe(false);
+
+      button('page').click();
+      WS.onAppDone(first + 1);
+      live(socket, 3, running(false));
+      button('front').click();
+      expect(asks().slice(1).map((m) => [m.action, m.shown])).toEqual([['page', 12], ['front', 13]]);
+      WS.onAppDone(first + 2);
+      expect(button('front').disabled).toBe(false);
+      replying = true;
+      WS.refresh();
+      expect(button('front').disabled).toBe(true);
+    });
+
+    test('leaves the address to be typed when there is no page behind it', async () => {
+      const socket = watching();
+      await drawn(socket);
+      live(socket, 2, running(true));
+      button('page').click();
+      live(socket, 3, running(false));
+      address(socket, 3, '');
+      expect(document.activeElement).toBe(field());
+    });
+  });
+
   describe('an address opened before the browser is drawn', () => {
     // The Browser button with no browser on the desk: the server is asked
     // to open the page kept.

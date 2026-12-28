@@ -138,6 +138,97 @@ module WebSocketHelper
     nil
   end
 
+  # A web application of the chat's own project run in the chat's browser
+  # (obj['action']: open or reload, with its file as path), or what the
+  # browser shows switched: front (the application), page (the page beside
+  # it) or close (the application ends). All but open are about what the
+  # page shows (shown, as the stream told it), and do nothing when that is
+  # not shown any more. On a thread of its own, for this tab's chat while no
+  # reply runs; the page is told how its request (request) went.
+  APP_ACTIONS = %w[open reload front page close].freeze
+
+  private def handle_ws_workbench_app(connection, obj, session)
+    reply = { 'type' => 'workbench_app', 'action' => obj['action'], 'request' => (obj['request'] if obj['request'].is_a?(Integer)) }
+    tab, generation = workbench_connection(session).values_at(:tab, :generation)
+    chat_id = Monadic::Workbench::Channel.chat_id_of(session)
+    named = obj['action'] == 'open' || obj['shown'].is_a?(Integer)
+    unless APP_ACTIONS.include?(obj['action']) && named && chat_id && WORKBENCH_LIVE.call(tab) == generation
+      return send_to_client(connection, reply.merge('success' => false, 'error' => 'not_allowed'))
+    end
+
+    # Numbered as it comes: the threads may reach the browser in another
+    # order, and only the newest request is still wanted.
+    owner = MonadicSharedTools::BrowserOwner
+    number = owner.app_asked(chat_id)
+    wanted = -> { owner.newest_ask?(chat_id, number) && WORKBENCH_LIVE.call(tab) == generation }
+    request = owner::Request.new((obj['shown'] unless obj['action'] == 'open'), wanted)
+    Thread.new do
+      Thread.current[:websocket_session_id] = tab
+      Thread.current[:rack_session] = session
+      Thread.current[:workbench_opener] = { tab: tab, generation: generation }
+      answer = begin
+        workbench_app(obj, chat_id, session, request)
+      rescue StandardError => e
+        Monadic::Utils::ExtraLogger.log { "[Workbench] Application not run: #{e.class}" }
+        { 'success' => false, 'error' => 'app_failed' }
+      end
+      # To the connection that asked: the tab's next one counts anew.
+      WebSocketHelper.send_to_connection(tab, generation, reply.merge(answer).to_json, chat_id: chat_id)
+    end
+    nil
+  end
+
+  # What the page is told of open_application's error codes.
+  APP_ERRORS = { 'replying' => 'replying', 'changed' => 'changed', 'application_not_reloaded' => 'not_reloaded' }.freeze
+
+  private def workbench_app(obj, chat_id, session, request)
+    return { 'success' => false, 'error' => 'replying' } if MonadicSharedTools::BrowserOperator.replying?(chat_id)
+
+    return workbench_app_switch(obj, chat_id, request) if %w[front page close].include?(obj['action'])
+
+    page = Monadic::WorkScreen::ProjectPage.read(obj['path'], session)
+    return workbench_browser_starting('running an application on the work screen') unless MonadicSharedTools::PageOpener.available?
+
+    result = WebSocketHelper.page_browser_host.new.open_application(page, reload: obj['action'] == 'reload',
+                                                                            request: request)
+    unless result.is_a?(Hash) && result[:success] == true
+      return { 'success' => false, 'error' => APP_ERRORS.fetch(result.is_a?(Hash) ? result[:error_code] : nil, 'app_failed') }
+    end
+
+    { 'success' => true, 'item_id' => workbench_browser_item(chat_id) }.compact
+  rescue Monadic::WorkScreen::ProjectPage::Refused => e
+    { 'success' => false, 'error' => e.reason }
+  end
+
+  private def workbench_app_switch(obj, chat_id, request)
+    owner = MonadicSharedTools::BrowserOwner
+    done = owner.acting(chat_id, recovery: obj['action'] == 'close') do
+      switched = if obj['action'] == 'close' then owner.close_app(chat_id, request)
+                 else owner.bring_app(chat_id, obj['action'] == 'front', request)
+                 end
+      { success: switched == true, error_code: (switched if switched.is_a?(String)) }
+    end
+    Monadic::Workbench::PagePictures.note(chat_id, done)
+    return { 'success' => true } if done[:success]
+
+    { 'success' => false, 'error' => APP_ERRORS.fetch(done[:error_code], 'app_failed') }
+  end
+
+  # The browser's services are started: the answer until they run.
+  private def workbench_browser_starting(reason)
+    %i[python selenium].each do |service|
+      Monadic::Utils::ContainerDependencies.start_service_async(service, reason: reason)
+    end
+    { 'success' => false, 'error' => 'browser_starting' }
+  end
+
+  # The id of the browser's item on the chat's board, or nil.
+  private def workbench_browser_item(chat_id)
+    board = Monadic::Workspace::Ids.valid?(:chat, chat_id) && Monadic::Workbench::Board.existing(chat_id)
+    browser = board && board.snapshot[:items].reverse.find { |item| item[:kind] == 'browser' }
+    browser && browser[:id]
+  end
+
   # The browser item's "Take in the page's text": the main text of the page
   # the chat's browser shows (WorkScreen::PageText), on a thread of its own,
   # for this tab's chat while it is the tab's connection. The answer goes to
@@ -185,12 +276,7 @@ module WebSocketHelper
   # The address in the chat's browser (started when it is not running): the
   # answer for the page, with the browser's item on the board.
   private def workbench_open_in_browser(url, session)
-    unless MonadicSharedTools::PageOpener.available?
-      %i[python selenium].each do |service|
-        Monadic::Utils::ContainerDependencies.start_service_async(service, reason: 'opening a page on the work screen')
-      end
-      return { 'success' => false, 'error' => 'browser_starting' }
-    end
+    return workbench_browser_starting('opening a page on the work screen') unless MonadicSharedTools::PageOpener.available?
 
     chat_id = Monadic::Workbench::Channel.chat_id_of(session)
     # The browser open in Now goes to the address (it stays the same one);
@@ -202,9 +288,7 @@ module WebSocketHelper
     return { 'success' => false, 'error' => 'internal_address' } if !opened && result.is_a?(Hash) && result[:error_code] == 'blocked_address'
     return { 'success' => false, 'error' => 'open_failed' } unless opened
 
-    board = Monadic::Workspace::Ids.valid?(:chat, chat_id) && Monadic::Workbench::Board.existing(chat_id)
-    browser = board && board.snapshot[:items].reverse.find { |item| item[:kind] == 'browser' }
-    { 'success' => true, 'item_id' => browser && browser[:id] }.compact
+    { 'success' => true, 'item_id' => workbench_browser_item(chat_id) }.compact
   end
 
   # The page asks for the picture of the work screen a message was sent with

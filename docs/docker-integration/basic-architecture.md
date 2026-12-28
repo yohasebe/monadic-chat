@@ -121,5 +121,5 @@ Monadic Chat can use [Ollama](https://ollama.com) for local LLMs. Ollama runs on
 
 At Start, Monadic Chat waits until the Ruby container reports that it is healthy. If it reports a failure, Monadic Chat rebuilds the Ruby container once and starts it again; the console then shows this as an informational message.
 
-- How long it waits is set by `START_HEALTH_TRIES` (default `20`) and `START_HEALTH_INTERVAL` (seconds, default `2`) in `~/monadic/config/env`
+- How long it waits is set by `START_HEALTH_TRIES` (default `20`) and `START_HEALTH_INTERVAL` (seconds, default `2`) in `~/monadic/config/env`. With neither set, it waits 40 seconds at most between its checks, which are half a second apart for the first 4 seconds and 2 seconds apart after that; with one set, the other is its default
 - `FORCE_RUBY_REBUILD_NO_CACHE=true` in `~/monadic/config/env` makes every Ruby rebuild skip the cache

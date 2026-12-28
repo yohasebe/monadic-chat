@@ -895,9 +895,9 @@ module MonadicDSL
 
     # Construct disabled logic based on API key availability
     if provider_config.api_key_name.nil?
-      # For providers that don't need API keys (like Ollama)
-      # Check if provider has an endpoint availability method (e.g., OllamaHelper.find_endpoint)
-      disabled_condition = provider_name == "ollama" ? "(defined?(OllamaHelper) && OllamaHelper.find_endpoint.nil?)" : "false"
+      # A provider without a key (Ollama): whether it runs is asked each time
+      # the apps are sent to a page (prepare_apps_data), not here.
+      disabled_condition = "false"
     else
       disabled_condition = "!defined?(CONFIG) || !CONFIG[\"#{provider_config.api_key_name}\"]"
     end

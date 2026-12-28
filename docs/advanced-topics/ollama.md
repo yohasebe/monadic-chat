@@ -36,7 +36,7 @@ ollama serve
 
 ### 4. Start Monadic Chat
 
-Start Monadic Chat as usual. The Ollama apps are in the Ollama group. If Ollama is not running, the apps show an error message when you use them.
+Start Monadic Chat as usual. The Ollama apps are in the Ollama group. If Ollama is not running, the apps cannot be chosen: start it, then reload the page.
 
 ## Adding Language Models
 

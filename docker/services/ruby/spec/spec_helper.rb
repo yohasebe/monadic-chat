@@ -4,7 +4,12 @@ require 'rspec'
 require 'bundler/setup'
 require 'net/http'
 require 'json'
+require 'timeout'
 require 'tmpdir'
+
+# Timeout makes its one thread the first time it is used. Made here, that
+# is not while an example stands in for Thread.new.
+Timeout.timeout(1) { nil }
 
 # Load the application
 $LOAD_PATH.unshift File.expand_path('../lib', __dir__)

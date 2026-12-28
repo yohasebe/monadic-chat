@@ -88,7 +88,7 @@ PY
 
 ### プローブ調整
 
-確認の動作は、`~/monadic/config/env` の `START_HEALTH_TRIES` と `START_HEALTH_INTERVAL` で調整できます。下の[環境変数](#environment-variables)を参照してください。
+確認の動作は、`~/monadic/config/env` の `START_HEALTH_TRIES` と `START_HEALTH_INTERVAL` で調整できます。下の[環境変数](#environment-variables)を参照してください。どちらも設定していないときは、確認の間に待つ時間は合計で最大 40 秒です。間隔は、最初の 4 秒は 0.5 秒、その後は 2 秒です。片方だけを設定すると、もう片方は既定の値になります。
 
 ## 依存関係を認識したRuby再ビルド :id=ruby-rebuild
 

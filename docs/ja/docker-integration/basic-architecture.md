@@ -121,5 +121,5 @@ Monadic Chat は、ローカルの LLM として [Ollama](https://ollama.com) �
 
 Start のとき、Monadic Chat は Ruby コンテナが正常（healthy）と報告するまで待ちます。異常と報告されたときは、Ruby コンテナを一度だけ再ビルドして起動し直します。このとき、コンソールには情報として表示されます。
 
-- 待つ長さは、`~/monadic/config/env` の `START_HEALTH_TRIES`（既定は `20`）と `START_HEALTH_INTERVAL`（秒、既定は `2`）で決まります
+- 待つ長さは、`~/monadic/config/env` の `START_HEALTH_TRIES`（既定は `20`）と `START_HEALTH_INTERVAL`（秒、既定は `2`）で決まります。どちらも設定していないときは、確認の間に待つ時間は合計で最大 40 秒です。間隔は、最初の 4 秒は 0.5 秒、その後は 2 秒です。片方だけを設定すると、もう片方は既定の値になります
 - `~/monadic/config/env` に `FORCE_RUBY_REBUILD_NO_CACHE=true` を書くと、Ruby の再ビルドは毎回キャッシュを使いません

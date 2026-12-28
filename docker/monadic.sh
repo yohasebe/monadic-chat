@@ -476,19 +476,35 @@ ruby_answers() {
   ${DOCKER} exec monadic-chat-ruby-container sh /monadic/scripts/ruby-healthcheck.sh >/dev/null 2>&1
 }
 
-wait_for_ruby_ready() {
-  local max_tries=${1:-20}
-  local sleep_sec=${2:-2}
-  # Allow overrides via ~/monadic/config/env
-  local env_file="${HOME_DIR}/monadic/config/env"
+# How often the server is asked whether it is ready, and how many seconds
+# apart: HEALTH_TRIES, HEALTH_INTERVAL (HEALTH_NOTE for the log). With neither set in
+# ~/monadic/config/env, the first HEALTH_QUICK waits are half a second long
+# (a built server is ready within seconds); all of them make the same 40
+# seconds as the defaults do.
+read_health_settings() {
+  local env_file="${HOME_DIR}/monadic/config/env" t="" s=""
   if [ -f "$env_file" ]; then
-    local t=$(grep -E '^START_HEALTH_TRIES=' "$env_file" | cut -d= -f2 | tr -d '\r')
-    local s=$(grep -E '^START_HEALTH_INTERVAL=' "$env_file" | cut -d= -f2 | tr -d '\r')
-    if echo "$t" | grep -Eq '^[0-9]+$'; then max_tries="$t"; fi
-    if echo "$s" | grep -Eq '^[0-9]+$'; then sleep_sec="$s"; fi
+    t=$(grep -E '^START_HEALTH_TRIES=' "$env_file" | cut -d= -f2 | tr -d '\r')
+    s=$(grep -E '^START_HEALTH_INTERVAL=' "$env_file" | cut -d= -f2 | tr -d '\r')
   fi
+  echo "$t" | grep -Eq '^[0-9]+$' || t=""
+  echo "$s" | grep -Eq '^[0-9]+$' || s=""
+  HEALTH_TRIES="${t:-20}"
+  HEALTH_INTERVAL="${s:-2}"
+  HEALTH_QUICK=0
+  HEALTH_NOTE="tries=${HEALTH_TRIES}, interval=${HEALTH_INTERVAL}s"
+  if [ -z "$t$s" ]; then
+    HEALTH_QUICK=8
+    HEALTH_TRIES=26
+    HEALTH_NOTE="tries=26, interval=0.5s for the first 8, then 2s"
+  fi
+}
+
+wait_for_ruby_ready() {
+  local HEALTH_TRIES HEALTH_INTERVAL HEALTH_QUICK
+  read_health_settings
   local tries=0
-  while [ $tries -lt $max_tries ]; do
+  while [ $tries -lt $HEALTH_TRIES ]; do
     local state=$(${DOCKER} inspect --format='{{.State.Health.Status}}' monadic-chat-ruby-container 2>/dev/null)
     if [ "$state" = "healthy" ]; then
       return 0
@@ -498,7 +514,11 @@ wait_for_ruby_ready() {
       return 0
     fi
     tries=$((tries+1))
-    sleep "$sleep_sec"
+    if [ $tries -le $HEALTH_QUICK ]; then
+      sleep 0.5
+    else
+      sleep "$HEALTH_INTERVAL"
+    fi
   done
   return 1
 }
@@ -2120,16 +2140,7 @@ start_docker_compose() {
   {
     local startup_log="${HOME_DIR}/monadic/log/docker_startup.log"
     mkdir -p "$(dirname "${startup_log}")"
-    local env_file="${HOME_DIR}/monadic/config/env"
-    # Same defaults as wait_for_ruby_ready
-    local tries=20
-    local interval=2
-    if [ -f "$env_file" ]; then
-      local t=$(grep -E '^START_HEALTH_TRIES=' "$env_file" | cut -d= -f2 | tr -d '\r')
-      local s=$(grep -E '^START_HEALTH_INTERVAL=' "$env_file" | cut -d= -f2 | tr -d '\r')
-    fi
-    if echo "$t" | grep -Eq '^[0-9]+$'; then tries="$t"; fi
-    if echo "$s" | grep -Eq '^[0-9]+$'; then interval="$s"; fi
+    read_health_settings
     # Probe one last time
     local state=$(${DOCKER} inspect --format='{{.State.Health.Status}}' monadic-chat-ruby-container 2>/dev/null)
     if [ "$state" != "healthy" ]; then
@@ -2139,7 +2150,7 @@ start_docker_compose() {
         state="unhealthy"
       fi
     fi
-    echo "Final Health Summary: ${state} (tries=${tries}, interval=${interval}s)" >> "${startup_log}"
+    echo "Final Health Summary: ${state} (${HEALTH_NOTE})" >> "${startup_log}"
   }
 
   # Ensure Selenium container is running if the image exists

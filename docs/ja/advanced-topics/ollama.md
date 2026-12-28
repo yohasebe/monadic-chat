@@ -36,7 +36,7 @@ ollama serve
 
 ### 4. Monadic Chat の起動
 
-いつもどおり Monadic Chat を起動します。Ollama のアプリは Ollama のグループにあります。Ollama が動いていないと、アプリを使ったときにエラーのメッセージが表示されます。
+いつもどおり Monadic Chat を起動します。Ollama のアプリは Ollama のグループにあります。Ollama が動いていないと、アプリを選べません。Ollama を起動してから、ページを読み込み直してください。
 
 ## 言語モデルの追加
 

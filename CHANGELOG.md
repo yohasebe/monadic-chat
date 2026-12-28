@@ -129,6 +129,7 @@
     - The zoom and console buttons at the bottom right of the app's window move by their grip and stay where you put them
     - A turn that only drew on the whiteboard or used the browser leaves the files on the desk where they are
     - While a tab of the work screen has marks not yet sent, the other tabs open only after you send your message or remove the marks
+    - `Start` is about 10 seconds shorter when Ollama is not running
   - New
     - Meta is a provider: Chat runs on its Muse models with a `META_API_KEY`
     - Voice Chat, Voice Interpreter, Translate, Mail Composer, Novel Writer, Math Tutor, Research Assistant, Code Interpreter, Coding Assistant, Mermaid Grapher, DrawIO Grapher, Music Tutor and Jupyter Notebook run on Meta. The voices come from another provider or the browser
@@ -228,6 +229,7 @@
     - The console window no longer reloads with `Cmd+R`, `Ctrl+R` or `F5`, and keeps its messages, statuses and buttons when its page loads again
     - The first build of an app started from its source makes the files of the page it needs
     - When the AI explains Monadic Chat, it calls buttons and settings by the names in your interface language
+    - The Ollama apps can be chosen when Ollama was started after Monadic Chat: **reload the page**
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - An app's `desk` block takes `second_opinion` to leave the second opinion out

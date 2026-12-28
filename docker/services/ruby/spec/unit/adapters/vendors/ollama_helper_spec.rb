@@ -669,6 +669,31 @@ RSpec.describe OllamaHelper do
     it 'responds to find_endpoint' do
       expect(OllamaHelper).to respond_to(:find_endpoint)
     end
+
+    it 'is not asked for while the file loads: the server starts without waiting for Ollama' do
+      verbose, $VERBOSE = $VERBOSE, nil
+      expect(HTTP).not_to receive(:timeout)
+      load File.expand_path('../../../../lib/monadic/adapters/vendors/ollama_helper.rb', __dir__)
+    ensure
+      $VERBOSE = verbose
+    end
+
+    it 'remembers for a moment that Ollama was not found, and asks again after that' do
+      now = Time.at(1_000)
+      allow(Time).to receive(:now) { now }
+      OllamaHelper.reset_endpoint_cache
+      client = double(get: nil)
+      allow(client).to receive(:get).and_raise(Errno::ECONNREFUSED)
+      allow(HTTP).to receive(:timeout).and_return(client)
+      2.times { expect(OllamaHelper.find_endpoint).to be_nil }
+      expect(client).to have_received(:get).exactly(OllamaHelper::ENDPOINT_CANDIDATES.size).times
+
+      now += OllamaHelper::NOT_FOUND_TTL
+      allow(client).to receive(:get).and_return(double(status: double(success?: true)))
+      expect(OllamaHelper.find_endpoint).to eq(OllamaHelper::ENDPOINT_CANDIDATES.first)
+    ensure
+      OllamaHelper.reset_endpoint_cache
+    end
   end
 
   describe 'list_models' do

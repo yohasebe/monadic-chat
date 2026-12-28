@@ -88,7 +88,7 @@ When you click **Start**, Monadic Chat checks that the containers respond. If th
 
 ### Probe Tuning
 
-Health probe behavior can be tuned with `START_HEALTH_TRIES` and `START_HEALTH_INTERVAL` in `~/monadic/config/env` — see [Environment Variables](#environment-variables) below.
+Health probe behavior can be tuned with `START_HEALTH_TRIES` and `START_HEALTH_INTERVAL` in `~/monadic/config/env` — see [Environment Variables](#environment-variables) below. With neither set, it waits 40 seconds at most between its checks, which are half a second apart for the first 4 seconds and 2 seconds apart after that; with one set, the other is its default.
 
 ## Dependency-Aware Ruby Rebuild :id=ruby-rebuild
 

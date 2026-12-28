@@ -77,15 +77,13 @@ module WebSocketHelper
     apps = {}
     largest_app_sizes = {}
 
-    # Pre-fetch Ollama models once (not per-app) to avoid redundant API calls
-    ollama_models = if defined?(OllamaHelper) && OllamaHelper.find_endpoint
-                      OllamaHelper.list_models
-                    else
-                      nil
-                    end
+    # Asked once, not per app: whether Ollama runs, and its models
+    ollama_runs = !!(defined?(OllamaHelper) && OllamaHelper.find_endpoint)
+    ollama_models = OllamaHelper.list_models if ollama_runs
 
     APPS.each do |k, v|
       apps[k] = {}
+      on_ollama = MonadicDSL::ProviderConfig.new(v.settings["provider"].to_s).standard_key == "ollama"
       v.settings.each do |p, m|
         # Debug log for reasoning_effort in all OpenAI apps
         Monadic::Utils::ExtraLogger.log { "WebSocket: #{k} reasoning_effort = #{m.inspect}" } if p == "reasoning_effort"
@@ -111,7 +109,7 @@ module WebSocketHelper
         # service so that newly pulled/removed models appear without a server
         # restart. Other providers have stable model lists from their APIs.
         elsif p == "models" && m.is_a?(Array)
-          if v.settings["provider"]&.downcase == "ollama" && ollama_models && !ollama_models.empty?
+          if on_ollama && ollama_models && !ollama_models.empty?
             v.settings["models"] = ollama_models
             apps[k][p] = ollama_models.to_json
             next
@@ -133,6 +131,8 @@ module WebSocketHelper
         elsif p.to_s == "behaviors"
           apps[k]["behaviors"] = Array(m).join(",")
         elsif p == "disabled"
+          # Ollama may start or stop while the server runs
+          m = true if on_ollama && !ollama_runs
           # Keep disabled as a string for compatibility with frontend
           apps[k][p] = m.to_s
         elsif ["auto_speech", "easy_submit", "initiate_from_assistant", "mermaid", "abc", "websearch", "jupyter", "image_generation", "video", "library_save", "library_search", "show_thinking", "anonymize"].include?(p.to_s)

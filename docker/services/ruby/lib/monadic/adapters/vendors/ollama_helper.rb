@@ -42,16 +42,21 @@ module OllamaHelper
 
   @cached_endpoint = nil
   @cache_checked_at = nil
+  @not_found_at = nil
   @capabilities_cache = {}
   @models_fetched_at = nil
 
-  ENDPOINT_PROBE_TIMEOUT = 2  # seconds — keep short to avoid blocking startup
+  ENDPOINT_PROBE_TIMEOUT = 2  # seconds — keep short: a page waits for it
+  LIST_READ_TIMEOUT = 10      # seconds — the page waits for the model list too
+  NOT_FOUND_TTL = 2           # seconds — a page asks more than once as it loads
   CACHE_TTL = 30              # seconds — revalidate cached endpoint periodically
   CAPABILITIES_CACHE_TTL = 300 # seconds — per-model capability metadata cache
   MODELS_CACHE_TTL = 30       # seconds — Ollama model list cache; short TTL so
                               # newly pulled/removed models appear promptly
 
   def self.find_endpoint
+    return nil if @not_found_at && (Time.now - @not_found_at) < NOT_FOUND_TTL
+
     # Return cached endpoint if still fresh
     if @cached_endpoint && @cache_checked_at && (Time.now - @cache_checked_at) < CACHE_TTL
       return @cached_endpoint
@@ -89,10 +94,12 @@ module OllamaHelper
         next
       end
     end
+    @not_found_at = Time.now
     nil
   end
 
   def self.reset_endpoint_cache
+    @not_found_at = nil
     @cached_endpoint = nil
     @cache_checked_at = nil
   end
@@ -155,12 +162,8 @@ module OllamaHelper
     end
   end
 
-  MAX_RETRIES.times do
-    break if find_endpoint
-    sleep RETRY_DELAY
-  end
-
-  API_ENDPOINT = find_endpoint || ENDPOINT_CANDIDATES.last
+  # Where it is looked for first; where it is, find_endpoint says.
+  API_ENDPOINT = ENDPOINT_CANDIDATES.first
 
   define_models_cache :ollama
 
@@ -196,7 +199,7 @@ module OllamaHelper
     http = HTTP.headers(headers)
 
     begin
-      res = http.timeout(connect: open_timeout, write: write_timeout, read: read_timeout).get(target_uri)
+      res = http.timeout(connect: open_timeout, write: write_timeout, read: LIST_READ_TIMEOUT).get(target_uri)
 
       if res.status.success?
         model_data = JSON.parse(res.body)

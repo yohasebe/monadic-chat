@@ -76,8 +76,8 @@
   <rect x="336.2" y="464.0" width="91.2" height="28" rx="4" fill="#ffffff" stroke="#8b939b"/>
   <use href="#i-solid-file-export" x="346.2" y="471.5" width="14.6" height="13" fill="#58616b"/>
   <text x="366.9" y="482.5" font-size="13" fill="#2a2e33">Export</text>
-  <text x="240.7" y="521.0" font-size="13" fill="#2a2e33" font-weight="600">Help Data</text>
-  <rect x="240.7" y="530.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
+  <rect x="240.7" y="512.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
+  <text x="240.7" y="549.0" font-size="13" fill="#2a2e33" font-weight="600">Help Data</text>
   <rect x="240.7" y="558.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
   <line x1="216.7" y1="20" x2="216.7" y2="590.0" stroke="#dadee2"/>
   <use href="#i-solid-sliders-h" x="43.0" y="40.0" width="14.0" height="14" fill="#58616b"/>

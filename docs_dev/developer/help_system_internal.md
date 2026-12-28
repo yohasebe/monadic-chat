@@ -8,7 +8,7 @@ developer documentation (`docs_dev/`). Every point is tagged with an
 installation feature accepts only explicitly public points.
 
 The shipped database contains **public documentation only**: `docs/`, plus the
-root `README.md` and `CHANGELOG.md`. `rake help:build` passes `--public-only`,
+newest release of `CHANGELOG.md`. `rake help:build` passes `--public-only`,
 and `HelpDumpGuard` refuses to package a dump that carries internal points —
 from both `scripts/stage_docker_payload.rb` and the `beforePack` hook that the
 npm build scripts go through. Developers can generate a dump containing
@@ -252,8 +252,8 @@ Do not delete the Qdrant volume: it also contains user data.
 |---|---|
 | `DEBUG_MODE=true` | Includes `docs_dev/` at build time (unless `--public-only`) |
 | `HELP_DATA_DUMP` | Overrides the dump path used for explicit installation and update detection |
-| `HELP_CHUNK_SIZE` | Characters per chunk (default 3000) |
-| `HELP_OVERLAP_SIZE` | Overlap between chunks (default 500) |
+| `HELP_CHUNK_SIZE` | Characters per chunk (default 1500) |
+| `HELP_OVERLAP_SIZE` | Overlap between chunks (default 200) |
 | `KEEP_VECTOR_SERVICES=true` | Leaves the embeddings container running after a build |
 
 `DEBUG_MODE` controls build inclusion only; `--public-only` overrides it.

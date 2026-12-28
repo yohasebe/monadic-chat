@@ -1038,12 +1038,15 @@ module MonadicSharedTools
         tools: [
           {
             name: "search_manual",
-            description: "Search Monadic Chat's manual for questions about Monadic Chat: its apps, settings, " \
-                         "the work screen, and your own tools. Returns passages with each page's path and url. " \
-                         "Read a whole page with read_manual_page; cite the url as a link. " \
+            description: "Search Monadic Chat's manual. Use it before you tell the user how Monadic Chat works or what " \
+                         "it does: where a control is, what an app or a setting does, what data is sent, why something " \
+                         "is missing, or what you can do here, also when the user does not name Monadic Chat or you " \
+                         "think you know: what you remember of it may be out of date, and a link to it must come from the results. " \
+                         "Not for other questions. Returns passages, each with its page's path and the url of its section; cite that url as " \
+                         "a link. The manual tells what exists; your tools tell what you can do in this chat. " \
                          "At most #{MonadicSharedTools::Manual::SEARCHES_PER_TURN} searches per user message.",
             parameters: [
-              { name: :query, type: "string", description: "What to look for (the manual is in English)", required: true },
+              { name: :query, type: "string", description: "What to look for, in English words: the manual is in English", required: true },
               { name: :limit, type: "integer",
                 description: "Number of pages to return passages of, 1 to #{MonadicSharedTools::Manual::MAX_LIMIT} " \
                              "(default #{MonadicSharedTools::Manual::DEFAULT_LIMIT})", required: false }
@@ -1051,8 +1054,9 @@ module MonadicSharedTools
           },
           {
             name: "read_manual_page",
-            description: "Read a page of Monadic Chat's manual, #{MonadicSharedTools::Manual::PAGE_CHARS} characters " \
-                         "at a time. Continue from next_offset when it is given.",
+            description: "Read a page of Monadic Chat's manual when a passage leaves out a step, a condition or an " \
+                         "exception, #{MonadicSharedTools::Manual::PAGE_CHARS} characters at a time: from the passage's " \
+                         "offset when it has one, or else from 0. Continue from next_offset only as needed.",
             parameters: [
               { name: :path, type: "string", description: "The page's path exactly as search_manual returned it",
                 required: true },

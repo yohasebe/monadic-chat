@@ -75,8 +75,8 @@ Help data is stored locally in Qdrant, separately from the Library and the chat 
 
 1. **Documentation processing**:
    - `rake help:build` runs `scripts/utilities/process_documentation.rb`
-   - The script chunks each markdown file (default 3000 chars per chunk, 500 chars of overlap)
-   - Hierarchical heading paths are preserved with each fragment
+   - The script chunks each markdown file (default 1500 chars per chunk, 200 chars of overlap), between lines, so that lists, tables and code keep their form
+   - The page's title and headings are kept with each fragment and searched with its text
 
 2. **Embedding generation**:
    - Each chunk is sent to the embeddings container as a "passage"
@@ -110,12 +110,12 @@ Used by the installation:
 
 Used only when building the help data with `rake help:build`:
 
-- `HELP_CHUNK_SIZE`: Characters per chunk (default: 3000). Larger chunks give more context per result and less precise matches
-- `HELP_OVERLAP_SIZE`: Characters shared by adjacent chunks (default: 500)
+- `HELP_CHUNK_SIZE`: Characters per chunk (default: 1500). The embedding model reads 512 tokens: the rest of a longer chunk is not searched
+- `HELP_OVERLAP_SIZE`: Characters shared by adjacent chunks (default: 200)
 
 Example:
 ```
-HELP_CHUNK_SIZE=4000
+HELP_CHUNK_SIZE=1000
 ```
 
 ## Development :id=development
@@ -131,19 +131,12 @@ Rebuilding alone does not change the running help database. Internal notes under
 
 ### Processing Details :id=processing-details
 
-- **Section parsing**: Markdown headings up to four levels deep are tracked, and chunks carry their hierarchical heading path
+- **Section parsing**: Markdown headings of all six levels are tracked, and chunks carry their hierarchical heading path. A heading's `:id=` becomes the link to its section
+- **Changelog**: only the newest release is included
 - **Language filtering**: When processing English docs, files under `/ja/`, `/zh/`, `/ko/` are excluded so each language is built separately
 - **Internal docs**: `docs_dev/*.md` is included only by `rake help:build_internal`. `rake help:build` passes `--public-only`, which wins over `DEBUG_MODE` so a developer environment cannot leak internal docs into a release dump
 
 ## Performance Notes :id=performance-notes
-
-### Chunk Size Guidelines :id=chunk-size-guidelines
-
-These apply when building the help data with `HELP_CHUNK_SIZE`:
-
-- **Technical documentation**: Use larger chunks (4000-5000) to preserve code examples
-- **FAQ / short content**: Use smaller chunks (2000-3000) for precise matching
-- **General content**: Default (3000) works well for most cases
 
 ### Search Quality :id=search-quality
 

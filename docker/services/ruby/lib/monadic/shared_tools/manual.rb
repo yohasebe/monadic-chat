@@ -53,8 +53,8 @@ module MonadicSharedTools
         code: 'help_search_failed', action: ACTION }
     end
 
-    # A notice in place of a search of query in the message being answered:
-    # past SEARCHES_PER_TURN, or a query already searched (any case). nil
+    # A notice in place of a search of query in the message being answered: a
+    # query it has the results of (any case), or past SEARCHES_PER_TURN. nil
     # lets the search run, and counts it. The count belongs to the message
     # (its request id), so it starts again with the next one.
     def turn_refusal(session, query)
@@ -62,57 +62,87 @@ module MonadicSharedTools
 
       turn = Monadic::Workspace::RequestContext.current&.request_id
       record = session[TURN_KEY]
-      record = session[TURN_KEY] = { turn: turn, count: 0, queries: [] } unless record.is_a?(Hash) && record[:turn] == turn
-      record[:count] += 1
-      key = query.to_s.strip.downcase
-      repeated = !key.empty? && record[:queries].include?(key)
-      record[:queries] << key unless key.empty? || repeated
+      record = session[TURN_KEY] = { turn: turn, searches: 0, queries: [] } unless record.is_a?(Hash) && record[:turn] == turn
 
-      if record[:count] > SEARCHES_PER_TURN
-        { results: [], notice: 'search_limit_reached',
-          message: "The manual is searched at most #{SEARCHES_PER_TURN} times per message. Answer with what you found." }
-      elsif repeated
+      if record[:queries].include?(query_key(query))
         { results: [], notice: 'duplicate_query_skipped',
           message: 'This query was already searched for this message. Use those results.' }
+      elsif record[:searches] >= SEARCHES_PER_TURN
+        { results: [], notice: 'search_limit_reached',
+          message: "The manual is searched at most #{SEARCHES_PER_TURN} times per message. Answer with what you found." }
+      else
+        record[:searches] += 1
+        nil
       end
     end
 
-    # The address of a page of the manual on the documentation site, or nil.
-    def url_for(path)
+    # query has its results in this message.
+    def searched(session, query)
+      record = session[TURN_KEY] if session.respond_to?(:[])
+      record[:queries] << query_key(query) if record.is_a?(Hash)
+    end
+
+    def query_key(query)
+      query.to_s.strip.downcase
+    end
+
+    # The address of a page of the manual on the documentation site, at the
+    # heading named by anchor when it has one, or nil.
+    def url_for(path, anchor = nil)
       path = path.to_s
       return nil unless path.match?(PAGE_PATH) && !path.include?('..')
-      return SITE if path.casecmp?('README.md')
 
-      SITE + path.delete_suffix('.md')
+      page = case path
+             when 'README.md' then ''
+             when 'CHANGELOG.md' then 'changelog'
+             else path.delete_suffix('.md')
+             end
+      anchor.to_s.match?(/\A[\w-]+\z/) ? "#{SITE}#{page}?id=#{anchor}" : SITE + page
     end
 
     # The passages of rows (HelpEmbeddings rows, nearest first): at most
-    # CHUNKS_PER_PAGE of a page, at most limit pages, RESULT_CHARS in all.
+    # limit pages and RESULT_CHARS characters. Each page's nearest passage
+    # comes before the second ones (CHUNKS_PER_PAGE), so that one long page
+    # does not take the room of the others. offset is where the passage
+    # begins in the page, for read_manual_page.
     def passages(rows, limit)
-      pages = {}
-      rows.each do |row|
-        path = row[:file_path].to_s
-        next if path.empty?
-
-        page = pages[path] ||= []
-        page << row if page.length < CHUNKS_PER_PAGE
-      end
+      pages = rows.reject { |row| row[:file_path].to_s.empty? }.group_by { |row| row[:file_path].to_s }.first(limit)
+      ranked = (0...CHUNKS_PER_PAGE).flat_map { |rank| pages.filter_map { |_, chunks| chunks[rank] } }
       left = RESULT_CHARS
-      results = []
-      pages.first(limit).each do |path, chunks|
-        chunks.each do |row|
-          return results if left <= 0
+      ranked.each_with_object([]) do |row, results|
+        break results if left <= 0
 
-          text = row[:text].to_s[0, left]
-          left -= text.length
-          results << { title: row[:title], path: path, url: url_for(path), heading: row[:heading], text: text }
-        end
+        path = row[:file_path].to_s
+        text = row[:text].to_s[0, left]
+        left -= text.length
+        results << { title: row[:title], path: path, url: url_for(path, anchor_of(row)), heading: row[:heading],
+                     offset: offset_of(row), text: text }.compact
       end
-      results
+    end
+
+    def offset_of(row)
+      metadata = row[:metadata]
+      metadata['offset'] if metadata.is_a?(Hash)
+    end
+
+    def anchor_of(row)
+      metadata = row[:metadata]
+      metadata['anchor'] if metadata.is_a?(Hash)
     end
 
     # The text of a page from its passages in order, without the part each
-    # passage repeats of the one before.
+    # passage repeats of the one before. The index says how long that part
+    # is; in an index made before it did, it is looked for.
+    def page_text(snippets)
+      return joined(snippets.map { |s| s[:text] }) unless snippets.all? { |s| s[:metadata].is_a?(Hash) && s[:metadata]['offset'] }
+
+      snippets.each_with_object(+'') do |snippet, page|
+        overlap = snippet[:metadata]['overlap']
+        page << "\n\n" if overlap.nil? && !page.empty?
+        page << snippet[:text].to_s[overlap.to_i..]
+      end
+    end
+
     def joined(texts)
       texts.each_with_object(+'') do |text, page|
         text = text.to_s
@@ -131,7 +161,8 @@ module MonadicSharedTools
         query = query.to_s.strip
         return { error: 'Give a query to search the manual for.' } if query.empty?
 
-        refusal = Manual.turn_refusal(session || @session, query)
+        session ||= @session
+        refusal = Manual.turn_refusal(session, query)
         return refusal if refusal
 
         limit = limit.to_i
@@ -140,6 +171,7 @@ module MonadicSharedTools
         Manual.with_database do |db, state|
           rows = db.find_closest_text_multi(query, chunks_per_result: CHUNKS_PER_PAGE, top_n: limit,
                                                    include_internal: false)
+          Manual.searched(session, query)
           { results: Manual.passages(rows, limit), index: state || 'installed' }
         end
       end
@@ -153,7 +185,7 @@ module MonadicSharedTools
           doc = db.list_titles(include_internal: false).find { |entry| entry[:file_path] == path }
           next { error: 'This page is not in the manual. Use a path that search_manual returned.' } unless doc
 
-          text = Manual.joined(db.get_text_snippets(doc[:doc_id], include_internal: false).map { |s| s[:text] })
+          text = Manual.page_text(db.get_text_snippets(doc[:doc_id], include_internal: false))
           part = text[offset, PAGE_CHARS].to_s
           next_offset = offset + part.length
           { title: doc[:title], path: path, url: Manual.url_for(path), text: part,

@@ -55,7 +55,7 @@ rake help:build_internal  # also docs_dev/; never packaged
 ```
 
 - Only files tracked by git are indexed; `docs/ja`, `docs/zh` and `docs/ko` are skipped.
-- `HELP_CHUNK_SIZE` (3000 characters) and `HELP_OVERLAP_SIZE` (500) set the chunking.
+- `HELP_CHUNK_SIZE` (1500 characters) and `HELP_OVERLAP_SIZE` (200) set the chunking.
 - Every build processes the whole corpus.
 - `scripts/help_dump_guard.rb` (`HelpDumpGuard`) refuses to package a dump with internal points.
 

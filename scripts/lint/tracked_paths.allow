@@ -42,7 +42,7 @@ config/linux/licenses/{copyright,common-licenses}/*
 config/jest/jest.config.js
 lib/**/*.rb
 rakelib/*.rake
-scripts/**/*.{rb,js,mjs,sh}
+scripts/**/*.{rb,js,mjs}
 scripts/generate_ui_figures.py
 scripts/generate_work_screen_figures.py
 scripts/generate_tray_icons.py

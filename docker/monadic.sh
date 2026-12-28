@@ -692,6 +692,26 @@ ensure_data_dir() {
 }
 
 
+# The files of the page that are made, not downloaded: the image has no
+# Node.js to make them. Run from the source, they are made here before the
+# image is built; the packaged app brings them.
+make_page_files() {
+  local root="${ROOT_DIR}/.."
+  local vendor="${ROOT_DIR}/services/ruby/public/vendor"
+  if [ ! -f "${root}/scripts/build_js_bundle.mjs" ] || ! command -v node >/dev/null 2>&1; then
+    return 0
+  fi
+  local names="js"
+  [ -f "${vendor}/js/maxgraph.bundle.js" ] || names="${names} maxgraph"
+  [ -f "${vendor}/vega/vega-worker.mjs" ] || names="${names} vega"
+  local name
+  for name in ${names}; do
+    if ! (cd "${root}" && npm run --silent "build:${name}") >/dev/null 2>&1; then
+      echo "[WARNING] npm run build:${name} failed. Run 'npm ci' and build again."
+    fi
+  done
+}
+
 # Function to build Ruby container only
 build_ruby_container() {
   local _lock_acquired=false
@@ -716,12 +736,7 @@ build_ruby_container() {
   else
     gems_hash="unknown"
   fi
-  # Pre-build JS bundle on host if node + esbuild are available (minified),
-  # otherwise Dockerfile fallback will concatenate inside the container.
-  local bundle_script="${ROOT_DIR}/../scripts/build_js_bundle.mjs"
-  if command -v node >/dev/null 2>&1 && [ -f "${bundle_script}" ]; then
-    node "${bundle_script}" 2>/dev/null || true
-  fi
+  make_page_files
 
   # Optional no-cache for diagnostics or user-requested force rebuild
   local build_extra=""
@@ -1475,6 +1490,7 @@ build_docker_compose() {
 
   set_docker_compose
   remove_containers
+  make_page_files
   
   # Create timestamp for log file
   local log_file="${HOME_DIR}/monadic/log/docker_build.log"

@@ -69,3 +69,35 @@ test('a saved choice of a provider that is offered is kept', () => {
   cookie.applySavedSettings();
   expect(document.getElementById('tts-provider').value).toBe('mistral');
 });
+
+// The part of monadic.js that takes the kept model up as the page opens, as it is written there.
+function restoreSpeechRecognition(params) {
+  const source = fs.readFileSync(js('monadic.js'), 'utf8');
+  const start = source.indexOf('  const savedSTTModel = (function() {');
+  const last = 'params["stt_model"] = savedSTTModel;\n  }\n';
+  const end = source.indexOf(last, start);
+  if (start < 0 || end < 0) throw new Error('monadic.js no longer restores the speech recognition model here');
+  new Function('savedSetting', 'saveSetting', '$id', 'params', source.slice(start, end + last.length))(
+    cookie.savedSetting, cookie.saveSetting, (id) => document.getElementById(id), params);
+}
+
+test('a chosen speech recognition model is there again on a page opened anew', () => {
+  const select = () => document.getElementById('stt-model');
+  const other = Array.from(select().options).find(o => o.value && !o.selected).value;
+  cookie.saveSetting('stt-model', other);
+  page(NOT_OFFERED);
+  expect(select().value).not.toBe(other);
+  const params = {};
+  restoreSpeechRecognition(params);
+  expect(select().value).toBe(other);
+  expect(params.stt_model).toBe(other);
+});
+
+test('a kept speech recognition model of a provider that is not offered is not taken up', () => {
+  const before = document.getElementById('stt-model').value;
+  cookie.saveSetting('stt-model', 'cohere-transcribe-2.0');
+  const params = {};
+  restoreSpeechRecognition(params);
+  expect(document.getElementById('stt-model').value).toBe(before);
+  expect(params).toEqual({});
+});

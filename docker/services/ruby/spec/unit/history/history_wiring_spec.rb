@@ -376,6 +376,35 @@ RSpec.describe 'What the handlers write to the history' do
       expect(store.get(kept[:chat_id])['payload']['messages'].map { |m| m['text'] }).to eq([marker, 'from the new tab'])
     end
 
+    # What the page is sent of a chat taken up from the history.
+    def shown_again(kept)
+      other_tab = "tab-#{SecureRandom.hex(4)}"
+      expect(resume_in(other_tab, empty_tab_session(other_tab), kept[:chat_id])).to include('success' => true)
+      of = ->(type) { host.sent.reverse.find { |m| m['type'] == type }['content'] }
+      [of.call('past_messages'), of.call('parameters')]
+    end
+
+    it 'shows a reply that was stopped with its mark, and no other reply' do
+      kept = chat_session(marker, generation: 1)
+      kept[:messages] << { 'mid' => 'm2', 'role' => 'assistant', 'text' => 'Half of', 'interrupted' => true }
+      kept[:messages] << { 'mid' => 'm3', 'role' => 'user', 'text' => 'Go on' }
+      kept[:messages] << { 'mid' => 'm4', 'role' => 'assistant', 'text' => 'The rest' }
+      sync(kept)
+      messages, = shown_again(kept)
+      expect(messages.to_h { |m| [m['mid'], m['interrupted']] }).to eq('m1' => nil, 'm2' => true, 'm3' => nil, 'm4' => nil)
+    end
+
+    it 'opens a chat of the typed Language Practice in Chat, with all its messages' do
+      kept = chat_session(marker, generation: 1)
+      kept[:parameters]['app_name'] = 'LanguagePracticeOpenAI'
+      kept[:messages].each { |m| m['app_name'] = 'LanguagePracticeOpenAI' }
+      kept[:messages] << { 'mid' => 'm2', 'role' => 'assistant', 'text' => 'Good.', 'app_name' => 'LanguagePracticeOpenAI' }
+      sync(kept)
+      messages, parameters = shown_again(kept)
+      expect(parameters['app_name']).to eq('ChatOpenAI')
+      expect(messages.map { |m| m['text'] }).to eq([marker, 'Good.'])
+    end
+
     it 'takes the chat from the tab that had it: work begun for it before is no longer admitted' do
       kept = chat_session(marker, generation: 1)
       sync(kept)

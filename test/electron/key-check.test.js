@@ -124,6 +124,15 @@ describe('provider table', () => {
     }
     expect(fetchImpl).not.toHaveBeenCalled();
   });
+
+  test.each(['"op://V/I/f"', "'op://V/I/f'", '\u201cop://V/I/f\u201d', '  "op://V/I/f"\n', 'op://V/I/f'])(
+    'the settings window takes %j as the reference itself', (pasted) => {
+      const page = fs.readFileSync(path.join(__dirname, '../../app/settings.html'), 'utf8');
+      const written = page.match(/const keyText = (\(value\) => .+);\n/);
+      const keyText = new Function(`return ${written[1]}`)();
+      expect(keyText(pasted)).toBe('op://V/I/f');
+      expect(opReferences.isReference(keyText(pasted))).toBe(true);
+    });
 });
 
 describe('key status', () => {

@@ -17,9 +17,13 @@ require_relative '../../workbench/sent'
 require_relative '../../workbench/revision'
 require_relative '../../workbench/document'
 require_relative '../../turn_state'
+require_relative '../../second_opinion'
 require_relative '../../turn_state/notes'
 
 module WebSocketHelper
+  MADE_FROM_TEXT = ["original_text", "tokens", "html", "thinking",
+                    Monadic::SecondOpinion::STATE_KEY, Monadic::SecondOpinion::RESULT_KEY].freeze
+
   def card_change_busy?(rack, thread, queue)
     WebSocketHelper.sts_going?(rack) || reply_busy?(thread) || (queue && !queue.empty?) || Replies.pending_for?(rack[:chat_id])
   end
@@ -58,9 +62,12 @@ module WebSocketHelper
                  "type" => planning ? "delete_plan" : "delete_result" }
     removed = nil
     result = with_card_plan(rack, obj["mid"], thread, queue) do |plan|
+      next :changed if obj["withdraw"] && !Monadic::Workspace::TurnRange.withdrawable?(plan, obj["request_id"])
+
       if planning
         response["plan"] = plan[:plan]
         response["options"] = Monadic::Workspace::TurnRange.options(plan)
+        response["restricted"] = plan[:restricted]
         next :ok
       end
 
@@ -259,12 +266,22 @@ module WebSocketHelper
     refusal = { "not_accepted" => true, "edit_refused" => true, "mid" => obj["mid"] }
     content = obj["content"]
     edited_message = nil
+    changed = false
     result = with_card_plan(rack_session, obj["mid"], thread, queue) do |plan|
       edited_message = plan[:selected]
-      next :restricted if edited_message["role"] == "assistant" && !plan[:choices].key?("message")
+      next :restricted unless plan[:editable]
+      next :blank unless content.is_a?(String) && !content.strip.empty?
       next :hidden if edited_message["role"] == "system" && hidden_word_in_system_text?(content, rack_session)
 
-      edited_message["text"] = content
+      changed = edited_message["text"] != content
+      if changed
+        edited_message["text"] = content
+        edited_message[Monadic::Workspace::TurnRange::EDITED_AT] = Time.now.utc.iso8601
+        # Nothing made from the earlier text stays, and an offer made on
+        # it, which no longer matches, is withdrawn.
+        Monadic::SecondOpinion.decline(rack_session)
+        MADE_FROM_TEXT.each { |key| edited_message.delete(key) }
+      end
       edited_message["images"] = obj["images"] if obj["images"].is_a?(Array)
       :ok
     end
@@ -275,7 +292,7 @@ module WebSocketHelper
     end
 
     edited_role = edited_message["role"]
-    Monadic::Workbench::Terminal.changed!(rack_session, edited: edited_message) if edited_role == "assistant"
+    Monadic::Workbench::Terminal.changed!(rack_session, edited: edited_message) if changed && edited_role == "assistant"
 
     # Invalidate any Grok compaction blob: the edited message may already be
     # folded into the opaque summary, so the cache is now stale. Dropping it
@@ -291,8 +308,9 @@ module WebSocketHelper
       "content" => "Message updated successfully",
       "mid" => obj["mid"],
       "role" => edited_message["role"],
-      "html" => html_content
-    }
+      "html" => html_content,
+      "edited_at" => edited_message[Monadic::Workspace::TurnRange::EDITED_AT]
+    }.compact
 
     # Include images if they exist
     if edited_message["images"] && edited_message["images"].is_a?(Array) && !edited_message["images"].empty?

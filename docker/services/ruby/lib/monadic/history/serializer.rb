@@ -18,6 +18,7 @@ require_relative '../turn_state/form'
 require_relative '../browser_press'
 require_relative '../second_opinion'
 require_relative '../own_instructions'
+require_relative '../workspace/turn_range'
 
 module Monadic
   module History
@@ -96,6 +97,8 @@ module Monadic
         out['reply_stopped'] = true if out['role'] == 'user' && (raw['reply_stopped'] || raw[:reply_stopped]) == true
         # A reply cut short, by Cancel or by speaking over it: true only.
         out['interrupted'] = true if out['role'] == 'assistant' && (raw['interrupted'] || raw[:interrupted]) == true
+        edited = Monadic::Workspace::TurnRange.edited_at(raw['edited_at'] || raw[:edited_at])
+        out[Monadic::Workspace::TurnRange::EDITED_AT] = edited if edited
         # The user's own instructions it was sent with (the first system
         # message: the ones the chat began with), as payload left them.
         own = Monadic::OwnInstructions.of(raw)

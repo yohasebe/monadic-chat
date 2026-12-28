@@ -2379,6 +2379,25 @@ describe('Workbench', () => {
       expect(opened()).toEqual(['a_shotpng']);
     });
 
+    test('of a message stay out of a chat opened while they are put', async () => {
+      const image = (title) => ({ title, type: 'image/png', data: 'data:image/png;base64,iVBORw0KGgo=' });
+      const before = window.SessionState;
+      let answer;
+      window.monadicFetch.postJson = jest.fn(() => new Promise((resolve) => { answer = resolve; }));
+      window.SessionState = { conversation: { messages: [] } };
+      try {
+        window.Workbench.putDataFiles([image('one.png'), image('two.png')]);
+        await flush();
+        window.SessionState.conversation.messages = [];
+        answer({ attachment_id: 'a_one', name: 'one.png', size: 1 });
+        await flush();
+        expect(window.monadicFetch.postJson).toHaveBeenCalledTimes(1);
+        expect(opened()).toEqual([]);
+      } finally {
+        window.SessionState = before;
+      }
+    });
+
     test('is saved for the work screen and opened as an item, from the button', async () => {
       const input = document.getElementById('workbench-put-input');
       Object.defineProperty(input, 'files', { value: [file('paper.pdf')], configurable: true });

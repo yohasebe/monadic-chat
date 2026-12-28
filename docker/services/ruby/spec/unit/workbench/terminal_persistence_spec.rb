@@ -302,6 +302,8 @@ RSpec.describe Monadic::Workbench::Terminal, 'saved runs' do
     expect(reply.fetch('workbench_runs').first['output']).to eq(sentinel)
     expect(session[:messages].last).not_to have_key('workbench_runs')
     expect(terminal.runs(chat).first['mid']).to eq('a')
+    allow(terminal).to receive(:available_for_session?).and_return(true)
+    expect(terminal.view(session, chat)['runs'].map { |item| item['mid'] }).to eq(['a'])
     expect(Monadic::Workbench::Channel).to have_received(:changed).with(chat)
     expect(WebSocketHelper).to have_received(:update_session_state).with(tab, hash_including(generation: 1))
     expect(history.get(chat)['payload']['messages'][1]['workbench_runs']).to eq(reply['workbench_runs'])

@@ -335,17 +335,7 @@ function attachEventListeners(card) {
       // roles bypass the API call).
       if ((isLastMessage || isLastDisplayedCard) && currentMessage.role === "user") {
         window.CardDeletion.open(mid, function() {
-          const messageInput = $id("message");
-          if (messageInput) {
-            messageInput.value = text;
-            messageInput.focus();
-          }
-          const selectRole = $id("select-role");
-          if (selectRole) selectRole.value = "user";
-          if (Array.isArray(currentMessage.images) && window.Workbench && window.Workbench.putDataFiles) {
-            window.Workbench.putDataFiles(currentMessage.images.filter((image) =>
-              !(image.is_mask || (image.title && image.title.startsWith("mask__")))));
-          }
+          window.CardDeletion.putIntoInput({ text, images: currentMessage.images });
         });
         return;
       }
@@ -413,6 +403,12 @@ function attachEventListeners(card) {
         </button>
       `;
 
+      if (currentMessage.role === "assistant" && window.WorkbenchTerminal && window.WorkbenchTerminal.ranIn(mid)) {
+        const note = document.createElement('p');
+        note.className = 'inline-edit-note text-muted';
+        note.textContent = getTranslation('ui.editDropsRuns', 'Changing the text also removes what this reply ran in the Terminal.');
+        cardTextEl.appendChild(note);
+      }
       cardTextEl.appendChild(buttonRow);
 
       editArea.focus();
@@ -446,11 +442,15 @@ function attachEventListeners(card) {
           e.stopPropagation();
 
           const newText = editArea.value;
+          if (!newText.trim()) {
+            editArea.focus();
+            return;
+          }
 
           // Kept until the server takes the edit, so a refused edit puts the
           // card and the message back as they were.
           window.pendingEdits = window.pendingEdits || {};
-          window.pendingEdits[mid] = { html: cardTextEl._originalContent, text: currentMessage.text };
+          window.pendingEdits[mid] = { html: cardTextEl._originalContent, text: currentMessage.text, newText };
 
           // Update message in the messages array
           currentMessage.text = newText;
@@ -625,6 +625,15 @@ window.CardNotice = (function() {
   return { show, clear };
 })();
 
+// Changes every list of the chat's messages the page keeps (the one shown,
+// the one a hidden tab reads, and what a reload starts from).
+window.changeKeptMessages = function(change) {
+  const state = window.SessionState;
+  const lists = [messages, state && state.conversation && state.conversation.messages, window.__cachedMessages];
+  new Set(lists.filter(Array.isArray)).forEach(change);
+  if (state && typeof state.save === "function") state.save();
+};
+
 // Expose these functions globally so they can be called from other scripts
 // Note: createCard and escapeHtml are now exported from card-renderer.js
 window.attachEventListeners = attachEventListeners;
@@ -649,15 +658,20 @@ window.CardDeletion = (function() {
 
   function cancel(disconnected = false) {
     if (pending) clearTimeout(pending.timer);
+    // The server may have deleted it without the page hearing of it: the
+    // words are given back rather than lost.
+    const unheard = disconnected && pending && pending.payload.message === "DELETE_APPLY" && !pending.payload.withdraw &&
+      (pending.putBack || pending.onDone);
     const dialog = $id("deleteConfirmation");
     if (dialog && dialog.open) window.MonadicDialog.of(dialog).close("cancel");
     if (disconnected && (pending || confirmation)) notice();
     waitingPrompt = pending = confirmation = null;
+    if (unheard) unheard();
   }
 
-  function send(payload, onDone) {
+  function send(payload, onDone, putBack) {
     payload.request = String(++sequence);
-    pending = { payload, onDone, timer: setTimeout(() => cancel(true), 15000) };
+    pending = { payload, onDone, putBack, timer: setTimeout(() => cancel(true), 15000) };
     const result = window.safeWsSend(payload, { silentDrop: true, allowReconnect: false });
     if (!result || !result.sent) cancel(true);
   }
@@ -674,24 +688,45 @@ window.CardDeletion = (function() {
     if (pending && pending.withdrawal && pending.payload.message === "DELETE_PLAN") cancel();
   }
 
-  function withdraw(mid) {
-    waitingPrompt = mid;
+  function withdraw(mid, requestId) {
+    waitingPrompt = { mid, requestId };
     withdrawWhenReady();
+  }
+
+  // Puts a deleted message of the user back into the input, after what is
+  // already written there. A draft for another role is left alone: the
+  // message is shown to be copied instead.
+  function putIntoInput(message) {
+    const input = $id("message");
+    if (!input) return;
+    const role = $id("select-role");
+    if (role && role.value !== "user") {
+      if (input.value) return window.CardNotice.show(message.text);
+      role.value = "user";
+      $dispatch(role, "change");
+    }
+    input.value = input.value ? input.value + "\n\n" + message.text : message.text;
+    $dispatch(input, "input");
+    input.focus();
+    if (Array.isArray(message.images) && window.Workbench && window.Workbench.putDataFiles) {
+      window.Workbench.putDataFiles(message.images.filter((image) =>
+        !(image.is_mask || (image.title && image.title.startsWith("mask__")))));
+    }
   }
 
   function withdrawWhenReady() {
     if (!waitingPrompt || pending || confirmation) return;
-    const mid = waitingPrompt;
+    const { mid, requestId } = waitingPrompt;
     waitingPrompt = null;
     if (!messages.some((m) => m.mid === mid && m.role === "user")) return;
-    open(mid, () => {});
+    send({ message: "DELETE_PLAN", mid, withdraw: true, request_id: requestId }, () => {});
     if (pending) pending.withdrawal = true;
   }
 
   function apply(option, keepDrawn) {
-    const { mid, plan, onDone } = confirmation;
+    const { mid, plan, onDone, withdrawal, putBack } = confirmation;
     confirmation = null;
-    send({ message: "DELETE_APPLY", mid, plan, scope: option.scope, keep_drawn: keepDrawn }, onDone);
+    send({ message: "DELETE_APPLY", mid, plan, scope: option.scope, keep_drawn: keepDrawn, ...withdrawal }, onDone, putBack);
   }
 
   function installationNotice(mid) {
@@ -699,16 +734,69 @@ window.CardDeletion = (function() {
     if (!window.StatusBar.addToError(mid, text)) window.CardNotice.show(text);
   }
 
-  function show(data, onDone) {
+  function clearOwn() {
+    const list = $id("deleteOwn");
+    if (window.MonadicTip) window.MonadicTip.disposeWithin(list);
+    list.replaceChildren();
+    return list;
+  }
+
+  async function copyOwn(text, button) {
+    let ok = false;
+    try {
+      if (window.electronAPI && typeof window.electronAPI.writeClipboard === "function") {
+        ok = (await window.electronAPI.writeClipboard(text)) !== false;
+      } else {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (_) { /* said by the icon */ }
+    button.firstElementChild.className = "fas " + (ok ? "fa-check" : "fa-xmark");
+  }
+
+  // The user's own messages the range holds, a line each: the whole text
+  // when pointed at, and a button to copy it (a single one is on its card,
+  // and named above).
+  function listOwn(option) {
+    const list = clearOwn();
+    for (const mid of option.own || []) {
+      const message = messages.find((m) => m.mid === mid);
+      if (!message) continue;
+      const card = $id(mid);
+      const turn = card && card.dataset.turn;
+      const line = document.createElement("li");
+      const number = line.appendChild(document.createElement("span"));
+      number.className = "delete-own-turn";
+      number.textContent = turn ? "T" + turn : "";
+      const text = line.appendChild(document.createElement("span"));
+      text.className = "delete-own-text";
+      text.tabIndex = 0;
+      text.textContent = message.text;
+      text.title = message.text;
+      const copy = line.appendChild(document.createElement("button"));
+      copy.type = "button";
+      copy.className = "btn btn-sm btn-tool btn-icon";
+      copy.setAttribute("aria-label", getTranslation("ui.deleteOwnCopy", "Copy") + (turn ? " T" + turn : ""));
+      copy.appendChild(document.createElement("i")).className = "fas fa-copy";
+      copy.onclick = () => copyOwn(message.text, copy);
+      list.appendChild(line);
+      if (window.MonadicTip) window.MonadicTip.attach(text, { delay: { show: 200, hide: 0 } });
+    }
+    $toggle($id("deleteOwnChoice"), list.children.length > 1);
+  }
+
+  function show(data, onDone, payload) {
     const { mid, options } = data;
     const card = $id(mid);
     if (!card || !options.length) return notice();
     confirmation = { mid, plan: data.plan, onDone };
+    if (payload.withdraw) confirmation.withdrawal = { withdraw: true, request_id: payload.request_id };
     // Moving the last prompt to the input and removing a failed send
     // can only remove that one message.
     if (onDone) {
       const single = options.find((o) => o.scope === "message");
-      if (!single) {
+      // Only a message nothing follows: a reply may have come meanwhile.
+      if (!single || (!payload.withdraw && single.prompt !== mid)) {
         confirmation = null;
         return notice();
       }
@@ -724,10 +812,7 @@ window.CardDeletion = (function() {
 
     const dialog = $id("deleteConfirmation");
     const radios = dialog.querySelectorAll('input[name="deleteScope"]');
-    const restricted = options.length === 1 && options[0].scope === "below";
-    const label = dialog.querySelector('label[for="deleteScopeBelow"]');
-    label.textContent = restricted ? getTranslation("ui.deleteFromTurn", "This turn and all following turns")
-      : getTranslation("ui.deleteScopeBelow", "This message and all after it");
+    const restricted = data.restricted === true;
     radios.forEach((radio) => {
       radio.disabled = !options.some((o) => o.scope === radio.value);
       radio.checked = radio.value === options[0].scope;
@@ -735,6 +820,13 @@ window.CardDeletion = (function() {
     });
     const box = $id("deleteTakeBackDrawn");
     box.checked = true;
+    const input = $id("message");
+    const role = $id("select-role");
+    const usable = Boolean(input) && !input.disabled && (!input.checkVisibility || input.checkVisibility()) &&
+      (!role || role.value === "user");
+    const putBack = $id("deletePutBack");
+    putBack.checked = usable && !input.value;
+    $toggle($id("deletePutBackAfter"), usable && Boolean(input.value));
     function chosen() {
       const checked = dialog.querySelector('input[name="deleteScope"]:checked');
       return checked && options.find((o) => o.scope === checked.value);
@@ -743,25 +835,38 @@ window.CardDeletion = (function() {
       const option = chosen();
       const first = $id(option.from);
       const body = first && first.querySelector(".card-body");
-      const text = body ? body.textContent.trim() : "";
-      $id("messageToDelete").textContent = text.length > 100 ? text.slice(0, 100) + "…" : text;
+      $id("messageToDelete").textContent = body ? body.textContent.trim().slice(0, 300) : "";
       $id("deleteCount").textContent = getTranslation("ui.deleteCount", "Messages to delete") + " (" + option.count + ")";
       $toggle($id("deleteRestricted"), restricted);
       $toggle($id("deleteAttempt"), option.installed && !restricted);
       $toggle($id("deleteRemains"), option.installed);
       $toggle($id("deleteDrawnChoice"), option.drawn);
+      const prompt = usable && option.prompt && messages.find((m) => m.mid === option.prompt);
+      $toggle($id("deletePutBackChoice"), Boolean(prompt));
+      $toggle($id("deletePutBackWords"), Boolean(prompt && [prompt.images, prompt.attachments].some((list) => Array.isArray(list) && list.length)));
+      listOwn(option);
     }
     $id("deleteScope").onchange = describe;
     describe();
     $id("deleteConfirmButton").onclick = function() {
       const option = chosen();
       if (!confirmation || !option || pending) return;
+      if (usable && option.prompt && putBack.checked) {
+        const prompt = messages.find((m) => m.mid === option.prompt);
+        const kept = prompt && { text: prompt.text };
+        if (kept) confirmation.putBack = () => putIntoInput(kept);
+      }
       apply(option, option.drawn && !box.checked);
       window.MonadicDialog.of(dialog).close("done");
     };
     window.MonadicDialog.of(dialog).open(card.querySelector(".func-delete"));
     dialog.onclose = () => {
-      if (!dialog.open) confirmation = null;
+      if (!dialog.open) {
+        confirmation = null;
+        // Nothing of the messages stays in the closed dialog.
+        clearOwn();
+        $id("messageToDelete").textContent = "";
+      }
       withdrawWhenReady();
     };
   }
@@ -780,38 +885,42 @@ window.CardDeletion = (function() {
       }
       mids.delete(mid);
     }
-    const list = messages;
-    let write = 0;
-    for (const message of list) {
-      if (!gone.has(message.mid)) list[write++] = message;
-    }
-    list.length = write;
+    window.changeKeptMessages((list) => {
+      let write = 0;
+      for (const message of list) {
+        if (!gone.has(message.mid)) list[write++] = message;
+      }
+      list.length = write;
+    });
   }
 
   function receive(data) {
     if (!pending || data.request !== pending.payload.request || data.mid !== pending.payload.mid) return;
-    const { payload, onDone, timer } = pending;
+    const { payload, onDone, putBack, timer } = pending;
     clearTimeout(timer);
     pending = null;
     try {
-      complete(data, payload, onDone);
+      complete(data, payload, onDone, putBack);
     } finally {
       withdrawWhenReady();
     }
   }
 
-  function complete(data, payload, onDone) {
+  function complete(data, payload, onDone, putBack) {
     if (!data.ok) {
       if (data.reason === "changed" && payload.message === "DELETE_APPLY" && !onDone) return open(data.mid);
+      // A message that is no longer as it failed stays, without a word.
+      if (payload.withdraw && data.reason === "changed") return;
       return notice(data.reason);
     }
-    if (data.type === "delete_plan") return show(data, onDone);
+    if (data.type === "delete_plan") return show(data, onDone, payload);
     remove(data.mids);
     updateCardTurnNumbers(data.turn_numbers);
     if (onDone) onDone();
+    if (putBack) putBack();
   }
 
-  return { open, receive, cancel, notice, withdraw, cancelWithdrawal };
+  return { open, receive, cancel, notice, withdraw, cancelWithdrawal, putIntoInput };
 })();
 
 // Global variable to track active edit state
@@ -867,7 +976,7 @@ function cancelEditMode(cardTextEl, editButton) {
     } catch (err) {
       console.error("Error during edit mode cancellation:", err);
       try {
-        cardTextEl.querySelectorAll('.inline-edit-textarea, .cancel-edit, .save-edit').forEach(el => el.remove());
+        cardTextEl.querySelectorAll('.inline-edit-textarea, .inline-edit-note, .cancel-edit, .save-edit').forEach(el => el.remove());
         if (editButton) {
           const icon = editButton.querySelector("i");
           if (icon) {

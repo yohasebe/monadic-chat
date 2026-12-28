@@ -21,6 +21,8 @@ beforeEach(() => {
   `;
 
   // Mock global functions
+  window.markCardEdited = jest.fn();
+  window.changeKeptMessages = (change) => change(window.messages || []);
   global.createCard = jest.fn().mockImplementation(() => {
     return document.createElement('div');
   });

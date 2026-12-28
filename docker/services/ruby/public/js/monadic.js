@@ -336,12 +336,13 @@ document.addEventListener("DOMContentLoaded", async function () {
             const cardElement = window.createCard(
               msg.role,
               badge,
-              msg.html || msg.content || '',
+              msg.html || msg.content || ('<p>' + window.escapeHtml(msg.text || '').replace(/\n/g, '<br>') + '</p>'),
               msg.lang || 'en',
               msg.mid || '',
               msg.active !== false,  // Default to true if not specified
               msg.images || []
             );
+            window.markCardEdited(cardElement, msg);
             const discourseEl = $id("discourse");
             if (discourseEl) discourseEl.appendChild(cardElement);
           } else {

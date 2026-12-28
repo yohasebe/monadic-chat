@@ -1376,10 +1376,20 @@
               </div>
               <div class="form-check" id="deleteScopeBelowRow">
                 <input class="form-check-input" type="radio" name="deleteScope" id="deleteScopeBelow" value="below">
-                <label class="form-check-label" for="deleteScopeBelow" data-i18n="ui.deleteScopeBelow">This message and all after it</label>
+                <label class="form-check-label" for="deleteScopeBelow" data-i18n="ui.deleteFromTurn">This turn and all following turns</label>
               </div>
             </div>
             <p id="deleteCount"></p>
+            <div id="deleteOwnChoice" class="mb-2" style="display: none;">
+              <p class="mb-1" data-i18n="ui.deleteOwn">Your messages in this range</p>
+              <ul id="deleteOwn" class="delete-own"></ul>
+            </div>
+            <div id="deletePutBackChoice" class="form-check mb-2" style="display: none;">
+              <input class="form-check-input" type="checkbox" id="deletePutBack">
+              <label class="form-check-label" for="deletePutBack" data-i18n="ui.deletePutBack">Put the first of them back into the input</label>
+              <div id="deletePutBackWords" class="text-secondary-styled" style="display: none;" data-i18n="ui.deletePutBackWords">Only its words go back, not its images or files.</div>
+              <div id="deletePutBackAfter" class="text-secondary-styled" style="display: none;" data-i18n="ui.deletePutBackAfter">It goes after what is written there now.</div>
+            </div>
             <p style="display: none;" id="deleteRestricted" data-i18n="ui.deleteRestricted">The AI attempted an installation in this turn. Deletion starts at the beginning of this turn and includes all later turns.</p>
             <p style="display: none;" id="deleteAttempt" data-i18n="ui.deleteAttempt">The AI attempted an installation in this selection.</p>
             <p style="display: none;" id="deleteRemains" data-i18n="ui.deleteRemains">Anything installed stays in the environment after deletion.</p>

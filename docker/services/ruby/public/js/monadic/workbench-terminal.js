@@ -91,6 +91,11 @@
     return runs.filter((run) => run.earlier !== true);
   }
 
+  // Whether the reply mid keeps runs, shown now or earlier.
+  function ranIn(mid) {
+    return runs.some((run) => run.mid === mid);
+  }
+
   function keyOf() {
     return absent ? 'absent' : newest().map((run) => run.id).join(' ');
   }
@@ -412,7 +417,7 @@
   }
 
   const api = {
-    set, available: () => available, partName, render, renderPast, leave, forget, held, sent: takeOff, expired,
+    set, available: () => available, ranIn, partName, render, renderPast, leave, forget, held, sent: takeOff, expired,
     onMarks: (fn) => { listener = fn; }
   };
   window.WorkbenchTerminal = api;

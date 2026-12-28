@@ -528,7 +528,8 @@ module Monadic
       # What the page is sent for the chat of session: whether its app has
       # the terminal and, when it has, the chat's runs, their parts as lines.
       # The page of tab (of generation) is told which runs it asked for, and
-      # which are an earlier reply's (earlier: kept, not shown).
+      # which are an earlier reply's (earlier: kept, not shown). mid: the
+      # reply that keeps the run.
       def view(session, chat_id, tab: nil, generation: nil)
         return { 'available' => false } unless available_for_session?(session)
 
@@ -544,6 +545,7 @@ module Monadic
         newest = newest_reply(kept, session[:messages])
         { 'available' => true, 'runs' => kept.map do |run|
           out = shown(run, tab: tab, generation: generation)
+          out['mid'] = run['mid'] if run['mid']
           reply_of(run) == newest ? out : out.merge('earlier' => true)
         end }
       end

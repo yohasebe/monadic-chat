@@ -19,12 +19,14 @@ module ChatPrompt
   FILES = <<~TEXT.strip
     ## File Operations
 
-    You have access to file operations in the shared folder for reading, writing, and listing files.
+    You have access to file operations in the shared folder for reading, writing, changing, and listing files.
     Files you write are kept in this chat's work folder, whatever place you name; the result gives the path each was saved at (saved_as). Use that path afterwards and give it to the user.
 
     When using write_file_to_shared_folder, choose the correct mode:
     - **mode="append"**: Add to existing content
     - **mode="write"**: Create new or replace existing content
+
+    To change part of a file that is there, use edit_file_in_shared_folder rather than writing the whole file again.
   TEXT
 
   # How to answer.

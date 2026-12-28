@@ -246,7 +246,7 @@ The `autonomy` feature controls how much confirmation the assistant seeks before
 | `"medium"` | Default behavior. The assistant follows standard confirmation patterns including the Plan-Approve-Execute protocol for multi-step tasks. |
 | `"low"` | Ask for explicit user confirmation before every action. Always use `propose_plan` for tasks with 2 or more steps. |
 
-When omitted, autonomy defaults to `"medium"` (no prompt injection). AutoForge uses `"high"` to build and fix an application without repeated confirmation prompts.
+When omitted, autonomy defaults to `"medium"` (no prompt injection).
 
 #### Work Screen (desk) :id=desk
 

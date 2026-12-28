@@ -65,7 +65,7 @@ Senders:
 
 `ProgressBroadcaster` also copies each message into the Conduit job record (`Monadic::MCP::JobStore.report`) when the work runs in a Conduit job. Progress is best-effort: errors in progress threads are swallowed.
 
-AutoForge passes a callback to the code agents that calls `send_progress_fragment` with the tab's session ID.
+AutoForge on OpenAI gives the code agent a block that calls `send_progress_fragment` with the tab's session ID; the other code agents send without one.
 
 ## Display
 

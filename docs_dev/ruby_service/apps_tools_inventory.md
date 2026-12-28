@@ -8,7 +8,7 @@ Defined in `MonadicSharedTools::Registry::TOOL_GROUPS` (`lib/monadic/shared_tool
 
 | Group | Tools | UI availability |
 |---|---|---|
-| `file_operations` | `read_file_from_shared_folder`, `write_file_to_shared_folder`, `list_files_in_shared_folder` | — |
+| `file_operations` | `read_file_from_shared_folder`, `write_file_to_shared_folder`, `edit_file_in_shared_folder`, `list_files_in_shared_folder` | — |
 | `file_reading` | `fetch_text_from_file`, `fetch_text_from_pdf`, `fetch_text_from_office` | — |
 | `python_execution` | `run_code`, `run_bash_command`, `check_environment`, `lib_installer` | — |
 | `parallel_python_execution` | `parallel_run_code` | — |
@@ -45,7 +45,7 @@ Groups without a note are always visible. A provider list after a group or tool 
 
 | App | Providers | Imported groups | App tools |
 |---|---|---|---|
-| Auto Forge | OpenAI, Claude, Grok | `planning` (OpenAI, Grok only), `verification` (OpenAI, Grok only) | `generate_application`, `validate_specification`, `list_projects`, `generate_additional_file`, `claude_code_agent` (Claude), `debug_application`, `finish_task`, `grok_code_agent` (Grok), `openai_code_agent` (OpenAI) |
+| Auto Forge | OpenAI, Claude, Grok | those of Chat | `generate_application`, `list_projects`, `add_project_file`, `debug_application` |
 | Chat | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | `session_context`, `file_operations`, `python_execution` (conditional) | — |
 | Code Interpreter | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek | those of Chat, with `python_execution` always visible, and `file_reading`, `planning`, `verification`, `parallel_python_execution`, `image_analysis` (conditional) | `grok_code_agent` (Grok), `openai_code_agent` (OpenAI) |
 | Coding Assistant | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | `file_operations`, `planning`, `python_execution` (conditional, from Chat) | `grok_code_agent` (Grok), `openai_code_agent` (OpenAI) |

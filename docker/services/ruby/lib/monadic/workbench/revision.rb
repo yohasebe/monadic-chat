@@ -17,6 +17,7 @@ module Monadic
     # trash and the copy takes its place (undo).
     module Revision
       DIRNAME = 'revisions'
+      NotKept = Class.new(StandardError)
 
       module_function
 
@@ -38,6 +39,30 @@ module Monadic
         Made.revise(request_id, path, File.join(folder, DIRNAME, label, *rest), chat_id: chat_id)
       end
 
+      # Runs the block, which changes path, once path is kept as it is for
+      # the reply request_id. Raises NotKept, before anything is changed,
+      # when it could not be kept. When the block fails, what was kept for
+      # it is let go: nothing was changed.
+      def changing(request_id, path, chat_id:)
+        before = Made.handled?(request_id, path)
+        revision = keep!(request_id, path, chat_id: chat_id) unless before
+        if Shown.reply?(request_id) && !Made.handled?(request_id, path)
+          raise NotKept, 'It could not be kept as it is now, or the reply has ended: it was not changed.'
+        end
+
+        yield
+      rescue StandardError
+        let_go(request_id, revision) if revision
+        raise
+      end
+
+      def let_go(request_id, revision)
+        Made.forget(request_id, revision['path'])
+        Monadic::Utils::SharedPathGuard.remove_tree!(File.join(Monadic::Utils::Environment.data_path, revision['before']))
+      rescue Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError
+        nil
+      end
+
       # Puts back what revisions (of a deleted message, or of a stopped
       # reply) changed in the chat folder folder_dir; label names the part
       # of the trash it goes to. later: the revisions of the messages after
@@ -51,13 +76,22 @@ module Monadic
           before = rev['before']
           next unless TurnTrash.inside(folder_dir, path) && TurnTrash.inside(folder_dir, before)&.first == DIRNAME
 
+          # A copy that is gone changes nothing: what is there stays, and a
+          # later revision keeps its own copy.
+          next unless present?(before)
+
           following = later.find { |other| other['path'] == path }
           if following
             TurnTrash.move(folder_dir, [following['before']], label)
             following['before'] = before
           elsif present?(path)
-            moved = TurnTrash.move(folder_dir, [path], label)
-            put_back << path if moved == [path] && TurnTrash.put_back(folder_dir, before, path)
+            next unless TurnTrash.move(folder_dir, [path], label) == [path]
+
+            if TurnTrash.put_back(folder_dir, before, path)
+              put_back << path
+            else
+              TurnTrash.take_out(folder_dir, path, label)
+            end
           else
             TurnTrash.move(folder_dir, [before], label)
           end
@@ -128,7 +162,7 @@ module Monadic
           end
         end
       end
-      private_class_method :copy_entry, :present?
+      private_class_method :copy_entry, :present?, :let_go
     end
   end
 end

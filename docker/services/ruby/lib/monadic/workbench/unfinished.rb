@@ -28,10 +28,10 @@ module Monadic
         Shown.drop(request_id, gone)
       end
 
-      # The names of what the finished tools made or showed, as the text of
+      # The names of what the finished tools made, changed or showed, as the text of
       # a reply that wrote none; nil when there is nothing.
       def names_of_finished(request_id)
-        paths = Shown.pending(request_id) + Made.pending(request_id) + Draw.pending(request_id)
+        paths = Shown.pending(request_id) + Made.pending(request_id) + Made.pending_revisions(request_id) + Draw.pending(request_id)
         names = paths.map { |path| File.basename(path) }.uniq
         names.map { |name| "- `#{name}`" }.join("\n") unless names.empty?
       end

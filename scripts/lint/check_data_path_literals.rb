@@ -62,7 +62,6 @@ ACCEPTED_FILES = %w[
   docker/services/ruby/lib/monadic/adapters/read_write_helper.rb
   docker/services/ruby/lib/monadic/adapters/latex_helper.rb
   docker/services/ruby/lib/monadic/adapters/vendors/grok_helper.rb
-  docker/services/ruby/apps/auto_forge/auto_forge_debugger.rb
   docker/services/ruby/lib/monadic/agents/video_analyze_agent.rb
   docker/services/ruby/lib/monadic/adapters/selenium_helper.rb
   docker/services/ruby/lib/monadic/adapters/vendors/gemini_helper.rb

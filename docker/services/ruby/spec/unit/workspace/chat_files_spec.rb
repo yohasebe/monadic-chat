@@ -3,6 +3,7 @@
 require 'spec_helper'
 require 'tmpdir'
 require 'fileutils'
+require_relative '../../../lib/monadic/workbench/caller'
 require_relative '../../../lib/monadic/workspace'
 require_relative '../../../lib/monadic/workspace/chat_files'
 require_relative '../../../lib/monadic/shared_tools/file_operations'
@@ -28,7 +29,7 @@ RSpec.describe 'The files of a chat' do
   let(:files) { Monadic::Workspace::ChatFiles }
   let(:chat) { Monadic::Workspace::Ids.generate(:chat) }
   let(:other_chat) { Monadic::Workspace::Ids.generate(:chat) }
-  let(:caller_of) { ->(chat_id) { Struct.new(:chat_id, :session).new(chat_id, { parameters: { 'app_name' => 'CodingAssistantOpenAI' } }) } }
+  let(:caller_of) { ->(chat_id) { Monadic::Workbench::Caller.new(chat_id: chat_id, session: { parameters: { 'app_name' => 'CodingAssistantOpenAI' } }) } }
   let(:me) { caller_of.call(chat) }
   let(:tools) { Class.new { include MonadicSharedTools::FileOperations }.new }
 

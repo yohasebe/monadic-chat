@@ -22,39 +22,41 @@ RSpec.describe "Tools that show what they made in the work screen" do
   end
 
   describe "AutoForge's debug" do
-    let(:tool) { Class.new { include AutoForgeTools }.new }
-    let(:debugger) { double("debugger") }
-    let(:report) do
-      { success: true, screenshot: "auto_forge/App_1/debug.png", javascript_errors: [], warnings: [],
-        summary: ["✅ Page loaded successfully"], performance: {}, functionality_tests: [] }
+    let(:output) { "#{JSON.generate(success: true, screenshot: 'debug.png', checked_errors: true, javascript_errors: [{ message: 'x is not defined' }], warnings: [], functionality_tests: [], performance: { loadTime: 12 })}\n" }
+    let(:tool) do
+      Class.new { include AutoForgeTools }.new.tap { |own| allow(own).to receive(:send_command).and_return(output) }
     end
+    let(:page) { AutoForge::Projects::Project.new(name: "App_20260101_000000", path: "/data/App_20260101_000000", main: "index.html") }
 
     before do
-      tool.instance_variable_set(:@context, {})
-      allow(tool).to receive(:resolve_project_context).and_return(success: true, project_name: "App", html_path: "/x/index.html")
-      allow(AutoForge::Debugger).to receive(:new).and_return(debugger)
-      allow(debugger).to receive(:check_selenium_or_error).and_return(nil)
-      allow(debugger).to receive(:debug_html).and_return(report)
+      allow(AutoForge::Projects).to receive(:find).and_return(page)
+      allow(Monadic::Utils::SharedPathGuard).to receive(:command_path).and_return("/monadic/data/index.html")
+      allow_any_instance_of(AutoForge::PageCheck).to receive(:check_selenium_or_error).and_return(nil)
+      allow(MonadicSharedTools::BrowserOwner).to receive(:with_job).and_yield
     end
 
-    it "shows the screenshot in the work screen and names it, with no image in the chat" do
-      result = tool.debug_application({ "spec" => { "name" => "App" } }, workbench: workbench)
-      expect(result).to be_a(String)
-      expect(shown).to eq([["auto_forge/App_1/debug.png", workbench]])
-      expect(result).to include("Screenshot: auto_forge/App_1/debug.png")
-      expect(result).to include("shown in the work screen beside the chat")
-    end
-
-    it "takes its arguments as keywords too" do
-      result = tool.debug_application(spec: { name: "App" }, workbench: workbench)
-      expect(result).to include("Screenshot: auto_forge/App_1/debug.png")
-      expect(tool).to have_received(:resolve_project_context).with({ spec: { name: "App" } })
+    it "shows the screenshot in the work screen, and gives what the page did" do
+      result = JSON.parse(tool.debug_application(name: "App", workbench: workbench))
+      expect(shown).to eq([["debug.png", workbench]])
+      expect(result).to include("loaded" => true, "load_ms" => 12, "javascript_errors" => [{ "message" => "x is not defined" }],
+                                "screenshot" => { "status" => "shown_in_work_screen" })
     end
 
     it "says why the screenshot is not in the work screen when it cannot be shown" do
       allow(MonadicSharedTools::WorkbenchTools).to receive(:show_file).and_return("❌ The file was not shown in the work screen: full.")
-      result = tool.debug_application(spec: { name: "App" })
-      expect(result).to include("❌ The file was not shown in the work screen")
+      expect(JSON.parse(tool.debug_application(name: "App"))["screenshot"]).to start_with("❌ The file was not shown")
+    end
+
+    it "does not give an empty list of errors when they could not be read" do
+      allow(tool).to receive(:send_command).and_return(JSON.generate(success: true, checked_errors: false, javascript_errors: []))
+      expect(JSON.parse(tool.debug_application(name: "App"))).not_to have_key("javascript_errors")
+    end
+
+    it "says that the page was not checked when the browser is not there or gives nothing" do
+      allow(tool).to receive(:send_command).and_return("Error")
+      expect(tool.debug_application(name: "App")).to start_with("❌ The page was not checked")
+      allow_any_instance_of(AutoForge::PageCheck).to receive(:check_selenium_or_error).and_return({ error: "No browser.", suggestion: "Start it." })
+      expect(tool.debug_application(name: "App")).to include("No browser. Start it.")
     end
   end
 end

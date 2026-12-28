@@ -6,7 +6,6 @@ require "tmpdir"
 require "fileutils"
 require_relative "../../../lib/monadic/adapters/selenium_helper"
 require_relative "../../../apps/auto_forge/auto_forge_tools"
-require_relative "../../../apps/auto_forge/auto_forge_utils"
 require_relative "../../../lib/monadic/workspace"
 require "digest"
 require_relative "../../../lib/monadic/shared_tools/file_operations"
@@ -59,28 +58,35 @@ RSpec.describe "Reads from the shared folder" do
   end
 
   describe "AutoForge projects" do
-    let(:project) { File.join(@root, "auto_forge", "Tool_20261022") }
-    let(:tools) { Class.new { include AutoForgeTools }.new }
+    let(:projects) { AutoForge::Projects }
+    let(:project) { File.join(@root, "auto_forge", "Tool_20261022_101112") }
+    let(:asked) { [] }
+    let(:writer) { AutoForge::Writer.new(->(prompt) { asked << prompt and { success: true, code: "#!/bin/sh\necho new\n" } }) }
 
     before do
       FileUtils.mkdir_p(project)
       File.write(@secret, "#!/bin/sh\nOPENAI_API_KEY=secret\n")
-      allow(AutoForge::Utils::PathConfig).to receive(:project_base_path).and_return(File.dirname(project))
+      allow(projects).to receive(:base).and_return(File.dirname(project))
     end
 
-    it "reads a script it made, and none behind a link" do
-      File.write(File.join(project, "tool.sh"), "#!/bin/sh\necho hi\n")
-      expect(tools.send(:read_cli_script, project)).to eq([File.join(project, "tool.sh"), "#!/bin/sh\necho hi\n"])
-      File.delete(File.join(project, "tool.sh"))
+    it "takes a script for its own, and none behind a link" do
       File.symlink(@secret, File.join(project, "tool.sh"))
-      expect(tools.send(:read_cli_script, project)).to eq([nil, nil])
+      expect(projects.find("Tool").main).to be_nil
+      linked = projects::Project.new(name: "Tool_20261022_101112", path: project, main: "tool.sh")
+      expect { writer.change(linked, "x") }.to raise_error(AutoForge::Writer::Failed)
+      expect(asked).to eq([])
     end
 
-    it "takes no project details from behind a link" do
-      File.write(@secret, '{"title":"secret"}')
-      File.symlink(@secret, File.join(project, ".autoforge.json"))
-      listed = AutoForgeUtils.list_projects.find { |p| p[:name] == "Tool_20261022" }
-      expect(listed.to_s).not_to include("secret")
+    it "takes no folder behind a link for a project" do
+      FileUtils.mkdir_p(File.join(@root, "helpers"))
+      File.symlink(File.join(@root, "helpers"), File.join(@root, "auto_forge", "Linked_20261022_101113"))
+      expect(projects.all.map(&:title)).to eq(["Tool"])
+    end
+
+    it "keeps a name within the folder of the projects" do
+      ["../helpers", "/etc", "a/../../b", "..", "a\u0000b", ""].each do |name|
+        expect(projects.safe_name(name)).to match(%r{\A[^/\\\0]+\z}).and(satisfy { |safe| !safe.start_with?(".") && !safe.include?("..") })
+      end
     end
   end
 

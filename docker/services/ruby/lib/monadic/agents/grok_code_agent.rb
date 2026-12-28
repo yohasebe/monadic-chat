@@ -5,6 +5,7 @@
 # delegate complex coding tasks to Grok-Code-Fast-1 via the xAI API.
 
 require_relative "../utils/step_progress"
+require_relative "../utils/error_formatter"
 
 module Monadic
   module Agents
@@ -146,7 +147,7 @@ module Monadic
             end
 
             # Check if response is an API error string
-            if response.is_a?(String) && response.include?("[xAI] API Error:")
+            if Monadic::Utils::ErrorFormatter.error_reply?(response)
               return {
                 error: response,
                 success: false
@@ -273,6 +274,8 @@ module Monadic
           parameters: {
             "model" => model,
             "max_tokens" => 32768,
+            # Without it the provider takes its highest, which takes minutes.
+            "reasoning_effort" => "medium",
             "temperature" => 0.0
           },
           messages: messages

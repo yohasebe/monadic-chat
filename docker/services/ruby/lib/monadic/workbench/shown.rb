@@ -140,6 +140,11 @@ module Monadic
           path.split('/').none? { |part| part.empty? || part == '.' || part == '..' }
       end
 
+      # Whether request_id is a reply the server knows, running or ended.
+      def reply?(request_id)
+        !request_id.nil? && defined?(WebSocketHelper::Replies) && !WebSocketHelper::Replies.find(request_id).nil?
+      end
+
       # The reply is running and was not stopped (WebSocketHelper::Replies,
       # loaded with the server's socket).
       def running?(request_id)

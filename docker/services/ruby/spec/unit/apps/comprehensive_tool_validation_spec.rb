@@ -20,8 +20,8 @@ RSpec.describe 'Comprehensive Tool Validation' do
   # (excludes standard tools provided by helpers)
   APPS_WITH_CUSTOM_TOOLS = {
     'auto_forge' => {
-      tools: %w[generate_application generate_additional_file validate_specification list_projects],
-      agents: %w[openai_code_agent claude_code_agent grok_code_agent],
+      tools: %w[generate_application list_projects add_project_file debug_application],
+      agents: [],
       providers: %w[OpenAI Claude Grok]
     },
     'code_interpreter' => {

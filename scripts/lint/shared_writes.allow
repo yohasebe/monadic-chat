@@ -53,11 +53,6 @@ docker/services/ruby/lib/monadic/help/installation.rb | FileUtils.mkdir_p(@direc
 docker/services/ruby/lib/monadic/help/installation.rb | File.open(File.join(@directory, "#{name}.lock"), mode | state | help install locks (state folder)
 docker/services/ruby/lib/monadic/help/installation.rb | Tempfile.create(['progress-' | state | help install journal (state folder)
 docker/services/ruby/lib/monadic/help/installation.rb | File.rename(file.path | state | help install journal (state folder)
-docker/services/ruby/apps/auto_forge/auto_forge.rb | File.open(local, 'wb') | system-temp | patch work folder (Dir.mktmpdir)
-docker/services/ruby/apps/auto_forge/auto_forge.rb | File.write(diff, patch_text) | system-temp | patch work folder (Dir.mktmpdir)
-docker/services/ruby/apps/auto_forge/utils/directory_operations.rb | FileUtils.rm_rf(@test_dir) | test-only | the file's own self-test (Dir.mktmpdir)
-docker/services/ruby/apps/auto_forge/utils/directory_operations.rb | FileUtils.mkdir_p(File.join(@test_dir | test-only | the file's own self-test (Dir.mktmpdir)
-docker/services/ruby/apps/auto_forge/utils/directory_operations.rb | File.write(File.join(@test_dir | test-only | the file's own self-test (Dir.mktmpdir)
 docker/services/ruby/scripts/utilities/process_documentation.rb | FileUtils.mkdir_p(HELP_DATA_DIR) | build-time | builds the help dump in the source tree
 docker/services/ruby/scripts/utilities/process_documentation.rb | File.write(DUMP_PATH | build-time | builds the help dump in the source tree
 docker/services/ruby/scripts/generators/video_generator_grok.rb | FileUtils.mkdir_p(path) | shared-root | the shared folder itself

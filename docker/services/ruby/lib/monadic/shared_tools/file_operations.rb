@@ -10,13 +10,18 @@
 
 require 'fileutils'
 require_relative '../utils/shared_path_guard'
+require_relative '../utils/text_edits'
 require_relative '../workspace/chat_files'
+require_relative '../workbench/made'
+require_relative '../workbench/revision'
 
 module MonadicSharedTools
   module FileOperations
     include MonadicHelper
 
     CHAT_FILES = Monadic::Workspace::ChatFiles
+
+    NOT_RECORDED = [Monadic::Workbench::Made::NotRecorded, Monadic::Workbench::Revision::NotKept].freeze
 
     class HardLinked < StandardError; end
     class NotText < StandardError; end
@@ -76,6 +81,8 @@ module MonadicSharedTools
       guard = Monadic::Utils::SharedPathGuard
       existed = !guard.file_stat(place.full).nil?
       original_size = existed ? guard.file_stat(place.full).size : 0
+      raise HardLinked if existed && guard.file_stat(place.full).nlink > 1
+
       copied_from = nil
       if mode == "append" && !existed && place.moved
         copied_from = copy_source_for_append(filepath, workbench)
@@ -83,10 +90,10 @@ module MonadicSharedTools
 
       guard.mkdir_p!(File.dirname(place.full), strict: true)
       text = content.to_s.encode("UTF-8")
-      if copied_from
-        guard.write_file!(place.full, copied_from[:bytes] + text, strict: true)
-      else
-        guard.write_file!(place.full, text, mode: mode == "append" ? "a" : "w", strict: true)
+      # Added to in one step, so that a write that fails leaves it as it was.
+      so_far = mode == "append" && existed ? guard.read_file!(place.full, strict: true, &:read) : copied_from&.fetch(:bytes)
+      recorded(place.relative, workbench, new: !existed) do
+        guard.write_file!(place.full, so_far ? so_far.b + text.b : text, strict: true)
       end
       stat = guard.file_stat(place.full)
       raise Errno::ENOENT unless stat
@@ -109,8 +116,10 @@ module MonadicSharedTools
       result[:copied_from] = copied_from[:relative] if copied_from
       result[:note] = placement_note(place, copied_from) if place.moved
       result
-    rescue CHAT_FILES::Refused => e
+    rescue CHAT_FILES::Refused, *NOT_RECORDED => e
       { success: false, error: e.message, filepath: filepath }
+    rescue HardLinked
+      { success: false, error: "A file with more than one name (a hard link) is not changed", filepath: filepath }
     rescue Monadic::Utils::SharedPathGuard::InvalidPath => e
       { success: false, error: e.message, filepath: filepath }
     rescue Errno::ENOSPC
@@ -119,6 +128,46 @@ module MonadicSharedTools
       { success: false, error: "Permission denied", filepath: filepath }
     rescue StandardError => e
       { success: false, error: "Error writing file: #{e.class.name.split('::').last}", filepath: filepath }
+    end
+
+    # Replace one part of a text file with another, the rest staying as it
+    # is: a file of this chat's work/ or of one of its projects, or a copy
+    # in work/ of a file of the user's own.
+    def edit_file_in_shared_folder(filepath:, old_text:, new_text:, workbench: nil)
+      place, kept, source = CHAT_FILES.for_change(filepath, caller: workbench, app_name: file_tools_app_name(workbench))
+      guard = Monadic::Utils::SharedPathGuard
+      text = guard.read_file!(source.full, strict: true) do |f|
+        raise HardLinked if f.stat.nlink > 1
+
+        f.read.force_encoding("UTF-8")
+      end
+      raise NotText unless text.valid_encoding? && !text.include?("\0")
+
+      old = old_text.to_s.encode("UTF-8")
+      changed = Monadic::Utils::TextEdits.apply(text, [[old, new_text.to_s.encode("UTF-8")]])
+      copied = source.relative != place.relative
+      guard.mkdir_p!(File.dirname(place.full), strict: true)
+      recorded(copied ? place.relative : kept, workbench, new: copied) { guard.write_file!(place.full, changed, strict: true) }
+
+      result = { success: true, saved_as: place.relative, execution_path: place.container_path,
+                 line: text[0...text.index(old)].count("\n") + 1, lines: changed.lines.count }
+      if copied
+        result[:copied_from] = source.relative
+        result[:note] = placement_note(place, { relative: source.relative })
+      end
+      result
+    rescue CHAT_FILES::Refused, Monadic::Utils::TextEdits::Refused, *NOT_RECORDED => e
+      { success: false, error: e.message, filepath: filepath }
+    rescue HardLinked
+      { success: false, error: "A file with more than one name (a hard link) is not changed", filepath: filepath }
+    rescue NotText
+      { success: false, error: "Not a text file: this tool changes text files only", filepath: filepath }
+    rescue Monadic::Utils::SharedPathGuard::InvalidPath, Errno::ENOENT, Errno::EISDIR, Errno::ENOTDIR
+      { success: false, error: "File not found", filepath: filepath }
+    rescue Errno::ENOSPC
+      { success: false, error: "Not enough disk space", filepath: filepath }
+    rescue StandardError => e
+      { success: false, error: "Error changing file: #{e.class.name.split('::').last}", filepath: filepath }
     end
 
     # List a folder: this chat's work/ when none is named, a folder of this
@@ -178,6 +227,18 @@ module MonadicSharedTools
     def file_tools_app_name(workbench)
       app = workbench&.session&.dig(:parameters, "app_name")
       app.to_s.empty? ? self.class.name : app
+    end
+
+    # Writes path (the block) so that deleting the reply's message takes it
+    # to the chat's trash when it is new (Made), and else puts back what was
+    # there (Revision).
+    def recorded(path, workbench, new:, &write)
+      reply = workbench&.request_id
+      if new
+        Monadic::Workbench::Made.making(reply, path, chat_id: workbench&.chat_id, &write)
+      else
+        Monadic::Workbench::Revision.changing(reply, path, chat_id: workbench&.chat_id, &write)
+      end
     end
 
     # The user's own file the model named, when it is outside the chat:

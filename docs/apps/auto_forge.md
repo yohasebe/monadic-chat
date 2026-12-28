@@ -7,20 +7,22 @@ Auto Forge is available with OpenAI, Anthropic (Claude), and xAI (Grok). It need
 ## What It Makes
 
 - **Web applications**: one HTML file with the CSS and JavaScript inside it, which runs in the browser without a server and loads nothing from outside
-- **Command-line tools**: a standalone script in Python, Ruby, Node.js, or another language suited to the task. On request, Auto Forge also writes a README, a configuration template, or a dependency list (such as `requirements.txt` or `Gemfile`)
+- **Command-line tools**: a standalone script in Python, Ruby, Node.js, or another language suited to the task. On request, Auto Forge also writes files that go with it, such as a README, a settings file, or a dependency list (`requirements.txt` or `Gemfile`)
 
 Examples of web applications: calculators, to-do lists that keep their data in the browser, timers, drawing canvases, memory games, Markdown editors, and color palette generators. Examples of command-line tools: data converters (CSV, JSON, XML), backup helpers, log analyzers, and file organizers.
 
 ## How to Use
 
-1. Select **Auto Forge** under the provider you want to use, and describe what you want to build: its name, what it does, and its features
-2. With OpenAI and xAI, Auto Forge first proposes a step-by-step plan and waits for your approval; you can ask for changes before it starts
-3. Auto Forge generates the application. Code generation for a complex application can take a few minutes; progress is shown in the chat while it runs
-4. Ask for changes to improve it or add features
+1. Select **Auto Forge** under the provider you want to use, and describe what you want to build: its name, what it does, and its features. Auto Forge settles small matters itself and tells you how; it asks only about what would change the whole
+2. Auto Forge has the code written. A complex application can take a few minutes; progress is shown in the chat while it runs. The file is shown on the [work screen](../basic-usage/web-interface.md#work-screen)
+3. Open a web application in your browser to use it: the work screen draws the page without running its scripts
+4. Ask for changes to improve it or add features. You can also mark a place on the work screen and say what to change there
+
+Auto Forge has the tools of [Chat](chat-apps.md) as well: it can look at files on the work screen, search the web, draw diagrams, and, once you allow it, run code.
 
 ### Modifying and Starting Over
 
-To change an application, ask for the changes using the same application name. Auto Forge updates the latest version of that project in the chat. To build it again from scratch under the same name, ask for a fresh start; a new project folder is created.
+To change an application, ask for the changes using the same application name. Auto Forge changes the parts that need it in the latest version of that project in the chat. When the change cannot be completed, the application stays as it was. To build it again from scratch under the same name, ask for a fresh start; a new project folder is created.
 
 Before a turn changes a project, the project is kept as it was. Delete that turn and the project goes back to how it was before it; delete the turn that made the project and the whole project moves to the `trash` folder of the chat's folder. When you stop a reply, what its finished tools changed stays with the stopped reply; delete the turn to take it back.
 
@@ -28,13 +30,14 @@ To see the projects of the chat, ask Auto Forge to list them.
 
 ## Testing Web Applications
 
-Auto Forge can open a generated web application in Chrome in the Selenium container and report:
+After it makes or changes a web application, Auto Forge opens it in Chrome in the Selenium container and gets:
 - JavaScript errors and console warnings
-- Results of trying the forms, buttons, and other interactive elements
-- Load time, DOM ready time, and render time
-- A screenshot of the page, shown in the [work screen](../basic-usage/web-interface.md#work-screen); the conversation names its file
+- Requests the page makes to the outside: the page is opened without a network, so they fail
+- The number of buttons, forms, and other elements on the page
+- The loading time
+- A screenshot of the page, shown in the [work screen](../basic-usage/web-interface.md#work-screen), where the AI can look at it
 
-With OpenAI and xAI, this check runs as part of building a web application. With Claude, it runs when you ask for it.
+When something is wrong, Auto Forge has it corrected and checks again. The check does not press buttons or fill in forms: try the application yourself.
 
 ## Where Projects Are Saved
 

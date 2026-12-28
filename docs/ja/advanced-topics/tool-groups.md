@@ -39,9 +39,10 @@
 
 **使っているアプリ**：Code Interpreter、Jupyter Notebook、Math Tutor、Research Assistant。Chat と Coding Assistant は会話の中で利用者が許可したとき（`desk` で `terminal false` としないかぎり）
 
-#### File Operations（3 ツール）
+#### File Operations（4 ツール）
 - 会話のファイルや、共有フォルダに置いたファイルを読む
 - 会話の作業フォルダ（`conversations/…/work/`）のファイルに書き込む・追記する（AI がほかの場所を指定しても作業フォルダに保存し、保存したパスを結果で返します）
+- 会話のテキストファイルの一部だけを変え、ほかはそのまま残す（会話の外にある利用者のファイルは、作業フォルダに作った写しを変えます）
 - 会話の作業フォルダや、共有フォルダに作ったフォルダの一覧を得る
 
 これらの道具は、ほかの会話のフォルダを読むことも書くことも一覧を得ることもしません。
@@ -59,7 +60,7 @@
 - いくつもの手順がある作業の計画を示す
 - 作業を始める前に、計画を利用者に見せて承認を得る
 
-**使っているアプリ**：ツールを使うアプリの多く。たとえば Code Interpreter、Coding Assistant、Research Assistant、AutoForge（OpenAI、Grok）
+**使っているアプリ**：ツールを使うアプリの多く。たとえば Code Interpreter、Coding Assistant、Research Assistant
 
 #### Parallel Python Execution（1 ツール）
 - 互いに独立した 2〜5 個の Python のコードを並行して実行する
@@ -82,7 +83,7 @@
 - 状態が passed か fixed になるか、3 回試すと、ツールの繰り返しが止まる
 - 実行中は、状態が一時的なカードに表示される
 
-**使っているアプリ**：Code Interpreter、AutoForge（OpenAI、Grok）
+**使っているアプリ**：Code Interpreter
 
 #### App Creation（3 ツール）
 - Monadic Chat のアプリの一覧を得る

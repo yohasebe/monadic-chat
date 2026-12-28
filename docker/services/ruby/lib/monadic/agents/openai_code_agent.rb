@@ -5,6 +5,7 @@
 # delegate complex coding tasks to OpenAI Code via the Responses API.
 
 require_relative "../utils/step_progress"
+require_relative "../utils/error_formatter"
 
 module Monadic
   module Agents
@@ -206,7 +207,7 @@ module Monadic
             end
 
             # Check if response is an API error string
-            if response.is_a?(String) && response.include?("[OpenAI] API Error:")
+            if Monadic::Utils::ErrorFormatter.error_reply?(response)
               Monadic::Utils::ExtraLogger.log { "[OpenAICodeAgent] API error string: #{Monadic::Utils::ExtraLogger.error_body(response)}" }
               return {
                 error: response,

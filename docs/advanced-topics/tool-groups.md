@@ -39,9 +39,10 @@ Each run is shown in the work screen's Terminal tab.
 
 **Apps using this**: Code Interpreter, Jupyter Notebook, Math Tutor, Research Assistant; Chat and Coding Assistant once the user allows it in the chat (unless a `desk` sets `terminal false`)
 
-#### File Operations (3 tools)
+#### File Operations (4 tools)
 - Read files of the chat, or files you put in the shared folder
 - Write or append to files in the chat's work folder (`conversations/…/work/`), whatever place the AI names; the result gives the path each file was saved at
+- Change one part of a text file of the chat, leaving the rest as it is; a file of yours outside the chat is changed in a copy in the work folder
 - List files of the chat's work folder, or of a folder you made in the shared folder
 
 These tools do not read, write or list other chats' folders.
@@ -59,7 +60,7 @@ These tools do not read, write or list other chats' folders.
 - Propose a plan for a task with several steps
 - The plan is shown to the user for approval before the work starts
 
-**Apps using this**: Most apps that use tools, for example Code Interpreter, Coding Assistant, Research Assistant, and AutoForge (OpenAI, Grok)
+**Apps using this**: Most apps that use tools, for example Code Interpreter, Coding Assistant, and Research Assistant
 
 #### Parallel Python Execution (1 tool)
 - Execute 2-5 independent Python code snippets in parallel
@@ -82,7 +83,7 @@ These tools do not read, write or list other chats' folders.
 - The tool loop stops when the status is passed or fixed, or after 3 attempts
 - The status is shown in the temporary card while it runs
 
-**Apps using this**: Code Interpreter, AutoForge (OpenAI, Grok)
+**Apps using this**: Code Interpreter
 
 #### App Creation (3 tools)
 - List the Monadic Chat apps

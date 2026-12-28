@@ -6,7 +6,7 @@ module MonadicSharedTools
   # before the tool runs (ToolRun, WebSocketHelper::ReplySpeech). The tool
   # is not given it.
   module SayFirst
-    TOOLS = %w[create_image edit_image create_video create_music].freeze
+    TOOLS = %w[create_image edit_image create_video create_music generate_application add_project_file].freeze
 
     PARAMETER = {
       name: :say, type: "string", required: true,

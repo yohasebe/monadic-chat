@@ -264,11 +264,26 @@
     }
   }
 
+  // Monadic Chat was started again while the page stayed open: the stop on
+  // purpose is over, and the page connects at once, with what was typed.
+  function serverStarted() {
+    window.silentReconnectMode = false;
+    forgetForSession('silent_reconnect');
+    const ws = window.ws;
+    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+    if (ws) {
+      ws._reconnectAttempts = 0;
+      ws._isReconnecting = false;
+    }
+    reconnect_websocket(ws);
+  }
+
   // Export to window for browser usage
   window.reconnect_websocket = reconnect_websocket;
 
   window.WsReconnectHandler = {
     reconnect_websocket: reconnect_websocket,
+    serverStarted: serverStarted,
     later: later
   };
 

@@ -195,6 +195,14 @@ function withAppPolicy(headers, url) {
   out['Content-Security-Policy'] = [...sent, APP_CSP];
   return out;
 }
+// A window left open over a Stop does not connect by itself until it is told.
+function tellPageServerStarted() {
+  if (!webviewWindow || webviewWindow.isDestroyed()) return;
+  webviewWindow.webContents
+    .executeJavaScript('window.WsReconnectHandler && window.WsReconnectHandler.serverStarted(); undefined')
+    .catch((e) => console.warn('Could not tell the page that the server started:', e));
+}
+
 function openWebViewWindow(url, forceReload = false) {
   writeToScreen(formatMessage('success', 'messages.openingInternalBrowser'));
   if (webviewWindow && !webviewWindow.isDestroyed()) {
@@ -1054,6 +1062,7 @@ class DockerManager {
                         }
 
                         // Then open based on browser mode preference
+                        if (!isRestart) tellPageServerStarted();
                         if (browserMode === 'internal') {
                           openWebViewWindow('http://localhost:4567', isRestart);
                         } else {

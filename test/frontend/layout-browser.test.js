@@ -197,6 +197,7 @@ describe('The columns in a browser', () => {
     const [short, long] = r.names;
     expect(short).toMatchObject({ text: 'a.txt', cut: false });
     expect(long).toMatchObject({ text: `${'long_name_'.repeat(20)}end.jpg`, cut: true, end: 'name_end.jpg', endShown: true, beside: true });
+    expect(Math.abs(long.apart)).toBeLessThan(0.5);
     expect(long.height).toBe(short.height);
   });
 

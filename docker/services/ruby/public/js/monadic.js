@@ -2407,7 +2407,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Set a safety timeout to re-enable controls if they remain disabled
     const safetyTimeout = setTimeout(function() {
-      // Only run if user panel is visible but controls are disabled
+      // Only run if user panel is visible but controls are disabled, and not for an answer
+      if (window.BackgroundReply && window.BackgroundReply.isWaiting()) return;
       if (($id("user-panel") && $id("user-panel").offsetParent !== null) && ($id("send") || {}).disabled) {
         ensureControlsEnabled();
         setAlert(`<i class='fa-solid fa-circle-check'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.readyForInput') : 'Ready for input'}`, "success");

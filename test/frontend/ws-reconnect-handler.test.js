@@ -139,7 +139,7 @@ describe('WsReconnectHandler', () => {
       window.electronAPI = {};
       const handler = loadHandler();
       handler.reconnect_websocket({ readyState: 3, _reconnectAttempts: 5 });
-      expect(global.setAlert).toHaveBeenCalledWith(expect.stringContaining('connects by itself'), 'offline');
+      expect(global.setAlert).toHaveBeenCalledWith(expect.stringContaining('Start Monadic Chat'), 'unreachable');
       jest.advanceTimersByTime(14999);
       expect(window.connect_websocket).not.toHaveBeenCalled();
       jest.advanceTimersByTime(1);

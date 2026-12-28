@@ -1455,9 +1455,6 @@ window.loadedApp = "Chat";
       // Do not attempt reconnection in silent mode
       try { stopPing(); } catch(_) { console.warn("[WebSocket] Ping stop failed:", _); }
       return;
-    } else if (repliesLost > 0) {
-      const interruptedText = getTranslation('ui.messages.replyInterrupted', 'The connection was lost before the reply was complete. Send the message again.');
-      setAlert(`<i class='fa-solid fa-server'></i> ${interruptedText}`, "offline");
     } else {
       const lostText = getTranslation('ui.messages.connectionLost', 'Connection lost');
       setAlert(`<i class='fa-solid fa-server'></i> ${lostText}`, "offline");

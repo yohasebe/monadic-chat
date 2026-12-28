@@ -492,3 +492,43 @@ describe('where the token is taken and used', () => {
     expect(cancel - stop).toBeLessThan(200);
   });
 });
+
+describe('the check for controls left off after Start', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const source = fs.readFileSync(path.join(__dirname, '../../docker/services/ruby/public/js/monadic.js'), 'utf8');
+  const start = source.indexOf('const safetyTimeout = setTimeout(');
+  const check = source.slice(start, source.indexOf('}, 3000);', start) + '}, 3000);'.length);
+
+  function enabledAfterStart(prepare) {
+    jest.useFakeTimers();
+    jest.isolateModules(() => { window.BackgroundReply = require(MODULE); });
+    prepare(window.BackgroundReply);
+    const ensureControlsEnabled = jest.fn();
+    const $id = (id) => (id === 'send' ? { disabled: true } : { offsetParent: document.body });
+    new Function('$id', 'ensureControlsEnabled', 'setAlert', 'webUIi18n', check)($id, ensureControlsEnabled, jest.fn(), undefined);
+    jest.advanceTimersByTime(3000);
+    return ensureControlsEnabled.mock.calls.length;
+  }
+
+  afterEach(() => {
+    jest.useRealTimers();
+    delete window.BackgroundReply;
+  });
+
+  it('turns them on again when nothing is awaited', () => {
+    expect(enabledAfterStart(() => {})).toBe(1);
+  });
+
+  it('leaves them, and Cancel, to an answer sent or running', () => {
+    expect(enabledAfterStart((reply) => reply.expectReply())).toBe(0);
+    expect(enabledAfterStart((reply) => reply.onReplyState({ request_id: 'a', state: 'running' }))).toBe(0);
+  });
+
+  it('turns them on again once the answer is over', () => {
+    expect(enabledAfterStart((reply) => {
+      reply.onReplyState({ request_id: 'a', state: 'running' });
+      reply.onReplyState({ request_id: 'a', state: 'finished', outcome: 'done' });
+    })).toBe(1);
+  });
+});

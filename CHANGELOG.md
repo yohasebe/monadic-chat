@@ -68,7 +68,7 @@
     - The `Menu` tab is called `Information`
     - In the internal browser, the zoom and console buttons are in the status bar, and `Reset All` is in `Session Controls`
     - When Monadic Chat stops and starts again, the internal browser's page connects by itself; open an external browser from the app again
-    - A lost connection or an error is told in a red panel above the status bar, no longer in the conversation or beside the message box
+    - A lost connection or an error is told in the status bar, no longer in the conversation or beside the message box
     - A reply's card says in one line for each item what the AI showed and looked at on the work screen; click the count to see what was sent
     - In Live Conversation, bars beside the button move with the sound that reaches the conversation
     - Texts and drawn documents on the work screen are shown at their whole height and scroll with the tab, and drawings are centered
@@ -206,6 +206,7 @@
     - Speech input with `GPT Transcribe` is given the `Conversation Language` you chose
     - Speech input with `GPT Realtime Whisper` is transcribed again
     - Speech input stopped before the recording begins no longer leaves the page processing
+    - `Cancel` stays while a message sent right after `Start Session` is answered
     - A page that was sent several messages at once no longer stops showing replies
     - A line selected in a text file that is too long to send whole goes to the AI with a note that it was cut
     - Grok apps send images with a message

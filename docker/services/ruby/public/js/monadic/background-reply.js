@@ -326,6 +326,8 @@
     onRefused: onRefused,
     onConnectionLost: onConnectionLost,
     isHeld: function() { return held; },
+    // Whether an answer is running or awaited: controls that are off are off for it.
+    isWaiting: function() { return running.size > 0 || pending.length > 0; },
     // For tests.
     _state: function() { return { running: running.size, pending: pending.length, held: held }; },
     _hold: hold,

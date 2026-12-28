@@ -793,7 +793,7 @@ button.fixed-width {
 #error-box-wrapper,
 #alert-box-wrapper {
   position: fixed;
-  bottom: calc(var(--page-foot) + 12px);
+  bottom: calc(var(--status-bar-height) + 12px);
   right: 12px;
   pointer-events: none;
 }
@@ -3101,7 +3101,6 @@ img.base64-image,
 
 /* The status bar (status-bar.js): one line at the foot of the page. */
 #status-bar {
-  --status-ink: var(--text-primary);
   --status-icon: var(--text-secondary);
   position: fixed;
   left: 0;
@@ -3116,15 +3115,15 @@ img.base64-image,
   padding: 0 1rem;
   background-color: var(--bg-navbar);
   border-top: 1px solid var(--navbar-border);
-  color: var(--status-ink);
+  color: var(--text-primary);
 }
 
-/* The kind of message, by its icon and text; the bar keeps the header's color. */
+/* The kind of message, by its icon alone. */
 #status-bar[data-kind="success"] { --status-icon: var(--pal-green-text); }
 #status-bar[data-kind="info"],
 #status-bar[data-kind="progress"] { --status-icon: var(--pal-accent-text); }
-#status-bar[data-kind="warning"] { --status-icon: var(--pal-amber-text); --status-ink: var(--pal-amber-text); }
-#status-bar[data-kind="danger"] { --status-icon: var(--pal-red-text); --status-ink: var(--pal-red-text); }
+#status-bar[data-kind="warning"] { --status-icon: var(--pal-amber-text); }
+#status-bar[data-kind="danger"] { --status-icon: var(--pal-red-text); }
 
 #status-line {
   position: relative;
@@ -3174,7 +3173,7 @@ img.base64-image,
 #status-detail {
   position: fixed;
   right: 1rem;
-  bottom: calc(var(--page-foot) + var(--spacing-xs));
+  bottom: calc(var(--status-bar-height) + var(--spacing-xs));
   z-index: 1045;
   width: min(40rem, calc(100vw - 2rem));
   max-height: 50vh;
@@ -3198,57 +3197,15 @@ img.base64-image,
   flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 .status-detail-item i {
   margin-right: 0.5rem;
 }
-
-/* A lost connection and errors: they rise from the bar, and the page above
-   gets shorter by their height (--page-foot). */
-#status-alarm {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: var(--status-bar-height);
-  z-index: 1045;
-  box-sizing: border-box;
-  max-height: 40vh;
-  overflow: auto;
-  background-color: var(--pal-red-soft);
-  border-top: 2px solid var(--pal-red-text);
-  color: var(--text-primary);
-  animation: status-alarm-rise 0.2s ease-out;
-}
-@keyframes status-alarm-rise {
-  from { transform: translateY(100%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  #status-alarm { animation: none; }
-}
-.status-alarm-item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm) 1rem;
-}
-.status-alarm-item + .status-alarm-item {
-  border-top: 1px solid var(--pal-red-line);
-}
-.status-alarm-item > i {
-  margin-top: 0.25rem;
-  color: var(--pal-red-text);
-}
-.status-alarm-item > div {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-.status-alarm-heading {
-  color: var(--pal-red-text);
-  font-weight: 600;
-}
-.dark-theme .status-alarm-item .btn-close {
+.status-detail-item[data-kind="warning"] i { color: var(--pal-amber-text); }
+.status-detail-item[data-kind="danger"] i { color: var(--pal-red-text); }
+.dark-theme #status-close,
+.dark-theme .status-detail-item .btn-close {
   filter: invert(1);
 }
 

@@ -219,6 +219,7 @@
     - On the whiteboard, the right arrow key moves the caret of a text being typed when `Easy submit` is on, and its box is as large as the text
     - The console window no longer reloads with `Cmd+R`, `Ctrl+R` or `F5`, and keeps its messages, statuses and buttons when its page loads again
     - The first build of an app started from its source makes the files of the page it needs
+    - When the AI explains Monadic Chat, it calls buttons and settings by the names in your interface language
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - An app's `desk` block takes `second_opinion` to leave the second opinion out

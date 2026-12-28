@@ -9,7 +9,7 @@ The documentation is converted into vectors by a multilingual embedding model th
 ## Features :id=features
 
 - **Local-only retrieval**: Both embedding inference and vector storage run on your machine; no provider API key is needed for help search
-- **Multilingual**: The help data holds the English documentation; questions in Japanese and many other languages find it too
+- **Multilingual**: The help data holds the English documentation; questions in Japanese and many other languages find it too, and the AI is given the names of buttons and settings in your interface language
 - **Passages and pages**: A search returns passages of the pages that match, with each page's link; the AI then reads a whole page when it needs to
 - **Bundled data**: The help data is built from the documentation when Monadic Chat is packaged, and ships inside the Ruby image. It is installed when you choose to
 - **Public content only**: The shipped database and the installation feature use public documentation only
@@ -123,9 +123,10 @@ HELP_CHUNK_SIZE=1000
 ### Adding Documentation :id=adding-documentation
 
 1. Add or modify markdown files in the `docs/` directory
-2. Run `rake help:build` to regenerate the JSON dump
-3. Rebuild and recreate the Ruby container so it uses the new dump
-4. Open **Help Data** in the settings window and install or update the help data
+2. Run `npm run build:names` to update the names of buttons and settings given with the manual
+3. Run `rake help:build` to regenerate the JSON dump
+4. Rebuild and recreate the Ruby container so it uses the new dump
+5. Open **Help Data** in the settings window and install or update the help data
 
 Rebuilding alone does not change the running help database. Internal notes under `docs_dev/` are excluded from the shipped database. `rake help:build_internal` generates a development dump, but both packaging and the help data installer reject internal content, including when `DEBUG_MODE=true`.
 

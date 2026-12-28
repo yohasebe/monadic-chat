@@ -17,6 +17,7 @@ from bs4 import BeautifulSoup
 import json
 from bs4.element import Comment
 import page_responses
+from browser_args import LOCAL_NETWORK_CHECKS
 
 def decode_unicode_references(text):
     """
@@ -126,6 +127,7 @@ def create_driver_options(args):
     options.add_argument('--disable-dev-shm-usage')
     options.add_argument('--no-sandbox')
     options.add_argument('--hide-scrollbars')
+    options.add_argument(LOCAL_NETWORK_CHECKS)
     page_responses.enable(options)
     # HiDPI & viewport sizing for crisp output
     try:

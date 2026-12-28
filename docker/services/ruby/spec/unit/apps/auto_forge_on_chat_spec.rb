@@ -40,7 +40,7 @@ RSpec.describe "AutoForge, built on Chat" do
   it "opens a page the code agent wrote in a browser without a network, with the browser's own protections on" do
     script = File.read(File.expand_path("../../../../python/scripts/utilities/debug_html.py", __dir__))
     expect(script).to include("--proxy-server=http://127.0.0.1:9", "--proxy-bypass-list=<-loopback>", "MAP * ~NOTFOUND",
-                              "for argument in NO_NETWORK:")
+                              '"--webrtc-ip-handling-policy=disable_non_proxied_udp"', "for argument in NO_NETWORK:")
     expect(script).to include("driver.get(address)", 'return f"data:text/html')
     expect(script).not_to match(/disable-web-security|driver\.get\(.*file/)
   end

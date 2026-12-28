@@ -203,23 +203,23 @@ describe('The shared buttons in a browser', () => {
     });
   });
 
-  test('the status bar has the header\'s color for every kind of message, and tells the kind by its text', () => {
+  test('the status bar has the header\'s color for every kind of message, and tells the kind by its icon', () => {
     Object.values(r.statusColors).forEach(({ header, group, page, bars }) => {
       expect(new Set([header.face, group, page]).size).toBe(3);
       bars.forEach((bar) => { expect(bar).toMatchObject(header); });
-      const ink = Object.fromEntries(bars.map((bar) => [bar.kind, bar.ink]));
-      expect(ink.stopped).toBe(ink.success);
-      expect(ink.offline).toBe(ink.success);
-      expect(new Set([ink.success, ink.warning, ink.danger]).size).toBe(3);
+      expect(new Set(bars.map((bar) => bar.ink)).size).toBe(1);
+      const icon = Object.fromEntries(bars.map((bar) => [bar.kind, bar.icon]));
+      expect(icon.stopped).toBe(icon.danger);
+      expect(icon.offline).toBe(icon.progress);
+      expect(new Set([icon.success, icon.progress, icon.warning, icon.danger]).size).toBe(4);
     });
   });
 
-  test('a lost connection and an error stand right above the status bar, and the columns end where they begin', () => {
-    Object.values(r.status).forEach(({ alarm }) => {
-      expect(alarm.height).toBeGreaterThan(60);
-      expect(Math.abs(alarm.gap)).toBeLessThanOrEqual(1);
-      expect(alarm.wide).toBe(true);
-      alarm.columns.forEach((above) => { expect(above).toBeGreaterThanOrEqual(-1); });
+  test('an error and a lost connection are told in the bar, inside it', () => {
+    Object.values(r.status).forEach(({ error, lost }) => {
+      expect(error).toMatchObject({ shows: 'notice', inside: true, apart: true });
+      expect(error.parts).toContain('status-close');
+      expect(lost).toMatchObject({ shows: 'connection', inside: true, apart: true });
     });
   });
 

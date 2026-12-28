@@ -630,6 +630,11 @@ def status_example(name, key):
     """The icon and kind the page shows a status with, read from where it sets that status."""
     source = read('public', 'js', 'monadic', name)
     at = source.find("'%s'" % key)
+    if name == 'status-bar.js':
+        found = re.search(r"<i class='fa-solid (fa-[a-z0-9-]+)'></i> <b>\$\{t\('%s'.*?kind: '([a-z]+)'" % re.escape(key), source)
+        if not found:
+            raise SystemExit('%s no longer shows %s as a status' % (name, key))
+        return found.groups()
     call = source.find('setAlert(', at) if at >= 0 else -1
     if call < 0 or call - at > 400:
         raise SystemExit('%s no longer shows %s as a status' % (name, key))
@@ -649,13 +654,10 @@ def status_kinds(table, color, title):
     for kinds, ink in re.findall(r'((?:#status-bar\[data-kind="\w+"\],?\s*)+)\{[^}]*?--status-icon: var\(--([a-z0-9-]+)\)', css):
         for kind in re.findall(r'data-kind="(\w+)"', kinds):
             colors[kind] = ink
-    faces = {}
-    if '#status-alarm {' in css:
-        colors['offline'], faces['offline'] = 'pal-red-text', 'pal-red-soft'
     examples = [('websocket-handlers.js', 'ui.messages.readyForInput'),
                 ('ws-streaming-handler.js', 'ui.messages.responding'),
                 ('websocket.js', 'ui.messages.operationTimedOut'),
-                ('websocket.js', 'ui.messages.connectionLost')]
+                ('status-bar.js', 'ui.statusBar.notConnected')]
     x, y = 20, 20
     width = max([340] + [int(text_width(label(table, key), TEXT)) + 60 for _, key in examples])
     for i, (name, key) in enumerate(examples):
@@ -665,9 +667,9 @@ def status_kinds(table, color, title):
         ink = color(colors[kind])
         row = y + i * 46
         figure.add('<rect x="%d" y="%d" width="%d" height="36" rx="6" fill="%s" stroke="%s"/>'
-                   % (x, row, width, color(faces[kind]) if kind in faces else '#ffffff', color('pal-grey-line')))
+                   % (x, row, width, '#ffffff', color('pal-grey-line')))
         iw = figure.icon('fa-solid', icon, x + 14, row + 11, 14, ink)
-        figure.text(x + 14 + iw + 8, row + 23, label(table, key), TEXT, ink)
+        figure.text(x + 14 + iw + 8, row + 23, label(table, key), TEXT)
         figure.callout(x + width + 22, row + 18)
     figure.grow(x + width + 31, y + (len(examples) - 1) * 46 + 36)
     return figure

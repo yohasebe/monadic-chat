@@ -222,11 +222,9 @@ async function main() {
           return box(el).bottom;
         });
         window.StatusBar.fail('The provider did not answer.');
-        window.StatusBar.say('Connection lost', 'offline');
-        await new Promise((resolve) => { setTimeout(resolve, 400); });
-        const alarm = box($('status-alarm'));
-        result.alarm = { height: alarm.height, gap: result.state.bar.top - alarm.bottom, wide: alarm.width === window.innerWidth,
-          columns: ['main', 'menu'].map((id) => $(id)).filter((el) => el.offsetWidth > 0).map((el) => alarm.top - box(el).bottom) };
+        result.error = await seen();
+        window.StatusBar.say('Open the page again', 'stopped');
+        result.lost = await seen();
         window.StatusBar.online();
         window.StatusBar.clearErrors();
         $('monadic-spinner').style.display = '';
@@ -259,10 +257,10 @@ async function main() {
         for (const kind of ['success', 'progress', 'warning', 'danger', 'stopped', 'offline']) {
           window.StatusBar.clear();
           window.StatusBar.online();
-          window.StatusBar.say('A message', kind);
+          window.StatusBar.say('<i class="fas fa-check"></i> A message', kind);
           // Colors change over a moment.
           await new Promise((resolve) => { setTimeout(resolve, 100); });
-          bars.push({ kind, face: css('status-bar').backgroundColor, line: css('status-bar').borderTopColor, ink: css('status-message').color });
+          bars.push({ kind, face: css('status-bar').backgroundColor, line: css('status-bar').borderTopColor, ink: css('status-message').color, icon: getComputedStyle(document.querySelector('#status-message i')).color });
         }
         return { header: { face: css('main-nav').backgroundColor, line: css('main-nav').borderBottomColor }, group: css('layout-mode').backgroundColor, page: getComputedStyle(document.body).backgroundColor, bars };
       }, scripts);

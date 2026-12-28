@@ -51,8 +51,8 @@
   // again; another browser has to be opened from the app.
   function cannotConnect() {
     return window.electronAPI
-      ? [getTranslation('ui.messages.connectionRetrying', 'Cannot connect to Monadic Chat. Start it if it is stopped; this page connects by itself.'), 'offline']
-      : [getTranslation('ui.messages.connectionReopen', 'Cannot connect to Monadic Chat. If it was stopped, copy what you typed, start it, and open this page from the app again.'), 'stopped'];
+      ? [getTranslation('ui.messages.connectionRetrying', 'Start Monadic Chat if it is stopped.'), 'unreachable']
+      : [getTranslation('ui.messages.connectionReopen', 'If Monadic Chat was stopped, copy what you typed, start it, and open this page from the app again.'), 'stopped'];
   }
 
   function reconnect_websocket(currentWs, callback) {

@@ -8,15 +8,13 @@
  *   1. that the page is connecting again, or is not connected
  *   2. the work under way: the text of #monadic-spinner while that is shown,
  *      else the last progress said, for as long as it can be cancelled
- *   3. the newest notice (a warning), kept until it is closed
+ *   3. the newest notice (a warning or an error), kept until it is closed
  *   4. the last result
  *
  * A notice never takes the place of the work under way or of its Cancel
  * button: a button counts the notices not shown, and opens them.
  *
- * What stops the user, a lost connection or an error, is told in a panel
- * that rises from the bar (#status-alarm) and nowhere else in the page. The
- * page above gets shorter by the panel's height, so nothing is covered.
+ * A lost connection and an error are told here and nowhere else in the page.
  */
 (function () {
   'use strict';
@@ -24,7 +22,7 @@
   const MAX_NOTICES = 5;
 
   // What each kind of message is to the bar; any other kind is a result.
-  const PLACES = { offline: 'connection', stopped: 'connection', progress: 'progress', warning: 'notice', danger: 'notice' };
+  const PLACES = { offline: 'connection', unreachable: 'connection', stopped: 'connection', progress: 'progress', warning: 'notice', danger: 'notice' };
 
   const SPOKEN_AFTER_MS = 400;
 
@@ -32,7 +30,6 @@
   let progress = null;
   let result = null;
   let notices = [];
-  let errors = []; // { text, mid }: kept until closed
   let startedAt = null;
   let timer = null;
   let speaking = null;
@@ -52,6 +49,7 @@
     return box.content.textContent.replace(/\s+/g, ' ').trim();
   }
 
+  // html: markup of the page's own, never a text from outside it as it is.
   function say(html, kind) {
     const message = { html: String(html), kind };
     const place = PLACES[kind];
@@ -62,35 +60,60 @@
     } else if (place === 'notice') {
       // Said again, it is the newest and counts once.
       notices = notices.filter((n) => plain(n.html) !== plain(message.html));
-      notices.push(message);
-      notices = notices.slice(-MAX_NOTICES);
+      notices = newest([...notices, message]);
     } else result = message;
     render();
   }
 
-  // An error, as text; mid is the message that failed by it, when known.
-  // What the bar says of the work that ended by it no longer holds.
+  // An error is a notice of what failed: text, and the message (mid) that
+  // failed by it, when known. It is text, whatever is in it.
+  function errorNotice(text, mid) {
+    const box = document.createElement('div');
+    box.textContent = text;
+    return {
+      text, mid, kind: 'danger',
+      html: `<i class='fa-solid fa-circle-exclamation' aria-hidden='true'></i> <b>${t('ui.statusBar.errorHeading', 'Error:')}</b> ${box.innerHTML}`
+    };
+  }
+
+  function isError(notice) {
+    return notice.text !== undefined;
+  }
+
+  // As many as are kept: the oldest warnings go before an error does.
+  function newest(list) {
+    const over = list.length - MAX_NOTICES;
+    const warnings = list.filter((n) => !isError(n));
+    const gone = new Set([...warnings, ...list.filter(isError)].slice(0, Math.max(over, 0)));
+    return list.filter((n) => !gone.has(n));
+  }
+
+  // What the bar says of the work that ended by the error no longer holds.
   function fail(text, mid) {
-    const error = { text: String(text), mid: mid || null };
-    errors = errors.filter((e) => e.text !== error.text || e.mid !== error.mid);
-    errors.push(error);
-    errors = errors.slice(-MAX_NOTICES);
+    const error = errorNotice(String(text), mid || null);
+    notices = notices.filter((n) => !isError(n) || n.text !== error.text || n.mid !== error.mid);
+    notices = newest([...notices, error]);
     result = { html: `<i class='fas fa-circle-check'></i> ${t('ui.messages.connected', 'Connected')}`, kind: 'secondary' };
     render();
   }
 
-  // Adds a line to the error of a message; false when it is not shown.
+  // Adds a line to the error of a message; false when it is not kept.
   function addToError(mid, text) {
-    const error = errors.find((e) => e.mid && e.mid === mid);
-    if (!error) return false;
-    error.text += `\n${text}`;
+    const at = notices.findIndex((n) => isError(n) && n.mid && n.mid === mid);
+    if (at < 0) return false;
+    notices[at] = errorNotice(`${notices[at].text}\n${text}`, mid);
     render();
     return true;
   }
 
-  function clearErrors() {
-    errors = [];
+  function keepNotices(kept) {
+    notices = kept;
+    if (!notices.length) detail = null;
     render();
+  }
+
+  function clearErrors() {
+    keepNotices(notices.filter((n) => !isError(n)));
   }
 
   // The page can talk to the server again.
@@ -103,31 +126,27 @@
     progress = null;
     result = null;
     notices = [];
-    errors = [];
     detail = null;
     render();
   }
 
   function close(notice) {
-    notices = notices.filter((n) => n !== notice);
-    if (!notices.length) detail = null;
-    render();
+    keepNotices(notices.filter((n) => n !== notice));
   }
 
   // A notice that no longer holds.
   function withdraw(html) {
     const kept = notices.filter((n) => plain(n.html) !== plain(html));
-    if (kept.length === notices.length) return;
-    notices = kept;
-    if (!notices.length) detail = null;
-    render();
+    if (kept.length !== notices.length) keepNotices(kept);
   }
 
-  // The panel says what happened to the connection; the bar, what goes on.
+  // The page connects again by itself (offline), or once the user has done
+  // what the message says (unreachable), or does not (stopped).
   function connectionState() {
-    return connection.kind === 'offline'
-      ? { html: `<i class='fa-solid fa-spinner fa-spin'></i> ${t('ui.statusBar.reconnecting', 'Connecting again')}`, kind: 'progress' }
-      : { html: `<i class='fa-solid fa-plug-circle-xmark'></i> ${t('ui.statusBar.notConnected', 'Not connected')}`, kind: 'secondary' };
+    const message = connection.kind === 'offline' ? '' : `${connection.html.replace(/<i\s[^<>]*><\/i>/g, '').trim()} `;
+    return connection.kind !== 'stopped'
+      ? { html: `<i class='fa-solid fa-spinner fa-spin'></i> <b>${t('ui.statusBar.reconnecting', 'Connecting again.')}</b> ${message}${t('ui.statusBar.draftKept', 'What you typed stays here.')}`, kind: 'progress' }
+      : { html: `<i class='fa-solid fa-plug-circle-xmark'></i> <b>${t('ui.statusBar.notConnected', 'Not connected.')}</b> ${message}`, kind: 'danger' };
   }
 
   // What the bar shows, and as what.
@@ -162,12 +181,15 @@
     if (el) el.textContent = startedAt === null ? '' : clock(Date.now() - startedAt);
   }
 
-  // Read aloud by a screen reader once the text stands still.
-  function speak(text) {
+  // Read aloud by a screen reader once the text stands still; at once, over
+  // what it reads, when it is urgent.
+  function speak(text, urgent) {
     clearTimeout(speaking);
     speaking = setTimeout(() => {
       const live = $id('status-live');
-      if (live && live.textContent !== text) live.textContent = text;
+      if (!live || live.textContent === text) return;
+      live.setAttribute('aria-live', urgent ? 'assertive' : 'polite');
+      live.textContent = text;
     }, SPOKEN_AFTER_MS);
   }
 
@@ -186,66 +208,6 @@
     return line.scrollWidth > line.clientWidth + 1;
   }
 
-  function alarmItem(icon, heading, text, onClose) {
-    const item = document.createElement('div');
-    item.className = 'status-alarm-item';
-    const mark = document.createElement('i');
-    mark.className = `fa-solid ${icon}`;
-    mark.setAttribute('aria-hidden', 'true');
-    const body = document.createElement('div');
-    const head = document.createElement('div');
-    head.className = 'status-alarm-heading';
-    head.textContent = heading;
-    body.append(head);
-    if (text) {
-      const rest = document.createElement('div');
-      rest.textContent = text;
-      body.append(rest);
-    }
-    item.append(mark, body);
-    if (onClose) item.append(closeButton(onClose));
-    return item;
-  }
-
-  let alarmDrawn = '';
-
-  function drawAlarm() {
-    const panel = $id('status-alarm');
-    if (!panel) return;
-    const drawn = JSON.stringify([connection, errors, t('ui.statusBar.errorHeading', '')]);
-    if (drawn !== alarmDrawn) {
-      alarmDrawn = drawn;
-      const items = [];
-      if (connection) {
-        items.push(alarmItem('fa-plug-circle-xmark', plain(connection.html),
-          connection.kind === 'offline' ? t('ui.statusBar.draftKept', 'What you typed stays here. This notice goes away once the page is connected.') : ''));
-      }
-      errors.slice().reverse().forEach((error) => {
-        items.push(alarmItem('fa-circle-exclamation', t('ui.statusBar.errorHeading', 'An error occurred'), error.text, () => {
-          errors = errors.filter((e) => e !== error);
-          render();
-        }));
-      });
-      panel.replaceChildren(...items);
-      panel.hidden = !items.length;
-    }
-    makeRoom(panel);
-  }
-
-  let room = 0;
-
-  // The page above ends where the panel begins. A conversation shown to its
-  // end is still shown to its end.
-  function makeRoom(panel) {
-    const height = panel.hidden ? 0 : panel.offsetHeight;
-    if (height === room) return;
-    room = height;
-    const main = $id('main');
-    const atEnd = main && main.scrollHeight - main.scrollTop - main.clientHeight <= 2;
-    document.documentElement.style.setProperty('--status-alarm-height', `${height}px`);
-    if (atEnd) main.scrollTop = main.scrollHeight;
-  }
-
   function drawDetail(now) {
     const panel = $id('status-detail');
     const items = $id('status-detail-items');
@@ -256,6 +218,7 @@
     items.replaceChildren(...list.map((message) => {
       const item = document.createElement('div');
       item.className = 'status-detail-item';
+      item.dataset.kind = message.kind;
       const text = document.createElement('div');
       text.innerHTML = message.html;
       item.append(text);
@@ -280,7 +243,6 @@
     const now = current();
     if (now.message) put(line, now.message);
     else if (now.as === 'result' && !line.hasAttribute('data-i18n')) put(line, { html: '', kind: 'secondary' });
-    drawAlarm();
     tick(now.stoppable);
     if (!bar) return;
 
@@ -301,12 +263,12 @@
     const full = $id('status-full');
     if (full) {
       full.hidden = true;
-      full.hidden = now.as === 'spinner' || !cut(line);
+      full.hidden = now.as === 'spinner' || !(cut(line) || (now.message && /\n/.test(now.message.text || '')));
       if (full.hidden && detail === 'text') detail = null;
       full.setAttribute('aria-expanded', String(detail === 'text'));
     }
     drawDetail(now);
-    speak(now.as === 'spinner' ? plain($id('monadic-spinner').innerHTML) : line.textContent.trim());
+    speak(now.as === 'spinner' ? plain($id('monadic-spinner').innerHTML) : line.textContent.trim(), bar.dataset.kind === 'danger');
   }
 
   function toggleDetail(which) {

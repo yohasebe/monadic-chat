@@ -5,11 +5,12 @@
 const tick = () => new Promise((resolve) => { setTimeout(resolve, 0); });
 const $ = (id) => document.getElementById(id);
 const shows = () => $('status-bar').dataset.shows;
-// The heading and the text of each item in the panel.
-const told = () => Array.from(document.querySelectorAll('.status-alarm-item')).map((el) => {
-  const [heading, text] = el.querySelector('div').children;
-  return [heading.textContent, text && text.textContent];
-});
+const line = () => $('status-message').textContent.trim();
+// The notices kept, newest first, as their button opens them.
+const kept = () => {
+  if ($('status-detail').hidden) $('status-notices').click();
+  return Array.from(document.querySelectorAll('.status-detail-item')).map((el) => el.textContent.trim());
+};
 
 function page() {
   document.body.className = '';
@@ -26,7 +27,6 @@ function page() {
       <button id="cancel_query" style="display: none"></button>
       <button id="status-close" hidden></button>
     </footer>
-    <div id="status-alarm" role="alert" hidden></div>
     <div id="status-detail" hidden><div id="status-detail-items"></div></div>
     <div id="status-live"></div>`;
 }
@@ -113,81 +113,90 @@ describe('the status bar', () => {
     expect($('status-message').textContent).toBe('Verifying');
   });
 
-  it('tells a lost connection in the panel until it is back, and in the bar what goes on', async () => {
+  it('tells a lost connection first, until it is back', async () => {
     work();
     bar.say('Not saved', 'warning');
     bar.say('Connection lost', 'offline');
     await tick();
     expect(shows()).toBe('connection');
-    expect($('status-message').textContent.trim()).toBe('Connecting again');
+    expect(line()).toBe('Connecting again. What you typed stays here.');
     expect($('status-close').hidden).toBe(true);
-    expect(told()).toEqual([['Connection lost', 'What you typed stays here. This notice goes away once the page is connected.']]);
-    expect($('status-alarm').querySelector('button')).toBeNull();
 
     bar.online();
     expect(shows()).toBe('spinner');
-    expect($('status-alarm').hidden).toBe(true);
-    expect(told()).toEqual([]);
   });
 
-  it('keeps each error until it is closed, newest first, below a lost connection', () => {
+  it('says what to do when the page does not connect by itself, and promises nothing about the message box', () => {
+    bar.say("<i class='fa-solid fa-circle-pause'></i> Reload the page", 'stopped');
+    expect(line()).toBe('Not connected. Reload the page');
+    expect($('status-message').querySelectorAll('i')).toHaveLength(1);
+    expect($('status-bar').dataset.kind).toBe('danger');
+  });
+
+  it('says what to do when Monadic Chat may be stopped and the page still tries', () => {
+    bar.say("<i class='fa-solid fa-server'></i> Start Monadic Chat", 'unreachable');
+    expect(line()).toBe('Connecting again. Start Monadic Chat What you typed stays here.');
+  });
+
+  it('keeps an error when more warnings come than are kept', () => {
+    bar.fail('First');
+    for (let i = 1; i <= 6; i += 1) bar.say(`Warning ${i}`, 'warning');
+    expect(kept()).toEqual(['Warning 6', 'Warning 5', 'Warning 4', 'Warning 3', 'Error: First']);
+  });
+
+  it('keeps each error until it is closed, newest first', () => {
     bar.say('Responding', 'progress');
     bar.fail('First');
     bar.fail('Second');
     bar.fail('First');
-    bar.say('Connection lost', 'offline');
-    expect(told()).toEqual([['Connection lost', expect.any(String)], ['An error occurred', 'First'], ['An error occurred', 'Second']]);
-    bar.online();
-    expect($('status-message').textContent.trim()).toBe('Connected');
-    $('status-alarm').querySelector('.btn-close').click();
-    expect(told()).toEqual([['An error occurred', 'Second']]);
+    expect(shows()).toBe('notice');
+    expect(line()).toBe('Error: First');
+    expect(kept()).toEqual(['Error: First', 'Error: Second']);
+    $('status-close').click();
+    expect(line()).toBe('Error: Second');
+    $('status-close').click();
+    expect(line()).toBe('Connected');
+  });
+
+  it('leaves the work and its Cancel in view while an error waits', async () => {
+    bar.fail('First');
+    work('Making an image');
+    await tick();
+    expect(shows()).toBe('spinner');
+    expect($('status-notices').hidden).toBe(false);
+    expect(kept()).toEqual(['Error: First']);
+  });
+
+  it('takes away the errors alone when they no longer hold', () => {
+    bar.say('Not saved', 'warning');
+    bar.fail('First');
     bar.clearErrors();
-    expect($('status-alarm').hidden).toBe(true);
+    expect(line()).toBe('Not saved');
   });
 
   it('an error given to setAlert reads as it was written', () => {
     require('../../docker/services/ruby/public/js/monadic/alert-manager');
     const words = `Can't reach "A" & <b>B</b>`;
     window.setAlert(words, 'error');
-    expect(document.getElementById('status-alarm').textContent).toContain(words);
-    expect(document.querySelector('#status-alarm b')).toBeNull();
+    expect(line()).toBe(`Error: ${words}`);
+    expect(Array.from($('status-message').querySelectorAll('b')).map((el) => el.textContent)).toEqual(['Error:']);
   });
 
   it('shows an error as text', () => {
     bar.fail('<img src=x onerror="window.ran = 1"> failed');
-    expect($('status-alarm').querySelector('img')).toBeNull();
-    expect(told()[0][1]).toBe('<img src=x onerror="window.ran = 1"> failed');
+    expect($('status-message').querySelector('img')).toBeNull();
+    expect(line()).toBe('Error: <img src=x onerror="window.ran = 1"> failed');
   });
 
-  it('adds a line to the error of a message while it is shown', () => {
+  it('adds a line to the error of a message while it is kept, and offers the whole text', () => {
     bar.fail('Other', 'u2');
     bar.fail('Provider error', 'u3');
+    expect($('status-full').hidden).toBe(true);
     expect(bar.addToError('u3', 'More')).toBe(true);
-    expect(told().map((e) => e[1])).toEqual(['Provider error\nMore', 'Other']);
+    expect($('status-full').hidden).toBe(false);
+    expect(kept()).toEqual(['Error: Provider error\nMore', 'Error: Other']);
     bar.clearErrors();
     expect(bar.addToError('u3', 'More')).toBe(false);
-  });
-
-  it('gives the panel its room, and keeps the end of the conversation in view', () => {
-    const main = $('main');
-    Object.defineProperties(main, { scrollHeight: { value: 1000 }, clientHeight: { value: 400 } });
-    Object.defineProperty($('status-alarm'), 'offsetHeight', { value: 80 });
-    const room = () => document.documentElement.style.getPropertyValue('--status-alarm-height');
-    main.scrollTop = 600;
-    bar.fail('First');
-    expect(room()).toBe('80px');
-    expect(main.scrollTop).toBe(1000);
-    bar.clear();
-    expect(room()).toBe('0px');
-    main.scrollTop = 100;
-    bar.fail('First');
-    expect(main.scrollTop).toBe(100);
-  });
-
-  it('promises to keep the message box only while the page connects again by itself', () => {
-    bar.say('Reload the page', 'stopped');
-    expect(told()).toEqual([['Reload the page', undefined]]);
-    expect($('status-message').textContent.trim()).toBe('Not connected');
   });
 
   it('takes the connection message away when a connection is proved', () => {
@@ -205,7 +214,6 @@ describe('the status bar', () => {
     ws.onProven();
     expect(window.safeWsSend).toHaveBeenCalled();
     expect(shows()).not.toBe('connection');
-    expect($('status-alarm').hidden).toBe(true);
   });
 
   it('opens the notices that wait, newest first, and closes one at a time', async () => {
@@ -280,6 +288,10 @@ describe('the status bar', () => {
     expect($('status-live').textContent).toBe('');
     jest.advanceTimersByTime(500);
     expect($('status-live').textContent).toBe('Two');
+    expect($('status-live').getAttribute('aria-live')).toBe('polite');
+    bar.fail('Failed');
+    jest.advanceTimersByTime(500);
+    expect($('status-live').getAttribute('aria-live')).toBe('assertive');
   });
 
   it('forgets messages and notices when cleared, not the connection', () => {
@@ -289,6 +301,6 @@ describe('the status bar', () => {
     expect($('status-message').textContent).toBe('');
     bar.say('Stopped', 'stopped');
     bar.clear();
-    expect(told()).toEqual([['Stopped', undefined]]);
+    expect(line()).toBe('Not connected. Stopped');
   });
 });

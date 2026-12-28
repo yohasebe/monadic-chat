@@ -17,11 +17,11 @@
 
 /**
  * Display a status message or an error.
- * An error is shown as text in the panel above the status bar: it is given
- * as it is, not escaped. The other types are HTML told to the status bar
+ * An error is a notice in the status bar, shown as text: it is given as it
+ * is, not escaped. The other types are HTML told to the status bar
  * (status-bar.js), which decides what it shows: progress (work under way),
- * warning and danger (a notice, kept until closed), offline and stopped (the
- * connection), and the results success, info and secondary.
+ * warning and danger (a notice, kept until closed), offline, unreachable
+ * and stopped (the connection), and the results success, info and secondary.
  * @param {string|Object} text - Message text or object with content property
  * @param {string} alertType - One of the types above, or error
  */
@@ -40,7 +40,7 @@ function setAlert(text, alertType) {
       msg = "Something went wrong.";
     }
 
-    // The panel has its own icon; the rest is text, whatever is in it.
+    // The bar has its own icon; the rest is text, whatever is in it.
     window.StatusBar.fail(String(msg).replace(/<i\s[^<>]*><\/i>/g, '').trim());
   } else {
     // Translate known status messages

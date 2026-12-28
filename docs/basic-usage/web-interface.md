@@ -131,10 +131,10 @@ The bar at the foot of the page shows what Monadic Chat is doing now:
 
 1. Ready, or a step is done.
 2. Work under way. The time it has taken is at the right, with **Cancel** to stop it.
-3. A notice, in amber or red. It stays until you close it with ×.
-4. The page is not connected to Monadic Chat, or an error occurred. A red panel rises above the bar; an error stays there until you close it with ×. In the internal browser, the page connects by itself once Monadic Chat runs, and what you typed stays in the message box. In an external browser, after Monadic Chat was stopped, copy what you typed and open the page from the app again.
+3. A notice or an error, with an amber or red icon. It stays until you close it with ×.
+4. The page is not connected to Monadic Chat. In the internal browser, the page connects by itself once Monadic Chat runs, and what you typed stays in the message box. In an external browser, after Monadic Chat was stopped, copy what you typed and open the page from the app again.
 
-A notice that comes while the AI is working waits behind a button that counts the notices; click it to read them. When the bar cannot show the whole text, click **Full text**.
+A notice or an error that comes while the AI is working waits behind a button that counts the notices; click it to read them. When the bar cannot show the whole text, click **Full text**.
 
 ## Message Cards :id=message-cards
 

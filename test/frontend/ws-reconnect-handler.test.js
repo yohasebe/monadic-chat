@@ -79,6 +79,34 @@ describe('WsReconnectHandler', () => {
     return window.WsReconnectHandler;
   }
 
+  describe('serverStarted', () => {
+    it('ends an intentional stop and connects at once', () => {
+      sessionStorage.setItem('silent_reconnect', 'true');
+      window.silentReconnectMode = true;
+      window.ws = { readyState: 3, _reconnectAttempts: 5, _isReconnecting: true };
+      loadHandler().serverStarted();
+      expect(window.connect_websocket).toHaveBeenCalledTimes(1);
+      expect([window.silentReconnectMode, sessionStorage.getItem('silent_reconnect')]).toEqual([false, null]);
+    });
+
+    it('takes the place of a slow try that waits its turn', () => {
+      const handler = loadHandler();
+      window.ws = { readyState: 3, _reconnectAttempts: 5 };
+      handler.reconnect_websocket(window.ws);
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+      handler.serverStarted();
+      expect(window.connect_websocket).toHaveBeenCalledTimes(1);
+      jest.advanceTimersByTime(60000);
+      expect(window.connect_websocket).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([0, 1])('leaves a connection in state %i as it is', (state) => {
+      window.ws = { readyState: state };
+      loadHandler().serverStarted();
+      expect(window.connect_websocket).not.toHaveBeenCalled();
+    });
+  });
+
   describe('reconnect_websocket', () => {
     it('should not reconnect in silent mode', () => {
       window.silentReconnectMode = true;

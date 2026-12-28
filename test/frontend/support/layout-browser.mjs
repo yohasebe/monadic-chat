@@ -256,7 +256,7 @@ async function wide(browser, base) {
     window.$name(head, name);
     const [start, end] = head.children;
     const box = head.getBoundingClientRect();
-    const seen = { text: head.textContent, height: box.height, cut: start.scrollWidth > start.clientWidth, end: end.textContent,
+    const seen = { text: head.textContent, height: box.height, cut: start.scrollWidth > start.clientWidth, apart: end.getBoundingClientRect().left - start.getBoundingClientRect().right, end: end.textContent,
       endShown: end.getBoundingClientRect().right <= box.right + 0.5, beside: box.right <= bar.lastElementChild.getBoundingClientRect().left };
     bar.remove();
     return seen;

@@ -6484,6 +6484,7 @@ body.side-pane-resizing {
    leaves out its middle, its end (a file's extension) kept. */
 .short-name {
   display: flex;
+  gap: 0; /* a button sets its parts apart */
   min-width: 0;
   white-space: pre;
 }

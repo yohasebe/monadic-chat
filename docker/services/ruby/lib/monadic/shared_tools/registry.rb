@@ -1044,6 +1044,7 @@ module MonadicSharedTools
                          "think you know: what you remember of it may be out of date, and a link to it must come from the results. " \
                          "Not for other questions. Returns passages, each with its page's path and the url of its section; cite that url as " \
                          "a link. The manual tells what exists; your tools tell what you can do in this chat. " \
+                         "The names of buttons and settings in it are English: interface_names, when given, has them as the user sees them; use those (two with a / between them stand in different places: give both). " \
                          "At most #{MonadicSharedTools::Manual::SEARCHES_PER_TURN} searches per user message.",
             parameters: [
               { name: :query, type: "string", description: "What to look for, in English words: the manual is in English", required: true },

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'json'
 require_relative '../help'
 require_relative '../workspace/request_context'
 
@@ -155,6 +156,26 @@ module MonadicSharedTools
       end
     end
 
+    # The names of the interface in its other languages (made by
+    # scripts/build_interface_names.mjs from the app's own translations):
+    # { language => { English name => name } }.
+    def interface_names
+      @interface_names ||= JSON.parse(File.read(File.expand_path('../help/interface_names.json', __dir__), encoding: 'UTF-8'))
+    end
+
+    # The names in texts as the user's interface shows them, for a result:
+    # the manual is in English, and so are the names in it.
+    def names_for(texts, session)
+      parameters = session[:parameters] if session.respond_to?(:[])
+      names = interface_names[(parameters['ui_language'] || parameters[:ui_language]).to_s] if parameters.respond_to?(:[])
+      return {} unless names
+
+      written = texts.flat_map { |text| text.to_s.scan(/`([^`\n]+)`|\*\*([^*\n]+)\*\*/).flatten.compact }
+                     .flat_map { |name| name.split(/\s*[>→]\s*/).map(&:strip) }.uniq
+      shown = names.slice(*written)
+      shown.empty? ? {} : { interface_names: shown }
+    end
+
     module Tools
       # Passages of the manual about query, with each page's path and link.
       def search_manual(query:, limit: DEFAULT_LIMIT, session: nil)
@@ -172,13 +193,15 @@ module MonadicSharedTools
           rows = db.find_closest_text_multi(query, chunks_per_result: CHUNKS_PER_PAGE, top_n: limit,
                                                    include_internal: false)
           Manual.searched(session, query)
-          { results: Manual.passages(rows, limit), index: state || 'installed' }
+          results = Manual.passages(rows, limit)
+          { results: results, index: state || 'installed' }.merge(Manual.names_for(results.map { |r| r[:text] }, session))
         end
       end
 
       # A page of the manual, PAGE_CHARS characters from offset. path must be
       # a page's path exactly as the index holds it.
       def read_manual_page(path:, offset: 0, session: nil)
+        session ||= @session
         path = path.to_s
         offset = [offset.to_i, 0].max
         Manual.with_database do |db, _state|
@@ -189,7 +212,7 @@ module MonadicSharedTools
           part = text[offset, PAGE_CHARS].to_s
           next_offset = offset + part.length
           { title: doc[:title], path: path, url: Manual.url_for(path), text: part,
-            next_offset: next_offset < text.length ? next_offset : nil }
+            next_offset: next_offset < text.length ? next_offset : nil }.merge(Manual.names_for([part], session))
         end
       end
     end

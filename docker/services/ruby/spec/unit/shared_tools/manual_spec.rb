@@ -210,4 +210,50 @@ RSpec.describe MonadicSharedTools::Manual do
       ['../x.md', 'javascript:alert(1).md', 'a b.md', 'x.html'].each { |path| expect(described_class.url_for(path)).to be_nil }
     end
   end
+
+  describe 'the names of the interface' do
+    let(:items) do
+      [item(10, 1, 'Turn on `Easy submit`, or open **Settings > Actions**. `Not a name` and Speech Input stay.'),
+       item(20, 2, 'No names here.', position: 0)]
+    end
+
+    before { allow(installation).to receive(:with_search).and_yield(db, state) }
+
+    def names_in(language)
+      session = { parameters: { 'ui_language' => language } }
+      [host.search_manual(query: 'submit', session: session), host.read_manual_page(path: 'basic-usage/basic-apps.md', session: session)]
+        .map { |result| result[:interface_names] }
+    end
+
+    it 'come with a passage and a page, as the user sees the ones written in it' do
+      table = described_class.interface_names['ja']
+      expect(names_in('ja')).to all(eq(table.slice('Easy submit', 'Settings', 'Actions')))
+      expect(names_in('ja').first.values).to all(match(/[^[:ascii:]]/))
+    end
+
+    it 'come in the language of the chat the app answers, where no session is given' do
+      host.instance_variable_set(:@session, { parameters: { 'ui_language' => 'fr' } })
+      french = described_class.interface_names['fr'].slice('Easy submit', 'Settings', 'Actions')
+      expect(host.search_manual(query: 'submit')[:interface_names]).to eq(french)
+      expect(host.read_manual_page(path: 'basic-usage/basic-apps.md')[:interface_names]).to eq(french)
+    end
+
+    it 'are left out where the interface is in English or its language is not known' do
+      expect(names_in('en')).to eq([nil, nil])
+      expect(names_in(nil)).to eq([nil, nil])
+      expect(host.search_manual(query: 'submit', session: {})).not_to have_key(:interface_names)
+    end
+
+    it 'are left out where none is written' do
+      result = host.read_manual_page(path: 'reference/configuration.md', session: { parameters: { 'ui_language' => 'ja' } })
+      expect(result).to include(text: 'No names here.')
+      expect(result).not_to have_key(:interface_names)
+    end
+
+    it 'are known in every other language of the interface, and are no names of apps' do
+      expect(described_class.interface_names.keys).to match_array(%w[ja zh ko es fr de])
+      expect(described_class.interface_names.values).to all(include('Easy submit', 'Settings'))
+      expect(described_class.interface_names['ja']).not_to have_key('Chat')
+    end
+  end
 end

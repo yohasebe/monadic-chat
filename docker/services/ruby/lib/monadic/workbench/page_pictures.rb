@@ -29,13 +29,14 @@ module Monadic
       NAMES = 1000
 
       # The browser a turn ended with: the chat's epoch, the browser's
-      # instance and Selenium session, and the window the tools act on.
-      Binding = Struct.new(:chat, :epoch, :instance, :session, :window) do
+      # instance and Selenium session, the window it shows and the number of
+      # that showing, and the application it is, if any (BrowserOwner.view).
+      Binding = Struct.new(:chat, :epoch, :instance, :session, :window, :shown, :app) do
         # Why it no longer holds (:replaced, :browser_closed, :window), or nil.
         def broken(view = MonadicSharedTools::BrowserOwner.view(chat))
           return :replaced unless Monadic::Workspace::Chats.epoch(chat) == epoch
           return :browser_closed unless view && view.epoch == epoch && view.instance == instance && view.session == session
-          return :window unless view.window == window
+          return :window unless view.window == window && view.shown == shown
 
           nil
         end
@@ -51,15 +52,14 @@ module Monadic
       class << self
         attr_accessor :spawn
 
-        # The browser of chat as the turn ends, or nil when it has no window
+        # The browser of chat as the turn ends (view), or nil when it has no window
         # to picture, or the browser cannot be reached from here
         # (WorkScreen.available?).
-        def binding_for(chat)
+        def binding_for(chat, view = MonadicSharedTools::BrowserOwner.view(chat))
           return nil unless defined?(Monadic::WorkScreen) && Monadic::WorkScreen.respond_to?(:available?) &&
                             Monadic::WorkScreen.available?
 
-          view = MonadicSharedTools::BrowserOwner.view(chat)
-          view&.window ? Binding.new(chat, view.epoch, view.instance, view.session, view.window) : nil
+          view&.window ? Binding.new(chat, view.epoch, view.instance, view.session, view.window, view.shown, view.app) : nil
         end
 
         # Pictures for chat are about to be taken (under the board's lock,
@@ -138,8 +138,8 @@ module Monadic
         def take(chat, item_id, binding)
           board = Board.existing(chat) or return
           guard = MonadicSharedTools::BrowserGuard
-          shot = binding && !guard.local_page?(chat) && snapshot(binding)
-          if shot && guard.local_page?(chat, shot[:url])
+          shot = binding && !guard.local_page?(chat, window: binding.window) && snapshot(binding)
+          if shot && guard.local_page?(chat, shot[:url], window: binding.window)
             board.page_unpictured(item_id)
             return
           end
@@ -166,7 +166,7 @@ module Monadic
         # look gives them; nil when no picture could be taken.
         def snapshot(binding)
           shot = Monadic::WorkScreen::Snapshot.take(binding, deadline: clock + SECONDS)
-          { png: shot[:png], url: Look::Browser.address(shot[:url]), title: Look::Browser.title(shot[:title]) }
+          { png: shot[:png], url: Look::Browser.address(shot[:url]), title: Look::Browser.title(binding.app ? binding.app.name : shot[:title]) }
         rescue StandardError => e
           log(e)
           nil

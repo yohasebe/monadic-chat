@@ -137,3 +137,8 @@ MonadicSharedTools::BrowserOwner.on_closed do |chat|
   Monadic::Workbench::Board.existing(chat)&.closed_browsers!
   Monadic::Workbench::Channel.changed(chat)
 end
+
+# What a chat's browser shows is named by its item: its pages ask again.
+MonadicSharedTools::BrowserOwner.on_shown do |chat|
+  Monadic::Workbench::Channel.changed(chat) if Monadic::Workspace::Ids.valid?(:chat, chat)
+end

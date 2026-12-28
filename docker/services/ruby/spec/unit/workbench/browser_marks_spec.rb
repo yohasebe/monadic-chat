@@ -169,6 +169,9 @@ RSpec.describe Monadic::Workbench::BrowserMarks do
       refused("changed")
       hold(epoch: "old")
       refused("changed")
+      # What the browser shows was loaded again, or switched, since then.
+      hold(shown: -1)
+      refused("changed")
       refused("not_frozen")
     end
   end

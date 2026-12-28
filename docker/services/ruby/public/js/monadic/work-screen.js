@@ -88,6 +88,9 @@
   // Milliseconds the spinner shows at most without the server saying the
   // page stopped loading.
   var LOADING_MS = 20000;
+  // How long the answer to a request about an application is waited for (a
+  // browser may have to start first).
+  var APP_ANSWER_MS = 90000;
   // Milliseconds the URL button waits at most for the browser to draw an
   // address opened, and shows that it waits at the least.
   var OPENING_MS = 60000;
@@ -256,7 +259,9 @@
       t('ui.workbench.browserBackToLive', 'Back to live'));
     v.resume.type = 'button';
     v.resume.hidden = true;
-    v.bar.append(v.back, v.forward, v.address, v.loading);
+    v.running = runningApp();
+    v.app = null;
+    v.bar.append(v.back, v.forward, v.address, v.running.root, v.loading);
     v.markSurface = el('div', 'work-screen-mark-surface');
     v.markSurface.hidden = true;
     if (window.WorkbenchPointer) {
@@ -344,6 +349,100 @@
     return button;
   }
 
+  // An application the browser runs (live states: app): in front, its
+  // name in place of the address, with loading it again and closing it;
+  // behind the page, a button that brings it back.
+  function runningApp() {
+    var a = { root: el('div', 'work-screen-live-app') };
+    a.root.hidden = true;
+    a.name = el('span', 'work-screen-live-app-name');
+    a.apart = el('span', 'work-screen-live-app-apart', t('ui.workbench.appNoNetwork', 'No network'));
+    a.apart.title = t('ui.workbench.appNoNetworkHint', 'The application runs without a connection to the internet or your network.');
+    a.front = appButton('front', 'fa-hammer', t('ui.workbench.appFront', 'Show the application'));
+    a.page = appButton('page', 'fa-globe', t('ui.workbench.appPage', 'Show the web page'));
+    a.reload = appButton('reload', 'fa-rotate-right', t('ui.workbench.appReload', 'Load the application again'));
+    a.close = appButton('close', 'fa-xmark', t('ui.workbench.appClose', 'Close the application'));
+    var icon = el('i', 'fa-solid fa-hammer');
+    icon.setAttribute('aria-hidden', 'true');
+    a.title = el('span', 'work-screen-live-app-title');
+    a.title.append(icon, a.name);
+    a.root.append(a.front, a.title, a.apart, a.reload, a.page, a.close);
+    return a;
+  }
+
+  function appButton(action, icon, label) {
+    var button = navButton(action, icon, label);
+    delete button.dataset.direction;
+    button.dataset.app = action;
+    button.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var v = current();
+      if (!v || !v.app || appAsked || stream === null || typeof window.safeWsSend !== 'function') return;
+      endOperation();
+      var message = { message: 'WORKBENCH_APP', action: action, shown: v.shown, request: appRequest() };
+      if (action === 'reload') message.path = v.app.path;
+      // With no page kept behind it, an address is what is wanted there.
+      typeNext = action === 'page' && !v.address.dataset.shown;
+      setLoading(v, true);
+      window.safeWsSend(message);
+    });
+    return button;
+  }
+
+  // The request about an application that waits for its answer: its number
+  // (0 with none), and the timer that stops waiting.
+  var appAsked = 0;
+  var appSerial = 0;
+  var appTimer = null;
+  var typeNext = false;
+
+  function appRequest() {
+    appSerial += 1;
+    appAsked = appSerial;
+    clearTimeout(appTimer);
+    appTimer = setTimeout(function() { appAnswered(appAsked); }, APP_ANSWER_MS);
+    return appSerial;
+  }
+
+  // Whether request is the one waited for, which is then waited for no more.
+  function appAnswered(request) {
+    if (!appAsked || request !== appAsked) return false;
+    appAsked = 0;
+    clearTimeout(appTimer);
+    setLoading(current(), false);
+    return true;
+  }
+
+  // What the browser shows from this live state on: the application, or the
+  // page. A picture of the other is not kept under the new name.
+  function showsNow(message) {
+    var v = current();
+    if (!v) return;
+    var app = message.app && typeof message.app.name === 'string' ? message.app : null;
+    var before = v.app && v.app.shown ? v.app.path : '';
+    var now = app && app.shown ? app.path : '';
+    v.app = app;
+    v.shown = message.shown;
+    if (before !== now) v.image.hidden = true;
+  }
+
+  function drawApp(v, lock) {
+    var shown = !!(v.app && v.app.shown);
+    v.running.root.hidden = !v.app;
+    v.running.root.classList.toggle('is-shown', shown);
+    [v.back, v.forward, v.address, v.running.front].forEach(function(node) { node.hidden = shown; });
+    [v.running.title, v.running.apart, v.running.reload, v.running.page, v.running.close].forEach(function(node) { node.hidden = !shown; });
+    if (v.app) {
+      v.running.name.textContent = v.app.name;
+      v.running.title.title = v.app.name;
+      v.running.front.title = t('ui.workbench.appFront', 'Show the application') + ': ' + v.app.name;
+      v.running.front.setAttribute('aria-label', v.running.front.title);
+    }
+    [v.running.front, v.running.reload, v.running.page, v.running.close].forEach(function(node) {
+      node.disabled = lock || !!appAsked || v.instance !== subscribed || stream === null;
+    });
+  }
+
   function frameDrawn() {
     return stream !== null && !!drawnFrame && drawnFrame.stream === stream;
   }
@@ -361,6 +460,7 @@
       v.back.disabled = !(ready && v.canGo.back);
       v.forward.disabled = !(ready && v.canGo.forward);
       v.address.disabled = lock;
+      drawApp(v, lock);
       var waiting = mine && stream !== null && !frameDrawn();
       v.loading.hidden = !(v.loadingOn || waiting || (opening && v.instance === desk));
       drawScrollbar(v);
@@ -758,6 +858,10 @@
     if (message.stream !== stream || !v || typeof message.url !== 'string') return;
     v.address.dataset.shown = message.url;
     if (document.activeElement !== v.address) v.address.value = message.url;
+    if (typeNext && !(v.app && v.app.shown)) {
+      typeNext = false;
+      if (!message.url && !v.address.disabled) v.address.focus();
+    }
   }
 
   // The bar shown while the chat has no browser and no page kept: an
@@ -1278,6 +1382,7 @@
     if (message.state === 'live') {
       // Attached; nothing is drawn yet (a picture kept from before stays).
       stream = message.stream;
+      showsNow(message);
       keepPicture();
       drawNav();
       return;
@@ -1953,9 +2058,13 @@
       if (failure) finishOpening(failure);
       else endOpening();
     },
+    // How a request about the application went (workbench_app).
+    appRequest: appRequest,
+    onAppDone: appAnswered,
     // The chat socket (re)opened: a pass asked on the one before is not answered.
     onChatSocketOpen: function() {
       asking = false;
+      appAnswered(appAsked);
       refresh();
     },
     // For tests.

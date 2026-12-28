@@ -13,7 +13,7 @@ import time
 
 import requests
 
-from browser_args import LOCAL_NETWORK_CHECKS
+from browser_args import LOCAL_NETWORK_CHECKS, WEBRTC_POLICY
 
 
 # Import trim utility (available alongside this script in cli_tools/)
@@ -43,6 +43,7 @@ CHROME_ARGS = [
     "--high-dpi-support=1",
     "--hide-scrollbars",
     LOCAL_NETWORK_CHECKS,
+    WEBRTC_POLICY,
 ]
 # The WebDriver session the caller says this browser is (the Monadic server
 # keeps it for the chat that owns the browser). Without one, the session file.

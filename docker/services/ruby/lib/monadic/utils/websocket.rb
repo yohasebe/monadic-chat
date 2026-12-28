@@ -322,6 +322,8 @@ module WebSocketHelper
           handle_ws_workbench_open_attachment(connection, obj, session)
         when "WORKBENCH_OPEN_URL"
           handle_ws_workbench_open_url(connection, obj, session)
+        when "WORKBENCH_APP"
+          handle_ws_workbench_app(connection, obj, session)
         when "WORKBENCH_BROWSER"
           handle_ws_workbench_browser(connection, session)
         when "WORKBENCH_PAGE_TEXT"

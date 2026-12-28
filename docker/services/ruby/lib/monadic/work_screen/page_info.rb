@@ -8,12 +8,15 @@ module Monadic
     # its address (only http(s), without user information, query or
     # fragment). A look, the pictures of a turn and the notice of the
     # user's operation all shape them here. href is the address as the user
-    # sees it, kept for the user only.
+    # sees it, kept for the user only. The address an application is given
+    # (AppPage) is nobody's: it is none here.
     module PageInfo
       TITLE_CHARS = 200
       URL_CHARS = 500
       # Characters of an address kept in full (href).
       HREF_CHARS = 2000
+      # What the addresses of applications end with.
+      APP_DOMAIN = '.app.invalid'
 
       module_function
 
@@ -27,7 +30,7 @@ module Monadic
       # other.
       def address(url)
         uri = URI.parse(url.to_s)
-        return '' unless %w[http https].include?(uri.scheme) && uri.host
+        return '' unless web?(uri)
 
         "#{uri.scheme}://#{host(uri)}#{uri.path}"[0, URL_CHARS]
       rescue URI::InvalidURIError
@@ -39,7 +42,7 @@ module Monadic
       # told to the agent. nil for any other, or one longer than HREF_CHARS.
       def href(url)
         uri = URI.parse(url.to_s)
-        return nil unless %w[http https].include?(uri.scheme) && uri.host
+        return nil unless web?(uri)
 
         text = "#{uri.scheme}://#{host(uri)}#{uri.path}"
         text += "?#{uri.query}" if uri.query
@@ -53,11 +56,15 @@ module Monadic
       # speaking in its own dialogs; '' for any other.
       def origin(url)
         uri = URI.parse(url.to_s)
-        return '' unless %w[http https].include?(uri.scheme) && uri.host
+        return '' unless web?(uri)
 
         host(uri)[0, URL_CHARS]
       rescue URI::InvalidURIError
         ''
+      end
+
+      def web?(uri)
+        %w[http https].include?(uri.scheme) && !uri.host.nil? && !uri.host.downcase.end_with?(APP_DOMAIN)
       end
 
       def host(uri)

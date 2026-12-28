@@ -117,6 +117,27 @@ describe('Workbench', () => {
     require(js('monadic/workbench.js'));
   });
 
+  test('the page of a web application of the chat is run in the browser from its button and its menu, and no other file is', () => {
+    global.fetch = jest.fn(() => new Promise(() => {}));
+    let request = 0;
+    window.WorkScreen = Object.assign({}, window.WorkScreen, { appRequest: () => (request += 1) });
+    const file = (id, path) => entry({ id: id, kind: 'file', preview: 'text', actor: 'agent', status: 'ok', path: path,
+                                       name: path.split('/').pop(), sha256: 'a'.repeat(64), version: 'a'.repeat(64) });
+    const app = 'conversations/c/auto_forge/Timer_20260102_030405/index.html';
+    const others = ['conversations/c/work/index.html', 'conversations/c/auto_forge/Timer/notes.html', 'auto_forge/Timer/index.html'];
+    view([file('i_app', app), ...others.map((path, n) => file(`i_${n}`, path))]);
+    const button = (id) => document.querySelector(`#workbench-view [data-item="${id}"] .workbench-app-run`);
+    button('i_app').click();
+    run('i_app', 'Run in the browser');
+    expect(sent.map((s) => s.payload).filter((m) => m.message === 'WORKBENCH_APP')).toEqual([
+      expect.objectContaining({ action: 'open', path: app, request: 1 }), expect.objectContaining({ action: 'open', path: app, request: 2 })
+    ]);
+    others.forEach((path, n) => {
+      expect(button(`i_${n}`)).toBeNull();
+      expect(menuEntry(`i_${n}`, 'Run in the browser')).toBeNull();
+    });
+  });
+
   test("shows the reply's line about the image in the page's language, with the path only in the note below it", () => {
     const el = card('m-1');
     el.querySelector('.card-text').innerHTML = '<p>Made with a note.</p><p>The image is in the work screen and in the shared folder: <code>' + PATH + '</code></p>';

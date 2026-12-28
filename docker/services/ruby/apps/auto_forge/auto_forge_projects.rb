@@ -17,8 +17,8 @@ module AutoForge
   # (Workbench::Revision), so deleting that turn puts it back.
   module Projects
     DIRNAME = Monadic::Workspace::ChatFiles::PROJECTS
-    PAGE = 'index.html'
-    STAMP = /_\d{8}_\d{6}\z/
+    PAGE = Monadic::Workspace::ChatFiles::PROJECT_PAGE
+    STAMP = Monadic::Workspace::ChatFiles::PROJECT_STAMP
     # What a script's file name ends with.
     SCRIPTS = %w[.py .rb .js .pl .php .sh].freeze
     UNSAFE = %r{[<>:"|?*\\/\x00-\x1f\x7f]}

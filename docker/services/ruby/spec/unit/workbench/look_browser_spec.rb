@@ -74,7 +74,7 @@ RSpec.describe "looking at the browser on the work screen" do
     item = open_browser
     out = JSON.parse(look.run(caller_for).to_s)
     expect(Monadic::WorkScreen::Snapshot).to have_received(:take) do |binding, deadline:|
-      expect(binding.to_a).to eq(["tab-1", 1, chat, epoch, "inst-1", "sess-1", "W1"])
+      expect(binding.to_a.compact).to eq(["tab-1", 1, chat, epoch, "inst-1", "sess-1", "W1"])
       expect(deadline).to be_a(Float)
     end
     expect(out["item"]).to eq({ "kind" => "browser", "name" => "Docs page", "path" => "https://example.com:8443/docs/page" })

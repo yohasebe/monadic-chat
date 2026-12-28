@@ -36,10 +36,16 @@ module Monadic
 
         owner = MonadicSharedTools::BrowserOwner
         view = owner.view(chat) or return { error: 'no_browser' }
+        # What WebDriver reads is the page behind it.
+        return { error: 'unavailable' } if view.app
+
         lock = owner.op_lock(chat)
         return { error: 'browser_busy' } unless lock.try_lock
 
         output = begin
+          # What is shown may have changed before the lock was taken.
+          return { error: 'unavailable' } unless owner.view(chat) == view
+
           owner.navigator(argv(view.session), timeout: LIMIT, capture: false, log: false)
         ensure
           lock.unlock

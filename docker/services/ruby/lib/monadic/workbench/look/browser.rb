@@ -12,7 +12,8 @@ module Monadic
       # What a look gives of the chat's browser on the work screen: a
       # picture of the viewport of the window the tools act on, taken now
       # (WorkScreen::Snapshot), with the page's title and its address (only
-      # http(s), without user information, query or fragment). Both are what
+      # http(s), without user information, query or fragment); of an
+      # application running there, its name and its file. Both are what
       # the browser said near the moment of the picture, not proof that they
       # belong to it.
       module Browser
@@ -32,18 +33,17 @@ module Monadic
           end
           raise Refused.new('drawing', 'the browser has no window to look at yet') unless view.window
 
-          local_page!(caller.chat_id)
+          local_page!(caller.chat_id, nil, view.window)
           if MonadicSharedTools::BrowserOperator.operating?(caller.chat_id)
             raise Refused.new('user_operating', 'the user is operating the browser now; it is looked at once they finish')
           end
 
-          binding = WorkScreen::BrowserBinding.new(caller.tab, caller.generation, caller.chat_id, view.epoch,
-                                                   view.instance, view.session, view.window)
+          binding = WorkScreen::BrowserBinding.of(view, caller.tab, caller.generation)
           shot = snapshot.take(binding, deadline: deadline)
-          local_page!(caller.chat_id, shot[:url])
+          local_page!(caller.chat_id, shot[:url], view.window)
           image = ImageValue.checked(shot[:png], source: 'workbench_browser')
           Monadic::History::OutsideText.note(caller.request_id)
-          { name: title(shot[:title]), path: address(shot[:url]), image: image, crop: shot[:crop],
+          { name: view.app ? title(view.app.name) : title(shot[:title]), path: view.app&.path || address(shot[:url]), image: image, crop: shot[:crop],
             holds: -> { binding.broken.nil? && !MonadicSharedTools::BrowserOperator.operating?(caller.chat_id) } }
         rescue WorkScreen::Snapshot::Failed => e
           raise Refused.new(REASONS.include?(e.reason) ? e.reason : 'browser_unavailable', e.message)
@@ -51,8 +51,8 @@ module Monadic
 
         # Refused while the browser shows a page on an address that is not
         # public (one the user opened): nothing of it is looked at.
-        def local_page!(chat, url = nil)
-          return unless MonadicSharedTools::BrowserGuard.local_page?(chat, url)
+        def local_page!(chat, url, window)
+          return unless MonadicSharedTools::BrowserGuard.local_page?(chat, url, window: window)
 
           raise Refused.new('local_page', 'the browser shows a page on a local or private network that the user ' \
                                           'opened; it is not looked at')

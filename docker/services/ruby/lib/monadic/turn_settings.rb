@@ -25,11 +25,12 @@ module Monadic
   # answered by (Monadic::Behaviors.settled), settled as it is accepted.
   # own_instructions is the user's own instructions the message is answered
   # with (Monadic::OwnInstructions): settled as the message is accepted,
-  # and nil for any other request.
+  # and nil for any other request. common_ground is what the chat agreed on
+  # (Monadic::CommonGround::Prompt.shown), as it was when the reply began.
   TurnSettings = Data.define(:model, :show_thinking, :websearch, :reasoning_effort, :reasoning_content,
                              :thinking_level, :verbosity, :temperature, :presence_penalty, :frequency_penalty,
                              :max_tokens, :max_completion_tokens, :context_size, :max_input_tokens,
-                             :behavior, :own_instructions) do
+                             :behavior, :own_instructions, :common_ground) do
     # The settings of a message as it is accepted: its own, and for what a
     # chat keeps from message to message (the model, and how much of the
     # chat goes with a message) the chat's where the message leaves it out,
@@ -66,7 +67,8 @@ module Monadic
           context_size: count(given["context_size"]),
           max_input_tokens: count(given["max_input_tokens"]),
           behavior: text(given["behavior"]),
-          own_instructions: nil)
+          own_instructions: nil,
+          common_ground: nil)
     end
 
     # The settings a request made with the given parameters is sent with:

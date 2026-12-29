@@ -16,6 +16,7 @@ $LOAD_PATH.unshift File.expand_path('../lib', __dir__)
 
 # Load configuration for integration tests FIRST
 require 'dotenv'
+require_relative 'support/spec_settings'
 CONFIG = {} unless defined?(CONFIG)
 
 # Try multiple config paths
@@ -28,22 +29,11 @@ config_paths = [
 config_path = config_paths.find { |path| File.exist?(path) }
 
 if config_path
-  # Read and parse the config file manually
-  File.readlines(config_path).each do |line|
-    next if line.strip.empty? || line.strip.start_with?('#')
-    key, value = line.strip.split('=', 2)
-    next unless key && value
-    # A 1Password reference (op://...) is not a key. The app resolves it on the
-    # host; the specs do not, so leave it out rather than send the reference to
-    # a provider as a key. Specs that need the key then skip as if it were unset.
-    next if value.start_with?('op://')
-    # The user's extra logging is for the app, not for a test run: on, it
-    # stays on for the whole run (the logger remembers its first answer).
-    next if key == 'EXTRA_LOGGING'
+  SpecSettings.of(config_path).each do |key, value|
     CONFIG[key] = value
     ENV[key] = value  # Also set in ENV for compatibility
   end
-  
+
   puts "Loaded #{CONFIG.keys.count} config values from #{config_path}" if ENV["DEBUG"]
 else
   puts "No config file found at: #{config_paths.join(', ')}" if ENV["DEBUG"]
@@ -176,6 +166,13 @@ require_relative 'support/offered_providers'
 begin
   require_relative 'support/summary_formatter'
   RSpec.configure do |config|
+  # A file loaded by a spec may have put the settings file in ENV: a
+  # reference in it is not a key, and is not sent as one.
+  config.before(:suite) do
+    require_relative '../lib/monadic/utils/secret_references'
+    Monadic::Utils::SecretReferences.scrub_env!
+  end
+
     # Always add summary formatter to generate artifacts; primary format still controlled by CLI
     config.add_formatter Monadic::SummaryFormatter
   end

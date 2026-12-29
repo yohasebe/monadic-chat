@@ -28,6 +28,7 @@ require_relative 'shared_tools/parallel_python_execution'
 require_relative 'shared_tools/notebooks'
 require_relative 'shared_tools/library_search'
 require_relative 'shared_tools/past_chats'
+require_relative 'shared_tools/common_ground'
 require_relative 'shared_tools/media'
 require_relative 'shared_tools/drawio'
 require_relative 'shared_tools/mermaid'
@@ -213,6 +214,7 @@ module MonadicDSL
 
     finalize_anonymize!(state)
     finalize_behaviors!(state)
+    inject_common_ground!(state)
     finalize_desk!(state)
   end
 
@@ -336,6 +338,17 @@ module MonadicDSL
     return if (state.settings[:imported_tool_groups] || []).any? { |g| g[:name] == :past_chats }
 
     tool_config.import_shared_tools(:past_chats, visibility: "always")
+  end
+
+  # An app whose definition says `common_ground true` has the tool that
+  # changes what its chats agreed on (Monadic::CommonGround).
+  def self.inject_common_ground!(state)
+    return unless state.features[Monadic::CommonGround::SETTING.to_sym] == true
+
+    provider = state.settings[:provider].to_s.downcase.to_sym
+    tool_config = ToolConfiguration.new(state, provider)
+    tool_config.import_shared_tools(:common_ground, visibility: "always")
+    state.settings[:tools] = merge_tools_for_provider(provider, state.settings[:tools], tool_config.to_h)
   end
 
   def self.file_operations_already_imported?(state)
@@ -634,10 +647,10 @@ module MonadicDSL
       own_name = @state.settings[:display_name]
       instance_eval(&block)
       @state.settings[:display_name] = own_name
-      # Whether its chats take the user's own instructions, and the ways of
-      # working they have, are each app's to say, not the base's.
+      # Whether its chats take the user's own instructions and keep what was
+      # agreed on, and the ways of working they have, are each app's to say, not the base's.
       [@state.features, @state.settings].each do |declared|
-        [Monadic::OwnInstructions::SETTING, "behaviors", "behavior"].each do |key|
+        [Monadic::OwnInstructions::SETTING, Monadic::CommonGround::SETTING, "behaviors", "behavior"].each do |key|
           declared.delete(key)
           declared.delete(key.to_sym)
         end

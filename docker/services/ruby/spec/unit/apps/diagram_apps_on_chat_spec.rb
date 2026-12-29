@@ -29,8 +29,8 @@ RSpec.describe "The diagram apps, built on Chat" do
         let(:chat) { MdslSource.load(file.gsub(app, "chat")) }
         let(:prompt) { state.prompts[:initial] }
 
-        it "has the tools of Chat but those of a behavior" do
-          expect(tools(state)).to match_array(tools(chat) - ["write_section"])
+        it "has the tools of Chat but those of a behavior and of what a chat agreed on" do
+          expect(tools(state)).to match_array(tools(chat) - %w[write_section update_common_ground])
         end
 
         it "has its diagram tool open from the start, which Chat opens when asked" do

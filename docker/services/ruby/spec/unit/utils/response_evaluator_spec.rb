@@ -31,6 +31,7 @@ RSpec.describe Monadic::Utils::ResponseEvaluator do
       let(:eval_model) { Monadic::Utils::ModelSpec.default_chat_model("openai") }
 
       before do
+        skip 'RUN_API is not enabled' unless ENV['RUN_API'] == 'true'
         skip 'OPENAI_API_KEY not set' unless ENV['OPENAI_API_KEY']
         skip 'Default chat model not available' unless eval_model
       end

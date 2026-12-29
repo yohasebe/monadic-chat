@@ -19,11 +19,13 @@ require 'digest'
 require 'time'
 
 require_relative '../../lib/monadic/utils/env_file'
+require_relative '../../lib/monadic/utils/secret_references'
 
 # The config env file through EnvFile, as the server reads it: a valid
 # EMBEDDINGS_DEV_PORT is taken from it; EMBEDDINGS_URL is read from the shell.
+# No key is needed here, so none stays in the environment.
 config_path = File.expand_path('~/monadic/config/env')
-Monadic::Utils::EnvFile.load!(config_path) if File.exist?(config_path)
+Monadic::Utils::SecretReferences.scrub_env!(loaded: Monadic::Utils::EnvFile.load!(config_path)) if File.exist?(config_path)
 
 require_relative '../../lib/monadic/embeddings'
 require_relative '../../lib/monadic/vector_store/schema'

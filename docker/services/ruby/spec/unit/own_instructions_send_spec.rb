@@ -81,6 +81,45 @@ RSpec.describe "A message sent with own instructions" do
     session[:messages].find { |m| m["role"] == "user" && m["text"] == message }
   end
 
+  # The language is named in the prompt of every message, whatever the
+  # connection has of the chat: a chat opened from the history or a file, or
+  # gone on with after a lost connection, begins without a word of it.
+  it "names the language the message is sent with, else the chat's, and never one left by another chat" do
+    auto = /respond in the same language/i
+    [[{ "conversation_language" => "ja" }, nil, nil, /MUST respond in Japanese/],
+     [{ "conversation_language" => "ja" }, "fr", "en", /MUST respond in Japanese/],
+     [{ "conversation_language" => "auto" }, "ja", "en", auto],
+     [{}, "ja", "en", /MUST respond in Japanese/],
+     [{}, nil, "en", auto],
+     [{ "conversation_language" => "none such" }, nil, nil, auto]].each do |message, kept, left, expected|
+      session[:parameters]["conversation_language"] = kept
+      session[:runtime_settings] = left && { language: left }
+      seen = []
+      send_message({ "message" => "Hello." }.merge(message), seen)
+      expect(seen[0][1]).to match(expected), [message, kept, left].inspect
+      expect(seen[0][1].scan(/MUST respond in|LANGUAGE MATCHING/).size).to eq(1)
+    end
+  end
+
+  it "keeps the chat's language when one that is not known is named" do
+    session[:parameters]["conversation_language"] = "ja"
+    allow(host).to receive(:send_or_broadcast)
+    send_message({ "message" => "One.", "conversation_language" => "xx" })
+    host.send(:handle_ws_update_language, nil, { "new_language" => "xx" }, session)
+    host.send(:handle_ws_update_params, nil, { "params" => { "conversation_language" => "xx" } }, session)
+    seen = []
+    send_message({ "message" => "Two." }, seen)
+    expect(seen[0][1]).to include("MUST respond in Japanese")
+  end
+
+  it "goes on with a language changed between two messages" do
+    allow(host).to receive(:send_or_broadcast)
+    host.send(:handle_ws_update_language, nil, { "new_language" => "ja" }, session)
+    seen = []
+    send_message({ "message" => "Hello." }, seen)
+    expect(seen[0][1]).to include("MUST respond in Japanese")
+  end
+
   it "answers the message with them, after the app's prompt and before what the server adds" do
     seen = send_message({ "message" => "One", key => text })
     settled, prompt = seen.first

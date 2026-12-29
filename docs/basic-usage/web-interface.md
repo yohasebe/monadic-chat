@@ -145,7 +145,7 @@ Each message of the conversation is a card. The header of an assistant's card ha
 1. **Copy**: copies the message's text.
 2. **Start TTS**: reads the message aloud.
 3. **Stop TTS**: stops the reading.
-4. **Delete**: removes the text of the message or of the turn (your message and the reply), or deletes the turn and all following turns. Removing a text leaves the card, marked `Text removed`, in its place: its images, thinking, second opinion and terminal runs go with it, and it cannot be undone. The AI is told only that a text was removed. What other messages, state notes, the additional system prompt and files say stays, and so do the files the turn made. The last turn is deleted with its cards. When the range holds several of your messages, they are listed, a line each: point at one for the whole text, or copy it with its button. When the range runs from the start of a turn to the end of the chat, the words of its first message can go back into the input box, after what is written there. When a message you delete drew on a whiteboard, you can choose whether the shapes the AI added go with it. If the AI used the [package installer](../docker-integration/python-container.md#chat-packages) in a turn and later turns exist, you can only delete that turn together with all later turns, and you cannot edit its reply; its texts can still be removed. This also applies when you stop the reply before it appears. Deleting messages leaves installed packages in place. After an installation attempt, a warning appears when your last message returns to the input box for editing or after an error.
+4. **Delete**: removes the text of the message or of the turn (your message and the reply), or deletes the turn and all following turns. Removing a text leaves the card, marked `Text removed`, in its place: its images, thinking, second opinion and terminal runs go with it, and it cannot be undone. The AI is told only that a text was removed. What other messages, state notes, the additional system prompt and files say stays (for [Common Ground](#common-ground), see there), and so do the files the turn made. The last turn is deleted with its cards. When the range holds several of your messages, they are listed, a line each: point at one for the whole text, or copy it with its button. When the range runs from the start of a turn to the end of the chat, the words of its first message can go back into the input box, after what is written there. When a message you delete drew on a whiteboard, you can choose whether the shapes the AI added go with it. If the AI used the [package installer](../docker-integration/python-container.md#chat-packages) in a turn and later turns exist, you can only delete that turn together with all later turns, and you cannot edit its reply; its texts can still be removed. This also applies when you stop the reply before it appears. Deleting messages leaves installed packages in place. After an installation attempt, a warning appears when your last message returns to the input box for editing or after an error.
 5. **Edit**: lets you change the message's text. The card is marked `Edited` (`Edited by you` on a reply), and later messages stay as they are. The earlier text is not kept, and a reply's thinking, second opinion and terminal runs go with it; state notes made from it stay. Your last message without a reply goes back into the input box instead.
 6. The turn number. A message whose reply you stopped counts as a turn. Numbers are updated after deletion.
 7. Green while the message is within the context sent to the model.
@@ -159,7 +159,7 @@ A user's card has **Copy**, **Delete** and **Edit**.
 
 ![Tabs of the side column](../assets/images/figures/side-column.svg)
 
-The sidebar has five tabs at the top: **Information**, which holds the two panels below, **Work screen** (see [Work Screen](#work-screen) below), **Files** (see [Files Tab](#shared-folder-panel)), **History** (see [History Tab](#chat-history-panel), shown while chats are kept) and **Library** (see [Library Tab](#library-tab)). The page opens on Information. Click a panel's title to collapse or expand it.
+The sidebar has five tabs at the top: **Information**, which holds the panels below, **Work screen** (see [Work Screen](#work-screen) below), **Files** (see [Files Tab](#shared-folder-panel)), **History** (see [History Tab](#chat-history-panel), shown while chats are kept) and **Library** (see [Library Tab](#library-tab)). The page opens on Information. Click a panel's title to collapse or expand it.
 
 The tabs, and the bar with **Current settings** above the conversation, stay at the top while the column under them scrolls. Drag the border between the conversation and the sidebar to change the sidebar's width; you can also select the border with the Tab key and use ← and → (Home and End for the narrowest and widest). The width is kept, and is the same for every tab.
 
@@ -170,6 +170,21 @@ Links to the homepage and GitHub, the current version, the name and description 
 
 **AI Assistant & AI User**<br />
 The models in use for the assistant and for the AI User feature, and the statistics of the current session (message and token counts).
+
+### Common Ground :id=common-ground
+
+In Chat, what you ask for from now on is kept for the chat and used in later replies. Say it in the chat: "From now on, answer in Japanese", or "The purpose of this chat is to plan my talk". The AI picks out the passage, and the reply shows it in your own words with **Undo**. A request for one time ("shorter, please") is only followed; repeating it does not make it a rule.
+
+- One purpose and up to five standing wishes are kept. What you ask for at the time comes first.
+- A new wish about the same thing takes the place of the earlier one, and "stop doing that" removes it.
+- The reply asks with **Keep** and **Do not keep this** when the words are in a quotation or in code, when your message is over 1,000 characters or came with files or a selection, when the AI read a page, a file or a tool's result for the reply, and when the AI puts the wish in its own words. A question you leave without an answer ends with your next message.
+- The **Common Ground** panel of the **Information** tab lists what is kept, with the turn it is from, and your additional system prompt. It is for viewing; to change something, tell the AI in the chat.
+- It holds for this chat only. It comes back with the chat from the history. In a chat read from a file, each item waits until you press **Use**.
+- When you edit the message an item is from, the item is not used until you press **Use**. When only a part of the message was kept, say again what you want to keep. Removing the text of the message removes the item.
+- Deleting the end of the chat brings back what held before it. The confirmation lists what will be used again.
+- An item is not a permission: running code, searching past chats and pressing buttons are asked for as before.
+- An item you take away is no longer followed, but your earlier message stays in the chat, and the AI may still read it. A message written by the AI User and sent counts as yours.
+- In a chat that hides words, they are hidden in the items too. An item in which such a word begins or ends partway is not given to the AI, and the panel says so.
 
 ## Work Screen :id=work-screen
 

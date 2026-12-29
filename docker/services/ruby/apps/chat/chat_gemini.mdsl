@@ -48,6 +48,8 @@ app "ChatGemini" do
     auto_speech false
     anonymize true
     allow_own_instructions true
+    # What the user wants to hold for the rest of the chat, kept in their own words
+    common_ground true
     behaviors "iteration", "accumulation", "facilitation"
     initiate_from_assistant false
   end

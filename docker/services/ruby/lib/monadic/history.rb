@@ -17,7 +17,8 @@ module Monadic
 
     # Writes the chat in `session` to the history. A chat with no user words
     # left has its row removed; a tainted chat (Privacy::Taint) is not
-    # written. Returns the revision written, or nil.
+    # written. Returns the revision written, nil when nothing was to be
+    # written, or :taken when the store did not take it (Store#save).
     #
     # Called only for a session the tab's state accepted (not one from a
     # connection that a newer one replaced); the connection's generation is
@@ -38,10 +39,11 @@ module Monadic
       end
 
       params = payload['parameters'] || {}
-      store.save(chat_id, payload, tab: tab, generation: generation,
-                                   app_name: params['app_name'], model: params['model'],
-                                   headings: Serializer.headings(payload), search_text: Serializer.search_text(payload),
-                                   word_table: -> { word_table_now(chat_id) })
+      saved = store.save(chat_id, payload, tab: tab, generation: generation,
+                                           app_name: params['app_name'], model: params['model'],
+                                           headings: Serializer.headings(payload), search_text: Serializer.search_text(payload),
+                                           word_table: -> { word_table_now(chat_id) })
+      saved || :taken
     end
 
     # The chat's word table as it is saved, read inside the transaction of

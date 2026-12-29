@@ -18,7 +18,7 @@ module Monadic
       # to take its changes back when its turn is deleted later. Anything not
       # named here goes.
       KEPT = (%w[mid role app_name type model timestamp active request_id reply_to reply_stopped interrupted
-                 state_changes workbench_made workbench_revisions] +
+                 state_changes workbench_made workbench_revisions ground_changes] +
               [Workbench::Draw::KEY, Workbench::Terminal::INSTALLED]).freeze
 
       module_function
@@ -29,7 +29,10 @@ module Monadic
 
       # The message without its text, as a new Hash.
       def of(message)
-        message.transform_keys(&:to_s).slice(*KEPT).merge('text' => TEXT, FLAG => true)
+        kept = message.transform_keys(&:to_s).slice(*KEPT)
+        # What the chat agreed on by it stays agreed on, without words.
+        kept['ground_changes'] = kept['ground_changes'].grep(Hash).map { |change| change.except('text', :text) } if kept['ground_changes'].is_a?(Array)
+        kept.merge('text' => TEXT, FLAG => true)
       end
 
       # The message as it may be kept or read in: an erased one holds nothing

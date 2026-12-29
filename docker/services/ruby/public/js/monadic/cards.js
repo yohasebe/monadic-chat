@@ -828,7 +828,8 @@ window.CardDeletion = (function() {
   }
 
   function show(data, onDone, payload) {
-    const { mid, options } = data;
+    const { mid } = data;
+    let options = data.options;
     const card = $id(mid);
     if (!card || !options.length) return notice();
     confirmation = { mid, plan: data.plan, onDone };
@@ -848,8 +849,12 @@ window.CardDeletion = (function() {
           installationNotice(mid);
         };
       }
-      apply(single, false);
-      return;
+      // What it brings back into use is said, and asked, first.
+      if (!single.revived) {
+        apply(single, false);
+        return;
+      }
+      options = [single];
     }
 
     const dialog = $id("deleteConfirmation");
@@ -870,7 +875,7 @@ window.CardDeletion = (function() {
     box.checked = true;
     const input = $id("message");
     const role = $id("select-role");
-    const usable = Boolean(input) && !input.disabled && (!input.checkVisibility || input.checkVisibility()) &&
+    const usable = !onDone && Boolean(input) && !input.disabled && (!input.checkVisibility || input.checkVisibility()) &&
       (!role || role.value === "user");
     const putBack = $id("deletePutBack");
     putBack.checked = usable && !input.value;
@@ -899,6 +904,12 @@ window.CardDeletion = (function() {
         : getTranslation("ui.deletePutBackOne", "Put your message back into the input");
       $toggle($id("deletePutBackWords"), Boolean(prompt && [prompt.images, prompt.attachments].some((list) => Array.isArray(list) && list.length)));
       listOwn(option);
+      $id("deleteRevivedList").replaceChildren(...(option.revived || []).map((words) => {
+        const line = document.createElement("li");
+        line.textContent = words;
+        return line;
+      }));
+      $toggle($id("deleteRevived"), Boolean(option.revived));
     }
     $id("deleteScope").onchange = describe;
     describe();
@@ -919,6 +930,7 @@ window.CardDeletion = (function() {
         confirmation = null;
         // Nothing of the messages stays in the closed dialog.
         clearOwn();
+        $id("deleteRevivedList").replaceChildren();
         $id("messageToDelete").textContent = "";
       }
       withdrawWhenReady();

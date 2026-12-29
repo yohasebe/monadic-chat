@@ -94,6 +94,7 @@ docker/services/ruby/views/*.erb
 
 # Ruby service: specs and their fixtures
 docker/services/ruby/spec/**/*.{rb,sh,yml}
+docker/services/ruby/spec/evaluation/common_ground/{tuning,held_out}.json
 docker/services/ruby/spec/fixtures/office/*.{docx,pptx,xlsx}
 docker/services/ruby/spec/fixtures/*.png
 docker/services/ruby/spec/fixtures/tts/*_expected.json

@@ -6,6 +6,7 @@ require 'time'
 require_relative '../workbench/terminal'
 require_relative '../workbench/draw'
 require_relative 'erased_text'
+require_relative '../common_ground'
 
 module Monadic
   module Workspace
@@ -70,8 +71,13 @@ module Monadic
         nil
       end
 
+      # The messages as the page is given them.
+      def page(messages)
+        Workbench::Terminal.page(messages).map { |message| CommonGround.without(message) }
+      end
+
       def html(session, message, pending: false)
-        { "type" => "html", "content" => Workbench::Terminal.without_runs(message),
+        { "type" => "html", "content" => page([message]).first,
           "turn_number" => number_for(session, message, pending: pending) }.compact
       end
 
@@ -79,7 +85,7 @@ module Monadic
         # Older imports can lack message IDs. Keep the page order, including system slots.
         positions = Array.new(cards.size)
         each_number(cards) { |_, number, index| positions[index] = number }
-        { "type" => "past_messages", "content" => Workbench::Terminal.page(cards), "turn_numbers" => positions }
+        { "type" => "past_messages", "content" => page(cards), "turn_numbers" => positions }
       end
 
       def installed?(card)
@@ -112,14 +118,15 @@ module Monadic
         restricted = turn && turn != groups.last && turn.any? { |m| installed?(m) } || false
 
         identity = shown.map do |m|
-          [m["mid"], m["role"], m["request_id"], m["reply_to"], installed?(m), drawn?(m), ErasedText.erased?(m), m["text"]]
+          [m["mid"], m["role"], m["request_id"], m["reply_to"], installed?(m), drawn?(m), ErasedText.erased?(m), m["text"],
+           m[CommonGround::KEY]]
         end
         ranges = choices.transform_values { |scopes| scopes.transform_values { |range| range.map { |m| m["mid"] } } }
         key = [session[:chat_id], session[:_ws_generation], app, mid, identity, ranges]
         partly = turn.to_a.any? { |m| ErasedText.erased?(m) }
         { plan: Digest::SHA256.hexdigest(JSON.generate(key)), selected: selected, choices: choices, restricted: restricted, partly: partly,
           editable: !ErasedText.erased?(selected) && (!restricted || selected["role"] != "assistant"),
-          prompt: prompt_of(turn), last: shown.last }
+          prompt: prompt_of(turn), last: shown.last, messages: all }
       end
 
       def erasable(selected, turn)
@@ -171,6 +178,8 @@ module Monadic
           option = { action: "delete", scope: scope, from: cards.first["mid"], count: cards.size,
                      installed: cards.any? { |m| installed?(m) }, drawn: cards.any? { |m| drawn?(m) },
                      own: cards.filter_map { |m| m["mid"] if m["role"] == "user" && !ErasedText.erased?(m) } }
+          revived = CommonGround.revived(plan[:messages], plan[:messages] - cards)
+          option[:revived] = revived unless revived.empty?
           prompt = plan[:prompt]
           option[:prompt] = prompt["mid"] if prompt && cards.first == prompt
           option

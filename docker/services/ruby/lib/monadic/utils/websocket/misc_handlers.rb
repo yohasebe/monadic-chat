@@ -244,6 +244,7 @@ module WebSocketHelper
     send_to_client(connection, Monadic::Workspace::TurnRange.history(shown).merge("from_import" => true))
     # The app's state, as its notes page keeps it.
     Monadic::TurnState::Notes.refresh(session, show: true, tab: Thread.current[:websocket_session_id])
+    send_common_ground(session, Thread.current[:websocket_session_id], fresh: true)
   end
 
   private def handle_ws_update_params(connection, obj, session)
@@ -291,6 +292,7 @@ module WebSocketHelper
       next if ["message", "images", "audio", "tts_request", "ws_session_id"].include?(normalized_key)
       # The user's own instructions are a message's, not a setting's.
       next if normalized_key == Monadic::OwnInstructions::KEY
+      next if normalized_key == "conversation_language" && !Monadic::Utils::LanguageConfig.chosen?(value)
       sanitized[normalized_key] = value
     end
 
@@ -510,6 +512,9 @@ module WebSocketHelper
     # Handle language change during session
     old_language = session[:runtime_settings][:language] if session[:runtime_settings]
     new_language = obj["new_language"]
+    return unless Monadic::Utils::LanguageConfig.chosen?(new_language)
+
+    session[:parameters]["conversation_language"] = new_language if session[:parameters]
 
     # Initialize runtime_settings if not exists
     session[:runtime_settings] ||= {

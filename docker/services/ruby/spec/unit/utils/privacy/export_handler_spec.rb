@@ -63,6 +63,28 @@ RSpec.describe 'WebSocketHelper privacy export (block D.2)' do
     end
   end
 
+  describe 'what the chat agreed on' do
+    let(:agreed) do
+      wish = { 'op' => 'put', 'cid' => 'c1', 'id' => 'c1', 'slot' => 'item', 'ref' => { 'mid' => 'a1', 'start' => 0, 'length' => 17 } }
+      messages.tap { |list| list[1]['ground_changes'] = [wish] }
+    end
+
+    def exported(kind)
+      session[:messages] = agreed
+      harness.send(:handle_ws_privacy_export, nil, session, { 'encrypt' => false, 'content' => kind, 'request_id' => 'r' })
+      Base64.decode64(harness.sent.last['content_base64']).force_encoding('UTF-8')
+    end
+
+    it 'goes into a file with the words as they are, and not into a masked one' do
+      expect(exported('restored')).to include('ground_changes')
+      masked = exported('masked')
+      expect(masked).to include('<<PERSON_1>>')
+      expect(masked).not_to include('ground_changes')
+      allow(Monadic::Utils::Privacy::Words).to receive(:masking).and_return({})
+      expect(exported('masked')).not_to include('ground_changes')
+    end
+  end
+
   describe 'privacy_export_filename' do
     it 'sanitizes app_name and picks an extension matching the (encrypt, content) axes' do
       f = harness.send(:privacy_export_filename, 'MailComposerOpenAI', true, 'restored')

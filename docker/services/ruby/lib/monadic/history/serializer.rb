@@ -18,6 +18,7 @@ require_relative '../turn_state/form'
 require_relative '../browser_press'
 require_relative '../second_opinion'
 require_relative '../own_instructions'
+require_relative '../common_ground'
 require_relative '../workspace/turn_range'
 require_relative '../workspace/erased_text'
 
@@ -58,7 +59,14 @@ module Monadic
           'turn_state_schema' => Monadic::TurnState::Form::SCHEMA,
           'word_table' => Monadic::Utils::Privacy::Words.marked?(session) ? {} : nil
         }.compact
-        Monadic::Utils::SecretRedactor.redact_deep(data)
+        redacted = Monadic::Utils::SecretRedactor.redact_deep(data)
+        # A text redacted now has its words elsewhere: as when it is edited.
+        if messages.any? { |m| m.key?(Monadic::CommonGround::KEY) }
+          redacted['messages'].zip(messages) do |now, before|
+            Monadic::CommonGround.edited!(redacted['messages'], now) unless now['text'] == before['text']
+          end
+        end
+        redacted
       end
 
       # A one-line heading from the first user message with words in it, and
@@ -151,6 +159,11 @@ module Monadic
         key = Monadic::TurnState::Form::STATE_CHANGES_KEY
         changes = Monadic::TurnState::Form.clean_changes(raw[key] || raw[key.to_sym])
         out[key] = changes if changes
+        # What the chat agreed on by it (Monadic::CommonGround).
+        ground = Monadic::CommonGround.clean(raw[Monadic::CommonGround::KEY])
+        out[Monadic::CommonGround::KEY] = ground if ground
+        rev = raw[Monadic::CommonGround::REV]
+        out[Monadic::CommonGround::REV] = rev if Monadic::CommonGround.id?(rev)
         out
       end
 

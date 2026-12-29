@@ -30,6 +30,7 @@ module Monadic
 
       # The reply running here ran the tool name.
       def after_tool(name)
+        Monadic::CommonGround::Reply.after_tool(name, current) if defined?(Monadic::CommonGround::Reply)
         note if TOOLS.include?(name.to_s) || code_tools.include?(name.to_s) || Monadic::SharedTools::TavilyDefinitions.web_search_tool?(name)
       end
 
@@ -53,6 +54,7 @@ module Monadic
       def note(request_id = current)
         return unless request_id
 
+        Monadic::CommonGround::Reply.outside!(request_id) if defined?(Monadic::CommonGround::Reply)
         @lock.synchronize do
           @read[request_id] = true
           @read.shift while @read.size > LIMIT

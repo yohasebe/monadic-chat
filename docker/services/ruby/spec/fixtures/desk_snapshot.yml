@@ -989,6 +989,7 @@ ChatClaude:
   - play_interval
   - play_progression
   - generate_backing_track
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -1012,7 +1013,7 @@ ChatClaude:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: '09c60dd6afe3dfb44f2a124e7b2dd1c5810ed47a7ae90a8993dbd50789c49f5c'
+  definitions: 8c13f820582f4bab3f1ad804984e78682d9caa034090be796abc6abde47db4e0
   offered:
   - remove_from_context
   - clear_context
@@ -1032,6 +1033,7 @@ ChatClaude:
   - play_interval
   - play_progression
   - generate_backing_track
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -1054,6 +1056,7 @@ ChatClaude:
   - clear_context
   - set_conversation_notes
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - search_manual
@@ -1079,6 +1082,7 @@ ChatClaude:
   - play_interval
   - play_progression
   - generate_backing_track
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -1271,6 +1275,7 @@ ChatCohere:
   - request_tool
   - make_notebook
   - change_notebook
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -1293,7 +1298,7 @@ ChatCohere:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: c7d66bb25deed30b803aa6944e8e500ade63fba5c7745831e42f87c53cf69ff0
+  definitions: 59c610bafd48a2eaa6ef9bd7a23dac733bf5f65158322553b705f3ea4ad47af9
   offered:
   - remove_from_context
   - clear_context
@@ -1303,6 +1308,7 @@ ChatCohere:
   - edit_file_in_shared_folder
   - list_files_in_shared_folder
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -1325,6 +1331,7 @@ ChatCohere:
   - clear_context
   - set_conversation_notes
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - search_manual
@@ -1340,6 +1347,7 @@ ChatCohere:
   - edit_file_in_shared_folder
   - list_files_in_shared_folder
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -1501,6 +1509,7 @@ ChatDeepSeek:
   - request_tool
   - make_notebook
   - change_notebook
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -1523,7 +1532,7 @@ ChatDeepSeek:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: c7d66bb25deed30b803aa6944e8e500ade63fba5c7745831e42f87c53cf69ff0
+  definitions: 59c610bafd48a2eaa6ef9bd7a23dac733bf5f65158322553b705f3ea4ad47af9
   offered:
   - remove_from_context
   - clear_context
@@ -1533,6 +1542,7 @@ ChatDeepSeek:
   - edit_file_in_shared_folder
   - list_files_in_shared_folder
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -1556,6 +1566,7 @@ ChatDeepSeek:
   - clear_context
   - set_conversation_notes
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - search_manual
@@ -1571,6 +1582,7 @@ ChatDeepSeek:
   - edit_file_in_shared_folder
   - list_files_in_shared_folder
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -1746,6 +1758,7 @@ ChatGemini:
   - edit_image
   - create_video
   - create_music
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -1769,7 +1782,7 @@ ChatGemini:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e5a34a76b3a3b2427ed4082f3629df4f3471705d37225088d51d90b694cb23ff
+  definitions: 7be3a9f8e05c78abd46171779b8ae48f78e3afe3981c510cedcd5eb805aaeac3
   offered:
   - remove_from_context
   - clear_context
@@ -1792,6 +1805,7 @@ ChatGemini:
   - edit_image
   - create_video
   - create_music
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -1815,6 +1829,7 @@ ChatGemini:
   - clear_context
   - set_conversation_notes
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - search_manual
@@ -1843,6 +1858,7 @@ ChatGemini:
   - edit_image
   - create_video
   - create_music
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -2058,6 +2074,7 @@ ChatGrok:
   - create_image
   - edit_image
   - create_video
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -2081,7 +2098,7 @@ ChatGrok:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: e7f3b80ee74a704ed2ae1e040f578f9aa54a71908107057c0d29f438fcf6ce94
+  definitions: f021f8be43f2b814597a4f3ea6b95d74596166775fb9b657c741850447e9147d
   offered:
   - remove_from_context
   - clear_context
@@ -2102,6 +2119,7 @@ ChatGrok:
   - create_image
   - edit_image
   - create_video
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -2124,6 +2142,7 @@ ChatGrok:
   - clear_context
   - set_conversation_notes
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - search_manual
@@ -2150,6 +2169,7 @@ ChatGrok:
   - create_image
   - edit_image
   - create_video
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -2356,6 +2376,7 @@ ChatMeta:
   - play_interval
   - play_progression
   - generate_backing_track
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -2378,7 +2399,7 @@ ChatMeta:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: 4e02f94d312aec2ba418dc1e747631487086ca67b81aa601a299eb71fe1c8295
+  definitions: cbe31c5011859618947a22c46f290f9ae08ecb2c6964cf84e4c58e1d233b9423
   offered:
   - remove_from_context
   - clear_context
@@ -2399,6 +2420,7 @@ ChatMeta:
   - play_interval
   - play_progression
   - generate_backing_track
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -2422,6 +2444,7 @@ ChatMeta:
   - clear_context
   - set_conversation_notes
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - search_manual
@@ -2448,6 +2471,7 @@ ChatMeta:
   - play_interval
   - play_progression
   - generate_backing_track
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -2643,6 +2667,7 @@ ChatMistral:
   - request_tool
   - make_notebook
   - change_notebook
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -2665,7 +2690,7 @@ ChatMistral:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: c7d66bb25deed30b803aa6944e8e500ade63fba5c7745831e42f87c53cf69ff0
+  definitions: 59c610bafd48a2eaa6ef9bd7a23dac733bf5f65158322553b705f3ea4ad47af9
   offered:
   - remove_from_context
   - clear_context
@@ -2675,6 +2700,7 @@ ChatMistral:
   - edit_file_in_shared_folder
   - list_files_in_shared_folder
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -2698,6 +2724,7 @@ ChatMistral:
   - clear_context
   - set_conversation_notes
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - search_manual
@@ -2713,6 +2740,7 @@ ChatMistral:
   - edit_file_in_shared_folder
   - list_files_in_shared_folder
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -2875,6 +2903,7 @@ ChatOllama:
   - request_tool
   - make_notebook
   - change_notebook
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -2897,7 +2926,7 @@ ChatOllama:
   - press_in_browser
   - scroll_browser
   - browser_history
-  definitions: fb2ab27b50454e46a31ad786dbdc7b2d81ffada86448740001de17b0c9dc831f
+  definitions: a810169e9a55aa4d8bca6042d07c8fbcd2c5ae5a51f4aac609fdbf3ef5dd6b07
   offered:
   - remove_from_context
   - clear_context
@@ -2907,6 +2936,7 @@ ChatOllama:
   - edit_file_in_shared_folder
   - list_files_in_shared_folder
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -2929,6 +2959,7 @@ ChatOllama:
   - clear_context
   - set_conversation_notes
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - search_manual
@@ -2944,6 +2975,7 @@ ChatOllama:
   - edit_file_in_shared_folder
   - list_files_in_shared_folder
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -3119,6 +3151,7 @@ ChatOpenAI:
   - create_image
   - edit_image
   - make_speech_file
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -3142,7 +3175,7 @@ ChatOpenAI:
   - scroll_browser
   - browser_history
   - analyze_media
-  definitions: c59cb70b2ef225c9b10ec9f906ccc5393657bbb8cf199ff31b84564a174e8f6a
+  definitions: 34ec3828441639eab53c3d1f66ee41369ab96f350fcd67354d37a755a405ea3f
   offered:
   - remove_from_context
   - clear_context
@@ -3165,6 +3198,7 @@ ChatOpenAI:
   - create_image
   - edit_image
   - make_speech_file
+  - update_common_ground
   - library_search
   - library_list
   - history_search
@@ -3188,6 +3222,7 @@ ChatOpenAI:
   - clear_context
   - set_conversation_notes
   - request_tool
+  - update_common_ground
   - library_search
   - library_list
   - search_manual
@@ -3216,6 +3251,7 @@ ChatOpenAI:
   - create_image
   - edit_image
   - make_speech_file
+  - update_common_ground
   - library_search
   - library_list
   - history_search

@@ -26,6 +26,7 @@ require_relative 'websocket/connection_manager'
 require_relative 'websocket/app_data'
 require_relative 'websocket/tts_handler'
 require_relative 'websocket/message_editor'
+require_relative 'websocket/common_ground_handler'
 require_relative 'websocket/audio_handler'
 require_relative 'websocket/audio_stream_handler'
 require_relative 'websocket/workbench_handler'
@@ -123,11 +124,12 @@ module WebSocketHelper
 
   # Keeps the chat in the conversation history (when that is on). A failure
   # is logged by its kind only, never with the conversation, and does not
-  # stop the chat.
+  # stop the chat; it returns :unsaved.
   def record_history
     Monadic::History.record(session, tab: Thread.current[:websocket_session_id])
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[History] not saved: #{e.class}" }
+    :unsaved
   end
 
   # Sentence segmentation using TwitterCLDR (faster and better RTL support than PragmaticSegmenter)
@@ -363,6 +365,7 @@ module WebSocketHelper
           handle_ws_reset(session)
           # The page's work screen follows the tab into its new chat.
           send_workbench_view(connection, session)
+          send_common_ground(session, ws_session_id, fresh: true)
         when "LOAD"
           # Store ui_language in session parameters if provided
           if obj["ui_language"]
@@ -386,6 +389,8 @@ module WebSocketHelper
           handle_ws_offer_decline(obj, session, ws_session_id)
         when "DELETE", "DELETE_PLAN", "DELETE_APPLY"
           handle_delete_message(connection, obj, thread: thread, queue: queue, suggestion: suggestion)
+        when "COMMON_GROUND"
+          handle_common_ground_press(connection, obj, thread: thread, queue: queue)
         when "EDIT"
           handle_edit_message(connection, obj, thread: thread, queue: queue)
         when "UPDATE_MCP_CONFIG"
@@ -407,6 +412,7 @@ module WebSocketHelper
           end
           handle_ws_update_params(connection, obj, session)
           send_workbench_view(connection, session) if new_chat
+          send_common_ground(session, ws_session_id, fresh: true) if new_chat
         when "IMPORT_APPLY"
           # A conversation read from a file replaces this tab's chat: what
           # is running for the current one is stopped first, as on Reset,

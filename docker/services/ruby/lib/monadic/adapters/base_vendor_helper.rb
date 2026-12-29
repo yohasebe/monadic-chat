@@ -739,7 +739,8 @@ module BaseVendorHelper
   # A chat that hides its words with a word table (Privacy::Words): the
   # conversation of an OpenAI-shaped request (body["messages"], or
   # body["input"] of the Responses API) changed with one snapshot of the
-  # table, made again once if the table changed meanwhile. What the user and the app wrote, and replies as the chat
+  # table, made again once if the table changed meanwhile (not when the
+  # prompt was made before the change: nothing is sent then). What the user and the app wrote, and replies as the chat
   # keeps them (put back), are raw text. What a model wrote in a round of
   # tool calls (an assistant message with tool_calls, or a Responses item
   # of type "message"; the stored conversation has neither) and the tool
@@ -752,7 +753,12 @@ module BaseVendorHelper
   def hide_words_in_request!(body, session, keys: %w[messages input], item: method(:hide_words_in_item))
     privacy = Monadic::Utils::Privacy
     table = privacy::Words.table(session)
-    return nil unless table
+    changed = 'the words to hide changed; nothing was sent'
+    unless table
+      raise privacy::Outbound::Refused, changed unless privacy::Words.prompt_current?(nil)
+
+      return nil
+    end
 
     original = keys.select { |key| body[key].is_a?(Array) }.to_h { |key| [key, body[key]] }
     2.times do
@@ -760,6 +766,7 @@ module BaseVendorHelper
       budget = privacy::WordTable::Budget.new
       hidden = original.transform_values { |items| items.map { |entry| item.call(entry, snapshot, budget) } }
       next unless table.revision == snapshot.revision
+      raise privacy::Outbound::Refused, changed unless privacy::Words.prompt_current?(snapshot)
 
       body.merge!(hidden)
       privacy::Words.sent_with(snapshot)

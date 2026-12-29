@@ -1259,6 +1259,12 @@ window.loadedApp = "Chat";
         }
         break;
       }
+      case "common_ground":
+        if (window.CommonGround) window.CommonGround.show(data.content);
+        break;
+      case "common_ground_result":
+        if (window.CommonGround) window.CommonGround.result(data);
+        break;
       case "delete_plan":
       case "delete_result":
         if (window.CardDeletion) window.CardDeletion.receive(data);

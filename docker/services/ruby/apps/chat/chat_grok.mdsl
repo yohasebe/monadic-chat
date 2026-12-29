@@ -49,6 +49,8 @@ app "ChatGrok" do
     auto_speech false
     anonymize true
     allow_own_instructions true
+    # What the user wants to hold for the rest of the chat, kept in their own words
+    common_ground true
     # Not iteration: the model writes the draft in the chat, not on the work screen
     behaviors "accumulation", "facilitation"
     initiate_from_assistant false

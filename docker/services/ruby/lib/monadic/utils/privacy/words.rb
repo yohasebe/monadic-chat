@@ -260,7 +260,7 @@ module Monadic
         # replies the block returns are noted with it (note_reply). The
         # request of a round of tool calls is a request of its own.
         REQUEST_KEY = :monadic_word_table_request
-        Request = Struct.new(:snapshot)
+        Request = Struct.new(:snapshot, :prompts)
 
         def request
           before = Fiber[REQUEST_KEY]
@@ -278,6 +278,20 @@ module Monadic
         def sent_with(snapshot)
           frame = Fiber[REQUEST_KEY]
           frame.snapshot = snapshot if frame
+        end
+
+        # A text of the prompt of the request being made was hidden with
+        # snapshot, or left as it is in a chat without a table (nil).
+        def prompt_with(snapshot)
+          frame = Fiber[REQUEST_KEY]
+          (frame.prompts ||= []) << snapshot&.revision if frame
+        end
+
+        # Whether the prompt of the request being made was hidden with the
+        # words of snapshot (nil: no table): one made before a word was added
+        # would hold it.
+        def prompt_current?(snapshot)
+          Array(Fiber[REQUEST_KEY]&.prompts).all? { |revision| revision == snapshot&.revision }
         end
 
         # What the request being made was hidden with, or nil.
@@ -347,11 +361,27 @@ module Monadic
         # placeholders of the request whose reply called it put back.
         def tool_arguments(name, arguments)
           snapshot = Fiber[REQUEST_KEY]&.snapshot
+          return restored_changes(arguments, snapshot) if snapshot && name.to_s == 'update_common_ground' && arguments.is_a?(Hash)
+
           keys = RESTORED_ARGUMENTS[name.to_s]
           return arguments unless snapshot && keys && arguments.is_a?(Hash)
 
           arguments.to_h do |key, value|
             keys.include?(key.to_s) && value.is_a?(String) ? [key, snapshot.restore_exact(value)] : [key, value]
+          end
+        end
+
+        # The user's words in the list update_common_ground takes: they are
+        # looked for in the message as the chat keeps it.
+        def restored_changes(arguments, snapshot)
+          arguments.to_h do |key, value|
+            next [key, value] unless key.to_s == 'changes' && value.is_a?(Array)
+
+            [key, value.map do |change|
+              next change unless change.is_a?(Hash)
+
+              change.to_h { |name, text| %w[quote text].include?(name.to_s) && text.is_a?(String) ? [name, snapshot.restore_exact(text)] : [name, text] }
+            end]
           end
         end
       end

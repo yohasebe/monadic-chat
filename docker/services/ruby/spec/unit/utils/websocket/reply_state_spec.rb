@@ -75,6 +75,13 @@ RSpec.describe "Reply state sent to the page" do
     expect(session[:messages].last).not_to have_key("_request_id")
   end
 
+  it "takes nothing the chat agreed on, nor a text's version, from the page" do
+    stub_const("APPS", { "FakeApp" => fake_app })
+    forged = { "ground_changes" => [{ "op" => "remove" }], "text_rev" => "r1" }
+    finish_turn(host.send(:handle_ws_streaming, nil, { "message" => "Hi", "app_name" => "FakeApp" }.merge(forged), session, queue))
+    expect(session.to_json).not_to match(/ground_changes|text_rev/)
+  end
+
   it "ends with no_reply when the provider gives no answer" do
     start_turn(fake_app(responses: [])).join
     expect(states.map { |s| [s["state"], s["outcome"]] }).to eq([["running", nil], ["finished", "no_reply"]])

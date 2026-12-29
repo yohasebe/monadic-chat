@@ -373,6 +373,17 @@
             </div><!-- end #monadic-info-panel-body -->
           </div>
 
+          <%# What the chat agreed on (common-ground.js). %>
+          <div id="common-ground-panel" class="mb-3 rounded shaded-panel overflow-hidden" style="display:none;">
+            <h5 class="sidebar-collapse-toggle p-3 mb-0" role="button" tabindex="0" data-disclosure aria-controls="common-ground-panel-body" aria-expanded="true">
+              <span class="text"><i class="fas fa-seedling" aria-hidden="true"></i> <span data-i18n="ui.commonGround.title">Common Ground</span></span>
+              <i class="fas fa-chevron-down sidebar-collapse-icon"></i>
+            </h5>
+            <div id="common-ground-panel-body" class="collapse show px-3 pb-3">
+              <div id="common-ground-list"></div>
+            </div>
+          </div>
+
           <div id="ai-status-panel" class="mb-3 rounded shaded-panel overflow-hidden">
             <h5 class="sidebar-collapse-toggle p-3 mb-0" role="button" tabindex="0" data-disclosure aria-controls="ai-status-panel-body" aria-expanded="true">
               <span class="text" data-i18n="ui.aiAssistantAndUser"><i class="fa-solid fa-robot"></i> AI Assistant & AI User</span>
@@ -1391,6 +1402,10 @@
               <p class="mb-0" data-i18n="ui.eraseStays">What other messages, state notes, the additional system prompt and files say stays, and the AI can read it.</p>
             </div>
             <p id="deleteCount"></p>
+            <div id="deleteRevived" class="mb-2" style="display:none;">
+              <div data-i18n="ui.commonGround.revived">Back in use after this:</div>
+              <ul id="deleteRevivedList" class="mb-0"></ul>
+            </div>
             <div id="deleteOwnChoice" class="mb-2" style="display: none;">
               <p class="mb-1" data-i18n="ui.deleteOwn">Your messages in this range</p>
               <ul id="deleteOwn" class="delete-own"></ul>

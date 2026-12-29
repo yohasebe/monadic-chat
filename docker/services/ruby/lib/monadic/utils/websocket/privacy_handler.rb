@@ -85,6 +85,8 @@ module WebSocketHelper
     # turned back.
     remask = word_table ? Monadic::Utils::Privacy::Words.masking(word_table) : {}
     table_to_export = word_table && content_kind == "restored" ? word_table.to_h : nil
+    # Where words are in a text is not where they are in the masked one.
+    messages = messages.map { |m| Monadic::CommonGround.without(m) } if content_kind == "masked"
     if content_kind == "masked" && !remask.empty?
       messages = privacy_remask_messages(messages, remask)
       parameters = privacy_remask_parameters(parameters, remask)
@@ -306,7 +308,7 @@ module WebSocketHelper
     thinking tokens images image
     interrupted tools_used verify artifacts workbench_looks workbench_shown workbench_made workbench_revisions
     workbench_picture workbench_pictures workbench_edit_inputs library_readings state_changes
-    second_opinion second_opinion_result browser_press
+    second_opinion second_opinion_result browser_press ground_changes text_rev
     workbench_runs workbench_runs_omitted workbench_installed
     own_instructions text_erased exchange
   ].freeze
@@ -362,7 +364,11 @@ module WebSocketHelper
       press = Monadic::BrowserPress.clean_state(kept.delete(Monadic::BrowserPress::STATE_KEY))
       kept = kept.merge(Monadic::BrowserPress::STATE_KEY => press) if press
       changes = Monadic::TurnState::Form.clean_changes(kept.delete('state_changes') || kept.delete(:state_changes))
-      changes ? kept.merge('state_changes' => changes) : kept
+      kept = kept.merge('state_changes' => changes) if changes
+      # What the chat agreed on by it.
+      ground = Monadic::CommonGround.clean(kept.delete(Monadic::CommonGround::KEY))
+      kept = kept.merge(Monadic::CommonGround::KEY => ground) if ground
+      kept
     end
   end
 

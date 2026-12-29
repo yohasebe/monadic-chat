@@ -22,6 +22,7 @@ require_relative '../../second_opinion'
 require_relative '../../browser_press'
 require_relative '../../code_run_consent'
 require_relative '../../history_consent'
+require_relative '../../common_ground'
 require_relative '../../turn_state/notes'
 
 module WebSocketHelper
@@ -92,6 +93,7 @@ module WebSocketHelper
         next :busy if suggestion&.alive?
 
         erased = erase_cards(cards)
+        Monadic::CommonGround.erased!(rack[:messages], cards.map { |card| card["mid"] })
         next :ok
       end
 
@@ -176,6 +178,7 @@ module WebSocketHelper
     # What was declined is saved too. A newer connection has the cards as
     # they were saved above.
     sync_session_state!
+    send_common_ground(rack_session, tab)
     true
   end
 
@@ -213,12 +216,13 @@ module WebSocketHelper
 
     # Update status - send to session only
     if past_messages_data[:changed]
-      send_or_broadcast({ "type" => "change_status", "content" => Monadic::Workbench::Terminal.page(filtered_messages) }.to_json, ws_session_id)
+      send_or_broadcast({ "type" => "change_status", "content" => Monadic::Workspace::TurnRange.page(filtered_messages) }.to_json, ws_session_id)
     end
     send_or_broadcast({ "type" => "info", "content" => past_messages_data }.to_json, ws_session_id)
     sync_session_state!
+    send_common_ground(rack_session, ws_session_id)
   end
-  
+
   # Takes out what the user's message recorded of the marks on the work
   # screen; the page is told how many marks it erased stayed erased.
   def undo_message_marks(rack_session, message, ws_session_id)
@@ -364,6 +368,7 @@ module WebSocketHelper
         # it, which no longer matches, is withdrawn.
         Monadic::SecondOpinion.decline(rack_session)
         MADE_FROM_TEXT.each { |key| edited_message.delete(key) }
+        Monadic::CommonGround.edited!(rack_session[:messages], edited_message)
       end
       edited_message["images"] = obj["images"] if obj["images"].is_a?(Array)
       :ok
@@ -407,6 +412,7 @@ module WebSocketHelper
     update_message_status_after_edit
 
     sync_session_state!
+    send_common_ground(rack_session, ws_session_id)
   end
 
   # Generate HTML content for a message
@@ -430,7 +436,7 @@ module WebSocketHelper
 
     # Update status to reflect any changes (session-targeted)
     if past_messages_data[:changed]
-      change_status_message = { "type" => "change_status", "content" => Monadic::Workbench::Terminal.page(filtered_messages) }.to_json
+      change_status_message = { "type" => "change_status", "content" => Monadic::Workspace::TurnRange.page(filtered_messages) }.to_json
       send_or_broadcast(change_status_message, ws_session_id)
     end
 

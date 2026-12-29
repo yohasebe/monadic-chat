@@ -561,6 +561,7 @@ div.sourcecode {
 div.sourcecode pre,
 div.highlight pre,
 pre {
+  border-radius: var(--radius-container);
   padding: 0.75em;
   margin: 0;
   white-space: pre;
@@ -1212,6 +1213,7 @@ div.diagram svg {
 
 .syntree_image img {
   border: 1px solid #ccc;
+  border-radius: var(--radius-container);
   width: 100%;
   background-color: #fff;
   margin: 20px 0;
@@ -1219,39 +1221,56 @@ div.diagram svg {
 
 /* START: TABLE STYLE IMPROVEMENTS - ADDED 2025-04-08 */
 
-.card-body table {
+/* Tables of a message, of Markdown and of a notebook's output. The frame is
+   the table's and the lines between the cells are the cells' own: a
+   collapsed table takes no rounding. */
+.card-body table,
+.workbench-markdown table,
+.workbench-nb-html table {
   border: 1px solid var(--border-tertiary);
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius-container);
+  overflow: hidden;
   background-color: var(--bg-input);
+}
+
+.card-body table {
   margin: 1.5em 0;
   box-shadow: var(--shadow-sm);
 }
 
-.card-text table {
+.card-text table,
+.workbench-markdown table {
   margin: 1.25em 0;
 }
 
-.card-body table tr {
-  border: 1px solid var(--border-tertiary);
-  padding: 5px;
-}
-
-.card-body table tr:nth-child(even) {
+.card-body table tr:nth-child(even),
+.card-body table tr:hover,
+.workbench-markdown table tr:nth-child(even),
+.workbench-nb-html table tbody tr:nth-child(even) {
   background-color: var(--bg-hover);
 }
 
-.card-body table tr:hover {
-  background-color: var(--bg-hover);
+.card-body table :is(th, td),
+.workbench-markdown table :is(th, td),
+.workbench-nb-html table :is(th, td) {
+  padding: 5px 10px;
+  text-align: left;
+  border: 0 solid var(--border-tertiary);
+}
+
+:is(.card-body, .workbench-markdown, .workbench-nb-html) table :is(th, td):not(:first-child) {
+  border-inline-start-width: 1px;
+}
+
+:is(.card-body, .workbench-markdown, .workbench-nb-html) table :is(tr:not(:first-child), :is(thead, tbody) + :is(tbody, tfoot) > tr) > :is(th, td) {
+  border-top-width: 1px;
 }
 
 .card-body table th,
-.card-body table td {
-  padding: 5px 10px;
-  text-align: left;
-  border: 1px solid var(--border-tertiary);
-}
-
-.card-body table th {
+.workbench-markdown table th,
+.workbench-nb-html table th {
   font-size: inherit;
   background-color: var(--bg-hover);
   color: var(--text-quaternary);
@@ -6928,6 +6947,7 @@ body.side-pane-resizing {
   max-width: 100%;
   height: auto;
   margin-top: var(--spacing-xs);
+  border-radius: var(--radius-container);
   background: #fff;
 }
 .workbench-nb-html {
@@ -6994,6 +7014,7 @@ body.side-pane-resizing {
 }
 .workbench-rendered .workbench-markdown img {
   max-width: 100%;
+  border-radius: var(--radius-container);
 }
 .workbench-rendered .workbench-markdown pre {
   background: var(--bg-body);

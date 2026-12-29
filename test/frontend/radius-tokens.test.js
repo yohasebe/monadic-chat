@@ -28,6 +28,19 @@ describe('roundings', () => {
     expect(off).toEqual([]);
   });
 
+  // A collapsed table takes no rounding.
+  test('the framed tables are rounded, on the page and in the start window', () => {
+    const page = fs.readFileSync(path.join(CSS, 'monadic.css'), 'utf8');
+    const start = fs.readFileSync(path.join(__dirname, '../../app/index.html'), 'utf8');
+    [[page, '.workbench-nb-html table {'], [start, '.disk-usage {']].forEach(([text, rule]) => {
+      const body = text.slice(text.indexOf(rule)).split('}')[0];
+      expect(body).toMatch(/border-collapse: separate;/);
+      expect(body).toMatch(/border-radius: var\(--radius-container/);
+      expect(body).toMatch(/overflow: hidden;/);
+    });
+    expect(page).not.toMatch(/border-collapse: collapse/);
+  });
+
   test('the tokens are three, Bootstrap\'s roundings among them', () => {
     const tokens = fs.readFileSync(path.join(CSS, 'tokens.css'), 'utf8');
     ['mark', 'control', 'container'].forEach((kind) => expect(tokens).toMatch(new RegExp(`--radius-${kind}:\\s*\\d+px;`)));

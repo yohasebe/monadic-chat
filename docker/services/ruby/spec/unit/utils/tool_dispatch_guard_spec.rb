@@ -220,9 +220,41 @@ RSpec.describe "Tool dispatch in the provider helpers" do
     }]
   }.freeze
 
-  it_behaves_like 'coverage of registered chat providers', RUNNERS.values.map { |helper, _run| helper.name }
+  it_behaves_like('coverage of registered chat providers', RUNNERS.values.map { |helper, _run| helper.name })
+
+  %w[OpenAI Grok Cohere].each do |provider|
+    it "#{provider}: does not run a tool whose arguments were cut off, and says so" do
+      offer(["declared_tool"])
+      helper_module, run = RUNNERS[provider]
+      whole = JSON.generate("value" => "let a = null")
+      [whole, whole[0..-3], whole[0..-2], "{"].each do |json|
+        arguments = Struct.new(:to_json).new(json)
+        result = run.call(host_for(helper_module), session, "declared_tool", arguments)
+        expect(result.to_s.include?("not complete JSON")).to be(json != whole)
+      end
+      expect(target.calls).to eq([[:declared_tool, "let a = null"]])
+    end
+
+    it "#{provider}: runs a tool with no arguments when null or a list came in their place" do
+      offer(["declared_tool"])
+      helper_module, run = RUNNERS[provider]
+      %w[null []].each do |json|
+        run.call(host_for(helper_module), session, "declared_tool", Struct.new(:to_json).new(json))
+      end
+      expect(target.calls).to eq([[:declared_tool, nil]] * 2)
+    end
+  end
 
   RUNNERS.each do |provider, (helper_module, run)|
+    it "#{provider}: gives a tool the text that has null in it" do
+      offer(["declared_tool"])
+      texts = ["let kept = null;", "ls 2>/dev/null", "null"]
+      texts.each do |text|
+        run.call(host_for(helper_module), session, "declared_tool", { "value" => text })
+      end
+      expect(target.calls.map(&:last)).to eq(texts)
+    end
+
     context provider do
       it "refuses undeclared names and does not call them" do
         offer(["declared_tool"])

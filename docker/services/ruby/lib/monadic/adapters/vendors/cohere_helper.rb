@@ -1029,11 +1029,23 @@ module CohereHelper
   # thinking that led to them, as the API returned that message (Cohere's
   # tool use sends the returned message back with the results).
   private def cohere_tool_call_turn(model, tool_calls, thinking)
-    turn = { "role" => "assistant", "tool_calls" => tool_calls }
+    turn = { "role" => "assistant", "tool_calls" => tool_calls.map { |call| cohere_replayed_call(call) } }
     return turn if thinking.to_s.strip.empty?
     return turn if Monadic::Utils::ModelSpec.get_model_property(model, "native_multiturn_reasoning") == true
 
     turn.merge("content" => [{ "type" => "thinking", "thinking" => thinking }])
+  end
+
+  # A call as it is sent back: arguments that do not read as JSON, or none,
+  # as an empty object. What the tool is run with is the call itself.
+  private def cohere_replayed_call(call)
+    arguments = call.dig("function", "arguments")
+    return call unless arguments.is_a?(String)
+
+    JSON.parse(arguments)
+    call
+  rescue JSON::ParserError
+    call.merge("function" => call["function"].merge("arguments" => "{}"))
   end
 
   # A Cohere reasoning model rejects a tool request sent with thinking
@@ -1223,9 +1235,9 @@ module CohereHelper
         tool_call_data = json.dig("delta", "message", "tool_calls")
         current_tool_call = tool_call_data.dup
         
-        # Ensure there's a valid arguments field even if empty
+        # The arguments come in the deltas.
         if current_tool_call && current_tool_call["function"] && !current_tool_call["function"]["arguments"]
-          current_tool_call["function"]["arguments"] = "{}"
+          current_tool_call["function"]["arguments"] = ""
         end
       when "tool-call-delta"
         if current_tool_call && args = json.dig("delta", "message", "tool_calls", "function", "arguments")
@@ -1233,18 +1245,6 @@ module CohereHelper
         end
       when "tool-call-end"
         if current_tool_call
-          # Ensure arguments is a valid JSON string
-          if current_tool_call["function"] && current_tool_call["function"]["arguments"]
-            begin
-              # Try to parse to validate JSON and pretty print it
-              parsed = JSON.parse(current_tool_call["function"]["arguments"])
-              current_tool_call["function"]["arguments"] = JSON.generate(parsed)
-            rescue JSON::ParserError
-              # If not valid JSON, use an empty object
-              current_tool_call["function"]["arguments"] = "{}"
-            end
-          end
-          
           accumulated_tool_calls << current_tool_call
           current_tool_call = nil
           res = { "type" => "wait", "content" => "<i class='fas fa-cogs'></i> CALLING FUNCTIONS" }
@@ -1368,28 +1368,15 @@ module CohereHelper
     tool_call_id = tool_call["id"]
 
     # Parse and sanitize function arguments
-    arguments = tool_call.dig("function", "arguments")
-    argument_hash = if arguments.is_a?(String) && !arguments.empty?
-      begin
-        JSON.parse(arguments)
-      rescue JSON::ParserError
-        {}
-      end
-    else
-      {}
-    end
-
-    argument_hash = argument_hash.each_with_object({}) do |(k, v), memo|
-      next if /null/ =~ v.to_s.strip || (v.class != String && v.to_s.strip.empty?)
-
-      memo[k.to_sym] = v
-    end
+    read = read_arguments(function_name, tool_call.dig("function", "arguments"))
+    argument_hash = read || {}
 
     # Special handling for check_environment function
     argument_hash = {} if function_name == "check_environment" && argument_hash.empty?
 
     result = run_tool_call(
       app, session, function_name, argument_hash, call_id: tool_call_id,
+      refuse: -> { UNREADABLE if read.nil? },
       error_text: lambda { |e|
         Monadic::Utils::ExtraLogger.log { "[Cohere Tools] Function execution error: #{e.message}" }
         Monadic::Utils::ErrorFormatter.tool_error(provider: "Cohere", tool_name: function_name, message: e.message)

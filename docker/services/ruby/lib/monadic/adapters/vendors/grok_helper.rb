@@ -560,18 +560,8 @@ module GrokHelper
 
     # Parse arguments
     function_call = tool_call["function"]
-    begin
-      argument_hash = function_call["arguments"].to_s.strip.empty? ? {} : JSON.parse(function_call["arguments"])
-    rescue JSON::ParserError
-      argument_hash = {}
-    end
-
-    # Symbolize keys, skip null values
-    argument_hash = argument_hash.each_with_object({}) do |(k, v), memo|
-      next if /null/ =~ v.to_s.strip || (v.class != String && v.to_s.strip.empty?)
-
-      memo[k.to_sym] = v
-    end
+    read = read_arguments(function_name, function_call["arguments"])
+    argument_hash = read || {}
 
     error_text = lambda { |e|
       DebugHelper.debug("Function call error in #{function_name}: #{e.class}", category: :api, level: :error)
@@ -587,7 +577,7 @@ module GrokHelper
     end
     result = run_tool_call(
       app, session, function_name, argument_hash, call_id: tool_call["id"],
-      amend: grok_follow_up, error_text: error_text, &block
+      refuse: -> { UNREADABLE if read.nil? }, amend: grok_follow_up, error_text: error_text, &block
     )
     function_return = result.value
     Monadic::Utils::ExtraLogger.log { "Tool executed: #{function_name}, result: #{Monadic::Utils::ExtraLogger.head(workbench_loggable(function_return))}" }

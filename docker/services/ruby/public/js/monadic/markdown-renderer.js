@@ -123,9 +123,10 @@
      * Main entry point: render Markdown text
      *
      * @param {string} text - Markdown text
+     * @param {Object} [env] - link definitions of the text around it
      * @returns {string} HTML
      */
-    render: function(text) {
+    render: function(text, env) {
       if (!text) return '';
 
       // Strip TTS audio-control markers for display when the active provider
@@ -159,7 +160,7 @@
       // Initialize markdown-it if needed
       this._initMarkdownIt();
 
-      return this.renderMarkdown(text);
+      return this.renderMarkdown(text, env);
     },
 
     // ===== Normal Markdown Rendering =====
@@ -170,7 +171,7 @@
      * @param {string} markdown - Markdown text
      * @returns {string} HTML with placeholders for special content
      */
-    renderMarkdown: function(markdown) {
+    renderMarkdown: function(markdown, env) {
       if (!markdown) return '';
 
       // Fallback if markdown-it not loaded
@@ -196,23 +197,8 @@
         return `VOCAB_TOKEN_PLACEHOLDER_${index}`;
       });
 
-      // 0. Fix emphasis with CJK punctuation
-      // markdown-it has issues with **「 and similar patterns
-      // Insert zero-width space (U+200B) to create proper word boundary
-      // CJK opening brackets: 「『（【〈《"'｛〔
-      // CJK closing brackets: 」』）】〉》"'｝〕
-      const cjkOpenBrackets = `「『（【〈《"'｛〔`;
-      const cjkCloseBrackets = `」』）】〉》"'｝〕`;
-      // Bold: ** or __ followed by CJK opening brackets
-      text = text.replace(new RegExp('(\\*\\*|__)([' + cjkOpenBrackets + '])', 'g'), '$1\u200B$2');
-      // Bold: CJK closing brackets followed by ** or __
-      text = text.replace(new RegExp('([' + cjkCloseBrackets + '])(\\*\\*|__)', 'g'), '$1\u200B$2');
-      // Italic: * or _ (single) followed by CJK opening brackets (but not ** or __)
-      text = text.replace(new RegExp('(?<!\\*)(\\*)(?!\\*)([' + cjkOpenBrackets + '])', 'g'), '$1\u200B$2');
-      text = text.replace(new RegExp('(?<!_)(_)(?!_)([' + cjkOpenBrackets + '])', 'g'), '$1\u200B$2');
-      // Italic: CJK closing brackets followed by * or _ (single)
-      text = text.replace(new RegExp('([' + cjkCloseBrackets + '])(\\*)(?!\\*)', 'g'), '$1\u200B$2');
-      text = text.replace(new RegExp('([' + cjkCloseBrackets + '])(_)(?!_)', 'g'), '$1\u200B$2');
+      // 0. Emphasis next to CJK brackets
+      text = MarkdownRenderer.spaceEmphasis(text);
 
       // 1-2. Protect math (KaTeX) behind placeholders (extractMath)
       const extracted = MarkdownRenderer.extractMath(text);
@@ -253,7 +239,7 @@
       });
 
       // 5. Convert Markdown to HTML with markdown-it
-      let html = md.render(text);
+      let html = md.render(text, env || {});
 
       // 6-9. Restore placeholders (replacing directly with KaTeX-rendered HTML)
       // A placeholder is put back by its whole number (10 is not 1 followed
@@ -472,6 +458,54 @@
     });
     out += take(text.slice(last));
     return { text: out, blocks, inlines, written };
+  };
+
+  // markdown-it has issues with **「 and similar patterns: a zero-width
+  // space (U+200B) between the mark and the bracket makes a word boundary.
+  MarkdownRenderer.spaceEmphasis = function(text) {
+    // CJK opening brackets: 「『（【〈《"'｛〔
+    // CJK closing brackets: 」』）】〉》"'｝〕
+    const cjkOpenBrackets = `「『（【〈《"'｛〔`;
+    const cjkCloseBrackets = `」』）】〉》"'｝〕`;
+    // Bold: ** or __ followed by CJK opening brackets
+    text = text.replace(new RegExp('(\\*\\*|__)([' + cjkOpenBrackets + '])', 'g'), '$1\u200B$2');
+    // Bold: CJK closing brackets followed by ** or __
+    text = text.replace(new RegExp('([' + cjkCloseBrackets + '])(\\*\\*|__)', 'g'), '$1\u200B$2');
+    // Italic: * or _ (single) followed by CJK opening brackets (but not ** or __)
+    text = text.replace(new RegExp('(?<!\\*)(\\*)(?!\\*)([' + cjkOpenBrackets + '])', 'g'), '$1\u200B$2');
+    text = text.replace(new RegExp('(?<!_)(_)(?!_)([' + cjkOpenBrackets + '])', 'g'), '$1\u200B$2');
+    // Italic: CJK closing brackets followed by * or _ (single)
+    text = text.replace(new RegExp('([' + cjkCloseBrackets + '])(\\*)(?!\\*)', 'g'), '$1\u200B$2');
+    text = text.replace(new RegExp('([' + cjkCloseBrackets + '])(_)(?!_)', 'g'), '$1\u200B$2');
+    return text;
+  };
+
+  // Where the formulas of the text are, as [start, end], and the text with
+  // them and the code left blank.
+  MarkdownRenderer.mathRanges = function(text) {
+    const ranges = [];
+    const blank = (part) => part.replace(/[^\n]/g, ' ');
+    const take = (part, from) => part.replace(MATH, (match, ...args) => {
+      const at = from + args[args.length - 2];
+      ranges.push([at, at + match.length]);
+      return blank(match);
+    });
+    let rest = '';
+    let last = 0;
+    text.replace(NOT_MATH, (match, ...args) => {
+      const at = args[args.length - 2];
+      rest += take(text.slice(last, at), last) + blank(match);
+      last = at + match.length;
+      return match;
+    });
+    rest += take(text.slice(last), last);
+    return { ranges, rest };
+  };
+
+  // The markdown-it the page draws with, or null when it is not loaded.
+  MarkdownRenderer.parser = function() {
+    this._initMarkdownIt();
+    return md;
   };
   window.MarkdownRenderer = MarkdownRenderer;
 

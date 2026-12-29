@@ -49,6 +49,7 @@ const FILES = [
   // dialog.js defines window.MonadicDialog, the modal dialogs on <dialog>.
   "js/monadic/dialog.js",
   "js/monadic/markdown-renderer.js",
+  "js/monadic/markdown-stream.js",
   "js/monadic/saved-settings.js",
   "js/monadic/storage-helper.js",
   "js/monadic/theme-manager.js",

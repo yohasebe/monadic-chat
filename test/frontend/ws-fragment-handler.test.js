@@ -135,6 +135,49 @@ describe('WsFragmentHandler', () => {
       expect(ct.textContent).toBe('Line1Line2');
     });
 
+    describe('when the reply can be drawn as Markdown', () => {
+      const streams = [];
+
+      beforeEach(() => {
+        streams.length = 0;
+        window.MarkdownStream = class {
+          constructor(place) { this.place = place; this.text = ''; streams.push(this); }
+          static available() { return true; }
+          holds(place) { return this.place === place; }
+          add(text) { this.text += text; }
+        };
+      });
+
+      afterEach(() => {
+        delete window.MarkdownStream;
+        delete window.LiveConversation;
+      });
+
+      it('gives the pieces of a reply to one drawing', () => {
+        const handler = loadHandler();
+        handler.handleFragmentMessage({ type: 'fragment', content: '**a', sequence: 0 });
+        handler.handleFragmentMessage({ type: 'fragment', content: 'b**', sequence: 1 });
+        expect(streams.map((stream) => stream.text)).toEqual(['**ab**']);
+        expect(streams[0].place).toBe(document.querySelector('#temp-card .card-text'));
+      });
+
+      it('begins another drawing for another card', () => {
+        const handler = loadHandler();
+        handler.handleFragmentMessage({ type: 'fragment', content: 'one', sequence: 0 });
+        document.getElementById('temp-card').remove();
+        handler.handleFragmentMessage({ type: 'fragment', content: 'two', sequence: 0 });
+        expect(streams.map((stream) => stream.text)).toEqual(['one', 'two']);
+      });
+
+      it('shows what is said in a live conversation as text', () => {
+        window.LiveConversation = { isActive: () => true };
+        const handler = loadHandler();
+        handler.handleFragmentMessage({ type: 'fragment', content: '**a**', sequence: 0 });
+        expect(streams).toHaveLength(0);
+        expect(document.querySelector('#temp-card .card-text').textContent).toBe('**a**');
+      });
+    });
+
     it('should reset tracking on final fragment', () => {
       const handler = loadHandler();
       handler.handleFragmentMessage({ type: 'fragment', content: 'Data', sequence: 5 });

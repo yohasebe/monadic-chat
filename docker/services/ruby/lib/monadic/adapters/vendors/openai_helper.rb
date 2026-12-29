@@ -17,7 +17,6 @@ require_relative "../../utils/function_call_error_handler"
 require_relative "../../utils/debug_helper"
 require_relative "../../utils/system_defaults"
 require_relative "../../utils/model_spec"
-require_relative "../../utils/json_repair"
 require_relative "../../utils/system_prompt_injector"
 require_relative "../../utils/openai_file_inputs_cache"
 require_relative "../../utils/extra_logger"
@@ -126,32 +125,6 @@ module OpenAIHelper
       }
     }
   }
-
-  SMART_QUOTE_REPLACEMENTS = {
-    "“" => '"',
-    "”" => '"',
-    "„" => '"',
-    "‟" => '"',
-    "«" => '"',
-    "»" => '"',
-    "＂" => '"',
-    "〝" => '"',
-    "〞" => '"',
-    "﹁" => '"',
-    "﹂" => '"',
-    "﹃" => '"',
-    "﹄" => '"',
-    "‘" => "'",
-    "’" => "'",
-    "‚" => "'",
-    "‛" => "'",
-    "‹" => "'",
-    "›" => "'",
-    "＇" => "'"
-  }.freeze
-
-  # Pre-compiled regex for single-pass replacement (performance optimization)
-  SMART_QUOTE_REGEX = Regexp.union(SMART_QUOTE_REPLACEMENTS.keys).freeze
 
   WEBSEARCH_PROMPT = Monadic::WebSearchSetting::NATIVE_PROMPT
   
@@ -1698,17 +1671,12 @@ module OpenAIHelper
       record_tool_call(session, function_name)
     block&.call({ "type" => "tool_executing", "content" => function_name })
 
-    argument_hash = parse_function_call_arguments(function_call["arguments"], function_name: function_name)
-    argument_hash = {} unless argument_hash.is_a?(Hash)
-
-    argument_hash = argument_hash.each_with_object({}) do |(k, v), memo|
-      next if /null/ =~ v.to_s.strip || (v.class != String && v.to_s.strip.empty?)
-      memo[k.to_sym] = v
-      memo
-    end
+    read = read_arguments(function_name, function_call["arguments"])
+    argument_hash = read || {}
 
     result = run_tool_call(
       app, session, function_name, argument_hash, call_id: tool_call["id"],
+      refuse: -> { UNREADABLE if read.nil? },
       error_text: lambda { |e|
         Monadic::Utils::ExtraLogger.log { "[OpenAI Tools] Error in #{function_name}: #{e.class}\n[OpenAI Tools] Backtrace: #{e.backtrace.first(5).join("\n")}" }
         Monadic::Utils::ErrorFormatter.tool_error(provider: "OpenAI", tool_name: function_name, message: e.message)
@@ -1779,66 +1747,6 @@ module OpenAIHelper
   end
 
   public
-
-  def normalize_function_call_arguments(raw_arguments)
-    return "" if raw_arguments.nil?
-
-    normalized = raw_arguments.dup
-
-    # Single-pass replacement using pre-compiled regex (21x fewer string scans)
-    normalized.gsub!(SMART_QUOTE_REGEX) { |match| SMART_QUOTE_REPLACEMENTS[match] }
-
-    if normalized.respond_to?(:tr!)
-      normalized.tr!("｛｝［］【】〖〗｟｠", "{}[]{}{}()")
-      normalized.tr!("，、﹑﹐﹒", ',,,,,')
-      normalized.tr!("：﹕", '::')
-      normalized.gsub!('；', ',')
-    end
-
-    # Replace common whitespace variants that break JSON parsing
-    normalized.gsub!(/\u00A0/u, ' ')
-    normalized
-  end
-
-  # A tool call's arguments as a Hash. Arguments that are JSON as given are
-  # taken as they are: typographic quotes and full-width punctuation inside
-  # a string are the model's text, not JSON syntax. Only arguments that do
-  # not parse are normalized (and then repaired).
-  def parse_function_call_arguments(raw_arguments, function_name: nil)
-    return {} if raw_arguments.to_s.strip.empty?
-
-    begin
-      given = JSON.parse(raw_arguments)
-      return given if given.is_a?(Hash)
-    rescue JSON::ParserError
-      # normalized below
-    end
-
-    normalized = normalize_function_call_arguments(raw_arguments)
-    JSON.parse(normalized)
-  rescue JSON::ParserError => e
-    repaired = JSONRepair.attempt_repair(normalized)
-    unless repaired.is_a?(Hash) && !repaired["_json_repair_failed"]
-      log_tool_argument_failure(function_name, normalized, error: e)
-      return {}
-    end
-
-    repaired
-  rescue StandardError => e
-    log_tool_argument_failure(function_name, normalized, error: e)
-    {}
-  end
-
-  def log_tool_argument_failure(function_name, arguments, error: nil)
-    Monadic::Utils::ExtraLogger.log {
-      lines = ["[OpenAIHelper] Failed to parse tool arguments:"]
-      lines << "  Tool: #{function_name || 'unknown'}"
-      lines << "  Error: #{error.class}" if error
-      lines << "  Arguments: #{arguments.to_s.length} characters"
-      lines << "---"
-      lines.join("\n")
-    }
-  end
 
   def process_responses_api_data(app:, session:, query:, res:, call_depth:, &block)
     Monadic::Utils::ExtraLogger.log_json("Processing responses API query (Call depth: #{call_depth})", request_outline(query))

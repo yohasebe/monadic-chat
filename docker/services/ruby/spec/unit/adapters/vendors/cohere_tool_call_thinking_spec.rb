@@ -53,4 +53,35 @@ RSpec.describe "CohereHelper tool-call turn sent back" do
     )
     expect(text).not_to include("secret plan")
   end
+
+  describe "the arguments of a call" do
+    # [the arguments the tool step gets, those in the turn sent back]
+    def taken_and_sent(start, pieces)
+      helper = Class.new(MonadicApp) { include CohereHelper }.new
+      taken = sent = nil
+      allow(helper).to receive(:process_functions) do |_app, _session, calls, context|
+        taken = calls.first.dig("function", "arguments")
+        sent = context.last["tool_calls"].first.dig("function", "arguments")
+        []
+      end
+      call = ->(function) { { "delta" => { "message" => { "tool_calls" => { "function" => function } } } } }
+      events = [{ "type" => "tool-call-start", **call.({ "name" => "keep" }.merge(start)) },
+                *pieces.map { |piece| { "type" => "tool-call-delta", **call.({ "arguments" => piece }) } },
+                { "type" => "tool-call-end" }, { "type" => "message-end", "delta" => { "finish_reason" => "MAX_TOKENS" } }]
+      session = { parameters: { "app_name" => "SpecApp" }, messages: [], call_depth_per_turn: 0 }
+      helper.process_json_data(app: "SpecApp", session: session, query: { "model" => "command-a-plus-05-2026" },
+                               res: events.map { |event| "#{JSON.generate(event)}\n" }, call_depth: 0) { |_| nil }
+      [taken, sent]
+    end
+
+    it "reach the tool step as they came when they were cut off, and are sent back as none" do
+      expect(taken_and_sent({ "arguments" => "" }, ['{"value":', '"let a = null'])).to eq(['{"value":"let a = null', "{}"])
+    end
+
+    it "are whole when the start of the call names no arguments" do
+      whole = '{"value":"nullable"}'
+      expect(taken_and_sent({}, [whole])).to eq([whole, whole])
+      expect(taken_and_sent({}, [])).to eq(["", "{}"])
+    end
+  end
 end

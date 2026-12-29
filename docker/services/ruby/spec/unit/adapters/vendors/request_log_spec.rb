@@ -165,13 +165,12 @@ RSpec.describe "The log of a message's requests" do
       expect(logged).not_to include(ARGUED)
     end
 
-    it "is written by OpenAI as its length and the class of the error" do
+    it "is written by the shared tool step as its length" do
       lines = []
       allow(Monadic::Utils::ExtraLogger).to receive(:log) { |&block| lines << block.call }
-      error = JSON::ParserError.new("unexpected token at '#{ARGUED}'")
       arguments = %({"note": "#{ARGUED}")
-      helper.send(:log_tool_argument_failure, "first_tool", arguments, error: error)
-      expect(lines.join).to include("first_tool", "JSON::ParserError", "#{arguments.length} characters")
+      expect(helper.send(:read_arguments, "first_tool", arguments)).to be_nil
+      expect(lines.join).to include("first_tool", "#{arguments.length} characters")
       expect(lines.join).not_to include(ARGUED)
     end
   end

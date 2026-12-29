@@ -257,4 +257,23 @@ RSpec.describe ToolRun do
       expect(values.last).to include("was already called")
     end
   end
+
+  describe "#read_arguments" do
+    def read(json) = helper.send(:read_arguments, "plain", json)
+
+    it "leaves out null only, and keeps a text as it is" do
+      given = { "a" => nil, "b" => "null", "c" => "x = null", "d" => "", "e" => false, "f" => [nil], "g" => "“q”：{a}；" }
+      expect(read(JSON.generate(given))).to eq(b: "null", c: "x = null", d: "", e: false, f: [nil], g: "“q”：{a}；")
+    end
+
+    it "takes blank text, null and what is not a set of arguments as none" do
+      expect([nil, "", "  ", "null", "[]", "1"].map { |json| read(json) }).to all(eq({}))
+    end
+
+    it "does not read a text wherever it was cut off, nor one that is not JSON" do
+      whole = JSON.generate("a" => { "b" => { "c" => "null”}，“d”：“e" } }, "f" => ["Example: {“g”} h"])
+      expect((1...whole.length).map { |length| read(whole[0, length]) }).to all(be_nil)
+      expect(["{“a”: 1}", "not JSON"].map { |json| read(json) }).to all(be_nil)
+    end
+  end
 end

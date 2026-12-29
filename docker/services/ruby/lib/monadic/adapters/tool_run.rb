@@ -38,6 +38,11 @@ module ToolRun
     end
   end
 
+  # The result of a call whose arguments do not read as JSON, as when the
+  # response was cut off in the middle of them.
+  UNREADABLE = "❌ The tool was not run: its arguments were not complete JSON. " \
+               "Make the call again with all of its arguments."
+
   # What a call gets that came, in the same response, after the tool that
   # ended the reply.
   REPLY_ENDED = "Not run: the reply had ended with the tool called before this one."
@@ -125,6 +130,22 @@ module ToolRun
   end
 
   private
+
+  # The arguments of a call, written as JSON, as a Hash by Symbol, without
+  # those the model left out by giving null; nil when they do not read as
+  # JSON. They are not mended: a text that was cut off can be made to look
+  # whole.
+  def read_arguments(function_name, json)
+    return {} if json.to_s.strip.empty?
+
+    arguments = JSON.parse(json)
+    arguments.is_a?(Hash) ? arguments.compact.transform_keys(&:to_sym) : {}
+  rescue JSON::ParserError
+    Monadic::Utils::ExtraLogger.log do
+      "[ToolRun] The arguments of #{function_name} do not read as JSON: #{json.length} characters"
+    end
+    nil
+  end
 
   # The arguments as the tool takes them: the app's own words and the
   # chat's hidden words put back, then the session and the work screen's

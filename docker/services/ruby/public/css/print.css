@@ -138,7 +138,7 @@
 
   /* Tables */
   table {
-    border-collapse: collapse;
+    border-collapse: collapse !important;
     margin: 1rem 0;
     page-break-inside: auto;
   }

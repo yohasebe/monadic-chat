@@ -32,7 +32,7 @@ RSpec.describe 'Docker disk usage display' do
 
   def table_rows(output)
     output.scan(/<tr\b[^>]*>(.*?)<\/tr>/).map do |row|
-      row.first.scan(/<td\b[^>]*>(.*?)<\/td>/).flatten
+      row.first.scan(/<t[hd]\b[^>]*>(.*?)<\/t[hd]>/).flatten
     end
   end
 

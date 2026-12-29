@@ -80,6 +80,7 @@
     - Items on the work screen have no drag handle; move them with their menu or ×
     - Table rows, card headers and the buttons that answer the AI's questions take less height
     - Buttons and tabs have one height, the header's included, and the work screen's tabs and buttons stay on one line
+    - Tables, code blocks and the message areas of the app's window have rounded corners
     - The Terminal tab shows each run as a notebook's cell, with its code highlighted
     - An image on the work screen is zoomed with the `−` and `+` above it
     - A message's card opens the PDFs its turn left on the work screen

@@ -1000,7 +1000,7 @@ class DockerManager {
                   const containerLabel = i18n.t('messages.versionInfoContainer');
                   const containerVersion = versions.container
                     ? `v${versions.container}` : i18n.t('messages.containerNotBuilt');
-                  translatedOutput = `[HTML]: <p style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;"><span class="msg-version-app" style="border-radius: 4px; padding: 2px 8px; font-size: 0.9em;"><i class="fa-solid fa-desktop" style="color: #4CACDC; margin-right: 4px;"></i>${appLabel} <strong>v${versions.app}</strong></span><span class="msg-version-container" style="border-radius: 4px; padding: 2px 8px; font-size: 0.9em;"><i class="fa-solid fa-cubes" style="color: #2496ED; margin-right: 4px;"></i>${containerLabel} <strong>${containerVersion}</strong></span></p>`;
+                  translatedOutput = `[HTML]: <p style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;"><span class="msg-version-app" style="border-radius: var(--radius-control, 6px); padding: 2px 8px; font-size: 0.9em;"><i class="fa-solid fa-desktop" style="color: #4CACDC; margin-right: 4px;"></i>${appLabel} <strong>v${versions.app}</strong></span><span class="msg-version-container" style="border-radius: var(--radius-control, 6px); padding: 2px 8px; font-size: 0.9em;"><i class="fa-solid fa-cubes" style="color: #2496ED; margin-right: 4px;"></i>${containerLabel} <strong>${containerVersion}</strong></span></p>`;
                 }
               }
 
@@ -1619,7 +1619,7 @@ function initializeApp() {
     setTimeout(() => {
       if (mainWindow && !mainWindow.isDestroyed()) {
         sendToConsole('command-output', `
-          [HTML]: <div class="msg-update-done" style="margin: 10px 0; padding: 10px; border-left: 4px solid #4caf50; border-radius: 4px;">
+          [HTML]: <div class="msg-update-done" style="margin: 10px 0; padding: 10px; border-left: 4px solid #4caf50; border-radius: 0 var(--radius-container, 8px) var(--radius-container, 8px) 0;">
             <p style="margin: 0; font-weight: bold;">
               <i class="fa-solid fa-check-circle" style="color:#4caf50;"></i> 
               ${i18n.t('messages.updateSuccessfulVersion', { version: pendingUpdateState.version || app.getVersion() })}

@@ -1443,13 +1443,13 @@ EOF
 # Format tab-separated Docker disk usage as one HTML message.
 format_docker_disk_usage() {
   # Build HTML table as a single string
-  local html_table="<table style='font-size: 0.9em; border-collapse: collapse; margin: 10px 0;'>"
-  html_table="${html_table}<tr style='background: #f0f0f0; font-weight: bold;'>"
-  html_table="${html_table}<td style='padding: 8px; border: 1px solid #ddd;'>TYPE</td>"
-  html_table="${html_table}<td style='padding: 8px; border: 1px solid #ddd; text-align: right;'>TOTAL</td>"
-  html_table="${html_table}<td style='padding: 8px; border: 1px solid #ddd; text-align: right;'>ACTIVE</td>"
-  html_table="${html_table}<td style='padding: 8px; border: 1px solid #ddd; text-align: right;'>SIZE</td>"
-  html_table="${html_table}<td style='padding: 8px; border: 1px solid #ddd; text-align: right;'>RECLAIMABLE</td>"
+  local html_table="<table class='disk-usage'>"
+  html_table="${html_table}<tr>"
+  html_table="${html_table}<th>TYPE</th>"
+  html_table="${html_table}<th>TOTAL</th>"
+  html_table="${html_table}<th>ACTIVE</th>"
+  html_table="${html_table}<th>SIZE</th>"
+  html_table="${html_table}<th>RECLAIMABLE</th>"
   html_table="${html_table}</tr>"
 
   # Preserve spaces within types and reclaimable values.
@@ -1458,11 +1458,11 @@ format_docker_disk_usage() {
     [ -n "$type" ] || continue
 
     html_table="${html_table}<tr>"
-    html_table="${html_table}<td style='padding: 8px; border: 1px solid #ddd;'>${type}</td>"
-    html_table="${html_table}<td style='padding: 8px; border: 1px solid #ddd; text-align: right;'>${total}</td>"
-    html_table="${html_table}<td style='padding: 8px; border: 1px solid #ddd; text-align: right;'>${active}</td>"
-    html_table="${html_table}<td style='padding: 8px; border: 1px solid #ddd; text-align: right;'>${size}</td>"
-    html_table="${html_table}<td style='padding: 8px; border: 1px solid #ddd; text-align: right;'>${reclaimable}</td>"
+    html_table="${html_table}<td>${type}</td>"
+    html_table="${html_table}<td>${total}</td>"
+    html_table="${html_table}<td>${active}</td>"
+    html_table="${html_table}<td>${size}</td>"
+    html_table="${html_table}<td>${reclaimable}</td>"
     html_table="${html_table}</tr>"
   done <<< "$1"
 

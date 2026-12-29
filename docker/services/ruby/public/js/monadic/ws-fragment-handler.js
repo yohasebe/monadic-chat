@@ -3,13 +3,31 @@
  *
  * Handles streaming fragment messages from WebSocket.
  * Creates/updates the temporary card (#temp-card) in the DOM as
- * fragments arrive, with duplicate detection (sequence, index, and
+ * fragments arrive (drawn as Markdown by markdown-stream.js), with duplicate detection (sequence, index, and
  * timestamp-based) and debug tooling.
  *
  * Extracted from websocket.js for modularity.
  */
 (function() {
   'use strict';
+
+  // The reply that is being drawn as Markdown.
+  var reply = null;
+
+  function drawnAsMarkdown() {
+    if (!window.MarkdownStream || !window.MarkdownStream.available()) return false;
+    // What is said in a live conversation is plain text.
+    var live = window.LiveConversation;
+    return !(live && typeof live.isActive === 'function' && live.isActive());
+  }
+
+  // Keeps the end of the reply in view after it is drawn.
+  function followReply() {
+    if (window.autoScroll && window.chatBottom && typeof window.isElementInViewport === 'function' &&
+        !window.isElementInViewport(window.chatBottom)) {
+      window.chatBottom.scrollIntoView(false);
+    }
+  }
 
   // Handle fragment message from streaming response
   // This function will be used by the fragment_with_audio handler and all vendor helpers
@@ -159,23 +177,28 @@
           console.log('[Fragment Debug] Adding fragment:', text);
         }
 
-        // Use DocumentFragment for efficient DOM manipulation while preserving newlines
-        const docFrag = document.createDocumentFragment();
-        const lines = text.split('\n');
+        if (drawnAsMarkdown()) {
+          if (!reply || !reply.holds(tempText)) reply = new window.MarkdownStream(tempText, followReply);
+          reply.add(text);
+        } else {
+          // Use DocumentFragment for efficient DOM manipulation while preserving newlines
+          const docFrag = document.createDocumentFragment();
+          const lines = text.split('\n');
 
-        lines.forEach((line, index) => {
-          // Add line break for all lines except the first
-          if (index > 0) {
-            docFrag.appendChild(document.createElement('br'));
-          }
-          // Add text node for each line (automatically escapes HTML)
-          if (line) {
-            docFrag.appendChild(document.createTextNode(line));
-          }
-        });
+          lines.forEach((line, index) => {
+            // Add line break for all lines except the first
+            if (index > 0) {
+              docFrag.appendChild(document.createElement('br'));
+            }
+            // Add text node for each line (automatically escapes HTML)
+            if (line) {
+              docFrag.appendChild(document.createTextNode(line));
+            }
+          });
 
-        // Append all at once for better performance
-        tempText.appendChild(docFrag);
+          // Append all at once for better performance
+          tempText.appendChild(docFrag);
+        }
 
         // Debug: Log after append
         if (window.debugFragments) {

@@ -341,7 +341,7 @@ The panel is under the system settings, in **Current settings**.
 
 - **Auto speech**: Automatically read the assistant's response aloud using synthesized speech
 - **Easy submit**: Send messages with the Enter key, or by clicking **Stop** after speech input
-- **Auto scroll while streaming**: Follow the response as it is written. When the response is complete, it is shown from its first line
+- **Auto scroll while streaming**: Follow the response as it is written, with its headings, tables, code and formulas drawn; diagrams, scores and images come when they are complete. When the response is complete, it is shown from its first line
 - **Start from assistant**: The assistant makes the first message when starting a conversation
 
 [Live Conversation](../apps/chat-apps.md#live-conversation) and [Language Practice](../apps/language-apps.md#language-practice) manage audio themselves: **Auto speech** and **Easy submit** are hidden there, and **Start from assistant** decides whether the AI speaks first.

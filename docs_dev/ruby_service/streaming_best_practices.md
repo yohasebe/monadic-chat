@@ -17,7 +17,14 @@ A text fragment is sent to the UI as:
 
 `sequence` starts at 0 and grows by one per fragment. `ws-fragment-handler.js` skips a fragment whose `sequence` is not larger than the last one it processed (falling back to `index`, then the timestamp, when `sequence` is missing). `clear_fragments` resets the counter between tool rounds.
 
-The final message is rendered again from the full response, so the streamed text only has to be readable while it arrives.
+The fragments are drawn as Markdown by `markdown-stream.js`, with the parser and the sanitizer of the finished card (`MarkdownRenderer`, `sanitizeModelHtml`):
+
+- A block is drawn once when the next one has a whole line; only the last block is drawn again, at most once per frame.
+- What the last line leaves open (emphasis, code, a link) is closed for display. The first row of a table waits for the second. A formula whose `$$` or `\[` is on a line of its own waits for its end; any other formula waits only within its paragraph.
+- Links, images and players come when their block is finished. Diagrams and scores stay as their source.
+- In a live conversation the fragments are shown as plain text.
+
+The final message is rendered again from the full response and takes the place of the streamed card.
 
 ## Provider Notes
 

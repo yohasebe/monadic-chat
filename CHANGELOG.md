@@ -136,6 +136,7 @@
     - While a tab of the work screen has marks not yet sent, the other tabs open only after you send your message or remove the marks
     - `Start` is about 10 seconds shorter when Ollama is not running
   - New
+    - A reply is drawn with its headings, lists, tables, code and formulas while it is being written
     - Chat keeps what you ask for from now on, and the chat's purpose, for the rest of the chat, with `Undo` under the reply and a `Common Ground` list in the `Information` tab
     - A web application made with Auto Forge runs in the browser on the work screen, without a network: press `Run in the browser` on its file
     - Meta is a provider: Chat runs on its Muse models with a `META_API_KEY`

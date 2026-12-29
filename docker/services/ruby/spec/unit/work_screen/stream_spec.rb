@@ -276,7 +276,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
   # The application the browser runs in front of its page W1.
   describe 'of an application' do
     let(:app_class) do
-      Struct.new(:window, :name, :path, :closed) do
+      Struct.new(:window, :name, :path, :closed, :newer) do
         attr_writer :in_front
 
         def alive? = !closed

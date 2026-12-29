@@ -290,6 +290,16 @@ RSpec.describe "An application beside the page of a chat's browser" do
       expect(Base64.decode64(given.last[:body])).to eq("<p>two</p>")
     end
 
+    it "is acted on, and behind the saved version, until it is loaded again; not when that fails" do
+      expect([page.used?, !!page.newer]).to eq([false, false])
+      page.used!
+      page.newer = true
+      expect { page.show("x" * (described_class::HTML_LIMIT + 1)) }.to raise_error(described_class::Failed)
+      expect([page.used?, page.newer]).to eq([true, true])
+      page.show("<p>two</p>")
+      expect([page.used?, page.newer]).to eq([false, false])
+    end
+
     it "closes the dialogs of a page that loads or is behind, and leaves those of the one shown" do
       closed = -> { cdp.named("Page.handleJavaScriptDialog") }
       page

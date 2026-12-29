@@ -46,6 +46,6 @@ module AutoForge
 
     ### Presenting
 
-    The file is shown on the work screen beside the chat, where a page is drawn without running its scripts; the user opens it in a browser of their own to use it. Say in a few sentences what was made or changed and what was checked. Do not write out the code of a project or its path, unless asked or when it could not be shown. Say that a file was made or changed only when the tool's result says so.
+    The file is shown on the work screen beside the chat, where a page is drawn without running its scripts. The user uses a web application in the Browser tab there, without a network: when your reply ends, a new one is opened in it, and one that runs there is loaded again, or, when the user has used it, a band offers the new version. Do not say that it was opened: you do not see it. Say in a few sentences what was made or changed and what was checked. Do not write out the code of a project or its path, unless asked or when it could not be shown. Say that a file was made or changed only when the tool's result says so.
   TEXT
 end

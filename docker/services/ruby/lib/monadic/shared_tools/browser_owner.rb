@@ -328,10 +328,16 @@ module MonadicSharedTools
       'changed' if request.shown && browser&.shown != request.shown
     end
 
-    # The number of the user's newest request to run an application in the
-    # chat's browser: one before it is not carried out any more.
+    # The number of the user's newest request for the chat's browser (an
+    # application, or an address): an application asked for before it is not
+    # opened any more.
     def app_asked(chat)
       @lock.synchronize { @asked[chat] = (@asks += 1) }
+    end
+
+    # That number now, or nil when there was none.
+    def last_ask(chat)
+      @lock.synchronize { @asked[chat] }
     end
 
     def newest_ask?(chat, number)
@@ -443,12 +449,14 @@ module MonadicSharedTools
     end
 
     # The application is closed; the page it ran beside is shown again.
-    # false when there is none; why not as in bring_app.
-    def close_app(chat, request = nil)
+    # false when there is none; why not as in bring_app. only: the one meant,
+    # another is left.
+    def close_app(chat, request = nil, only: nil)
       app = @lock.synchronize do
         browser = @browsers[chat]
         refused = request && refusal(chat, browser, request)
         next refused if refused
+        next 'changed' if only && !browser&.app.equal?(only)
 
         browser && drop_app(browser)
       end

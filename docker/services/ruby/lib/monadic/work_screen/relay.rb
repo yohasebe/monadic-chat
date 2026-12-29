@@ -17,8 +17,9 @@ module Monadic
     # turns at one place are added up; presses, releases, keys and text keep
     # their order. A step Back or Forward (:history) is queued as any input
     # and taken by History. Each command has COMMAND_LIMIT seconds. Before
-    # each, the stream says whether the input may still go (allowed); after
-    # each, it is told of it (on_sent), of a step not taken (on_refused) or
+    # each, the stream says whether the input may still go (allowed), and is
+    # told that it goes (on_sending: from then on it may have reached the
+    # page, whatever comes of it); after each, it is told of it (on_sent), of a step not taken (on_refused) or
     # of why it failed (on_failed: a fixed reason, never the browser's
     # words, nor anything of the input).
     #
@@ -32,10 +33,11 @@ module Monadic
 
       Item = Struct.new(:kind, :commands, :bytes)
 
-      def initialize(cdp, target, allowed:, on_sent:, on_failed:, on_refused: ->(_reason) {})
+      def initialize(cdp, target, allowed:, on_sent:, on_failed:, on_sending: ->(_kind) {}, on_refused: ->(_reason) {})
         @cdp = cdp
         @target = target
         @allowed = allowed
+        @on_sending = on_sending
         @on_sent = on_sent
         @on_failed = on_failed
         @on_refused = on_refused
@@ -153,6 +155,7 @@ module Monadic
 
           @sending = true
           begin
+            @on_sending.call(item.kind)
             result = send_item(item)
           ensure
             @sending = false

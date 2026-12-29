@@ -261,6 +261,8 @@
     v.resume.hidden = true;
     v.running = runningApp();
     v.app = null;
+    v.newer = newerBand();
+    v.hasNewer = false;
     v.bar.append(v.back, v.forward, v.address, v.running.root, v.loading);
     v.markSurface = el('div', 'work-screen-mark-surface');
     v.markSurface.hidden = true;
@@ -326,7 +328,7 @@
     v.chip.setAttribute('aria-hidden', 'true');
     v.chip.hidden = true;
     v.frame.append(v.image, v.note, v.chip, v.scrollbar, v.keys, v.markSurface);
-    v.root.append(v.bar, v.dialog, v.ask, v.frame);
+    v.root.append(v.bar, v.newer.root, v.dialog, v.ask, v.frame);
     views.set(instance, v);
     if (asked && asked.browser === instance) showAsk(v, asked);
     wireView(v);
@@ -376,17 +378,49 @@
     button.dataset.app = action;
     button.addEventListener('click', function(e) {
       e.stopPropagation();
-      var v = current();
-      if (!v || !v.app || appAsked || stream === null || typeof window.safeWsSend !== 'function') return;
-      endOperation();
-      var message = { message: 'WORKBENCH_APP', action: action, shown: v.shown, request: appRequest() };
-      if (action === 'reload') message.path = v.app.path;
-      // With no page kept behind it, an address is what is wanted there.
-      typeNext = action === 'page' && !v.address.dataset.shown;
-      setLoading(v, true);
-      window.safeWsSend(message);
+      askApp(action);
     });
     return button;
+  }
+
+  // Asks the server for action on the application the browser runs.
+  function askApp(action) {
+    var v = current();
+    if (!v || !v.app || appAsked || stream === null || typeof window.safeWsSend !== 'function') return;
+    endOperation();
+    var message = { message: 'WORKBENCH_APP', action: action, shown: v.shown, request: appRequest() };
+    if (action === 'reload') message.path = v.app.path;
+    // With no page kept behind it, an address is what is wanted there.
+    typeNext = action === 'page' && !v.address.dataset.shown;
+    setLoading(v, true);
+    window.safeWsSend(message);
+  }
+
+  // The band under the bar while the application shown, which the user
+  // acted on, has a newer version (newer): they choose when it is loaded.
+  function newerBand() {
+    var n = { root: el('div', 'work-screen-live-newer') };
+    n.root.hidden = true;
+    var icon = el('i', 'fa-solid fa-circle-info');
+    icon.setAttribute('aria-hidden', 'true');
+    n.text = el('span', 'work-screen-live-newer-text');
+    n.text.setAttribute('role', 'status');
+    n.load = el('button', 'btn btn-sm btn-primary', t('ui.workbench.appLoadNewer', 'Load it'));
+    n.load.type = 'button';
+    n.load.title = t('ui.workbench.appLoadNewerHint', 'What is on the page now is lost. What the application stored stays.');
+    n.load.addEventListener('click', function(e) {
+      e.stopPropagation();
+      askApp('reload');
+    });
+    n.root.append(icon, n.text, n.load);
+    return n;
+  }
+
+  function onNewer(message) {
+    var v = current();
+    if (message.stream !== stream || !v) return;
+    v.hasNewer = message.newer === true;
+    drawNav();
   }
 
   // The request about an application that waits for its answer: its number
@@ -423,6 +457,7 @@
     var now = app && app.shown ? app.path : '';
     v.app = app;
     v.shown = message.shown;
+    v.hasNewer = false;
     if (before !== now) v.image.hidden = true;
   }
 
@@ -438,7 +473,11 @@
       v.running.front.title = t('ui.workbench.appFront', 'Show the application') + ': ' + v.app.name;
       v.running.front.setAttribute('aria-label', v.running.front.title);
     }
-    [v.running.front, v.running.reload, v.running.page, v.running.close].forEach(function(node) {
+    var newer = shown && v.hasNewer;
+    v.newer.root.hidden = !newer;
+    var says = newer ? t('ui.workbench.appNewer', 'There is a new version') : '';
+    if (v.newer.text.textContent !== says) v.newer.text.textContent = says;
+    [v.running.front, v.running.reload, v.running.page, v.running.close, v.newer.load].forEach(function(node) {
       node.disabled = lock || !!appAsked || v.instance !== subscribed || stream === null;
     });
   }
@@ -1330,6 +1369,7 @@
       else if (message.type === 'address') onAddress(message);
       else if (message.type === 'freeze') onFreeze(message);
       else if (message.type === 'local') onLocal(message);
+      else if (message.type === 'newer') onNewer(message);
     };
     conn.onclose = function() {
       if (conn !== socket) return;

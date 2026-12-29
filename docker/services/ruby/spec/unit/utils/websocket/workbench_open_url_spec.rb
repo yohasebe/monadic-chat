@@ -52,6 +52,20 @@ RSpec.describe 'Opening an address on the work screen from the page' do
     expect(seen.pop).to eq(['https://example.com/a?b=1', session, 'tab-open-url'])
   end
 
+  it 'counts as newer than an application still to be opened, unless it is refused' do
+    owner = MonadicSharedTools::BrowserOwner
+    allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
+    allow(opener).to receive(:start_on_page).and_return({ success: true })
+    number = owner.app_asked(session[:chat_id])
+
+    host.send(:handle_ws_workbench_open_url, nil, { 'url' => 'example.com' }, session)
+    answer
+    expect(owner.newest_ask?(session[:chat_id], number)).to be(true)
+    host.send(:handle_ws_workbench_open_url, nil, { 'url' => 'https://example.com/' }, session)
+    answer
+    expect(owner.newest_ask?(session[:chat_id], number)).to be(false)
+  end
+
   it 'refuses an address that is not http or https, or is too long, without starting anything' do
     allow(MonadicSharedTools::PageOpener).to receive(:available?).and_return(true)
     expect(opener).not_to receive(:start_on_page)

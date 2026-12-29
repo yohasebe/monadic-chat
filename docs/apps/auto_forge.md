@@ -15,7 +15,7 @@ Examples of web applications: calculators, to-do lists that keep their data in t
 
 1. Select **Auto Forge** under the provider you want to use, and describe what you want to build: its name, what it does, and its features. Auto Forge settles small matters itself and tells you how; it asks only about what would change the whole
 2. Auto Forge has the code written. A complex application can take a few minutes; progress is shown in the chat while it runs. The file is shown on the [work screen](../basic-usage/web-interface.md#work-screen)
-3. Press **Run in the browser** on the file of a web application to use it in the **Browser** tab ([Using a Web Application](#using-a-web-application)); the **Files** tab draws the page without running its scripts
+3. A new web application normally opens in the **Browser** tab when the reply ends, and you can use it there ([Using a Web Application](#using-a-web-application)); the **Files** tab draws the page without running its scripts
 4. Ask for changes to improve it or add features. You can also mark a place on the work screen and say what to change there
 
 Auto Forge has the tools of [Chat](chat-apps.md) as well: it can look at files on the work screen, search the web, draw diagrams, and, once you allow it, run code.
@@ -30,11 +30,13 @@ To see the projects of the chat, ask Auto Forge to list them.
 
 ### Using a Web Application
 
-**Run in the browser** runs the application in the chat's browser on the [work screen](../basic-usage/web-interface.md#work-screen-browser), where you click and type in it as on any page. Its name is shown above it, with buttons to load it again, to go to the web page the browser showed, and to close it.
+A new application normally opens in the **Browser** tab when the reply that made it ends. **Run in the browser** on its file opens it at any time. It runs in the chat's browser on the [work screen](../basic-usage/web-interface.md#work-screen-browser), where you click and type in it as on any page. Its name is shown above it, with buttons to load it again, to go to the web page the browser showed, and to close it.
 
 - The application runs without a network: it cannot connect to the internet or to your own network, download files, or open windows.
 - What it stores in the browser (`localStorage`) stays when you load it again and is gone when you close it or the browser closes.
-- After Auto Forge changes the application, load it again to use the new version. What was on the page is lost. An application that loads itself again stays at the version it was opened with.
+- When a reply that changed the application ends, the new version is loaded if the application is in front and you have not used it. Once you have clicked, typed or scrolled in it, or answered its dialog, it stays as it is, also after you stop operating it. So does an application behind a web page. **There is a new version** is then shown above the application: press **Load it** to switch. What was on the page is lost whenever a version is loaded. An application that loads itself again stays at the version it was opened with.
+- When deleting a message puts back the file of the application, the version before is loaded or offered in the same way. When it removes the file, the application is closed.
+- A new application does not open by itself when you have used the one that runs, when you stopped the reply, while the browser shows a page on a local or private network, or after you took the browser off the work screen.
 - The AI sees the application when it looks at the browser, and you can mark a part of it for the AI. Only you operate it.
 
 To use an application that needs a network, open its file in your own browser.

@@ -7480,6 +7480,24 @@ body.side-pane-resizing {
 .work-screen-live-app > [hidden] {
   display: none;
 }
+/* A newer version of the application shown: said between the bar and the
+   page, with the button that loads it. */
+.work-screen-live-newer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-xs);
+  padding: var(--spacing-xs) 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+.work-screen-live-newer[hidden] {
+  display: none;
+}
+.work-screen-live-newer-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 /* The focus ring inside the field: never cut off by what scrolls around it. */
 .work-screen-live-bar > .work-screen-live-address:focus {
   box-shadow: none;

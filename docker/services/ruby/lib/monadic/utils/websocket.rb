@@ -20,6 +20,7 @@ require_relative 'ssl_configuration'
 require_relative 'string_utils'
 require_relative '../shared_tools/monadic_session_state'
 require_relative '../work_screen'
+require_relative '../work_screen/app_versions'
 
 # Load WebSocket sub-modules
 require_relative 'websocket/connection_manager'

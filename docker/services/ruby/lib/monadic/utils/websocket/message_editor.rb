@@ -199,6 +199,7 @@ module WebSocketHelper
       forget_turn_record(rack_session, deleted, referenced)
     end
     rebuild_documents(rack_session) if rebuild
+    follow_application(rack_session) if rebuild
     release_sent_images(rack_session)
     Monadic::TurnState.changed!(rack_session[Monadic::Workspace::Chats::SESSION_KEY])
     Monadic::TurnState::Notes.refresh(rack_session)
@@ -264,6 +265,13 @@ module WebSocketHelper
     end
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[Workbench] Sent images not released: #{e.class}" }
+  end
+
+  # The application in the chat's browser is the version its project has
+  # after the deletion.
+  def follow_application(rack_session)
+    Monadic::WorkScreen::AppVersions.follow(rack_session, tab: Thread.current[:websocket_session_id],
+                                                          generation: rack_session[:_ws_generation])
   end
 
   # What a deleted message made in the chat's folder (workbench_made) goes

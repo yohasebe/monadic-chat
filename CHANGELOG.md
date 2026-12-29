@@ -193,7 +193,8 @@
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
     - With OpenAI, xAI Grok and Cohere, code or a command that contains the word `null` reaches the tool it is meant for: files are written and changed, and code is run
-    - With OpenAI, xAI Grok and Cohere, a tool does not run when the reply was cut off in the middle of what it was to be given
+    - A tool does not run when the reply was cut off in the middle of what it was to be given
+    - What DeepSeek writes before it uses a tool is no longer shown twice when it writes the call in its text
     - Auto Forge finds the JavaScript errors of a page it checks, and opens the page without a network
     - Auto Forge changes a web application it made before, and does not save a page that was cut off
     - Apps that have xAI Grok write code get it in much less time

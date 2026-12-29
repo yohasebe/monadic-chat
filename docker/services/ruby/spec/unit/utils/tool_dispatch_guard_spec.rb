@@ -189,7 +189,7 @@ RSpec.describe "Tool dispatch in the provider helpers" do
              { "id" => "c1", "function" => { "name" => name, "arguments" => args.to_json } }, [], [])
     }],
     "Claude" => [ClaudeHelper, lambda { |h, s, name, args|
-      h.send(:invoke_claude_tool_function, "SpecDispatchApp", s, { "id" => "c1", "name" => name, "input" => args }, name)
+      h.send(:invoke_claude_tool_function, "SpecDispatchApp", s, { "id" => "c1", "name" => name, "input" => args.to_json }, name)
     }],
     "Gemini" => [GeminiHelper, lambda { |h, s, name, args|
       h.send(:process_functions, "SpecDispatchApp", s, [{ "name" => name, "args" => args }], [], 0)
@@ -222,7 +222,14 @@ RSpec.describe "Tool dispatch in the provider helpers" do
 
   it_behaves_like('coverage of registered chat providers', RUNNERS.values.map { |helper, _run| helper.name })
 
-  %w[OpenAI Grok Cohere].each do |provider|
+  it "Ollama: runs a tool with no arguments when its call gives something else than an object" do
+    offer(["declared_tool"])
+    [[], false].each { |given| RUNNERS["Ollama"].last.call(host_for(OllamaHelper), session, "declared_tool", given) }
+    expect(target.calls).to eq([[:declared_tool, nil]] * 2)
+  end
+
+  # Gemini and Ollama give the arguments as an object, not as JSON.
+  (RUNNERS.keys - %w[Gemini Ollama]).each do |provider|
     it "#{provider}: does not run a tool whose arguments were cut off, and says so" do
       offer(["declared_tool"])
       helper_module, run = RUNNERS[provider]

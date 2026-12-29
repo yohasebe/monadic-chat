@@ -839,7 +839,7 @@ module MistralHelper
           {
             "id" => tc["id"],
             "type" => "function",
-            "function" => tc["function"]
+            "function" => call_sent_back(tc)["function"]
           }
         end
       }
@@ -1284,16 +1284,7 @@ module MistralHelper
       end
     end
 
-    # Parse arguments
-    function_args = tool_call.dig("function", "arguments")
-    begin
-      args = JSON.parse(function_args)
-    rescue JSON::ParserError
-      args = {}
-    end
-
-    args_hash = {}
-    args.each { |k, v| args_hash[k.to_sym] = v }
+    arguments = read_arguments(function_name, tool_call.dig("function", "arguments"))
 
     # The Web Search toggle, asked where every call is run: the model can
     # still call a search tool the request did not offer it. A Tavily tool
@@ -1314,7 +1305,7 @@ module MistralHelper
         "Use mistral_web_search to search the web."
     }
     result = run_tool_call(
-      app, session, function_name, args_hash, call_id: tool_call["id"], refuse: web_search_off,
+      app, session, function_name, arguments, call_id: tool_call["id"], refuse: web_search_off,
       error_text: ->(e) { Monadic::Utils::ErrorFormatter.tool_error(provider: "Mistral", tool_name: function_name, message: e.message) },
       &block
     )

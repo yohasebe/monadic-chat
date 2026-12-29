@@ -802,6 +802,8 @@ module OpenAIHelper
             normalized = raw_item.transform_keys { |k| k.to_s }
             normalized["type"] ||= "function_call"
             normalized.delete("id")
+            # The item can be from before its arguments were whole.
+            normalized["arguments"] = arguments_sent_back(tool_call.dig("function", "arguments") || normalized["arguments"])
             output_items << normalized
           else
             fc_id = call_id.start_with?("fc_") ? call_id : "fc_#{SecureRandom.hex(16)}"
@@ -810,7 +812,7 @@ module OpenAIHelper
               "id" => fc_id,
               "call_id" => call_id,
               "name" => tool_call.dig("function", "name") || tool_call.dig(:function, :name),
-              "arguments" => tool_call.dig("function", "arguments") || tool_call.dig(:function, :arguments)
+              "arguments" => arguments_sent_back(tool_call.dig("function", "arguments") || tool_call.dig(:function, :arguments))
             }
           end
         end
@@ -1570,7 +1572,7 @@ module OpenAIHelper
     context = previous_returns.is_a?(Array) ? previous_returns.dup : []
 
     # Every call of the round goes back with the text written before it.
-    call_message = { "role" => "assistant", "content" => nil, "tool_calls" => tool_calls }
+    call_message = { "role" => "assistant", "content" => nil, "tool_calls" => tool_calls.map { |call| call_sent_back(call) } }
     context << (result ? result["choices"][0]["message"].merge(call_message.except("content")) : call_message)
 
     new_results = process_functions(app, session, tool_calls, context, session[:call_depth_per_turn], &block)
@@ -1671,12 +1673,11 @@ module OpenAIHelper
       record_tool_call(session, function_name)
     block&.call({ "type" => "tool_executing", "content" => function_name })
 
-    read = read_arguments(function_name, function_call["arguments"])
-    argument_hash = read || {}
+    arguments = read_arguments(function_name, function_call["arguments"])
 
+    argument_hash = arguments || {}
     result = run_tool_call(
-      app, session, function_name, argument_hash, call_id: tool_call["id"],
-      refuse: -> { UNREADABLE if read.nil? },
+      app, session, function_name, arguments, call_id: tool_call["id"],
       error_text: lambda { |e|
         Monadic::Utils::ExtraLogger.log { "[OpenAI Tools] Error in #{function_name}: #{e.class}\n[OpenAI Tools] Backtrace: #{e.backtrace.first(5).join("\n")}" }
         Monadic::Utils::ErrorFormatter.tool_error(provider: "OpenAI", tool_name: function_name, message: e.message)

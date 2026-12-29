@@ -848,10 +848,7 @@ module DeepSeekHelper
     Monadic::Utils::ExtraLogger.log { "DeepSeek DSML raw content: #{content.to_s.length} characters" }
 
     # Normalize DSML variations to a standard format
-    normalized_content = content.dup
-    normalized_content.gsub!("｜", "|")
-    normalized_content.gsub!(/<\/\|DSML\|(\w+)>/, '<|DSML|/\1>')
-    normalized_content.gsub!(/>\s+<\|DSML\|/, "><|DSML|")
+    normalized_content = plain_dsml_tags(content)
 
     DebugHelper.debug("DeepSeek: Normalized DSML content", category: :api, level: :verbose)
 
@@ -920,77 +917,68 @@ module DeepSeekHelper
     :processed
   end
 
+  # What follows the name of a DSML tag.
+  DSML_NAME_END = %r{(?=[\s/>]|\z)}
+
+  # The text with its DSML tags in one form, <|DSML|name …> and <|DSML|/name>;
+  # the values between them stay as they are.
+  def plain_dsml_tags(text)
+    text.gsub(%r{<(/?)[｜|]DSML[｜|](/?)(?=(?:function_calls|invoke|invoke_arg|parameter|param)#{DSML_NAME_END})}) { "<|DSML|#{'/' if $1 == '/' || $2 == '/'}" }
+  end
+
+  # A call written as DSML: its name, then what it holds, or (cut off) what
+  # there is up to the next call or the end of the text.
+  DSML_CALL = %r{
+    <\|DSML\|invoke\s+name="([^"]+)"
+    (?:\s*/> | >((?:(?!<\|DSML\|invoke\s).)*?)<\|DSML\|/invoke> | ((?:(?!<\|DSML\|invoke\s).)*))
+  }mx
+
+  # The calls written as DSML, in order. One that was cut off keeps its place
+  # with arguments that do not read, so that the model is told
+  # (ToolRun::UNREADABLE).
   def parse_deepseek_dsml_invocations(normalized_content)
-    tool_calls = []
-
-    invoke_pattern = /<\|DSML\|invoke\s+name="([^"]+)"(?:\s*\/>|>(.*?)<\|DSML\|\/invoke>)/m
-    normalized_content.scan(invoke_pattern) do |name, params_block|
-      arguments = {}
-
-      if params_block && !params_block.strip.empty?
-        param_pattern = /<\|DSML\|(?:param|invoke_arg)\s+name="([^"]+)"(?:\s*\/>|>(.*?)<\|DSML\|\/(?:param|invoke_arg)>)/m
-        params_block.scan(param_pattern) do |param_name, param_value|
-          param_value ||= ""
-          cleaned_value = param_value.strip
-          begin
-            if cleaned_value.start_with?('"') && cleaned_value.end_with?('"')
-              arguments[param_name] = JSON.parse(cleaned_value)
-            elsif cleaned_value =~ /\A[\[\{]/
-              arguments[param_name] = JSON.parse(cleaned_value)
-            else
-              arguments[param_name] = cleaned_value
-            end
-          rescue JSON::ParserError
-            arguments[param_name] = cleaned_value
-          end
-        end
-      end
-
-      tool_calls << {
+    normalized_content.scan(DSML_CALL).map do |name, inside, cut_off|
+      arguments = deepseek_dsml_arguments(inside.to_s) unless cut_off
+      DebugHelper.debug("DeepSeek: DSML invoke - name=#{name}, #{arguments ? "#{arguments.length} characters" : 'not readable'}", category: :api, level: :debug)
+      {
         "id" => "call_#{SecureRandom.hex(8)}",
         "type" => "function",
-        "function" => {
-          "name" => name,
-          "arguments" => JSON.generate(arguments)
-        }
+        "function" => { "name" => name, "arguments" => arguments || "{" }
       }
-
-      DebugHelper.debug("DeepSeek: Parsed DSML invoke - name=#{name}, args=#{arguments.keys.join(',')}", category: :api, level: :debug)
     end
+  end
 
-    # Fallback parsing for incomplete DSML
-    if tool_calls.empty? && normalized_content.include?("<|DSML|invoke")
-      DebugHelper.debug("DeepSeek: Standard DSML parsing found no calls, trying fallback recovery", category: :api, level: :debug)
+  # A parameter of a call written as DSML. DeepSeek's own form is
+  # <|DSML|parameter name="…" string="true|false">, where string says whether
+  # the value is a text or JSON.
+  DSML_PARAMETER = %r{
+    <\|DSML\|(parameter|param|invoke_arg)\s+name="([^"]+)"(?:\s+string="(true|false)")?
+    (?:\s*/> | \s*>(.*?)<\|DSML\|/\1>)
+  }mx
 
-      fallback_pattern = /<\|DSML\|invoke\s+name="([^"]+)"/
-      potential_names = normalized_content.scan(fallback_pattern).flatten.uniq
+  # The parameters of one call as JSON; nil when the call holds anything else,
+  # as a parameter that has no end, or a value JSON cannot hold.
+  def deepseek_dsml_arguments(written)
+    params = written.scan(DSML_PARAMETER)
+    return nil unless written.gsub(DSML_PARAMETER, "").strip.empty?
+    return nil if params.length < written.scan(/<\|DSML\|(?:parameter|param|invoke_arg)#{DSML_NAME_END}/).length
 
-      if potential_names.any?
-        DebugHelper.debug("DeepSeek: Fallback found potential function names: #{potential_names.join(', ')}", category: :api, level: :debug)
+    JSON.generate(params.to_h { |_tag, name, string, value| [name, deepseek_dsml_value(value.to_s, string)] })
+  rescue JSON::JSONError
+    nil
+  end
 
-        potential_names.each do |func_name|
-          arguments = {}
-          param_fallback = /<\|DSML\|(?:param|invoke_arg)\s+name="([^"]+)"[^>]*>([^<]*)/
-          normalized_content.scan(param_fallback) do |param_name, param_value|
-            cleaned = param_value.strip
-            arguments[param_name] = cleaned unless cleaned.empty?
-          end
+  def deepseek_dsml_value(value, string)
+    return value if string == "true"
+    return JSON.parse(value) if string == "false"
 
-          tool_calls << {
-            "id" => "call_#{SecureRandom.hex(8)}",
-            "type" => "function",
-            "function" => {
-              "name" => func_name,
-              "arguments" => JSON.generate(arguments)
-            }
-          }
-
-          DebugHelper.debug("DeepSeek: Fallback recovered invoke - name=#{func_name}, args=#{arguments.keys.join(',')}", category: :api, level: :debug)
-        end
-      end
+    value = value.strip
+    quoted = value.start_with?('"') && value.end_with?('"')
+    begin
+      quoted || value.start_with?("[", "{") ? JSON.parse(value) : value
+    rescue JSON::ParserError
+      value
     end
-
-    tool_calls
   end
 
   def validate_deepseek_dsml_tool_calls(tool_calls, text_result, tools, obj, app, session, call_depth, &block)
@@ -1019,33 +1007,10 @@ module DeepSeekHelper
 
     # Remove DSML content from the response
     content = text_result.dig("choices", 0, "message", "content") || ""
-    normalized_content = content.dup
-    normalized_content.gsub!("｜", "|")
-    normalized_content.gsub!(/<\/\|DSML\|(\w+)>/, '<|DSML|/\1>')
-    clean_content = normalized_content.gsub(/<\|DSML\|function_calls>.*?<\|DSML\|\/function_calls>/m, "")
-    clean_content = clean_content.gsub(/<\|DSML\|[^>]*>/, "").gsub(/<\/\|DSML\|[^>]*>/, "").strip
+    normalized_content = plain_dsml_tags(content)
+    clean_content = normalized_content.gsub(DSML_CALL, "").gsub(/<\|DSML\|function_calls>.*?<\|DSML\|\/function_calls>/m, "")
+    clean_content = clean_content.gsub(%r{</?[｜|]DSML[｜|][^>]*>}, "").strip
     text_result["choices"][0]["message"]["content"] = clean_content
-
-    if clean_content && !clean_content.empty?
-      request_id = SecureRandom.hex(4)
-      app_name = session[:parameters]["app_name"] || obj["app_name"]
-      # Kept as a reply is: the chat's words put back.
-      kept = Monadic::Utils::Privacy::Words.put_back(clean_content)
-      assistant_message = {
-        "role" => "assistant",
-        "text" => kept,
-        "lang" => detect_language(kept),
-        "mid" => request_id,
-        "active" => true,
-        "app_name" => app_name
-      }
-      session[:messages] << assistant_message
-
-      html_res = { "type" => "html", "content" => assistant_message, "more_coming" => true }
-      block&.call html_res
-
-      DebugHelper.debug("DeepSeek: Saved assistant message before DSML tool call (#{clean_content.length} chars)", category: :api, level: :debug)
-    end
 
     text_result["choices"][0]["finish_reason"] = "function_call"
 
@@ -1145,7 +1110,7 @@ module DeepSeekHelper
           {
             "id" => tool["id"],
             "type" => "function",
-            "function" => tool["function"]
+            "function" => call_sent_back(tool)["function"]
           }
         end
       }
@@ -1252,20 +1217,7 @@ module DeepSeekHelper
   end
 
   def invoke_deepseek_tool_function(app, session, tool_call, function_name, &block)
-    begin
-      escaped = tool_call.dig("function", "arguments")
-      argument_hash = if escaped.to_s.strip.empty?
-                        {}
-                      else
-                        JSON.parse(escaped)
-                      end
-    rescue JSON::ParserError
-      argument_hash = {}
-    end
-
-    converted = argument_hash.each_with_object({}) do |(k, v), memo|
-      memo[k.to_sym] = v
-    end
+    arguments = read_arguments(function_name, tool_call.dig("function", "arguments"))
 
     # The Web Search toggle, asked where every path of a call meets: the
     # model can still write a call in its content (JSON or DSML) for a tool
@@ -1287,7 +1239,7 @@ module DeepSeekHelper
         "Use deepseek_search to search the web and deepseek_fetch to read a page."
     }
     result = run_tool_call(
-      app, session, function_name, converted, call_id: tool_call["id"], refuse: web_search_off,
+      app, session, function_name, arguments, call_id: tool_call["id"], refuse: web_search_off,
       error_text: ->(e) { "ERROR: #{Monadic::Utils::ErrorFormatter.scrub_identifiers(e.message)}" }, &block
     )
     function_return = result.value

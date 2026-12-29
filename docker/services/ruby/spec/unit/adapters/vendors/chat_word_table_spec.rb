@@ -103,8 +103,7 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
       Object.new.tap { |b| b.define_singleton_method(:each) { |&blk| lines.each { |line| blk.call(line.dup) } } }
     end
 
-    def run_round(name, arguments)
-      replies = [calling(name, arguments), answering("<<PERSON_1>> kept notes.")]
+    def run_round(name, arguments, replies = [calling(name, arguments), answering("<<PERSON_1>> kept notes.")])
       chain = double("http")
       %i[timeout headers via].each { |m| allow(chain).to receive(m).and_return(chain) }
       allow(chain).to receive(:post) do |_uri, json:|
@@ -115,6 +114,9 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
       allow(HTTP).to receive(:timeout).and_return(chain)
       chat.api_request("user", session) { |_| }
     end
+
+    # Arguments whose JSON ends in the middle.
+    let(:cut) { Object.new.tap { |o| o.define_singleton_method(:to_json) { |*| '{"to":"a","content":"b = nu' } } }
 
     it "gives the Library search the words of its query, and hides what it gives back" do
       result = run_round("library_search", { "query" => "<<PERSON_1>> notes" })
@@ -129,6 +131,18 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
     it "gives any other tool the placeholders as the model wrote them" do
       run_round("send_note", { "to" => "<<PERSON_1>>", "content" => "About <<PERSON_1>>" })
       expect(tool_app.given).to eq([["<<PERSON_1>>", "About <<PERSON_1>>"]])
+    end
+
+    # Arguments that come as an object (tools_in_parameters) are whole.
+    unless tools_in_parameters
+      it "does not run a tool whose arguments were cut off, and sends the call back with none" do
+        run_round("send_note", cut)
+        expect(tool_app.given).to be_nil
+        expect(sent.size).to eq(2)
+        back = JSON.generate(sent.last)
+        expect(back).to include("not complete JSON", '"arguments":"{}"')
+        expect(back).not_to include("b = nu")
+      end
     end
   end
 
@@ -315,7 +329,20 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
                                    "content" => [{ "type" => "output_text", "text" => text }] }])
     end
 
-    it_behaves_like "a round of tool calls"
+    it_behaves_like "a round of tool calls" do
+      it "does the same with a call in a reply that is not streamed" do
+        second = JSON.generate("id" => "r2", "model" => model, "status" => "completed",
+                               "output" => [{ "type" => "function_call", "id" => "fc_2", "call_id" => "call_2",
+                                              "name" => "send_note", "arguments" => cut.to_json }])
+        whole = { "to" => "a", "content" => "b" }
+        run_round("send_note", whole, [calling("send_note", whole), second, answering("Done.")])
+        expect(tool_app.given).to eq([%w[a b]])
+        expect(sent.size).to eq(3)
+        back = JSON.generate(sent.last)
+        expect(back).to include("not complete JSON", '"arguments":"{}"')
+        expect(back).not_to include("b = nu")
+      end
+    end
 
     it "runs no code in the chat, and sends no hidden word" do
       code_app = Class.new(MonadicApp) do

@@ -10,6 +10,36 @@ RSpec.describe OpenAIHelper do
     end.new
   end
 
+  describe '#convert_to_responses_api_body' do
+    it 'sends a call that was cut off back with no arguments, whole ones as they were' do
+      model = Monadic::Utils::ModelSpec.get_provider_models('openai', 'chat').first
+      whole = '{"text": "a"}'
+      calls = ['{"text":"b', whole].flat_map do |json|
+        call = { 'id' => 'call_1', 'function' => { 'name' => 'keep', 'arguments' => json } }
+        item = { 'type' => 'function_call', 'call_id' => 'call_1', 'name' => 'keep', 'phase' => 'primary' }
+        [call, call.merge('raw_item' => item.merge('arguments' => json)), call.merge('raw_item' => item.merge('arguments' => ''))]
+      end
+      body = { 'model' => model, 'messages' => [{ 'role' => 'assistant', 'content' => nil, 'tool_calls' => calls }] }
+      sent = helper.send(:convert_to_responses_api_body, body, {}, model, { parameters: {}, messages: [] }, nil, model)
+      items = sent['input'].select { |item| item['type'] == 'function_call' }
+      expect(items.map { |item| item['arguments'] }).to eq((['{}'] * 3) + ([whole] * 3))
+      expect(items.map { |item| item['phase'] }).to eq([nil, 'primary', 'primary'] * 2)
+    end
+  end
+
+  describe '#assemble_openai_chat_tool_results' do
+    it 'sends a call that was cut off back with no arguments, and runs the call as it was given' do
+      call = { 'id' => 'call_1', 'function' => { 'name' => 'keep', 'arguments' => '{"text":"b' } }
+      expect(helper).to receive(:process_functions) do |_app, _session, calls, context, _depth|
+        expect(calls).to eq([call])
+        expect(context.last['tool_calls'].map { |back| back.dig('function', 'arguments') }).to eq(['{}'])
+        []
+      end
+      session = { call_depth_per_turn: 0, parameters: {}, messages: [] }
+      helper.send(:assemble_openai_chat_tool_results, 'SpecApp', session, [call], nil)
+    end
+  end
+
   describe '#document_type?' do
     it 'returns true for PDF' do
       expect(helper.document_type?("application/pdf")).to be true

@@ -276,4 +276,12 @@ RSpec.describe ToolRun do
       expect(["{“a”: 1}", "not JSON"].map { |json| read(json) }).to all(be_nil)
     end
   end
+
+  describe "#call_sent_back" do
+    it "holds an empty object in place of arguments that do not read as JSON" do
+      call = ->(json) { { "id" => "c1", "function" => { "name" => "plain", "arguments" => json } } }
+      sent = ['{"text":"a', "", nil, '{ "text": "a" }', { "text" => "a" }].map { |json| helper.send(:call_sent_back, call.(json)) }
+      expect(sent).to eq(["{}", "{}", "{}", '{ "text": "a" }', { "text" => "a" }].map(&call))
+    end
+  end
 end

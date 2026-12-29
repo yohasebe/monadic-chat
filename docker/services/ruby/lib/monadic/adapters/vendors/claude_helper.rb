@@ -6,7 +6,6 @@ require 'securerandom'
 require_relative "../../utils/interaction_utils"
 require_relative "../../utils/usage_normalizer"
 require_relative "../../utils/error_formatter"
-require_relative "../../utils/json_repair"
 require_relative "../../utils/error_pattern_detector"
 require_relative "../../utils/function_call_error_handler"
 require_relative "../../utils/system_defaults"
@@ -1791,43 +1790,27 @@ module ClaudeHelper
       context.last["content"] << { "type" => "text", "text" => text_result }
     end
 
-    # Parse tool call inputs and add to context
+    # The calls as they are sent back: an input that does not read as JSON,
+    # or none, as an empty object. What a tool is run with is the call itself.
     tool_calls.each do |tool_call|
-      begin
-        if tool_call["input"].to_s.strip.empty?
-          input_hash = {}
-        else
-          input_hash = JSON.parse(tool_call["input"])
-        end
-      rescue JSON::ParserError => e
-        Monadic::Utils::ExtraLogger.log { "[Claude Tool Call JSON Parse Error]\nTool: #{tool_call["name"]}\nRaw input: #{tool_call["input"].to_s.length} characters\nError: #{e.class}" }
-
-        if tool_call["name"] == "run_script"
-          input_hash = JSONRepair.extract_run_script_params(tool_call["input"])
-          Monadic::Utils::ExtraLogger.log { "Attempted JSON repair for run_script\nExtracted params: #{input_hash.inspect.length} characters\n#{'-' * 50}" }
-        elsif tool_call["name"] == "run_code"
-          input_hash = JSONRepair.extract_run_code_params(tool_call["input"])
-          Monadic::Utils::ExtraLogger.log { "Attempted JSON repair for run_code\nExtracted params: #{input_hash.inspect.length} characters\n#{'-' * 50}" }
-        else
-          input_hash = JSONRepair.attempt_repair(tool_call["input"])
-        end
-
-        input_hash = {} if input_hash["_json_repair_failed"]
-      end
-
-      tool_call["input"] = input_hash
-
       next if tool_call["type"] == "server_tool_use"
 
       context.last["content"] << {
         "type" => "tool_use",
         "id" => tool_call["id"],
         "name" => tool_call["name"],
-        "input" => tool_call["input"]
+        "input" => claude_replayed_input(tool_call["input"])
       }
     end
 
     process_functions(app, session, tool_calls, context, session[:call_depth_per_turn], &block)
+  end
+
+  private def claude_replayed_input(input)
+    given = JSON.parse(input.to_s)
+    given.is_a?(Hash) ? given : {}
+  rescue JSON::ParserError
+    {}
   end
 
   # Handle server_tool_use tool calls (executed by Anthropic, not by us).
@@ -1870,24 +1853,11 @@ module ClaudeHelper
   # and build the tool_result entry (including _image injection and gallery_html).
   # Returns [tool_result_entry, error_stop] tuple.
   private def invoke_claude_tool_function(app, session, tool_call, tool_name, &block)
-    begin
-      argument_hash = tool_call["input"]
-    rescue StandardError
-      argument_hash = {}
-    end
-
-    # Debug logging
-    Monadic::Utils::ExtraLogger.log { "\n=== Processing Function Call ===\nTool name: #{tool_name}\nRaw input: #{tool_call["input"].inspect.length} characters" }
-
-    argument_hash = argument_hash.each_with_object({}) do |(k, v), memo|
-      memo[k.to_sym] = v
-      memo
-    end
-
-    Monadic::Utils::ExtraLogger.log { "Argument hash after conversion: #{argument_hash.inspect.length} characters\nApp instance class: #{APPS[app].class}\nMethod exists?: #{APPS[app].respond_to?(tool_name.to_sym)}" }
+    arguments = read_arguments(tool_name, tool_call["input"])
+    Monadic::Utils::ExtraLogger.log { "\n=== Processing Function Call ===\nTool name: #{tool_name}\nRaw input: #{tool_call["input"].to_s.length} characters" }
 
     result = run_tool_call(
-      app, session, tool_name, argument_hash, call_id: tool_call["id"],
+      app, session, tool_name, arguments, call_id: tool_call["id"],
       amend: ->(value) { value || "Empty result" },
       error_text: lambda { |e|
         Monadic::Utils::ExtraLogger.log { "ERROR calling function: #{e.class}\nBacktrace: #{e.backtrace.first(5).join("\n")}" }

@@ -72,11 +72,14 @@ module ToolRun
       return Result.new(name: function_name, value: REPLY_ENDED, images: nil, stop: false)
     end
 
+    unreadable = arguments.nil?
+    arguments ||= {}
     settings = APPS[app]&.settings
     said, arguments = MonadicSharedTools::SayFirst.split(function_name, arguments)
     given = arguments
     ErrorPatternDetector.note_arguments(session, function_name, arguments)
-    value = Monadic::Utils::ToolDispatchGuard.refusal(session, app, function_name) || refuse&.call ||
+    value = Monadic::Utils::ToolDispatchGuard.refusal(session, app, function_name) ||
+            (UNREADABLE if unreadable) || refuse&.call ||
             ErrorPatternDetector.repeat_refusal(session, function_name, arguments)
     value ||= begin
       given = tool_arguments_as_taken(app, session, function_name, arguments, settings)
@@ -131,20 +134,37 @@ module ToolRun
 
   private
 
-  # The arguments of a call, written as JSON, as a Hash by Symbol, without
-  # those the model left out by giving null; nil when they do not read as
-  # JSON. They are not mended: a text that was cut off can be made to look
-  # whole.
-  def read_arguments(function_name, json)
-    return {} if json.to_s.strip.empty?
+  # The arguments of a call (JSON, or a Hash where the provider gives one) as
+  # a Hash by Symbol, without those the model left out by giving null; nil
+  # when they do not read as JSON. They are not mended: a text that was cut
+  # off can be made to look whole.
+  def read_arguments(function_name, given)
+    return {} if given.is_a?(String) && given.strip.empty?
 
-    arguments = JSON.parse(json)
+    arguments = given.is_a?(String) ? JSON.parse(given) : given
     arguments.is_a?(Hash) ? arguments.compact.transform_keys(&:to_sym) : {}
   rescue JSON::ParserError
     Monadic::Utils::ExtraLogger.log do
-      "[ToolRun] The arguments of #{function_name} do not read as JSON: #{json.length} characters"
+      "[ToolRun] The arguments of #{function_name} do not read as JSON: #{given.length} characters"
     end
     nil
+  end
+
+  # A call's arguments as the call is sent back to the provider: those that do
+  # not read as JSON, or none, as an empty object. What the tool is run with is
+  # the call itself.
+  def arguments_sent_back(given)
+    return given if given.is_a?(Hash)
+
+    JSON.parse(given.to_s)
+    given
+  rescue JSON::ParserError
+    "{}"
+  end
+
+  # The same for a whole call with its name and arguments under "function".
+  def call_sent_back(call)
+    call.merge("function" => call["function"].merge("arguments" => arguments_sent_back(call.dig("function", "arguments"))))
   end
 
   # The arguments as the tool takes them: the app's own words and the

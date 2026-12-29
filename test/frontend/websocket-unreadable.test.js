@@ -2,8 +2,8 @@
  * @jest-environment jsdom
  */
 
-// A message the page cannot read: the page's own message handler, with a
-// stand-in socket.
+// A message the page cannot read, and the chat given anew: the page's own
+// message handler, with a stand-in socket.
 
 const JS = '../../docker/services/ruby/public/js/monadic/';
 
@@ -49,6 +49,20 @@ describe('a message the page cannot read', () => {
     console.error.mockRestore();
     delete window.BackgroundReply;
     delete global.WebSocket;
+  });
+
+  test('draws the chat given anew before it settles what the page kept of a removed text', () => {
+    const order = [];
+    window.CardDeletion = { reloaded: () => { order.push('asked'); return (list) => order.push(list); } };
+    const socket = load();
+    window.WsMessageRenderer = { handlePastMessages: () => order.push('drawn') };
+    try {
+      socket.onmessage({ data: '{"type":"past_messages","content":[{"mid":"a"}]}' });
+      expect(order).toEqual(['asked', 'drawn', [{ mid: 'a' }]]);
+    } finally {
+      delete window.CardDeletion;
+      delete window.WsMessageRenderer;
+    }
   });
 
   test('closes the connection it came on, once, and keeps nothing of the message in the console', () => {

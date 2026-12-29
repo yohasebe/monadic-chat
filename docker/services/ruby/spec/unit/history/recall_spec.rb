@@ -47,6 +47,17 @@ RSpec.describe Monadic::History::Recall do
     described_class.read(chat_id: chat, request_id: request, number: number, local: local, from: from, store: store)
   end
 
+  it 'finds nothing by the words that stand for a removed text, and shows them in their place' do
+    gone = Monadic::Workspace::ErasedText.of(message('user', 'the harbor'))
+    keep('chat_a', gone, message('assistant', 'a walk'))
+    expect(search('harbor')).to be_empty
+    expect(search('removed')).to be_empty
+    keep('chat_b', gone, message('assistant', 'the removed tree'), day: 2)
+    expect(search('removed').first[:text]).to eq('the removed tree')
+    search('walk')
+    expect(read(2)[:messages].map { |m| m[:text] }).to eq([Monadic::Workspace::ErasedText::TEXT, 'a walk'])
+  end
+
   describe 'search' do
     it 'finds the chats with every word, the latest first, with a short piece around the first' do
       keep('chat_a', message('user', "#{'x' * 200} the harbor walk #{'y' * 200}"), message('assistant', 'fine'))

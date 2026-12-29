@@ -27,7 +27,7 @@ module AIUserAgent
     
     # Get conversation history
     max_history = 5
-    conversation_messages = session[:messages].reject { |m| m["role"] == "system" }.last(max_history)
+    conversation_messages = session[:messages].reject { |m| m["role"] == "system" || Monadic::Workspace::ErasedText.erased?(m) }.last(max_history)
 
     # The provider writing the suggestion is another model. A chat that hides
     # its words with a word table sends the conversation (as the chat keeps

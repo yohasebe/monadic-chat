@@ -1267,11 +1267,12 @@ window.loadedApp = "Chat";
         if (window.CardDeletion) window.CardDeletion.notice();
         break;
       case "past_messages": {
-        if (window.CardDeletion) window.CardDeletion.cancel();
+        const settle = window.CardDeletion && window.CardDeletion.reloaded();
         const wmr = window.WsMessageRenderer;
         if (wmr && typeof wmr.handlePastMessages === 'function') {
           wmr.handlePastMessages(data);
         }
+        if (settle) settle(Array.isArray(data.content) ? data.content : []);
         if (window.HistoryPanel) window.HistoryPanel.refreshSoon();
         break;
       }

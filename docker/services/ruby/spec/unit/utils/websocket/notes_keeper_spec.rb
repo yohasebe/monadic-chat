@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/monadic/utils/websocket/notes_keeper'
+require_relative '../../../../lib/monadic/utils/websocket'
 
 # The notes added after a reply (WebSocketHelper#keep_notes_for): what is
 # sent, and when what comes back is given to the reply.
@@ -125,6 +125,57 @@ RSpec.describe 'Notes added after the reply' do
     keeper.removing!(session)
     run
     expect(app.bodies).to be_empty
+  end
+
+  def erase(mid)
+    session[:messages].find { |m| m['mid'] == mid }.then { |m| m.replace(Monadic::Workspace::ErasedText.of(m)) }
+  end
+
+  it 'sends nothing of a text removed while the model was looked up' do
+    allow(helper).to receive(:notes_model_ok?) { erase('u1') && true }
+    run
+    expect(app.bodies).to be_empty
+  end
+
+  it 'gives nothing from a text removed while it was asked, whatever the text was' do
+    %w[u1 a1].each do |mid|
+      session[:messages].replace([user.dup, reply.dup])
+      [user, session[:messages].first, reply, session[:messages].last].each { |m| m['text'] = Monadic::Workspace::ErasedText::TEXT }
+      job.source = keeper.source_of(user, reply)
+      app.during = -> { erase(mid) }
+      run
+      expect(reply_now).not_to have_key(state_key)
+    end
+    expect(app.bodies.size).to eq(2)
+  end
+
+  # Each waits, with the first lock it takes, until the other has come to
+  # its own first lock.
+  it 'does not stop with a text removed at the same time' do
+    session[:messages].each { |m| m['app_name'] = app_name }
+    allow(WebSocketHelper).to receive(:live_generation).and_call_original
+    WebSocketHelper.register_live_session('tab-1', session, 1)
+    allow(helper).to receive(:history_taken_elsewhere?).and_return(false)
+    asked = Queue.new
+    app.during = -> { asked << true }
+    allow(helper).to receive(:notes_live?).and_wrap_original do |original, *args|
+      sleep 0.2 if WebSocketHelper::NOTES_APPLY_LOCK.owned?
+      original.call(*args)
+    end
+    asks = 0
+    allow(helper).to receive(:card_change_busy?) { (asks += 1) > 1 && sleep(0.2) && false }
+    keeping = Thread.new { run }
+    erasing = Thread.new do
+      asked.pop
+      Thread.current[:websocket_session_id] = 'tab-1'
+      helper.with_card_plan(session, 'a1', nil, nil) { erase('a1') && :ok }
+    end
+    expect([keeping, erasing].map { |thread| thread.join(5) }).to all(be_a(Thread))
+    # The notes came first: what they added stays, as what any reply changed.
+    expect([erasing.value, reply_now['text_erased'], reply_now.key?(state_key)]).to eq([:ok, true, true])
+  ensure
+    [keeping, erasing].compact.each(&:kill)
+    WebSocketHelper.unregister_live_session('tab-1', 1)
   end
 
   it 'gives nothing when notes were removed while it was asked' do

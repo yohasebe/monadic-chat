@@ -266,8 +266,8 @@ RSpec.describe "Reply state sent to the page" do
     expect(Timeout.timeout(5) { notices.pop }).to include("state" => "finished", "outcome" => "no_reply")
     host.handle_delete_message(nil, plan, thread: thread, queue: queue)
     expect(sent.last).to include("ok" => true)
-    expect(sent.last.fetch("options").first).to include(scope: "message", installed: true)
-    obj = plan.merge("message" => "DELETE_APPLY", "scope" => "message", "plan" => sent.last.fetch("plan"))
+    expect(sent.last.fetch("options").last).to include(action: "delete", scope: "message", installed: true)
+    obj = plan.merge("message" => "DELETE_APPLY", "action" => "delete", "scope" => "message", "plan" => sent.last.fetch("plan"))
     host.handle_delete_message(nil, obj, thread: thread, queue: queue)
     expect(sent.last).to include("ok" => true, "mids" => [mid])
     expect(session[:messages]).to be_empty

@@ -27,9 +27,9 @@ RSpec.describe "A chat file read with own instructions" do
     WebSocketHelper.singleton_class.prepend(Module.new do
       define_method(:stage_import) { |_tab, imported| (staged = imported) && "token" }
     end)
-    load_file = lambda do |app_name|
+    load_file = lambda do |app_name, messages = nil|
       file = { "parameters" => { "app_name" => app_name, key => "Current ones." },
-               "messages" => [
+               "messages" => messages || [
                  { "role" => "system", "text" => "You are an assistant.", "mid" => "s", key => "Begin briefly." },
                  { "role" => "user", "text" => "One", "mid" => "u1", key => "Two sentences.", "edited_at" => "2026-01-01T09:00:00+09:00" },
                  { "role" => "assistant", "text" => "Done", "mid" => "a1", key => "Not a reply's.", "edited_at" => "yesterday" },
@@ -48,7 +48,23 @@ RSpec.describe "A chat file read with own instructions" do
         "messages" => staged && staged[:messages].map { |m| m[key] },
         "edited" => staged && staged[:messages].filter_map { |m| [m["mid"], m["edited_at"]] if m.key?("edited_at") } }
     end
-    puts "PROBE " + JSON.generate("taking" => load_file.call(taking), "other" => load_file.call(other),
+    # A message marked as one whose text was removed, with words all the same.
+    marked = { "text_erased" => true, "text" => "secret", "thinking" => "secret", "html" => "secret", "images" => ["secret"] }
+    erased = load_file.call(taking, [
+      { "role" => "system", "mid" => "s", "text" => "You are an assistant." },
+      marked.merge("role" => "user", "mid" => "u1", "exchange" => 1), marked.merge("role" => "assistant", "mid" => "a1", "exchange" => 1),
+      { "role" => "assistant", "mid" => "b1", "text" => "Alone", "exchange" => 2 },
+      { "role" => "user", "mid" => "u2", "text" => "Next", "exchange" => "3" }
+    ])
+    cards = staged[:messages].drop(1)
+    turns = Monadic::Workspace::TurnRange.numbers(cards)
+    ids = cards.map { |m| m["request_id"] || m["reply_to"] }
+    erased = { "status" => erased["status"], "messages" => staged[:messages].map { |m| [m["mid"], m["text"], m["text_erased"]] },
+               "turns" => turns, "ids" => [ids[0] == ids[1], ids.compact.all? { |id| Monadic::Workspace::Ids.valid?(:request, id) }, ids[3]],
+               "secret" => JSON.generate(staged[:messages].drop(1)).include?("secret") }
+    refused = load_file.call(taking, [marked.merge("role" => "system", "mid" => "s"), { "role" => "user", "mid" => "u", "text" => "Hi" }])
+    erased["refused"] = [refused["success"], refused["messages"]]
+    puts "PROBE " + JSON.generate("erased" => erased, "taking" => load_file.call(taking), "other" => load_file.call(other),
                                   "distinct" => taking != other)
     RUBY
   end
@@ -61,5 +77,10 @@ RSpec.describe "A chat file read with own instructions" do
                                    "edited" => [["u1", "2026-01-01T00:00:00Z"]])
     expect(result["other"]).to eq("status" => 200, "success" => true, "parameters" => nil,
                                   "messages" => [nil] * 7, "edited" => [["u1", "2026-01-01T00:00:00Z"]])
+    gone = "[Message text removed.]"
+    expect(result["erased"]).to eq("status" => 200, "secret" => false, "refused" => [false, nil],
+                                   "turns" => { "u1" => 1, "a1" => 1, "b1" => 2, "u2" => 3 }, "ids" => [true, true, nil],
+                                   "messages" => [["s", "You are an assistant.", nil], ["u1", gone, true], ["a1", gone, true],
+                                                  ["b1", "Alone", nil], ["u2", "Next", nil]])
   end
 end

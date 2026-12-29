@@ -101,6 +101,13 @@ RSpec.describe AIUserAgent do
         end
       end
       
+      it 'leaves out a message whose text was removed' do
+        session[:messages][0].replace(Monadic::Workspace::ErasedText.of(session[:messages][0]))
+        allow(agent).to receive(:format_conversation).and_call_original
+        agent.process_ai_user(session, params)
+        expect(agent).to have_received(:format_conversation) { |messages| expect(messages).to eq(session[:messages].drop(1)) }
+      end
+
       it 'filters out system messages' do
         session[:messages] << { "role" => "system", "text" => "System prompt", "type" => "text" }
         

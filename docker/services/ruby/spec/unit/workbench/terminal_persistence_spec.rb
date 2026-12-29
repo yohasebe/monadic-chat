@@ -116,12 +116,11 @@ RSpec.describe Monadic::Workbench::Terminal, 'saved runs' do
     restored = {}
     socket.send(:put_history_chat, restored, chat, history.get(chat)['payload'])
     range = Monadic::Workspace::TurnRange
-    expect(range.plan(restored, 'a')[:choices].keys).to eq(['below'])
+    expect(range.plan(restored, 'a')[:restricted]).to be(true)
     [export, export('include_terminal' => false), export('content' => 'masked')].each_with_index do |file, index|
       messages = file.fetch('messages')
       terminal.normalize!(messages)
-      options = range.plan(session.merge(messages: messages), 'a')[:choices]
-      expect(options.key?('message')).to eq(index.positive?)
+      expect(range.plan(session.merge(messages: messages), 'a')[:restricted]).to eq(index.zero?)
     end
   end
 
@@ -168,7 +167,7 @@ RSpec.describe Monadic::Workbench::Terminal, 'saved runs' do
     expect(terminal.runs(chat)).to be_empty
   end
 
-  %w[delete edit].each do |action|
+  %w[delete erase edit].each do |action|
     it "clears runs and marks on reply #{action} while another request runs" do
       terminal.replace_from_messages!(session)
       old = terminal.runs(chat).first['id']
@@ -185,7 +184,10 @@ RSpec.describe Monadic::Workbench::Terminal, 'saved runs' do
       allow(socket).to receive(:prepare_filtered_messages).and_return([])
       allow(socket).to receive(:update_message_status_after_edit)
       allow(Monadic::TurnState::Notes).to receive(:refresh)
-      socket.send("handle_#{action}_message", nil, { 'mid' => 'a', 'content' => 'Updated' })
+      plan = Monadic::Workspace::TurnRange.plan(session, 'a')
+      apply = { 'message' => 'DELETE_APPLY', 'action' => action, 'scope' => 'turn', 'plan' => plan[:plan] }
+      apply = { 'content' => 'Updated' } if action == 'edit'
+      socket.send("handle_#{action == 'edit' ? 'edit' : 'delete'}_message", nil, { 'mid' => 'a' }.merge(apply))
       expect(history.get(chat).to_json).not_to include(sentinel)
       expect(terminal.run(chat, old)).to be_nil
       expect(terminal.runs(chat).map { |item| item['output'] }).to eq(['pending'])
@@ -310,6 +312,15 @@ RSpec.describe Monadic::Workbench::Terminal, 'saved runs' do
     terminal.changed!(session, edited: reply)
     expect(record('after edit', owner)).to be(false)
     expect(terminal.runs(chat)).to be_empty
+  end
+
+  it 'adds no late run to a card whose text was removed' do
+    session[:_ws_generation] = 1
+    owner = WebSocketHelper.sts_caller(session, tab: SecureRandom.hex(10), request_id: request)
+    terminal.seal(session, request, reply)
+    reply.replace(Monadic::Workspace::ErasedText.of(reply))
+    expect(record(sentinel, owner)).to be(false)
+    expect(session[:messages].to_json).not_to include(sentinel)
   end
 
   it 'closes every late target of a deleted range before reusing its ids' do

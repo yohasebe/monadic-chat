@@ -277,6 +277,7 @@ function assistantBadge(content) {
  * @param {Object} message - the message, with role and edited_at
  */
 function markCardEdited(card, message) {
+  if (message && message.text_erased) return markCardErased(card);
   const title = card && card.querySelector('.card-title');
   if (!title || !message || !message.edited_at) return;
   const reply = message.role === 'assistant';
@@ -286,6 +287,29 @@ function markCardEdited(card, message) {
   badge.textContent = label;
   const when = new Date(message.edited_at);
   if (!Number.isNaN(when.getTime())) badge.title = when.toLocaleString();
+}
+
+/**
+ * A card whose text the user removed: it says so, and offers nothing that
+ * needs a text (copying, reading aloud, editing).
+ *
+ * @param {HTMLElement} card - the card element
+ */
+function markCardErased(card) {
+  const body = card && card.querySelector('.card-body');
+  if (!body) return;
+  card.querySelectorAll('.func-copy, .func-play, .func-stop, .func-edit, .card-edited').forEach((part) => {
+    const tip = window.MonadicTip && window.MonadicTip.get(part);
+    if (tip) tip.dispose();
+    part.remove();
+  });
+  const text = document.createElement('div');
+  text.className = 'card-text';
+  const line = text.appendChild(document.createElement('p'));
+  line.className = 'text-muted mb-0';
+  line.textContent = getTranslation('ui.cardErased', 'Text removed');
+  if (window.MonadicTip) window.MonadicTip.disposeWithin(body);
+  body.replaceChildren(text);
 }
 
 /**
@@ -404,11 +428,12 @@ function addAttachmentsToCard(card, attachments) {
 window.createCard = createCard;
 window.assistantBadge = assistantBadge;
 window.markCardEdited = markCardEdited;
+window.markCardErased = markCardErased;
 window.insertInlineToolBadge = insertInlineToolBadge;
 window.addAttachmentsToCard = addAttachmentsToCard;
 
 // Support for Jest testing environment (CommonJS)
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { escapeHtml, createCard, assistantBadge, markCardEdited, insertInlineToolBadge, addAttachmentsToCard };
+  module.exports = { escapeHtml, createCard, assistantBadge, markCardEdited, markCardErased, insertInlineToolBadge, addAttachmentsToCard };
 }
 })();

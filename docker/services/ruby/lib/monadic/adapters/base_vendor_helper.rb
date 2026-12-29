@@ -9,6 +9,7 @@ require_relative "../utils/progressive_tool_manager"
 require_relative "../utils/privacy/words"
 require_relative "../workspace/request_context"
 require_relative "../workspace/stopped_replies"
+require_relative "../workspace/erased_text"
 require_relative "../workbench/observation"
 require_relative "../workbench/terminal"
 require_relative "../workbench/picture"
@@ -580,8 +581,10 @@ module BaseVendorHelper
   # described after its text. The described messages are copies; the
   # session keeps what the user typed. Helpers call it on the finished
   # context before converting it, so the chat's words are hidden there too.
+  # A system message whose text was removed is left out: it instructs no more.
   def model_facing_context(context)
-    context.map { |msg| model_facing_message(msg) }
+    given = context.reject { |msg| Monadic::Workspace::ErasedText.erased?(msg) && msg["role"] == "system" }
+    given.map { |msg| model_facing_message(msg) }
   end
 
   def model_facing_message(msg)

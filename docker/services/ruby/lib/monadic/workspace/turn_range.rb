@@ -5,6 +5,7 @@ require 'json'
 require 'time'
 require_relative '../workbench/terminal'
 require_relative '../workbench/draw'
+require_relative 'erased_text'
 
 module Monadic
   module Workspace
@@ -89,6 +90,10 @@ module Monadic
         (session[:parameters] || session["parameters"] || {})["app_name"]
       end
 
+      # What can be done from the message mid: the texts that can be removed
+      # (erase: of the message, or of its turn) and the cards that can be
+      # deleted (delete: always to the end of the chat, so that what is left
+      # is how the chat once stood).
       def plan(session, mid)
         all = session[:messages] || []
         app = app_of(session)
@@ -99,43 +104,54 @@ module Monadic
         selected = shown.find { |m| m["mid"] == mid }
         return unless selected
 
-        choices = { "message" => [selected] }
-        restricted = false
-        turn = nil
-        unless selected["role"] == "system"
-          groups = turns(shown)
-          turn = groups.find { |group| group.include?(selected) }
-          restricted = turn != groups.last && turn.any? { |m| installed?(m) }
-          choices = {} if restricted
-          choices["turn"] = turn if turn.size > 1 && !restricted
-          # To the end of the chat, with the system messages added on the way.
-          below = shown.drop_while { |m| m != turn.first }
-          choices["below"] = below unless below == turn
-        end
+        groups = turns(shown)
+        turn = groups.find { |group| group.include?(selected) }
+        # The app's own prompt begins the messages and is no card.
+        fixed = selected["role"] == "system" && selected.equal?(all.first)
+        choices = { "erase" => fixed ? {} : erasable(selected, turn), "delete" => fixed ? {} : deletable(shown, selected, turn) }
+        restricted = turn && turn != groups.last && turn.any? { |m| installed?(m) } || false
 
         identity = shown.map do |m|
-          [m["mid"], m["role"], m["request_id"], m["reply_to"], installed?(m), drawn?(m), m["text"]]
+          [m["mid"], m["role"], m["request_id"], m["reply_to"], installed?(m), drawn?(m), ErasedText.erased?(m), m["text"]]
         end
-        ranges = choices.transform_values { |range| range.map { |m| m["mid"] } }
+        ranges = choices.transform_values { |scopes| scopes.transform_values { |range| range.map { |m| m["mid"] } } }
         key = [session[:chat_id], session[:_ws_generation], app, mid, identity, ranges]
-        { plan: Digest::SHA256.hexdigest(JSON.generate(key)), selected: selected, choices: choices,
-          restricted: restricted, editable: !restricted || selected["role"] != "assistant",
+        partly = turn.to_a.any? { |m| ErasedText.erased?(m) }
+        { plan: Digest::SHA256.hexdigest(JSON.generate(key)), selected: selected, choices: choices, restricted: restricted, partly: partly,
+          editable: !ErasedText.erased?(selected) && (!restricted || selected["role"] != "assistant"),
           prompt: prompt_of(turn), last: shown.last }
+      end
+
+      def erasable(selected, turn)
+        one = [selected].reject { |m| ErasedText.erased?(m) }
+        whole = (turn || []).reject { |m| ErasedText.erased?(m) }
+        { "message" => one, "turn" => (whole unless whole == one) }.reject { |_, cards| cards.nil? || cards.empty? }
+      end
+
+      # The turn, when it ends the chat ("message" when it is one card), or
+      # everything from its start, with the system messages added on the way.
+      # A system message has no turn: it is deleted by itself at the end.
+      def deletable(shown, selected, turn)
+        below = shown.drop_while { |m| m != (turn ? turn.first : selected) }
+        return { "message" => below } if below == [selected]
+        return {} unless turn
+
+        { below == turn ? "turn" : "below" => below }
       end
 
       # The user's message a turn began with, when it has words to put back
       # into the input.
       def prompt_of(turn)
         first = turn&.first
-        first if first && first["role"] == "user" && !first["text"].to_s.strip.empty?
+        first if first && first["role"] == "user" && !ErasedText.erased?(first) && !first["text"].to_s.strip.empty?
       end
 
       # A message that failed to send can be taken back by itself only while
       # it ends the chat as it was sent: no reply, not stopped, not edited.
       def withdrawable?(plan, request_id)
         card = plan[:selected]
-        card["role"] == "user" && card == plan[:last] && plan[:choices].key?("message") &&
-          !card["reply_stopped"] && !card[EDITED_AT] &&
+        card["role"] == "user" && card == plan[:last] && plan[:choices]["delete"].key?("message") &&
+          !card["reply_stopped"] && !card[EDITED_AT] && !ErasedText.erased?(card) &&
           request_id.is_a?(String) && card["request_id"] == request_id
       end
 
@@ -144,14 +160,19 @@ module Monadic
       end
 
       def options(plan)
-        plan[:choices].map do |scope, cards|
-          option = { scope: scope, from: cards.first["mid"], count: cards.size,
+        erase = plan[:choices]["erase"].map do |scope, cards|
+          option = { action: "erase", scope: scope, from: cards.first["mid"], installed: cards.any? { |m| installed?(m) },
+                     mids: cards.map { |m| m["mid"] } }
+          # Another text of the turn was removed before.
+          option[:rest] = true if scope == "turn" && plan[:partly]
+          option
+        end
+        erase + plan[:choices]["delete"].map do |scope, cards|
+          option = { action: "delete", scope: scope, from: cards.first["mid"], count: cards.size,
                      installed: cards.any? { |m| installed?(m) }, drawn: cards.any? { |m| drawn?(m) },
-                     own: cards.filter_map { |m| m["mid"] if m["role"] == "user" } }
-          # Only a range from a turn's start to the end of the chat gives
-          # its first message back.
+                     own: cards.filter_map { |m| m["mid"] if m["role"] == "user" && !ErasedText.erased?(m) } }
           prompt = plan[:prompt]
-          option[:prompt] = prompt["mid"] if prompt && cards.first == prompt && cards.last == plan[:last]
+          option[:prompt] = prompt["mid"] if prompt && cards.first == prompt
           option
         end
       end

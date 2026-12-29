@@ -22,7 +22,7 @@ describe('removing acknowledged messages by id', () => {
     window.CardDeletion.open('prompt', moved);
     const request = sent.request;
     window.CardDeletion.receive({ request, mid: 'prompt', type: 'delete_plan', plan: 'p', ok: true,
-      options: [{ scope: 'message', prompt: 'prompt', from: 'prompt', count: 1 }] });
+      options: [{ action: 'delete', scope: 'message', prompt: 'prompt', from: 'prompt', count: 1 }] });
     expect(sent.message).toBe('DELETE_APPLY');
     messages.push({ mid: 'new' });
     const result = { type: 'delete_result', ok: true, mid: 'prompt', mids: ['prompt'] };
@@ -38,7 +38,7 @@ describe('removing acknowledged messages by id', () => {
     const moved = jest.fn();
     window.CardDeletion.open('prompt', moved);
     window.CardDeletion.receive({ request: sent.request, mid: 'prompt', type: 'delete_plan', ok: true,
-      options: [{ scope: 'below', from: 'prompt', count: 2 }] });
+      options: [{ action: 'delete', scope: 'below', from: 'prompt', count: 2 }] });
     expect(sent.message).toBe('DELETE_PLAN');
     expect(moved).not.toHaveBeenCalled();
     expect($id('prompt')).not.toBeNull();

@@ -1363,21 +1363,32 @@
             <button type="button" class="btn-close" data-dialog-close aria-label="Close"></button>
           </div>
           <div class="modal-body">
-            <p data-i18n="ui.howToDeleteMessage">How would you like to delete this message?</p>
             <p id="messageToDelete" class="text-secondary-styled"></p>
-            <div id="deleteScope" role="radiogroup" aria-labelledby="deleteConfirmationTitle" class="mb-2">
+            <div id="deleteScope" role="radiogroup" aria-labelledby="deleteConfirmationTitle" class="mb-3">
               <div class="form-check">
-                <input class="form-check-input" type="radio" name="deleteScope" id="deleteScopeMessage" value="message" checked>
-                <label class="form-check-label" for="deleteScopeMessage" data-i18n="ui.deleteScopeMessage">This message only</label>
+                <input class="form-check-input" type="radio" name="deleteScope" id="eraseMessage" value="erase:message">
+                <label class="form-check-label" for="eraseMessage" data-i18n="ui.eraseMessage">Remove the text of this message</label>
               </div>
-              <div class="form-check" id="deleteScopeTurnRow">
-                <input class="form-check-input" type="radio" name="deleteScope" id="deleteScopeTurn" value="turn">
-                <label class="form-check-label" for="deleteScopeTurn" data-i18n="ui.deleteScopeTurn">This turn (your message and the reply)</label>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="deleteScope" id="eraseTurn" value="erase:turn">
+                <label class="form-check-label" for="eraseTurn" id="eraseTurnLabel">Remove the texts of this turn (your message and the reply)</label>
               </div>
-              <div class="form-check" id="deleteScopeBelowRow">
-                <input class="form-check-input" type="radio" name="deleteScope" id="deleteScopeBelow" value="below">
-                <label class="form-check-label" for="deleteScopeBelow" data-i18n="ui.deleteFromTurn">This turn and all following turns</label>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="deleteScope" id="deleteScopeMessage" value="delete:message">
+                <label class="form-check-label" for="deleteScopeMessage" data-i18n="ui.deleteThisMessage">Delete this message</label>
               </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="deleteScope" id="deleteScopeTurn" value="delete:turn">
+                <label class="form-check-label" for="deleteScopeTurn" data-i18n="ui.deleteThisTurn">Delete this turn</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="deleteScope" id="deleteScopeBelow" value="delete:below">
+                <label class="form-check-label" for="deleteScopeBelow" data-i18n="ui.deleteFromTurn">Delete this turn and all following turns</label>
+              </div>
+            </div>
+            <div id="eraseWhat" class="mb-2" style="display: none;">
+              <p class="mb-1" data-i18n="ui.eraseWhat">The card stays, without its text, images, thinking, second opinion and terminal runs. This cannot be undone.</p>
+              <p class="mb-0" data-i18n="ui.eraseStays">What other messages, state notes, the additional system prompt and files say stays, and the AI can read it.</p>
             </div>
             <p id="deleteCount"></p>
             <div id="deleteOwnChoice" class="mb-2" style="display: none;">
@@ -1386,11 +1397,10 @@
             </div>
             <div id="deletePutBackChoice" class="form-check mb-2" style="display: none;">
               <input class="form-check-input" type="checkbox" id="deletePutBack">
-              <label class="form-check-label" for="deletePutBack" data-i18n="ui.deletePutBack">Put the first of them back into the input</label>
+              <label class="form-check-label" for="deletePutBack" id="deletePutBackLabel">Put the first of them back into the input</label>
               <div id="deletePutBackWords" class="text-secondary-styled" style="display: none;" data-i18n="ui.deletePutBackWords">Only its words go back, not its images or files.</div>
               <div id="deletePutBackAfter" class="text-secondary-styled" style="display: none;" data-i18n="ui.deletePutBackAfter">It goes after what is written there now.</div>
             </div>
-            <p style="display: none;" id="deleteRestricted" data-i18n="ui.deleteRestricted">The AI attempted an installation in this turn. Deletion starts at the beginning of this turn and includes all later turns.</p>
             <p style="display: none;" id="deleteAttempt" data-i18n="ui.deleteAttempt">The AI attempted an installation in this selection.</p>
             <p style="display: none;" id="deleteRemains" data-i18n="ui.deleteRemains">Anything installed stays in the environment after deletion.</p>
             <div id="deleteDrawnChoice" class="form-check mb-0" style="display: none;">
@@ -1400,7 +1410,7 @@
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-sm btn-secondary" data-dialog-close data-dialog-initial data-i18n="ui.cancel">Cancel</button>
-            <button type="button" id="deleteConfirmButton" class="btn btn-sm btn-danger"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> <span data-i18n="ui.deleteConfirm">Delete</span></button>
+            <button type="button" id="deleteConfirmButton" class="btn btn-sm btn-danger"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> <span id="deleteConfirmWord">Delete</span></button>
           </div>
         </div>
       </div>

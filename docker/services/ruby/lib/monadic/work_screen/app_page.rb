@@ -61,6 +61,10 @@ module Monadic
       # closed here (its scripts wait for them).
       attr_writer :in_front
 
+      # Whether the project has another version than the one shown
+      # (AppVersions), until one is loaded.
+      attr_accessor :newer
+
       # name, path: the application's and its file's (ProjectPage).
       attr_reader :window, :context, :address, :name, :path
 
@@ -116,7 +120,19 @@ module Monadic
           raise Failed, 'The application did not finish loading.'
         end
 
+        @used = false
+        @newer = false
         @shown = Digest::SHA256.digest(html)
+      end
+
+      # The user acted on the version shown: it is not replaced by itself
+      # from then on, also once they let go of it.
+      def used!
+        @used = true
+      end
+
+      def used?
+        !!@used
       end
 
       # Whether html is what the page shows.

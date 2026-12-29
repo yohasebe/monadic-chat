@@ -29,7 +29,10 @@ RSpec.describe "An application of the chat run in its browser" do
   let(:app_class) do
     Struct.new(:window, :name, :path, :html, :loads, :fails) do
       attr_writer :in_front
+      attr_accessor :newer
 
+      def used! = @used = true
+      def used? = !!@used
       def alive? = !@closed
       def on_end(&block) = @on_end = block
 
@@ -47,6 +50,7 @@ RSpec.describe "An application of the chat run in its browser" do
 
         self.html = text
         self.loads += 1
+        @used = @newer = false
       end
     end
   end
@@ -311,6 +315,467 @@ RSpec.describe "An application of the chat run in its browser" do
     kept = board.instance_variable_get(:@data)["items"].values.find { |entry| entry["kind"] == "page" }
     expect(kept["page"]).to include("title" => "Timer")
     expect([kept["page"]["url"], kept["href"]]).to eq([nil, nil])
+  end
+
+  describe "after a reply or a deletion" do
+    let(:versions) { Monadic::WorkScreen::AppVersions }
+    let(:generation) { [1] }
+    let(:host_available) { [true] }
+    let(:live) { { chat_id: chat } }
+
+    before do
+      spawn = versions.spawn
+      @restore = -> { versions.spawn = spawn }
+      versions.spawn = ->(&work) { Thread.new(&work).join(10) }
+      allow(WebSocketHelper).to receive(:live_generation) { |tab| generation.first if tab == "t1" }
+      allow(WebSocketHelper).to receive(:while_live) do |tab, number, id|
+        [tab, number, id] == ["t1", generation.first, live[:chat_id]]
+      end
+      allow(WebSocketHelper).to receive(:page_browser_host).and_return(double(new: host))
+      allow(MonadicSharedTools::PageOpener).to receive(:available?) { host_available.first }
+      allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).and_return(false)
+      allow(board_class).to receive(:live).and_return(->(tab) { WebSocketHelper.live_generation(tab) })
+      allow(Monadic::Workbench::Channel).to receive(:changed)
+    end
+
+    after do
+      @restore.call
+      MonadicSharedTools::BrowserOperator.reset!
+    end
+
+    def follow(made: [], request_id: "r1")
+      versions.follow(session, tab: "t1", generation: 1, request_id: request_id, made: made)
+    end
+
+    def next_reply
+      MonadicSharedTools::BrowserOperator.reply_begins(chat, "r2")
+      board.begin_reply("r2")
+    end
+
+    def focus = board.focus_for(tab: "t1", generation: 1)&.fetch("area")
+
+    it "follows the end of a reply with what its message made, and with nothing for one that was stopped or left none" do
+      socket = Class.new { include WebSocketHelper }.new
+      given = []
+      allow(socket).to receive(:send_or_broadcast) { |json, _| given << :told if json.include?('"finished"') }
+      allow(versions).to receive(:follow) { |rack, **options| given << [rack, options] }
+      handle = Struct.new(:chat_id, :tab, :generation, :stopped) do
+        def cancelled? = stopped
+        def keep? = stopped
+        def end! = nil
+      end
+      session[:messages] = %w[done stopped none].map { |id| { "role" => "assistant", "reply_to" => "end-#{id}", "workbench_made" => [id] } }
+      session[:messages] << { "role" => "assistant", "reply_to" => "another", "workbench_made" => ["another"] }
+      [["done", "done", false], ["stopped", "done", true], ["none", "no_reply", false]].each do |id, outcome, stopped|
+        socket.send(:finish_reply, "end-#{id}", outcome, "t1", handle: handle.new(chat, "t1", 3, stopped), rack: session)
+      end
+      socket.send(:finish_reply, "end-left", "done", "t1", handle: handle.new("another chat", "t1", 1, false), rack: session)
+      # The page is told after, so that what the user asks then is later.
+      expect(given.map { |entry| entry == :told }).to eq([false, true, false, true, false, true, true])
+      expect(given.grep(Array).map { |rack, options| [rack.equal?(session), options.values_at(:request_id, :tab, :generation, :made)] })
+        .to eq([[true, ["end-done", "t1", 3, ["done"]]], [true, ["end-stopped", "t1", 3, nil]], [true, ["end-none", "t1", 3, nil]]])
+    end
+
+    it "opens the web application the reply made last and brings the browser forward" do
+      first = file("Timer", "one")
+      file("Tool", "print", name: "tool.py")
+      last = file("Clock", "two")
+      follow(made: [first, last].map { |path| File.dirname(path) } + [File.dirname(first).sub("Timer", "Tool"), "conversations/x/a.png"])
+      expect(owner.view(chat).app).to have_attributes(path: last, html: "two")
+      expect(item).to include(kind: "browser", place: "current")
+      expect(focus).to eq("browser")
+    end
+
+    it "opens none when the reply made none, the services do not run, or the user put the browser away" do
+      path = file("Timer", "one")
+      follow(made: ["conversations/x/a.png"])
+      host_available[0] = false
+      follow(made: [File.dirname(path)])
+      expect(opened).to be_empty
+
+      host_available[0] = true
+      run(path)
+      owner.close_app(chat)
+      allow_any_instance_of(board_class).to receive(:browser_put_away?).and_return(true)
+      follow(made: [File.dirname(path)])
+      expect(opened.size).to eq(1)
+    end
+
+    it "loads one the user has not acted on again, once its file changed" do
+      path = file("Timer", "one")
+      run(path)
+      follow
+      expect(opened.first).to have_attributes(loads: 1, newer: false)
+      expect(focus).to be_nil
+
+      file("Timer", "two")
+      follow
+      expect(opened.size).to eq(1)
+      expect(opened.first).to have_attributes(html: "two", loads: 2, newer: false)
+      expect(focus).to eq("browser")
+    end
+
+    it "leaves one the user acted on as it is, says there is a newer one, and stops saying so when it is as it was" do
+      path = file("Timer", "one")
+      run(path)
+      opened.first.used!
+      file("Timer", "two")
+      follow
+      expect(opened.first).to have_attributes(html: "one", loads: 1, newer: true)
+      expect(focus).to eq("browser")
+
+      file("Timer", "one")
+      follow(request_id: nil)
+      expect(opened.first).to have_attributes(html: "one", loads: 1, newer: false)
+    end
+
+    it "does not bring the browser forward after a deletion" do
+      run(file("Timer", "one"))
+      file("Timer", "two")
+      follow(request_id: nil)
+      expect(opened.first).to have_attributes(html: "two", loads: 2)
+      expect(focus).to be_nil
+    end
+
+    it "does not replace one the user acted on by another the reply made" do
+      run(file("Timer", "one"))
+      opened.first.used!
+      file("Timer", "changed too")
+      follow(made: [File.dirname(file("Clock", "two"))])
+      expect(owner.view(chat).app).to be(opened.first)
+      expect(opened.size).to eq(1)
+      expect(opened.first).to have_attributes(html: "one", newer: true)
+    end
+
+    it "does not replace one the user acts on while the browser is waited for" do
+      run(file("Timer", "one"))
+      file("Timer", "two")
+      acting = owner.method(:acting)
+      allow(owner).to receive(:acting) do |*args, **options, &block|
+        opened.first.used!
+        acting.call(*args, **options, &block)
+      end
+      follow
+      expect(opened.first).to have_attributes(html: "one", loads: 1, newer: true)
+    end
+
+    it "waits for the user where it could not be loaded, is behind the page, or is operated" do
+      path = file("Timer", "one")
+      run(path)
+      file("Timer", "two")
+      owner.bring_app(chat, false)
+      follow
+      expect(focus).to be_nil
+      expect(opened.first).to have_attributes(loads: 1, newer: true)
+
+      owner.bring_app(chat, true)
+      operator = MonadicSharedTools::BrowserOperator
+      operation = operator.claim(chat, owner.view(chat).instance, Object.new)
+      follow
+      expect(opened.first).to have_attributes(loads: 1, newer: true)
+      expect(operator.accept?(chat, operation)).to be(true)
+
+      operator.reset!
+      opened.first.fails = true
+      follow
+      expect(opened.first).to have_attributes(loads: 1, newer: true)
+      opened.first.fails = nil
+      follow
+      expect(opened.first).to have_attributes(loads: 2, newer: false)
+    end
+
+    it "leaves the browser as it is while a page on a local address is open in it" do
+      path = file("Timer", "one")
+      run(path)
+      allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).and_return(true)
+      file("Timer", "two")
+      follow(made: [File.dirname(file("Clock", "three"))])
+      expect(opened.size).to eq(1)
+      expect(opened.first).to have_attributes(loads: 1, newer: true)
+    end
+
+    it "closes one whose file is gone, and leaves one that cannot be read whole" do
+      path = file("Timer", "one")
+      run(path)
+      opened.first.used!
+      file("Timer", "x" * (Monadic::WorkScreen::AppPage::HTML_LIMIT + 1))
+      follow(request_id: nil)
+      expect(owner.app_of(chat)).to be(opened.first)
+      allow(Monadic::Utils::SharedPathGuard).to receive(:read_bytes!).and_raise(Errno::EIO)
+      follow(request_id: nil)
+      expect(owner.app_of(chat)).to be(opened.first)
+
+      operator = MonadicSharedTools::BrowserOperator
+      operation = operator.claim(chat, owner.view(chat).instance, Object.new)
+      allow(operator).to receive(:await_released) { operator.released(chat, operation, ok: true) && :released }
+      FileUtils.rm(File.join(root, "data", path))
+      follow(request_id: nil)
+      expect(owner.app_of(chat)).to be_nil
+      expect(owner.view(chat)).not_to be_nil
+    end
+
+    it "is not run at all when a reply began while the browser started" do
+      allow(runs).to receive(:<<).and_wrap_original do |add, action|
+        next_reply if action == "start"
+        add.call(action)
+      end
+      follow(made: [File.dirname(file("Timer", "one"))])
+      expect(runs).to include("start")
+      expect(opened).to be_empty
+    end
+
+    it "says there is a newer version, and loads nothing, for a tab with no connection" do
+      run(file("Timer", "one"))
+      file("Timer", "two")
+      generation[0] = nil
+      follow(made: [File.dirname(file("Clock", "three"))])
+      expect(opened.size).to eq(1)
+      expect(opened.first).to have_attributes(html: "one", newer: true)
+    end
+
+    it "brings the browser forward once for a newer version, not after each reply that follows" do
+      run(file("Timer", "one"))
+      opened.first.used!
+      file("Timer", "two")
+      follow
+      serial = board.focus_for(tab: "t1", generation: 1)["serial"]
+      follow(request_id: "r2")
+      expect(opened.first.newer).to be(true)
+      expect(board.focus_for(tab: "t1", generation: 1)["serial"]).to eq(serial)
+    end
+
+    it "opens none over a page on a local address, with no application running either" do
+      path = file("Timer", "one")
+      run(path)
+      owner.close_app(chat)
+      allow(MonadicSharedTools::BrowserGuard).to receive(:local_page?).and_return(true)
+      follow(made: [File.dirname(path)])
+      expect(opened.size).to eq(1)
+      expect(owner.app_of(chat)).to be_nil
+    end
+
+    it "has nothing to do after a deletion once its works are done and no application runs" do
+      follow(made: [File.dirname(file("Timer", "one"))])
+      owner.close_app(chat)
+      expect(versions).not_to receive(:spawn)
+      follow(request_id: nil)
+    end
+
+    it "closes only the application meant" do
+      run(file("Timer", "one"))
+      first = opened.first
+      run(file("Clock", "two"))
+      expect(owner.close_app(chat, only: first)).to eq("changed")
+      expect(owner.app_of(chat)).to be(opened.last)
+    end
+
+    it "has no newer version when it was loaded but not brought to the front" do
+      path = file("Timer", "one")
+      run(path)
+      file("Timer", "two")
+      loading = opened.first.method(:show)
+      allow(opened.first).to receive(:show) do |html|
+        loading.call(html)
+        next_reply
+      end
+      follow
+      expect(opened.first).to have_attributes(html: "two", loads: 2, newer: false)
+      expect(focus).to be_nil
+    end
+
+    describe "with one work after another" do
+      let(:held) { [] }
+      let(:socket) { Class.new { include WebSocketHelper }.new }
+
+      # Each work waits until it is let go, in any order.
+      before do
+        versions.spawn = lambda do |&work|
+          gate = Thread::Queue.new
+          held << [gate, Thread.new { gate.pop && work.call }]
+        end
+      end
+
+      after do
+        held.each { |gate, thread| gate << true && thread.join(10) }
+      end
+
+      def let_go(index)
+        held[index].first << true
+        held[index].last.join(10)
+      end
+
+      it "does what the newest is for, and nothing of one before it that comes later" do
+        run(file("Timer", "one"))
+        clock = file("Clock", "two")
+        follow(made: [File.dirname(clock)])
+        file("Timer", "three")
+        follow(request_id: "r2")
+        let_go(1)
+        expect(opened.first).to have_attributes(html: "three", loads: 2)
+        opened.first.used!
+        let_go(0)
+        expect(opened.size).to eq(1)
+        expect(owner.app_of(chat)).to be(opened.first)
+      end
+
+      it "closes what is opened while the message that made it is deleted" do
+        path = file("Timer", "one")
+        opening = Thread::Queue.new
+        allow(host).to receive(:open_application).and_wrap_original do |open, *args, **options|
+          opening << true
+          sleep 0.01 until held[1]
+          open.call(*args, **options)
+        end
+        follow(made: [File.dirname(path)])
+        held[0].first << true
+        opening.pop
+        FileUtils.rm(File.join(root, "data", path))
+        follow(request_id: nil)
+        held[1].first << true
+        held.each { |_, thread| thread.join(10) }
+        expect(opened).to be_empty
+        expect(owner.app_of(chat)).to be_nil
+      end
+
+      it "leaves the band as the newest saw the files" do
+        run(file("Timer", "one"))
+        opened.first.used!
+        reading = Thread::Queue.new
+        go_on = Thread::Queue.new
+        reads = 0
+        allow(Monadic::WorkScreen::ProjectPage).to receive(:read).and_wrap_original do |read, *args|
+          page = read.call(*args)
+          if (reads += 1) == 1
+            reading << true
+            go_on.pop(timeout: 10)
+          end
+          page
+        end
+        follow
+        held[0].first << true
+        reading.pop(timeout: 10)
+        file("Timer", "two")
+        follow(request_id: "r2")
+        held[1].first << true
+        # The second waits for the first, which has read what was before.
+        held[1].last.join(0.3)
+        go_on << true
+        held.each { |_, thread| thread.join(10) }
+        expect(reads).to eq(2)
+        expect(opened.first).to have_attributes(html: "one", newer: true)
+      end
+
+      it "reads and takes nothing for one that is not the newest any more" do
+        path = file("Timer", "one")
+        run(path)
+        FileUtils.rm(File.join(root, "data", path))
+        follow(request_id: nil)
+        follow(request_id: nil)
+        read = 0
+        allow(Monadic::WorkScreen::ProjectPage).to receive(:read).and_wrap_original { |reader, *args| (read += 1) && reader.call(*args) }
+        let_go(0)
+        expect(read).to eq(0)
+        expect(owner.app_of(chat)).not_to be_nil
+        let_go(1)
+        expect(owner.app_of(chat)).to be_nil
+      end
+
+      it "still closes what a deletion took away when the user asked for it again in between" do
+        path = file("Timer", "one")
+        run(path)
+        FileUtils.rm(File.join(root, "data", path))
+        follow(request_id: nil)
+        answer = socket.send(:workbench_app, { "action" => "reload", "path" => path }, chat, session, owner::Request.new(nil, -> { true }))
+        expect(answer).to eq("success" => false, "error" => "gone")
+        let_go(0)
+        expect(owner.app_of(chat)).to be_nil
+      end
+
+      it "runs the user's newest request, in whatever order the requests come to read" do
+        first = file("Timer", "one")
+        last = file("Clock", "two")
+        numbers = [first, last].map { owner.app_asked(chat) }
+        ask = lambda do |index, path|
+          request = owner::Request.new(nil, -> { owner.newest_ask?(chat, numbers[index]) })
+          socket.send(:workbench_app, { "action" => "open", "path" => path }, chat, session, request)
+        end
+        early = nil
+        allow(Monadic::WorkScreen::ProjectPage).to receive(:read).and_wrap_original do |reader, path, *rest|
+          early ||= ask.call(0, first) if path == last
+          reader.call(path, *rest)
+        end
+        expect(ask.call(1, last)["success"]).to be(true)
+        expect(early).to eq("success" => false, "error" => "changed")
+        expect(opened.map(&:html)).to eq(["two"])
+      end
+
+      # The user's own request has read the page; the message that changed or
+      # made it is deleted before it runs.
+      { "loads a version again" => "reload", "runs an application" => "open" }.each do |what, action|
+        it "never #{what} that a deletion took back meanwhile" do
+          path = file("Timer", "one")
+          if action == "reload"
+            run(path)
+            opened.first.used!
+            file("Timer", "two")
+          end
+          allow(Monadic::WorkScreen::ProjectPage).to receive(:read).and_wrap_original do |read, *args|
+            read.call(*args).tap do
+              if held.empty?
+                action == "reload" ? file("Timer", "one") : FileUtils.rm(File.join(root, "data", path))
+                follow(request_id: nil)
+                held[0].first << true
+              end
+            end
+          end
+          answer = socket.send(:workbench_app, { "action" => action, "path" => path }, chat, session,
+                                owner::Request.new(nil, -> { true }))
+          held[0].last.join(10)
+          expect(answer).to eq("success" => false, "error" => "changed")
+          expect(opened.map { |app| [app.html, app.loads, !!app.newer] }).to eq(action == "reload" ? [["one", 1, false]] : [])
+        end
+      end
+    end
+
+    it "loads and opens nothing on a connection that came after the one of the reply" do
+      run(file("Timer", "one"))
+      file("Timer", "two")
+      made = [File.dirname(file("Clock", "three"))]
+      { generation: -> { generation[0] = 2 }, chat: -> { live.replace(chat_id: Monadic::Workspace::Ids.generate(:chat)) } }.each_value do |change|
+        change.call
+        owner.app_asked(chat)
+        follow(made: made)
+        expect(opened.size).to eq(1)
+        expect(opened.first).to have_attributes(html: "one", newer: true)
+        expect(focus).to be_nil
+        generation[0] = 1
+      end
+    end
+
+    it "gives way to what the user asked for since, to the next reply, and to another connection or chat" do
+      run(file("Timer", "one"))
+      file("Timer", "two")
+      made = [File.dirname(file("Clock", "three"))]
+      runs_now = versions.spawn
+      { asked: -> { owner.app_asked(chat) },
+        reply: -> { next_reply },
+        connection: -> { generation[0] = 2 }, gone: -> { generation[0] = nil },
+        chat: -> { session[:chat_id] = Monadic::Workspace::Ids.generate(:chat) } }.each do |name, change|
+        versions.spawn = lambda do |&work|
+          change.call
+          runs_now.call(&work)
+        end
+        follow(made: made)
+        expect(opened.map(&:html)).to eq(["one"]), name.to_s
+        expect(!!opened.first.newer).to be(name != :chat), name.to_s
+        expect(focus).to be_nil
+        opened.first.newer = false
+        board.end_reply("r2")
+        MonadicSharedTools::BrowserOperator.reset!
+        generation[0] = 1
+        session[:chat_id] = chat
+      end
+    end
   end
 
   describe "asked for by the page" do

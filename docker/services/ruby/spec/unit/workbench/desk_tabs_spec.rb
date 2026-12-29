@@ -204,6 +204,12 @@ RSpec.describe "The work screen's tabs" do
       expect(board.focus_for(tab: "tab-2", generation: 1)).to be_nil
     end
 
+    it "is taken for work that follows the end of its reply, unless another reply runs" do
+      expect(board.focus!(tab: "tab-1", generation: 1, area: "browser", request_id: request_id, ended: true)).to be(true)
+      board.begin_reply("r_other")
+      expect(board.focus!(tab: "tab-1", generation: 1, area: "browser", request_id: request_id, ended: true)).to be(false)
+    end
+
     it "is not taken for a job whose reply ended, another reply, an old connection or another word" do
       expect(board.focus!(tab: "tab-1", generation: 1, area: "files", request_id: request_id)).to be(false)
       board.begin_reply(request_id)

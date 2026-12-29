@@ -7,7 +7,7 @@ require_relative "../../../lib/monadic/workbench/channel"
 require_relative "../../../lib/monadic/workbench/put"
 require_relative "../../../lib/monadic/workbench/made"
 require_relative "../../../lib/monadic/workbench/revision"
-require_relative "../../../lib/monadic/utils/websocket/message_editor"
+require_relative "../../../lib/monadic/utils/websocket"
 
 # What a reply changes in place that an earlier turn made: kept as it was,
 # and put back when the turn is deleted or the reply is stopped.
@@ -117,6 +117,31 @@ RSpec.describe Monadic::Workbench::Revision do
     expect(trashed.map { |f| File.read(f) }).to eq(["v2"])
   end
 
+  it "puts it back when the same reply also made a file in it, deleted or stopped" do
+    write("#{project}/index.html", "first")
+    changed = turn("second", "m2")
+    write("#{project}/picture.png", "made")
+    changed["workbench_made"] = ["#{project}/picture.png"]
+    session[:messages] = [changed]
+
+    delete(changed)
+    expect(read("#{project}/index.html")).to eq("first")
+    expect(File).not_to exist(File.join(@data, project, "picture.png"))
+    expect(Dir.glob(File.join(@data, folder, "trash", "**", "{index.html,picture.png}")).map { |f| File.read(f) }).to contain_exactly("second", "made")
+
+    request_id = Monadic::Workspace::Ids.generate(:request)
+    handle, = WebSocketHelper::Replies.open(request_id: request_id, chat_id: chat, tab: "tab-1", generation: 1)
+    handle.attach(Thread.current)
+    handle.begin!
+    described_class.keep!(request_id, project, chat_id: chat)
+    write("#{project}/index.html", "third")
+    made.add(request_id, "#{project}/picture.png", chat_id: chat)
+    write("#{project}/picture.png", "made again")
+    made.close(request_id)
+    expect(read("#{project}/index.html")).to eq("first")
+    expect(File).not_to exist(File.join(@data, project, "picture.png"))
+  end
+
   it "puts back the state before both when two turns are deleted, oldest first" do
     write("#{project}/index.html", "v1")
     first = turn("v2", "m1")
@@ -194,5 +219,30 @@ RSpec.describe Monadic::Workbench::Revision do
     expect(described_class.copy(folder, %w[auto_forge app_1], %w[auto_forge app_2])).to be true
     expect(read("#{folder}/auto_forge/app_2/index.html")).to eq("v1")
     expect(File.exist?(File.join(@data, folder, "auto_forge", "app_2", "link"))).to be false
+  end
+
+  it "puts both back when the same reply changed a file and then the folder it is in, deleted or stopped" do
+    seconds = 0
+    allow(Monadic::Workbench::TurnTrash).to(receive(:label).and_wrap_original { |label, mid| label.call(mid, now: Time.now + (seconds += 1)) })
+
+    %w[deleted stopped].each do |how|
+      write("#{project}/index.html", "page 1")
+      write("#{project}/app.js", "script 1")
+      request_id = Monadic::Workspace::Ids.generate(:request)
+      handle, = WebSocketHelper::Replies.open(request_id: request_id, chat_id: chat, tab: "tab-1", generation: 1)
+      handle.attach(Thread.current)
+      handle.begin!
+      described_class.changing(request_id, "#{project}/index.html", chat_id: chat) { write("#{project}/index.html", "page 2") }
+      described_class.changing(request_id, project, chat_id: chat) { write("#{project}/app.js", "script 2") }
+      if how == "stopped"
+        made.close(request_id)
+      else
+        made.seal(request_id)
+        message = { "mid" => "m2", "role" => "assistant", made::REVISIONS_KEY => made.clean_revisions(made.seal_revisions(request_id)) }
+        session[:messages] = [message]
+        delete(message)
+      end
+      expect([read("#{project}/index.html"), read("#{project}/app.js")]).to eq(["page 1", "script 1"]), how
+    end
   end
 end

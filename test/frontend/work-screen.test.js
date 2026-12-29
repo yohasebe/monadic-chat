@@ -982,6 +982,37 @@ describe('WorkScreen', () => {
       expect(image().hidden).toBe(false);
     });
 
+    test('says that there is a newer version of the one shown, and loads it when asked', async () => {
+      const socket = watching();
+      await drawn(socket);
+      const band = () => root().querySelector('.work-screen-live-newer');
+      const newer = (stream, on) => socket.receive({ type: 'newer', stream: stream, newer: on });
+      live(socket, 2, running(true));
+      expect(band().hidden).toBe(true);
+      newer(1, true);
+      expect(band().hidden).toBe(true);
+      newer(2, true);
+      expect(band().hidden).toBe(false);
+      expect(band().textContent).toContain('There is a new version');
+      newer(2, false);
+      expect(band().hidden).toBe(true);
+
+      newer(2, true);
+      band().querySelector('button').click();
+      expect(asks()).toEqual([{ message: 'WORKBENCH_APP', action: 'reload', path: path, shown: 12, request: expect.any(Number) }]);
+      expect(band().querySelector('button').disabled).toBe(true);
+      live(socket, 3, running(true));
+      expect(band().hidden).toBe(true);
+      WS.onAppDone(asks()[0].request);
+
+      newer(3, true);
+      replying = true;
+      WS.refresh();
+      expect(band().querySelector('button').disabled).toBe(true);
+      live(socket, 4, running(false));
+      expect(band().hidden).toBe(true);
+    });
+
     test('is asked about one request at a time, on what is shown, and not while a reply runs', async () => {
       const socket = watching();
       await drawn(socket);

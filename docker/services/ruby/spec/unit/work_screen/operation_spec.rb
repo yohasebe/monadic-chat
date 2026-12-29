@@ -242,6 +242,76 @@ RSpec.describe "Operating the work screen's browser" do
                           ['mouseReleased', 400.0, 200.0, 'S-W1']])
   end
 
+  describe 'an application the browser runs' do
+    let(:app) do
+      Struct.new(:window, :name, :path, :used, :newer) do
+        attr_writer :in_front
+
+        def alive? = true
+        def on_end = nil
+        def stop = nil
+        def used! = self.used = true
+      end.new('W1', 'Timer', 'Timer/index.html', false, false)
+    end
+
+    before { owner.show_app('chat-1', 'wd-1', app) }
+
+    it 'is acted on once an input went to it, not by looking at it' do
+      operating do |frame|
+        socket.say(mouse(frame, 'move'))
+        sleep 0.2
+        expect(app.used).to be(false)
+        socket.say(mouse(frame, 'down'))
+        wait_until { app.used }
+      end
+    end
+
+    it 'is acted on by an input that was going when a reply took the operation' do
+      operating do |frame|
+        relay_command = cdps.first.method(:command)
+        allow(cdps.first).to receive(:command) do |name, *args, **options|
+          operator.reply_begins('chat-1', 'r1') if name == 'Input.dispatchMouseEvent'
+          relay_command.call(name, *args, **options)
+        end
+        socket.say(mouse(frame, 'down'))
+        wait_until { socket.operation('ended').any? }
+        expect(app.used).to be(true)
+        expect(operator.pending_notice('chat-1')).to be_nil
+      end
+    end
+
+    it 'is not acted on by an input that is refused' do
+      operator.reply_begins('chat-1', 'r1')
+      operating do |frame|
+        socket.say(mouse(frame, 'down'))
+        wait_until { socket.operation('refused').any? }
+      end
+      expect(app.used).to be(false)
+    end
+
+    it 'is acted on by the answer to its dialog' do
+      operating do |frame|
+        cdps.first.event('method' => 'Page.javascriptDialogOpening', 'sessionId' => 'S-W1',
+                         'params' => { 'type' => 'confirm', 'message' => 'Reset?', 'url' => 'https://example.com/' })
+        wait_until { socket.of('dialog').any? }
+        expect(app.used).to be(false)
+        socket.say(type: 'dialog-answer', stream: frame['stream'], id: socket.of('dialog').first['id'], accept: true,
+                   text: '')
+        wait_until { app.used }
+      end
+    end
+
+    it 'has a newer version said to the page, and no longer once it has none' do
+      operating do |frame|
+        app.newer = true
+        wait_until { socket.of('newer').size == 1 }
+        app.newer = false
+        wait_until { socket.of('newer').size == 2 }
+        expect(socket.of('newer').map { |m| m.values_at('stream', 'newer') }).to eq([[frame['stream'], true], [frame['stream'], false]])
+      end
+    end
+  end
+
   it 'sends no hover, and no release of what was not pressed' do
     operating do |frame|
       socket.say(mouse(frame, 'move'))

@@ -437,6 +437,7 @@ module Monadic
         @cursor_world = nil
         @sent_frames = {}
         @local = false
+        @newer = false
         cdp = @connector.call(@cdp_url.call(binding.session))
         target = cdp.command('Target.attachToTarget', { targetId: binding.window, flatten: true })['sessionId']
         reason = check(binding)
@@ -500,6 +501,7 @@ module Monadic
 
             watch_page(live, now) if live
             watch_local(binding, stream)
+            watch_newer(binding, stream)
             MonadicSharedTools::BrowserOwner.app_seen(binding.chat)
           end
           return :slow if @outstanding && now - sent > CONSUME_LIMIT
@@ -583,6 +585,7 @@ module Monadic
         live = Live.new(binding, stream, cdp, target, nil, Safeguards.setup!(cdp, target))
         live.relay = Relay.new(cdp, target,
                                allowed: -> { input_allowed?(live) },
+                               on_sending: ->(_kind) { live.binding.app&.used! },
                                on_sent: ->(kind) { sent_input(live) unless kind == :hover },
                                on_failed: ->(reason) { input_failed(live, reason) },
                                on_refused: ->(reason) { refuse(reason, { 'stream' => live.stream }) }).start
@@ -1006,6 +1009,16 @@ module Monadic
         write({ type: 'local', stream: stream, local: local }, stream: stream, binding: binding)
       end
 
+      # The page is told when the application shown has a newer version, and
+      # when it has none any more.
+      def watch_newer(binding, stream)
+        newer = !!binding.app&.newer
+        return if newer == @newer
+
+        @newer = newer
+        write({ type: 'newer', stream: stream, newer: newer }, stream: stream, binding: binding)
+      end
+
       def let_go_frozen
         return unless @frozen
 
@@ -1072,6 +1085,7 @@ module Monadic
         live = @live
         return unless live && message['stream'] == live.stream && @dialog && message['id'] == @dialog[:id]
 
+        live.binding.app&.used!
         close_dialog(live, accept: message['accept'], text: message['text'])
       end
 

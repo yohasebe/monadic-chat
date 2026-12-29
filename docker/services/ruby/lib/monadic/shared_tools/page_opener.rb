@@ -178,6 +178,10 @@ module MonadicSharedTools
         return application_shown(BrowserOwner.bring_app(chat, true, still))
       end
 
+      # Its scripts run from here on: it is still asked for.
+      refusal = BrowserOwner.app_refusal(chat, still)
+      return application_shown(refusal) if refusal
+
       app = Monadic::WorkScreen::AppPage.open(session_id, page.html, name: page.name, path: page.path)
       shown = BrowserOwner.show_app(chat, session_id, app, still)
       app.close unless shown == true

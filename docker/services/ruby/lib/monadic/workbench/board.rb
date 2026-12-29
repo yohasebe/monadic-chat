@@ -1430,19 +1430,20 @@ module Monadic
       # is no longer the tab's, nor for a reply that is not the one running
       # (a job that finished after its reply). A voice turn names the tab
       # the user had in front as they began to speak (since): the page
-      # judges by it whether the user moved since. Returns whether it was
-      # taken.
-      def focus!(tab:, generation:, area:, request_id:, voice: false, since: nil)
+      # judges by it whether the user moved since. ended: work that belongs
+      # after the end of its reply (WorkScreen::AppVersions), taken while no
+      # other runs. Returns whether it was taken.
+      def focus!(tab:, generation:, area:, request_id:, voice: false, since: nil, ended: false)
         return false unless Area::TABS.include?(area) && tab && generation
 
         @lock.synchronize do
-          next false unless live?(tab, generation) && (voice || (!@reply.nil? && @reply == request_id))
+          next false unless live?(tab, generation) && (voice || (ended ? @reply.nil? : !@reply.nil? && @reply == request_id))
 
           @focus_serial += 1
           @focus[tab.to_s] = { generation: generation, area: area, serial: @focus_serial, voice: voice,
                                request_id: (request_id unless voice),
                                since: Area::TABS.include?(since) ? since : nil }
-          @reply_focus = area unless voice
+          @reply_focus = area unless voice || ended
           true
         end
       end

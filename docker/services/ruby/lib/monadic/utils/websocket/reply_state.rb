@@ -116,6 +116,18 @@ module WebSocketHelper
     ending_step("edits sealed") { Monadic::Workbench::EditInputs.seal(request_id) if defined?(Monadic::Workbench::EditInputs) }
     ending_step("readings sealed") { Monadic::Library::Readings.take(request_id) if defined?(Monadic::Library::Readings) }
     ending_step("past chats sealed") { Monadic::History::Readings.take(request_id) if defined?(Monadic::History::Readings) }
+    # The application in the chat's browser is the version saved now, and
+    # one the reply made is opened (not for a reply the user stopped). What
+    # the user asks for once the page is told counts as later than this.
+    ending_step("application") do
+      next unless rack && handle && handle.chat_id == rack[Monadic::Workspace::Chats::SESSION_KEY]
+
+      answer = if outcome == "done" && !handle.cancelled?
+                 Array(rack[:messages]).reverse_each.find { |msg| msg.is_a?(Hash) && msg["reply_to"] == request_id }
+               end
+      Monadic::WorkScreen::AppVersions.follow(rack, tab: handle.tab, generation: handle.generation,
+                                                    request_id: request_id, made: answer&.dig("workbench_made"))
+    end
     # A page may take back a failed prompt as soon as it sees this notice.
     handle&.end!
     ending_step("notice") do

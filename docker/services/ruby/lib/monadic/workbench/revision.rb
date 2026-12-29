@@ -64,14 +64,20 @@ module Monadic
       end
 
       # Puts back what revisions (of a deleted message, or of a stopped
-      # reply) changed in the chat folder folder_dir; label names the part
-      # of the trash it goes to. later: the revisions of the messages after
-      # it, in order. When a later one changed the same thing again, nothing
-      # is put back now: that later revision takes this one's copy (its own
-      # goes to the trash), so deleting it later puts back the state before
-      # both. Returns the paths put back.
+      # reply) changed in the chat folder folder_dir. That goes to a part of
+      # the trash of its own, beside the one called label: what the same
+      # reply made inside a changed folder is there, under the same path.
+      # later: the revisions of the messages after it, in order. When a
+      # later one changed the same thing again, nothing is put back now:
+      # that later revision takes this one's copy (its own goes to the
+      # trash), so deleting it later puts back the state before both.
+      # Returns the paths put back.
       def undo(folder_dir, revisions, label, later: [])
-        revisions.each_with_object([]) do |rev, put_back|
+        part = label
+        # The last change first, each in a part of its own: a reply may have
+        # changed a file and then the folder it is in.
+        revisions.each_with_index.reverse_each.with_object([]) do |(rev, index), put_back|
+          label = "#{part}-changed-#{index + 1}"
           path = rev['path']
           before = rev['before']
           next unless TurnTrash.inside(folder_dir, path) && TurnTrash.inside(folder_dir, before)&.first == DIRNAME

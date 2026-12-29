@@ -49,6 +49,15 @@ RSpec.describe Monadic::Workspace::TurnRange do
     Monadic::Workbench::Terminal.forget(chat)
   end
 
+  it "has the application in the browser follow a deletion that moved or put back files, and no other" do
+    expect(Monadic::WorkScreen::AppVersions).to receive(:follow).once.with(rack, tab: "tab", generation: 1)
+    allow(socket).to receive(:trash_made_files).and_return([])
+    dispatch(apply("z"))
+    allow(socket).to receive(:trash_made_files).and_return(["conversations/x/auto_forge/Timer"])
+    allow(socket).to receive(:rebuild_documents)
+    dispatch(apply("a"))
+  end
+
   it "numbers visible prompts and all replies of the same request on the page only" do
     cards.unshift(card("system", "system"), card("old", "user", reply_stopped: true),
                   card("other", "user", app_name: "Else"), card("search", "user", type: "search"))

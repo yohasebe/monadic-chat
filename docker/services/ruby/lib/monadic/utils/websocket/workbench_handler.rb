@@ -115,6 +115,8 @@ module WebSocketHelper
       return send_to_client(connection, reply.merge('success' => false, 'error' => board || 'not_allowed'))
     end
 
+    # An application still to be opened gives way to it.
+    MonadicSharedTools::BrowserOwner.app_asked(Monadic::Workbench::Channel.chat_id_of(session))
     Thread.new do
       Thread.current[:websocket_session_id] = tab
       Thread.current[:rack_session] = session
@@ -186,11 +188,13 @@ module WebSocketHelper
 
     return workbench_app_switch(obj, chat_id, request) if %w[front page close].include?(obj['action'])
 
-    page = Monadic::WorkScreen::ProjectPage.read(obj['path'], session)
-    return workbench_browser_starting('running an application on the work screen') unless MonadicSharedTools::PageOpener.available?
+    read = -> { Monadic::WorkScreen::ProjectPage.read(obj['path'], session) }
+    result = Monadic::WorkScreen::AppVersions.in_turn(chat_id, read) do |page, newest|
+      return workbench_browser_starting('running an application on the work screen') unless MonadicSharedTools::PageOpener.available?
 
-    result = WebSocketHelper.page_browser_host.new.open_application(page, reload: obj['action'] == 'reload',
-                                                                            request: request)
+      still = MonadicSharedTools::BrowserOwner::Request.new(request.shown, -> { newest.call && request.wanted.call })
+      WebSocketHelper.page_browser_host.new.open_application(page, reload: obj['action'] == 'reload', request: still)
+    end
     unless result.is_a?(Hash) && result[:success] == true
       return { 'success' => false, 'error' => APP_ERRORS.fetch(result.is_a?(Hash) ? result[:error_code] : nil, 'app_failed') }
     end
